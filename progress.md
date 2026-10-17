@@ -137,3 +137,13 @@ Current phase: UI prototype delivered for review. The full product goal remains 
 - Re-ran both browser suites against production: all map interactions and full-journey/motion checks pass in 31 audited states, with zero automated WCAG A/AA violations, browser runtime errors, forbidden symbols or tested page overflow.
 - Confirmed the published hero, bright palette, current source-role popout, real role destination and motion controls visually in Safari. Retained current production review screenshots and `docs/journey-verification.json`.
 - Frontend work requested in this iteration is complete. Login remains an explicit design preview; application records are browser-local. Native apps, live ingestion, private APIs, durable account storage and production load validation await the approved backend phase.
+
+## Immersive landing redesign
+
+- Replaced the split hero and pastel feature cards with a panoramic London scene, ivory/charcoal/coral palette, oversized system typography and layered glass. The latest user colour constraint is recorded in AGENTS.md and supersedes the previous blue landing direction.
+- Added working role/company search, floating company tiles, pointer depth, spring role entrances, a sliding category selector and an explicit motion control. Rotation suspends offscreen, in hidden documents and while the role card is being read or focused.
+- Replaced the static three-card explanation with an interactive Discover / Top pick / application tracker demo. It moves the same role between contexts and demonstrates explicit Applied status without changing browser-local workspace data.
+- Rebuilt the mobile companion concept, London borough links, FAQ and closing section. Retained the accurate native-app roadmap and posting-preview disclosures.
+- Inspected Chromium desktop/phone screenshots and the rendered page in Safari. Corrected a legacy flex-basis rule that compressed floating logos and tightened the hero's vertical rhythm.
+- Local checks pass: production build, unused-local TypeScript check, whitespace check, 50 unit tests, 17 map accessibility states and 16 journey accessibility states. No runtime errors, automated WCAG A/AA violations, forbidden product symbols or tested page overflow. Journey tests now cover preview isolation, application demo interaction, search routing, keyboard motion control and offscreen pausing.
+- Publishing and live verification are the remaining release steps.

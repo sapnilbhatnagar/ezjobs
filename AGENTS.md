@@ -2,7 +2,7 @@
 
 - Product UI and copy must contain no arrows, chevrons, tick/checkmark symbols or em dashes. This includes library-default icons. Use words, selected fills, borders, circles, close, plus or ellipsis controls instead.
 - If a company mark is itself an arrow, use its readable initial rather than rendering that mark.
-- Keep the glass material hierarchy, system typography and Material UI interaction behavior documented in design.md. The latest direction uses white/ink/blue Apple and Google-inspired materials with lime/violet/amber accents, preserving coral for brand identity. Do not return to a uniformly blush interface.
+- Keep the glass material hierarchy, system typography and Material UI interaction behavior documented in design.md. The latest landing-page direction uses warm ivory, charcoal, metallic glass and vivid coral. The user explicitly rejected generic blue and the pastel blue/violet/green feature cards. Do not reintroduce them or a uniformly blush interface.
 - Preserve keyboard navigation, clear focus, readable contrast and reduced-transparency/motion support when changing the interface.
 - Keep plan.md, design.md and progress.md current. Push completed work to the requested GitHub repository and verify its connected Vercel deployment.
 - Backend work remains behind the user's explicit UI approval. The current request authorizes further frontend and UX work.

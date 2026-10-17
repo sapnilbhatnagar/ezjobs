@@ -96,40 +96,36 @@ try {
   await go("/");
   await page.waitForSelector(".landing-page");
 
-  await page.waitForSelector(".scene-company");
-  const initialRole = await page.$eval(
-    ".scene-role-card h2",
-    (n) => n.textContent,
-  );
+  await page.waitForSelector(".atlas-company");
+  const initialRole = await page.$eval(".atlas-role h2", (n) => n.textContent);
   await page.waitForFunction(
-    (title) =>
-      document.querySelector(".scene-role-card h2").textContent !== title,
+    (title) => document.querySelector(".atlas-role h2").textContent !== title,
     { timeout: 7000 },
     initialRole,
   );
-  await clickText(".scene-motion-control", "Pause motion");
+  await clickText(".atlas-motion-control", "Pause motion");
   assert.equal(
     await page.$eval(
-      ".scene-company",
+      ".atlas-company",
       (n) => getComputedStyle(n).animationPlayState,
     ),
     "paused",
   );
-  await clickText(".scene-role-tabs button", "Design");
+  await clickText(".atlas-tabs button", "Design");
   await page.waitForFunction(() =>
     document
-      .querySelector(".scene-role-card h2")
+      .querySelector(".atlas-role h2")
       .textContent.includes("Lead Product Designer"),
   );
   await page.emulateMediaFeatures([
     { name: "prefers-reduced-motion", value: "reduce" },
   ]);
   await page.waitForFunction(
-    () => document.querySelector(".scene-motion-control").disabled,
+    () => document.querySelector(".atlas-motion-control").disabled,
   );
   assert.equal(
     await page.$eval(
-      ".scene-company",
+      ".atlas-company",
       (n) => getComputedStyle(n).animationName,
     ),
     "none",
@@ -139,6 +135,52 @@ try {
     "Role popouts rotate, categories select real roles, motion can be paused and reduced-motion disables animation",
   );
   await audit("landing-desktop");
+  // Preview interactions must demonstrate the workflow without creating saved work.
+  const storageBeforeDemo = await page.evaluate(() =>
+    JSON.stringify({ ...localStorage }),
+  );
+  await page.locator("#how-it-works").scroll();
+  await clickText(".passage-demo-action", "Try making it a Top pick");
+  await page.waitForSelector('.passage-body[data-step="1"]');
+  await audit("landing-priority-demo");
+  await clickText(".passage-demo-action", "See it in the tracker");
+  await page.waitForSelector('.passage-body[data-step="2"]');
+  await clickText(".passage-demo-action", "Try marking as applied");
+  await page.waitForSelector('.passage-job[data-applied="true"]');
+  await audit("landing-applied-demo");
+  assert.equal(
+    await page.evaluate(() => JSON.stringify({ ...localStorage })),
+    storageBeforeDemo,
+  );
+  await clickText(".passage-demo-action", "Reset the demo");
+  await page.waitForSelector('.passage-job[data-applied="false"]');
+  // The atlas freezes when offscreen. Play and pause are also keyboard operable.
+  await page.$eval(".atlas-motion-control", (n) => n.click());
+  await page.locator(".landing-questions").scroll();
+  await page.waitForSelector(".atlas-paused");
+  assert.equal(
+    await page.$eval(
+      ".atlas-company",
+      (n) => getComputedStyle(n).animationPlayState,
+    ),
+    "paused",
+  );
+  await page.$eval(".atlas-motion-control", (n) => n.focus());
+  await page.keyboard.press("Enter");
+  assert.equal(
+    await page.$eval(".atlas-motion-control", (n) =>
+      n.getAttribute("aria-pressed"),
+    ),
+    "true",
+  );
+  await page.type("#landing-role-search", "Monzo backend");
+  await page.keyboard.press("Enter");
+  await page.waitForSelector(".job-result-main");
+  assert.equal(new URL(page.url()).searchParams.get("q"), "Monzo backend");
+  await go("/");
+  checks.push(
+    "Landing journey demo moves through priority and application stages without changing user data; map search routes correctly; offscreen pause and keyboard motion controls work",
+  );
   assert.ok(await page.$('a[href="/map"]'));
   await go("/login");
   await audit("login-desktop");

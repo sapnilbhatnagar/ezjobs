@@ -79,3 +79,15 @@ The user found the first full-journey design too plain and too heavily influence
 The full-journey and brighter editorial/motion frontend implementation is complete locally. Build, 50 unit tests and both browser suites pass across 31 audited UI states. The release still requires live deployment verification. Backend, authentication, account sync and native binaries remain subsequent phases behind UI approval.
 
 Live deployment verification is complete. Both browser suites pass against the public production URL, all four routes serve the current build, and review screenshots and audit results are retained. The requested frontend expansion and motion rework are delivered. The next backend/native phase remains subject to UI approval.
+
+## Immersive landing redesign after the 17 October review
+
+The user rejected the split hero, generic blue and the three pastel feature cards. This supersedes the prior landing colour direction.
+
+1. Rebuild the landing around a large, open London map scene, oversized system typography, ivory, charcoal, vivid coral and clear layered glass. Remove the repeated pastel feature cards and duplicate map previews.
+2. Add floating company identities, spring role reveals, pointer-responsive map depth, animated selection indicators and purposeful scroll entrances. Provide a visible pause control, offscreen/document-hidden suspension and reduced-motion/transparency alternatives.
+3. Replace feature descriptions with an interactive three-step role journey. Let visitors preview discovery, prioritisation and the tracker without altering their real saved work. Link clearly to actual map roles and the existing tracker.
+4. Explain London-first availability and the future mobile companion in a more concise, visual page. Preserve all existing application and login behaviour.
+5. Inspect desktop and phone screenshots, verify interactive previews, keyboard access, contrast, motion preferences, links and regressions. Publish the completed revision and verify the live build.
+
+Implementation and local verification are complete. The new landing passes the 16-state journey suite alongside all 17 existing map states, 50 unit tests and production build checks. Additional 360/768/1280/1920px checks confirm readable solid materials, disabled motion and accessible, unobstructed role actions. Publishing and live verification follow.
