@@ -2,7 +2,7 @@
 
 ## Current review build
 
-- Current revision: NomadTable-inspired colour and motion, role priorities and a mobile companion/web handoff. Local verification is complete; the revision is being published for UI review.
+- Current revision: NomadTable-inspired colour and motion, role priorities and a mobile companion/web handoff, published from implementation commit `c73fee1`. Local and production verification are complete.
 - Review URL: https://ezjobs-woad.vercel.app
 - The prior glass revision was published as `8ee2b5f` and reviewed positively. The user then requested no arrows, tick/checkmark symbols or em dashes, plus further UI and UX improvements.
 - Backend development has not started. This phase remains frontend work and prototype review.
@@ -90,3 +90,6 @@ Current phase: UI prototype delivered for review. The full product goal remains 
 - The first local browser pass completed all 15 flow groups, including import confirmation and phone/web handoff, with zero runtime errors and zero automated accessibility violations in 17 audited states. Final visual adjustments and regression checks follow.
 - Final local browser pass also completed all 15 flow groups and 17 accessibility states without errors or violations. Added checks for keyboard focus after priority-filter changes, visible priority controls on phones and disabled motion under system preferences.
 - All 46 logic/rule tests pass. Production build and TypeScript's unused-local check pass. Safari visual review confirms the warm glass/navigation treatment; retained desktop and phone screenshots include priorities and handoff states.
+- Published implementation commit `c73fee1` to `main`. Vercel production deployment `dpl_8vXj8mJ1zhm38Vgsy85Cwf1AaELz` is Ready and GitHub reports success. The public alias serves HTTP 200 and exactly matches the built HTML/assets.
+- Re-ran all 15 browser check groups on https://ezjobs-woad.vercel.app, including copy/fallback, explicit shortlist import, priority persistence/focus, phone handoff and motion/transparency preferences. All pass, with zero browser errors and zero automated accessibility violations in 17 audited states. Confirmed the published visual treatment in Safari and refreshed review screenshots from production.
+- Current phase: enriched frontend delivered for UI review. Native iOS/Android apps, live sync and backend/application-management development remain in the subsequent phase.
