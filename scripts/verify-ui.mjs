@@ -11,6 +11,30 @@ const errors = [],
   checks = [];
 try {
   const page = await browser.newPage();
+  const accessibility = [];
+  const auditAccessibility = async (state) => {
+    await page.evaluate(async () => {
+      await Promise.all(
+        document
+          .getAnimations()
+          .map((animation) => animation.finished.catch(() => {})),
+      );
+    });
+    await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+    const violations = await page.evaluate(async () => {
+      const report = await axe.run(document, {
+        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] },
+      });
+      return report.violations.map((violation) => ({
+        id: violation.id,
+        nodes: violation.nodes.map((node) => ({
+          target: node.target,
+          summary: node.failureSummary,
+        })),
+      }));
+    });
+    accessibility.push({ state, violations });
+  };
   page.on("pageerror", (e) => errors.push(e.message));
   await page.setViewport({ width: 1440, height: 1000 });
   await page.goto(url, { waitUntil: "networkidle2" });
@@ -89,6 +113,27 @@ try {
   await page.click(".clear-filters");
   await clickText(".filter-chip", "More filters");
   await page.waitForSelector('[role="dialog"]');
+  await auditAccessibility("advanced filters");
+  assert.equal(
+    await page.$eval(
+      '[role="combobox"][id="filter-role"]',
+      (element) =>
+        document.getElementById(
+          element.getAttribute("aria-labelledby").split(" ")[0],
+        ).textContent,
+    ),
+    "Role category",
+  );
+  assert.equal(
+    await page.$eval(
+      '[role="combobox"][id="filter-workplace"]',
+      (element) =>
+        document.getElementById(
+          element.getAttribute("aria-labelledby").split(" ")[0],
+        ).textContent,
+    ),
+    "Workplace",
+  );
   await page.screenshot({ path: `${out}/filters-1440.png` });
   await page.click('input[type="checkbox"]');
   await clickText('[role="dialog"] button', "Show opportunities");
@@ -99,6 +144,7 @@ try {
   await page.click('button[aria-label="Explore Monzo"]');
   await page.waitForSelector(".company-detail");
   await new Promise((resolve) => setTimeout(resolve, 300));
+  await auditAccessibility("company detail");
   await page.screenshot({ path: `${out}/company-detail-1440.png` });
   await page.click(".job-title");
   await page.waitForSelector('[role="dialog"]');
@@ -107,6 +153,7 @@ try {
       "fictional",
     ),
   );
+  await auditAccessibility("job preview");
   await page.screenshot({ path: `${out}/job-preview-1440.png` });
   await page.click('button[aria-label="Close job preview"]');
   await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
@@ -152,22 +199,18 @@ try {
   await page.click(".search-area.visible");
   await page.click('button[aria-label="Reset to city"]');
   checks.push("Zoom, keyboard pan, layers, search this area and reset");
-  await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
-  const violations = await page.evaluate(async () => {
-    const r = await axe.run(document, {
-      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] },
-    });
-    return r.violations.map((v) => ({
-      id: v.id,
-      nodes: v.nodes.map((n) => ({
-        target: n.target,
-        summary: n.failureSummary,
-      })),
-    }));
-  });
+  await auditAccessibility("discovery");
+  await page.click('button[aria-label="About this prototype"]');
+  await page.waitForSelector('[role="dialog"]');
+  await auditAccessibility("about");
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
   await fs.writeFile(
     `${out}/accessibility.json`,
-    JSON.stringify(violations, null, 2),
+    JSON.stringify(accessibility, null, 2),
+  );
+  const violations = accessibility.flatMap(({ state, violations }) =>
+    violations.map((violation) => ({ state, ...violation })),
   );
   for (const width of [1024, 1280, 1440]) {
     await page.setViewport({ width, height: 900 });
@@ -208,13 +251,14 @@ try {
   assert.deepEqual(
     violations,
     [],
-    "No automated WCAG A/AA violations on the discovery screen",
+    "No automated WCAG A/AA violations in discovery, company detail or dialogs",
   );
   console.log(
     JSON.stringify(
       {
         url,
         checks,
+        accessibilityStates: accessibility.map((result) => result.state),
         accessibilityViolations: violations.length,
         browserErrors: errors,
       },

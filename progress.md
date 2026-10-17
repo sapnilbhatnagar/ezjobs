@@ -34,3 +34,11 @@ Current phase: UI prototype implementation. Backend work awaits prototype approv
 - Confirmed NextMove's origin is `sapnilbhatnagar/next-move` and its working tree remains clean.
 
 Current phase: UI prototype delivered for review. The full product goal remains active. Backend ingestion, verified office data, accounts and server persistence have not been implemented; the next phase requires the user's go-ahead after reviewing the prototype.
+
+## Follow-up frontend review
+
+- Revalidated the clean GitHub worktree and successful public deployment. The preceding goal turn delivered and verified the prototype; it made concrete progress.
+- Extended accessibility checks to advanced filters, company details, job previews and the about dialog. Found and fixed missing accessible names on the role and workplace dropdowns, and improved company cover text contrast.
+- The production build and complete local browser flow pass after these fixes. All five audited interface states report zero automated WCAG A/AA violations, with no browser runtime errors.
+- Added these checks to the persistent browser verification script and refreshed the company-detail review screenshot.
+- The requested UI approval is still outstanding. The continuation request has not been treated as approval to begin backend development.

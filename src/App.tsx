@@ -635,7 +635,11 @@ export default function App() {
                     className="detail-cover"
                     style={{ background: activeCompany.color }}
                   >
-                    <span className="detail-cover-word">
+                    <span
+                      className="detail-cover-word"
+                      aria-hidden="true"
+                      style={{ color: activeCompany.ink || "#243329" }}
+                    >
                       {activeCompany.name}
                     </span>
                     <IconButton
@@ -816,8 +820,10 @@ export default function App() {
           </p>
           <div className="filter-form">
             <label>
-              Role category
+              <span id="filter-role-label">Role category</span>
               <Select
+                labelId="filter-role-label"
+                id="filter-role"
                 size="small"
                 value={draft.team}
                 onChange={(e) =>
@@ -840,8 +846,10 @@ export default function App() {
               </Select>
             </label>
             <label>
-              Workplace
+              <span id="filter-workplace-label">Workplace</span>
               <Select
+                labelId="filter-workplace-label"
+                id="filter-workplace"
                 size="small"
                 value={draft.workplace}
                 onChange={(e) =>
