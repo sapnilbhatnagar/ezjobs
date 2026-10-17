@@ -1,0 +1,10 @@
+# Sources and third-party assets
+
+- Geographic projection, clustering, basemap configuration and map rendering patterns are reused or adapted from the user's NextMove project. Revision and file provenance are in design.md.
+- Company SVG marks: [Simple Icons](https://github.com/simple-icons/simple-icons/tree/4d29a35c954699b389a834aacc97dd6e7e74143c/icons), revision `4d29a35c954699b389a834aacc97dd6e7e74143c`, [CC0-1.0](https://github.com/simple-icons/simple-icons/blob/4d29a35c954699b389a834aacc97dd6e7e74143c/LICENSE.md). Marks identify the example companies; their trademarks remain their owners'. They are used descriptively and imply no affiliation.
+- Maps: Esri ArcGIS raster basemaps. Attribution is visible on the map and changes with the selected ground. Map data includes Esri, HERE, Garmin, OpenStreetMap and the imagery providers identified by each ground. Production traffic terms and provider selection are a backend-phase decision.
+- Fonts: DM Sans and Libre Caslon Display, loaded through Google Fonts under their SIL Open Font Licenses. System font fallbacks are included.
+- Interface icons: lucide-react, ISC license.
+- Component library: Material UI, MIT license. Dependency license texts remain in their respective packages.
+
+The NextDoor.Company reference supplied product-pattern research only. Its source, imagery and hiring database are not distributed here.

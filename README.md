@@ -1,2 +1,35 @@
-# ezjobs
-ezjobs is a job search platform where users can find jobs plotted on a map
+# EzJobs
+
+A map-first job discovery prototype, built from NextMove's geographic foundations and inspired by NextDoor.Company.
+
+Explore 36 illustrative companies in five cities, search roles and neighbourhoods, filter opportunities, open company and job details, and keep a browser-local shortlist. Uses React, TypeScript, Material UI and Vite. The map is interactive and uses real geographic tiles.
+
+**UI prototype:** company names are real; roles, salary ranges, hiring counts and office positions are sample data. Live hiring, accounts and backend storage await UI approval.
+
+## Run
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL shown by Vite. No environment variables or backend credentials are required.
+
+```sh
+npm run build
+npm test
+npm run test:ui
+```
+
+The browser check expects the dev server at `http://localhost:5173`. Set `PREVIEW_URL` to check a deployed URL. Screenshots and accessibility results go to ignored `test-results/`; `SCREENSHOT_DIR` can change the output directory.
+
+## Documentation
+
+- [Plan](plan.md): implementation sequence and review gate.
+- [Design](design.md): design rationale, interactions, sources and reuse.
+- [Progress](progress.md): current status, verification and outstanding work.
+- [Third-party sources](docs/THIRD_PARTY.md): maps, marks, fonts and libraries.
+
+Vercel is configured through `vercel.json` to build the frontend and serve `dist/`. No migrations or production data operations run on deployment.
+
+![EzJobs desktop prototype](docs/screenshots/explore-desktop.png)

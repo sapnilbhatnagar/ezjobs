@@ -1,0 +1,196 @@
+{
+  "capturedAt": "2026-10-17",
+  "url": "https://www.nextdoor.company/",
+  "evidenceId": "ev_647e7bae98c3cba68b2a5654c907fde621241b3a2219428e28c0e3a1684ec71f",
+  "method": "REA passive Chromium CDP observation; public page only",
+  "limitations": [
+    "Artifact identity is unavailable for this observation.",
+    "Observation starts when REA attaches; prior network and console activity is unavailable.",
+    "Raw network headers, bodies, cookies, storage values, console objects, and WebSocket payloads are never retained; explicitly requested primitive console text is retained verbatim, while payload captures retain value-free shapes.",
+    "Source maps are reported only as declarative URLs and are not fetched.",
+    "URL-less scripts and console events without an allowed source URL are excluded because their origin cannot be proven.",
+    "Browser host platform and architecture were not observed."
+  ],
+  "observedInterface": [
+    {
+      "role": "button",
+      "name": " Add company"
+    },
+    {
+      "role": "button",
+      "name": " Job alerts"
+    },
+    {
+      "role": "button",
+      "name": "Login "
+    },
+    {
+      "role": "heading",
+      "name": "Finding your next startup  job should be as easy as using a  map"
+    },
+    {
+      "role": "heading",
+      "name": "A new way to discover cool jobs around you."
+    },
+    {
+      "role": "heading",
+      "name": "X marks the opportunity. Quite literally."
+    },
+    {
+      "role": "heading",
+      "name": "Filter signal from noise. Even further."
+    },
+    {
+      "role": "heading",
+      "name": "Know before you knock. Most people don't."
+    },
+    {
+      "role": "heading",
+      "name": "Job tracker that's reliable. Like a good wingman."
+    },
+    {
+      "role": "heading",
+      "name": "\"Something I've never thought I'd enjoy this much while job hunting\""
+    },
+    {
+      "role": "button",
+      "name": " Saved jobs 0"
+    },
+    {
+      "role": "button",
+      "name": " Applied jobs 0"
+    },
+    {
+      "role": "button",
+      "name": "User avatar LIFETIME"
+    },
+    {
+      "role": "button",
+      "name": "Discover"
+    },
+    {
+      "role": "button",
+      "name": "Track"
+    },
+    {
+      "role": "button",
+      "name": "Resume"
+    },
+    {
+      "role": "heading",
+      "name": "PERSONALIZED FILTERS"
+    },
+    {
+      "role": "heading",
+      "name": "HIRING STATUS"
+    },
+    {
+      "role": "heading",
+      "name": "WORK MODE"
+    },
+    {
+      "role": "heading",
+      "name": "COUNTRY"
+    },
+    {
+      "role": "button",
+      "name": "Show 15 more"
+    },
+    {
+      "role": "heading",
+      "name": "CITY"
+    },
+    {
+      "role": "button",
+      "name": "Show 25 more"
+    },
+    {
+      "role": "heading",
+      "name": "DEPARTMENTS"
+    },
+    {
+      "role": "button",
+      "name": "Show 15 more"
+    },
+    {
+      "role": "heading",
+      "name": "FUNDING STAGE"
+    },
+    {
+      "role": "button",
+      "name": "Show 9 more"
+    },
+    {
+      "role": "heading",
+      "name": "INVESTORS"
+    },
+    {
+      "role": "button",
+      "name": "Show 145 more"
+    },
+    {
+      "role": "button",
+      "name": " Filters"
+    },
+    {
+      "role": "textbox",
+      "name": "Search filters, jobs, startups, or locations..."
+    },
+    {
+      "role": "button",
+      "name": "See all "
+    },
+    {
+      "role": "button",
+      "name": "See all "
+    },
+    {
+      "role": "button",
+      "name": "See all "
+    },
+    {
+      "role": "button",
+      "name": "See all "
+    },
+    {
+      "role": "button",
+      "name": " Filters"
+    },
+    {
+      "role": "textbox",
+      "name": "Search filters..."
+    },
+    {
+      "role": "button",
+      "name": " View job"
+    },
+    {
+      "role": "button",
+      "name": " Saved"
+    },
+    {
+      "role": "button",
+      "name": " Mark Applied"
+    },
+    {
+      "role": "button",
+      "name": " View job"
+    },
+    {
+      "role": "button",
+      "name": " Saved"
+    },
+    {
+      "role": "button",
+      "name": " Mark Applied"
+    },
+    {
+      "role": "button",
+      "name": " View job"
+    },
+    {
+      "role": "button",
+      "name": " Saved"
+    }
+  ]
+}

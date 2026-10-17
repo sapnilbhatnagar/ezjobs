@@ -1,0 +1,232 @@
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import { createRequire } from "node:module";
+import puppeteer from "puppeteer";
+const require = createRequire(import.meta.url);
+const url = process.env.PREVIEW_URL || "http://localhost:5173";
+const out = process.env.SCREENSHOT_DIR || "test-results";
+await fs.mkdir(out, { recursive: true });
+const browser = await puppeteer.launch({ headless: true });
+const errors = [],
+  checks = [];
+try {
+  const page = await browser.newPage();
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.setViewport({ width: 1440, height: 1000 });
+  await page.goto(url, { waitUntil: "networkidle2" });
+  await page.evaluate(() => localStorage.clear());
+  await page.reload({ waitUntil: "networkidle2" });
+  await page.waitForSelector(".company-card");
+  assert.equal(await page.$$eval(".company-card", (cards) => cards.length), 12);
+  await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll(".map-tile")].every(
+        (i) => i.complete && i.naturalWidth > 0,
+      ),
+    { timeout: 20000 },
+  );
+  checks.push("London sample catalogue and real map tiles load");
+  const clickText = async (selector, text) => {
+    const found = await page.$$(selector);
+    for (const el of found)
+      if ((await el.evaluate((e) => e.textContent)).trim().includes(text)) {
+        await el.click();
+        if (selector.includes("menuitem"))
+          await page.waitForFunction(
+            () => !document.querySelector('[role="menu"]'),
+          );
+        return;
+      }
+    throw new Error(`Missing ${selector}: ${text}`);
+  };
+  await page.keyboard.press("/");
+  assert.equal(
+    await page.$eval(
+      'input[aria-label="Search roles, companies or keywords"]',
+      (e) => document.activeElement === e,
+    ),
+    true,
+  );
+  await page.type(
+    'input[aria-label="Search roles, companies or keywords"]',
+    "monzo frontend",
+  );
+  await page.waitForFunction(
+    () => document.querySelectorAll(".company-card").length === 1,
+  );
+  assert.equal(
+    await page.$eval(".company-card h2", (e) => e.textContent),
+    "Monzo",
+  );
+  await page.click('button[aria-label="Clear search"]');
+  await page.waitForFunction(
+    () => document.querySelectorAll(".company-card").length === 12,
+  );
+  checks.push("Keyboard shortcut and combined company / role search");
+  await page.click(".company-card .MuiIconButton-root");
+  await page.waitForFunction(
+    () => JSON.parse(localStorage.getItem("ezjobs.saved") || "[]").length === 1,
+  );
+  await page.reload({ waitUntil: "networkidle2" });
+  await page.click('button[aria-label="Saved jobs"]');
+  await page.waitForFunction(
+    () => document.querySelectorAll(".company-card").length === 1,
+  );
+  await page.click('button[aria-label="Explore map"]');
+  await page.waitForFunction(
+    () => document.querySelectorAll(".company-card").length === 12,
+  );
+  checks.push("Saved jobs survive reload and show only the saved role");
+  await clickText(".filter-chip", "All roles");
+  await clickText('[role="menuitem"]', "Engineering");
+  assert.equal(
+    await page.$$eval(
+      ".featured-role>button:not(.MuiIconButton-root)",
+      (buttons) => buttons.every((b) => /Engineer/.test(b.textContent)),
+    ),
+    true,
+  );
+  await page.click(".clear-filters");
+  await clickText(".filter-chip", "More filters");
+  await page.waitForSelector('[role="dialog"]');
+  await page.screenshot({ path: `${out}/filters-1440.png` });
+  await page.click('input[type="checkbox"]');
+  await clickText('[role="dialog"] button', "Show opportunities");
+  await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+  assert.ok(await page.$(".filter-number"));
+  await page.click(".clear-filters");
+  checks.push("Quick filters and advanced filter apply / clear");
+  await page.click('button[aria-label="Explore Monzo"]');
+  await page.waitForSelector(".company-detail");
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  await page.screenshot({ path: `${out}/company-detail-1440.png` });
+  await page.click(".job-title");
+  await page.waitForSelector('[role="dialog"]');
+  assert.ok(
+    (await page.$eval('[role="dialog"]', (el) => el.textContent)).includes(
+      "fictional",
+    ),
+  );
+  await page.screenshot({ path: `${out}/job-preview-1440.png` });
+  await page.click('button[aria-label="Close job preview"]');
+  await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+  await page.click('button[aria-label="Close company details"]');
+  checks.push("Company details, job preview and fictional-data disclosure");
+  for (const city of [
+    "San Francisco",
+    "New York",
+    "Berlin",
+    "Bengaluru",
+    "London",
+  ]) {
+    await page.click(".location-select");
+    await clickText('[role="menuitem"]', city);
+    await page.waitForFunction(
+      (name) =>
+        document
+          .querySelector(".map-location-badge strong")
+          .textContent.includes(name),
+      {},
+      city,
+    );
+    const count = await page.$$eval(".company-card", (cards) => cards.length);
+    assert.equal(count, city === "London" ? 12 : 6);
+  }
+  checks.push("All five city catalogues and map locations switch correctly");
+  const before = await page.$eval(".company-pin", (el) => el.style.left);
+  await page.click('button[aria-label="Zoom in"]');
+  await page.waitForFunction(
+    (old) => document.querySelector(".company-pin").style.left !== old,
+    {},
+    before,
+  );
+  await page.click('button[aria-label="Reset to city"]');
+  await page.click('button[aria-label="Map layers"]');
+  await clickText('[role="menuitem"]', "Satellite");
+  assert.ok(await page.$(".tile-layer.satellite"));
+  await page.click('button[aria-label="Map layers"]');
+  await clickText('[role="menuitem"]', "Light map");
+  await page.focus(".map-canvas");
+  await page.keyboard.press("ArrowRight");
+  await page.waitForSelector(".search-area.visible");
+  await page.click(".search-area.visible");
+  await page.click('button[aria-label="Reset to city"]');
+  checks.push("Zoom, keyboard pan, layers, search this area and reset");
+  await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+  const violations = await page.evaluate(async () => {
+    const r = await axe.run(document, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] },
+    });
+    return r.violations.map((v) => ({
+      id: v.id,
+      nodes: v.nodes.map((n) => ({
+        target: n.target,
+        summary: n.failureSummary,
+      })),
+    }));
+  });
+  await fs.writeFile(
+    `${out}/accessibility.json`,
+    JSON.stringify(violations, null, 2),
+  );
+  for (const width of [1024, 1280, 1440]) {
+    await page.setViewport({ width, height: 900 });
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > innerWidth,
+      ),
+      false,
+      `No page overflow at ${width}px`,
+    );
+    await page.screenshot({ path: `${out}/explore-${width}.png` });
+  }
+  checks.push("Desktop layouts fit 1024, 1280 and 1440 widths");
+  await page.setViewport({ width: 390, height: 844 });
+  await page.reload({ waitUntil: "networkidle2" });
+  await page.screenshot({ path: `${out}/explore-mobile.png` });
+  await page.click('button[aria-label="Explore Monzo"]');
+  await page.waitForSelector(".show-mobile-map .company-detail");
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  await page.screenshot({ path: `${out}/company-detail-mobile.png` });
+  assert.equal(
+    await page.$eval(".app-header", (e) => e.getBoundingClientRect().top),
+    0,
+  );
+  await page.click('button[aria-label="Close company details"]');
+  await page.screenshot({ path: `${out}/map-mobile.png` });
+  await page.click(".mobile-view-toggle");
+  assert.equal(
+    await page.$eval(
+      ".results-panel",
+      (e) => getComputedStyle(e).display !== "none",
+    ),
+    true,
+  );
+  checks.push("Phone list / map toggle and company selection");
+  assert.deepEqual(errors, [], "No browser runtime errors");
+  assert.deepEqual(
+    violations,
+    [],
+    "No automated WCAG A/AA violations on the discovery screen",
+  );
+  console.log(
+    JSON.stringify(
+      {
+        url,
+        checks,
+        accessibilityViolations: violations.length,
+        browserErrors: errors,
+      },
+      null,
+      2,
+    ),
+  );
+} catch (error) {
+  console.error({ checksCompleted: checks });
+  const page = (await browser.pages()).at(-1);
+  if (page) await page.screenshot({ path: `${out}/failure.png` });
+  throw error;
+} finally {
+  await browser.close();
+}
