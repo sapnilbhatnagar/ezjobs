@@ -52,3 +52,28 @@ All five steps are complete. The revised frontend is deployed and verified in pr
 Use the product's coral map-pin mark for the browser icon. Version the SVG URL to refresh cached icons, add PNG/ICO compatibility and an Apple touch icon, then build and verify the published assets.
 
 Implemented with distinct coral icon filenames plus root ICO compatibility. Build and export checks pass; published assets are checked against their source bytes.
+
+## Full journey prototype: London launch
+
+1. Review NomadTable and NextDoor landing-page structure, and read NextMove's approval, tracker and application workspace implementation without changing its repository or accessing credentials.
+2. Build a public landing page at `/`, a login design at `/login`, discovery at `/map` and a prioritised tracker at `/tracker`. Use the coral, warm glass, system typography and explicit symbol rules throughout. Keep existing map links and shortlist imports working.
+3. Share shortlist, priorities and application state across routes. A Top pick / Prioritise for application action creates one tracker record per role. Changing a rank never deletes an application. Importing priorities follows the same rule.
+4. Create a reusable JD view with job-level source URLs. Add a small public London posting snapshot with actual posting links and authored summaries. Keep fictional fixtures labelled; do not invent an application endpoint or silently mark outbound visits as applied.
+5. Adapt NextMove's list-first tracker and board/stage model into EzJobs. Include explicit stage changes, next steps, dates, notes, activity history, filters and empty-state recovery, persisted locally for this prototype. Add an optional, clearly labelled example tracker for UI review.
+6. Make London the launch geography. Present other cities as expansion previews. Preserve the phone companion's discovery/prioritisation focus and provide a clear route to the web tracker.
+7. Document a production architecture for a million-user goal: separate public catalogue from private per-user workflow, indexed geography, bounded queries and clustering, async ingestion, stable ATS identity and deduplication, tenant isolation, authentication, observability and staged load tests. Do not claim the static prototype has been load tested or implements these services.
+8. Verify the complete landing/login/map/JD/prioritise/tracker/application journey, persistence, source links, keyboard access, symbol rules, accessibility and desktop/phone layouts. Push all code and docs, verify Vercel and retain review screenshots.
+
+Backend production work and native binaries remain outside this prototype phase. Browser-local state is a review implementation, not the production storage plan.
+
+## Brighter editorial and motion rework after user feedback
+
+The user found the first full-journey design too plain and too heavily influenced by NomadTable. Rework before publication:
+
+1. Use a white/ink/blue Apple and Google-inspired foundation, with coral brand identity and distinct lime, violet and amber accents. Keep real glass materials and legible contrast.
+2. Bring the product into the first viewport with a split editorial hero and an interactive animated opportunity scene: drifting company identities, changing role popouts, spatial map geometry and a visible pause control. Support reduced motion and offscreen pausing.
+3. Make role/company motion carry discovery meaning. Provide real role deep links and manual category selection. Add scroll reveals, tactile controls and stage movement feedback without interfering with tasks.
+4. Enrich login with the same scene and stronger form materials; improve interior colour separation, readable typography, map/tracker navigation and phone shortlist space.
+5. Verify motion/pause/reduced-motion behaviour, navigation, complete application flow, contrast, responsive layouts and the existing map regression suite. Publish only after these pass.
+
+The full-journey and brighter editorial/motion frontend implementation is complete locally. Build, 50 unit tests and both browser suites pass across 31 audited UI states. The release still requires live deployment verification. Backend, authentication, account sync and native binaries remain subsequent phases behind UI approval.

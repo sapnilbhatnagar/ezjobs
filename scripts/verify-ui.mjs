@@ -3,7 +3,8 @@ import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import puppeteer from "puppeteer";
 const require = createRequire(import.meta.url),
-  url = process.env.PREVIEW_URL || "http://localhost:5173",
+  url = new URL("/map", process.env.PREVIEW_URL || "http://localhost:5173")
+    .href,
   out = process.env.SCREENSHOT_DIR || "test-results";
 await fs.mkdir(out, { recursive: true });
 const browser = await puppeteer.launch({ headless: true });
@@ -45,6 +46,10 @@ try {
         await Promise.all(
           document
             .getAnimations()
+            .filter(
+              (animation) =>
+                animation.effect?.getTiming().iterations !== Infinity,
+            )
             .map((animation) => animation.finished.catch(() => {})),
         ),
     );
@@ -155,11 +160,11 @@ try {
   );
   await page.type(
     'input[aria-label="Search roles, companies or keywords"]',
-    "monzo frontend",
+    "monzo backend",
   );
   await waitCount(".company-card", 1);
   await page.waitForFunction(
-    () => new URLSearchParams(location.search).get("q") === "monzo frontend",
+    () => new URLSearchParams(location.search).get("q") === "monzo backend",
   );
   await page.reload({ waitUntil: "networkidle2" });
   await waitCount(".company-card", 1);
@@ -313,16 +318,9 @@ try {
     "Priority persistence, priority filters, map badges and explicit snapshot handoff/import",
   );
 
-  await page.click(".location-select");
-  await clickText('[role="menuitem"]', "San Francisco");
-  await waitCount(".job-result", 0);
-  await clickText(".empty-state button", "View saved in London");
-  await waitCount(".job-result", 1);
   await page.click('button[aria-label="Explore map"]');
   await waitCount(".company-card", 12);
-  checks.push(
-    "Save undo, durable individual shortlist and recovery across cities",
-  );
+  checks.push("Save undo and durable individual shortlist");
   await clickText(".filter-chip", "All roles");
   await clickText('[role="menuitem"]', "Engineering");
   assert.equal(
@@ -371,7 +369,7 @@ try {
   await audit("inspector role preview");
   assert.match(
     await page.$eval('[role="dialog"]', (node) => node.textContent),
-    /fictional/,
+    /Source snapshot/,
   );
   await page.screenshot({ path: `${out}/job-preview-1440.png` });
   await page.keyboard.press("Escape");
@@ -379,30 +377,26 @@ try {
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector(".company-detail"));
   checks.push("Inspector focus, role disclosure and Escape dismissal");
-  for (const city of [
-    "San Francisco",
-    "New York",
-    "Berlin",
-    "Bengaluru",
-    "London",
-  ]) {
-    await page.click(".location-select");
-    await clickText('[role="menuitem"]', city);
-    await page.waitForFunction(
-      (city) =>
-        document
-          .querySelector(".map-location-badge strong")
-          .textContent.includes(city),
-      {},
-      city,
-    );
-    assert.equal(await count(".company-card"), city === "London" ? 12 : 6);
-  }
-  checks.push("All five city catalogues remain navigable");
-  const before = await page.$eval(".company-pin", (node) => node.style.left);
+  await page.click(".location-select");
+  assert.equal(
+    await page.$$eval(
+      '[role="menuitem"][aria-disabled="true"]',
+      (nodes) => nodes.length,
+    ),
+    4,
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector('[role="menu"]'));
+  checks.push("London launches first; later cities are visibly unavailable");
+  const before = await page.$$eval(".company-pin", (nodes) =>
+    nodes.map((node) => node.style.left).join(","),
+  );
   await page.click('button[aria-label="Zoom in"]');
   await page.waitForFunction(
-    (before) => document.querySelector(".company-pin").style.left !== before,
+    (before) =>
+      [...document.querySelectorAll(".company-pin")]
+        .map((node) => node.style.left)
+        .join(",") !== before,
     {},
     before,
   );
@@ -435,6 +429,24 @@ try {
         () => document.documentElement.scrollWidth > innerWidth,
       ),
       false,
+    );
+
+    assert.equal(
+      await page.evaluate(() => {
+        const nav = document
+          .querySelector(".map-workspace-nav")
+          .getBoundingClientRect();
+        const filters = document
+          .querySelector(".filter-options")
+          .getBoundingClientRect();
+        return (
+          nav.right <= filters.left ||
+          nav.bottom <= filters.top ||
+          filters.bottom <= nav.top
+        );
+      }),
+      true,
+      "Product navigation never overlaps map filters",
     );
     await page.screenshot({ path: `${out}/explore-${width}.png` });
   }
@@ -470,14 +482,7 @@ try {
   await page.waitForSelector('[role="dialog"]');
   assert.equal(
     await page.$eval(
-      ".desktop-job-reading",
-      (node) => getComputedStyle(node).display,
-    ),
-    "none",
-  );
-  assert.equal(
-    await page.$eval(
-      ".web-research-action",
+      ".employer-apply-action",
       (node) => getComputedStyle(node).display,
     ),
     "none",

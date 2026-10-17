@@ -2,13 +2,19 @@
 
 [Open the live prototype](https://ezjobs-woad.vercel.app)
 
-A full-screen job discovery map with floating glass controls, built from NextMove's geographic foundations and inspired by Apple's materials, Material UI and NextDoor.Company.
+London-first job discovery and application planning with white glass surfaces, blue actions, coral branding, bright lime/violet accents and interactive spatial motion. Built with React, TypeScript, Material UI and Vite, using NextMove’s geographic foundations and interaction patterns from NomadTable and NextDoor.Company.
 
-Explore 36 illustrative companies in five cities, switch between companies and individual roles, filter opportunities, open company and job details, and keep a browser-local shortlist. Search context survives refreshes, active filters can be removed individually, and save/remove actions offer Undo. Uses React, TypeScript, Material UI and Vite. The map is interactive and uses real geographic tiles.
+| Route | What to review |
+| --- | --- |
+| `/` | Public landing page, drifting company marks, rotating role popouts, interactive product previews and London launch story |
+| `/login` | Account design with guest access; no authentication or email delivery |
+| `/map` | Company/job discovery, filters, saved roles, priorities and job descriptions |
+| `/tracker` | Prioritised applications in list or board view, stages, next steps, notes, follow-up dates and CSV export |
+| `/tracker?example=1` | Optional example applications, added without overwriting existing application plans |
 
-Warm coral accents and restrained popout motion take inspiration from NomadTable. The phone companion previews search, filtering and role prioritisation, with Map, Jobs and Shortlist navigation. Top pick, Interested and Later priorities persist locally; an importable shortlist snapshot link supports continuing on another device. Native iOS/Android apps and account sync are later phases. See the [reference review](docs/nomadtable-review.md) and [platform contract](design.md#web-and-mobile-companion-contract).
+Choose **Top pick** or **Prioritise for application** on a role to create one tracker entry. Open its employer posting to apply, then explicitly mark it applied. Opening a posting never changes application stage. Saved roles, priorities and application plans persist in this browser. A shortlist snapshot supports explicit import on another device; account sync and native iOS/Android apps remain later phases.
 
-**UI prototype:** company names are real; roles, salary ranges, hiring counts and office positions are sample data. Live hiring, accounts and backend storage await UI approval.
+**Frontend prototype:** London has 54 roles across 12 company examples. Six Monzo/Deliveroo roles are dated source snapshots with actual job-level posting links and authored JD summaries. Other roles, salaries and office positions are illustrative. Other cities remain unavailable in the launch picker. Authentication, live ingestion and server persistence await UI approval. The [production direction](docs/journey-and-scale.md) explains the separate catalogue/private-workflow architecture and capacity validation needed for the million-user goal.
 
 ## Run
 
@@ -36,4 +42,4 @@ The browser check expects the dev server at `http://localhost:5173`. Set `PREVIE
 
 Vercel is configured through `vercel.json` to build the frontend and serve `dist/`. No migrations or production data operations run on deployment.
 
-![EzJobs desktop prototype](docs/screenshots/explore-desktop.png)
+![EzJobs landing page](docs/screenshots/landing-desktop.png)

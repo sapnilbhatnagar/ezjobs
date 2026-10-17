@@ -2,7 +2,7 @@
 
 ## Current review build
 
-- Current revision: NomadTable-inspired colour and motion, role priorities and a mobile companion/web handoff, published from implementation commit `c73fee1`. Local and production verification are complete.
+- Current revision: full-journey London prototype with landing, account design, map discovery, reusable JD and prioritised application tracker. Verification and publication details are recorded in the latest entry below.
 - Review URL: https://ezjobs-woad.vercel.app
 - The prior glass revision was published as `8ee2b5f` and reviewed positively. The user then requested no arrows, tick/checkmark symbols or em dashes, plus further UI and UX improvements.
 - Backend development has not started. This phase remains frontend work and prototype review.
@@ -99,3 +99,32 @@ Current phase: UI prototype delivered for review. The full product goal remains 
 - Matched browser and Apple touch icons to the product's coral map-pin/house mark. Added a 32px PNG, a multi-size ICO and a 180px Apple touch export from the source SVG.
 - Added fresh coral SVG/ICO filenames and versioned touch-icon URLs so browsers request the new assets instead of retaining the prior icon. The product mark uses the same fresh SVG URL.
 - Visually checked the exports and confirmed PNG/ICO dimensions. The build passes. Initial published SVG, PNG, ICO and Apple touch exports returned HTTP 200 with bytes identical to the local assets. Safari retained the old tab icon after refresh, so the final revision also uses distinct coral asset filenames.
+
+## Full journey expansion
+
+- Planned before implementation in plan.md, with a separate million-user architecture and rollout document.
+- Reviewed NextDoor’s public landing and NextMove’s approval/tracker/application workspace code read-only. Reused interaction invariants without copying private data, backend actions or credentials.
+- Added public landing, login design, `/map` and `/tracker` routes, shared browser-local workspace state, legacy map-link recovery and route splitting.
+- Added idempotent Top pick promotion, list/board tracker, explicit application stages, next steps, notes, validated follow-up dates, recent activity, filters, CSV export and optional example applications.
+- Added six dated London Monzo/Deliveroo public posting snapshots. Shared JD opens exact employer/ATS URLs; opening them never changes application state. Fixtures remain labelled and have no fabricated apply endpoint.
+- London is the launch geography. Other city options show Later and are disabled. Native apps, auth, sync and backend production capacity remain future work.
+- Verification: 50 unit tests pass; production build and unused-local checks pass. Full journey browser checks pass in 14 desktop/tablet/phone states with no runtime errors, forbidden symbols, page overflow or automated WCAG A/AA violations. Darkened secondary text after contrast checks.
+- Existing map/shortlist regression checks and live deployment verification are in progress.
+
+## Brighter motion and editorial rework
+
+- Incorporated the user’s feedback before publishing: replaced the uniformly blush direction with white/ink/blue materials, lime/violet/mint accents and coral branding.
+- Built an interactive first-viewport London scene with drifting company identities, rotating source-backed role popouts, real role deep links, category selection and a visible motion control. Pauses offscreen and respects reduced motion; hidden tabs do not advance rotation.
+- Added scroll entrances and tactile cards, enriched login with the same spatial scene, and differentiated tracker stage colours. Geographically accurate product pins do not drift.
+- Corrected tablet navigation/filter overlap, compacted the phone shortlist so the first role’s priority control remains visible, and kept the phone JD popout focused on prioritisation and web handoff.
+- All six original employer posting links returned HTTP 200 with matching job titles. NextMove’s working tree remains clean.
+- The map regression suite passes all 15 interaction groups and 17 audited states with zero automated WCAG A/AA violations or browser runtime errors. Motion/role-rotation and final journey checks are being revalidated after the visual polish.
+
+## Full journey local release checks
+
+- Final production build, 50 unit tests, TypeScript unused-local checks and whitespace checks pass.
+- Existing map regression suite: 15 interaction groups and 17 audited states pass, including geometry, search, filters, focus return, shortlist import, phone priority visibility, tablet navigation separation, reduced motion and transparency.
+- New journey suite: 14 audited states pass, including role rotation/pause/manual category/reduced motion, landing/login layouts, exact employer link, idempotent promotion, explicit submission, notes/date persistence, list/board stage changes, search recovery and example-data merge protection.
+- Combined automated WCAG A/AA violations: 0. Browser runtime errors: 0. Product symbol violations: 0. Tested page overflow: 0.
+- Visually inspected landing, login, map, shortlist, tracker and application workspace screenshots. Corrected a floating toast overlap so the login role action stays clickable.
+- Publishing this implementation; production verification will be recorded below.

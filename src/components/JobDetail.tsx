@@ -1,0 +1,247 @@
+import { useState } from "react";
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+} from "@mui/material";
+import {
+  Bookmark,
+  BriefcaseBusiness,
+  Globe,
+  MapPin,
+  Star,
+  X,
+} from "lucide-react";
+import { type Company, type Job, salaryLabel } from "../data/companies";
+import { useWorkspace } from "../lib/Workspace";
+import { AppLink } from "../lib/navigation";
+import { priorityFor, priorityOptions } from "../lib/shortlist";
+import BrandMark from "./BrandMark";
+import ApplicationPlan from "./ApplicationPlan";
+export default function JobDetail({
+  company,
+  job,
+  open,
+  onClose,
+  onTransfer,
+  workspace = false,
+}: {
+  company: Company;
+  job: Job;
+  open: boolean;
+  onClose: () => void;
+  onTransfer?: () => void;
+  workspace?: boolean;
+}) {
+  const { saved, setSaved, priorities, prioritise, applications } =
+    useWorkspace();
+  const record = applications.find((r) => r.jobId === job.id),
+    posting = job.posting;
+  const [added, setAdded] = useState(false);
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth={workspace ? "lg" : "md"}
+      className={`job-detail-dialog ${workspace ? "is-workspace" : ""}`}
+    >
+      <DialogTitle className="dialog-title">
+        {workspace ? "Your application workspace" : "Job description"}
+        <IconButton aria-label="Close job details" onClick={onClose}>
+          <X size={20} />
+        </IconButton>
+      </DialogTitle>
+      <DialogContent>
+        <div className="jd-workspace">
+          <article className="jd-reading">
+            <div className="job-preview-company">
+              <BrandMark company={company} />
+              <span>
+                {company.name}
+                <small>{posting?.location || `${company.area}, London`}</small>
+              </span>
+              <span className="sample-job-chip">
+                {posting ? "Source snapshot" : "Example role"}
+              </span>
+            </div>
+            <h2 className="preview-title">{job.title}</h2>
+            <div className="preview-meta">
+              <span>
+                <MapPin size={14} />
+                {company.area}
+              </span>
+              <span>
+                <BriefcaseBusiness size={14} />
+                {job.workplace}
+              </span>
+              <span>
+                {salaryLabel(job, company.city)}
+                {job.salary ? " / year" : ""}
+              </span>
+            </div>
+            <div className="preview-priorities">
+              <h3>Where does this role fit?</h3>
+              <p>Top picks are added to your application tracker.</p>
+              <div role="group" aria-label="Role priority">
+                {priorityOptions.map((option) => (
+                  <button
+                    key={option.value}
+                    aria-pressed={
+                      saved.includes(job.id) &&
+                      priorityFor(job.id, priorities) === option.value
+                    }
+                    onClick={() => {
+                      prioritise(job, option.value);
+                      if (option.value === "top") setAdded(true);
+                    }}
+                  >
+                    {option.value === "top" && <Star size={14} />}{" "}
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="jd-description">
+              <h3>About the opportunity</h3>
+              <p>
+                {posting?.summary ||
+                  `This example ${job.team.toLowerCase()} role at ${company.name} is included to review the EzJobs application journey. ${company.description}`}
+              </p>
+              <h3>What you would work on</h3>
+              <ul className="jd-bullets">
+                {(
+                  posting?.responsibilities || [
+                    "Plan and deliver projects with your team.",
+                    "Collaborate across disciplines and explain your decisions.",
+                    "Take ownership of quality and customer outcomes.",
+                  ]
+                ).map((text) => (
+                  <li key={text}>{text}</li>
+                ))}
+              </ul>
+              <h3>What the team is looking for</h3>
+              <ul className="jd-bullets">
+                {(
+                  posting?.requirements || [
+                    "Experience relevant to the role and its level.",
+                    "Thoughtful communication and a collaborative approach.",
+                    "These are example requirements for prototype review.",
+                  ]
+                ).map((text) => (
+                  <li key={text}>{text}</li>
+                ))}
+              </ul>
+              <div className="jd-source">
+                <Globe size={17} />
+                <div>
+                  <strong>
+                    {posting
+                      ? "Employer posting on Greenhouse"
+                      : "Illustrative job description"}
+                  </strong>
+                  <p>
+                    {posting
+                      ? `EzJobs summary of the source posting, checked ${posting.checkedAt.split("-").reverse().join("/")}. Read the employer page for the full JD, current availability and application form.`
+                      : "This role has no live application endpoint. The company website is available for independent research."}
+                  </p>
+                  {posting ? (
+                    <a
+                      href={posting.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Read full employer posting
+                    </a>
+                  ) : (
+                    <a
+                      href={company.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Research this company
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+            {onTransfer && (
+              <p className="phone-role-note">
+                Keep your top picks here. Continue on the web for the full job
+                description and your application workspace.
+              </p>
+            )}
+            {added && (
+              <p role="status" className="jd-added">
+                Added to your tracker. Your next step is ready when you are.
+              </p>
+            )}
+          </article>
+          {workspace && record && (
+            <ApplicationPlan key={record.jobId} record={record} />
+          )}
+        </div>
+      </DialogContent>
+      <DialogActions className="jd-actions">
+        <Button
+          variant="outlined"
+          startIcon={
+            <Bookmark
+              size={16}
+              fill={saved.includes(job.id) ? "currentColor" : "none"}
+            />
+          }
+          onClick={() =>
+            setSaved((current) =>
+              current.includes(job.id)
+                ? current.filter((id) => id !== job.id)
+                : [...current, job.id],
+            )
+          }
+        >
+          {saved.includes(job.id) ? "Remove save" : "Save role"}
+        </Button>
+        {!workspace &&
+          (record ? (
+            <Button
+              component={AppLink}
+              href={`/tracker?role=${job.id}`}
+              variant="contained"
+            >
+              Open in tracker
+            </Button>
+          ) : (
+            <Button
+              variant="contained"
+              onClick={() => {
+                prioritise(job);
+                setAdded(true);
+              }}
+            >
+              Prioritise for application
+            </Button>
+          ))}
+        {posting && (
+          <Button
+            component="a"
+            className="employer-apply-action"
+            href={posting.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            variant={workspace ? "contained" : "outlined"}
+          >
+            Apply on employer portal
+          </Button>
+        )}
+        {onTransfer && (
+          <Button className="phone-handoff-action" onClick={onTransfer}>
+            Continue on web
+          </Button>
+        )}
+      </DialogActions>
+    </Dialog>
+  );
+}

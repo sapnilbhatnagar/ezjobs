@@ -23,11 +23,11 @@ describe("map discovery contract", () => {
     }
   });
   it("matches role and company terms together without leaking unrelated roles", () => {
-    const found = search({ query: "  MONZO   frontend " });
+    const found = search({ query: "  MONZO   backend " });
     expect(found).toHaveLength(1);
     expect(found[0].name).toBe("Monzo");
     expect(found[0].jobs.map((j) => j.title)).toEqual([
-      "Senior Frontend Engineer",
+      "Backend Engineer III",
     ]);
   });
   it("applies workplace, role category, salary and posting filters to the same role", () => {

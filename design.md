@@ -1,6 +1,6 @@
 # EzJobs design
 
-Status: revised UI prototype with premium glass, NomadTable-inspired colour/motion and a mobile companion flow. Backend development has not started.
+Status: full-journey London prototype with landing, account design, glass map discovery and a prioritised application tracker. Backend development has not started.
 
 ## Explicit product rules
 
@@ -8,9 +8,33 @@ No arrows, chevrons, tick/checkmark symbols or em dashes may appear in product U
 
 ## Product and reference
 
-EzJobs is geographic job discovery extracted from NextMove. The main task is to explore a place, understand its companies and find a role. Jobs, salaries and office positions in this prototype are illustrative; company names and outbound domains are real. There are 36 company examples across five cities.
+EzJobs is geographic job discovery extracted from NextMove. The main task is to explore a place, understand its companies and find a role. London launches first with 12 company examples and 54 roles. Six Monzo/Deliveroo roles have dated source snapshots, actual job-level employer URLs and authored summaries. Remaining roles, salaries and office positions are illustrative. The older five-city catalogue remains in internal fixtures for expansion/recovery, but other cities are disabled in the launch picker.
 
 The public [NextDoor.Company](https://www.nextdoor.company/) interface was inspected in Chromium and through REA. It supplied the map-first interaction model: company marks on a real map, clustered counts, location and role filters, company inspection and job saving. Evidence `ev_647e7bae98c3cba68b2a5654c907fde621241b3a2219428e28c0e3a1684ec71f` is summarized in [docs/reference-evidence.json](docs/reference-evidence.json). Its private APIs, source code and hiring database were not copied.
+
+## Latest visual direction after the plain-page feedback
+
+The user rejected the first full-journey pass as too plain and too strongly skewed to NomadTable. The current direction brings NextDoor’s editorial/product energy into a white and ink Apple/Google-inspired foundation. Functional blue `#215ce5` replaces coral action fills; coral stays in the identity. Lime, violet, mint and amber supply differentiated emphasis rather than tinting every surface pink. Reading materials remain bright white glass with cool shadows, system type and MUI behaviour.
+
+The first viewport now pairs oversized editorial copy and a lime location capsule with an interactive spatial scene. Company marks drift around a stylised London street grid and river; a source-backed role card pops into the centre and rotates between engineering, design and data examples. Category controls select roles manually and pause rotation. Every company/role link opens a real prototype destination. A visible Pause motion / Play motion control manages the scene; reduced-motion disables animations and rotation, an intersection observer stops offscreen activity, and hidden tabs do not advance the role. No adoption or live hiring counters are invented.
+
+Scroll entrances reveal the product story. Cards lift on hover, while list/board stage colours distinguish workflow states. The login page uses the same spatial scene beside a quiet white form with Google-style colour only in its provider identity. The map keeps accurate geographic pins; decorative company drift is limited to marketing previews. Map results, JD/source material and application plans use white/cool glass, clear blue actions and bounded spring feedback.
+
+The earlier NomadTable review remains source history for approachability and popouts, not the sole palette or layout specification. The motion uses CSS and React with media-query and observer lifecycle controls; no animation dependency was added.
+
+## Full journey and public pages
+
+The landing page takes NextDoor’s product-led hierarchy and NomadTable’s warm colour, spacious type and approachable cards. It uses EzJobs’s own code-native map and tracker previews, actual navigation and restrained motion rather than reference screenshots or copied marketing claims. Interactive category chips filter preview pins. Neighbourhood links open the map with a real query. FAQ disclosures explain application submission, data, native roadmap and browser-local state.
+
+`/login` presents login/signup, Google/email options and a consistent guest path. Submitting opens an explicit design-preview dialog. It collects no password, sends no email and stores no email address. Guest access never masquerades as authentication.
+
+`/map` keeps the full-screen glass experience, with Discover/Tracker navigation. A job opens the shared JD dialog. Choosing Top pick or Prioritise for application creates one application record per role. Other priorities only save a role. Removing a save or lowering priority never deletes application work.
+
+`/tracker` adapts NextMove’s list-first tracker, optional board, stage overview, needs-attention filtering and a split JD/application workspace. Priority and application stage are independent. Stages are Prioritised, Preparing, Referral, Applied, Interview, Offer and Closed. Notes and next steps save after a short pause or on leaving the field. Follow-up dates use labelled DD/MM/YYYY input, avoiding native arrow controls. Activity shows recent changes. CSV exports the current filtered view. An explicit example action populates review data without replacing application plans.
+
+Source snapshots show provenance/date and link to their exact ATS posting, with a separate full-posting link and employer apply action. Outbound clicks do not mark Applied. Fixtures cannot offer invented apply URLs. The web application workspace supports explicit submission/status tracking; native companions remain discovery/prioritisation only.
+
+[Journey, NextMove source references and production direction](docs/journey-and-scale.md) define the frontend/production boundary and geography rollout. [Posting sources](docs/posting-sources.md) records the six source snapshots.
 
 ## Visual contract
 
@@ -41,13 +65,13 @@ EzJobs interprets its coral, blush and warm cream within the existing glass hier
 
 The browser favicon and Apple touch icon use the same coral map-pin/house mark as the product wordmark. The SVG is the source for 32px PNG, multi-size ICO and 180px touch-icon exports. Versioned icon URLs refresh the earlier cached favicon.
 
-Pins enter with a short, lightly staggered scale/lift and rise slightly on selection. Inspectors enter over 360ms; role and transfer popouts use a 320ms scale/lift. Saved bookmarks get one brief pulse. The easing `cubic-bezier(0.22, 1.28, 0.36, 1)` supplies a restrained spring. Map panning stays immediate, and no decorative motion loops indefinitely. Reduced-motion preferences disable these animations and transitions; reduced-transparency preferences remove backdrop blur.
+Pins enter with a short, lightly staggered scale/lift and rise slightly on selection. Inspectors enter over 360ms; role and transfer popouts use a 320ms scale/lift. Saved bookmarks get one brief pulse. The easing `cubic-bezier(0.22, 1.28, 0.36, 1)` supplies a restrained spring. Map panning stays immediate, and product motion remains brief. Marketing company drift has pause and reduced-motion controls. Reduced-motion preferences disable these animations and transitions; reduced-transparency preferences remove backdrop blur.
 
 ## Web and mobile companion contract
 
 | Platform | Primary job | Prototype behaviour | Subsequent development |
 | --- | --- | --- | --- |
-| Web | Discover and take roles forward | Full map/list discovery, company research links, role previews, priorities and shortlist import | Application tracking, notes, follow-ups and account storage |
+| Web | Discover and take roles forward | Landing, account design, map/list discovery, JD/source links, priorities, shortlist import and application tracker with stages, next steps, notes and dates | Real authentication, durable private storage, live source ingestion and account sync |
 | iOS and Android | Search, filter and prioritise roles for later web work | Responsive companion preview with Map, Jobs and Shortlist navigation, essential role information, save/priority controls and a web handoff | Native apps using the same account, catalogue, filters and shortlist priorities |
 
 The phone preview keeps deep company research actions on the web. A user can create a shortlist snapshot link, open it on another device and explicitly import it. Existing saves are kept, and incoming priorities update matching roles. The link contains only known example role IDs and priority values in its URL fragment. This works without a backend and does not imply live account sync. The interface explains that later changes stay in each browser. Native iOS/Android binaries have not been built in this frontend review phase.

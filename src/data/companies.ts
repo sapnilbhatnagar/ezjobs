@@ -1,3 +1,4 @@
+import { postingSnapshots, type Posting } from "./postings";
 export type CityId =
   | "london"
   | "san-francisco"
@@ -19,6 +20,7 @@ export interface Job {
   salary: number;
   seniority: string;
   days: number;
+  posting?: Posting;
 }
 export interface Company {
   id: string;
@@ -589,6 +591,23 @@ function makeCompany(seed: Seed, city: CityId, i: number): Company {
       days: 1 + ((i + j) % 12),
     };
   });
+  if (city === "london" && postingSnapshots[name]) {
+    postingSnapshots[name].forEach((posting, index) => {
+      if (jobs[index])
+        jobs[index] = {
+          ...jobs[index],
+          title: posting.title,
+          team: posting.team,
+          workplace: /hybrid/i.test(posting.location)
+            ? "Hybrid"
+            : /remote/i.test(posting.location)
+              ? "Remote"
+              : "On-site",
+          salary: posting.salaryMin || 0,
+          posting,
+        };
+    });
+  }
   const domains: Record<string, string> = {
     Monzo: "monzo.com",
     Notion: "notion.com",
@@ -649,6 +668,10 @@ export const companies: Company[] = [
 ];
 export function salaryLabel(job: Job, cityId: CityId) {
   const currency = cities.find((c) => c.id === cityId)!.currency;
+  if (job.posting)
+    return job.posting.salaryMin
+      ? `${currency}${job.posting.salaryMin}–${job.posting.salaryMax}k`
+      : "Not listed";
   return cityId === "bangalore"
     ? `${currency}${job.salary}–${job.salary + 10}L`
     : `${currency}${job.salary}–${job.salary + 25}k`;

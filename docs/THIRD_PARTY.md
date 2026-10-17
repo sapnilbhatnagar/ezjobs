@@ -8,3 +8,5 @@
 - Component library: Material UI, MIT license. Dependency license texts remain in their respective packages.
 
 The NextDoor.Company reference supplied product-pattern research only. Its source, imagery and hiring database are not distributed here.
+
+- Six dated public Monzo/Deliveroo Greenhouse posting snapshots are summarised in EzJobs with original role URLs and provenance; see [posting sources](posting-sources.md). The landing/login spatial graphics are original code-native UI, not copied reference images.

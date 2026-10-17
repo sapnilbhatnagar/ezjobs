@@ -12,7 +12,6 @@ import {
   Map,
   List,
   CircleHelp,
-  Clock3,
   Info,
   Ellipsis,
   Star,
@@ -49,13 +48,16 @@ import {
   listJobs,
   type ResultSort,
   emptyFilters,
-  readSaved,
   type Filters,
 } from "./lib/discovery";
 import { fromScreen, withinBounds, type Bounds } from "./lib/geo/mercator";
 import MapCanvas, { type MapView } from "./components/MapCanvas";
 import BrandMark from "./components/BrandMark";
 import JobResult from "./components/JobResult";
+import JobDetail from "./components/JobDetail";
+import WorkspaceNav from "./components/WorkspaceNav";
+import { useWorkspace } from "./lib/Workspace";
+import { AppLink, navigate } from "./lib/navigation";
 import ShortlistTransfer from "./components/ShortlistTransfer";
 import {
   mergeShortlist,
@@ -63,7 +65,6 @@ import {
   priorityLabel,
   priorityOptions,
   priorityRank,
-  readPriorities,
   readShortlistLink,
   type Priority,
 } from "./lib/shortlist";
@@ -101,8 +102,14 @@ export default function App() {
   const city = cities.find((c) => c.id === cityId)!;
   const [query, setQuery] = useState(initialState.query);
   const [filters, setFilters] = useState<Filters>(initialState.filters);
-  const [saved, setSaved] = useState<string[]>(readSaved);
-  const [priorities, setPriorities] = useState(readPriorities);
+  const {
+    saved,
+    setSaved,
+    priorities,
+    setPriorities,
+    applications,
+    storageNotice,
+  } = useWorkspace();
   const [priorityFilter, setPriorityFilter] = useState<Priority | "all">("all");
   const [priorityMenu, setPriorityMenu] = useState<{
     job: Job;
@@ -146,25 +153,12 @@ export default function App() {
     jobId: string;
     wasSaved: boolean;
   } | null>(null);
+  useEffect(() => {
+    if (storageNotice) setToast(storageNotice);
+  }, [storageNotice]);
   const [sort, setSort] = useState<ResultSort>(initialState.sort);
   const [mobileMap, setMobileMap] = useState(false);
   const [resultsOpen, setResultsOpen] = useState(true);
-  useEffect(() => {
-    try {
-      localStorage.setItem("ezjobs.saved", JSON.stringify(saved));
-    } catch {
-      setToast(
-        "This browser could not persist your saved jobs. They will remain saved for this session.",
-      );
-    }
-  }, [saved]);
-  useEffect(() => {
-    try {
-      localStorage.setItem("ezjobs.priorities", JSON.stringify(priorities));
-    } catch {
-      setToast("Priorities will stay available for this session.");
-    }
-  }, [priorities]);
   useEffect(() => {
     const read = () => {
       const snapshot = readShortlistLink(location.hash);
@@ -376,6 +370,16 @@ export default function App() {
     });
     setToastVersion((v) => v + 1);
   }
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get("job");
+    if (!id) return;
+    const company = catalogue.find((c) => c.jobs.some((j) => j.id === id));
+    const job = company?.jobs.find((j) => j.id === id);
+    if (company && job) {
+      selectCompany(company);
+      setPreviewJob({ company, job });
+    }
+  }, []);
   function changeCity(id: CityId) {
     const next = cities.find((c) => c.id === id)!;
     setCityId(id);
@@ -470,6 +474,9 @@ export default function App() {
   }
   return (
     <div className="app-shell">
+      <div className="map-workspace-nav">
+        <WorkspaceNav current="map" />
+      </div>
       <main
         className={`discovery-layout ${mobileMap ? "show-mobile-map" : ""} ${activeCompany ? "has-selection" : ""} ${!resultsOpen ? "results-collapsed" : ""}`}
       >
@@ -557,8 +564,8 @@ export default function App() {
             </Tooltip>
             <button
               className="avatar glass"
-              onClick={() => setAboutOpen(true)}
-              aria-label="Prototype profile"
+              onClick={() => navigate("/login")}
+              aria-label="Open account preview"
             >
               S<span />
             </button>
@@ -756,6 +763,11 @@ export default function App() {
                 </button>
               )}
             </div>
+          )}
+          {savedOnly && applications.length > 0 && (
+            <AppLink className="shortlist-tracker-link" href="/tracker">
+              Open application tracker <span>{applications.length} roles</span>
+            </AppLink>
           )}
           {hasSearchContext && (
             <div
@@ -995,7 +1007,7 @@ export default function App() {
           </div>
           <div className="results-panel-footer">
             <span className="tiny-dot" />
-            Illustrative roles for UI review
+            Prototype · Examples and source snapshots
             <Info size={13} />
           </div>
         </section>
@@ -1156,7 +1168,7 @@ export default function App() {
         <div className="app-footer">
           <button onClick={() => setAboutOpen(true)}>
             <span className="status-dot" />
-            Prototype · Sample data
+            London launch · Prototype
           </button>
         </div>
       </main>
@@ -1238,12 +1250,16 @@ export default function App() {
             key={c.id}
             selected={c.id === cityId}
             onClick={() => changeCity(c.id)}
+            disabled={c.id !== "london"}
           >
             <MapPin size={16} />
             <span className="city-menu-label">
               {c.label}
               <small>{c.country}</small>
             </span>
+            {c.id !== "london" && (
+              <span className="current-city-label">Later</span>
+            )}
             {c.id === cityId && (
               <span className="current-city-label">Current</span>
             )}
@@ -1435,7 +1451,7 @@ export default function App() {
           <div className="about-steps">
             <span>
               <MapPin size={19} />
-              Explore five cities
+              Explore London first
             </span>
             <span>
               <SlidersHorizontal size={19} />
@@ -1447,10 +1463,10 @@ export default function App() {
             </span>
           </div>
           <p className="prototype-disclosure">
-            This is an interactive UI prototype. Company names are real; roles,
-            salaries, hiring counts and office locations are illustrative. Saved
-            jobs stay in this browser. Live hiring data and accounts will follow
-            after UI approval.
+            This is an interactive UI prototype. Most roles and map positions
+            are illustrative. Selected London roles include dated employer
+            posting snapshots and source links. Your shortlist and application
+            tracker stay in this browser.
           </p>
         </DialogContent>
         <DialogActions>
@@ -1459,140 +1475,23 @@ export default function App() {
           </Button>
         </DialogActions>
       </Dialog>
-      <Dialog
-        open={!!previewJob}
-        onClose={() => setPreviewJob(null)}
-        fullWidth
-        maxWidth="sm"
-      >
-        {previewJob && (
-          <>
-            <DialogTitle className="dialog-title">
-              A possible next chapter
-              <IconButton
-                aria-label="Close job preview"
-                onClick={() => setPreviewJob(null)}
-              >
-                <X size={20} />
-              </IconButton>
-            </DialogTitle>
-            <DialogContent>
-              <div className="job-preview-company">
-                <BrandMark company={previewJob.company} />
-                <span>
-                  {previewJob.company.name}
-                  <small>
-                    {previewJob.company.area}, {city.label}
-                  </small>
-                </span>
-                <span className="sample-job-chip">Sample role</span>
-              </div>
-              <h2 className="preview-title">{previewJob.job.title}</h2>
-              <div className="preview-meta">
-                <span>
-                  <BriefcaseBusiness size={15} />
-                  {previewJob.job.workplace}
-                </span>
-                <span>{salaryLabel(previewJob.job, cityId)} / year</span>
-                <span>
-                  <Clock3 size={15} />
-                  {previewJob.job.days}d ago
-                </span>
-              </div>
-              <div className="preview-priorities">
-                <h3>Where does this role fit?</h3>
-                <p>Choose a priority to save it to your shortlist.</p>
-                <div role="group" aria-label="Role priority">
-                  {priorityOptions.map((option) => (
-                    <button
-                      key={option.value}
-                      className={`priority-${option.value}`}
-                      aria-pressed={
-                        saved.includes(previewJob.job.id) &&
-                        priorityFor(previewJob.job.id, priorities) ===
-                          option.value
-                      }
-                      onClick={() => setPriority(previewJob.job, option.value)}
-                    >
-                      {option.value === "top" && <Star size={14} />}
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="desktop-job-reading">
-                <h3>The opportunity</h3>
-                <p>
-                  Join the {previewJob.job.team.toLowerCase()} team at{" "}
-                  {previewJob.company.name}. {previewJob.company.description}{" "}
-                  Work with a thoughtful, collaborative team to turn ambitious
-                  ideas into useful experiences.
-                </p>
-                <h3>What you could work on</h3>
-                <ul className="job-bullets">
-                  <li>
-                    Own meaningful projects from the first idea through to
-                    launch.
-                  </li>
-                  <li>
-                    Partner with people across engineering, design and product.
-                  </li>
-                  <li>
-                    Bring curiosity, clear thinking and care to the details.
-                  </li>
-                </ul>
-              </div>
-              <div className="prototype-disclosure">
-                This role and salary are fictional examples for reviewing the
-                experience. The company website opens in a new tab to explore
-                independently.
-              </div>
-            </DialogContent>
-            <DialogActions className="job-dialog-actions">
-              <Button
-                startIcon={
-                  <Bookmark
-                    size={17}
-                    fill={
-                      saved.includes(previewJob.job.id)
-                        ? "currentColor"
-                        : "none"
-                    }
-                  />
-                }
-                variant="outlined"
-                onClick={() => toggleSave(previewJob.job)}
-              >
-                {saved.includes(previewJob.job.id) ? "Saved" : "Save role"}
-              </Button>
-              <Button
-                className="web-research-action"
-                component="a"
-                href={previewJob.company.website}
-                target="_blank"
-                rel="noreferrer"
-                variant="contained"
-              >
-                Explore company
-              </Button>
-              <Button
-                className="phone-handoff-action"
-                variant="contained"
-                onClick={() => {
-                  setSaved((current) =>
-                    current.includes(previewJob.job.id)
-                      ? current
-                      : [...current, previewJob.job.id],
-                  );
-                  setTransferOpen(true);
-                }}
-              >
-                Continue on web
-              </Button>
-            </DialogActions>
-          </>
-        )}
-      </Dialog>
+      {previewJob && (
+        <JobDetail
+          key={previewJob.job.id}
+          open
+          company={previewJob.company}
+          job={previewJob.job}
+          onClose={() => setPreviewJob(null)}
+          onTransfer={() => {
+            setSaved((current) =>
+              current.includes(previewJob.job.id)
+                ? current
+                : [...current, previewJob.job.id],
+            );
+            setTransferOpen(true);
+          }}
+        />
+      )}
       <Snackbar
         key={toastVersion}
         open={!!toast}

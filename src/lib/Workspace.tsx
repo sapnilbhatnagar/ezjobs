@@ -1,0 +1,144 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+  type ReactNode,
+} from "react";
+import { companies, type Job } from "../data/companies";
+import { readSaved } from "./discovery";
+import { readPriorities, type Priorities, type Priority } from "./shortlist";
+import {
+  ensureApplications,
+  moveApplication,
+  readApplications,
+  updateApplication,
+  type ApplicationRecord,
+  type ApplicationStage,
+} from "./tracker";
+interface Workspace {
+  saved: string[];
+  setSaved: Dispatch<SetStateAction<string[]>>;
+  priorities: Priorities;
+  setPriorities: Dispatch<SetStateAction<Priorities>>;
+  applications: ApplicationRecord[];
+  prioritise: (job: Job, priority?: Priority) => void;
+  move: (id: string, stage: ApplicationStage) => void;
+  update: (
+    id: string,
+    patch: Partial<Pick<ApplicationRecord, "nextStep" | "followUp" | "notes">>,
+  ) => void;
+  loadExample: () => void;
+  storageNotice: string;
+}
+const Context = createContext<Workspace | null>(null);
+export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const [saved, setSaved] = useState(readSaved),
+    [priorities, setPriorities] = useState(readPriorities);
+  const [applications, setApplications] = useState(readApplications);
+  const [storageNotice, setStorageNotice] = useState("");
+  useEffect(
+    () =>
+      setApplications((current) =>
+        ensureApplications(current, saved, priorities),
+      ),
+    [saved, priorities],
+  );
+  useEffect(() => {
+    try {
+      localStorage.setItem("ezjobs.saved", JSON.stringify(saved));
+      localStorage.setItem("ezjobs.priorities", JSON.stringify(priorities));
+      localStorage.setItem("ezjobs.applications", JSON.stringify(applications));
+    } catch {
+      setStorageNotice(
+        "This browser could not save your changes. Keep this tab open to retain this session.",
+      );
+    }
+  }, [saved, priorities, applications]);
+  const prioritise = (job: Job, priority: Priority = "top") => {
+    setSaved((current) =>
+      current.includes(job.id) ? current : [...current, job.id],
+    );
+    setPriorities((current) => ({ ...current, [job.id]: priority }));
+    if (priority === "top")
+      setApplications((current) =>
+        ensureApplications(current, [job.id], { [job.id]: priority }),
+      );
+  };
+  const loadExample = () => {
+    const jobs = companies
+      .filter((c) => c.city === "london")
+      .slice(0, 5)
+      .map((c) => c.jobs[0]);
+    setSaved((current) => [...new Set([...current, ...jobs.map((j) => j.id)])]);
+    setPriorities((current) => ({
+      ...current,
+      ...Object.fromEntries(jobs.map((j) => [j.id, "top" as const])),
+    }));
+    setApplications((current) => {
+      let next = ensureApplications(
+        current,
+        jobs.map((j) => j.id),
+        Object.fromEntries(jobs.map((j) => [j.id, "top" as const])),
+      );
+      const examples: ApplicationStage[] = [
+        "Preparing",
+        "Applied",
+        "Interview",
+        "Prioritised",
+        "Offer",
+      ];
+      return next.map((record) => {
+        const index = jobs.findIndex((j) => j.id === record.jobId);
+        if (index < 0 || current.some((r) => r.jobId === record.jobId))
+          return record;
+        return updateApplication(moveApplication(record, examples[index]), {
+          nextStep: [
+            "Review my CV against the posting",
+            "Follow up with the recruiting team",
+            "Prepare examples for the interview",
+            "Read the role requirements",
+            "Review the offer details",
+          ][index],
+          notes:
+            "Example application added for prototype review. Replace this note with your own.",
+        });
+      });
+    });
+  };
+  return (
+    <Context.Provider
+      value={{
+        saved,
+        setSaved,
+        priorities,
+        setPriorities,
+        applications,
+        prioritise,
+        move: (id, stage) =>
+          setApplications((current) =>
+            current.map((r) =>
+              r.jobId === id ? moveApplication(r, stage) : r,
+            ),
+          ),
+        update: (id, patch) =>
+          setApplications((current) =>
+            current.map((r) =>
+              r.jobId === id ? updateApplication(r, patch) : r,
+            ),
+          ),
+        loadExample,
+        storageNotice,
+      }}
+    >
+      {children}
+    </Context.Provider>
+  );
+}
+export function useWorkspace() {
+  const value = useContext(Context);
+  if (!value) throw Error("Workspace provider is missing");
+  return value;
+}
