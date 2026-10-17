@@ -2,7 +2,7 @@
 
 ## Current review build
 
-- Current revision: the user's explicit symbol rules and a further discovery UX refinement. Frontend implementation and local verification are complete.
+- Current revision: the user's explicit symbol rules and a further discovery UX refinement, published from implementation commit `165cf37`. Local and production verification are complete.
 - Review URL: https://ezjobs-woad.vercel.app
 - The prior glass revision was published as `8ee2b5f` and reviewed positively. The user then requested no arrows, tick/checkmark symbols or em dashes, plus further UI and UX improvements.
 - Backend development has not started. This phase remains frontend work and prototype review.
@@ -76,3 +76,6 @@ Current phase: UI prototype delivered for review. The full product goal remains 
 - Added symbol regression guards and search-context/role-order checks. Product authored copy and imports pass the rule checks.
 - Production build and all 40 logic/rule tests pass. The complete local browser suite passes across five cities, desktop widths and phone layouts, with zero runtime errors and zero automated WCAG A/AA violations in 12 audited states.
 - Visually reviewed the refined company, jobs, inspector and phone layouts. Updated the retained screenshots, including dedicated desktop and phone jobs views.
+- Pushed implementation commit `165cf37` to `main`. Vercel production deployment `dpl_6VamKSs687RaGT9KaqVh1eNUteRK` is Ready and GitHub reports a successful deployment status.
+- Confirmed the public alias serves HTTP 200 and the exact built HTML/assets. Re-ran all 12 browser check groups on https://ezjobs-woad.vercel.app; all pass, including symbol rules, individual-role discovery, Undo/focus recovery, cross-city saves, filter context, maps and responsive layouts. No browser errors or automated accessibility violations in 12 audited states.
+- Current phase: refined frontend delivered for another UI review. Backend development remains pending explicit UI approval.
