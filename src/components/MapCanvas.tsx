@@ -296,7 +296,7 @@ export default function MapCanvas({
         className={`search-area ${areaChanged ? "visible" : ""}`}
         onClick={onSearchArea}
       >
-        Search this area <span>↗</span>
+        Search this area
       </button>
       {failed && (
         <div className="tile-error" role="status">

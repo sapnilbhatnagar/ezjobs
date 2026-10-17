@@ -2,6 +2,10 @@
 
 Status: revised UI prototype, following the user's request for a premium glass design. Backend development has not started.
 
+## Explicit product rules
+
+No arrows, chevrons, tick/checkmark symbols or em dashes may appear in product UI or copy, including icons supplied by libraries. Selection uses fills, borders and words. Menus use ellipsis controls. Arrow-shaped company marks use readable initials. These rules also apply to future work and are recorded in AGENTS.md.
+
 ## Product and reference
 
 EzJobs is geographic job discovery extracted from NextMove. The main task is to explore a place, understand its companies and find a role. Jobs, salaries and office positions in this prototype are illustrative; company names and outbound domains are real. There are 36 company examples across five cities.
@@ -18,6 +22,15 @@ The initial opaque sage sidebar, serif headline and page-style header were rejec
 - A separate company inspector appears on the right, with a diffuse brand-colour cover, company identity and direct role actions.
 - Company pins use locally served brand marks, a bright selected state and short labels.
 - System typography, neutral surfaces and a restrained blue accent replace the earlier sage and serif treatment.
+
+## Discovery and interaction
+
+- Companies and Jobs are two views of the same filtered catalogue and map. Jobs can be opened directly without first browsing a company. The default role order mixes employers; explicit salary and recency sorts apply to individual roles.
+- Saved always shows individual roles. If the selected city has no saves, the empty state offers a city that does. If filters hide saves, the recovery action clears those filters.
+- Active search terms, filters and map-area scope appear beside the results and can be removed individually. Counts announce changes politely for assistive technology.
+- City, keyword, filters, result type, sorting and saved-view context are restored from the URL. A salary threshold resets when changing to a different currency.
+- Save and remove actions offer Undo. Removing the last saved role moves focus to that recovery action; undo returns focus to the restored result.
+- Opening a company focuses its inspector and reveals its result in the scrollable list. Escape closes the inspector and returns focus to its source. Role dialogs keep their own focus and dismissal behavior.
 
 ## Material hierarchy
 

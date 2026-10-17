@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { discover, emptyFilters } from "./discovery";
+import { discover, listJobs, emptyFilters } from "./discovery";
 import { companies, cities } from "../data/companies";
 const search = (overrides: Partial<Parameters<typeof discover>[0]> = {}) =>
   discover({
@@ -73,5 +73,24 @@ describe("map discovery contract", () => {
     expect(
       search({ filters: { ...emptyFilters, stage: "Bootstrapped" } }),
     ).toEqual([]);
+  });
+});
+
+describe("individual role results", () => {
+  it("lets candidates see different employers before repeating one", () => {
+    const found = search();
+    const jobs = listJobs(found);
+    expect(jobs.slice(0, found.length).map((item) => item.company.id)).toEqual(
+      found.map((company) => company.id),
+    );
+    expect(jobs).toHaveLength(
+      found.reduce((total, company) => total + company.jobs.length, 0),
+    );
+  });
+  it("sorts pay and recency on individual roles rather than company totals", () => {
+    const pay = listJobs(search(), "salary").map((item) => item.job.salary);
+    expect(pay).toEqual([...pay].sort((a, b) => b - a));
+    const days = listJobs(search(), "newest").map((item) => item.job.days);
+    expect(days).toEqual([...days].sort((a, b) => a - b));
   });
 });

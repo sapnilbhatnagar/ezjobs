@@ -1,0 +1,8 @@
+# EzJobs project rules
+
+- Product UI and copy must contain no arrows, chevrons, tick/checkmark symbols or em dashes. This includes library-default icons. Use words, selected fills, borders, circles, close, plus or ellipsis controls instead.
+- If a company mark is itself an arrow, use its readable initial rather than rendering that mark.
+- Keep the glass material hierarchy, system typography and Material UI interaction behavior documented in design.md.
+- Preserve keyboard navigation, clear focus, readable contrast and reduced-transparency/motion support when changing the interface.
+- Keep plan.md, design.md and progress.md current. Push completed work to the requested GitHub repository and verify its connected Vercel deployment.
+- Backend work remains behind the user's explicit UI approval. The current request authorizes further frontend and UX work.

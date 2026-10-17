@@ -73,3 +73,22 @@ export function readSaved(): string[] {
     return [];
   }
 }
+
+export type ResultSort = "recommended" | "newest" | "salary";
+/** Mix employers in the default role view so one large hiring team cannot
+ * occupy the entire first screen. Explicit sorting still applies to roles. */
+export function listJobs(rows: Company[], sort: ResultSort = "recommended") {
+  const depth = Math.max(0, ...rows.map((company) => company.jobs.length));
+  const items = Array.from({ length: depth }, (_, index) =>
+    rows.flatMap((company) =>
+      company.jobs[index] ? [{ company, job: company.jobs[index] }] : [],
+    ),
+  ).flat();
+  return items.sort((a, b) =>
+    sort === "newest"
+      ? a.job.days - b.job.days
+      : sort === "salary"
+        ? b.job.salary - a.job.salary
+        : 0,
+  );
+}

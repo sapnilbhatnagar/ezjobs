@@ -3,23 +3,18 @@ import {
   Bookmark,
   MapPin,
   Search,
-  ChevronDown,
-  ArrowUpRight,
   X,
   SlidersHorizontal,
   Compass,
-  ArrowRight,
-  Check,
   BriefcaseBusiness,
   Users,
   Globe,
   Map,
   List,
   CircleHelp,
-  RotateCcw,
-  Navigation,
   Clock3,
   Info,
+  Ellipsis,
 } from "lucide-react";
 import {
   Button,
@@ -39,6 +34,7 @@ import {
 } from "@mui/material";
 import {
   cities,
+  companies as catalogue,
   salaryLabel,
   type CityId,
   type Company,
@@ -48,6 +44,8 @@ import {
 } from "./data/companies";
 import {
   discover,
+  listJobs,
+  type ResultSort,
   emptyFilters,
   readSaved,
   type Filters,
@@ -55,14 +53,25 @@ import {
 import { fromScreen, withinBounds, type Bounds } from "./lib/geo/mercator";
 import MapCanvas, { type MapView } from "./components/MapCanvas";
 import BrandMark from "./components/BrandMark";
+import JobResult from "./components/JobResult";
+import {
+  readExplorerState,
+  writeExplorerState,
+  type ResultsMode,
+} from "./lib/explorerState";
 
 type FilterMenu = "team" | "workplace" | "stage";
 export default function App() {
+  const [initialState] = useState(() => readExplorerState(location.search));
   const searchInput = useRef<HTMLInputElement>(null);
+  const inspectorRef = useRef<HTMLElement>(null);
+  const selectionOrigin = useRef<HTMLElement | null>(null);
+  const saveOrigin = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (
         e.key === "/" &&
+        !document.querySelector('[role="dialog"],[role="menu"]') &&
         !(e.target as HTMLElement).closest(
           "input,textarea,[contenteditable=true]",
         )
@@ -74,12 +83,15 @@ export default function App() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  const [cityId, setCityId] = useState<CityId>("london");
+  const [cityId, setCityId] = useState<CityId>(initialState.city);
   const city = cities.find((c) => c.id === cityId)!;
-  const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState<Filters>(emptyFilters);
+  const [query, setQuery] = useState(initialState.query);
+  const [filters, setFilters] = useState<Filters>(initialState.filters);
   const [saved, setSaved] = useState<string[]>(readSaved);
-  const [savedOnly, setSavedOnly] = useState(false);
+  const [savedOnly, setSavedOnly] = useState(initialState.savedOnly);
+  const [resultsMode, setResultsMode] = useState<ResultsMode>(
+    initialState.mode,
+  );
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [view, setView] = useState<MapView>({
@@ -104,7 +116,12 @@ export default function App() {
     job: Job;
   } | null>(null);
   const [toast, setToast] = useState("");
-  const [sort, setSort] = useState("recommended");
+  const [toastVersion, setToastVersion] = useState(0);
+  const [undoChange, setUndoChange] = useState<{
+    jobId: string;
+    wasSaved: boolean;
+  } | null>(null);
+  const [sort, setSort] = useState<ResultSort>(initialState.sort);
   const [mobileMap, setMobileMap] = useState(false);
   const [resultsOpen, setResultsOpen] = useState(true);
   useEffect(() => {
@@ -131,8 +148,9 @@ export default function App() {
   const results = useMemo(
     () =>
       [...filtered].sort((a, b) =>
-        sort === "roles"
-          ? b.jobs.length - a.jobs.length
+        sort === "salary"
+          ? Math.max(...b.jobs.map((j) => j.salary)) -
+            Math.max(...a.jobs.map((j) => j.salary))
           : sort === "newest"
             ? Math.min(...a.jobs.map((j) => j.days)) -
               Math.min(...b.jobs.map((j) => j.days))
@@ -146,9 +164,152 @@ export default function App() {
   const visibleCompanyCount = bounds
     ? results.filter((c) => withinBounds(c, bounds)).length
     : results.length;
+  const showJobs = savedOnly || resultsMode === "jobs";
+  const jobResults = useMemo(() => listJobs(filtered, sort), [filtered, sort]);
+  const savedElsewhere = cities.filter(
+    (candidate) =>
+      candidate.id !== cityId &&
+      catalogue.some(
+        (company) =>
+          company.city === candidate.id &&
+          company.jobs.some((job) => saved.includes(job.id)),
+      ),
+  );
+  const hasSearchContext = !!(query || filterCount || searchBounds);
+  const activeFilters: { key: keyof Filters; label: string }[] = [
+    ...(filters.team ? [{ key: "team" as const, label: filters.team }] : []),
+    ...(filters.workplace
+      ? [{ key: "workplace" as const, label: filters.workplace }]
+      : []),
+    ...(filters.stage ? [{ key: "stage" as const, label: filters.stage }] : []),
+    ...(filters.salary
+      ? [
+          {
+            key: "salary" as const,
+            label: `${city.currency}${filters.salary}${cityId === "bangalore" ? "L" : "k"}+`,
+          },
+        ]
+      : []),
+    ...(filters.seniorOnly
+      ? [{ key: "seniorOnly" as const, label: "Senior roles" }]
+      : []),
+    ...(filters.postedWeek
+      ? [{ key: "postedWeek" as const, label: "Last 7 days" }]
+      : []),
+  ];
+  useEffect(() => {
+    const search = writeExplorerState(
+      { city: cityId, query, filters, mode: resultsMode, sort, savedOnly },
+      location.search,
+    );
+    if (search !== location.search)
+      history.replaceState(
+        null,
+        "",
+        `${location.pathname}${search}${location.hash}`,
+      );
+  }, [cityId, query, filters, resultsMode, sort, savedOnly]);
+  useEffect(() => {
+    const restore = () => {
+      const state = readExplorerState(location.search);
+      setCityId(state.city);
+      setQuery(state.query);
+      setFilters(state.filters);
+      setResultsMode(state.mode);
+      setSort(state.sort);
+      setSavedOnly(state.savedOnly);
+      setSelected(null);
+      setSearchBounds(null);
+      const next = cities.find((c) => c.id === state.city)!;
+      setView({ center: { ...next, lng: next.lng - 0.024 }, zoom: next.zoom });
+    };
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+  useEffect(() => {
+    if (!selected) return;
+    const frame = requestAnimationFrame(() => {
+      if (!document.querySelector('[role="dialog"]'))
+        inspectorRef.current?.focus({ preventScroll: true });
+      const list = document.querySelector(".company-list");
+      const row = list?.querySelector<HTMLElement>(
+        `[data-company="${selected}"]`,
+      );
+      if (list && row && innerWidth > 600) {
+        const area = list.getBoundingClientRect(),
+          card = row.getBoundingClientRect();
+        if (card.top < area.top || card.bottom > area.bottom)
+          list.scrollTo({
+            top: list.scrollTop + card.top - area.top - 8,
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "instant"
+              : "smooth",
+          });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [selected]);
+  useEffect(() => {
+    const close = (event: KeyboardEvent) => {
+      if (
+        event.key === "Escape" &&
+        selected &&
+        !document.querySelector('[role="dialog"],[role="menu"]')
+      ) {
+        event.preventDefault();
+        closeCompany();
+      }
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [selected]);
+  function closeCompany() {
+    setSelected(null);
+    requestAnimationFrame(() => {
+      const original = selectionOrigin.current;
+      if (
+        original?.isConnected &&
+        getComputedStyle(original).visibility !== "hidden" &&
+        original.getClientRects().length
+      )
+        original.focus({ preventScroll: true });
+      else
+        document
+          .querySelector<HTMLElement>(".map-canvas")
+          ?.focus({ preventScroll: true });
+    });
+  }
+  function openRole(company: Company, job: Job) {
+    selectCompany(company);
+    setPreviewJob({ company, job });
+  }
+  function undoSave() {
+    if (!undoChange) return;
+    const { jobId, wasSaved } = undoChange;
+    setSaved((current) =>
+      wasSaved
+        ? current.includes(jobId)
+          ? current
+          : [...current, jobId]
+        : current.filter((id) => id !== jobId),
+    );
+    setUndoChange(null);
+    setToast(wasSaved ? "Role restored to saved" : "Save undone");
+    requestAnimationFrame(() => {
+      if (saveOrigin.current?.isConnected)
+        saveOrigin.current.focus({ preventScroll: true });
+      else
+        document
+          .querySelector<HTMLElement>(`[data-job="${jobId}"] button`)
+          ?.focus({ preventScroll: true });
+    });
+    setToastVersion((v) => v + 1);
+  }
   function changeCity(id: CityId) {
     const next = cities.find((c) => c.id === id)!;
     setCityId(id);
+    if (next.currency !== city.currency)
+      setFilters((current) => ({ ...current, salary: 0 }));
     setView({ center: { ...next, lng: next.lng - 0.024 }, zoom: next.zoom });
     setSearchBounds(null);
     setAreaChanged(false);
@@ -166,6 +327,7 @@ export default function App() {
   }
   const updateBounds = useCallback((next: Bounds) => setBounds(next), []);
   function selectCompany(c: Company) {
+    selectionOrigin.current = document.activeElement as HTMLElement;
     setSelected(c.id);
     setMobileMap(true);
     const panel = document.querySelector(".map-panel");
@@ -183,6 +345,16 @@ export default function App() {
     });
   }
   function toggleSave(job: Job) {
+    saveOrigin.current = document.activeElement as HTMLElement;
+    if (savedOnly && jobResults.length === 1 && saved.includes(job.id))
+      requestAnimationFrame(() => {
+        if (!document.querySelector('[role="dialog"]'))
+          document
+            .querySelector<HTMLElement>(".MuiSnackbarContent-action button")
+            ?.focus();
+      });
+    setUndoChange({ jobId: job.id, wasSaved: saved.includes(job.id) });
+    setToastVersion((v) => v + 1);
     setSaved((current) =>
       current.includes(job.id)
         ? current.filter((id) => id !== job.id)
@@ -244,6 +416,7 @@ export default function App() {
               <input
                 ref={searchInput}
                 aria-label="Search roles, companies or keywords"
+                maxLength={250}
                 placeholder="Your next role, company or neighbourhood"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -263,11 +436,12 @@ export default function App() {
             <button
               className="location-select"
               aria-haspopup="menu"
+              aria-expanded={!!locationAnchor}
               onClick={(e) => setLocationAnchor(e.currentTarget)}
             >
               <MapPin size={17} />
               <span>{city.label}</span>
-              <ChevronDown size={14} />
+              <Ellipsis size={14} />
             </button>
           </section>
           <div className="header-right">
@@ -300,31 +474,37 @@ export default function App() {
           <div className="filter-options">
             <button
               className={`filter-chip glass ${filters.team ? "selected" : ""}`}
+              aria-haspopup="menu"
+              aria-expanded={filterMenu?.type === "team"}
               onClick={(e) =>
                 setFilterMenu({ type: "team", anchor: e.currentTarget })
               }
             >
               <BriefcaseBusiness size={15} />
               {filters.team || "All roles"}
-              <ChevronDown size={13} />
+              <Ellipsis size={13} />
             </button>
             <button
               className={`filter-chip glass ${filters.workplace ? "selected" : ""}`}
+              aria-haspopup="menu"
+              aria-expanded={filterMenu?.type === "workplace"}
               onClick={(e) =>
                 setFilterMenu({ type: "workplace", anchor: e.currentTarget })
               }
             >
               {filters.workplace || "Workplace"}
-              <ChevronDown size={13} />
+              <Ellipsis size={13} />
             </button>
             <button
               className={`filter-chip glass ${filters.stage ? "selected" : ""}`}
+              aria-haspopup="menu"
+              aria-expanded={filterMenu?.type === "stage"}
               onClick={(e) =>
                 setFilterMenu({ type: "stage", anchor: e.currentTarget })
               }
             >
               {filters.stage || "Company stage"}
-              <ChevronDown size={13} />
+              <Ellipsis size={13} />
             </button>
             <button
               className={`filter-chip more-filters glass ${filterCount ? "selected" : ""}`}
@@ -360,12 +540,18 @@ export default function App() {
           >
             <List size={18} />
             {results.length} companies
-            <ChevronDown size={14} />
+            <Ellipsis size={14} />
           </button>
         )}
         <section
           className="results-panel material"
-          aria-label={savedOnly ? "Saved job results" : "Company results"}
+          aria-label={
+            savedOnly
+              ? "Saved job results"
+              : showJobs
+                ? "Job results"
+                : "Company results"
+          }
         >
           <nav className="nav-rail" aria-label="Workspace navigation">
             <button
@@ -406,12 +592,10 @@ export default function App() {
             <span className="eyebrow">
               {savedOnly ? "THE ONES YOU SAVED" : "OPPORTUNITY IS EVERYWHERE"}
             </span>
-            <h1>
-              {savedOnly ? "Your next possibilities." : "Find your place."}
-            </h1>
-            <p>
+            <h1>{savedOnly ? "Your saved roles." : "Find your place."}</h1>
+            <p aria-live="polite" aria-atomic="true">
               {savedOnly ? (
-                `Your shortlist in ${city.label}.`
+                `${roleCount} ${roleCount === 1 ? "role" : "roles"} saved in ${city.label}.`
               ) : (
                 <>
                   <strong>{roleCount} roles</strong> at {results.length}{" "}
@@ -420,93 +604,177 @@ export default function App() {
               )}
             </p>
           </div>
+          {hasSearchContext && (
+            <div
+              className="active-filter-list"
+              aria-label="Active search filters"
+            >
+              {query && (
+                <button
+                  title={query}
+                  onClick={() => setQuery("")}
+                  aria-label="Remove search keyword"
+                >
+                  Search: {query}
+                  <X size={11} />
+                </button>
+              )}
+              {activeFilters.map(({ key, label }) => (
+                <button
+                  key={key}
+                  onClick={() =>
+                    setFilters((current) => ({
+                      ...current,
+                      [key]: emptyFilters[key],
+                    }))
+                  }
+                  aria-label={`Remove ${label} filter`}
+                >
+                  {label}
+                  <X size={11} />
+                </button>
+              ))}
+              {searchBounds && (
+                <button
+                  className="area-scope-filter"
+                  onClick={() => {
+                    setSearchBounds(null);
+                    setAreaChanged(false);
+                  }}
+                  aria-label="Search the whole city"
+                >
+                  This map area
+                  <X size={11} />
+                </button>
+              )}
+            </div>
+          )}
           <div className="results-heading">
-            <span>{savedOnly ? "Your collection" : "Companies near you"}</span>
-            <label className="sort-label">
-              <select
-                aria-label="Sort companies"
-                value={sort}
-                onChange={(e) => setSort(e.target.value)}
-              >
-                <option value="recommended">Recommended</option>
-                <option value="roles">Most roles</option>
-                <option value="newest">Newest roles</option>
-              </select>
-              <ChevronDown size={12} />
-            </label>
-          </div>
-          <div className="company-list">
-            {results.map((c) => (
-              <article
-                className={`company-card ${hovered === c.id ? "hovered" : ""} ${selected === c.id ? "selected" : ""}`}
-                key={c.id}
-                onMouseEnter={() => setHovered(c.id)}
-                onMouseLeave={() => setHovered(null)}
+            {savedOnly ? (
+              <span>
+                {roleCount} saved {roleCount === 1 ? "role" : "roles"}
+              </span>
+            ) : (
+              <div
+                className="results-mode"
+                role="group"
+                aria-label="Result type"
               >
                 <button
-                  className="company-card-main"
-                  onClick={() => selectCompany(c)}
-                  aria-label={`Explore ${c.name}`}
+                  aria-pressed={resultsMode === "companies"}
+                  onClick={() => setResultsMode("companies")}
                 >
-                  <div className="company-card-top">
-                    <BrandMark company={c} />
-                    <div className="company-card-title">
-                      <h2>{c.name}</h2>
-                      <span>
-                        {c.industry}
-                        <span className="middle-dot">·</span>
-                        {c.area}
-                      </span>
-                    </div>
-                    <span className="company-arrow">
-                      <ArrowUpRight size={17} />
-                    </span>
-                  </div>
-                  <p>{c.description}</p>
-                  <div className="company-card-foot">
-                    <span className="workplace-label">
-                      <span />
-                      {[...new Set(c.jobs.map((j) => j.workplace))]
-                        .slice(0, 2)
-                        .join(" + ")}
-                    </span>
-                    <span className="roles-pill">
-                      {c.jobs.length} roles
-                      <ArrowRight size={12} />
-                    </span>
-                  </div>
+                  Companies<span>{results.length}</span>
                 </button>
-                <div className="featured-role">
-                  <BriefcaseBusiness size={12} />
-                  <button
-                    onClick={() => {
-                      selectCompany(c);
-                      setPreviewJob({ company: c, job: c.jobs[0] });
-                    }}
+                <button
+                  aria-pressed={resultsMode === "jobs"}
+                  onClick={() => setResultsMode("jobs")}
+                >
+                  Jobs<span>{roleCount}</span>
+                </button>
+              </div>
+            )}
+            <Select
+              className="sort-control"
+              variant="standard"
+              disableUnderline
+              value={sort}
+              onChange={(e) => setSort(e.target.value as ResultSort)}
+              inputProps={{ "aria-label": "Sort results" }}
+              IconComponent={Ellipsis}
+            >
+              <MenuItem value="recommended">Discovery order</MenuItem>
+              <MenuItem value="newest">Newest roles</MenuItem>
+              <MenuItem value="salary">Highest salary</MenuItem>
+            </Select>
+          </div>
+          <div className="company-list">
+            {showJobs
+              ? jobResults.map(({ company, job }) => (
+                  <JobResult
+                    key={job.id}
+                    company={company}
+                    job={job}
+                    saved={saved.includes(job.id)}
+                    selected={selected === company.id}
+                    onOpen={() => openRole(company, job)}
+                    onCompany={() => selectCompany(company)}
+                    onSave={() => toggleSave(job)}
+                    onHover={setHovered}
+                  />
+                ))
+              : results.map((c) => (
+                  <article
+                    className={`company-card ${hovered === c.id ? "hovered" : ""} ${selected === c.id ? "selected" : ""}`}
+                    key={c.id}
+                    data-company={c.id}
+                    onMouseEnter={() => setHovered(c.id)}
+                    onMouseLeave={() => setHovered(null)}
                   >
-                    {c.jobs[0].title}
-                  </button>
-                  <Tooltip
-                    title={
-                      saved.includes(c.jobs[0].id) ? "Unsave job" : "Save job"
-                    }
-                  >
-                    <IconButton
-                      size="small"
-                      aria-label={`${saved.includes(c.jobs[0].id) ? "Unsave" : "Save"} ${c.jobs[0].title} at ${c.name}`}
-                      onClick={() => toggleSave(c.jobs[0])}
+                    <button
+                      className="company-card-main"
+                      onClick={() => selectCompany(c)}
+                      aria-label={`Explore ${c.name}`}
                     >
-                      <Bookmark
-                        size={15}
-                        fill={
-                          saved.includes(c.jobs[0].id) ? "currentColor" : "none"
+                      <div className="company-card-top">
+                        <BrandMark company={c} />
+                        <div className="company-card-title">
+                          <h2>{c.name}</h2>
+                          <span>
+                            {c.industry}
+                            <span className="middle-dot">·</span>
+                            {c.area}
+                          </span>
+                        </div>
+                      </div>
+                      <p>{c.description}</p>
+                      <div className="company-card-foot">
+                        <span className="workplace-label">
+                          <span />
+                          {[...new Set(c.jobs.map((j) => j.workplace))]
+                            .slice(0, 2)
+                            .join(" + ")}
+                        </span>
+                        <span className="roles-pill">
+                          {c.jobs.length} roles
+                        </span>
+                      </div>
+                    </button>
+                    <div className="featured-role">
+                      <BriefcaseBusiness size={12} />
+                      <button
+                        onClick={() => {
+                          selectCompany(c);
+                          setPreviewJob({ company: c, job: c.jobs[0] });
+                        }}
+                      >
+                        {c.jobs[0].title}
+                      </button>
+                      <Tooltip
+                        title={
+                          saved.includes(c.jobs[0].id)
+                            ? "Unsave job"
+                            : "Save job"
                         }
-                      />
-                    </IconButton>
-                  </Tooltip>
-                </div>
-              </article>
-            ))}
+                      >
+                        <IconButton
+                          size="small"
+                          aria-label={`${saved.includes(c.jobs[0].id) ? "Unsave" : "Save"} ${c.jobs[0].title} at ${c.name}`}
+                          onClick={() => toggleSave(c.jobs[0])}
+                        >
+                          <Bookmark
+                            size={15}
+                            fill={
+                              saved.includes(c.jobs[0].id)
+                                ? "currentColor"
+                                : "none"
+                            }
+                          />
+                        </IconButton>
+                      </Tooltip>
+                    </div>
+                  </article>
+                ))}
             {!results.length && (
               <div className="empty-state">
                 <span>
@@ -514,22 +782,38 @@ export default function App() {
                 </span>
                 <h2>
                   {savedOnly
-                    ? "Make room for possibility."
+                    ? saved.length
+                      ? "Your roles are still here."
+                      : "Make room for possibility."
                     : "Nothing here just yet."}
                 </h2>
                 <p>
                   {savedOnly
-                    ? `Save a role to build your ${city.label} shortlist.`
+                    ? hasSearchContext
+                      ? "Your search or filters may be hiding saved roles."
+                      : savedElsewhere.length
+                        ? "Your saved roles are in another city."
+                        : `Save a role to build your ${city.label} shortlist.`
                     : "Try fewer filters, another search or a wider map area."}
                 </p>
                 <Button
                   variant="outlined"
                   onClick={() => {
                     clearFilters();
-                    if (savedOnly) setSavedOnly(false);
+                    if (savedOnly && !hasSearchContext) {
+                      if (savedElsewhere.length)
+                        changeCity(savedElsewhere[0].id);
+                      else setSavedOnly(false);
+                    }
                   }}
                 >
-                  {savedOnly ? "Explore companies" : "Reset search"}
+                  {savedOnly
+                    ? hasSearchContext
+                      ? "Clear filters"
+                      : savedElsewhere.length
+                        ? `View saved in ${savedElsewhere[0].label}`
+                        : "Explore companies"
+                    : "Reset search"}
                 </Button>
               </div>
             )}
@@ -547,6 +831,8 @@ export default function App() {
         </section>
         {activeCompany && (
           <aside
+            ref={inspectorRef}
+            tabIndex={-1}
             className="company-detail material"
             aria-label={`${activeCompany.name} company details`}
           >
@@ -559,7 +845,7 @@ export default function App() {
               <IconButton
                 className="close-detail glass"
                 aria-label="Close company details"
-                onClick={() => setSelected(null)}
+                onClick={closeCompany}
               >
                 <X size={18} />
               </IconButton>
@@ -599,7 +885,6 @@ export default function App() {
               >
                 <Globe size={15} />
                 Explore company
-                <ArrowUpRight size={15} />
               </a>
               <div className="detail-role-heading">
                 <h3>Your next chapter?</h3>
@@ -616,7 +901,6 @@ export default function App() {
                       }
                     >
                       {j.title}
-                      <ArrowUpRight size={14} />
                     </button>
                     <p>
                       {salaryLabel(j, cityId)}
@@ -649,13 +933,12 @@ export default function App() {
         {!activeCompany && (
           <div className="map-hint glass">
             <span className="hint-icon">
-              <Navigation size={18} />
+              <MapPin size={18} />
             </span>
             <div>
               <strong>Great work could be right around here.</strong>
               <p>Pick a pin. Meet your next possibility.</p>
             </div>
-            <span className="hint-sparkle">↗</span>
           </div>
         )}
         <button
@@ -669,7 +952,6 @@ export default function App() {
           <button onClick={() => setAboutOpen(true)}>
             <span className="status-dot" />
             Prototype · Sample data
-            <ArrowUpRight size={11} />
           </button>
         </div>
       </main>
@@ -689,7 +971,9 @@ export default function App() {
               {c.label}
               <small>{c.country}</small>
             </span>
-            {c.id === cityId && <Check size={16} />}
+            {c.id === cityId && (
+              <span className="current-city-label">Current</span>
+            )}
           </MenuItem>
         ))}
       </Menu>
@@ -839,12 +1123,7 @@ export default function App() {
           </div>
         </DialogContent>
         <DialogActions className="filter-dialog-actions">
-          <Button
-            startIcon={<RotateCcw size={15} />}
-            onClick={() => setDraft(emptyFilters)}
-          >
-            Reset
-          </Button>
+          <Button onClick={() => setDraft(emptyFilters)}>Reset</Button>
           <Button
             variant="contained"
             onClick={() => {
@@ -853,7 +1132,6 @@ export default function App() {
             }}
           >
             Show opportunities
-            <ArrowRight size={16} />
           </Button>
         </DialogActions>
       </Dialog>
@@ -905,7 +1183,6 @@ export default function App() {
         <DialogActions>
           <Button variant="contained" onClick={() => setAboutOpen(false)}>
             Let’s explore
-            <ArrowRight size={16} />
           </Button>
         </DialogActions>
       </Dialog>
@@ -999,27 +1276,40 @@ export default function App() {
                 variant="contained"
               >
                 Explore company
-                <ArrowUpRight size={16} />
               </Button>
             </DialogActions>
           </>
         )}
       </Dialog>
       <Snackbar
+        key={toastVersion}
         open={!!toast}
-        autoHideDuration={3000}
-        onClose={() => setToast("")}
+        autoHideDuration={5000}
+        onClose={() => {
+          setToast("");
+          setUndoChange(null);
+        }}
         message={toast}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
         action={
-          <IconButton
-            size="small"
-            color="inherit"
-            aria-label="Dismiss notification"
-            onClick={() => setToast("")}
-          >
-            <X size={15} />
-          </IconButton>
+          <>
+            {undoChange && (
+              <Button color="inherit" size="small" onClick={undoSave}>
+                Undo
+              </Button>
+            )}
+            <IconButton
+              size="small"
+              color="inherit"
+              aria-label="Dismiss notification"
+              onClick={() => {
+                setToast("");
+                setUndoChange(null);
+              }}
+            >
+              <X size={15} />
+            </IconButton>
+          </>
         }
       />
     </div>

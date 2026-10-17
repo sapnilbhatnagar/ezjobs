@@ -4,7 +4,7 @@
 
 A full-screen job discovery map with floating glass controls, built from NextMove's geographic foundations and inspired by Apple's materials, Material UI and NextDoor.Company.
 
-Explore 36 illustrative companies in five cities, search roles and neighbourhoods, filter opportunities, open company and job details, and keep a browser-local shortlist. Uses React, TypeScript, Material UI and Vite. The map is interactive and uses real geographic tiles.
+Explore 36 illustrative companies in five cities, switch between companies and individual roles, filter opportunities, open company and job details, and keep a browser-local shortlist. Search context survives refreshes, active filters can be removed individually, and save/remove actions offer Undo. Uses React, TypeScript, Material UI and Vite. The map is interactive and uses real geographic tiles.
 
 **UI prototype:** company names are real; roles, salary ranges, hiring counts and office positions are sample data. Live hiring, accounts and backend storage await UI approval.
 

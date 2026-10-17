@@ -1,4 +1,5 @@
 import React from "react";
+import { Ellipsis } from "lucide-react";
 import ReactDOM from "react-dom/client";
 import { CssBaseline, ThemeProvider, createTheme } from "@mui/material";
 import App from "./App";
@@ -16,6 +17,7 @@ const theme = createTheme({
   },
   shape: { borderRadius: 18 },
   components: {
+    MuiSelect: { defaultProps: { IconComponent: Ellipsis } },
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: { root: { borderRadius: 20, minHeight: 42 } },

@@ -2,11 +2,10 @@
 
 ## Current review build
 
-- Revised glass UI: implementation commit `8ee2b5f`, pushed to `main`.
+- Current revision: the user's explicit symbol rules and a further discovery UX refinement. Frontend implementation and local verification are complete.
 - Review URL: https://ezjobs-woad.vercel.app
-- Vercel deployment `dpl_76E1Fu4bkADFe2riRrtbmVNtM8fY` completed successfully. The public URL serves the revised build and returns HTTP 200.
-- The complete production browser check passed, including panel collapse, five city catalogues, search, filters, saving, map controls, phone navigation and reduced-transparency behavior. All eight audited interface states report zero automated WCAG A/AA violations.
-- The original prototype delivery, requested UI rework and subsequent continuation have all retained the user's explicit UI-review gate. Approval of the revised UI has not yet been received. Further product work depends on that decision or specific revision feedback; backend development has not started.
+- The prior glass revision was published as `8ee2b5f` and reviewed positively. The user then requested no arrows, tick/checkmark symbols or em dashes, plus further UI and UX improvements.
+- Backend development has not started. This phase remains frontend work and prototype review.
 
 ## 2026-10-17
 
@@ -66,3 +65,14 @@ Current phase: UI prototype delivered for review. The full product goal remains 
 - Re-read Apple's material guidance and refreshed design.md to describe the implemented design rather than the rejected visual direction.
 - Production build and all 31 logic tests pass. Browser checks pass across five cities, discovery flows, panel collapse, 1024/1280/1440 desktop widths and phone views. Eight audited interface states report zero automated WCAG A/AA violations, with no browser errors.
 - Refreshed the desktop, inspector and phone review screenshots. Backend work remains on hold for review of this revision.
+
+## Explicit rules and discovery UX refinement
+
+- Persisted the user's no-arrows, no-ticks and no-em-dashes rule in AGENTS.md and design.md. Replaced dropdown defaults and directional affordances with words, fills and ellipsis controls. Arrow-shaped company marks now use initials.
+- Added direct individual-role browsing alongside companies. The default role list mixes employers, with real role-level salary and recency sorting.
+- Changed Saved to show individual roles, added cross-city recovery, and added Undo with focus recovery when removing the last saved role.
+- Made search terms, filters and map-area scope visible and individually removable. Search/view/sort context is restored from the URL.
+- Added inspector focus, Escape dismissal, focus return and selection-to-list synchronization. Kept the approved glass visual direction.
+- Added symbol regression guards and search-context/role-order checks. Product authored copy and imports pass the rule checks.
+- Production build and all 40 logic/rule tests pass. The complete local browser suite passes across five cities, desktop widths and phone layouts, with zero runtime errors and zero automated WCAG A/AA violations in 12 audited states.
+- Visually reviewed the refined company, jobs, inspector and phone layouts. Updated the retained screenshots, including dedicated desktop and phone jobs views.
