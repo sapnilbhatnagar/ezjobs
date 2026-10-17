@@ -155,3 +155,14 @@ Current phase: UI prototype delivered for review. The full product goal remains 
 - Both full browser suites pass against https://ezjobs-woad.vercel.app: 33 audited states, zero automated WCAG A/AA violations, zero browser runtime errors, no prohibited glyphs/icons and no tested overflow. Search, motion controls, demo data isolation and the existing prioritise/apply/track flow all pass.
 - Additional local checks at 360, 768, 1280 and 1920 pixels verify that role actions are unobstructed, the tracker demo fits, reduced-motion stops animation and reduced-transparency gives solid surfaces. The harness uses the Chromium protocol for transparency emulation because Puppeteer's convenience API does not support that media feature.
 - Updated production desktop/phone review screenshots and `docs/journey-verification.json`. The requested landing rework is complete and live.
+
+
+## Product-led landing and global coral correction
+
+The recording rejected the repetitive lower landing page. A full Safari review of NextDoor found large alternating demonstrations of map discovery, filters, company details and an application board. Its real testimonials and adoption claims are not appropriate for this prototype. NomadTable contributes pink coral (#fa526f), warm white and compact spring popouts, not blue controls. This direction supersedes the earlier blue interior palette on every route.
+
+Implementation plan: replace slogan-heavy sections with working filter, role-inspection and application-stage demonstrations; reduce footer and mobile marketing repetition; restore coral MUI defaults and selected states across map, menus, login and tracker; preserve accessibility and motion controls; test the complete journey, publish and verify.
+
+The lower page now contains large interactive filter and JD showcases, a full-width application board, a short mobile scope explanation and a compact footer. Removed the large repeated CTA, wordmark and coffee-break section. MUI and the older base CSS layers now use coral rather than blue. A rendered-control palette regression check covers all routes and portals, while company identity colours remain intact. Build and unit tests pass; browser verification is in progress.
+
+Local verification is complete: 50 unit tests, production build, TypeScript unused-symbol checks, 17 map audit states and 18 journey audit states pass. The journey suite now checks preview filters, search empty-state recovery, role-specific JD tabs and source URLs. Every audited state checks the no-blue-controls rule. Additional widths 360, 768, 1280 and 1920 pass overflow and reduced-motion/transparency checks. Publishing follows.

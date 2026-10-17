@@ -130,3 +130,12 @@ No NextMove database client, production environment file, migration, ingestion j
 ## Review boundary
 
 UI review should cover the map/list balance, visual direction, company detail layout and discovery flow. After approval, a separate backend phase can connect verified offices and live ATS roles, define freshness and source provenance, add accounts and durable saving, and select a production map provider. Those capabilities are pending and are not simulated as live features.
+
+
+## Product-led landing and global coral correction
+
+The recording rejected the repetitive lower landing page. A full Safari review of NextDoor found large alternating demonstrations of map discovery, filters, company details and an application board. Its real testimonials and adoption claims are not appropriate for this prototype. NomadTable contributes pink coral (#fa526f), warm white and compact spring popouts, not blue controls. This direction supersedes the earlier blue interior palette on every route.
+
+Implementation plan: replace slogan-heavy sections with working filter, role-inspection and application-stage demonstrations; reduce footer and mobile marketing repetition; restore coral MUI defaults and selected states across map, menus, login and tracker; preserve accessibility and motion controls; test the complete journey, publish and verify.
+
+The implementation replaces the repeated coffee-break, neighbourhood slogan and large closing CTA with two alternating interactive product panels and a full-width tracker demonstration. Search/team/remote filters have genuine preview results and preserve their state in the map link. JD tabs use dated source summaries and exact employer links. Tracker preview state is isolated from workspace storage. The footer is compact. The shared MUI primary and base/interior CSS use coral; rendered-control palette assertions protect the rule across all routes and portals.

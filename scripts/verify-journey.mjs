@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { assertProductPalette } from "./product-palette.mjs";
 import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import puppeteer from "puppeteer";
@@ -49,6 +50,7 @@ const audit = async (state) => {
           .map((a) => a.finished.catch(() => {})),
       ),
   );
+  await assertProductPalette(page);
   await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
   const report = await page.evaluate(async () => {
     const result = await axe.run(document, {
@@ -135,25 +137,80 @@ try {
     "Role popouts rotate, categories select real roles, motion can be paused and reduced-motion disables animation",
   );
   await audit("landing-desktop");
+  await clickText(".preview-filter-row button", "Design");
+  assert.match(
+    await page.$eval(".preview-result strong", (n) => n.textContent),
+    /Designer/,
+  );
+  const designCount = Number(
+    (await page.$eval(".preview-results-heading", (n) => n.textContent)).match(
+      /\d+/,
+    )[0],
+  );
+  await page.click(".remote-toggle");
+  assert.ok(
+    Number(
+      (
+        await page.$eval(".preview-results-heading", (n) => n.textContent)
+      ).match(/\d+/)[0],
+    ) <= designCount,
+  );
+  assert.ok(
+    await page.$$eval(".preview-result small", (nodes) =>
+      nodes.every((n) => n.textContent.includes("Remote")),
+    ),
+  );
+  const filterLink = await page.$eval(".preview-text-link", (n) => n.href);
+  assert.equal(new URL(filterLink).searchParams.get("team"), "Design");
+  assert.equal(new URL(filterLink).searchParams.get("work"), "Remote");
+  await page.type(
+    '[aria-label="Search preview roles"]',
+    "nothing matches this role",
+  );
+  assert.ok(await page.$(".preview-empty"));
+  await page.$eval('[aria-label="Search preview roles"]', (n) => {
+    n.focus();
+    n.select();
+  });
+  await page.keyboard.press("Backspace");
+  assert.equal(
+    await page.$eval('[aria-label="Search preview roles"]', (n) => n.value),
+    "",
+  );
+  await page.click(".remote-toggle");
+  assert.ok(await page.$(".preview-result"));
+  await audit("landing-filter-demo");
+  await clickText(".role-switcher button", "Design");
+  await clickText(".jd-preview-tabs button", "Responsibilities");
+  assert.equal(
+    await page.$eval(".jd-preview h3", (n) => n.textContent),
+    "Lead Product Designer",
+  );
+  assert.equal(await page.$$eval(".jd-preview-text li", (n) => n.length), 3);
+  assert.match(await page.$eval(".jd-preview a", (n) => n.href), /6758088/);
+  await audit("landing-description-demo");
+  checks.push(
+    "Landing filters change results and preserve filters in the map URL; job tabs show role-specific details and the correct employer source",
+  );
   // Preview interactions must demonstrate the workflow without creating saved work.
   const storageBeforeDemo = await page.evaluate(() =>
     JSON.stringify({ ...localStorage }),
   );
-  await page.locator("#how-it-works").scroll();
-  await clickText(".passage-demo-action", "Try making it a Top pick");
-  await page.waitForSelector('.passage-body[data-step="1"]');
+  await page.locator("#your-tracker").scroll();
+  await clickText(".workflow-action", "Try making it a Top pick");
+  await page.waitForSelector('.workflow-window[data-step="1"]');
   await audit("landing-priority-demo");
-  await clickText(".passage-demo-action", "See it in the tracker");
-  await page.waitForSelector('.passage-body[data-step="2"]');
-  await clickText(".passage-demo-action", "Try marking as applied");
-  await page.waitForSelector('.passage-job[data-applied="true"]');
+  await clickText(".workflow-action", "See it in the tracker");
+  await page.waitForSelector('.workflow-window[data-step="2"]');
+  await clickText(".workflow-action", "Try marking as applied");
+  await page.waitForSelector('.workflow-job[data-applied="true"]');
   await audit("landing-applied-demo");
   assert.equal(
     await page.evaluate(() => JSON.stringify({ ...localStorage })),
     storageBeforeDemo,
   );
-  await clickText(".passage-demo-action", "Reset the demo");
-  await page.waitForSelector('.passage-job[data-applied="false"]');
+  await clickText(".workflow-action", "Reset the demo");
+  await page.waitForSelector('.workflow-job[data-applied="false"]');
   // The atlas freezes when offscreen. Play and pause are also keyboard operable.
   await page.$eval(".atlas-motion-control", (n) => n.click());
   await page.locator(".landing-questions").scroll();

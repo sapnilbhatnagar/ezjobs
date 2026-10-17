@@ -4,7 +4,7 @@
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
-  color: #202637;
+  color: #2f2829;
 }
 .site-brand > img {
   width: 38px;
@@ -20,7 +20,7 @@
 }
 .landing-page {
   background: #fffcfa;
-  color: #292a3b;
+  color: #362f30;
   overflow: hidden;
 }
 .landing-header {
@@ -196,7 +196,7 @@
   max-width: 630px;
   padding: 14px 17px;
   border-radius: 18px;
-  color: #5f6276;
+  color: #726366;
   font-size: 11px;
 }
 .preview-city {
@@ -244,14 +244,14 @@
   flex-basis: 45px;
   border: 5px solid #fff;
   border-radius: 16px;
-  box-shadow: 0 5px 14px #31345220;
+  box-shadow: 0 5px 14px #463d3e20;
 }
 .preview-pin > span:last-child {
   background: #fffcfbdc;
   padding: 4px 7px;
   border: 1px solid #fff;
   border-radius: 7px;
-  color: #4e526b;
+  color: #635658;
   font-size: 9px;
 }
 .preview-pin:hover {
@@ -285,7 +285,7 @@
 .preview-role strong {
   display: block;
   font-size: 12px;
-  color: #333346;
+  color: #41383a;
 }
 .preview-role small {
   display: block;
@@ -748,7 +748,7 @@
   top: 70px;
   height: 19px;
   transform: rotate(-15deg);
-  background: #c4dfeb;
+  background: #e7c8cd;
 }
 .phone-mark {
   position: absolute;
@@ -1088,7 +1088,7 @@
 .login-page {
   min-height: 100dvh;
   background: #fffdfa;
-  color: #302b3e;
+  color: #383132;
 }
 .login-page > header {
   display: flex;
@@ -1163,7 +1163,7 @@
 .google-letter {
   font-size: 18px;
   font-weight: 650;
-  color: #53759a;
+  color: #7f6e71;
 }
 .login-divider {
   display: flex;
@@ -1281,7 +1281,7 @@
   min-height: 100dvh;
   background:
     radial-gradient(ellipse at 90% 5%, #f8e7ef, transparent 45%), #fcf8f7;
-  color: #332c40;
+  color: #3a3233;
 }
 .tracker-main {
   max-width: 1550px;
@@ -1347,17 +1347,17 @@
 }
 [data-stage="Applied"] .stage-dot,
 [data-stage="Applied"] > header {
-  color: #537ea0;
+  color: #827174;
   background-color: transparent;
 }
 [data-stage="Applied"] .stage-dot {
-  background: #537ea0;
+  background: #827174;
 }
 [data-stage="Interview"] .stage-dot {
   background: #ad823b;
 }
 [data-stage="Offer"] .stage-dot {
-  background: #79619d;
+  background: #887679;
 }
 [data-stage="Closed"] .stage-dot {
   background: #948996;

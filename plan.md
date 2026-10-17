@@ -93,3 +93,12 @@ The user rejected the split hero, generic blue and the three pastel feature card
 Implementation and local verification are complete. The new landing passes the 16-state journey suite alongside all 17 existing map states, 50 unit tests and production build checks. Additional 360/768/1280/1920px checks confirm readable solid materials, disabled motion and accessible, unobstructed role actions. Publishing and live verification follow.
 
 Live verification is complete. Deployment `dpl_HLMDNaE5inyg2TK9cFa6DoPuG7L5` is Ready, all public routes match the current build, and both live browser suites pass all 33 audited states. Updated screenshots and verification evidence are retained. All five landing redesign steps are complete.
+
+
+## Product-led landing and global coral correction
+
+The recording rejected the repetitive lower landing page. A full Safari review of NextDoor found large alternating demonstrations of map discovery, filters, company details and an application board. Its real testimonials and adoption claims are not appropriate for this prototype. NomadTable contributes pink coral (#fa526f), warm white and compact spring popouts, not blue controls. This direction supersedes the earlier blue interior palette on every route.
+
+Implementation plan: replace slogan-heavy sections with working filter, role-inspection and application-stage demonstrations; reduce footer and mobile marketing repetition; restore coral MUI defaults and selected states across map, menus, login and tracker; preserve accessibility and motion controls; test the complete journey, publish and verify.
+
+Implementation and local verification are complete: 50 unit tests, production build, TypeScript unused-symbol checks and all 35 browser audit states pass. Additional 360/768/1280/1920px checks pass for layout, reduced motion and reduced transparency. Publishing and production verification follow.

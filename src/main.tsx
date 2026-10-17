@@ -8,9 +8,9 @@ import "./journey.css";
 import "./editorial.css";
 const theme = createTheme({
   palette: {
-    primary: { main: "#215ce5", contrastText: "#fff" },
-    background: { default: "#f6f8fc" },
-    text: { primary: "#18212f", secondary: "#526071" },
+    primary: { main: "#c23855", contrastText: "#fff" },
+    background: { default: "#fffbf7" },
+    text: { primary: "#2d2d3a", secondary: "#6b6268" },
   },
   typography: {
     fontFamily:
@@ -41,7 +41,7 @@ const theme = createTheme({
           borderRadius: 20,
           background: "rgba(255,255,255,.94)",
           backdropFilter: "blur(30px) saturate(1.8)",
-          boxShadow: "0 12px 40px #1b2c4526, inset 0 1px 0 #fff",
+          boxShadow: "0 12px 40px #362a2c26, inset 0 1px 0 #fff",
           border: "1px solid #ffffffbb",
           minWidth: 190,
         },

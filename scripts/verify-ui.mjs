@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { assertProductPalette } from "./product-palette.mjs";
 import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import puppeteer from "puppeteer";
@@ -56,6 +57,7 @@ try {
   const audit = async (state) => {
     await settle();
     await designRules();
+    await assertProductPalette(page);
     await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
     const violations = await page.evaluate(async () => {
       const report = await axe.run(document, {

@@ -1,10 +1,10 @@
-/* Landing-specific materials. Other product routes keep their existing theme. */
+/* Landing materials share the product coral action palette. */
 .landing-reimagined {
-  --paper: #faf8f4;
+  --paper: #fffbf7;
   --ink: #282522;
   --muted: #6c655e;
-  --coral: #ff5138;
-  --ember: #b93422;
+  --coral: #fa526f;
+  --ember: #b32c4a;
   color: var(--ink);
   background: var(--paper);
   overflow: clip;
@@ -124,7 +124,7 @@
   height: 7px;
   background: var(--coral);
   border-radius: 50%;
-  box-shadow: 0 0 0 4px #ff513812;
+  box-shadow: 0 0 0 4px #fa526f12;
 }
 .landing-launch > span:last-child {
   padding-left: 12px;
@@ -276,14 +276,14 @@
   background: radial-gradient(
     circle,
     #ff7b5935 0,
-    #ff513818 40%,
+    #fa526f18 40%,
     transparent 69%
   );
 }
 .atlas-halo > span {
   position: absolute;
   inset: 50px;
-  border: 1px solid #b9342230;
+  border: 1px solid #b32c4a30;
   border-radius: 50%;
   animation: atlas-radar 8s ease-out infinite;
 }
@@ -587,7 +587,7 @@
 }
 .landing-reimagined .atlas-role-open {
   background: var(--coral);
-  color: #301a14;
+  color: #fff;
   width: 100%;
   justify-content: space-between;
   border-radius: 13px;
@@ -596,7 +596,7 @@
   font-size: 12px;
 }
 .landing-reimagined .atlas-role-open:hover {
-  background: #ff684e;
+  background: #a62d46;
 }
 .atlas-role-open > span {
   display: grid;
@@ -649,7 +649,7 @@
   transition: transform 0.55s cubic-bezier(0.2, 1.3, 0.3, 1);
 }
 .atlas-motion-control {
-  background: #faf8f4dd;
+  background: #fffbf7dd;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -779,698 +779,8 @@
   font-weight: 650;
   letter-spacing: 1.7px;
 }
-.landing-reimagined .passage {
-  background: #252320;
-  border-radius: 42px;
-  margin: 0 28px;
-  padding: 65px max(38px, calc((100vw - 1230px) / 2)) 65px;
-  color: #f8f5ef;
-  position: relative;
-  overflow: hidden;
-}
-.passage::before {
-  content: "";
-  width: 850px;
-  height: 650px;
-  position: absolute;
-  right: -250px;
-  bottom: -200px;
-  background: radial-gradient(ellipse, #ff6b3e15, transparent 65%);
-  pointer-events: none;
-}
-.passage-heading {
-  text-align: center;
-}
-.passage-heading > .landing-eyebrow {
-  color: #c3bcb3;
-}
-.landing-reimagined .passage-heading h2 > span {
-  color: #ff8b73;
-}
-.passage-heading > p {
-  margin: 0 auto;
-  font-size: 14px;
-  color: #c2bbb2 !important;
-}
-.passage-tabs {
-  max-width: 740px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 42px auto 0;
-  border-bottom: 1px solid #575048;
-}
-.passage-tabs .MuiButtonBase-root {
-  position: relative;
-  padding: 19px 15px;
-  justify-content: flex-start;
-  gap: 12px;
-  color: #c0b8ad;
-  font-size: 12px;
-  font-weight: 500;
-}
-.passage-tabs .MuiButtonBase-root > span {
-  font-size: 10px;
-  color: #bcb1a4;
-}
-.passage-tabs .MuiButtonBase-root[aria-pressed="true"] {
-  color: #fff;
-}
-.passage-tabs .MuiButtonBase-root > i {
-  height: 2px;
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  background: #ff795e;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.passage-tabs .MuiButtonBase-root[aria-pressed="true"] > i {
-  transform: scaleX(1);
-}
-.passage-body {
-  display: grid;
-  grid-template-columns: 0.8fr 1.2fr;
-  align-items: center;
-  gap: 65px;
-  margin-top: 45px;
-}
-.passage-copy {
-  animation: passage-content-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.passage-step-icon {
-  width: 51px;
-  height: 51px;
-  border-radius: 17px;
-  background: linear-gradient(135deg, #ff7255, #ff492d);
-  color: #2a1b17;
-  display: grid;
-  place-items: center;
-  box-shadow: inset 0 1px 0 #ffb7a2;
-}
-.passage-copy h3 {
-  white-space: pre-line;
-  font-size: 29px;
-  line-height: 1.1;
-  letter-spacing: -1px;
-  margin: 25px 0 18px;
-  font-weight: 550;
-}
-.passage-copy p {
-  font-size: 13px;
-  line-height: 1.8;
-  max-width: 340px;
-  color: #c2bbb2 !important;
-  min-height: 94px;
-}
-.landing-reimagined .passage-copy .MuiButton-root {
-  margin-top: 17px;
-  border-color: #72665b;
-  color: #f8f5ef;
-  font-size: 11px;
-}
-.landing-reimagined .passage-copy .MuiButton-root:hover {
-  border-color: #e1c5b4;
-  background: #ffffff08;
-}
-.passage-demo {
-  min-width: 0;
-  border: 1px solid #726558;
-  border-radius: 24px;
-  background: linear-gradient(130deg, #49403880, #302c2890);
-  box-shadow:
-    0 25px 60px #00000020,
-    inset 0 1px 0 #ffffff10;
-  overflow: hidden;
-  color: #f7f2eb;
-}
-.passage-demo-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 17px 20px;
-  border-bottom: 1px solid #6a5a4b55;
-  font-size: 10px;
-  color: #c4b9ad;
-  gap: 10px;
-}
-.passage-demo-bar > span:last-child {
-  font-size: 8px;
-  letter-spacing: 1px;
-  border: 1px solid #7b6c5e;
-  padding: 4px 6px;
-  border-radius: 5px;
-}
-.passage-window-dots {
-  display: flex;
-  gap: 4px;
-}
-.passage-window-dots i {
-  height: 5px;
-  width: 5px;
-  border-radius: 50%;
-  background: #9c8c7d;
-}
-.passage-demo-content {
-  position: relative;
-  min-height: 374px;
-  padding: 21px;
-}
-.passage-board-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 11px;
-}
-.passage-board-head > span:last-child {
-  color: #c4b9ad;
-  font-size: 9px;
-}
-.passage-track-labels {
-  margin-top: 21px;
-  display: flex;
-  justify-content: space-around;
-  font-size: 9px;
-  color: #d3c6b8;
-  opacity: 0;
-  height: 14px;
-  transition: opacity 0.3s;
-}
-.passage-body[data-step="2"] .passage-track-labels {
-  opacity: 1;
-}
-.passage-job {
-  position: relative;
-  margin: 0 auto;
-  width: 290px;
-  padding: 19px;
-  border: 1px solid #ffffffbb;
-  border-radius: 17px;
-  background: linear-gradient(130deg, #fffefa, #f1ece4);
-  color: var(--ink);
-  box-shadow: 0 12px 25px #00000024;
-  transition:
-    transform 0.65s cubic-bezier(0.2, 1.2, 0.3, 1),
-    width 0.5s,
-    background 0.5s;
-}
-.passage-body[data-step="1"] .passage-job {
-  transform: translateY(5px) rotate(-2deg);
-  box-shadow:
-    0 15px 35px #00000030,
-    0 0 0 5px #ff7d4b17;
-}
-.passage-body[data-step="2"] .passage-job {
-  width: 260px;
-  transform: translateX(-32px);
-}
-.passage-body[data-step="2"] .passage-job[data-applied="true"] {
-  transform: translateX(32px);
-}
-.passage-job-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.passage-job-brand > div {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 3px;
-}
-.passage-job-brand strong {
-  font-size: 11px;
-}
-.passage-job-brand > div > span {
-  color: var(--muted);
-  font-size: 9px;
-}
-.passage-job-brand > svg {
-  color: var(--ember);
-}
-.passage-job h4 {
-  margin: 18px 0 11px;
-  font-size: 20px;
-  line-height: 1.15;
-  font-weight: 600;
-  letter-spacing: -0.5px;
-}
-.passage-salary {
-  display: flex;
-  justify-content: space-between;
-  gap: 5px;
-  font-size: 11px;
-  font-weight: 600;
-}
-.passage-salary > span {
-  font-size: 9px;
-  font-weight: 400;
-  color: var(--muted);
-}
-.landing-reimagined .passage-job-description {
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.6;
-  margin: 16px 0;
-}
-.landing-reimagined .passage-demo-action {
-  font-size: 10px;
-  width: 100%;
-  border-radius: 9px;
-  padding: 9px;
-  min-height: 36px;
-  margin-top: 16px;
-}
-.passage-priority {
-  margin-top: 22px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 10px;
-  color: var(--ember);
-}
-.passage-priority > span:last-child {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 9px;
-}
-.passage-saved-note {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  justify-content: center;
-  margin-top: 25px;
-  color: #ffb49d;
-  font-size: 10px;
-  animation: passage-content-in 0.6s both;
-}
-.passage-next-step {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  font-size: 10px;
-  line-height: 1.5;
-  margin-top: 18px;
-  color: var(--muted);
-}
-.passage-activity {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  font-size: 9px;
-  color: #e6c8b4;
-  margin-top: 21px;
-}
-.passage-activity > span {
-  width: 5px;
-  height: 5px;
-  background: #ff9776;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.landing-reimagined .passage-demo-disclaimer {
-  font-size: 9px;
-  color: #c5b9ab;
-  text-align: center;
-  padding: 14px;
-  margin: 0;
-  border-top: 1px solid #6a5a4b55;
-}
 /* A sculptural phone, with honest native-app availability. */
-.landing-reimagined .everyday {
-  max-width: 1190px;
-  margin: 0 auto;
-  padding: 125px 30px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 90px;
-  align-items: center;
-}
-.everyday-copy > .landing-eyebrow {
-  color: var(--ember);
-}
-.landing-reimagined .everyday-copy h2 {
-  margin: 20px 0 25px;
-}
-.landing-reimagined .everyday-copy > p {
-  font-size: 15px;
-  color: var(--muted);
-  line-height: 1.8;
-  max-width: 380px;
-}
-.everyday-modes {
-  display: flex;
-  flex-direction: column;
-  gap: 23px;
-  margin: 33px 0;
-}
-.everyday-modes > div {
-  display: flex;
-  align-items: flex-start;
-  gap: 15px;
-}
-.everyday-modes svg {
-  margin-top: 4px;
-  color: var(--ember);
-}
-.everyday-modes span {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.everyday-modes strong {
-  font-size: 13px;
-  font-weight: 600;
-}
-.everyday-modes small {
-  font-size: 11px;
-  color: var(--muted);
-}
-.everyday-note {
-  display: block;
-  font-size: 10px;
-  color: var(--muted);
-  line-height: 1.6;
-  max-width: 310px;
-  margin-top: 17px;
-}
-.everyday-stage {
-  height: 590px;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  isolation: isolate;
-}
-.everyday-orbit {
-  position: absolute;
-  width: 460px;
-  height: 460px;
-  border-radius: 50%;
-  background: var(--coral);
-  z-index: -2;
-}
-.everyday-orbit::after {
-  content: "";
-  position: absolute;
-  inset: -30px;
-  border-radius: 50%;
-  border: 1px solid #ff51382b;
-}
-.everyday-type {
-  position: absolute;
-  left: 0;
-  top: 85px;
-  font-size: 130px;
-  font-weight: 650;
-  line-height: 0.85;
-  letter-spacing: -10px;
-  color: #8c211324;
-  z-index: -1;
-}
-.everyday-phone {
-  width: 256px;
-  height: 514px;
-  background: #f7f3ed;
-  border: 7px solid #34302c;
-  border-radius: 44px;
-  box-shadow:
-    0 0 0 2px #b2a89a,
-    0 35px 50px -17px #47241065,
-    inset 0 0 0 1px #d7d1c8;
-  transform: rotate(9deg);
-  position: relative;
-  overflow: hidden;
-  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.everyday-stage:hover .everyday-phone {
-  transform: rotate(2deg) translateY(-8px);
-}
-.everyday-phone-camera {
-  width: 75px;
-  height: 20px;
-  border-radius: 20px;
-  background: #292623;
-  margin: 9px auto 0;
-}
-.everyday-phone-header {
-  padding: 7px 16px 10px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.everyday-phone-header .site-brand img {
-  height: 20px;
-  width: 20px;
-}
-.everyday-phone-header .site-brand > span {
-  font-size: 19px;
-}
-.everyday-phone-header > span {
-  font-size: 9px;
-}
-.everyday-phone-title {
-  font-size: 23px;
-  font-weight: 600;
-  letter-spacing: -0.8px;
-  padding: 0 18px;
-}
-.everyday-phone-title > span {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 0;
-  font-weight: 400;
-  color: var(--muted);
-  margin-top: 6px;
-}
-.everyday-phone-map {
-  position: relative;
-  height: 172px;
-  margin-top: 12px;
-  overflow: hidden;
-  background:
-    repeating-linear-gradient(
-      15deg,
-      transparent 0 30px,
-      #ded8cc 31px 32px,
-      transparent 33px 52px
-    ),
-    repeating-linear-gradient(
-      105deg,
-      #f2eee5 0 39px,
-      #ded8cc 40px 41px,
-      transparent 42px 75px
-    );
-}
-.everyday-phone-river {
-  position: absolute;
-  height: 85px;
-  width: 300px;
-  top: 95px;
-  left: 0;
-  border: 17px solid #d0cdc4;
-  border-radius: 50%;
-  transform: rotate(-25deg);
-}
-.everyday-phone-pin {
-  position: absolute;
-  padding: 6px;
-  background: #ffffffbd;
-  border: 1px solid #fff;
-  border-radius: 14px;
-  box-shadow: 0 7px 14px #51413229;
-}
-.everyday-pin-0 {
-  left: 43%;
-  top: 26%;
-}
-.everyday-pin-1 {
-  left: 15%;
-  top: 16%;
-}
-.everyday-pin-2 {
-  right: 12%;
-  top: 15%;
-}
-.everyday-pin-3 {
-  right: 15%;
-  bottom: 4%;
-}
-.everyday-phone-map > span {
-  position: absolute;
-  bottom: 29px;
-  left: 15px;
-  font-size: 7px;
-  letter-spacing: 1.3px;
-  color: #746b5f;
-}
-.everyday-phone-job {
-  margin: -8px 12px 0;
-  position: relative;
-  padding: 13px;
-  border-radius: 17px;
-  border: 1px solid #fff;
-  background: #fffefaeb;
-  box-shadow: 0 7px 22px #3a291a14;
-}
-.everyday-phone-job > div {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.everyday-phone-job > div > span {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.everyday-phone-job strong {
-  font-size: 10px;
-}
-.everyday-phone-job small {
-  font-size: 8px;
-  color: var(--muted);
-}
-.landing-reimagined .everyday-phone-job p {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10px;
-  font-weight: 600;
-  margin: 11px 0;
-}
-.everyday-phone-job p > span {
-  font-weight: 400;
-  color: var(--muted);
-  font-size: 9px;
-}
-.everyday-phone-priority {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: #f6ddd2;
-  color: #852617;
-  border-radius: 8px;
-  padding: 6px;
-  font-size: 9px;
-  font-weight: 600;
-}
-.everyday-phone-nav {
-  display: flex;
-  gap: 40px;
-  justify-content: center;
-  padding: 13px 0;
-}
-.everyday-phone-nav > span {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 8px;
-}
-.everyday-handoff {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  position: absolute;
-  bottom: 65px;
-  left: -12px;
-  background: #fffdf7da;
-  border: 1px solid #fff;
-  backdrop-filter: blur(24px);
-  padding: 17px 20px;
-  border-radius: 18px;
-  box-shadow: 0 12px 32px #4a312724;
-  transform: rotate(-5deg);
-}
-.everyday-handoff > svg {
-  color: var(--ember);
-}
-.everyday-handoff > span {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.everyday-handoff strong {
-  font-size: 12px;
-  font-weight: 600;
-}
-.everyday-handoff small {
-  font-size: 9px;
-  color: var(--muted);
-}
-.everyday-concept {
-  position: absolute;
-  bottom: 0;
-  font-size: 10px;
-  color: var(--muted);
-}
 /* Editorial city list and compact answers. */
-.landing-reimagined .london-invitation {
-  max-width: 1250px;
-  margin: 0 auto;
-  padding: 60px 40px 80px;
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  align-items: center;
-  gap: 80px;
-  border-top: 1px solid #dfd9d1;
-}
-.london-invitation .landing-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.london-invitation .landing-eyebrow > span {
-  width: 6px;
-  height: 6px;
-  background: var(--coral);
-  border-radius: 50%;
-}
-.landing-reimagined .london-invitation h2 {
-  font-size: clamp(50px, 5vw, 76px);
-  margin-top: 24px;
-}
-.london-invitation h2 > span {
-  color: var(--ember) !important;
-}
-.landing-reimagined .london-invitation p {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.8;
-}
-.london-boroughs {
-  display: flex;
-  flex-direction: column;
-}
-.london-boroughs > a {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 18px 4px;
-  border-bottom: 1px solid #ddd5ca;
-  font-size: 18px;
-  font-weight: 500;
-  transition:
-    padding 0.35s,
-    color 0.25s;
-}
-.london-boroughs > a > span {
-  color: var(--muted);
-  font-size: 10px;
-  margin-right: 7px;
-}
-.london-boroughs > a > svg:first-of-type {
-  color: var(--ember);
-}
-.london-boroughs > a > svg:last-child {
-  margin-left: auto;
-}
-.london-boroughs > a:hover {
-  padding-left: 15px;
-  color: var(--ember);
-}
 .landing-reimagined .landing-questions {
   max-width: 1250px;
   margin: auto;
@@ -1522,51 +832,6 @@
   line-height: 1.8;
   animation: passage-content-in 0.3s both;
 }
-.landing-reimagined .landing-last-call {
-  position: relative;
-  isolation: isolate;
-  text-align: center;
-  padding: 85px 25px 75px;
-  margin: 0 28px 28px;
-  border-radius: 36px;
-  background: #f0e9df;
-  overflow: hidden;
-}
-.landing-reimagined .landing-last-call h2 {
-  font-size: clamp(53px, 6vw, 88px);
-  margin: 25px 0 30px;
-}
-.landing-last-call h2 > span {
-  color: var(--ember) !important;
-}
-.landing-last-call .MuiButton-root {
-  gap: 20px;
-}
-.landing-reimagined .landing-last-call > p {
-  font-size: 11px;
-  color: var(--muted);
-  margin: 20px auto 0;
-}
-.last-call-rings {
-  position: absolute;
-  z-index: -1;
-  width: 750px;
-  height: 750px;
-  left: calc(50% - 375px);
-  top: calc(50% - 375px);
-}
-.last-call-rings span {
-  position: absolute;
-  inset: 0;
-  border: 1px solid #b7977540;
-  border-radius: 50%;
-}
-.last-call-rings span:nth-child(2) {
-  inset: 55px;
-}
-.last-call-rings span:nth-child(3) {
-  inset: 110px;
-}
 .landing-end {
   background: #252320;
   color: #d5ccc0;
@@ -1593,17 +858,6 @@
 }
 .landing-end nav a:hover {
   color: #ff967d;
-}
-.landing-end-word {
-  font-size: clamp(120px, 26vw, 390px);
-  font-weight: 650;
-  letter-spacing: -0.085em;
-  line-height: 1.1;
-  color: #f0e8dc;
-  padding: 15px 0;
-}
-.landing-end-word > span {
-  color: var(--coral);
 }
 .landing-end-meta {
   display: flex;
@@ -1723,44 +977,6 @@
   .landing-company-strip > span {
     min-width: 115px;
   }
-  .landing-reimagined .passage {
-    padding: 55px 35px;
-    margin: 0 20px;
-  }
-  .passage-body {
-    gap: 35px;
-  }
-  .passage-copy h3 {
-    font-size: 26px;
-  }
-  .passage-body[data-step="2"] .passage-job {
-    transform: translateX(-20px);
-    width: 245px;
-  }
-  .passage-body[data-step="2"] .passage-job[data-applied="true"] {
-    transform: translateX(20px);
-  }
-  .landing-reimagined .everyday {
-    gap: 40px;
-    padding: 90px 50px;
-  }
-  .everyday-stage {
-    height: 550px;
-  }
-  .everyday-orbit {
-    width: 350px;
-    height: 350px;
-  }
-  .everyday-handoff {
-    left: -25px;
-    bottom: 35px;
-  }
-  .everyday-type {
-    font-size: 100px;
-    top: 100px;
-    left: -10px;
-  }
-  .landing-reimagined .london-invitation,
   .landing-reimagined .landing-questions {
     gap: 45px;
     padding-left: 50px;
@@ -1960,141 +1176,8 @@
     width: 23px;
     height: 23px;
   }
-  .landing-reimagined .passage {
-    margin: 0 12px;
-    border-radius: 28px;
-    padding: 45px 24px 30px;
-  }
   .landing-reimagined .landing-section h2 {
     font-size: 45px;
-  }
-  .passage-heading > p {
-    font-size: 12px;
-  }
-  .passage-tabs {
-    margin-top: 25px;
-  }
-  .passage-tabs .MuiButtonBase-root {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 15px 5px;
-    gap: 7px;
-    font-size: 10px;
-  }
-  .passage-tabs .MuiButtonBase-root > span {
-    font-size: 9px;
-  }
-  .passage-body {
-    grid-template-columns: 1fr;
-    gap: 26px;
-    margin-top: 26px;
-  }
-  .passage-copy {
-    position: relative;
-    padding-left: 63px;
-  }
-  .passage-step-icon {
-    position: absolute;
-    left: 0;
-    top: 3px;
-    width: 43px;
-    height: 43px;
-    border-radius: 14px;
-  }
-  .passage-copy h3 {
-    font-size: 24px;
-    margin: 0 0 12px;
-  }
-  .passage-copy p {
-    font-size: 11px;
-    line-height: 1.75;
-    min-height: 76px;
-    margin: 0;
-    max-width: none;
-  }
-  .landing-reimagined .passage-copy .MuiButton-root {
-    margin-top: 14px;
-    min-height: 38px;
-    padding: 8px 15px;
-    font-size: 10px;
-  }
-  .passage-demo {
-    max-width: 470px;
-    width: 100%;
-    margin: auto;
-  }
-  .passage-demo-content {
-    padding: 18px 15px;
-    min-height: 370px;
-  }
-  .passage-job {
-    width: 270px;
-    max-width: 100%;
-  }
-  .passage-body[data-step="2"] .passage-job {
-    transform: translateX(-8px);
-    width: 245px;
-  }
-  .passage-body[data-step="2"] .passage-job[data-applied="true"] {
-    transform: translateX(8px);
-  }
-  .passage-activity {
-    font-size: 8px;
-  }
-  .landing-reimagined .everyday {
-    grid-template-columns: 1fr;
-    padding: 75px 30px 55px;
-    gap: 30px;
-  }
-  .everyday-copy {
-    max-width: 490px;
-    margin: auto;
-  }
-  .landing-reimagined .everyday-copy h2 {
-    margin: 20px 0;
-  }
-  .landing-reimagined .everyday-copy > p {
-    font-size: 13px;
-    max-width: none;
-  }
-  .everyday-modes {
-    margin: 27px 0;
-    gap: 20px;
-  }
-  .everyday-stage {
-    height: 560px;
-    width: 100%;
-    max-width: 450px;
-    margin: auto;
-  }
-  .everyday-orbit {
-    width: 330px;
-    height: 330px;
-  }
-  .everyday-orbit::after {
-    inset: -20px;
-  }
-  .everyday-type {
-    left: 0;
-    top: 130px;
-  }
-  .everyday-handoff {
-    left: 0;
-    bottom: 40px;
-    padding: 15px;
-  }
-  .landing-reimagined .london-invitation {
-    margin: 0 28px;
-    padding: 40px 0 55px;
-    grid-template-columns: 1fr;
-    gap: 25px;
-  }
-  .landing-reimagined .london-invitation h2 {
-    font-size: 59px;
-  }
-  .london-boroughs > a {
-    font-size: 17px;
-    padding: 18px 4px;
   }
   .landing-reimagined .landing-questions {
     padding: 25px 28px 60px;
@@ -2107,14 +1190,6 @@
   .landing-questions summary {
     font-size: 12px;
     padding: 21px 0;
-  }
-  .landing-reimagined .landing-last-call {
-    margin: 0 12px 12px;
-    padding: 65px 20px 50px;
-    border-radius: 28px;
-  }
-  .landing-reimagined .landing-last-call h2 {
-    font-size: 52px;
   }
   .landing-eyebrow {
     font-size: 8px;
@@ -2132,10 +1207,6 @@
     margin: 0;
     gap: 18px;
     font-size: 10px;
-  }
-  .landing-end-word {
-    font-size: 27vw;
-    padding: 22px 0;
   }
   .landing-end-meta {
     flex-direction: column;
@@ -2219,46 +1290,6 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 15px;
   }
-  .landing-reimagined .passage {
-    padding: 40px 18px 22px;
-  }
-  .passage-copy {
-    padding-left: 54px;
-  }
-  .passage-copy h3 {
-    font-size: 22px;
-  }
-  .passage-demo-bar {
-    padding: 15px;
-    font-size: 9px;
-  }
-  .passage-board-head {
-    font-size: 10px;
-  }
-  .passage-board-head > span:last-child {
-    font-size: 8px;
-  }
-  .passage-body[data-step="2"] .passage-job {
-    width: 235px;
-    transform: translateX(-7px);
-  }
-  .passage-body[data-step="2"] .passage-job[data-applied="true"] {
-    transform: translateX(7px);
-  }
-  .passage-demo-content {
-    padding: 17px 12px;
-  }
-  .landing-reimagined .everyday {
-    padding-left: 27px;
-    padding-right: 27px;
-  }
-  .everyday-orbit {
-    width: 300px;
-    height: 300px;
-  }
-  .everyday-type {
-    font-size: 90px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .landing-reimagined *,
@@ -2275,26 +1306,8 @@
   .atlas-company-layer {
     transform: none;
   }
-  .everyday-stage:hover .everyday-phone {
-    transform: rotate(9deg);
-  }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .landing-reimagined
-    :is(
-      .atlas-role,
-      .atlas-side-note,
-      .atlas-tabs,
-      .landing-search,
-      .everyday-handoff,
-      .everyday-phone-job
-    ) {
-    background: #fffaf4;
-    backdrop-filter: none;
-  }
-  .landing-reimagined .passage-demo {
-    background: #38312b;
-  }
   .atlas-company > span:last-child {
     background: #fffaf4;
     backdrop-filter: none;

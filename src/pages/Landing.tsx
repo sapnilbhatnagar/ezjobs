@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { Button, ThemeProvider, createTheme, useTheme } from "@mui/material";
-import { MapPin, Search, Star, Plus, Smartphone, Laptop } from "lucide-react";
+import { MapPin, Search, Plus, Smartphone, Laptop } from "lucide-react";
 import { AppLink, navigate } from "../lib/navigation";
 import { companies } from "../data/companies";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
 import LandingAtlas from "../components/LandingAtlas";
+import LandingFeatures from "../components/LandingFeatures";
 import LandingJourney from "../components/LandingJourney";
 import "../landing.css";
+import "../features.css";
 const london = companies.filter((company) => company.city === "london");
 const questions = [
   [
@@ -32,7 +34,7 @@ export default function Landing() {
   const [landingTheme] = useState(() =>
     createTheme(theme, {
       palette: {
-        primary: { main: "#282522", contrastText: "#fff" },
+        primary: { main: "#c23855", contrastText: "#fff" },
         text: { primary: "#282522", secondary: "#69635c" },
       },
     }),
@@ -64,7 +66,7 @@ export default function Landing() {
           <Brand />
           <nav aria-label="Main navigation">
             <a href="#how-it-works">How it works</a>
-            <a href="#everyday">On your terms</a>
+            <a href="#your-tracker">Your tracker</a>
             <a href="#london-first">London first</a>
           </nav>
           <div>
@@ -78,18 +80,18 @@ export default function Landing() {
           <section className="landing-opening" aria-labelledby="landing-title">
             <div className="landing-opening-copy">
               <a href="#london-first" className="landing-launch">
-                <span /> MADE FOR YOUR NEXT CHAPTER{" "}
+                <span /> JOBS, WITH A SENSE OF PLACE{" "}
                 <span>Starting in London</span>
               </a>
               <h1 id="landing-title">
-                Good work.
+                Find your next role.
                 <br />
-                <span>Closer than you think.</span>
+                <span>See the bigger picture.</span>
               </h1>
               <p>
-                A whole city of possibilities. Find your people, pick your roles
-                <br className="landing-desktop-break" /> and make your next
-                move, all in one place.
+                Explore companies on the map. Prioritise the roles you want
+                <br className="landing-desktop-break" /> and take each
+                application forward in your own workspace.
               </p>
               <form
                 className="landing-search"
@@ -126,9 +128,9 @@ export default function Landing() {
             <LandingAtlas />
             <div className="landing-company-strip">
               <span>
-                Familiar names.
+                Explore the companies.
                 <br />
-                <strong>New possibilities.</strong>
+                <strong>Get to know the roles.</strong>
               </span>
               <div>
                 {london.slice(0, 6).map((company) => (
@@ -144,144 +146,34 @@ export default function Landing() {
               <small>Companies in the prototype</small>
             </div>
           </section>
+          <LandingFeatures />
           <LandingJourney />
           <section
-            id="everyday"
-            className="landing-section everyday"
-            aria-labelledby="everyday-title"
-          >
-            <div className="everyday-copy">
-              <span className="landing-eyebrow">
-                A LITTLE CURIOSITY GOES A LONG WAY
-              </span>
-              <h2 id="everyday-title">
-                A coffee break.
-                <br />A new possibility.
-              </h2>
-              <p>
-                Find a role on your way out. Make it a priority. Come back with
-                a little more time and a clear place to start.
-              </p>
-              <div className="everyday-modes">
-                <div>
-                  <Smartphone size={21} />
-                  <span>
-                    <strong>Discover anywhere</strong>
-                    <small>Search, filter and prioritise on mobile.</small>
-                  </span>
-                </div>
-                <div>
-                  <Laptop size={21} />
-                  <span>
-                    <strong>Make your move on the web</strong>
-                    <small>
-                      Research, prepare and track every application.
-                    </small>
-                  </span>
-                </div>
-              </div>
-              <Button component={AppLink} href="/map" variant="contained">
-                Find something worth saving
-              </Button>
-              <small className="everyday-note">
-                Explore the web prototype today. Native iOS and Android apps are
-                planned.
-              </small>
-            </div>
-            <div className="everyday-stage">
-              <div className="everyday-orbit" aria-hidden="true" />
-              <span className="everyday-type" aria-hidden="true">
-                what
-                <br />
-                if?
-              </span>
-              <div className="everyday-phone">
-                <div className="everyday-phone-camera" />
-                <div className="everyday-phone-header">
-                  <Brand />
-                  <span>9:41</span>
-                </div>
-                <div className="everyday-phone-title">
-                  Your next move.<span>Somewhere around here.</span>
-                </div>
-                <div className="everyday-phone-map" aria-hidden="true">
-                  <div className="everyday-phone-river" />
-                  {london.slice(0, 4).map((company, index) => (
-                    <div
-                      key={company.id}
-                      className={`everyday-phone-pin everyday-pin-${index}`}
-                    >
-                      <BrandMark company={company} small />
-                    </div>
-                  ))}
-                  <span>SHOREDITCH</span>
-                </div>
-                <div className="everyday-phone-job">
-                  <div>
-                    <BrandMark company={london[0]} small />
-                    <span>
-                      <strong>Backend Engineer III</strong>
-                      <small>Monzo · London</small>
-                    </span>
-                  </div>
-                  <p>
-                    £85–110k <span>Remote</span>
-                  </p>
-                  <span className="everyday-phone-priority">
-                    <Star size={13} fill="currentColor" /> Top pick
-                  </span>
-                </div>
-                <div className="everyday-phone-nav">
-                  <span>
-                    <MapPin size={17} />
-                    Explore
-                  </span>
-                  <span>
-                    <Star size={17} />
-                    Priorities
-                  </span>
-                </div>
-              </div>
-              <div className="everyday-handoff">
-                <Star size={19} fill="currentColor" />
-                <span>
-                  <strong>A good find, kept close.</strong>
-                  <small>Ready for your next step on the web.</small>
-                </span>
-              </div>
-              <span className="everyday-concept">Mobile companion concept</span>
-            </div>
-          </section>
-          <section
+            className="landing-section companion-banner"
             id="london-first"
-            className="landing-section london-invitation"
-            aria-labelledby="london-title"
+            aria-labelledby="companion-title"
           >
+            <div className="companion-icons" aria-hidden="true">
+              <Smartphone size={30} />
+              <span>+</span>
+              <Laptop size={39} />
+            </div>
             <div>
-              <span className="landing-eyebrow">
-                <span /> ONE CITY. SO MANY POSSIBILITIES.
+              <span className="feature-number">
+                LONDON FIRST. MORE CITIES TO COME.
               </span>
-              <h2 id="london-title">
-                Hello, London<span>.</span>
+              <h2 id="companion-title">
+                Find it on the go. Take it forward on the web.
               </h2>
               <p>
-                Big ambitions. Favourite neighbourhoods. Your next team.
-                <br />
-                We’re starting here, with more cities to come.
+                Search, filter and prioritise from your phone today. The planned
+                iOS and Android companions will focus on discovery, with
+                research and application management on the web.
               </p>
             </div>
-            <div className="london-boroughs">
-              {["Shoreditch", "Soho", "Clerkenwell", "Southwark"].map(
-                (area, index) => (
-                  <AppLink key={area} href={`/map?q=${area}`}>
-                    <span>0{index + 1}</span>
-                    <MapPin size={17} />
-                    {area}
-                    <Plus size={18} />
-                  </AppLink>
-                ),
-              )}
-            </div>
+            <Button component={AppLink} href="/map" variant="contained">
+              Try the web prototype
+            </Button>
           </section>
           <section
             className="landing-section landing-questions"
@@ -289,8 +181,8 @@ export default function Landing() {
           >
             <div>
               <span className="landing-eyebrow">A FEW THINGS TO KNOW</span>
-              <h2 id="landing-questions-title">A little clarity.</h2>
-              <p>Before your next chapter.</p>
+              <h2 id="landing-questions-title">A few practical details.</h2>
+              <p>What you can try today.</p>
             </div>
             <div>
               {questions.map(([question, answer]) => (
@@ -304,41 +196,19 @@ export default function Landing() {
               ))}
             </div>
           </section>
-          <section className="landing-section landing-last-call">
-            <span className="landing-eyebrow">
-              YOUR NEXT CHAPTER IS OUT THERE
-            </span>
-            <h2>
-              Go on.
-              <br />
-              Get a little curious<span>.</span>
-            </h2>
-            <Button component={AppLink} href="/map" variant="contained">
-              Find your next role <MapPin size={17} />
-            </Button>
-            <p>Start with London. See where it takes you.</p>
-            <div className="last-call-rings" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
-          </section>
         </main>
         <footer className="landing-end">
           <div>
             <Brand />
-            <span>A different perspective on your next move.</span>
+            <span>Discover. Prioritise. Apply.</span>
             <nav aria-label="Footer navigation">
               <AppLink href="/map">Explore London</AppLink>
               <AppLink href="/tracker">Application tracker</AppLink>
               <AppLink href="/login">Account preview</AppLink>
             </nav>
           </div>
-          <div className="landing-end-word" aria-hidden="true">
-            ezjobs<span>.</span>
-          </div>
           <div className="landing-end-meta">
-            <span>London, UK · Built around possibility.</span>
+            <span>Starting in London, UK.</span>
             <span>
               Prototype · Illustrative data and dated posting snapshots.
             </span>
