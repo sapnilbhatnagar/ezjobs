@@ -1,10 +1,11 @@
 {
   "date": "2026-10-17",
   "url": "https://ezjobs-woad.vercel.app",
-  "implementation_commit": "194045b9950c7360df2013b41036708ab390a298",
-  "deployment": "dpl_HLMDNaE5inyg2TK9cFa6DoPuG7L5",
+  "implementation_commit": "4c2d13012becbf3f1ba3b96de7ea29c19f9ff87a",
+  "deployment": "dpl_14imvJ3Jqh2jGc697FAv1LxDiHZA",
   "unit_tests": 50,
   "browser_runtime_errors": [],
+  "no_blue_product_controls": "Passed across all 35 audited states, including MUI portals. Company identity marks are excluded.",
   "additional_local_layout_checks": {
     "widths": [
       360,
@@ -12,10 +13,9 @@
       1280,
       1920
     ],
-    "role_action_unobstructed": true,
-    "demo_within_panel": true,
-    "reduced_motion": true,
-    "reduced_transparency": true
+    "page_and_preview_overflow": false,
+    "reduced_motion_running_animations": 0,
+    "reduced_transparency_backdrop_filter": "none"
   },
   "production_routes_match_build": [
     "/",
@@ -97,6 +97,20 @@
     "journey-accessibility.json": [
       {
         "state": "landing-desktop",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      },
+      {
+        "state": "landing-filter-demo",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      },
+      {
+        "state": "landing-description-demo",
         "violations": [],
         "glyph": null,
         "icons": [],
