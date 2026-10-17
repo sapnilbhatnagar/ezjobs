@@ -1,54 +1,59 @@
 # EzJobs design
 
-Status: prototype for UI review. Backend development has not started.
+Status: revised UI prototype, following the user's request for a premium glass design. Backend development has not started.
 
-## Product boundary
+## Product and reference
 
-EzJobs is geographic job discovery extracted from NextMove. Its central task is to explore a place, understand the companies there and find a relevant role. The map stays visible while the user moves between companies. Job tracking, resumes, candidate scoring and NextMove's other workflows are outside this product.
+EzJobs is geographic job discovery extracted from NextMove. The main task is to explore a place, understand its companies and find a role. Jobs, salaries and office positions in this prototype are illustrative; company names and outbound domains are real. There are 36 company examples across five cities.
 
-The prototype runs without credentials. It contains 36 company examples across London, San Francisco, New York, Berlin and Bengaluru. Company names and outbound domains are real. Job listings, salaries, hiring counts and company positions are illustrative. Pins represent approximate areas, not verified offices. The interface states this at the product, company and role levels.
+The public [NextDoor.Company](https://www.nextdoor.company/) interface was inspected in Chromium and through REA. It supplied the map-first interaction model: company marks on a real map, clustered counts, location and role filters, company inspection and job saving. Evidence `ev_647e7bae98c3cba68b2a5654c907fde621241b3a2219428e28c0e3a1684ec71f` is summarized in [docs/reference-evidence.json](docs/reference-evidence.json). Its private APIs, source code and hiring database were not copied.
 
-## Reference investigation
+## Visual contract
 
-The public [NextDoor.Company](https://www.nextdoor.company/) interface was inspected in Chromium and through REA's passive CDP observation. Evidence `ev_647e7bae98c3cba68b2a5654c907fde621241b3a2219428e28c0e3a1684ec71f` records company map markers, clustered company counts, a combined role/company/location search, workplace and department filters, company details, open jobs and save controls. A concise, non-sensitive extract is in [docs/reference-evidence.json](docs/reference-evidence.json).
+The initial opaque sage sidebar, serif headline and page-style header were rejected by the user. The current design replaces that visual direction with a full-screen map and a functional layer of floating controls. The map remains visible around and beneath the interface.
 
-EzJobs adopts that discovery model. The side-by-side results list, sage palette, typography and restrained navigation are EzJobs design decisions. No reference source code, private API, authenticated account or paid data was copied. Public observation does not establish the reference's backend architecture or data quality. The optional reverse-skill repository was reviewed; the already connected reverse-engineer-anything skill and REA tools supplied the browser evidence.
+- A floating search capsule combines role search and city selection.
+- Independent glass filter controls sit beneath the search field.
+- A compact, collapsible results panel holds Explore / Saved navigation and company results.
+- A separate company inspector appears on the right, with a diffuse brand-colour cover, company identity and direct role actions.
+- Company pins use locally served brand marks, a bright selected state and short labels.
+- System typography, neutral surfaces and a restrained blue accent replace the earlier sage and serif treatment.
 
-## Visual direction
+## Material hierarchy
 
-A calm, light workspace with forest green actions and a muted map. Company identities provide the strongest colours. Warm whites make the discovery surface feel approachable. The title introduces the product without adding a separate landing page before the useful map.
+Apple's [materials guidance](https://developer.apple.com/design/human-interface-guidelines/materials) distinguishes floating navigation from the content beneath it. The web implementation makes the same functional distinction:
 
-| Token          | Value     | Purpose                              |
-| -------------- | --------- | ------------------------------------ |
-| Primary        | `#286349` | Main actions, selected navigation    |
-| Ink            | `#2a3a30` | Headings and important labels        |
-| Secondary text | `#64715e` | Readable metadata on pale surfaces   |
-| Surface        | `#fafbf8` | Workspace and result background      |
-| Accent surface | `#eaf0e5` | Selected controls and quiet emphasis |
-| Border         | `#e6e9e2` | Surface boundaries                   |
-| Corners        | 7–16px    | Controls, cards and floating panels  |
-| Spacing        | 4px base  | Consistent layout rhythm             |
+| Layer                   | Treatment                                                                      | Use                                          |
+| ----------------------- | ------------------------------------------------------------------------------ | -------------------------------------------- |
+| Map                     | Full viewport, real Esri cartography                                           | Primary content and spatial context          |
+| Navigation and controls | Translucent gradients, 26px blur, saturation, bright edges and layered shadows | Search, filters, map controls and navigation |
+| Reading surfaces        | Denser translucent material with 32px blur                                     | Results and company information              |
+| Transient surfaces      | Themed MUI Paper, menus and dialogs                                            | Filters, role preview and city selection     |
 
-DM Sans carries working text. Libre Caslon Display is limited to the product title and the company panel's section heading. Fonts have system fallbacks. SVG company marks are served locally, with monograms for unavailable brands.
+The effect uses actual `backdrop-filter` and WebKit support, allowing map colours to pass through the controls. Cards use simple tonal surfaces inside the reading panels instead of stacking a new blur on every row. Satellite mode increases material opacity for readable labels over dark imagery. Reduced-transparency and increased-contrast settings use more solid surfaces; reduced-motion settings suppress animation. Browsers without backdrop-filter receive a solid fallback.
 
-## Apple, Material and MUI
+This is a web interpretation of Apple's material hierarchy. It does not claim to execute the native Liquid Glass APIs.
 
-Apple's [layout guidance](https://developer.apple.com/design/human-interface-guidelines/layout) informs the separation of navigation, search, results and contextual detail. The implementation uses a strong hierarchy, consistent alignment, progressive detail and visible selection. Reduced motion respects the system preference.
+## Design tokens
 
-[Material 3 interaction states](https://m3.material.io/foundations/interaction/states/overview) informs hover, focus and selection feedback. The primary action is filled, secondary actions are outlined or quiet, and filter changes are visible in the controls.
+| Token            | Value                                       | Purpose                                  |
+| ---------------- | ------------------------------------------- | ---------------------------------------- |
+| Primary          | `#0065e8`                                   | Selection, actions and location accents  |
+| Ink              | `#18212f`                                   | Primary text                             |
+| Secondary        | `#526071`                                   | Supporting labels                        |
+| Clear material   | Translucent white-to-blue gradient          | Navigation and controls                  |
+| Regular material | Denser white-to-blue gradient               | Text-heavy surfaces                      |
+| Edges            | Translucent white                           | Specular separation from the map         |
+| Corners          | 13–28px                                     | Controls, capsules and panels            |
+| Type             | Apple system stack, then platform fallbacks | Clear hierarchy and compact working text |
 
-Material UI supplies the actual buttons, icon buttons, menus, dialogs, switches, select inputs, salary slider, tooltips and notifications. Filter and role dialogs use MUI's [dialog components](https://mui.com/material-ui/react-dialog/) with labelled controls, dismissal and focus management. This is a custom web theme inspired by these systems, rather than a claim of native Apple or complete M3 conformance.
+## Material UI and interaction
 
-## Layout and behavior
+Material UI supplies the buttons, icon buttons, menus, dialogs, select inputs, switches, slider, tooltips and notifications. Its theme is configured with the new typography, blue action colour, rounded shapes and translucent Paper surfaces. [Material 3 interaction states](https://m3.material.io/foundations/interaction/states/overview) informs hover, focus, pressed and selected feedback; these remain distinct across the glass surfaces.
 
-- Desktop: a compact navigation rail, global search, filter row, company list and map. Company details float on the map's right side. Selecting a company recentres its pin into the unobscured map area.
-- Search: terms match company, industry, area, team and role title. Multiple terms must match the same role/company context.
-- Filters: team, workplace, funding stage, minimum salary, seniority and posting recency. All conditions apply to each role; displayed company counts and job counts follow the filtered data.
-- Geography: five city catalogues, pointer panning, cursor-anchored wheel zoom, keyboard arrow panning, plus/minus keys, zoom controls, reset, area search and basemap choices.
-- Markers: real coordinates are projected through Web Mercator. Screen-space clustering prevents overlapping pins at low zoom. Company names and role counts are accessible button labels. Approximate location is explicitly disclosed.
-- Saving: individual jobs can be saved from cards, company panels and role previews. Saved jobs persist in this browser and remain scoped to the selected city and current filters.
-- Phone: a list/map switch provides space for each view. Selecting a company opens its map detail view. Search and filters remain available above it.
-- Empty states explain the active search context and provide a recovery action. Map tile failures provide a retry.
+Search, filtering, local saved jobs, area search, pointer and keyboard map navigation retain the existing behavior. MUI dialogs maintain dismissal and focus management. Filter inputs have explicit accessible labels. Approximate map positions and fictional roles are disclosed in the interface.
+
+At desktop widths the results panel and inspector float independently over the full map. On phones, the results panel becomes a sheet and a list/map switch creates room for exploration. The search capsule and filters stay above the map.
 
 ## Source reuse
 

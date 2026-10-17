@@ -42,3 +42,19 @@ Current phase: UI prototype delivered for review. The full product goal remains 
 - The production build and complete local browser flow pass after these fixes. All five audited interface states report zero automated WCAG A/AA violations, with no browser runtime errors.
 - Added these checks to the persistent browser verification script and refreshed the company-detail review screenshot.
 - The requested UI approval is still outstanding. The continuation request has not been treated as approval to begin backend development.
+
+## UI feedback and redesign
+
+- The user chose UI changes before backend work, then clarified that the current design looks generic and lacks the requested premium glass treatment.
+- Reopened the visual prototype phase. The current work is a full visual rework, not a backend implementation.
+- Updated plan.md before implementation with a map-first glass layout and explicit verification steps.
+
+## Reworked glass prototype
+
+- Rebuilt the shell around a full-viewport map, floating search capsule and filter controls. Replaced the opaque page layout and sage/serif visual direction.
+- Added translucent navigation materials, denser reading surfaces, specular edges, layered shadows, system typography and blue interaction states. Material UI menus and dialogs use the same design tokens.
+- Reworked company results and the company inspector, including brand-colour diffusion, a collapsible results panel and a phone sheet/map flow.
+- Materials become denser over satellite imagery. Reduced-transparency and high-contrast preferences have more solid surfaces; motion respects system settings.
+- Re-read Apple's material guidance and refreshed design.md to describe the implemented design rather than the rejected visual direction.
+- Production build and all 31 logic tests pass. Browser checks pass across five cities, discovery flows, panel collapse, 1024/1280/1440 desktop widths and phone views. Eight audited interface states report zero automated WCAG A/AA violations, with no browser errors.
+- Refreshed the desktop, inspector and phone review screenshots. Backend work remains on hold for review of this revision.

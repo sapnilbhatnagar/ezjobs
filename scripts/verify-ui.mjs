@@ -49,7 +49,36 @@ try {
       ),
     { timeout: 20000 },
   );
-  checks.push("London sample catalogue and real map tiles load");
+  assert.equal(
+    await page.$eval(".map-panel", (element) => {
+      const rect = element.getBoundingClientRect();
+      return rect.width === innerWidth && rect.height === innerHeight;
+    }),
+    true,
+    "The map occupies the full viewport",
+  );
+  assert.ok(
+    await page.$eval(".search-toolbar", (element) =>
+      getComputedStyle(element).backdropFilter.includes("blur"),
+    ),
+    "Floating search renders its glass material",
+  );
+  checks.push(
+    "London sample catalogue, full-screen map and glass controls load",
+  );
+  await page.click('button[aria-label="Hide results"]');
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(document.querySelector(".results-panel")).visibility ===
+      "hidden",
+  );
+  await page.click(".reopen-results");
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(document.querySelector(".results-panel")).visibility ===
+      "visible",
+  );
+  checks.push("Results panel collapses and reopens without covering the map");
   const clickText = async (selector, text) => {
     const found = await page.$$(selector);
     for (const el of found)
@@ -111,7 +140,7 @@ try {
     true,
   );
   await page.click(".clear-filters");
-  await clickText(".filter-chip", "More filters");
+  await clickText(".filter-chip", "Filters");
   await page.waitForSelector('[role="dialog"]');
   await auditAccessibility("advanced filters");
   assert.equal(
@@ -205,13 +234,6 @@ try {
   await auditAccessibility("about");
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
-  await fs.writeFile(
-    `${out}/accessibility.json`,
-    JSON.stringify(accessibility, null, 2),
-  );
-  const violations = accessibility.flatMap(({ state, violations }) =>
-    violations.map((violation) => ({ state, ...violation })),
-  );
   for (const width of [1024, 1280, 1440]) {
     await page.setViewport({ width, height: 900 });
     await new Promise((resolve) => setTimeout(resolve, 400));
@@ -227,26 +249,65 @@ try {
   checks.push("Desktop layouts fit 1024, 1280 and 1440 widths");
   await page.setViewport({ width: 390, height: 844 });
   await page.reload({ waitUntil: "networkidle2" });
+  await auditAccessibility("phone company list");
   await page.screenshot({ path: `${out}/explore-mobile.png` });
   await page.click('button[aria-label="Explore Monzo"]');
   await page.waitForSelector(".show-mobile-map .company-detail");
   await new Promise((resolve) => setTimeout(resolve, 300));
+  await auditAccessibility("phone company detail");
   await page.screenshot({ path: `${out}/company-detail-mobile.png` });
   assert.equal(
     await page.$eval(".app-header", (e) => e.getBoundingClientRect().top),
-    0,
+    16,
   );
   await page.click('button[aria-label="Close company details"]');
+  await auditAccessibility("phone map");
   await page.screenshot({ path: `${out}/map-mobile.png` });
   await page.click(".mobile-view-toggle");
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(document.querySelector(".results-panel")).opacity ===
+      "1",
+  );
   assert.equal(
     await page.$eval(
       ".results-panel",
-      (e) => getComputedStyle(e).display !== "none",
+      (e) =>
+        getComputedStyle(e).opacity === "1" &&
+        getComputedStyle(e).pointerEvents !== "none",
     ),
     true,
   );
   checks.push("Phone list / map toggle and company selection");
+  await fs.writeFile(
+    `${out}/accessibility.json`,
+    JSON.stringify(accessibility, null, 2),
+  );
+  const violations = accessibility.flatMap(({ state, violations }) =>
+    violations.map((violation) => ({ state, ...violation })),
+  );
+  const cdp = await page.createCDPSession();
+  await cdp.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
+  });
+  assert.equal(
+    await page.$eval(
+      ".search-toolbar",
+      (element) => getComputedStyle(element).backdropFilter,
+    ),
+    "none",
+    "Reduced transparency removes glass blur",
+  );
+  assert.equal(
+    await page.$eval(
+      ".mobile-view-toggle",
+      (element) => getComputedStyle(element).color,
+    ),
+    "rgb(255, 255, 255)",
+    "The reduced-transparency map toggle keeps readable text",
+  );
+  await cdp.send("Emulation.setEmulatedMedia", { features: [] });
+  checks.push("Reduced-transparency preference uses solid controls");
   assert.deepEqual(errors, [], "No browser runtime errors");
   assert.deepEqual(
     violations,

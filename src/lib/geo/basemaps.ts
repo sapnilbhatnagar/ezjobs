@@ -96,8 +96,7 @@ export const BASEMAPS: readonly Basemap[] = [
     id: "clean",
     label: "Clean",
     blurb: "Muted streets and place names. The pins are the content.",
-    labels: `${ESRI}/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`,
-    url: `${ESRI}/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
+    url: `${ESRI}/World_Topo_Map/MapServer/tile/{z}/{y}/{x}`,
     attribution: "Esri, HERE, Garmin, OpenStreetMap contributors",
     // Barely graded: this ground is already quiet, and taking more out of it
     // starts to lose the parks and water that tell you where you are.

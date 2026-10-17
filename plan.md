@@ -13,4 +13,16 @@ The deliverable at this stage is an interactive UI prototype. Live job ingestion
 
 ## Execution status
 
-Steps 1–5 are complete and verified locally and on Vercel. Step 6 is the current review gate: the interactive prototype is available at https://ezjobs-woad.vercel.app. Backend development awaits the user's approval.
+The initial prototype completed steps 1–5. The UI rework below supersedes its visual direction. Step 6 remains the review gate: the interactive prototype is available at https://ezjobs-woad.vercel.app. Backend development awaits the user's approval.
+
+## UI rework requested by the user
+
+The user rejected the first visual direction as generic and asked for a premium glass treatment grounded in Apple, Material UI and NextDoor.Company.
+
+1. Replace the page-style shell with a full-screen map and floating navigation, search and filter controls.
+2. Replace the opaque sage sidebar and serif hero with a compact glass results panel, clear system typography and stronger company identities.
+3. Define actual translucent materials: backdrop blur, saturation, layered highlights, subtle borders and distinct elevation. Apply these consistently to panels, MUI menus, dialogs and map controls.
+4. Preserve all working discovery and saved-job flows. Make company details a coherent glass inspector with clear job actions.
+5. Inspect the redesigned screens at desktop, laptop and phone widths, verify interactions and accessibility, then push and deploy for another UI review.
+
+Backend development remains out of scope until the revised prototype is approved.
