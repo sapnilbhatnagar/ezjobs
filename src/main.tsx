@@ -6,8 +6,8 @@ import App from "./App";
 import "./styles.css";
 const theme = createTheme({
   palette: {
-    primary: { main: "#0065e8", contrastText: "#fff" },
-    background: { default: "#eaf0f5" },
+    primary: { main: "#c23855", contrastText: "#fff" },
+    background: { default: "#f6f0ef" },
     text: { primary: "#18212f", secondary: "#526071" },
   },
   typography: {
@@ -26,7 +26,7 @@ const theme = createTheme({
       styleOverrides: {
         paper: {
           borderRadius: 28,
-          background: "rgba(249,251,255,.86)",
+          background: "rgba(255,250,250,.94)",
           backdropFilter: "blur(32px) saturate(1.7)",
           border: "1px solid rgba(255,255,255,.8)",
           boxShadow: "0 24px 90px rgba(20,34,55,.18),inset 0 1px 0 #fff",
@@ -37,7 +37,7 @@ const theme = createTheme({
       styleOverrides: {
         paper: {
           borderRadius: 20,
-          background: "rgba(250,252,255,.88)",
+          background: "rgba(255,250,251,.94)",
           backdropFilter: "blur(30px) saturate(1.8)",
           boxShadow: "0 12px 40px #1b2c4526, inset 0 1px 0 #fff",
           border: "1px solid #ffffffbb",

@@ -1,6 +1,6 @@
 # EzJobs design
 
-Status: revised UI prototype, following the user's request for a premium glass design. Backend development has not started.
+Status: revised UI prototype with premium glass, NomadTable-inspired colour/motion and a mobile companion flow. Backend development has not started.
 
 ## Explicit product rules
 
@@ -21,7 +21,7 @@ The initial opaque sage sidebar, serif headline and page-style header were rejec
 - A compact, collapsible results panel holds Explore / Saved navigation and company results.
 - A separate company inspector appears on the right, with a diffuse brand-colour cover, company identity and direct role actions.
 - Company pins use locally served brand marks, a bright selected state and short labels.
-- System typography, neutral surfaces and a restrained blue accent replace the earlier sage and serif treatment.
+- System typography, warm neutral surfaces and a restrained coral accent replace the earlier sage and serif treatment. Company identity colours stay independent of the action palette.
 
 ## Discovery and interaction
 
@@ -31,6 +31,24 @@ The initial opaque sage sidebar, serif headline and page-style header were rejec
 - City, keyword, filters, result type, sorting and saved-view context are restored from the URL. A salary threshold resets when changing to a different currency.
 - Save and remove actions offer Undo. Removing the last saved role moves focus to that recovery action; undo returns focus to the restored result.
 - Opening a company focuses its inspector and reveals its result in the scrollable list. Escape closes the inspector and returns focus to its source. Role dialogs keep their own focus and dismissal behavior.
+- Saved roles have Top pick, Interested or Later priorities. The default shortlist order puts top picks first; salary and recency remain available as explicit sorts. Priority filters include counts and a clear empty-state recovery. A top-pick badge connects the shortlist to its map pins.
+
+## NomadTable reference and motion
+
+The user requested colour and popout inspiration from [NomadTable](https://nomadtable.app/). The public website, an interactive activity popout and official app-store screenshots were reviewed. [The review](docs/nomadtable-review.md) records the evidence, source colours, observed website motion and the limits of the native-app observations.
+
+EzJobs interprets its coral, blush and warm cream within the existing glass hierarchy. Action coral is darkened to `#c23855` for readable text and white button labels. Blush `#fff0f3` is a secondary surface, and decorative coral `#f3617c` appears in the brand gradient. Primary reading text retains its dark ink.
+
+Pins enter with a short, lightly staggered scale/lift and rise slightly on selection. Inspectors enter over 360ms; role and transfer popouts use a 320ms scale/lift. Saved bookmarks get one brief pulse. The easing `cubic-bezier(0.22, 1.28, 0.36, 1)` supplies a restrained spring. Map panning stays immediate, and no decorative motion loops indefinitely. Reduced-motion preferences disable these animations and transitions; reduced-transparency preferences remove backdrop blur.
+
+## Web and mobile companion contract
+
+| Platform | Primary job | Prototype behaviour | Subsequent development |
+| --- | --- | --- | --- |
+| Web | Discover and take roles forward | Full map/list discovery, company research links, role previews, priorities and shortlist import | Application tracking, notes, follow-ups and account storage |
+| iOS and Android | Search, filter and prioritise roles for later web work | Responsive companion preview with Map, Jobs and Shortlist navigation, essential role information, save/priority controls and a web handoff | Native apps using the same account, catalogue, filters and shortlist priorities |
+
+The phone preview keeps deep company research actions on the web. A user can create a shortlist snapshot link, open it on another device and explicitly import it. Existing saves are kept, and incoming priorities update matching roles. The link contains only known example role IDs and priority values in its URL fragment. This works without a backend and does not imply live account sync. The interface explains that later changes stay in each browser. Native iOS/Android binaries have not been built in this frontend review phase.
 
 ## Material hierarchy
 
@@ -51,22 +69,23 @@ This is a web interpretation of Apple's material hierarchy. It does not claim to
 
 | Token            | Value                                       | Purpose                                  |
 | ---------------- | ------------------------------------------- | ---------------------------------------- |
-| Primary          | `#0065e8`                                   | Selection, actions and location accents  |
+| Primary          | `#c23855`                                   | Selection, actions and location accents  |
+| Blush            | `#fff0f3`                                   | Warm selected and supporting surfaces    |
 | Ink              | `#18212f`                                   | Primary text                             |
 | Secondary        | `#526071`                                   | Supporting labels                        |
-| Clear material   | Translucent white-to-blue gradient          | Navigation and controls                  |
-| Regular material | Denser white-to-blue gradient               | Text-heavy surfaces                      |
+| Clear material   | Translucent warm-white-to-blush gradient    | Navigation and controls                  |
+| Regular material | Denser warm-white-to-blush gradient         | Text-heavy surfaces                      |
 | Edges            | Translucent white                           | Specular separation from the map         |
 | Corners          | 13–28px                                     | Controls, capsules and panels            |
 | Type             | Apple system stack, then platform fallbacks | Clear hierarchy and compact working text |
 
 ## Material UI and interaction
 
-Material UI supplies the buttons, icon buttons, menus, dialogs, select inputs, switches, slider, tooltips and notifications. Its theme is configured with the new typography, blue action colour, rounded shapes and translucent Paper surfaces. [Material 3 interaction states](https://m3.material.io/foundations/interaction/states/overview) informs hover, focus, pressed and selected feedback; these remain distinct across the glass surfaces.
+Material UI supplies the buttons, icon buttons, menus, dialogs, select inputs, switches, slider, tooltips and notifications. Its theme is configured with the system typography, coral action colour, rounded shapes and translucent Paper surfaces. [Material 3 interaction states](https://m3.material.io/foundations/interaction/states/overview) informs hover, focus, pressed and selected feedback; these remain distinct across the glass surfaces.
 
 Search, filtering, local saved jobs, area search, pointer and keyboard map navigation retain the existing behavior. MUI dialogs maintain dismissal and focus management. Filter inputs have explicit accessible labels. Approximate map positions and fictional roles are disclosed in the interface.
 
-At desktop widths the results panel and inspector float independently over the full map. On phones, the results panel becomes a sheet and a list/map switch creates room for exploration. The search capsule and filters stay above the map.
+At desktop widths the results panel and inspector float independently over the full map. On phones, the results panel becomes a sheet with Map, Jobs and Shortlist navigation in a glass dock. The search capsule and filters stay above the map.
 
 ## Source reuse
 

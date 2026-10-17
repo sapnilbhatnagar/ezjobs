@@ -6,6 +6,8 @@ A full-screen job discovery map with floating glass controls, built from NextMov
 
 Explore 36 illustrative companies in five cities, switch between companies and individual roles, filter opportunities, open company and job details, and keep a browser-local shortlist. Search context survives refreshes, active filters can be removed individually, and save/remove actions offer Undo. Uses React, TypeScript, Material UI and Vite. The map is interactive and uses real geographic tiles.
 
+Warm coral accents and restrained popout motion take inspiration from NomadTable. The phone companion previews search, filtering and role prioritisation, with Map, Jobs and Shortlist navigation. Top pick, Interested and Later priorities persist locally; an importable shortlist snapshot link supports continuing on another device. Native iOS/Android apps and account sync are later phases. See the [reference review](docs/nomadtable-review.md) and [platform contract](design.md#web-and-mobile-companion-contract).
+
 **UI prototype:** company names are real; roles, salary ranges, hiring counts and office positions are sample data. Live hiring, accounts and backend storage await UI approval.
 
 ## Run

@@ -15,6 +15,8 @@ import {
   Clock3,
   Info,
   Ellipsis,
+  Star,
+  Laptop,
 } from "lucide-react";
 import {
   Button,
@@ -54,6 +56,17 @@ import { fromScreen, withinBounds, type Bounds } from "./lib/geo/mercator";
 import MapCanvas, { type MapView } from "./components/MapCanvas";
 import BrandMark from "./components/BrandMark";
 import JobResult from "./components/JobResult";
+import ShortlistTransfer from "./components/ShortlistTransfer";
+import {
+  mergeShortlist,
+  priorityFor,
+  priorityLabel,
+  priorityOptions,
+  priorityRank,
+  readPriorities,
+  readShortlistLink,
+  type Priority,
+} from "./lib/shortlist";
 import {
   readExplorerState,
   writeExplorerState,
@@ -67,6 +80,7 @@ export default function App() {
   const inspectorRef = useRef<HTMLElement>(null);
   const selectionOrigin = useRef<HTMLElement | null>(null);
   const saveOrigin = useRef<HTMLElement | null>(null);
+  const priorityRecovery = useRef(false);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (
@@ -88,6 +102,17 @@ export default function App() {
   const [query, setQuery] = useState(initialState.query);
   const [filters, setFilters] = useState<Filters>(initialState.filters);
   const [saved, setSaved] = useState<string[]>(readSaved);
+  const [priorities, setPriorities] = useState(readPriorities);
+  const [priorityFilter, setPriorityFilter] = useState<Priority | "all">("all");
+  const [priorityMenu, setPriorityMenu] = useState<{
+    job: Job;
+    company: Company;
+    anchor: HTMLElement;
+  } | null>(null);
+  const [incoming, setIncoming] = useState(() =>
+    readShortlistLink(location.hash),
+  );
+  const [transferOpen, setTransferOpen] = useState(!!incoming);
   const [savedOnly, setSavedOnly] = useState(initialState.savedOnly);
   const [resultsMode, setResultsMode] = useState<ResultsMode>(
     initialState.mode,
@@ -133,6 +158,24 @@ export default function App() {
       );
     }
   }, [saved]);
+  useEffect(() => {
+    try {
+      localStorage.setItem("ezjobs.priorities", JSON.stringify(priorities));
+    } catch {
+      setToast("Priorities will stay available for this session.");
+    }
+  }, [priorities]);
+  useEffect(() => {
+    const read = () => {
+      const snapshot = readShortlistLink(location.hash);
+      if (snapshot) {
+        setIncoming(snapshot);
+        setTransferOpen(true);
+      }
+    };
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
   const filtered = useMemo(
     () =>
       discover({
@@ -147,16 +190,27 @@ export default function App() {
   );
   const results = useMemo(
     () =>
-      [...filtered].sort((a, b) =>
-        sort === "salary"
-          ? Math.max(...b.jobs.map((j) => j.salary)) -
-            Math.max(...a.jobs.map((j) => j.salary))
-          : sort === "newest"
-            ? Math.min(...a.jobs.map((j) => j.days)) -
-              Math.min(...b.jobs.map((j) => j.days))
-            : 0,
-      ),
-    [filtered, sort],
+      filtered
+        .map((company) => ({
+          ...company,
+          jobs: company.jobs.filter(
+            (job) =>
+              !savedOnly ||
+              priorityFilter === "all" ||
+              priorityFor(job.id, priorities) === priorityFilter,
+          ),
+        }))
+        .filter((company) => company.jobs.length)
+        .sort((a, b) =>
+          sort === "salary"
+            ? Math.max(...b.jobs.map((j) => j.salary)) -
+              Math.max(...a.jobs.map((j) => j.salary))
+            : sort === "newest"
+              ? Math.min(...a.jobs.map((j) => j.days)) -
+                Math.min(...b.jobs.map((j) => j.days))
+              : 0,
+        ),
+    [filtered, sort, savedOnly, priorityFilter, priorities],
   );
   const roleCount = results.reduce((n, c) => n + c.jobs.length, 0);
   const activeCompany = results.find((c) => c.id === selected);
@@ -165,7 +219,24 @@ export default function App() {
     ? results.filter((c) => withinBounds(c, bounds)).length
     : results.length;
   const showJobs = savedOnly || resultsMode === "jobs";
-  const jobResults = useMemo(() => listJobs(filtered, sort), [filtered, sort]);
+  const jobResults = useMemo(() => {
+    const jobs = listJobs(results, sort);
+    return savedOnly && sort === "recommended"
+      ? jobs.sort(
+          (a, b) =>
+            priorityRank[priorityFor(a.job.id, priorities)] -
+            priorityRank[priorityFor(b.job.id, priorities)],
+        )
+      : jobs;
+  }, [results, sort, savedOnly, priorities]);
+  const topPickCompanies = catalogue
+    .filter((company) =>
+      company.jobs.some(
+        (job) =>
+          saved.includes(job.id) && priorityFor(job.id, priorities) === "top",
+      ),
+    )
+    .map((company) => company.id);
   const savedElsewhere = cities.filter(
     (candidate) =>
       candidate.id !== cityId &&
@@ -370,6 +441,28 @@ export default function App() {
     setFilters(emptyFilters);
     setQuery("");
     setSearchBounds(null);
+    setPriorityFilter("all");
+  }
+  function setPriority(job: Job, priority: Priority) {
+    priorityRecovery.current =
+      !!priorityMenu &&
+      savedOnly &&
+      priorityFilter !== "all" &&
+      priority !== priorityFilter;
+    setPriorities((current) => ({ ...current, [job.id]: priority }));
+    setSaved((current) =>
+      current.includes(job.id) ? current : [...current, job.id],
+    );
+    setPriorityMenu(null);
+    setUndoChange(null);
+    setToastVersion((version) => version + 1);
+    setToast(`${priorityLabel(priority)} set for ${job.title}`);
+  }
+  function closeTransfer() {
+    setTransferOpen(false);
+    setIncoming(null);
+    if (new URLSearchParams(location.hash.slice(1)).has("shortlist"))
+      history.replaceState(null, "", location.pathname + location.search);
   }
   function chooseFilter(key: FilterMenu, value: string) {
     setFilters((f) => ({ ...f, [key]: value }));
@@ -386,6 +479,7 @@ export default function App() {
         >
           <MapCanvas
             companies={results}
+            topPicks={topPickCompanies}
             selected={selected}
             hovered={hovered}
             view={view}
@@ -530,7 +624,10 @@ export default function App() {
             <span className="location-pulse" />
             <strong>{city.label}</strong>
             <span className="location-badge-divider" />
-            <small>{visibleCompanyCount} companies in view</small>
+            <small>
+              {visibleCompanyCount}{" "}
+              {visibleCompanyCount === 1 ? "company" : "companies"} in view
+            </small>
           </div>
         </section>
         {!resultsOpen && (
@@ -590,7 +687,9 @@ export default function App() {
           </nav>
           <div className="results-intro">
             <span className="eyebrow">
-              {savedOnly ? "THE ONES YOU SAVED" : "OPPORTUNITY IS EVERYWHERE"}
+              {savedOnly
+                ? "A LITTLE CLOSER TO YOUR NEXT MOVE"
+                : "OPPORTUNITY IS EVERYWHERE"}
             </span>
             <h1>{savedOnly ? "Your saved roles." : "Find your place."}</h1>
             <p aria-live="polite" aria-atomic="true">
@@ -598,12 +697,66 @@ export default function App() {
                 `${roleCount} ${roleCount === 1 ? "role" : "roles"} saved in ${city.label}.`
               ) : (
                 <>
-                  <strong>{roleCount} roles</strong> at {results.length}{" "}
-                  companies in {city.label}.
+                  <strong>
+                    {roleCount} {roleCount === 1 ? "role" : "roles"}
+                  </strong>{" "}
+                  at {results.length}{" "}
+                  {results.length === 1 ? "company" : "companies"} in{" "}
+                  {city.label}.
                 </>
               )}
             </p>
+            {savedOnly && (
+              <p className="shortlist-guidance">
+                Prioritise here. Follow up on the web.
+              </p>
+            )}
           </div>
+          {savedOnly && (
+            <div className="shortlist-tools">
+              <div
+                className="priority-filters"
+                role="group"
+                aria-label="Shortlist priority"
+              >
+                {(
+                  [{ value: "all", label: "All" }, ...priorityOptions] as const
+                ).map((option) => (
+                  <button
+                    key={option.value}
+                    aria-pressed={priorityFilter === option.value}
+                    onClick={() => {
+                      setPriorityFilter(option.value);
+                      setSelected(null);
+                    }}
+                  >
+                    {option.label}
+                    <span>
+                      {filtered.reduce(
+                        (count, company) =>
+                          count +
+                          company.jobs.filter(
+                            (job) =>
+                              option.value === "all" ||
+                              priorityFor(job.id, priorities) === option.value,
+                          ).length,
+                        0,
+                      )}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {!!saved.length && (
+                <button
+                  className="handoff-button"
+                  onClick={() => setTransferOpen(true)}
+                >
+                  <Laptop size={16} />
+                  Continue on the web<span>{saved.length} saved</span>
+                </button>
+              )}
+            </div>
+          )}
           {hasSearchContext && (
             <div
               className="active-filter-list"
@@ -683,7 +836,9 @@ export default function App() {
               inputProps={{ "aria-label": "Sort results" }}
               IconComponent={Ellipsis}
             >
-              <MenuItem value="recommended">Discovery order</MenuItem>
+              <MenuItem value="recommended">
+                {savedOnly ? "Priority order" : "Discovery order"}
+              </MenuItem>
               <MenuItem value="newest">Newest roles</MenuItem>
               <MenuItem value="salary">Highest salary</MenuItem>
             </Select>
@@ -701,6 +856,12 @@ export default function App() {
                     onCompany={() => selectCompany(company)}
                     onSave={() => toggleSave(job)}
                     onHover={setHovered}
+                    priority={
+                      savedOnly ? priorityFor(job.id, priorities) : undefined
+                    }
+                    onPriority={(anchor) =>
+                      setPriorityMenu({ job, company, anchor })
+                    }
                   />
                 ))
               : results.map((c) => (
@@ -736,7 +897,8 @@ export default function App() {
                             .join(" + ")}
                         </span>
                         <span className="roles-pill">
-                          {c.jobs.length} roles
+                          {c.jobs.length}{" "}
+                          {c.jobs.length === 1 ? "role" : "roles"}
                         </span>
                       </div>
                     </button>
@@ -789,18 +951,24 @@ export default function App() {
                 </h2>
                 <p>
                   {savedOnly
-                    ? hasSearchContext
-                      ? "Your search or filters may be hiding saved roles."
-                      : savedElsewhere.length
-                        ? "Your saved roles are in another city."
-                        : `Save a role to build your ${city.label} shortlist.`
+                    ? priorityFilter !== "all"
+                      ? "Try another priority to see more saved roles."
+                      : hasSearchContext
+                        ? "Your search or filters may be hiding saved roles."
+                        : savedElsewhere.length
+                          ? "Your saved roles are in another city."
+                          : `Save a role to build your ${city.label} shortlist.`
                     : "Try fewer filters, another search or a wider map area."}
                 </p>
                 <Button
                   variant="outlined"
                   onClick={() => {
                     clearFilters();
-                    if (savedOnly && !hasSearchContext) {
+                    if (
+                      savedOnly &&
+                      !hasSearchContext &&
+                      priorityFilter === "all"
+                    ) {
                       if (savedElsewhere.length)
                         changeCity(savedElsewhere[0].id);
                       else setSavedOnly(false);
@@ -808,11 +976,13 @@ export default function App() {
                   }}
                 >
                   {savedOnly
-                    ? hasSearchContext
-                      ? "Clear filters"
-                      : savedElsewhere.length
-                        ? `View saved in ${savedElsewhere[0].label}`
-                        : "Explore companies"
+                    ? priorityFilter !== "all"
+                      ? "Show all priorities"
+                      : hasSearchContext
+                        ? "Clear filters"
+                        : savedElsewhere.length
+                          ? `View saved in ${savedElsewhere[0].label}`
+                          : "Explore companies"
                     : "Reset search"}
                 </Button>
               </div>
@@ -831,6 +1001,7 @@ export default function App() {
         </section>
         {activeCompany && (
           <aside
+            key={activeCompany.id}
             ref={inspectorRef}
             tabIndex={-1}
             className="company-detail material"
@@ -941,13 +1112,47 @@ export default function App() {
             </div>
           </div>
         )}
-        <button
-          className="mobile-view-toggle glass"
-          onClick={() => setMobileMap((v) => !v)}
-        >
-          {mobileMap ? <List size={17} /> : <Map size={17} />}{" "}
-          {mobileMap ? "Show companies" : "Explore map"}
-        </button>
+        <nav className="mobile-nav glass" aria-label="Mobile discovery">
+          <button
+            aria-label="Explore map on phone"
+            aria-pressed={mobileMap && !activeCompany}
+            onClick={() => {
+              setSelected(null);
+              setMobileMap(true);
+              setSavedOnly(false);
+            }}
+          >
+            <Map size={19} />
+            <span>Map</span>
+          </button>
+          <button
+            aria-label="Browse jobs on phone"
+            aria-pressed={!mobileMap && !savedOnly}
+            onClick={() => {
+              setSelected(null);
+              setResultsOpen(true);
+              setMobileMap(false);
+              setSavedOnly(false);
+              setResultsMode("jobs");
+            }}
+          >
+            <List size={19} />
+            <span>Jobs</span>
+          </button>
+          <button
+            aria-label="Open shortlist on phone"
+            aria-pressed={!mobileMap && savedOnly}
+            onClick={() => {
+              setSelected(null);
+              setResultsOpen(true);
+              setMobileMap(false);
+              setSavedOnly(true);
+            }}
+          >
+            <Bookmark size={19} />
+            <span>Shortlist{saved.length ? ` · ${saved.length}` : ""}</span>
+          </button>
+        </nav>
         <div className="app-footer">
           <button onClick={() => setAboutOpen(true)}>
             <span className="status-dot" />
@@ -955,6 +1160,74 @@ export default function App() {
           </button>
         </div>
       </main>
+      <ShortlistTransfer
+        key={transferOpen ? "open" : "closed"}
+        open={transferOpen}
+        saved={saved}
+        priorities={priorities}
+        incoming={incoming}
+        onClose={closeTransfer}
+        onImport={() => {
+          if (!incoming) return;
+          const merged = mergeShortlist({ saved, priorities }, incoming);
+          setSaved(merged.saved);
+          setPriorities(merged.priorities);
+          const company = catalogue.find((company) =>
+            company.jobs.some((job) => incoming.saved.includes(job.id)),
+          );
+          if (company) changeCity(company.city);
+          clearFilters();
+          setSavedOnly(true);
+          setResultsOpen(true);
+          setMobileMap(false);
+          setSelected(null);
+          closeTransfer();
+          setToast("Shortlist added to this browser");
+          setUndoChange(null);
+          setToastVersion((version) => version + 1);
+        }}
+      />
+      <Menu
+        anchorEl={priorityMenu?.anchor}
+        open={!!priorityMenu}
+        onClose={() => setPriorityMenu(null)}
+        slotProps={{
+          transition: {
+            onExited: () => {
+              if (priorityRecovery.current) {
+                document
+                  .querySelector<HTMLElement>(
+                    '.priority-filters button[aria-pressed="true"]',
+                  )
+                  ?.focus();
+                priorityRecovery.current = false;
+              }
+            },
+          },
+        }}
+      >
+        {priorityOptions.map((option) => (
+          <MenuItem
+            key={option.value}
+            selected={
+              !!priorityMenu &&
+              priorityFor(priorityMenu.job.id, priorities) === option.value
+            }
+            onClick={() =>
+              priorityMenu && setPriority(priorityMenu.job, option.value)
+            }
+          >
+            <Star
+              size={16}
+              fill={option.value === "top" ? "currentColor" : "none"}
+            />
+            <span className="priority-menu-label">
+              {option.label}
+              <small>{option.hint}</small>
+            </span>
+          </MenuItem>
+        ))}
+      </Menu>
       <Menu
         anchorEl={locationAnchor}
         open={!!locationAnchor}
@@ -1226,25 +1499,49 @@ export default function App() {
                   {previewJob.job.days}d ago
                 </span>
               </div>
-              <h3>The opportunity</h3>
-              <p>
-                Join the {previewJob.job.team.toLowerCase()} team at{" "}
-                {previewJob.company.name}. {previewJob.company.description} Work
-                with a thoughtful, collaborative team to turn ambitious ideas
-                into useful experiences.
-              </p>
-              <h3>What you could work on</h3>
-              <ul className="job-bullets">
-                <li>
-                  Own meaningful projects from the first idea through to launch.
-                </li>
-                <li>
-                  Partner with people across engineering, design and product.
-                </li>
-                <li>
-                  Bring curiosity, clear thinking and care to the details.
-                </li>
-              </ul>
+              <div className="preview-priorities">
+                <h3>Where does this role fit?</h3>
+                <p>Choose a priority to save it to your shortlist.</p>
+                <div role="group" aria-label="Role priority">
+                  {priorityOptions.map((option) => (
+                    <button
+                      key={option.value}
+                      className={`priority-${option.value}`}
+                      aria-pressed={
+                        saved.includes(previewJob.job.id) &&
+                        priorityFor(previewJob.job.id, priorities) ===
+                          option.value
+                      }
+                      onClick={() => setPriority(previewJob.job, option.value)}
+                    >
+                      {option.value === "top" && <Star size={14} />}
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="desktop-job-reading">
+                <h3>The opportunity</h3>
+                <p>
+                  Join the {previewJob.job.team.toLowerCase()} team at{" "}
+                  {previewJob.company.name}. {previewJob.company.description}{" "}
+                  Work with a thoughtful, collaborative team to turn ambitious
+                  ideas into useful experiences.
+                </p>
+                <h3>What you could work on</h3>
+                <ul className="job-bullets">
+                  <li>
+                    Own meaningful projects from the first idea through to
+                    launch.
+                  </li>
+                  <li>
+                    Partner with people across engineering, design and product.
+                  </li>
+                  <li>
+                    Bring curiosity, clear thinking and care to the details.
+                  </li>
+                </ul>
+              </div>
               <div className="prototype-disclosure">
                 This role and salary are fictional examples for reviewing the
                 experience. The company website opens in a new tab to explore
@@ -1269,6 +1566,7 @@ export default function App() {
                 {saved.includes(previewJob.job.id) ? "Saved" : "Save role"}
               </Button>
               <Button
+                className="web-research-action"
                 component="a"
                 href={previewJob.company.website}
                 target="_blank"
@@ -1276,6 +1574,20 @@ export default function App() {
                 variant="contained"
               >
                 Explore company
+              </Button>
+              <Button
+                className="phone-handoff-action"
+                variant="contained"
+                onClick={() => {
+                  setSaved((current) =>
+                    current.includes(previewJob.job.id)
+                      ? current
+                      : [...current, previewJob.job.id],
+                  );
+                  setTransferOpen(true);
+                }}
+              >
+                Continue on web
               </Button>
             </DialogActions>
           </>

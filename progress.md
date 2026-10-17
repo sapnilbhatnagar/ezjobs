@@ -2,7 +2,7 @@
 
 ## Current review build
 
-- Current revision: the user's explicit symbol rules and a further discovery UX refinement, published from implementation commit `165cf37`. Local and production verification are complete.
+- Current revision: NomadTable-inspired colour and motion, role priorities and a mobile companion/web handoff. Local verification is complete; the revision is being published for UI review.
 - Review URL: https://ezjobs-woad.vercel.app
 - The prior glass revision was published as `8ee2b5f` and reviewed positively. The user then requested no arrows, tick/checkmark symbols or em dashes, plus further UI and UX improvements.
 - Backend development has not started. This phase remains frontend work and prototype review.
@@ -79,3 +79,14 @@ Current phase: UI prototype delivered for review. The full product goal remains 
 - Pushed implementation commit `165cf37` to `main`. Vercel production deployment `dpl_6VamKSs687RaGT9KaqVh1eNUteRK` is Ready and GitHub reports a successful deployment status.
 - Confirmed the public alias serves HTTP 200 and the exact built HTML/assets. Re-ran all 12 browser check groups on https://ezjobs-woad.vercel.app; all pass, including symbol rules, individual-role discovery, Undo/focus recovery, cross-city saves, filter context, maps and responsive layouts. No browser errors or automated accessibility violations in 12 audited states.
 - Current phase: refined frontend delivered for another UI review. Backend development remains pending explicit UI approval.
+
+## NomadTable inspiration and mobile companion
+
+- Searched for NomadTable and reviewed its public website and interactive activity popout in Safari. Inspected three official Google Play screenshots and the public website's colour/motion definitions. Recorded sources, observations and limits in docs/nomadtable-review.md.
+- Added warm coral/blush accents within the existing glass system, spring entrances for pins, company inspectors and popouts, and one-shot bookmark feedback. Reduced-motion and reduced-transparency preferences remain supported.
+- Added persisted Top pick, Interested and Later priorities, priority filters/counts, priority ordering and top-pick badges on map pins.
+- Replaced the phone's single view switch with Map, Jobs and Shortlist navigation. Phone role previews focus on essentials and prioritisation; deeper company research stays on the web.
+- Implemented a real shortlist snapshot link with validated catalogue IDs and priorities. It requires explicit import, merges with existing saves and discloses that future edits stay in each browser. Native binaries and live account sync remain future work.
+- The first local browser pass completed all 15 flow groups, including import confirmation and phone/web handoff, with zero runtime errors and zero automated accessibility violations in 17 audited states. Final visual adjustments and regression checks follow.
+- Final local browser pass also completed all 15 flow groups and 17 accessibility states without errors or violations. Added checks for keyboard focus after priority-filter changes, visible priority controls on phones and disabled motion under system preferences.
+- All 46 logic/rule tests pass. Production build and TypeScript's unused-local check pass. Safari visual review confirms the warm glass/navigation treatment; retained desktop and phone screenshots include priorities and handoff states.

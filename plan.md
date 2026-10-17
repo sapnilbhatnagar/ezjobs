@@ -36,3 +36,11 @@ Backend development remains out of scope until the revised prototype is approved
 5. Verify the new workflows, symbol rules, accessibility and rendered desktop/phone screens. Deploy the refined prototype for review.
 
 All five refinement steps are complete and verified locally and in production. The UI review gate remains open; backend development has not started.
+
+## NomadTable inspiration and companion experience
+
+1. Review NomadTable's public website, interactive activity popout and official store screenshots. Record observed colour, map, card and motion patterns with sources and limits.
+2. Introduce a coral and blush accent family within the existing glass hierarchy. Add restrained spring entrances for map pins, inspectors and role previews, plus tactile save feedback. Preserve reduced-motion and reduced-transparency support.
+3. Add persisted role priorities to the shortlist, with clear labels and filtering. Prioritising an unsaved role also saves it.
+4. Refine the phone prototype around map search, jobs, filters and shortlist prioritisation. Provide a real shortlist snapshot link that can be imported on the web; keep cross-device account sync and native binaries for the later backend/app phase.
+5. Verify priority persistence, safe shortlist imports, keyboard access, animation preferences, responsive layouts and existing discovery flows. Push the revision and verify its Vercel deployment.

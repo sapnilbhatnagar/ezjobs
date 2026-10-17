@@ -1,7 +1,8 @@
-import { Bookmark, MapPin } from "lucide-react";
+import { Bookmark, MapPin, Star, Ellipsis } from "lucide-react";
 import { IconButton, Tooltip } from "@mui/material";
 import BrandMark from "./BrandMark";
 import { salaryLabel, type Company, type Job } from "../data/companies";
+import { priorityLabel, type Priority } from "../lib/shortlist";
 export default function JobResult({
   company,
   job,
@@ -11,6 +12,8 @@ export default function JobResult({
   onCompany,
   onSave,
   onHover,
+  priority,
+  onPriority,
 }: {
   company: Company;
   job: Job;
@@ -20,10 +23,12 @@ export default function JobResult({
   onCompany: () => void;
   onSave: () => void;
   onHover: (id: string | null) => void;
+  priority?: Priority;
+  onPriority?: (anchor: HTMLElement) => void;
 }) {
   return (
     <article
-      className={`job-result ${selected ? "selected" : ""}`}
+      className={`job-result ${selected ? "selected" : ""} ${saved ? "is-saved" : ""}`}
       onMouseEnter={() => onHover(company.id)}
       onMouseLeave={() => onHover(null)}
       data-company={company.id}
@@ -66,6 +71,18 @@ export default function JobResult({
         </div>
         <span className="job-result-action">View role</span>
       </button>
+      {priority && onPriority && (
+        <button
+          className={`priority-control priority-${priority}`}
+          aria-label={`Change priority for ${job.title} at ${company.name}`}
+          aria-haspopup="menu"
+          onClick={(event) => onPriority(event.currentTarget)}
+        >
+          <Star size={14} fill={priority === "top" ? "currentColor" : "none"} />
+          {priorityLabel(priority)}
+          <Ellipsis size={16} />
+        </button>
+      )}
     </article>
   );
 }

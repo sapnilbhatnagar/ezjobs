@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Layers, LocateFixed, Minus, Plus } from "lucide-react";
+import { Layers, LocateFixed, Minus, Plus, Star } from "lucide-react";
 import { IconButton, Menu, MenuItem, Tooltip } from "@mui/material";
 import {
   project,
@@ -26,6 +26,7 @@ export interface MapView {
 }
 interface Props {
   companies: Company[];
+  topPicks: string[];
   selected: string | null;
   hovered: string | null;
   view: MapView;
@@ -42,6 +43,7 @@ interface Props {
 // dependencies and dark-theme UI have deliberately not been brought across.
 export default function MapCanvas({
   companies,
+  topPicks,
   selected,
   hovered,
   view,
@@ -249,7 +251,7 @@ export default function MapCanvas({
               c.y > -60 &&
               c.y < size.height + 60,
           )
-          .map((cluster) => {
+          .map((cluster, index) => {
             const c = cluster.lead;
             const active = cluster.members.some(
               (m) => m.id === selected || m.id === hovered,
@@ -257,8 +259,12 @@ export default function MapCanvas({
             return (
               <button
                 key={c.id}
-                className={`company-pin ${active ? "active" : ""} ${cluster.members.length > 1 ? "cluster" : ""}`}
-                style={{ left: cluster.x, top: cluster.y }}
+                className={`company-pin ${active ? "active" : ""} ${cluster.members.length > 1 ? "cluster" : ""} ${cluster.members.some((member) => topPicks.includes(member.id)) ? "has-top-pick" : ""}`}
+                style={{
+                  left: cluster.x,
+                  top: cluster.y,
+                  animationDelay: `${Math.min(index, 10) * 18}ms`,
+                }}
                 onMouseEnter={() => onHover(c.id)}
                 onMouseLeave={() => onHover(null)}
                 onFocus={() => onHover(c.id)}
@@ -278,6 +284,13 @@ export default function MapCanvas({
                 }
               >
                 <BrandMark company={c} />
+                {cluster.members.some((member) =>
+                  topPicks.includes(member.id),
+                ) && (
+                  <span className="pin-priority" aria-hidden="true">
+                    <Star size={10} fill="currentColor" />
+                  </span>
+                )}
                 <span className="pin-count">
                   {cluster.members.length > 1
                     ? `+${cluster.members.length - 1}`

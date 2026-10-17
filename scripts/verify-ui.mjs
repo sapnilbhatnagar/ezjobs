@@ -124,6 +124,13 @@ try {
     ),
   );
   await designRules();
+  assert.equal(
+    await page.$eval(
+      ".company-pin",
+      (node) => getComputedStyle(node).animationName,
+    ),
+    "pin-arrive",
+  );
   checks.push("Full-screen map, actual glass material and symbol rules");
   await page.click('button[aria-label="Hide results"]');
   await page.waitForFunction(
@@ -187,6 +194,13 @@ try {
   await clickText('[role="option"]', "Discovery order");
   await page.click(".job-result-main");
   await page.waitForSelector('[role="dialog"]');
+  assert.equal(
+    await page.$eval(
+      ".MuiDialog-paper",
+      (node) => getComputedStyle(node).animationName,
+    ),
+    "role-popout",
+  );
   await audit("direct role preview");
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
@@ -226,6 +240,77 @@ try {
   await waitCount(".job-result", 1);
   await page.waitForFunction(() =>
     document.activeElement?.closest(".job-result"),
+  );
+
+  await page.click(".priority-control");
+  await clickText('[role="menuitem"]', "Top pick");
+  await page.waitForFunction(() =>
+    Object.values(
+      JSON.parse(localStorage.getItem("ezjobs.priorities") || "{}"),
+    ).includes("top"),
+  );
+  await page.reload({ waitUntil: "networkidle2" });
+  await waitCount(".job-result", 1);
+  assert.match(
+    await page.$eval(".priority-control", (node) => node.textContent),
+    /Top pick/,
+  );
+  assert.ok(await count(".company-pin.has-top-pick"));
+  await clickText(".priority-filters button", "Top pick");
+  await page.click(".priority-control");
+  await clickText('[role="menuitem"]', "Later");
+  await waitCount(".job-result", 0);
+  await page.waitForFunction(() =>
+    document.activeElement?.closest(".priority-filters"),
+  );
+  await clickText(".empty-state button", "Show all priorities");
+  await waitCount(".job-result", 1);
+  await page.click(".priority-control");
+  await clickText('[role="menuitem"]', "Top pick");
+  await clickText(".priority-filters button", "Later");
+  await waitCount(".job-result", 0);
+  await clickText(".empty-state button", "Show all priorities");
+  await waitCount(".job-result", 1);
+  await audit("prioritised shortlist");
+  await page.screenshot({ path: `${out}/shortlist-1440.png` });
+  await page.click(".handoff-button");
+  await page.waitForSelector(".handoff-link input");
+  await audit("shortlist transfer");
+  const handoffLink = await page.$eval(
+    ".handoff-link input",
+    (node) => node.value,
+  );
+  assert.ok(new URL(handoffLink).hash.includes("shortlist="));
+  assert.equal(new URL(handoffLink).search, "");
+  await clickText('[role="dialog"] button', "Copy shortlist link");
+  await page.waitForFunction(() =>
+    /Link copied|Select and copy/.test(
+      document.querySelector(".copy-status").textContent,
+    ),
+  );
+  await page.screenshot({ path: `${out}/handoff-1440.png` });
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(handoffLink, { waitUntil: "networkidle2" });
+  await page.waitForSelector(".import-role-list");
+  assert.equal(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("ezjobs.saved") || "[]").length,
+    ),
+    0,
+    "Shared snapshots never import silently",
+  );
+  await audit("shortlist import confirmation");
+  await clickText('[role="dialog"] button', "Add roles to shortlist");
+  await savedCount(1);
+  await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+  await waitCount(".job-result", 1);
+  assert.match(
+    await page.$eval(".priority-control", (node) => node.textContent),
+    /Top pick/,
+  );
+  assert.equal(await page.evaluate(() => location.hash), "");
+  checks.push(
+    "Priority persistence, priority filters, map badges and explicit snapshot handoff/import",
   );
 
   await page.click(".location-select");
@@ -374,13 +459,56 @@ try {
   await page.click('button[aria-label="Close company details"]');
   await audit("phone map");
   await page.screenshot({ path: `${out}/map-mobile.png` });
-  await page.click(".mobile-view-toggle");
+  await page.click('button[aria-label="Browse jobs on phone"]');
   await page.waitForFunction(
     () =>
       getComputedStyle(document.querySelector(".results-panel")).opacity ===
       "1",
   );
   checks.push("Phone roles, inspector and map/list navigation");
+  await page.click(".job-result-main");
+  await page.waitForSelector('[role="dialog"]');
+  assert.equal(
+    await page.$eval(
+      ".desktop-job-reading",
+      (node) => getComputedStyle(node).display,
+    ),
+    "none",
+  );
+  assert.equal(
+    await page.$eval(
+      ".web-research-action",
+      (node) => getComputedStyle(node).display,
+    ),
+    "none",
+  );
+  await clickText(".preview-priorities button", "Top pick");
+  await page.click(".phone-handoff-action");
+  await page.waitForSelector(".handoff-link input");
+  await audit("phone companion handoff");
+  await page.screenshot({ path: `${out}/handoff-mobile.png` });
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector(".transfer-dialog"));
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+  await page.keyboard.press("Escape");
+  await page.click('button[aria-label="Open shortlist on phone"]');
+  await waitCount(".job-result", 1);
+  await audit("phone priority shortlist");
+  assert.equal(
+    await page.$eval(
+      ".priority-control",
+      (node) =>
+        node.getBoundingClientRect().bottom <=
+        node.closest(".company-list").getBoundingClientRect().bottom,
+    ),
+    true,
+    "The first saved role's priority control is visible on phone",
+  );
+  await page.screenshot({ path: `${out}/shortlist-mobile.png` });
+  checks.push(
+    "Phone companion prioritises roles and hands research off to the web",
+  );
   const cdp = await page.createCDPSession();
   await cdp.send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
@@ -394,13 +522,34 @@ try {
   );
   assert.equal(
     await page.$eval(
-      ".mobile-view-toggle",
+      '.mobile-nav button[aria-pressed="true"]',
       (node) => getComputedStyle(node).color,
     ),
     "rgb(255, 255, 255)",
   );
   await cdp.send("Emulation.setEmulatedMedia", { features: [] });
   checks.push("Reduced transparency retains readable controls");
+  await cdp.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+  });
+  assert.equal(
+    await page.$eval(
+      ".company-pin",
+      (node) => getComputedStyle(node).animationName,
+    ),
+    "none",
+  );
+  await page.click(".handoff-button");
+  await page.waitForSelector('[role="dialog"]');
+  assert.equal(
+    await page.$eval(
+      ".MuiDialog-paper",
+      (node) => getComputedStyle(node).animationName,
+    ),
+    "none",
+  );
+  await cdp.send("Emulation.setEmulatedMedia", { features: [] });
+  checks.push("Reduced motion disables pin and popout animations");
   await fs.writeFile(
     `${out}/accessibility.json`,
     JSON.stringify(accessibility, null, 2),
