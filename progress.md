@@ -1,5 +1,13 @@
 # EzJobs progress
 
+## Current review build
+
+- Revised glass UI: implementation commit `8ee2b5f`, pushed to `main`.
+- Review URL: https://ezjobs-woad.vercel.app
+- Vercel deployment `dpl_76E1Fu4bkADFe2riRrtbmVNtM8fY` completed successfully. The public URL serves the revised build and returns HTTP 200.
+- The complete production browser check passed, including panel collapse, five city catalogues, search, filters, saving, map controls, phone navigation and reduced-transparency behavior. All eight audited interface states report zero automated WCAG A/AA violations.
+- The original prototype delivery, requested UI rework and subsequent continuation have all retained the user's explicit UI-review gate. Approval of the revised UI has not yet been received. Further product work depends on that decision or specific revision feedback; backend development has not started.
+
 ## 2026-10-17
 
 - Confirmed the local EzJobs folder was empty and cloned sapnilbhatnagar/ezjobs (initial README only).
