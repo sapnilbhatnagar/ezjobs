@@ -10,3 +10,7 @@
 ## Review boundary
 
 The deliverable at this stage is an interactive UI prototype. Live job ingestion, accounts, server persistence and application submission require approval after this review.
+
+## Execution status
+
+Steps 1–5 are complete and verified locally and on Vercel. Step 6 is the current review gate: the interactive prototype is available at https://ezjobs-woad.vercel.app. Backend development awaits the user's approval.

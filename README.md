@@ -1,5 +1,7 @@
 # EzJobs
 
+[Open the live prototype](https://ezjobs-woad.vercel.app)
+
 A map-first job discovery prototype, built from NextMove's geographic foundations and inspired by NextDoor.Company.
 
 Explore 36 illustrative companies in five cities, search roles and neighbourhoods, filter opportunities, open company and job details, and keep a browser-local shortlist. Uses React, TypeScript, Material UI and Vite. The map is interactive and uses real geographic tiles.

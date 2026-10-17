@@ -24,4 +24,13 @@ Current phase: UI prototype implementation. Backend work awaits prototype approv
 - Visually inspected 1024px, 1280px and 1440px desktop layouts plus 390px phone list and company views. Review screenshots are retained in `docs/screenshots/`.
 - `npm audit`: zero reported vulnerabilities.
 
-Current phase: publishing the UI prototype to the requested GitHub / Vercel project. Backend work remains pending the user's UI approval.
+## Published prototype
+
+- Code pushed to `sapnilbhatnagar/ezjobs`, branch `main`, implementation commit `fd4c16a`.
+- GitHub's Vercel commit status is successful. Production deployment `dpl_4Yv23t8Gxde6tPojRYPcv3fyXuQ6` is Ready.
+- Public review URL: https://ezjobs-woad.vercel.app
+- Re-ran the complete browser flow against the public production URL. All nine flow groups passed, with zero browser runtime errors and zero automated discovery-screen accessibility violations.
+- Confirmed the public app, company SVG assets and favicon return HTTP 200.
+- Confirmed NextMove's origin is `sapnilbhatnagar/next-move` and its working tree remains clean.
+
+Current phase: UI prototype delivered for review. The full product goal remains active. Backend ingestion, verified office data, accounts and server persistence have not been implemented; the next phase requires the user's go-ahead after reviewing the prototype.
