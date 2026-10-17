@@ -147,3 +147,11 @@ Current phase: UI prototype delivered for review. The full product goal remains 
 - Inspected Chromium desktop/phone screenshots and the rendered page in Safari. Corrected a legacy flex-basis rule that compressed floating logos and tightened the hero's vertical rhythm.
 - Local checks pass: production build, unused-local TypeScript check, whitespace check, 50 unit tests, 17 map accessibility states and 16 journey accessibility states. No runtime errors, automated WCAG A/AA violations, forbidden product symbols or tested page overflow. Journey tests now cover preview isolation, application demo interaction, search routing, keyboard motion control and offscreen pausing.
 - Publishing and live verification are the remaining release steps.
+
+## Immersive landing published and verified
+
+- Implementation `194045b9950c7360df2013b41036708ab390a298` is deployed in production as `dpl_HLMDNaE5inyg2TK9cFa6DoPuG7L5`, status Ready, with a successful GitHub Vercel status.
+- All four public routes return HTTP 200 and HTML identical to the current local build. The new landing and role rotation are visible in Safari.
+- Both full browser suites pass against https://ezjobs-woad.vercel.app: 33 audited states, zero automated WCAG A/AA violations, zero browser runtime errors, no prohibited glyphs/icons and no tested overflow. Search, motion controls, demo data isolation and the existing prioritise/apply/track flow all pass.
+- Additional local checks at 360, 768, 1280 and 1920 pixels verify that role actions are unobstructed, the tracker demo fits, reduced-motion stops animation and reduced-transparency gives solid surfaces. The harness uses the Chromium protocol for transparency emulation because Puppeteer's convenience API does not support that media feature.
+- Updated production desktop/phone review screenshots and `docs/journey-verification.json`. The requested landing rework is complete and live.

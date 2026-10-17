@@ -1,10 +1,28 @@
 {
   "date": "2026-10-17",
   "url": "https://ezjobs-woad.vercel.app",
-  "implementation_commit": "3c8b40b54f7ca7573582c7e273f3742d47773f08",
-  "deployment": "dpl_B4qy4o1MvGwD5TZ6a9xxqeMSwwuM",
+  "implementation_commit": "194045b9950c7360df2013b41036708ab390a298",
+  "deployment": "dpl_HLMDNaE5inyg2TK9cFa6DoPuG7L5",
   "unit_tests": 50,
   "browser_runtime_errors": [],
+  "additional_local_layout_checks": {
+    "widths": [
+      360,
+      768,
+      1280,
+      1920
+    ],
+    "role_action_unobstructed": true,
+    "demo_within_panel": true,
+    "reduced_motion": true,
+    "reduced_transparency": true
+  },
+  "production_routes_match_build": [
+    "/",
+    "/login",
+    "/map",
+    "/tracker"
+  ],
   "audits": {
     "accessibility.json": [
       {
@@ -79,6 +97,20 @@
     "journey-accessibility.json": [
       {
         "state": "landing-desktop",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      },
+      {
+        "state": "landing-priority-demo",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      },
+      {
+        "state": "landing-applied-demo",
         "violations": [],
         "glyph": null,
         "icons": [],
