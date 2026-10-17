@@ -97,5 +97,5 @@ Current phase: UI prototype delivered for review. The full product goal remains 
 ## Favicon follow-up
 
 - Matched browser and Apple touch icons to the product's coral map-pin/house mark. Added a 32px PNG, a multi-size ICO and a 180px Apple touch export from the source SVG.
-- Versioned favicon and product-mark URLs so browsers request the coral asset instead of retaining the prior cached icon.
-- Visually checked the exports and confirmed PNG/ICO dimensions. Production publication and asset verification follow.
+- Added fresh coral SVG/ICO filenames and versioned touch-icon URLs so browsers request the new assets instead of retaining the prior icon. The product mark uses the same fresh SVG URL.
+- Visually checked the exports and confirmed PNG/ICO dimensions. The build passes. Initial published SVG, PNG, ICO and Apple touch exports returned HTTP 200 with bytes identical to the local assets. Safari retained the old tab icon after refresh, so the final revision also uses distinct coral asset filenames.

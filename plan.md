@@ -50,3 +50,5 @@ All five steps are complete. The revised frontend is deployed and verified in pr
 ## Favicon follow-up
 
 Use the product's coral map-pin mark for the browser icon. Version the SVG URL to refresh cached icons, add PNG/ICO compatibility and an Apple touch icon, then build and verify the published assets.
+
+Implemented with distinct coral icon filenames plus root ICO compatibility. Build and export checks pass; published assets are checked against their source bytes.
