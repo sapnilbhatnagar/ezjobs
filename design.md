@@ -39,6 +39,8 @@ The user requested colour and popout inspiration from [NomadTable](https://nomad
 
 EzJobs interprets its coral, blush and warm cream within the existing glass hierarchy. Action coral is darkened to `#c23855` for readable text and white button labels. Blush `#fff0f3` is a secondary surface, and decorative coral `#f3617c` appears in the brand gradient. Primary reading text retains its dark ink.
 
+The browser favicon and Apple touch icon use the same coral map-pin/house mark as the product wordmark. The SVG is the source for 32px PNG, multi-size ICO and 180px touch-icon exports. Versioned icon URLs refresh the earlier cached favicon.
+
 Pins enter with a short, lightly staggered scale/lift and rise slightly on selection. Inspectors enter over 360ms; role and transfer popouts use a 320ms scale/lift. Saved bookmarks get one brief pulse. The easing `cubic-bezier(0.22, 1.28, 0.36, 1)` supplies a restrained spring. Map panning stays immediate, and no decorative motion loops indefinitely. Reduced-motion preferences disable these animations and transitions; reduced-transparency preferences remove backdrop blur.
 
 ## Web and mobile companion contract

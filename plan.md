@@ -46,3 +46,7 @@ All five refinement steps are complete and verified locally and in production. T
 5. Verify priority persistence, safe shortlist imports, keyboard access, animation preferences, responsive layouts and existing discovery flows. Push the revision and verify its Vercel deployment.
 
 All five steps are complete. The revised frontend is deployed and verified in production, with screenshots and reference evidence retained. Native apps and backend development remain pending the next phase and UI approval.
+
+## Favicon follow-up
+
+Use the product's coral map-pin mark for the browser icon. Version the SVG URL to refresh cached icons, add PNG/ICO compatibility and an Apple touch icon, then build and verify the published assets.

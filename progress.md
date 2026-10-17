@@ -93,3 +93,9 @@ Current phase: UI prototype delivered for review. The full product goal remains 
 - Published implementation commit `c73fee1` to `main`. Vercel production deployment `dpl_8vXj8mJ1zhm38Vgsy85Cwf1AaELz` is Ready and GitHub reports success. The public alias serves HTTP 200 and exactly matches the built HTML/assets.
 - Re-ran all 15 browser check groups on https://ezjobs-woad.vercel.app, including copy/fallback, explicit shortlist import, priority persistence/focus, phone handoff and motion/transparency preferences. All pass, with zero browser errors and zero automated accessibility violations in 17 audited states. Confirmed the published visual treatment in Safari and refreshed review screenshots from production.
 - Current phase: enriched frontend delivered for UI review. Native iOS/Android apps, live sync and backend/application-management development remain in the subsequent phase.
+
+## Favicon follow-up
+
+- Matched browser and Apple touch icons to the product's coral map-pin/house mark. Added a 32px PNG, a multi-size ICO and a 180px Apple touch export from the source SVG.
+- Versioned favicon and product-mark URLs so browsers request the coral asset instead of retaining the prior cached icon.
+- Visually checked the exports and confirmed PNG/ICO dimensions. Production publication and asset verification follow.

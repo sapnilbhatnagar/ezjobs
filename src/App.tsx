@@ -498,7 +498,7 @@ export default function App() {
         </section>
         <header className="app-header">
           <a className="wordmark" href="/" aria-label="EzJobs home">
-            <img src="/favicon.svg" alt="" />
+            <img src="/favicon.svg?v=coral-1" alt="" />
             <span>
               ezjobs<span className="wordmark-dot">.</span>
             </span>
