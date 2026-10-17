@@ -128,3 +128,12 @@ Current phase: UI prototype delivered for review. The full product goal remains 
 - Combined automated WCAG A/AA violations: 0. Browser runtime errors: 0. Product symbol violations: 0. Tested page overflow: 0.
 - Visually inspected landing, login, map, shortlist, tracker and application workspace screenshots. Corrected a floating toast overlap so the login role action stays clickable.
 - Publishing this implementation; production verification will be recorded below.
+
+## Full journey published and verified
+
+- Implementation commit `3c8b40b` pushed to `sapnilbhatnagar/ezjobs` on `main`.
+- Production deployment `dpl_B4qy4o1MvGwD5TZ6a9xxqeMSwwuM` is Ready; GitHub’s Vercel commit status is successful.
+- Live: https://ezjobs-woad.vercel.app. Landing, login, map and tracker deep routes return HTTP 200 and the exact current production HTML. Coral SVG/ICO/touch assets return HTTP 200.
+- Re-ran both browser suites against production: all map interactions and full-journey/motion checks pass in 31 audited states, with zero automated WCAG A/AA violations, browser runtime errors, forbidden symbols or tested page overflow.
+- Confirmed the published hero, bright palette, current source-role popout, real role destination and motion controls visually in Safari. Retained current production review screenshots and `docs/journey-verification.json`.
+- Frontend work requested in this iteration is complete. Login remains an explicit design preview; application records are browser-local. Native apps, live ingestion, private APIs, durable account storage and production load validation await the approved backend phase.

@@ -1,0 +1,180 @@
+{
+  "date": "2026-10-17",
+  "url": "https://ezjobs-woad.vercel.app",
+  "implementation_commit": "3c8b40b54f7ca7573582c7e273f3742d47773f08",
+  "deployment": "dpl_B4qy4o1MvGwD5TZ6a9xxqeMSwwuM",
+  "unit_tests": 50,
+  "browser_runtime_errors": [],
+  "audits": {
+    "accessibility.json": [
+      {
+        "state": "individual jobs",
+        "violations": []
+      },
+      {
+        "state": "direct role preview",
+        "violations": []
+      },
+      {
+        "state": "saved individual roles",
+        "violations": []
+      },
+      {
+        "state": "prioritised shortlist",
+        "violations": []
+      },
+      {
+        "state": "shortlist transfer",
+        "violations": []
+      },
+      {
+        "state": "shortlist import confirmation",
+        "violations": []
+      },
+      {
+        "state": "advanced filters",
+        "violations": []
+      },
+      {
+        "state": "company inspector",
+        "violations": []
+      },
+      {
+        "state": "inspector role preview",
+        "violations": []
+      },
+      {
+        "state": "discovery",
+        "violations": []
+      },
+      {
+        "state": "about",
+        "violations": []
+      },
+      {
+        "state": "phone companies",
+        "violations": []
+      },
+      {
+        "state": "phone jobs",
+        "violations": []
+      },
+      {
+        "state": "phone inspector",
+        "violations": []
+      },
+      {
+        "state": "phone map",
+        "violations": []
+      },
+      {
+        "state": "phone companion handoff",
+        "violations": []
+      },
+      {
+        "state": "phone priority shortlist",
+        "violations": []
+      }
+    ],
+    "journey-accessibility.json": [
+      {
+        "state": "landing-desktop",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      },
+      {
+        "state": "login-desktop",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      },
+      {
+        "state": "login-preview",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      },
+      {
+        "state": "job-description-desktop",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      },
+      {
+        "state": "application-workspace-desktop",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      },
+      {
+        "state": "tracker-list-desktop",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      },
+      {
+        "state": "tracker-board-desktop",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      },
+      {
+        "state": "tracker-example-desktop",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      },
+      {
+        "state": "landing-1024",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      },
+      {
+        "state": "login-1024",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      },
+      {
+        "state": "tracker-1024",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      },
+      {
+        "state": "landing-390",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      },
+      {
+        "state": "login-390",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      },
+      {
+        "state": "tracker-390",
+        "violations": [],
+        "glyph": null,
+        "icons": [],
+        "overflow": false
+      }
+    ]
+  }
+}
