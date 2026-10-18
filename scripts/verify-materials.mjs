@@ -63,6 +63,21 @@ try {
     ),
   );
   check("Returning users receive reference Iris actions and matching favicon");
+  const purpleIcon = await page.evaluate(async () => {
+    const icon = new Image();
+    icon.src = "/favicon-iris-32.png?v=iris-3";
+    await icon.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = 32;
+    canvas.height = 32;
+    const context = canvas.getContext("2d");
+    context.drawImage(icon, 0, 0, 32, 32);
+    const [r, g, b, a] = context.getImageData(16, 3, 1, 1).data;
+    return a > 200 && b - r > 15 && b - g > 20;
+  });
+  assert.ok(purpleIcon, "Raster favicon retains the Iris gradient");
+  check("Raster favicon has the Iris gradient instead of black");
+
   const width = await page.$eval(".sound-toggle", (el) => el.offsetWidth);
   await pressAt(".sound-toggle");
   await frames(130);
