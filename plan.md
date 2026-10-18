@@ -104,3 +104,13 @@ Implementation plan: replace slogan-heavy sections with working filter, role-ins
 Implementation and local verification are complete: 50 unit tests, production build, TypeScript unused-symbol checks and all 35 browser audit states pass. Additional 360/768/1280/1920px checks pass for layout, reduced motion and reduced transparency. Publishing and production verification follow.
 
 Production verification complete: implementation `4c2d130` is live in Ready deployment `dpl_14imvJ3Jqh2jGc697FAv1LxDiHZA`. All four public routes match the build; all 35 live audit states pass with no accessibility or runtime errors and no blue product controls. Updated landing feature, map, login and tracker screenshots and verification evidence are retained.
+
+## Liquid glass workspace, 18 October
+
+1. Keep the established no-blue, no-arrow/tick/em-dash system. Extend it with three accessible warm palettes, clear navigation glass and denser reading material.
+2. Make company selection open a roles-first right-hand panel. Keep company background in a second tab, readable role cards, direct JD access and Top pick actions.
+3. Add finite spring entrances and staggered role reveals, with quiet gesture-triggered pop sounds, a visible persistent mute control and reduced-motion/transparency support.
+4. Increase existing fixed product typography by 1px, including responsive rules; increase Material UI's base type scale correspondingly. Verify navigation, filters and text wrapping.
+5. Test map selection, focus recovery, sound and palette preferences, role/JD/priority flow and existing browser regressions; publish and verify the live build.
+
+Implementation and local verification are complete. Production build, unused-symbol TypeScript checks and 50 unit tests pass. Browser coverage includes 17 map states, 18 journey states and 18 new workspace states, with no accessibility violations, blue controls or runtime errors. The new checks cover sounds and mute persistence, all palettes and tracker continuity, direct map selection, full-card JD opening, priority-filter focus recovery, phone layouts and reduced effects. Publishing and live verification follow.

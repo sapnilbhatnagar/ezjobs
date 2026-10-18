@@ -168,3 +168,9 @@ The lower page now contains large interactive filter and JD showcases, a full-wi
 Local verification is complete: 50 unit tests, production build, TypeScript unused-symbol checks, 17 map audit states and 18 journey audit states pass. The journey suite now checks preview filters, search empty-state recovery, role-specific JD tabs and source URLs. Every audited state checks the no-blue-controls rule. Additional widths 360, 768, 1280 and 1920 pass overflow and reduced-motion/transparency checks. Publishing follows.
 
 Production verification complete: implementation `4c2d130` is live in Ready deployment `dpl_14imvJ3Jqh2jGc697FAv1LxDiHZA`. All four public routes match the build; all 35 live audit states pass with no accessibility or runtime errors and no blue product controls. Updated landing feature, map, login and tracker screenshots and verification evidence are retained.
+
+## 18 October: liquid glass workspace and roles-first company panel
+
+Implemented the company panel, shared warm palette tokens and preferences across map/tracker, gesture-only pop feedback with persistent mute, larger typography and refined navigation glass. Company roles are visible immediately, with shared JD and Top pick actions. Panel keyboard tabs, inert hidden results and selection focus recovery preserve access. The phone shortlist header is compressed to keep priority actions visible after the type increase. Build and unit tests pass; full browser verification is underway.
+
+Local verification passes all 53 audited states and 50 unit tests. The first phone priority action remains visible. Full-card role opening keeps Save and Top pick independently operable; removing a priority from a filtered shortlist preserves the application and returns focus to the filter. Sound and colour preferences persist, and colour follows navigation into the tracker. Final phone header controls use 44px targets. Publishing follows.

@@ -6,6 +6,7 @@ import SiteApp from "./SiteApp";
 import "./styles.css";
 import "./journey.css";
 import "./editorial.css";
+import "./workspace.css";
 const theme = createTheme({
   palette: {
     primary: { main: "#c23855", contrastText: "#fff" },
@@ -13,6 +14,7 @@ const theme = createTheme({
     text: { primary: "#2d2d3a", secondary: "#6b6268" },
   },
   typography: {
+    fontSize: 15,
     fontFamily:
       '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif',
     button: { textTransform: "none", fontWeight: 600 },

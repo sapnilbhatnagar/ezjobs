@@ -143,7 +143,7 @@ button.MuiIconButton-root {
   filter: drop-shadow(0 3px 7px #c2385526);
 }
 .wordmark > span:not(.brand-caption) {
-  font-size: 29px;
+  font-size: 30px;
   font-weight: 760;
   letter-spacing: -1.6px;
   color: #2a2526;
@@ -155,7 +155,7 @@ button.MuiIconButton-root {
   position: absolute;
   left: 51px;
   top: 36px;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.05px;
   font-weight: 500;
   color: #615456;
@@ -185,7 +185,7 @@ button.MuiIconButton-root {
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: -0.1px;
   color: #3a3233;
   height: 50px;
@@ -194,7 +194,7 @@ button.MuiIconButton-root {
   color: #6c5e60;
 }
 .search-field kbd {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 19px;
   width: 20px;
   height: 21px;
@@ -214,7 +214,7 @@ button.MuiIconButton-root {
   border-left: 1px solid #6e5f6222;
   white-space: nowrap;
   color: #3b3435;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 550;
 }
 .location-select > svg:first-child {
@@ -237,7 +237,7 @@ button.MuiIconButton-root {
   align-items: center;
   border-radius: 15px;
   padding: 9px 11px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 550;
   color: #5d5052;
 }
@@ -259,7 +259,7 @@ button.MuiIconButton-root {
   height: 42px;
   border-radius: 50%;
   position: relative;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: #53494a;
   display: flex;
@@ -303,7 +303,7 @@ button.MuiIconButton-root {
   height: 38px;
   padding: 0 14px;
   border-radius: 15px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 550;
   white-space: nowrap;
   color: #4d4244;
@@ -332,7 +332,7 @@ button.MuiIconButton-root {
   align-items: center;
   justify-content: center;
   border-radius: 5px;
-  font-size: 9px;
+  font-size: 10px;
 }
 .clear-filters {
   height: 32px;
@@ -341,7 +341,7 @@ button.MuiIconButton-root {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
+  font-size: 11px;
   color: #625658;
 }
 .map-location-badge {
@@ -355,11 +355,11 @@ button.MuiIconButton-root {
   white-space: nowrap;
 }
 .map-location-badge strong {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
 }
 .map-location-badge small {
-  font-size: 9px;
+  font-size: 10px;
   color: #6f6063;
 }
 .location-pulse {
@@ -408,7 +408,7 @@ button.MuiIconButton-root {
   border-radius: 17px;
   padding: 0 18px;
   min-width: 120px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 550;
   color: #6e5f62;
 }
@@ -427,7 +427,7 @@ button.MuiIconButton-root {
 }
 .saved-count {
   background: #9e8f9225;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
   padding: 1px 4px;
   border-radius: 4px;
@@ -438,13 +438,13 @@ button.MuiIconButton-root {
   flex-shrink: 0;
 }
 .eyebrow {
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 1.6px;
   font-weight: 650;
   color: #756568;
 }
 .results-intro h1 {
-  font-size: 31px;
+  font-size: 32px;
   letter-spacing: -1.4px;
   line-height: 1.16;
   font-weight: 650;
@@ -452,7 +452,7 @@ button.MuiIconButton-root {
   color: #322c2d;
 }
 .results-intro > p {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   color: #6e5f62;
   letter-spacing: -0.08px;
@@ -470,7 +470,7 @@ button.MuiIconButton-root {
   padding: 0 0 11px;
   border-bottom: 1px solid #51474812;
   flex-shrink: 0;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   color: #5d5153;
 }
@@ -478,12 +478,12 @@ button.MuiIconButton-root {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 9px;
+  font-size: 10px;
   color: #706164;
   font-weight: 400;
 }
 .sort-label select {
-  font-size: 9px;
+  font-size: 10px;
   appearance: none;
   background: none;
   border: 0;
@@ -545,7 +545,7 @@ button.MuiIconButton-root {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 27px;
+  font-size: 28px;
   font-weight: 750;
   letter-spacing: -1px;
   line-height: 1;
@@ -556,7 +556,7 @@ button.MuiIconButton-root {
   height: 30px;
   width: 30px;
   flex-basis: 30px;
-  font-size: 22px;
+  font-size: 23px;
 }
 .brand-symbol {
   width: 24px;
@@ -593,7 +593,7 @@ button.MuiIconButton-root {
   min-width: 0;
 }
 .company-card-title h2 {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 650;
   letter-spacing: -0.25px;
   margin: 0 0 4px;
@@ -604,7 +604,7 @@ button.MuiIconButton-root {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 9px;
+  font-size: 10px;
   color: #756668;
 }
 .middle-dot {
@@ -618,7 +618,7 @@ button.MuiIconButton-root {
   padding-top: 1px;
 }
 .company-card-main > p {
-  font-size: 10px;
+  font-size: 11px;
   color: #6e6062;
   line-height: 1.6;
   margin: 11px 0 12px;
@@ -628,7 +628,7 @@ button.MuiIconButton-root {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 9px;
+  font-size: 10px;
   color: #706164;
 }
 .workplace-label {
@@ -646,7 +646,7 @@ button.MuiIconButton-root {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
   color: #c23855;
   background: #f7edef8c;
@@ -670,7 +670,7 @@ button.MuiIconButton-root {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 9px;
+  font-size: 10px;
   color: #6e5f62;
   padding: 6px 0;
 }
@@ -686,7 +686,7 @@ button.MuiIconButton-root {
   justify-content: center;
   gap: 7px;
   border-top: 1px solid #584c4e0a;
-  font-size: 8px;
+  font-size: 9px;
   color: #706264;
   background: #ffffff18;
 }
@@ -711,11 +711,11 @@ button.MuiIconButton-root {
   background: #c5bcbe;
 }
 .results-end > p {
-  font-size: 10px;
+  font-size: 11px;
   margin: 9px 0 4px;
 }
 .results-end > small {
-  font-size: 9px;
+  font-size: 10px;
 }
 .reopen-results {
   position: absolute;
@@ -727,7 +727,7 @@ button.MuiIconButton-root {
   gap: 9px;
   border-radius: 17px;
   padding: 13px 16px;
-  font-size: 12px;
+  font-size: 13px;
   color: #504547;
 }
 .results-collapsed .results-panel {
@@ -747,17 +747,17 @@ button.MuiIconButton-root {
   background: #f8eef0;
 }
 .empty-state h2 {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 550;
   letter-spacing: -0.5px;
   color: #53494a;
 }
 .empty-state p {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.75;
 }
 .empty-state .MuiButton-root {
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 7px;
 }
 /* The map is the content layer. Glass controls float above it. */
@@ -872,7 +872,7 @@ button.MuiIconButton-root {
   background: linear-gradient(140deg, #fff, #ffedf1);
   border: 1px solid #fff;
   box-shadow: 0 2px 5px #473d3f1f;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 650;
   color: #5c5052;
   line-height: 1;
@@ -882,7 +882,7 @@ button.MuiIconButton-root {
   left: 50%;
   top: 63px;
   transform: translateX(-50%);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 550;
   white-space: nowrap;
   color: #524849;
@@ -966,7 +966,7 @@ button.MuiIconButton-root {
   backdrop-filter: blur(24px) saturate(1.8);
   border: 1px solid #fff;
   box-shadow: var(--glass-shadow);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: #c23855;
   visibility: hidden;
@@ -986,7 +986,7 @@ button.MuiIconButton-root {
   background: #fff8e9ee;
   border: 1px solid #fff;
   border-radius: 16px;
-  font-size: 12px;
+  font-size: 13px;
   z-index: 15;
   box-shadow: var(--glass-shadow);
 }
@@ -998,7 +998,7 @@ button.MuiIconButton-root {
   position: absolute;
   right: 26px;
   bottom: 57px;
-  font-size: 8px;
+  font-size: 9px;
   color: #66585b;
   display: flex;
   align-items: center;
@@ -1034,7 +1034,7 @@ button.MuiIconButton-root {
   background: #ffffffd9;
   padding: 3px 6px;
   border-radius: 5px;
-  font-size: 7px;
+  font-size: 8px;
   color: #6e6062;
   z-index: 10;
   cursor: default;
@@ -1068,13 +1068,13 @@ button.MuiIconButton-root {
   box-shadow: inset 0 1px 0 #fff;
 }
 .map-hint strong {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #4b4243;
   letter-spacing: -0.1px;
 }
 .map-hint p {
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.5;
   color: #716265;
   margin: 4px 0 0;
@@ -1082,7 +1082,7 @@ button.MuiIconButton-root {
 .hint-sparkle {
   color: #89777a;
   margin-left: auto;
-  font-size: 22px;
+  font-size: 23px;
 }
 .app-footer {
   position: absolute;
@@ -1095,7 +1095,7 @@ button.MuiIconButton-root {
   align-items: center;
   gap: 6px;
   color: #6a5d5f;
-  font-size: 8px;
+  font-size: 9px;
   background: #ffffffe3;
   border-radius: 8px;
   padding: 5px 8px;
@@ -1166,7 +1166,7 @@ button.MuiIconButton-root {
   gap: 5px;
   border-radius: 9px;
   padding: 5px 7px;
-  font-size: 8px;
+  font-size: 9px;
   color: #625557;
   box-shadow: inset 0 1px 0 #fff;
 }
@@ -1201,7 +1201,7 @@ button.MuiIconButton-root {
   width: 32px;
 }
 .detail-hiring {
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 550;
   color: #1a6b51;
   display: flex;
@@ -1219,12 +1219,12 @@ button.MuiIconButton-root {
   border-radius: 50%;
 }
 .detail-eyebrow {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   color: #78696b;
 }
 .detail-body h2 {
-  font-size: 31px;
+  font-size: 32px;
   letter-spacing: -1px;
   font-weight: 650;
   line-height: 1.15;
@@ -1232,7 +1232,7 @@ button.MuiIconButton-root {
   margin: 5px 0 13px;
 }
 .detail-body > p {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.8;
   color: #706164;
   letter-spacing: -0.05px;
@@ -1248,7 +1248,7 @@ button.MuiIconButton-root {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 9px;
+  font-size: 10px;
   color: #766669;
   border: 1px solid #ffffffbf;
   background: #ffffff4d;
@@ -1269,7 +1269,7 @@ button.MuiIconButton-root {
     0 2px 8px #473e3f08,
     inset 0 1px 0 #fff;
   color: #c23855;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 550;
 }
 .company-website svg:last-child {
@@ -1285,14 +1285,14 @@ button.MuiIconButton-root {
   justify-content: space-between;
 }
 .detail-role-heading h3 {
-  font-size: 17px;
+  font-size: 18px;
   letter-spacing: -0.6px;
   font-weight: 600;
   margin: 0;
   color: #54494b;
 }
 .detail-role-heading > span {
-  font-size: 9px;
+  font-size: 10px;
   color: #79696c;
 }
 .job-row {
@@ -1305,7 +1305,7 @@ button.MuiIconButton-root {
 }
 .job-team {
   display: block;
-  font-size: 9px;
+  font-size: 10px;
   color: #7e6d70;
   margin-bottom: 7px;
 }
@@ -1315,7 +1315,7 @@ button.MuiIconButton-root {
   gap: 6px;
   text-align: left;
   color: #574b4d;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   padding: 0;
 }
@@ -1323,7 +1323,7 @@ button.MuiIconButton-root {
   text-decoration: underline;
 }
 .job-row p {
-  font-size: 10px;
+  font-size: 11px;
   color: #7e6d70;
   margin: 8px 0 0;
 }
@@ -1339,7 +1339,7 @@ button.MuiIconButton-root {
   align-items: flex-start;
   gap: 7px;
   margin-top: 18px;
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.7;
   color: #756668;
 }
@@ -1356,20 +1356,20 @@ button.MuiIconButton-root {
   align-items: center;
   gap: 10px;
   font-family: inherit;
-  font-size: 20px;
+  font-size: 21px;
   letter-spacing: -0.6px;
   font-weight: 600;
   color: #473e3f;
   padding-bottom: 10px;
 }
 .dialog-description {
-  font-size: 12px !important;
+  font-size: 13px !important;
   color: #746567 !important;
   line-height: 1.8;
   margin: 0;
 }
 .MuiDialogContent-root > p {
-  font-size: 13px;
+  font-size: 14px;
   color: #726366;
   line-height: 1.9;
 }
@@ -1383,25 +1383,25 @@ button.MuiIconButton-root {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 550;
   color: #6f6063;
 }
 .filter-form > label strong {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   color: #746567;
 }
 .filter-form .MuiSelect-select {
   background: #ffffff66;
   border-radius: 12px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .filter-form .MuiOutlinedInput-notchedOutline {
   border-color: #a092944d;
 }
 .filter-form .MuiFormControlLabel-label {
-  font-size: 12px;
+  font-size: 13px;
   color: #66595b;
 }
 .filter-dialog-actions.MuiDialogActions-root,
@@ -1437,7 +1437,7 @@ button.MuiIconButton-root {
   flex-direction: column;
   gap: 18px;
   margin: 26px 0;
-  font-size: 12px;
+  font-size: 13px;
   color: #6a5d5f;
 }
 .about-steps > span {
@@ -1446,7 +1446,7 @@ button.MuiIconButton-root {
   gap: 12px;
 }
 .prototype-disclosure {
-  font-size: 11px !important;
+  font-size: 12px !important;
   line-height: 1.8;
   color: #756668 !important;
   border: 1px solid #ffffffc9;
@@ -1459,13 +1459,13 @@ button.MuiIconButton-root {
   align-items: center;
   gap: 12px;
   margin-top: 18px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 550;
   color: #574c4e;
 }
 .job-preview-company small {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 400;
   color: #7f6f71;
   margin-top: 4px;
@@ -1473,7 +1473,7 @@ button.MuiIconButton-root {
 .sample-job-chip {
   align-self: flex-start;
   margin-left: auto;
-  font-size: 9px;
+  font-size: 10px;
   color: #6d5e61;
   white-space: nowrap;
   background: #f6e9ebb3;
@@ -1481,7 +1481,7 @@ button.MuiIconButton-root {
   padding: 5px 7px;
 }
 .preview-title {
-  font-size: 29px;
+  font-size: 30px;
   line-height: 1.3;
   font-weight: 600;
   letter-spacing: -0.9px;
@@ -1493,7 +1493,7 @@ button.MuiIconButton-root {
   gap: 17px;
   flex-wrap: wrap;
   color: #7b6b6e;
-  font-size: 11px;
+  font-size: 12px;
   margin-bottom: 30px;
 }
 .preview-meta > span {
@@ -1502,13 +1502,13 @@ button.MuiIconButton-root {
   gap: 5px;
 }
 .MuiDialogContent-root h3 {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #605355;
   margin-top: 24px;
 }
 .job-bullets {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 2;
   color: #796a6c;
   padding-left: 18px;
@@ -1517,17 +1517,17 @@ button.MuiIconButton-root {
 .city-menu-label {
   padding: 7px 12px;
   min-width: 145px;
-  font-size: 13px;
+  font-size: 14px;
   color: #514648;
 }
 .city-menu-label small {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   color: #7e6d70;
   margin-top: 3px;
 }
 .MuiMenuItem-root {
-  font-size: 13px !important;
+  font-size: 14px !important;
 }
 .MuiMenuItem-root.Mui-selected {
   border-radius: 12px;
@@ -1572,29 +1572,29 @@ button.MuiIconButton-root {
     padding: 26px;
   }
   .results-intro h1 {
-    font-size: 34px;
+    font-size: 35px;
   }
   .company-card-main {
     padding: 17px;
   }
   .company-card-title h2 {
-    font-size: 14px;
+    font-size: 15px;
   }
   .company-card-main > p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .company-card-title > span {
-    font-size: 10px;
+    font-size: 11px;
   }
   .company-card-foot,
   .roles-pill {
-    font-size: 10px;
+    font-size: 11px;
   }
   .featured-role {
     height: 35px;
   }
   .featured-role > button:not(.MuiIconButton-root) {
-    font-size: 10px;
+    font-size: 11px;
   }
   .company-detail {
     top: 183px;
@@ -1620,12 +1620,12 @@ button.MuiIconButton-root {
     height: 37px;
   }
   .wordmark > span:not(.brand-caption) {
-    font-size: 27px;
+    font-size: 28px;
   }
   .brand-caption {
     left: 47px;
     top: 34px;
-    font-size: 8px;
+    font-size: 9px;
   }
   .filter-toolbar {
     left: 208px;
@@ -1637,7 +1637,7 @@ button.MuiIconButton-root {
   }
   .map-location-badge strong,
   .map-location-badge small {
-    font-size: 8px;
+    font-size: 9px;
   }
   .header-right {
     gap: 8px;
@@ -1660,16 +1660,16 @@ button.MuiIconButton-root {
     padding: 13px;
   }
   .map-hint strong {
-    font-size: 10px;
+    font-size: 11px;
   }
   .map-hint p {
-    font-size: 8px;
+    font-size: 9px;
   }
   .search-field input {
-    font-size: 12px;
+    font-size: 13px;
   }
   .location-select {
-    font-size: 11px;
+    font-size: 12px;
     padding-left: 12px;
     padding-right: 7px;
   }
@@ -1680,10 +1680,10 @@ button.MuiIconButton-root {
     min-width: 112px;
   }
   .results-intro h1 {
-    font-size: 29px;
+    font-size: 30px;
   }
   .map-legend {
-    font-size: 7px;
+    font-size: 8px;
   }
 }
 @media (max-width: 1050px) {
@@ -1696,7 +1696,7 @@ button.MuiIconButton-root {
     min-width: 152px;
   }
   .brand-caption {
-    font-size: 7px;
+    font-size: 8px;
   }
   .search-toolbar {
     height: 58px;
@@ -1704,7 +1704,7 @@ button.MuiIconButton-root {
     padding-left: 17px;
   }
   .search-field input {
-    font-size: 11px;
+    font-size: 12px;
   }
   .search-field kbd {
     display: none;
@@ -1720,7 +1720,7 @@ button.MuiIconButton-root {
   .filter-chip {
     padding: 0 11px;
     gap: 6px;
-    font-size: 10px;
+    font-size: 11px;
     height: 36px;
     border-radius: 14px;
   }
@@ -1741,34 +1741,34 @@ button.MuiIconButton-root {
     padding: 22px 19px 19px;
   }
   .results-intro h1 {
-    font-size: 28px;
+    font-size: 29px;
   }
   .results-intro p {
-    font-size: 10px;
+    font-size: 11px;
   }
   .nav-rail > button:not(.MuiIconButton-root) {
     min-width: 103px;
-    font-size: 10px;
+    font-size: 11px;
     padding: 0 13px;
   }
   .company-list {
     padding: 10px 9px 0;
   }
   .company-card-title > span {
-    font-size: 8px;
+    font-size: 9px;
   }
   .company-card-main > p {
-    font-size: 10px;
+    font-size: 11px;
   }
   .company-card-title h2 {
-    font-size: 12px;
+    font-size: 13px;
   }
   .company-card-foot,
   .roles-pill {
-    font-size: 8px;
+    font-size: 9px;
   }
   .featured-role > button:not(.MuiIconButton-root) {
-    font-size: 8px;
+    font-size: 9px;
   }
   .company-detail {
     top: 158px;
@@ -1794,7 +1794,7 @@ button.MuiIconButton-root {
     padding: 11px;
   }
   .map-hint strong {
-    font-size: 9px;
+    font-size: 10px;
   }
   .hint-sparkle {
     display: none;
@@ -1820,7 +1820,7 @@ button.MuiIconButton-root {
     min-width: 120px;
   }
   .wordmark > span:not(.brand-caption) {
-    font-size: 25px;
+    font-size: 26px;
   }
   .wordmark img {
     width: 32px;
@@ -1839,7 +1839,7 @@ button.MuiIconButton-root {
   .avatar {
     width: 36px;
     height: 36px;
-    font-size: 12px;
+    font-size: 13px;
   }
   .search-toolbar {
     height: 55px;
@@ -1854,10 +1854,10 @@ button.MuiIconButton-root {
     width: 17px;
   }
   .search-field input {
-    font-size: 10px;
+    font-size: 11px;
   }
   .location-select {
-    font-size: 10px;
+    font-size: 11px;
     gap: 4px;
     padding: 0 8px;
     max-width: 134px;
@@ -1872,7 +1872,7 @@ button.MuiIconButton-root {
     top: 88px;
   }
   .filter-chip {
-    font-size: 9px;
+    font-size: 10px;
     padding: 0 9px;
   }
   .results-panel {
@@ -1895,7 +1895,7 @@ button.MuiIconButton-root {
     right: 342px;
   }
   .results-intro h1 {
-    font-size: 26px;
+    font-size: 27px;
   }
   .nav-rail > button:not(.MuiIconButton-root) {
     min-width: 97px;
@@ -1907,10 +1907,10 @@ button.MuiIconButton-root {
     bottom: 34px;
   }
   .map-hint strong {
-    font-size: 8px;
+    font-size: 9px;
   }
   .map-hint p {
-    font-size: 7px;
+    font-size: 8px;
   }
   .hint-icon {
     width: 29px;
@@ -1939,7 +1939,7 @@ button.MuiIconButton-root {
   }
   .search-area {
     top: 145px;
-    font-size: 10px;
+    font-size: 11px;
     left: calc(50% + 100px);
   }
 }
@@ -1968,7 +1968,7 @@ button.MuiIconButton-root {
     height: 33px;
   }
   .wordmark > span:not(.brand-caption) {
-    font-size: 27px;
+    font-size: 28px;
   }
   .header-right {
     margin-left: auto;
@@ -1977,7 +1977,7 @@ button.MuiIconButton-root {
   }
   .prototype-pill {
     display: flex;
-    font-size: 9px;
+    font-size: 10px;
     padding: 7px 9px;
     border-radius: 12px;
   }
@@ -1987,7 +1987,7 @@ button.MuiIconButton-root {
   .avatar {
     width: 34px;
     height: 34px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .search-toolbar {
     position: absolute;
@@ -2002,12 +2002,12 @@ button.MuiIconButton-root {
     order: 3;
   }
   .search-field input {
-    font-size: 11px;
+    font-size: 12px;
   }
   .location-select {
     max-width: 119px;
     min-width: 100px;
-    font-size: 10px;
+    font-size: 11px;
     padding-left: 10px;
     height: 27px;
   }
@@ -2032,7 +2032,7 @@ button.MuiIconButton-root {
   }
   .filter-chip {
     height: 34px;
-    font-size: 10px;
+    font-size: 11px;
     padding: 0 10px;
     gap: 6px;
     border-radius: 13px;
@@ -2041,7 +2041,7 @@ button.MuiIconButton-root {
     width: 13px;
   }
   .filter-chip.more-filters {
-    font-size: 10px;
+    font-size: 11px;
   }
   .map-location-badge {
     display: none;
@@ -2068,7 +2068,7 @@ button.MuiIconButton-root {
   .nav-rail > button:not(.MuiIconButton-root) {
     min-width: 126px;
     height: 36px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .nav-rail > .MuiIconButton-root {
     display: none;
@@ -2077,14 +2077,14 @@ button.MuiIconButton-root {
     padding: 20px 20px 18px;
   }
   .results-intro h1 {
-    font-size: 30px;
+    font-size: 31px;
   }
   .results-intro p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .results-heading {
     margin: 0 20px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .company-list {
     padding: 11px;
@@ -2093,26 +2093,26 @@ button.MuiIconButton-root {
     padding: 15px 14px 11px;
   }
   .company-card-title h2 {
-    font-size: 14px;
+    font-size: 15px;
   }
   .company-card-title > span {
-    font-size: 10px;
+    font-size: 11px;
   }
   .company-card-main > p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .company-card-foot,
   .roles-pill {
-    font-size: 10px;
+    font-size: 11px;
   }
   .featured-role {
     height: 34px;
   }
   .featured-role > button:not(.MuiIconButton-root) {
-    font-size: 10px;
+    font-size: 11px;
   }
   .results-panel-footer {
-    font-size: 8px;
+    font-size: 9px;
     height: 30px;
     min-height: 30px;
   }
@@ -2130,10 +2130,10 @@ button.MuiIconButton-root {
     display: none;
   }
   .map-hint strong {
-    font-size: 10px;
+    font-size: 11px;
   }
   .map-hint p {
-    font-size: 8px;
+    font-size: 9px;
   }
   .show-mobile-map .map-hint {
     display: flex;
@@ -2156,7 +2156,7 @@ button.MuiIconButton-root {
     border-radius: 19px;
     padding: 0 18px;
     white-space: nowrap;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     color: #fff;
     background: linear-gradient(135deg, #483f40e6, #312b2ce6);
@@ -2203,23 +2203,23 @@ button.MuiIconButton-root {
     border-radius: 15px;
   }
   .detail-body h2 {
-    font-size: 29px;
+    font-size: 30px;
   }
   .detail-body > p {
-    font-size: 11px;
+    font-size: 12px;
     margin-bottom: 13px;
   }
   .detail-tags > span {
-    font-size: 9px;
+    font-size: 10px;
   }
   .detail-role-heading {
     margin-top: 22px;
   }
   .job-title {
-    font-size: 12px;
+    font-size: 13px;
   }
   .job-row p {
-    font-size: 10px;
+    font-size: 11px;
   }
   .map-controls {
     bottom: 213px;
@@ -2233,7 +2233,7 @@ button.MuiIconButton-root {
     bottom: 9px;
     left: 16px;
     right: auto;
-    font-size: 6px;
+    font-size: 7px;
     max-width: calc(100% - 32px);
   }
   .app-footer {
@@ -2241,7 +2241,7 @@ button.MuiIconButton-root {
     bottom: 25px;
   }
   .app-footer button {
-    font-size: 7px;
+    font-size: 8px;
     padding: 4px 6px;
   }
   .search-area {
@@ -2249,7 +2249,7 @@ button.MuiIconButton-root {
     left: 50%;
     padding: 10px 14px;
     border-radius: 15px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .reopen-results {
     display: none;
@@ -2258,13 +2258,13 @@ button.MuiIconButton-root {
     left: 16px;
     right: 16px;
     top: 198px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .preview-title {
-    font-size: 24px;
+    font-size: 25px;
   }
   .dialog-title.MuiDialogTitle-root {
-    font-size: 17px;
+    font-size: 18px;
   }
   .MuiDialog-paper {
     margin: 16px !important;
@@ -2272,21 +2272,21 @@ button.MuiIconButton-root {
     border-radius: 24px !important;
   }
   .job-preview-company {
-    font-size: 12px;
+    font-size: 13px;
   }
   .sample-job-chip {
-    font-size: 8px;
+    font-size: 9px;
   }
   .preview-meta {
     gap: 12px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .job-dialog-actions.MuiDialogActions-root .MuiButton-root,
   .filter-dialog-actions.MuiDialogActions-root .MuiButton-root {
-    font-size: 11px;
+    font-size: 12px;
   }
   .MuiDialogContent-root > p {
-    font-size: 12px;
+    font-size: 13px;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -2349,14 +2349,109 @@ button.MuiIconButton-root {
 /* Working text stays comfortably readable above the cartography. */
 @media (min-width: 601px) {
   .search-field input {
-    font-size: 14px;
+    font-size: 15px;
   }
   .location-select {
+    font-size: 14px;
+  }
+  .filter-chip {
+    font-size: 13px;
+    height: 40px;
+  }
+  .nav-rail > button:not(.MuiIconButton-root) {
+    font-size: 13px;
+  }
+  .company-card-title h2 {
+    font-size: 16px;
+  }
+  .company-card-title > span {
+    font-size: 11px;
+  }
+  .company-card-main > p {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .company-card-foot,
+  .roles-pill {
+    font-size: 11px;
+  }
+  .featured-role {
+    height: 34px;
+  }
+  .featured-role > button:not(.MuiIconButton-root) {
+    font-size: 11px;
+  }
+  .company-card-main {
+    padding-top: 16px;
+  }
+  .results-heading {
+    font-size: 12px;
+  }
+  .sort-label select {
+    font-size: 11px;
+  }
+  .results-intro > p {
+    font-size: 13px;
+  }
+  .results-panel-footer {
+    font-size: 10px;
+  }
+  .pin-name {
+    font-size: 12px;
+  }
+  .pin-count {
+    font-size: 11px;
+  }
+  .map-hint strong {
+    font-size: 13px;
+  }
+  .map-hint p {
+    font-size: 11px;
+  }
+  .job-title {
+    font-size: 13px;
+  }
+  .job-row p {
+    font-size: 12px;
+  }
+  .job-team {
+    font-size: 11px;
+  }
+  .detail-eyebrow {
+    font-size: 12px;
+  }
+  .detail-tags > span {
+    font-size: 11px;
+  }
+  .detail-body > p {
+    font-size: 14px;
+  }
+  .detail-city {
+    font-size: 11px;
+  }
+  .detail-hiring {
+    font-size: 11px;
+  }
+  .location-disclosure {
+    font-size: 11px;
+  }
+  .company-website {
+    font-size: 13px;
+  }
+  .map-location-badge strong,
+  .map-location-badge small {
+    font-size: 11px;
+  }
+}
+@media (min-width: 601px) and (max-width: 1050px) {
+  .search-field input {
     font-size: 13px;
   }
   .filter-chip {
     font-size: 12px;
-    height: 40px;
+  }
+  .location-select {
+    font-size: 12px;
   }
   .nav-rail > button:not(.MuiIconButton-root) {
     font-size: 12px;
@@ -2364,119 +2459,24 @@ button.MuiIconButton-root {
   .company-card-title h2 {
     font-size: 15px;
   }
-  .company-card-title > span {
-    font-size: 10px;
-  }
   .company-card-main > p {
     font-size: 12px;
-    line-height: 1.55;
+  }
+  .company-card-title > span {
+    font-size: 10px;
   }
   .company-card-foot,
   .roles-pill {
     font-size: 10px;
   }
-  .featured-role {
-    height: 34px;
-  }
   .featured-role > button:not(.MuiIconButton-root) {
     font-size: 10px;
   }
-  .company-card-main {
-    padding-top: 16px;
-  }
-  .results-heading {
-    font-size: 11px;
-  }
-  .sort-label select {
-    font-size: 10px;
-  }
-  .results-intro > p {
-    font-size: 12px;
-  }
-  .results-panel-footer {
-    font-size: 9px;
-  }
-  .pin-name {
-    font-size: 11px;
-  }
-  .pin-count {
-    font-size: 10px;
-  }
   .map-hint strong {
-    font-size: 12px;
+    font-size: 11px;
   }
   .map-hint p {
     font-size: 10px;
-  }
-  .job-title {
-    font-size: 12px;
-  }
-  .job-row p {
-    font-size: 11px;
-  }
-  .job-team {
-    font-size: 10px;
-  }
-  .detail-eyebrow {
-    font-size: 11px;
-  }
-  .detail-tags > span {
-    font-size: 10px;
-  }
-  .detail-body > p {
-    font-size: 13px;
-  }
-  .detail-city {
-    font-size: 10px;
-  }
-  .detail-hiring {
-    font-size: 10px;
-  }
-  .location-disclosure {
-    font-size: 10px;
-  }
-  .company-website {
-    font-size: 12px;
-  }
-  .map-location-badge strong,
-  .map-location-badge small {
-    font-size: 10px;
-  }
-}
-@media (min-width: 601px) and (max-width: 1050px) {
-  .search-field input {
-    font-size: 12px;
-  }
-  .filter-chip {
-    font-size: 11px;
-  }
-  .location-select {
-    font-size: 11px;
-  }
-  .nav-rail > button:not(.MuiIconButton-root) {
-    font-size: 11px;
-  }
-  .company-card-title h2 {
-    font-size: 14px;
-  }
-  .company-card-main > p {
-    font-size: 11px;
-  }
-  .company-card-title > span {
-    font-size: 9px;
-  }
-  .company-card-foot,
-  .roles-pill {
-    font-size: 9px;
-  }
-  .featured-role > button:not(.MuiIconButton-root) {
-    font-size: 9px;
-  }
-  .map-hint strong {
-    font-size: 10px;
-  }
-  .map-hint p {
-    font-size: 9px;
   }
 }
 /* Light passes through navigation; reading surfaces use a denser material. */
@@ -2588,7 +2588,7 @@ button.MuiIconButton-root {
   align-items: center;
   gap: 5px;
   padding: 0 8px;
-  font-size: 10px;
+  font-size: 11px;
   color: #756568;
   white-space: nowrap;
   transition:
@@ -2602,7 +2602,7 @@ button.MuiIconButton-root {
   font-weight: 600;
 }
 .results-mode button > span {
-  font-size: 8px;
+  font-size: 9px;
   color: #78696b;
   background: #f5e6e96b;
   border-radius: 4px;
@@ -2611,14 +2611,14 @@ button.MuiIconButton-root {
 }
 .sort-control.MuiInputBase-root {
   font-family: inherit;
-  font-size: 9px;
+  font-size: 10px;
   color: #756568;
   min-width: 85px;
   max-width: 105px;
 }
 .sort-control .MuiSelect-select {
   padding: 7px 19px 7px 0;
-  font-size: 9px;
+  font-size: 10px;
   background: transparent !important;
 }
 .sort-control .MuiSelect-icon {
@@ -2632,7 +2632,7 @@ button.MuiIconButton-root {
   margin-left: auto;
   padding: 4px 6px;
   border-radius: 6px;
-  font-size: 9px;
+  font-size: 10px;
   color: #c23855;
   background: #f7ebed;
 }
@@ -2655,7 +2655,7 @@ button.MuiIconButton-root {
   padding: 5px 7px;
   border-radius: 7px;
   border: 1px solid #f2e0e3;
-  font-size: 9px;
+  font-size: 10px;
   color: #6b5d5f;
   background: #f8f0f1ae;
   white-space: nowrap;
@@ -2708,13 +2708,13 @@ button.MuiIconButton-root {
   padding: 3px 0;
 }
 .job-company-link strong {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #605355;
   line-height: 1.2;
 }
 .job-company-link span {
-  font-size: 9px;
+  font-size: 10px;
   color: #7d6d70;
   display: flex;
   align-items: center;
@@ -2732,12 +2732,12 @@ button.MuiIconButton-root {
 }
 .job-result-team {
   display: block;
-  font-size: 9px;
+  font-size: 10px;
   color: #79696c;
   margin-bottom: 5px;
 }
 .job-result-main h2 {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.4;
   letter-spacing: -0.2px;
   font-weight: 600;
@@ -2749,11 +2749,11 @@ button.MuiIconButton-root {
   gap: 8px;
   align-items: center;
   flex-wrap: wrap;
-  font-size: 9px;
+  font-size: 10px;
   color: #7b6b6e;
 }
 .job-result-meta strong {
-  font-size: 11px;
+  font-size: 12px;
   color: #685a5c;
   font-weight: 600;
 }
@@ -2765,7 +2765,7 @@ button.MuiIconButton-root {
 .job-result-action {
   display: block;
   margin-top: 12px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 550;
   color: #c23855;
 }
@@ -2784,11 +2784,11 @@ button.MuiIconButton-root {
 .MuiSnackbarContent-action .MuiButton-root {
   min-width: auto;
   min-height: 34px;
-  font-size: 11px;
+  font-size: 12px;
   color: #f8edef;
 }
 .MuiSnackbarContent-message {
-  font-size: 12px;
+  font-size: 13px;
 }
 @media (max-width: 1050px) and (min-width: 601px) {
   .results-heading {
@@ -2797,7 +2797,7 @@ button.MuiIconButton-root {
     gap: 5px;
   }
   .results-mode button {
-    font-size: 9px;
+    font-size: 10px;
     padding: 0 6px;
     gap: 4px;
   }
@@ -2806,10 +2806,10 @@ button.MuiIconButton-root {
     max-width: 91px;
   }
   .sort-control .MuiSelect-select {
-    font-size: 8px;
+    font-size: 9px;
   }
   .job-result-main h2 {
-    font-size: 13px;
+    font-size: 14px;
   }
   .active-filter-list {
     margin-left: 17px;
@@ -2819,45 +2819,45 @@ button.MuiIconButton-root {
 @media (max-width: 600px) {
   .results-mode button {
     height: 31px;
-    font-size: 11px;
+    font-size: 12px;
     padding: 0 10px;
   }
   .results-mode button > span {
-    font-size: 9px;
+    font-size: 10px;
   }
   .results-heading {
     min-height: 47px;
   }
   .sort-control .MuiSelect-select {
-    font-size: 10px;
+    font-size: 11px;
   }
   .sort-control.MuiInputBase-root {
     min-width: 95px;
     max-width: 113px;
   }
   .job-result-main h2 {
-    font-size: 15px;
+    font-size: 16px;
   }
   .job-result-meta {
-    font-size: 10px;
+    font-size: 11px;
   }
   .job-result-meta strong {
-    font-size: 12px;
+    font-size: 13px;
   }
   .job-company-link strong {
-    font-size: 12px;
+    font-size: 13px;
   }
   .job-company-link span {
-    font-size: 10px;
+    font-size: 11px;
   }
   .job-result-main {
     padding-bottom: 15px;
   }
   .job-result-action {
-    font-size: 11px;
+    font-size: 12px;
   }
   .active-filter-list > button {
-    font-size: 10px;
+    font-size: 11px;
     padding: 6px 8px;
   }
   .active-filter-list {
@@ -2933,7 +2933,7 @@ button.MuiIconButton-root {
   animation: save-pop 0.28s var(--spring);
 }
 .shortlist-guidance {
-  font-size: 11px !important;
+  font-size: 12px !important;
   line-height: 1.5;
   max-width: 270px;
   margin-top: 10px !important;
@@ -2961,10 +2961,10 @@ button.MuiIconButton-root {
   padding: 5px 8px;
   color: #615568;
   background: #fff9fb85;
-  font-size: 10px;
+  font-size: 11px;
 }
 .priority-filters button span {
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
 }
 .priority-filters button[aria-pressed="true"] {
@@ -2986,12 +2986,12 @@ button.MuiIconButton-root {
   border: 1px solid #ffffff;
   box-shadow: 0 3px 10px #48304c05;
   color: #96354e;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .handoff-button > span {
   margin-left: auto;
-  font-size: 9px;
+  font-size: 10px;
   color: #6e6276;
   font-weight: 400;
 }
@@ -3007,7 +3007,7 @@ button.MuiIconButton-root {
   border: 1px solid #e2d8e3;
   background: #fffafca6;
   color: #61516c;
-  font-size: 11px;
+  font-size: 12px;
   text-align: left;
 }
 .priority-control > svg:last-child {
@@ -3030,7 +3030,7 @@ button.MuiIconButton-root {
 }
 .priority-menu-label small {
   color: #6e6062;
-  font-size: 10px;
+  font-size: 11px;
 }
 .preview-priorities {
   padding: 15px;
@@ -3041,11 +3041,11 @@ button.MuiIconButton-root {
 }
 .preview-priorities h3 {
   margin: 0 0 5px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .preview-priorities > p {
   margin: 0 0 12px;
-  font-size: 12px;
+  font-size: 13px;
   color: #6a5768;
 }
 .preview-priorities > div {
@@ -3063,7 +3063,7 @@ button.MuiIconButton-root {
   background: #fffafc;
   border: 1px solid #e6cad4;
   color: #6a4759;
-  font-size: 11px;
+  font-size: 12px;
 }
 .preview-priorities button[aria-pressed="true"] {
   background: var(--accent);
@@ -3084,14 +3084,14 @@ button.MuiIconButton-root {
   box-shadow: inset 0 1px 0 #fff;
 }
 .handoff-title {
-  font-size: 26px;
+  font-size: 27px;
   line-height: 1.2;
   letter-spacing: -0.8px;
   margin: 0 0 14px;
   color: #362f30;
 }
 .transfer-dialog .MuiDialogContent-root > p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
   color: #625a6d;
 }
@@ -3110,12 +3110,12 @@ button.MuiIconButton-root {
   border: 1px solid #f0d8e0;
   background: #fff6f8;
   border-radius: 15px;
-  font-size: 23px;
+  font-size: 24px;
   color: #a5304b;
 }
 .handoff-summary > strong > span {
   width: 100%;
-  font-size: 11px;
+  font-size: 12px;
   color: #6e596a;
   font-weight: 450;
 }
@@ -3123,7 +3123,7 @@ button.MuiIconButton-root {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  font-size: 11px;
+  font-size: 12px;
   color: #62576d;
   font-weight: 600;
 }
@@ -3134,10 +3134,10 @@ button.MuiIconButton-root {
   border: 1px solid #bcaebe;
   background: #fff;
   color: #4e3b55;
-  font-size: 12px;
+  font-size: 13px;
 }
 .handoff-note {
-  font-size: 11px !important;
+  font-size: 12px !important;
 }
 .copy-status {
   min-height: 20px;
@@ -3155,12 +3155,12 @@ button.MuiIconButton-root {
   gap: 4px;
 }
 .import-role-list strong {
-  font-size: 12px;
+  font-size: 13px;
   color: #3e334b;
 }
 .import-role-list span,
 .import-role-list > small {
-  font-size: 11px;
+  font-size: 12px;
   color: #6c5a72;
 }
 .transfer-actions {
@@ -3231,7 +3231,7 @@ button.MuiIconButton-root {
     gap: 4px;
     border-radius: 18px;
     color: #655168;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     transition:
       background 0.2s,
@@ -3259,7 +3259,7 @@ button.MuiIconButton-root {
     padding-bottom: 12px;
   }
   .results-intro h1 {
-    font-size: 28px;
+    font-size: 29px;
   }
   .shortlist-guidance {
     max-width: 100%;
@@ -3273,7 +3273,7 @@ button.MuiIconButton-root {
   }
   .priority-filters button {
     min-height: 38px;
-    font-size: 11px;
+    font-size: 12px;
     padding: 5px 10px;
   }
   .priority-control {

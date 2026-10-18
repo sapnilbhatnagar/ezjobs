@@ -7,8 +7,6 @@ import {
   SlidersHorizontal,
   Compass,
   BriefcaseBusiness,
-  Users,
-  Globe,
   Map,
   List,
   CircleHelp,
@@ -16,6 +14,9 @@ import {
   Ellipsis,
   Star,
   Laptop,
+  Palette,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import {
   Button,
@@ -32,11 +33,11 @@ import {
   Snackbar,
   Switch,
   Tooltip,
+  ThemeProvider,
 } from "@mui/material";
 import {
   cities,
   companies as catalogue,
-  salaryLabel,
   type CityId,
   type Company,
   type Job,
@@ -53,6 +54,13 @@ import {
 import { fromScreen, withinBounds, type Bounds } from "./lib/geo/mercator";
 import MapCanvas, { type MapView } from "./components/MapCanvas";
 import BrandMark from "./components/BrandMark";
+import CompanyPanel from "./components/CompanyPanel";
+import { useInteractionSound } from "./lib/useInteractionSound";
+import {
+  workspacePalettes,
+  type WorkspacePalette,
+} from "./lib/workspacePalettes";
+import { useWorkspaceAppearance } from "./lib/useWorkspaceAppearance";
 import JobResult from "./components/JobResult";
 import JobDetail from "./components/JobDetail";
 import WorkspaceNav from "./components/WorkspaceNav";
@@ -76,6 +84,29 @@ import {
 
 type FilterMenu = "team" | "workplace" | "stage";
 export default function App() {
+  const {
+    paletteId,
+    palette,
+    theme: workspaceTheme,
+    style: workspaceStyle,
+    choosePalette: savePalette,
+  } = useWorkspaceAppearance();
+  const [paletteAnchor, setPaletteAnchor] = useState<HTMLElement | null>(null);
+  const sound = useInteractionSound();
+  const choosePalette = (id: WorkspacePalette) => {
+    savePalette(id);
+    setPaletteAnchor(null);
+  };
+
+  const [compactLayout, setCompactLayout] = useState(
+    () => matchMedia("(max-width:1100px)").matches,
+  );
+  useEffect(() => {
+    const media = matchMedia("(max-width:1100px)");
+    const update = () => setCompactLayout(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
   const [initialState] = useState(() => readExplorerState(location.search));
   const searchInput = useRef<HTMLInputElement>(null);
   const inspectorRef = useRef<HTMLElement>(null);
@@ -345,7 +376,7 @@ export default function App() {
     });
   }
   function openRole(company: Company, job: Job) {
-    selectCompany(company);
+    selectCompany(company, true);
     setPreviewJob({ company, job });
   }
   function undoSave() {
@@ -401,25 +432,37 @@ export default function App() {
     setAreaChanged(true);
   }
   const updateBounds = useCallback((next: Bounds) => setBounds(next), []);
-  function selectCompany(c: Company) {
+  function selectCompany(c: Company, feedback = false) {
+    if (feedback && c.id !== selected) sound.play("company");
     selectionOrigin.current = document.activeElement as HTMLElement;
     setSelected(c.id);
     setMobileMap(true);
     const panel = document.querySelector(".map-panel");
     const width = panel?.clientWidth || 800,
       height = panel?.clientHeight || 600;
+    const leftEdge =
+      width > 1100 && resultsOpen
+        ? (document.querySelector(".results-panel")?.getBoundingClientRect()
+            .right ?? 380) + 24
+        : 24;
+    const companyWidth =
+      width >= 1600 ? 440 : width > 1250 ? 420 : width > 1100 ? 380 : 360;
+    const targetX =
+      width > 600 ? (leftEdge + width - companyWidth - 50) / 2 : width / 2;
     setView((v) => {
-      const zoom = Math.max(v.zoom, 14.1);
+      // Keep the current scale so company selection retains the loaded street map.
+      const zoom = v.zoom;
       return {
         zoom,
         center: fromScreen(
-          { x: width / 2 + (width > 700 ? 8 : 0), y: height / 2 },
+          { x: width - targetX, y: height / 2 },
           { center: c, zoom, width, height },
         ),
       };
     });
   }
   function toggleSave(job: Job) {
+    if (!saved.includes(job.id)) sound.play("save");
     saveOrigin.current = document.activeElement as HTMLElement;
     if (savedOnly && jobResults.length === 1 && saved.includes(job.id))
       requestAnimationFrame(() => {
@@ -457,10 +500,28 @@ export default function App() {
     setSaved((current) =>
       current.includes(job.id) ? current : [...current, job.id],
     );
+    sound.play("save");
     setPriorityMenu(null);
     setUndoChange(null);
     setToastVersion((version) => version + 1);
     setToast(`${priorityLabel(priority)} set for ${job.title}`);
+    if (
+      !priorityMenu &&
+      savedOnly &&
+      priorityFilter !== "all" &&
+      priority !== priorityFilter
+    ) {
+      requestAnimationFrame(() => {
+        if (!document.querySelector(".company-role-panel")) {
+          setSelected(null);
+          document
+            .querySelector<HTMLElement>(
+              '.priority-filters button[aria-pressed="true"]',
+            )
+            ?.focus();
+        }
+      });
+    }
   }
   function closeTransfer() {
     setTransferOpen(false);
@@ -473,1056 +534,1057 @@ export default function App() {
     setFilterMenu(null);
   }
   return (
-    <div className="app-shell">
-      <div className="map-workspace-nav">
-        <WorkspaceNav current="map" />
-      </div>
-      <main
-        className={`discovery-layout ${mobileMap ? "show-mobile-map" : ""} ${activeCompany ? "has-selection" : ""} ${!resultsOpen ? "results-collapsed" : ""}`}
+    <ThemeProvider theme={workspaceTheme}>
+      <div
+        className="app-shell workspace-playful"
+        data-palette={palette.id}
+        data-sound={sound.enabled ? "on" : "off"}
+        style={workspaceStyle}
       >
-        <section
-          className="map-panel"
-          aria-label="Explore opportunities on the map"
+        <div className="map-workspace-nav">
+          <WorkspaceNav current="map" />
+        </div>
+        <main
+          className={`discovery-layout ${mobileMap ? "show-mobile-map" : ""} ${activeCompany ? "has-selection" : ""} ${!resultsOpen ? "results-collapsed" : ""}`}
         >
-          <MapCanvas
-            companies={results}
-            topPicks={topPickCompanies}
-            selected={selected}
-            hovered={hovered}
-            view={view}
-            onViewChange={changeView}
-            onSelect={selectCompany}
-            onHover={setHovered}
-            onBounds={updateBounds}
-            onReset={resetView}
-            onSearchArea={() => {
-              setSearchBounds(bounds);
-              setAreaChanged(false);
-              setSelected(null);
-            }}
-            areaChanged={areaChanged}
-          />
-        </section>
-        <header className="app-header">
-          <a className="wordmark" href="/" aria-label="EzJobs home">
-            <img src="/favicon-coral.svg" alt="" />
-            <span>
-              ezjobs<span className="wordmark-dot">.</span>
-            </span>
-            <span className="brand-caption">A different way to discover.</span>
-          </a>
-          <section className="search-toolbar glass" aria-label="Search jobs">
-            <div className="search-field">
-              <Search size={20} />
-              <input
-                ref={searchInput}
-                aria-label="Search roles, companies or keywords"
-                maxLength={250}
-                placeholder="Your next role, company or neighbourhood"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              {query ? (
+          <section
+            className="map-panel"
+            aria-label="Explore opportunities on the map"
+          >
+            <MapCanvas
+              companies={results}
+              topPicks={topPickCompanies}
+              selected={selected}
+              hovered={hovered}
+              view={view}
+              onViewChange={changeView}
+              onSelect={(company) => selectCompany(company, true)}
+              onHover={setHovered}
+              onBounds={updateBounds}
+              onReset={resetView}
+              onSearchArea={() => {
+                setSearchBounds(bounds);
+                setAreaChanged(false);
+                setSelected(null);
+              }}
+              areaChanged={areaChanged}
+            />
+          </section>
+          <header className="app-header">
+            <a className="wordmark" href="/" aria-label="EzJobs home">
+              <img src="/favicon-coral.svg" alt="" />
+              <span>
+                ezjobs<span className="wordmark-dot">.</span>
+              </span>
+              <span className="brand-caption">
+                A different way to discover.
+              </span>
+            </a>
+            <section className="search-toolbar glass" aria-label="Search jobs">
+              <div className="search-field">
+                <Search size={20} />
+                <input
+                  ref={searchInput}
+                  aria-label="Search roles, companies or keywords"
+                  maxLength={250}
+                  placeholder="Your next role, company or neighbourhood"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                {query ? (
+                  <IconButton
+                    aria-label="Clear search"
+                    size="small"
+                    onClick={() => setQuery("")}
+                  >
+                    <X size={16} />
+                  </IconButton>
+                ) : (
+                  <kbd>/</kbd>
+                )}
+              </div>
+              <button
+                className="location-select"
+                aria-haspopup="menu"
+                aria-expanded={!!locationAnchor}
+                onClick={(e) => setLocationAnchor(e.currentTarget)}
+              >
+                <MapPin size={17} />
+                <span>{city.label}</span>
+                <Ellipsis size={14} />
+              </button>
+            </section>
+            <div className="header-right">
+              <Tooltip title="Workspace colour">
                 <IconButton
-                  aria-label="Clear search"
-                  size="small"
-                  onClick={() => setQuery("")}
+                  className="palette-toggle glass"
+                  aria-label="Choose workspace colour"
+                  aria-haspopup="menu"
+                  aria-expanded={!!paletteAnchor}
+                  onClick={(event) => setPaletteAnchor(event.currentTarget)}
+                >
+                  <Palette size={20} />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title={sound.enabled ? "Sound on" : "Sound off"}>
+                <IconButton
+                  className="sound-toggle glass"
+                  aria-label={
+                    sound.enabled
+                      ? "Mute interface sounds"
+                      : "Enable interface sounds"
+                  }
+                  aria-pressed={sound.enabled}
+                  onClick={sound.toggle}
+                >
+                  {sound.enabled ? (
+                    <Volume2 size={20} />
+                  ) : (
+                    <VolumeX size={20} />
+                  )}
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="About this prototype">
+                <IconButton
+                  className="glass help-button"
+                  aria-label="About this prototype"
+                  onClick={() => setAboutOpen(true)}
+                >
+                  <CircleHelp size={20} />
+                </IconButton>
+              </Tooltip>
+              <button
+                className="avatar glass"
+                onClick={() => navigate("/login")}
+                aria-label="Open account preview"
+              >
+                S<span />
+              </button>
+            </div>
+          </header>
+          <section className="filter-toolbar" aria-label="Job filters">
+            <div className="filter-options">
+              <button
+                className={`filter-chip glass ${filters.team ? "selected" : ""}`}
+                aria-haspopup="menu"
+                aria-expanded={filterMenu?.type === "team"}
+                onClick={(e) =>
+                  setFilterMenu({ type: "team", anchor: e.currentTarget })
+                }
+              >
+                <BriefcaseBusiness size={15} />
+                {filters.team || "All roles"}
+                <Ellipsis size={13} />
+              </button>
+              <button
+                className={`filter-chip glass ${filters.workplace ? "selected" : ""}`}
+                aria-haspopup="menu"
+                aria-expanded={filterMenu?.type === "workplace"}
+                onClick={(e) =>
+                  setFilterMenu({ type: "workplace", anchor: e.currentTarget })
+                }
+              >
+                {filters.workplace || "Workplace"}
+                <Ellipsis size={13} />
+              </button>
+              <button
+                className={`filter-chip glass ${filters.stage ? "selected" : ""}`}
+                aria-haspopup="menu"
+                aria-expanded={filterMenu?.type === "stage"}
+                onClick={(e) =>
+                  setFilterMenu({ type: "stage", anchor: e.currentTarget })
+                }
+              >
+                {filters.stage || "Company stage"}
+                <Ellipsis size={13} />
+              </button>
+              <button
+                className={`filter-chip more-filters glass ${filterCount ? "selected" : ""}`}
+                onClick={() => {
+                  setDraft(filters);
+                  setFilterOpen(true);
+                }}
+              >
+                <SlidersHorizontal size={15} />
+                Filters
+                {filterCount > 0 && (
+                  <span className="filter-number">{filterCount}</span>
+                )}
+              </button>
+              {(filterCount > 0 || query || searchBounds) && (
+                <button className="clear-filters glass" onClick={clearFilters}>
+                  <X size={12} />
+                  Clear
+                </button>
+              )}
+            </div>
+            <div className="map-location-badge glass">
+              <span className="location-pulse" />
+              <strong>{city.label}</strong>
+              <span className="location-badge-divider" />
+              <small>
+                {visibleCompanyCount}{" "}
+                {visibleCompanyCount === 1 ? "company" : "companies"} in view
+              </small>
+            </div>
+          </section>
+          {!resultsOpen && (
+            <button
+              className="reopen-results glass"
+              onClick={() => setResultsOpen(true)}
+            >
+              <List size={18} />
+              {results.length} companies
+              <Ellipsis size={14} />
+            </button>
+          )}
+          <section
+            className={`results-panel material ${savedOnly ? "is-shortlist" : ""}`}
+            inert={!!activeCompany && compactLayout}
+            aria-label={
+              savedOnly
+                ? "Saved job results"
+                : showJobs
+                  ? "Job results"
+                  : "Company results"
+            }
+          >
+            <nav className="nav-rail" aria-label="Workspace navigation">
+              <button
+                aria-label="Explore map"
+                className={!savedOnly ? "active" : ""}
+                onClick={() => {
+                  setSavedOnly(false);
+                  setSelected(null);
+                }}
+              >
+                <Compass size={17} />
+                Explore
+              </button>
+              <button
+                aria-label="Saved jobs"
+                className={savedOnly ? "active" : ""}
+                onClick={() => {
+                  setSavedOnly(true);
+                  setSelected(null);
+                }}
+              >
+                <Bookmark size={16} />
+                Saved
+                {saved.length > 0 && (
+                  <span className="saved-count">{saved.length}</span>
+                )}
+              </button>
+              <Tooltip title="Hide results">
+                <IconButton
+                  aria-label="Hide results"
+                  onClick={() => setResultsOpen(false)}
                 >
                   <X size={16} />
                 </IconButton>
-              ) : (
-                <kbd>/</kbd>
+              </Tooltip>
+            </nav>
+            <div className="results-intro">
+              <span className="eyebrow">
+                {savedOnly
+                  ? "A LITTLE CLOSER TO YOUR NEXT MOVE"
+                  : "OPPORTUNITY IS EVERYWHERE"}
+              </span>
+              <h1>{savedOnly ? "Your saved roles." : "Find your place."}</h1>
+              <p aria-live="polite" aria-atomic="true">
+                {savedOnly ? (
+                  `${roleCount} ${roleCount === 1 ? "role" : "roles"} saved in ${city.label}.`
+                ) : (
+                  <>
+                    <strong>
+                      {roleCount} {roleCount === 1 ? "role" : "roles"}
+                    </strong>{" "}
+                    at {results.length}{" "}
+                    {results.length === 1 ? "company" : "companies"} in{" "}
+                    {city.label}.
+                  </>
+                )}
+              </p>
+              {savedOnly && (
+                <p className="shortlist-guidance">
+                  Prioritise here. Follow up on the web.
+                </p>
               )}
             </div>
-            <button
-              className="location-select"
-              aria-haspopup="menu"
-              aria-expanded={!!locationAnchor}
-              onClick={(e) => setLocationAnchor(e.currentTarget)}
-            >
-              <MapPin size={17} />
-              <span>{city.label}</span>
-              <Ellipsis size={14} />
-            </button>
-          </section>
-          <div className="header-right">
-            <button
-              className="prototype-pill glass"
-              onClick={() => setAboutOpen(true)}
-            >
-              <span />
-              Prototype
-            </button>
-            <Tooltip title="About this prototype">
-              <IconButton
-                className="glass help-button"
-                aria-label="About this prototype"
-                onClick={() => setAboutOpen(true)}
-              >
-                <CircleHelp size={20} />
-              </IconButton>
-            </Tooltip>
-            <button
-              className="avatar glass"
-              onClick={() => navigate("/login")}
-              aria-label="Open account preview"
-            >
-              S<span />
-            </button>
-          </div>
-        </header>
-        <section className="filter-toolbar" aria-label="Job filters">
-          <div className="filter-options">
-            <button
-              className={`filter-chip glass ${filters.team ? "selected" : ""}`}
-              aria-haspopup="menu"
-              aria-expanded={filterMenu?.type === "team"}
-              onClick={(e) =>
-                setFilterMenu({ type: "team", anchor: e.currentTarget })
-              }
-            >
-              <BriefcaseBusiness size={15} />
-              {filters.team || "All roles"}
-              <Ellipsis size={13} />
-            </button>
-            <button
-              className={`filter-chip glass ${filters.workplace ? "selected" : ""}`}
-              aria-haspopup="menu"
-              aria-expanded={filterMenu?.type === "workplace"}
-              onClick={(e) =>
-                setFilterMenu({ type: "workplace", anchor: e.currentTarget })
-              }
-            >
-              {filters.workplace || "Workplace"}
-              <Ellipsis size={13} />
-            </button>
-            <button
-              className={`filter-chip glass ${filters.stage ? "selected" : ""}`}
-              aria-haspopup="menu"
-              aria-expanded={filterMenu?.type === "stage"}
-              onClick={(e) =>
-                setFilterMenu({ type: "stage", anchor: e.currentTarget })
-              }
-            >
-              {filters.stage || "Company stage"}
-              <Ellipsis size={13} />
-            </button>
-            <button
-              className={`filter-chip more-filters glass ${filterCount ? "selected" : ""}`}
-              onClick={() => {
-                setDraft(filters);
-                setFilterOpen(true);
-              }}
-            >
-              <SlidersHorizontal size={15} />
-              Filters
-              {filterCount > 0 && (
-                <span className="filter-number">{filterCount}</span>
-              )}
-            </button>
-            {(filterCount > 0 || query || searchBounds) && (
-              <button className="clear-filters glass" onClick={clearFilters}>
-                <X size={12} />
-                Clear
-              </button>
-            )}
-          </div>
-          <div className="map-location-badge glass">
-            <span className="location-pulse" />
-            <strong>{city.label}</strong>
-            <span className="location-badge-divider" />
-            <small>
-              {visibleCompanyCount}{" "}
-              {visibleCompanyCount === 1 ? "company" : "companies"} in view
-            </small>
-          </div>
-        </section>
-        {!resultsOpen && (
-          <button
-            className="reopen-results glass"
-            onClick={() => setResultsOpen(true)}
-          >
-            <List size={18} />
-            {results.length} companies
-            <Ellipsis size={14} />
-          </button>
-        )}
-        <section
-          className="results-panel material"
-          aria-label={
-            savedOnly
-              ? "Saved job results"
-              : showJobs
-                ? "Job results"
-                : "Company results"
-          }
-        >
-          <nav className="nav-rail" aria-label="Workspace navigation">
-            <button
-              aria-label="Explore map"
-              className={!savedOnly ? "active" : ""}
-              onClick={() => {
-                setSavedOnly(false);
-                setSelected(null);
-              }}
-            >
-              <Compass size={17} />
-              Explore
-            </button>
-            <button
-              aria-label="Saved jobs"
-              className={savedOnly ? "active" : ""}
-              onClick={() => {
-                setSavedOnly(true);
-                setSelected(null);
-              }}
-            >
-              <Bookmark size={16} />
-              Saved
-              {saved.length > 0 && (
-                <span className="saved-count">{saved.length}</span>
-              )}
-            </button>
-            <Tooltip title="Hide results">
-              <IconButton
-                aria-label="Hide results"
-                onClick={() => setResultsOpen(false)}
-              >
-                <X size={16} />
-              </IconButton>
-            </Tooltip>
-          </nav>
-          <div className="results-intro">
-            <span className="eyebrow">
-              {savedOnly
-                ? "A LITTLE CLOSER TO YOUR NEXT MOVE"
-                : "OPPORTUNITY IS EVERYWHERE"}
-            </span>
-            <h1>{savedOnly ? "Your saved roles." : "Find your place."}</h1>
-            <p aria-live="polite" aria-atomic="true">
-              {savedOnly ? (
-                `${roleCount} ${roleCount === 1 ? "role" : "roles"} saved in ${city.label}.`
-              ) : (
-                <>
-                  <strong>
-                    {roleCount} {roleCount === 1 ? "role" : "roles"}
-                  </strong>{" "}
-                  at {results.length}{" "}
-                  {results.length === 1 ? "company" : "companies"} in{" "}
-                  {city.label}.
-                </>
-              )}
-            </p>
             {savedOnly && (
-              <p className="shortlist-guidance">
-                Prioritise here. Follow up on the web.
-              </p>
-            )}
-          </div>
-          {savedOnly && (
-            <div className="shortlist-tools">
-              <div
-                className="priority-filters"
-                role="group"
-                aria-label="Shortlist priority"
-              >
-                {(
-                  [{ value: "all", label: "All" }, ...priorityOptions] as const
-                ).map((option) => (
+              <div className="shortlist-tools">
+                <div
+                  className="priority-filters"
+                  role="group"
+                  aria-label="Shortlist priority"
+                >
+                  {(
+                    [
+                      { value: "all", label: "All" },
+                      ...priorityOptions,
+                    ] as const
+                  ).map((option) => (
+                    <button
+                      key={option.value}
+                      aria-pressed={priorityFilter === option.value}
+                      onClick={() => {
+                        setPriorityFilter(option.value);
+                        setSelected(null);
+                      }}
+                    >
+                      {option.label}
+                      <span>
+                        {filtered.reduce(
+                          (count, company) =>
+                            count +
+                            company.jobs.filter(
+                              (job) =>
+                                option.value === "all" ||
+                                priorityFor(job.id, priorities) ===
+                                  option.value,
+                            ).length,
+                          0,
+                        )}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                {!!saved.length && (
                   <button
-                    key={option.value}
-                    aria-pressed={priorityFilter === option.value}
-                    onClick={() => {
-                      setPriorityFilter(option.value);
-                      setSelected(null);
-                    }}
+                    className="handoff-button"
+                    onClick={() => setTransferOpen(true)}
                   >
-                    {option.label}
-                    <span>
-                      {filtered.reduce(
-                        (count, company) =>
-                          count +
-                          company.jobs.filter(
-                            (job) =>
-                              option.value === "all" ||
-                              priorityFor(job.id, priorities) === option.value,
-                          ).length,
-                        0,
-                      )}
-                    </span>
+                    <Laptop size={16} />
+                    Continue on the web<span>{saved.length} saved</span>
+                  </button>
+                )}
+              </div>
+            )}
+            {savedOnly && applications.length > 0 && (
+              <AppLink className="shortlist-tracker-link" href="/tracker">
+                Open application tracker{" "}
+                <span>{applications.length} roles</span>
+              </AppLink>
+            )}
+            {hasSearchContext && (
+              <div
+                className="active-filter-list"
+                aria-label="Active search filters"
+              >
+                {query && (
+                  <button
+                    title={query}
+                    onClick={() => setQuery("")}
+                    aria-label="Remove search keyword"
+                  >
+                    Search: {query}
+                    <X size={11} />
+                  </button>
+                )}
+                {activeFilters.map(({ key, label }) => (
+                  <button
+                    key={key}
+                    onClick={() =>
+                      setFilters((current) => ({
+                        ...current,
+                        [key]: emptyFilters[key],
+                      }))
+                    }
+                    aria-label={`Remove ${label} filter`}
+                  >
+                    {label}
+                    <X size={11} />
                   </button>
                 ))}
-              </div>
-              {!!saved.length && (
-                <button
-                  className="handoff-button"
-                  onClick={() => setTransferOpen(true)}
-                >
-                  <Laptop size={16} />
-                  Continue on the web<span>{saved.length} saved</span>
-                </button>
-              )}
-            </div>
-          )}
-          {savedOnly && applications.length > 0 && (
-            <AppLink className="shortlist-tracker-link" href="/tracker">
-              Open application tracker <span>{applications.length} roles</span>
-            </AppLink>
-          )}
-          {hasSearchContext && (
-            <div
-              className="active-filter-list"
-              aria-label="Active search filters"
-            >
-              {query && (
-                <button
-                  title={query}
-                  onClick={() => setQuery("")}
-                  aria-label="Remove search keyword"
-                >
-                  Search: {query}
-                  <X size={11} />
-                </button>
-              )}
-              {activeFilters.map(({ key, label }) => (
-                <button
-                  key={key}
-                  onClick={() =>
-                    setFilters((current) => ({
-                      ...current,
-                      [key]: emptyFilters[key],
-                    }))
-                  }
-                  aria-label={`Remove ${label} filter`}
-                >
-                  {label}
-                  <X size={11} />
-                </button>
-              ))}
-              {searchBounds && (
-                <button
-                  className="area-scope-filter"
-                  onClick={() => {
-                    setSearchBounds(null);
-                    setAreaChanged(false);
-                  }}
-                  aria-label="Search the whole city"
-                >
-                  This map area
-                  <X size={11} />
-                </button>
-              )}
-            </div>
-          )}
-          <div className="results-heading">
-            {savedOnly ? (
-              <span>
-                {roleCount} saved {roleCount === 1 ? "role" : "roles"}
-              </span>
-            ) : (
-              <div
-                className="results-mode"
-                role="group"
-                aria-label="Result type"
-              >
-                <button
-                  aria-pressed={resultsMode === "companies"}
-                  onClick={() => setResultsMode("companies")}
-                >
-                  Companies<span>{results.length}</span>
-                </button>
-                <button
-                  aria-pressed={resultsMode === "jobs"}
-                  onClick={() => setResultsMode("jobs")}
-                >
-                  Jobs<span>{roleCount}</span>
-                </button>
+                {searchBounds && (
+                  <button
+                    className="area-scope-filter"
+                    onClick={() => {
+                      setSearchBounds(null);
+                      setAreaChanged(false);
+                    }}
+                    aria-label="Search the whole city"
+                  >
+                    This map area
+                    <X size={11} />
+                  </button>
+                )}
               </div>
             )}
-            <Select
-              className="sort-control"
-              variant="standard"
-              disableUnderline
-              value={sort}
-              onChange={(e) => setSort(e.target.value as ResultSort)}
-              inputProps={{ "aria-label": "Sort results" }}
-              IconComponent={Ellipsis}
-            >
-              <MenuItem value="recommended">
-                {savedOnly ? "Priority order" : "Discovery order"}
-              </MenuItem>
-              <MenuItem value="newest">Newest roles</MenuItem>
-              <MenuItem value="salary">Highest salary</MenuItem>
-            </Select>
-          </div>
-          <div className="company-list">
-            {showJobs
-              ? jobResults.map(({ company, job }) => (
-                  <JobResult
-                    key={job.id}
-                    company={company}
-                    job={job}
-                    saved={saved.includes(job.id)}
-                    selected={selected === company.id}
-                    onOpen={() => openRole(company, job)}
-                    onCompany={() => selectCompany(company)}
-                    onSave={() => toggleSave(job)}
-                    onHover={setHovered}
-                    priority={
-                      savedOnly ? priorityFor(job.id, priorities) : undefined
-                    }
-                    onPriority={(anchor) =>
-                      setPriorityMenu({ job, company, anchor })
-                    }
-                  />
-                ))
-              : results.map((c) => (
-                  <article
-                    className={`company-card ${hovered === c.id ? "hovered" : ""} ${selected === c.id ? "selected" : ""}`}
-                    key={c.id}
-                    data-company={c.id}
-                    onMouseEnter={() => setHovered(c.id)}
-                    onMouseLeave={() => setHovered(null)}
+            <div className="results-heading">
+              {savedOnly ? (
+                <span>
+                  {roleCount} saved {roleCount === 1 ? "role" : "roles"}
+                </span>
+              ) : (
+                <div
+                  className="results-mode"
+                  role="group"
+                  aria-label="Result type"
+                >
+                  <button
+                    aria-pressed={resultsMode === "companies"}
+                    onClick={() => setResultsMode("companies")}
                   >
-                    <button
-                      className="company-card-main"
-                      onClick={() => selectCompany(c)}
-                      aria-label={`Explore ${c.name}`}
+                    Companies<span>{results.length}</span>
+                  </button>
+                  <button
+                    aria-pressed={resultsMode === "jobs"}
+                    onClick={() => setResultsMode("jobs")}
+                  >
+                    Jobs<span>{roleCount}</span>
+                  </button>
+                </div>
+              )}
+              <Select
+                className="sort-control"
+                variant="standard"
+                disableUnderline
+                value={sort}
+                onChange={(e) => setSort(e.target.value as ResultSort)}
+                inputProps={{ "aria-label": "Sort results" }}
+                IconComponent={Ellipsis}
+              >
+                <MenuItem value="recommended">
+                  {savedOnly ? "Priority order" : "Discovery order"}
+                </MenuItem>
+                <MenuItem value="newest">Newest roles</MenuItem>
+                <MenuItem value="salary">Highest salary</MenuItem>
+              </Select>
+            </div>
+            <div className="company-list">
+              {showJobs
+                ? jobResults.map(({ company, job }) => (
+                    <JobResult
+                      key={job.id}
+                      company={company}
+                      job={job}
+                      saved={saved.includes(job.id)}
+                      selected={selected === company.id}
+                      onOpen={() => openRole(company, job)}
+                      onCompany={() => selectCompany(company, true)}
+                      onSave={() => toggleSave(job)}
+                      onHover={setHovered}
+                      priority={
+                        savedOnly ? priorityFor(job.id, priorities) : undefined
+                      }
+                      onPriority={(anchor) =>
+                        setPriorityMenu({ job, company, anchor })
+                      }
+                    />
+                  ))
+                : results.map((c) => (
+                    <article
+                      className={`company-card ${hovered === c.id ? "hovered" : ""} ${selected === c.id ? "selected" : ""}`}
+                      key={c.id}
+                      data-company={c.id}
+                      onMouseEnter={() => setHovered(c.id)}
+                      onMouseLeave={() => setHovered(null)}
                     >
-                      <div className="company-card-top">
-                        <BrandMark company={c} />
-                        <div className="company-card-title">
-                          <h2>{c.name}</h2>
-                          <span>
-                            {c.industry}
-                            <span className="middle-dot">·</span>
-                            {c.area}
+                      <button
+                        className="company-card-main"
+                        onClick={() => selectCompany(c, true)}
+                        aria-label={`Explore ${c.name}`}
+                      >
+                        <div className="company-card-top">
+                          <BrandMark company={c} />
+                          <div className="company-card-title">
+                            <h2>{c.name}</h2>
+                            <span>
+                              {c.industry}
+                              <span className="middle-dot">·</span>
+                              {c.area}
+                            </span>
+                          </div>
+                        </div>
+                        <p>{c.description}</p>
+                        <div className="company-card-foot">
+                          <span className="workplace-label">
+                            <span />
+                            {[...new Set(c.jobs.map((j) => j.workplace))]
+                              .slice(0, 2)
+                              .join(" + ")}
+                          </span>
+                          <span className="roles-pill">
+                            {c.jobs.length}{" "}
+                            {c.jobs.length === 1 ? "role" : "roles"}
                           </span>
                         </div>
-                      </div>
-                      <p>{c.description}</p>
-                      <div className="company-card-foot">
-                        <span className="workplace-label">
-                          <span />
-                          {[...new Set(c.jobs.map((j) => j.workplace))]
-                            .slice(0, 2)
-                            .join(" + ")}
-                        </span>
-                        <span className="roles-pill">
-                          {c.jobs.length}{" "}
-                          {c.jobs.length === 1 ? "role" : "roles"}
-                        </span>
-                      </div>
-                    </button>
-                    <div className="featured-role">
-                      <BriefcaseBusiness size={12} />
-                      <button
-                        onClick={() => {
-                          selectCompany(c);
-                          setPreviewJob({ company: c, job: c.jobs[0] });
-                        }}
-                      >
-                        {c.jobs[0].title}
                       </button>
-                      <Tooltip
-                        title={
-                          saved.includes(c.jobs[0].id)
-                            ? "Unsave job"
-                            : "Save job"
-                        }
-                      >
-                        <IconButton
-                          size="small"
-                          aria-label={`${saved.includes(c.jobs[0].id) ? "Unsave" : "Save"} ${c.jobs[0].title} at ${c.name}`}
-                          onClick={() => toggleSave(c.jobs[0])}
+                      <div className="featured-role">
+                        <BriefcaseBusiness size={12} />
+                        <button
+                          onClick={() => {
+                            selectCompany(c, true);
+                            setPreviewJob({ company: c, job: c.jobs[0] });
+                          }}
                         >
-                          <Bookmark
-                            size={15}
-                            fill={
-                              saved.includes(c.jobs[0].id)
-                                ? "currentColor"
-                                : "none"
-                            }
-                          />
-                        </IconButton>
-                      </Tooltip>
-                    </div>
-                  </article>
-                ))}
-            {!results.length && (
-              <div className="empty-state">
-                <span>
-                  <Search size={24} />
-                </span>
-                <h2>
-                  {savedOnly
-                    ? saved.length
-                      ? "Your roles are still here."
-                      : "Make room for possibility."
-                    : "Nothing here just yet."}
-                </h2>
-                <p>
-                  {savedOnly
-                    ? priorityFilter !== "all"
-                      ? "Try another priority to see more saved roles."
-                      : hasSearchContext
-                        ? "Your search or filters may be hiding saved roles."
-                        : savedElsewhere.length
-                          ? "Your saved roles are in another city."
-                          : `Save a role to build your ${city.label} shortlist.`
-                    : "Try fewer filters, another search or a wider map area."}
-                </p>
-                <Button
-                  variant="outlined"
-                  onClick={() => {
-                    clearFilters();
-                    if (
-                      savedOnly &&
-                      !hasSearchContext &&
-                      priorityFilter === "all"
-                    ) {
-                      if (savedElsewhere.length)
-                        changeCity(savedElsewhere[0].id);
-                      else setSavedOnly(false);
-                    }
-                  }}
-                >
-                  {savedOnly
-                    ? priorityFilter !== "all"
-                      ? "Show all priorities"
-                      : hasSearchContext
-                        ? "Clear filters"
-                        : savedElsewhere.length
-                          ? `View saved in ${savedElsewhere[0].label}`
-                          : "Explore companies"
-                    : "Reset search"}
-                </Button>
-              </div>
-            )}
-            <div className="results-end">
-              <span />
-              <p>You’re all caught up.</p>
-              <small>Explore a little further.</small>
-            </div>
-          </div>
-          <div className="results-panel-footer">
-            <span className="tiny-dot" />
-            Prototype · Examples and source snapshots
-            <Info size={13} />
-          </div>
-        </section>
-        {activeCompany && (
-          <aside
-            key={activeCompany.id}
-            ref={inspectorRef}
-            tabIndex={-1}
-            className="company-detail material"
-            aria-label={`${activeCompany.name} company details`}
-          >
-            <div className="detail-cover">
-              <span
-                className="cover-orb"
-                style={{ background: activeCompany.color }}
-              />
-              <span className="cover-grid" />
-              <IconButton
-                className="close-detail glass"
-                aria-label="Close company details"
-                onClick={closeCompany}
-              >
-                <X size={18} />
-              </IconButton>
-              <span className="detail-city glass">
-                <MapPin size={12} />
-                {city.label}
-              </span>
-            </div>
-            <div className="detail-body">
-              <div className="detail-identity">
-                <BrandMark company={activeCompany} />
-                <span className="detail-hiring">
-                  <span />
-                  {activeCompany.jobs.length} sample roles
-                </span>
-              </div>
-              <span className="detail-eyebrow">
-                {activeCompany.industry} · {activeCompany.stage}
-              </span>
-              <h2>{activeCompany.name}</h2>
-              <p>{activeCompany.description}</p>
-              <div className="detail-tags">
-                <span>
-                  <MapPin size={13} />
-                  {activeCompany.area}
-                </span>
-                <span>
-                  <Users size={13} />
-                  {activeCompany.size} people
-                </span>
-              </div>
-              <a
-                className="company-website"
-                href={activeCompany.website}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Globe size={15} />
-                Explore company
-              </a>
-              <div className="detail-role-heading">
-                <h3>Your next chapter?</h3>
-                <span>{activeCompany.jobs.length} roles</span>
-              </div>
-              {activeCompany.jobs.map((j) => (
-                <div className="job-row" key={j.id}>
-                  <div>
-                    <span className="job-team">{j.team}</span>
-                    <button
-                      className="job-title"
-                      onClick={() =>
-                        setPreviewJob({ company: activeCompany, job: j })
+                          {c.jobs[0].title}
+                        </button>
+                        <Tooltip
+                          title={
+                            saved.includes(c.jobs[0].id)
+                              ? "Unsave job"
+                              : "Save job"
+                          }
+                        >
+                          <IconButton
+                            size="small"
+                            aria-label={`${saved.includes(c.jobs[0].id) ? "Unsave" : "Save"} ${c.jobs[0].title} at ${c.name}`}
+                            onClick={() => toggleSave(c.jobs[0])}
+                          >
+                            <Bookmark
+                              size={15}
+                              fill={
+                                saved.includes(c.jobs[0].id)
+                                  ? "currentColor"
+                                  : "none"
+                              }
+                            />
+                          </IconButton>
+                        </Tooltip>
+                      </div>
+                    </article>
+                  ))}
+              {!results.length && (
+                <div className="empty-state">
+                  <span>
+                    <Search size={24} />
+                  </span>
+                  <h2>
+                    {savedOnly
+                      ? saved.length
+                        ? "Your roles are still here."
+                        : "Make room for possibility."
+                      : "Nothing here just yet."}
+                  </h2>
+                  <p>
+                    {savedOnly
+                      ? priorityFilter !== "all"
+                        ? "Try another priority to see more saved roles."
+                        : hasSearchContext
+                          ? "Your search or filters may be hiding saved roles."
+                          : savedElsewhere.length
+                            ? "Your saved roles are in another city."
+                            : `Save a role to build your ${city.label} shortlist.`
+                      : "Try fewer filters, another search or a wider map area."}
+                  </p>
+                  <Button
+                    variant="outlined"
+                    onClick={() => {
+                      clearFilters();
+                      if (
+                        savedOnly &&
+                        !hasSearchContext &&
+                        priorityFilter === "all"
+                      ) {
+                        if (savedElsewhere.length)
+                          changeCity(savedElsewhere[0].id);
+                        else setSavedOnly(false);
                       }
-                    >
-                      {j.title}
-                    </button>
-                    <p>
-                      {salaryLabel(j, cityId)}
-                      <span>·</span>
-                      {j.workplace}
-                    </p>
-                  </div>
-                  <IconButton
-                    aria-label={`${saved.includes(j.id) ? "Unsave" : "Save"} ${j.title} at ${activeCompany.name}`}
-                    onClick={() => toggleSave(j)}
+                    }}
                   >
-                    <Bookmark
-                      size={17}
-                      fill={saved.includes(j.id) ? "currentColor" : "none"}
-                    />
-                  </IconButton>
+                    {savedOnly
+                      ? priorityFilter !== "all"
+                        ? "Show all priorities"
+                        : hasSearchContext
+                          ? "Clear filters"
+                          : savedElsewhere.length
+                            ? `View saved in ${savedElsewhere[0].label}`
+                            : "Explore companies"
+                      : "Reset search"}
+                  </Button>
                 </div>
-              ))}
-              <div className="location-disclosure">
-                <Info size={14} />
-                <span>
-                  Fictional roles and salaries.
-                  <br />
-                  Approximate location; office address unverified.
-                </span>
+              )}
+              <div className="results-end">
+                <span />
+                <p>You’re all caught up.</p>
+                <small>Explore a little further.</small>
               </div>
             </div>
-          </aside>
-        )}
-        {!activeCompany && (
-          <div className="map-hint glass">
-            <span className="hint-icon">
-              <MapPin size={18} />
-            </span>
-            <div>
-              <strong>Great work could be right around here.</strong>
-              <p>Pick a pin. Meet your next possibility.</p>
+            <div className="results-panel-footer">
+              <span className="tiny-dot" />
+              Prototype · Examples and source snapshots
+              <Info size={13} />
             </div>
-          </div>
-        )}
-        <nav className="mobile-nav glass" aria-label="Mobile discovery">
-          <button
-            aria-label="Explore map on phone"
-            aria-pressed={mobileMap && !activeCompany}
-            onClick={() => {
-              setSelected(null);
-              setMobileMap(true);
-              setSavedOnly(false);
-            }}
-          >
-            <Map size={19} />
-            <span>Map</span>
-          </button>
-          <button
-            aria-label="Browse jobs on phone"
-            aria-pressed={!mobileMap && !savedOnly}
-            onClick={() => {
-              setSelected(null);
-              setResultsOpen(true);
-              setMobileMap(false);
-              setSavedOnly(false);
-              setResultsMode("jobs");
-            }}
-          >
-            <List size={19} />
-            <span>Jobs</span>
-          </button>
-          <button
-            aria-label="Open shortlist on phone"
-            aria-pressed={!mobileMap && savedOnly}
-            onClick={() => {
-              setSelected(null);
-              setResultsOpen(true);
-              setMobileMap(false);
-              setSavedOnly(true);
-            }}
-          >
-            <Bookmark size={19} />
-            <span>Shortlist{saved.length ? ` · ${saved.length}` : ""}</span>
-          </button>
-        </nav>
-        <div className="app-footer">
-          <button onClick={() => setAboutOpen(true)}>
-            <span className="status-dot" />
-            London launch · Prototype
-          </button>
-        </div>
-      </main>
-      <ShortlistTransfer
-        key={transferOpen ? "open" : "closed"}
-        open={transferOpen}
-        saved={saved}
-        priorities={priorities}
-        incoming={incoming}
-        onClose={closeTransfer}
-        onImport={() => {
-          if (!incoming) return;
-          const merged = mergeShortlist({ saved, priorities }, incoming);
-          setSaved(merged.saved);
-          setPriorities(merged.priorities);
-          const company = catalogue.find((company) =>
-            company.jobs.some((job) => incoming.saved.includes(job.id)),
-          );
-          if (company) changeCity(company.city);
-          clearFilters();
-          setSavedOnly(true);
-          setResultsOpen(true);
-          setMobileMap(false);
-          setSelected(null);
-          closeTransfer();
-          setToast("Shortlist added to this browser");
-          setUndoChange(null);
-          setToastVersion((version) => version + 1);
-        }}
-      />
-      <Menu
-        anchorEl={priorityMenu?.anchor}
-        open={!!priorityMenu}
-        onClose={() => setPriorityMenu(null)}
-        slotProps={{
-          transition: {
-            onExited: () => {
-              if (priorityRecovery.current) {
-                document
-                  .querySelector<HTMLElement>(
-                    '.priority-filters button[aria-pressed="true"]',
-                  )
-                  ?.focus();
-                priorityRecovery.current = false;
+          </section>
+          {activeCompany && (
+            <CompanyPanel
+              key={activeCompany.id}
+              company={catalogue.find(
+                (company) => company.id === activeCompany.id,
+              )!}
+              inspectorRef={inspectorRef}
+              saved={saved}
+              priorities={priorities}
+              onClose={closeCompany}
+              onOpen={(job) => setPreviewJob({ company: activeCompany, job })}
+              onSave={toggleSave}
+              onPrioritise={(job) =>
+                setPriority(
+                  job,
+                  saved.includes(job.id) &&
+                    priorityFor(job.id, priorities) === "top"
+                    ? "interested"
+                    : "top",
+                )
               }
-            },
-          },
-        }}
-      >
-        {priorityOptions.map((option) => (
-          <MenuItem
-            key={option.value}
-            selected={
-              !!priorityMenu &&
-              priorityFor(priorityMenu.job.id, priorities) === option.value
-            }
-            onClick={() =>
-              priorityMenu && setPriority(priorityMenu.job, option.value)
-            }
-          >
-            <Star
-              size={16}
-              fill={option.value === "top" ? "currentColor" : "none"}
             />
-            <span className="priority-menu-label">
-              {option.label}
-              <small>{option.hint}</small>
-            </span>
-          </MenuItem>
-        ))}
-      </Menu>
-      <Menu
-        anchorEl={locationAnchor}
-        open={!!locationAnchor}
-        onClose={() => setLocationAnchor(null)}
-      >
-        {cities.map((c) => (
-          <MenuItem
-            key={c.id}
-            selected={c.id === cityId}
-            onClick={() => changeCity(c.id)}
-            disabled={c.id !== "london"}
-          >
-            <MapPin size={16} />
-            <span className="city-menu-label">
-              {c.label}
-              <small>{c.country}</small>
-            </span>
-            {c.id !== "london" && (
-              <span className="current-city-label">Later</span>
-            )}
-            {c.id === cityId && (
-              <span className="current-city-label">Current</span>
-            )}
-          </MenuItem>
-        ))}
-      </Menu>
-      <Menu
-        anchorEl={filterMenu?.anchor}
-        open={!!filterMenu}
-        onClose={() => setFilterMenu(null)}
-      >
-        {filterMenu &&
-          [
-            ...[""],
-            ...(filterMenu.type === "team"
-              ? ["Engineering", "Design", "Product", "Marketing", "Operations"]
-              : filterMenu.type === "workplace"
-                ? ["Hybrid", "On-site", "Remote"]
-                : [
-                    "Growth",
-                    "Series B",
-                    "Series C",
-                    "Series D",
-                    "Series E",
-                    "Series F",
-                    "Series G",
-                    "Public",
-                    "Bootstrapped",
-                  ]),
-          ].map((value) => (
-            <MenuItem
-              key={value}
-              selected={filters[filterMenu.type] === value}
-              onClick={() => chooseFilter(filterMenu.type, value)}
-            >
-              {value ||
-                `All ${filterMenu.type === "team" ? "roles" : filterMenu.type === "stage" ? "stages" : "workplaces"}`}
-            </MenuItem>
-          ))}
-      </Menu>
-      <Dialog
-        open={filterOpen}
-        onClose={() => setFilterOpen(false)}
-        fullWidth
-        maxWidth="xs"
-      >
-        <DialogTitle className="dialog-title">
-          Make it your kind of work
-          <IconButton
-            aria-label="Close filters"
-            onClick={() => setFilterOpen(false)}
-          >
-            <X size={20} />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent>
-          <p className="dialog-description">
-            A few details to bring your next move into focus.
-          </p>
-          <div className="filter-form">
-            <label>
-              <span id="filter-role-label">Role category</span>
-              <Select
-                labelId="filter-role-label"
-                id="filter-role"
-                size="small"
-                value={draft.team}
-                onChange={(e) =>
-                  setDraft((f) => ({ ...f, team: e.target.value as Team | "" }))
-                }
-                displayEmpty
-              >
-                <MenuItem value="">All roles</MenuItem>
-                {[
-                  "Engineering",
-                  "Design",
-                  "Product",
-                  "Marketing",
-                  "Operations",
-                ].map((t) => (
-                  <MenuItem value={t} key={t}>
-                    {t}
-                  </MenuItem>
-                ))}
-              </Select>
-            </label>
-            <label>
-              <span id="filter-workplace-label">Workplace</span>
-              <Select
-                labelId="filter-workplace-label"
-                id="filter-workplace"
-                size="small"
-                value={draft.workplace}
-                onChange={(e) =>
-                  setDraft((f) => ({
-                    ...f,
-                    workplace: e.target.value as Workplace | "",
-                  }))
-                }
-                displayEmpty
-              >
-                <MenuItem value="">Any workplace</MenuItem>
-                {["Hybrid", "On-site", "Remote"].map((t) => (
-                  <MenuItem value={t} key={t}>
-                    {t}
-                  </MenuItem>
-                ))}
-              </Select>
-            </label>
-            <label>
-              Minimum annual salary{" "}
-              <strong>
-                {draft.salary
-                  ? `${city.currency}${draft.salary}${cityId === "bangalore" ? "L" : "k"}+`
-                  : "Any salary"}
-              </strong>
-              <Slider
-                aria-label="Minimum annual salary"
-                value={draft.salary}
-                min={0}
-                max={cityId === "bangalore" ? 60 : 140}
-                step={cityId === "bangalore" ? 5 : 10}
-                onChange={(_, v) =>
-                  setDraft((f) => ({ ...f, salary: v as number }))
-                }
-              />
-            </label>
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={draft.seniorOnly}
-                  onChange={(_, checked) =>
-                    setDraft((f) => ({ ...f, seniorOnly: checked }))
-                  }
-                />
-              }
-              label="Senior roles only"
-            />
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={draft.postedWeek}
-                  onChange={(_, checked) =>
-                    setDraft((f) => ({ ...f, postedWeek: checked }))
-                  }
-                />
-              }
-              label="Posted in the last 7 days"
-            />
-          </div>
-        </DialogContent>
-        <DialogActions className="filter-dialog-actions">
-          <Button onClick={() => setDraft(emptyFilters)}>Reset</Button>
-          <Button
-            variant="contained"
-            onClick={() => {
-              setFilters(draft);
-              setFilterOpen(false);
-            }}
-          >
-            Show opportunities
-          </Button>
-        </DialogActions>
-      </Dialog>
-      <Dialog
-        open={aboutOpen}
-        onClose={() => setAboutOpen(false)}
-        fullWidth
-        maxWidth="xs"
-      >
-        <DialogTitle className="dialog-title">
-          A new way to find your place
-          <IconButton
-            aria-label="Close about"
-            onClick={() => setAboutOpen(false)}
-          >
-            <X size={20} />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent>
-          <div className="about-symbol">
-            <Compass size={35} />
-          </div>
-          <p>
-            EzJobs brings companies and opportunities onto a map. Explore a
-            neighbourhood, get to know a company, and save the roles that feel
-            right.
-          </p>
-          <div className="about-steps">
-            <span>
-              <MapPin size={19} />
-              Explore London first
-            </span>
-            <span>
-              <SlidersHorizontal size={19} />
-              Find your kind of work
-            </span>
-            <span>
-              <Bookmark size={19} />
-              Keep a personal shortlist
-            </span>
-          </div>
-          <p className="prototype-disclosure">
-            This is an interactive UI prototype. Most roles and map positions
-            are illustrative. Selected London roles include dated employer
-            posting snapshots and source links. Your shortlist and application
-            tracker stay in this browser.
-          </p>
-        </DialogContent>
-        <DialogActions>
-          <Button variant="contained" onClick={() => setAboutOpen(false)}>
-            Let’s explore
-          </Button>
-        </DialogActions>
-      </Dialog>
-      {previewJob && (
-        <JobDetail
-          key={previewJob.job.id}
-          open
-          company={previewJob.company}
-          job={previewJob.job}
-          onClose={() => setPreviewJob(null)}
-          onTransfer={() => {
-            setSaved((current) =>
-              current.includes(previewJob.job.id)
-                ? current
-                : [...current, previewJob.job.id],
-            );
-            setTransferOpen(true);
-          }}
-        />
-      )}
-      <Snackbar
-        key={toastVersion}
-        open={!!toast}
-        autoHideDuration={5000}
-        onClose={() => {
-          setToast("");
-          setUndoChange(null);
-        }}
-        message={toast}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-        action={
-          <>
-            {undoChange && (
-              <Button color="inherit" size="small" onClick={undoSave}>
-                Undo
-              </Button>
-            )}
-            <IconButton
-              size="small"
-              color="inherit"
-              aria-label="Dismiss notification"
+          )}
+          {!activeCompany && (
+            <div className="map-hint glass">
+              <span className="hint-icon">
+                <MapPin size={18} />
+              </span>
+              <div>
+                <strong>Great work could be right around here.</strong>
+                <p>Pick a pin. Meet your next possibility.</p>
+              </div>
+            </div>
+          )}
+          <nav className="mobile-nav glass" aria-label="Mobile discovery">
+            <button
+              aria-label="Explore map on phone"
+              aria-pressed={mobileMap && !activeCompany}
               onClick={() => {
-                setToast("");
-                setUndoChange(null);
+                setSelected(null);
+                setMobileMap(true);
+                setSavedOnly(false);
               }}
             >
-              <X size={15} />
+              <Map size={19} />
+              <span>Map</span>
+            </button>
+            <button
+              aria-label="Browse jobs on phone"
+              aria-pressed={!mobileMap && !savedOnly}
+              onClick={() => {
+                setSelected(null);
+                setResultsOpen(true);
+                setMobileMap(false);
+                setSavedOnly(false);
+                setResultsMode("jobs");
+              }}
+            >
+              <List size={19} />
+              <span>Jobs</span>
+            </button>
+            <button
+              aria-label="Open shortlist on phone"
+              aria-pressed={!mobileMap && savedOnly}
+              onClick={() => {
+                setSelected(null);
+                setResultsOpen(true);
+                setMobileMap(false);
+                setSavedOnly(true);
+              }}
+            >
+              <Bookmark size={19} />
+              <span>Shortlist{saved.length ? ` · ${saved.length}` : ""}</span>
+            </button>
+          </nav>
+          <div className="app-footer">
+            <button onClick={() => setAboutOpen(true)}>
+              <span className="status-dot" />
+              London launch · Prototype
+            </button>
+          </div>
+        </main>
+        <ShortlistTransfer
+          key={transferOpen ? "open" : "closed"}
+          open={transferOpen}
+          saved={saved}
+          priorities={priorities}
+          incoming={incoming}
+          onClose={closeTransfer}
+          onImport={() => {
+            if (!incoming) return;
+            const merged = mergeShortlist({ saved, priorities }, incoming);
+            setSaved(merged.saved);
+            setPriorities(merged.priorities);
+            const company = catalogue.find((company) =>
+              company.jobs.some((job) => incoming.saved.includes(job.id)),
+            );
+            if (company) changeCity(company.city);
+            clearFilters();
+            setSavedOnly(true);
+            setResultsOpen(true);
+            setMobileMap(false);
+            setSelected(null);
+            closeTransfer();
+            setToast("Shortlist added to this browser");
+            setUndoChange(null);
+            setToastVersion((version) => version + 1);
+          }}
+        />
+        <Menu
+          anchorEl={paletteAnchor}
+          open={!!paletteAnchor}
+          onClose={() => setPaletteAnchor(null)}
+          slotProps={{
+            paper: {
+              className: "workspace-palette-menu",
+              sx: { minWidth: 230 },
+            },
+          }}
+        >
+          <li className="palette-menu-heading" role="presentation">
+            A colour for your mood
+          </li>
+          {workspacePalettes.map((option) => (
+            <MenuItem
+              key={option.id}
+              selected={paletteId === option.id}
+              onClick={() => choosePalette(option.id)}
+            >
+              <span
+                className="palette-swatch"
+                style={{ background: option.accent }}
+              />
+              <span className="palette-menu-copy">
+                <strong>{option.name}</strong>
+                <small>{option.description}</small>
+              </span>
+              {paletteId === option.id && (
+                <span className="palette-current">Selected</span>
+              )}
+            </MenuItem>
+          ))}
+        </Menu>
+        <Menu
+          anchorEl={priorityMenu?.anchor}
+          open={!!priorityMenu}
+          onClose={() => setPriorityMenu(null)}
+          slotProps={{
+            transition: {
+              onExited: () => {
+                if (priorityRecovery.current) {
+                  document
+                    .querySelector<HTMLElement>(
+                      '.priority-filters button[aria-pressed="true"]',
+                    )
+                    ?.focus();
+                  priorityRecovery.current = false;
+                }
+              },
+            },
+          }}
+        >
+          {priorityOptions.map((option) => (
+            <MenuItem
+              key={option.value}
+              selected={
+                !!priorityMenu &&
+                priorityFor(priorityMenu.job.id, priorities) === option.value
+              }
+              onClick={() =>
+                priorityMenu && setPriority(priorityMenu.job, option.value)
+              }
+            >
+              <Star
+                size={16}
+                fill={option.value === "top" ? "currentColor" : "none"}
+              />
+              <span className="priority-menu-label">
+                {option.label}
+                <small>{option.hint}</small>
+              </span>
+            </MenuItem>
+          ))}
+        </Menu>
+        <Menu
+          anchorEl={locationAnchor}
+          open={!!locationAnchor}
+          onClose={() => setLocationAnchor(null)}
+        >
+          {cities.map((c) => (
+            <MenuItem
+              key={c.id}
+              selected={c.id === cityId}
+              onClick={() => changeCity(c.id)}
+              disabled={c.id !== "london"}
+            >
+              <MapPin size={16} />
+              <span className="city-menu-label">
+                {c.label}
+                <small>{c.country}</small>
+              </span>
+              {c.id !== "london" && (
+                <span className="current-city-label">Later</span>
+              )}
+              {c.id === cityId && (
+                <span className="current-city-label">Current</span>
+              )}
+            </MenuItem>
+          ))}
+        </Menu>
+        <Menu
+          anchorEl={filterMenu?.anchor}
+          open={!!filterMenu}
+          onClose={() => setFilterMenu(null)}
+        >
+          {filterMenu &&
+            [
+              ...[""],
+              ...(filterMenu.type === "team"
+                ? [
+                    "Engineering",
+                    "Design",
+                    "Product",
+                    "Marketing",
+                    "Operations",
+                  ]
+                : filterMenu.type === "workplace"
+                  ? ["Hybrid", "On-site", "Remote"]
+                  : [
+                      "Growth",
+                      "Series B",
+                      "Series C",
+                      "Series D",
+                      "Series E",
+                      "Series F",
+                      "Series G",
+                      "Public",
+                      "Bootstrapped",
+                    ]),
+            ].map((value) => (
+              <MenuItem
+                key={value}
+                selected={filters[filterMenu.type] === value}
+                onClick={() => chooseFilter(filterMenu.type, value)}
+              >
+                {value ||
+                  `All ${filterMenu.type === "team" ? "roles" : filterMenu.type === "stage" ? "stages" : "workplaces"}`}
+              </MenuItem>
+            ))}
+        </Menu>
+        <Dialog
+          open={filterOpen}
+          onClose={() => setFilterOpen(false)}
+          fullWidth
+          maxWidth="xs"
+        >
+          <DialogTitle className="dialog-title">
+            Make it your kind of work
+            <IconButton
+              aria-label="Close filters"
+              onClick={() => setFilterOpen(false)}
+            >
+              <X size={20} />
             </IconButton>
-          </>
-        }
-      />
-    </div>
+          </DialogTitle>
+          <DialogContent>
+            <p className="dialog-description">
+              A few details to bring your next move into focus.
+            </p>
+            <div className="filter-form">
+              <label>
+                <span id="filter-role-label">Role category</span>
+                <Select
+                  labelId="filter-role-label"
+                  id="filter-role"
+                  size="small"
+                  value={draft.team}
+                  onChange={(e) =>
+                    setDraft((f) => ({
+                      ...f,
+                      team: e.target.value as Team | "",
+                    }))
+                  }
+                  displayEmpty
+                >
+                  <MenuItem value="">All roles</MenuItem>
+                  {[
+                    "Engineering",
+                    "Design",
+                    "Product",
+                    "Marketing",
+                    "Operations",
+                  ].map((t) => (
+                    <MenuItem value={t} key={t}>
+                      {t}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </label>
+              <label>
+                <span id="filter-workplace-label">Workplace</span>
+                <Select
+                  labelId="filter-workplace-label"
+                  id="filter-workplace"
+                  size="small"
+                  value={draft.workplace}
+                  onChange={(e) =>
+                    setDraft((f) => ({
+                      ...f,
+                      workplace: e.target.value as Workplace | "",
+                    }))
+                  }
+                  displayEmpty
+                >
+                  <MenuItem value="">Any workplace</MenuItem>
+                  {["Hybrid", "On-site", "Remote"].map((t) => (
+                    <MenuItem value={t} key={t}>
+                      {t}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </label>
+              <label>
+                Minimum annual salary{" "}
+                <strong>
+                  {draft.salary
+                    ? `${city.currency}${draft.salary}${cityId === "bangalore" ? "L" : "k"}+`
+                    : "Any salary"}
+                </strong>
+                <Slider
+                  aria-label="Minimum annual salary"
+                  value={draft.salary}
+                  min={0}
+                  max={cityId === "bangalore" ? 60 : 140}
+                  step={cityId === "bangalore" ? 5 : 10}
+                  onChange={(_, v) =>
+                    setDraft((f) => ({ ...f, salary: v as number }))
+                  }
+                />
+              </label>
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={draft.seniorOnly}
+                    onChange={(_, checked) =>
+                      setDraft((f) => ({ ...f, seniorOnly: checked }))
+                    }
+                  />
+                }
+                label="Senior roles only"
+              />
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={draft.postedWeek}
+                    onChange={(_, checked) =>
+                      setDraft((f) => ({ ...f, postedWeek: checked }))
+                    }
+                  />
+                }
+                label="Posted in the last 7 days"
+              />
+            </div>
+          </DialogContent>
+          <DialogActions className="filter-dialog-actions">
+            <Button onClick={() => setDraft(emptyFilters)}>Reset</Button>
+            <Button
+              variant="contained"
+              onClick={() => {
+                setFilters(draft);
+                setFilterOpen(false);
+              }}
+            >
+              Show opportunities
+            </Button>
+          </DialogActions>
+        </Dialog>
+        <Dialog
+          open={aboutOpen}
+          onClose={() => setAboutOpen(false)}
+          fullWidth
+          maxWidth="xs"
+        >
+          <DialogTitle className="dialog-title">
+            A new way to find your place
+            <IconButton
+              aria-label="Close about"
+              onClick={() => setAboutOpen(false)}
+            >
+              <X size={20} />
+            </IconButton>
+          </DialogTitle>
+          <DialogContent>
+            <div className="about-symbol">
+              <Compass size={35} />
+            </div>
+            <p>
+              EzJobs brings companies and opportunities onto a map. Explore a
+              neighbourhood, get to know a company, and save the roles that feel
+              right.
+            </p>
+            <div className="about-steps">
+              <span>
+                <MapPin size={19} />
+                Explore London first
+              </span>
+              <span>
+                <SlidersHorizontal size={19} />
+                Find your kind of work
+              </span>
+              <span>
+                <Bookmark size={19} />
+                Keep a personal shortlist
+              </span>
+            </div>
+            <p className="prototype-disclosure">
+              This is an interactive UI prototype. Most roles and map positions
+              are illustrative. Selected London roles include dated employer
+              posting snapshots and source links. Your shortlist and application
+              tracker stay in this browser.
+            </p>
+          </DialogContent>
+          <DialogActions>
+            <Button variant="contained" onClick={() => setAboutOpen(false)}>
+              Let’s explore
+            </Button>
+          </DialogActions>
+        </Dialog>
+        {previewJob && (
+          <JobDetail
+            key={previewJob.job.id}
+            open
+            company={previewJob.company}
+            job={previewJob.job}
+            onClose={() => setPreviewJob(null)}
+            onTransfer={() => {
+              setSaved((current) =>
+                current.includes(previewJob.job.id)
+                  ? current
+                  : [...current, previewJob.job.id],
+              );
+              setTransferOpen(true);
+            }}
+          />
+        )}
+        <Snackbar
+          key={toastVersion}
+          open={!!toast}
+          autoHideDuration={5000}
+          onClose={() => {
+            setToast("");
+            setUndoChange(null);
+          }}
+          message={toast}
+          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+          action={
+            <>
+              {undoChange && (
+                <Button color="inherit" size="small" onClick={undoSave}>
+                  Undo
+                </Button>
+              )}
+              <IconButton
+                size="small"
+                color="inherit"
+                aria-label="Dismiss notification"
+                onClick={() => {
+                  setToast("");
+                  setUndoChange(null);
+                }}
+              >
+                <X size={15} />
+              </IconButton>
+            </>
+          }
+        />
+      </div>
+    </ThemeProvider>
   );
 }

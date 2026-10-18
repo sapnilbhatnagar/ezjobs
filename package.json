@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
-    "test:ui": "node scripts/verify-ui.mjs && node scripts/verify-journey.mjs"
+    "test:ui": "node scripts/verify-ui.mjs && node scripts/verify-journey.mjs && node scripts/verify-workspace.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

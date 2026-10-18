@@ -1,0 +1,254 @@
+import {
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type RefObject,
+} from "react";
+import { Button, ButtonBase, IconButton, Tooltip } from "@mui/material";
+import {
+  Bookmark,
+  MapPin,
+  Star,
+  X,
+  Globe,
+  Users,
+  Info,
+  BriefcaseBusiness,
+} from "lucide-react";
+import { salaryLabel, type Company, type Job } from "../data/companies";
+import { priorityFor, type Priority } from "../lib/shortlist";
+import BrandMark from "./BrandMark";
+
+export default function CompanyPanel({
+  company,
+  inspectorRef,
+  saved,
+  priorities,
+  onClose,
+  onOpen,
+  onSave,
+  onPrioritise,
+}: {
+  company: Company;
+  inspectorRef: RefObject<HTMLElement | null>;
+  saved: string[];
+  priorities: Record<string, Priority>;
+  onClose: () => void;
+  onOpen: (job: Job) => void;
+  onSave: (job: Job) => void;
+  onPrioritise: (job: Job) => void;
+}) {
+  const [tab, setTab] = useState<"roles" | "about">("roles");
+  function changeTab(event: KeyboardEvent, current: "roles" | "about") {
+    if (!["Home", "End", "ArrowRight", "ArrowLeft"].includes(event.key)) return;
+    event.preventDefault();
+    const next =
+      event.key === "Home"
+        ? "roles"
+        : event.key === "End"
+          ? "about"
+          : current === "roles"
+            ? "about"
+            : "roles";
+    setTab(next);
+    document.getElementById(`${next}-tab-${company.id}`)?.focus();
+  }
+
+  return (
+    <aside
+      ref={inspectorRef}
+      tabIndex={-1}
+      className="company-detail material company-role-panel"
+      aria-label={`${company.name} company details`}
+    >
+      <header className="company-panel-header">
+        <div className="company-panel-kicker">
+          <span>
+            <i /> COMPANY SPOTLIGHT
+          </span>
+          <Tooltip title="Close company">
+            <IconButton aria-label="Close company details" onClick={onClose}>
+              <X size={19} />
+            </IconButton>
+          </Tooltip>
+        </div>
+        <div className="company-panel-identity">
+          <BrandMark company={company} />
+          <div>
+            <h2>{company.name}</h2>
+            <span>
+              {company.industry} · {company.area}
+            </span>
+          </div>
+        </div>
+        <div className="company-panel-summary">
+          <span>
+            <MapPin size={14} /> London, UK
+          </span>
+          <span>
+            <BriefcaseBusiness size={14} />
+            {company.jobs.length} example roles
+          </span>
+        </div>
+        <div
+          className="company-panel-tabs"
+          role="tablist"
+          aria-label="Company information"
+        >
+          <ButtonBase
+            id={`roles-tab-${company.id}`}
+            role="tab"
+            aria-controls={`company-roles-${company.id}`}
+            aria-selected={tab === "roles"}
+            tabIndex={tab === "roles" ? 0 : -1}
+            onClick={() => setTab("roles")}
+            onKeyDown={(event) => changeTab(event, "roles")}
+          >
+            Roles <span>{company.jobs.length}</span>
+          </ButtonBase>
+          <ButtonBase
+            id={`about-tab-${company.id}`}
+            role="tab"
+            aria-controls={`company-about-${company.id}`}
+            aria-selected={tab === "about"}
+            tabIndex={tab === "about" ? 0 : -1}
+            onClick={() => setTab("about")}
+            onKeyDown={(event) => changeTab(event, "about")}
+          >
+            About
+          </ButtonBase>
+        </div>
+      </header>
+      <div className="detail-body company-panel-content">
+        {tab === "roles" ? (
+          <div
+            id={`company-roles-${company.id}`}
+            role="tabpanel"
+            aria-labelledby={`roles-tab-${company.id}`}
+          >
+            <div className="company-panel-role-heading">
+              <h3>Find your fit.</h3>
+              <p>
+                Open a role to read the details. A Top pick joins your tracker.
+              </p>
+            </div>
+            <div className="company-panel-jobs">
+              {company.jobs.map((job, index) => {
+                const top =
+                  saved.includes(job.id) &&
+                  priorityFor(job.id, priorities) === "top";
+                return (
+                  <article
+                    className="job-row company-panel-job"
+                    key={job.id}
+                    style={{ "--role-order": index } as CSSProperties}
+                  >
+                    <div className="company-role-topline">
+                      <span className="job-team">{job.team}</span>
+                      <Tooltip
+                        title={
+                          saved.includes(job.id)
+                            ? "Remove from saved"
+                            : "Save for later"
+                        }
+                      >
+                        <IconButton
+                          aria-label={`${saved.includes(job.id) ? "Unsave" : "Save"} ${job.title} at ${company.name}`}
+                          onClick={() => onSave(job)}
+                        >
+                          <Bookmark
+                            size={18}
+                            fill={
+                              saved.includes(job.id) ? "currentColor" : "none"
+                            }
+                          />
+                        </IconButton>
+                      </Tooltip>
+                    </div>
+                    <button className="job-title" onClick={() => onOpen(job)}>
+                      {job.title}
+                    </button>
+                    <p>
+                      <strong>{salaryLabel(job, company.city)}</strong>
+                      <span>·</span>
+                      {job.workplace}
+                    </p>
+                    <div className="company-role-bottom">
+                      <span>
+                        {job.posting
+                          ? "Employer snapshot"
+                          : "Illustrative role"}
+                      </span>
+                      <Button
+                        size="small"
+                        className="company-role-priority"
+                        aria-label={`${top ? "Remove Top pick from" : "Make Top pick:"} ${job.title}`}
+                        aria-pressed={top}
+                        onClick={() => onPrioritise(job)}
+                      >
+                        <Star size={14} fill={top ? "currentColor" : "none"} />
+                        {top ? "Top pick" : "Make Top pick"}
+                      </Button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            <div className="company-panel-footnote">
+              <Info size={14} />
+              <span>
+                Prototype roles and dated posting snapshots. Check the employer
+                posting before applying.
+              </span>
+            </div>
+          </div>
+        ) : (
+          <div
+            id={`company-about-${company.id}`}
+            role="tabpanel"
+            aria-labelledby={`about-tab-${company.id}`}
+            className="company-about"
+          >
+            <span className="detail-eyebrow">
+              {company.industry} · {company.stage}
+            </span>
+            <h3>A closer look at {company.name}.</h3>
+            <p>{company.description}</p>
+            <div className="detail-tags">
+              <span>
+                <MapPin size={14} />
+                {company.area}
+              </span>
+              <span>
+                <Users size={14} />
+                {company.size} people
+              </span>
+            </div>
+            <a
+              className="company-website"
+              href={company.website}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Globe size={16} />
+              Explore company website
+            </a>
+            <div className="company-panel-footnote">
+              <Info size={14} />
+              <span>
+                Approximate location. Office address and company metadata are
+                illustrative.
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+      <footer className="company-panel-footer">
+        <span>
+          <Star size={14} /> Good finds deserve a next step.
+        </span>
+        <span>London first</span>
+      </footer>
+    </aside>
+  );
+}

@@ -10,3 +10,8 @@
 
 - Marketing motion must be useful and controllable: company drift and rotating role popouts require a visible pause control, reduced-motion support and offscreen pausing. Keep geographically positioned product pins accurate rather than decoratively drifting.
 - London launches first. A Top pick creates one application record; changing priority or removing a save does not delete application work. Employer visits never imply submission.
+
+- The map and tracker share warm workspace palette tokens in `workspacePalettes.ts` through `useWorkspaceAppearance`. Coral is the default; Papaya and Mulberry are authorised colour experiments. Keep brand identity colours intact and retain the no-blue rule.
+- Company selection opens roles first in `CompanyPanel`, with the full company's catalogue roles and a separate About tab. Whole-card JD targets must keep Save and Top pick independently operable. A priority change must preserve application records and keyboard focus when filtered results disappear.
+- Interface pop sounds are quiet, finite and gesture-triggered only. Retain the visible persistent mute control. Spatial effects respect reduced motion, and navigation/reading materials respect reduced transparency.
+- Product fixed typography was increased by 1px and the Material UI base scale is 15. Preserve readable text and the visible first priority action in the phone shortlist.

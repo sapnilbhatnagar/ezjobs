@@ -11,7 +11,7 @@
   height: 38px;
 }
 .site-brand > span {
-  font-size: 30px;
+  font-size: 31px;
   letter-spacing: -1.8px;
   font-weight: 750;
 }
@@ -35,7 +35,7 @@
 .landing-header > nav {
   display: flex;
   gap: 30px;
-  font-size: 13px;
+  font-size: 14px;
   color: #625d6d;
 }
 .landing-header > div {
@@ -44,12 +44,12 @@
   gap: 23px;
 }
 .landing-login {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .landing-header .MuiButton-root {
   padding: 10px 19px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .landing-header a:hover,
 .landing-footer a:hover {
@@ -70,7 +70,7 @@
   padding: 8px 13px;
   border-radius: 30px;
   color: #9e3651;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .launch-pill > span {
@@ -91,7 +91,7 @@
   color: #c23855;
 }
 .landing-hero > p {
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.75;
   color: #6a6070;
   margin: 0 auto;
@@ -105,12 +105,12 @@
 }
 .landing-hero-actions .MuiButton-root {
   padding: 12px 24px;
-  font-size: 13px;
+  font-size: 14px;
   border-radius: 18px;
 }
 .landing-hero > small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: #786c7b;
 }
 .hero-map-frame {
@@ -138,14 +138,14 @@
   height: 23px;
 }
 .preview-window-bar .site-brand > span {
-  font-size: 19px;
+  font-size: 20px;
   letter-spacing: -1px;
 }
 .preview-window-bar > span {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
+  font-size: 11px;
   color: #6a6274;
 }
 .preview-window-bar > div {
@@ -197,7 +197,7 @@
   padding: 14px 17px;
   border-radius: 18px;
   color: #726366;
-  font-size: 11px;
+  font-size: 12px;
 }
 .preview-city {
   display: flex;
@@ -207,7 +207,7 @@
   padding-left: 15px;
   border-left: 1px solid #c9c4ce;
   color: #98364e;
-  font-size: 11px;
+  font-size: 12px;
 }
 .preview-categories {
   display: flex;
@@ -222,7 +222,7 @@
   border-radius: 12px;
   background: #fffcf9de;
   box-shadow: 0 3px 9px #57465c0a;
-  font-size: 10px;
+  font-size: 11px;
   color: #62556a;
 }
 .preview-categories > button[aria-pressed="true"] {
@@ -252,7 +252,7 @@
   border: 1px solid #fff;
   border-radius: 7px;
   color: #635658;
-  font-size: 9px;
+  font-size: 10px;
 }
 .preview-pin:hover {
   filter: drop-shadow(0 4px 8px #ba355137);
@@ -271,7 +271,7 @@
 }
 .mini-eyebrow {
   display: block;
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 1.1px;
   font-weight: 650;
   color: #765c70;
@@ -284,17 +284,17 @@
 }
 .preview-role strong {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   color: #41383a;
 }
 .preview-role small {
   display: block;
-  font-size: 9px;
+  font-size: 10px;
   color: #6a5d72;
   margin-top: 3px;
 }
 .preview-role > p {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: #9f304e;
   display: flex;
@@ -302,7 +302,7 @@
   gap: 12px;
 }
 .preview-role > p > span {
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 450;
   color: #6f627a;
 }
@@ -316,7 +316,7 @@
   color: #fff;
   border-radius: 11px;
   padding: 9px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
 }
 .preview-map-note,
@@ -326,7 +326,7 @@
   background: #fff9f9c9;
   padding: 4px 7px;
   border-radius: 6px;
-  font-size: 8px;
+  font-size: 9px;
   color: #65556d;
 }
 .preview-map-note {
@@ -339,7 +339,7 @@
   display: flex;
   justify-content: center;
   gap: 45px;
-  font-size: 11px;
+  font-size: 12px;
   color: #726778;
   max-width: 1100px;
   margin: 26px auto 0;
@@ -365,7 +365,7 @@
 .section-kicker {
   display: block;
   color: #a4465e;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 1.6px;
   font-weight: 650;
 }
@@ -377,7 +377,7 @@
   font-weight: 650;
 }
 .landing-section p {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.8;
   color: #726577;
   max-width: 500px;
@@ -405,7 +405,7 @@
   top: 27px;
   right: 25px;
   color: #c7aebc;
-  font-size: 12px;
+  font-size: 13px;
 }
 .journey-icon {
   width: 49px;
@@ -419,18 +419,18 @@
   margin-bottom: 25px;
 }
 .journey-cards h3 {
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 650;
   letter-spacing: -0.6px;
   margin: 0 0 12px;
 }
 .journey-cards p {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.8;
   margin: 0 0 23px;
 }
 .journey-tag {
-  font-size: 10px;
+  font-size: 11px;
   color: #a03a54;
 }
 .neighbourhood-section,
@@ -456,7 +456,7 @@
   border: 1px solid #efdbe4;
   border-radius: 20px;
   color: #936076;
-  font-size: 10px;
+  font-size: 11px;
 }
 .neighbourhood-visual {
   position: relative;
@@ -473,10 +473,10 @@
   right: 16px;
   top: 15px;
   padding: 11px;
-  font-size: 9px;
+  font-size: 10px;
 }
 .is-compact .preview-city {
-  font-size: 9px;
+  font-size: 10px;
 }
 .is-compact .preview-categories {
   display: none;
@@ -488,10 +488,10 @@
   left: 17px;
 }
 .is-compact .preview-role strong {
-  font-size: 11px;
+  font-size: 12px;
 }
 .is-compact .preview-role .mini-eyebrow {
-  font-size: 6px;
+  font-size: 7px;
 }
 .is-compact .preview-pin > .brand-mark {
   width: 37px;
@@ -501,7 +501,7 @@
   border-radius: 13px;
 }
 .is-compact .preview-attribution {
-  font-size: 6px;
+  font-size: 7px;
   max-width: 165px;
 }
 .neighbourhood-label {
@@ -521,11 +521,11 @@
   display: block;
 }
 .neighbourhood-label strong {
-  font-size: 10px;
+  font-size: 11px;
   color: #4d3d57;
 }
 .neighbourhood-label small {
-  font-size: 8px;
+  font-size: 9px;
   margin-top: 3px;
   color: #7d6a82;
 }
@@ -558,10 +558,10 @@
   align-items: center;
   gap: 9px;
   color: #a53b57;
-  font-size: 13px;
+  font-size: 14px;
 }
 .tracker-preview-title > span {
-  font-size: 9px;
+  font-size: 10px;
   color: #806779;
 }
 .mini-board {
@@ -574,7 +574,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 11px;
+  font-size: 12px;
   color: #7e6677;
   font-weight: 600;
   margin: 0 0 12px;
@@ -596,7 +596,7 @@
   box-shadow: 0 4px 12px #50364f06;
 }
 .mini-board article > small {
-  font-size: 9px;
+  font-size: 10px;
   color: #776179;
   margin-left: 7px;
 }
@@ -605,13 +605,13 @@
   vertical-align: middle;
 }
 .mini-board h4 {
-  font-size: 12px;
+  font-size: 13px;
   color: #3f354a;
   line-height: 1.5;
   margin: 15px 0 9px;
 }
 .mini-board p {
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.7;
   margin-bottom: 18px;
 }
@@ -623,7 +623,7 @@
   padding: 5px 8px;
   border-radius: 7px;
   color: #a23a54;
-  font-size: 8px;
+  font-size: 9px;
 }
 .tracker-preview-footer {
   display: flex;
@@ -632,7 +632,7 @@
   padding: 14px 24px;
   background: #fff9fb;
   border-top: 1px solid #f1e4ea;
-  font-size: 10px;
+  font-size: 11px;
   color: #806777;
 }
 .tracker-preview-footer > span {
@@ -649,7 +649,7 @@
   justify-content: center;
   gap: 40px;
   margin-top: 26px;
-  font-size: 11px;
+  font-size: 12px;
   color: #7b5c70;
 }
 .tracker-feature-row > span {
@@ -699,11 +699,11 @@
   height: 21px;
 }
 .phone-preview .site-brand > span {
-  font-size: 18px;
+  font-size: 19px;
   letter-spacing: -1px;
 }
 .phone-search {
-  font-size: 8px;
+  font-size: 9px;
   display: flex;
   gap: 7px;
   align-items: center;
@@ -722,7 +722,7 @@
   padding: 10px 0;
 }
 .phone-filter-pills > span {
-  font-size: 7px;
+  font-size: 8px;
   background: #fff0f4;
   border: 1px solid #edd3df;
   color: #9a526b;
@@ -780,16 +780,16 @@
   box-shadow: 0 3px 12px #5d365209;
 }
 .phone-preview > article > span {
-  font-size: 6px;
+  font-size: 7px;
   letter-spacing: 1px;
   color: #765c70;
 }
 .phone-preview h4 {
-  font-size: 11px;
+  font-size: 12px;
   margin: 10px 0 4px;
 }
 .phone-preview article > small {
-  font-size: 8px;
+  font-size: 9px;
   color: #80637a;
 }
 .phone-preview article > div {
@@ -802,7 +802,7 @@
   background: #c23855;
   padding: 7px;
   color: #fff;
-  font-size: 8px;
+  font-size: 9px;
 }
 .phone-bottom {
   display: flex;
@@ -828,11 +828,11 @@
   display: block;
 }
 .companion-float strong {
-  font-size: 10px;
+  font-size: 11px;
   color: #4c3d56;
 }
 .companion-float small {
-  font-size: 8px;
+  font-size: 9px;
   color: #866b81;
   margin-top: 4px;
 }
@@ -840,7 +840,7 @@
   display: flex;
   flex-direction: column;
   gap: 13px;
-  font-size: 11px;
+  font-size: 12px;
   color: #816779;
   margin: 28px 0;
 }
@@ -861,7 +861,7 @@
   position: relative;
 }
 .london-coordinate {
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 1px;
   color: #9e738b;
 }
@@ -880,16 +880,16 @@
   margin: 30px auto 22px;
 }
 .london-card h3 {
-  font-size: 34px;
+  font-size: 35px;
   letter-spacing: -1px;
   margin: 0;
 }
 .london-card > p {
-  font-size: 12px;
+  font-size: 13px;
   margin: 6px auto 20px;
 }
 .expansion-note {
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.8;
   color: #8e6b81;
   margin: 25px auto 0;
@@ -911,7 +911,7 @@
   justify-content: space-between;
   gap: 20px;
   align-items: center;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 550;
   cursor: pointer;
   list-style: none;
@@ -920,7 +920,7 @@
   display: none;
 }
 .faq-section summary > span {
-  font-size: 20px;
+  font-size: 21px;
   color: #ae5c78;
   font-weight: 400;
 }
@@ -928,7 +928,7 @@
   transform: rotate(45deg);
 }
 .faq-section details > p {
-  font-size: 12px;
+  font-size: 13px;
   max-width: 100%;
   margin: 14px 30px 0 0;
 }
@@ -938,12 +938,12 @@
   background: linear-gradient(180deg, #fffcfa, #fff0f4);
 }
 .landing-final-cta h2 {
-  font-size: 62px;
+  font-size: 63px;
   letter-spacing: -3px;
   margin: 15px 0;
 }
 .landing-final-cta > p {
-  font-size: 14px;
+  font-size: 15px;
   color: #7b6276;
   margin: 0 0 27px;
 }
@@ -960,14 +960,14 @@
   color: #765c70;
 }
 .landing-footer p {
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.9;
 }
 .landing-footer nav {
   display: flex;
   gap: 24px;
   align-items: flex-start;
-  font-size: 11px;
+  font-size: 12px;
   padding-top: 13px;
 }
 .landing-footer > p {
@@ -1020,7 +1020,7 @@
   padding: 9px 12px;
   border-radius: 12px;
   color: #6d586f;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 550;
   white-space: nowrap;
 }
@@ -1030,7 +1030,7 @@
   box-shadow: 0 3px 8px #b3385021;
 }
 .workspace-nav > a > span {
-  font-size: 9px;
+  font-size: 10px;
   padding: 1px 4px;
   border-radius: 5px;
   background: #ffffff33;
@@ -1051,11 +1051,11 @@
   color: #a83756;
   background: #ffedf3;
   border: 1px solid #edc6d4;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .shortlist-tracker-link > span {
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 450;
 }
 .product-page-header {
@@ -1073,11 +1073,11 @@
   gap: 22px;
 }
 .prototype-label {
-  font-size: 10px;
+  font-size: 11px;
   color: #806a7e;
 }
 .profile-link {
-  font-size: 11px;
+  font-size: 12px;
   border: 1px solid #e2cfdd;
   background: #fff9fc;
   padding: 11px 15px;
@@ -1099,7 +1099,7 @@
   margin: auto;
 }
 .login-page > header > a:last-child {
-  font-size: 12px;
+  font-size: 13px;
   color: #84677c;
 }
 .login-layout {
@@ -1118,13 +1118,13 @@
   width: 100%;
 }
 .login-form-side h1 {
-  font-size: 40px;
+  font-size: 41px;
   line-height: 1.1;
   letter-spacing: -1.9px;
   margin: 22px 0 15px;
 }
 .login-form-side > p:not(.login-preview-note) {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.75;
   color: #80687c;
   margin-bottom: 25px;
@@ -1141,7 +1141,7 @@
   flex: 1;
   padding: 10px;
   border-radius: 11px;
-  font-size: 11px;
+  font-size: 12px;
   color: #8c627c;
 }
 .login-mode > button[aria-pressed="true"] {
@@ -1158,10 +1158,10 @@
   color: #69546b;
   background: #fff;
   padding: 11px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .google-letter {
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 650;
   color: #7f6e71;
 }
@@ -1169,7 +1169,7 @@
   display: flex;
   align-items: center;
   gap: 13px;
-  font-size: 10px;
+  font-size: 11px;
   color: #765c70;
   margin: 23px 0;
 }
@@ -1181,7 +1181,7 @@
 .login-form-side form > label {
   display: flex;
   flex-direction: column;
-  font-size: 11px;
+  font-size: 12px;
   gap: 8px;
   font-weight: 550;
   color: #6a5269;
@@ -1202,7 +1202,7 @@
   border: 0;
   outline: none;
   background: none;
-  font-size: 13px;
+  font-size: 14px;
   color: #493d52;
 }
 .login-form-side form > .MuiButton-root {
@@ -1214,7 +1214,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.7;
   color: #765c70;
   margin: 20px 0;
@@ -1225,7 +1225,7 @@
 .guest-login-link {
   display: block;
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
   color: #ab3657;
   font-weight: 600;
   padding: 13px 0;
@@ -1234,7 +1234,7 @@
 }
 .login-local-note {
   display: block;
-  font-size: 9px;
+  font-size: 10px;
   color: #765c70;
   text-align: center;
   line-height: 1.7;
@@ -1249,14 +1249,14 @@
   flex-direction: column;
 }
 .login-visual-side h2 {
-  font-size: 48px;
+  font-size: 49px;
   line-height: 1.08;
   letter-spacing: -2.1px;
   margin: 15px 0 17px;
   color: #a43c5b;
 }
 .login-visual-side p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.8;
   color: #8e617e;
   margin: 0 0 25px;
@@ -1272,7 +1272,7 @@
   display: flex;
   justify-content: space-between;
   gap: 15px;
-  font-size: 9px;
+  font-size: 10px;
   color: #8f6a83;
   margin-top: 20px;
 }
@@ -1296,7 +1296,7 @@
   margin: 18px 0 35px;
 }
 .tracker-intro h1 {
-  font-size: 43px;
+  font-size: 44px;
   font-weight: 650;
   line-height: 1.12;
   letter-spacing: -1.9px;
@@ -1306,7 +1306,7 @@
   color: #b83b59;
 }
 .tracker-intro p {
-  font-size: 13px;
+  font-size: 14px;
   color: #866c80;
   margin: 0;
 }
@@ -1326,12 +1326,12 @@
   border-radius: 17px;
   text-align: left;
   color: #7b647a;
-  font-size: 10px;
+  font-size: 11px;
 }
 .tracker-stage-overview > button > strong {
   margin-left: auto;
   color: #49354e;
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 600;
 }
 .tracker-stage-overview > button[aria-pressed="true"] {
@@ -1389,7 +1389,7 @@
   gap: 6px;
   padding: 8px 12px;
   border-radius: 9px;
-  font-size: 10px;
+  font-size: 11px;
   color: #805e78;
 }
 .tracker-view-buttons > button[aria-pressed="true"] {
@@ -1416,14 +1416,14 @@
   background: none;
   width: 100%;
   min-width: 0;
-  font-size: 11px;
+  font-size: 12px;
   color: #63465e;
 }
 .attention-filter {
   padding: 10px 12px;
   border: 1px solid #e7d3df;
   border-radius: 12px;
-  font-size: 10px;
+  font-size: 11px;
   color: #8f647d;
   white-space: nowrap;
   background: #fff9fc;
@@ -1437,7 +1437,7 @@
   border-color: #d28ba3;
 }
 .tracker-toolbar > .MuiInputBase-root {
-  font-size: 11px;
+  font-size: 12px;
   min-width: 135px;
   background: #fffafb;
   border-radius: 12px;
@@ -1447,7 +1447,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
+  font-size: 11px;
   color: #96657f;
   padding: 10px;
 }
@@ -1466,7 +1466,7 @@
 .tracker-table th {
   padding: 14px 18px;
   text-align: left;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.6px;
   font-weight: 600;
   text-transform: uppercase;
@@ -1477,7 +1477,7 @@
 .tracker-table td {
   padding: 17px 18px;
   border-bottom: 1px solid #efe1e8;
-  font-size: 10px;
+  font-size: 11px;
   color: #83617a;
   vertical-align: middle;
 }
@@ -1497,13 +1497,13 @@
   gap: 5px;
 }
 .tracked-role strong {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
   font-weight: 600;
   color: #4b3650;
 }
 .tracked-role small {
-  font-size: 9px;
+  font-size: 10px;
   color: #95718a;
 }
 .tracked-role:hover strong {
@@ -1518,21 +1518,21 @@
   border: 1px solid #efd2df;
   border-radius: 8px;
   color: #b23a59;
-  font-size: 9px;
+  font-size: 10px;
   white-space: nowrap;
 }
 .tracker-table .stage-select {
   min-width: 125px;
   background: #fffafc;
   border-radius: 11px;
-  font-size: 10px;
+  font-size: 11px;
 }
 .stage-select fieldset {
   border-color: #e6d1de;
 }
 .next-step-cell {
   color: #8f627f;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
   text-align: left;
   max-width: 210px;
@@ -1541,7 +1541,7 @@
   text-decoration: underline;
 }
 .open-workspace-button {
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
   color: #ae3655;
 }
@@ -1554,11 +1554,11 @@
   gap: 20px;
   padding: 15px 20px;
   color: #765c70;
-  font-size: 9px;
+  font-size: 10px;
   background: #fffafc;
 }
 .tracker-prototype-note {
-  font-size: 10px;
+  font-size: 11px;
   color: #9b7d91;
   margin: 20px 0;
 }
@@ -1580,14 +1580,14 @@
   margin: 0 auto 24px;
 }
 .tracker-empty h2 {
-  font-size: 27px;
+  font-size: 28px;
   line-height: 1.25;
   letter-spacing: -1px;
   margin: 0 0 15px;
   color: #66415a;
 }
 .tracker-empty p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.8;
   color: #947287;
   margin: 0 0 25px;
@@ -1595,7 +1595,7 @@
 .example-tracker-button {
   display: block;
   margin: 17px auto 0;
-  font-size: 11px;
+  font-size: 12px;
   text-decoration: underline;
   text-underline-offset: 4px;
   color: #a14362;
@@ -1624,16 +1624,16 @@
   color: #765c70;
 }
 .tracker-board-column > header h2 {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   margin: 0;
 }
 .tracker-board-column > header span {
   margin-left: auto;
-  font-size: 10px;
+  font-size: 11px;
 }
 .tracker-board-column > p {
-  font-size: 9px;
+  font-size: 10px;
   color: #765c70;
   line-height: 1.6;
   min-height: 29px;
@@ -1650,24 +1650,24 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 10px;
+  font-size: 11px;
   color: #765c70;
 }
 .tracker-board-card h3 {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   color: #68465c;
   margin: 14px 0 10px;
   text-align: left;
 }
 .tracker-board-card > p {
-  font-size: 10px;
+  font-size: 11px;
   color: #765c70;
   line-height: 1.7;
 }
 .tracker-board-card .MuiInputBase-root {
   width: 100%;
-  font-size: 10px;
+  font-size: 11px;
   border-radius: 10px;
   background: #fff5fa;
   margin-top: 6px;
@@ -1689,13 +1689,13 @@
   grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.9fr);
 }
 .jd-reading > h3 {
-  font-size: 14px;
+  font-size: 15px;
   margin: 27px 0 12px;
   color: #56405d;
 }
 .jd-reading > p,
 .jd-bullets {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.85;
   color: #775e76;
 }
@@ -1718,17 +1718,17 @@
   color: #ac4b6b;
 }
 .jd-source strong {
-  font-size: 11px;
+  font-size: 12px;
   color: #7a4866;
 }
 .jd-source p {
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.8;
   color: #765c70;
   margin: 8px 0;
 }
 .jd-source a {
-  font-size: 11px;
+  font-size: 12px;
   text-decoration: underline;
   text-underline-offset: 3px;
   color: #ac3759;
@@ -1739,7 +1739,7 @@
   border-radius: 12px;
   padding: 12px;
   color: #9c3052 !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
 }
 .jd-actions {
   padding: 16px 24px 22px !important;
@@ -1749,7 +1749,7 @@
 }
 .jd-actions > .MuiButton-root {
   margin-left: 0 !important;
-  font-size: 11px;
+  font-size: 12px;
 }
 .application-plan {
   background: #fff3f7;
@@ -1761,13 +1761,13 @@
   top: 0;
 }
 .application-plan h3 {
-  font-size: 22px;
+  font-size: 23px;
   color: #92516d;
   letter-spacing: -0.7px;
   margin: 11px 0;
 }
 .application-plan > p {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
   color: #765c70;
   margin: 0 0 22px;
@@ -1777,18 +1777,18 @@
   flex-direction: column;
   gap: 7px;
   margin: 18px 0 7px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #765c70;
 }
 .application-plan .MuiInputBase-root {
   background: #fffafc;
-  font-size: 12px;
+  font-size: 13px;
   border-radius: 12px;
 }
 .application-plan > .MuiButton-root {
   width: 100%;
-  font-size: 11px;
+  font-size: 12px;
   margin: 9px 0;
 }
 .application-plan input:not(.MuiSelect-nativeInput),
@@ -1802,7 +1802,7 @@
   resize: vertical;
 }
 .application-plan > small {
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.7;
   color: #765c70;
   display: block;
@@ -1815,12 +1815,12 @@
 }
 .plan-save-state {
   display: block;
-  font-size: 9px;
+  font-size: 10px;
   color: #765c70;
   margin-top: 10px;
 }
 .application-plan h4 {
-  font-size: 11px;
+  font-size: 12px;
   color: #95617e;
   margin: 24px 0 12px;
 }
@@ -1835,7 +1835,7 @@
   gap: 15px;
   padding: 10px 0;
   border-top: 1px solid #edd5e2;
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.5;
   color: #765c70;
 }
@@ -1865,7 +1865,7 @@
   }
   .landing-header > nav {
     gap: 18px;
-    font-size: 12px;
+    font-size: 13px;
   }
   .landing-section {
     margin-top: 85px;
@@ -1887,7 +1887,7 @@
   }
   .tracker-stage-overview > button {
     padding: 13px 8px;
-    font-size: 9px;
+    font-size: 10px;
   }
   .map-workspace-nav {
     left: 22px;
@@ -1895,7 +1895,7 @@
   }
   .workspace-nav > a {
     padding: 8px 9px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .login-layout {
     gap: 24px;
@@ -1904,7 +1904,7 @@
     padding: 37px 25px 20px;
   }
   .login-visual-side h2 {
-    font-size: 41px;
+    font-size: 42px;
   }
 }
 @media (max-width: 900px) {
@@ -1932,7 +1932,7 @@
     padding: 25px 20px;
   }
   .journey-cards h3 {
-    font-size: 19px;
+    font-size: 20px;
   }
   .landing-tracker-section {
     margin-left: 20px;
@@ -1950,7 +1950,7 @@
     grid-template-columns: repeat(4, 1fr);
   }
   .tracker-intro h1 {
-    font-size: 35px;
+    font-size: 36px;
   }
   .product-header-end {
     gap: 13px;
@@ -1970,10 +1970,10 @@
     padding: 20px 5px;
   }
   .login-form-side h1 {
-    font-size: 34px;
+    font-size: 35px;
   }
   .login-visual-side h2 {
-    font-size: 34px;
+    font-size: 35px;
   }
   .login-visual-side .marketing-map {
     min-height: 360px;
@@ -1983,7 +1983,7 @@
     width: 200px;
   }
   .login-visual-footer {
-    font-size: 7px;
+    font-size: 8px;
   }
   .map-workspace-nav {
     display: none;
@@ -2007,7 +2007,7 @@
     gap: 15px;
   }
   .landing-header .site-brand > span {
-    font-size: 27px;
+    font-size: 28px;
   }
   .landing-header .site-brand > img {
     width: 34px;
@@ -2020,13 +2020,13 @@
     padding: 27px 16px 0;
   }
   .landing-hero h1 {
-    font-size: 44px;
+    font-size: 45px;
     letter-spacing: -2.4px;
     line-height: 1.09;
     margin: 24px 0 18px;
   }
   .landing-hero > p {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.8;
     padding: 0 8px;
   }
@@ -2040,11 +2040,11 @@
   }
   .landing-hero-actions .MuiButton-root {
     padding: 11px 16px;
-    font-size: 11px;
+    font-size: 12px;
     border-radius: 14px;
   }
   .landing-hero > small {
-    font-size: 9px;
+    font-size: 10px;
   }
   .hero-map-frame {
     margin-top: 31px;
@@ -2055,10 +2055,10 @@
     height: 42px;
   }
   .preview-window-bar > span {
-    font-size: 8px;
+    font-size: 9px;
   }
   .preview-window-bar .site-brand > span {
-    font-size: 16px;
+    font-size: 17px;
   }
   .preview-window-bar .site-brand > img {
     width: 20px;
@@ -2071,7 +2071,7 @@
     left: 12px;
     right: 12px;
     top: 13px;
-    font-size: 8px;
+    font-size: 9px;
     padding: 11px;
     gap: 6px;
   }
@@ -2082,7 +2082,7 @@
     text-overflow: ellipsis;
   }
   .preview-city {
-    font-size: 9px;
+    font-size: 10px;
     padding-left: 7px;
     gap: 3px;
   }
@@ -2094,7 +2094,7 @@
     overflow: auto;
   }
   .preview-categories > button {
-    font-size: 8px;
+    font-size: 9px;
     padding: 7px 9px;
     white-space: nowrap;
   }
@@ -2106,7 +2106,7 @@
     border-radius: 12px;
   }
   .preview-pin > span:last-child {
-    font-size: 7px;
+    font-size: 8px;
     padding: 3px 5px;
   }
   .preview-role {
@@ -2117,13 +2117,13 @@
     border-radius: 16px;
   }
   .preview-role .mini-eyebrow {
-    font-size: 6px;
+    font-size: 7px;
   }
   .preview-role strong {
-    font-size: 10px;
+    font-size: 11px;
   }
   .preview-role small {
-    font-size: 7px;
+    font-size: 8px;
   }
   .preview-role > div {
     margin-top: 9px;
@@ -2136,19 +2136,19 @@
     border-radius: 8px;
   }
   .preview-role > p {
-    font-size: 10px;
+    font-size: 11px;
     margin: 10px 0;
   }
   .preview-role > p > span {
-    font-size: 7px;
+    font-size: 8px;
   }
   .preview-prioritise {
-    font-size: 8px;
+    font-size: 9px;
     padding: 8px;
   }
   .preview-map-note,
   .preview-attribution {
-    font-size: 6px;
+    font-size: 7px;
     max-width: 160px;
   }
   .preview-attribution {
@@ -2160,7 +2160,7 @@
     justify-content: space-around;
     align-items: flex-start;
     margin-top: 18px;
-    font-size: 8px;
+    font-size: 9px;
     line-height: 1.6;
   }
   .landing-proof > span {
@@ -2178,16 +2178,16 @@
     padding: 0 22px;
   }
   .section-kicker {
-    font-size: 8px;
+    font-size: 9px;
     line-height: 1.8;
     letter-spacing: 1.1px;
   }
   .landing-section h2 {
-    font-size: 34px;
+    font-size: 35px;
     letter-spacing: -1.4px;
   }
   .landing-section p {
-    font-size: 12px;
+    font-size: 13px;
   }
   .journey-cards {
     grid-template-columns: 1fr;
@@ -2203,7 +2203,7 @@
     margin-bottom: 18px;
   }
   .journey-cards h3 {
-    font-size: 22px;
+    font-size: 23px;
   }
   .journey-cards p {
     margin-bottom: 17px;
@@ -2224,10 +2224,10 @@
     padding: 10px;
   }
   .neighbourhood-label strong {
-    font-size: 9px;
+    font-size: 10px;
   }
   .neighbourhood-label small {
-    font-size: 7px;
+    font-size: 8px;
   }
   .landing-tracker-section {
     margin: 65px 12px;
@@ -2242,11 +2242,11 @@
     gap: 10px;
   }
   .tracker-preview-title > div {
-    font-size: 11px;
+    font-size: 12px;
     gap: 6px;
   }
   .tracker-preview-title > span {
-    font-size: 7px;
+    font-size: 8px;
     max-width: 70px;
     text-align: right;
   }
@@ -2256,7 +2256,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .mini-board > div > h3 {
-    font-size: 8px;
+    font-size: 9px;
     gap: 4px;
   }
   .mini-board article {
@@ -2269,25 +2269,25 @@
     flex-basis: 23px;
   }
   .mini-board article > small {
-    font-size: 7px;
+    font-size: 8px;
     display: block;
     margin: 7px 0;
   }
   .mini-board h4 {
-    font-size: 9px;
+    font-size: 10px;
     margin: 11px 0 8px;
   }
   .mini-board p {
-    font-size: 8px;
+    font-size: 9px;
     line-height: 1.6;
   }
   .mini-board article > span {
-    font-size: 7px;
+    font-size: 8px;
     padding: 4px;
     gap: 3px;
   }
   .tracker-preview-footer {
-    font-size: 8px;
+    font-size: 9px;
     line-height: 1.6;
     padding: 12px;
     gap: 15px;
@@ -2301,7 +2301,7 @@
   }
   .tracker-feature-row {
     gap: 14px;
-    font-size: 8px;
+    font-size: 9px;
     align-items: flex-start;
   }
   .tracker-feature-row > span {
@@ -2335,18 +2335,18 @@
     padding: 18px 0;
   }
   .faq-section summary {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.6;
   }
   .landing-final-cta {
     padding: 52px 22px 60px;
   }
   .landing-final-cta h2 {
-    font-size: 45px;
+    font-size: 46px;
     letter-spacing: -2px;
   }
   .landing-final-cta > p {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.8;
   }
   .landing-footer {
@@ -2357,7 +2357,7 @@
     display: flex;
     flex-direction: column;
     gap: 15px;
-    font-size: 10px;
+    font-size: 11px;
     padding-top: 9px;
   }
   .landing-footer > p {
@@ -2368,7 +2368,7 @@
     padding: 20px;
   }
   .login-page > header > a:last-child {
-    font-size: 11px;
+    font-size: 12px;
   }
   .login-layout {
     grid-template-columns: 1fr;
@@ -2380,7 +2380,7 @@
     max-width: 380px;
   }
   .login-form-side h1 {
-    font-size: 35px;
+    font-size: 36px;
   }
   .login-visual-side {
     display: none;
@@ -2395,7 +2395,7 @@
     height: 31px;
   }
   .product-page-header .site-brand > span {
-    font-size: 25px;
+    font-size: 26px;
   }
   .product-page-header .workspace-nav {
     order: 3;
@@ -2404,13 +2404,13 @@
   }
   .product-page-header .workspace-nav > a {
     flex: 1;
-    font-size: 11px;
+    font-size: 12px;
   }
   .product-header-end {
     margin-left: auto;
   }
   .profile-link {
-    font-size: 10px;
+    font-size: 11px;
     padding: 9px 12px;
   }
   .tracker-main {
@@ -2422,21 +2422,21 @@
     gap: 15px;
   }
   .tracker-intro h1 {
-    font-size: 30px;
+    font-size: 31px;
     letter-spacing: -1.4px;
   }
   .tracker-intro p {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.7;
   }
   .tracker-intro > .MuiButton-root {
-    font-size: 9px;
+    font-size: 10px;
     padding: 8px 11px;
     white-space: nowrap;
     min-width: 0;
   }
   .tracker-intro .section-kicker {
-    font-size: 7px;
+    font-size: 8px;
   }
   .tracker-stage-overview {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2445,12 +2445,12 @@
   }
   .tracker-stage-overview > button {
     padding: 11px 9px;
-    font-size: 8px;
+    font-size: 9px;
     gap: 4px;
     border-radius: 12px;
   }
   .tracker-stage-overview > button > strong {
-    font-size: 17px;
+    font-size: 18px;
   }
   .tracker-toolbar {
     padding: 13px;
@@ -2462,15 +2462,15 @@
     width: 100%;
   }
   .tracker-toolbar > .MuiInputBase-root {
-    font-size: 10px;
+    font-size: 11px;
     min-width: 128px;
   }
   .attention-filter {
-    font-size: 9px;
+    font-size: 10px;
     padding: 10px;
   }
   .tracker-toolbar .export-tracker {
-    font-size: 9px;
+    font-size: 10px;
     padding: 8px;
     margin-left: auto;
   }
@@ -2481,7 +2481,7 @@
     min-width: 850px;
   }
   .tracker-table th {
-    font-size: 8px;
+    font-size: 9px;
     padding: 12px;
   }
   .tracker-table td {
@@ -2489,21 +2489,21 @@
   }
   .tracker-footer {
     flex-direction: column;
-    font-size: 8px;
+    font-size: 9px;
     gap: 8px;
   }
   .tracker-prototype-note {
-    font-size: 9px;
+    font-size: 10px;
     line-height: 1.7;
   }
   .tracker-empty {
     padding: 40px 20px;
   }
   .tracker-empty h2 {
-    font-size: 24px;
+    font-size: 25px;
   }
   .tracker-empty p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .tracker-board {
     padding: 15px;
@@ -2522,26 +2522,26 @@
     padding: 0 19px 20px;
   }
   .job-detail-dialog .preview-title {
-    font-size: 24px;
+    font-size: 25px;
     line-height: 1.25;
   }
   .job-detail-dialog .job-preview-company {
     gap: 9px;
   }
   .job-detail-dialog .sample-job-chip {
-    font-size: 8px;
+    font-size: 9px;
     white-space: nowrap;
   }
   .jd-reading > p,
   .jd-bullets {
-    font-size: 12px;
+    font-size: 13px;
   }
   .jd-actions {
     padding: 12px 16px 18px !important;
     gap: 7px;
   }
   .jd-actions > .MuiButton-root {
-    font-size: 9px;
+    font-size: 10px;
     min-height: 40px;
   }
   .jd-actions > .employer-apply-action {
@@ -2556,7 +2556,7 @@
   .shortlist-tracker-link {
     margin-left: 20px;
     margin-right: 20px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .shortlist-guidance {
     display: none;
@@ -2565,16 +2565,16 @@
     display: none;
   }
   .application-history li {
-    font-size: 10px;
-  }
-  .jd-source p {
     font-size: 11px;
   }
-  .jd-source strong {
+  .jd-source p {
     font-size: 12px;
   }
+  .jd-source strong {
+    font-size: 13px;
+  }
   .jd-source a {
-    font-size: 12px;
+    font-size: 13px;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -2598,7 +2598,7 @@
   }
   .phone-role-note {
     display: block;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.7;
     color: #765c70;
   }

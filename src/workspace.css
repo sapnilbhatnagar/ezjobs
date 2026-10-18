@@ -1,0 +1,915 @@
+/* EzJobs workspace system: navigation glass, quiet reading surfaces, warm accents. */
+.workspace-playful {
+  --accent: var(--workspace-accent, #c23855);
+  --accent-dark: var(--workspace-deep, #9e2943);
+  --workspace-ring: color-mix(
+    in srgb,
+    var(--workspace-accent) 20%,
+    transparent
+  );
+  --workspace-shadow: 0 12px 40px #33252c14, 0 2px 6px #33252c06;
+  color: #302a2e;
+}
+.workspace-playful .glass {
+  background: linear-gradient(135deg, #ffffffdf, #ffffffa8);
+  border: 1px solid #ffffffef;
+  box-shadow:
+    var(--workspace-shadow),
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 #ffffff85;
+  backdrop-filter: blur(30px) saturate(1.65);
+  -webkit-backdrop-filter: blur(30px) saturate(1.65);
+}
+.workspace-playful .material {
+  background: linear-gradient(145deg, #ffffffef, #fffdfbf5);
+  border: 1px solid #ffffffed;
+  box-shadow:
+    0 18px 65px #38212d1a,
+    0 3px 10px #38212d09,
+    inset 0 1px 0 #fff;
+}
+.workspace-playful :is(button, a, input, select, [tabindex]):focus-visible {
+  outline-color: var(--workspace-accent);
+}
+.workspace-playful .search-toolbar {
+  border-radius: 26px;
+  box-shadow:
+    0 8px 32px #38212d12,
+    inset 0 1px 0 #fff;
+}
+.workspace-playful .search-toolbar:focus-within {
+  box-shadow:
+    0 0 0 2px var(--workspace-edge),
+    0 10px 35px #38212d15;
+  background: #ffffffed;
+}
+.workspace-playful .search-field input {
+  font-size: 15px;
+}
+.workspace-playful .location-select {
+  color: #57474f;
+}
+.workspace-playful .location-select > svg:first-child {
+  color: var(--workspace-accent);
+}
+.workspace-playful .header-right {
+  gap: 9px;
+}
+.workspace-playful .palette-toggle,
+.workspace-playful .sound-toggle {
+  width: 42px;
+  height: 42px;
+  color: #67535d;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+.workspace-playful .palette-toggle:hover,
+.workspace-playful .sound-toggle:hover {
+  transform: translateY(-2px);
+  background: #fff;
+}
+.workspace-playful .sound-toggle[aria-pressed="true"] {
+  color: var(--workspace-accent);
+}
+.workspace-playful .avatar {
+  background: #fff;
+  color: var(--workspace-accent);
+}
+.workspace-playful .workspace-nav {
+  border-radius: 20px;
+  padding: 5px;
+  gap: 4px;
+}
+.workspace-playful .workspace-nav > a {
+  min-height: 42px;
+  padding: 10px 15px;
+  font-size: 13px;
+  border-radius: 15px;
+  color: #69555f;
+  transition:
+    background 0.22s,
+    box-shadow 0.22s,
+    transform 0.22s;
+}
+.workspace-playful .workspace-nav > a:hover {
+  background: var(--workspace-soft);
+}
+.workspace-playful .workspace-nav > a[aria-current="page"] {
+  color: #fff;
+  background: var(--workspace-accent);
+  box-shadow:
+    0 5px 15px var(--workspace-ring),
+    inset 0 1px 0 #ffffff4d;
+}
+.workspace-playful .workspace-nav > a:active {
+  transform: scale(0.96);
+}
+.workspace-playful .filter-toolbar {
+  left: 280px;
+  align-items: center;
+}
+.workspace-playful .filter-chip {
+  min-height: 42px;
+  border-radius: 16px;
+  font-size: 12px;
+  transition:
+    background 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.workspace-playful .filter-chip.selected,
+.workspace-playful .active-filter-list button {
+  color: var(--workspace-deep);
+  background: var(--workspace-soft);
+  border-color: var(--workspace-edge);
+}
+.workspace-playful .filter-number,
+.workspace-playful .location-pulse {
+  background: var(--workspace-accent);
+}
+.workspace-playful .results-panel {
+  border-radius: 30px;
+}
+.workspace-playful .nav-rail {
+  padding: 9px;
+  border-bottom: 1px solid #f0e9e9;
+  gap: 5px;
+  background: #ffffff75;
+}
+.workspace-playful .nav-rail > button:not(.MuiIconButton-root) {
+  height: 41px;
+  border-radius: 16px;
+  font-size: 13px;
+}
+.workspace-playful .nav-rail > button.active:not(.MuiIconButton-root) {
+  background: var(--workspace-accent);
+  color: #fff;
+  box-shadow:
+    0 5px 16px var(--workspace-ring),
+    inset 0 1px 0 #ffffff47;
+}
+.workspace-playful .results-intro {
+  padding-top: 23px;
+  padding-bottom: 19px;
+}
+.workspace-playful .results-intro h1 {
+  font-size: 32px;
+  letter-spacing: -1.3px;
+  margin-top: 12px;
+}
+.workspace-playful .results-intro .eyebrow {
+  color: var(--workspace-deep);
+}
+.workspace-playful .results-mode {
+  background: #f6f2f3;
+  border-radius: 12px;
+  padding: 4px;
+}
+.workspace-playful .results-mode button {
+  padding: 8px 11px;
+  border-radius: 9px;
+}
+.workspace-playful .results-mode button[aria-pressed="true"] {
+  color: var(--workspace-deep);
+  background: #fff;
+  box-shadow: 0 2px 5px #54353e0a;
+}
+.workspace-playful .company-card,
+.workspace-playful .job-result {
+  background: #fff;
+  border-color: #ece5e7;
+  border-radius: 20px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.workspace-playful .company-card:hover,
+.workspace-playful .job-result:hover {
+  border-color: var(--workspace-edge);
+  box-shadow: 0 7px 20px #5635420a;
+  transform: translateY(-2px);
+}
+.workspace-playful .company-card.selected {
+  border-color: var(--workspace-edge);
+  background: var(--workspace-soft);
+  box-shadow: 0 0 0 2px #ffffffbb;
+}
+.workspace-playful .company-card-main {
+  padding: 17px 15px 13px;
+}
+.workspace-playful .company-card-title h2 {
+  font-size: 15px;
+}
+.workspace-playful .company-card-main > p {
+  font-size: 12px;
+  line-height: 1.7;
+}
+.workspace-playful .company-card-foot {
+  padding-top: 13px;
+}
+.workspace-playful .roles-pill {
+  color: var(--workspace-deep);
+  background: var(--workspace-soft);
+  padding: 6px 9px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+.workspace-playful .featured-role {
+  min-height: 36px;
+  border-top-color: #f1e8eb;
+}
+.workspace-playful .featured-role > button:not(.MuiIconButton-root) {
+  font-size: 11px;
+}
+.workspace-playful .company-pin.active .pin-name {
+  background: var(--workspace-accent);
+  border-color: var(--workspace-accent);
+}
+.workspace-playful .company-pin.active {
+  border-color: var(--workspace-accent);
+  box-shadow:
+    0 0 0 6px var(--workspace-ring),
+    0 12px 22px #33252c22;
+}
+.workspace-playful .pin-priority,
+.workspace-playful .hint-icon {
+  background: var(--workspace-soft);
+  color: var(--workspace-accent);
+}
+.workspace-playful .map-controls > .MuiIconButton-root,
+.workspace-playful .zoom-buttons {
+  background: #ffffffcb;
+  backdrop-filter: blur(24px);
+  border: 1px solid #ffffffed;
+  box-shadow:
+    var(--workspace-shadow),
+    inset 0 1px 0 #fff;
+}
+.workspace-playful .map-controls button:hover {
+  color: var(--workspace-accent);
+  background: var(--workspace-soft);
+}
+.workspace-playful .map-hint {
+  border-radius: 24px;
+}
+.workspace-playful .priority-control.priority-top,
+.workspace-playful .priority-filters button[aria-pressed="true"] {
+  background: var(--workspace-soft);
+  color: var(--workspace-deep);
+  border-color: var(--workspace-edge);
+}
+.workspace-playful .has-selection .map-controls {
+  right: 474px;
+}
+.workspace-playful .company-role-panel {
+  width: 420px;
+  top: 170px;
+  right: 26px;
+  bottom: 26px;
+  border-radius: 30px;
+  animation: company-panel-arrive 0.48s cubic-bezier(0.16, 1.12, 0.3, 1) both;
+  transform-origin: 100% 30%;
+}
+.company-panel-header {
+  flex-shrink: 0;
+  padding: 13px 23px 0;
+  background:
+    radial-gradient(ellipse at 95% 0, var(--workspace-soft), transparent 75%),
+    #ffffff9c;
+  border-bottom: 1px solid #eee5e8;
+  position: relative;
+}
+.company-panel-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.company-panel-kicker > span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 1.4px;
+  color: var(--workspace-deep);
+}
+.company-panel-kicker i {
+  height: 5px;
+  width: 5px;
+  border-radius: 50%;
+  background: var(--workspace-accent);
+  box-shadow: 0 0 0 4px var(--workspace-ring);
+}
+.company-panel-kicker .MuiIconButton-root {
+  color: #6b5963;
+  background: #ffffffa6;
+  border: 1px solid #fff;
+  width: 34px;
+  height: 34px;
+}
+.company-panel-identity {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.company-panel-identity > .brand-mark {
+  width: 54px;
+  height: 54px;
+  flex-basis: 54px;
+  border-radius: 17px;
+  box-shadow:
+    0 4px 12px #56354209,
+    inset 0 1px 0 #ffffff80;
+}
+.company-panel-identity h2 {
+  font-size: 29px;
+  letter-spacing: -1px;
+  line-height: 1.12;
+  margin: 0 0 7px;
+  font-weight: 650;
+  color: #352b32;
+}
+.company-panel-identity > div > span {
+  font-size: 12px;
+  color: #7b6670;
+}
+.company-panel-summary {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  margin: 22px 0 17px;
+  font-size: 11px;
+  color: #75636c;
+}
+.company-panel-summary > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.company-panel-summary svg {
+  color: var(--workspace-accent);
+}
+.company-panel-tabs {
+  display: flex;
+  gap: 23px;
+}
+.company-panel-tabs button {
+  min-height: 43px;
+  padding: 8px 3px 13px;
+  gap: 8px;
+  color: #7e6873;
+  font-size: 13px;
+  font-weight: 550;
+  border-bottom: 2px solid transparent;
+}
+.company-panel-tabs button[aria-selected="true"] {
+  color: var(--workspace-deep);
+  border-color: var(--workspace-accent);
+}
+.company-panel-tabs button > span {
+  font-size: 10px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--workspace-soft);
+}
+.workspace-playful .company-panel-content {
+  padding: 22px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.company-panel-role-heading {
+  margin-bottom: 18px;
+}
+.company-panel-role-heading h3 {
+  margin: 0 0 7px;
+  font-size: 18px;
+  letter-spacing: -0.5px;
+}
+.company-panel-role-heading p {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 0;
+  color: #7b6671;
+}
+.company-panel-jobs {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.workspace-playful .company-panel-job {
+  display: block;
+  border: 1px solid #e9dfe3;
+  border-radius: 20px;
+  padding: 9px 18px 13px;
+  margin: 0;
+  background: linear-gradient(135deg, #fff, #fffefd);
+  box-shadow: 0 3px 10px #57364005;
+  animation: company-role-arrive 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(0.06s + var(--role-order) * 0.045s);
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
+}
+.workspace-playful .company-panel-job:hover {
+  border-color: var(--workspace-edge);
+  box-shadow: 0 7px 18px #5736400a;
+  transform: translateY(-2px);
+}
+.company-role-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.company-role-topline .job-team {
+  font-size: 10px;
+  color: var(--workspace-deep);
+}
+.company-role-topline .MuiIconButton-root {
+  color: var(--workspace-deep);
+  margin-right: -8px;
+  width: 36px;
+  height: 36px;
+}
+.workspace-playful .company-panel-job .job-title {
+  display: block;
+  text-align: left;
+  line-height: 1.45;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+  color: #382c34;
+  padding: 3px 0 6px;
+}
+.workspace-playful .company-panel-job .job-title:hover {
+  color: var(--workspace-deep);
+}
+.workspace-playful .company-panel-job > p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0 15px;
+  font-size: 12px;
+  color: #7a6470;
+  line-height: 1.5;
+}
+.company-panel-job > p strong {
+  font-weight: 550;
+  color: #5c4551;
+}
+.company-role-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid #f0e6eb;
+  padding-top: 10px;
+}
+.company-role-bottom > span {
+  font-size: 9px;
+  color: #816b76;
+}
+.workspace-playful .company-role-priority {
+  min-height: 31px;
+  font-size: 10px;
+  padding: 5px 9px;
+  border: 1px solid var(--workspace-edge);
+  border-radius: 10px;
+  color: var(--workspace-deep);
+  white-space: nowrap;
+}
+.company-role-priority svg {
+  margin: 0 5px 0 0 !important;
+}
+.workspace-playful .company-role-priority[aria-pressed="true"] {
+  background: var(--workspace-soft);
+  border-color: var(--workspace-edge);
+}
+.company-panel-footnote {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 10px;
+  line-height: 1.7;
+  color: #806c76;
+  margin-top: 21px;
+}
+.company-panel-footnote svg {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.company-about {
+  animation: company-role-arrive 0.3s both;
+}
+.company-about h3 {
+  font-size: 23px;
+  line-height: 1.3;
+  letter-spacing: -0.7px;
+  margin: 14px 0;
+}
+.company-about > p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #73606b;
+}
+.company-about .detail-tags {
+  margin-top: 24px;
+}
+.company-about .detail-tags > span {
+  font-size: 11px;
+  background: #faf6f8;
+  border-color: #eee4e9;
+}
+.company-about .company-website {
+  font-size: 12px;
+  color: var(--workspace-deep);
+  border-color: #eee2e8;
+}
+.company-panel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 22px;
+  border-top: 1px solid #eee5e9;
+  background: #fffdfcea;
+  font-size: 9px;
+  color: #806c75;
+  flex-shrink: 0;
+}
+.company-panel-footer > span:first-child {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--workspace-deep);
+}
+.palette-menu-heading {
+  font-size: 11px;
+  color: #7b626e;
+  padding: 12px 18px 16px;
+}
+.workspace-palette-menu .MuiMenuItem-root {
+  gap: 12px;
+  padding: 13px 18px;
+}
+.palette-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  border: 2px solid #ffffffa6;
+  box-shadow: 0 2px 6px #34242d12;
+  flex-shrink: 0;
+}
+.palette-menu-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.palette-menu-copy strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.palette-menu-copy small {
+  font-size: 11px;
+  color: #806a76;
+}
+.palette-current {
+  margin-left: auto;
+  font-size: 10px;
+  color: #775c6a;
+}
+@keyframes company-panel-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(30px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+@keyframes company-role-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(13px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (min-width: 1600px) {
+  .workspace-playful .filter-toolbar {
+    left: 286px;
+  }
+  .workspace-playful .company-role-panel {
+    right: 32px;
+    top: 183px;
+    width: 440px;
+  }
+  .workspace-playful .has-selection .map-controls {
+    right: 500px;
+  }
+}
+@media (max-width: 1250px) {
+  .workspace-playful .filter-toolbar {
+    left: 264px;
+  }
+  .workspace-playful .workspace-nav > a {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+  .workspace-playful .map-location-badge {
+    display: none;
+  }
+  .workspace-playful .search-field input {
+    font-size: 13px;
+  }
+  .workspace-playful .filter-chip {
+    padding: 0 11px;
+    gap: 7px;
+    font-size: 11px;
+  }
+  .workspace-playful .company-role-panel {
+    width: 380px;
+  }
+  .workspace-playful .has-selection .map-controls {
+    right: 430px;
+  }
+}
+@media (max-width: 1100px) and (min-width: 601px) {
+  .workspace-playful .has-selection .results-panel {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .workspace-playful .header-right {
+    gap: 7px;
+  }
+  .workspace-playful .company-role-panel {
+    width: 360px;
+    top: 158px;
+    right: 22px;
+  }
+  .workspace-playful .has-selection .map-controls {
+    right: 405px;
+  }
+}
+@media (max-width: 760px) and (min-width: 601px) {
+  .workspace-playful .wordmark {
+    min-width: 135px;
+  }
+  .workspace-playful .wordmark > span:not(.brand-caption) {
+    font-size: 25px;
+  }
+  .workspace-playful .search-toolbar {
+    min-width: 230px;
+  }
+  .workspace-playful .header-right .avatar {
+    display: none;
+  }
+  .workspace-playful .palette-toggle,
+  .workspace-playful .sound-toggle {
+    width: 36px;
+    height: 36px;
+  }
+  .workspace-playful .filter-toolbar {
+    left: 250px;
+  }
+  .workspace-playful .filter-chip {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 600px) {
+  .workspace-playful .header-right {
+    gap: 7px;
+  }
+  .workspace-playful .palette-toggle,
+  .workspace-playful .sound-toggle {
+    width: 35px;
+    height: 35px;
+  }
+  .workspace-playful .search-toolbar {
+    border-radius: 23px;
+  }
+  .workspace-playful .search-field input {
+    font-size: 12px;
+  }
+  .workspace-playful .filter-toolbar {
+    left: 16px;
+    align-items: center;
+  }
+  .workspace-playful .filter-chip {
+    min-height: 37px;
+    font-size: 11px;
+    border-radius: 15px;
+  }
+  .workspace-playful .results-panel {
+    border-radius: 27px;
+  }
+  .workspace-playful .nav-rail > button:not(.MuiIconButton-root) {
+    font-size: 12px;
+    height: 38px;
+    min-width: 110px;
+  }
+  .workspace-playful .results-intro h1 {
+    font-size: 30px;
+  }
+  .workspace-playful .company-card-main {
+    padding: 15px 14px 11px;
+  }
+  .workspace-playful .company-card-main > p {
+    font-size: 12px;
+  }
+  .workspace-playful .company-role-panel {
+    left: 12px;
+    right: 12px;
+    top: 191px;
+    bottom: 99px;
+    width: auto;
+    border-radius: 26px;
+    transform-origin: 50% 100%;
+    animation-name: company-role-arrive;
+  }
+  .company-panel-header {
+    padding: 10px 18px 0;
+  }
+  .company-panel-kicker {
+    margin-bottom: 7px;
+  }
+  .company-panel-kicker > span {
+    font-size: 8px;
+    letter-spacing: 1.2px;
+  }
+  .company-panel-identity {
+    gap: 12px;
+  }
+  .company-panel-identity > .brand-mark {
+    width: 45px;
+    height: 45px;
+    flex-basis: 45px;
+    border-radius: 14px;
+  }
+  .company-panel-identity h2 {
+    font-size: 26px;
+    margin-bottom: 5px;
+  }
+  .company-panel-identity > div > span {
+    font-size: 11px;
+  }
+  .company-panel-summary {
+    margin: 15px 0 10px;
+    font-size: 10px;
+    gap: 15px;
+  }
+  .company-panel-tabs button {
+    min-height: 39px;
+    font-size: 12px;
+    padding-bottom: 10px;
+  }
+  .workspace-playful .company-panel-content {
+    padding: 18px;
+  }
+  .company-panel-role-heading {
+    margin-bottom: 14px;
+  }
+  .company-panel-role-heading h3 {
+    font-size: 17px;
+  }
+  .company-panel-role-heading p {
+    font-size: 11px;
+  }
+  .workspace-playful .company-panel-job {
+    padding: 7px 15px 12px;
+    border-radius: 17px;
+  }
+  .workspace-playful .company-panel-job .job-title {
+    font-size: 15px;
+  }
+  .company-role-bottom > span {
+    font-size: 8px;
+  }
+  .workspace-playful .company-role-priority {
+    font-size: 10px;
+  }
+  .company-panel-footer {
+    padding: 13px 18px;
+    font-size: 8px;
+  }
+  .company-panel-footer > span:last-child {
+    display: none;
+  }
+  .company-panel-footnote {
+    font-size: 10px;
+  }
+  .workspace-playful .mobile-nav {
+    border-radius: 24px;
+    padding: 5px;
+  }
+  .workspace-playful .mobile-nav button[aria-pressed="true"] {
+    color: var(--workspace-deep);
+    background: var(--workspace-soft);
+    box-shadow: 0 2px 10px #5936430c;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-playful *,
+  .workspace-playful *::before,
+  .workspace-playful *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .workspace-playful .glass,
+  .workspace-playful .material,
+  .company-panel-header,
+  .company-panel-footer {
+    background: #fff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .workspace-playful .is-shortlist .results-intro {
+    padding: 14px 20px 12px;
+  }
+  .workspace-playful .is-shortlist .results-intro .eyebrow {
+    display: none;
+  }
+  .workspace-playful .is-shortlist .results-intro h1 {
+    font-size: 26px;
+    margin: 3px 0 8px;
+  }
+  .workspace-playful .is-shortlist .results-intro > p {
+    margin: 0;
+  }
+}
+
+.workspace-playful.tracker-page {
+  background:
+    radial-gradient(ellipse at 95% 0, var(--workspace-soft), transparent 45%),
+    #fffbf7;
+}
+.workspace-playful .tracker-intro h1 > span,
+.workspace-playful .tracker-view-buttons button[aria-pressed="true"] {
+  color: var(--workspace-accent);
+}
+.workspace-playful .tracker-stage-overview > button[aria-pressed="true"] {
+  color: var(--workspace-deep);
+  border-color: var(--workspace-edge);
+  background: var(--workspace-soft);
+}
+.workspace-playful .tracker-priority {
+  color: var(--workspace-deep);
+  background: var(--workspace-soft);
+  border-color: var(--workspace-edge);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .workspace-playful .mobile-nav button[aria-pressed="true"] {
+    background: var(--workspace-accent);
+    color: #fff;
+  }
+}
+/* The role card is a generous JD target; secondary actions sit above it. */
+.workspace-playful .company-panel-job {
+  position: relative;
+}
+.workspace-playful .company-panel-job .job-title {
+  position: static;
+}
+.company-panel-job .job-title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 1;
+}
+.company-role-topline .MuiIconButton-root,
+.company-role-bottom .company-role-priority {
+  position: relative;
+  z-index: 2;
+}
+.company-panel-job:has(.job-title:focus-visible) {
+  outline: 3px solid var(--workspace-accent);
+  outline-offset: 3px;
+}
+.workspace-playful .company-panel-job .job-title:focus-visible {
+  outline: 0;
+}
+@media (max-width: 600px) {
+  .workspace-playful .palette-toggle,
+  .workspace-playful .sound-toggle,
+  .workspace-playful .header-right .avatar {
+    width: 44px;
+    height: 44px;
+  }
+}
