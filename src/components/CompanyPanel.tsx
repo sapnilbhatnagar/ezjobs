@@ -104,7 +104,10 @@ export default function CompanyPanel({
             onClick={() => setTab("roles")}
             onKeyDown={(event) => changeTab(event, "roles")}
           >
-            Roles <span>{company.jobs.length}</span>
+            Roles{" "}
+            <span className="company-panel-tab-count">
+              {company.jobs.length}
+            </span>
           </ButtonBase>
           <ButtonBase
             id={`about-tab-${company.id}`}

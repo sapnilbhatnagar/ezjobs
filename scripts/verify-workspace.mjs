@@ -143,6 +143,14 @@ try {
       id,
     );
     await page.waitForSelector(`.workspace-playful[data-palette="${id}"]`);
+    assert.ok(
+      await page.$$eval(".company-panel-tabs .MuiTouchRipple-root", (nodes) =>
+        nodes.every(
+          (n) => getComputedStyle(n).backgroundColor === "rgba(0, 0, 0, 0)",
+        ),
+      ),
+      "Ripple containers stay transparent after tab interaction and palette changes",
+    );
     await audit(`company-roles-${id}`);
   }
   await page.reload({ waitUntil: "networkidle2" });
