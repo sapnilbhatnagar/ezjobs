@@ -154,3 +154,5 @@ The user is happy with the Iris theme and explicitly requests the real product b
 6. Provision an isolated EzJobs backend, deploy configured environments, add operational health/security/rate limits, test realistic load assumptions for 100,000 registered users, and keep progress/handover current.
 
 Infrastructure discovery: EzJobs has no Vercel backend environment variables. Existing management access reaches only NextMove. Asked the user asynchronously for an isolated EzJobs Supabase destination versus authorising an isolated schema on NextMove; continue independent implementation meanwhile. Never copy existing production user data or silently alter NextMove's auth behaviour.
+
+Steps 1–2 are complete and published in `0ceddde`; all 11 dedicated feedback checks pass live. Step 3 has a locally tested PostgreSQL foundation. Cloud provisioning and remaining integration are pending the backend destination choice; retain this production scope in the handover.

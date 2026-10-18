@@ -1,0 +1,16 @@
+{
+  "checks": [
+    "No startup audio graph or playback",
+    "Navigation has click feedback",
+    "Company pop and bubbling click deduplicate",
+    "Save has a distinct two-note effect",
+    "Priority has its own confirmation",
+    "Hover is visibly different and silent",
+    "Tracker work starts directly under navigation",
+    "One shared audio context survives route navigation",
+    "Application-stage action has a distinct effect",
+    "Mute silences actions",
+    "360px routes fit and expose a persistent shared mute"
+  ],
+  "errors": []
+}
