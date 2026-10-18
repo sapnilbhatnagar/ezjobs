@@ -98,7 +98,6 @@ Implementation and local verification are complete. The new landing passes the 1
 
 Live verification is complete. Deployment `dpl_HLMDNaE5inyg2TK9cFa6DoPuG7L5` is Ready, all public routes match the current build, and both live browser suites pass all 33 audited states. Updated screenshots and verification evidence are retained. All five landing redesign steps are complete.
 
-
 ## Product-led landing and global coral correction
 
 The recording rejected the repetitive lower landing page. A full Safari review of NextDoor found large alternating demonstrations of map discovery, filters, company details and an application board. Its real testimonials and adoption claims are not appropriate for this prototype. NomadTable contributes pink coral (#fa526f), warm white and compact spring popouts, not blue controls. This direction supersedes the earlier blue interior palette on every route.
@@ -136,7 +135,6 @@ Implementation is complete locally. Shared neutral tokens/materials, self-hosted
 
 Complete and published: implementation `baac0e5`, Ready deployment `dpl_34g4KzYx5ekYyi69kDHJxHSyzBPG`. Final verification passes 55 unit tests, 53 live browser/accessibility states and 21 dedicated material/input checks. Short laptop spacing, desktop/phone layouts, touch feedback, reduced effects and neutral selected edges are verified. All public routes match the final production build. Current handover, research/design contract, release screenshots and production capacity gates are recorded.
 
-
 ## Latest colour correction, 18 October
 
 User rejected red buttons and all red text. Replace product coral actions/typography across landing, login, map, tracker and portals with graphite primary buttons, pearl glass secondaries and charcoal text. Retain tactile motion, white canvas and neutral edges. Replace warm alternative palettes with Forest/Espresso and migrate saved preferences so returning users cannot restore red controls. Extend the rendered palette assertion to all visible product text and action gradients. Verify, publish and update release evidence and handover.
@@ -144,7 +142,6 @@ User rejected red buttons and all red text. Replace product coral actions/typogr
 The supplied 65-second Material recording supersedes the intermediate graphite-only colour choice. Apply Iris deep-violet actions, lilac selected controls and charcoal text, keeping white canvas/readable cards, neutral tile outlines and glossy springs. Update the EzJobs mark/favicon to Iris. Keep Graphite/Forest alternatives and migrate all older warm palette preferences to Iris. Verify all routes and menus for red text/buttons.
 
 Latest colour correction complete and published: Iris deep-violet actions, lilac functional selections, charcoal text and matching Iris brand/favicon follow the supplied recording. No red product text/buttons, including palette variants and returning-user preferences. Final code `c30821e`, Ready deployment `dpl_a6BMgA7SNRNCxDrY73n63CyGxLLi`. 58 unit tests, 53 live browser states and 23 material/input/icon checks pass. Release evidence and handover are current.
-
 
 ## Approved production implementation, 18 October
 
@@ -163,12 +160,11 @@ Steps 1–2 are complete and published in `0ceddde`; all 11 dedicated feedback c
 
 Backend destination resolved: the user created dedicated Supabase project `jwazxgxywjnlldufrowx` under organisation `tnudjegffatifajfqvar`. Verified Healthy on Free in Frankfurt through signed-in Safari. Continue with this project; do not reuse NextMove. Programmatic management access and schema/API/app setup remain to be configured.
 
-
 ## Live London product milestone
 
 1. Complete the read-only NextMove source/database review and adapt its shared eight-provider aggregation to an isolated EzJobs registry. Done: 385 reviewed sources, 4,216 roles across 352 employers at 353 map locations at the first collection checkpoint.
 2. Deploy bounded public search/map/JD APIs, per-user RLS, idempotent priorities/applications, conflict-aware plans, safe guest import and account recovery. Implemented and tested against the dedicated cloud project.
 3. Keep catalogue descriptions shared and loaded on demand; use indexed/keyset reads, bounded leases, finite operational retention and incremental source updates. Implemented with local database integration and synthetic query measurements.
 4. Configure the approved Resend sender. Done: dedicated domain-scoped sending key, SMTP and branded templates, TLS/auth verification. User declined delivery emails; inbox delivery is untested.
-5. Finish final real-data visual/accessibility checks, build budgets and deployment verification; then activate the protected source schedule and bounded maintenance. In progress.
+5. Finish final real-data visual/accessibility checks, build budgets and deployment verification; then activate the protected source schedule and bounded maintenance. Complete: live checks pass, both schedules active and observed healthy at 22:45 UTC.
 6. Continue operated-beta work: monitoring/alerts, account lifecycle, backup/restore rehearsal, map-provider capacity, cloud load/soak tests and staged country/native rollout. These remain required before a broad launch.

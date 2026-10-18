@@ -1,0 +1,289 @@
+{
+  "verified_at_utc": "2026-10-18T22:45:00Z",
+  "runtime_commit": "ab3021f0b2acb9c42cc65c71e87f20bd2ba5e3ad",
+  "runtime_validation_deployment": "dpl_2HsMcwpT7h7XmG8Yb8nco1rfDXhh",
+  "url": "https://ezjobs-woad.vercel.app",
+  "catalogue": {
+    "roles": 4223,
+    "canonical_employers": 353,
+    "map_locations": 354,
+    "registry_entries": 385,
+    "new_london_false_matches": 0
+  },
+  "tests": {
+    "unit": 96,
+    "database_integration": "passed",
+    "cloud_api": 8,
+    "live_account_journey": 8,
+    "live_resilience": 5,
+    "live_accessibility_states": 12,
+    "wcag_a_aa_violations": 0,
+    "page_errors": 0,
+    "emitted_function_imports": "passed"
+  },
+  "scheduler": {
+    "source_cadence": "*/15 * * * *",
+    "maintenance_cadence": "*/5 * * * *",
+    "observed_at_utc": "2026-10-18T22:45:00Z",
+    "both_runs": "succeeded",
+    "scheduled_http_status": 200
+  },
+  "email": {
+    "sender": "EzJobs <ezjobs@ezpost.tech>",
+    "tls_verified": true,
+    "smtp_authenticated": true,
+    "delivery_tested": false,
+    "emails_sent": 0,
+    "reason": "Owner declined delivery checks"
+  },
+  "disposable_accounts_removed": 4,
+  "capacity_proven": false,
+  "benchmark": {
+    "synthetic": true,
+    "roles": 50000,
+    "accounts": 100000,
+    "applications": 1000000,
+    "queries": {
+      "publicSearch": {
+        "medianMs": 33.71,
+        "maxMs": 36.01,
+        "plan": [
+          {
+            "Plan": {
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 0,
+              "Total Cost": 0.26,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Actual Startup Time": 32.402,
+              "Actual Total Time": 32.402,
+              "Actual Rows": 1,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 9312,
+              "Shared Read Blocks": 12,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning": {
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.009,
+            "Triggers": [],
+            "Execution Time": 32.407
+          }
+        ]
+      },
+      "viewport": {
+        "medianMs": 9.86,
+        "maxMs": 10.15,
+        "plan": [
+          {
+            "Plan": {
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 0,
+              "Total Cost": 0.26,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Actual Startup Time": 8.846,
+              "Actual Total Time": 8.846,
+              "Actual Rows": 1,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 33881,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning": {
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.004,
+            "Triggers": [],
+            "Execution Time": 8.848
+          }
+        ]
+      },
+      "privateWorkspace": {
+        "medianMs": 0.73,
+        "maxMs": 0.89,
+        "plan": [
+          {
+            "Plan": {
+              "Node Type": "Result",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 0,
+              "Total Cost": 0.26,
+              "Plan Rows": 1,
+              "Plan Width": 64,
+              "Actual Startup Time": 0.391,
+              "Actual Total Time": 0.391,
+              "Actual Rows": 1,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 250,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning": {
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.006,
+            "Triggers": [],
+            "Execution Time": 0.393
+          }
+        ]
+      }
+    },
+    "size": "484 MB"
+  },
+  "deployment": {
+    "origin": "https://ezjobs-woad.vercel.app",
+    "checks": [
+      "All five public routes serve the verified frontend build",
+      "Live bounded catalogue is public-cacheable without account cookies",
+      "Shared catalogue cache serves a repeated query",
+      "City map payload is bounded below 150 KiB gzip",
+      "On-demand job detail retains the exact employer posting",
+      "Invalid public search is rejected without caching",
+      "Anonymous collection is denied",
+      "Authorised collection is bounded and returns a healthy result"
+    ],
+    "roles": 4223,
+    "mapLocations": 354,
+    "timings": [
+      {
+        "path": "/",
+        "status": 200,
+        "ms": 300,
+        "gzipBytes": 543,
+        "edgeCache": "MISS"
+      },
+      {
+        "path": "/login",
+        "status": 200,
+        "ms": 113,
+        "gzipBytes": 543,
+        "edgeCache": "MISS"
+      },
+      {
+        "path": "/map",
+        "status": 200,
+        "ms": 10,
+        "gzipBytes": 543,
+        "edgeCache": "HIT"
+      },
+      {
+        "path": "/tracker",
+        "status": 200,
+        "ms": 12,
+        "gzipBytes": 543,
+        "edgeCache": "HIT"
+      },
+      {
+        "path": "/account/reset",
+        "status": 200,
+        "ms": 8,
+        "gzipBytes": 543,
+        "edgeCache": "HIT"
+      },
+      {
+        "path": "/api/catalogue?city=london&limit=40",
+        "status": 200,
+        "ms": 703,
+        "gzipBytes": 10889,
+        "edgeCache": "MISS"
+      },
+      {
+        "path": "/api/catalogue?city=london&limit=40",
+        "status": 200,
+        "ms": 12,
+        "gzipBytes": 10889,
+        "edgeCache": "HIT"
+      },
+      {
+        "path": "/api/catalogue?city=london&map=1",
+        "status": 200,
+        "ms": 433,
+        "gzipBytes": 119531,
+        "edgeCache": "MISS"
+      },
+      {
+        "path": "/api/catalogue?id=greenhouse-greenhouse-squarepointcapital-38745ead66cfe84f3dbdbfcb",
+        "status": 200,
+        "ms": 123,
+        "gzipBytes": 1504,
+        "edgeCache": "MISS"
+      },
+      {
+        "path": "/api/catalogue?cursor=invalid-json",
+        "status": 400,
+        "ms": 100,
+        "gzipBytes": 57,
+        "edgeCache": "MISS"
+      },
+      {
+        "path": "/api/ingest",
+        "status": 401,
+        "ms": 76,
+        "gzipBytes": 32,
+        "edgeCache": "MISS"
+      },
+      {
+        "path": "/api/ingest",
+        "status": 200,
+        "ms": 157,
+        "gzipBytes": 64,
+        "edgeCache": "BYPASS"
+      }
+    ]
+  }
+}
