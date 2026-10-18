@@ -175,3 +175,37 @@ do $$declare lease uuid; snapshot jsonb:='[{"id":"greenhouse-incremental-123","s
  perform test_assert((select source_url='https://careers.monzo.com/new-posting/123' from ezjobs.jobs where id='greenhouse-incremental-123'),'Updated employer application URLs are retained');
 end $$;
 \echo 'Incremental source content, current office assignment and apply URL checks passed'
+
+insert into ezjobs.application_events(user_id,job_id,kind,description,request_id) select '10000000-0000-4000-8000-000000000001','job-a','stage','Export pagination fixture',gen_random_uuid() from generate_series(1,120);
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
+set role authenticated;
+select test_assert((public.ezjobs_export_page('applications')->'items'->0->>'notes') is not null,'Export includes the owner application plans');
+select test_assert(not exists(select 1 from jsonb_array_elements(public.ezjobs_export_page('applications')->'items') e where e ? 'user_id'),'Export omits internal owner IDs from each row');
+select test_assert((public.ezjobs_export_page('applications',p_limit=>1)->>'next_cursor') is not null,'Export uses bounded keyset pages');
+select test_assert((public.ezjobs_export_page('preferences')->'items'->0->'role'->>'source_url') like 'https://%','Export includes readable employer context');
+do $$declare first_page jsonb; second_page jsonb;begin
+ first_page:=public.ezjobs_export_page('activity',p_limit=>100);second_page:=public.ezjobs_export_page('activity',first_page->>'next_cursor',100);
+ perform test_assert(jsonb_array_length(first_page->'items')=100 and first_page->>'next_cursor' is not null,'Activity export is paginated beyond the workspace history limit');
+ perform test_assert(jsonb_array_length(first_page->'items')+jsonb_array_length(second_page->'items')=(select count(*) from ezjobs.application_events),'Activity export includes complete owner history across pages');
+end $$;
+do $$begin
+ begin perform public.ezjobs_health();raise exception 'Expected operator health denial';exception when insufficient_privilege then null;end;
+ begin perform public.ezjobs_export_page('applications',p_limit=>null);raise exception 'Expected null limit denial';exception when invalid_parameter_value then null;end;
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',false);
+set role authenticated;
+select test_assert(jsonb_array_length(public.ezjobs_export_page('applications')->'items')=1 and public.ezjobs_export_page('applications')->'items'->0->>'notes'='','Another account exports only its own blank plan');
+select test_assert(jsonb_array_length(public.ezjobs_export_page('activity')->'items')=1,'Another account exports only its own activity');
+reset role;
+select set_config('request.jwt.claim.sub','',false);
+set role anon;
+do $$begin
+ begin perform public.ezjobs_export_page('applications');raise exception 'Expected anonymous export denial';exception when insufficient_privilege then null;end;
+ begin perform public.ezjobs_health();raise exception 'Expected anonymous health denial';exception when insufficient_privilege then null;end;
+end $$;
+reset role;
+set role service_role;
+select test_assert(public.ezjobs_health()->'catalogue'->>'fresh_roles' is not null,'Operator health works without hosted cron extensions');
+reset role;
+\echo 'Owner export pagination/isolation and service-only health checks passed'

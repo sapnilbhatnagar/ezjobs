@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 for (const [kind, method, expected] of [
   ["catalogue", "POST", 405],
   ["ingest", "GET", 401],
+  ["health", "GET", 401],
+  ["account", "POST", 405],
 ]) {
   const { default: handler } = await import(
     `../.vercel/output/functions/api/${kind}.func/api/${kind}.js`

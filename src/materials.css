@@ -542,3 +542,46 @@ body .login-visual-footer {
   flex-wrap: wrap;
   padding-bottom: 16px;
 }
+
+.account-data-controls {
+  border: 1px solid var(--tile-edge);
+  border-radius: 24px;
+  padding: 20px;
+  background: var(--canvas);
+}
+.account-data-controls summary {
+  list-style: none;
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 15px;
+  padding: 8px 0;
+}
+.account-data-controls summary::marker {
+  content: "";
+}
+.account-data-controls summary::-webkit-details-marker {
+  display: none;
+}
+.account-data-controls p {
+  font-size: 15px !important;
+  line-height: 1.55 !important;
+}
+.account-data-controls form {
+  display: grid;
+  gap: 16px;
+}
+.account-data-controls input {
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid #bdbdb6;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--text-main);
+}
+.account-delete {
+  margin-top: 20px;
+  border-top: 1px solid var(--tile-edge);
+  padding-top: 12px;
+}

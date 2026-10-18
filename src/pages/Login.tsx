@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { downloadAccountData, deleteOwnAccount } from "../lib/accountData";
 import { Button } from "@mui/material";
 import { LockKeyhole, Mail } from "lucide-react";
 import { useAuth } from "../lib/Auth";
@@ -11,10 +12,13 @@ import { AppLink, navigate } from "../lib/navigation";
 export default function Login() {
   const auth = useAuth(),
     workspace = useWorkspace();
+  const deleted =
+    !auth.user && new URLSearchParams(location.search).get("deleted") === "1";
   const [mode, setMode] = useState<"login" | "signup" | "reset">("login"),
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [busy, setBusy] = useState(false),
+    [confirmation, setConfirmation] = useState(""),
     [message, setMessage] = useState(""),
     [error, setError] = useState("");
   async function submit(e: React.FormEvent) {
@@ -85,13 +89,15 @@ export default function Login() {
             Your next chapter starts here
           </span>
           <h1>
-            {auth.user
-              ? "Your space."
-              : mode === "signup"
-                ? "Make room for possibility."
-                : mode === "reset"
-                  ? "Let’s get you back in."
-                  : "Good to see you."}
+            {deleted
+              ? "Your account is deleted."
+              : auth.user
+                ? "Your space."
+                : mode === "signup"
+                  ? "Make room for possibility."
+                  : mode === "reset"
+                    ? "Let’s get you back in."
+                    : "Good to see you."}
           </h1>
           <p>
             One place for your discoveries,
@@ -144,6 +150,101 @@ export default function Login() {
               >
                 Sign out
               </Button>
+              <details className="account-data-controls">
+                <summary>Your account data</summary>
+                <p>
+                  Download your saved roles, application plans and activity as a
+                  JSON file.
+                </p>
+                <Button
+                  variant="outlined"
+                  disabled={busy || !!workspace.pending || workspace.loading}
+                  onClick={async () => {
+                    if (!auth.user) return;
+                    setBusy(true);
+                    setError("");
+                    try {
+                      await downloadAccountData({
+                        id: auth.user.id,
+                        email: auth.user.email,
+                        created_at: auth.user.created_at,
+                      });
+                      setMessage("Your account export is ready in downloads.");
+                    } catch (e) {
+                      setError((e as Error).message);
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  Download account data
+                </Button>
+                <details className="account-delete">
+                  <summary>Delete account</summary>
+                  <p>
+                    This permanently deletes your account, saved roles,
+                    application plans and activity. Download a copy first if you
+                    want to keep them.
+                  </p>
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (confirmation !== "DELETE" || busy) return;
+                      setBusy(true);
+                      setError("");
+                      try {
+                        await deleteOwnAccount(password);
+                        setPassword("");
+                        setConfirmation("");
+                        setMessage("Your EzJobs account has been deleted.");
+                      } catch (e) {
+                        setError((e as Error).message);
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    <label>
+                      Current password
+                      <input
+                        aria-label="Current password"
+                        type="password"
+                        autoComplete="current-password"
+                        required
+                        maxLength={128}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        disabled={busy}
+                      />
+                    </label>
+                    <label>
+                      Type DELETE to confirm
+                      <input
+                        aria-label="Type DELETE to confirm"
+                        autoComplete="off"
+                        spellCheck={false}
+                        required
+                        value={confirmation}
+                        onChange={(e) => setConfirmation(e.target.value)}
+                        disabled={busy}
+                      />
+                    </label>
+                    <Button
+                      variant="outlined"
+                      type="submit"
+                      disabled={
+                        busy ||
+                        confirmation !== "DELETE" ||
+                        !password ||
+                        !!workspace.pending ||
+                        workspace.loading
+                      }
+                    >
+                      Delete my account
+                    </Button>
+                  </form>
+                </details>
+              </details>
               {!!workspace.pending && (
                 <p>Wait for your changes to sync before signing out.</p>
               )}

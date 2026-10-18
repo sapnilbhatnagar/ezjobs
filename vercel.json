@@ -20,9 +20,13 @@
     },
     "api/catalogue.ts": {
       "maxDuration": 15
+    },
+    "api/account.ts": {
+      "maxDuration": 30
+    },
+    "api/health.ts": {
+      "maxDuration": 15
     }
   },
-  "regions": [
-    "fra1"
-  ]
+  "regions": ["fra1"]
 }

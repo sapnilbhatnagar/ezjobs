@@ -93,6 +93,19 @@ export default async function handler(
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) {
+      const failure = await response.json().catch(() => null);
+      console.warn(
+        JSON.stringify({
+          event: "catalogue_upstream_failure",
+          status: response.status,
+          code:
+            typeof failure?.code === "string" &&
+            /^[A-Z0-9]{3,12}$/.test(failure.code)
+              ? failure.code
+              : "unknown",
+        }),
+      );
+
       res.statusCode = response.status === 400 ? 400 : 503;
       res.setHeader("Cache-Control", "no-store");
       res.end(
@@ -112,6 +125,18 @@ export default async function handler(
         : await response.text(),
     );
   } catch (error) {
+    if (
+      !(error instanceof SyntaxError) &&
+      (error as Error).message !== "invalid"
+    )
+      console.warn(
+        JSON.stringify({
+          event: "catalogue_connection_failure",
+          kind:
+            (error as Error).name === "TimeoutError" ? "timeout" : "connection",
+        }),
+      );
+
     res.statusCode =
       (error as Error).message === "invalid" || error instanceof SyntaxError
         ? 400

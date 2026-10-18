@@ -168,3 +168,10 @@ Backend destination resolved: the user created dedicated Supabase project `jwazx
 4. Configure the approved Resend sender. Done: dedicated domain-scoped sending key, SMTP and branded templates, TLS/auth verification. User declined delivery emails; inbox delivery is untested.
 5. Finish final real-data visual/accessibility checks, build budgets and deployment verification; then activate the protected source schedule and bounded maintenance. Complete: live checks pass, both schedules active and observed healthy at 22:45 UTC.
 6. Continue operated-beta work: monitoring/alerts, account lifecycle, backup/restore rehearsal, map-provider capacity, cloud load/soak tests and staged country/native rollout. These remain required before a broad launch.
+
+## Operated-beta data and health controls
+
+1. Add service-only health metrics for catalogue freshness, overdue/failed sources, storage and scheduler outcomes, exposed only through an authenticated operator endpoint.
+2. Add owner-scoped, paginated export of preferences, applications and complete activity. Keep exports local to the user's download and avoid silent truncation.
+3. Add explicit account deletion with current-password verification and identity derived from the session. Delete only the caller's private account records; shared catalogue remains intact.
+4. Verify export isolation, rejected deletion attempts, reauthentication and cascade cleanup with disposable no-email accounts. Measure a small bounded cloud workload without claiming production capacity. Deploy and refresh handover evidence.
