@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { collectSources } from "../server/sourceWorker";
+import { collectSources } from "../server/sourceWorker.ts";
 export default async function handler(
   req: IncomingMessage,
   res: ServerResponse,

@@ -1,4 +1,4 @@
-import { hydrateRoleDetail } from "../server/roleDetail";
+import { hydrateRoleDetail } from "../server/roleDetail.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 export default async function handler(
   req: IncomingMessage,
