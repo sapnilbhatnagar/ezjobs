@@ -6,7 +6,7 @@
 
 ## Active plan
 
-See the final section of plan.md. Research is complete and implementation is in verification. Shared neutral tokens, self-hosted Google Sans Flex, a delegated interruptible press spring controller, glossy controls, neutralised legacy surfaces and indexed screen-space clustering are implemented. Build and 55 unit tests pass. All 53 existing browser states and 19 materials checks pass locally, with desktop/phone screenshots inspected. Final build, publication and live verification remain. Keep this file and progress.md current at meaningful checkpoints and before ending work.
+See the final section of plan.md. Research is complete and implementation is in verification. Shared neutral tokens, self-hosted Google Sans Flex, a delegated interruptible press spring controller, glossy controls, neutralised legacy surfaces and indexed screen-space clustering are implemented. Build and 55 unit tests pass. All 53 existing browser states and 19 materials checks pass locally, with desktop/phone screenshots inspected. Initial code `ab0bfc4` is live and verified (53 states + 20 material/input checks). A final short-laptop panel spacing refinement and its 700px-height regression are in progress; verify, publish and refresh release evidence. Keep this file and progress.md current at meaningful checkpoints and before ending work.
 
 ## Current implementation
 

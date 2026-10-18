@@ -147,6 +147,28 @@ try {
     "Reduced motion retains visual press without spatial animation and clears on blur",
   );
   await page.emulateMediaFeatures([]);
+  await page.setViewport({ width: 1440, height: 700 });
+  await go("/map");
+  await page.click('.company-pin[aria-label^="Explore Monzo,"]');
+  await settle();
+  assert.ok(
+    await page.$eval(".company-role-priority", (el) => {
+      const r = el.getBoundingClientRect(),
+        panel = el.closest(".company-panel-content").getBoundingClientRect();
+      return (
+        r.bottom <= panel.bottom &&
+        document
+          .elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+          ?.closest(".company-role-priority") === el
+      );
+    }),
+    "First role priority fits a 700px laptop window",
+  );
+  await page.screenshot({ path: `${out}/roles-short-laptop.png` });
+  check(
+    "First priority action fits a shorter laptop window without smaller text",
+  );
+  await page.setViewport({ width: 1440, height: 1000 });
   const neutral = (value) => {
     const channels = value
       .match(/[\d.]+/g)

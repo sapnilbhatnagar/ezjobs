@@ -305,3 +305,26 @@ body
     radial-gradient(ellipse at 30% 0, #ffffffed, transparent 65%),
     linear-gradient(165deg, #ffffffc9, #ffffff70 48%, #ffffffa6);
 }
+
+/* Keep a complete first role action visible in shorter laptop windows. */
+@media (min-width: 601px) and (max-height: 800px) {
+  body .workspace-playful .company-role-panel {
+    top: 154px;
+    bottom: 18px;
+  }
+  body .workspace-playful .company-panel-header {
+    padding: 10px 20px 0;
+  }
+  body .workspace-playful .company-panel-summary {
+    margin: 12px 0 10px;
+  }
+  body .workspace-playful .company-panel-content {
+    padding: 16px 20px;
+  }
+  body .workspace-playful .company-panel-role-heading {
+    margin-bottom: 12px;
+  }
+  body .workspace-playful .company-panel-footer {
+    padding: 12px 20px;
+  }
+}
