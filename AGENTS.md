@@ -4,8 +4,8 @@
 - If a company mark is itself an arrow, use its readable initial rather than rendering that mark.
 - Keep the glass material hierarchy, system typography and Material UI interaction behavior documented in design.md. Across every route, including map controls, menus, login and tracker, use warm white, charcoal, clear glass and NomadTable-inspired pink coral (#fa526f decorative, #c23855 accessible actions). No blue product controls or pastel blue/violet/green feature cards. The user explicitly rejected generic blue and the pastel blue/violet/green feature cards. Do not reintroduce them or a uniformly blush interface.
 - Preserve keyboard navigation, clear focus, readable contrast and reduced-transparency/motion support when changing the interface.
-- Keep plan.md, design.md and progress.md current. Push completed work to the requested GitHub repository and verify its connected Vercel deployment.
-- Backend work remains behind the user's explicit UI approval. The current request authorizes further frontend and UX work.
+- Keep plan.md, design.md, progress.md and handover.md current. Push completed work to the requested GitHub repository and verify its connected Vercel deployment.
+- The user explicitly approved product development on 18 October 2026. That approval supersedes the earlier backend gate. Deliver the currently requested prototype revision for review and maintain the approved production roadmap in handover.md; do not request the same authorization again.
 - The mobile companion scope is search, filtering, saving and prioritising jobs. Deeper company research and application management belong on the web. Native iOS/Android builds and account sync are future phases; the responsive prototype must not claim they exist.
 
 - Marketing motion must be useful and controllable: company drift and rotating role popouts require a visible pause control, reduced-motion support and offscreen pausing. Keep geographically positioned product pins accurate rather than decoratively drifting.
@@ -15,3 +15,7 @@
 - Company selection opens roles first in `CompanyPanel`, with the full company's catalogue roles and a separate About tab. Whole-card JD targets must keep Save and Top pick independently operable. A priority change must preserve application records and keyboard focus when filtered results disappear.
 - Interface pop sounds are quiet, finite and gesture-triggered only. Retain the visible persistent mute control. Spatial effects respect reduced motion, and navigation/reading materials respect reduced transparency.
 - Product fixed typography was increased by 1px and the Material UI base scale is 15. Preserve readable text and the visible first priority action in the phone shortlist.
+
+- Latest surface direction supersedes earlier blush materials: canvas and reading surfaces must be white or warm white. Tile outlines and selection borders are neutral, never red. Keep accent colour primarily in controls, icons and small status details.
+- Expressive animation is encouraged and explicitly requested. Use Apple-style tactile press/release and Material 3 spring/group/toolbar motion. Do not impose a blanket restriction on animation. Keep reduced-motion/transparency support, interruptible controls and bounded rendering cost.
+- Scalability is an engineering requirement: measure bundle/interaction costs, bound catalogue rendering and network queries, preserve service boundaries and maintain the production/load-test plan. A million-user target is not a verified capacity claim.

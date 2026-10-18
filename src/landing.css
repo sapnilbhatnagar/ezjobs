@@ -1,8 +1,8 @@
 /* Landing materials share the product coral action palette. */
 .landing-reimagined {
-  --paper: #fffbf7;
-  --ink: #282522;
-  --muted: #6c655e;
+  --paper: #fcfcfc;
+  --ink: #252525;
+  --muted: #666666;
   --coral: #fa526f;
   --ember: #b32c4a;
   color: var(--ink);
@@ -46,12 +46,9 @@
     inset 0 1px 0 #ffffff20;
 }
 .landing-reimagined .MuiButton-contained:hover {
-  background: #453c36;
-  box-shadow: 0 8px 24px #28252220;
+  background: #3d3d3d;
+  box-shadow: 0 8px 24px #25252520;
   transform: translateY(-2px);
-}
-.landing-reimagined .MuiButton-root:active {
-  transform: scale(0.97);
 }
 .landing-reimagined .site-brand {
   color: var(--ink);
@@ -129,7 +126,7 @@
 .landing-launch > span:last-child {
   padding-left: 12px;
   margin-left: 2px;
-  border-left: 1px solid #bcb7b0;
+  border-left: 1px solid #b8b8b8;
   font-size: 11px;
   letter-spacing: 0;
   color: var(--muted);
@@ -157,13 +154,13 @@
   gap: 13px;
   width: min(585px, 100%);
   margin: auto;
-  background: #fffdfbd9;
+  background: #fdfdfdd9;
   border: 1px solid #fff;
   border-radius: 999px;
   padding: 7px 7px 7px 22px;
   box-shadow:
-    0 8px 35px #51412d0b,
-    0 0 0 1px #38302c12,
+    0 8px 35px #4343430b,
+    0 0 0 1px #31313112,
     inset 0 1px 1px #fff;
   backdrop-filter: blur(20px);
 }
@@ -182,13 +179,13 @@
   height: 44px;
 }
 .landing-search input::placeholder {
-  color: #766e66;
+  color: #6f6f6f;
   opacity: 1;
 }
 .landing-search:focus-within {
   box-shadow:
     0 0 0 2px var(--ember),
-    0 10px 35px #51412d14;
+    0 10px 35px #43434314;
 }
 .landing-search input:focus-visible {
   outline: 0;
@@ -205,7 +202,7 @@
 .landing-search-hint > i {
   width: 3px;
   height: 3px;
-  background: #958b80;
+  background: #8c8c8c;
   border-radius: 100%;
   margin: 0 4px;
 }
@@ -318,7 +315,7 @@
 }
 .atlas-district {
   position: absolute;
-  color: #7c7166;
+  color: #737373;
   letter-spacing: 3px;
   font-size: 10px;
   font-weight: 600;
@@ -365,8 +362,8 @@
   border-radius: 21px;
   border: 2px solid #ffffffc9;
   box-shadow:
-    0 14px 18px -12px #30261d70,
-    0 4px 12px #30261d10,
+    0 14px 18px -12px #27272770,
+    0 4px 12px #27272710,
     inset 0 1px 0 #ffffff99;
   transition:
     transform 0.4s cubic-bezier(0.2, 1.6, 0.3, 1),
@@ -377,12 +374,12 @@
   height: 30px;
 }
 .atlas-company > span:last-child {
-  background: #fffdfbba;
+  background: #fdfdfdba;
   border: 1px solid #fff;
   backdrop-filter: blur(8px);
   border-radius: 99px;
   padding: 4px 10px;
-  color: #4d453e;
+  color: #464646;
   font-size: 10px;
   font-weight: 600;
   box-shadow: 0 3px 10px #00000006;
@@ -390,7 +387,7 @@
 .atlas-company:hover .brand-mark,
 .atlas-company:focus-visible .brand-mark {
   transform: translateY(-7px) rotate(-7deg) scale(1.12);
-  box-shadow: 0 20px 28px -12px #30261d70;
+  box-shadow: 0 20px 28px -12px #27272770;
 }
 .atlas-company-0 {
   left: 25%;
@@ -432,7 +429,7 @@
   border: 1px solid #ffffffee;
   border-radius: 17px;
   padding: 13px 17px;
-  background: linear-gradient(125deg, #ffffffb8, #fffdfb88);
+  background: linear-gradient(125deg, #ffffffb8, #fdfdfd88);
   backdrop-filter: blur(14px) saturate(1.3);
   box-shadow:
     0 8px 25px #3d2e1c0e,
@@ -455,7 +452,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #fffaf4;
+  background: #fbfbfb;
   color: var(--ember);
 }
 .atlas-side-note-left {
@@ -479,12 +476,12 @@
 .atlas-role {
   position: relative;
   padding: 21px;
-  background: linear-gradient(120deg, #fffffff5, #fffdfbdc 55%, #fff8f0da);
+  background: linear-gradient(120deg, #fffffff5, #fdfdfddc 55%, #f9f9f9da);
   border: 1.5px solid #fff;
   border-radius: 27px;
   backdrop-filter: blur(24px) saturate(1.3);
   box-shadow:
-    0 26px 60px -22px #3d2b2759,
+    0 26px 60px -22px #2f2f2f59,
     0 3px 10px #39291a0b,
     inset 0 1px 2px #fff;
   animation: atlas-role-arrive 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -557,7 +554,7 @@
   color: var(--muted);
 }
 .atlas-role-company > svg {
-  color: #8c8277;
+  color: #838383;
 }
 .atlas-role h2 {
   font-size: 25px;
@@ -615,12 +612,12 @@
 .atlas-tabs {
   display: flex;
   position: relative;
-  background: #f3eee8db;
+  background: #efefefdb;
   backdrop-filter: blur(24px);
   padding: 5px;
   border: 1px solid #fff;
   border-radius: 99px;
-  box-shadow: 0 5px 20px #33292012;
+  box-shadow: 0 5px 20px #2a2a2a12;
 }
 .atlas-tabs .MuiButtonBase-root {
   width: 112px;
@@ -643,13 +640,13 @@
   bottom: 5px;
   border-radius: 99px;
   background: #fff;
-  border: 1px solid #e7e0d8;
+  border: 1px solid #e1e1e1;
   box-shadow: 0 2px 6px #39291a13;
   transform: translateX(calc(var(--active-category) * 100%));
   transition: transform 0.55s cubic-bezier(0.2, 1.3, 0.3, 1);
 }
 .atlas-motion-control {
-  background: #fffbf7dd;
+  background: #fcfcfcdd;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -658,7 +655,7 @@
   padding: 12px 8px;
   border-radius: 99px;
   font-size: 10px !important;
-  color: #5b5249;
+  color: #535353;
   cursor: pointer;
 }
 .atlas-motion-control:disabled {
@@ -711,8 +708,8 @@
   align-items: center;
   gap: 30px;
   padding: 25px 38px;
-  border-top: 1px solid #dfd9d1;
-  border-bottom: 1px solid #dfd9d1;
+  border-top: 1px solid #dadada;
+  border-bottom: 1px solid #dadada;
 }
 .landing-company-strip > span {
   font-size: 11px;
@@ -747,7 +744,7 @@
   height: 28px;
   border-radius: 8px;
   background: transparent !important;
-  color: #4e463f !important;
+  color: #474747 !important;
 }
 .landing-company-strip .brand-symbol {
   width: 20px;
@@ -797,7 +794,7 @@
   color: var(--muted);
 }
 .landing-questions details {
-  border-bottom: 1px solid #ddd5ca;
+  border-bottom: 1px solid #d6d6d6;
   padding: 0;
 }
 .landing-questions summary {
@@ -833,8 +830,8 @@
   animation: passage-content-in 0.3s both;
 }
 .landing-end {
-  background: #252320;
-  color: #d5ccc0;
+  background: #232323;
+  color: #cdcdcd;
   padding: 45px max(48px, calc((100vw - 1280px) / 2)) 25px;
   overflow: hidden;
 }
@@ -844,11 +841,11 @@
   gap: 30px;
 }
 .landing-reimagined .landing-end .site-brand {
-  color: #fffaf2;
+  color: #fafafa;
 }
 .landing-end > div:first-child > span {
   font-size: 11px;
-  color: #c3b7a8;
+  color: #b8b8b8;
 }
 .landing-end nav {
   display: flex;
@@ -857,15 +854,15 @@
   margin-left: auto;
 }
 .landing-end nav a:hover {
-  color: #ff967d;
+  color: #ababab;
 }
 .landing-end-meta {
   display: flex;
   justify-content: space-between;
   gap: 20px;
   font-size: 9px;
-  color: #c3b7a8;
-  border-top: 1px solid #51483f;
+  color: #b8b8b8;
+  border-top: 1px solid #494949;
   padding-top: 21px;
 }
 @keyframes atlas-drift {
@@ -1309,7 +1306,7 @@
 }
 @media (prefers-reduced-transparency: reduce) {
   .atlas-company > span:last-child {
-    background: #fffaf4;
+    background: #fbfbfb;
     backdrop-filter: none;
   }
 }

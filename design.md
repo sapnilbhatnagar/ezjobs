@@ -1,119 +1,96 @@
-# EzJobs design
+# EzJobs design system
 
-Status: full-journey London prototype with landing, account design, glass map discovery and a prioritised application tracker. Backend development has not started.
+Updated 18 October 2026. This is the current design contract. It supersedes earlier blush canvases, red tile borders and any blanket restriction on animation. Product development is approved; this release is the next prototype review. Authentication, server persistence and native apps remain planned, not simulated as live services.
 
-## Explicit product rules
+## Product and interaction contract
 
-No arrows, chevrons, tick/checkmark symbols or em dashes may appear in product UI or copy, including icons supplied by libraries. Selection uses fills, borders and words. Menus use ellipsis controls. Arrow-shaped company marks use readable initials. These rules also apply to future work and are recorded in AGENTS.md.
+EzJobs starts in London: find companies and roles on the map, inspect a company’s roles on the right, read the JD, choose a Top pick, then take that role forward in the web application tracker. Opening the employer posting never implies submission. Top pick creates one application record; changing priority or removing a save preserves notes, stages and application work. The mobile companion focuses on search, filters, saves and priorities. Web supports deeper research, next steps and application stages.
 
-## Product and reference
+No arrows, chevrons, ticks/checkmarks or em dashes in product copy or icons, including library defaults. Use words, selected fills, close, plus and ellipsis controls. Arrow-shaped company marks use initials. No generic blue controls. Company identity colours remain intact. Existing fixed product typography is 1px larger, and MUI’s base font size is 15.
 
-EzJobs is geographic job discovery extracted from NextMove. The main task is to explore a place, understand its companies and find a role. London launches first with 12 company examples and 54 roles. Six Monzo/Deliveroo roles have dated source snapshots, actual job-level employer URLs and authored summaries. Remaining roles, salaries and office positions are illustrative. The older five-city catalogue remains in internal fixtures for expansion/recovery, but other cities are disabled in the launch picker.
+The London catalogue contains 12 companies and 54 illustrative roles, including six dated sourced posting snapshots. Exact sourced employer links are preserved. Other roles, salaries and offices are illustrative. No invented application links. [Posting evidence](docs/posting-sources.md) records provenance.
 
-The public [NextDoor.Company](https://www.nextdoor.company/) interface was inspected in Chromium and through REA. It supplied the map-first interaction model: company marks on a real map, clustered counts, location and role filters, company inspection and job saving. Evidence `ev_647e7bae98c3cba68b2a5654c907fde621241b3a2219428e28c0e3a1684ec71f` is summarized in [docs/reference-evidence.json](docs/reference-evidence.json). Its private APIs, source code and hiring database were not copied.
+## Research and interpretation
 
-## Current landing direction: ivory, charcoal, coral and glass
+Primary guidance was reviewed from the sources below. Material’s interactive component pages and guidelines were read in the browser; Apple’s materials, buttons and motion articles were read from its official Markdown representations. The I/O session page and official video description were reviewed, with the companion article below; the full talk was not watched. This is an authored web adaptation on MUI 7, not native Apple Liquid Glass or a claim that MUI supplies Android Expressive components.
 
-The 17 October review explicitly rejects generic blue and pastel blue/violet/green feature cards. The landing now has its own scoped palette: warm ivory `#faf8f4`, charcoal `#282522`, vivid coral `#ff5138`, accessible dark coral `#b93422` and neutral metallic edges. Actual company identity colours are retained. The previous blue/lime/violet landing direction is superseded. The existing account/map/tracker routes retain their established implementation while this request focuses on the landing.
+| Reference                                                                                                                                                            | Applied decision                                                                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Apple Design](https://developer.apple.com/design/) and [Materials](https://developer.apple.com/design/human-interface-guidelines/materials)                         | Glass belongs to functional layers above content. Navigation, floating controls and sidebars carry specular light; reading cards remain dense, white and legible. Do not blur every row. |
+| [Apple Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)                                                                               | Recognisable hierarchy, clear press state, generous targets and a small number of primary actions per view.                                                                              |
+| [Apple Motion](https://developer.apple.com/design/human-interface-guidelines/motion)                                                                                 | Respond immediately to input, preserve context, allow interruption and honour accessibility preferences.                                                                                 |
+| [Material button groups](https://m3.material.io/components/button-groups/overview)                                                                                   | Related choices share geometry, spacing and sizes. Connected selections morph the pressed shape inside fixed bounds. Avoid mixed visual styles and layout shifts.                        |
+| [Material motion fundamentals](https://m3.material.io/styles/motion/overview/how-it-works) and [specifications](https://m3.material.io/styles/motion/overview/specs) | Separate spatial motion from colour/opacity effects. Spatial motion may bounce; readability and opacity do not overshoot. Centralise theme tokens.                                       |
+| [Material expressive motion theming](https://m3.material.io/blog/m3-expressive-motion-theming)                                                                       | Interruptible spring feedback preserves position and velocity when another press arrives. Spring tuning is shared rather than copied into components.                                    |
+| [Material toolbars](https://m3.material.io/components/toolbars/overview)                                                                                             | Keep contextual actions distinct from route navigation. Compact layouts retain one clear mobile navigation dock. Floating controls stay inside safe margins.                             |
+| [Material shape](https://m3.material.io/styles/shape/overview-principles)                                                                                            | Harmonious rounded geometry with meaningful state changes, not random shapes on every content tile.                                                                                      |
+| [Google Sans Flex](https://design.google/library/google-sans-flex-font)                                                                                              | Variable optical size and weight for headings and control labels. System font for longer reading text. No perpetual font-axis animation.                                                 |
+| [I/O 2025 session](https://io.google/2025/explore/technical-session-24/)                                                                                             | Companion to expressive theming and component guidance; platform-specific API examples are not presented as web APIs.                                                                    |
 
-A panoramic London map replaces the boxed split hero and duplicate map previews. Oversized system typography leads into a working search capsule. Eight company identities float at different phases around a frosted source-role card; role changes use a spring entrance. The map plane and company layer respond at different depths to pointer movement. The category dock has a sliding selection surface, and every company or role link opens its actual prototype destination. Positions in this marketing scene are labelled illustrative. Real product-map pins remain geographic.
+[NextDoor.Company](https://www.nextdoor.company/) supplies the map-led product narrative, company identities, filters and large working demonstrations. Its private APIs, database and adoption claims are not copied. [NomadTable](https://nomadtable.app/) informs playful popouts, warm accents and tactile interactions. Its blush background is not the current EzJobs canvas direction. The [reference evidence](docs/reference-evidence.json) and [NomadTable review](docs/nomadtable-review.md) preserve earlier research.
 
-The three static pastel feature cards are removed. A dark, shared interactive stage demonstrates Discover, Top pick and application tracking. The same role transforms between the three contexts, then moves into Applied on explicit interaction. This demo never writes to the user's workspace. Separate links open the actual role and optional example tracker. The mobile companion concept, London neighbourhood links, FAQ and final call to action complete a shorter narrative with varied scale and material density.
+## Colour and materials
 
-Motion is implemented in React/CSS without adding a runtime dependency. The visible Pause motion control stops the continuous atlas effects and automatic role changes. The scene also suspends offscreen and in hidden documents. Role rotation pauses while its card has keyboard focus or pointer hover, preserving the destination during interaction. Manual category selection pauses rotation. Reduced-motion removes animation and parallax; reduced-transparency provides solid reading surfaces. Section entrances, tactile buttons, borough-link movement and the phone's hover response provide additional bounded feedback.
+Shared tokens live in `src/lib/designTokens.ts`, `workspacePalettes.ts` and `src/materials.css`.
 
-Reference interpretation: [Apple Materials](https://developer.apple.com/design/human-interface-guidelines/materials) informed the distinction between a clear functional layer and thicker legible content surfaces. [Material UI transitions](https://mui.com/material-ui/transitions/) informed continuity and enter/exit behaviour; the implementation uses the repository's installed MUI 7 buttons and ButtonBase with custom CSS motion and explicit system preference handling. [NextDoor.Company](https://www.nextdoor.company/) remains the reference for a large product-led map, company identities and editorial scale. These are principles adapted to EzJobs, not a claim of native Apple UI or a copied template.
+| Role                       | Current value or treatment                                                                      |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| Canvas                     | Warm white `#fafaf8`                                                                            |
+| Reading surface            | White `#ffffff`, no rosy wash                                                                   |
+| Quiet selected surface     | Neutral `#f4f4f1`                                                                               |
+| Tile edge                  | `#e1e1dc`; selected `#bdbdb6`                                                                   |
+| Primary text               | Charcoal `#242426`                                                                              |
+| Secondary text             | `#626260`                                                                                       |
+| Coral action               | `#c23855`, deeper hover `#9e2943`                                                               |
+| Optional Papaya / Mulberry | `#b83b26` / `#a43865`, shared neutral surfaces and edges                                        |
+| Navigation glass           | White translucent layers, bright inset edge, neutral shadow and backdrop blur                   |
+| Buttons                    | Specular top highlight, glossy secondary surface or accent-filled primary, inset pressed shadow |
 
-## Full journey and public pages
+Accent colours belong mainly to actions, icons and small status details. Selected tiles use neutral edges and a quiet fill. Focus is charcoal, visible independently of accent or selected state. Company marks retain their own identity colours. Canvas, login illustration background, landing visual stages and tracker stay neutral across palette choices. Remove old rose hardcodes instead of relying only on a final overriding blush token.
 
-The landing page uses EzJobs’s own interactive map and workflow previews with actual navigation. Category controls select source-backed preview roles. Search and neighbourhood links open the map with a real query. FAQ disclosures explain application submission, data, native roadmap and browser-local state.
+Glass is strongest on the floating functional layer. Results and role panels use a denser white material; inner cards have no independent backdrop filter. Dialogs and menus use MUI Paper and focus management. Reduced-transparency replaces glass with solid readable material; unsupported backdrop-filter has an opaque fallback. These are CSS materials, not the native Liquid Glass rendering API.
 
-`/login` presents login/signup, Google/email options and a consistent guest path. Submitting opens an explicit design-preview dialog. It collects no password, sends no email and stores no email address. Guest access never masquerades as authentication.
+## Shape, buttons and toolbars
 
-`/map` keeps the full-screen glass experience, with Discover/Tracker navigation. A job opens the shared JD dialog. Choosing Top pick or Prioritise for application creates one application record per role. Other priorities only save a role. Removing a save or lowering priority never deletes application work.
+Use a coherent family: roughly 20px cards and controls, 26–32px panels, and full rounding for compact circular controls and capsules. A press can morph a control toward a 12px corner while its hit region/layout allocation stays stable. Connected choice groups keep their allocation fixed and change the pressed member’s shape; do not squeeze neighbouring labels or extend beyond the group. Do not add a second bottom navigation layer for contextual actions.
 
-`/tracker` adapts NextMove’s list-first tracker, optional board, stage overview, needs-attention filtering and a split JD/application workspace. Priority and application stage are independent. Stages are Prioritised, Preparing, Referral, Applied, Interview, Offer and Closed. Notes and next steps save after a short pause or on leaving the field. Follow-up dates use labelled DD/MM/YYYY input, avoiding native arrow controls. Activity shows recent changes. CSV exports the current filtered view. An explicit example action populates review data without replacing application plans.
+Primary actions use accent fill and readable white labels. Secondary actions use glossy white and neutral edges. Presses compress immediately, deepen the inset shadow and release with a small spring overshoot. Pointer, keyboard and touch share the same response. Disabled controls remain disabled; feedback never delays the underlying action. Keep independent Save/Top pick controls above the full-card JD target. Never style arbitrary button child spans, which can paint MUI’s ripple container.
 
-Source snapshots show provenance/date and link to their exact ATS posting, with a separate full-posting link and employer apply action. Outbound clicks do not mark Applied. Fixtures cannot offer invented apply URLs. The web application workspace supports explicit submission/status tracking; native companions remain discovery/prioritisation only.
+Phone header controls remain at least 44px. Roomy desktop toolbar icons use 48px. Keep mobile search, filters and navigation within the viewport, preserve the first priority action in the phone shortlist, and avoid growing every dense row simply to make a decorative effect larger.
 
-[Journey, NextMove source references and production direction](docs/journey-and-scale.md) define the frontend/production boundary and geography rollout. [Posting sources](docs/posting-sources.md) records the six source snapshots.
+## Motion system
 
-## Visual contract
+`PressFeedback.tsx` is one delegated controller for all routes and MUI portals. It uses analytic springs sampled into bounded Web Animations keyframes. There is no React state update per press, listener per role or permanent frame loop per control. Retargeting samples the previous position and velocity. Pointer cancellation, focus loss, hidden documents, preference changes and unmount clear feedback. Visible pressed shadows remain available with reduced motion.
 
-The initial opaque sage sidebar, serif headline and page-style header were rejected by the user. The current design replaces that visual direction with a full-screen map and a functional layer of floating controls. The map remains visible around and beneath the interface.
+| Token           | Specification                           | Use                                |
+| --------------- | --------------------------------------- | ---------------------------------- |
+| Press           | Stiffness 3000, damping ratio 1         | Fast compression with no bounce    |
+| Release         | Stiffness 1400, damping ratio 0.6       | Small overshoot back to rest       |
+| Fast spatial    | 350ms, `cubic-bezier(.42,1.67,.21,.9)`  | Role entrance and shape change     |
+| Default spatial | 500ms, `cubic-bezier(.38,1.21,.22,1)`   | Company inspector entrance         |
+| Slow spatial    | 650ms, `cubic-bezier(.39,1.29,.35,.98)` | Reserved for larger scene changes  |
+| Effects         | 150ms, `cubic-bezier(.31,.94,.34,1)`    | Colour, shadow and opacity changes |
 
-- A floating search capsule combines role search and city selection.
-- Independent glass filter controls sit beneath the search field.
-- A compact, collapsible results panel holds Explore / Saved navigation and company results.
-- A separate company inspector appears on the right, with a diffuse brand-colour cover, company identity and direct role actions.
-- Company pins use locally served brand marks, a bright selected state and short labels.
-- System typography, warm neutral surfaces and a restrained coral accent replace the earlier sage and serif treatment. Company identity colours stay independent of the action palette.
+The spatial/effect curves are Material’s published web conversions. Press/release values are custom tuning informed by the supplied motion-theming example, not claimed official default tokens. Scale trajectories contain at most 44 keyframes and finish within 717ms. Buttons do not wait for motion to finish before acting. Use scale/transform for movement; avoid animating blur or layout on every frame.
 
-## Discovery and interaction
+Animation is encouraged. Company roles pop into the right panel with a short stagger. Save/priority actions provide finite feedback, and optional sound is a quiet 100ms gesture-triggered pop with a persistent visible mute. Marketing companies may drift and roles rotate, with a visible pause control, offscreen/document pausing and a stable destination during hover/focus. Actual product pins never drift from geographic coordinates. Reduced-motion removes spatial transitions, autonomous motion and parallax; the pressed state remains visible.
 
-- Companies and Jobs are two views of the same filtered catalogue and map. Jobs can be opened directly without first browsing a company. The default role order mixes employers; explicit salary and recency sorts apply to individual roles.
-- Saved always shows individual roles. If the selected city has no saves, the empty state offers a city that does. If filters hide saves, the recovery action clears those filters.
-- Active search terms, filters and map-area scope appear beside the results and can be removed individually. Counts announce changes politely for assistive technology.
-- City, keyword, filters, result type, sorting and saved-view context are restored from the URL. A salary threshold resets when changing to a different currency.
-- Save and remove actions offer Undo. Removing the last saved role moves focus to that recovery action; undo returns focus to the restored result.
-- Opening a company focuses its inspector and reveals its result in the scrollable list. Escape closes the inspector and returns focus to its source. Role dialogs keep their own focus and dismissal behavior.
-- Saved roles have Top pick, Interested or Later priorities. The default shortlist order puts top picks first; salary and recency remain available as explicit sorts. Priority filters include counts and a clear empty-state recovery. A top-pick badge connects the shortlist to its map pins.
+## Routes and layout
 
-## NomadTable reference and motion
+- `/`: editorial headline, working search, panoramic London scene, company identities, source-role popouts, interactive filter/JD/application demonstrations, honest mobile roadmap and FAQ. Demonstration state is separate from workspace state. No fabricated testimonials or user counts.
+- `/login`: coherent white form, glossy controls and spatial illustration. Account actions open an explicit design-preview dialog; no password/email is collected or sent. Guest access remains available.
+- `/map`: full-screen accurate map with floating search/filter controls, company or role results and roles-first company inspector on the right. Escape restores source focus; compact hidden results are inert. Selection preserves map scale and loaded tiles.
+- `/tracker`: list-first prioritised applications, optional board, explicit stages, notes, next steps, follow-up dates and source links. Stage and priority are independent. Source visits do not mark Applied.
 
-The user requested colour and popout inspiration from [NomadTable](https://nomadtable.app/). The public website, an interactive activity popout and official app-store screenshots were reviewed. [The review](docs/nomadtable-review.md) records the evidence, source colours, observed website motion and the limits of the native-app observations.
+Keyboard navigation, visible focus, labels, readable contrast, responsive content and motion/transparency preferences are release requirements. Phone companion previews do not claim native binaries or account sync exist. Browser-local snapshot transfer remains explicitly imported and contains only known role IDs and priorities.
 
-EzJobs interprets its coral, blush and warm cream within the existing glass hierarchy. Action coral is darkened to `#c23855` for readable text and white button labels. Blush `#fff0f3` is a secondary surface, and decorative coral `#f3617c` appears in the brand gradient. Primary reading text retains its dark ink.
+## Performance and production direction
 
-The browser favicon and Apple touch icon use the same coral map-pin/house mark as the product wordmark. The SVG is the source for 32px PNG, multi-size ICO and 180px touch-icon exports. Versioned icon URLs refresh the earlier cached favicon.
+A million registered users is a planning target, not validated capacity. Keep the public geographic catalogue separate from the private workspace. Use indexed, bounded viewport requests, server clusters and pagination as the live catalogue grows; never ship an entire global job database into a browser. Public cacheable responses must not contain private user data. Private APIs need authentication, per-user authorisation, idempotency, monitoring and backups.
 
-Pins enter with a short, lightly staggered scale/lift and rise slightly on selection. Inspectors enter over 360ms; role and transfer popouts use a 320ms scale/lift. Saved bookmarks get one brief pulse. The easing `cubic-bezier(0.22, 1.28, 0.36, 1)` supplies a restrained spring. Map panning stays immediate, and product motion remains brief. Marketing company drift has pause and reduced-motion controls. Reduced-motion preferences disable these animations and transitions; reduced-transparency preferences remove backdrop blur.
+The client’s deterministic screen-space clustering uses spatial buckets for candidate lookup while preserving original seed/member ordering and centroids. It avoids scanning every later pin for every seed on sparse maps. This is a frontend algorithm improvement, not a backend capacity test. Existing 54-role fixture payloads and local storage are prototype data, not the production architecture.
 
-## Web and mobile companion contract
-
-| Platform | Primary job | Prototype behaviour | Subsequent development |
-| --- | --- | --- | --- |
-| Web | Discover and take roles forward | Landing, account design, map/list discovery, JD/source links, priorities, shortlist import and application tracker with stages, next steps, notes and dates | Real authentication, durable private storage, live source ingestion and account sync |
-| iOS and Android | Search, filter and prioritise roles for later web work | Responsive companion preview with Map, Jobs and Shortlist navigation, essential role information, save/priority controls and a web handoff | Native apps using the same account, catalogue, filters and shortlist priorities |
-
-The phone preview keeps deep company research actions on the web. A user can create a shortlist snapshot link, open it on another device and explicitly import it. Existing saves are kept, and incoming priorities update matching roles. The link contains only known example role IDs and priority values in its URL fragment. This works without a backend and does not imply live account sync. The interface explains that later changes stay in each browser. Native iOS/Android binaries have not been built in this frontend review phase.
-
-## Material hierarchy
-
-Apple's [materials guidance](https://developer.apple.com/design/human-interface-guidelines/materials) distinguishes floating navigation from the content beneath it. The web implementation makes the same functional distinction:
-
-| Layer                   | Treatment                                                                      | Use                                          |
-| ----------------------- | ------------------------------------------------------------------------------ | -------------------------------------------- |
-| Map                     | Full viewport, real Esri cartography                                           | Primary content and spatial context          |
-| Navigation and controls | Translucent gradients, 26px blur, saturation, bright edges and layered shadows | Search, filters, map controls and navigation |
-| Reading surfaces        | Denser translucent material with 32px blur                                     | Results and company information              |
-| Transient surfaces      | Themed MUI Paper, menus and dialogs                                            | Filters, role preview and city selection     |
-
-The effect uses actual `backdrop-filter` and WebKit support, allowing map colours to pass through the controls. Cards use simple tonal surfaces inside the reading panels instead of stacking a new blur on every row. Satellite mode increases material opacity for readable labels over dark imagery. Reduced-transparency and increased-contrast settings use more solid surfaces; reduced-motion settings suppress animation. Browsers without backdrop-filter receive a solid fallback.
-
-This is a web interpretation of Apple's material hierarchy. It does not claim to execute the native Liquid Glass APIs.
-
-## Design tokens
-
-| Token            | Value                                       | Purpose                                  |
-| ---------------- | ------------------------------------------- | ---------------------------------------- |
-| Primary          | `#c23855`                                   | Selection, actions and location accents  |
-| Blush            | `#fff0f3`                                   | Warm selected and supporting surfaces    |
-| Ink              | `#18212f`                                   | Primary text                             |
-| Secondary        | `#526071`                                   | Supporting labels                        |
-| Clear material   | Translucent warm-white-to-blush gradient    | Navigation and controls                  |
-| Regular material | Denser warm-white-to-blush gradient         | Text-heavy surfaces                      |
-| Edges            | Translucent white                           | Specular separation from the map         |
-| Corners          | 13–28px                                     | Controls, capsules and panels            |
-| Type             | Apple system stack, then platform fallbacks | Clear hierarchy and compact working text |
-
-## Material UI and interaction
-
-Material UI supplies the buttons, icon buttons, menus, dialogs, select inputs, switches, slider, tooltips and notifications. Its theme is configured with the system typography, coral action colour, rounded shapes and translucent Paper surfaces. [Material 3 interaction states](https://m3.material.io/foundations/interaction/states/overview) informs hover, focus, pressed and selected feedback; these remain distinct across the glass surfaces.
-
-Search, filtering, local saved jobs, area search, pointer and keyboard map navigation retain the existing behavior. MUI dialogs maintain dismissal and focus management. Filter inputs have explicit accessible labels. Approximate map positions and fictional roles are disclosed in the interface.
-
-At desktop widths the results panel and inspector float independently over the full map. On phones, the results panel becomes a sheet with Map, Jobs and Shortlist navigation in a glass dock. The search capsule and filters stay above the map.
+`npm run check:performance` enforces gzip budgets: initial entry plus preload JS 180KiB, entry CSS 30KiB, all app JS 230KiB and the self-hosted Latin font 90KiB. Route chunks remain lazy. Font is 84,884 bytes, served locally with swap and its SIL Open Font License, avoiding a runtime Google Fonts request. The script also records local synthetic 50,000-point sparse/dense cluster timings separately from capacity claims. See [production phases and gates](docs/production-plan.md) and [journey/scale assumptions](docs/journey-and-scale.md).
 
 ## Source reuse
 
@@ -127,29 +104,6 @@ From [sapnilbhatnagar/next-move](https://github.com/sapnilbhatnagar/next-move), 
 
 No NextMove database client, production environment file, migration, ingestion job, auth module or server action is part of this prototype. The original NextMove checkout was not modified.
 
-## Review boundary
+## Validation and continuity
 
-UI review should cover the map/list balance, visual direction, company detail layout and discovery flow. After approval, a separate backend phase can connect verified offices and live ATS roles, define freshness and source provenance, add accounts and durable saving, and select a production map provider. Those capabilities are pending and are not simulated as live features.
-
-
-## Product-led landing and global coral correction
-
-The recording rejected the repetitive lower landing page. A full Safari review of NextDoor found large alternating demonstrations of map discovery, filters, company details and an application board. Its real testimonials and adoption claims are not appropriate for this prototype. NomadTable contributes pink coral (#fa526f), warm white and compact spring popouts, not blue controls. This direction supersedes the earlier blue interior palette on every route.
-
-Implementation plan: replace slogan-heavy sections with working filter, role-inspection and application-stage demonstrations; reduce footer and mobile marketing repetition; restore coral MUI defaults and selected states across map, menus, login and tracker; preserve accessibility and motion controls; test the complete journey, publish and verify.
-
-The implementation replaces the repeated coffee-break, neighbourhood slogan and large closing CTA with two alternating interactive product panels and a full-width tracker demonstration. Search/team/remote filters have genuine preview results and preserve their state in the map link. JD tabs use dated source summaries and exact employer links. Tracker preview state is isolated from workspace storage. The footer is compact. The shared MUI primary and base/interior CSS use coral; rendered-control palette assertions protect the rule across all routes and portals.
-
-## Liquid glass workspace, 18 October
-
-The product now uses an explicit material hierarchy inspired by [Apple's Materials guidance](https://developer.apple.com/design/human-interface-guidelines/materials): clear, specular glass for navigation and controls; a denser warm-white material for role descriptions and the company panel. This is a web implementation using CSS, not a native Liquid Glass API. [Material UI theming](https://mui.com/material-ui/customization/theming/) owns primary interaction colours and component behaviour, with [transition guidance](https://mui.com/material-ui/customization/transitions/) informing short, finite state changes.
-
-Three warm palettes share the same semantic tokens: Coral, Papaya and Mulberry. `workspacePalettes.ts` defines accessible action/deep colours, soft selection surfaces, edges and bright decorative accents. `useWorkspaceAppearance` applies these consistently to map and tracker, including Material UI portals. Company logos retain their brand colours. Navigation, active filters, map selection, priority states and panel tabs draw from those tokens. Colour is a preference, while labels and shape still communicate state.
-
-Company selection opens a roles-first panel on the right. Its compact persistent header identifies the company and role count; the reading area scrolls separately. Company background lives in the About tab. All company roles remain available in the panel even when the discovery list is filtered. Roles open the shared JD; a Top pick creates one application, and removing that priority leaves application work intact. Keyboard tabs support directional keys, Home and End. Hidden compact-layout results are inert, and closing the panel restores focus.
-
-Existing fixed product typography increases by 1px, and Material UI's base type scale increases from 14 to 15. Responsive spacing and the phone shortlist header are adjusted to keep the first priority action visible. Navigation has generous press targets, tactile active fills and clear focus.
-
-The panel springs in over 480ms, and role cards reveal with a short stagger. Reduced-motion removes spatial effects. Reduced-transparency gives solid materials. Company selection keeps the current map scale so loaded street tiles remain visible, and centres the company in the space between panels. Optional pop feedback is a quiet 100ms synthesized sine envelope, generated only after company selection, saving or priority actions. A persistent visible sound toggle controls it; no startup, hover or background sound plays.
-
-Role cards use a generous full-card JD target. Save and Top pick sit above that target as independent controls, and focus outlines identify the whole role card. When a priority change removes the current company from a filtered shortlist, focus returns to the active priority filter. Application records remain intact.
+Maintain `plan.md`, `progress.md` and `handover.md` at implementation, verification and release checkpoints. Validate unit contracts, production build, performance budgets, full journey accessibility checks, actual pointer/keyboard press behaviour, reduced preferences, neutral selected tiles and desktop/phone screenshots. Publish the verified prototype to the existing GitHub/Vercel project. Production service work is authorised and follows the staged gates; it does not require asking for the same product approval again.

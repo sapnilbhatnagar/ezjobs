@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
+import PressFeedback from "./components/PressFeedback";
 import { WorkspaceProvider } from "./lib/Workspace";
 import { AppLink, navigate, useRoute } from "./lib/navigation";
 const Landing = lazy(() => import("./pages/Landing"));
@@ -54,6 +55,7 @@ function Routes() {
 export default function SiteApp() {
   return (
     <WorkspaceProvider>
+      <PressFeedback />
       <Routes />
     </WorkspaceProvider>
   );

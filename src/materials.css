@@ -1,0 +1,307 @@
+/* Shared functional materials. Content stays quiet; controls carry the light. */
+@font-face {
+  font-family: "Google Sans Flex";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/google-sans-flex-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+:root {
+  --spring: var(--motion-spatial-fast);
+  --blush: #f4f4f1;
+}
+body {
+  background: var(--canvas);
+  color: var(--text-main);
+}
+body
+  :is(
+    h1,
+    h2,
+    h3,
+    .wordmark,
+    .MuiButton-root,
+    .workspace-nav,
+    .filter-chip,
+    .nav-rail,
+    .mobile-nav
+  ) {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+body .MuiButton-root {
+  font-family: var(--font-display) !important;
+}
+body :is(button, a, input, select, [tabindex]):focus-visible,
+.workspace-playful :is(button, a, input, select, [tabindex]):focus-visible {
+  outline-color: #4d4d4a;
+}
+.workspace-playful .company-panel-job:has(.job-title:focus-visible) {
+  outline-color: #4d4d4a;
+}
+body .workspace-playful {
+  --workspace-shadow: 0 12px 40px #24242414, 0 2px 6px #24242406;
+  color: var(--text-main);
+}
+body :is(.tracker-page, .login-page),
+body .workspace-playful.tracker-page {
+  background: var(--canvas);
+}
+body .landing-reimagined {
+  --paper: #fafaf8;
+  --ink: #242426;
+  --muted: #626260;
+  background: var(--canvas);
+}
+body .map-canvas {
+  background: #f0f1ed;
+}
+body .map-tint {
+  background: linear-gradient(135deg, #ffffff14, #ffffff00 55%, #ffffff12);
+}
+body :is(.login-visual-side, .opportunity-scene) {
+  background: #f5f5f2;
+  border-color: var(--tile-edge);
+}
+body :is(.scene-orb-blue, .scene-orb-lime) {
+  background: radial-gradient(circle, #d9dbd066, transparent 70%);
+}
+body .landing-reimagined .atlas-halo {
+  background: radial-gradient(circle, #e4e6dd70, transparent 69%);
+}
+body .landing-reimagined .atlas-halo > span {
+  border-color: #aaaaa525;
+}
+body .landing-reimagined :is(.discovery-visual, .role-visual) {
+  background: linear-gradient(145deg, #f3f4ef, #fafaf8);
+}
+body .landing-reimagined .feature-panel {
+  border-color: var(--tile-edge);
+  box-shadow: 0 12px 40px #24242405;
+}
+body
+  :is(
+    .login-form-side,
+    .tracker-row,
+    .tracker-board-card,
+    .tracker-board-column,
+    .tracker-stage-overview > button
+  ) {
+  border-color: var(--tile-edge);
+}
+body .workspace-playful :is(.company-card, .job-result, .company-panel-job) {
+  background: #fff;
+  border-color: var(--tile-edge);
+}
+body
+  .workspace-playful
+  :is(.company-card, .job-result, .company-panel-job):hover {
+  border-color: var(--tile-selected-edge);
+  box-shadow: 0 8px 24px #2424240c;
+}
+body .workspace-playful .company-card.selected {
+  border-color: var(--tile-selected-edge);
+  background: #f7f7f4;
+}
+body .workspace-playful .company-pin.active {
+  border-color: #bdbdb6;
+  box-shadow:
+    0 0 0 6px #ffffffa6,
+    0 12px 22px #24242422;
+}
+body .workspace-playful .company-pin.active .pin-name {
+  border-color: #bdbdb6;
+}
+body .company-panel-tabs button[aria-selected="true"] {
+  border-color: #62625e;
+}
+body .login-form-side label > div:focus-within {
+  border-color: #7a7a73;
+  box-shadow: 0 0 0 4px #2424240b;
+}
+/* The specular highlight is brightest away from the label. No extra blur per row. */
+body
+  :is(
+    .MuiButton-outlined,
+    .filter-chip,
+    .priority-control,
+    .company-role-priority,
+    .palette-toggle,
+    .sound-toggle,
+    .header-right .avatar,
+    .map-controls > .MuiIconButton-root,
+    .map-style-button,
+    .shortlist-tracker-link
+  ) {
+  background-image:
+    radial-gradient(ellipse at 30% 0, #ffffffed, transparent 65%),
+    linear-gradient(165deg, #ffffffc9, #ffffff70 48%, #ffffffa6);
+  border-color: #dcdcd6;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 1px #ffffffa6,
+    0 3px 8px #24242408;
+  transition:
+    box-shadow var(--motion-effects) var(--motion-effects-ease),
+    border-radius var(--motion-fast) var(--motion-spatial-fast),
+    background-color var(--motion-effects) var(--motion-effects-ease);
+}
+body
+  :is(
+    .MuiButton-outlined,
+    .filter-chip,
+    .priority-control,
+    .company-role-priority
+  ):hover {
+  border-color: #bdbdb6;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 5px 15px #2424240e;
+}
+body .MuiButton-contained,
+body .landing-reimagined .MuiButton-contained,
+body .workspace-playful .workspace-nav > a[aria-current="page"],
+body .workspace-playful .nav-rail > button.active:not(.MuiIconButton-root) {
+  background-image: linear-gradient(
+    180deg,
+    #ffffff12,
+    transparent 45%,
+    #00000008
+  );
+  background-color: var(--workspace-accent, #c23855);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 #ffffff70,
+    inset 0 -1px 0 #00000010,
+    0 4px 10px #24242412;
+  border: 1px solid #ffffff30;
+  transition:
+    box-shadow var(--motion-effects) var(--motion-effects-ease),
+    border-radius var(--motion-fast) var(--motion-spatial-fast),
+    background-color var(--motion-effects) var(--motion-effects-ease);
+}
+body .MuiButton-contained:hover,
+body .landing-reimagined .MuiButton-contained:hover {
+  background-color: var(--workspace-deep, #a62d46);
+}
+body .MuiButton-contained.Mui-disabled {
+  background: #e4e4df;
+  color: #777773;
+  box-shadow: none;
+}
+body
+  :is(
+    .MuiButton-root,
+    .filter-chip,
+    .priority-control,
+    .company-role-priority,
+    .workspace-nav > a,
+    .mobile-nav > button,
+    .nav-rail > button
+  )[data-pressing] {
+  border-radius: 12px;
+  box-shadow:
+    inset 0 2px 5px #24242420,
+    inset 0 -1px 0 #ffffffa1,
+    0 1px 2px #24242409;
+}
+body :is(.MuiIconButton-root, .company-pin)[data-pressing] {
+  box-shadow:
+    inset 0 2px 5px #24242420,
+    0 1px 2px #24242409;
+}
+body :is(.results-mode, .login-mode, .tracker-view-buttons) {
+  padding: 4px;
+  gap: 4px;
+  background: #f0f0eb;
+  border-color: var(--tile-edge);
+}
+body :is(.results-mode, .login-mode, .tracker-view-buttons) > button {
+  transition:
+    border-radius var(--motion-fast) var(--motion-spatial-fast),
+    background-color var(--motion-effects) var(--motion-effects-ease);
+}
+body
+  :is(.results-mode, .login-mode, .tracker-view-buttons)
+  > button[data-pressing] {
+  border-radius: 6px;
+  background-color: #e2e2dc;
+}
+body .workspace-playful .company-role-panel {
+  animation-duration: var(--motion-default);
+  animation-timing-function: var(--motion-spatial-default);
+}
+body .workspace-playful .company-panel-job {
+  animation-duration: var(--motion-fast);
+  animation-timing-function: var(--motion-spatial-fast);
+}
+body .workspace-playful .header-right {
+  isolation: isolate;
+}
+body .workspace-playful .header-right :is(.palette-toggle, .sound-toggle) {
+  min-width: 44px;
+  min-height: 44px;
+}
+@media (min-width: 1101px) {
+  body .workspace-playful .header-right :is(.palette-toggle, .sound-toggle) {
+    min-width: 48px;
+    min-height: 48px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  body
+    :is(
+      .glass,
+      .material,
+      .landing-nav,
+      .atlas-role,
+      .login-visual-side,
+      .MuiButton-outlined,
+      .filter-chip,
+      .palette-toggle,
+      .sound-toggle,
+      .header-right .avatar
+    ) {
+    background-color: #fff;
+    background-image: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body *,
+  body *::before,
+  body *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  body [data-pressing] {
+    outline: 2px solid #73736c;
+    outline-offset: 2px;
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  body :is(.glass, .material, .landing-nav, .atlas-role) {
+    background-color: #fff;
+  }
+}
+
+/* Sans Flex has different spacing from the system face. Keep large text open. */
+body .landing-reimagined .landing-opening h1 {
+  letter-spacing: -0.045em;
+}
+
+/* Keep the light visible while hovering toolbar buttons. */
+body
+  .workspace-playful
+  .header-right
+  :is(.palette-toggle, .sound-toggle, .avatar) {
+  background-image:
+    radial-gradient(ellipse at 30% 0, #ffffffed, transparent 65%),
+    linear-gradient(165deg, #ffffffc9, #ffffff70 48%, #ffffffa6);
+}

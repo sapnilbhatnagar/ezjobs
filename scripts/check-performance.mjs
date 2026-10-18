@@ -1,0 +1,88 @@
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { gzipSync } from "node:zlib";
+import { performance } from "node:perf_hooks";
+import ts from "typescript";
+
+const assets = await fs.readdir("dist/assets");
+const sizes = await Promise.all(
+  assets.map(async (name) => ({
+    name,
+    gzip: gzipSync(await fs.readFile(path.join("dist/assets", name))).length,
+  })),
+);
+const html = await fs.readFile("dist/index.html", "utf8");
+const initialNames = [
+  ...html.matchAll(/(?:src|href)="\/assets\/([^"]+)"/g),
+].map((m) => m[1]);
+const initial = sizes.filter((file) => initialNames.includes(file.name));
+const report = {
+  initialJsGzip: initial
+    .filter((f) => f.name.endsWith(".js"))
+    .reduce((sum, f) => sum + f.gzip, 0),
+  initialCssGzip: initial
+    .filter((f) => f.name.endsWith(".css"))
+    .reduce((sum, f) => sum + f.gzip, 0),
+  allAppJsGzip: sizes
+    .filter((f) => f.name.endsWith(".js"))
+    .reduce((sum, f) => sum + f.gzip, 0),
+  fontBytes: (await fs.stat("public/fonts/google-sans-flex-latin.woff2")).size,
+  budgets: {
+    initialJsGzip: 180 * 1024,
+    initialCssGzip: 30 * 1024,
+    allAppJsGzip: 230 * 1024,
+    fontBytes: 90 * 1024,
+  },
+  clustering: [],
+};
+for (const [metric, limit] of Object.entries(report.budgets))
+  assert.ok(
+    report[metric] <= limit,
+    `${metric} ${report[metric]} exceeds ${limit}`,
+  );
+const source = await fs.readFile("src/lib/geo/cluster.ts", "utf8");
+const compiled = ts.transpileModule(source, {
+  compilerOptions: {
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.ES2022,
+  },
+}).outputText;
+const { clusterByPixel } = await import(
+  `data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`
+);
+// Synthetic algorithm benchmark, not service load capacity. Both sparse and
+// dense distributions exercise lookup and large-bucket paths. Median of 7.
+for (const distribution of ["sparse", "dense"]) {
+  const points = Array.from({ length: 50000 }, (_, i) => ({
+    item: i,
+    x: distribution === "sparse" ? (i % 250) * 81 : (i % 250) * 0.01,
+    y:
+      distribution === "sparse"
+        ? Math.floor(i / 250) * 81
+        : Math.floor(i / 250) * 0.01,
+  }));
+  const timings = [];
+  let count = 0;
+  for (let i = 0; i < 8; i++) {
+    const start = performance.now();
+    const clusters = clusterByPixel(points, 40);
+    count = clusters.length;
+    if (i) timings.push(performance.now() - start);
+  }
+  timings.sort((a, b) => a - b);
+  assert.equal(count, distribution === "sparse" ? 50000 : 1);
+  report.clustering.push({
+    distribution,
+    points: points.length,
+    clusters: count,
+    medianMs: Number(timings[3].toFixed(2)),
+    note: "Local Node synthetic timing; not a browser frame or service load test",
+  });
+}
+await fs.mkdir("test-results", { recursive: true });
+await fs.writeFile(
+  "test-results/performance.json",
+  JSON.stringify(report, null, 2),
+);
+console.log(JSON.stringify(report, null, 2));

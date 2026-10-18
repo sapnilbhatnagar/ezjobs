@@ -1,23 +1,30 @@
 import React from "react";
 import { Ellipsis } from "lucide-react";
 import ReactDOM from "react-dom/client";
-import { CssBaseline, ThemeProvider, createTheme } from "@mui/material";
+import {
+  CssBaseline,
+  ThemeProvider,
+  createTheme,
+  GlobalStyles,
+} from "@mui/material";
+import { cssDesignTokens, displayFont, surfaces } from "./lib/designTokens";
 import SiteApp from "./SiteApp";
 import "./styles.css";
 import "./journey.css";
 import "./editorial.css";
 import "./workspace.css";
+import "./materials.css";
 const theme = createTheme({
   palette: {
     primary: { main: "#c23855", contrastText: "#fff" },
-    background: { default: "#fffbf7" },
-    text: { primary: "#2d2d3a", secondary: "#6b6268" },
+    background: { default: surfaces.canvas, paper: surfaces.paper },
+    text: { primary: surfaces.ink, secondary: surfaces.secondary },
   },
   typography: {
     fontSize: 15,
     fontFamily:
       '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif',
-    button: { textTransform: "none", fontWeight: 600 },
+    button: { textTransform: "none", fontWeight: 600, fontFamily: displayFont },
   },
   shape: { borderRadius: 18 },
   components: {
@@ -33,7 +40,7 @@ const theme = createTheme({
           background: "rgba(255,255,255,.94)",
           backdropFilter: "blur(32px) saturate(1.7)",
           border: "1px solid rgba(255,255,255,.8)",
-          boxShadow: "0 24px 90px rgba(20,34,55,.18),inset 0 1px 0 #fff",
+          boxShadow: "0 24px 90px rgba(24,24,22,.16),inset 0 1px 0 #fff",
         },
       },
     },
@@ -43,7 +50,7 @@ const theme = createTheme({
           borderRadius: 20,
           background: "rgba(255,255,255,.94)",
           backdropFilter: "blur(30px) saturate(1.8)",
-          boxShadow: "0 12px 40px #362a2c26, inset 0 1px 0 #fff",
+          boxShadow: "0 12px 40px #20202024, inset 0 1px 0 #fff",
           border: "1px solid #ffffffbb",
           minWidth: 190,
         },
@@ -54,6 +61,7 @@ const theme = createTheme({
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ThemeProvider theme={theme}>
+      <GlobalStyles styles={{ ":root": cssDesignTokens }} />
       <CssBaseline />
       <SiteApp />
     </ThemeProvider>

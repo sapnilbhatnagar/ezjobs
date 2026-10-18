@@ -8,6 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
+    "check:performance": "node scripts/check-performance.mjs",
+    "test:materials": "node scripts/verify-materials.mjs",
     "test:ui": "node scripts/verify-ui.mjs && node scripts/verify-journey.mjs && node scripts/verify-workspace.mjs"
   },
   "dependencies": {

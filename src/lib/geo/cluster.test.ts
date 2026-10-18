@@ -124,3 +124,66 @@ describe("orderForClustering", () => {
     expect(input).toEqual(copy);
   });
 });
+
+describe("indexed cluster compatibility", () => {
+  // Independent reference for the original seed-order contract.
+  function reference(points: Placed<string>[], radius: number) {
+    const seen = new Set<number>();
+    return points.flatMap((seed, i) => {
+      if (seen.has(i)) return [];
+      seen.add(i);
+      const group = [seed];
+      points.forEach((point, j) => {
+        if (j <= i || seen.has(j)) return;
+        if ((point.x - seed.x) ** 2 + (point.y - seed.y) ** 2 <= radius ** 2) {
+          seen.add(j);
+          group.push(point);
+        }
+      });
+      return [
+        {
+          x: group.reduce((sum, p) => sum + p.x, 0) / group.length,
+          y: group.reduce((sum, p) => sum + p.y, 0) / group.length,
+          members: group.map((p) => p.item),
+          lead: seed.item,
+        },
+      ];
+    });
+  }
+  it("handles extreme coordinates without an unbounded neighbour loop", () => {
+    const points = [
+      at("edge", Number.MAX_SAFE_INTEGER, 0),
+      at("adjacent", Number.MAX_SAFE_INTEGER + 1, 0),
+      at("huge", 1e30, 0),
+      at("origin", 0, 0),
+      at("infinite", Infinity, 0),
+    ];
+    expect(clusterByPixel(points, 1)).toEqual(reference(points, 1));
+  });
+  it("preserves seeds, members and centroids across cell seams and negative coordinates", () => {
+    let state = 719;
+    const random = () => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state / 2 ** 32;
+    };
+    for (let run = 0; run < 20; run++) {
+      const points = Array.from({ length: 200 }, (_, i) =>
+        at(
+          String(i),
+          Math.round(random() * 1800) - 900,
+          Math.round(random() * 1200) - 600,
+        ),
+      );
+      points.push(
+        at("duplicate", points[0].x, points[0].y),
+        at("seam-left", 39.99, 0),
+        at("seam-right", 40.01, 0),
+      );
+      for (const radius of [0, 1, 40, -40, 120, Infinity, NaN]) {
+        expect(clusterByPixel(points, radius)).toEqual(
+          reference(points, radius),
+        );
+      }
+    }
+  });
+});

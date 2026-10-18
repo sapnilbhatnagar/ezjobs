@@ -1,8 +1,8 @@
 /* Large, usable product demonstrations, in the same materials as the workspace. */
 .landing-reimagined {
-  --paper: #fffbf7;
-  --ink: #292629;
-  --muted: #6b6365;
+  --paper: #fcfcfc;
+  --ink: #272727;
+  --muted: #656565;
   --coral: #fa526f;
   --ember: #b32c4a;
 }
@@ -17,7 +17,7 @@
 }
 .landing-reimagined .MuiButton-outlined {
   color: #ad304c;
-  border-color: #dca4b1;
+  border-color: #b1b1b1;
 }
 .landing-nav {
   position: sticky;
@@ -27,10 +27,10 @@
   width: calc(100% - 48px);
   padding: 12px 20px;
   border-radius: 24px;
-  background: #fffdfbe6;
+  background: #fdfdfde6;
   border: 1px solid #fff;
   backdrop-filter: blur(28px) saturate(1.5);
-  box-shadow: 0 5px 32px #36232a0a;
+  box-shadow: 0 5px 32px #2828280a;
 }
 .landing-opening h1 {
   font-size: clamp(54px, 6.2vw, 88px);
@@ -71,12 +71,12 @@
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   align-items: stretch;
-  border: 1px solid #e9e1de;
+  border: 1px solid #e2e2e2;
   border-radius: 34px;
   background: #fff;
   overflow: hidden;
   margin: 36px 0;
-  box-shadow: 0 12px 40px #432c2c04;
+  box-shadow: 0 12px 40px #31313104;
 }
 .landing-reimagined .role-feature {
   grid-template-columns: 1fr 1.2fr;
@@ -91,11 +91,11 @@
 }
 .discovery-visual {
   background:
-    radial-gradient(ellipse at 10% 0, #ffd8de, transparent 75%), #f9efec;
+    radial-gradient(ellipse at 10% 0, #e1e1e1, transparent 75%), #f1f1f1;
 }
 .role-visual {
   background:
-    radial-gradient(ellipse at 90% 80%, #ffd9ca, transparent 70%), #f8f1e9;
+    radial-gradient(ellipse at 90% 80%, #e0e0e0, transparent 70%), #f2f2f2;
 }
 .feature-copy {
   padding: 64px 44px;
@@ -116,14 +116,14 @@
 .landing-reimagined .feature-copy p {
   font-size: 16px;
   line-height: 1.8;
-  color: #696063;
+  color: #626262;
 }
 .feature-copy > small {
   display: block;
   margin-top: 16px;
   font-size: 11px;
   line-height: 1.6;
-  color: #706568;
+  color: #686868;
 }
 .feature-facts {
   display: flex;
@@ -131,7 +131,7 @@
   gap: 15px;
   margin: 28px 0 32px;
   font-size: 13px;
-  color: #534b4e;
+  color: #4d4d4d;
 }
 .feature-facts span {
   display: flex;
@@ -156,15 +156,15 @@
   display: flex;
   justify-content: space-between;
   padding: 19px 20px;
-  border-bottom: 1px solid #efe9e7;
+  border-bottom: 1px solid #eaeaea;
   font-size: 11px;
-  color: #786b70;
+  color: #6e6e6e;
 }
 .preview-toolbar > span:first-child {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #3d3338;
+  color: #353535;
   font-weight: 650;
 }
 .feature-searchbox {
@@ -173,10 +173,10 @@
   gap: 10px;
   margin: 20px 20px 12px;
   padding: 13px 15px;
-  border: 1px solid #e6dedf;
+  border: 1px solid #e0e0e0;
   border-radius: 13px;
   font-size: 13px;
-  color: #6d6267;
+  color: #656565;
   background: #fff;
 }
 .feature-searchbox svg:last-child {
@@ -192,8 +192,8 @@
   padding: 10px 15px;
   border-radius: 999px;
   font-size: 12px;
-  border: 1px solid #e6dadd;
-  color: #68545a;
+  border: 1px solid #dddddd;
+  color: #595959;
   transition:
     background 0.2s,
     transform 0.2s;
@@ -212,7 +212,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 24px 20px 12px;
-  color: #6e6266;
+  color: #656565;
   font-size: 11px;
 }
 .remote-toggle {
@@ -225,7 +225,7 @@
   width: 26px;
   height: 16px;
   border-radius: 20px;
-  background: #d9cfd2;
+  background: #d1d1d1;
   position: relative;
   transition: background 0.2s;
 }
@@ -255,12 +255,12 @@
   align-items: center;
   gap: 12px;
   padding: 18px 20px;
-  border-top: 1px solid #f0eaec;
+  border-top: 1px solid #ebebeb;
   animation: product-pop 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
   transition: background 0.2s;
 }
 .preview-result:hover {
-  background: #fff0f3;
+  background: #f3f3f3;
 }
 .preview-result > span:nth-child(2) {
   display: flex;
@@ -275,11 +275,11 @@
 }
 .preview-result small {
   font-size: 11px;
-  color: #74696e;
+  color: #6c6c6c;
 }
 .preview-result-salary {
   font-size: 11px;
-  color: #715e66;
+  color: #636363;
   white-space: nowrap;
 }
 .preview-text-link {
@@ -289,8 +289,8 @@
   font-weight: 600;
   padding: 18px;
   color: #ad304c !important;
-  border-top: 1px solid #eee2e5;
-  background: #fffbfc;
+  border-top: 1px solid #e5e5e5;
+  background: #fcfcfc;
 }
 .preview-empty {
   padding: 30px;
@@ -305,10 +305,10 @@
   gap: 12px;
   padding: 16px 20px;
   border-radius: 18px 18px 5px 18px;
-  background: #fffaf7ee;
+  background: #fbfbfbee;
   border: 1px solid #fff;
   backdrop-filter: blur(20px);
-  box-shadow: 0 7px 22px #65404012;
+  box-shadow: 0 7px 22px #48484812;
   transform: rotate(-2deg);
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -328,7 +328,7 @@
 }
 .feature-popout small {
   font-size: 11px;
-  color: #776368;
+  color: #686868;
 }
 .role-switcher {
   display: flex;
@@ -346,7 +346,7 @@
 .role-switcher button[aria-pressed="true"] {
   background: #fff;
   color: #a62d46;
-  box-shadow: 0 2px 6px #49353210;
+  box-shadow: 0 2px 6px #39393910;
 }
 .jd-preview {
   padding: 26px;
@@ -368,7 +368,7 @@
 }
 .jd-preview-brand small {
   font-size: 11px;
-  color: #786b70;
+  color: #6e6e6e;
 }
 .jd-preview-brand > svg {
   color: #b33a56;
@@ -384,8 +384,8 @@
   gap: 8px;
 }
 .jd-preview-meta span {
-  background: #f7f2f3;
-  color: #735c65;
+  background: #f3f3f3;
+  color: #626262;
   padding: 6px 11px;
   border-radius: 8px;
   font-size: 11px;
@@ -393,12 +393,12 @@
 .jd-preview-tabs {
   display: flex;
   gap: 24px;
-  border-bottom: 1px solid #e9e1e4;
+  border-bottom: 1px solid #e3e3e3;
   margin-top: 24px;
 }
 .jd-preview-tabs button {
   padding: 12px 0;
-  color: #75656b;
+  color: #696969;
   font-size: 12px;
   border-bottom: 2px solid transparent;
 }
@@ -414,7 +414,7 @@
 .jd-preview-text li {
   font-size: 13px;
   line-height: 1.8;
-  color: #6c6065;
+  color: #636363;
 }
 .jd-preview-text ul {
   padding-left: 17px;
@@ -427,7 +427,7 @@
   text-align: center;
   margin: 13px 0 0;
   font-size: 9px;
-  color: #7b6870;
+  color: #6d6d6d;
 }
 .role-popout {
   left: 25px;
@@ -454,26 +454,26 @@
 .landing-reimagined .workflow-heading p {
   font-size: 16px;
   line-height: 1.75;
-  color: #6b6266;
+  color: #646464;
 }
 .workflow-heading .MuiButton-root {
   margin-top: 6px;
 }
 .workflow-window {
-  border: 1px solid #e5dadd;
+  border: 1px solid #dddddd;
   border-radius: 25px;
   overflow: hidden;
   background: #fff;
   box-shadow:
-    0 30px 80px #6237450c,
-    0 4px 12px #62374506;
+    0 30px 80px #4141410c,
+    0 4px 12px #41414106;
 }
 .workflow-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 23px 28px;
-  border-bottom: 1px solid #ece3e6;
+  border-bottom: 1px solid #e5e5e5;
 }
 .workflow-topbar span:first-child {
   display: flex;
@@ -487,8 +487,8 @@
 }
 .workflow-topbar span:last-child {
   font-size: 10px;
-  color: #75616a;
-  border: 1px solid #e8d9de;
+  color: #666666;
+  border: 1px solid #dddddd;
   border-radius: 20px;
   padding: 6px 10px;
 }
@@ -498,8 +498,8 @@
 }
 .workflow-sidebar {
   padding: 30px 20px;
-  background: #fcf9f8;
-  border-right: 1px solid #eee5e7;
+  background: #fafafa;
+  border-right: 1px solid #e7e7e7;
 }
 .workflow-sidebar > strong {
   display: block;
@@ -517,19 +517,19 @@
   padding: 14px 10px;
   border-radius: 11px;
   margin: 6px 0;
-  color: #6c5d64;
+  color: #616161;
 }
 .workflow-sidebar button > span {
   font-size: 10px;
-  color: #755f67;
+  color: #646464;
 }
 .workflow-sidebar button[aria-pressed="true"] {
   color: #a72947;
-  background: #fce9ed;
+  background: #ededed;
 }
 .landing-reimagined .workflow-sidebar p {
   font-size: 11px;
-  color: #78636b;
+  color: #686868;
   line-height: 1.7;
   padding: 22px 10px 0;
 }
@@ -550,7 +550,7 @@
 }
 .workflow-board-heading > span {
   font-size: 11px;
-  color: #806e74;
+  color: #727272;
 }
 .workflow-columns {
   display: grid;
@@ -565,7 +565,7 @@
   gap: 8px;
   font-size: 11px;
   padding: 0 3px 12px;
-  color: #6f5d65;
+  color: #616161;
 }
 .workflow-column-label i {
   width: 7px;
@@ -578,16 +578,16 @@
   font-weight: 500;
 }
 .workflow-columns > div:nth-child(2) i {
-  background: #806b60;
+  background: #6f6f6f;
 }
 .workflow-job {
   grid-column: 1;
   grid-row: 2;
   background: #fff;
   padding: 20px;
-  border: 1px solid #e5d8dd;
+  border: 1px solid #dbdbdb;
   border-radius: 16px;
-  box-shadow: 0 4px 13px #54344208;
+  box-shadow: 0 4px 13px #3c3c3c08;
   z-index: 1;
   transition:
     transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
@@ -597,7 +597,7 @@
 .workflow-job[data-applied="true"] {
   transform: translateX(calc(100% + 15px));
   border-color: #caaf9b;
-  box-shadow: 0 9px 22px #54344215;
+  box-shadow: 0 9px 22px #3c3c3c15;
 }
 .workflow-job-brand {
   display: flex;
@@ -615,7 +615,7 @@
 }
 .workflow-job-brand small {
   font-size: 10px;
-  color: #806e76;
+  color: #727272;
 }
 .workflow-job-brand > svg {
   color: #b4314f;
@@ -629,7 +629,7 @@
 }
 .landing-reimagined .workflow-job > p {
   font-size: 11px;
-  color: #7b6770;
+  color: #6c6c6c;
   margin: 0;
 }
 .workflow-priority {
@@ -637,7 +637,7 @@
   margin-top: 12px;
   padding: 5px 9px;
   border-radius: 6px;
-  background: #fff0f3;
+  background: #f3f3f3;
   color: #a22b47;
   font-size: 10px;
   animation: product-pop 0.4s both;
@@ -646,12 +646,12 @@
   display: flex;
   gap: 9px;
   align-items: flex-start;
-  border-top: 1px solid #eee3e7;
+  border-top: 1px solid #e6e6e6;
   margin-top: 16px;
   padding: 15px 0;
   font-size: 11px;
   line-height: 1.6;
-  color: #716169;
+  color: #656565;
 }
 .workflow-next svg {
   flex-shrink: 0;
@@ -670,10 +670,10 @@
   justify-content: center;
   flex-direction: column;
   gap: 10px;
-  background: #faf7f6;
-  border: 1px dashed #e4d7dd;
+  background: #f8f8f8;
+  border: 1px dashed #dadada;
   border-radius: 16px;
-  color: #79656d;
+  color: #6a6a6a;
   padding: 20px;
   text-align: center;
   font-size: 11px;
@@ -685,7 +685,7 @@
   display: flex;
   gap: 9px;
   align-items: center;
-  color: #77636c;
+  color: #686868;
   font-size: 11px;
   line-height: 1.6;
   padding: 20px 0 2px;
@@ -701,9 +701,9 @@
   display: flex;
   align-items: center;
   gap: 30px;
-  border: 1px solid #e8dfe1;
+  border: 1px solid #e1e1e1;
   border-radius: 25px;
-  background: linear-gradient(120deg, #fff, #fff3ef);
+  background: linear-gradient(120deg, #fff, #f5f5f5);
 }
 .companion-icons {
   display: flex;
@@ -727,7 +727,7 @@
   max-width: 650px;
   font-size: 13px;
   line-height: 1.8;
-  color: #716469;
+  color: #676767;
   margin: 0;
 }
 .companion-banner .MuiButton-root {
@@ -743,20 +743,20 @@
   font-size: 36px;
 }
 .landing-end {
-  background: #f6f0ec;
-  color: #4c4247;
+  background: #f1f1f1;
+  color: #444444;
   padding: 35px max(24px, calc((100vw - 1184px) / 2));
-  border-top: 1px solid #e5dbd8;
+  border-top: 1px solid #dddddd;
 }
 .landing-reimagined .landing-end .site-brand {
-  color: #292629;
+  color: #272727;
 }
 .landing-end nav a:hover {
   color: #b32c4a;
 }
 .landing-end-meta {
-  color: #71636a;
-  border-color: #e0d5d4;
+  color: #666666;
+  border-color: #d7d7d7;
   margin-top: 28px;
   padding-top: 20px;
 }
@@ -948,7 +948,7 @@
     gap: 5px;
     padding: 12px;
     border-right: 0;
-    border-bottom: 1px solid #eee5e7;
+    border-bottom: 1px solid #e7e7e7;
   }
   .workflow-sidebar > strong,
   .workflow-sidebar > p {
@@ -1059,7 +1059,7 @@
 }
 
 .landing-end > div:first-child > span {
-  color: #71636a;
+  color: #666666;
 }
 .feature-panel.is-revealed .preview-window {
   animation: product-pop 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -1085,7 +1085,7 @@
   font-size: 12px;
 }
 .feature-searchbox input::placeholder {
-  color: #76676d;
+  color: #6b6b6b;
   opacity: 1;
 }
 .feature-searchbox:focus-within {

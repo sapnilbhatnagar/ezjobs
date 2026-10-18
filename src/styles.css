@@ -1,21 +1,21 @@
 :root {
   font-family:
     -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
-  color: #262122;
-  background: #f5eaec;
+  color: #222222;
+  background: #ececec;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   --accent: #c23855;
   --accent-bright: #f3617c;
-  --blush: #fff0f3;
+  --blush: #f3f3f3;
   --spring: cubic-bezier(0.22, 1.28, 0.36, 1);
-  --ink: #262122;
-  --secondary: #685b5d;
-  --line: #40383912;
+  --ink: #222222;
+  --secondary: #5e5e5e;
+  --line: #3a3a3a12;
   --glass-edge: #ffffffdb;
   --glass-shadow:
-    0 2px 5px #3b34350a, 0 12px 38px #453c3e1a, inset 0 1px 0 #fff,
+    0 2px 5px #3636360a, 0 12px 38px #3e3e3e1a, inset 0 1px 0 #fff,
     inset 0 -1px 0 #ffffff66;
 }
 * {
@@ -63,21 +63,21 @@ select:focus-visible,
   margin-left: 7px;
 }
 button.MuiIconButton-root {
-  color: #6a5c5e;
+  color: #5f5f5f;
 }
 .glass {
-  background: linear-gradient(135deg, #fffdfbcf, #fff5f880);
+  background: linear-gradient(135deg, #fdfdfdcf, #f7f7f780);
   border: 1px solid var(--glass-edge);
   box-shadow: var(--glass-shadow);
   backdrop-filter: blur(26px) saturate(1.8);
   -webkit-backdrop-filter: blur(26px) saturate(1.8);
 }
 .material {
-  background: linear-gradient(145deg, #fffefbe8, #fff4f7df 60%, #f9f3f9db);
+  background: linear-gradient(145deg, #fefefee8, #f7f7f7df 60%, #f5f5f5db);
   border: 1px solid #ffffffdf;
   box-shadow:
-    0 2px 4px #322c2d0b,
-    0 20px 70px #3e353723,
+    0 2px 4px #2d2d2d0b,
+    0 20px 70px #37373723,
     inset 0 1px 0 #fff;
   backdrop-filter: blur(32px) saturate(1.65);
   -webkit-backdrop-filter: blur(32px) saturate(1.65);
@@ -98,7 +98,7 @@ button.MuiIconButton-root {
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: #f0e8e9;
+  background: #eaeaea;
 }
 .map-panel:after {
   content: "";
@@ -107,10 +107,10 @@ button.MuiIconButton-root {
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    #f7ecee4d 0%,
+    #eeeeee4d 0%,
     transparent 19%,
     transparent 85%,
-    #f9f1f220 100%
+    #f3f3f320 100%
   );
 }
 .app-header {
@@ -146,7 +146,7 @@ button.MuiIconButton-root {
   font-size: 30px;
   font-weight: 760;
   letter-spacing: -1.6px;
-  color: #2a2526;
+  color: #262626;
 }
 .wordmark-dot {
   color: #c23855;
@@ -158,7 +158,7 @@ button.MuiIconButton-root {
   font-size: 10px;
   letter-spacing: 0.05px;
   font-weight: 500;
-  color: #615456;
+  color: #575757;
   white-space: nowrap;
 }
 .search-toolbar {
@@ -177,7 +177,7 @@ button.MuiIconButton-root {
   align-items: center;
   gap: 11px;
   flex: 1;
-  color: #7e6d70;
+  color: #717171;
 }
 .search-field input {
   width: 100%;
@@ -187,22 +187,22 @@ button.MuiIconButton-root {
   background: transparent;
   font-size: 14px;
   letter-spacing: -0.1px;
-  color: #3a3233;
+  color: #343434;
   height: 50px;
 }
 .search-field input::placeholder {
-  color: #6c5e60;
+  color: #616161;
 }
 .search-field kbd {
   font-size: 12px;
   line-height: 19px;
   width: 20px;
   height: 21px;
-  border: 1px solid #6c5e6024;
+  border: 1px solid #61616124;
   border-radius: 5px;
   text-align: center;
   background: #ffffff50;
-  color: #6c5e60;
+  color: #616161;
   margin-right: 16px;
 }
 .location-select {
@@ -211,9 +211,9 @@ button.MuiIconButton-root {
   gap: 7px;
   padding: 0 13px 0 18px;
   height: 31px;
-  border-left: 1px solid #6e5f6222;
+  border-left: 1px solid #62626222;
   white-space: nowrap;
-  color: #3b3435;
+  color: #363636;
   font-size: 13px;
   font-weight: 550;
 }
@@ -221,7 +221,7 @@ button.MuiIconButton-root {
   color: #c23855;
 }
 .location-select > svg:last-child {
-  color: #806f72;
+  color: #737373;
   margin-left: 3px;
 }
 .header-right {
@@ -239,7 +239,7 @@ button.MuiIconButton-root {
   padding: 9px 11px;
   font-size: 11px;
   font-weight: 550;
-  color: #5d5052;
+  color: #535353;
 }
 .prototype-pill > span {
   width: 5px;
@@ -252,7 +252,7 @@ button.MuiIconButton-root {
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  color: #5e5254;
+  color: #555555;
 }
 .avatar {
   width: 42px;
@@ -261,11 +261,11 @@ button.MuiIconButton-root {
   position: relative;
   font-size: 15px;
   font-weight: 600;
-  color: #53494a;
+  color: #4b4b4b;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(140deg, #ffffffce, #e8cad09c);
+  background: linear-gradient(140deg, #ffffffce, #d1d1d19c);
 }
 .avatar > span {
   position: absolute;
@@ -306,7 +306,7 @@ button.MuiIconButton-root {
   font-size: 12px;
   font-weight: 550;
   white-space: nowrap;
-  color: #4d4244;
+  color: #444444;
   transition:
     background 0.18s,
     transform 0.18s;
@@ -318,7 +318,7 @@ button.MuiIconButton-root {
 .filter-chip.selected {
   color: #c23855;
   border-color: #fff;
-  background: linear-gradient(140deg, #f8edefed, #f4e5e8e0);
+  background: linear-gradient(140deg, #efefefed, #e8e8e8e0);
   box-shadow:
     var(--glass-shadow),
     0 0 0 1px #c2385520;
@@ -342,7 +342,7 @@ button.MuiIconButton-root {
   align-items: center;
   gap: 4px;
   font-size: 11px;
-  color: #625658;
+  color: #595959;
 }
 .map-location-badge {
   margin-left: auto;
@@ -351,7 +351,7 @@ button.MuiIconButton-root {
   gap: 8px;
   padding: 9px 13px;
   border-radius: 14px;
-  color: #5d5153;
+  color: #545454;
   white-space: nowrap;
 }
 .map-location-badge strong {
@@ -360,7 +360,7 @@ button.MuiIconButton-root {
 }
 .map-location-badge small {
   font-size: 10px;
-  color: #6f6063;
+  color: #636363;
 }
 .location-pulse {
   width: 5px;
@@ -372,7 +372,7 @@ button.MuiIconButton-root {
 .location-badge-divider {
   height: 10px;
   width: 1px;
-  background: #6b5d5f26;
+  background: #60606026;
   margin: 0 1px;
 }
 .results-panel {
@@ -395,7 +395,7 @@ button.MuiIconButton-root {
   align-items: center;
   gap: 3px;
   padding: 7px;
-  border-bottom: 1px solid #5147480b;
+  border-bottom: 1px solid #4949490b;
   background: #ffffff19;
   flex-shrink: 0;
 }
@@ -410,23 +410,23 @@ button.MuiIconButton-root {
   min-width: 120px;
   font-size: 12px;
   font-weight: 550;
-  color: #6e5f62;
+  color: #626262;
 }
 .nav-rail > button.active:not(.MuiIconButton-root) {
-  background: linear-gradient(145deg, #494041, #2d2728);
+  background: linear-gradient(145deg, #424242, #282828);
   color: #fff;
   box-shadow:
-    0 3px 10px #463c3e25,
+    0 3px 10px #3e3e3e25,
     inset 0 1px 0 #ffffff28;
 }
 .nav-rail > .MuiIconButton-root {
   margin-left: auto;
   width: 30px;
   height: 30px;
-  color: #77686a;
+  color: #6b6b6b;
 }
 .saved-count {
-  background: #9e8f9225;
+  background: #92929225;
   font-size: 10px;
   font-weight: 600;
   padding: 1px 4px;
@@ -441,7 +441,7 @@ button.MuiIconButton-root {
   font-size: 9px;
   letter-spacing: 1.6px;
   font-weight: 650;
-  color: #756568;
+  color: #696969;
 }
 .results-intro h1 {
   font-size: 32px;
@@ -449,18 +449,18 @@ button.MuiIconButton-root {
   line-height: 1.16;
   font-weight: 650;
   margin: 9px 0 8px;
-  color: #322c2d;
+  color: #2d2d2d;
 }
 .results-intro > p {
   font-size: 12px;
   line-height: 1.6;
-  color: #6e5f62;
+  color: #626262;
   letter-spacing: -0.08px;
   margin: 0;
 }
 .results-intro > p strong {
   font-weight: 600;
-  color: #564a4c;
+  color: #4d4d4d;
 }
 .results-heading {
   display: flex;
@@ -468,18 +468,18 @@ button.MuiIconButton-root {
   justify-content: space-between;
   margin: 0 21px;
   padding: 0 0 11px;
-  border-bottom: 1px solid #51474812;
+  border-bottom: 1px solid #49494912;
   flex-shrink: 0;
   font-size: 11px;
   font-weight: 600;
-  color: #5d5153;
+  color: #545454;
 }
 .sort-label {
   display: flex;
   align-items: center;
   gap: 4px;
   font-size: 10px;
-  color: #706164;
+  color: #646464;
   font-weight: 400;
 }
 .sort-label select {
@@ -487,7 +487,7 @@ button.MuiIconButton-root {
   appearance: none;
   background: none;
   border: 0;
-  color: #706164;
+  color: #646464;
   cursor: pointer;
   padding: 3px 0;
   max-width: 100px;
@@ -496,7 +496,7 @@ button.MuiIconButton-root {
   padding: 10px 11px 0;
   overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: #89777a38 transparent;
+  scrollbar-color: #7b7b7b38 transparent;
   flex: 1;
   min-height: 0;
   overscroll-behavior: contain;
@@ -505,7 +505,7 @@ button.MuiIconButton-root {
   border-radius: 19px;
   border: 1px solid #ffffff4d;
   background: #ffffff59;
-  box-shadow: 0 2px 4px #433a3c03;
+  box-shadow: 0 2px 4px #3c3c3c03;
   margin-bottom: 9px;
   overflow: hidden;
   transition:
@@ -517,11 +517,11 @@ button.MuiIconButton-root {
 .company-card.hovered {
   background: #ffffffab;
   border-color: #fff;
-  box-shadow: 0 4px 12px #4038390a;
+  box-shadow: 0 4px 12px #3a3a3a0a;
 }
 .company-card.selected {
-  background: linear-gradient(145deg, #faf2f4df, #f8edefb3);
-  border-color: #b5aaac9c;
+  background: linear-gradient(145deg, #f4f4f4df, #efefefb3);
+  border-color: #acacac9c;
   box-shadow:
     inset 0 0 0 1px #ffffff7a,
     0 4px 16px #c238550b;
@@ -597,7 +597,7 @@ button.MuiIconButton-root {
   font-weight: 650;
   letter-spacing: -0.25px;
   margin: 0 0 4px;
-  color: #3b3334;
+  color: #353535;
 }
 .company-card-title > span {
   display: block;
@@ -605,21 +605,21 @@ button.MuiIconButton-root {
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: 10px;
-  color: #756668;
+  color: #696969;
 }
 .middle-dot {
   padding: 0 5px;
-  color: #88777a;
+  color: #7b7b7b;
 }
 .company-arrow {
   margin-left: auto;
-  color: #827174;
+  color: #757575;
   align-self: flex-start;
   padding-top: 1px;
 }
 .company-card-main > p {
   font-size: 11px;
-  color: #6e6062;
+  color: #636363;
   line-height: 1.6;
   margin: 11px 0 12px;
   max-width: 270px;
@@ -629,7 +629,7 @@ button.MuiIconButton-root {
   align-items: center;
   justify-content: space-between;
   font-size: 10px;
-  color: #706164;
+  color: #646464;
 }
 .workplace-label {
   display: flex;
@@ -639,7 +639,7 @@ button.MuiIconButton-root {
 .workplace-label > span {
   height: 4px;
   width: 4px;
-  background: #548873;
+  background: #7b7b7b;
   border-radius: 50%;
 }
 .roles-pill {
@@ -649,7 +649,7 @@ button.MuiIconButton-root {
   font-size: 10px;
   font-weight: 600;
   color: #c23855;
-  background: #f7edef8c;
+  background: #efefef8c;
   padding: 4px 6px;
   border-radius: 7px;
 }
@@ -657,11 +657,11 @@ button.MuiIconButton-root {
   display: flex;
   align-items: center;
   gap: 6px;
-  border-top: 1px solid #584c4e10;
+  border-top: 1px solid #4f4f4f10;
   padding: 0 10px 0 14px;
   height: 31px;
-  background: #fcf7f832;
-  color: #88777a;
+  background: #f8f8f832;
+  color: #7b7b7b;
 }
 .featured-role > button:not(.MuiIconButton-root) {
   flex: 1;
@@ -671,11 +671,11 @@ button.MuiIconButton-root {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 10px;
-  color: #6e5f62;
+  color: #626262;
   padding: 6px 0;
 }
 .featured-role .MuiIconButton-root {
-  color: #7c6b6e;
+  color: #6f6f6f;
   padding: 5px;
 }
 .results-panel-footer {
@@ -685,16 +685,16 @@ button.MuiIconButton-root {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border-top: 1px solid #584c4e0a;
+  border-top: 1px solid #4f4f4f0a;
   font-size: 9px;
-  color: #706264;
+  color: #656565;
   background: #ffffff18;
 }
 .tiny-dot {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #9a8a8d;
+  background: #8e8e8e;
 }
 .results-panel-footer > svg {
   margin-left: 3px;
@@ -702,13 +702,13 @@ button.MuiIconButton-root {
 .results-end {
   padding: 17px 0 20px;
   text-align: center;
-  color: #756568;
+  color: #696969;
 }
 .results-end > span {
   display: inline-block;
   width: 20px;
   height: 1px;
-  background: #c5bcbe;
+  background: #bebebe;
 }
 .results-end > p {
   font-size: 11px;
@@ -728,7 +728,7 @@ button.MuiIconButton-root {
   border-radius: 17px;
   padding: 13px 16px;
   font-size: 13px;
-  color: #504547;
+  color: #474747;
 }
 .results-collapsed .results-panel {
   opacity: 0;
@@ -738,19 +738,19 @@ button.MuiIconButton-root {
 .empty-state {
   text-align: center;
   padding: 30px 17px;
-  color: #706264;
+  color: #656565;
 }
 .empty-state > span {
   display: inline-flex;
   padding: 15px;
   border-radius: 50%;
-  background: #f8eef0;
+  background: #f0f0f0;
 }
 .empty-state h2 {
   font-size: 18px;
   font-weight: 550;
   letter-spacing: -0.5px;
-  color: #53494a;
+  color: #4b4b4b;
 }
 .empty-state p {
   font-size: 13px;
@@ -765,7 +765,7 @@ button.MuiIconButton-root {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #f0e8e9;
+  background: #eaeaea;
   cursor: grab;
   touch-action: none;
   outline-offset: -5px !important;
@@ -796,7 +796,7 @@ button.MuiIconButton-root {
 .map-tint {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, #f3e3e608, #fdf9fa05);
+  background: linear-gradient(135deg, #e7e7e708, #fafafa05);
   pointer-events: none;
 }
 .pin-layer {
@@ -816,12 +816,12 @@ button.MuiIconButton-root {
   pointer-events: auto;
   padding: 6px;
   border: 1px solid #ffffffe5;
-  background: linear-gradient(140deg, #fffffff2, #fdfafbb3);
+  background: linear-gradient(140deg, #fffffff2, #fbfbfbb3);
   box-shadow:
-    0 3px 8px #443b3d12,
-    0 9px 22px #483f4020,
+    0 3px 8px #3d3d3d12,
+    0 9px 22px #41414120,
     inset 0 1px 1px #fff,
-    0 0 0 1px #78696b1a;
+    0 0 0 1px #6c6c6c1a;
   backdrop-filter: blur(14px) saturate(1.7);
   -webkit-backdrop-filter: blur(14px) saturate(1.7);
   z-index: 2;
@@ -843,15 +843,15 @@ button.MuiIconButton-root {
   width: 8px;
   height: 8px;
   transform: rotate(45deg);
-  background: #fefcfcf0;
-  border-right: 1px solid #cac3c44d;
-  border-bottom: 1px solid #cac3c44d;
+  background: #fcfcfcf0;
+  border-right: 1px solid #c5c5c54d;
+  border-bottom: 1px solid #c5c5c54d;
 }
 .company-pin.active,
 .company-pin:hover,
 .company-pin:focus-visible {
   z-index: 10;
-  background: linear-gradient(140deg, #fff, #fff0f3);
+  background: linear-gradient(140deg, #fff, #f3f3f3);
   border-color: #fff;
   box-shadow:
     0 6px 20px #c238552e,
@@ -869,12 +869,12 @@ button.MuiIconButton-root {
   justify-content: center;
   padding: 0 4px;
   border-radius: 7px;
-  background: linear-gradient(140deg, #fff, #ffedf1);
+  background: linear-gradient(140deg, #fff, #f1f1f1);
   border: 1px solid #fff;
-  box-shadow: 0 2px 5px #473d3f1f;
+  box-shadow: 0 2px 5px #3f3f3f1f;
   font-size: 10px;
   font-weight: 650;
-  color: #5c5052;
+  color: #535353;
   line-height: 1;
 }
 .pin-name {
@@ -885,12 +885,12 @@ button.MuiIconButton-root {
   font-size: 11px;
   font-weight: 550;
   white-space: nowrap;
-  color: #524849;
+  color: #4a4a4a;
   background: #ffffffcc;
   border: 1px solid #ffffffb3;
   border-radius: 6px;
   padding: 3px 7px;
-  box-shadow: 0 2px 6px #4b424308;
+  box-shadow: 0 2px 6px #44444408;
   pointer-events: none;
   backdrop-filter: blur(10px);
 }
@@ -902,9 +902,9 @@ button.MuiIconButton-root {
 }
 .company-pin.cluster {
   border-radius: 50%;
-  background: linear-gradient(145deg, #f9f0f2eb, #edd5d9dd);
+  background: linear-gradient(145deg, #f2f2f2eb, #dadadadd);
   box-shadow:
-    0 4px 18px #67595c25,
+    0 4px 18px #5c5c5c25,
     0 0 0 5px #ffffff66,
     inset 0 1px 0 #fff;
 }
@@ -926,7 +926,7 @@ button.MuiIconButton-root {
 }
 .map-controls > .MuiIconButton-root,
 .zoom-buttons {
-  background: linear-gradient(135deg, #ffffffdb, #fcf7f899);
+  background: linear-gradient(135deg, #ffffffdb, #f8f8f899);
   border: 1px solid #ffffffdb;
   box-shadow: var(--glass-shadow);
   backdrop-filter: blur(24px) saturate(1.8);
@@ -938,7 +938,7 @@ button.MuiIconButton-root {
   width: 45px;
   height: 45px;
   padding: 12px;
-  color: #615456;
+  color: #575757;
 }
 .zoom-buttons {
   display: flex;
@@ -949,7 +949,7 @@ button.MuiIconButton-root {
   border-radius: 0;
 }
 .zoom-buttons > .MuiIconButton-root + button {
-  border-top: 1px solid #695c5e14;
+  border-top: 1px solid #5f5f5f14;
 }
 .has-selection .map-controls {
   right: 416px;
@@ -983,7 +983,7 @@ button.MuiIconButton-root {
   top: 168px;
   max-width: 350px;
   padding: 14px;
-  background: #fff8e9ee;
+  background: #f8f8f8ee;
   border: 1px solid #fff;
   border-radius: 16px;
   font-size: 13px;
@@ -999,7 +999,7 @@ button.MuiIconButton-root {
   right: 26px;
   bottom: 57px;
   font-size: 9px;
-  color: #66585b;
+  color: #5b5b5b;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1018,13 +1018,13 @@ button.MuiIconButton-root {
 .legend-divider {
   width: 1px;
   height: 9px;
-  background: #a1929540;
+  background: #95959540;
   margin: 0 3px;
 }
 .legend-ring {
   height: 6px;
   width: 6px;
-  border: 1px dashed #887679;
+  border: 1px dashed #7a7a7a;
   border-radius: 50%;
 }
 .map-attribution {
@@ -1035,7 +1035,7 @@ button.MuiIconButton-root {
   padding: 3px 6px;
   border-radius: 5px;
   font-size: 8px;
-  color: #6e6062;
+  color: #636363;
   z-index: 10;
   cursor: default;
 }
@@ -1064,23 +1064,23 @@ button.MuiIconButton-root {
   align-items: center;
   justify-content: center;
   color: #c23855;
-  background: linear-gradient(140deg, #f7edefda, #f2e2e4c4);
+  background: linear-gradient(140deg, #efefefda, #e6e6e6c4);
   box-shadow: inset 0 1px 0 #fff;
 }
 .map-hint strong {
   font-size: 12px;
   font-weight: 600;
-  color: #4b4243;
+  color: #444444;
   letter-spacing: -0.1px;
 }
 .map-hint p {
   font-size: 10px;
   line-height: 1.5;
-  color: #716265;
+  color: #656565;
   margin: 4px 0 0;
 }
 .hint-sparkle {
-  color: #89777a;
+  color: #7b7b7b;
   margin-left: auto;
   font-size: 23px;
 }
@@ -1094,7 +1094,7 @@ button.MuiIconButton-root {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #6a5d5f;
+  color: #606060;
   font-size: 9px;
   background: #ffffffe3;
   border-radius: 8px;
@@ -1125,7 +1125,7 @@ button.MuiIconButton-root {
   height: 101px;
   flex-shrink: 0;
   position: relative;
-  background: linear-gradient(135deg, #f9f0f2, #f6e9eb);
+  background: linear-gradient(135deg, #f2f2f2, #ececec);
   overflow: hidden;
   border-bottom: 1px solid #ffffff70;
 }
@@ -1155,7 +1155,7 @@ button.MuiIconButton-root {
   width: 31px;
   height: 31px;
   border-radius: 50%;
-  color: #65575a;
+  color: #5a5a5a;
 }
 .detail-city {
   position: absolute;
@@ -1167,7 +1167,7 @@ button.MuiIconButton-root {
   border-radius: 9px;
   padding: 5px 7px;
   font-size: 9px;
-  color: #625557;
+  color: #585858;
   box-shadow: inset 0 1px 0 #fff;
 }
 .detail-body {
@@ -1175,7 +1175,7 @@ button.MuiIconButton-root {
   padding: 0 22px 20px;
   overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: #89777a38 transparent;
+  scrollbar-color: #7b7b7b38 transparent;
   min-height: 0;
 }
 .detail-identity {
@@ -1194,7 +1194,7 @@ button.MuiIconButton-root {
   border-radius: 17px;
   box-shadow:
     inset 0 1px 0 #ffffff40,
-    0 4px 12px #554a4c0b;
+    0 4px 12px #4c4c4c0b;
 }
 .detail-identity .brand-symbol {
   height: 32px;
@@ -1210,7 +1210,7 @@ button.MuiIconButton-root {
   border: 1px solid #ffffffb3;
   border-radius: 8px;
   padding: 6px;
-  background: #e9f6ef94;
+  background: #f3f3f394;
 }
 .detail-hiring > span {
   width: 4px;
@@ -1221,20 +1221,20 @@ button.MuiIconButton-root {
 .detail-eyebrow {
   font-size: 11px;
   font-weight: 500;
-  color: #78696b;
+  color: #6c6c6c;
 }
 .detail-body h2 {
   font-size: 32px;
   letter-spacing: -1px;
   font-weight: 650;
   line-height: 1.15;
-  color: #3a3233;
+  color: #343434;
   margin: 5px 0 13px;
 }
 .detail-body > p {
   font-size: 13px;
   line-height: 1.8;
-  color: #706164;
+  color: #646464;
   letter-spacing: -0.05px;
   margin: 0 0 16px;
 }
@@ -1249,7 +1249,7 @@ button.MuiIconButton-root {
   align-items: center;
   gap: 5px;
   font-size: 10px;
-  color: #766669;
+  color: #6a6a6a;
   border: 1px solid #ffffffbf;
   background: #ffffff4d;
   border-radius: 8px;
@@ -1264,9 +1264,9 @@ button.MuiIconButton-root {
   padding: 12px;
   border-radius: 14px;
   border: 1px solid #fff;
-  background: linear-gradient(135deg, #ffffffdb, #fcf8f999);
+  background: linear-gradient(135deg, #ffffffdb, #f9f9f999);
   box-shadow:
-    0 2px 8px #473e3f08,
+    0 2px 8px #40404008,
     inset 0 1px 0 #fff;
   color: #c23855;
   font-size: 12px;
@@ -1289,24 +1289,24 @@ button.MuiIconButton-root {
   letter-spacing: -0.6px;
   font-weight: 600;
   margin: 0;
-  color: #54494b;
+  color: #4b4b4b;
 }
 .detail-role-heading > span {
   font-size: 10px;
-  color: #79696c;
+  color: #6d6d6d;
 }
 .job-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 5px;
-  border-bottom: 1px solid #685a5c12;
+  border-bottom: 1px solid #5d5d5d12;
   padding: 17px 0;
 }
 .job-team {
   display: block;
   font-size: 10px;
-  color: #7e6d70;
+  color: #717171;
   margin-bottom: 7px;
 }
 .job-title {
@@ -1314,7 +1314,7 @@ button.MuiIconButton-root {
   align-items: center;
   gap: 6px;
   text-align: left;
-  color: #574b4d;
+  color: #4e4e4e;
   font-size: 12px;
   font-weight: 600;
   padding: 0;
@@ -1324,15 +1324,15 @@ button.MuiIconButton-root {
 }
 .job-row p {
   font-size: 11px;
-  color: #7e6d70;
+  color: #717171;
   margin: 8px 0 0;
 }
 .job-row p span {
   padding: 0 6px;
-  color: #8f7e81;
+  color: #828282;
 }
 .job-row .MuiIconButton-root {
-  color: #7f6f71;
+  color: #737373;
 }
 .location-disclosure {
   display: flex;
@@ -1341,7 +1341,7 @@ button.MuiIconButton-root {
   margin-top: 18px;
   font-size: 10px;
   line-height: 1.7;
-  color: #756668;
+  color: #696969;
 }
 .location-disclosure > svg {
   margin-top: 2px;
@@ -1359,18 +1359,18 @@ button.MuiIconButton-root {
   font-size: 21px;
   letter-spacing: -0.6px;
   font-weight: 600;
-  color: #473e3f;
+  color: #404040;
   padding-bottom: 10px;
 }
 .dialog-description {
   font-size: 13px !important;
-  color: #746567 !important;
+  color: #686868 !important;
   line-height: 1.8;
   margin: 0;
 }
 .MuiDialogContent-root > p {
   font-size: 14px;
-  color: #726366;
+  color: #666666;
   line-height: 1.9;
 }
 .filter-form {
@@ -1385,12 +1385,12 @@ button.MuiIconButton-root {
   gap: 10px;
   font-size: 13px;
   font-weight: 550;
-  color: #6f6063;
+  color: #636363;
 }
 .filter-form > label strong {
   font-size: 12px;
   font-weight: 400;
-  color: #746567;
+  color: #686868;
 }
 .filter-form .MuiSelect-select {
   background: #ffffff66;
@@ -1398,11 +1398,11 @@ button.MuiIconButton-root {
   font-size: 14px;
 }
 .filter-form .MuiOutlinedInput-notchedOutline {
-  border-color: #a092944d;
+  border-color: #9595954d;
 }
 .filter-form .MuiFormControlLabel-label {
   font-size: 13px;
-  color: #66595b;
+  color: #5c5c5c;
 }
 .filter-dialog-actions.MuiDialogActions-root,
 .job-dialog-actions.MuiDialogActions-root {
@@ -1414,7 +1414,7 @@ button.MuiIconButton-root {
   padding: 14px 24px 22px !important;
 }
 .MuiDialog-root > .MuiBackdrop-root {
-  background-color: #3f363842;
+  background-color: #38383842;
   backdrop-filter: blur(7px);
   -webkit-backdrop-filter: blur(7px);
 }
@@ -1425,7 +1425,7 @@ button.MuiIconButton-root {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(140deg, #f5e7e9, #f7edef);
+  background: linear-gradient(140deg, #eaeaea, #efefef);
   box-shadow:
     inset 0 1px 0 #fff,
     0 5px 17px #c2385515;
@@ -1438,7 +1438,7 @@ button.MuiIconButton-root {
   gap: 18px;
   margin: 26px 0;
   font-size: 13px;
-  color: #6a5d5f;
+  color: #606060;
 }
 .about-steps > span {
   display: flex;
@@ -1448,11 +1448,11 @@ button.MuiIconButton-root {
 .prototype-disclosure {
   font-size: 12px !important;
   line-height: 1.8;
-  color: #756668 !important;
+  color: #696969 !important;
   border: 1px solid #ffffffc9;
   border-radius: 13px;
   padding: 13px;
-  background: #f9f0f266;
+  background: #f2f2f266;
 }
 .job-preview-company {
   display: flex;
@@ -1461,22 +1461,22 @@ button.MuiIconButton-root {
   margin-top: 18px;
   font-size: 15px;
   font-weight: 550;
-  color: #574c4e;
+  color: #4e4e4e;
 }
 .job-preview-company small {
   display: block;
   font-size: 11px;
   font-weight: 400;
-  color: #7f6f71;
+  color: #737373;
   margin-top: 4px;
 }
 .sample-job-chip {
   align-self: flex-start;
   margin-left: auto;
   font-size: 10px;
-  color: #6d5e61;
+  color: #616161;
   white-space: nowrap;
-  background: #f6e9ebb3;
+  background: #ecececb3;
   border-radius: 7px;
   padding: 5px 7px;
 }
@@ -1485,14 +1485,14 @@ button.MuiIconButton-root {
   line-height: 1.3;
   font-weight: 600;
   letter-spacing: -0.9px;
-  color: #4b4243;
+  color: #444444;
   margin: 22px 0 15px;
 }
 .preview-meta {
   display: flex;
   gap: 17px;
   flex-wrap: wrap;
-  color: #7b6b6e;
+  color: #6f6f6f;
   font-size: 12px;
   margin-bottom: 30px;
 }
@@ -1504,13 +1504,13 @@ button.MuiIconButton-root {
 .MuiDialogContent-root h3 {
   font-size: 14px;
   font-weight: 600;
-  color: #605355;
+  color: #565656;
   margin-top: 24px;
 }
 .job-bullets {
   font-size: 13px;
   line-height: 2;
-  color: #796a6c;
+  color: #6d6d6d;
   padding-left: 18px;
   margin-bottom: 25px;
 }
@@ -1518,12 +1518,12 @@ button.MuiIconButton-root {
   padding: 7px 12px;
   min-width: 145px;
   font-size: 14px;
-  color: #514648;
+  color: #484848;
 }
 .city-menu-label small {
   display: block;
   font-size: 11px;
-  color: #7e6d70;
+  color: #717171;
   margin-top: 3px;
 }
 .MuiMenuItem-root {
@@ -1532,14 +1532,14 @@ button.MuiIconButton-root {
 .MuiMenuItem-root.Mui-selected {
   border-radius: 12px;
   margin: 0 5px;
-  background: #c2385510 !important;
+  background: #f4f4f1 !important;
 }
 .MuiSnackbarContent-root {
-  background: #3a3334eb !important;
+  background: #353535eb !important;
   backdrop-filter: blur(24px);
   border: 1px solid #ffffff35;
   border-radius: 16px !important;
-  box-shadow: 0 8px 30px #40373926 !important;
+  box-shadow: 0 8px 30px #39393926 !important;
 }
 @keyframes inspector-in {
   from {
@@ -2159,10 +2159,10 @@ button.MuiIconButton-root {
     font-size: 12px;
     font-weight: 600;
     color: #fff;
-    background: linear-gradient(135deg, #483f40e6, #312b2ce6);
+    background: linear-gradient(135deg, #414141e6, #2c2c2ce6);
     border-color: #ffffff85;
     box-shadow:
-      0 4px 18px #40373922,
+      0 4px 18px #39393922,
       inset 0 1px 0 #ffffff52;
   }
   .show-mobile-map .mobile-view-toggle {
@@ -2298,31 +2298,31 @@ button.MuiIconButton-root {
   .zoom-buttons,
   .MuiMenu-paper,
   .MuiDialog-paper {
-    background: #fcf8f9 !important;
+    background: #f9f9f9 !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
   .mobile-view-toggle {
-    background: #41393a !important;
+    background: #3b3b3b !important;
   }
   .nav-rail > button.active {
-    background: #41393a !important;
+    background: #3b3b3b !important;
   }
 }
 @media (prefers-contrast: more) {
   .glass,
   .material {
-    background: #fdfafb;
-    border-color: #877679;
+    background: #fbfbfb;
+    border-color: #7a7a7a;
   }
   .pin-name {
     background: #fff;
   }
   .company-card {
-    border-color: #9585884d;
+    border-color: #8989894d;
   }
   .filter-chip {
-    background: #fdfafb;
+    background: #fbfbfb;
   }
   .map-legend {
     background: #fff;
@@ -2343,7 +2343,7 @@ button.MuiIconButton-root {
   .glass,
   .material,
   .company-pin {
-    background: #fbf7f7f2;
+    background: #f8f8f8f2;
   }
 }
 /* Working text stays comfortably readable above the cartography. */
@@ -2481,21 +2481,21 @@ button.MuiIconButton-root {
 }
 /* Light passes through navigation; reading surfaces use a denser material. */
 .glass {
-  background: linear-gradient(135deg, #fffcfab8, #fff0f570);
+  background: linear-gradient(135deg, #fcfcfcb8, #f4f4f470);
   box-shadow:
-    0 3px 7px #3b34350d,
-    0 14px 36px #453c3e20,
+    0 3px 7px #3636360d,
+    0 14px 36px #3e3e3e20,
     inset 0 1.5px 1px #fffffff2,
     inset 0 -1px 1px #ffffff70;
 }
 .material {
-  background: linear-gradient(135deg, #fffdfbd2, #fff0f5c4);
+  background: linear-gradient(135deg, #fdfdfdd2, #f4f4f4c4);
 }
 .discovery-layout:has(.tile-layer.satellite) .glass {
-  background: linear-gradient(135deg, #ffffffeb, #fdf9fac9);
+  background: linear-gradient(135deg, #ffffffeb, #fafafac9);
 }
 .discovery-layout:has(.tile-layer.satellite) .material {
-  background: linear-gradient(135deg, #fefdfded, #f8f0f1e5);
+  background: linear-gradient(135deg, #fdfdfded, #f2f2f2e5);
 }
 .results-collapsed .results-panel {
   visibility: hidden;
@@ -2520,23 +2520,23 @@ button.MuiIconButton-root {
 @media (prefers-reduced-transparency: reduce) {
   .discovery-layout .glass,
   .discovery-layout .material {
-    background: #fcf8f9 !important;
+    background: #f9f9f9 !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
   .discovery-layout .mobile-view-toggle {
-    background: #41393a !important;
+    background: #3b3b3b !important;
   }
 }
 @media (prefers-contrast: more) {
   .discovery-layout .glass,
   .discovery-layout .material {
-    background: #fdfafb;
-    border-color: #877679;
+    background: #fbfbfb;
+    border-color: #7a7a7a;
   }
 }
 .mobile-view-toggle.glass {
-  color: #433a3c;
+  color: #3c3c3c;
 }
 @media (prefers-reduced-transparency: reduce) {
   .discovery-layout .mobile-view-toggle {
@@ -2550,20 +2550,11 @@ button.MuiIconButton-root {
   .discovery-layout .material,
   .MuiMenu-paper,
   .MuiDialog-paper {
-    background: #fbf7f7 !important;
+    background: #f8f8f8 !important;
   }
 }
-.filter-chip:active {
-  transform: translateY(0) scale(0.97);
-}
-.nav-rail > button:not(.MuiIconButton-root):active {
-  transform: scale(0.98);
-}
 .company-card-main:active {
-  background: #c2385509;
-}
-.company-pin:active {
-  transform: translate(-50%, -50%) scale(0.96);
+  background: #24242409;
 }
 /* The result type changes the reading task without changing map context. */
 .results-heading {
@@ -2578,7 +2569,7 @@ button.MuiIconButton-root {
   gap: 3px;
   padding: 3px;
   border-radius: 12px;
-  background: #8674770b;
+  background: #7878780b;
   border: 1px solid #ffffffb3;
 }
 .results-mode button {
@@ -2589,7 +2580,7 @@ button.MuiIconButton-root {
   gap: 5px;
   padding: 0 8px;
   font-size: 11px;
-  color: #756568;
+  color: #696969;
   white-space: nowrap;
   transition:
     background 0.16s,
@@ -2597,14 +2588,14 @@ button.MuiIconButton-root {
 }
 .results-mode button[aria-pressed="true"] {
   background: #ffffffe0;
-  box-shadow: 0 1px 4px #473d3f10;
+  box-shadow: 0 1px 4px #3f3f3f10;
   color: #c23855;
   font-weight: 600;
 }
 .results-mode button > span {
   font-size: 9px;
-  color: #78696b;
-  background: #f5e6e96b;
+  color: #6c6c6c;
+  background: #e9e9e96b;
   border-radius: 4px;
   padding: 2px 3px;
   font-weight: 500;
@@ -2612,7 +2603,7 @@ button.MuiIconButton-root {
 .sort-control.MuiInputBase-root {
   font-family: inherit;
   font-size: 10px;
-  color: #756568;
+  color: #696969;
   min-width: 85px;
   max-width: 105px;
 }
@@ -2626,7 +2617,7 @@ button.MuiIconButton-root {
   height: 14px;
   right: 0;
   top: calc(50% - 7px);
-  color: #817173;
+  color: #757575;
 }
 .current-city-label {
   margin-left: auto;
@@ -2634,7 +2625,7 @@ button.MuiIconButton-root {
   border-radius: 6px;
   font-size: 10px;
   color: #c23855;
-  background: #f7ebed;
+  background: #eeeeee;
 }
 .active-filter-list {
   display: flex;
@@ -2644,7 +2635,7 @@ button.MuiIconButton-root {
   max-height: 66px;
   overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: #bdb4b544 transparent;
+  scrollbar-color: #b6b6b644 transparent;
   flex-shrink: 0;
 }
 .active-filter-list > button {
@@ -2654,21 +2645,21 @@ button.MuiIconButton-root {
   gap: 5px;
   padding: 5px 7px;
   border-radius: 7px;
-  border: 1px solid #f2e0e3;
+  border: 1px solid #e4e4e4;
   font-size: 10px;
-  color: #6b5d5f;
-  background: #f8f0f1ae;
+  color: #606060;
+  background: #f2f2f2ae;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .active-filter-list > button:hover {
-  background: #f4e6e8;
+  background: #e9e9e9;
 }
 .active-filter-list .area-scope-filter {
-  background: #fff9e6;
+  background: #f9f9f9;
   color: #715a21;
-  border-color: #e9dfb7;
+  border-color: #dedede;
 }
 .job-result {
   border-radius: 19px;
@@ -2683,11 +2674,11 @@ button.MuiIconButton-root {
 .job-result:hover,
 .job-result:focus-within {
   background: #ffffffb8;
-  box-shadow: 0 4px 13px #443c3d0c;
+  box-shadow: 0 4px 13px #3e3e3e0c;
 }
 .job-result.selected {
-  border-color: #c1b7b994;
-  background: linear-gradient(145deg, #faf4f5e0, #f6eaec99);
+  border-color: #b9b9b994;
+  background: linear-gradient(145deg, #f5f5f5e0, #ededed99);
 }
 .job-result-header {
   display: flex;
@@ -2697,7 +2688,7 @@ button.MuiIconButton-root {
 }
 .job-result-header .MuiIconButton-root {
   margin-left: auto;
-  color: #7b6b6e;
+  color: #6f6f6f;
 }
 .job-company-link {
   text-align: left;
@@ -2710,12 +2701,12 @@ button.MuiIconButton-root {
 .job-company-link strong {
   font-size: 12px;
   font-weight: 600;
-  color: #605355;
+  color: #565656;
   line-height: 1.2;
 }
 .job-company-link span {
   font-size: 10px;
-  color: #7d6d70;
+  color: #717171;
   display: flex;
   align-items: center;
   gap: 3px;
@@ -2728,12 +2719,12 @@ button.MuiIconButton-root {
   padding: 12px 14px 13px;
   text-align: left;
   width: 100%;
-  color: #4c4244;
+  color: #444444;
 }
 .job-result-team {
   display: block;
   font-size: 10px;
-  color: #79696c;
+  color: #6d6d6d;
   margin-bottom: 5px;
 }
 .job-result-main h2 {
@@ -2741,7 +2732,7 @@ button.MuiIconButton-root {
   line-height: 1.4;
   letter-spacing: -0.2px;
   font-weight: 600;
-  color: #483e40;
+  color: #404040;
   margin: 0 0 9px;
 }
 .job-result-meta {
@@ -2750,16 +2741,16 @@ button.MuiIconButton-root {
   align-items: center;
   flex-wrap: wrap;
   font-size: 10px;
-  color: #7b6b6e;
+  color: #6f6f6f;
 }
 .job-result-meta strong {
   font-size: 12px;
-  color: #685a5c;
+  color: #5d5d5d;
   font-weight: 600;
 }
 .job-result-meta > span {
   padding-left: 7px;
-  border-left: 1px solid #b2a6a833;
+  border-left: 1px solid #a9a9a933;
   line-height: 1.2;
 }
 .job-result-action {
@@ -2773,19 +2764,19 @@ button.MuiIconButton-root {
   text-decoration: underline;
 }
 .job-result-main:active {
-  background: #c2385508;
+  background: #24242408;
 }
 .company-detail:focus-visible {
   outline-offset: 3px;
 }
 .company-card:focus-within {
-  border-color: #c1b7b980;
+  border-color: #b9b9b980;
 }
 .MuiSnackbarContent-action .MuiButton-root {
   min-width: auto;
   min-height: 34px;
   font-size: 12px;
-  color: #f8edef;
+  color: #efefef;
 }
 .MuiSnackbarContent-message {
   font-size: 13px;
@@ -2879,17 +2870,17 @@ button.MuiIconButton-root {
 .filter-chip.selected,
 .active-filter-list button {
   color: #a72d48;
-  background: #fff0f3e8;
-  border-color: #f2bcc8;
+  background: #f3f3f3e8;
+  border-color: #c8c8c8;
 }
 .MuiMenuItem-root.Mui-selected {
-  background: #c2385510 !important;
+  background: #f4f4f1 !important;
 }
 .results-mode button[aria-pressed="true"] {
   color: #a62d47;
 }
 .map-tint {
-  background: linear-gradient(140deg, #ffe4e50d, #fff2ed08 55%, #f4e9ff09);
+  background: linear-gradient(140deg, #eaeaea0d, #f4f4f408 55%, #ededed09);
 }
 .company-pin {
   animation: pin-arrive 0.36s var(--spring) backwards;
@@ -2904,7 +2895,7 @@ button.MuiIconButton-root {
   transform: translate(-50%, -55%) scale(1.045);
 }
 .company-pin.has-top-pick {
-  border-color: #ef8da1;
+  border-color: #a3a3a3;
 }
 .pin-priority {
   position: absolute;
@@ -2926,7 +2917,7 @@ button.MuiIconButton-root {
 .MuiDialog-root .MuiBackdrop-root {
   backdrop-filter: blur(7px);
   -webkit-backdrop-filter: blur(7px);
-  background-color: #2d24363d !important;
+  background-color: #2727273d !important;
 }
 [aria-label^="Unsave"] svg {
   color: var(--accent);
@@ -2937,7 +2928,7 @@ button.MuiIconButton-root {
   line-height: 1.5;
   max-width: 270px;
   margin-top: 10px !important;
-  color: #716265 !important;
+  color: #656565 !important;
 }
 .shortlist-tools {
   margin: 0 20px 12px;
@@ -2956,11 +2947,11 @@ button.MuiIconButton-root {
   gap: 5px;
   flex-shrink: 0;
   min-height: 33px;
-  border: 1px solid #d9cfda;
+  border: 1px solid #d2d2d2;
   border-radius: 12px;
   padding: 5px 8px;
-  color: #615568;
-  background: #fff9fb85;
+  color: #595959;
+  background: #fafafa85;
   font-size: 11px;
 }
 .priority-filters button span {
@@ -2970,7 +2961,7 @@ button.MuiIconButton-root {
 .priority-filters button[aria-pressed="true"] {
   color: #a62d47;
   border-color: #da8197;
-  background: #ffe7ed;
+  background: #ededed;
   font-weight: 650;
 }
 .handoff-button {
@@ -2984,7 +2975,7 @@ button.MuiIconButton-root {
   gap: 8px;
   background: #ffffffb3;
   border: 1px solid #ffffff;
-  box-shadow: 0 3px 10px #48304c05;
+  box-shadow: 0 3px 10px #37373705;
   color: #96354e;
   font-size: 12px;
   font-weight: 600;
@@ -2992,7 +2983,7 @@ button.MuiIconButton-root {
 .handoff-button > span {
   margin-left: auto;
   font-size: 10px;
-  color: #6e6276;
+  color: #666666;
   font-weight: 400;
 }
 .priority-control {
@@ -3004,9 +2995,9 @@ button.MuiIconButton-root {
   min-height: 35px;
   padding: 5px 9px;
   border-radius: 10px;
-  border: 1px solid #e2d8e3;
-  background: #fffafca6;
-  color: #61516c;
+  border: 1px solid #dbdbdb;
+  background: #fbfbfba6;
+  color: #565656;
   font-size: 12px;
   text-align: left;
 }
@@ -3014,13 +3005,13 @@ button.MuiIconButton-root {
   margin-left: auto;
 }
 .priority-control.priority-top {
-  background: #ffe8ee;
+  background: #ededed;
   color: #a42e49;
-  border-color: #efb3c2;
+  border-color: #c1c1c1;
 }
 .priority-control.priority-later {
-  background: #f8edef;
-  color: #655080;
+  background: #efefef;
+  color: #585858;
 }
 .priority-menu-label {
   display: flex;
@@ -3029,14 +3020,14 @@ button.MuiIconButton-root {
   margin-left: 10px;
 }
 .priority-menu-label small {
-  color: #6e6062;
+  color: #636363;
   font-size: 11px;
 }
 .preview-priorities {
   padding: 15px;
-  border: 1px solid #efd1da;
+  border: 1px solid #d8d8d8;
   border-radius: 18px;
-  background: #fff1f5b3;
+  background: #f4f4f4b3;
   margin: 20px 0;
 }
 .preview-priorities h3 {
@@ -3046,7 +3037,7 @@ button.MuiIconButton-root {
 .preview-priorities > p {
   margin: 0 0 12px;
   font-size: 13px;
-  color: #6a5768;
+  color: #5c5c5c;
 }
 .preview-priorities > div {
   display: flex;
@@ -3060,9 +3051,9 @@ button.MuiIconButton-root {
   gap: 5px;
   min-height: 40px;
   border-radius: 11px;
-  background: #fffafc;
-  border: 1px solid #e6cad4;
-  color: #6a4759;
+  background: #fbfbfb;
+  border: 1px solid #d1d1d1;
+  color: #505050;
   font-size: 12px;
 }
 .preview-priorities button[aria-pressed="true"] {
@@ -3079,7 +3070,7 @@ button.MuiIconButton-root {
   place-items: center;
   margin: 10px 0 20px;
   border-radius: 21px;
-  background: #ffe8ee;
+  background: #ededed;
   color: var(--accent);
   box-shadow: inset 0 1px 0 #fff;
 }
@@ -3088,12 +3079,12 @@ button.MuiIconButton-root {
   line-height: 1.2;
   letter-spacing: -0.8px;
   margin: 0 0 14px;
-  color: #362f30;
+  color: #313131;
 }
 .transfer-dialog .MuiDialogContent-root > p {
   font-size: 14px;
   line-height: 1.6;
-  color: #625a6d;
+  color: #5d5d5d;
 }
 .handoff-summary {
   display: flex;
@@ -3107,8 +3098,8 @@ button.MuiIconButton-root {
   align-items: center;
   gap: 5px;
   padding: 13px;
-  border: 1px solid #f0d8e0;
-  background: #fff6f8;
+  border: 1px solid #dedede;
+  background: #f8f8f8;
   border-radius: 15px;
   font-size: 24px;
   color: #a5304b;
@@ -3116,7 +3107,7 @@ button.MuiIconButton-root {
 .handoff-summary > strong > span {
   width: 100%;
   font-size: 12px;
-  color: #6e596a;
+  color: #5f5f5f;
   font-weight: 450;
 }
 .handoff-link {
@@ -3124,16 +3115,16 @@ button.MuiIconButton-root {
   flex-direction: column;
   gap: 7px;
   font-size: 12px;
-  color: #62576d;
+  color: #5b5b5b;
   font-weight: 600;
 }
 .handoff-link input {
   width: 100%;
   padding: 12px;
   border-radius: 12px;
-  border: 1px solid #bcaebe;
+  border: 1px solid #b2b2b2;
   background: #fff;
-  color: #4e3b55;
+  color: #414141;
   font-size: 13px;
 }
 .handoff-note {
@@ -3144,24 +3135,24 @@ button.MuiIconButton-root {
   color: #8d3048 !important;
 }
 .import-role-list {
-  border-top: 1px solid #e9dce5;
+  border-top: 1px solid #dfdfdf;
   padding-top: 5px;
 }
 .import-role-list > div {
   padding: 11px 0;
-  border-bottom: 1px solid #e9dce5;
+  border-bottom: 1px solid #dfdfdf;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 .import-role-list strong {
   font-size: 13px;
-  color: #3e334b;
+  color: #373737;
 }
 .import-role-list span,
 .import-role-list > small {
   font-size: 12px;
-  color: #6c5a72;
+  color: #606060;
 }
 .transfer-actions {
   padding: 10px 24px 24px !important;
@@ -3230,7 +3221,7 @@ button.MuiIconButton-root {
     justify-content: center;
     gap: 4px;
     border-radius: 18px;
-    color: #655168;
+    color: #575757;
     font-size: 11px;
     font-weight: 600;
     transition:
@@ -3329,12 +3320,12 @@ button.MuiIconButton-root {
     -webkit-backdrop-filter: none;
   }
   .mobile-nav.glass {
-    background: #fff8fa;
+    background: #fafafa;
   }
 }
 @media (prefers-contrast: more) {
   .priority-control,
   .priority-filters button {
-    border-color: #7c586e;
+    border-color: #616161;
   }
 }

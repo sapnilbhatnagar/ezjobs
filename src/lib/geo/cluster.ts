@@ -41,32 +41,65 @@ export function clusterByPixel<T>(
   radius: number,
 ): Cluster<T>[] {
   const out: Cluster<T>[] = [];
-  const taken = new Array(placed.length).fill(false);
-  const r2 = radius * radius;
+  const taken = new Uint8Array(placed.length);
+  const distance = Math.abs(radius);
+  const r2 = distance * distance;
+  // Spatial buckets accelerate candidate lookup without changing greedy seed
+  // semantics. Adjacent cells are searched too, so cell seams never split pins.
+  // Each bucket retains input indices. Sorting the local candidates preserves
+  // original member order and floating-point centroid accumulation exactly.
+  const cellSize = distance > 0 && Number.isFinite(distance) ? distance : 1;
+  const cells = new Map<string, number[]>();
+  const key = (x: number, y: number) => `${x},${y}`;
+  placed.forEach((point, index) => {
+    const id = key(
+      Math.floor(point.x / cellSize),
+      Math.floor(point.y / cellSize),
+    );
+    const bucket = cells.get(id);
+    if (bucket) bucket.push(index);
+    else cells.set(id, [index]);
+  });
 
   for (let i = 0; i < placed.length; i++) {
     if (taken[i]) continue;
-    taken[i] = true;
+    taken[i] = 1;
     const seed = placed[i];
     const members = [seed.item];
     let sx = seed.x;
     let sy = seed.y;
-
-    for (let j = i + 1; j < placed.length; j++) {
-      if (taken[j]) continue;
+    const cx = Math.floor(seed.x / cellSize),
+      cy = Math.floor(seed.y / cellSize);
+    const candidates: number[] = [];
+    if (
+      !Number.isFinite(distance) ||
+      !Number.isSafeInteger(cx) ||
+      !Number.isSafeInteger(cy)
+    ) {
+      // Preserve the previous utility's Infinity/NaN behaviour.
+      for (let j = i + 1; j < placed.length; j++)
+        if (!taken[j]) candidates.push(j);
+    } else {
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          for (const j of cells.get(key(cx + dx, cy + dy)) ?? []) {
+            if (j > i && !taken[j]) candidates.push(j);
+          }
+        }
+      }
+      candidates.sort((a, b) => a - b);
+    }
+    for (const j of candidates) {
       const dx = placed[j].x - seed.x;
       const dy = placed[j].y - seed.y;
-      // Compared against the SEED, not against the running centroid. A
-      // centroid moves as members join, so a chain of pins each just inside
-      // the radius of the last would swallow the whole map into one cluster.
+      // Compare against the seed, never a moving centroid.
       if (dx * dx + dy * dy <= r2) {
-        taken[j] = true;
+        taken[j] = 1;
         members.push(placed[j].item);
         sx += placed[j].x;
         sy += placed[j].y;
       }
     }
-
     out.push({
       x: sx / members.length,
       y: sy / members.length,

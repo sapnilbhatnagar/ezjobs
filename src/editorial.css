@@ -4,12 +4,12 @@
   --accent-dark: #c23855;
 }
 body {
-  background: #fffbf7;
+  background: #fcfcfc;
 }
 .landing-page,
 .login-page {
   background: #fff;
-  color: #2e2526;
+  color: #272727;
 }
 .site-brand > span > span {
   color: #ef4a6d;
@@ -19,15 +19,15 @@ body {
   padding-bottom: 24px;
 }
 .landing-header .MuiButton-root {
-  background: #2e2526;
+  background: #272727;
   border-radius: 14px;
 }
 .landing-header > nav {
-  color: #6c5559;
+  color: #5a5a5a;
 }
 .landing-hero {
   padding: 28px 40px 0;
-  background: radial-gradient(ellipse at 82% 10%, #fbf1f3 0, transparent 38%);
+  background: radial-gradient(ellipse at 82% 10%, #f3f3f3 0, transparent 38%);
 }
 .hero-intro {
   max-width: 1300px;
@@ -44,14 +44,14 @@ body {
   padding: 28px 0 30px 10px;
 }
 .launch-pill {
-  background: #fcf7f8;
-  border-color: #f7e4e7;
-  color: #735a5e;
+  background: #f8f8f8;
+  border-color: #e8e8e8;
+  color: #606060;
   font-size: 12px;
 }
 .launch-pill > span {
   background: #c23855;
-  box-shadow: 0 0 0 4px #f6e4e7;
+  box-shadow: 0 0 0 4px #e8e8e8;
 }
 .landing-hero h1 {
   font-size: clamp(55px, 5.3vw, 78px);
@@ -65,7 +65,7 @@ body {
   align-items: center;
   gap: 12px;
   padding: 0 14px 4px;
-  background: #dbf78d;
+  background: #e9e9e9;
   color: #263c20;
   border-radius: 20px;
   transform: rotate(-3deg);
@@ -79,7 +79,7 @@ body {
   max-width: 450px;
   font-size: 17px;
   line-height: 1.8;
-  color: #765c61;
+  color: #626262;
 }
 .hero-copy .landing-hero-actions {
   justify-content: flex-start;
@@ -93,7 +93,7 @@ body {
 }
 .hero-copy > small {
   font-size: 12px;
-  color: #84686d;
+  color: #6e6e6e;
 }
 .hero-company-stack {
   display: flex;
@@ -114,12 +114,12 @@ body {
 }
 .hero-company-stack > span {
   font-size: 11px;
-  color: #82676b;
+  color: #6d6d6d;
   line-height: 1.6;
 }
 .hero-company-stack strong {
   font-weight: 550;
-  color: #48383b;
+  color: #3c3c3c;
 }
 .product-preview-heading {
   text-align: center;
@@ -132,29 +132,29 @@ body {
 }
 .product-preview-heading > p {
   font-size: 15px;
-  color: #85686d;
+  color: #6f6f6f;
 }
 .section-kicker {
   color: #c23855;
 }
 .hero-map-frame {
   margin-top: 24px;
-  background: #fdf9fa;
-  border-color: #f2e1e4;
+  background: #fafafa;
+  border-color: #e5e5e5;
   box-shadow:
     0 28px 80px #c238551a,
-    0 3px 15px #2f252708;
+    0 3px 15px #27272708;
   border-radius: 24px;
 }
 .preview-window-bar {
   background: #ffffffd9;
-  border-color: #f3e5e7;
+  border-color: #e8e8e8;
 }
 .marketing-tiles {
   filter: saturate(0.85) contrast(0.94) brightness(1.02);
 }
 .marketing-map-wash {
-  background: linear-gradient(120deg, #f9eef01a, #f3fae51a);
+  background: linear-gradient(120deg, #f0f0f01a, #f7f7f71a);
 }
 .preview-city {
   color: #c23855;
@@ -169,7 +169,7 @@ body {
 }
 .preview-role > p,
 .preview-role strong {
-  color: #4d3d40;
+  color: #414141;
 }
 .preview-pin {
   transition:
@@ -181,7 +181,7 @@ body {
   transform: translateY(-8px) scale(1.08);
 }
 .landing-proof {
-  color: #785e62;
+  color: #646464;
 }
 .landing-proof svg {
   color: #c23855;
@@ -201,8 +201,8 @@ body {
   gap: 20px;
 }
 .journey-cards > article {
-  background: #fbf1f3;
-  border: 1px solid #f7e7e9;
+  background: #f3f3f3;
+  border: 1px solid #ebebeb;
   border-radius: 25px;
   box-shadow: none;
   transition:
@@ -210,16 +210,16 @@ body {
     box-shadow 0.3s;
 }
 .journey-cards > article:nth-child(2) {
-  background: #fbf1f3;
-  border-color: #f8e9eb;
+  background: #f3f3f3;
+  border-color: #ececec;
 }
 .journey-cards > article:nth-child(3) {
-  background: #edf7dc;
-  border-color: #e0edc9;
+  background: #f3f3f3;
+  border-color: #e8e8e8;
 }
 .journey-cards > article:hover {
   transform: translateY(-7px);
-  box-shadow: 0 18px 40px #4f3e4112;
+  box-shadow: 0 18px 40px #42424212;
 }
 .journey-icon {
   background: #fff;
@@ -227,62 +227,62 @@ body {
   box-shadow: 0 4px 14px #c2385510;
 }
 .journey-cards > article:nth-child(2) .journey-icon {
-  color: #9c8286;
+  color: #888888;
 }
 .journey-cards > article:nth-child(3) .journey-icon {
   color: #4a702b;
 }
 .journey-number {
-  color: #72595d;
+  color: #5f5f5f;
 }
 .journey-tag {
-  color: #735b5f;
+  color: #606060;
 }
 .journey-cards > article:nth-child(2) .journey-tag {
-  color: #886b70;
+  color: #727272;
 }
 .journey-cards > article:nth-child(3) .journey-tag {
   color: #4b692c;
 }
 .landing-section h2 {
-  color: #352a2c;
+  color: #2c2c2c;
 }
 .landing-section h2 > span {
   color: #c23855;
 }
 .landing-section p {
-  color: #7e6368;
+  color: #696969;
 }
 .area-links a {
-  color: #7f6368;
-  background: #fbf1f3;
-  border-color: #f5dfe3;
+  color: #696969;
+  background: #f3f3f3;
+  border-color: #e4e4e4;
 }
 .landing-tracker-section {
   background:
-    radial-gradient(ellipse at 10% 10%, #f8e9eb, transparent 60%),
-    linear-gradient(140deg, #fcf6f7, #fbf4f5);
-  border-color: #f7e4e7;
+    radial-gradient(ellipse at 10% 10%, #ececec, transparent 60%),
+    linear-gradient(140deg, #f7f7f7, #f6f6f6);
+  border-color: #e8e8e8;
 }
 .landing-tracker-preview {
   background: #ffffffc9;
-  box-shadow: 0 22px 55px #65505312;
+  box-shadow: 0 22px 55px #55555512;
   border: 1px solid #fff;
 }
 .tracker-preview-title {
-  color: #584548;
-  border-color: #f4e1e4;
+  color: #494949;
+  border-color: #e5e5e5;
 }
 .mini-board > div:nth-child(1) {
-  background: #fbf3f4;
+  background: #f5f5f5;
   border-radius: 15px;
 }
 .mini-board > div:nth-child(2) {
-  background: #faeff1;
+  background: #f1f1f1;
   border-radius: 15px;
 }
 .mini-board > div:nth-child(3) {
-  background: #eaf4df;
+  background: #f0f0f0;
   border-radius: 15px;
 }
 .mini-board article {
@@ -292,17 +292,17 @@ body {
 }
 .mini-board article:hover {
   transform: translateY(-6px) rotate(-1deg);
-  box-shadow: 0 12px 20px #54424515;
+  box-shadow: 0 12px 20px #46464615;
 }
 .mini-board article > span {
-  background: #f9edef;
-  color: #775e62;
+  background: #f0f0f0;
+  color: #646464;
 }
 .mini-board h3 {
-  color: #775d62;
+  color: #636363;
 }
 .mini-board > div:nth-child(2) h3 {
-  color: #886b70;
+  color: #727272;
 }
 .mini-board > div:nth-child(3) h3 {
   color: #4a6c34;
@@ -310,13 +310,13 @@ body {
 .tracker-feature-row,
 .tracker-preview-footer,
 .tracker-preview-footer a {
-  color: #7a6064;
+  color: #666666;
 }
 .london-card {
   background:
-    radial-gradient(circle at 60% 25%, #dcf89b, transparent 55%),
-    linear-gradient(145deg, #eef8df, #dff0d8);
-  border-color: #e0eccd;
+    radial-gradient(circle at 60% 25%, #ebebeb, transparent 55%),
+    linear-gradient(145deg, #f4f4f4, #ebebeb);
+  border-color: #e7e7e7;
 }
 .london-pin {
   background: #fff;
@@ -325,21 +325,21 @@ body {
 }
 .london-coordinate,
 .expansion-note {
-  color: #536648;
+  color: #606060;
 }
 .faq-section details {
-  border-color: #f0e1e4;
+  border-color: #e4e4e4;
 }
 .faq-section summary {
-  color: #513f42;
+  color: #434343;
 }
 .faq-section summary > span {
   color: #c23855;
 }
 .landing-final-cta {
   background:
-    radial-gradient(ellipse at 20% 75%, #e9f6c4, transparent 40%),
-    radial-gradient(ellipse at 85% 50%, #f7e4e7, transparent 50%), #fcf7f8;
+    radial-gradient(ellipse at 20% 75%, #f0f0f0, transparent 40%),
+    radial-gradient(ellipse at 85% 50%, #e8e8e8, transparent 50%), #f8f8f8;
   padding-top: 95px;
 }
 .landing-final-cta h2 {
@@ -351,11 +351,11 @@ body {
 }
 .landing-footer {
   background: #fff;
-  color: #775e62;
+  color: #646464;
 }
 .landing-footer p,
 .landing-footer nav {
-  color: #7b6065;
+  color: #666666;
 }
 /* A living spatial preview. Every moving object retains an actual role destination. */
 .opportunity-scene {
@@ -366,10 +366,10 @@ body {
   min-width: 0;
   border-radius: 38px;
   overflow: hidden;
-  background: #fcf4f6;
+  background: #f6f6f6;
   border: 1px solid #fff;
   box-shadow:
-    inset 0 0 0 1px #f8eaec,
+    inset 0 0 0 1px #ededed,
     0 30px 80px #c238550a;
 }
 .scene-grid {
@@ -393,14 +393,14 @@ body {
   height: 350px;
   right: -80px;
   top: -70px;
-  background: radial-gradient(circle, #eecad0, transparent 70%);
+  background: radial-gradient(circle, #d2d2d2, transparent 70%);
 }
 .scene-orb-lime {
   width: 390px;
   height: 390px;
   left: -140px;
   bottom: -120px;
-  background: radial-gradient(circle, #f8d2b8, transparent 70%);
+  background: radial-gradient(circle, #d8d8d8, transparent 70%);
 }
 .scene-river {
   position: absolute;
@@ -408,7 +408,7 @@ body {
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: #ebbfc6;
+  stroke: #c9c9c9;
   stroke-width: 29;
   opacity: 0.55;
 }
@@ -421,7 +421,7 @@ body {
   align-items: center;
   font-size: 12px;
   font-weight: 600;
-  color: #745c60;
+  color: #616161;
   padding: 9px 12px;
   border: 1px solid #fff;
   border-radius: 20px;
@@ -438,7 +438,7 @@ body {
   position: absolute;
   font-size: 9px;
   letter-spacing: 2px;
-  color: #896b70;
+  color: #727272;
   font-weight: 600;
 }
 .scene-place-one {
@@ -471,11 +471,11 @@ body {
   height: 52px;
   border: 5px solid #fff;
   border-radius: 17px;
-  box-shadow: 0 8px 18px #604c4f1a;
+  box-shadow: 0 8px 18px #5050501a;
   transition: box-shadow 0.2s;
 }
 .scene-company > span {
-  color: #634e51;
+  color: #535353;
   background: #ffffffd9;
   padding: 3px 7px;
   font-size: 9px;
@@ -535,7 +535,7 @@ body {
   border: 1px solid #fff;
   border-radius: 22px;
   box-shadow:
-    0 22px 55px #6f585c26,
+    0 22px 55px #5d5d5d26,
     inset 0 1px 0 #fff;
   backdrop-filter: blur(20px) saturate(1.5);
   animation: role-spring-in 0.65s cubic-bezier(0.2, 1.2, 0.3, 1) both;
@@ -558,18 +558,18 @@ body {
 .scene-source {
   margin-left: auto;
   font-size: 9px;
-  color: #83676c;
+  color: #6d6d6d;
 }
 .scene-role-company {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #554346;
+  color: #474747;
   font-size: 12px;
 }
 .scene-role-company small {
   display: block;
-  color: #83676c;
+  color: #6d6d6d;
   font-size: 10px;
   margin-top: 3px;
 }
@@ -582,12 +582,12 @@ body {
   line-height: 1.2;
   letter-spacing: -0.6px;
   margin: 17px 0 12px;
-  color: #3c3032;
+  color: #333333;
 }
 .scene-role-meta {
   display: flex;
   justify-content: space-between;
-  color: #765d61;
+  color: #636363;
   font-size: 11px;
   margin-bottom: 19px;
 }
@@ -608,7 +608,7 @@ body {
   box-shadow: 0 4px 12px #c2385525;
 }
 [data-tone="violet"] .scene-role-open {
-  background: #977a7f;
+  background: #818181;
 }
 [data-tone="green"] .scene-role-open {
   background: #347448;
@@ -626,25 +626,25 @@ body {
   border-radius: 15px;
   background: #ffffffdb;
   animation: next-step-arrive 0.9s 0.7s both;
-  box-shadow: 0 8px 25px #725a5e12;
+  box-shadow: 0 8px 25px #5f5f5f12;
 }
 .scene-next > span {
   padding: 8px;
   display: flex;
-  background: #e4f2c9;
+  background: #ececec;
   color: #497329;
   border-radius: 10px;
 }
 .scene-next strong {
   display: block;
   font-size: 11px;
-  color: #334c36;
+  color: #454545;
   font-weight: 650;
 }
 .scene-next small {
   display: block;
   font-size: 9px;
-  color: #725b5f;
+  color: #606060;
   margin-top: 3px;
 }
 .scene-bottom {
@@ -671,16 +671,16 @@ body {
   font-size: 10px;
   padding: 8px 9px;
   border-radius: 9px;
-  color: #775d62;
+  color: #636363;
 }
 .scene-role-tabs button[aria-pressed="true"] {
   background: #fff;
   color: #c23855;
-  box-shadow: 0 2px 6px #5e494d15;
+  box-shadow: 0 2px 6px #4e4e4e15;
 }
 .scene-motion-control {
   font-size: 10px;
-  color: #735b5f;
+  color: #606060;
   padding: 8px;
   border-radius: 9px;
   background: #ffffffa1;
@@ -691,7 +691,7 @@ body {
   bottom: 15px;
   width: 100%;
   text-align: center;
-  color: #7d6267;
+  color: #686868;
   font-size: 9px;
 }
 .motion-paused .scene-company {
@@ -734,45 +734,45 @@ body {
 }
 .login-form-side {
   background: #fff;
-  border: 1px solid #f5e8ea;
+  border: 1px solid #ebebeb;
   border-radius: 26px;
   padding: 32px;
-  box-shadow: 0 18px 65px #5a464a08;
+  box-shadow: 0 18px 65px #4b4b4b08;
   max-width: 420px;
 }
 .login-mode {
-  background: #faf1f2;
-  border-color: #f3e0e3;
+  background: #f3f3f3;
+  border-color: #e4e4e4;
 }
 .login-mode > button {
-  color: #7e6368;
+  color: #696969;
 }
 .login-mode > button[aria-pressed="true"] {
   color: #c23855;
 }
 .login-form-side h1 {
-  color: #3e3033;
+  color: #333333;
 }
 .login-form-side > p:not(.login-preview-note),
 .login-local-note,
 .login-page > header > a:last-child {
-  color: #7b6065;
+  color: #666666;
 }
 .login-form-side label > div {
-  border-color: #eccbd1;
-  color: #886b70;
+  border-color: #d2d2d2;
+  color: #727272;
   border-radius: 13px;
 }
 .login-form-side label > div:focus-within {
-  box-shadow: 0 0 0 4px #f9ecee;
+  box-shadow: 0 0 0 4px #efefef;
   border-color: #c23855;
 }
 .login-form-side form > label,
 .google-login-button.MuiButton-root {
-  color: #665154;
+  color: #565656;
 }
 .google-login-button.MuiButton-root {
-  border-color: #ecd4d8;
+  border-color: #d9d9d9;
 }
 .google-letter {
   background: conic-gradient(
@@ -786,14 +786,14 @@ body {
   color: transparent;
 }
 .login-divider {
-  color: #886a6f;
+  color: #717171;
 }
 .login-divider > span {
-  background: #f4e2e5;
+  background: #e6e6e6;
 }
 .login-preview-note {
-  background: #fcf4f6;
-  color: #775e62;
+  background: #f6f6f6;
+  color: #646464;
   padding: 11px;
   border-radius: 12px;
 }
@@ -801,18 +801,18 @@ body {
   color: #c23855;
 }
 .login-visual-side {
-  background: #fdf8f9;
-  border: 1px solid #f8e8eb;
+  background: #f9f9f9;
+  border: 1px solid #ececec;
   padding: 32px 28px 12px;
   overflow: hidden;
 }
 .login-visual-side h2 {
   font-size: 44px;
-  color: #47373a;
+  color: #3b3b3b;
   margin: 13px 0;
 }
 .login-visual-side > div > p {
-  color: #806469;
+  color: #6a6a6a;
 }
 .login-visual-side .opportunity-scene {
   height: 480px;
@@ -841,7 +841,7 @@ body {
   background-color: #ffffffee;
 }
 .MuiDialog-root .MuiBackdrop-root {
-  background-color: #372c2e3d;
+  background-color: #2e2e2e3d;
 }
 .app-header .prototype-badge {
   background: #fff;
@@ -849,17 +849,17 @@ body {
 .company-card,
 .job-result {
   background: #ffffffa6;
-  border-color: #f7e6e9;
+  border-color: #eaeaea;
 }
 .company-card:hover,
 .job-result:hover {
   background: #fff;
-  border-color: #eabdc4;
-  box-shadow: 0 7px 23px #5f4a4e0c;
+  border-color: #c7c7c7;
+  box-shadow: 0 7px 23px #4f4f4f0c;
 }
 .company-card.selected {
-  border-color: #e8b5be;
-  background: #fcf4f6;
+  border-color: #c0c0c0;
+  background: #f6f6f6;
 }
 .nav-rail > button.active,
 .nav-rail > button[aria-pressed="true"],
@@ -869,18 +869,18 @@ body {
   box-shadow: 0 4px 13px #c2385529;
 }
 .priority-control.priority-top {
-  background: #fbf1f3;
+  background: #f3f3f3;
   color: #c23855;
-  border-color: #ecc4cb;
+  border-color: #cdcdcd;
 }
 .priority-filters button[aria-pressed="true"] {
-  background: #f9eef0;
+  background: #f0f0f0;
   color: #c23855;
-  border-color: #ebbec6;
+  border-color: #c8c8c8;
 }
 .preview-priorities {
-  background: #fcf4f6;
-  border-color: #f5e0e3;
+  background: #f6f6f6;
+  border-color: #e5e5e5;
 }
 .preview-priorities button[aria-pressed="true"] {
   background: #c23855;
@@ -888,29 +888,29 @@ body {
   border-color: #c23855;
 }
 .preview-priorities h3 {
-  color: #665054;
+  color: #555555;
 }
 .preview-priorities p {
-  color: #765d61;
+  color: #636363;
 }
 .jd-source {
-  background: #fbf4f5;
-  border-color: #f5dfe3;
-  color: #71595d;
+  background: #f6f6f6;
+  border-color: #e4e4e4;
+  color: #5e5e5e;
 }
 .jd-source p {
-  color: #7f6468;
+  color: #6a6a6a;
 }
 .jd-source strong,
 .jd-source a {
-  color: #745c60;
+  color: #616161;
 }
 .application-plan {
-  background: #fcf4f6;
-  border-color: #f5e1e4;
+  background: #f6f6f6;
+  border-color: #e5e5e5;
 }
 .application-plan h3 {
-  color: #735b5f;
+  color: #606060;
 }
 .application-plan > p,
 .application-plan label,
@@ -920,29 +920,29 @@ body {
 .application-history li,
 .mini-eyebrow,
 .plan-save-state {
-  color: #7c6166;
+  color: #676767;
 }
 .application-plan input,
 .application-plan textarea {
-  color: #5b484b;
-  border-color: #eec8cf;
+  color: #4c4c4c;
+  border-color: #d1d1d1;
   background: #ffffffd9;
   font-size: 14px;
 }
 .application-history li {
-  border-color: #f3dbdf;
+  border-color: #e0e0e0;
   font-size: 11px;
 }
 .application-plan h4 {
-  color: #5f4a4e;
+  color: #4f4f4f;
 }
 .jd-reading > h3,
 .jd-description h3 {
-  color: #634d51;
+  color: #525252;
 }
 .jd-description p,
 .jd-description li {
-  color: #7c6166;
+  color: #676767;
   font-size: 14px;
   line-height: 1.8;
 }
@@ -952,26 +952,26 @@ body {
 }
 .shortlist-tracker-link {
   color: #c23855;
-  background: #fbf1f3;
-  border-color: #f5dee2;
+  background: #f3f3f3;
+  border-color: #e3e3e3;
 }
 .tracker-page {
   background:
-    radial-gradient(ellipse at 92% 4%, #fcebee, transparent 35%), #fffbf7;
+    radial-gradient(ellipse at 92% 4%, #efefef, transparent 35%), #fcfcfc;
 }
 .tracker-intro h1 {
-  color: #3f3134;
+  color: #343434;
 }
 .tracker-intro h1 > span {
   color: #c23855;
 }
 .tracker-intro p {
-  color: #7d6267;
+  color: #686868;
 }
 .tracker-stage-overview > button {
-  border-color: #f4e0e3;
+  border-color: #e4e4e4;
   background: #ffffffc9;
-  color: #775d62;
+  color: #636363;
   font-size: 12px;
   transition:
     transform 0.2s,
@@ -980,18 +980,18 @@ body {
 }
 .tracker-stage-overview > button:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 20px #68525610;
+  box-shadow: 0 8px 20px #57575710;
 }
 .tracker-stage-overview > button[aria-pressed="true"] {
-  background: #f9eef0;
-  border-color: #e7b4bc;
+  background: #f0f0f0;
+  border-color: #bfbfbf;
   color: #c23855;
 }
 .tracker-stage-overview > button[data-stage="Prioritised"] .stage-dot {
   background: #c23855;
 }
 .tracker-stage-overview > button[data-stage="Preparing"] .stage-dot {
-  background: #a48b8f;
+  background: #919191;
 }
 .tracker-stage-overview > button[data-stage="Referral"] .stage-dot {
   background: #c4872a;
@@ -1006,21 +1006,21 @@ body {
   background: #548638;
 }
 .tracker-stage-overview > button[data-stage="Closed"] .stage-dot {
-  background: #987c81;
+  background: #828282;
 }
 .tracker-workbench {
   background: #ffffffe8;
-  box-shadow: 0 16px 50px #614c5010;
+  box-shadow: 0 16px 50px #51515110;
   border-color: #fff;
 }
 .tracker-toolbar {
   background: #ffffffa6;
 }
 .tracker-view-buttons {
-  background: #f9eef0;
+  background: #f0f0f0;
 }
 .tracker-view-buttons button {
-  color: #806469;
+  color: #6a6a6a;
 }
 .tracker-view-buttons button[aria-pressed="true"] {
   color: #c23855;
@@ -1028,97 +1028,97 @@ body {
 .tracker-search,
 .attention-filter,
 .tracker-toolbar .MuiOutlinedInput-notchedOutline {
-  border-color: #efd5d9;
+  border-color: #dbdbdb;
 }
 .tracker-search,
 .attention-filter,
 .export-tracker {
-  color: #806569;
+  color: #6b6b6b;
 }
 .tracker-table {
   font-size: 13px;
 }
 .tracker-table th {
   font-size: 11px;
-  color: #806469;
-  background: #fdf7f8;
-  border-color: #f5e0e4;
+  color: #6a6a6a;
+  background: #f8f8f8;
+  border-color: #e5e5e5;
 }
 .tracker-table td {
-  border-color: #f7e7ea;
+  border-color: #ebebeb;
 }
 .tracked-role strong {
-  color: #524043;
+  color: #444444;
   font-size: 14px;
 }
 .tracked-role small {
-  color: #886a6f;
+  color: #717171;
   font-size: 11px;
 }
 .tracker-priority.priority-top {
   color: #c23855;
-  background: #faeff1;
-  border-color: #f3d8dd;
+  background: #f1f1f1;
+  border-color: #dedede;
 }
 .next-step-cell {
   font-size: 12px;
-  color: #7d6367;
+  color: #696969;
 }
 .quiet-label {
-  color: #866a6e;
+  color: #707070;
 }
 .open-workspace-button {
   color: #c23855;
   font-size: 12px;
 }
 .stage-select .MuiOutlinedInput-notchedOutline {
-  border-color: #f0d3d8;
+  border-color: #dadada;
 }
 .tracker-footer,
 .tracker-prototype-note,
 .prototype-label {
-  color: #806569;
+  color: #6b6b6b;
 }
 .tracker-footer {
-  border-color: #f5e1e4;
+  border-color: #e5e5e5;
   font-size: 11px;
 }
 .tracker-board-column {
-  background: #fbf2f4;
-  border: 1px solid #f5e2e5;
+  background: #f4f4f4;
+  border: 1px solid #e6e6e6;
 }
 .tracker-board-column[data-stage="Preparing"] {
-  background: #fbf1f3;
-  border-color: #f5e0e3;
+  background: #f3f3f3;
+  border-color: #e5e5e5;
 }
 .tracker-board-column[data-stage="Applied"] {
-  background: #eaf6f4;
-  border-color: #d4ebe6;
+  background: #f3f3f3;
+  border-color: #e6e6e6;
 }
 .tracker-board-column[data-stage="Interview"] {
-  background: #fff4e8;
-  border-color: #f3e3d1;
+  background: #f5f5f5;
+  border-color: #e5e5e5;
 }
 .tracker-board-column[data-stage="Offer"] {
-  background: #f0f6e7;
-  border-color: #dfeacd;
+  background: #f4f4f4;
+  border-color: #e6e6e6;
 }
 .tracker-board-card {
   background: #fff;
-  border-color: #f5e5e8;
+  border-color: #e9e9e9;
   animation: role-spring-in 0.4s ease-out both;
 }
 .tracker-board-card h3 {
-  color: #554346;
+  color: #474747;
 }
 .tracker-board-card p,
 .tracker-board-column > p {
-  color: #82666b;
+  color: #6c6c6c;
 }
 .profile-link {
   background: #fff;
-  border-color: #f2dce0;
-  color: #735a5e;
+  border-color: #e1e1e1;
+  color: #606060;
 }
 @media (max-width: 1200px) {
   .hero-intro {
@@ -1330,7 +1330,7 @@ body {
   }
   .login-page {
     background:
-      radial-gradient(ellipse at 80% 0, #fbf1f3, transparent 40%), #fff;
+      radial-gradient(ellipse at 80% 0, #f3f3f3, transparent 40%), #fff;
   }
   .login-visual-side {
     display: block;
@@ -1432,7 +1432,7 @@ body {
 }
 .tracker-board-card p,
 .tracker-board-column > p {
-  color: #735b5f;
+  color: #606060;
 }
 @media (max-width: 600px) {
   .opportunity-scene .scene-role-card {
@@ -1459,12 +1459,12 @@ body {
   }
 }
 .glass {
-  background: linear-gradient(135deg, #ffffffdb, #fcf4f6d1);
+  background: linear-gradient(135deg, #ffffffdb, #f6f6f6d1);
 }
 .material,
 .results-panel,
 .company-detail {
-  background: linear-gradient(135deg, #ffffffed, #fdf7f8eb);
+  background: linear-gradient(135deg, #ffffffed, #f8f8f8eb);
 }
 .nav-rail > button.active:not(.MuiIconButton-root) {
   background: linear-gradient(135deg, #c23855, #c23855);
@@ -1480,17 +1480,17 @@ body {
 }
 .filter-chip.selected,
 .active-filter-list button {
-  background: #faeff1;
-  border-color: #edc5cc;
+  background: #f1f1f1;
+  border-color: #cecece;
 }
 .MuiMenuItem-root.Mui-selected {
   background: #c2385510 !important;
 }
 .map-tint {
-  background: linear-gradient(140deg, #f9eef00d, #fff0 55%, #f8e8eb09);
+  background: linear-gradient(140deg, #f0f0f00d, #fff0 55%, #ececec09);
 }
 .handoff-button {
-  color: #745c60;
+  color: #616161;
 }
 @media (prefers-reduced-transparency: reduce) {
   .discovery-layout .glass,
@@ -1506,13 +1506,13 @@ body {
   top: 16%;
 }
 .phone-filter-pills > span {
-  background: #fbf1f3;
-  color: #775d62;
-  border-color: #f3dbdf;
+  background: #f3f3f3;
+  color: #636363;
+  border-color: #e0e0e0;
 }
 .phone-preview > article {
-  background: #fdfafa;
-  border-color: #f6e3e6;
+  background: #fbfbfb;
+  border-color: #e7e7e7;
 }
 .phone-preview article > div {
   background: #c23855;
@@ -1522,16 +1522,16 @@ body {
 .phone-preview article > small,
 .phone-search,
 .phone-bottom {
-  color: #7d6267;
+  color: #686868;
 }
 .companion-float {
   background: #ffffffdf;
-  border-color: #f5e0e3;
-  color: #785e62;
+  border-color: #e5e5e5;
+  color: #646464;
 }
 .companion-float strong,
 .companion-float small {
-  color: #7a5f64;
+  color: #656565;
 }
 @media (max-width: 600px) {
   .opportunity-scene .scene-role-card {
