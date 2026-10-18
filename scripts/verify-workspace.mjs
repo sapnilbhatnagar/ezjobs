@@ -126,16 +126,16 @@ try {
     "Muted actions make no sound",
   );
   await page.click('[aria-label="Choose workspace colour"]');
-  await page.waitForSelector(".workspace-palette-menu");
+  await page.waitForSelector(".workspace-colour-panel");
   await audit("workspace-colour-menu");
-  for (const id of ["graphite", "forest"]) {
-    if (!(await page.$(".workspace-palette-menu")))
+  for (const id of ["graphite", "olive", "sand", "orchid", "forest"]) {
+    if (!(await page.$(".workspace-colour-panel")))
       await page.click('[aria-label="Choose workspace colour"]');
     await page.evaluate(
       (value) =>
         [
           ...document.querySelectorAll(
-            '.workspace-palette-menu [role="menuitem"]',
+            ".workspace-colour-panel button[aria-pressed]",
           ),
         ]
           .find((n) => n.textContent.toLowerCase().includes(value))
@@ -151,6 +151,8 @@ try {
       ),
       "Ripple containers stay transparent after tab interaction and palette changes",
     );
+    await page.click('[aria-label="Close workspace colours"]');
+    await page.waitForSelector(".workspace-colour-panel", { hidden: true });
     await audit(`company-roles-${id}`);
   }
   await page.reload({ waitUntil: "networkidle2" });
@@ -285,7 +287,7 @@ try {
           "Role opens correct JD",
           "Company tabs support keyboard navigation",
           "Gesture-only pop sounds, mute and persistence",
-          "Three non-red palettes with saved preferences",
+          "Six non-red palettes with saved preferences",
           "Responsive panel and inert hidden results",
           "Focus recovery, reduced motion and transparency",
           "No blue controls",

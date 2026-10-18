@@ -131,3 +131,13 @@ The current scale target is 100,000 users. Production implementation has begun w
 ## Production integration, 18 October 2026
 
 The approved Iris/white/glass and expressive motion contract remains unchanged. Account states now reflect real authentication, and guest/account work are separate. Saved/Top pick actions use idempotent transactions, private plans expose pending/retry/conflict states and employer visits never imply Applied. Public source uncertainty is visible: unknown compensation/workplace/date are not invented; city-level hiring is not a street office claim. Landing cards remain illustrative and lead to current company searches. Native companions remain planned. Branded confirmation/recovery email templates use white, neutral edges and Iris actions without tracking assets.
+
+## Personal workspace colours and coverage, 19 October 2026
+
+The user explicitly requested a standard workspace colour panel. `WorkspaceColourPicker` provides six labelled miniature panel previews: Iris, Graphite, Forest, Olive, Sand and Orchid. Iris remains the default. Selected choices have a neutral outline, an accessible pressed state and a word label rather than a tick. The picker remains open for immediate comparison, closes with Escape or its visible close control, and restores focus. The browser preference applies across map and tracker; no account-sync claim is made. Legacy preferences still migrate safely.
+
+Personal colour applies to navigation, search glass, inspector headers, focus and controls. Job descriptions, result reading cards and the canvas stay white or warm white with neutral edges. Every theme must pass text/action contrast and the no-red/no-generic-blue rules, including portal controls. Preserve glossy press/release feedback, visible hover and reduced-motion/transparency behavior. This explicit personalisation expands the earlier three-theme offering.
+
+Company browsing uses all matching map summaries, independently of the first40-role page. Full matching role and employer counts appear near the top, and both company and job browsing paginate separately. Company counts deduplicate canonical employers; map counts describe locations. A dense city-level cluster opens a searchable, paginated directory rather than requiring repeated zooming. Office uncertainty remains visible; no invented street positions are used to make the map look busier. Complete city summaries below500 locations are reused during pan/zoom; larger city results switch to bounded viewport requests. Explicit Search this area remains authoritative.
+
+The compiled client targets ES2022-capable browsers. This removes unnecessary downlevel helpers while retaining route laziness and the existing bundle budgets; native apps remain a future deliverable.

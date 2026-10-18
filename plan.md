@@ -175,3 +175,11 @@ Backend destination resolved: the user created dedicated Supabase project `jwazx
 2. Add owner-scoped, paginated export of preferences, applications and complete activity. Keep exports local to the user's download and avoid silent truncation.
 3. Add explicit account deletion with current-password verification and identity derived from the session. Delete only the caller's private account records; shared catalogue remains intact.
 4. Verify export isolation, rejected deletion attempts, reauthentication and cascade cleanup with disposable no-email accounts. Measure a small bounded cloud workload without claiming production capacity. Deploy and refresh handover evidence.
+
+## Current follow-on: coverage and personal workspace colours
+
+1. Compare the supplied NextMove recording/live geo filters and source aggregation against EzJobs actual API and map presentation.
+2. Show full matching catalogue totals prominently. Browse the complete bounded employer summary separately from the first role page; retain demand-loaded full job descriptions and company roles.
+3. Make overlapping hiring locations searchable and paginated without fabricating verified office positions. Reuse complete city map summaries across pan/zoom, falling back to viewport queries above500 locations.
+4. Add a shared six-colour workspace preview panel to map and tracker. Persist the browser preference, retain white reading surfaces, neutral edges, expressive feedback and accessibility.
+5. Verify real catalogue, paging, map network scope, desktop/phone theme selection, reload/navigation continuity, contrast, budgets and deployment. Update durable handover and source review.

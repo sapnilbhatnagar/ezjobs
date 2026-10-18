@@ -16,6 +16,7 @@ import SoundToggle from "../components/SoundToggle";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
 import WorkspaceNav from "../components/WorkspaceNav";
+import WorkspaceColourPicker from "../components/WorkspaceColourPicker";
 import { useWorkspaceAppearance } from "../lib/useWorkspaceAppearance";
 import JobDetail from "../components/JobDetail";
 export default function Tracker() {
@@ -141,6 +142,10 @@ export default function Tracker() {
           <Brand />
           <WorkspaceNav current="tracker" />
           <div className="product-header-end">
+            <WorkspaceColourPicker
+              value={appearance.paletteId}
+              onChange={appearance.choosePalette}
+            />
             <SoundToggle />
             <Button
               component={AppLink}

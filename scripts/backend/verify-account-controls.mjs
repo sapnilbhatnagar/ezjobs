@@ -61,6 +61,28 @@ async function accountRequest(account, body) {
   );
   return { status: res.statusCode, body: JSON.parse(res.body) };
 }
+// Earlier browser checks may deliberately revoke all sessions on sign-out.
+// Obtain current sessions before verifying identity-sensitive account actions.
+for (const account of fixture.accounts) {
+  const response = await fetch(
+    fixture.url + "/auth/v1/token?grant_type=password",
+    {
+      method: "POST",
+      headers: { apikey: fixture.pub, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: account.email,
+        password: account.password,
+      }),
+    },
+  );
+  if (!response.ok) throw Error("Disposable account sign-in failed");
+  account.token = (await response.json()).access_token;
+}
+await fs.writeFile(
+  "test-results/production/accounts.json",
+  JSON.stringify(fixture),
+  { mode: 0o600 },
+);
 const [a, b] = fixture.accounts;
 assert.equal(
   (await rpc("ezjobs_export_page", { p_kind: "applications" })).status,

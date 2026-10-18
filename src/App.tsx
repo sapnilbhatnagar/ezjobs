@@ -7,14 +7,13 @@ import {
   SlidersHorizontal,
   Compass,
   BriefcaseBusiness,
-  Map,
+  Map as MapIcon,
   List,
   CircleHelp,
   Info,
   Ellipsis,
   Star,
   Laptop,
-  Palette,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -56,10 +55,7 @@ import MapCanvas, { type MapView } from "./components/MapCanvas";
 import BrandMark from "./components/BrandMark";
 import CompanyPanel from "./components/CompanyPanel";
 import { useInteractionSound } from "./lib/useInteractionSound";
-import {
-  workspacePalettes,
-  type WorkspacePalette,
-} from "./lib/workspacePalettes";
+import WorkspaceColourPicker from "./components/WorkspaceColourPicker";
 import { useWorkspaceAppearance } from "./lib/useWorkspaceAppearance";
 import JobResult from "./components/JobResult";
 import JobDetail from "./components/JobDetail";
@@ -98,14 +94,9 @@ export default function App() {
     palette,
     theme: workspaceTheme,
     style: workspaceStyle,
-    choosePalette: savePalette,
+    choosePalette,
   } = useWorkspaceAppearance();
-  const [paletteAnchor, setPaletteAnchor] = useState<HTMLElement | null>(null);
   const sound = useInteractionSound();
-  const choosePalette = (id: WorkspacePalette) => {
-    savePalette(id);
-    setPaletteAnchor(null);
-  };
 
   const [compactLayout, setCompactLayout] = useState(
     () => matchMedia("(max-width:1100px)").matches,
@@ -261,9 +252,10 @@ export default function App() {
       sort: "recent",
       senior_only: filters.seniorOnly,
       posted_week: filters.postedWeek,
-      ...(searchBounds ?? bounds ?? {}),
+      ...(searchBounds ?? {}),
     },
     !savedOnly,
+    bounds ?? undefined,
   );
   const savedCatalogue = useSavedCatalogue(
     [...saved, ...applications.map((a) => a.jobId)],
@@ -344,11 +336,32 @@ export default function App() {
     [filtered, sort, savedOnly, priorityFilter, priorities],
   );
   const roleCount = results.reduce((n, c) => n + c.jobs.length, 0);
+  // Map summaries cover every matching employer, independently of the role page.
+  const directory = useMemo(() => {
+    const employers = new Map<string, Company>();
+    // The aggregate is ordered by role count. Keep the leading location per employer.
+    for (const company of mapCatalogue.companies) {
+      const id = company.canonicalId ?? company.id;
+      if (!employers.has(id)) employers.set(id, company);
+    }
+    return [...employers.values()];
+  }, [mapCatalogue.companies]);
+  const [companyLimit, setCompanyLimit] = useState(40);
+  useEffect(() => setCompanyLimit(40), [mapCatalogue.companies]);
+  const completeDirectory = backendConfigured && !savedOnly;
+  const companyResults = completeDirectory
+    ? directory.slice(0, companyLimit)
+    : results;
+  const companyCount = completeDirectory ? directory.length : results.length;
+  const totalRoles = backendConfigured && !savedOnly ? remote.total : roleCount;
   const activeCompany =
     results.find((c) => c.id === selected) ??
     (backendConfigured
       ? mapCatalogue.companies.find((c) => c.id === selected)
       : undefined);
+  const companyRoles = selectedRoles.companies
+    .filter((c) => c.canonicalId === activeCompany?.canonicalId)
+    .flatMap((c) => c.jobs);
   const filterCount = Object.values(filters).filter(Boolean).length;
   const mapResults =
     backendConfigured && !savedOnly ? mapCatalogue.companies : results;
@@ -740,17 +753,10 @@ export default function App() {
               </button>
             </section>
             <div className="header-right">
-              <Tooltip title="Workspace colour">
-                <IconButton
-                  className="palette-toggle glass"
-                  aria-label="Choose workspace colour"
-                  aria-haspopup="menu"
-                  aria-expanded={!!paletteAnchor}
-                  onClick={(event) => setPaletteAnchor(event.currentTarget)}
-                >
-                  <Palette size={20} />
-                </IconButton>
-              </Tooltip>
+              <WorkspaceColourPicker
+                value={paletteId}
+                onChange={choosePalette}
+              />
               <Tooltip title={sound.enabled ? "Sound on" : "Sound off"}>
                 <IconButton
                   className="sound-toggle glass"
@@ -849,7 +855,7 @@ export default function App() {
               <span className="location-badge-divider" />
               <small>
                 {visibleCompanyCount}{" "}
-                {visibleCompanyCount === 1 ? "company" : "companies"} in view
+                {visibleCompanyCount === 1 ? "location" : "locations"} in view
               </small>
             </div>
           </section>
@@ -859,7 +865,7 @@ export default function App() {
               onClick={() => setResultsOpen(true)}
             >
               <List size={18} />
-              {results.length} companies
+              {companyCount} companies
               <Ellipsis size={14} />
             </button>
           )}
@@ -922,11 +928,14 @@ export default function App() {
                 ) : (
                   <>
                     <strong>
-                      {roleCount} {roleCount === 1 ? "role" : "roles"}
+                      {totalRoles.toLocaleString()}{" "}
+                      {totalRoles === 1 ? "role" : "roles"}
                     </strong>{" "}
-                    at {results.length}{" "}
-                    {results.length === 1 ? "company" : "companies"} in{" "}
-                    {city.label}.
+                    in {city.label}.{" "}
+                    <span>
+                      {companyCount.toLocaleString()} companies{" "}
+                      {mapCatalogue.viewportScoped ? "in view" : "to explore"}.
+                    </span>
                   </>
                 )}
               </p>
@@ -1051,31 +1060,35 @@ export default function App() {
                     aria-pressed={resultsMode === "companies"}
                     onClick={() => setResultsMode("companies")}
                   >
-                    Companies<span>{results.length}</span>
+                    Companies<span>{companyCount.toLocaleString()}</span>
                   </button>
                   <button
                     aria-pressed={resultsMode === "jobs"}
                     onClick={() => setResultsMode("jobs")}
                   >
-                    Jobs<span>{roleCount}</span>
+                    Jobs<span>{totalRoles.toLocaleString()}</span>
                   </button>
                 </div>
               )}
-              <Select
-                className="sort-control"
-                variant="standard"
-                disableUnderline
-                value={sort}
-                onChange={(e) => setSort(e.target.value as ResultSort)}
-                inputProps={{ "aria-label": "Sort results" }}
-                IconComponent={Ellipsis}
-              >
-                <MenuItem value="recommended">
-                  {savedOnly ? "Priority order" : "Discovery order"}
-                </MenuItem>
-                <MenuItem value="newest">Newest roles</MenuItem>
-                <MenuItem value="salary">Highest salary</MenuItem>
-              </Select>
+              {showJobs ? (
+                <Select
+                  className="sort-control"
+                  variant="standard"
+                  disableUnderline
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as ResultSort)}
+                  inputProps={{ "aria-label": "Sort results" }}
+                  IconComponent={Ellipsis}
+                >
+                  <MenuItem value="recommended">
+                    {savedOnly ? "Priority order" : "Discovery order"}
+                  </MenuItem>
+                  <MenuItem value="newest">Newest roles</MenuItem>
+                  <MenuItem value="salary">Highest salary</MenuItem>
+                </Select>
+              ) : (
+                <span className="company-order">Most roles</span>
+              )}
             </div>
             <div className="company-list">
               {showJobs
@@ -1098,7 +1111,7 @@ export default function App() {
                       }
                     />
                   ))
-                : results.map((c) => (
+                : companyResults.map((c) => (
                     <article
                       className={`company-card ${hovered === c.id ? "hovered" : ""} ${selected === c.id ? "selected" : ""}`}
                       key={c.id}
@@ -1135,8 +1148,10 @@ export default function App() {
                               .join(" + ")}
                           </span>
                           <span className="roles-pill">
-                            {c.jobs.length}{" "}
-                            {c.jobs.length === 1 ? "role" : "roles"}
+                            {c.roleCount ?? c.jobs.length}{" "}
+                            {(c.roleCount ?? c.jobs.length) === 1
+                              ? "role"
+                              : "roles"}
                           </span>
                         </div>
                       </button>
@@ -1175,7 +1190,7 @@ export default function App() {
                       </div>
                     </article>
                   ))}
-              {!results.length && (
+              {!(showJobs ? results.length : companyResults.length) && (
                 <div className="empty-state">
                   <span>
                     <Search size={24} />
@@ -1225,11 +1240,17 @@ export default function App() {
                   </Button>
                 </div>
               )}
-              <div className="results-end">
-                <span />
-                <p>You’re all caught up.</p>
-                <small>Explore a little further.</small>
-              </div>
+              {(!backendConfigured ||
+                savedOnly ||
+                (showJobs
+                  ? !remote.hasMore
+                  : companyLimit >= directory.length)) && (
+                <div className="results-end">
+                  <span />
+                  <p>You’re all caught up.</p>
+                  <small>Explore a little further.</small>
+                </div>
+              )}
             </div>
             {backendConfigured && (
               <div className="catalogue-status" role="status">
@@ -1237,10 +1258,12 @@ export default function App() {
                   ? workspaceLoading
                     ? "Loading your workspace..."
                     : savedCatalogue.error || "Your saved roles"
-                  : remote.error ||
-                    (remote.loading
-                      ? "Loading roles..."
-                      : `Showing ${roleCount} of ${remote.total} roles`)}
+                  : (showJobs ? remote.error : mapCatalogue.error) ||
+                    ((showJobs ? remote.loading : mapCatalogue.loading)
+                      ? "Loading opportunities..."
+                      : showJobs
+                        ? `Showing ${roleCount} of ${remote.total.toLocaleString()} roles`
+                        : `Showing ${companyResults.length} of ${companyCount} companies`)}
                 {remote.error && <Button onClick={remote.retry}>Retry</Button>}
                 {!savedOnly && mapCatalogue.loading && (
                   <p>Updating the map...</p>
@@ -1257,15 +1280,24 @@ export default function App() {
                     to narrow the map.
                   </p>
                 )}
-                {!savedOnly && remote.hasMore && (
-                  <Button
-                    className="catalogue-load-more"
-                    disabled={remote.loading}
-                    onClick={() => void remote.loadMore()}
-                  >
-                    Load more roles
-                  </Button>
-                )}
+                {!savedOnly &&
+                  (showJobs
+                    ? remote.hasMore
+                    : companyLimit < directory.length) && (
+                    <Button
+                      className="catalogue-load-more"
+                      disabled={
+                        showJobs ? remote.loading : mapCatalogue.loading
+                      }
+                      onClick={() =>
+                        showJobs
+                          ? void remote.loadMore()
+                          : setCompanyLimit((n) => n + 40)
+                      }
+                    >
+                      {showJobs ? "Load more roles" : "Load more companies"}
+                    </Button>
+                  )}
                 {storageNotice && (
                   <p>
                     {storageNotice}{" "}
@@ -1295,8 +1327,8 @@ export default function App() {
                 ...(catalogue.find(
                   (company) => company.id === activeCompany.id,
                 ) ?? activeCompany),
-                ...(backendConfigured && selectedRoles.total
-                  ? { roleCount: selectedRoles.total }
+                ...(backendConfigured && companyRoles.length
+                  ? { jobs: companyRoles, roleCount: selectedRoles.total }
                   : {}),
               }}
               hasMore={backendConfigured && selectedRoles.hasMore}
@@ -1341,7 +1373,7 @@ export default function App() {
                 setSavedOnly(false);
               }}
             >
-              <Map size={19} />
+              <MapIcon size={19} />
               <span>Map</span>
             </button>
             <button
@@ -1408,40 +1440,6 @@ export default function App() {
             setToastVersion((version) => version + 1);
           }}
         />
-        <Menu
-          anchorEl={paletteAnchor}
-          open={!!paletteAnchor}
-          onClose={() => setPaletteAnchor(null)}
-          slotProps={{
-            paper: {
-              className: "workspace-palette-menu",
-              sx: { minWidth: 230 },
-            },
-          }}
-        >
-          <li className="palette-menu-heading" role="presentation">
-            A colour for your mood
-          </li>
-          {workspacePalettes.map((option) => (
-            <MenuItem
-              key={option.id}
-              selected={paletteId === option.id}
-              onClick={() => choosePalette(option.id)}
-            >
-              <span
-                className="palette-swatch"
-                style={{ background: option.accent }}
-              />
-              <span className="palette-menu-copy">
-                <strong>{option.name}</strong>
-                <small>{option.description}</small>
-              </span>
-              {paletteId === option.id && (
-                <span className="palette-current">Selected</span>
-              )}
-            </MenuItem>
-          ))}
-        </Menu>
         <Menu
           anchorEl={priorityMenu?.anchor}
           open={!!priorityMenu}

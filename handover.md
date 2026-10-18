@@ -2,18 +2,27 @@
 
 ## Current objective and authorization
 
-The user approved the real product build. Continue the London-first web product, using the approved Iris/white/glass Apple and Material direction. Latest planning target is 100,000 registered users by next year; this is not measured capacity. Native companions are a later discovery/filter/save/prioritise phase. The user additionally requested a deep NextMove aggregation/database review and larger London coverage. That review and the implementation below are complete; the released London milestone is verified live.
+The user approved the real product build. Continue the London-first web product, using the approved Iris/white/glass Apple and Material direction. Latest planning target is 100,000 registered users by next year; this is not measured capacity. Native companions are a later discovery/filter/save/prioritise phase. The user additionally requested a deep NextMove aggregation/database review and larger London coverage. The initial source expansion is released; the latest request addresses visible coverage and personal workspace colours.
 
 ## Current implementation
 
-- Dedicated Supabase project `jwazxgxywjnlldufrowx`, organisation `tnudjegffatifajfqvar`, Frankfurt, existing Free plan. CLI access is resolved. Migrations 001–013 applied remotely. Leave NextMove unchanged.
-- React/Vite web application on GitHub `sapnilbhatnagar/ezjobs`, main, Vercel project `ezjobs` in `grapevine9`. Public URL https://ezjobs-woad.vercel.app. Runtime release `ab3021f` is Ready and verified live. Runtime validation deployment: `dpl_2HsMcwpT7h7XmG8Yb8nco1rfDXhh`; later documentation-only deployments use identical application code.
-- Real email/password auth, PKCE sessions, confirmation/recovery routes, private account workspace, separate guest state and explicit batched guest import. Google OAuth hidden until actually configured.
-- Atomic/idempotent Top pick creates one application. Unsave/lower priority never deletes work. Employer visits never mark Applied. Plans use expected versions, 409 conflicts, retained visible drafts and explicit account-version resolution. Offline mutations retain request keys and a visible Retry sync.
-- Reviewed 385 public London source entries across eight ATS providers from NextMove's catalogue. Initial collection produced 4,216 live roles across 352 employers at 353 map locations. Unavailable feeds retry with backoff. Counts change over time. No NextMove private user data copied.
-- Bounded public search/keyset pages, 500-location map aggregate, on-demand descriptions, exact employer URLs, source freshness and location precision. SmartRecruiters public detail enrichment is restricted to its official endpoint, timeout/size bounded and public-cacheable.
-- Source leases, four-worker bounded collection, retry backoff, confirmed-empty protection, 8-hour successful refresh, 3-day public freshness window. Incremental content updates avoid rebuilding unchanged description/vector data. Apply links and current office assignments reconcile correctly.
-- Retry receipts retain fingerprints instead of copied notes and expire after seven days. Plan events coalesce for five minutes. Unreferenced closed roles and operational collection history expire after 30 days. Tracked application work is preserved. Bounded maintenance runs separately from public reads.
+- Dedicated Supabase project `jwazxgxywjnlldufrowx`, organisation `tnudjegffatifajfqvar`, Frankfurt, existing Free plan. CLI access resolved. Migrations001–015 applied remotely. Leave NextMove unchanged.
+- React/Vite on GitHub `sapnilbhatnagar/ezjobs`, main, Vercel project `ezjobs` in `grapevine9`. Public URL https://ezjobs-woad.vercel.app. Last verified runtime90368f6, deployment `dpl_44Tw812ZCnjv5oVkatdZxPkWg89K`. Current follow-up below awaits its release verification.
+- Real email/password/PKCE auth, confirmation/recovery, private account workspace, separate guest state/import, paginated full account export and password-confirmed own-account deletion. Deletion validates remote identity, rejects target IDs and respects enrolled-factor assurance. Shared roles remain. Google OAuth hidden until configured; native apps remain future work.
+- Atomic/idempotent Top pick creates one application. Unsave/lower priority never deletes work. Employer visits never mark Applied. Plans use expected versions,409 conflicts, retained drafts and explicit account-version resolution. Offline retries retain request keys.
+- 385 reviewed public source entries across eight ATS providers. Current observed4223 fresh London roles,353 canonical employers,354 map locations. Sources refresh8h, public freshness3days, four bounded workers, leases/backoff and confirmed-empty protection. Descriptions stored once, incremental changed-content indexing, separate freshness updates, current apply URLs/offices and bounded retention.
+- Public search/keyset pages max100, map aggregate max500, on-demand descriptions and exact employer URLs. Public CDN proxy receives no user tokens. Private RLS tables13. Protected health reports source lag, both scheduler outcomes, HTTP failures and DB size without user data.
+- Collection every15min and maintenance every5min are active; scheduled runs/HTTP200 verified. Do not reinstall them unnecessarily.
+
+## Current follow-up: coverage visibility and workspace colours
+
+User's recording and signed-in Safari show NextMove186 companies/200 roles with Week selected and open-only off. Source includes curated employers with no matching jobs and scatters coordinate stacks. EzJobs was showing only40 roles/29 employers in the prominent result header, while354 locations were on the map and279 were in one dense group. See docs/nextmove-aggregation-review.md.
+
+New client changes use full bounded map summaries for a separate40-at-a-time employer directory, full role/employer header totals, correct company-card counts, an immediately searchable/paged dense-location chooser and full selected-company role paging. Geographic uncertainty remains visible; no invented office coordinates. Complete city responses are reused on pan/zoom. Cities over500 switch to viewport requests; explicit Search this area bounds stay fixed.
+
+Shared `WorkspaceColourPicker` gives six panel previews on map and tracker: Iris(default), Graphite, Forest, Olive, Sand, Orchid. Browser preference persists across routes/reloads and updates other open tabs. Tinted chrome, white reading cards, neutral edges, no red/blue controls, no forbidden symbols. Existing glossy spring/sound/reduced-preference behavior remains. ES2022-capable browser build removes downlevel overhead and retains original bundle budgets.
+
+Current scripts/verify-discovery-coverage.mjs passed all eight coverage/cache/paging/palette checks, including cross-tab colour updates; existing12-state UI check and106 unit tests pass. Next: publish and verify live. Production build/type/noUnused, packaged four native ESM handlers and budgets pass. Local bundle164306/27821/234486 bytes gzip(entryJS/CSS/allJS), font84884. Commit/push, inspect Ready deployment, run both live UI scripts and backend/verify-deployment.mjs plus health.mjs. Then record release evidence and keep docs current. No disposable account credentials currently exist, and no emails should be sent.
 
 ## Resend and secrets
 
@@ -23,54 +32,21 @@ Ignored mode-0600 `.env.local` contains public Vite URL/key, server Supabase URL
 
 Do not use the old NextMove env management token: it reaches only NextMove. The current Supabase CLI credential reaches EzJobs and is linked correctly. `supabase db push` applies successfully, then warns about its optional pg-delta cache because Docker is absent. This is not a migration failure. Do not repeatedly try Docker or upgrade plans.
 
-## Verification
+## Verification and operating limits
 
-- 96 unit tests pass; client/server TypeScript, build, unused-client-local check and diff whitespace pass.
-- Real PostgreSQL integration verifies all 13 tables' RLS, anonymous/cross-account denial, direct-write denial, idempotency, expected-version conflicts, priority/application independence, bounded search/map/workspace, imports, leases, complete/empty snapshots, incremental content/current office/apply URL updates and safe retention.
-- Eight cloud API checks pass using two disposable admin-confirmed example.invalid accounts, without emails. Foreign mutation now returns deterministic 404 and stale edits 409.
-- Eight browser account checks pass: real login, durable Top pick and plans, reload, second session, account isolation, separate guest logout and 360px screens.
-- Five browser resilience checks pass: stale draft visible, close preserves remote work, explicit resolution loads account version, offline pending notice and successful retry.
-- Twelve real-data desktop/360px accessibility/palette/symbol states pass. No automated WCAG A/AA violations or page errors. Phone caption contrast was corrected. The same checks pass on the public deployment.
-- Final local bundle: entry JS 165,561 bytes gzip, entry CSS 27,448, all app JS 233,986, font 84,884. All original budgets pass; do not raise them casually.
-- Local synthetic PostgreSQL benchmark: 50k roles, 100k accounts, 1m applications; median search 33.71ms, viewport 9.86ms, own workspace 0.73ms. Synthetic database ~484MB; current cloud observation ~61MB. These are not cloud/concurrency or realistic storage guarantees. Existing Free resources are for development/beta.
+Runtime90368f6 passed106 unit tests, local PostgreSQL/RLS/mutation/export tests,8 cloud API checks,8 browser account journeys,5 conflict/offline checks,12 UI states,5 live account-control API checks,4 live account-control browser checks and8 deployment/API/cache/collection checks. Disposable accounts were deleted via tested app/API; cleanup removed the fixture. No real customer test account or delivery email was used. Raw ignored reports are under test-results/production. See docs/operations.md.
 
-Raw reports/screenshots are under ignored `test-results/production/`; a non-sensitive summary belongs in docs/production-build-status.md. Four disposable ezjobs-test-*@example.invalid users and the credential fixture were deleted after live QA. Recreate fixtures with verify-cloud.mjs only when further account testing is needed; never log their values.
+Local synthetic DB benchmark:50k roles/100k accounts/1m applications, medians33.71ms search/9.86ms viewport/.73ms own workspace,484MB synthetic storage. Current cloud DB about64MB. Small cloud measurement initially saw one503 in a cold batch; cause unconfirmed. Follow-up20 warm/12 cold/12 private reads/5 sequential private writes passed, medians13/244/105/61ms. Warm responses were STALE cache served during revalidation, not misses. Native bbox plan72.9ms versus939.8ms scalar alternative; slower change rejected. Preserve initial failure and do not claim sustained capacity.
 
-## Resume commands and remaining release steps
+## Resume commands
 
-1. Read `AGENTS.md`, docs/production-build-status.md and progress.md. Respect latest design rules: Iris #62458b, warm white, neutral edges; no red text/buttons, generic blue controls, arrows/chevrons/ticks/em dashes. Keep expressive motion, mute/reduced effects and +1px baseline.
-2. Local Vite runs on 5174. Isolated PostgreSQL17 cluster: `test-results/postgres`, socket `/tmp/ezjobs-pg-501`, port56117, user postgres, Unix-only, no TCP. `npm run db:local` starts it; test runner verifies its data_directory before creating/dropping a uniquely named disposable DB. No NextMove test DB use.
-3. `npm test`, `npm run test:db`, `npm run build`, `npm run check:performance`, `npx tsc --noEmit --noUnusedLocals`, `git diff --check`.
-4. `node --env-file=.env.local scripts/backend/verify-cloud.mjs` creates fresh no-email test accounts/fixture. `node scripts/verify-production.mjs`, `node scripts/verify-resilience.mjs`, `node scripts/verify-live-ui.mjs` support PREVIEW_URL. Original `test:ui` scripts assume fixture counts/account preview and must run against an unconfigured fixture server, not the real catalogue.
-5. Review secret scan, commit/push main and inspect Vercel Ready deployment. Verify route assets, bounded public APIs/cache headers, no private cache propagation, unauthenticated ingest denial and one authenticated bounded ingestion.
-6. **Only after API deployment**, run `node --env-file=.env.local scripts/backend/schedule.ts`. It installs protected collection every15min and maintenance every5min with Vault token storage. Confirm both cron jobs active and inspect a scheduled outcome. Both schedules are active and their first runs succeeded at 22:45 UTC; scheduled HTTP collection returned 200.
-7. Delete disposable test accounts/fixture after final live QA. Update docs with commit/deployment IDs and remaining operation gates.
+- `npm test`; `npm run build`; `npm run check:performance`; `npx tsc --noEmit --noUnusedLocals`; `git diff --check`.
+- For backend changes: `npm run db:local`; `npm run test:db`. Isolated PG17, socket `/tmp/ezjobs-pg-501`, port56117, Unix only, test-results/postgres. Never use NextMove DB for tests.
+- `vercel build --prod --yes --scope grapevine9`; `node scripts/check-server-package.mjs`. Tests belong outside api/. API imports use explicit.ts paths with emitted-relative rewriting. Rebuild via normal npm build before comparing frontend assets to Git deployment; Vercel local injection can change hashes.
+- `node scripts/verify-discovery-coverage.mjs`; `node scripts/verify-live-ui.mjs`. PREVIEW_URL selects local5174 or live. Original test:ui uses an unconfigured fixture server, not real catalogue. Source review of NextMove remains read-only.
+- `node --env-file=.env.local scripts/backend/verify-deployment.mjs`; `node --env-file=.env.local scripts/backend/health.mjs`. Never print secrets.
+- Account tests require freshly recreated no-email disposable fixtures from backend/verify-cloud.mjs, followed by verify-production/resilience/account-controls scripts and strict cleanup. Account-control tests refresh sessions after global sign-out checks. Do not recreate accounts merely for this visual release.
 
-## Continued product roadmap
+## Remaining roadmap
 
-Before a broad launch: operated-beta monitoring and alerts, account deletion/retention/export review, backup/restore rehearsal, map-provider terms/capacity, cloud load/soak and failure tests against stated traffic assumptions, rollout controls and measured resource/cost decisions. Current email rate limits remain conservative and must be planned with Resend capacity before opening registration widely. Inbox delivery is untested at the owner's request. No paid commitment is authorized. Native apps and new countries need separate implementation and reviewed source/geography data.
-
-## Released milestone
-
-18 October 2026, 22:45 UTC: runtime `ab3021f0b2acb9c42cc65c71e87f20bd2ba5e3ad` is Ready at the public URL. Catalogue observation after the final location correction: **4,223 live roles, 353 canonical employers, 354 map locations**, 385 registry entries. New London, Connecticut was a false match; corrected matcher and a complete Toast refresh closed that role while retaining legitimate East London and on-site roles. Initial 4,216/352/353 counts above are earlier crawl observations, not hardcoded product data.
-
-Production checks: 8 deployment/API/cache/collection checks, 8 account journey checks, 5 conflict/offline checks and 12 accessibility/palette/symbol states all pass. SmartRecruiters full detail was exercised live (6,764 characters) with the apply link preserved. Source scheduler every15min and maintenance every5min are active; both first runs succeeded at 22:45 UTC and scheduled collection returned HTTP200. Four disposable test users were removed and accounts.json deleted. No emails were sent.
-
-The ESM packaging failure found during deployment was corrected with explicit TypeScript import paths and emitted relative-path rewriting. `vercel build --prod` plus `node scripts/check-server-package.mjs` verifies the actual emitted functions, beyond the source runner. Keep tests outside api/ so they cannot become public serverless routes. Normal npm build matches the Git deployment assets; the local Vercel build may use different injected environment substitutions, so compare the normal build for frontend asset verification.
-
-Next: operated-beta gates in docs/production-plan.md. Do not re-provision infrastructure, re-request the approved sender/key or send delivery checks the user declined.
-
-## Active follow-on work
-
-User said “continue” during final release work. Proceeding with operated-beta controls: protected operational health, owner-scoped paginated account export, explicit current-password-confirmed self-deletion, bounded cloud measurements and full no-email QA. Runtime release ab3021f is already verified; documentation commit 0c82c20 is being deployed. Do not send delivery checks. Keep progress/plan/handover current through this follow-on phase.
-
-
-## Operated-beta in-progress checkpoint, 19 October
-
-Uncommitted follow-on implements `api/account.ts` (DELETE only, verified session identity, body whitelist, exact DELETE confirmation, current-password verification, preserves enrolled-MFA assurance) and `api/health.ts` (operator CRON_SECRET only). Shared no-store HTTP helpers and small server/serviceRpc.ts avoid loading ATS adapters merely to read health. Migrations014–015 applied remotely. Owner-scoped export RPC pages preferences/applications/activity by stable keys and includes readable role context; SQL tests cover >100 events and cross-account denial. Login signed-in view adds export/deletion disclosures with no directional markers or red actions. Deleted account reloads /login?deleted=1 with a clear outcome and cleared session.
-
-106 unit tests and all local DB tests pass. Actual Supabase plus locally packaged API browser tests pass4 account-control/export/deletion/a11y checks. A first audit caught a marketing entrance in mid-fade; audit now uses the existing Pause motion control and waits for finite transitions. This preserves requested motion. No customer accounts or emails were used. Current ignored accounts.json has two newly recreated test accounts; earlier local-UI account was deleted and its companion cleaned up. Reuse the current fixture only for remaining release tests, then cleanup.
-
-A bounded cloud measurement saw one503 in the initial cold batch, not reproduced on two direct/proxy reads. The instrumented follow-up (20 warm,12 cold,12 private reads,5 sequential private writes) passed. Medians13/244/105/61ms; sample cold p95460ms. All warm responses were STALE cache responses served during revalidation, so HIT-only counts are zero. Retain initial-failure.json and smoke-measurement.json. Root cause is unconfirmed; do not claim sustained capacity. A literal native bbox query plan was72.9ms vs939.8ms for a scalar alternative, which was rejected. Public catalogue now logs only sanitized failure categories/SQL codes, never searches, headers, keys or notes.
-
-Next: finish build and original budgets, actual packaged4-handler load check, then commit/push and verify deployment. Run existing account journey before deleting fixtures; verify health endpoint protection and account controls on live deployment, including wrong-password preservation and self-deletion of the second fixture via scripts/backend/verify-account-controls.mjs --delete-second-fixture and the first fixture via scripts/verify-account-controls.mjs. The browser test supports LOCAL_PACKAGED_API=1 only for local tests; omit it in production. Clean test users afterward. Update operation runbook/release evidence. Existing runtime ab3021f/ docs0c82c20 remain verified while this follow-on is in progress.
+External alert ownership/vendor, backup/restore rehearsal, map-provider terms/capacity, retention policy, realistic sustained cloud load/soak/failure tests, rollout controls and measured resource/cost decisions remain broad-launch gates. Existing Free resources are beta infrastructure, not100000-user proof. Email rate limit2/hour and provider capacity need planning before opening registrations widely. Inbox delivery remains untested by explicit user instruction. No paid commitment is authorised. OAuth/MFA UX and native companions require their own implementation. New geographies use reviewed source/location data and enabled city/country configuration.

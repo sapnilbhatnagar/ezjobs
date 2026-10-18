@@ -1,0 +1,61 @@
+# EzJobs operated-beta runbook
+
+Runtime `90368f6` adds account data controls and protected health to the London release. The dedicated Supabase project is `jwazxgxywjnlldufrowx`; migrations001–015 are applied. NextMove is unchanged. Current verification remains a beta milestone, with sustained capacity and external alerting still to be established.
+
+## Health and collection
+
+```sh
+node --env-file=.env.local scripts/backend/health.mjs
+```
+
+This calls the protected `/api/health` endpoint with the existing operator secret. Keep the key in ignored mode0600 `.env.local`; never paste it into URLs, logs or command arguments. Anonymous requests receive401 and every health response is `no-store`. The response contains aggregate public-catalogue counts, database bytes, due/retrying source counts and recent scheduler outcomes. It contains no account notes, credentials or user identifiers.
+
+Health returns503 when no fresh catalogue exists, successful source evidence is older than24hours, sources are overdue by24hours, scheduler runs are missing/failed/stale, or the latest scheduled HTTP failed. Expected source evidence can be several hours old between successful8-hour refreshes. A healthy collector can claim zero boards. Four unavailable feeds currently retry with backoff; that differs from a broken whole collector.
+
+Supabase Cron calls the protected collector every15minutes and bounded maintenance every5minutes. The token is read from Vault, rather than written into the cron SQL. Successful collection was observed through both manual protected requests and scheduled HTTP200. Inspect operator health before changing infrastructure. No external monitor or notification recipient is configured; this endpoint and structured logs are the current operator tools.
+
+Public catalogue cache:60seconds shared caching with120seconds stale-while-revalidate and15seconds browser caching. `STALE` indicates a cached response served while it refreshes. Public reads receive only a publishable key, never an account session. Private data and account responses are not cached.
+
+Catalogue failures log a sanitized event/category and upstream status/code. Search strings, headers, credentials and notes are not logged. Use Vercel logs for `catalogue_upstream_failure` or `catalogue_connection_failure` when investigating an error.
+
+## Account data
+
+Signed-in users open `/login`, then **Your account data**. Export downloads a local JSON file containing account identity, preferences, application plans and complete stored activity. Role title, company and source link provide readable context. The owner is derived from the session; callers cannot choose another account. Each page has at most100 rows and activity has its own cursor/index, so export is not limited to the50 events shown in a workspace snapshot. A50MiB browser limit fails explicitly before downloading, rather than silently truncating.
+
+Deletion requires the current password and an exact `DELETE` confirmation. The server validates the session remotely, rechecks the password and uses only that verified identity for deletion. Requests cannot supply a different user ID. Enrolled verified factors require an AAL2 session. Account deletion cascades through private preferences, applications, activity and retry receipts; shared employer roles remain. The current browser is signed out and shown a clear deleted state. Separate guest data remains local to the browser.
+
+Current login is email/password. Google remains hidden until configured, and OAuth-specific reauthentication must be added before enabling it. Do not advertise a complete MFA sign-in flow until its step-up UI and private-data assurance policies are implemented. Existing verified factors are not bypassed for deletion.
+
+## Storage and recovery
+
+Retry receipts store fingerprints, not copies of notes, and expire after7days. Rapid plan history coalesces over5minutes; explicit stage changes remain. Operational source runs expire after30days. Unreferenced closed roles expire after30days; referenced application work remains. Cleanup processes bounded batches instead of running during customer requests. Monitor database size and cleanup throughput as traffic grows.
+
+Backup/restore rehearsal, operational alert ownership, source/map-provider capacity, account retention policy and sustained cloud load/soak tests remain rollout gates. Current Free resources do not establish100,000-user capacity. Do not upgrade or commit spending without authorization.
+
+## Tests and release
+
+```sh
+npm test
+npm run test:db
+npm run build
+npm run check:performance
+npx tsc --noEmit --noUnusedLocals
+vercel build --prod --yes --scope grapevine9
+node scripts/check-server-package.mjs
+```
+
+Keep tests outside `api/`; each file there becomes a serverless route. Explicit TypeScript module paths and relative-import rewriting make emitted ESM load correctly. The package check executes all four emitted handlers with native Node. The optional pg-delta/Docker cache warning after a successful remote migration is not a migration failure; local SQL tests use the separate Unix-only PostgreSQL cluster.
+
+`verify-cloud.mjs` creates disposable admin-confirmed `ezjobs-test-…@example.invalid` accounts without emails. Run existing account journeys before deletion checks. Account-control API checks refresh fixture sessions because the sign-out journey deliberately revokes old sessions. `verify-account-controls.mjs --delete-second-fixture` deletes only its second fixture, and the browser account-control check exports/deletes the first. `cleanup-test-accounts.mjs` removes only the dedicated test prefix in this project, then deletes its credential fixture. Never use real customer accounts for these tests.
+
+The owner declined delivery emails. SMTP TLS/authentication and templates are configured for `EzJobs <ezjobs@ezpost.tech>`; inbox delivery is untested. Do not send delivery checks.
+
+## Cloud measurement limits
+
+The small smoke measurement uses20 cached reads,12 cold viewport reads at concurrency3,12 private reads at concurrency3 and5 sequential private writes. Its medians were13/244/105/61ms. The initial attempt observed one503; subsequent direct/proxy reads and the recorded follow-up batch succeeded. Preserve the initial failure and do not convert this into a clean capacity claim. Its cause is unconfirmed; structured error codes now improve diagnosis.
+
+A literal native viewport query measured72.9ms in one cloud plan, while a scalar-coordinate alternative measured939.8ms. The slower change was rejected. Plans, cache state and shared compute need representative sustained testing before changing query strategy or provisioning for the target traffic.
+
+## Discovery and appearance verification
+
+`node scripts/verify-discovery-coverage.mjs` checks real London totals, complete employer browsing, independent company-role/job paging, dense-location search and map request reuse. It simulates an oversized city to verify viewport fallback and explicit-area persistence without creating data. It also audits six workspace palettes at1440/360px, route/reload continuity and cross-tab changes. PREVIEW_URL selects a deployment. Preferences are browser-local; no private account record or email is needed. The client build targets ES2022-capable browsers.

@@ -262,14 +262,24 @@ export function mergeCompanies(...groups: Company[][]): Company[] {
   return [...output.values()];
 }
 
-export function useMapCatalogue(options: SearchOptions, enabled = true) {
+export function useMapCatalogue(
+  options: SearchOptions,
+  enabled = true,
+  viewport?: Pick<SearchOptions, "west" | "south" | "east" | "north">,
+) {
   const [companies, setCompanies] = useState<Company[]>([]),
     [count, setCount] = useState(0),
     [truncated, setTruncated] = useState(false),
     [loading, setLoading] = useState(backendConfigured && enabled),
     [error, setError] = useState(""),
     [retry, setRetry] = useState(0);
-  const key = JSON.stringify(options);
+  const baseKey = JSON.stringify(options),
+    explicitArea = options.west !== undefined;
+  const [scope, setScope] = useState({ key: "", bounded: false });
+  const bounded = scope.key === baseKey && scope.bounded && !explicitArea;
+  const requestOptions = { ...options, ...(bounded ? viewport : {}) };
+  const key = JSON.stringify(requestOptions);
+
   useEffect(() => {
     if (!backendConfigured || !enabled) return;
     let active = true;
@@ -281,9 +291,11 @@ export function useMapCatalogue(options: SearchOptions, enabled = true) {
         items: { job: CatalogueRole; role_count: number; office_id: string }[];
         companies: number;
         truncated: boolean;
-      }>({ ...options, map: 1 }, controller.signal)
+      }>({ ...requestOptions, map: 1 }, controller.signal)
         .then((page) => {
           if (active) {
+            if (!bounded && !explicitArea)
+              setScope({ key: baseKey, bounded: page.truncated });
             setCompanies(
               page.items.flatMap((item) =>
                 asCompanies([
@@ -319,6 +331,7 @@ export function useMapCatalogue(options: SearchOptions, enabled = true) {
   return {
     companies,
     count,
+    viewportScoped: bounded,
     truncated,
     loading,
     error,

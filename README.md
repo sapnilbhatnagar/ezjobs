@@ -7,7 +7,7 @@ London-first job discovery and application planning. React, TypeScript, Material
 | Route            | Capability                                                                                                |
 | ---------------- | --------------------------------------------------------------------------------------------------------- |
 | `/`              | Animated landing page with illustrative product previews linked to current searches                       |
-| `/login`         | Email/password accounts, recovery requests and explicit browser-shortlist import                          |
+| `/login`         | Email/password accounts, recovery, browser-shortlist import and account data controls                     |
 | `/account/reset` | Password recovery completion                                                                              |
 | `/map`           | Current employer roles, company locations, search, filters, saved roles, priorities and full descriptions |
 | `/tracker`       | Prioritised applications, stages, plans, private notes, follow-up dates and CSV export                    |
@@ -43,6 +43,7 @@ The real-backend browser checks are `scripts/verify-production.mjs`, `verify-res
 ## Status and operation
 
 - [Current build status and limits](docs/production-build-status.md)
+- [Operator runbook and account controls](docs/operations.md)
 - [Production roadmap and capacity gates](docs/production-plan.md)
 - [Plan](plan.md), [progress](progress.md), [handover](handover.md)
 - [Design](design.md) and [third-party sources](docs/THIRD_PARTY.md)

@@ -1,4 +1,10 @@
-import { useCallback, useMemo, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+} from "react";
 import { createTheme, useTheme } from "@mui/material";
 import {
   readWorkspacePalette,
@@ -10,6 +16,14 @@ export function useWorkspaceAppearance() {
   const parentTheme = useTheme();
   const [paletteId, setPaletteId] =
     useState<WorkspacePalette>(readWorkspacePalette);
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      if (event.key === "ezjobs.palette" || event.key === null)
+        setPaletteId(readWorkspacePalette());
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
   const palette = workspacePalettes.find((p) => p.id === paletteId)!;
   const theme = useMemo(
     () =>

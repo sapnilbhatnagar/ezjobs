@@ -71,6 +71,11 @@ export default function MapCanvas({
   const [basemap, setBasemap] = useState<BasemapId>("clean");
   const [layerAnchor, setLayerAnchor] = useState<HTMLElement | null>(null);
   const [coincident, setCoincident] = useState<Company[]>([]);
+  const [clusterQuery, setClusterQuery] = useState("");
+  const [clusterLimit, setClusterLimit] = useState(40);
+  const clusterCompanies = coincident.filter((c) =>
+    c.name.toLocaleLowerCase().includes(clusterQuery.toLocaleLowerCase()),
+  );
   const [failed, setFailed] = useState(false);
   const [tileAttempt, setTileAttempt] = useState(0);
   const drag = useRef<{ x: number; y: number; center: LngLat } | null>(null);
@@ -264,6 +269,13 @@ export default function MapCanvas({
           )
           .map((cluster, index) => {
             const c = cluster.lead;
+            const browseCluster =
+              view.zoom >= 18 ||
+              cluster.members.every(
+                (m) => m.lat === c.lat && m.lng === c.lng,
+              ) ||
+              cluster.members.filter((m) => m.locationPrecision === "city")
+                .length > 20;
             const active = cluster.members.some(
               (m) => m.id === selected || m.id === hovered,
             );
@@ -281,13 +293,9 @@ export default function MapCanvas({
                 onFocus={() => onHover(c.id)}
                 onBlur={() => onHover(null)}
                 onClick={() => {
-                  if (
-                    cluster.members.length > 1 &&
-                    (view.zoom >= 18 ||
-                      cluster.members.every(
-                        (m) => m.lat === c.lat && m.lng === c.lng,
-                      ))
-                  ) {
+                  if (cluster.members.length > 1 && browseCluster) {
+                    setClusterQuery("");
+                    setClusterLimit(40);
                     setCoincident(cluster.members);
                   } else if (cluster.members.length > 1) {
                     changeView({
@@ -298,10 +306,8 @@ export default function MapCanvas({
                 }}
                 aria-label={
                   cluster.members.length > 1
-                    ? cluster.members.every(
-                        (m) => m.lat === c.lat && m.lng === c.lng,
-                      )
-                      ? `Explore ${cluster.members.length} companies hiring in ${c.area}`
+                    ? browseCluster
+                      ? `Browse ${cluster.members.length} company locations in ${c.area}`
                       : `Zoom into ${cluster.members.length} companies near ${c.area}`
                     : `Explore ${c.name}, ${c.roleCount ?? c.jobs.length} ${c.jobs.some((j) => j.live) ? "roles, city-level hiring location" : "sample roles, approximate location"}`
                 }
@@ -425,8 +431,21 @@ export default function MapCanvas({
             These roles share a hiring location. Office addresses have not been
             verified.
           </p>
+          <label className="cluster-search">
+            Find a company
+            <input
+              type="search"
+              value={clusterQuery}
+              placeholder="Company name"
+              onChange={(e) => {
+                setClusterQuery(e.target.value);
+                setClusterLimit(40);
+              }}
+            />
+          </label>
+          <p role="status">{clusterCompanies.length} company locations</p>
           <div className="cluster-company-list">
-            {coincident.map((c) => (
+            {clusterCompanies.slice(0, clusterLimit).map((c) => (
               <Button
                 key={c.id}
                 onClick={() => {
@@ -437,11 +456,16 @@ export default function MapCanvas({
               >
                 <BrandMark company={c} />
                 <span>
-                  {c.name} · {c.jobs.length} roles
+                  {c.name} · {c.roleCount ?? c.jobs.length} roles
                 </span>
               </Button>
             ))}
           </div>
+          {clusterCompanies.length > clusterLimit && (
+            <Button onClick={() => setClusterLimit((n) => n + 40)}>
+              Load more companies
+            </Button>
+          )}
         </DialogContent>
       </Dialog>
       <Menu
