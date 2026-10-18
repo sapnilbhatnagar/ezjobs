@@ -115,17 +115,32 @@ async function getJson(
       ...init,
       cache: "no-store",
       redirect: "error",
-      signal: AbortSignal.any([AbortSignal.timeout(12000),...(init?.signal?[init.signal]:[]),...(requestScope.getStore()?[requestScope.getStore()!]:[])]),
+      signal: AbortSignal.any([
+        AbortSignal.timeout(12000),
+        ...(init?.signal ? [init.signal] : []),
+        ...(requestScope.getStore() ? [requestScope.getStore()!] : []),
+      ]),
       headers: { ...UA, ...init?.headers },
     });
     if (!r.ok) {
       console.error(`[sourcing] ${url} responded ${r.status} ${r.statusText}`);
       return null;
     }
-    const reader=r.body?.getReader();if(!reader)return null;
-    const chunks:Uint8Array[]=[];let size=0;
-    for(;;){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>15000000){await reader.cancel();return null;}chunks.push(value);}
-    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    const reader = r.body?.getReader();
+    if (!reader) return null;
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 15000000) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
   } catch (err) {
     console.error(`[sourcing] ${url} threw`, err);
     return null;
@@ -133,10 +148,17 @@ async function getJson(
 }
 
 export function stripHtml(html: string | null | undefined): string | null {
- if(!html)return null;
- const options={wordwrap:false as const,selectors:[{selector:'a',options:{ignoreHref:true}},{selector:'img',format:'skip'}]};
- let text=convert(html,options);if(/<\/?[a-z][^>]*>/i.test(text))text=convert(text,options);
- return text.replace(/\u00a0/g," ").trim()||null;
+  if (!html) return null;
+  const options = {
+    wordwrap: false as const,
+    selectors: [
+      { selector: "a", options: { ignoreHref: true } },
+      { selector: "img", format: "skip" },
+    ],
+  };
+  let text = convert(html, options);
+  if (/<\/?[a-z][^>]*>/i.test(text)) text = convert(text, options);
+  return text.replace(/\u00a0/g, " ").trim() || null;
 }
 
 // --- Greenhouse -------------------------------------------------------------
@@ -185,7 +207,8 @@ async function lever(slug: string): Promise<SourcedJob[] | null> {
         number | null,
       salaryCurrency:
         (j.salaryRange as { currency?: string })?.currency ?? null,
-      salaryInterval: ((j.salaryRange as {interval?:string})?.interval??null),
+      salaryInterval:
+        (j.salaryRange as { interval?: string })?.interval ?? null,
       employmentType: cat.commitment ?? null,
       url: (j.hostedUrl as string) ?? null,
       jdText: stripHtml(
@@ -537,5 +560,5 @@ export async function fetchBoard(
   signal: AbortSignal = AbortSignal.timeout(30000),
 ): Promise<BoardJobs | null> {
   if (!ADAPTERS[provider] || !validBoardSlug(provider, slug)) return null;
-  return requestScope.run(signal,()=>ADAPTERS[provider](slug));
+  return requestScope.run(signal, () => ADAPTERS[provider](slug));
 }

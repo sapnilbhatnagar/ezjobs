@@ -4,7 +4,9 @@ import { ashbyLocations, ashbyWorkplace, stripHtml } from "./atsAdapters";
 
 describe("stripHtml", () => {
   it("strips plain HTML tags", () => {
-    expect(stripHtml("<p>Hello <strong>world</strong></p>")).toBe("Hello world");
+    expect(stripHtml("<p>Hello <strong>world</strong></p>")).toBe(
+      "Hello world",
+    );
   });
 
   it("strips entity-escaped tags (Greenhouse double-encodes its content)", () => {
@@ -20,7 +22,9 @@ describe("stripHtml", () => {
   });
 
   it("decodes real entities and collapses whitespace", () => {
-    expect(stripHtml("Research &amp;   analysis&nbsp;team")).toBe("Research & analysis team");
+    expect(stripHtml("Research &amp;   analysis&nbsp;team")).toBe(
+      "Research & analysis team",
+    );
   });
 
   it("returns null for empty input", () => {
@@ -38,15 +42,18 @@ describe("ashby locations", () => {
       ashbyLocations({
         location: "Amsterdam",
         secondaryLocations: [
-          { location: "London", address: { postalAddress: { addressLocality: "London" } } },
+          {
+            location: "London",
+            address: { postalAddress: { addressLocality: "London" } },
+          },
         ],
-      })
+      }),
     ).toBe("Amsterdam; London");
   });
 
   it("leaves a single-office role exactly as it was", () => {
     expect(ashbyLocations({ location: "London", secondaryLocations: [] })).toBe(
-      "London"
+      "London",
     );
   });
 
@@ -55,16 +62,18 @@ describe("ashby locations", () => {
       ashbyLocations({
         location: "London",
         secondaryLocations: [{ location: "London" }, { location: "Berlin" }],
-      })
+      }),
     ).toBe("London; Berlin");
   });
 
   it("survives the shapes a board can actually send", () => {
     expect(ashbyLocations({})).toBeNull();
-    expect(ashbyLocations({ location: null, secondaryLocations: null })).toBeNull();
-    expect(ashbyLocations({ location: "London", secondaryLocations: [{}] })).toBe(
-      "London"
-    );
+    expect(
+      ashbyLocations({ location: null, secondaryLocations: null }),
+    ).toBeNull();
+    expect(
+      ashbyLocations({ location: "London", secondaryLocations: [{}] }),
+    ).toBe("London");
   });
 });
 
