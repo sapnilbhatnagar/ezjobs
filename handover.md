@@ -4,6 +4,12 @@
 
 18 October 2026: user approved product development and requested another prototype review. Deliver the prototype revision first: glossy liquid controls, tactile press and bouncy release, richer expressive motion, neutral white/warm-white canvas and neutral tile outlines. Follow Apple and Material 3, including the seven new links supplied in chat. Product development is authorized; the old backend approval gate is superseded. Do not infer that a static prototype supports one million users.
 
+## Latest steering and active revision
+
+User rejected red buttons and red text, then provided a Material 3 screen recording. It supersedes the intermediate graphite-only trial. Iris (`#62458b`) deep-violet actions, lilac functional selections, charcoal text and white canvas/cards are now implemented locally. Graphite and Forest are optional. Old Coral/Papaya/Mulberry preferences migrate to Iris. EzJobs mark/favicon use the iris gradient; company logos retain their identity colours. Glossy material and spring feedback remain.
+
+The current colour correction is in verification, not published yet. Run the four browser suites, build/performance checks, publish and refresh release evidence below. Never restore red product text/buttons. See docs/material-video-review.md.
+
 ## Current status and next work
 
 The requested prototype revision is complete, live and verified at https://ezjobs-woad.vercel.app. Code revision `baac0e531ce5c449e4c862cc0508926bfffd3c23`, production deployment `dpl_34g4KzYx5ekYyi69kDHJxHSyzBPG`, Ready. All four routes match the production build. Documentation/evidence commits may trigger equivalent deployments without changing the application assets.

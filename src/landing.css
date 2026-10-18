@@ -1,10 +1,10 @@
-/* Landing materials share the product coral action palette. */
+/* Landing materials share the product graphite action palette. */
 .landing-reimagined {
   --paper: #fcfcfc;
   --ink: #252525;
   --muted: #666666;
-  --coral: #fa526f;
-  --ember: #b32c4a;
+  --accent-detail: #303634;
+  --action-ink: #303634;
   color: var(--ink);
   background: var(--paper);
   overflow: clip;
@@ -24,7 +24,7 @@
   font: inherit;
 }
 .landing-reimagined :is(a, button, input, summary):focus-visible {
-  outline: 3px solid var(--ember);
+  outline: 3px solid var(--action-ink);
   outline-offset: 5px;
 }
 .landing-reimagined .MuiButton-root {
@@ -82,7 +82,7 @@
   transition: color 0.2s;
 }
 .landing-nav nav a:hover {
-  color: var(--ember);
+  color: var(--action-ink);
 }
 .landing-opening {
   padding-top: 30px;
@@ -119,9 +119,9 @@
 .landing-launch > span:first-child {
   width: 7px;
   height: 7px;
-  background: var(--coral);
+  background: var(--accent-detail);
   border-radius: 50%;
-  box-shadow: 0 0 0 4px #fa526f12;
+  box-shadow: 0 0 0 4px #30363412;
 }
 .landing-launch > span:last-child {
   padding-left: 12px;
@@ -140,7 +140,7 @@
   margin: 22px 0 18px;
 }
 .landing-opening h1 > span {
-  color: var(--ember);
+  color: var(--action-ink);
 }
 .landing-opening-copy > p {
   font-size: 16px;
@@ -184,7 +184,7 @@
 }
 .landing-search:focus-within {
   box-shadow:
-    0 0 0 2px var(--ember),
+    0 0 0 2px var(--action-ink),
     0 10px 35px #43434314;
 }
 .landing-search input:focus-visible {
@@ -272,15 +272,15 @@
   z-index: -2;
   background: radial-gradient(
     circle,
-    #ff7b5935 0,
-    #fa526f18 40%,
+    #30363435 0,
+    #30363418 40%,
     transparent 69%
   );
 }
 .atlas-halo > span {
   position: absolute;
   inset: 50px;
-  border: 1px solid #b32c4a30;
+  border: 1px solid #30363430;
   border-radius: 50%;
   animation: atlas-radar 8s ease-out infinite;
 }
@@ -310,7 +310,7 @@
 .atlas-live-dot {
   width: 6px;
   height: 6px;
-  background: var(--ember);
+  background: var(--action-ink);
   border-radius: 50%;
 }
 .atlas-district {
@@ -432,7 +432,7 @@
   background: linear-gradient(125deg, #ffffffb8, #fdfdfd88);
   backdrop-filter: blur(14px) saturate(1.3);
   box-shadow:
-    0 8px 25px #3d2e1c0e,
+    0 8px 25px #3036340e,
     inset 0 1px 0 #fff;
   z-index: 2;
   font-size: 10px;
@@ -453,7 +453,7 @@
   height: 34px;
   border-radius: 50%;
   background: #fbfbfb;
-  color: var(--ember);
+  color: var(--action-ink);
 }
 .atlas-side-note-left {
   left: 5%;
@@ -482,7 +482,7 @@
   backdrop-filter: blur(24px) saturate(1.3);
   box-shadow:
     0 26px 60px -22px #2f2f2f59,
-    0 3px 10px #39291a0b,
+    0 3px 10px #3036340b,
     inset 0 1px 2px #fff;
   animation: atlas-role-arrive 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -499,7 +499,7 @@
   width: 240px;
   height: 25px;
   border-radius: 50%;
-  background: #61402a24;
+  background: #30363424;
   filter: blur(14px);
   margin: 18px auto 0;
 }
@@ -516,14 +516,14 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--ember);
+  color: var(--action-ink);
   font-weight: 700;
   letter-spacing: 1px;
 }
 .atlas-role-top > span:first-child > span {
   width: 5px;
   height: 5px;
-  background: var(--coral);
+  background: var(--accent-detail);
   border-radius: 50%;
 }
 .atlas-role-company {
@@ -583,7 +583,7 @@
   font-weight: 600;
 }
 .landing-reimagined .atlas-role-open {
-  background: var(--coral);
+  background: var(--accent-detail);
   color: #fff;
   width: 100%;
   justify-content: space-between;
@@ -593,7 +593,7 @@
   font-size: 12px;
 }
 .landing-reimagined .atlas-role-open:hover {
-  background: #a62d46;
+  background: #62458b;
 }
 .atlas-role-open > span {
   display: grid;
@@ -641,7 +641,7 @@
   border-radius: 99px;
   background: #fff;
   border: 1px solid #e1e1e1;
-  box-shadow: 0 2px 6px #39291a13;
+  box-shadow: 0 2px 6px #30363413;
   transform: translateX(calc(var(--active-category) * 100%));
   transition: transform 0.55s cubic-bezier(0.2, 1.3, 0.3, 1);
 }

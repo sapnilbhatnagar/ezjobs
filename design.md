@@ -1,12 +1,12 @@
 # EzJobs design system
 
-Updated 18 October 2026. This is the current design contract. It supersedes earlier blush canvases, red tile borders and any blanket restriction on animation. Product development is approved; this release is the next prototype review. Authentication, server persistence and native apps remain planned, not simulated as live services.
+Updated 18 October 2026 after the user’s colour correction. This is the current design contract. It supersedes earlier blush canvases, red tile borders and any blanket restriction on animation. Product development is approved; this release is the next prototype review. Authentication, server persistence and native apps remain planned, not simulated as live services.
 
 ## Product and interaction contract
 
 EzJobs starts in London: find companies and roles on the map, inspect a company’s roles on the right, read the JD, choose a Top pick, then take that role forward in the web application tracker. Opening the employer posting never implies submission. Top pick creates one application record; changing priority or removing a save preserves notes, stages and application work. The mobile companion focuses on search, filters, saves and priorities. Web supports deeper research, next steps and application stages.
 
-No arrows, chevrons, ticks/checkmarks or em dashes in product copy or icons, including library defaults. Use words, selected fills, close, plus and ellipsis controls. Arrow-shaped company marks use initials. No generic blue controls. Company identity colours remain intact. Existing fixed product typography is 1px larger, and MUI’s base font size is 15.
+No arrows, chevrons, ticks/checkmarks or em dashes in product copy or icons, including library defaults. Use words, selected fills, close, plus and ellipsis controls. Arrow-shaped company marks use initials. No red buttons or product text. No generic blue controls. Company identity colours remain intact. Existing fixed product typography is 1px larger, and MUI’s base font size is 15.
 
 The London catalogue contains 12 companies and 54 illustrative roles, including six dated sourced posting snapshots. Exact sourced employer links are preserved. Other roles, salaries and offices are illustrative. No invented application links. [Posting evidence](docs/posting-sources.md) records provenance.
 
@@ -27,7 +27,7 @@ Primary guidance was reviewed from the sources below. Material’s interactive c
 | [Google Sans Flex](https://design.google/library/google-sans-flex-font)                                                                                              | Variable optical size and weight for headings and control labels. System font for longer reading text. No perpetual font-axis animation.                                                 |
 | [I/O 2025 session](https://io.google/2025/explore/technical-session-24/)                                                                                             | Companion to expressive theming and component guidance; platform-specific API examples are not presented as web APIs.                                                                    |
 
-[NextDoor.Company](https://www.nextdoor.company/) supplies the map-led product narrative, company identities, filters and large working demonstrations. Its private APIs, database and adoption claims are not copied. [NomadTable](https://nomadtable.app/) informs playful popouts, warm accents and tactile interactions. Its blush background is not the current EzJobs canvas direction. The [reference evidence](docs/reference-evidence.json) and [NomadTable review](docs/nomadtable-review.md) preserve earlier research.
+[NextDoor.Company](https://www.nextdoor.company/) supplies the map-led product narrative, company identities, filters and large working demonstrations. Its private APIs, database and adoption claims are not copied. [NomadTable](https://nomadtable.app/) informs playful popouts and tactile interactions. Its blush background is not the current EzJobs canvas direction. The [reference evidence](docs/reference-evidence.json) and [NomadTable review](docs/nomadtable-review.md) preserve earlier research.
 
 ## Colour and materials
 
@@ -37,16 +37,17 @@ Shared tokens live in `src/lib/designTokens.ts`, `workspacePalettes.ts` and `src
 | -------------------------- | ----------------------------------------------------------------------------------------------- |
 | Canvas                     | Warm white `#fafaf8`                                                                            |
 | Reading surface            | White `#ffffff`, no rosy wash                                                                   |
-| Quiet selected surface     | Neutral `#f4f4f1`                                                                               |
+| Quiet reading surface      | Neutral `#f4f4f1`                                                                               |
+| Functional selection       | Lilac `#ede6f7` for Iris controls; white reading cards                                          |
 | Tile edge                  | `#e1e1dc`; selected `#bdbdb6`                                                                   |
 | Primary text               | Charcoal `#242426`                                                                              |
 | Secondary text             | `#626260`                                                                                       |
-| Coral action               | `#c23855`, deeper hover `#9e2943`                                                               |
-| Optional Papaya / Mulberry | `#b83b26` / `#a43865`, shared neutral surfaces and edges                                        |
+| Primary action             | Iris `#62458b`, deeper hover `#463064`                                                          |
+| Optional Graphite / Forest | `#303634` / `#285646`, shared white reading surfaces and neutral edges                          |
 | Navigation glass           | White translucent layers, bright inset edge, neutral shadow and backdrop blur                   |
 | Buttons                    | Specular top highlight, glossy secondary surface or accent-filled primary, inset pressed shadow |
 
-Accent colours belong mainly to actions, icons and small status details. Selected tiles use neutral edges and a quiet fill. Focus is charcoal, visible independently of accent or selected state. Company marks retain their own identity colours. Canvas, login illustration background, landing visual stages and tracker stay neutral across palette choices. Remove old rose hardcodes instead of relying only on a final overriding blush token.
+Iris is the default action colour, based on the supplied Material recording. Red buttons and red product text are prohibited across headings, links, labels, previews, menus and alternative palettes. Graphite and Forest offer non-red alternatives. Previous Coral/Papaya/Mulberry preferences migrate automatically to Iris. Accent colours belong mainly to actions, icons and small status details. Selected tiles use neutral edges and a quiet fill. Focus is charcoal, visible independently of accent or selected state. Company marks retain their own identity colours. Canvas, login illustration background, landing visual stages and tracker stay neutral across palette choices. Remove old rose hardcodes instead of relying only on a final overriding blush token.
 
 Glass is strongest on the floating functional layer. Results and role panels use a denser white material; inner cards have no independent backdrop filter. Dialogs and menus use MUI Paper and focus management. Reduced-transparency replaces glass with solid readable material; unsupported backdrop-filter has an opaque fallback. These are CSS materials, not the native Liquid Glass rendering API.
 
@@ -109,3 +110,11 @@ No NextMove database client, production environment file, migration, ingestion j
 Maintain `plan.md`, `progress.md` and `handover.md` at implementation, verification and release checkpoints. Validate unit contracts, production build, performance budgets, full journey accessibility checks, actual pointer/keyboard press behaviour, reduced preferences, neutral selected tiles and desktop/phone screenshots. Publish the verified prototype to the existing GitHub/Vercel project. Production service work is authorised and follows the staged gates; it does not require asking for the same product approval again.
 
 Release verification, 18 October: 55 unit tests, 53 live browser/accessibility states and 21 dedicated material/input checks pass. Desktop, phone and a 700px-height laptop layout have been inspected. Shared materials and motion are live; the production services and load validation described above remain pending.
+
+## Latest colour correction
+
+The user rejected red buttons and all red text after the expressive materials review. Iris deep-violet primary buttons and pearl/lilac glass secondaries now replace coral actions. Default headings, links and labels are charcoal. The map and tracker offer Iris, Graphite and Forest, with automatic migration from older preferences. Company identity marks retain their own colours. All glossy materials, press compression and bouncy spring release remain. Rendered palette checks now inspect text nodes, control states, menus and button gradients for red, in addition to the existing no-blue rule.
+
+## Material recording, final reference
+
+The user’s 65-second screen recording of the Material 3 website establishes the new colour direction: lilac functional surfaces, deep violet emphasis, charcoal typography, large rounded geometry and expressive selection states. [Reference review](docs/material-video-review.md) records observations and the adaptation. It supersedes the intermediate graphite-only trial and the original coral action palette. Keep the canvas and reading cards white as previously requested. The EzJobs map/house brand mark and favicon use the matching iris gradient. Company identities remain unchanged. No red product text or buttons in any palette.

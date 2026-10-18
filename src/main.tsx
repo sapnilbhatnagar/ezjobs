@@ -7,7 +7,12 @@ import {
   createTheme,
   GlobalStyles,
 } from "@mui/material";
-import { cssDesignTokens, displayFont, surfaces } from "./lib/designTokens";
+import {
+  actions,
+  cssDesignTokens,
+  displayFont,
+  surfaces,
+} from "./lib/designTokens";
 import SiteApp from "./SiteApp";
 import "./styles.css";
 import "./journey.css";
@@ -16,7 +21,11 @@ import "./workspace.css";
 import "./materials.css";
 const theme = createTheme({
   palette: {
-    primary: { main: "#c23855", contrastText: "#fff" },
+    primary: {
+      main: actions.primary,
+      dark: actions.hover,
+      contrastText: "#fff",
+    },
     background: { default: surfaces.canvas, paper: surfaces.paper },
     text: { primary: surfaces.ink, secondary: surfaces.secondary },
   },

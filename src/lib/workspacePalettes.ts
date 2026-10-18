@@ -1,41 +1,51 @@
 export const workspacePalettes = [
   {
-    id: "coral",
-    name: "Coral",
-    accent: "#c23855",
-    deep: "#9e2943",
-    soft: "#f4f4f1",
+    id: "iris",
+    name: "Iris",
+    accent: "#62458b",
+    deep: "#463064",
+    soft: "#ede6f7",
     edge: "#d9d9d3",
-    glow: "#fa526f",
-    description: "The EzJobs original",
+    glow: "#c4b0e5",
+    description: "Inspired by your Material reference",
   },
   {
-    id: "papaya",
-    name: "Papaya",
-    accent: "#b83b26",
-    deep: "#92301f",
+    id: "graphite",
+    name: "Graphite",
+    accent: "#303634",
+    deep: "#1f2523",
     soft: "#f4f4f1",
     edge: "#d9d9d3",
-    glow: "#f57448",
-    description: "A little sunshine",
+    glow: "#93a398",
+    description: "Polished and quietly confident",
   },
   {
-    id: "mulberry",
-    name: "Mulberry",
-    accent: "#a43865",
-    deep: "#82274e",
-    soft: "#f4f4f1",
+    id: "forest",
+    name: "Forest",
+    accent: "#285646",
+    deep: "#183e31",
+    soft: "#edf3ee",
     edge: "#d9d9d3",
-    glow: "#dc6c96",
-    description: "Rich and playful",
+    glow: "#91ad9c",
+    description: "Fresh and grounded",
   },
 ] as const;
 export type WorkspacePalette = (typeof workspacePalettes)[number]["id"];
+const legacyPalettes: Record<string, WorkspacePalette> = {
+  coral: "iris",
+  papaya: "iris",
+  mulberry: "iris",
+  espresso: "iris",
+};
 export function readWorkspacePalette(): WorkspacePalette {
   try {
     const value = localStorage.getItem("ezjobs.palette");
-    return workspacePalettes.find((p) => p.id === value)?.id ?? "coral";
+    return (
+      workspacePalettes.find((p) => p.id === value)?.id ??
+      legacyPalettes[value ?? ""] ??
+      "iris"
+    );
   } catch {
-    return "coral";
+    return "iris";
   }
 }

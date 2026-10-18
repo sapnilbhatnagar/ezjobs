@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import puppeteer from "puppeteer";
+import { assertProductPalette } from "./product-palette.mjs";
 const origin = process.env.PREVIEW_URL || "http://localhost:5173";
 const out = process.env.SCREENSHOT_DIR || "test-results/materials";
 await fs.mkdir(out, { recursive: true });
@@ -43,6 +44,25 @@ const check = (name) => checks.push(name);
 try {
   await page.setViewport({ width: 1440, height: 1000 });
   await go("/map");
+  await page.evaluate(() => localStorage.setItem("ezjobs.palette", "coral"));
+  await go("/map");
+  assert.equal(
+    await page.$eval(".workspace-playful", (el) => el.dataset.palette),
+    "iris",
+  );
+  assert.equal(
+    await page.$eval(
+      '.workspace-nav a[aria-current="page"]',
+      (el) => getComputedStyle(el).backgroundColor,
+    ),
+    "rgb(98, 69, 139)",
+  );
+  assert.ok(
+    await page.$eval('link[type="image/svg+xml"]', (el) =>
+      el.href.endsWith("/favicon-iris.svg"),
+    ),
+  );
+  check("Returning users receive reference Iris actions and matching favicon");
   const width = await page.$eval(".sound-toggle", (el) => el.offsetWidth);
   await pressAt(".sound-toggle");
   await frames(130);
@@ -176,7 +196,7 @@ try {
       .map(Number);
     return Math.max(...channels) - Math.min(...channels) <= 10;
   };
-  for (const palette of ["coral", "papaya", "mulberry"]) {
+  for (const palette of ["iris", "graphite", "forest"]) {
     await page.evaluate(
       (value) => localStorage.setItem("ezjobs.palette", value),
       palette,
@@ -190,10 +210,11 @@ try {
     );
     assert.ok(edges.length > 1);
     assert.ok(edges.every(neutral), `${palette}: neutral selected card edges`);
-    check(`Neutral selected tiles in ${palette}`);
+    await assertProductPalette(page);
+    check(`Neutral selected tiles and no red buttons/text in ${palette}`);
     await page.screenshot({ path: `${out}/roles-${palette}.png` });
   }
-  await page.evaluate(() => localStorage.setItem("ezjobs.palette", "coral"));
+  await page.evaluate(() => localStorage.setItem("ezjobs.palette", "iris"));
   for (const route of ["/", "/login", "/tracker"]) {
     await go(route);
     assert.ok(
@@ -201,7 +222,8 @@ try {
         await page.$eval("body", (el) => getComputedStyle(el).backgroundColor),
       ),
     );
-    check(`Neutral canvas ${route}`);
+    await assertProductPalette(page);
+    check(`Neutral canvas and no red buttons/text ${route}`);
     if (route === "/") {
       assert.equal(
         await page.$eval(

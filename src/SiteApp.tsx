@@ -29,7 +29,7 @@ function Routes() {
     <Suspense
       fallback={
         <div className="route-loading" role="status">
-          <img src="/favicon-coral.svg" alt="" />
+          <img src="/favicon-iris.svg" alt="" />
           Opening your next possibility...
         </div>
       }

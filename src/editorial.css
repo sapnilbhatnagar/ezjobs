@@ -1,7 +1,7 @@
 /* Editorial colour, spatial motion and bright functional materials. */
 :root {
-  --accent: #c23855;
-  --accent-dark: #c23855;
+  --accent: #62458b;
+  --accent-dark: #303634;
 }
 body {
   background: #fcfcfc;
@@ -12,7 +12,7 @@ body {
   color: #272727;
 }
 .site-brand > span > span {
-  color: #ef4a6d;
+  color: #303634;
 }
 .landing-header {
   padding-top: 24px;
@@ -50,7 +50,7 @@ body {
   font-size: 12px;
 }
 .launch-pill > span {
-  background: #c23855;
+  background: #62458b;
   box-shadow: 0 0 0 4px #e8e8e8;
 }
 .landing-hero h1 {
@@ -135,14 +135,14 @@ body {
   color: #6f6f6f;
 }
 .section-kicker {
-  color: #c23855;
+  color: #303634;
 }
 .hero-map-frame {
   margin-top: 24px;
   background: #fafafa;
   border-color: #e5e5e5;
   box-shadow:
-    0 28px 80px #c238551a,
+    0 28px 80px #3036341a,
     0 3px 15px #27272708;
   border-radius: 24px;
 }
@@ -157,11 +157,11 @@ body {
   background: linear-gradient(120deg, #f0f0f01a, #f7f7f71a);
 }
 .preview-city {
-  color: #c23855;
+  color: #303634;
 }
 .preview-categories > button[aria-pressed="true"],
 .preview-prioritise {
-  background: #c23855;
+  background: #62458b;
 }
 .preview-role {
   background: #fffffff0;
@@ -184,7 +184,7 @@ body {
   color: #646464;
 }
 .landing-proof svg {
-  color: #c23855;
+  color: #303634;
 }
 .landing-section {
   opacity: 0;
@@ -223,8 +223,8 @@ body {
 }
 .journey-icon {
   background: #fff;
-  color: #c23855;
-  box-shadow: 0 4px 14px #c2385510;
+  color: #303634;
+  box-shadow: 0 4px 14px #30363410;
 }
 .journey-cards > article:nth-child(2) .journey-icon {
   color: #888888;
@@ -248,7 +248,7 @@ body {
   color: #2c2c2c;
 }
 .landing-section h2 > span {
-  color: #c23855;
+  color: #303634;
 }
 .landing-section p {
   color: #696969;
@@ -334,7 +334,7 @@ body {
   color: #434343;
 }
 .faq-section summary > span {
-  color: #c23855;
+  color: #303634;
 }
 .landing-final-cta {
   background:
@@ -347,7 +347,7 @@ body {
   letter-spacing: -2.8px;
 }
 .landing-final-cta h2 > span {
-  color: #c23855;
+  color: #303634;
 }
 .landing-footer {
   background: #fff;
@@ -370,7 +370,7 @@ body {
   border: 1px solid #fff;
   box-shadow:
     inset 0 0 0 1px #ededed,
-    0 30px 80px #c238550a;
+    0 30px 80px #3036340a;
 }
 .scene-grid {
   position: absolute;
@@ -432,7 +432,7 @@ body {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #c23855;
+  background: #62458b;
 }
 .scene-place {
   position: absolute;
@@ -482,7 +482,7 @@ body {
   border-radius: 6px;
 }
 .scene-company:hover .brand-mark {
-  box-shadow: 0 10px 22px #c2385538;
+  box-shadow: 0 10px 22px #30363438;
 }
 .scene-company-0 {
   top: 16%;
@@ -545,14 +545,14 @@ body {
   align-items: center;
   gap: 5px;
   font-size: 10px;
-  color: #c23855;
+  color: #303634;
   margin-bottom: 17px;
   font-weight: 550;
 }
 .scene-role-kicker > span:first-child {
   width: 6px;
   height: 6px;
-  background: #c23855;
+  background: #62458b;
   border-radius: 50%;
 }
 .scene-source {
@@ -575,7 +575,7 @@ body {
 }
 .scene-save {
   margin-left: auto;
-  color: #c23855;
+  color: #303634;
 }
 .scene-role-card h2 {
   font-size: 22px;
@@ -592,20 +592,20 @@ body {
   margin-bottom: 19px;
 }
 .scene-role-meta > span:first-child {
-  color: #c23855;
+  color: #303634;
   font-weight: 650;
 }
 .scene-role-open {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #c23855;
+  background: #62458b;
   padding: 11px 12px;
   border-radius: 12px;
   color: #fff;
   font-size: 12px;
   font-weight: 550;
-  box-shadow: 0 4px 12px #c2385525;
+  box-shadow: 0 4px 12px #30363425;
 }
 [data-tone="violet"] .scene-role-open {
   background: #818181;
@@ -675,7 +675,7 @@ body {
 }
 .scene-role-tabs button[aria-pressed="true"] {
   background: #fff;
-  color: #c23855;
+  color: #303634;
   box-shadow: 0 2px 6px #4e4e4e15;
 }
 .scene-motion-control {
@@ -748,7 +748,7 @@ body {
   color: #696969;
 }
 .login-mode > button[aria-pressed="true"] {
-  color: #c23855;
+  color: #303634;
 }
 .login-form-side h1 {
   color: #333333;
@@ -765,7 +765,7 @@ body {
 }
 .login-form-side label > div:focus-within {
   box-shadow: 0 0 0 4px #efefef;
-  border-color: #c23855;
+  border-color: #303634;
 }
 .login-form-side form > label,
 .google-login-button.MuiButton-root {
@@ -776,11 +776,11 @@ body {
 }
 .google-letter {
   background: conic-gradient(
-    #c23855 0 90deg,
+    #4285f4 0 90deg,
     #34a853 90deg 165deg,
     #fbbc05 165deg 230deg,
     #ea4335 230deg 280deg,
-    #c23855 280deg
+    #4285f4 280deg
   );
   background-clip: text;
   color: transparent;
@@ -798,7 +798,7 @@ body {
   border-radius: 12px;
 }
 .guest-login-link {
-  color: #c23855;
+  color: #303634;
 }
 .login-visual-side {
   background: #f9f9f9;
@@ -828,7 +828,7 @@ body {
   height: 43px;
   border-radius: 15px;
 }
-/* Interiors: neutral glass for reading, coral for actions, labelled application stages. */
+/* Interiors: neutral glass for reading, graphite for actions, labelled application stages. */
 .glass,
 .search-toolbar,
 .filter-chip {
@@ -864,18 +864,18 @@ body {
 .nav-rail > button.active,
 .nav-rail > button[aria-pressed="true"],
 .workspace-nav > a[aria-current="page"] {
-  background: #c23855;
+  background: #62458b;
   color: #fff;
-  box-shadow: 0 4px 13px #c2385529;
+  box-shadow: 0 4px 13px #30363429;
 }
 .priority-control.priority-top {
   background: #f3f3f3;
-  color: #c23855;
+  color: #303634;
   border-color: #cdcdcd;
 }
 .priority-filters button[aria-pressed="true"] {
   background: #f0f0f0;
-  color: #c23855;
+  color: #303634;
   border-color: #c8c8c8;
 }
 .preview-priorities {
@@ -883,9 +883,9 @@ body {
   border-color: #e5e5e5;
 }
 .preview-priorities button[aria-pressed="true"] {
-  background: #c23855;
+  background: #62458b;
   color: #fff;
-  border-color: #c23855;
+  border-color: #303634;
 }
 .preview-priorities h3 {
   color: #555555;
@@ -951,7 +951,7 @@ body {
   margin: 26px 0 13px;
 }
 .shortlist-tracker-link {
-  color: #c23855;
+  color: #303634;
   background: #f3f3f3;
   border-color: #e3e3e3;
 }
@@ -963,7 +963,7 @@ body {
   color: #343434;
 }
 .tracker-intro h1 > span {
-  color: #c23855;
+  color: #303634;
 }
 .tracker-intro p {
   color: #686868;
@@ -985,22 +985,22 @@ body {
 .tracker-stage-overview > button[aria-pressed="true"] {
   background: #f0f0f0;
   border-color: #bfbfbf;
-  color: #c23855;
+  color: #303634;
 }
 .tracker-stage-overview > button[data-stage="Prioritised"] .stage-dot {
-  background: #c23855;
+  background: #62458b;
 }
 .tracker-stage-overview > button[data-stage="Preparing"] .stage-dot {
   background: #919191;
 }
 .tracker-stage-overview > button[data-stage="Referral"] .stage-dot {
-  background: #c4872a;
+  background: #62458b;
 }
 .tracker-stage-overview > button[data-stage="Applied"] .stage-dot {
   background: #218a80;
 }
 .tracker-stage-overview > button[data-stage="Interview"] .stage-dot {
-  background: #d7793a;
+  background: #62458b;
 }
 .tracker-stage-overview > button[data-stage="Offer"] .stage-dot {
   background: #548638;
@@ -1023,7 +1023,7 @@ body {
   color: #6a6a6a;
 }
 .tracker-view-buttons button[aria-pressed="true"] {
-  color: #c23855;
+  color: #303634;
 }
 .tracker-search,
 .attention-filter,
@@ -1056,7 +1056,7 @@ body {
   font-size: 11px;
 }
 .tracker-priority.priority-top {
-  color: #c23855;
+  color: #303634;
   background: #f1f1f1;
   border-color: #dedede;
 }
@@ -1068,7 +1068,7 @@ body {
   color: #707070;
 }
 .open-workspace-button {
-  color: #c23855;
+  color: #303634;
   font-size: 12px;
 }
 .stage-select .MuiOutlinedInput-notchedOutline {
@@ -1467,16 +1467,16 @@ body {
   background: linear-gradient(135deg, #ffffffed, #f8f8f8eb);
 }
 .nav-rail > button.active:not(.MuiIconButton-root) {
-  background: linear-gradient(135deg, #c23855, #c23855);
+  background: linear-gradient(135deg, #303634, #303634);
   color: #fff;
   box-shadow:
-    0 3px 12px #c2385524,
+    0 3px 12px #30363424,
     inset 0 1px 0 #ffffff60;
 }
 .results-mode button[aria-pressed="true"],
 .filter-chip.selected,
 .active-filter-list button {
-  color: #c23855;
+  color: #303634;
 }
 .filter-chip.selected,
 .active-filter-list button {
@@ -1484,7 +1484,7 @@ body {
   border-color: #cecece;
 }
 .MuiMenuItem-root.Mui-selected {
-  background: #c2385510 !important;
+  background: #30363410 !important;
 }
 .map-tint {
   background: linear-gradient(140deg, #f0f0f00d, #fff0 55%, #ececec09);
@@ -1515,7 +1515,7 @@ body {
   border-color: #e7e7e7;
 }
 .phone-preview article > div {
-  background: #c23855;
+  background: #62458b;
   color: #fff;
 }
 .phone-preview > article > span,

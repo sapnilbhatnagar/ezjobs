@@ -3,20 +3,20 @@
   --paper: #fcfcfc;
   --ink: #272727;
   --muted: #656565;
-  --coral: #fa526f;
-  --ember: #b32c4a;
+  --accent-detail: #303634;
+  --action-ink: #303634;
 }
 .landing-reimagined .MuiButton-contained {
-  background: #c23855;
+  background: #62458b;
   box-shadow:
-    0 5px 16px #c238551a,
+    0 5px 16px #3036341a,
     inset 0 1px 0 #ffffff40;
 }
 .landing-reimagined .MuiButton-contained:hover {
-  background: #a62d46;
+  background: #62458b;
 }
 .landing-reimagined .MuiButton-outlined {
-  color: #ad304c;
+  color: #303634;
   border-color: #b1b1b1;
 }
 .landing-nav {
@@ -58,7 +58,7 @@
   line-height: 1.04;
 }
 .feature-intro h2 span {
-  color: var(--coral);
+  color: var(--accent-detail);
 }
 .landing-reimagined .feature-intro p {
   margin: 20px auto 0;
@@ -102,7 +102,7 @@
   align-self: center;
 }
 .feature-number {
-  color: var(--ember);
+  color: var(--action-ink);
   font-size: 10px;
   letter-spacing: 1.2px;
   font-weight: 700;
@@ -139,15 +139,15 @@
   gap: 11px;
 }
 .feature-facts svg {
-  color: var(--ember);
+  color: var(--action-ink);
 }
 .preview-window {
   background: #fffffff0;
   border: 1px solid #fff;
   border-radius: 22px;
   box-shadow:
-    0 22px 55px #51293713,
-    0 3px 7px #51293707,
+    0 22px 55px #30363413,
+    0 3px 7px #30363407,
     inset 0 1px 0 #fff;
   backdrop-filter: blur(24px);
   overflow: hidden;
@@ -199,8 +199,8 @@
     transform 0.2s;
 }
 .preview-filter-row button[aria-pressed="true"] {
-  background: #c23855;
-  border-color: #c23855;
+  background: #62458b;
+  border-color: #303634;
   color: #fff;
 }
 .preview-filter-row button:active {
@@ -242,7 +242,7 @@
   transition: transform 0.25s;
 }
 .remote-toggle[aria-pressed="true"] i {
-  background: #c23855;
+  background: #62458b;
 }
 .remote-toggle[aria-pressed="true"] i::after {
   transform: translateX(10px);
@@ -288,7 +288,7 @@
   font-size: 12px;
   font-weight: 600;
   padding: 18px;
-  color: #ad304c !important;
+  color: #303634 !important;
   border-top: 1px solid #e5e5e5;
   background: #fcfcfc;
 }
@@ -316,7 +316,7 @@
   transform: rotate(0) translateY(-4px);
 }
 .feature-popout > svg {
-  color: var(--ember);
+  color: var(--action-ink);
 }
 .feature-popout span {
   display: flex;
@@ -345,7 +345,7 @@
 }
 .role-switcher button[aria-pressed="true"] {
   background: #fff;
-  color: #a62d46;
+  color: #303634;
   box-shadow: 0 2px 6px #39393910;
 }
 .jd-preview {
@@ -371,7 +371,7 @@
   color: #6e6e6e;
 }
 .jd-preview-brand > svg {
-  color: #b33a56;
+  color: #303634;
 }
 .jd-preview h3 {
   font-size: 25px;
@@ -403,8 +403,8 @@
   border-bottom: 2px solid transparent;
 }
 .jd-preview-tabs button[aria-pressed="true"] {
-  border-color: #c23855;
-  color: #a72b48;
+  border-color: #303634;
+  color: #303634;
 }
 .jd-preview-text {
   min-height: 157px;
@@ -483,7 +483,7 @@
   font-weight: 650;
 }
 .workflow-topbar svg {
-  color: #b32c4a;
+  color: #303634;
 }
 .workflow-topbar span:last-child {
   font-size: 10px;
@@ -524,7 +524,7 @@
   color: #646464;
 }
 .workflow-sidebar button[aria-pressed="true"] {
-  color: #a72947;
+  color: #303634;
   background: #ededed;
 }
 .landing-reimagined .workflow-sidebar p {
@@ -571,7 +571,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #c23855;
+  background: #62458b;
 }
 .workflow-column-label b {
   margin-left: auto;
@@ -596,7 +596,7 @@
 }
 .workflow-job[data-applied="true"] {
   transform: translateX(calc(100% + 15px));
-  border-color: #caaf9b;
+  border-color: #303634;
   box-shadow: 0 9px 22px #3c3c3c15;
 }
 .workflow-job-brand {
@@ -618,7 +618,7 @@
   color: #727272;
 }
 .workflow-job-brand > svg {
-  color: #b4314f;
+  color: #303634;
   flex-shrink: 0;
 }
 .workflow-job h4 {
@@ -638,7 +638,7 @@
   padding: 5px 9px;
   border-radius: 6px;
   background: #f3f3f3;
-  color: #a22b47;
+  color: #303634;
   font-size: 10px;
   animation: product-pop 0.4s both;
 }
@@ -692,7 +692,7 @@
 }
 .workflow-status svg {
   flex-shrink: 0;
-  color: #ae3550;
+  color: #303634;
 }
 .landing-reimagined .companion-banner {
   max-width: 1184px;
@@ -709,7 +709,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #b32c4a;
+  color: #303634;
 }
 .companion-icons span {
   font-size: 13px;
@@ -752,7 +752,7 @@
   color: #272727;
 }
 .landing-end nav a:hover {
-  color: #b32c4a;
+  color: #303634;
 }
 .landing-end-meta {
   color: #666666;
@@ -1089,7 +1089,7 @@
   opacity: 1;
 }
 .feature-searchbox:focus-within {
-  outline: 2px solid #c23855;
+  outline: 2px solid #303634;
   outline-offset: 2px;
 }
 .landing-reimagined .feature-searchbox input:focus-visible {

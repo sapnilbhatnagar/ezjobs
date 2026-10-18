@@ -3,6 +3,7 @@ import { Button, ThemeProvider, createTheme, useTheme } from "@mui/material";
 import { MapPin, Search, Plus, Smartphone, Laptop } from "lucide-react";
 import { AppLink, navigate } from "../lib/navigation";
 import { companies } from "../data/companies";
+import { actions } from "../lib/designTokens";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
 import LandingAtlas from "../components/LandingAtlas";
@@ -34,7 +35,11 @@ export default function Landing() {
   const [landingTheme] = useState(() =>
     createTheme(theme, {
       palette: {
-        primary: { main: "#c23855", contrastText: "#fff" },
+        primary: {
+          main: actions.primary,
+          dark: actions.hover,
+          contrastText: "#fff",
+        },
         text: { primary: "#282522", secondary: "#69635c" },
       },
     }),

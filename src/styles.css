@@ -6,8 +6,8 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --accent: #c23855;
-  --accent-bright: #f3617c;
+  --accent: #62458b;
+  --accent-bright: #b69ad8;
   --blush: #f3f3f3;
   --spring: cubic-bezier(0.22, 1.28, 0.36, 1);
   --ink: #222222;
@@ -53,7 +53,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid #c23855;
+  outline: 3px solid #303634;
   outline-offset: 4px;
 }
 .MuiButton-root {
@@ -140,7 +140,7 @@ button.MuiIconButton-root {
 .wordmark img {
   width: 40px;
   height: 40px;
-  filter: drop-shadow(0 3px 7px #c2385526);
+  filter: drop-shadow(0 3px 7px #30363426);
 }
 .wordmark > span:not(.brand-caption) {
   font-size: 30px;
@@ -149,7 +149,7 @@ button.MuiIconButton-root {
   color: #262626;
 }
 .wordmark-dot {
-  color: #c23855;
+  color: #303634;
 }
 .brand-caption {
   position: absolute;
@@ -218,7 +218,7 @@ button.MuiIconButton-root {
   font-weight: 550;
 }
 .location-select > svg:first-child {
-  color: #c23855;
+  color: #303634;
 }
 .location-select > svg:last-child {
   color: #737373;
@@ -245,8 +245,8 @@ button.MuiIconButton-root {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #c23855;
-  box-shadow: 0 0 0 3px #c2385512;
+  background: #62458b;
+  box-shadow: 0 0 0 3px #30363412;
 }
 .help-button.MuiIconButton-root {
   width: 42px;
@@ -316,15 +316,15 @@ button.MuiIconButton-root {
   transform: translateY(-1px);
 }
 .filter-chip.selected {
-  color: #c23855;
+  color: #303634;
   border-color: #fff;
   background: linear-gradient(140deg, #efefefed, #e8e8e8e0);
   box-shadow:
     var(--glass-shadow),
-    0 0 0 1px #c2385520;
+    0 0 0 1px #30363420;
 }
 .filter-number {
-  background: #c23855;
+  background: #62458b;
   color: #fff;
   min-width: 16px;
   height: 16px;
@@ -365,9 +365,9 @@ button.MuiIconButton-root {
 .location-pulse {
   width: 5px;
   height: 5px;
-  background: #c23855;
+  background: #62458b;
   border-radius: 50%;
-  box-shadow: 0 0 0 3px #c2385516;
+  box-shadow: 0 0 0 3px #30363416;
 }
 .location-badge-divider {
   height: 10px;
@@ -524,7 +524,7 @@ button.MuiIconButton-root {
   border-color: #acacac9c;
   box-shadow:
     inset 0 0 0 1px #ffffff7a,
-    0 4px 16px #c238550b;
+    0 4px 16px #3036340b;
 }
 .company-card-main {
   width: 100%;
@@ -648,7 +648,7 @@ button.MuiIconButton-root {
   gap: 6px;
   font-size: 10px;
   font-weight: 600;
-  color: #c23855;
+  color: #303634;
   background: #efefef8c;
   padding: 4px 6px;
   border-radius: 7px;
@@ -854,8 +854,8 @@ button.MuiIconButton-root {
   background: linear-gradient(140deg, #fff, #f3f3f3);
   border-color: #fff;
   box-shadow:
-    0 6px 20px #c238552e,
-    0 0 0 3px #ee6d866e,
+    0 6px 20px #3036342e,
+    0 0 0 3px #3036346e,
     inset 0 1px 1px #fff;
 }
 .pin-count {
@@ -895,10 +895,10 @@ button.MuiIconButton-root {
   backdrop-filter: blur(10px);
 }
 .company-pin.active .pin-name {
-  background: #c23855;
+  background: #62458b;
   color: #fff;
-  border-color: #c23855;
-  box-shadow: 0 3px 9px #c2385530;
+  border-color: #303634;
+  box-shadow: 0 3px 9px #30363430;
 }
 .company-pin.cluster {
   border-radius: 50%;
@@ -968,7 +968,7 @@ button.MuiIconButton-root {
   box-shadow: var(--glass-shadow);
   font-size: 13px;
   font-weight: 600;
-  color: #c23855;
+  color: #303634;
   visibility: hidden;
 }
 .search-area.visible {
@@ -991,7 +991,7 @@ button.MuiIconButton-root {
   box-shadow: var(--glass-shadow);
 }
 .tile-error button {
-  color: #895d12;
+  color: #303634;
   text-decoration: underline;
 }
 .map-legend {
@@ -1013,7 +1013,7 @@ button.MuiIconButton-root {
   height: 5px;
   width: 5px;
   border-radius: 50%;
-  background: #c23855;
+  background: #62458b;
 }
 .legend-divider {
   width: 1px;
@@ -1063,7 +1063,7 @@ button.MuiIconButton-root {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #c23855;
+  color: #303634;
   background: linear-gradient(140deg, #efefefda, #e6e6e6c4);
   box-shadow: inset 0 1px 0 #fff;
 }
@@ -1104,7 +1104,7 @@ button.MuiIconButton-root {
   height: 4px;
   width: 4px;
   display: inline-block;
-  background: #c23855;
+  background: #62458b;
   border-radius: 50%;
 }
 /* A denser material gives job information a stable reading surface. */
@@ -1268,7 +1268,7 @@ button.MuiIconButton-root {
   box-shadow:
     0 2px 8px #40404008,
     inset 0 1px 0 #fff;
-  color: #c23855;
+  color: #303634;
   font-size: 12px;
   font-weight: 550;
 }
@@ -1428,8 +1428,8 @@ button.MuiIconButton-root {
   background: linear-gradient(140deg, #eaeaea, #efefef);
   box-shadow:
     inset 0 1px 0 #fff,
-    0 5px 17px #c2385515;
-  color: #c23855;
+    0 5px 17px #30363415;
+  color: #303634;
   margin-top: 17px;
 }
 .about-steps {
@@ -2589,7 +2589,7 @@ button.MuiIconButton-root {
 .results-mode button[aria-pressed="true"] {
   background: #ffffffe0;
   box-shadow: 0 1px 4px #3f3f3f10;
-  color: #c23855;
+  color: #303634;
   font-weight: 600;
 }
 .results-mode button > span {
@@ -2624,7 +2624,7 @@ button.MuiIconButton-root {
   padding: 4px 6px;
   border-radius: 6px;
   font-size: 10px;
-  color: #c23855;
+  color: #303634;
   background: #eeeeee;
 }
 .active-filter-list {
@@ -2658,7 +2658,7 @@ button.MuiIconButton-root {
 }
 .active-filter-list .area-scope-filter {
   background: #f9f9f9;
-  color: #715a21;
+  color: #303634;
   border-color: #dedede;
 }
 .job-result {
@@ -2758,7 +2758,7 @@ button.MuiIconButton-root {
   margin-top: 12px;
   font-size: 11px;
   font-weight: 550;
-  color: #c23855;
+  color: #303634;
 }
 .job-result-main:hover .job-result-action {
   text-decoration: underline;
@@ -2861,15 +2861,15 @@ button.MuiIconButton-root {
   color: var(--accent);
 }
 .nav-rail > button.active:not(.MuiIconButton-root) {
-  background: linear-gradient(140deg, #d44d69, #b62e4d);
+  background: linear-gradient(140deg, #303634, #303634);
   color: #fff;
   box-shadow:
-    0 3px 12px #b42a4b24,
+    0 3px 12px #30363424,
     inset 0 1px 0 #ffffff45;
 }
 .filter-chip.selected,
 .active-filter-list button {
-  color: #a72d48;
+  color: #303634;
   background: #f3f3f3e8;
   border-color: #c8c8c8;
 }
@@ -2877,7 +2877,7 @@ button.MuiIconButton-root {
   background: #f4f4f1 !important;
 }
 .results-mode button[aria-pressed="true"] {
-  color: #a62d47;
+  color: #303634;
 }
 .map-tint {
   background: linear-gradient(140deg, #eaeaea0d, #f4f4f408 55%, #ededed09);
@@ -2909,7 +2909,7 @@ button.MuiIconButton-root {
   border: 2px solid #fff;
   color: #fff;
   background: var(--accent);
-  box-shadow: 0 2px 8px #a7364d26;
+  box-shadow: 0 2px 8px #30363426;
 }
 .MuiDialog-paper {
   animation: role-popout 0.32s var(--spring);
@@ -2959,8 +2959,8 @@ button.MuiIconButton-root {
   font-weight: 600;
 }
 .priority-filters button[aria-pressed="true"] {
-  color: #a62d47;
-  border-color: #da8197;
+  color: #303634;
+  border-color: #303634;
   background: #ededed;
   font-weight: 650;
 }
@@ -2976,7 +2976,7 @@ button.MuiIconButton-root {
   background: #ffffffb3;
   border: 1px solid #ffffff;
   box-shadow: 0 3px 10px #37373705;
-  color: #96354e;
+  color: #303634;
   font-size: 12px;
   font-weight: 600;
 }
@@ -3006,7 +3006,7 @@ button.MuiIconButton-root {
 }
 .priority-control.priority-top {
   background: #ededed;
-  color: #a42e49;
+  color: #303634;
   border-color: #c1c1c1;
 }
 .priority-control.priority-later {
@@ -3061,7 +3061,7 @@ button.MuiIconButton-root {
   border-color: var(--accent);
   color: #fff;
   font-weight: 650;
-  box-shadow: 0 3px 8px #c2385524;
+  box-shadow: 0 3px 8px #30363424;
 }
 .handoff-symbol {
   width: 62px;
@@ -3102,7 +3102,7 @@ button.MuiIconButton-root {
   background: #f8f8f8;
   border-radius: 15px;
   font-size: 24px;
-  color: #a5304b;
+  color: #303634;
 }
 .handoff-summary > strong > span {
   width: 100%;
@@ -3132,7 +3132,7 @@ button.MuiIconButton-root {
 }
 .copy-status {
   min-height: 20px;
-  color: #8d3048 !important;
+  color: #303634 !important;
 }
 .import-role-list {
   border-top: 1px solid #dfdfdf;
@@ -3232,7 +3232,7 @@ button.MuiIconButton-root {
     background: var(--accent);
     color: #fff;
     box-shadow:
-      0 3px 12px #b32a4a29,
+      0 3px 12px #30363429,
       inset 0 1px 0 #ffffff66;
   }
   .nav-rail {

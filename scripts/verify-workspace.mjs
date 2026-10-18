@@ -79,7 +79,7 @@ try {
     ),
     true,
   );
-  await audit("company-roles-coral");
+  await audit("company-roles-iris");
   await page.click(".company-role-priority");
   await page.waitForFunction(
     () =>
@@ -128,7 +128,7 @@ try {
   await page.click('[aria-label="Choose workspace colour"]');
   await page.waitForSelector(".workspace-palette-menu");
   await audit("workspace-colour-menu");
-  for (const id of ["papaya", "mulberry"]) {
+  for (const id of ["graphite", "forest"]) {
     if (!(await page.$(".workspace-palette-menu")))
       await page.click('[aria-label="Choose workspace colour"]');
     await page.evaluate(
@@ -156,7 +156,7 @@ try {
   await page.reload({ waitUntil: "networkidle2" });
   assert.equal(
     await page.$eval(".workspace-playful", (n) => n.dataset.palette),
-    "mulberry",
+    "forest",
   );
   assert.equal(
     await page.$eval(".workspace-playful", (n) => n.dataset.sound),
@@ -207,10 +207,10 @@ try {
   await go("/tracker");
   assert.equal(
     await page.$eval(".tracker-page", (n) => n.dataset.palette),
-    "mulberry",
+    "forest",
     "Colour follows the user into the tracker",
   );
-  await audit("tracker-mulberry");
+  await audit("tracker-forest");
   for (const width of [360, 390, 768, 1024, 1280]) {
     await page.setViewport({ width, height: 900 });
     await go("/map");
@@ -285,7 +285,7 @@ try {
           "Role opens correct JD",
           "Company tabs support keyboard navigation",
           "Gesture-only pop sounds, mute and persistence",
-          "Three warm palettes with saved preferences",
+          "Three non-red palettes with saved preferences",
           "Responsive panel and inert hidden results",
           "Focus recovery, reduced motion and transparency",
           "No blue controls",

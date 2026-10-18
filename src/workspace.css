@@ -1,7 +1,7 @@
 /* EzJobs workspace system: navigation glass, quiet reading surfaces, warm accents. */
 .workspace-playful {
-  --accent: var(--workspace-accent, #c23855);
-  --accent-dark: var(--workspace-deep, #9e2943);
+  --accent: var(--workspace-accent, #62458b);
+  --accent-dark: var(--workspace-deep, #463064);
   --workspace-ring: color-mix(
     in srgb,
     var(--workspace-accent) 20%,

@@ -131,3 +131,10 @@ The user explicitly approved product development on 18 October. The next concret
 Implementation is complete locally. Shared neutral tokens/materials, self-hosted display type, interruptible glossy press/release controls, connected-choice shape feedback, panel/role motion, bounded delegated animation and spatially indexed clustering are in place. Build, type checks, 55 unit tests, enforced bundle budgets and the 53-state existing browser suite pass. Added dedicated material/input checks, including real touch events. Publishing and live verification are the remaining release steps.
 
 Complete and published: implementation `baac0e5`, Ready deployment `dpl_34g4KzYx5ekYyi69kDHJxHSyzBPG`. Final verification passes 55 unit tests, 53 live browser/accessibility states and 21 dedicated material/input checks. Short laptop spacing, desktop/phone layouts, touch feedback, reduced effects and neutral selected edges are verified. All public routes match the final production build. Current handover, research/design contract, release screenshots and production capacity gates are recorded.
+
+
+## Latest colour correction, 18 October
+
+User rejected red buttons and all red text. Replace product coral actions/typography across landing, login, map, tracker and portals with graphite primary buttons, pearl glass secondaries and charcoal text. Retain tactile motion, white canvas and neutral edges. Replace warm alternative palettes with Forest/Espresso and migrate saved preferences so returning users cannot restore red controls. Extend the rendered palette assertion to all visible product text and action gradients. Verify, publish and update release evidence and handover.
+
+The supplied 65-second Material recording supersedes the intermediate graphite-only colour choice. Apply Iris deep-violet actions, lilac selected controls and charcoal text, keeping white canvas/readable cards, neutral tile outlines and glossy springs. Update the EzJobs mark/favicon to Iris. Keep Graphite/Forest alternatives and migrate all older warm palette preferences to Iris. Verify all routes and menus for red text/buttons.

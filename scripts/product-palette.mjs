@@ -1,35 +1,74 @@
 import assert from "node:assert/strict";
 
-// The no-blue rule applies to every product route, including MUI portals.
-// Company marks and map tiles retain their source identity colours.
+// Product colours are checked in portals too. Company identity marks and map
+// imagery retain their own colours; neither permits red product text/actions.
 export async function assertProductPalette(page) {
-  const blue = await page.evaluate(() => {
-    const isBlue = (value) => {
-      const rgb = value
+  const violations = await page.evaluate(() => {
+    const rgb = (value) =>
+      value
         .match(/^rgba?\(([^)]+)\)/)?.[1]
         .split(",")
         .map(Number);
-      if (!rgb || (rgb.length === 4 && rgb[3] < 0.1)) return false;
-      const [r, g, b] = rgb;
-      return b - r > 28 && b - g > 18 && b > 80;
+    const visible = (value) => value && (value.length !== 4 || value[3] >= 0.1);
+    const blue = (value) => {
+      const c = rgb(value);
+      return (
+        visible(c) &&
+        c[2] - c[0] > 28 &&
+        c[2] - c[1] > 18 &&
+        c[2] > 80 &&
+        c[0] - c[1] < 12
+      );
     };
-    return [
+    const red = (value) => {
+      const c = rgb(value);
+      return visible(c) && c[0] - c[1] > 24 && c[0] - c[2] > 18 && c[0] > 85;
+    };
+    const shown = (n) =>
+      n.getClientRects().length &&
+      getComputedStyle(n).visibility !== "hidden" &&
+      !n.closest(".brand-mark,.google-letter");
+    const describe = (n, key, value) => ({
+      element: n.className?.baseVal ?? n.className,
+      label: n.textContent.trim().slice(0, 50),
+      property: key,
+      value,
+    });
+    const controls = [
       ...document.querySelectorAll(
-        'button, a, input, [role="option"], [role="slider"], .MuiSwitch-switchBase, .MuiMenuItem-root',
+        'button,a,input,[role="option"],[role="slider"],.MuiSwitch-switchBase,.MuiMenuItem-root',
       ),
-    ]
-      .filter((n) => n.getClientRects().length && !n.closest(".brand-mark"))
-      .flatMap((n) => {
-        const style = getComputedStyle(n);
-        return ["color", "backgroundColor", "borderTopColor", "outlineColor"]
-          .filter((key) => isBlue(style[key]))
-          .map((key) => ({
-            element: n.className?.baseVal ?? n.className,
-            label: n.textContent.trim().slice(0, 50),
-            property: key,
-            value: style[key],
-          }));
-      });
+    ].filter(shown);
+    const found = controls.flatMap((n) => {
+      const s = getComputedStyle(n);
+      return ["color", "backgroundColor", "borderTopColor", "outlineColor"]
+        .filter((key) => blue(s[key]) || red(s[key]))
+        .map((key) => describe(n, key, s[key]));
+    });
+    for (const n of controls) {
+      const background = getComputedStyle(n).backgroundImage;
+      if ([...background.matchAll(/rgba?\([^)]+\)/g)].some((m) => red(m[0])))
+        found.push(describe(n, "backgroundImage", background));
+    }
+    // Direct text nodes avoid counting a coloured decorative child as text.
+    for (const n of document.querySelectorAll("body *")) {
+      if (
+        !shown(n) ||
+        n.closest("svg,style,script") ||
+        ![...n.childNodes].some(
+          (child) =>
+            child.nodeType === Node.TEXT_NODE && child.textContent.trim(),
+        )
+      )
+        continue;
+      const color = getComputedStyle(n).color;
+      if (red(color)) found.push(describe(n, "textColor", color));
+    }
+    return found;
   });
-  assert.deepEqual(blue, [], "Product controls use coral, never generic blue");
+  assert.deepEqual(
+    violations,
+    [],
+    "Product has no red buttons/text or generic blue controls",
+  );
 }
