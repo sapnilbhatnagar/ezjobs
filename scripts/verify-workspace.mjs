@@ -172,6 +172,10 @@ try {
   await page.waitForFunction(
     () => !document.querySelector(".company-role-panel"),
   );
+  // Focus restoration runs in the next animation frame after React removes the panel.
+  await page.waitForFunction(() =>
+    document.activeElement?.classList.contains("company-pin"),
+  );
   assert.ok(
     await page.evaluate(() =>
       document.activeElement?.classList.contains("company-pin"),

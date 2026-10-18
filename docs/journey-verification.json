@@ -1,22 +1,26 @@
 {
-  "date": "2026-10-17",
+  "date": "2026-10-18",
   "url": "https://ezjobs-woad.vercel.app",
-  "implementation_commit": "4c2d13012becbf3f1ba3b96de7ea29c19f9ff87a",
-  "deployment": "dpl_14imvJ3Jqh2jGc697FAv1LxDiHZA",
+  "implementation_commit": "5b7738dd7a3f87ac90f81675780ba598139e653e",
+  "deployment": "dpl_BmQLcYYumR2xtbs1rJw1KWHusjxF",
   "unit_tests": 50,
+  "audited_browser_states": 53,
   "browser_runtime_errors": [],
-  "no_blue_product_controls": "Passed across all 35 audited states, including MUI portals. Company identity marks are excluded.",
-  "additional_local_layout_checks": {
-    "widths": [
-      360,
-      768,
-      1280,
-      1920
-    ],
-    "page_and_preview_overflow": false,
-    "reduced_motion_running_animations": 0,
-    "reduced_transparency_backdrop_filter": "none"
-  },
+  "no_blue_product_controls": "Passed across all 53 audited states, including MUI portals; company identity marks retain their own colours.",
+  "workspace_checks": [
+    "Map pins open roles directly in the right panel",
+    "Full-card JD targets keep Save and Top pick separate",
+    "Company tabs support directional keys, Home and End",
+    "Ripple layers stay transparent after tab and palette changes",
+    "Prioritising creates one application; removing priority preserves it",
+    "Filtered priority changes return focus to the active filter",
+    "Gesture-only sounds and persistent mute; no startup sound",
+    "Coral, Papaya and Mulberry persist and follow navigation to tracker",
+    "Responsive panels at 360,390,768,1024,1280 and 1440px",
+    "Hidden compact results are inert",
+    "Reduced motion and reduced transparency respected",
+    "Phone header controls fit at 360px with three 44px targets"
+  ],
   "production_routes_match_build": [
     "/",
     "/login",
@@ -219,6 +223,98 @@
         "violations": [],
         "glyph": null,
         "icons": [],
+        "overflow": false
+      }
+    ],
+    "workspace-verification.json": [
+      {
+        "name": "company-roles-coral",
+        "violations": [],
+        "overflow": false
+      },
+      {
+        "name": "company-about",
+        "violations": [],
+        "overflow": false
+      },
+      {
+        "name": "workspace-colour-menu",
+        "violations": [],
+        "overflow": false
+      },
+      {
+        "name": "company-roles-papaya",
+        "violations": [],
+        "overflow": false
+      },
+      {
+        "name": "company-roles-mulberry",
+        "violations": [],
+        "overflow": false
+      },
+      {
+        "name": "priority-filter-focus-recovery",
+        "violations": [],
+        "overflow": false
+      },
+      {
+        "name": "tracker-mulberry",
+        "violations": [],
+        "overflow": false
+      },
+      {
+        "name": "company-roles-360",
+        "violations": [],
+        "overflow": false
+      },
+      {
+        "name": "role-description-360",
+        "violations": [],
+        "overflow": false
+      },
+      {
+        "name": "company-roles-390",
+        "violations": [],
+        "overflow": false
+      },
+      {
+        "name": "role-description-390",
+        "violations": [],
+        "overflow": false
+      },
+      {
+        "name": "company-roles-768",
+        "violations": [],
+        "overflow": false
+      },
+      {
+        "name": "role-description-768",
+        "violations": [],
+        "overflow": false
+      },
+      {
+        "name": "company-roles-1024",
+        "violations": [],
+        "overflow": false
+      },
+      {
+        "name": "role-description-1024",
+        "violations": [],
+        "overflow": false
+      },
+      {
+        "name": "company-roles-1280",
+        "violations": [],
+        "overflow": false
+      },
+      {
+        "name": "role-description-1280",
+        "violations": [],
+        "overflow": false
+      },
+      {
+        "name": "company-reduced-effects",
+        "violations": [],
         "overflow": false
       }
     ]
