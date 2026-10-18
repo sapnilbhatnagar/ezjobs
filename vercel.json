@@ -3,11 +3,26 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/((?!assets/|api/).*)", "destination": "/index.html" }
+    {
+      "source": "/((?!assets/|api/).*)",
+      "destination": "/index.html"
+    }
   ],
-  "crons": [{ "path": "/api/ingest", "schedule": "0 5 * * *" }],
+  "crons": [
+    {
+      "path": "/api/ingest",
+      "schedule": "0 5 * * *"
+    }
+  ],
   "functions": {
-    "api/ingest.ts": { "maxDuration": 60 },
-    "api/catalogue.ts": { "maxDuration": 15 }
-  }
+    "api/ingest.ts": {
+      "maxDuration": 60
+    },
+    "api/catalogue.ts": {
+      "maxDuration": 15
+    }
+  },
+  "regions": [
+    "fra1"
+  ]
 }

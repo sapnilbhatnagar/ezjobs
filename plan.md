@@ -166,7 +166,7 @@ Backend destination resolved: the user created dedicated Supabase project `jwazx
 
 ## Live London product milestone
 
-1. Complete the read-only NextMove source/database review and adapt its shared eight-provider aggregation to an isolated EzJobs registry. Done: 385 reviewed sources, 4,216 roles and 353 companies at the first collection checkpoint.
+1. Complete the read-only NextMove source/database review and adapt its shared eight-provider aggregation to an isolated EzJobs registry. Done: 385 reviewed sources, 4,216 roles across 352 employers at 353 map locations at the first collection checkpoint.
 2. Deploy bounded public search/map/JD APIs, per-user RLS, idempotent priorities/applications, conflict-aware plans, safe guest import and account recovery. Implemented and tested against the dedicated cloud project.
 3. Keep catalogue descriptions shared and loaded on demand; use indexed/keyset reads, bounded leases, finite operational retention and incremental source updates. Implemented with local database integration and synthetic query measurements.
 4. Configure the approved Resend sender. Done: dedicated domain-scoped sending key, SMTP and branded templates, TLS/auth verification. User declined delivery emails; inbox delivery is untested.

@@ -14,7 +14,7 @@ London-first job discovery and application planning. React, TypeScript, Material
 
 A Top pick creates one application record. Apply on the employer portal, then explicitly mark Applied. Visiting the portal never changes application stage. Account work syncs across browsers; guest work stays in local storage until explicitly imported. Source location precision is disclosed: a city-level hiring location is not a verified street address. iOS/Android companions are planned for discovery, filtering, saving and prioritisation.
 
-The reviewed registry contains 385 London source entries across eight public ATS providers. The initial collection produced 4,216 live roles across 353 companies; coverage and availability change with employer feeds. Failed/partial feeds do not close existing roles. See [the NextMove review](docs/nextmove-aggregation-review.md) for source evidence and database decisions.
+The reviewed registry contains 385 London source entries across eight public ATS providers. The initial collection produced 4,216 live roles across 352 employers at 353 map locations; coverage and availability change with employer feeds. Failed/partial feeds do not close existing roles. See [the NextMove review](docs/nextmove-aggregation-review.md) for source evidence and database decisions.
 
 ## Run and verify
 

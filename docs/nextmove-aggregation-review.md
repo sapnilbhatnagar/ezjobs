@@ -40,7 +40,7 @@ Run provider fixture tests for secondary locations, partial pagination, source i
 
 ## Observed verification
 
-The initial crawl and corrected custom-career-link retries produced 4,216 current London roles across 353 companies. Five unavailable feeds remain in backoff; 385 registry candidates is not a claim of 385 live employers. A public 40-role page measured about 10.9 KB gzip and the 353-company city map about 119 KB gzip. Small HTTP samples were roughly 98–335 ms, not a percentile or concurrency capacity result.
+The initial crawl and corrected custom-career-link retries produced 4,216 current London roles across 353 companies. Five unavailable feeds remain in backoff; 385 registry candidates is not a claim of 385 live employers. A public 40-role page measured about 10.9 KB gzip and the 353-location city map about 119 KB gzip. Small HTTP samples were roughly 98–335 ms, not a percentile or concurrency capacity result.
 
 The isolated local PostgreSQL benchmark used 50,000 synthetic roles, 100,000 accounts and one million applications. Median query execution was 33.71 ms for public full-text search, 9.86 ms for a bounded viewport and 0.73 ms for one account workspace. The synthetic database was about 484 MB; description compressibility and missing real note/event distributions make this unsuitable as a storage forecast. The current cloud database was about 61 MB. Existing Free resources are a development/beta environment, not the eventual capacity plan.
 
