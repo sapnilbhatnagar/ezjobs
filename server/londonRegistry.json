@@ -3947,10 +3947,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51289391657594,
+      "lng": -0.13070172138488853,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-multiverse-io",
@@ -4046,10 +4046,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51875492702704,
+      "lng": -0.11417099153692833,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lemfi-com",
@@ -4057,10 +4057,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.49439846401347,
+      "lng": -0.13925416520016734,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-pleo-io",
@@ -4266,10 +4266,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.495802998300526,
+      "lng": -0.135932487709797,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-harvey-ai",
@@ -4277,10 +4277,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.526632121396254,
+      "lng": -0.11036264958768152,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-journey",
@@ -4288,10 +4288,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51170628517238,
+      "lng": -0.1355041798336897,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-sylvera-com",
@@ -4299,10 +4299,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52548247069435,
+      "lng": -0.07181923783186357,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-socure",
@@ -4310,10 +4310,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52491283760348,
+      "lng": -0.13970755474700128,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-codat-io",
@@ -4332,10 +4332,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.5238767060478,
+      "lng": -0.07647062819905114,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-fyxer-com",
@@ -4343,10 +4343,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.525385623140146,
+      "lng": -0.09268131477001589,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lantum-com",
@@ -4354,10 +4354,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.503732084232965,
+      "lng": -0.0964294044591952,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-mimica-ai",
@@ -4376,10 +4376,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.529816385009326,
+      "lng": -0.10724394161184318,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-moonpay-com",
@@ -4387,10 +4387,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.49905873080448,
+      "lng": -0.074967930846964,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-prolific-com",
@@ -4398,10 +4398,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.52906984051701,
+      "lng": -0.07649394111463334,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-sanalabs-com",
@@ -4409,10 +4409,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.51820979371387,
+      "lng": -0.08442646973801311,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-d2l",
@@ -4420,10 +4420,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50133876019076,
+      "lng": -0.09359969796682707,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-withplum-com",
@@ -4431,10 +4431,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.51459352573589,
+      "lng": -0.07082295516401063,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-tractable-ai",
@@ -4442,10 +4442,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.53244659522863,
+      "lng": -0.12106202150695027,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-zoe-com",
@@ -4453,10 +4453,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.500413289784106,
+      "lng": -0.10220016297674737,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-getapron-com",
@@ -4464,10 +4464,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.51243205275922,
+      "lng": -0.13284825737285427,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-animahealth-com",
@@ -4475,10 +4475,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.52294197687041,
+      "lng": -0.11482938579260371,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-taktile-com",
@@ -4486,10 +4486,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.53893390593899,
+      "lng": -0.12198570954613389,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-abound",
@@ -4497,10 +4497,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.512574139504466,
+      "lng": -0.13708313425327653,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-duda",
@@ -4508,10 +4508,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51403220838844,
+      "lng": -0.13570920903165826,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-coreweave",
@@ -4519,10 +4519,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52491730519885,
+      "lng": -0.13803976434806828,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-causaly-com",
@@ -4530,10 +4530,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.4922325928238,
+      "lng": -0.13601596904092003,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-capsa-ai",
@@ -4541,10 +4541,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.496534369516304,
+      "lng": -0.07980551758164074,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-allica-bank",
@@ -4552,10 +4552,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.52142438681668,
+      "lng": -0.1699171328288503,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-cube",
@@ -4563,10 +4563,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.52963081076008,
+      "lng": -0.08350916528899688,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-gradient-labs-ai",
@@ -4574,10 +4574,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.52577659530437,
+      "lng": -0.13877792935993058,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-improbable",
@@ -4585,10 +4585,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.49940314756043,
+      "lng": -0.0968105922092218,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-omnea-co",
@@ -4596,10 +4596,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.52567264843453,
+      "lng": -0.10148146322439425,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-granola",
@@ -4607,10 +4607,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.5136117656969,
+      "lng": -0.07152809225034434,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-metaview-ai",
@@ -4618,10 +4618,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.52387616351352,
+      "lng": -0.1316329330991721,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-humanoid",
@@ -4629,10 +4629,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.494428725180335,
+      "lng": -0.1436967831143411,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-decagon-ai",
@@ -4640,10 +4640,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.5166250467425,
+      "lng": -0.17479678709758445,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-9fin-com",
@@ -4651,10 +4651,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.51678273960552,
+      "lng": -0.06825934892648365,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-stackone-com",
@@ -4662,10 +4662,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.51220772344922,
+      "lng": -0.12918351880297996,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-unlikelyai",
@@ -4673,10 +4673,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.520352181407624,
+      "lng": -0.08399756695085671,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-freetrade-io",
@@ -4684,10 +4684,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.49736920349125,
+      "lng": -0.14160265139385592,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-montecarlodata",
@@ -4695,10 +4695,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52212352826516,
+      "lng": -0.14180384920048528,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-solveintelligence-com",
@@ -4706,10 +4706,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.51869055170659,
+      "lng": -0.12250377236190252,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-outreach",
@@ -4717,10 +4717,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.53840697939403,
+      "lng": -0.11612385366298258,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-xapien-com",
@@ -4728,10 +4728,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.516382392346046,
+      "lng": -0.17795035748975352,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-treefera-com",
@@ -4739,10 +4739,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.519576232279654,
+      "lng": -0.11805230829748325,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-tortus-ai",
@@ -4750,10 +4750,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.521303838847786,
+      "lng": -0.13125476574001368,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-orbital",
@@ -4761,10 +4761,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.522166413096365,
+      "lng": -0.13807115853240248,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-gigaton",
@@ -4772,10 +4772,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.49877677792299,
+      "lng": -0.07998157264420297,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-projectsbyif-com",
@@ -4783,10 +4783,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.501504494829454,
+      "lng": -0.1139039204204455,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-ankar",
@@ -4794,10 +4794,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.51825487317506,
+      "lng": -0.1804772138944827,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-getscope",
@@ -4805,10 +4805,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.52189654894429,
+      "lng": -0.1534062499657739,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lightdash-com",
@@ -4816,10 +4816,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.52094270789612,
+      "lng": -0.17199883415130898,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-sona",
@@ -4827,10 +4827,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.5198067966908,
+      "lng": -0.1687707919976674,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-incident-io",
@@ -4838,10 +4838,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.52763304715103,
+      "lng": -0.0715784477404086,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-juro-com",
@@ -4849,10 +4849,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.4971297197995,
+      "lng": -0.1423165489108069,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-moss",
@@ -4860,10 +4860,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.5268548125109,
+      "lng": -0.08640262464236002,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-velocity",
@@ -4871,10 +4871,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49615096009884,
+      "lng": -0.14045451336668338,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-strava",
@@ -4882,10 +4882,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.5154752976147,
+      "lng": -0.07472646065417211,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-gymshark",
@@ -4893,10 +4893,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51813531983737,
+      "lng": -0.09078279501840007,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-clarity",
@@ -4904,10 +4904,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.521740185495354,
+      "lng": -0.17872690642485395,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-360learning",
@@ -4915,10 +4915,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.523152073948765,
+      "lng": -0.08190821795549709,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-mux",
@@ -4926,10 +4926,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.520641399291925,
+      "lng": -0.16956851897062736,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-salesloft",
@@ -4937,10 +4937,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49459300623031,
+      "lng": -0.1388183460844448,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-ecovadis",
@@ -4948,10 +4948,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.5374256617016,
+      "lng": -0.1158290536608547,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-careerjet",
@@ -4959,10 +4959,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52924680624309,
+      "lng": -0.0684217686135089,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-pendo",
@@ -4970,10 +4970,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.522129811169236,
+      "lng": -0.17229265033500268,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-circleci",
@@ -4981,10 +4981,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52204321774375,
+      "lng": -0.11718638487462886,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-arcticshores",
@@ -4992,10 +4992,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52498844016367,
+      "lng": -0.14283256519096904,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-incode",
@@ -5003,10 +5003,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52396635489259,
+      "lng": -0.1179175093548838,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-seccl",
@@ -5014,10 +5014,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.52682028317172,
+      "lng": -0.10730590069037862,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-capital",
@@ -5025,10 +5025,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.5008957111215,
+      "lng": -0.08031186677573715,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-dept",
@@ -5036,10 +5036,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51544710608222,
+      "lng": -0.06391548275377136,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-figma-com",
@@ -5047,10 +5047,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51549356397172,
+      "lng": -0.13059144549514168,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-valtech",
@@ -5058,10 +5058,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50131209744292,
+      "lng": -0.10105534463725052,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-freshworks",
@@ -5069,10 +5069,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52023513188202,
+      "lng": -0.17281117042759433,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-blenheimchalcot",
@@ -5080,10 +5080,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51361207047361,
+      "lng": -0.12693626293190755,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-adyen-com",
@@ -5091,10 +5091,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52220375755336,
+      "lng": -0.12174045656132512,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ravio-com",
@@ -5102,10 +5102,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51721822296199,
+      "lng": -0.06838121753081214,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-sequencehq-com",
@@ -5113,10 +5113,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.50045623888646,
+      "lng": -0.09470139223593287,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-samsara-com",
@@ -5124,10 +5124,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52315793324576,
+      "lng": -0.07601024214562495,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-plaid-com",
@@ -5135,10 +5135,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.525960269201434,
+      "lng": -0.0817066911031725,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-choco-com",
@@ -5146,10 +5146,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52111445352587,
+      "lng": -0.17449357887497172,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-reddit-com",
@@ -5157,10 +5157,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.5192196926428,
+      "lng": -0.11121409321320243,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-webflow-com",
@@ -5168,10 +5168,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51263234900288,
+      "lng": -0.1384882684897166,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-vercel-com",
@@ -5179,10 +5179,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.494582401869934,
+      "lng": -0.13647011058509817,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-behavox-com",
@@ -5190,10 +5190,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49576736036536,
+      "lng": -0.07665797500789631,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-mintel-com",
@@ -5201,10 +5201,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51532712869603,
+      "lng": -0.12581802322831936,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-gousto",
@@ -5212,10 +5212,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52517894423125,
+      "lng": -0.14299319311627187,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-wolt-com",
@@ -5223,10 +5223,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51699073103909,
+      "lng": -0.08770674228447024,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-redis-io",
@@ -5234,10 +5234,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51321033506398,
+      "lng": -0.06662131202418822,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-klaviyo-com",
@@ -5245,10 +5245,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.520411263960646,
+      "lng": -0.15628321170830167,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-founders-factory",
@@ -5256,10 +5256,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49950542240741,
+      "lng": -0.07465865931485313,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-yext-com",
@@ -5267,10 +5267,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51949748392473,
+      "lng": -0.14975915143988097,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-asana-com",
@@ -5278,10 +5278,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.512293567805784,
+      "lng": -0.1341729856787715,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-airbnb-com",
@@ -5289,10 +5289,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49437650461646,
+      "lng": -0.14121863734803627,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-zoominfo-com",
@@ -5300,10 +5300,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51155638780934,
+      "lng": -0.13079828384914435,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ki-insurance-com",
@@ -5311,10 +5311,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51633289918874,
+      "lng": -0.18311582401627674,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-attentive-com",
@@ -5322,10 +5322,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50308613422827,
+      "lng": -0.09343357494077645,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-movableink-com",
@@ -5333,10 +5333,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.534068242529756,
+      "lng": -0.12657132560946047,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-robinhood-com",
@@ -5344,10 +5344,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.5165241097298,
+      "lng": -0.1265620422370266,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-pliant",
@@ -5355,10 +5355,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.517224288330645,
+      "lng": -0.06482965549465734,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-n8n-io",
@@ -5366,10 +5366,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.529061388682926,
+      "lng": -0.09368182077829261,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ramp-com",
@@ -5377,10 +5377,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50083405786299,
+      "lng": -0.11204436866473406,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-raisin-com",
@@ -5388,10 +5388,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.515118541498666,
+      "lng": -0.08666252520435956,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-postman-com",
@@ -5399,10 +5399,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50049585172942,
+      "lng": -0.09686996903293765,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-gympass",
@@ -5410,10 +5410,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52175290006702,
+      "lng": -0.158681321969023,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-fastly-com",
@@ -5421,10 +5421,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51629125035531,
+      "lng": -0.13026056577940473,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-alloy-com",
@@ -5432,10 +5432,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50174883323291,
+      "lng": -0.09292966265021824,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-elastic",
@@ -5443,10 +5443,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52362283240166,
+      "lng": -0.11093378967628814,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-amplitude-com",
@@ -5454,10 +5454,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52983211300557,
+      "lng": -0.0691268286582781,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-benchling-com",
@@ -5465,10 +5465,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50180263504305,
+      "lng": -0.07647414518345613,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-okta-com",
@@ -5476,10 +5476,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.5216350802962,
+      "lng": -0.0735317820996279,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-druva-com",
@@ -5487,10 +5487,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52521293655818,
+      "lng": -0.0733327562744962,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-replit-com",
@@ -5498,10 +5498,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.525863695104725,
+      "lng": -0.0765399720800342,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-peloton",
@@ -5509,10 +5509,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50333495004952,
+      "lng": -0.09132349420129321,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-beam-org",
@@ -5520,10 +5520,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.51944692112726,
+      "lng": -0.1272376777959289,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-taptapsend-com",
@@ -5531,10 +5531,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5074,
-      "lng": -0.1278,
+      "lat": 51.511817866511876,
+      "lng": -0.13721366805932486,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-flowtraders-com",
@@ -5542,10 +5542,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51700222357199,
+      "lng": -0.07530844322650228,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lattice-com",
@@ -5553,10 +5553,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.524618918319234,
+      "lng": -0.10177870570705272,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-launchdarkly-com",
@@ -5564,10 +5564,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51534209585586,
+      "lng": -0.07705101712269243,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-elwoodtechnologies",
@@ -5575,10 +5575,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51664403363387,
+      "lng": -0.06748074766492937,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-pagerduty-com",
@@ -5586,10 +5586,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.5153159054378,
+      "lng": -0.09648143811232876,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-mindfoundry-ai",
@@ -5597,10 +5597,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.524351962247984,
+      "lng": -0.06823800029174891,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-justworks",
@@ -5608,10 +5608,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52035068454687,
+      "lng": -0.11020403398922644,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-notion-com",
@@ -5619,10 +5619,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50101931254088,
+      "lng": -0.07544703615282196,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-mollie-com",
@@ -5630,10 +5630,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49727127848088,
+      "lng": -0.13545640142110643,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-flatiron-com",
@@ -5641,10 +5641,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49837473255454,
+      "lng": -0.11369206914398819,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-hibob",
@@ -5652,10 +5652,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49528952372319,
+      "lng": -0.13782108959078324,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-linear",
@@ -5663,10 +5663,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.523471321315505,
+      "lng": -0.09808379135397263,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-euromonitor-com",
@@ -5674,10 +5674,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.5007485623149,
+      "lng": -0.07851991933456157,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-alphafmc",
@@ -5685,10 +5685,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.516773046271176,
+      "lng": -0.06782794266950805,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-netskope-com",
@@ -5696,10 +5696,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.517845520150146,
+      "lng": -0.07007023154071067,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-getyourguide",
@@ -5707,10 +5707,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52005090024043,
+      "lng": -0.12070614245091565,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-lumaai",
@@ -5718,10 +5718,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51952124665957,
+      "lng": -0.0959329138280591,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-fullstory",
@@ -5729,10 +5729,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.495390582936935,
+      "lng": -0.13595658933895174,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-deepgram",
@@ -5740,10 +5740,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49731862438016,
+      "lng": -0.1168846634523943,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-jumpcloud",
@@ -5751,10 +5751,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52450351464062,
+      "lng": -0.08159624954743777,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-disco",
@@ -5762,10 +5762,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.528382923544385,
+      "lng": -0.10375277705467306,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-flexport-com",
@@ -5773,10 +5773,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52458890625683,
+      "lng": -0.09278332391462754,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-helsing",
@@ -5784,10 +5784,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.4927110939956,
+      "lng": -0.14574145201186184,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-cockroachlabs",
@@ -5795,10 +5795,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.501401769227,
+      "lng": -0.09577033633063547,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-rockstargames",
@@ -5806,10 +5806,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49768265342095,
+      "lng": -0.11224851936008781,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-contentsquare",
@@ -5817,10 +5817,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52323751986283,
+      "lng": -0.15860272868839093,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-catapultsports",
@@ -5828,10 +5828,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49983577270795,
+      "lng": -0.08972468482027761,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-clearbank",
@@ -5839,10 +5839,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.518976675196555,
+      "lng": -0.1179432752749417,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-geniussports",
@@ -5850,10 +5850,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52035467069503,
+      "lng": -0.11546030116383918,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-dataiku",
@@ -5861,10 +5861,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.531519970680236,
+      "lng": -0.1224859579075128,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-birdie",
@@ -5872,10 +5872,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51762290808675,
+      "lng": -0.0737206740573747,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-clickup",
@@ -5883,10 +5883,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51402275562193,
+      "lng": -0.09437497664720286,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-universal",
@@ -5894,10 +5894,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.500795127676454,
+      "lng": -0.10608967316965573,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-newrelic",
@@ -5905,10 +5905,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51953880576138,
+      "lng": -0.11745076079503633,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-rga",
@@ -5916,10 +5916,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.503731078988984,
+      "lng": -0.09021924360259435,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-1password",
@@ -5927,10 +5927,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49614279861806,
+      "lng": -0.07891774995939341,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-rolandberger",
@@ -5938,10 +5938,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50269950483611,
+      "lng": -0.09193653367855585,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-collibra",
@@ -5949,10 +5949,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52009200935532,
+      "lng": -0.09044654288317543,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-thoughtworks",
@@ -5960,10 +5960,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51548387060989,
+      "lng": -0.07635964173136744,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-oura",
@@ -5971,10 +5971,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.518009832232494,
+      "lng": -0.0631214558252832,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-quantum",
@@ -5982,10 +5982,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.529194695245124,
+      "lng": -0.08984706834482495,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-moonpig",
@@ -5993,10 +5993,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.5203044904517,
+      "lng": -0.10211491437547374,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-cultureamp",
@@ -6004,10 +6004,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.5173119596669,
+      "lng": -0.07758798973064404,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-workable-10xbanking",
@@ -6015,10 +6015,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.53223968591832,
+      "lng": -0.11869250323437155,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-asos",
@@ -6026,10 +6026,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51210136937886,
+      "lng": -0.13691889940365218,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-tripactions",
@@ -6037,10 +6037,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50004622802988,
+      "lng": -0.09203400440397672,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-sportradar",
@@ -6048,10 +6048,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.525278016780625,
+      "lng": -0.09356831001059618,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-wundermanthompson",
@@ -6059,10 +6059,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52090095329692,
+      "lng": -0.17419548043748365,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-dojo",
@@ -6070,10 +6070,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.511731503473364,
+      "lng": -0.12513574207224884,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-applied",
@@ -6081,10 +6081,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49859610603878,
+      "lng": -0.11304939441103488,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-contentful",
@@ -6092,10 +6092,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51724396675557,
+      "lng": -0.17933788486989216,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-rogo",
@@ -6103,10 +6103,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52449420239101,
+      "lng": -0.15374208161630668,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-sumup",
@@ -6114,10 +6114,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49670104665973,
+      "lng": -0.14343604072730523,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-palantir",
@@ -6125,10 +6125,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51734078927466,
+      "lng": -0.17884198650950567,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-teneo",
@@ -6136,10 +6136,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.53617121038621,
+      "lng": -0.11619999641366303,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-baseten",
@@ -6147,10 +6147,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51874788916192,
+      "lng": -0.1794249683083035,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-flix",
@@ -6158,10 +6158,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51421787683945,
+      "lng": -0.08798802175105083,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-thirdbridge",
@@ -6169,10 +6169,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.516964207739335,
+      "lng": -0.07060585008712951,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-legalandgeneral",
@@ -6180,10 +6180,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52268657296955,
+      "lng": -0.1724407276813872,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-fractile",
@@ -6191,10 +6191,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.524790970613246,
+      "lng": -0.10423828611825593,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-kong",
@@ -6202,10 +6202,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.500157175602276,
+      "lng": -0.09678749414836056,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-intercom",
@@ -6213,10 +6213,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.529147002524695,
+      "lng": -0.1043117134005297,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-hudl",
@@ -6224,10 +6224,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50264461848337,
+      "lng": -0.09990906418371014,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-algolia",
@@ -6235,10 +6235,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51568816072936,
+      "lng": -0.13206272301520222,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-zip",
@@ -6246,10 +6246,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52651458196354,
+      "lng": -0.0694337308696704,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-entain",
@@ -6257,10 +6257,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52193603695848,
+      "lng": -0.1827350944536738,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-latentlabs",
@@ -6268,10 +6268,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.501664530550244,
+      "lng": -0.10253849292430095,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-hopper",
@@ -6279,10 +6279,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.53162480421399,
+      "lng": -0.11979950094036758,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-thought-machine",
@@ -6290,10 +6290,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.531034253867,
+      "lng": -0.12376073426567019,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-commercetools",
@@ -6301,10 +6301,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49873940050893,
+      "lng": -0.1459200778644299,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-braintrust",
@@ -6312,10 +6312,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52887613166275,
+      "lng": -0.07075506725383457,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-preply",
@@ -6323,10 +6323,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.521024777065385,
+      "lng": -0.18316887402674184,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-guidepoint",
@@ -6334,10 +6334,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.521616490449645,
+      "lng": -0.16817536628572272,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-flohealth",
@@ -6345,10 +6345,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51222024804936,
+      "lng": -0.13858093275059946,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-basecamp-research",
@@ -6356,10 +6356,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.522515737123555,
+      "lng": -0.14112806726316923,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-sanity",
@@ -6367,10 +6367,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.516032310363606,
+      "lng": -0.13617682435619646,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-ogilvy",
@@ -6378,10 +6378,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49810666139156,
+      "lng": -0.13518494527263103,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-carbonchain",
@@ -6389,10 +6389,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52444311334099,
+      "lng": -0.11230583363049663,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-impact",
@@ -6400,10 +6400,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51864451029128,
+      "lng": -0.07423842458997387,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-ashby",
@@ -6411,10 +6411,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.521632798918525,
+      "lng": -0.1214098518115934,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-brunswickgroup",
@@ -6422,10 +6422,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52617013323295,
+      "lng": -0.07210850439348723,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-astronomer",
@@ -6433,10 +6433,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50072212133475,
+      "lng": -0.08994875307870097,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-capco",
@@ -6444,10 +6444,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52226858852897,
+      "lng": -0.11419384237402119,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-nebius",
@@ -6455,10 +6455,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.5189979799455,
+      "lng": -0.10112294478865806,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-alphasense",
@@ -6466,10 +6466,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.502126580281534,
+      "lng": -0.10681310677505099,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-farfetch",
@@ -6477,10 +6477,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49498935421591,
+      "lng": -0.14311906127899418,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-version1",
@@ -6488,10 +6488,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51590911155101,
+      "lng": -0.08680007246730384,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-airwallex-com",
@@ -6499,10 +6499,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.495069112148485,
+      "lng": -0.13593968393129763,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-graphcore",
@@ -6510,10 +6510,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52581894284033,
+      "lng": -0.08474741637415718,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-veeva-com",
@@ -6521,10 +6521,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51335303538269,
+      "lng": -0.0776796182723483,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-baringa",
@@ -6532,10 +6532,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51787900844554,
+      "lng": -0.18236874853027984,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-speechmatics",
@@ -6543,10 +6543,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.520320131677785,
+      "lng": -0.17408427964663134,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-janestreet-com",
@@ -6554,10 +6554,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.524210525440985,
+      "lng": -0.11290918808407151,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-wise-com",
@@ -6565,10 +6565,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.523846526424286,
+      "lng": -0.09067134823359084,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-physicsx-ai",
@@ -6576,10 +6576,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52172029672016,
+      "lng": -0.13977782002126335,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-anthropic-com",
@@ -6587,10 +6587,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49470532559126,
+      "lng": -0.1455137532976223,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-point72-com",
@@ -6598,10 +6598,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.521267488405925,
+      "lng": -0.17977217938983814,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-stripe-com",
@@ -6609,10 +6609,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.501489490461424,
+      "lng": -0.11523016047757119,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-canva-com",
@@ -6620,10 +6620,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.502088521477184,
+      "lng": -0.09930637934920378,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-openai",
@@ -6631,10 +6631,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.523597999263444,
+      "lng": -0.09194389873708132,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-endava",
@@ -6642,10 +6642,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51671742808423,
+      "lng": -0.06554114148847293,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-capitalontap",
@@ -6653,10 +6653,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.497642865644416,
+      "lng": -0.08393622269120533,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-block",
@@ -6664,10 +6664,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.5256331567457,
+      "lng": -0.1118639559734147,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-open-spotify-com",
@@ -6675,10 +6675,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.501372910336706,
+      "lng": -0.09262310567707754,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ebury-com",
@@ -6686,10 +6686,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49750835506164,
+      "lng": -0.08013600217725617,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-difrent",
@@ -6697,10 +6697,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52434207794978,
+      "lng": -0.155267129965825,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-scaleai",
@@ -6708,10 +6708,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.4991969228856,
+      "lng": -0.08388900927908254,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-miro-com",
@@ -6719,10 +6719,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.514921560200165,
+      "lng": -0.06693966784758959,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-akqa",
@@ -6730,10 +6730,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50170467774884,
+      "lng": -0.10042904728581198,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-rubrik-com",
@@ -6741,10 +6741,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49604015568423,
+      "lng": -0.08316208268154879,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-fireblocks-com",
@@ -6752,10 +6752,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49942899592489,
+      "lng": -0.09361870364309288,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-mixpanel-com",
@@ -6763,10 +6763,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.515114030351626,
+      "lng": -0.0637581481692614,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-perplexity",
@@ -6774,10 +6774,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52375873037521,
+      "lng": -0.10455668681277894,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-paconsulting",
@@ -6785,10 +6785,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.512707357641546,
+      "lng": -0.13642015302483926,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-thetrainline-com",
@@ -6796,10 +6796,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52864011705399,
+      "lng": -0.09333015316573437,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-cursor-com",
@@ -6807,10 +6807,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51427943353518,
+      "lng": -0.06780363851704169,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-oaknorth",
@@ -6818,10 +6818,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.515869286659175,
+      "lng": -0.10358761482138652,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-floqast-com",
@@ -6829,10 +6829,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51691188345943,
+      "lng": -0.08397345964738634,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-toogoodtogo",
@@ -6840,10 +6840,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49299348576821,
+      "lng": -0.14507562115241307,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-thetradedesk-com",
@@ -6851,10 +6851,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52403121037688,
+      "lng": -0.09938989997399039,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-databricks",
@@ -6862,10 +6862,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49952982400975,
+      "lng": -0.08321276512055192,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-braze-com",
@@ -6873,10 +6873,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50032228599338,
+      "lng": -0.07357613462058361,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-flagstone",
@@ -6884,10 +6884,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.515447675426486,
+      "lng": -0.08602948996436317,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-verkada-com",
@@ -6895,10 +6895,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52579957050551,
+      "lng": -0.12386279032868333,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-sierra",
@@ -6906,10 +6906,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52709325843619,
+      "lng": -0.08236653176310937,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-celonis-com",
@@ -6917,10 +6917,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.516017757394586,
+      "lng": -0.13130708491872065,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-shawbrook",
@@ -6928,10 +6928,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51746823020931,
+      "lng": -0.0922317761479644,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-zopa",
@@ -6939,10 +6939,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49477017013601,
+      "lng": -0.14501445226825307,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-hellofresh-com",
@@ -6950,10 +6950,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.53602378449228,
+      "lng": -0.12597780147008597,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-mongodb-com",
@@ -6961,10 +6961,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.527479783297515,
+      "lng": -0.10517090774024837,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-snowflake-com",
@@ -6972,10 +6972,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.514407750684065,
+      "lng": -0.0630755649333587,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-experian-com",
@@ -6983,10 +6983,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52595097590331,
+      "lng": -0.10631984950671904,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-hyperexponential",
@@ -6994,10 +6994,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.517586982167906,
+      "lng": -0.16707493962487208,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-liberis",
@@ -7005,10 +7005,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51599911356997,
+      "lng": -0.08458191658381839,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-zego-com",
@@ -7016,10 +7016,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49682702502294,
+      "lng": -0.08280074430827518,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-alphasights-com",
@@ -7027,10 +7027,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51811025846447,
+      "lng": -0.0648121527537005,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-imc-com",
@@ -7038,10 +7038,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.517694683385315,
+      "lng": -0.07350292547733989,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-glossier-com",
@@ -7049,10 +7049,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52838316265214,
+      "lng": -0.1036893097909633,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-vanta",
@@ -7060,10 +7060,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52381971034315,
+      "lng": -0.10388488190039061,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-carwow",
@@ -7071,10 +7071,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52396129409864,
+      "lng": -0.1388268957537366,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-recognisebank",
@@ -7082,10 +7082,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52327373430156,
+      "lng": -0.15735076425899752,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-pinterest-com",
@@ -7093,10 +7093,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51745856436226,
+      "lng": -0.14892550856317394,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-beamery",
@@ -7104,10 +7104,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52974161797448,
+      "lng": -0.07654436736053322,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-carta",
@@ -7115,10 +7115,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51818256970029,
+      "lng": -0.11044645351474174,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-ceracare",
@@ -7126,10 +7126,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.53134800907609,
+      "lng": -0.12860720882751048,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-datadoghq-com",
@@ -7137,10 +7137,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52565823596064,
+      "lng": -0.11489405529038049,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-recruitee-adzuna",
@@ -7148,10 +7148,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51856322520517,
+      "lng": -0.1725385430525057,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-duolingo",
@@ -7159,10 +7159,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.53598994630284,
+      "lng": -0.12463313599117101,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-trulioo",
@@ -7170,10 +7170,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.53290324533463,
+      "lng": -0.12396882774494589,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-ovoenergy",
@@ -7181,10 +7181,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51539507369441,
+      "lng": -0.07131427458382678,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-ivalua",
@@ -7192,10 +7192,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.534338547666906,
+      "lng": -0.12500027473829686,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-loopreturns",
@@ -7203,10 +7203,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50126612218085,
+      "lng": -0.11528915498685091,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-substack",
@@ -7214,10 +7214,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.5234945264624,
+      "lng": -0.15541541836340914,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-numeric",
@@ -7225,10 +7225,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51875605476927,
+      "lng": -0.08405110815179069,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-veracode",
@@ -7236,10 +7236,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.520043189876716,
+      "lng": -0.08514326902723406,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-williamsracing",
@@ -7247,10 +7247,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.500467393856844,
+      "lng": -0.11719501822907477,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-walkme",
@@ -7258,10 +7258,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52363978172001,
+      "lng": -0.10645475674956106,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-veriff",
@@ -7269,10 +7269,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.53638744957408,
+      "lng": -0.11749436213634909,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-starburst",
@@ -7280,10 +7280,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51418054500059,
+      "lng": -0.1258733142844867,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-trustpilot",
@@ -7291,10 +7291,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.528217509341424,
+      "lng": -0.10052094111754559,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-supabase-com",
@@ -7302,10 +7302,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51952499477216,
+      "lng": -0.147647687605815,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-coinbase",
@@ -7313,10 +7313,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.513974771156676,
+      "lng": -0.12883954866160638,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-skin-analytics",
@@ -7324,10 +7324,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.526305956678584,
+      "lng": -0.07235959181340877,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-totaljobs",
@@ -7335,10 +7335,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49822343803721,
+      "lng": -0.07519520413072314,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-datacamp",
@@ -7346,10 +7346,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.502540274929835,
+      "lng": -0.10332075822795742,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-togetherai",
@@ -7357,10 +7357,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50144706299214,
+      "lng": -0.08139124181692023,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-langfuse",
@@ -7368,10 +7368,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49290590900753,
+      "lng": -0.1458525130577618,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-quantummetric",
@@ -7379,10 +7379,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50158281412127,
+      "lng": -0.0762394462233642,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-langchain",
@@ -7390,10 +7390,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51563168794755,
+      "lng": -0.08475805228843819,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-genomicsengland",
@@ -7401,10 +7401,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51428674692125,
+      "lng": -0.12550636110198685,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-emburse",
@@ -7412,10 +7412,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52816047835152,
+      "lng": -0.07079984420759138,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-toast",
@@ -7423,10 +7423,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.520036494177766,
+      "lng": -0.1166467718651984,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-zscaler",
@@ -7434,10 +7434,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50000403208996,
+      "lng": -0.11063889829535037,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-waymo",
@@ -7445,10 +7445,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.523017630664285,
+      "lng": -0.08245032931969036,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-smartrecruiters-servicenow",
@@ -7456,10 +7456,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49611518908117,
+      "lng": -0.07623804812168236,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-onetrust",
@@ -7467,10 +7467,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52327201189881,
+      "lng": -0.08015765889605973,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-fivetran",
@@ -7478,10 +7478,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52843708451372,
+      "lng": -0.10210761988139712,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-epicgames",
@@ -7489,10 +7489,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.522445999765885,
+      "lng": -0.12959993944561576,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-jamf",
@@ -7500,10 +7500,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51650836439908,
+      "lng": -0.1798180741048418,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-purestorage",
@@ -7511,10 +7511,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52164914230991,
+      "lng": -0.1650634635728784,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-bandwidth",
@@ -7522,10 +7522,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.522207945382924,
+      "lng": -0.151735629678471,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-cision",
@@ -7533,10 +7533,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52702818319935,
+      "lng": -0.08918555014126468,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-immuta",
@@ -7544,10 +7544,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52919988233876,
+      "lng": -0.09932370365480893,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-roku",
@@ -7555,10 +7555,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52395655094611,
+      "lng": -0.09351498430070933,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-neo4j",
@@ -7566,10 +7566,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52309836499859,
+      "lng": -0.11261813353165054,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-smartsheet",
@@ -7577,10 +7577,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50109318833368,
+      "lng": -0.09560568690183573,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-jumio",
@@ -7588,10 +7588,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51855303209741,
+      "lng": -0.0927093340222491,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-modal",
@@ -7599,10 +7599,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49648560409888,
+      "lng": -0.08346841427416075,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-docebo",
@@ -7610,10 +7610,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.5237072777584,
+      "lng": -0.1300218974467134,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-airship",
@@ -7621,10 +7621,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.5016673439123,
+      "lng": -0.11374318688269705,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-geotab",
@@ -7632,10 +7632,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51292798295221,
+      "lng": -0.1292088661182206,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-axon",
@@ -7643,10 +7643,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.511247693628306,
+      "lng": -0.12857681222376413,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-accurx",
@@ -7676,10 +7676,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.527854536292146,
+      "lng": -0.09608409385872074,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-deliveroo",
@@ -7687,10 +7687,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.495188024351485,
+      "lng": -0.08313487015187275,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-autogenai-com",
@@ -7698,10 +7698,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.495795806225274,
+      "lng": -0.07830047433276195,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-sparxlearning",
@@ -7709,10 +7709,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.5298484161984,
+      "lng": -0.09041259971738327,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-endorlabs",
@@ -7720,10 +7720,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52876788645342,
+      "lng": -0.08126241214631591,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-writer",
@@ -7731,10 +7731,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.53590530338453,
+      "lng": -0.12295125098340214,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-jumptrading",
@@ -7742,10 +7742,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.4990563547971,
+      "lng": -0.11068130447249859,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-zetaglobal",
@@ -7753,10 +7753,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.516486351176866,
+      "lng": -0.13500323191774077,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-schonfeld",
@@ -7764,10 +7764,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49538260336674,
+      "lng": -0.14265792359190527,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-squarepointcapital",
@@ -7775,10 +7775,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.516887003454144,
+      "lng": -0.07638762164174114,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-faire",
@@ -7786,10 +7786,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52845160972735,
+      "lng": -0.09363913656154182,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-clearstreet",
@@ -7797,10 +7797,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51417203544359,
+      "lng": -0.08717488327238243,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-yotpo",
@@ -7808,10 +7808,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.498996268914894,
+      "lng": -0.07941497658553999,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-creatoriq",
@@ -7819,10 +7819,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49893271383236,
+      "lng": -0.11332333137374372,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-parloa",
@@ -7830,10 +7830,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.501729635837606,
+      "lng": -0.09549340750346891,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-ripple",
@@ -7841,10 +7841,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.523099027344024,
+      "lng": -0.1048220484291669,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-voleon",
@@ -7852,10 +7852,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.529026844932815,
+      "lng": -0.07390151104412507,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-thenewyorktimes",
@@ -7863,10 +7863,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52564549743908,
+      "lng": -0.06915686274005566,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-drata",
@@ -7874,10 +7874,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51805403918493,
+      "lng": -0.10299488522007595,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-rillet",
@@ -7885,10 +7885,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.528055563984786,
+      "lng": -0.07325388193165418,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-payoneer",
@@ -7896,10 +7896,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52703984887281,
+      "lng": -0.07637980682577472,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-taboola",
@@ -7907,10 +7907,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51802319732588,
+      "lng": -0.12095298307645135,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-innovid",
@@ -7918,10 +7918,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52222177844029,
+      "lng": -0.09851319901528768,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-crypto",
@@ -7929,10 +7929,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.525014820919374,
+      "lng": -0.11410725023807027,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-sigmacomputing",
@@ -7940,10 +7940,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.516672335933194,
+      "lng": -0.14720587793667803,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-airtable-com",
@@ -7951,10 +7951,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.495006209568004,
+      "lng": -0.07460064429941121,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-scottlogic",
@@ -7962,10 +7962,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.518192191513485,
+      "lng": -0.07665788150404114,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-greenhouse",
@@ -7973,10 +7973,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52503067798552,
+      "lng": -0.1387117384170415,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-lever-gettyimages",
@@ -7984,10 +7984,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49597430049686,
+      "lng": -0.14392835705948528,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-engineersgate",
@@ -7995,10 +7995,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52376154871448,
+      "lng": -0.1528447921217885,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-plentific-com",
@@ -8006,10 +8006,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.522018589770305,
+      "lng": -0.17331734594190493,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-autotrader",
@@ -8017,10 +8017,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.497587133630525,
+      "lng": -0.07666649309115019,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-cribl",
@@ -8028,10 +8028,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.51786531544197,
+      "lng": -0.09073599457053934,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-ashby-temporal",
@@ -8039,10 +8039,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49541665201017,
+      "lng": -0.08302734520391096,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-seesaw",
@@ -8050,10 +8050,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.50088431778259,
+      "lng": -0.07714693702140357,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-zwift",
@@ -8072,10 +8072,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.49912170524744,
+      "lng": -0.10201798402960412,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
       "id": "london-greenhouse-assemblyai",
@@ -8083,10 +8083,10 @@
       "city_id": "london",
       "area": "London",
       "address": null,
-      "lat": 51.5185,
-      "lng": -0.1065,
+      "lat": 51.52732739582378,
+      "lng": -0.0994615245142486,
       "location_precision": "city",
-      "source_reference": "NextMove curated London catalogue, imported 2026-10-18"
+      "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     }
   ],
   "sources": [

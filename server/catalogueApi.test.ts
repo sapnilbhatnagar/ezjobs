@@ -54,6 +54,19 @@ describe("public-only catalogue cache boundary", () => {
       "Content-Type": "application/json",
     });
   });
+  it("preserves explicit located-office area scope at the cache boundary", async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ items: [], total: 0 })));
+    vi.stubGlobal("fetch", fetch);
+    expect(
+      (await call("/api/catalogue?map=1&city=london&located_only=true"))
+        .statusCode,
+    ).toBe(200);
+    expect(JSON.parse(fetch.mock.calls[0][1].body).p_options.located_only).toBe(
+      true,
+    );
+  });
   it("rejects malformed and oversized inputs before contacting the database", async () => {
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);

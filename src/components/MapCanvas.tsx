@@ -156,11 +156,12 @@ export default function MapCanvas({
   );
   const clusters = clusterByPixel(
     ordered.map((item) => ({ item, ...toScreen(item, viewport) })),
-    view.zoom >= 17 ? 0 : 49,
+    view.zoom >= 17 ? 0 : view.zoom >= 13 ? 34 : 49,
   );
   return (
     <div
       className={`map-canvas ${dragging ? "dragging" : ""}`}
+      data-overview={view.zoom < 14.5}
       ref={host}
       role="region"
       aria-label="Interactive job discovery map"
@@ -283,6 +284,7 @@ export default function MapCanvas({
               <button
                 key={c.id}
                 className={`company-pin ${active ? "active" : ""} ${cluster.members.length > 1 ? "cluster" : ""} ${cluster.members.some((member) => topPicks.includes(member.id)) ? "has-top-pick" : ""}`}
+                data-precision={c.locationPrecision}
                 style={{
                   left: cluster.x,
                   top: cluster.y,
@@ -309,7 +311,7 @@ export default function MapCanvas({
                     ? browseCluster
                       ? `Browse ${cluster.members.length} company locations in ${c.area}`
                       : `Zoom into ${cluster.members.length} companies near ${c.area}`
-                    : `Explore ${c.name}, ${c.roleCount ?? c.jobs.length} ${c.jobs.some((j) => j.live) ? "roles, city-level hiring location" : "sample roles, approximate location"}`
+                    : `Explore ${c.name}, ${c.roleCount ?? c.jobs.length} ${c.jobs.some((j) => j.live) ? (c.locationPrecision === "city" ? "roles, approximate city-wide display position, office unknown" : "roles, approximate office area") : "sample roles, approximate location"}`
                 }
               >
                 <BrandMark company={c} />
@@ -388,7 +390,7 @@ export default function MapCanvas({
         {backendConfigured ? "Companies hiring" : "Companies with sample roles"}{" "}
         <span className="legend-divider" /> <span className="legend-ring" />{" "}
         {companies.some((c) => c.locationPrecision === "city")
-          ? "City-level hiring locations"
+          ? "City-wide pins spread for browsing"
           : "Approximate locations"}
       </div>
       <div className="map-attribution">

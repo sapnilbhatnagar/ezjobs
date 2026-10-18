@@ -27,3 +27,5 @@
 - Latest scale target is 100,000 users by the end of next year, superseding earlier million-user estimates. User explicitly approved the real product build after the Iris review. London first; expand through configurable countries/cities. Keep a durable authenticated backend and measured capacity gates in scope.
 - The tracker has no marketing headline/intro block. Stage overview and working tracker start directly below navigation, with an accessible sr-only h1.
 - Add richer finite click/action sounds and clear visible hover states. Preserve existing sound preferences and a visible persistent mute; sound must never be needed to understand an action.
+
+- Latest geographic plotting direction: city-only employers receive stable approximate city-wide display positions, inspired by NextMove. Keep city precision and original area/address metadata; preserve source-located coordinates. Explicit area search must set located_only so display layout cannot imply exact proximity. Pin placement must be stable across filters and shared by catalogue clients. London layout must never be reused for other cities.

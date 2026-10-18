@@ -99,6 +99,13 @@ export default function CompanyPanel({
             {company.jobs.some((j) => j.live) ? "roles" : "example roles"}
           </span>
         </div>
+        {company.jobs.some((j) => j.live) && (
+          <p className="company-location-note">
+            {company.locationPrecision === "city"
+              ? "City-wide hiring. This pin is spread across London for browsing; the office location is unconfirmed."
+              : "Approximate office area from source information. Confirm the address with the employer."}
+          </p>
+        )}
         <div
           className="company-panel-tabs"
           role="tablist"

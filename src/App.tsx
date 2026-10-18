@@ -237,7 +237,7 @@ export default function App() {
       sort: sort === "salary" ? "salary" : "recent",
       senior_only: filters.seniorOnly,
       posted_week: filters.postedWeek,
-      ...(searchBounds ?? {}),
+      ...(searchBounds ? { ...searchBounds, located_only: true } : {}),
     },
     !savedOnly,
   );
@@ -252,7 +252,7 @@ export default function App() {
       sort: "recent",
       senior_only: filters.seniorOnly,
       posted_week: filters.postedWeek,
-      ...(searchBounds ?? {}),
+      ...(searchBounds ? { ...searchBounds, located_only: true } : {}),
     },
     !savedOnly,
     bounds ?? undefined,
@@ -1039,7 +1039,7 @@ export default function App() {
                     }}
                     aria-label="Search the whole city"
                   >
-                    This map area
+                    Located offices in this area
                     <X size={11} />
                   </button>
                 )}
@@ -1358,8 +1358,8 @@ export default function App() {
                 <MapPin size={18} />
               </span>
               <div>
-                <strong>Great work could be right around here.</strong>
-                <p>Pick a pin. Meet your next possibility.</p>
+                <strong>London’s hiring, mapped.</strong>
+                <p>Zoom in to separate companies. Select a pin to see roles.</p>
               </div>
             </div>
           )}
@@ -1714,7 +1714,7 @@ export default function App() {
             </div>
             <p className="prototype-disclosure">
               {backendConfigured
-                ? "Roles are refreshed daily from employer job boards. Pins currently show city-level hiring locations, not verified office addresses. Read the employer posting for current availability. Sign in to keep your shortlist and application plans across devices."
+                ? "Roles are refreshed daily from employer job boards. City-wide hiring pins are spread across London for browsing, not verified office addresses. Area searches use located offices. Read the employer posting for current availability. Sign in to keep your shortlist and application plans across devices."
                 : "This is an interactive UI prototype. Most roles and map positions are illustrative. Selected London roles include dated employer posting snapshots and source links. Your shortlist and application tracker stay in this browser."}
             </p>
           </DialogContent>

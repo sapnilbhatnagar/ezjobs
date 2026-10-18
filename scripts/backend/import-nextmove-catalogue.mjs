@@ -1,3 +1,4 @@
+import { placeCityOffice } from "../../server/cityMapLayout.ts";
 // Public employer metadata only. Never imports candidates, accounts or notes.
 import fs from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -129,7 +130,7 @@ await fs.writeFile(
       provenance:
         "Public employer metadata from NextMove, excluding all user data. Feed availability must be revalidated by EzJobs.",
       companies: [...companies.values()],
-      offices: [...offices.values()],
+      offices: [...offices.values()].map(placeCityOffice),
       sources: [...sources.values()],
     },
     null,

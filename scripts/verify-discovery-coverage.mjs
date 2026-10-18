@@ -136,6 +136,28 @@ try {
   );
   checks.push("Real London pan and zoom do not refetch complete city data");
   await clickLabel("Reset to city");
+  // Default view must expose the geographical breadth, rather than one centroid pile.
+  const pinCount = await page.$$eval(".company-pin", (ns) => ns.length);
+  assert.ok(
+    pinCount >= 70,
+    `Expected a geographically populated map, saw ${pinCount} markers`,
+  );
+  const uniqueLocations = new Set(
+    map.items.map((item) => {
+      const o = item.job.offices.find((o) => o.id === item.office_id);
+      return `${o.lat},${o.lng}`;
+    }),
+  ).size;
+  assert.ok(
+    uniqueLocations > 300,
+    "The catalogue contains distinct geographic display positions",
+  );
+  checks.push(
+    "London has over300 distinct plotted positions and at least70 overview markers",
+  );
+  await audit("geographic-overview");
+  // Very broad views still need a bounded, searchable cluster picker.
+  for (let i = 0; i < 7; i++) await clickLabel("Zoom out");
   const cluster = await page.waitForSelector('button[aria-label^="Browse "]');
   await cluster.click();
   await page.waitForSelector(".cluster-search input");
@@ -174,6 +196,10 @@ try {
     await page.setViewport({ width, height: width === 360 ? 800 : 1000 });
     await page.goto(origin + "/map", { waitUntil: "networkidle2" });
     await settled();
+    if (width === 360) {
+      await clickLabel("Explore map on phone");
+      await audit("geographic-phone-map");
+    }
     await clickLabel("Choose workspace colour");
     for (const name of [
       "Iris",
@@ -223,6 +249,25 @@ try {
   );
   await otherTab.close();
   checks.push("Colour preference updates other open workspace tabs");
+  await page.focus(".map-canvas");
+  await page.keyboard.press("ArrowRight");
+  const areaResponse = page.waitForResponse((response) => {
+    const options = mapOptions(response.request());
+    return options && String(options.located_only) === "true" && response.ok();
+  });
+  await clickText("Search this area");
+  const locatedMap = await (await areaResponse).json();
+  assert.ok(locatedMap.items.length > 0);
+  assert.ok(
+    locatedMap.items.every(
+      (item) =>
+        item.job.offices.find((o) => o.id === item.office_id)
+          .location_precision !== "city",
+    ),
+  );
+  checks.push(
+    "Real area searches exclude city-wide display positions from proximity results",
+  );
   // Oversized cities must fall back to bounded viewport queries and retain explicit areas.
   await page.setViewport({ width: 1440, height: 1000 });
   const mockedRequests = [];
@@ -296,6 +341,8 @@ try {
         roles: map.roles,
         locations: map.companies,
         cityMapRequests: initialRequests,
+        overviewMarkerCount: pinCount,
+        distinctPositions: uniqueLocations,
       },
       null,
       2,

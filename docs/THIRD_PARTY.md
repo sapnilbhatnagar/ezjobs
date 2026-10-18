@@ -10,3 +10,5 @@
 The NextDoor.Company reference supplied product-pattern research only. Its source, imagery and hiring database are not distributed here.
 
 - Six dated public Monzo/Deliveroo Greenhouse posting snapshots are summarised in EzJobs with original role URLs and provenance; see [posting sources](posting-sources.md). The landing/login spatial graphics are original code-native UI, not copied reference images.
+
+- London city-wide geographic display layout is inspired by NextMove `src/lib/geo/scatter.ts` and its geographic hub approach. EzJobs uses a server-side deterministic implementation with London-only land-area bounds, retains city-level uncertainty and preserves source-located office positions. No NextMove private candidate or application data is used.

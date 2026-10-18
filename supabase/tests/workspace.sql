@@ -209,3 +209,18 @@ set role service_role;
 select test_assert(public.ezjobs_health()->'catalogue'->>'fresh_roles' is not null,'Operator health works without hosted cron extensions');
 reset role;
 \echo 'Owner export pagination/isolation and service-only health checks passed'
+
+-- Display positions cannot become false street-proximity evidence.
+do $$declare job text; company text; normal jsonb; located jsonb;begin
+ select id,company_id into job,company from ezjobs.jobs where status='open' and not is_illustrative and fetched_at>=now()-interval '3 days' limit 1;
+ if job is null then raise exception 'Missing fresh fixture role'; end if;
+ insert into ezjobs.offices(id,company_id,city_id,area,lat,lng,location_precision,source_reference) values('test-city-display',company,'london','London',51.55,-0.2,'city','City-wide display position, not office evidence');
+ insert into ezjobs.job_offices(job_id,office_id) values(job,'test-city-display');
+ normal:=public.ezjobs_map('{"city":"london","west":-0.201,"east":-0.199,"south":51.549,"north":51.551}');
+ perform test_assert(jsonb_array_length(normal->'items')=1,'Viewport map retains city-wide display positions');
+ located:=public.ezjobs_map('{"city":"london","west":-0.201,"east":-0.199,"south":51.549,"north":51.551,"located_only":true}');
+ perform test_assert(jsonb_array_length(located->'items')=0,'Explicit area map excludes city-only display positions');
+ located:=public.ezjobs_search('{"city":"london","west":-0.201,"east":-0.199,"south":51.549,"north":51.551,"located_only":true}');
+ perform test_assert((located->>'total')::integer=0,'Area job results cannot infer proximity from city-only display layout');
+end $$;
+\echo 'Geographic display versus actual area evidence checks passed'

@@ -16,6 +16,7 @@ export interface SearchOptions {
   sort?: string;
   senior_only?: boolean;
   posted_week?: boolean;
+  located_only?: boolean;
   west?: number;
   south?: number;
   east?: number;

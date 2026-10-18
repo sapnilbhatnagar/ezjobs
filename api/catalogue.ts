@@ -70,7 +70,7 @@ export default async function handler(
           if (!Number.isFinite(value)) throw Error("invalid");
           options[key] = value;
         }
-      for (const key of ["senior_only", "posted_week"])
+      for (const key of ["senior_only", "posted_week", "located_only"])
         if (input.has(key)) options[key] = input.get(key) === "true";
       if (input.has("cursor")) {
         const cursor = JSON.parse(input.get("cursor")!);

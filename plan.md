@@ -185,3 +185,10 @@ Backend destination resolved: the user created dedicated Supabase project `jwazx
 5. Verify real catalogue, paging, map network scope, desktop/phone theme selection, reload/navigation continuity, contrast, budgets and deployment. Update durable handover and source review.
 
 Coverage/colour follow-up complete and published as runtime2bf8f0c. All eight focused checks,15 new accessibility states,12 regression states,8 deployment checks and health pass live. Next build work follows operated-beta gates in docs/production-plan.md and docs/operations.md; no need to reopen completed auth/source/SMTP setup.
+
+## Geographic plotting follow-up
+
+1. Adapt NextMove's stable city-level geographic spreading while preserving source-located offices, labels and precision.
+2. Apply shared stored positions so map, selected-company camera, saved roles, server viewport queries and future native clients agree. Keep strict area search separate from city-wide display evidence.
+3. Make the overview legible with compact pins and progressive labels; retain small local clusters and individual pins as users zoom.
+4. Verify distinct real plotted positions, known-office preservation, immutable placement across filters, SQL proximity exclusion, desktop/phone selection, accessibility and budgets. Publish and verify live. Initial unit/SQL/browser checks pass; final release verification pending.

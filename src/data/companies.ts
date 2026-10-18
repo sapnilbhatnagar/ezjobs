@@ -54,7 +54,7 @@ export const cities: {
     country: "United Kingdom",
     lat: 51.518,
     lng: -0.111,
-    zoom: 13.25,
+    zoom: 13.6,
     currency: "£",
   },
   {

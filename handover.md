@@ -6,7 +6,7 @@ The user approved the real product build. Continue the London-first web product,
 
 ## Current implementation
 
-- Dedicated Supabase project `jwazxgxywjnlldufrowx`, organisation `tnudjegffatifajfqvar`, Frankfurt, existing Free plan. CLI access resolved. Migrations001–015 applied remotely. Leave NextMove unchanged.
+- Dedicated Supabase project `jwazxgxywjnlldufrowx`, organisation `tnudjegffatifajfqvar`, Frankfurt, existing Free plan. CLI access resolved. Migrations001–016 applied remotely. Leave NextMove unchanged.
 - React/Vite on GitHub `sapnilbhatnagar/ezjobs`, main, Vercel project `ezjobs` in `grapevine9`. Public URL https://ezjobs-woad.vercel.app. Current runtime2bf8f0c, Ready and verified in deployment `dpl_9tg8EaD2VPcX6ritpNiynCdZhWx8`. Later documentation-only commits retain identical application code.
 - Real email/password/PKCE auth, confirmation/recovery, private account workspace, separate guest state/import, paginated full account export and password-confirmed own-account deletion. Deletion validates remote identity, rejects target IDs and respects enrolled-factor assurance. Shared roles remain. Google OAuth hidden until configured; native apps remain future work.
 - Atomic/idempotent Top pick creates one application. Unsave/lower priority never deletes work. Employer visits never mark Applied. Plans use expected versions,409 conflicts, retained drafts and explicit account-version resolution. Offline retries retain request keys.
@@ -50,3 +50,8 @@ Local synthetic DB benchmark:50k roles/100k accounts/1m applications, medians33.
 ## Remaining roadmap
 
 External alert ownership/vendor, backup/restore rehearsal, map-provider terms/capacity, retention policy, realistic sustained cloud load/soak/failure tests, rollout controls and measured resource/cost decisions remain broad-launch gates. Existing Free resources are beta infrastructure, not100000-user proof. Email rate limit2/hour and provider capacity need planning before opening registrations widely. Inbox delivery remains untested by explicit user instruction. No paid commitment is authorised. OAuth/MFA UX and native companions require their own implementation. New geographies use reviewed source/location data and enabled city/country configuration.
+
+
+## Active geographic plotting release
+
+User rejected the remaining centroid stack. New London display positions now persist through migration016 for city-only offices, preserving39 source-located registry entries and all metadata/roles.346 registry city points distributed across London; live locations remain354. See server/cityMapLayout.ts (server only, ID seeded, London-only), tests, migration016 and updated importer. Explicit map-area search passes located_only through API/RPC; SQL excludes city-only points from proximity evidence, while automatic viewport requests retain display points. Compact overview pins and progressive hover/focus labels reduce clutter.111 unit tests, expanded SQL, first9-check browser suite and budgets pass; source/type checks pass. Final local17-state screenshot/a11y checks and12-state regression suite pass, all four packaged handlers load. Overview100 rendered markers,353 distinct coordinates/354 live locations. All39 source-located entries exactly match previous committed data. Source publishing; live10-check suite including actual located-only API verification follows. No emails/accounts used.
