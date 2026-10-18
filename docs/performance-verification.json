@@ -1,0 +1,36 @@
+{
+  "date": "2026-10-18",
+  "implementation_commit": "baac0e531ce5c449e4c862cc0508926bfffd3c23",
+  "environment": {
+    "runtime": "v24.14.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "initialJsGzip": 167775,
+  "initialCssGzip": 27003,
+  "allAppJsGzip": 203628,
+  "fontBytes": 84884,
+  "budgets": {
+    "initialJsGzip": 184320,
+    "initialCssGzip": 30720,
+    "allAppJsGzip": 235520,
+    "fontBytes": 92160
+  },
+  "clustering": [
+    {
+      "distribution": "sparse",
+      "points": 50000,
+      "clusters": 50000,
+      "medianMs": 31.3,
+      "note": "Local Node synthetic timing; not a browser frame or service load test"
+    },
+    {
+      "distribution": "dense",
+      "points": 50000,
+      "clusters": 1,
+      "medianMs": 2.26,
+      "note": "Local Node synthetic timing; not a browser frame or service load test"
+    }
+  ],
+  "capacity_note": "Synthetic local algorithm benchmark and static asset budgets only. No backend capacity or million-user load validation has been performed."
+}

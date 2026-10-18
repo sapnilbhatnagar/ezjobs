@@ -107,3 +107,5 @@ No NextMove database client, production environment file, migration, ingestion j
 ## Validation and continuity
 
 Maintain `plan.md`, `progress.md` and `handover.md` at implementation, verification and release checkpoints. Validate unit contracts, production build, performance budgets, full journey accessibility checks, actual pointer/keyboard press behaviour, reduced preferences, neutral selected tiles and desktop/phone screenshots. Publish the verified prototype to the existing GitHub/Vercel project. Production service work is authorised and follows the staged gates; it does not require asking for the same product approval again.
+
+Release verification, 18 October: 55 unit tests, 53 live browser/accessibility states and 21 dedicated material/input checks pass. Desktop, phone and a 700px-height laptop layout have been inspected. Shared materials and motion are live; the production services and load validation described above remain pending.

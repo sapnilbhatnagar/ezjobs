@@ -4,15 +4,19 @@
 
 18 October 2026: user approved product development and requested another prototype review. Deliver the prototype revision first: glossy liquid controls, tactile press and bouncy release, richer expressive motion, neutral white/warm-white canvas and neutral tile outlines. Follow Apple and Material 3, including the seven new links supplied in chat. Product development is authorized; the old backend approval gate is superseded. Do not infer that a static prototype supports one million users.
 
-## Active plan
+## Current status and next work
 
-See the final section of plan.md. Research is complete and implementation is in verification. Shared neutral tokens, self-hosted Google Sans Flex, a delegated interruptible press spring controller, glossy controls, neutralised legacy surfaces and indexed screen-space clustering are implemented. Build and 55 unit tests pass. All 53 existing browser states and 19 materials checks pass locally, with desktop/phone screenshots inspected. Initial code `ab0bfc4` is live and verified (53 states + 20 material/input checks). A final short-laptop panel spacing refinement and its 700px-height regression are in progress; verify, publish and refresh release evidence. Keep this file and progress.md current at meaningful checkpoints and before ending work.
+The requested prototype revision is complete, live and verified at https://ezjobs-woad.vercel.app. Code revision `baac0e531ce5c449e4c862cc0508926bfffd3c23`, production deployment `dpl_34g4KzYx5ekYyi69kDHJxHSyzBPG`, Ready. All four routes match the production build. Documentation/evidence commits may trigger equivalent deployments without changing the application assets.
+
+55 unit tests, all 53 live browser/accessibility states and 21 additional material/input checks pass. Zero browser runtime errors and zero automated WCAG A/AA violations. Performance budgets pass. Native Chrome and desktop/phone screenshots were inspected, including a 700px-height laptop regression that keeps the first priority action fully visible without reducing type size. Verification: docs/journey-verification.json and docs/performance-verification.json. Review images: docs/screenshots.
+
+Continue authorised production development using docs/production-plan.md, starting with real authentication/private workspace schema and API contracts, then source-backed London ingestion and bounded geo/search endpoints. No production auth/database/ingestion is provisioned yet. Keep the current design and user workflow invariants; do not ask again for the product-development approval already given. User may steer the next phase after reviewing this prototype.
 
 ## Current implementation
 
-React 19 / TypeScript / Vite / Material UI. Routes: landing `/`, login `/login`, map `/map`, tracker `/tracker`. Shared browser-local workspace data; exact sourced employer links, role priorities and application records. Production: https://ezjobs-woad.vercel.app, GitHub sapnilbhatnagar/ezjobs main, Vercel grapevine9/ezjobs.
+React 19 / TypeScript / Vite / Material UI. Routes: landing `/`, login `/login`, map `/map`, tracker `/tracker`. Shared browser-local workspace data; exact sourced employer links, role priorities and application records. GitHub sapnilbhatnagar/ezjobs main, Vercel grapevine9/ezjobs.
 
-Last shipped code: `5b7738d`; final documentation commit `19090a3`. All 53 live browser states and 50 unit tests passed. Current verification: docs/journey-verification.json; screenshots: docs/screenshots.
+Shared neutral tokens and materials, self-hosted Google Sans Flex, one delegated interruptible spring controller, glossy controls, expressive panel/group motion and indexed screen-space clustering are implemented. There is no per-control persistent animation loop or new animation dependency. Body/canvas is warm white, selected card edges are neutral in all three palettes, and optional gesture-only sounds retain the visible mute control.
 
 ## Important files
 
