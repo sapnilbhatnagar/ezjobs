@@ -249,12 +249,15 @@ try {
   );
   await otherTab.close();
   checks.push("Colour preference updates other open workspace tabs");
+  await page.setViewport({ width: 1440, height: 1000 });
+  await page.goto(origin + "/map", { waitUntil: "networkidle2" });
   await page.focus(".map-canvas");
   await page.keyboard.press("ArrowRight");
   const areaResponse = page.waitForResponse((response) => {
     const options = mapOptions(response.request());
     return options && String(options.located_only) === "true" && response.ok();
   });
+  await page.waitForSelector(".search-area.visible");
   await clickText("Search this area");
   const locatedMap = await (await areaResponse).json();
   assert.ok(locatedMap.items.length > 0);

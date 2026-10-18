@@ -192,3 +192,5 @@ Coverage/colour follow-up complete and published as runtime2bf8f0c. All eight fo
 2. Apply shared stored positions so map, selected-company camera, saved roles, server viewport queries and future native clients agree. Keep strict area search separate from city-wide display evidence.
 3. Make the overview legible with compact pins and progressive labels; retain small local clusters and individual pins as users zoom.
 4. Verify distinct real plotted positions, known-office preservation, immutable placement across filters, SQL proximity exclusion, desktop/phone selection, accessibility and budgets. Publish and verify live. Initial unit/SQL/browser checks pass; final release verification pending.
+
+Geographic plotting follow-up is complete and live as runtime1a9cadd. Shared London layout, preserved source positions, progressive clustering and strict located-office area scope are verified.10 live focused checks,29 total UI accessibility states,111 unit tests, SQL through016,8 deployment checks and health pass. Remaining build phases are the operated-beta gates already recorded, with future city layouts requiring their own source review.

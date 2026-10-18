@@ -1,7 +1,7 @@
 {
-  "verified_at_utc": "2026-10-18T23:38:31.105815+00:00",
-  "runtime_commit": "2bf8f0c93421f667287cc9a6f48e2e483dcb83d2",
-  "runtime_validation_deployment": "dpl_9tg8EaD2VPcX6ritpNiynCdZhWx8",
+  "verified_at_utc": "2026-10-18T23:57:28.082755+00:00",
+  "runtime_commit": "1a9cadd58a6d5a5ba645231da5dd4aafca0f4326",
+  "runtime_validation_deployment": "dpl_AdbRMiJncX5n2tcBqA6TeNN6tRtT",
   "url": "https://ezjobs-woad.vercel.app",
   "catalogue": {
     "roles": 4223,
@@ -11,13 +11,14 @@
     "new_london_false_matches": 0
   },
   "tests": {
-    "unit": 106,
+    "unit": 111,
     "live_regression_accessibility_states": 12,
-    "live_discovery_checks": 8,
-    "live_colour_and_cluster_accessibility_states": 15,
+    "live_discovery_checks": 10,
+    "live_colour_and_cluster_accessibility_states": 17,
     "wcag_a_aa_violations": 0,
     "page_errors": 0,
-    "emitted_function_imports": "all four passed"
+    "emitted_function_imports": "all four passed",
+    "database_integration": "passed through migration016 including explicit area evidence exclusion"
   },
   "scheduler": {
     "source_cadence": "*/15 * * * *",
@@ -299,13 +300,16 @@
       "Full London employer directory and totals, independent40-company paging",
       "Company inspector loads the full employer catalogue independently of job results",
       "Real London pan and zoom do not refetch complete city data",
+      "London has over300 distinct plotted positions and at least70 overview markers",
       "Dense city-level group opens directly, searches beyond first40 and shows real role counts",
       "Independent job pagination advances40 to80",
       "Six palettes desktop/360 contrast, visible selection, reload and map/tracker continuity",
       "Colour preference updates other open workspace tabs",
+      "Real area searches exclude city-wide display positions from proximity results",
       "Oversized city probes once then uses viewport; explicit area remains authoritative across pan and search"
     ],
     "audits": [
+      "geographic-overview",
       "overlapping-locations",
       "colour-iris-1440",
       "colour-graphite-1440",
@@ -314,6 +318,7 @@
       "colour-sand-1440",
       "colour-orchid-1440",
       "tracker-colour-1440",
+      "geographic-phone-map",
       "colour-iris-360",
       "colour-graphite-360",
       "colour-forest-360",
@@ -326,12 +331,14 @@
     "employers": 353,
     "roles": 4223,
     "locations": 354,
-    "cityMapRequests": 1
+    "cityMapRequests": 1,
+    "overviewMarkerCount": 100,
+    "distinctPositions": 353
   },
   "bundle": {
-    "initialJsGzip": 164306,
-    "initialCssGzip": 27821,
-    "allAppJsGzip": 234486,
+    "initialJsGzip": 164309,
+    "initialCssGzip": 27990,
+    "allAppJsGzip": 234701,
     "fontBytes": 84884,
     "budgets": {
       "initialJsGzip": 184320,
@@ -344,14 +351,14 @@
         "distribution": "sparse",
         "points": 50000,
         "clusters": 50000,
-        "medianMs": 28.89,
+        "medianMs": 27.94,
         "note": "Local Node synthetic timing; not a browser frame or service load test"
       },
       {
         "distribution": "dense",
         "points": 50000,
         "clusters": 1,
-        "medianMs": 2.31,
+        "medianMs": 2.27,
         "note": "Local Node synthetic timing; not a browser frame or service load test"
       }
     ]
@@ -374,84 +381,84 @@
       {
         "path": "/",
         "status": 200,
-        "ms": 467,
+        "ms": 425,
         "gzipBytes": 543,
         "edgeCache": "MISS"
       },
       {
         "path": "/login",
         "status": 200,
-        "ms": 222,
+        "ms": 119,
         "gzipBytes": 543,
         "edgeCache": "MISS"
       },
       {
         "path": "/map",
         "status": 200,
-        "ms": 9,
+        "ms": 150,
         "gzipBytes": 543,
         "edgeCache": "HIT"
       },
       {
         "path": "/tracker",
         "status": 200,
-        "ms": 9,
+        "ms": 22,
         "gzipBytes": 543,
         "edgeCache": "HIT"
       },
       {
         "path": "/account/reset",
         "status": 200,
-        "ms": 12,
+        "ms": 13,
         "gzipBytes": 543,
         "edgeCache": "HIT"
       },
       {
         "path": "/api/catalogue?city=london&limit=40",
         "status": 200,
-        "ms": 906,
-        "gzipBytes": 10889,
+        "ms": 513,
+        "gzipBytes": 11480,
         "edgeCache": "MISS"
       },
       {
         "path": "/api/catalogue?city=london&limit=40",
         "status": 200,
-        "ms": 10,
-        "gzipBytes": 10889,
+        "ms": 14,
+        "gzipBytes": 11480,
         "edgeCache": "HIT"
       },
       {
         "path": "/api/catalogue?city=london&map=1",
         "status": 200,
-        "ms": 475,
-        "gzipBytes": 119531,
+        "ms": 280,
+        "gzipBytes": 126503,
         "edgeCache": "MISS"
       },
       {
         "path": "/api/catalogue?id=greenhouse-greenhouse-squarepointcapital-38745ead66cfe84f3dbdbfcb",
         "status": 200,
-        "ms": 88,
-        "gzipBytes": 1504,
+        "ms": 193,
+        "gzipBytes": 1525,
         "edgeCache": "MISS"
       },
       {
         "path": "/api/catalogue?cursor=invalid-json",
         "status": 400,
-        "ms": 46,
+        "ms": 31,
         "gzipBytes": 57,
         "edgeCache": "MISS"
       },
       {
         "path": "/api/ingest",
         "status": 401,
-        "ms": 75,
+        "ms": 81,
         "gzipBytes": 32,
         "edgeCache": "MISS"
       },
       {
         "path": "/api/ingest",
         "status": 200,
-        "ms": 348,
+        "ms": 302,
         "gzipBytes": 64,
         "edgeCache": "BYPASS"
       }
@@ -459,7 +466,7 @@
   },
   "operational_health": {
     "status": "ok",
-    "checked_at": "2026-10-18T23:37:25.934975+00:00",
+    "checked_at": "2026-10-18T23:56:10.061079+00:00",
     "sources": {
       "due": 0,
       "retry": 4,
@@ -490,5 +497,13 @@
       "private_write": 61
     },
     "warm_cache_state": "STALE during revalidation"
+  },
+  "geographic_layout": {
+    "registry_city_wide_display_points": 346,
+    "source_located_entries_preserved": 39,
+    "distinct_live_positions": 353,
+    "overview_markers_1440px": 100,
+    "city_precision_is_not_office_proximity": true,
+    "explicit_area_requires_located_only": true
   }
 }
