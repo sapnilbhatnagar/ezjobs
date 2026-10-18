@@ -500,7 +500,7 @@ export default function App() {
     setSaved((current) =>
       current.includes(job.id) ? current : [...current, job.id],
     );
-    sound.play("save");
+    sound.play("priority");
     setPriorityMenu(null);
     setUndoChange(null);
     setToastVersion((version) => version + 1);

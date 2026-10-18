@@ -23,3 +23,7 @@
 - Latest user colour correction: no red buttons and no red product text, including headings, links, labels, previews, portals and alternate palettes. Use Iris deep-violet primary actions, pearl/lilac glass secondary controls and neutral readable text. This supersedes all earlier coral action/text guidance. Company logos keep their identity colours. Preserve the glossy press/spring feedback.
 
 - The user’s 18 October Material 3 screen recording supersedes the intermediate graphite-only trial. Use its lilac/deep-violet functional theme with charcoal text and expressive rounded controls, while retaining white canvas/reading cards and neutral tile outlines. The earlier ban on generic pastel feature cards must not be misread as prohibiting this explicitly requested lilac control theme. Favicon and EzJobs mark match the Iris theme.
+
+- Latest scale target is 100,000 users by the end of next year, superseding earlier million-user estimates. User explicitly approved the real product build after the Iris review. London first; expand through configurable countries/cities. Keep a durable authenticated backend and measured capacity gates in scope.
+- The tracker has no marketing headline/intro block. Stage overview and working tracker start directly below navigation, with an accessible sr-only h1.
+- Add richer finite click/action sounds and clear visible hover states. Preserve existing sound preferences and a visible persistent mute; sound must never be needed to understand an action.

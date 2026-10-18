@@ -140,3 +140,17 @@ User rejected red buttons and all red text. Replace product coral actions/typogr
 The supplied 65-second Material recording supersedes the intermediate graphite-only colour choice. Apply Iris deep-violet actions, lilac selected controls and charcoal text, keeping white canvas/readable cards, neutral tile outlines and glossy springs. Update the EzJobs mark/favicon to Iris. Keep Graphite/Forest alternatives and migrate all older warm palette preferences to Iris. Verify all routes and menus for red text/buttons.
 
 Latest colour correction complete and published: Iris deep-violet actions, lilac functional selections, charcoal text and matching Iris brand/favicon follow the supplied recording. No red product text/buttons, including palette variants and returning-user preferences. Final code `c30821e`, Ready deployment `dpl_a6BMgA7SNRNCxDrY73n63CyGxLLi`. 58 unit tests, 53 live browser states and 23 material/input/icon checks pass. Release evidence and handover are current.
+
+
+## Approved production implementation, 18 October
+
+The user is happy with the Iris theme and explicitly requests the real product build, richer click/action sounds and visible hover feedback. The latest planning target is 100,000 users by the end of next year, superseding the earlier million-user estimate. London is the first geography; countries/cities must be configuration-driven.
+
+1. Remove the tracker marketing introduction and move stage/workspace capabilities to the top; preserve an accessible page heading and discovery navigation.
+2. Centralise gesture-triggered sound across routes: click, selection, company opening, saves/priorities and stage updates, with one audio engine and persistent visible mute. Keep existing user sound preferences. Strengthen fine-pointer hover feedback while preserving accessibility preferences.
+3. Build the production database/auth boundary, migrations, tenant RLS, idempotent priority/application mutations, conflict-aware notes/stages and browser-to-account import. Keep guests honest and retain their data.
+4. Add indexed geography/catalogue structures, bounded viewport/search responses, pagination, source provenance/freshness and configurable London-first rollout. Separate public catalogue caching from private work.
+5. Connect the frontend to real auth and durable workspace storage, implement recovery/loading/error states and retain exact employer apply semantics. Verify with real database integration, cross-user isolation and end-to-end flows.
+6. Provision an isolated EzJobs backend, deploy configured environments, add operational health/security/rate limits, test realistic load assumptions for 100,000 registered users, and keep progress/handover current.
+
+Infrastructure discovery: EzJobs has no Vercel backend environment variables. Existing management access reaches only NextMove. Asked the user asynchronously for an isolated EzJobs Supabase destination versus authorising an isolated schema on NextMove; continue independent implementation meanwhile. Never copy existing production user data or silently alter NextMove's auth behaviour.

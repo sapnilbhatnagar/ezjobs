@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
+import { SoundProvider } from "./lib/SoundProvider";
 import PressFeedback from "./components/PressFeedback";
 import { WorkspaceProvider } from "./lib/Workspace";
 import { AppLink, navigate, useRoute } from "./lib/navigation";
@@ -54,9 +55,11 @@ function Routes() {
 }
 export default function SiteApp() {
   return (
-    <WorkspaceProvider>
-      <PressFeedback />
-      <Routes />
-    </WorkspaceProvider>
+    <SoundProvider>
+      <WorkspaceProvider>
+        <PressFeedback />
+        <Routes />
+      </WorkspaceProvider>
+    </SoundProvider>
   );
 }

@@ -343,3 +343,106 @@ body .landing-reimagined .atlas-category-indicator {
   background: #ede6f7;
   border-color: #d6cfdf;
 }
+
+/* The tracker starts with the user's work, without a marketing introduction. */
+.tracker-find-roles.MuiButton-root {
+  font-size: 12px;
+  min-height: 40px;
+  padding: 8px 14px;
+}
+@media (max-width: 600px) {
+  .tracker-find-roles.MuiButton-root {
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+}
+
+/* Shared finite audio feedback always has one visible mute control per route. */
+.shared-sound-toggle.MuiIconButton-root {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  color: #4e4658;
+}
+.login-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  color: #626260;
+}
+body .landing-reimagined .landing-nav > div {
+  gap: 16px;
+}
+@media (max-width: 760px) {
+  body .landing-reimagined .landing-nav {
+    gap: 8px;
+    padding: 10px;
+  }
+  body .landing-reimagined .landing-nav > div {
+    gap: 6px;
+  }
+  body .landing-reimagined .landing-nav .MuiButton-root {
+    padding: 10px 12px;
+    min-height: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .tracker-find-roles.MuiButton-root {
+    display: none;
+  }
+  .tracker-page .product-header-end {
+    gap: 10px;
+  }
+  .login-header-actions {
+    gap: 10px;
+    font-size: 11px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  body
+    :is(
+      .filter-chip,
+      .MuiButton-outlined,
+      .sound-toggle,
+      .palette-toggle,
+      .priority-control,
+      .company-role-priority
+    ):hover:not([data-pressing]) {
+    background-color: #f2edf8;
+    border-color: #b7afc0;
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 5px 15px #34283f18,
+      0 0 0 3px #bca6d51a;
+  }
+  body .MuiButton-contained:hover:not([data-pressing]) {
+    box-shadow:
+      inset 0 1px 0 #ffffff99,
+      inset 0 -1px 0 #00000012,
+      0 7px 18px #34283f26;
+  }
+  body
+    .workspace-playful
+    :is(.company-card, .job-result, .company-panel-job):hover:not(
+      [data-pressing]
+    ) {
+    border-color: #ada6b4;
+    box-shadow:
+      0 9px 24px #34283f12,
+      inset 0 1px 0 #fff;
+  }
+  body
+    :is(
+      .company-panel-job .job-title,
+      .workspace-nav a,
+      .profile-link,
+      .guest-login-link
+    ):hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  body .company-pin:hover {
+    filter: drop-shadow(0 6px 9px #30263e24);
+  }
+}

@@ -18,6 +18,7 @@ import {
   type ApplicationRecord,
   type ApplicationStage,
 } from "./tracker";
+import { useInteractionSound } from "./useInteractionSound";
 interface Workspace {
   saved: string[];
   setSaved: Dispatch<SetStateAction<string[]>>;
@@ -35,6 +36,7 @@ interface Workspace {
 }
 const Context = createContext<Workspace | null>(null);
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const sound = useInteractionSound();
   const [saved, setSaved] = useState(readSaved),
     [priorities, setPriorities] = useState(readPriorities);
   const [applications, setApplications] = useState(readApplications);
@@ -58,6 +60,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }
   }, [saved, priorities, applications]);
   const prioritise = (job: Job, priority: Priority = "top") => {
+    sound.play("priority");
     setSaved((current) =>
       current.includes(job.id) ? current : [...current, job.id],
     );
@@ -117,12 +120,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         setPriorities,
         applications,
         prioritise,
-        move: (id, stage) =>
+        move: (id, stage) => {
+          if (applications.some((r) => r.jobId === id && r.stage !== stage))
+            sound.play("stage");
           setApplications((current) =>
             current.map((r) =>
               r.jobId === id ? moveApplication(r, stage) : r,
             ),
-          ),
+          );
+        },
         update: (id, patch) =>
           setApplications((current) =>
             current.map((r) =>

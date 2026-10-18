@@ -7,6 +7,7 @@ import {
   IconButton,
 } from "@mui/material";
 import { LockKeyhole, Mail, X } from "lucide-react";
+import SoundToggle from "../components/SoundToggle";
 import Brand from "../components/Brand";
 import OpportunityScene from "../components/OpportunityScene";
 import { AppLink } from "../lib/navigation";
@@ -17,7 +18,10 @@ export default function Login() {
     <div className="login-page">
       <header>
         <Brand />
-        <AppLink href="/">Back to EzJobs</AppLink>
+        <div className="login-header-actions">
+          <SoundToggle />
+          <AppLink href="/">Back to EzJobs</AppLink>
+        </div>
       </header>
       <main className="login-layout">
         <section className="login-form-side">

@@ -1,6 +1,6 @@
 # Approved production plan
 
-18 October 2026. Product development is approved. The current prototype revision remains the immediate review deliverable. One million registered users by the end of next year is the target; no capacity test or production backend has been completed.
+18 October 2026. Product development is approved. The current prototype revision remains the immediate review deliverable. 100,000 registered users by the end of next year is the target; no capacity test or production backend has been completed.
 
 ## Delivery phases and acceptance gates
 
@@ -24,7 +24,7 @@ The web and native apps share versioned catalogue/workspace contracts. London is
 
 ## Capacity assumptions and proof
 
-Planning assumptions in journey-and-scale.md are 1M registered, 100k daily active, 5k peak concurrent and 500 public reads/second with a 3x burst. Validate these against actual traffic and query mix. Registration count alone does not define load.
+Planning assumptions in journey-and-scale.md are 100k registered, 10k daily active, 500 peak concurrent and 50 public reads/second with a 3x burst. Validate these against actual traffic and query mix. Registration count alone does not define load.
 
 Proposed gates: compressed bounded viewport response under 150KB, service p95 public reads 300ms/private writes 500ms, useful discovery within 3s on a representative midrange phone. Provision targets only after recording dataset size, region, map-provider behaviour, cache warm/cold conditions, concurrency and failure/recovery scenarios. Exercise login, geo search, saving, priority promotion, tracker notes and stage transitions under sustained load. Measure p95/p99, errors, saturation, queues and cost. No current benchmark substitutes for these service tests.
 
@@ -38,3 +38,9 @@ Proposed gates: compressed bounded viewport response under 150KB, service p95 pu
 ## Remaining decisions
 
 Production cloud/database/auth provider, source permissions, ingest deployment, map tile provider, account retention/deletion, observability vendor and native framework are not provisioned. Build the concrete schema/API contract first, then select deployment services against measured requirements and running costs. Do not add fake live APIs or imply browser-local data is durable cloud storage.
+
+## Implemented database foundation
+
+The initial `ezjobs` schema now includes country/city rollout configuration, canonical companies/offices/jobs, a native PostgreSQL point GiST viewport index, full-text/recency/salary indexes, per-user role preferences, application records, append-only events, idempotency receipts and ingestion run records. Private reads use row-level security. Private writes use authenticated transactional functions with explicit ownership, allowed-field validation, idempotency and version-conflict checks. Removing a save cannot delete application work. Public search is bounded (maximum 100 results), cursor-based, and excludes disabled geographies, closed roles and illustrative roles.
+
+`npm run test:db` applies the migration to a disposable database on the isolated local PostgreSQL cluster and exercises anonymous denial, cross-user isolation, direct-write denial, idempotent retries, conflicts, priority/application independence and bounded geographic/search queries. The local auth fixture simulates claims for SQL tests only; production uses Supabase Auth. This foundation is tested locally, not yet provisioned on a cloud backend. The pending destination choice must be resolved before any NextMove database change.

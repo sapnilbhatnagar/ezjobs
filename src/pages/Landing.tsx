@@ -4,6 +4,7 @@ import { MapPin, Search, Plus, Smartphone, Laptop } from "lucide-react";
 import { AppLink, navigate } from "../lib/navigation";
 import { companies } from "../data/companies";
 import { actions } from "../lib/designTokens";
+import SoundToggle from "../components/SoundToggle";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
 import LandingAtlas from "../components/LandingAtlas";
@@ -75,6 +76,7 @@ export default function Landing() {
             <a href="#london-first">London first</a>
           </nav>
           <div>
+            <SoundToggle />
             <AppLink href="/login">Log in</AppLink>
             <Button component={AppLink} href="/map" variant="contained">
               Explore EzJobs

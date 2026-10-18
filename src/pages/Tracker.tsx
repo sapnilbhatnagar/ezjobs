@@ -11,6 +11,7 @@ import {
   type ApplicationStage,
 } from "../lib/tracker";
 import { priorityFor, priorityLabel, priorityRank } from "../lib/shortlist";
+import SoundToggle from "../components/SoundToggle";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
 import WorkspaceNav from "../components/WorkspaceNav";
@@ -123,6 +124,15 @@ export default function Tracker() {
           <Brand />
           <WorkspaceNav current="tracker" />
           <div className="product-header-end">
+            <SoundToggle />
+            <Button
+              component={AppLink}
+              href="/map"
+              variant="outlined"
+              className="tracker-find-roles"
+            >
+              Find roles
+            </Button>
             <span className="prototype-label">Prototype · Browser-local</span>
             <AppLink href="/login" className="profile-link">
               Account
@@ -130,20 +140,7 @@ export default function Tracker() {
           </div>
         </header>
         <main className="tracker-main">
-          <div className="tracker-intro">
-            <div>
-              <span className="section-kicker">YOUR SEARCH, IN MOTION</span>
-              <h1>
-                Good possibilities.
-                <br />
-                <span>Clear next steps.</span>
-              </h1>
-              <p>The roles you chose on the map, ready to move forward.</p>
-            </div>
-            <Button component={AppLink} href="/map" variant="outlined">
-              Find more roles
-            </Button>
-          </div>
+          <h1 className="sr-only">Application tracker</h1>
           {storageNotice && <p role="alert">{storageNotice}</p>}
           <div
             className="tracker-stage-overview"
