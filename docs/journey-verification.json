@@ -1,9 +1,9 @@
 {
   "date": "2026-10-18",
   "url": "https://ezjobs-woad.vercel.app",
-  "implementation_commit": "baac0e531ce5c449e4c862cc0508926bfffd3c23",
-  "deployment": "dpl_34g4KzYx5ekYyi69kDHJxHSyzBPG",
-  "unit_tests": 55,
+  "implementation_commit": "c30821e681be5f99e9ec5f6b79f65cc6054a6b73",
+  "deployment": "dpl_a6BMgA7SNRNCxDrY73n63CyGxLLi",
+  "unit_tests": 58,
   "audited_browser_states": 53,
   "browser_runtime_errors": [],
   "no_blue_product_controls": "Passed across all 53 audited states, including MUI portals; company identity marks retain their own colours.",
@@ -15,7 +15,7 @@
     "Prioritising creates one application; removing priority preserves it",
     "Filtered priority changes return focus to the active filter",
     "Gesture-only sounds and persistent mute; no startup sound",
-    "Coral, Papaya and Mulberry persist and follow navigation to tracker",
+    "Iris, Graphite and Forest persist and follow navigation to tracker",
     "Responsive panels at 360,390,768,1024,1280 and 1440px",
     "Hidden compact results are inert",
     "Reduced motion and reduced transparency respected",
@@ -223,7 +223,7 @@
     ],
     "workspace-verification.json": [
       {
-        "name": "company-roles-coral",
+        "name": "company-roles-iris",
         "violations": [],
         "overflow": false
       },
@@ -238,12 +238,12 @@
         "overflow": false
       },
       {
-        "name": "company-roles-papaya",
+        "name": "company-roles-graphite",
         "violations": [],
         "overflow": false
       },
       {
-        "name": "company-roles-mulberry",
+        "name": "company-roles-forest",
         "violations": [],
         "overflow": false
       },
@@ -253,7 +253,7 @@
         "overflow": false
       },
       {
-        "name": "tracker-mulberry",
+        "name": "tracker-forest",
         "violations": [],
         "overflow": false
       },
@@ -314,9 +314,11 @@
       }
     ]
   },
-  "materials_checks": 21,
+  "materials_checks": 23,
   "materials": {
     "checks": [
+      "Returning users receive reference Iris actions and matching favicon",
+      "Raster favicon has the Iris gradient instead of black",
       "Gloss, compression, pressed state and stable toolbar allocation",
       "Release bounces and settles",
       "Keyboard press and release",
@@ -326,13 +328,13 @@
       "Pointer cancellation leaves no pressed state",
       "Reduced motion retains visual press without spatial animation and clears on blur",
       "First priority action fits a shorter laptop window without smaller text",
-      "Neutral selected tiles in coral",
-      "Neutral selected tiles in papaya",
-      "Neutral selected tiles in mulberry",
-      "Neutral canvas /",
+      "Neutral selected tiles and no red buttons/text in iris",
+      "Neutral selected tiles and no red buttons/text in graphite",
+      "Neutral selected tiles and no red buttons/text in forest",
+      "Neutral canvas and no red buttons/text /",
       "Landing location link keeps its light treatment",
-      "Neutral canvas /login",
-      "Neutral canvas /tracker",
+      "Neutral canvas and no red buttons/text /login",
+      "Neutral canvas and no red buttons/text /tracker",
       "Display font loads from own origin",
       "All routes fit a 390px phone",
       "360px header retains 44px targets",
@@ -344,6 +346,9 @@
       "https://ezjobs-woad.vercel.app/fonts/google-sans-flex-latin.woff2"
     ]
   },
-  "manual_visual_review": "Native Chrome production landing and company panel inspected. Short laptop viewport retains a complete first Top pick action; desktop/phone screenshots reviewed.",
-  "performance_report": "docs/performance-verification.json"
+  "manual_visual_review": "Native Chrome Iris landing inspected; desktop/phone landing, login and company role screenshots reviewed. Raster icon corrected and pixel-checked for Iris colour.",
+  "performance_report": "docs/performance-verification.json",
+  "application_suite_commit": "3094f118a714905f0075d91927b546bec42463f2",
+  "static_icon_followup": "Final icon export fix changed icon assets and icon link versions only. Application JS/CSS bundles match the 53-state tested Iris release; 23 materials checks and route/asset byte comparisons passed against the final deployment.",
+  "no_red_product_buttons_or_text": "Passed in all 53 audited states and all three palette variants, including menus, controls, button gradients and visible product text. Company identity marks retain their own colours."
 }

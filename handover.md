@@ -4,19 +4,17 @@
 
 18 October 2026: user approved product development and requested another prototype review. Deliver the prototype revision first: glossy liquid controls, tactile press and bouncy release, richer expressive motion, neutral white/warm-white canvas and neutral tile outlines. Follow Apple and Material 3, including the seven new links supplied in chat. Product development is authorized; the old backend approval gate is superseded. Do not infer that a static prototype supports one million users.
 
-## Latest steering and active revision
+## Latest direction and release status
 
-User rejected red buttons and red text, then provided a Material 3 screen recording. It supersedes the intermediate graphite-only trial. Iris (`#62458b`) deep-violet actions, lilac functional selections, charcoal text and white canvas/cards are now implemented locally. Graphite and Forest are optional. Old Coral/Papaya/Mulberry preferences migrate to Iris. EzJobs mark/favicon use the iris gradient; company logos retain their identity colours. Glossy material and spring feedback remain.
+The user’s Material 3 recording sets the current theme: Iris (`#62458b`) deep-violet primary actions, lilac functional selections, charcoal text and white canvas/cards. No red product buttons or text. Graphite and Forest are optional. Old warm palette preferences migrate to Iris. The EzJobs mark and favicon match the Iris gradient; company logos retain their own colours. Glossy material, expressive shapes and interruptible spring feedback remain.
 
-The current colour correction is in verification, not published yet. Run the four browser suites, build/performance checks, publish and refresh release evidence below. Never restore red product text/buttons. See docs/material-video-review.md.
+Complete and live at https://ezjobs-woad.vercel.app. Final code `c30821e681be5f99e9ec5f6b79f65cc6054a6b73`, Ready deployment `dpl_a6BMgA7SNRNCxDrY73n63CyGxLLi`. All four routes and raster icon assets match the build. Code `3094f11` passed all 53 live browser/accessibility states; the final follow-up changed icon assets/link versions only, with identical application JS/CSS. All 23 material/input/icon checks pass live on the final version. 58 unit tests, build/type checks and performance budgets pass. Zero runtime errors and zero automated WCAG A/AA violations. Evidence: docs/journey-verification.json, docs/performance-verification.json and docs/screenshots. Reference interpretation: docs/material-video-review.md.
 
-## Current status and next work
+A raster export issue was caught and corrected: render the authoritative SVG through a browser, then resize/export PNG/ICO. ImageMagick’s internal SVG renderer lost the gradient. The materials suite pixel-checks the 32px favicon to prevent recurrence. Current icon links use the iris-3 version.
 
-The requested prototype revision is complete, live and verified at https://ezjobs-woad.vercel.app. Code revision `baac0e531ce5c449e4c862cc0508926bfffd3c23`, production deployment `dpl_34g4KzYx5ekYyi69kDHJxHSyzBPG`, Ready. All four routes match the production build. Documentation/evidence commits may trigger equivalent deployments without changing the application assets.
+## Next work
 
-55 unit tests, all 53 live browser/accessibility states and 21 additional material/input checks pass. Zero browser runtime errors and zero automated WCAG A/AA violations. Performance budgets pass. Native Chrome and desktop/phone screenshots were inspected, including a 700px-height laptop regression that keeps the first priority action fully visible without reducing type size. Verification: docs/journey-verification.json and docs/performance-verification.json. Review images: docs/screenshots.
-
-Continue authorised production development using docs/production-plan.md, starting with real authentication/private workspace schema and API contracts, then source-backed London ingestion and bounded geo/search endpoints. No production auth/database/ingestion is provisioned yet. Keep the current design and user workflow invariants; do not ask again for the product-development approval already given. User may steer the next phase after reviewing this prototype.
+The requested prototype revision is complete. Continue authorised production development using docs/production-plan.md, starting with authentication/private workspace schema and API contracts, then source-backed London ingestion and bounded geo/search endpoints. No production auth/database/ingestion is provisioned yet. Keep current design and workflow invariants. Do not ask again for product-development approval already given. The user may steer the next phase after reviewing this prototype.
 
 ## Current implementation
 

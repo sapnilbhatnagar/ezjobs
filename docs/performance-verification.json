@@ -1,14 +1,14 @@
 {
   "date": "2026-10-18",
-  "implementation_commit": "baac0e531ce5c449e4c862cc0508926bfffd3c23",
+  "implementation_commit": "c30821e681be5f99e9ec5f6b79f65cc6054a6b73",
   "environment": {
     "runtime": "v24.14.0",
     "platform": "darwin",
     "arch": "arm64"
   },
-  "initialJsGzip": 167775,
-  "initialCssGzip": 27003,
-  "allAppJsGzip": 203628,
+  "initialJsGzip": 167801,
+  "initialCssGzip": 26782,
+  "allAppJsGzip": 203733,
   "fontBytes": 84884,
   "budgets": {
     "initialJsGzip": 184320,
@@ -21,14 +21,14 @@
       "distribution": "sparse",
       "points": 50000,
       "clusters": 50000,
-      "medianMs": 31.3,
+      "medianMs": 29.26,
       "note": "Local Node synthetic timing; not a browser frame or service load test"
     },
     {
       "distribution": "dense",
       "points": 50000,
       "clusters": 1,
-      "medianMs": 2.26,
+      "medianMs": 2.57,
       "note": "Local Node synthetic timing; not a browser frame or service load test"
     }
   ],

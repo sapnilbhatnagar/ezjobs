@@ -109,7 +109,7 @@ No NextMove database client, production environment file, migration, ingestion j
 
 Maintain `plan.md`, `progress.md` and `handover.md` at implementation, verification and release checkpoints. Validate unit contracts, production build, performance budgets, full journey accessibility checks, actual pointer/keyboard press behaviour, reduced preferences, neutral selected tiles and desktop/phone screenshots. Publish the verified prototype to the existing GitHub/Vercel project. Production service work is authorised and follows the staged gates; it does not require asking for the same product approval again.
 
-Release verification, 18 October: 55 unit tests, 53 live browser/accessibility states and 21 dedicated material/input checks pass. Desktop, phone and a 700px-height laptop layout have been inspected. Shared materials and motion are live; the production services and load validation described above remain pending.
+Release verification, 18 October: 58 unit tests, 53 live browser/accessibility states and 23 dedicated material/input/icon checks pass. Desktop, phone and a 700px-height laptop layout have been inspected. Shared materials and motion are live; the production services and load validation described above remain pending.
 
 ## Latest colour correction
 
@@ -118,3 +118,5 @@ The user rejected red buttons and all red text after the expressive materials re
 ## Material recording, final reference
 
 The user’s 65-second screen recording of the Material 3 website establishes the new colour direction: lilac functional surfaces, deep violet emphasis, charcoal typography, large rounded geometry and expressive selection states. [Reference review](docs/material-video-review.md) records observations and the adaptation. It supersedes the intermediate graphite-only trial and the original coral action palette. Keep the canvas and reading cards white as previously requested. The EzJobs map/house brand mark and favicon use the matching iris gradient. Company identities remain unchanged. No red product text or buttons in any palette.
+
+The Iris correction is published and verified. All product colour assertions cover red text/buttons and generic blue controls; deliberate reference violet is distinguished from blue. Legacy palettes migrate to Iris. Raster icon exports are browser-rendered from the SVG and pixel-checked to preserve its gradient.
