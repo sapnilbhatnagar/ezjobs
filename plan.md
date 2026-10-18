@@ -183,3 +183,5 @@ Backend destination resolved: the user created dedicated Supabase project `jwazx
 3. Make overlapping hiring locations searchable and paginated without fabricating verified office positions. Reuse complete city map summaries across pan/zoom, falling back to viewport queries above500 locations.
 4. Add a shared six-colour workspace preview panel to map and tracker. Persist the browser preference, retain white reading surfaces, neutral edges, expressive feedback and accessibility.
 5. Verify real catalogue, paging, map network scope, desktop/phone theme selection, reload/navigation continuity, contrast, budgets and deployment. Update durable handover and source review.
+
+Coverage/colour follow-up complete and published as runtime2bf8f0c. All eight focused checks,15 new accessibility states,12 regression states,8 deployment checks and health pass live. Next build work follows operated-beta gates in docs/production-plan.md and docs/operations.md; no need to reopen completed auth/source/SMTP setup.

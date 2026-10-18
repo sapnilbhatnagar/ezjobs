@@ -1,7 +1,7 @@
 {
-  "verified_at_utc": "2026-10-18T22:45:00Z",
-  "runtime_commit": "ab3021f0b2acb9c42cc65c71e87f20bd2ba5e3ad",
-  "runtime_validation_deployment": "dpl_2HsMcwpT7h7XmG8Yb8nco1rfDXhh",
+  "verified_at_utc": "2026-10-18T23:38:31.105815+00:00",
+  "runtime_commit": "2bf8f0c93421f667287cc9a6f48e2e483dcb83d2",
+  "runtime_validation_deployment": "dpl_9tg8EaD2VPcX6ritpNiynCdZhWx8",
   "url": "https://ezjobs-woad.vercel.app",
   "catalogue": {
     "roles": 4223,
@@ -11,15 +11,13 @@
     "new_london_false_matches": 0
   },
   "tests": {
-    "unit": 96,
-    "database_integration": "passed",
-    "cloud_api": 8,
-    "live_account_journey": 8,
-    "live_resilience": 5,
-    "live_accessibility_states": 12,
+    "unit": 106,
+    "live_regression_accessibility_states": 12,
+    "live_discovery_checks": 8,
+    "live_colour_and_cluster_accessibility_states": 15,
     "wcag_a_aa_violations": 0,
     "page_errors": 0,
-    "emitted_function_imports": "passed"
+    "emitted_function_imports": "all four passed"
   },
   "scheduler": {
     "source_cadence": "*/15 * * * *",
@@ -285,5 +283,212 @@
         "edgeCache": "BYPASS"
       }
     ]
+  },
+  "previous_backend_account_verification": {
+    "runtime_commit": "90368f6",
+    "database_integration": "passed including migrations001-015",
+    "cloud_api": 8,
+    "live_account_journey": 8,
+    "live_resilience": 5,
+    "live_account_control_api": 5,
+    "live_account_control_browser": 4,
+    "disposable_accounts_remaining": 0
+  },
+  "discovery_verification": {
+    "checks": [
+      "Full London employer directory and totals, independent40-company paging",
+      "Company inspector loads the full employer catalogue independently of job results",
+      "Real London pan and zoom do not refetch complete city data",
+      "Dense city-level group opens directly, searches beyond first40 and shows real role counts",
+      "Independent job pagination advances40 to80",
+      "Six palettes desktop/360 contrast, visible selection, reload and map/tracker continuity",
+      "Colour preference updates other open workspace tabs",
+      "Oversized city probes once then uses viewport; explicit area remains authoritative across pan and search"
+    ],
+    "audits": [
+      "overlapping-locations",
+      "colour-iris-1440",
+      "colour-graphite-1440",
+      "colour-forest-1440",
+      "colour-olive-1440",
+      "colour-sand-1440",
+      "colour-orchid-1440",
+      "tracker-colour-1440",
+      "colour-iris-360",
+      "colour-graphite-360",
+      "colour-forest-360",
+      "colour-olive-360",
+      "colour-sand-360",
+      "colour-orchid-360",
+      "tracker-colour-360"
+    ],
+    "errors": [],
+    "employers": 353,
+    "roles": 4223,
+    "locations": 354,
+    "cityMapRequests": 1
+  },
+  "bundle": {
+    "initialJsGzip": 164306,
+    "initialCssGzip": 27821,
+    "allAppJsGzip": 234486,
+    "fontBytes": 84884,
+    "budgets": {
+      "initialJsGzip": 184320,
+      "initialCssGzip": 30720,
+      "allAppJsGzip": 235520,
+      "fontBytes": 92160
+    },
+    "clustering": [
+      {
+        "distribution": "sparse",
+        "points": 50000,
+        "clusters": 50000,
+        "medianMs": 28.89,
+        "note": "Local Node synthetic timing; not a browser frame or service load test"
+      },
+      {
+        "distribution": "dense",
+        "points": 50000,
+        "clusters": 1,
+        "medianMs": 2.31,
+        "note": "Local Node synthetic timing; not a browser frame or service load test"
+      }
+    ]
+  },
+  "deployment_checks": {
+    "origin": "https://ezjobs-woad.vercel.app",
+    "checks": [
+      "All five public routes serve the verified frontend build",
+      "Live bounded catalogue is public-cacheable without account cookies",
+      "Shared catalogue cache serves a repeated query",
+      "City map payload is bounded below 150 KiB gzip",
+      "On-demand job detail retains the exact employer posting",
+      "Invalid public search is rejected without caching",
+      "Anonymous collection is denied",
+      "Authorised collection is bounded and returns a healthy result"
+    ],
+    "roles": 4223,
+    "mapLocations": 354,
+    "timings": [
+      {
+        "path": "/",
+        "status": 200,
+        "ms": 467,
+        "gzipBytes": 543,
+        "edgeCache": "MISS"
+      },
+      {
+        "path": "/login",
+        "status": 200,
+        "ms": 222,
+        "gzipBytes": 543,
+        "edgeCache": "MISS"
+      },
+      {
+        "path": "/map",
+        "status": 200,
+        "ms": 9,
+        "gzipBytes": 543,
+        "edgeCache": "HIT"
+      },
+      {
+        "path": "/tracker",
+        "status": 200,
+        "ms": 9,
+        "gzipBytes": 543,
+        "edgeCache": "HIT"
+      },
+      {
+        "path": "/account/reset",
+        "status": 200,
+        "ms": 12,
+        "gzipBytes": 543,
+        "edgeCache": "HIT"
+      },
+      {
+        "path": "/api/catalogue?city=london&limit=40",
+        "status": 200,
+        "ms": 906,
+        "gzipBytes": 10889,
+        "edgeCache": "MISS"
+      },
+      {
+        "path": "/api/catalogue?city=london&limit=40",
+        "status": 200,
+        "ms": 10,
+        "gzipBytes": 10889,
+        "edgeCache": "HIT"
+      },
+      {
+        "path": "/api/catalogue?city=london&map=1",
+        "status": 200,
+        "ms": 475,
+        "gzipBytes": 119531,
+        "edgeCache": "MISS"
+      },
+      {
+        "path": "/api/catalogue?id=greenhouse-greenhouse-squarepointcapital-38745ead66cfe84f3dbdbfcb",
+        "status": 200,
+        "ms": 88,
+        "gzipBytes": 1504,
+        "edgeCache": "MISS"
+      },
+      {
+        "path": "/api/catalogue?cursor=invalid-json",
+        "status": 400,
+        "ms": 46,
+        "gzipBytes": 57,
+        "edgeCache": "MISS"
+      },
+      {
+        "path": "/api/ingest",
+        "status": 401,
+        "ms": 75,
+        "gzipBytes": 32,
+        "edgeCache": "MISS"
+      },
+      {
+        "path": "/api/ingest",
+        "status": 200,
+        "ms": 348,
+        "gzipBytes": 64,
+        "edgeCache": "BYPASS"
+      }
+    ]
+  },
+  "operational_health": {
+    "status": "ok",
+    "checked_at": "2026-10-18T23:37:25.934975+00:00",
+    "sources": {
+      "due": 0,
+      "retry": 4,
+      "overdue_24h": 0,
+      "last_success": "2026-10-18T22:44:15.428+00:00"
+    },
+    "catalogue": {
+      "employers": 353,
+      "fresh_roles": 4223
+    }
+  },
+  "cloud_smoke": {
+    "sustained_capacity_proven": false,
+    "initial_cold_batch_failures": 1,
+    "initial_status": 503,
+    "cause": "unconfirmed",
+    "repeat_failures": 0,
+    "repeat_counts": {
+      "warm_cached_reads": 20,
+      "cold_reads": 12,
+      "private_reads": 12,
+      "sequential_private_writes": 5
+    },
+    "repeat_median_ms": {
+      "warm": 13,
+      "cold": 244,
+      "private_read": 105,
+      "private_write": 61
+    },
+    "warm_cache_state": "STALE during revalidation"
   }
 }
