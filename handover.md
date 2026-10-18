@@ -1,66 +1,51 @@
 # EzJobs handover
 
-## Current request and authorization
+## Current objective and authorization
 
-18 October 2026: user approved product development and requested another prototype review. Deliver the prototype revision first: glossy liquid controls, tactile press and bouncy release, richer expressive motion, neutral white/warm-white canvas and neutral tile outlines. Follow Apple and Material 3, including the seven new links supplied in chat. Product development is authorized; the old backend approval gate is superseded. Do not infer that a static prototype supports one million users.
-
-## Active production build
-
-The user approved the Iris design and now explicitly asks to build the real product, add richer sounds/clicks and stronger visible hover feedback. Latest target: **100,000 users**, replacing earlier million-user assumptions. London first, progressive country/city rollout. The follow-up screenshot asks to remove the tracker marketing intro and pull stage/workspace capabilities up; this edit is published and verified live in `0ceddde`, Ready deployment `dpl_46VzG8vNtbqoEVkyXFB6tdK7smnm`. Preserve an sr-only h1 and move Find roles to the header.
-
-Shared sound engine/provider, visible hover states and the compact tracker are published. 63 unit tests, build/budgets and all 53 existing browser states plus 23 materials checks pass. New feedback suite caught duplicate bubbling priority sounds; fixed with per-gesture deduplication held until the next task. The new feedback suite passes 11 checks for shared mute, exact effect counts, one audio context across routes, silent visible hover, the compact tracker and all four 360px headers. All 11 feedback checks also pass on the public deployment, with no runtime errors. All four public routes match the build. The live tracker screenshot is retained in `docs/screenshots/tracker-compact.png`. Next: continue auth/client/API/ingestion integration against the dedicated EzJobs project verified below. The initial SQL foundation is implemented in supabase/migrations/202610180001_ezjobs_core.sql. `npm run test:db` passes real PostgreSQL tests for all 11 tables’ RLS, private read/write isolation, idempotency, version conflicts, preservation of application work and bounded geo/full-text queries. Test runner creates/drops only a uniquely named disposable database on this project’s private local cluster. Local auth fixture is test-only. The user has now created the dedicated cloud project; schema deployment and app configuration remain pending. See the new final section of plan.md.
-
-Infrastructure: user created a dedicated EzJobs Supabase project, verified in their signed-in Safari session: project `jwazxgxywjnlldufrowx`, organisation `tnudjegffatifajfqvar`, URL `https://jwazxgxywjnlldufrowx.supabase.co`, Free plan, Central EU (Frankfurt), eu-central-1. Dashboard reports Healthy; Database, PostgREST and Auth are healthy. It shows no migrations and no connected GitHub repository. This resolves the pending backend destination question; use this dedicated project and leave NextMove untouched. Existing management credential still returns 403 for EzJobs and lists only NextMove. Chrome is signed out of Supabase; Safari has the authorised user session and can reach the new project. No backend Vercel environment is configured yet. User has not supplied a paid-service spending cap; remain on existing Free resources until a concrete paid commitment is authorised. Do not paste or log credentials; inspect env key names only. Docker CLI exists but there is no daemon/app. Started an isolated PostgreSQL 17.11 test cluster: data `test-results/postgres`, socket `/tmp/ezjobs-pg-501`, port 56117, user postgres, Unix-only (no TCP), local trust in a 0700 socket directory. This does not use or modify NextMove. Production code/tests can proceed independently.
-
-## Latest direction and release status
-
-Latest UI milestone: `0cedddec364cd49bfabec5d3316fd4f80f0301a7`, Ready deployment `dpl_46VzG8vNtbqoEVkyXFB6tdK7smnm`. The tracker introduction is removed, stage summary and workbench start directly under navigation, and Find roles is in the header. Rich shared finite sounds, persistent mute and visible silent hover are live. Database foundation is tested locally only; cloud auth/persistence and live catalogue integration remain in progress.
-
-The user’s Material 3 recording sets the current theme: Iris (`#62458b`) deep-violet primary actions, lilac functional selections, charcoal text and white canvas/cards. No red product buttons or text. Graphite and Forest are optional. Old warm palette preferences migrate to Iris. The EzJobs mark and favicon match the Iris gradient; company logos retain their own colours. Glossy material, expressive shapes and interruptible spring feedback remain.
-
-Complete and live at https://ezjobs-woad.vercel.app. Final code `c30821e681be5f99e9ec5f6b79f65cc6054a6b73`, Ready deployment `dpl_a6BMgA7SNRNCxDrY73n63CyGxLLi`. All four routes and raster icon assets match the build. Code `3094f11` passed all 53 live browser/accessibility states; the final follow-up changed icon assets/link versions only, with identical application JS/CSS. All 23 material/input/icon checks pass live on the final version. 58 unit tests, build/type checks and performance budgets pass. Zero runtime errors and zero automated WCAG A/AA violations. Evidence: docs/journey-verification.json, docs/performance-verification.json and docs/screenshots. Reference interpretation: docs/material-video-review.md.
-
-A raster export issue was caught and corrected: render the authoritative SVG through a browser, then resize/export PNG/ICO. ImageMagick’s internal SVG renderer lost the gradient. The materials suite pixel-checks the 32px favicon to prevent recurrence. Current icon links use the iris-3 version.
-
-## Next work
-
-The requested prototype revision is complete. Continue authorised production development using docs/production-plan.md, starting with authentication/private workspace schema and API contracts, then source-backed London ingestion and bounded geo/search endpoints. The dedicated cloud project exists and is healthy, but production schema, authentication integration and ingestion are not deployed yet. Keep current design and workflow invariants. Do not ask again for product-development approval already given. The user may steer the next phase after reviewing this prototype.
+The user approved the real product build. Continue the London-first web product, using the approved Iris/white/glass Apple and Material direction. Latest planning target is 100,000 registered users by next year; this is not measured capacity. Native companions are a later discovery/filter/save/prioritise phase. The user additionally requested a deep NextMove aggregation/database review and larger London coverage. That review and the implementation below are complete; final deployment verification is in progress.
 
 ## Current implementation
 
-React 19 / TypeScript / Vite / Material UI. Routes: landing `/`, login `/login`, map `/map`, tracker `/tracker`. Shared browser-local workspace data; exact sourced employer links, role priorities and application records. GitHub sapnilbhatnagar/ezjobs main, Vercel grapevine9/ezjobs.
+- Dedicated Supabase project `jwazxgxywjnlldufrowx`, organisation `tnudjegffatifajfqvar`, Frankfurt, existing Free plan. CLI access is resolved. Migrations 001–013 applied remotely. Leave NextMove unchanged.
+- React/Vite web application on GitHub `sapnilbhatnagar/ezjobs`, main, Vercel project `ezjobs` in `grapevine9`. Public URL https://ezjobs-woad.vercel.app. Previous published release was `767adc5` (UI/runtime `0ceddde`); current production changes are being released.
+- Real email/password auth, PKCE sessions, confirmation/recovery routes, private account workspace, separate guest state and explicit batched guest import. Google OAuth hidden until actually configured.
+- Atomic/idempotent Top pick creates one application. Unsave/lower priority never deletes work. Employer visits never mark Applied. Plans use expected versions, 409 conflicts, retained visible drafts and explicit account-version resolution. Offline mutations retain request keys and a visible Retry sync.
+- Reviewed 385 public London source entries across eight ATS providers from NextMove's catalogue. Initial collection produced 4,216 live roles across 353 companies; five unavailable feeds remain in backoff. Counts change over time. No NextMove private user data copied.
+- Bounded public search/keyset pages, 500-location map aggregate, on-demand descriptions, exact employer URLs, source freshness and location precision. SmartRecruiters public detail enrichment is restricted to its official endpoint, timeout/size bounded and public-cacheable.
+- Source leases, four-worker bounded collection, retry backoff, confirmed-empty protection, 8-hour successful refresh, 3-day public freshness window. Incremental content updates avoid rebuilding unchanged description/vector data. Apply links and current office assignments reconcile correctly.
+- Retry receipts retain fingerprints instead of copied notes and expire after seven days. Plan events coalesce for five minutes. Unreferenced closed roles and operational collection history expire after 30 days. Tracked application work is preserved. Bounded maintenance runs separately from public reads.
 
-Shared neutral tokens and materials, self-hosted Google Sans Flex, one delegated interruptible spring controller, glossy controls, expressive panel/group motion and indexed screen-space clustering are implemented. There is no per-control persistent animation loop or new animation dependency. Body/canvas is warm white, selected card edges are neutral in all three palettes, and optional gesture-only sounds retain the visible mute control.
+## Resend and secrets
 
-## Important files
+User selected **EzJobs <ezjobs@ezpost.tech>**, explicitly confirmed a dedicated sending-only key restricted to ezpost.tech and its Supabase SMTP use. Resend sending DKIM/SPF records are verified. Its “Partially Failed” domain warning concerns receiving MX; no DNS changes were made. Supabase SMTP is configured with branded confirmation/recovery HTML templates. TLS and SMTP authentication pass. **User declined test emails. Do not send delivery checks. Inbox delivery remains untested.**
 
-- src/main.tsx: Material UI base theme and stylesheet order.
-- src/lib/designTokens.ts, src/materials.css: shared neutral surfaces, glass, shape and motion tokens.
-- src/components/PressFeedback.tsx, src/lib/spring.ts: single delegated controller, analytic interruptible springs; no per-control animation loop.
-- scripts/check-performance.mjs: enforced built asset budgets and separately labelled synthetic clustering benchmark.
-- scripts/verify-materials.mjs: new pointer/keyboard/touch, preference, material and layout regression checks.
-- public/fonts: self-hosted Google Sans Flex Latin variable WOFF2 and its official SIL Open Font License.
-- src/lib/geo/cluster.ts: spatial bucket lookup with seed-order compatibility and extreme-coordinate safety tests.
-- src/workspace.css, src/editorial.css, src/styles.css, src/journey.css: existing style layers with accumulated pink/rose hardcodes to neutralise.
-- src/lib/workspacePalettes.ts and useWorkspaceAppearance.ts: map/tracker palette tokens and MUI theming.
-- src/components/CompanyPanel.tsx: roles-first panel, full-card JD target, independent save/priority controls, keyboard tabs.
-- src/App.tsx: map selection, sound controls, focus recovery, filters.
-- src/lib/useInteractionSound.ts: gesture-only 100ms synthesized feedback, persistent mute.
-- src/lib/Workspace.tsx: local prototype persistence, application invariants.
-- docs/journey-and-scale.md: proposed production architecture and capacity assumptions, not measured capacity.
+Ignored mode-0600 `.env.local` contains public Vite URL/key, server Supabase URL/publishable/secret keys, CRON_SECRET and RESEND_API_KEY. Never print values or pass them in shell argv. The Resend credential is needed only for Supabase config push, not browser/Vercel application code. Vercel production has the six Supabase/cron environment variables configured via stdin. Google OAuth credentials and native apps do not exist.
 
-## Non-negotiable product invariants
+Do not use the old NextMove env management token: it reaches only NextMove. The current Supabase CLI credential reaches EzJobs and is linked correctly. `supabase db push` applies successfully, then warns about its optional pg-delta cache because Docker is absent. This is not a migration failure. Do not repeatedly try Docker or upgrade plans.
 
-No arrows, chevrons, ticks/checkmarks or em dashes in product UI, including library defaults. No generic blue controls. Company identity colours remain intact. A Top pick creates one application; changing priority never deletes application work. Opening an employer posting never marks applied. London first. Future mobile apps focus on discovery/filtering/prioritisation; deep application work is web-oriented.
+## Verification
 
-Animations are actively requested. Use expressive springs, press/release feedback and useful transitions. Respect device accessibility preferences and keep controls available during motion; do not use an old 'restrained animation' rule to suppress the requested design.
+- 95 unit tests pass; client/server TypeScript, build, unused-client-local check and diff whitespace pass.
+- Real PostgreSQL integration verifies all 13 tables' RLS, anonymous/cross-account denial, direct-write denial, idempotency, expected-version conflicts, priority/application independence, bounded search/map/workspace, imports, leases, complete/empty snapshots, incremental content/current office/apply URL updates and safe retention.
+- Eight cloud API checks pass using two disposable admin-confirmed example.invalid accounts, without emails. Foreign mutation now returns deterministic 404 and stale edits 409.
+- Eight browser account checks pass: real login, durable Top pick and plans, reload, second session, account isolation, separate guest logout and 360px screens.
+- Five browser resilience checks pass: stale draft visible, close preserves remote work, explicit resolution loads account version, offline pending notice and successful retry.
+- Twelve real-data desktop/360px accessibility/palette/symbol states pass. No automated WCAG A/AA violations or page errors. Phone caption contrast was corrected. Final production rerun follows deployment.
+- Final local bundle: entry JS 165,561 bytes gzip, entry CSS 27,448, all app JS 233,986, font 84,884. All original budgets pass; do not raise them casually.
+- Local synthetic PostgreSQL benchmark: 50k roles, 100k accounts, 1m applications; median search 33.71ms, viewport 9.86ms, own workspace 0.73ms. Synthetic database ~484MB; current cloud observation ~61MB. These are not cloud/concurrency or realistic storage guarantees. Existing Free resources are for development/beta.
 
-## Verification and deployment
+Raw reports/screenshots are under ignored `test-results/production/`; a non-sensitive summary belongs in docs/production-build-status.md. Disposable account fixture `accounts.json` is ignored mode0600 and contains credentials: use only for QA, never log, delete test accounts after final QA. Some earlier runs created additional ezjobs-test-*@example.invalid accounts; clean up only this prefix in the dedicated EzJobs project, after all browser checks.
 
-npm test; npm run build; npm run check:performance; npx tsc --noEmit --noUnusedLocals; git diff --check.
-Browser scripts: scripts/verify-ui.mjs, verify-journey.mjs, verify-workspace.mjs and verify-materials.mjs. Use PREVIEW_URL and SCREENSHOT_DIR for production checks. These use isolated Puppeteer profiles. Source changes must be followed by relevant checks; inspect screenshots as well as automated reports.
-Push completed work to main and inspect the linked Vercel deployment. Check `/`, `/login`, `/map`, `/tracker` against dist/index.html. Retain final screenshots and verification data. Never claim a build/deployment/test passed without observing it.
+## Resume commands and remaining release steps
 
-## Production work still pending
+1. Read `AGENTS.md`, docs/production-build-status.md and progress.md. Respect latest design rules: Iris #62458b, warm white, neutral edges; no red text/buttons, generic blue controls, arrows/chevrons/ticks/em dashes. Keep expressive motion, mute/reduced effects and +1px baseline.
+2. Local Vite runs on 5174. Isolated PostgreSQL17 cluster: `test-results/postgres`, socket `/tmp/ezjobs-pg-501`, port56117, user postgres, Unix-only, no TCP. `npm run db:local` starts it; test runner verifies its data_directory before creating/dropping a uniquely named disposable DB. No NextMove test DB use.
+3. `npm test`, `npm run test:db`, `npm run build`, `npm run check:performance`, `npx tsc --noEmit --noUnusedLocals`, `git diff --check`.
+4. `node --env-file=.env.local scripts/backend/verify-cloud.mjs` creates fresh no-email test accounts/fixture. `node scripts/verify-production.mjs`, `node scripts/verify-resilience.mjs`, `node scripts/verify-live-ui.mjs` support PREVIEW_URL. Original `test:ui` scripts assume fixture counts/account preview and must run against an unconfigured fixture server, not the real catalogue.
+5. Review secret scan, commit/push main and inspect Vercel Ready deployment. Verify route assets, bounded public APIs/cache headers, no private cache propagation, unauthenticated ingest denial and one authenticated bounded ingestion.
+6. **Only after API deployment**, run `node --env-file=.env.local scripts/backend/schedule.ts`. It installs protected collection every15min and maintenance every5min with Vault token storage. Confirm both cron jobs active and inspect a scheduled outcome. Scheduler is not activated yet at this checkpoint.
+7. Delete disposable test accounts/fixture after final live QA. Update docs with commit/deployment IDs and remaining operation gates.
 
-Real authentication, server persistence, private per-user APIs, reliable ingest/freshness, catalogue pagination/clustering, indexed geo queries, provider/cache strategy, monitoring, backups and load tests. Plan these with explicit service boundaries and performance budgets. No production credentials or infrastructure have been provisioned in this revision.
+## Continued product roadmap
+
+Before a broad launch: operated-beta monitoring and alerts, account deletion/retention/export review, backup/restore rehearsal, map-provider terms/capacity, cloud load/soak and failure tests against stated traffic assumptions, rollout controls and measured resource/cost decisions. Current email rate limits remain conservative and must be planned with Resend capacity before opening registration widely. Inbox delivery is untested at the owner's request. No paid commitment is authorized. Native apps and new countries need separate implementation and reviewed source/geography data.

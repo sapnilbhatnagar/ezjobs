@@ -1,45 +1,50 @@
 # EzJobs
 
-[Open the live prototype](https://ezjobs-woad.vercel.app)
+[Open EzJobs](https://ezjobs-woad.vercel.app)
 
-London-first job discovery and application planning with white glass surfaces, blue actions, coral branding, bright lime/violet accents and interactive spatial motion. Built with React, TypeScript, Material UI and Vite, using NextMove’s geographic foundations and interaction patterns from NomadTable and NextDoor.Company.
+London-first job discovery and application planning. React, TypeScript, Material UI and Vite, with an isolated Supabase backend and bounded Vercel APIs. White glass surfaces, Iris controls, expressive tactile motion and optional gesture-triggered sound follow the design contract in [design.md](design.md).
 
-| Route | What to review |
-| --- | --- |
-| `/` | Public landing page, drifting company marks, rotating role popouts, interactive product previews and London launch story |
-| `/login` | Account design with guest access; no authentication or email delivery |
-| `/map` | Company/job discovery, filters, saved roles, priorities and job descriptions |
-| `/tracker` | Prioritised applications in list or board view, stages, next steps, notes, follow-up dates and CSV export |
-| `/tracker?example=1` | Optional example applications, added without overwriting existing application plans |
+| Route            | Capability                                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------------- |
+| `/`              | Animated landing page with illustrative product previews linked to current searches                       |
+| `/login`         | Email/password accounts, recovery requests and explicit browser-shortlist import                          |
+| `/account/reset` | Password recovery completion                                                                              |
+| `/map`           | Current employer roles, company locations, search, filters, saved roles, priorities and full descriptions |
+| `/tracker`       | Prioritised applications, stages, plans, private notes, follow-up dates and CSV export                    |
 
-Choose **Top pick** or **Prioritise for application** on a role to create one tracker entry. Open its employer posting to apply, then explicitly mark it applied. Opening a posting never changes application stage. Saved roles, priorities and application plans persist in this browser. A shortlist snapshot supports explicit import on another device; account sync and native iOS/Android apps remain later phases.
+A Top pick creates one application record. Apply on the employer portal, then explicitly mark Applied. Visiting the portal never changes application stage. Account work syncs across browsers; guest work stays in local storage until explicitly imported. Source location precision is disclosed: a city-level hiring location is not a verified street address. iOS/Android companions are planned for discovery, filtering, saving and prioritisation.
 
-**Frontend prototype:** London has 54 roles across 12 company examples. Six Monzo/Deliveroo roles are dated source snapshots with actual job-level posting links and authored JD summaries. Other roles, salaries and office positions are illustrative. Other cities remain unavailable in the launch picker. Authentication, live ingestion and server persistence await UI approval. The [production direction](docs/journey-and-scale.md) explains the separate catalogue/private-workflow architecture and capacity validation needed for the million-user goal.
+The reviewed registry contains 385 London source entries across eight public ATS providers. The initial collection produced 4,216 live roles across 353 companies; coverage and availability change with employer feeds. Failed/partial feeds do not close existing roles. See [the NextMove review](docs/nextmove-aggregation-review.md) for source evidence and database decisions.
 
-## Run
+## Run and verify
 
 ```sh
 npm ci
+cp .env.example .env.local
 npm run dev
 ```
 
-Open the local URL shown by Vite. No environment variables or backend credentials are required.
+Fill the public Vite URL/key for the real catalogue and accounts. Keep server keys out of browser variables. Without backend configuration, the site runs its illustrative UI mode. Never commit `.env.local` or test account fixtures.
 
 ```sh
-npm run build
 npm test
-npm run test:ui
+npm run build
+npm run check:performance
+npm run db:local
+npm run test:db
 ```
 
-The browser check expects the dev server at `http://localhost:5173`. Set `PREVIEW_URL` to check a deployed URL. Screenshots and accessibility results go to ignored `test-results/`; `SCREENSHOT_DIR` can change the output directory.
+`db:local` requires PostgreSQL 17 binaries and uses a separate Unix-only cluster under ignored `test-results/`. Database tests create and drop only their own disposable database, after verifying the cluster's data directory. Supabase-only scheduler migrations are excluded from the local fixture.
 
-## Documentation
+`supabase db push` applies migrations to the linked dedicated EzJobs project. `supabase config push` requires `RESEND_API_KEY` in the environment for SMTP. `npm run ingest` performs bounded collection passes using server credentials. Environment deployment, registry seeding and scheduler activation are explicit scripts under `scripts/backend/`; they never run automatically during the frontend build.
 
-- [Plan](plan.md): implementation sequence and review gate.
-- [Design](design.md): design rationale, interactions, sources and reuse.
-- [Progress](progress.md): current status, verification and outstanding work.
-- [Third-party sources](docs/THIRD_PARTY.md): maps, marks, fonts and libraries.
+The real-backend browser checks are `scripts/verify-production.mjs`, `verify-resilience.mjs` and `verify-live-ui.mjs`, with `PREVIEW_URL` for a deployment. The first two require the ignored disposable account fixture created by `scripts/backend/verify-cloud.mjs`. Original `test:ui` scripts exercise the illustrative prototype and must run against an unconfigured fixture server. Do not interpret fixture-specific count assertions as production requirements.
 
-Vercel is configured through `vercel.json` to build the frontend and serve `dist/`. No migrations or production data operations run on deployment.
+## Status and operation
 
-![EzJobs landing page](docs/screenshots/landing-desktop.png)
+- [Current build status and limits](docs/production-build-status.md)
+- [Production roadmap and capacity gates](docs/production-plan.md)
+- [Plan](plan.md), [progress](progress.md), [handover](handover.md)
+- [Design](design.md) and [third-party sources](docs/THIRD_PARTY.md)
+
+100,000 registered users is the planning target. Local synthetic query measurements and frontend budgets are evidence for specific code paths, not verified cloud capacity. Cloud load/soak tests, operational alerting, backup/restore rehearsal, map-provider capacity and account lifecycle controls remain gates before a broad public launch. SMTP is configured for `EzJobs <ezjobs@ezpost.tech>`; authentication was tested without sending mail, at the owner's request.

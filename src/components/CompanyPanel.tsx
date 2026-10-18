@@ -28,7 +28,15 @@ export default function CompanyPanel({
   onOpen,
   onSave,
   onPrioritise,
+  hasMore = false,
+  loading = false,
+  onLoadMore,
+  loadError = "",
 }: {
+  hasMore?: boolean;
+  loading?: boolean;
+  onLoadMore?: () => void;
+  loadError?: string;
   company: Company;
   inspectorRef: RefObject<HTMLElement | null>;
   saved: string[];
@@ -77,7 +85,7 @@ export default function CompanyPanel({
           <div>
             <h2>{company.name}</h2>
             <span>
-              {company.industry} · {company.area}
+              {[company.industry, company.area].filter(Boolean).join(" · ")}
             </span>
           </div>
         </div>
@@ -87,7 +95,8 @@ export default function CompanyPanel({
           </span>
           <span>
             <BriefcaseBusiness size={14} />
-            {company.jobs.length} example roles
+            {company.roleCount ?? company.jobs.length}{" "}
+            {company.jobs.some((j) => j.live) ? "roles" : "example roles"}
           </span>
         </div>
         <div
@@ -106,7 +115,7 @@ export default function CompanyPanel({
           >
             Roles{" "}
             <span className="company-panel-tab-count">
-              {company.jobs.length}
+              {company.roleCount ?? company.jobs.length}
             </span>
           </ButtonBase>
           <ButtonBase
@@ -178,9 +187,11 @@ export default function CompanyPanel({
                     </p>
                     <div className="company-role-bottom">
                       <span>
-                        {job.posting
-                          ? "Employer snapshot"
-                          : "Illustrative role"}
+                        {job.live
+                          ? "Employer posting"
+                          : job.posting
+                            ? "Employer snapshot"
+                            : "Illustrative role"}
                       </span>
                       <Button
                         size="small"
@@ -197,11 +208,19 @@ export default function CompanyPanel({
                 );
               })}
             </div>
+            {loading && <p role="status">Loading company roles...</p>}
+            {loadError && <p role="alert">{loadError}</p>}
+            {hasMore && (
+              <Button onClick={onLoadMore} disabled={loading}>
+                Load more company roles
+              </Button>
+            )}
             <div className="company-panel-footnote">
               <Info size={14} />
               <span>
-                Prototype roles and dated posting snapshots. Check the employer
-                posting before applying.
+                {company.jobs.some((j) => j.live)
+                  ? "Refreshed from employer postings. Pins show city-level locations until office addresses are verified."
+                  : "Prototype roles and dated posting snapshots. Check the employer posting before applying."}
               </span>
             </div>
           </div>
@@ -213,10 +232,14 @@ export default function CompanyPanel({
             className="company-about"
           >
             <span className="detail-eyebrow">
-              {company.industry} · {company.stage}
+              {[company.industry, company.stage].filter(Boolean).join(" · ") ||
+                "Company information"}
             </span>
             <h3>A closer look at {company.name}.</h3>
-            <p>{company.description}</p>
+            <p>
+              {company.description ||
+                "Visit the company website to learn more about this employer."}
+            </p>
             <div className="detail-tags">
               <span>
                 <MapPin size={14} />
@@ -224,7 +247,7 @@ export default function CompanyPanel({
               </span>
               <span>
                 <Users size={14} />
-                {company.size} people
+                {company.size ? `${company.size} people` : "Size not listed"}
               </span>
             </div>
             <a
@@ -236,6 +259,13 @@ export default function CompanyPanel({
               <Globe size={16} />
               Explore company website
             </a>
+            {loading && <p role="status">Loading company roles...</p>}
+            {loadError && <p role="alert">{loadError}</p>}
+            {hasMore && (
+              <Button onClick={onLoadMore} disabled={loading}>
+                Load more company roles
+              </Button>
+            )}
             <div className="company-panel-footnote">
               <Info size={14} />
               <span>

@@ -20,6 +20,7 @@ import { useWorkspace } from "../lib/Workspace";
 import { AppLink } from "../lib/navigation";
 import { priorityFor, priorityOptions } from "../lib/shortlist";
 import BrandMark from "./BrandMark";
+import { useRoleDetail } from "../lib/useCatalogue";
 import ApplicationPlan from "./ApplicationPlan";
 export default function JobDetail({
   company,
@@ -39,7 +40,10 @@ export default function JobDetail({
   const { saved, setSaved, priorities, prioritise, applications } =
     useWorkspace();
   const record = applications.find((r) => r.jobId === job.id),
-    posting = job.posting;
+    initialPosting = job.posting;
+  const detail = useRoleDetail(job.id, !!job.live && open);
+  const full = detail.company?.jobs.find((j) => j.id === job.id);
+  const posting = full?.posting ?? initialPosting;
   const [added, setAdded] = useState(false);
   return (
     <Dialog
@@ -65,7 +69,13 @@ export default function JobDetail({
                 <small>{posting?.location || `${company.area}, London`}</small>
               </span>
               <span className="sample-job-chip">
-                {posting ? "Source snapshot" : "Example role"}
+                {job.live
+                  ? job.status === "closed"
+                    ? "Closed role"
+                    : "Employer posting"
+                  : posting
+                    ? "Source snapshot"
+                    : "Example role"}
               </span>
             </div>
             <h2 className="preview-title">{job.title}</h2>
@@ -106,47 +116,76 @@ export default function JobDetail({
               </div>
             </div>
             <div className="jd-description">
-              <h3>About the opportunity</h3>
-              <p>
-                {posting?.summary ||
-                  `This example ${job.team.toLowerCase()} role at ${company.name} is included to review the EzJobs application journey. ${company.description}`}
-              </p>
-              <h3>What you would work on</h3>
-              <ul className="jd-bullets">
-                {(
-                  posting?.responsibilities || [
-                    "Plan and deliver projects with your team.",
-                    "Collaborate across disciplines and explain your decisions.",
-                    "Take ownership of quality and customer outcomes.",
-                  ]
-                ).map((text) => (
-                  <li key={text}>{text}</li>
-                ))}
-              </ul>
-              <h3>What the team is looking for</h3>
-              <ul className="jd-bullets">
-                {(
-                  posting?.requirements || [
-                    "Experience relevant to the role and its level.",
-                    "Thoughtful communication and a collaborative approach.",
-                    "These are example requirements for prototype review.",
-                  ]
-                ).map((text) => (
-                  <li key={text}>{text}</li>
-                ))}
-              </ul>
+              {job.live ? (
+                <>
+                  <h3>Job description</h3>
+                  {detail.error && <p role="alert">{detail.error}</p>}
+                  {!detail.company && !detail.error && (
+                    <p role="status">Loading the full description...</p>
+                  )}
+                  {detail.company && !posting?.fullDescription && (
+                    <p>
+                      The employer publishes the full description on its
+                      application page. Open the posting below to read it.
+                    </p>
+                  )}
+                  <div className="live-job-description">
+                    {(posting?.fullDescription ?? posting?.summary ?? "")
+                      .split(/\n\n+/)
+                      .map((text, index) => (
+                        <p key={index}>{text}</p>
+                      ))}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h3>About the opportunity</h3>
+                  <p>
+                    {posting?.summary ||
+                      `This example ${job.team.toLowerCase()} role at ${company.name} is included to review the EzJobs application journey. ${company.description}`}
+                  </p>
+                  <h3>What you would work on</h3>
+                  <ul className="jd-bullets">
+                    {(
+                      posting?.responsibilities || [
+                        "Plan and deliver projects with your team.",
+                        "Collaborate across disciplines and explain your decisions.",
+                        "Take ownership of quality and customer outcomes.",
+                      ]
+                    ).map((text) => (
+                      <li key={text}>{text}</li>
+                    ))}
+                  </ul>
+                  <h3>What the team is looking for</h3>
+                  <ul className="jd-bullets">
+                    {(
+                      posting?.requirements || [
+                        "Experience relevant to the role and its level.",
+                        "Thoughtful communication and a collaborative approach.",
+                        "These are example requirements for prototype review.",
+                      ]
+                    ).map((text) => (
+                      <li key={text}>{text}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
               <div className="jd-source">
                 <Globe size={17} />
                 <div>
                   <strong>
                     {posting
-                      ? "Employer posting on Greenhouse"
+                      ? job.status === "closed"
+                        ? "This role is marked closed"
+                        : "Employer posting"
                       : "Illustrative job description"}
                   </strong>
                   <p>
-                    {posting
-                      ? `EzJobs summary of the source posting, checked ${posting.checkedAt.split("-").reverse().join("/")}. Read the employer page for the full JD, current availability and application form.`
-                      : "This role has no live application endpoint. The company website is available for independent research."}
+                    {job.live
+                      ? `Refreshed ${posting?.checkedAt.split("-").reverse().join("/")}. The employer posting has the latest availability and application form.`
+                      : posting
+                        ? `EzJobs summary of the source posting, checked ${posting.checkedAt.split("-").reverse().join("/")}. Read the employer page for the full JD, current availability and application form.`
+                        : "This role has no live application endpoint. The company website is available for independent research."}
                   </p>
                   {posting ? (
                     <a
@@ -233,7 +272,9 @@ export default function JobDetail({
             rel="noopener noreferrer"
             variant={workspace ? "contained" : "outlined"}
           >
-            Apply on employer portal
+            {job.status === "closed"
+              ? "View employer posting"
+              : "Apply on employer portal"}
           </Button>
         )}
         {onTransfer && (

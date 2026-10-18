@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
+import { readdirSync } from "node:fs";
 const socket = `/tmp/ezjobs-pg-${process.getuid()}`,
   port = "56117";
 const common = [
@@ -35,7 +36,10 @@ execFileSync("createdb", [
 try {
   for (const file of [
     "scripts/backend/local-auth-fixture.sql",
-    "supabase/migrations/202610180001_ezjobs_core.sql",
+    ...readdirSync("supabase/migrations")
+      .filter((f) => f.endsWith(".sql") && !f.includes("collection_schedule"))
+      .sort()
+      .map((f) => `supabase/migrations/${f}`),
     "supabase/tests/workspace.sql",
   ])
     execFileSync("psql", [...common, "-d", database, "-q", "-f", file], {

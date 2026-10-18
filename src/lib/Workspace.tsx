@@ -1,5 +1,7 @@
 import {
   createContext,
+  lazy,
+  Suspense,
   useContext,
   useEffect,
   useState,
@@ -18,8 +20,21 @@ import {
   type ApplicationRecord,
   type ApplicationStage,
 } from "./tracker";
+import { useAuth } from "./Auth";
+const CloudWorkspace = lazy(() => import("./CloudWorkspace"));
 import { useInteractionSound } from "./useInteractionSound";
-interface Workspace {
+export interface Workspace {
+  conflicts?: Record<string, boolean>;
+  conflictRevisions?: Record<string, number>;
+  resolveConflict?: (id: string) => void;
+  companies?: import("../data/companies").Company[];
+  cloud?: boolean;
+  pending?: number;
+  loading?: boolean;
+  guestCount?: number;
+  importing?: boolean;
+  retrySync?: () => void;
+  importGuest?: () => Promise<void>;
   saved: string[];
   setSaved: Dispatch<SetStateAction<string[]>>;
   priorities: Priorities;
@@ -34,8 +49,33 @@ interface Workspace {
   loadExample: () => void;
   storageNotice: string;
 }
-const Context = createContext<Workspace | null>(null);
+export const WorkspaceContext = createContext<Workspace | null>(null);
+const Context = WorkspaceContext;
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const auth = useAuth();
+  if (auth.loading)
+    return (
+      <div className="route-loading" role="status">
+        Opening your workspace...
+      </div>
+    );
+  if (auth.user)
+    return (
+      <Suspense
+        fallback={
+          <div className="route-loading" role="status">
+            Loading your workspace...
+          </div>
+        }
+      >
+        <CloudWorkspace key={auth.user.id} userId={auth.user.id}>
+          {children}
+        </CloudWorkspace>
+      </Suspense>
+    );
+  return <GuestWorkspaceProvider>{children}</GuestWorkspaceProvider>;
+}
+function GuestWorkspaceProvider({ children }: { children: ReactNode }) {
   const sound = useInteractionSound();
   const [saved, setSaved] = useState(readSaved),
     [priorities, setPriorities] = useState(readPriorities);

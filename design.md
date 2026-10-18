@@ -126,3 +126,8 @@ The Iris correction is published and verified. All product colour assertions cov
 The tracker marketing intro has been removed; stage overview and workspace begin directly below navigation. A screen-reader h1 remains, and Find roles is in the desktop header. The map navigation remains available on phones. Shared route-level mute controls preserve the existing sound preference. One lazy audio engine now provides finite click, selection, company, close, save, remove, priority and stage effects. Gesture-level deduplication prevents React handlers and bubbling clicks from playing twice; delayed audio is cancelled on mute/cleanup, and concurrent voices are bounded. Hover is visibly highlighted and remains silent.
 
 The current scale target is 100,000 users. Production implementation has begun with an isolated database namespace and real RLS/mutation/search integration tests. Account/cloud/catalogue integration continues; a local schema test is not production capacity proof.
+
+
+## Production integration, 18 October 2026
+
+The approved Iris/white/glass and expressive motion contract remains unchanged. Account states now reflect real authentication, and guest/account work are separate. Saved/Top pick actions use idempotent transactions, private plans expose pending/retry/conflict states and employer visits never imply Applied. Public source uncertainty is visible: unknown compensation/workplace/date are not invented; city-level hiring is not a street office claim. Landing cards remain illustrative and lead to current company searches. Native companions remain planned. Branded confirmation/recovery email templates use white, neutral edges and Iris actions without tracking assets.

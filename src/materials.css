@@ -446,3 +446,99 @@ body .landing-reimagined .landing-nav > div {
     filter: drop-shadow(0 6px 9px #30263e24);
   }
 }
+.account-summary,
+.guest-import {
+  display: grid;
+  gap: 16px;
+}
+.guest-import {
+  margin: 24px 0;
+  padding: 22px;
+  border: 1px solid #e1e1dc;
+  border-radius: 24px;
+  background: #fafaf8;
+}
+.guest-import h2 {
+  font-size: 23px;
+  margin: 0;
+}
+.account-text-button {
+  margin: 16px 0 0;
+  border: 0;
+  background: transparent;
+  color: #3c3d3a;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.account-notice {
+  padding: 16px;
+  border: 1px solid #deded8;
+  background: #f5f4f0;
+  border-radius: 16px;
+  color: #303634 !important;
+}
+.account-recovery {
+  max-width: 480px;
+  margin: 80px auto;
+  padding: 24px;
+}
+.account-recovery form,
+.account-recovery label {
+  display: grid;
+  gap: 16px;
+}
+.account-recovery input {
+  font: inherit;
+  padding: 16px;
+  border: 1px solid #bdbdb6;
+  border-radius: 14px;
+}
+.workspace-sync-notice {
+  margin: 8px 0 18px;
+  padding: 14px 18px;
+  border: 1px solid #deded8;
+  border-radius: 18px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.workspace-sync-notice p {
+  margin: 0;
+  flex: 1;
+}
+.catalogue-status {
+  padding: 12px 20px;
+  color: #4c514d;
+  font-size: 13px;
+}
+.catalogue-load-more {
+  margin: 16px auto !important;
+  display: flex !important;
+}
+
+.live-job-description p {
+  white-space: pre-line;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.cluster-company-list {
+  display: grid;
+  gap: 12px;
+}
+.cluster-company-list .MuiButton-root {
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 14px;
+}
+
+/* Keep the companion caption readable at phone widths. */
+body .login-visual-footer {
+  color: #626260;
+  font-size: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+}

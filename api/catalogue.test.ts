@@ -1,0 +1,11 @@
+import {afterEach,describe,it,expect,vi} from 'vitest';
+import type {IncomingMessage,ServerResponse} from 'node:http';
+import handler from './catalogue';
+afterEach(()=>{vi.unstubAllGlobals();vi.unstubAllEnvs();});
+function response(){const headers=new Map<string,string>();return {headers,statusCode:200,body:'',setHeader(key:string,value:string){headers.set(key,value);},end(body:string){this.body=body;}};}
+async function call(url:string){vi.stubEnv('SUPABASE_URL','https://project.supabase.co');vi.stubEnv('SUPABASE_PUBLISHABLE_KEY','public-key');const res=response();await handler({url,method:'GET',headers:{authorization:'Bearer private-user-token',cookie:'private-cookie'}} as IncomingMessage,res as unknown as ServerResponse);return res;}
+describe('public-only catalogue cache boundary',()=>{
+ it('forwards only the public key and never private cookies or sessions',async()=>{const fetch=vi.fn().mockResolvedValue(new Response(JSON.stringify({items:[],total:0,next_cursor:null})));vi.stubGlobal('fetch',fetch);const res=await call('/api/catalogue?city=london');expect(res.statusCode).toBe(200);expect(res.headers.get('Cache-Control')).toContain('s-maxage=60');expect(fetch.mock.calls[0][1].headers).toEqual({apikey:'public-key','Content-Type':'application/json'});});
+ it('rejects malformed and oversized inputs before contacting the database',async()=>{const fetch=vi.fn();vi.stubGlobal('fetch',fetch);for(const url of ['/api/catalogue?cursor=bad-json','/api/catalogue?ids=bad-json','/api/catalogue?limit=10000','/api/catalogue?id=../private']){const res=await call(url);expect(res.statusCode).toBe(400);expect(res.headers.get('Cache-Control')).toBe('no-store');}expect(fetch).not.toHaveBeenCalled();});
+ it('does not cache an unavailable catalogue',async()=>{vi.stubGlobal('fetch',vi.fn().mockRejectedValue(Error('unavailable')));const res=await call('/api/catalogue');expect(res.statusCode).toBe(503);expect(res.headers.get('Cache-Control')).toBe('no-store');});
+});

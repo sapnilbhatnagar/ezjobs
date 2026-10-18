@@ -1,3 +1,4 @@
+import { previewRoleLink } from "../lib/previewLinks";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Button, ButtonBase } from "@mui/material";
 import { MapPin, Search, Star, Layers } from "lucide-react";
@@ -128,7 +129,7 @@ export default function LandingAtlas() {
                 "--drift-duration": `${9 + (index % 3) * 2}s`,
               } as CSSProperties
             }
-            href={`/map?job=${company.jobs[0].id}&view=jobs`}
+            href={previewRoleLink(company, company.jobs[0])}
             aria-label={`Discover ${company.name}`}
           >
             <BrandMark company={company} />
@@ -185,7 +186,7 @@ export default function LandingAtlas() {
           <Button
             component={AppLink}
             className="atlas-role-open"
-            href={`/map?job=${current.job.id}&view=jobs`}
+            href={previewRoleLink(current.company, current.job)}
             variant="contained"
           >
             Explore this role{" "}

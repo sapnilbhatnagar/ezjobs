@@ -1,6 +1,6 @@
 # Approved production plan
 
-18 October 2026. Product development is approved. The current prototype revision remains the immediate review deliverable. 100,000 registered users by the end of next year is the target; no capacity test or production backend has been completed.
+18 October 2026. Product development is approved. A live London product milestone is being released. 100,000 registered users by the end of next year is the planning target. The dedicated backend is implemented; local synthetic measurements do not establish cloud capacity.
 
 ## Delivery phases and acceptance gates
 
@@ -37,10 +37,10 @@ Proposed gates: compressed bounded viewport response under 150KB, service p95 pu
 
 ## Remaining decisions
 
-Production cloud/database/auth provider, source permissions, ingest deployment, map tile provider, account retention/deletion, observability vendor and native framework are not provisioned. Build the concrete schema/API contract first, then select deployment services against measured requirements and running costs. Do not add fake live APIs or imply browser-local data is durable cloud storage.
+Supabase and Vercel are configured for the dedicated EzJobs project. Resend SMTP uses the approved ezpost.tech sender with a dedicated scoped key. Remaining operation decisions include map-provider capacity/terms, account deletion/retention, observability/alerts, backup/restore and native framework. Stay within existing plans; do not make paid commitments without authorization.
 
 ## Implemented database foundation
 
 The initial `ezjobs` schema now includes country/city rollout configuration, canonical companies/offices/jobs, a native PostgreSQL point GiST viewport index, full-text/recency/salary indexes, per-user role preferences, application records, append-only events, idempotency receipts and ingestion run records. Private reads use row-level security. Private writes use authenticated transactional functions with explicit ownership, allowed-field validation, idempotency and version-conflict checks. Removing a save cannot delete application work. Public search is bounded (maximum 100 results), cursor-based, and excludes disabled geographies, closed roles and illustrative roles.
 
-`npm run test:db` applies the migration to a disposable database on the isolated local PostgreSQL cluster and exercises anonymous denial, cross-user isolation, direct-write denial, idempotent retries, conflicts, priority/application independence and bounded geographic/search queries. The local auth fixture simulates claims for SQL tests only; production uses Supabase Auth. This foundation is tested locally, not yet provisioned on a cloud backend. The pending destination choice must be resolved before any NextMove database change.
+`npm run test:db` applies the migration to a disposable database on the isolated local PostgreSQL cluster and exercises anonymous denial, cross-user isolation, direct-write denial, idempotent retries, conflicts, priority/application independence and bounded geographic/search queries. The local auth fixture simulates claims for SQL tests only; production uses Supabase Auth. Cloud migrations 001–013 are applied to the dedicated EzJobs project. Real API and browser tests cover account isolation, persistence and conflicts; NextMove remains unchanged. Source reconciliation refreshes evidence separately from changed searchable content, updates apply URLs and replaces obsolete office assignments. Retry receipts expire after seven days, operational source runs after 30 days and unreferenced closed roles after 30 days, in bounded batches.

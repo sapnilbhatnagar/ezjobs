@@ -1,4 +1,8 @@
-# EzJobs prototype plan
+# EzJobs implementation plan
+
+Current phase, 18 October 2026: the user approved the real product build. Dedicated Supabase migrations, live London aggregation, accounts and private sync are implemented; release verification is in progress. Historical prototype gates below are superseded. See docs/production-build-status.md and handover.md for current operation.
+
+## Historical prototype plan
 
 1. Inspect NextDoor.Company's public experience and NextMove's geo module. Record observed patterns and reuse boundaries.
 2. Build a standalone frontend using React, TypeScript and Material UI. Reuse NextMove's pure geographic projection, tile configuration and screen-space clustering. Keep backend modules and credentials out of this project.
@@ -158,3 +162,13 @@ Infrastructure discovery: EzJobs has no Vercel backend environment variables. Ex
 Steps 1–2 are complete and published in `0ceddde`; all 11 dedicated feedback checks pass live. Step 3 has a locally tested PostgreSQL foundation. Cloud provisioning and remaining integration are pending the backend destination choice; retain this production scope in the handover.
 
 Backend destination resolved: the user created dedicated Supabase project `jwazxgxywjnlldufrowx` under organisation `tnudjegffatifajfqvar`. Verified Healthy on Free in Frankfurt through signed-in Safari. Continue with this project; do not reuse NextMove. Programmatic management access and schema/API/app setup remain to be configured.
+
+
+## Live London product milestone
+
+1. Complete the read-only NextMove source/database review and adapt its shared eight-provider aggregation to an isolated EzJobs registry. Done: 385 reviewed sources, 4,216 roles and 353 companies at the first collection checkpoint.
+2. Deploy bounded public search/map/JD APIs, per-user RLS, idempotent priorities/applications, conflict-aware plans, safe guest import and account recovery. Implemented and tested against the dedicated cloud project.
+3. Keep catalogue descriptions shared and loaded on demand; use indexed/keyset reads, bounded leases, finite operational retention and incremental source updates. Implemented with local database integration and synthetic query measurements.
+4. Configure the approved Resend sender. Done: dedicated domain-scoped sending key, SMTP and branded templates, TLS/auth verification. User declined delivery emails; inbox delivery is untested.
+5. Finish final real-data visual/accessibility checks, build budgets and deployment verification; then activate the protected source schedule and bounded maintenance. In progress.
+6. Continue operated-beta work: monitoring/alerts, account lifecycle, backup/restore rehearsal, map-provider capacity, cloud load/soak tests and staged country/native rollout. These remain required before a broad launch.

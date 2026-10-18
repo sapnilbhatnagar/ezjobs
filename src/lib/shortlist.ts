@@ -31,7 +31,12 @@ export function readPriorities(): Priorities {
       return {};
     return Object.fromEntries(
       Object.entries(parsed).filter(
-        ([id, value]) => validIds.has(id) && isPriority(value),
+        ([id, value]) =>
+          (validIds.has(id) ||
+            /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy)-[a-z0-9_-]{1,160}$/.test(
+              id,
+            )) &&
+          isPriority(value),
       ),
     ) as Priorities;
   } catch {
@@ -53,7 +58,13 @@ export function createShortlistLink(
 ): string {
   const url = new URL(base);
   url.search = "";
-  const ids = [...new Set(saved)].filter((id) => validIds.has(id));
+  const ids = [...new Set(saved)].filter(
+    (id) =>
+      validIds.has(id) ||
+      /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy)-[a-z0-9_-]{1,160}$/.test(
+        id,
+      ),
+  );
   if (!ids.length)
     throw new Error("Save a role before creating a shortlist link");
   url.hash = new URLSearchParams({
@@ -72,7 +83,16 @@ export function readShortlistLink(hash: string): ShortlistSnapshot | null {
   const priorities: Priorities = {};
   for (const entry of entries) {
     const [id, priority, extra] = entry.split(":");
-    if (extra !== undefined || !validIds.has(id) || !isPriority(priority))
+    if (
+      extra !== undefined ||
+      !(
+        validIds.has(id) ||
+        /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy)-[a-z0-9_-]{1,160}$/.test(
+          id,
+        )
+      ) ||
+      !isPriority(priority)
+    )
       return null;
     priorities[id] = priority;
   }

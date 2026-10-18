@@ -11,6 +11,7 @@ export const stages = [
 ] as const;
 export type ApplicationStage = (typeof stages)[number];
 export interface ApplicationRecord {
+  version?: number;
   jobId: string;
   stage: ApplicationStage;
   createdAt: string;
@@ -40,7 +41,10 @@ export function ensureApplications(
   const known = new Set(records.map((record) => record.jobId));
   const added = [...new Set(saved)].filter(
     (id) =>
-      validIds.has(id) &&
+      (validIds.has(id) ||
+        /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy)-[a-z0-9_-]{1,160}$/.test(
+          id,
+        )) &&
       priorityFor(id, priorities) === "top" &&
       !known.has(id),
   );
@@ -131,7 +135,11 @@ export function readApplications(): ApplicationRecord[] {
       .filter(
         (r) =>
           r &&
-          validIds.has(r.jobId) &&
+          (validIds.has(r.jobId) ||
+            (typeof r.jobId === "string" &&
+              /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy)-[a-z0-9_-]{1,160}$/.test(
+                r.jobId,
+              ))) &&
           stages.includes(r.stage) &&
           !seen.has(r.jobId) &&
           seen.add(r.jobId),

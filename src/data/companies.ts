@@ -1,17 +1,8 @@
 import { postingSnapshots, type Posting } from "./postings";
-export type CityId =
-  | "london"
-  | "san-francisco"
-  | "new-york"
-  | "berlin"
-  | "bangalore";
+export type CityId = string;
 export type Team =
-  | "Engineering"
-  | "Design"
-  | "Product"
-  | "Marketing"
-  | "Operations";
-export type Workplace = "Hybrid" | "On-site" | "Remote";
+  "Engineering" | "Design" | "Product" | "Marketing" | "Operations";
+export type Workplace = "Hybrid" | "On-site" | "Remote" | "Not stated";
 export interface Job {
   id: string;
   title: string;
@@ -21,8 +12,17 @@ export interface Job {
   seniority: string;
   days: number;
   posting?: Posting;
+  live?: boolean;
+  postedKnown?: boolean;
+  salaryMin?: number | null;
+  salaryMax?: number | null;
+  currency?: string | null;
+  status?: "open" | "closed";
 }
 export interface Company {
+  canonicalId?: string;
+  roleCount?: number;
+  locationPrecision?: string;
   id: string;
   name: string;
   mark: string;
@@ -667,7 +667,31 @@ export const companies: Company[] = [
   ),
 ];
 export function salaryLabel(job: Job, cityId: CityId) {
-  const currency = cities.find((c) => c.id === cityId)!.currency;
+  if (job.live) {
+    const symbol =
+      job.currency === "GBP"
+        ? "£"
+        : job.currency === "USD"
+          ? "$"
+          : job.currency === "EUR"
+            ? "€"
+            : job.currency
+              ? `${job.currency} `
+              : "";
+    const amount = (value: number) =>
+      new Intl.NumberFormat("en-GB", {
+        maximumFractionDigits: 1,
+        notation: "compact",
+      }).format(value);
+    if (job.salaryMin != null && job.salaryMax != null)
+      return job.salaryMin === job.salaryMax
+        ? `${symbol}${amount(job.salaryMin)}`
+        : `${symbol}${amount(job.salaryMin)}–${amount(job.salaryMax)}`;
+    if (job.salaryMin != null) return `From ${symbol}${amount(job.salaryMin)}`;
+    if (job.salaryMax != null) return `Up to ${symbol}${amount(job.salaryMax)}`;
+    return "Not listed";
+  }
+  const currency = cities.find((c) => c.id === cityId)?.currency ?? "";
   if (job.posting)
     return job.posting.salaryMin
       ? `${currency}${job.posting.salaryMin}–${job.posting.salaryMax}k`

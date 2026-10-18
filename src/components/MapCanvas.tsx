@@ -1,6 +1,16 @@
+import { backendConfigured } from "../lib/backend";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Layers, LocateFixed, Minus, Plus, Star } from "lucide-react";
-import { IconButton, Menu, MenuItem, Tooltip } from "@mui/material";
+import { Layers, LocateFixed, Minus, Plus, Star, X } from "lucide-react";
+import {
+  IconButton,
+  Menu,
+  MenuItem,
+  Tooltip,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  Button,
+} from "@mui/material";
 import {
   project,
   fromScreen,
@@ -60,6 +70,7 @@ export default function MapCanvas({
   const [dragging, setDragging] = useState(false);
   const [basemap, setBasemap] = useState<BasemapId>("clean");
   const [layerAnchor, setLayerAnchor] = useState<HTMLElement | null>(null);
+  const [coincident, setCoincident] = useState<Company[]>([]);
   const [failed, setFailed] = useState(false);
   const [tileAttempt, setTileAttempt] = useState(0);
   const drag = useRef<{ x: number; y: number; center: LngLat } | null>(null);
@@ -270,7 +281,15 @@ export default function MapCanvas({
                 onFocus={() => onHover(c.id)}
                 onBlur={() => onHover(null)}
                 onClick={() => {
-                  if (cluster.members.length > 1) {
+                  if (
+                    cluster.members.length > 1 &&
+                    (view.zoom >= 18 ||
+                      cluster.members.every(
+                        (m) => m.lat === c.lat && m.lng === c.lng,
+                      ))
+                  ) {
+                    setCoincident(cluster.members);
+                  } else if (cluster.members.length > 1) {
                     changeView({
                       center: { lat: c.lat, lng: c.lng },
                       zoom: Math.min(18, view.zoom + 1.3),
@@ -279,8 +298,12 @@ export default function MapCanvas({
                 }}
                 aria-label={
                   cluster.members.length > 1
-                    ? `Zoom into ${cluster.members.length} companies near ${c.area}`
-                    : `Explore ${c.name}, ${c.jobs.length} sample roles, approximate location`
+                    ? cluster.members.every(
+                        (m) => m.lat === c.lat && m.lng === c.lng,
+                      )
+                      ? `Explore ${cluster.members.length} companies hiring in ${c.area}`
+                      : `Zoom into ${cluster.members.length} companies near ${c.area}`
+                    : `Explore ${c.name}, ${c.roleCount ?? c.jobs.length} ${c.jobs.some((j) => j.live) ? "roles, city-level hiring location" : "sample roles, approximate location"}`
                 }
               >
                 <BrandMark company={c} />
@@ -294,7 +317,7 @@ export default function MapCanvas({
                 <span className="pin-count">
                   {cluster.members.length > 1
                     ? `+${cluster.members.length - 1}`
-                    : c.jobs.length}
+                    : (c.roleCount ?? c.jobs.length)}
                 </span>
                 <span className="pin-name">
                   {cluster.members.length > 1
@@ -355,9 +378,12 @@ export default function MapCanvas({
         </Tooltip>
       </div>
       <div className="map-legend">
-        <span className="legend-dot" /> Companies with sample roles{" "}
+        <span className="legend-dot" />{" "}
+        {backendConfigured ? "Companies hiring" : "Companies with sample roles"}{" "}
         <span className="legend-divider" /> <span className="legend-ring" />{" "}
-        Approximate locations
+        {companies.some((c) => c.locationPrecision === "city")
+          ? "City-level hiring locations"
+          : "Approximate locations"}
       </div>
       <div className="map-attribution">
         Tiles ©{" "}
@@ -379,6 +405,45 @@ export default function MapCanvas({
           base.attribution
         )}
       </div>
+      <Dialog
+        open={coincident.length > 0}
+        onClose={() => setCoincident([])}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle className="dialog-title">
+          Companies hiring here
+          <IconButton
+            aria-label="Close companies"
+            onClick={() => setCoincident([])}
+          >
+            <X size={20} />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent>
+          <p>
+            These roles share a hiring location. Office addresses have not been
+            verified.
+          </p>
+          <div className="cluster-company-list">
+            {coincident.map((c) => (
+              <Button
+                key={c.id}
+                onClick={() => {
+                  setCoincident([]);
+                  onSelect(c);
+                }}
+                variant="outlined"
+              >
+                <BrandMark company={c} />
+                <span>
+                  {c.name} · {c.jobs.length} roles
+                </span>
+              </Button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
       <Menu
         anchorEl={layerAnchor}
         open={!!layerAnchor}

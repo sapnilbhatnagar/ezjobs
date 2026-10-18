@@ -1,3 +1,4 @@
+import { previewRoleLink } from "../lib/previewLinks";
 import { useState } from "react";
 import { Button, ButtonBase } from "@mui/material";
 import {
@@ -109,7 +110,7 @@ export default function LandingFeatures() {
                 <AppLink
                   className="preview-result"
                   key={j.id}
-                  href={`/map?view=jobs&job=${j.id}`}
+                  href={previewRoleLink(c, j)}
                   style={{ animationDelay: `${i * 60}ms` }}
                 >
                   <BrandMark company={c} small />
@@ -197,7 +198,7 @@ export default function LandingFeatures() {
           </div>
           <Button
             component={AppLink}
-            href={`/map?view=jobs&job=${job.id}`}
+            href={previewRoleLink(company, job)}
             variant="outlined"
           >
             Open this job description

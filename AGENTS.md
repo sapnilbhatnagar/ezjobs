@@ -6,7 +6,7 @@
 - Preserve keyboard navigation, clear focus, readable contrast and reduced-transparency/motion support when changing the interface.
 - Keep plan.md, design.md, progress.md and handover.md current. Push completed work to the requested GitHub repository and verify its connected Vercel deployment.
 - The user explicitly approved product development on 18 October 2026. That approval supersedes the earlier backend gate. Deliver the currently requested prototype revision for review and maintain the approved production roadmap in handover.md; do not request the same authorization again.
-- The mobile companion scope is search, filtering, saving and prioritising jobs. Deeper company research and application management belong on the web. Native iOS/Android builds and account sync are future phases; the responsive prototype must not claim they exist.
+- The mobile companion scope is search, filtering, saving and prioritising jobs. Deeper company research and application management belong on the web. Native iOS/Android builds are a future phase. Account sync is now implemented for signed-in users; guest state remains local. Do not claim native apps exist.
 
 - Marketing motion must be useful and controllable: company drift and rotating role popouts require a visible pause control, reduced-motion support and offscreen pausing. Keep geographically positioned product pins accurate rather than decoratively drifting.
 - London launches first. A Top pick creates one application record; changing priority or removing a save does not delete application work. Employer visits never imply submission.

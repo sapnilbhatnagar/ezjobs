@@ -29,6 +29,7 @@ export function discover({
   savedOnly,
   saved,
   bounds,
+  catalogue = companies,
 }: {
   city: CityId;
   query: string;
@@ -36,9 +37,10 @@ export function discover({
   savedOnly: boolean;
   saved: string[];
   bounds: Bounds | null;
+  catalogue?: Company[];
 }): Company[] {
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return companies
+  return catalogue
     .filter((c) => c.city === city && (!bounds || withinBounds(c, bounds)))
     .map((c) => ({
       ...c,
@@ -66,7 +68,12 @@ export function readSaved(): string[] {
     const valid = new Set(companies.flatMap((c) => c.jobs.map((j) => j.id)));
     return Array.isArray(stored)
       ? stored.filter(
-          (id): id is string => typeof id === "string" && valid.has(id),
+          (id): id is string =>
+            typeof id === "string" &&
+            (valid.has(id) ||
+              /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy)-[a-z0-9_-]{1,160}$/.test(
+                id,
+              )),
         )
       : [];
   } catch {

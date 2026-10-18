@@ -1,0 +1,111 @@
+import type { Company, Job } from "../data/companies";
+export interface CatalogueRole {
+  id: string;
+  title: string;
+  team: string;
+  department: string;
+  workplace: Job["workplace"];
+  seniority: string;
+  salary_min: number | null;
+  salary_max: number | null;
+  currency: string | null;
+  published_at: string;
+  posted_precision?: string;
+  source_url: string;
+  fetched_at: string;
+  status?: "open" | "closed";
+  location_label?: string;
+  excerpt: string;
+  description?: string | null;
+  company: {
+    id: string;
+    name: string;
+    website: string;
+    industry: string;
+    stage: string;
+    size: string;
+    description: string;
+    brand_color: string;
+    brand_ink: string;
+    mark: string;
+  };
+  offices: {
+    id: string;
+    city_id: string;
+    area: string;
+    lat: number;
+    lng: number;
+    location_precision: string;
+  }[];
+}
+export interface CataloguePage {
+  items: CatalogueRole[];
+  total: number;
+  next_cursor: { score: number; id: string } | null;
+}
+export function asCompanies(roles: CatalogueRole[], city?: string): Company[] {
+  const groups = new Map<string, Company>();
+  for (const role of roles) {
+    const office =
+      role.offices.find((o) => o.city_id === city) ?? role.offices[0];
+    if (!office) continue;
+    let company = groups.get(office.id);
+    if (!company) {
+      company = {
+        id: office.id,
+        name: role.company.name,
+        mark: role.company.mark,
+        color: role.company.brand_color,
+        ink: role.company.brand_ink,
+        city: office.city_id,
+        lat: office.lat,
+        lng: office.lng,
+        area: office.area,
+        industry: role.company.industry,
+        stage: role.company.stage,
+        size: role.company.size,
+        description: role.company.description,
+        website: role.company.website,
+        jobs: [],
+        canonicalId: role.company.id,
+        locationPrecision: office.location_precision,
+      };
+      groups.set(company.id, company);
+    }
+    company.jobs.push({
+      id: role.id,
+      title: role.title,
+      team: role.team as Job["team"],
+      workplace: role.workplace,
+      salary: (role.salary_min ?? 0) / 1000,
+      seniority: role.seniority,
+      postedKnown: role.posted_precision !== "unknown",
+      days:
+        role.posted_precision === "unknown"
+          ? Number.MAX_SAFE_INTEGER
+          : Math.max(
+              0,
+              Math.floor(
+                (Date.now() - Date.parse(role.published_at)) / 86400000,
+              ),
+            ),
+      salaryMin: role.salary_min,
+      salaryMax: role.salary_max,
+      currency: role.currency,
+      live: true,
+      status: role.status ?? "open",
+      posting: {
+        title: role.title,
+        team: role.team as Job["team"],
+        url: role.source_url,
+        checkedAt: role.fetched_at.slice(0, 10),
+        location: role.location_label || office.area,
+        summary: role.excerpt,
+        responsibilities: [],
+        requirements: [],
+        fullDescription: role.description ?? undefined,
+      },
+    });
+  }
+  return [...groups.values()];
+}

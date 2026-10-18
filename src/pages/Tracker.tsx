@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button, MenuItem, Select, ThemeProvider } from "@mui/material";
 import { Circle, FileText, LayoutGrid, List, Search, Star } from "lucide-react";
-import { companies } from "../data/companies";
+import { companies as examples } from "../data/companies";
 import { useWorkspace } from "../lib/Workspace";
 import { AppLink, navigate } from "../lib/navigation";
 import {
@@ -11,19 +11,36 @@ import {
   type ApplicationStage,
 } from "../lib/tracker";
 import { priorityFor, priorityLabel, priorityRank } from "../lib/shortlist";
+import { useSavedCatalogue, mergeCompanies } from "../lib/useCatalogue";
 import SoundToggle from "../components/SoundToggle";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
 import WorkspaceNav from "../components/WorkspaceNav";
 import { useWorkspaceAppearance } from "../lib/useWorkspaceAppearance";
 import JobDetail from "../components/JobDetail";
-const catalogue = companies.flatMap((company) =>
-  company.jobs.map((job) => ({ company, job })),
-);
 export default function Tracker() {
   const appearance = useWorkspaceAppearance();
-  const { applications, priorities, move, loadExample, storageNotice } =
-    useWorkspace();
+  const {
+    applications,
+    priorities,
+    move,
+    loadExample,
+    storageNotice,
+    companies: accountCompanies = [],
+    cloud,
+    pending,
+    loading,
+    retrySync,
+  } = useWorkspace();
+  const guestCatalogue = useSavedCatalogue(
+    applications.map((a) => a.jobId),
+    !cloud,
+  );
+  const catalogue = mergeCompanies(
+    examples,
+    guestCatalogue.companies,
+    accountCompanies,
+  ).flatMap((company) => company.jobs.map((job) => ({ company, job })));
   const [query, setQuery] = useState(""),
     [stage, setStage] = useState<ApplicationStage | "all">("all"),
     [attention, setAttention] = useState(false),
@@ -64,7 +81,7 @@ export default function Tracker() {
               priorityRank[priorityFor(b.job.id, priorities)] ||
             b.record.updatedAt.localeCompare(a.record.updatedAt),
         ),
-    [applications, priorities],
+    [applications, priorities, accountCompanies, guestCatalogue.companies],
   );
   const visible = rows.filter(
     (r) =>
@@ -133,7 +150,13 @@ export default function Tracker() {
             >
               Find roles
             </Button>
-            <span className="prototype-label">Prototype · Browser-local</span>
+            <span className="prototype-label">
+              {cloud
+                ? pending
+                  ? "Syncing changes..."
+                  : "Account workspace"
+                : "Guest · Browser-local"}
+            </span>
             <AppLink href="/login" className="profile-link">
               Account
             </AppLink>
@@ -141,7 +164,16 @@ export default function Tracker() {
         </header>
         <main className="tracker-main">
           <h1 className="sr-only">Application tracker</h1>
-          {storageNotice && <p role="alert">{storageNotice}</p>}
+          {(storageNotice || loading) && (
+            <div className="workspace-sync-notice">
+              <p role={storageNotice ? "alert" : "status"}>
+                {loading ? "Loading your applications..." : storageNotice}
+              </p>
+              {retrySync && !loading && (
+                <Button onClick={retrySync}>Retry sync</Button>
+              )}
+            </div>
+          )}
           <div
             className="tracker-stage-overview"
             aria-label="Application stage overview"
@@ -256,6 +288,7 @@ export default function Tracker() {
                 <button
                   className="example-tracker-button"
                   onClick={loadExample}
+                  disabled={!!cloud || loading}
                 >
                   Preview with example applications
                 </button>
@@ -419,8 +452,9 @@ export default function Tracker() {
             </footer>
           </section>
           <p className="tracker-prototype-note">
-            Prototype workspace. Your applications and notes stay in this
-            browser. Account sync will follow at launch.
+            {cloud
+              ? "Your application plans are saved to your account. Employer visits never mark a role as applied."
+              : "Guest workspace. Your applications and notes stay in this browser. Sign in to import live roles to your account."}
           </p>
         </main>
         {active && (

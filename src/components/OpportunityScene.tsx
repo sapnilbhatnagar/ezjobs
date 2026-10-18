@@ -1,3 +1,4 @@
+import { previewRoleLink } from "../lib/previewLinks";
 import { useEffect, useRef, useState } from "react";
 import { MapPin, Star } from "lucide-react";
 import { companies, salaryLabel } from "../data/companies";
@@ -84,7 +85,7 @@ export default function OpportunityScene({
           <AppLink
             key={company.id}
             className={`scene-company scene-company-${i}`}
-            href={`/map?job=${company.jobs[0].id}&view=jobs`}
+            href={previewRoleLink(company, company.jobs[0])}
             aria-label={`Discover ${company.name}`}
           >
             <BrandMark company={company} />
@@ -114,7 +115,7 @@ export default function OpportunityScene({
           <span>{current.category}</span>
         </div>
         <AppLink
-          href={`/map?job=${job.id}&view=jobs`}
+          href={previewRoleLink(current.company, job)}
           className="scene-role-open"
         >
           Explore this role

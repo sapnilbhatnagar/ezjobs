@@ -1,6 +1,7 @@
 // Dated public ATS snapshots for reviewing real, job-level outbound links.
 // Descriptions below are EzJobs-authored summaries, not a live ingestion feed.
 export interface Posting {
+  fullDescription?: string;
   title: string;
   url: string;
   location: string;
@@ -10,7 +11,7 @@ export interface Posting {
   requirements: string[];
   salaryMin?: number;
   salaryMax?: number;
-  team: "Engineering" | "Design";
+  team: "Engineering" | "Design" | "Product" | "Marketing" | "Operations";
 }
 export const postingSnapshots: Record<string, Posting[]> = {
   Monzo: [

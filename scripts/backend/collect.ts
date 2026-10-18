@@ -1,0 +1,13 @@
+import { collectSources } from "../../server/sourceWorker.ts";
+const passes = Number(process.argv[2] ?? 1);
+if (!Number.isInteger(passes) || passes < 1 || passes > 40)
+  throw Error("Choose 1 to 40 bounded collection passes.");
+for (let at = 0; at < passes; at++) {
+  const report = await collectSources({
+    limit: 16,
+    budgetMs: 45000,
+    concurrency: 4,
+  });
+  console.log(JSON.stringify({ pass: at + 1, ...report }));
+  if (!report.claimed) break;
+}

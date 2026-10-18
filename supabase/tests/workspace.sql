@@ -1,9 +1,9 @@
 \set ON_ERROR_STOP on
 \o /dev/null
-insert into ezjobs.countries(code,name,enabled) values('GB','United Kingdom',true),('DE','Germany',false);
-insert into ezjobs.cities(id,country_code,name,timezone,currency,lat,lng,enabled) values('london','GB','London','Europe/London','GBP',51.5,-.1,true),('berlin','DE','Berlin','Europe/Berlin','EUR',52.5,13.4,false);
-insert into ezjobs.companies(id,name,website) values('monzo','Monzo','https://monzo.com');
-insert into ezjobs.offices(id,company_id,city_id,lat,lng) values('london-monzo','monzo','london',51.52,-.08),('berlin-monzo','monzo','berlin',52.5,13.4);
+insert into ezjobs.countries(code,name,enabled) values('GB','United Kingdom',true),('DE','Germany',false) on conflict do nothing;
+insert into ezjobs.cities(id,country_code,name,timezone,currency,lat,lng,enabled) values('london','GB','London','Europe/London','GBP',51.5,-.1,true),('berlin','DE','Berlin','Europe/Berlin','EUR',52.5,13.4,false) on conflict do nothing;
+insert into ezjobs.companies(id,name,website) values('monzo','Monzo','https://monzo.com') on conflict do nothing;
+insert into ezjobs.offices(id,company_id,city_id,lat,lng) values('london-monzo','monzo','london',51.52,-.08),('berlin-monzo','monzo','berlin',52.5,13.4) on conflict do nothing;
 insert into ezjobs.jobs(id,company_id,title,team,workplace,salary_min,description,search_text,source_provider,source_board,source_job_id,source_url,published_at,status) values
  ('job-a','monzo','Backend Engineer','Engineering','Remote',90000,'Public source description','monzo backend engineer london','greenhouse','monzo','a','https://job-boards.greenhouse.io/monzo/jobs/a','2026-10-18T10:00:00Z','open'),
  ('job-b','monzo','Product Designer','Design','Hybrid',80000,'Public design description','monzo product designer london','greenhouse','monzo','b','https://job-boards.greenhouse.io/monzo/jobs/b','2026-10-18T09:00:00Z','open'),
@@ -44,7 +44,7 @@ select test_assert((select stage='Prioritised' from ezjobs.applications where jo
 select test_assert((ezjobs.update_application('job-a',1,'{"stage":"Preparing","notes":"My private plan","next_step":"Read source"}','20000000-0000-4000-8000-000000000002')->>'version')::int=2,'Atomic plan update increments version');
 select test_assert((ezjobs.update_application('job-a',1,'{"stage":"Preparing","notes":"My private plan","next_step":"Read source"}','20000000-0000-4000-8000-000000000002')->>'version')::int=2,'Versioned retry is idempotent');
 do $$begin
- begin perform ezjobs.update_application('job-a',1,'{"notes":"Stale device edit"}','20000000-0000-4000-8000-000000000003');raise exception 'Expected conflict';exception when serialization_failure then null;end;
+ begin perform ezjobs.update_application('job-a',1,'{"notes":"Stale device edit"}','20000000-0000-4000-8000-000000000003');raise exception 'Expected conflict';exception when sqlstate 'PT409' then null;end;
  begin perform ezjobs.update_application('job-a',2,'{"user_id":"10000000-0000-4000-8000-000000000002"}');raise exception 'Expected ownership patch denial';exception when sqlstate '22023' then null;end;
  begin perform ezjobs.update_application('job-a',2,jsonb_build_object('notes',repeat('x',5001)));raise exception 'Expected note length rejection';exception when sqlstate '22023' then null;end;
  begin perform ezjobs.update_application('job-a',2,'{"stage":"Pretend"}');raise exception 'Expected stage rejection';exception when sqlstate '22023' then null;end;
@@ -66,12 +66,112 @@ select test_assert((select count(*) from ezjobs.applications)=0,'Another account
 select test_assert((select count(*) from ezjobs.role_preferences)=0,'Another account sees no private preferences');
 select test_assert((select count(*) from ezjobs.application_events)=0,'Another account sees no private activity');
 do $$begin
- begin perform ezjobs.update_application('job-a',3,'{"notes":"Overwrite another user"}');raise exception 'Expected cross-account mutation denial';exception when no_data_found then null;end;
+ begin perform ezjobs.update_application('job-a',3,'{"notes":"Overwrite another user"}');raise exception 'Expected cross-account mutation denial';exception when sqlstate 'PT404' then null;end;
 end $$;
 select ezjobs.set_saved('job-a','top',true,'20000000-0000-4000-8000-000000000001');
 select test_assert((select count(*) from ezjobs.applications)=1,'Same role/request ID in another account is independent');
 reset role;
 select test_assert((select count(*) from ezjobs.applications)=2,'Two users have independent application records');
-select test_assert((select count(*) from pg_tables where schemaname='ezjobs' and rowsecurity)=11,'Every exposed table has RLS enabled');
+select test_assert((select count(*) from pg_tables where schemaname='ezjobs' and rowsecurity)=13,'Every exposed table has RLS enabled');
 \o
 \echo 'Database isolation, idempotency, conflict, geography and bounded-query checks passed'
+\o /dev/null
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
+set role authenticated;
+select test_assert((public.ezjobs_workspace()->>'total')::integer=1,'Workspace snapshot is account scoped');
+select test_assert(public.ezjobs_workspace()->'items'->0->'application'->>'notes'='My private plan','Snapshot returns own notes');
+select test_assert(jsonb_array_length(public.ezjobs_workspace(p_limit=>1)->'items')=1,'Workspace snapshot is bounded');
+select test_assert(public.ezjobs_job('job-a')->>'description'='Public source description','Full JD lookup returns source text');
+select test_assert(jsonb_array_length(public.ezjobs_roles(array['job-a','job-c','job-d']))=2,'Saved role lookup retains closed roles but excludes disabled geographies');
+select test_assert((public.ezjobs_search('{"query":"designer"}')->>'total')::integer=1,'Public wrapper preserves full text search');
+select test_assert((public.ezjobs_import_guest('[{"id":"job-b","priority":"top","application":{"stage":"Preparing","notes":"Imported plan"}},{"id":"missing","priority":"top"}]','30000000-0000-4000-8000-000000000001')->>'imported')::integer=1,'Explicit import accepts live roles and skips unknown ones');
+select test_assert((public.ezjobs_import_guest('[{"id":"job-b","priority":"top","application":{"stage":"Preparing","notes":"Imported plan"}},{"id":"missing","priority":"top"}]','30000000-0000-4000-8000-000000000001')->>'imported')::integer=1,'Guest import retry is idempotent');
+select test_assert((select notes='Imported plan' and stage='Preparing' from ezjobs.applications where job_id='job-b'),'Guest import preserves the explicit plan');
+select public.ezjobs_import_guest('[{"id":"job-a","priority":"top","application":{"notes":"Overwrite"}}]','30000000-0000-4000-8000-000000000002');
+select test_assert((select notes='My private plan' from ezjobs.applications where job_id='job-a'),'Import cannot overwrite existing account work');
+reset role;
+select set_config('request.jwt.claim.sub','',false);
+set role anon;
+do $$begin
+ begin perform public.ezjobs_workspace();raise exception 'Expected anonymous snapshot denial';exception when insufficient_privilege then null;end;
+ begin perform public.ezjobs_import_guest('[]',gen_random_uuid());raise exception 'Expected anonymous import denial';exception when insufficient_privilege then null;end;
+ begin perform ezjobs._job('job-a');raise exception 'Expected internal catalogue helper denial';exception when insufficient_privilege then null;end;
+ begin perform public.ezjobs_ingest('monzo','[]',0,now(),gen_random_uuid());raise exception 'Expected ingestion denial';exception when insufficient_privilege then null;end;
+end $$;
+reset role;
+set role service_role;
+select public.ezjobs_ingest('deliveroo','[{"id":"greenhouse-deliveroo-123","source_job_id":"123","source_url":"https://job-boards.greenhouse.io/deliveroo/jobs/123","title":"Engineer","team":"Engineering","department":"Technology","workplace":"Not stated","seniority":"Senior","location_label":"London","description":"Verified source text","search_text":"Deliveroo Engineer London","published_at":"2026-10-18T00:00:00Z"}]',1,'2026-10-18T00:00:00Z','40000000-0000-4000-8000-000000000001');
+select test_assert((public.ezjobs_ingest('deliveroo','[]',0,'2026-10-18T00:00:00Z','40000000-0000-4000-8000-000000000001')->>'already_applied')::boolean,'Ingestion retry is idempotent');
+do $$begin
+ begin perform public.ezjobs_ingest('deliveroo','[]',0,'2026-10-18T01:00:00Z',gen_random_uuid());raise exception 'Expected empty feed protection';exception when sqlstate '22023' then null;end;
+ begin perform public.ezjobs_ingest('deliveroo','[]',0,'2026-10-17T00:00:00Z',gen_random_uuid());raise exception 'Expected stale snapshot rejection';exception when serialization_failure then null;end;
+end $$;
+select test_assert((select status='open' from ezjobs.jobs where id='greenhouse-deliveroo-123'),'Failed/empty/stale ingestion cannot close live roles');
+reset role;
+\o
+\echo 'Workspace snapshots, explicit imports, public JD and service-only ingestion checks passed'
+\o /dev/null
+set role service_role;
+select test_assert(not exists(select 1 from ezjobs.mutation_receipts where body::text like '%My private plan%'),'Receipts do not store copies of private notes');
+insert into ezjobs.sources(id,company_id,provider,slug,provenance) values('test:source','monzo','greenhouse','test-source','Local integration fixture');
+insert into ezjobs.source_offices(source_id,office_id) values('test:source','london-monzo');
+do $$declare claimed jsonb; lease uuid; result jsonb; begin
+ claimed:=public.ezjobs_claim_sources(1);lease:=(claimed->0->>'lease')::uuid;
+ perform test_assert(jsonb_array_length(claimed)=1,'Due source is claimed');
+ perform test_assert(jsonb_array_length(public.ezjobs_claim_sources(1))=0,'Concurrent claim cannot take a leased source');
+ result:=public.ezjobs_reconcile_source('test:source',lease,'[{"id":"greenhouse-integration-123","source_job_id":"123","source_url":"https://job-boards.greenhouse.io/test-source/jobs/123","title":"Senior engineer","team":"Engineering","department":"Technology","workplace":"Remote","seniority":"Senior","location_label":"London","description":"Indexed source description","search_text":"Monzo engineer London","published_at":"2026-10-18T00:00:00Z","posted_precision":"exact","office_ids":["london-monzo"]}]',1,now(),gen_random_uuid());
+ perform test_assert((result->>'accepted')::integer=1,'A leased source commits an atomic role snapshot');
+ begin perform public.ezjobs_reconcile_source('test:source',lease,'[]',0,now(),gen_random_uuid());raise exception 'Expected lease rejection';exception when sqlstate 'PT409' then null;end;
+ update ezjobs.sources set next_poll_at=now() where id='test:source';
+ lease:=(public.ezjobs_claim_sources(1)->0->>'lease')::uuid;
+ result:=public.ezjobs_reconcile_source('test:source',lease,'[]',0,now(),gen_random_uuid());
+ perform test_assert((result->>'awaiting_confirmation')::boolean,'An empty snapshot cannot immediately close a live set');
+ perform test_assert((select status='open' from ezjobs.jobs where id='greenhouse-integration-123'),'Role remains open pending empty confirmation');
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
+set role authenticated;
+select public.ezjobs_set_saved('greenhouse-integration-123','top',true,gen_random_uuid());
+select public.ezjobs_update_application('greenhouse-integration-123',1,'{"notes":"First draft"}',gen_random_uuid());
+select public.ezjobs_update_application('greenhouse-integration-123',2,'{"notes":"Second draft"}',gen_random_uuid());
+select test_assert((select count(*) from ezjobs.application_events where job_id='greenhouse-integration-123' and kind='plan')=1,'Rapid plan edits coalesce activity rather than growing an event per keystroke');
+reset role;
+set role service_role;
+do $$declare lease uuid;result jsonb;begin
+ update ezjobs.sources set next_poll_at=now() where id='test:source';lease:=(public.ezjobs_claim_sources(1)->0->>'lease')::uuid;
+ result:=public.ezjobs_reconcile_source('test:source',lease,'[]',0,now(),gen_random_uuid());
+ perform test_assert((result->>'closed')::integer=1,'A confirmed empty snapshot closes missing roles');
+ perform test_assert((select notes='Second draft' from ezjobs.applications where job_id='greenhouse-integration-123'),'Source closure preserves application work');
+ update ezjobs.jobs set updated_at=now()-interval '40 days' where id='greenhouse-integration-123';
+ perform public.ezjobs_maintain(500);
+ perform test_assert(exists(select 1 from ezjobs.jobs where id='greenhouse-integration-123'),'Retention cannot delete a tracked role');
+end $$;
+select test_assert((public.ezjobs_map()->>'companies')::integer>=1,'The map returns a company aggregate');
+select test_assert(jsonb_array_length(public.ezjobs_map()->'items')<=500,'The map marker payload is bounded');
+reset role;
+\o
+\echo 'Source leases, empty confirmation, compact receipts/history and tracked-role retention checks passed'
+
+insert into ezjobs.ingestion_runs(id,provider,board,finished_at,status) values ('90000000-0000-4000-8000-000000000001','greenhouse','old-audit',now()-interval '31 days','success'),('90000000-0000-4000-8000-000000000002','greenhouse','recent-audit',now(),'success');
+select public.ezjobs_maintain(500);
+select test_assert(not exists(select 1 from ezjobs.ingestion_runs where id='90000000-0000-4000-8000-000000000001'),'Old operational history is removed');
+select test_assert(exists(select 1 from ezjobs.ingestion_runs where id='90000000-0000-4000-8000-000000000002'),'Recent operational history is retained');
+\echo 'Bounded operational retention checks passed'
+
+insert into ezjobs.sources(id,company_id,provider,slug,provenance) values('test:incremental','monzo','greenhouse','test-incremental','Local integration fixture');
+insert into ezjobs.source_offices(source_id,office_id) values('test:incremental','london-monzo');
+do $$declare lease uuid; snapshot jsonb:='[{"id":"greenhouse-incremental-123","source_job_id":"123","source_url":"https://job-boards.greenhouse.io/test-incremental/jobs/123","title":"Engineer","team":"Engineering","department":"Technology","workplace":"Remote","seniority":"Senior","location_label":"London","description":"Unchanged employer content","search_text":"Monzo engineer London","published_at":"2026-10-18T00:00:00Z","posted_precision":"exact","office_ids":["london-monzo"]}]'; previous timestamptz;begin
+ lease:=(public.ezjobs_claim_sources(1)->0->>'lease')::uuid;
+ perform public.ezjobs_reconcile_source('test:incremental',lease,snapshot,1,now(),gen_random_uuid());
+ update ezjobs.jobs set updated_at=now()-interval '1 day',fetched_at=now()-interval '1 hour' where id='greenhouse-incremental-123' returning updated_at into previous;
+ insert into ezjobs.job_offices(job_id,office_id) values('greenhouse-incremental-123','berlin-monzo');
+ update ezjobs.sources set next_poll_at=now() where id='test:incremental';lease:=(public.ezjobs_claim_sources(1)->0->>'lease')::uuid;
+ perform public.ezjobs_reconcile_source('test:incremental',lease,snapshot,1,now(),gen_random_uuid());
+ perform test_assert((select updated_at=previous and fetched_at=now() from ezjobs.jobs where id='greenhouse-incremental-123'),'Unchanged source content only refreshes freshness evidence');
+ perform test_assert(not exists(select 1 from ezjobs.job_offices where job_id='greenhouse-incremental-123' and office_id='berlin-monzo'),'Removed locations cannot remain attached to a role');
+ snapshot:=jsonb_set(snapshot,'{0,source_url}','"https://careers.monzo.com/new-posting/123"');
+ update ezjobs.sources set next_poll_at=now() where id='test:incremental';lease:=(public.ezjobs_claim_sources(1)->0->>'lease')::uuid;
+ perform public.ezjobs_reconcile_source('test:incremental',lease,snapshot,1,now(),gen_random_uuid());
+ perform test_assert((select source_url='https://careers.monzo.com/new-posting/123' from ezjobs.jobs where id='greenhouse-incremental-123'),'Updated employer application URLs are retained');
+end $$;
+\echo 'Incremental source content, current office assignment and apply URL checks passed'

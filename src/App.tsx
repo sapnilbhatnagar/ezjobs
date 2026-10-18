@@ -36,8 +36,8 @@ import {
   ThemeProvider,
 } from "@mui/material";
 import {
-  cities,
-  companies as catalogue,
+  cities as exampleCities,
+  companies as exampleCatalogue,
   type CityId,
   type Company,
   type Job,
@@ -64,6 +64,15 @@ import { useWorkspaceAppearance } from "./lib/useWorkspaceAppearance";
 import JobResult from "./components/JobResult";
 import JobDetail from "./components/JobDetail";
 import WorkspaceNav from "./components/WorkspaceNav";
+import { backendConfigured } from "./lib/backend";
+import {
+  useCatalogue,
+  useMapCatalogue,
+  useGeographies,
+  useSavedCatalogue,
+  mergeCompanies,
+  fetchRole,
+} from "./lib/useCatalogue";
 import { useWorkspace } from "./lib/Workspace";
 import { AppLink, navigate } from "./lib/navigation";
 import ShortlistTransfer from "./components/ShortlistTransfer";
@@ -129,8 +138,27 @@ export default function App() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+  const geographies = useGeographies();
+  const cities = backendConfigured
+    ? geographies.cities.length
+      ? geographies.cities.map((c) => ({
+          ...c,
+          currency:
+            (
+              { GBP: "£", USD: "$", EUR: "€", INR: "₹" } as Record<
+                string,
+                string
+              >
+            )[c.currency] ?? c.currency,
+        }))
+      : exampleCities.slice(0, 1)
+    : exampleCities;
   const [cityId, setCityId] = useState<CityId>(initialState.city);
-  const city = cities.find((c) => c.id === cityId)!;
+  const city = cities.find((c) => c.id === cityId) ?? cities[0];
+  useEffect(() => {
+    if (backendConfigured && !cities.some((c) => c.id === cityId))
+      setCityId(cities[0].id);
+  }, [cityId, cities.map((c) => c.id).join(",")]);
   const [query, setQuery] = useState(initialState.query);
   const [filters, setFilters] = useState<Filters>(initialState.filters);
   const {
@@ -139,6 +167,12 @@ export default function App() {
     priorities,
     setPriorities,
     applications,
+    companies: workspaceCompanies = [],
+    cloud,
+    pending,
+    retrySync,
+    loading: workspaceLoading,
+    prioritise,
     storageNotice,
   } = useWorkspace();
   const [priorityFilter, setPriorityFilter] = useState<Priority | "all">("all");
@@ -187,7 +221,6 @@ export default function App() {
   useEffect(() => {
     if (storageNotice) setToast(storageNotice);
   }, [storageNotice]);
-  const [sort, setSort] = useState<ResultSort>(initialState.sort);
   const [mobileMap, setMobileMap] = useState(false);
   const [resultsOpen, setResultsOpen] = useState(true);
   useEffect(() => {
@@ -201,17 +234,90 @@ export default function App() {
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
   }, []);
+  const [sort, setSort] = useState<ResultSort>(initialState.sort);
+  const remote = useCatalogue(
+    {
+      city: city.id,
+      query,
+      team: filters.team,
+      workplace: filters.workplace,
+      stage: filters.stage,
+      min_salary: filters.salary ? filters.salary * 1000 : undefined,
+      sort: sort === "salary" ? "salary" : "recent",
+      senior_only: filters.seniorOnly,
+      posted_week: filters.postedWeek,
+      ...(searchBounds ?? {}),
+    },
+    !savedOnly,
+  );
+  const mapCatalogue = useMapCatalogue(
+    {
+      city: city.id,
+      query,
+      team: filters.team,
+      workplace: filters.workplace,
+      stage: filters.stage,
+      min_salary: filters.salary ? filters.salary * 1000 : undefined,
+      sort: "recent",
+      senior_only: filters.seniorOnly,
+      posted_week: filters.postedWeek,
+      ...(searchBounds ?? bounds ?? {}),
+    },
+    !savedOnly,
+  );
+  const savedCatalogue = useSavedCatalogue(
+    [...saved, ...applications.map((a) => a.jobId)],
+    !cloud,
+  );
+  const selectedRoles = useCatalogue(
+    {
+      city: city.id,
+      company:
+        (
+          remote.companies.find((c) => c.id === selected) ??
+          mapCatalogue.companies.find((c) => c.id === selected)
+        )?.canonicalId ??
+        selected?.replace(`${city.id}-`, "") ??
+        "",
+      limit: 40,
+    },
+    !!selected,
+  );
+  const catalogue = backendConfigured
+    ? mergeCompanies(
+        mapCatalogue.companies,
+        remote.companies,
+        savedCatalogue.companies,
+        workspaceCompanies,
+        selectedRoles.companies,
+      )
+    : exampleCatalogue;
   const filtered = useMemo(
     () =>
-      discover({
-        city: cityId,
-        query,
-        filters,
-        savedOnly,
-        saved,
-        bounds: searchBounds,
-      }),
-    [cityId, query, filters, savedOnly, saved, searchBounds],
+      backendConfigured && !savedOnly
+        ? remote.companies
+        : discover({
+            catalogue: backendConfigured
+              ? mergeCompanies(savedCatalogue.companies, workspaceCompanies)
+              : exampleCatalogue,
+            city: city.id,
+            query,
+            filters,
+            savedOnly,
+            saved,
+            bounds: searchBounds,
+          }),
+    [
+      cityId,
+      query,
+      filters,
+      savedOnly,
+      saved,
+      searchBounds,
+      remote.items,
+      savedCatalogue.companies,
+      workspaceCompanies,
+    ],
   );
   const results = useMemo(
     () =>
@@ -238,11 +344,17 @@ export default function App() {
     [filtered, sort, savedOnly, priorityFilter, priorities],
   );
   const roleCount = results.reduce((n, c) => n + c.jobs.length, 0);
-  const activeCompany = results.find((c) => c.id === selected);
+  const activeCompany =
+    results.find((c) => c.id === selected) ??
+    (backendConfigured
+      ? mapCatalogue.companies.find((c) => c.id === selected)
+      : undefined);
   const filterCount = Object.values(filters).filter(Boolean).length;
+  const mapResults =
+    backendConfigured && !savedOnly ? mapCatalogue.companies : results;
   const visibleCompanyCount = bounds
-    ? results.filter((c) => withinBounds(c, bounds)).length
-    : results.length;
+    ? mapResults.filter((c) => withinBounds(c, bounds)).length
+    : mapResults.length;
   const showJobs = savedOnly || resultsMode === "jobs";
   const jobResults = useMemo(() => {
     const jobs = listJobs(results, sort);
@@ -410,6 +522,19 @@ export default function App() {
       selectCompany(company);
       setPreviewJob({ company, job });
     }
+    if (backendConfigured && !company)
+      void fetchRole(id)
+        .then((c) => {
+          if (c) {
+            selectCompany(c);
+            setPreviewJob({ company: c, job: c.jobs[0] });
+          }
+        })
+        .catch(() =>
+          setToast(
+            "This role could not be opened. Search the map to find it again.",
+          ),
+        );
   }, []);
   function changeCity(id: CityId) {
     const next = cities.find((c) => c.id === id)!;
@@ -496,11 +621,7 @@ export default function App() {
       savedOnly &&
       priorityFilter !== "all" &&
       priority !== priorityFilter;
-    setPriorities((current) => ({ ...current, [job.id]: priority }));
-    setSaved((current) =>
-      current.includes(job.id) ? current : [...current, job.id],
-    );
-    sound.play("priority");
+    prioritise(job, priority);
     setPriorityMenu(null);
     setUndoChange(null);
     setToastVersion((version) => version + 1);
@@ -552,7 +673,11 @@ export default function App() {
             aria-label="Explore opportunities on the map"
           >
             <MapCanvas
-              companies={results}
+              companies={
+                backendConfigured && !savedOnly
+                  ? mapCatalogue.companies
+                  : results
+              }
               topPicks={topPickCompanies}
               selected={selected}
               hovered={hovered}
@@ -991,8 +1116,12 @@ export default function App() {
                           <div className="company-card-title">
                             <h2>{c.name}</h2>
                             <span>
-                              {c.industry}
-                              <span className="middle-dot">·</span>
+                              {c.industry && (
+                                <>
+                                  {c.industry}
+                                  <span className="middle-dot">·</span>
+                                </>
+                              )}
                               {c.area}
                             </span>
                           </div>
@@ -1102,18 +1231,78 @@ export default function App() {
                 <small>Explore a little further.</small>
               </div>
             </div>
+            {backendConfigured && (
+              <div className="catalogue-status" role="status">
+                {savedOnly
+                  ? workspaceLoading
+                    ? "Loading your workspace..."
+                    : savedCatalogue.error || "Your saved roles"
+                  : remote.error ||
+                    (remote.loading
+                      ? "Loading roles..."
+                      : `Showing ${roleCount} of ${remote.total} roles`)}
+                {remote.error && <Button onClick={remote.retry}>Retry</Button>}
+                {!savedOnly && mapCatalogue.loading && (
+                  <p>Updating the map...</p>
+                )}
+                {!savedOnly && mapCatalogue.error && (
+                  <p>
+                    {mapCatalogue.error}{" "}
+                    <Button onClick={mapCatalogue.retry}>Retry map</Button>
+                  </p>
+                )}
+                {!savedOnly && mapCatalogue.truncated && (
+                  <p>
+                    Showing the first 500 company locations. Zoom in or filter
+                    to narrow the map.
+                  </p>
+                )}
+                {!savedOnly && remote.hasMore && (
+                  <Button
+                    className="catalogue-load-more"
+                    disabled={remote.loading}
+                    onClick={() => void remote.loadMore()}
+                  >
+                    Load more roles
+                  </Button>
+                )}
+                {storageNotice && (
+                  <p>
+                    {storageNotice}{" "}
+                    {retrySync && (
+                      <button onClick={retrySync}>Retry sync</button>
+                    )}
+                  </p>
+                )}
+              </div>
+            )}
             <div className="results-panel-footer">
               <span className="tiny-dot" />
-              Prototype · Examples and source snapshots
+              {backendConfigured
+                ? cloud
+                  ? pending
+                    ? "Syncing your changes..."
+                    : "Account workspace"
+                  : "Guest workspace · Saved in this browser"
+                : "Prototype · Examples and source snapshots"}
               <Info size={13} />
             </div>
           </section>
           {activeCompany && (
             <CompanyPanel
               key={activeCompany.id}
-              company={catalogue.find(
-                (company) => company.id === activeCompany.id,
-              )!}
+              company={{
+                ...(catalogue.find(
+                  (company) => company.id === activeCompany.id,
+                ) ?? activeCompany),
+                ...(backendConfigured && selectedRoles.total
+                  ? { roleCount: selectedRoles.total }
+                  : {}),
+              }}
+              hasMore={backendConfigured && selectedRoles.hasMore}
+              loading={backendConfigured && selectedRoles.loading}
+              onLoadMore={selectedRoles.loadMore}
+              loadError={selectedRoles.error}
               inspectorRef={inspectorRef}
               saved={saved}
               priorities={priorities}
@@ -1186,7 +1375,9 @@ export default function App() {
           <div className="app-footer">
             <button onClick={() => setAboutOpen(true)}>
               <span className="status-dot" />
-              London launch · Prototype
+              {backendConfigured
+                ? "London launch · Live roles"
+                : "London launch · Prototype"}
             </button>
           </div>
         </main>
@@ -1524,10 +1715,9 @@ export default function App() {
               </span>
             </div>
             <p className="prototype-disclosure">
-              This is an interactive UI prototype. Most roles and map positions
-              are illustrative. Selected London roles include dated employer
-              posting snapshots and source links. Your shortlist and application
-              tracker stay in this browser.
+              {backendConfigured
+                ? "Roles are refreshed daily from employer job boards. Pins currently show city-level hiring locations, not verified office addresses. Read the employer posting for current availability. Sign in to keep your shortlist and application plans across devices."
+                : "This is an interactive UI prototype. Most roles and map positions are illustrative. Selected London roles include dated employer posting snapshots and source links. Your shortlist and application tracker stay in this browser."}
             </p>
           </DialogContent>
           <DialogActions>

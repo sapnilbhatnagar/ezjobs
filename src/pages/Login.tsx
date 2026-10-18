@@ -1,19 +1,74 @@
 import { useState } from "react";
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-} from "@mui/material";
-import { LockKeyhole, Mail, X } from "lucide-react";
+import { Button } from "@mui/material";
+import { LockKeyhole, Mail } from "lucide-react";
+import { useAuth } from "../lib/Auth";
+import { useWorkspace } from "../lib/Workspace";
+import { getBackend } from "../lib/backend";
 import SoundToggle from "../components/SoundToggle";
 import Brand from "../components/Brand";
 import OpportunityScene from "../components/OpportunityScene";
-import { AppLink } from "../lib/navigation";
+import { AppLink, navigate } from "../lib/navigation";
 export default function Login() {
-  const [mode, setMode] = useState<"login" | "signup">("login"),
-    [preview, setPreview] = useState(false);
+  const auth = useAuth(),
+    workspace = useWorkspace();
+  const [mode, setMode] = useState<"login" | "signup" | "reset">("login"),
+    [email, setEmail] = useState(""),
+    [password, setPassword] = useState(""),
+    [busy, setBusy] = useState(false),
+    [message, setMessage] = useState(""),
+    [error, setError] = useState("");
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const client = await getBackend();
+      if (mode === "reset") {
+        const result = await client.auth.resetPasswordForEmail(email, {
+          redirectTo: new URL("/account/reset", location.origin).href,
+        });
+        if (result.error) throw result.error;
+        setMessage(
+          "If an account exists for this address, a recovery link will be sent.",
+        );
+      } else if (mode === "signup") {
+        const result = await client.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: new URL("/login", location.origin).href },
+        });
+        if (result.error) throw result.error;
+        if (result.data.session) navigate("/map");
+        else
+          setMessage(
+            "Check your email to confirm your account. Then return here to log in.",
+          );
+      } else {
+        const result = await client.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (result.error) throw result.error;
+        navigate("/map");
+      }
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      setError(
+        code === "invalid_credentials"
+          ? "The email or password did not match. Try again or reset your password."
+          : code === "email_not_confirmed"
+            ? "Confirm your email before logging in."
+            : code === "over_email_send_rate_limit"
+              ? "Email delivery is temporarily limited. Please try again later."
+              : (e as Error).message ||
+                "Could not reach account services. Please retry.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <div className="login-page">
       <header>
@@ -30,79 +85,225 @@ export default function Login() {
             Your next chapter starts here
           </span>
           <h1>
-            {mode === "login"
-              ? "Good to see you."
-              : "Make room for possibility."}
+            {auth.user
+              ? "Your space."
+              : mode === "signup"
+                ? "Make room for possibility."
+                : mode === "reset"
+                  ? "Let’s get you back in."
+                  : "Good to see you."}
           </h1>
           <p>
             One place for your discoveries,
             <br />
             your priorities and your next steps.
           </p>
-          <div className="login-mode" role="group" aria-label="Account mode">
-            <button
-              aria-pressed={mode === "login"}
-              onClick={() => setMode("login")}
-            >
-              Log in
-            </button>
-            <button
-              aria-pressed={mode === "signup"}
-              onClick={() => setMode("signup")}
-            >
-              Create an account
-            </button>
-          </div>
-          <Button
-            className="google-login-button"
-            variant="outlined"
-            onClick={() => setPreview(true)}
-          >
-            <span className="google-letter" aria-hidden="true">
-              G
-            </span>
-            Continue with Google
-          </Button>
-          <div className="login-divider">
-            <span />
-            or use your email
-            <span />
-          </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setPreview(true);
-            }}
-          >
-            <label>
-              Email address
-              <div>
-                <Mail size={17} />
-                <input
-                  aria-label="Email address"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  required
-                />
+          {auth.user ? (
+            <div className="account-summary">
+              <p>Signed in as {auth.user.email}</p>
+              <Button component={AppLink} href="/tracker" variant="contained">
+                Open your tracker
+              </Button>
+              {!!workspace.guestCount && (
+                <div className="guest-import">
+                  <h2>Bring your shortlist along.</h2>
+                  <p>
+                    {workspace.guestCount} roles are saved in this browser. Live
+                    roles are imported in small batches. Existing account work
+                    is kept.
+                  </p>
+                  <Button
+                    disabled={
+                      workspace.importing ||
+                      !!workspace.pending ||
+                      workspace.loading
+                    }
+                    onClick={() => void workspace.importGuest?.()}
+                    variant="outlined"
+                  >
+                    {workspace.importing
+                      ? "Importing roles..."
+                      : "Import browser shortlist"}
+                  </Button>
+                </div>
+              )}
+              <p role="status">{workspace.storageNotice}</p>
+              <Button
+                disabled={!!workspace.pending || busy}
+                variant="outlined"
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    await auth.signOut();
+                  } catch {
+                    setError("Could not sign out. Please retry.");
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                Sign out
+              </Button>
+              {!!workspace.pending && (
+                <p>Wait for your changes to sync before signing out.</p>
+              )}
+            </div>
+          ) : (
+            <>
+              <div
+                className="login-mode"
+                role="group"
+                aria-label="Account mode"
+              >
+                {(["login", "signup"] as const).map((m) => (
+                  <button
+                    key={m}
+                    aria-pressed={mode === m}
+                    onClick={() => {
+                      setMode(m);
+                      setError("");
+                      setMessage("");
+                    }}
+                  >
+                    {m === "login" ? "Log in" : "Create an account"}
+                  </button>
+                ))}
               </div>
-            </label>
-            <Button type="submit" variant="contained">
-              Continue with email
-            </Button>
-          </form>
-          <p className="login-preview-note">
-            <LockKeyhole size={15} />
-            <span>
-              Account design preview. No password is collected and no email is
-              sent.
-            </span>
-          </p>
+              {import.meta.env.VITE_GOOGLE_AUTH_ENABLED === "true" && (
+                <>
+                  <Button
+                    className="google-login-button"
+                    variant="outlined"
+                    disabled={busy}
+                    onClick={async () => {
+                      setBusy(true);
+                      const { error } = await (
+                        await getBackend()
+                      ).auth.signInWithOAuth({
+                        provider: "google",
+                        options: {
+                          redirectTo: new URL("/login", location.origin).href,
+                        },
+                      });
+                      if (error) {
+                        setError(
+                          "Google sign-in could not start. Use your email instead.",
+                        );
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    <span className="google-letter" aria-hidden="true">
+                      G
+                    </span>
+                    Continue with Google
+                  </Button>
+                  <div className="login-divider">
+                    <span />
+                    or use your email
+                    <span />
+                  </div>
+                </>
+              )}
+              <form onSubmit={submit}>
+                <label>
+                  Email address
+                  <div>
+                    <Mail size={17} />
+                    <input
+                      aria-label="Email address"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      required
+                      maxLength={254}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      disabled={busy}
+                    />
+                  </div>
+                </label>
+                {mode !== "reset" && (
+                  <label>
+                    Password
+                    <div>
+                      <LockKeyhole size={17} />
+                      <input
+                        aria-label="Password"
+                        type="password"
+                        autoComplete={
+                          mode === "signup"
+                            ? "new-password"
+                            : "current-password"
+                        }
+                        required
+                        minLength={mode === "signup" ? 12 : 1}
+                        maxLength={128}
+                        placeholder={
+                          mode === "signup"
+                            ? "At least 12 characters"
+                            : "Your password"
+                        }
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        disabled={busy}
+                      />
+                    </div>
+                  </label>
+                )}
+                <Button
+                  type="submit"
+                  variant="contained"
+                  disabled={busy || !auth.configured}
+                >
+                  {busy
+                    ? "Connecting..."
+                    : mode === "signup"
+                      ? "Create account"
+                      : mode === "reset"
+                        ? "Send recovery link"
+                        : "Log in with email"}
+                </Button>
+              </form>
+              {mode === "login" && (
+                <button
+                  className="account-text-button"
+                  onClick={() => {
+                    setMode("reset");
+                    setError("");
+                    setMessage("");
+                  }}
+                >
+                  Forgot password?
+                </button>
+              )}
+              <p className="login-preview-note">
+                <LockKeyhole size={15} />
+                <span>
+                  {auth.configured
+                    ? "Your account keeps your shortlist, priorities and application plans together across devices."
+                    : "Account services are being configured. You can explore as a guest."}
+                </span>
+              </p>
+            </>
+          )}
+          {error && (
+            <p className="account-notice" role="alert">
+              {error}
+            </p>
+          )}
+          {message && (
+            <p className="account-notice" role="status">
+              {message}
+            </p>
+          )}
+          {auth.error && <p role="alert">{auth.error}</p>}
           <AppLink className="guest-login-link" href="/map">
-            Explore the prototype as a guest
+            {auth.user ? "Return to the map" : "Explore as a guest"}
           </AppLink>
           <small className="login-local-note">
-            Your prototype shortlist and applications stay in this browser.
+            Guest discoveries stay in this browser until you choose to import
+            them.
           </small>
         </section>
         <section
@@ -131,35 +332,6 @@ export default function Login() {
           </div>
         </section>
       </main>
-      <Dialog
-        open={preview}
-        onClose={() => setPreview(false)}
-        maxWidth="xs"
-        fullWidth
-      >
-        <DialogTitle className="dialog-title">
-          You’re in the account preview
-          <IconButton
-            aria-label="Close account preview"
-            onClick={() => setPreview(false)}
-          >
-            <X size={19} />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent>
-          <p>
-            Secure sign-in and account sync will be connected for launch. No
-            account has been created and no email has been sent.
-          </p>
-          <p>
-            You can try the complete discovery and application journey as a
-            guest.
-          </p>
-          <Button component={AppLink} href="/map" variant="contained" fullWidth>
-            Continue as a guest
-          </Button>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

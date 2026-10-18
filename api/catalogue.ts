@@ -1,0 +1,28 @@
+import {hydrateRoleDetail} from '../server/roleDetail';
+import type {IncomingMessage,ServerResponse} from 'node:http';
+export default async function handler(req:IncomingMessage,res:ServerResponse){
+ res.setHeader('Content-Type','application/json');
+ if(req.method!=='GET'){res.statusCode=405;res.setHeader('Allow','GET');res.end('{}');return;}
+ const url=process.env.SUPABASE_URL,key=process.env.SUPABASE_PUBLISHABLE_KEY;
+ if(!url||!key){res.statusCode=503;res.setHeader('Cache-Control','no-store');res.end(JSON.stringify({error:'Catalogue is being configured.'}));return;}
+ try{
+  const input=new URL(req.url??'/','https://ezjobs.invalid').searchParams;
+  let name='ezjobs_search',args:Record<string,unknown>={};
+  if(input.get('geographies')==='1')name='ezjobs_geographies';
+  else if(input.has('ids')){name='ezjobs_roles';const ids=JSON.parse(input.get('ids')!);if(!Array.isArray(ids)||ids.length>100||ids.some(id=>typeof id!=='string'||!/^[a-z0-9-]{1,180}$/.test(id)))throw Error('invalid');args={p_ids:ids};}
+  else if(input.has('id')){name='ezjobs_job';const id=input.get('id')!;if(!/^[a-z0-9-]{1,180}$/.test(id))throw Error('invalid');args={p_id:id};}
+  else{
+   const options:Record<string,unknown>={city:input.get('city')??'london',query:input.get('query')??'',sort:input.get('sort')??'recent',limit:Number(input.get('limit')??40)};
+   if(String(options.city).length>80||String(options.query).length>160||!['recent','salary'].includes(String(options.sort))||!Number.isInteger(options.limit)||Number(options.limit)<1||Number(options.limit)>100)throw Error('invalid');
+   for(const key of ['team','workplace','company','stage'])if(input.has(key)){const value=input.get(key)!;if(value.length>100)throw Error('invalid');options[key]=value;}
+   for(const key of ['min_salary','west','south','east','north'])if(input.has(key)){const value=Number(input.get(key));if(!Number.isFinite(value))throw Error('invalid');options[key]=value;}
+   for(const key of ['senior_only','posted_week'])if(input.has(key))options[key]=input.get(key)==='true';
+   if(input.has('cursor')){const cursor=JSON.parse(input.get('cursor')!);if(!cursor||!Number.isFinite(Number(cursor.score))||typeof cursor.id!=='string'||cursor.id.length>180)throw Error('invalid');options.cursor=cursor;}
+   if(input.get('map')==='1')name='ezjobs_map';
+   args={p_options:options};
+  }
+  const response=await fetch(`${url}/rest/v1/rpc/${name}`,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(8000)});
+  if(!response.ok){res.statusCode=response.status===400?400:503;res.setHeader('Cache-Control','no-store');res.end(JSON.stringify({error:'The catalogue could not be loaded. Please retry.'}));return;}
+  res.setHeader('Cache-Control','public, max-age=15, s-maxage=60, stale-while-revalidate=120');res.end(name==='ezjobs_job'?JSON.stringify(await hydrateRoleDetail(await response.json())):await response.text());
+ }catch(error){res.statusCode=(error as Error).message==='invalid'||error instanceof SyntaxError?400:503;res.setHeader('Cache-Control','no-store');res.end(JSON.stringify({error:res.statusCode===400?'Check the search options.':'The catalogue could not be reached.'}));}
+}

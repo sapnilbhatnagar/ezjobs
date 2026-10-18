@@ -67,7 +67,15 @@ export default function JobResult({
         <div className="job-result-meta">
           <strong>{salaryLabel(job, company.city)}</strong>
           <span>{job.workplace}</span>
-          <span>{job.posting ? "Source snapshot" : `${job.days}d ago`}</span>
+          <span>
+            {job.live
+              ? job.postedKnown === false
+                ? "Date not listed"
+                : `${job.days}d ago`
+              : job.posting
+                ? "Source snapshot"
+                : `${job.days}d ago`}
+          </span>
         </div>
         <span className="job-result-action">View role</span>
       </button>

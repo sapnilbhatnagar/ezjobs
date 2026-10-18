@@ -1,3 +1,5 @@
+import { backendConfigured } from "../lib/backend";
+import { previewRoleLink } from "../lib/previewLinks";
 import { useEffect, useState } from "react";
 import { Button, ThemeProvider, createTheme, useTheme } from "@mui/material";
 import { MapPin, Search, Plus, Smartphone, Laptop } from "lucide-react";
@@ -24,11 +26,13 @@ const questions = [
   ],
   [
     "What can I explore today?",
-    "This is an interactive London prototype with illustrative roles and a small set of dated employer posting snapshots. Saved roles and application notes stay in this browser. Accounts, cross-device sync and native apps are planned.",
+    backendConfigured
+      ? "Explore current London roles from public employer hiring feeds. Create an account to sync your shortlist, priorities and application plans across browsers. Guest discoveries stay in this browser. Landing-page cards illustrate the experience; availability is shown in the product."
+      : "Explore the London prototype with illustrative roles and dated employer posting snapshots. Guest discoveries stay in this browser.",
   ],
   [
     "Will there be an iOS and Android app?",
-    "Yes, that is the plan. The mobile companion will focus on searching, filtering, saving and prioritising roles. The web workspace will support deeper research and application management. Today you can explore the responsive web prototype.",
+    "Yes, that is the plan. The mobile companion will focus on searching, filtering, saving and prioritising roles. The web workspace will support deeper research and application management. The responsive website is available today.",
   ],
 ];
 export default function Landing() {
@@ -143,14 +147,14 @@ export default function Landing() {
                 {london.slice(0, 6).map((company) => (
                   <AppLink
                     key={company.id}
-                    href={`/map?job=${company.jobs[0].id}&view=jobs`}
+                    href={previewRoleLink(company, company.jobs[0])}
                   >
                     <BrandMark company={company} small />
                     <span>{company.name}</span>
                   </AppLink>
                 ))}
               </div>
-              <small>Companies in the prototype</small>
+              <small>Illustrative company selection</small>
             </div>
           </section>
           <LandingFeatures />
@@ -179,7 +183,7 @@ export default function Landing() {
               </p>
             </div>
             <Button component={AppLink} href="/map" variant="contained">
-              Try the web prototype
+              Explore the web workspace
             </Button>
           </section>
           <section
@@ -211,13 +215,15 @@ export default function Landing() {
             <nav aria-label="Footer navigation">
               <AppLink href="/map">Explore London</AppLink>
               <AppLink href="/tracker">Application tracker</AppLink>
-              <AppLink href="/login">Account preview</AppLink>
+              <AppLink href="/login">Your account</AppLink>
             </nav>
           </div>
           <div className="landing-end-meta">
             <span>Starting in London, UK.</span>
             <span>
-              Prototype · Illustrative data and dated posting snapshots.
+              {backendConfigured
+                ? "London roles from employer hiring feeds. Availability can change."
+                : "Prototype · Illustrative data and dated posting snapshots."}
             </span>
           </div>
         </footer>

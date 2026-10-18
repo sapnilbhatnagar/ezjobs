@@ -7,7 +7,16 @@ export default function ApplicationPlan({
 }: {
   record: ApplicationRecord;
 }) {
-  const { move, update } = useWorkspace();
+  const {
+    move,
+    update,
+    cloud,
+    pending,
+    storageNotice,
+    conflicts,
+    conflictRevisions,
+    resolveConflict,
+  } = useWorkspace();
   const [nextStep, setNextStep] = useState(record.nextStep),
     [notes, setNotes] = useState(record.notes),
     [due, setDue] = useState(
@@ -24,6 +33,15 @@ export default function ApplicationPlan({
     return () => clearTimeout(timer);
   }, [nextStep, notes, record.jobId]);
   useEffect(() => () => update(record.jobId, latest.current), [record.jobId]);
+  useEffect(() => {
+    if (!conflictRevisions?.[record.jobId]) return;
+    setNextStep(record.nextStep);
+    setNotes(record.notes);
+    setDue(
+      record.followUp ? record.followUp.split("-").reverse().join("/") : "",
+    );
+    latest.current = { nextStep: record.nextStep, notes: record.notes };
+  }, [conflictRevisions?.[record.jobId]]);
   function saveDate() {
     if (!due.trim()) {
       setError("");
@@ -118,9 +136,29 @@ export default function ApplicationPlan({
       </label>
       <span className="plan-save-state" role="status">
         {notes === record.notes && nextStep === record.nextStep
-          ? "Saved in this browser"
+          ? cloud
+            ? storageNotice
+              ? "Changes need attention"
+              : pending
+                ? "Syncing changes..."
+                : "Saved to your account"
+            : "Saved in this browser"
           : "Saving changes..."}
       </span>
+      {conflicts?.[record.jobId] && (
+        <div className="account-notice" role="alert">
+          <p>
+            This role changed on another device. Your draft is paused here. Copy
+            any text you want to keep before loading the account version.
+          </p>
+          <Button
+            onClick={() => resolveConflict?.(record.jobId)}
+            variant="outlined"
+          >
+            Use account version
+          </Button>
+        </div>
+      )}
       <h4>Activity</h4>
       <ol className="application-history">
         {record.events.slice(0, 5).map((event, i) => (
