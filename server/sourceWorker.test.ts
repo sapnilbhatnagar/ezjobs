@@ -34,6 +34,23 @@ const role = (patch: Partial<SourcedJob> = {}): SourcedJob => ({
   ...patch,
 });
 describe("shared employer collection", () => {
+  it("distinguishes New London and foreign cities while retaining UK districts and on-site roles", () => {
+    for (const location of [
+      "New London, CT",
+      "London, Ontario, Canada",
+      "London, ON",
+      "London, Ohio",
+      "East London, South Africa",
+    ])
+      expect(matchesLocation(location, source.locations[0])).toBe(false);
+    for (const location of [
+      "East London",
+      "North East London, gb",
+      "London on-site",
+      "London, UK; New London, CT",
+    ])
+      expect(matchesLocation(location, source.locations[0])).toBe(true);
+  });
   it("keeps secondary London locations and rejects London Ontario", () => {
     expect(matchesLocation("Amsterdam; London", source.locations[0])).toBe(
       true,

@@ -78,10 +78,9 @@ try {
   await page.screenshot({ path: out + "/application.png" });
   const note = "Browser sync verification " + Date.now();
   await page.$eval(".application-plan textarea", (el) => {
-    el.value = "";
-    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.focus();
+    el.select();
   });
-  await page.click(".application-plan textarea", { clickCount: 3 });
   await page.keyboard.press("Backspace");
   await page.type(".application-plan textarea", note);
   await pause(1800);

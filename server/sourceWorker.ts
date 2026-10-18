@@ -32,11 +32,17 @@ export function matchesLocation(
   place: Source["locations"][number],
 ) {
   if (!text) return false;
+  // New London is a separate city. Keep East London, a valid UK district,
+  // unless the feed explicitly identifies a different country/state.
+  const candidate =
+    place.city_id === "london" ? text.replace(/\bnew\s+london\b/gi, "") : text;
   const escaped = place.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  if (!new RegExp(`\\b${escaped}\\b`, "i").test(text)) return false;
+  if (!new RegExp(`\\b${escaped}\\b`, "i").test(candidate)) return false;
   if (
     place.city_id === "london" &&
-    /\blondon\s*[,;]?\s*(?:ontario|on\b|canada)/i.test(text)
+    /\blondon\s*[,;]?\s*(?:ontario|canada|ohio|kentucky|south africa)\b|\blondon\s*,\s*(?:ON|OH|KY|ZA)(?=\s*[,;]|\s*$)/i.test(
+      candidate,
+    )
   )
     return false;
   return true;
