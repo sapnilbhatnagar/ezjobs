@@ -932,45 +932,108 @@ button.MuiIconButton-root {
   backdrop-filter: blur(10px);
 }
 .company-pin.active .pin-name {
-  background: #62458b;
+  background: var(--workspace-accent, #62458b);
   color: #fff;
-  border-color: #303634;
+  border-color: var(--workspace-deep, #303634);
   box-shadow: 0 3px 9px #30363430;
 }
-/* Cluster circle (19 October 2026): the count in an Iris disc; its logos appear when it opens. */
+/* Cluster bubbles (19 October 2026). White liquid glass by default with a charcoal count; the
+   workspace colour only reaches them through the chosen cluster style (data-clusters on the shell). */
 .company-pin.cluster {
+  --cluster-ink: #242426;
+  --cluster-halo: #ffffff80;
   width: 58px;
   height: 58px;
   padding: 0;
   border-radius: 50%;
   flex-direction: column;
-  background: radial-gradient(circle at 35% 30%, #8a6bb8, #62458b 70%);
-  border: 3px solid #fff;
+  border: 1px solid #fffffff2;
+  background:
+    radial-gradient(circle at 32% 24%, #ffffff 0 18%, #ffffff00 46%),
+    radial-gradient(circle at 50% 50%, #fffffff0, #f4f4f1d6 62%, #e9e9e5c7);
   box-shadow:
-    0 0 0 6px #62458b2e,
-    0 0 0 12px #62458b14,
-    0 8px 22px #3e2a5a40;
+    inset 0 1px 1px #fff,
+    inset 0 -7px 14px #dcdcd766,
+    0 0 0 5px var(--cluster-halo),
+    0 0 0 6px #6c6c6c14,
+    0 9px 24px #24242430;
+  backdrop-filter: blur(16px) saturate(1.8);
+  -webkit-backdrop-filter: blur(16px) saturate(1.8);
 }
 .company-pin.cluster:after {
   display: none;
 }
-.company-pin.cluster:hover,
-.company-pin.cluster:focus-visible,
-.company-pin.cluster.active,
-.company-pin.cluster.expanded {
-  background: radial-gradient(circle at 35% 30%, #9474c4, #563b7d 70%);
+body
+  .workspace-playful
+  .company-pin.cluster:is(:hover, :focus-visible, .active, .expanded) {
   border-color: #fff;
   box-shadow:
-    0 0 0 7px #62458b40,
-    0 0 0 15px #62458b1c,
-    0 10px 26px #3e2a5a55;
+    inset 0 1px 1px #fff,
+    inset 0 -7px 14px #dcdcd766,
+    0 0 0 3px #fff,
+    0 0 0 6px var(--workspace-accent, #62458b),
+    0 12px 28px #24242438;
+}
+.app-shell[data-clusters="tinted"] .company-pin.cluster {
+  --cluster-ink: var(--workspace-deep, #463064);
+  --cluster-halo: color-mix(in srgb, var(--workspace-glow, #c4b0e5) 38%, #ffffff00);
+  background:
+    radial-gradient(circle at 32% 24%, #ffffff 0 16%, #ffffff00 44%),
+    radial-gradient(
+      circle at 50% 50%,
+      color-mix(in srgb, var(--workspace-soft, #ede6f7) 70%, #ffffffe6),
+      color-mix(in srgb, var(--workspace-glow, #c4b0e5) 55%, #ffffffb3) 92%
+    );
+}
+.app-shell[data-clusters="solid"] .company-pin.cluster,
+.app-shell[data-clusters="density"] .company-pin.cluster[data-density="4"] {
+  --cluster-ink: #fff;
+  --cluster-halo: color-mix(in srgb, var(--workspace-accent, #62458b) 20%, #ffffff00);
+  border: 3px solid #fff;
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in srgb, var(--workspace-accent, #62458b) 72%, #fff),
+    var(--workspace-accent, #62458b) 70%
+  );
+}
+.app-shell[data-clusters="density"] .company-pin.cluster[data-density="2"] {
+  --cluster-ink: var(--workspace-deep, #463064);
+  --cluster-halo: color-mix(in srgb, var(--workspace-glow, #c4b0e5) 30%, #ffffff00);
+  background:
+    radial-gradient(circle at 32% 24%, #ffffff 0 16%, #ffffff00 44%),
+    radial-gradient(
+      circle at 50% 50%,
+      color-mix(in srgb, var(--workspace-soft, #ede6f7) 80%, #ffffffe6),
+      color-mix(in srgb, var(--workspace-glow, #c4b0e5) 45%, #ffffffcc) 92%
+    );
+}
+.app-shell[data-clusters="density"] .company-pin.cluster[data-density="3"] {
+  --cluster-ink: #fff;
+  --cluster-halo: color-mix(in srgb, var(--workspace-glow, #c4b0e5) 40%, #ffffff00);
+  border: 3px solid #fff;
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in srgb, var(--workspace-accent, #62458b) 55%, #fff),
+    color-mix(in srgb, var(--workspace-accent, #62458b) 82%, #fff) 72%
+  );
+}
+.app-shell[data-clusters="density"] .company-pin.cluster[data-density="4"] {
+  width: 64px;
+  height: 64px;
 }
 .cluster-total {
-  color: #fff;
+  color: var(--cluster-ink, #242426);
   font-size: 19px;
   font-weight: 750;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .company-pin.cluster {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: #fff;
+  }
 }
 .cluster-stack {
   position: absolute;
@@ -1311,7 +1374,7 @@ button.MuiIconButton-root {
   height: 5px;
   width: 5px;
   border-radius: 50%;
-  background: #62458b;
+  background: var(--workspace-accent, #62458b);
 }
 .legend-divider {
   width: 1px;

@@ -95,6 +95,8 @@ export default function App() {
     theme: workspaceTheme,
     style: workspaceStyle,
     choosePalette,
+    clusterStyle,
+    chooseClusterStyle,
   } = useWorkspaceAppearance();
   const sound = useInteractionSound();
 
@@ -672,6 +674,7 @@ export default function App() {
       <div
         className="app-shell workspace-playful"
         data-palette={palette.id}
+        data-clusters={clusterStyle}
         data-sound={sound.enabled ? "on" : "off"}
         style={workspaceStyle}
       >
@@ -756,6 +759,8 @@ export default function App() {
               <WorkspaceColourPicker
                 value={paletteId}
                 onChange={choosePalette}
+                clusterStyle={clusterStyle}
+                onClusterStyleChange={chooseClusterStyle}
               />
               <Tooltip title={sound.enabled ? "Sound on" : "Sound off"}>
                 <IconButton

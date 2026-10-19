@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readWorkspacePalette } from "./workspacePalettes";
+import { readClusterStyle, readWorkspacePalette } from "./workspacePalettes";
 afterEach(() => vi.unstubAllGlobals());
 describe("workspace palette continuity", () => {
   it("migrates previous warm preferences without restoring red controls", () => {
@@ -13,8 +13,28 @@ describe("workspace palette continuity", () => {
     }
   });
   it("preserves a supported non-red preference", () => {
-    vi.stubGlobal("localStorage", { getItem: () => "forest" });
-    expect(readWorkspacePalette()).toBe("forest");
+    vi.stubGlobal("localStorage", { getItem: () => "emerald" });
+    expect(readWorkspacePalette()).toBe("emerald");
+  });
+  it("moves retired palettes to their closest premium successor", () => {
+    for (const [stored, expected] of [
+      ["graphite", "onyx"],
+      ["forest", "emerald"],
+      ["olive", "emerald"],
+      ["sand", "champagne"],
+      ["orchid", "aubergine"],
+    ]) {
+      vi.stubGlobal("localStorage", { getItem: () => stored });
+      expect(readWorkspacePalette()).toBe(expected);
+    }
+  });
+  it("defaults map clusters to white glass", () => {
+    for (const stored of [null, "unknown"]) {
+      vi.stubGlobal("localStorage", { getItem: () => stored });
+      expect(readClusterStyle()).toBe("glass");
+    }
+    vi.stubGlobal("localStorage", { getItem: () => "density" });
+    expect(readClusterStyle()).toBe("density");
   });
   it("defaults to the reference iris theme when a preference is missing, unknown or storage is blocked", () => {
     for (const stored of [null, "obsolete"]) {

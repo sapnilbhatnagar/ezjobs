@@ -211,7 +211,7 @@ try {
       .map(Number);
     return Math.max(...channels) - Math.min(...channels) <= 10;
   };
-  for (const palette of ["iris", "graphite", "forest"]) {
+  for (const palette of ["iris", "onyx", "emerald"]) {
     await page.evaluate(
       (value) => localStorage.setItem("ezjobs.palette", value),
       palette,

@@ -215,11 +215,11 @@ try {
     await clickLabel("Choose workspace colour");
     for (const name of [
       "Iris",
-      "Graphite",
-      "Forest",
-      "Olive",
-      "Sand",
-      "Orchid",
+      "Onyx",
+      "Emerald",
+      "Aubergine",
+      "Champagne",
+      "Magenta",
     ]) {
       await clickLabel(`${name} workspace`);
       assert.equal(
@@ -232,21 +232,21 @@ try {
     await page.reload({ waitUntil: "networkidle2" });
     assert.equal(
       await page.$eval(".app-shell", (e) => e.dataset.palette),
-      "orchid",
+      "magenta",
     );
     await page.goto(origin + "/tracker", { waitUntil: "networkidle2" });
     assert.equal(
       await page.$eval(".tracker-page", (e) => e.dataset.palette),
-      "orchid",
+      "magenta",
     );
     await clickLabel("Choose workspace colour");
-    await clickLabel("Sand workspace");
+    await clickLabel("Champagne workspace");
     await audit(`tracker-colour-${width}`);
     await clickLabel("Close workspace colours");
     await page.goto(origin + "/map", { waitUntil: "networkidle2" });
     assert.equal(
       await page.$eval(".app-shell", (e) => e.dataset.palette),
-      "sand",
+      "champagne",
     );
   }
   checks.push(
@@ -255,9 +255,9 @@ try {
   const otherTab = await browser.newPage();
   await otherTab.goto(origin + "/tracker", { waitUntil: "networkidle2" });
   await otherTab.click('button[aria-label="Choose workspace colour"]');
-  await otherTab.click('button[aria-label="Forest workspace"]');
+  await otherTab.click('button[aria-label="Emerald workspace"]');
   await page.waitForFunction(
-    () => document.querySelector(".app-shell").dataset.palette === "forest",
+    () => document.querySelector(".app-shell").dataset.palette === "emerald",
   );
   await otherTab.close();
   checks.push("Colour preference updates other open workspace tabs");

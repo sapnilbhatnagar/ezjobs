@@ -7,8 +7,10 @@ import {
 } from "react";
 import { createTheme, useTheme } from "@mui/material";
 import {
+  readClusterStyle,
   readWorkspacePalette,
   workspacePalettes,
+  type ClusterStyle,
   type WorkspacePalette,
 } from "./workspacePalettes";
 
@@ -16,10 +18,14 @@ export function useWorkspaceAppearance() {
   const parentTheme = useTheme();
   const [paletteId, setPaletteId] =
     useState<WorkspacePalette>(readWorkspacePalette);
+  const [clusterStyle, setClusterStyle] =
+    useState<ClusterStyle>(readClusterStyle);
   useEffect(() => {
     const sync = (event: StorageEvent) => {
       if (event.key === "ezjobs.palette" || event.key === null)
         setPaletteId(readWorkspacePalette());
+      if (event.key === "ezjobs.clusters" || event.key === null)
+        setClusterStyle(readClusterStyle());
     };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
@@ -46,6 +52,14 @@ export function useWorkspaceAppearance() {
       /* Keep the preference for this visit. */
     }
   }, []);
+  const chooseClusterStyle = useCallback((id: ClusterStyle) => {
+    setClusterStyle(id);
+    try {
+      localStorage.setItem("ezjobs.clusters", id);
+    } catch {
+      /* Keep the preference for this visit. */
+    }
+  }, []);
   const style = {
     "--workspace-accent": palette.accent,
     "--workspace-deep": palette.deep,
@@ -53,5 +67,13 @@ export function useWorkspaceAppearance() {
     "--workspace-edge": palette.edge,
     "--workspace-glow": palette.glow,
   } as CSSProperties;
-  return { paletteId, palette, theme, style, choosePalette };
+  return {
+    paletteId,
+    palette,
+    theme,
+    style,
+    choosePalette,
+    clusterStyle,
+    chooseClusterStyle,
+  };
 }

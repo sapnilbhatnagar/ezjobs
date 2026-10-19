@@ -2,19 +2,29 @@ import { useId, useState, type CSSProperties } from "react";
 import { IconButton, Popover, Tooltip } from "@mui/material";
 import { Palette, X } from "lucide-react";
 import {
+  clusterStyles,
   workspacePalettes,
+  type ClusterStyle,
   type WorkspacePalette,
 } from "../lib/workspacePalettes";
 
 export default function WorkspaceColourPicker({
   value,
   onChange,
+  clusterStyle,
+  onClusterStyleChange,
 }: {
   value: WorkspacePalette;
   onChange: (id: WorkspacePalette) => void;
+  /** Only the map shows clusters, so the tracker leaves these out. */
+  clusterStyle?: ClusterStyle;
+  onClusterStyleChange?: (id: ClusterStyle) => void;
 }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const id = useId();
+  // The popover is portalled outside the workspace shell, so it carries the colour itself.
+  const current =
+    workspacePalettes.find((p) => p.id === value) ?? workspacePalettes[0];
   return (
     <>
       <Tooltip title="Workspace colours">
@@ -42,6 +52,14 @@ export default function WorkspaceColourPicker({
           aria-modal="true"
           aria-labelledby={`${id}-title`}
           id={id}
+          style={
+            {
+              "--workspace-accent": current.accent,
+              "--workspace-deep": current.deep,
+              "--workspace-soft": current.soft,
+              "--workspace-glow": current.glow,
+            } as CSSProperties
+          }
         >
           <header>
             <div>
@@ -90,8 +108,39 @@ export default function WorkspaceColourPicker({
               </button>
             ))}
           </div>
+          {clusterStyle && onClusterStyleChange && (
+            <>
+              <h3 className="workspace-colour-subhead" id={`${id}-clusters`}>
+                Map clusters
+              </h3>
+              <div
+                className="cluster-style-grid"
+                role="group"
+                aria-labelledby={`${id}-clusters`}
+              >
+                {clusterStyles.map((c) => (
+                  <button
+                    key={c.id}
+                    aria-pressed={clusterStyle === c.id}
+                    aria-label={`${c.name}. ${c.description}`}
+                    onClick={() => onClusterStyleChange(c.id)}
+                  >
+                    <span
+                      className="cluster-style-preview"
+                      data-style={c.id}
+                      aria-hidden="true"
+                    >
+                      <i>4</i>
+                      <i>12</i>
+                    </span>
+                    <span>{c.name}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
           <p className="workspace-colour-note" role="status">
-            {workspacePalettes.find((p) => p.id === value)?.description}. Saved
+            {current.description}. Saved
             for this browser, across your map and tracker.
           </p>
         </section>

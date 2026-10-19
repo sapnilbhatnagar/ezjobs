@@ -320,6 +320,7 @@ export default function MapCanvas({
                 <button
                   key={key}
                   data-cluster-key={key}
+                  data-density={roles >= 100 ? 4 : roles >= 40 ? 3 : roles >= 15 ? 2 : 1}
                   className={`company-pin cluster ${active ? "active" : ""} ${open ? "expanded" : ""} ${cluster.members.some((member) => topPicks.includes(member.id)) ? "has-top-pick" : ""}`}
                   style={{ left: cluster.x, top: cluster.y, animationDelay: `${Math.min(index, 10) * 18}ms` }}
                   aria-expanded={open}
