@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## Primary domain
+
+Use **https://www.ezjobs.company** as the primary product domain. The user purchased it and confirmed it is already added to Vercel on 19 October 2026. This is the authoritative domain for future public links and production configuration. The previous ezjobs-woad.vercel.app address remains the legacy alias in historical release evidence. This checkpoint records the domain; it does not change DNS or authentication settings.
+
 ## Current objective and authorization
 
 The user approved the real product build. Continue the London-first web product, using the approved Iris/white/glass Apple and Material direction. Latest planning target is 100,000 registered users by next year; this is not measured capacity. Native companions are a later discovery/filter/save/prioritise phase. The user additionally requested a deep NextMove aggregation/database review and larger London coverage. The initial source expansion is released; the latest request addresses visible coverage and personal workspace colours.
@@ -7,7 +11,7 @@ The user approved the real product build. Continue the London-first web product,
 ## Current implementation
 
 - Dedicated Supabase project `jwazxgxywjnlldufrowx`, organisation `tnudjegffatifajfqvar`, Frankfurt, existing Free plan. CLI access resolved. Migrations001–016 applied remotely. Leave NextMove unchanged.
-- React/Vite on GitHub `sapnilbhatnagar/ezjobs`, main, Vercel project `ezjobs` in `grapevine9`. Public URL https://ezjobs-woad.vercel.app. Current runtime1a9cadd, Ready and verified in deployment `dpl_AdbRMiJncX5n2tcBqA6TeNN6tRtT`. Later documentation-only commits retain identical application code.
+- React/Vite on GitHub `sapnilbhatnagar/ezjobs`, main, Vercel project `ezjobs` in `grapevine9`. Primary public URL https://www.ezjobs.company; legacy Vercel alias https://ezjobs-woad.vercel.app. Current runtime1a9cadd, Ready and verified in deployment `dpl_AdbRMiJncX5n2tcBqA6TeNN6tRtT`. Later documentation-only commits retain identical application code.
 - Real email/password/PKCE auth, confirmation/recovery, private account workspace, separate guest state/import, paginated full account export and password-confirmed own-account deletion. Deletion validates remote identity, rejects target IDs and respects enrolled-factor assurance. Shared roles remain. Google OAuth hidden until configured; native apps remain future work.
 - Atomic/idempotent Top pick creates one application. Unsave/lower priority never deletes work. Employer visits never mark Applied. Plans use expected versions,409 conflicts, retained drafts and explicit account-version resolution. Offline retries retain request keys.
 - 385 reviewed public source entries across eight ATS providers. Current observed4223 fresh London roles,353 canonical employers,354 map locations. Sources refresh8h, public freshness3days, four bounded workers, leases/backoff and confirmed-empty protection. Descriptions stored once, incremental changed-content indexing, separate freshness updates, current apply URLs/offices and bounded retention.

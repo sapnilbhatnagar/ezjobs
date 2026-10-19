@@ -1,5 +1,7 @@
 # EzJobs project rules
 
+- Primary product domain: https://www.ezjobs.company. The user purchased it and confirmed it is added to Vercel on 19 October 2026. Use it for future public links and production configuration. The ezjobs-woad.vercel.app address is the legacy Vercel alias; historical verification records may retain it.
+
 - Product UI and copy must contain no arrows, chevrons, tick/checkmark symbols or em dashes. This includes library-default icons. Use words, selected fills, borders, circles, close, plus or ellipsis controls instead.
 - If a company mark is itself an arrow, use its readable initial rather than rendering that mark.
 - Keep the glass material hierarchy, system body typography, Google Sans Flex display/control labels and Material UI interaction behavior documented in design.md. Across every route, including map controls, menus, login and tracker, use warm white, charcoal, clear glass and Iris primary actions (#62458b), lilac functional selections and charcoal text. No blue product controls or pastel blue/violet/green feature cards. The user explicitly rejected generic blue and the pastel blue/violet/green feature cards. Do not reintroduce them or a uniformly blush interface.

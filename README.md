@@ -1,6 +1,6 @@
 # EzJobs
 
-[Open EzJobs](https://ezjobs-woad.vercel.app)
+[Open EzJobs](https://www.ezjobs.company)
 
 London-first job discovery and application planning. React, TypeScript, Material UI and Vite, with an isolated Supabase backend and bounded Vercel APIs. White glass surfaces, Iris controls, expressive tactile motion and optional gesture-triggered sound follow the design contract in [design.md](design.md).
 
