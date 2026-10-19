@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 // Product colours are checked in portals too. Company identity marks and map
-// imagery retain their own colours; neither permits red product text/actions.
+// imagery, and the colour picker's theme previews, retain their own colours; neither permits red product text/actions.
 export async function assertProductPalette(page) {
   const violations = await page.evaluate(() => {
     const rgb = (value) =>
@@ -23,8 +23,8 @@ export async function assertProductPalette(page) {
       const hue = 60 * (4 + (r - g) / d);
       return hue >= 195 && hue <= 238;
     };
-    // Ruby and Rose are the user's explicitly chosen red themes (19 October 2026).
-    const redTheme = ["ruby", "rose"].includes(
+    // Ruby, Light Ruby and Rose are the user's explicitly chosen red themes (19 October 2026).
+    const redTheme = ["ruby", "ruby-light", "rose"].includes(
       document.querySelector("[data-palette]")?.dataset.palette,
     );
     const red = (value) => {
@@ -35,7 +35,7 @@ export async function assertProductPalette(page) {
     const shown = (n) =>
       n.getClientRects().length &&
       getComputedStyle(n).visibility !== "hidden" &&
-      !n.closest(".brand-mark,.google-letter");
+      !n.closest(".brand-mark,.google-letter,.workspace-colour-scene,.workspace-colour-name");
     const describe = (n, key, value) => ({
       element: n.className?.baseVal ?? n.className,
       label: n.textContent.trim().slice(0, 50),

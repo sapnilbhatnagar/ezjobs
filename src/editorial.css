@@ -988,19 +988,19 @@ body {
   color: #303634;
 }
 .tracker-stage-overview > button[data-stage="Prioritised"] .stage-dot {
-  background: var(--workspace-fill, #49379e);
+  background: var(--workspace-ink, var(--workspace-accent, #49379e));
 }
 .tracker-stage-overview > button[data-stage="Preparing"] .stage-dot {
   background: #919191;
 }
 .tracker-stage-overview > button[data-stage="Referral"] .stage-dot {
-  background: var(--workspace-fill, #49379e);
+  background: var(--workspace-ink, var(--workspace-accent, #49379e));
 }
 .tracker-stage-overview > button[data-stage="Applied"] .stage-dot {
   background: #218a80;
 }
 .tracker-stage-overview > button[data-stage="Interview"] .stage-dot {
-  background: var(--workspace-fill, #49379e);
+  background: var(--workspace-ink, var(--workspace-accent, #49379e));
 }
 .tracker-stage-overview > button[data-stage="Offer"] .stage-dot {
   background: #548638;

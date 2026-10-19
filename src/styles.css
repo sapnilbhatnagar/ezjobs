@@ -248,7 +248,7 @@ button.MuiIconButton-root {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--workspace-fill, var(--workspace-accent, #49379e));
+  background: var(--workspace-ink, var(--workspace-accent, #49379e));
   box-shadow: 0 0 0 3px #30363412;
 }
 .help-button.MuiIconButton-root {
@@ -368,7 +368,7 @@ button.MuiIconButton-root {
 .location-pulse {
   width: 5px;
   height: 5px;
-  background: var(--workspace-fill, var(--workspace-accent, #49379e));
+  background: var(--workspace-ink, var(--workspace-accent, #49379e));
   border-radius: 50%;
   box-shadow: 0 0 0 3px #30363416;
 }
@@ -1465,7 +1465,7 @@ body
   height: 4px;
   width: 4px;
   display: inline-block;
-  background: var(--workspace-fill, var(--workspace-accent, #49379e));
+  background: var(--workspace-ink, var(--workspace-accent, #49379e));
   border-radius: 50%;
 }
 /* A denser material gives job information a stable reading surface. */

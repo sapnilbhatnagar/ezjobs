@@ -1,86 +1,174 @@
-// Palettes, 19 October 2026. Iris is built on the EzPost tile purple (#a5a0f9). Ruby, Rose, Jade
-// and Violet are the user's prioritised Theme Studio picks, with gradient stops deepened so white
-// labels stay at WCAG AA. `fill` paints primary surfaces; `on` is the label colour on that fill.
-export const workspacePalettes = [
+/* Workspace colour system (reimagined 19 October 2026).
+ *
+ * Every theme is one seed: a hue and chroma in OKLCH, and a style. All role colours come from the
+ * same lightness steps, so themes share one rhythm and none looks out of place beside the others
+ * (the approach of Material 3 tonal palettes, in a perceptual space). Chrome stays white; colour
+ * is spent only on the primary action, the current selection and small markers.
+ *
+ *   fill / accent  primary surfaces. Solid L 0.45, gradient L 0.50 to 0.55, or a light seed fill
+ *   on             label on the fill: white, or the theme at L 0.27 on light fills
+ *   ink            accent text, rings and outlines on white (L <= 0.48, at least 4.5:1)
+ *   deep           text on soft containers (L 0.33)
+ *   soft           selected chips and containers (L 0.962)
+ *   glow           halos and soft shadows (L 0.82)
+ */
+type Seed = {
+  id: string;
+  name: string;
+  description: string;
+  hue: number;
+  chroma: number;
+  style: "solid" | "gradient" | "light";
+  /** Exact brand fill for a light theme, such as the Deliveroo tile teal. */
+  fillHex?: string;
+  /** Second gradient stop's hue. */
+  hue2?: number;
+  lightness?: number;
+  glowHex?: string;
+};
+const seeds = [
+  {
+    id: "teal",
+    name: "Teal",
+    description: "Deliveroo teal, fresh and bright",
+    hue: 180,
+    chroma: 0.13,
+    style: "light",
+    fillHex: "#00ccbc",
+  },
   {
     id: "iris",
     name: "Iris",
-    accent: "#49379e",
-    deep: "#332178",
-    soft: "#eeeeff",
-    edge: "#d9d9d3",
-    glow: "#a5a0f9",
-    fill: "#49379e",
-    on: "#ffffff",
-    description: "EzPost purple glass, deep violet accents",
-  },
-  {
-    id: "onyx",
-    name: "Onyx",
-    accent: "#1d1c20",
-    deep: "#111013",
-    soft: "#f1f0ec",
-    edge: "#d9d9d3",
-    glow: "#c8b07a",
-    fill: "#1d1c20",
-    on: "#ffffff",
-    description: "Black lacquer with a champagne-gold glow",
-  },
-  {
-    id: "ruby",
-    name: "Ruby",
-    accent: "#bd3838",
-    deep: "#721216",
-    soft: "#fef0ee",
-    edge: "#d9d9d3",
-    glow: "#f2a7a4",
-    fill: "linear-gradient(135deg, #bd3838, #c53a57)",
-    on: "#ffffff",
-    description: "Ruby red gradient, warm and confident",
-  },
-  {
-    id: "rose",
-    name: "Rose",
-    accent: "#b83962",
-    deep: "#701034",
-    soft: "#feeff2",
-    edge: "#d9d9d3",
-    glow: "#f0a6b6",
-    fill: "linear-gradient(135deg, #b83962, #c63f4f)",
-    on: "#ffffff",
-    description: "Rose into coral, soft and bold",
-  },
-  {
-    id: "jade",
-    name: "Jade",
-    accent: "#9be7c6",
-    deep: "#024c35",
-    soft: "#ecf5f0",
-    edge: "#d9d9d3",
-    glow: "#a1c8b6",
-    fill: "#9be7c6",
-    on: "#012619",
-    description: "Light jade buttons with deep green labels",
+    description: "EzPost purple, deep violet actions",
+    hue: 285,
+    chroma: 0.17,
+    style: "solid",
   },
   {
     id: "violet",
     name: "Violet",
-    accent: "#6353c5",
-    deep: "#3a267e",
-    soft: "#f1f0fd",
-    edge: "#d9d9d3",
-    glow: "#b9b4fb",
-    fill: "linear-gradient(135deg, #6353c5, #7859cf)",
-    on: "#ffffff",
-    description: "Bright violet gradient with periwinkle glass",
+    description: "Bright violet gradient",
+    hue: 285,
+    hue2: 293,
+    chroma: 0.17,
+    style: "gradient",
   },
-] as const;
-export type WorkspacePalette = (typeof workspacePalettes)[number]["id"];
+  {
+    id: "onyx",
+    name: "Onyx",
+    description: "Black lacquer with a champagne glow",
+    hue: 285,
+    chroma: 0.006,
+    style: "solid",
+    lightness: 0.22,
+    glowHex: "#c8b07a",
+  },
+  {
+    id: "ruby",
+    name: "Ruby",
+    description: "Ruby red gradient, warm and confident",
+    hue: 25,
+    hue2: 13,
+    chroma: 0.17,
+    style: "gradient",
+  },
+  {
+    id: "ruby-light",
+    name: "Light Ruby",
+    description: "Soft ruby fills with deep ruby labels",
+    hue: 22,
+    chroma: 0.15,
+    style: "light",
+  },
+  {
+    id: "rose",
+    name: "Rose",
+    description: "Rose into coral",
+    hue: 5,
+    hue2: 18,
+    chroma: 0.165,
+    style: "gradient",
+  },
+  {
+    id: "jade",
+    name: "Jade",
+    description: "Light jade with deep green labels",
+    hue: 165,
+    chroma: 0.09,
+    style: "light",
+    fillHex: "#9be7c6",
+  },
+] as const satisfies readonly Seed[];
+
+/** OKLCH to sRGB hex, reducing chroma until the colour fits the sRGB gamut. */
+export function oklch(l: number, c: number, h: number): string {
+  const rad = (h * Math.PI) / 180;
+  for (let chroma = Math.max(0, c); ; chroma -= 0.002) {
+    const a = chroma * Math.cos(rad),
+      b = chroma * Math.sin(rad);
+    const lms = [
+      (l + 0.3963377774 * a + 0.2158037573 * b) ** 3,
+      (l - 0.1055613458 * a - 0.0638541728 * b) ** 3,
+      (l - 0.0894841775 * a - 1.291485548 * b) ** 3,
+    ];
+    const rgb = [
+      4.0767416621 * lms[0] - 3.3077115913 * lms[1] + 0.2309699292 * lms[2],
+      -1.2684380046 * lms[0] + 2.6097574011 * lms[1] - 0.3413193965 * lms[2],
+      -0.0041960863 * lms[0] - 0.7034186147 * lms[1] + 1.707614701 * lms[2],
+    ];
+    if (chroma <= 0 || rgb.every((v) => v >= -0.0005 && v <= 1.0005))
+      return (
+        "#" +
+        rgb
+          .map((v) => {
+            v = Math.min(1, Math.max(0, v));
+            v = v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
+            return Math.round(v * 255)
+              .toString(16)
+              .padStart(2, "0");
+          })
+          .join("")
+      );
+  }
+}
+function build<S extends Seed>(seed: S) {
+  const { hue: h, chroma: c } = seed;
+  const tone = (l: number, chroma = c) => oklch(l, chroma, h);
+  const light = seed.style === "light";
+  const stops =
+    seed.style === "gradient"
+      ? [tone(0.5), oklch(0.55, c * 1.03, seed.hue2 ?? h)]
+      : [
+          light
+            ? (seed.fillHex ?? tone(0.87, c * 0.5))
+            : tone(seed.lightness ?? 0.45),
+        ];
+  return {
+    id: seed.id as S["id"],
+    name: seed.name,
+    description: seed.description,
+    accent: stops[0],
+    fill:
+      stops.length > 1
+        ? `linear-gradient(135deg, ${stops.join(", ")})`
+        : stops[0],
+    stops,
+    on: light ? tone(0.27, Math.min(c, 0.08)) : "#ffffff",
+    ink: light ? tone(0.46, c * 0.85) : stops[0],
+    deep: tone(0.33, c * 0.85),
+    soft: tone(0.962, Math.min(c * 0.18, 0.03)),
+    edge: "#dededa",
+    glow: seed.glowHex ?? tone(0.82, c * 0.55),
+  };
+}
+export const workspacePalettes = seeds.map(build);
+export const defaultPalette = "teal";
+export type WorkspacePalette = (typeof seeds)[number]["id"];
 const legacyPalettes: Record<string, WorkspacePalette> = {
-  coral: "iris",
-  papaya: "iris",
-  mulberry: "iris",
-  espresso: "iris",
+  coral: "ruby-light",
+  papaya: "ruby-light",
+  mulberry: "rose",
+  espresso: "onyx",
   graphite: "onyx",
   forest: "jade",
   olive: "jade",
@@ -91,16 +179,18 @@ const legacyPalettes: Record<string, WorkspacePalette> = {
   champagne: "onyx",
   magenta: "rose",
 };
+// The storage key moved to v2 when Teal became the default (19 October 2026), so every workspace
+// starts on it; the earlier key is read only to migrate retired palette names.
 export function readWorkspacePalette(): WorkspacePalette {
   try {
-    const value = localStorage.getItem("ezjobs.palette");
+    const value = localStorage.getItem("ezjobs.palette.v2");
     return (
       workspacePalettes.find((p) => p.id === value)?.id ??
       legacyPalettes[value ?? ""] ??
-      "iris"
+      defaultPalette
     );
   } catch {
-    return "iris";
+    return defaultPalette;
   }
 }
 
@@ -130,7 +220,7 @@ export const clusterStyles = [
 export type ClusterStyle = (typeof clusterStyles)[number]["id"];
 export function readClusterStyle(): ClusterStyle {
   try {
-    const value = localStorage.getItem("ezjobs.clusters");
+    const value = localStorage.getItem("ezjobs.clusters.v2");
     return clusterStyles.find((c) => c.id === value)?.id ?? "glass";
   } catch {
     return "glass";

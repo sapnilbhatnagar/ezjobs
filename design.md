@@ -43,7 +43,7 @@ Shared tokens live in `src/lib/designTokens.ts`, `workspacePalettes.ts` and `src
 | Primary text               | Charcoal `#242426`                                                                              |
 | Secondary text             | `#626260`                                                                                       |
 | Primary action             | Iris `#62458b`, deeper hover `#463064`                                                          |
-| Optional palettes          | Onyx `#1d1c20`, Ruby gradient `#bd3838`, Rose gradient `#b83962`, Jade light `#9be7c6`, Violet gradient `#6353c5` |
+| Palettes                   | Generated from OKLCH seeds: Teal `#00ccbc` (default), Iris, Violet, Onyx, Ruby, Light Ruby, Rose, Jade |
 | Navigation glass           | White translucent layers, bright inset edge, neutral shadow and backdrop blur                   |
 | Buttons                    | Specular top highlight, glossy secondary surface or accent-filled primary, inset pressed shadow |
 
@@ -173,3 +173,13 @@ The user pointed to the EzPost tile purple and asked for it on the theme, remove
 Every accent use now reads the workspace variables. `--workspace-fill` paints primary surfaces, `--workspace-on` is their label colour, and `--workspace-ink` is used for accent-coloured text, rings and outlines (the deep shade when the fill is light). About 30 hardcoded Iris hex values in shared stylesheets were replaced, so other themes no longer show stray purple. The landing page falls back to Iris.
 
 Tracker list rows have a grip handle: drag with a pointer or touch, or focus it and use the up and down arrow keys. A drop line shows where a row will land, and a polite status announces the new position. Each row and board card has Remove, which asks for confirmation inline (neutral charcoal, never red) before deleting the application.
+
+## Reimagined colour system, 19 October 2026
+
+The user asked for a dramatic rethink rather than patches: add a light Ruby and the Deliveroo tile teal, make Teal the default, make chrome white like NextMove, and keep white glass bubbles in every theme.
+
+Research basis. Premium interfaces (Apple, NextMove, Linear and Deliveroo's own app) keep the chrome neutral and spend one accent on very few pixels. Material 3 generates every role from tonal steps of one seed, so themes stay consistent. Doing that in OKLCH keeps perceived lightness equal across hues, which is why the old hand-picked palettes looked uneven beside each other.
+
+System. `workspacePalettes.ts` builds each theme from a seed hue, chroma and style (solid, gradient or light). The fixed steps are fill (solid L 0.45, gradient L 0.50 to 0.55, or an exact brand fill), on (white, or L 0.27 on light fills), ink (L at most 0.48, for accent text, rings and small markers on white), deep (L 0.33, text on soft containers), soft (L 0.962, selected chips) and glow (L 0.82, halos). Unit tests fail if any theme's label, ink or chip contrast drops below AA.
+
+Surfaces. Search, navigation, the result rail, page and company headers are white glass with a neutral hairline and soft shadow. The map wash and the tracker's corner glow are clear. Cluster bubbles default to white glass. The picker shows each theme as a miniature product scene (map, glass bubble, Top pick action, selected chip) with its description.

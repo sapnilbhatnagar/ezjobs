@@ -128,7 +128,7 @@ try {
   await page.click('[aria-label="Choose workspace colour"]');
   await page.waitForSelector(".workspace-colour-panel");
   await audit("workspace-colour-menu");
-  for (const id of ["onyx", "aubergine", "champagne", "magenta", "emerald"]) {
+  for (const id of ["iris", "violet", "onyx", "ruby", "rose", "ruby-light", "jade"]) {
     if (!(await page.$(".workspace-colour-panel")))
       await page.click('[aria-label="Choose workspace colour"]');
     await page.evaluate(
@@ -158,7 +158,7 @@ try {
   await page.reload({ waitUntil: "networkidle2" });
   assert.equal(
     await page.$eval(".workspace-playful", (n) => n.dataset.palette),
-    "emerald",
+    "jade",
   );
   assert.equal(
     await page.$eval(".workspace-playful", (n) => n.dataset.sound),
@@ -209,10 +209,10 @@ try {
   await go("/tracker");
   assert.equal(
     await page.$eval(".tracker-page", (n) => n.dataset.palette),
-    "emerald",
+    "jade",
     "Colour follows the user into the tracker",
   );
-  await audit("tracker-emerald");
+  await audit("tracker-jade");
   for (const width of [360, 390, 768, 1024, 1280]) {
     await page.setViewport({ width, height: 900 });
     await go("/map");

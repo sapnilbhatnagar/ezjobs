@@ -1342,7 +1342,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--workspace-fill, #49379e);
+  background: var(--workspace-ink, var(--workspace-accent, #49379e));
   flex-shrink: 0;
 }
 [data-stage="Applied"] .stage-dot,
@@ -1354,7 +1354,7 @@
   background: #757575;
 }
 [data-stage="Interview"] .stage-dot {
-  background: var(--workspace-fill, #49379e);
+  background: var(--workspace-ink, var(--workspace-accent, #49379e));
 }
 [data-stage="Offer"] .stage-dot {
   background: #7a7a7a;

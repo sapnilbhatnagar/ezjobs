@@ -60,15 +60,14 @@ export default function WorkspaceColourPicker({
               "--workspace-glow": current.glow,
               "--workspace-fill": current.fill,
               "--workspace-on": current.on,
-              "--workspace-ink":
-                current.on === "#ffffff" ? current.accent : current.deep,
+              "--workspace-ink": current.ink,
             } as CSSProperties
           }
         >
           <header>
             <div>
               <h2 id={`${id}-title`}>Make it yours</h2>
-              <p>A little colour for your workspace.</p>
+              <p>One accent for your actions. Everything around it stays white.</p>
             </div>
             <IconButton
               aria-label="Close workspace colours"
@@ -90,25 +89,23 @@ export default function WorkspaceColourPicker({
                 onClick={() => onChange(p.id)}
                 style={
                   {
-                    "--choice-accent": p.fill,
+                    "--choice-fill": p.fill,
+                    "--choice-on": p.on,
                     "--choice-soft": p.soft,
+                    "--choice-deep": p.deep,
                   } as CSSProperties
                 }
               >
-                <span className="workspace-colour-preview" aria-hidden="true">
-                  <i />
-                  <span>
-                    <b />
-                    <b />
-                    <b />
-                  </span>
-                  <b className="colour-preview-dot" />
+                <span className="workspace-colour-scene" aria-hidden="true">
+                  <i className="scene-bubble">12</i>
+                  <i className="scene-primary">Top pick</i>
+                  <i className="scene-chip">Saved</i>
                 </span>
                 <span className="workspace-colour-name">
                   <i />
                   {p.name}
                 </span>
-                <small>{value === p.id ? "Selected" : "Preview"}</small>
+                <small>{value === p.id ? "Selected" : p.description}</small>
               </button>
             ))}
           </div>

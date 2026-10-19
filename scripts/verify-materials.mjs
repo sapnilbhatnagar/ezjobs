@@ -44,18 +44,18 @@ const check = (name) => checks.push(name);
 try {
   await page.setViewport({ width: 1440, height: 1000 });
   await go("/map");
-  await page.evaluate(() => localStorage.setItem("ezjobs.palette", "coral"));
+  await page.evaluate(() => localStorage.setItem("ezjobs.palette.v2", "coral"));
   await go("/map");
   assert.equal(
     await page.$eval(".workspace-playful", (el) => el.dataset.palette),
-    "iris",
+    "ruby-light",
   );
   assert.equal(
     await page.$eval(
       '.workspace-nav a[aria-current="page"]',
       (el) => getComputedStyle(el).backgroundColor,
     ),
-    "rgb(98, 69, 139)",
+    "rgb(255, 195, 192)",
   );
   assert.ok(
     await page.$eval('link[type="image/svg+xml"]', (el) =>
@@ -211,9 +211,9 @@ try {
       .map(Number);
     return Math.max(...channels) - Math.min(...channels) <= 10;
   };
-  for (const palette of ["iris", "onyx", "emerald"]) {
+  for (const palette of ["teal", "iris", "ruby-light"]) {
     await page.evaluate(
-      (value) => localStorage.setItem("ezjobs.palette", value),
+      (value) => localStorage.setItem("ezjobs.palette.v2", value),
       palette,
     );
     await go("/map");
@@ -229,7 +229,7 @@ try {
     check(`Neutral selected tiles and no red buttons/text in ${palette}`);
     await page.screenshot({ path: `${out}/roles-${palette}.png` });
   }
-  await page.evaluate(() => localStorage.setItem("ezjobs.palette", "iris"));
+  await page.evaluate(() => localStorage.setItem("ezjobs.palette.v2", "iris"));
   for (const route of ["/", "/login", "/tracker"]) {
     await go(route);
     assert.ok(

@@ -1,31 +1,64 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readClusterStyle, readWorkspacePalette } from "./workspacePalettes";
+import {
+  oklch,
+  readClusterStyle,
+  readWorkspacePalette,
+  workspacePalettes,
+} from "./workspacePalettes";
 afterEach(() => vi.unstubAllGlobals());
-describe("workspace palette continuity", () => {
-  it("migrates previous warm preferences without restoring red controls", () => {
-    for (const [stored, expected] of [
-      ["coral", "iris"],
-      ["papaya", "iris"],
-      ["mulberry", "iris"],
-    ]) {
-      vi.stubGlobal("localStorage", { getItem: () => stored });
-      expect(readWorkspacePalette()).toBe(expected);
+const luminance = (hex: string) => {
+  const [r, g, b] = [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => {
+  const [x, y] = [luminance(a), luminance(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+describe("generated workspace palettes", () => {
+  it("keeps every label, link and selected chip readable in every theme", () => {
+    for (const p of workspacePalettes) {
+      for (const stop of p.stops)
+        expect(contrast(p.on, stop), `${p.id} label`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(p.ink, "#ffffff"), `${p.id} ink`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(p.deep, p.soft), `${p.id} chip`).toBeGreaterThanOrEqual(7);
+      expect(contrast(p.deep, "#ffffff"), `${p.id} deep`).toBeGreaterThanOrEqual(7);
     }
   });
-  it("preserves a supported non-red preference", () => {
-    vi.stubGlobal("localStorage", { getItem: () => "jade" });
-    expect(readWorkspacePalette()).toBe("jade");
+  it("keeps containers pale and edges neutral so chrome stays white", () => {
+    for (const p of workspacePalettes) {
+      expect(luminance(p.soft), p.id).toBeGreaterThan(0.85);
+      expect(p.edge).toBe("#dededa");
+    }
   });
-  it("moves retired palettes to their closest premium successor", () => {
+  it("uses the exact brand fills and stays inside sRGB", () => {
+    expect(workspacePalettes.find((p) => p.id === "teal")!.fill).toBe("#00ccbc");
+    expect(workspacePalettes.find((p) => p.id === "jade")!.fill).toBe("#9be7c6");
+    expect(oklch(0.6, 0.5, 250)).toMatch(/^#[0-9a-f]{6}$/);
+    expect(oklch(1, 0, 0)).toBe("#ffffff");
+  });
+});
+describe("workspace palette preference", () => {
+  it("defaults to Teal when a preference is missing, unknown or storage is blocked", () => {
+    for (const stored of [null, "obsolete"]) {
+      vi.stubGlobal("localStorage", { getItem: () => stored });
+      expect(readWorkspacePalette()).toBe("teal");
+    }
+    vi.stubGlobal("localStorage", {
+      getItem: () => {
+        throw new Error("blocked");
+      },
+    });
+    expect(readWorkspacePalette()).toBe("teal");
+  });
+  it("preserves a supported choice and migrates retired names", () => {
     for (const [stored, expected] of [
+      ["ruby-light", "ruby-light"],
+      ["violet", "violet"],
+      ["coral", "ruby-light"],
       ["graphite", "onyx"],
-      ["forest", "jade"],
-      ["olive", "jade"],
-      ["sand", "onyx"],
-      ["orchid", "iris"],
       ["emerald", "jade"],
-      ["aubergine", "iris"],
-      ["champagne", "onyx"],
       ["magenta", "rose"],
     ]) {
       vi.stubGlobal("localStorage", { getItem: () => stored });
@@ -39,17 +72,5 @@ describe("workspace palette continuity", () => {
     }
     vi.stubGlobal("localStorage", { getItem: () => "density" });
     expect(readClusterStyle()).toBe("density");
-  });
-  it("defaults to the reference iris theme when a preference is missing, unknown or storage is blocked", () => {
-    for (const stored of [null, "obsolete"]) {
-      vi.stubGlobal("localStorage", { getItem: () => stored });
-      expect(readWorkspacePalette()).toBe("iris");
-    }
-    vi.stubGlobal("localStorage", {
-      getItem: () => {
-        throw new Error("blocked");
-      },
-    });
-    expect(readWorkspacePalette()).toBe("iris");
   });
 });

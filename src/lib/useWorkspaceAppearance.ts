@@ -22,9 +22,9 @@ export function useWorkspaceAppearance() {
     useState<ClusterStyle>(readClusterStyle);
   useEffect(() => {
     const sync = (event: StorageEvent) => {
-      if (event.key === "ezjobs.palette" || event.key === null)
+      if (event.key === "ezjobs.palette.v2" || event.key === null)
         setPaletteId(readWorkspacePalette());
-      if (event.key === "ezjobs.clusters" || event.key === null)
+      if (event.key === "ezjobs.clusters.v2" || event.key === null)
         setClusterStyle(readClusterStyle());
     };
     window.addEventListener("storage", sync);
@@ -38,7 +38,7 @@ export function useWorkspaceAppearance() {
           // Text buttons and links read the main colour, so a light fill hands MUI its deep
           // shade; contained buttons are painted with the fill in materials.css.
           primary: {
-            main: palette.on === "#ffffff" ? palette.accent : palette.deep,
+            main: palette.ink,
             dark: palette.deep,
             contrastText: "#fff",
           },
@@ -49,7 +49,7 @@ export function useWorkspaceAppearance() {
   const choosePalette = useCallback((id: WorkspacePalette) => {
     setPaletteId(id);
     try {
-      localStorage.setItem("ezjobs.palette", id);
+      localStorage.setItem("ezjobs.palette.v2", id);
     } catch {
       /* Keep the preference for this visit. */
     }
@@ -57,7 +57,7 @@ export function useWorkspaceAppearance() {
   const chooseClusterStyle = useCallback((id: ClusterStyle) => {
     setClusterStyle(id);
     try {
-      localStorage.setItem("ezjobs.clusters", id);
+      localStorage.setItem("ezjobs.clusters.v2", id);
     } catch {
       /* Keep the preference for this visit. */
     }
@@ -71,7 +71,7 @@ export function useWorkspaceAppearance() {
     "--workspace-fill": palette.fill,
     "--workspace-on": palette.on,
     // Accent-coloured text and outlines use the deep shade when the fill is light.
-    "--workspace-ink": palette.on === "#ffffff" ? palette.accent : palette.deep,
+    "--workspace-ink": palette.ink,
   } as CSSProperties;
   return {
     paletteId,

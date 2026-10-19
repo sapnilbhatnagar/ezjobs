@@ -123,7 +123,7 @@
 }
 .workspace-playful .filter-number,
 .workspace-playful .location-pulse {
-  background: var(--workspace-fill, var(--workspace-accent));
+  background: var(--workspace-ink, var(--workspace-accent, #49379e));
 }
 .workspace-playful .results-panel {
   border-radius: 30px;
@@ -273,7 +273,6 @@
   flex-shrink: 0;
   padding: 13px 23px 0;
   background:
-    radial-gradient(ellipse at 95% 0, var(--workspace-soft), transparent 75%),
     #ffffff9c;
   border-bottom: 1px solid #e7e7e7;
   position: relative;
@@ -297,7 +296,7 @@
   height: 5px;
   width: 5px;
   border-radius: 50%;
-  background: var(--workspace-fill, var(--workspace-accent));
+  background: var(--workspace-ink, var(--workspace-accent, #49379e));
   box-shadow: 0 0 0 4px var(--workspace-ring);
 }
 .company-panel-kicker .MuiIconButton-root {
@@ -545,27 +544,34 @@
   align-items: center;
   color: var(--workspace-deep);
 }
-/* Colour belongs to the workspace chrome; reading cards stay white. */
+/* Chrome is white glass in every theme (after NextMove, 19 October 2026). Colour is spent only on
+   the primary action, the current selection and small markers, never on the surfaces around them. */
 .workspace-playful .search-toolbar,
 .workspace-playful .workspace-nav,
 .workspace-playful .product-page-header,
 .workspace-playful .nav-rail,
 .workspace-playful .company-panel-header {
-  background: linear-gradient(
-    135deg,
-    #ffffffee,
-    color-mix(in srgb, var(--workspace-soft) 65%, #ffffffc9)
-  );
+  background: linear-gradient(180deg, #fffffff5, #ffffffe6);
+  border-color: #ffffff;
+  box-shadow:
+    0 1px 2px #1d1d1f0a,
+    0 10px 32px #1d1d1f12,
+    0 0 0 1px #1d1d1f0d;
 }
 .workspace-colour-panel {
-  width: 356px;
+  width: 400px;
   max-width: calc(100vw - 24px);
-  border: 1px solid #e1e1dc;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  border: 1px solid #e3e3df;
   border-radius: 26px !important;
   padding: 20px;
   margin-top: 10px;
-  color: #242426;
-  background: #fffffff5 !important;
+  color: #1d1d1f;
+  background: #fffffffa !important;
+  box-shadow:
+    0 24px 60px #1d1d1f24,
+    0 2px 8px #1d1d1f0f !important;
   backdrop-filter: blur(24px);
 }
 .workspace-colour-panel header {
@@ -586,96 +592,119 @@
 }
 .workspace-colour-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin: 20px 0;
+  margin: 18px 0 20px;
 }
 .workspace-colour-grid > button {
-  min-height: 114px;
-  padding: 7px;
-  border: 1px solid #e1e1dc;
-  border-radius: 15px;
-  color: #242426;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 7px 10px;
+  border: 1px solid #e3e3df;
+  border-radius: 18px;
+  color: #1d1d1f;
   background: #fff;
   text-align: left;
+  font: inherit;
+  cursor: pointer;
   transition:
     transform 350ms var(--motion-spatial-fast),
     box-shadow 150ms;
 }
 .workspace-colour-grid > button:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 15px #24242613;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px #1d1d1f14;
 }
 .workspace-colour-grid > button:active {
-  transform: scale(0.94);
+  transform: scale(0.96);
 }
 .workspace-colour-grid > button[aria-pressed="true"] {
-  border: 2px solid #74746e;
-  padding: 6px;
-  background: #fafaf8;
+  border: 2px solid #1d1d1f;
+  padding: 6px 6px 9px;
 }
 .workspace-colour-grid > button:focus-visible {
-  outline: 2px solid #242426;
+  outline: 2px solid #1d1d1f;
   outline-offset: 3px;
 }
-.workspace-colour-preview {
+/* A miniature of the product in this theme: neutral map, white glass bubble, the primary
+   action in the theme's fill and a selected chip in its container colour. */
+.workspace-colour-scene {
+  position: relative;
   display: flex;
+  align-items: flex-end;
   gap: 5px;
-  padding: 7px;
-  height: 48px;
-  border-radius: 9px;
-  background: var(--choice-soft);
+  height: 64px;
+  padding: 8px;
+  border-radius: 12px;
+  background:
+    linear-gradient(115deg, transparent 46%, #ffffffb3 46% 49%, transparent 49%),
+    linear-gradient(20deg, transparent 60%, #ffffff99 60% 62%, transparent 62%),
+    #ecece8;
+  overflow: hidden;
 }
-.workspace-colour-preview > i {
-  width: 14px;
-  border-radius: 5px;
-  background: var(--choice-accent);
+.workspace-colour-scene i {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
 }
-.workspace-colour-preview > span {
-  flex: 1;
+.workspace-colour-scene .scene-bubble {
+  position: absolute;
+  right: 12px;
+  top: 8px;
   display: grid;
-  gap: 4px;
-  padding: 5px 0;
-}
-.workspace-colour-preview b {
-  border-radius: 3px;
-  background: #fff;
-}
-.workspace-colour-preview > .colour-preview-dot {
-  width: 6px;
-  height: 6px;
+  place-items: center;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: var(--choice-accent);
+  color: #242426;
+  background: radial-gradient(circle at 35% 28%, #fff, #f3f3f0 70%);
+  box-shadow:
+    0 0 0 3px #ffffffa6,
+    0 3px 8px #24242433;
+}
+.workspace-colour-scene .scene-primary {
+  padding: 7px 10px;
+  border-radius: 999px;
+  color: var(--choice-on);
+  background: var(--choice-fill);
+  box-shadow: 0 3px 8px #1d1d1f26;
+}
+.workspace-colour-scene .scene-chip {
+  padding: 6px 8px;
+  border-radius: 999px;
+  color: var(--choice-deep);
+  background: var(--choice-soft);
+  box-shadow: inset 0 0 0 1px #ffffff;
 }
 .workspace-colour-name {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   font-size: 13px;
-  margin-top: 8px;
-  font-weight: 600;
+  margin: 8px 3px 0;
+  font-weight: 650;
 }
 .workspace-colour-name > i {
   flex: none;
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  background: var(--choice-accent);
+  background: var(--choice-fill);
+  box-shadow: inset 0 0 0 1px #1d1d1f1a;
 }
 .workspace-colour-grid small {
   display: block;
   font-size: 11px;
+  line-height: 1.35;
   color: #626260;
-  margin-top: 4px;
+  margin: 2px 3px 0;
 }
-/* The map's wash takes a breath of the workspace colour; tiles stay readable underneath. */
+/* The map keeps a clear white wash in every theme. */
 body .workspace-playful .map-tint {
-  background: linear-gradient(
-    140deg,
-    color-mix(in srgb, var(--workspace-glow, #a5a0f9) 10%, #ffffff00),
-    #ffffff00 55%,
-    color-mix(in srgb, var(--workspace-glow, #a5a0f9) 7%, #ffffff00)
-  );
+  background: linear-gradient(140deg, #ffffff1f, #ffffff00 55%, #ffffff14);
 }
 .workspace-colour-subhead {
   font-size: 13px;
@@ -1053,9 +1082,7 @@ body .workspace-playful .map-tint {
 }
 
 .workspace-playful.tracker-page {
-  background:
-    radial-gradient(ellipse at 95% 0, var(--workspace-soft), transparent 45%),
-    #fcfcfc;
+  background: #f7f7f5;
 }
 .workspace-playful .tracker-intro h1 > span,
 .workspace-playful .tracker-view-buttons button[aria-pressed="true"] {
