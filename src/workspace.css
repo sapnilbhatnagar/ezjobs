@@ -1288,3 +1288,133 @@ body:has(.tracker-table tr.dragging) {
     transition: none;
   }
 }
+/* Richer company list cards (19 October 2026): hiring recency, teams, listed pay and company
+   facts, each shown only when the loaded roles support it. */
+.company-card-hiring {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #4a4a47;
+}
+.company-card-hiring i {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a3a39e;
+  flex: none;
+}
+.company-card-hiring[data-hiring="new"] i,
+.company-card-hiring[data-hiring="week"] i {
+  background: var(--workspace-ink, #49379e);
+}
+.company-card-hiring[data-hiring="new"] {
+  color: var(--workspace-deep, #332178);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .company-card-hiring[data-hiring="new"] i::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1.5px solid var(--workspace-ink, #49379e);
+    animation: hiring-pulse 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+  }
+}
+.company-card-facts {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f7f7f5;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.company-card-facts > div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px;
+}
+.company-card-facts dt {
+  margin: 0;
+  color: #6b6b67;
+}
+.company-card-facts dd {
+  margin: 0;
+  color: #242426;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+/* Map and Tracker transition (19 October 2026). Shared elements: the brand holds still and the
+   current-page pill slides between Map and Tracker. The page itself moves on a shared axis:
+   the leaving module recedes and softens, the arriving one rises and sharpens. */
+.workspace-nav > a[aria-current="page"] {
+  view-transition-name: ezjobs-nav-current;
+}
+:is(.wordmark, .site-brand) {
+  view-transition-name: ezjobs-brand;
+}
+::view-transition-group(ezjobs-nav-current) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.34, 1.32, 0.64, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+:root[data-module-transition="to-tracker"]::view-transition-old(root) {
+  animation-name: module-recede;
+}
+:root[data-module-transition="to-tracker"]::view-transition-new(root) {
+  animation-name: module-rise;
+}
+:root[data-module-transition="to-map"]::view-transition-old(root) {
+  animation-name: module-sink;
+}
+:root[data-module-transition="to-map"]::view-transition-new(root) {
+  animation-name: module-surface;
+}
+@keyframes module-recede {
+  to {
+    opacity: 0;
+    transform: scale(0.965);
+    filter: blur(6px);
+  }
+}
+@keyframes module-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.99);
+    filter: blur(4px);
+  }
+}
+@keyframes module-sink {
+  to {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(4px);
+  }
+}
+@keyframes module-surface {
+  from {
+    opacity: 0;
+    transform: scale(1.035);
+    filter: blur(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+/* Over the dark of space, glass would blur to grey; it stays white while the globe shows. */
+.app-shell:has(.map-canvas[data-globe="true"]) :is(.glass, .search-toolbar, .workspace-nav, .nav-rail, .map-location-badge, .filter-chip, .map-controls .MuiIconButton-root, .zoom-buttons) {
+  background: #fffffff5;
+}

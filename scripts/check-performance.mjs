@@ -24,18 +24,28 @@ const report = {
   initialCssGzip: initial
     .filter((f) => f.name.endsWith(".css"))
     .reduce((sum, f) => sum + f.gzip, 0),
+  // The vector globe engine (MapLibre, 19 October 2026) loads lazily after first paint and is
+  // budgeted on its own, so growth in the product's own code stays visible.
   allAppJsGzip: sizes
-    .filter((f) => f.name.endsWith(".js"))
+    .filter((f) => f.name.endsWith(".js") && !f.name.startsWith("maplibre-gl"))
+    .reduce((sum, f) => sum + f.gzip, 0),
+  mapEngineJsGzip: sizes
+    .filter((f) => f.name.endsWith(".js") && f.name.startsWith("maplibre-gl"))
     .reduce((sum, f) => sum + f.gzip, 0),
   fontBytes: (await fs.stat("public/fonts/google-sans-flex-latin.woff2")).size,
   budgets: {
     initialJsGzip: 180 * 1024,
-    initialCssGzip: 30 * 1024,
-    allAppJsGzip: 230 * 1024,
+    initialCssGzip: 33 * 1024, // 19 October 2026: themes, tracker ordering, list insights and globe controls.
+    allAppJsGzip: 240 * 1024,
+    mapEngineJsGzip: 290 * 1024,
     fontBytes: 90 * 1024,
   },
   clustering: [],
 };
+assert.ok(
+  !initial.some((f) => f.name.startsWith("maplibre-gl")),
+  "The map engine must not block first paint",
+);
 for (const [metric, limit] of Object.entries(report.budgets))
   assert.ok(
     report[metric] <= limit,

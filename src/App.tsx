@@ -52,6 +52,8 @@ import {
 } from "./lib/discovery";
 import { fromScreen, withinBounds, type Bounds } from "./lib/geo/mercator";
 import MapCanvas, { type MapView } from "./components/MapCanvas";
+import { readSavedView } from "./lib/geo/globe";
+import { companyInsights, hiringLabel } from "./lib/companyInsights";
 import BrandMark from "./components/BrandMark";
 import CompanyPanel from "./components/CompanyPanel";
 import { useInteractionSound } from "./lib/useInteractionSound";
@@ -184,10 +186,14 @@ export default function App() {
   );
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
-  const [view, setView] = useState<MapView>({
-    center: { ...city, lng: city.lng - 0.024 },
-    zoom: city.zoom,
-  });
+  // A start view the person saved on the map wins over the city default.
+  const [view, setView] = useState<MapView>(
+    () =>
+      readSavedView() ?? {
+        center: { ...city, lng: city.lng - 0.024 },
+        zoom: city.zoom,
+      },
+  );
   const [bounds, setBounds] = useState<Bounds | null>(null);
   const [searchBounds, setSearchBounds] = useState<Bounds | null>(null);
   const [areaChanged, setAreaChanged] = useState(false);
@@ -563,7 +569,12 @@ export default function App() {
     setLocationAnchor(null);
   }
   function resetView() {
-    setView({ center: { ...city, lng: city.lng - 0.024 }, zoom: city.zoom });
+    setView(
+      readSavedView() ?? {
+        center: { ...city, lng: city.lng - 0.024 },
+        zoom: city.zoom,
+      },
+    );
     setSearchBounds(null);
     setAreaChanged(false);
   }
@@ -590,8 +601,9 @@ export default function App() {
     const targetX =
       width > 600 ? (leftEdge + width - companyWidth - 50) / 2 : width / 2;
     setView((v) => {
-      // Keep the current scale so company selection retains the loaded street map.
-      const zoom = v.zoom;
+      // Keep the current scale so company selection retains the loaded street map,
+      // but come down from the globe to street level first.
+      const zoom = v.zoom < 11 ? 13 : v.zoom;
       return {
         zoom,
         center: fromScreen(
@@ -1116,7 +1128,9 @@ export default function App() {
                       }
                     />
                   ))
-                : companyResults.map((c) => (
+                : companyResults.map((c) => {
+                    const insight = companyInsights(c);
+                    return (
                     <article
                       className={`company-card ${hovered === c.id ? "hovered" : ""} ${selected === c.id ? "selected" : ""}`}
                       key={c.id}
@@ -1144,13 +1158,46 @@ export default function App() {
                             </span>
                           </div>
                         </div>
-                        <p>{c.description}</p>
+                        <span
+                          className="company-card-hiring"
+                          data-hiring={insight.hiring}
+                        >
+                          <i aria-hidden="true" />
+                          {hiringLabel(insight)}
+                        </span>
+                        {insight.description && <p>{insight.description}</p>}
+                        {(insight.facts.length > 0 ||
+                          insight.teams.length > 0 ||
+                          insight.salary) && (
+                          <dl className="company-card-facts">
+                            {insight.teams.length > 0 && (
+                              <div>
+                                <dt>Teams hiring</dt>
+                                <dd>{insight.teams.join(", ")}</dd>
+                              </div>
+                            )}
+                            {insight.salary && (
+                              <div>
+                                <dt>Pay listed</dt>
+                                <dd>{insight.salary}</dd>
+                              </div>
+                            )}
+                            {insight.facts.length > 0 && (
+                              <div>
+                                <dt>Company</dt>
+                                <dd>{insight.facts.join(" · ")}</dd>
+                              </div>
+                            )}
+                          </dl>
+                        )}
                         <div className="company-card-foot">
                           <span className="workplace-label">
                             <span />
-                            {[...new Set(c.jobs.map((j) => j.workplace))]
-                              .slice(0, 2)
-                              .join(" + ")}
+                            {insight.workplaces.length
+                              ? insight.workplaces
+                                  .map((w) => `${w.workplace} ${w.count}`)
+                                  .join(" · ")
+                              : "Workplace not stated"}
                           </span>
                           <span className="roles-pill">
                             {c.roleCount ?? c.jobs.length}{" "}
@@ -1194,7 +1241,8 @@ export default function App() {
                         </Tooltip>
                       </div>
                     </article>
-                  ))}
+                    );
+                  })}
               {!(showJobs ? results.length : companyResults.length) && (
                 <div className="empty-state">
                   <span>

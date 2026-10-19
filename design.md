@@ -183,3 +183,15 @@ Research basis. Premium interfaces (Apple, NextMove, Linear and Deliveroo's own 
 System. `workspacePalettes.ts` builds each theme from a seed hue, chroma and style (solid, gradient or light). The fixed steps are fill (solid L 0.45, gradient L 0.50 to 0.55, or an exact brand fill), on (white, or L 0.27 on light fills), ink (L at most 0.48, for accent text, rings and small markers on white), deep (L 0.33, text on soft containers), soft (L 0.962, selected chips) and glow (L 0.82, halos). Unit tests fail if any theme's label, ink or chip contrast drops below AA.
 
 Surfaces. Search, navigation, the result rail, page and company headers are white glass with a neutral hairline and soft shadow. The map wash and the tracker's corner glow are clear. Cluster bubbles default to white glass. The picker shows each theme as a miniature product scene (map, glass bubble, Top pick action, selected chip) with its description.
+
+## Globe map, list insights and module transition, 20 October 2026
+
+Reverse-engineering of nextdoor.company (user request) found Mapbox GL JS 3.14.0 on a custom Studio style ("v1 - Greener", Mapbox Streets v8 with terrain and bathymetry). The style declares globe projection and fog with space colour and star intensity. Hiring markers use a green border and a 1s expanding box-shadow `borderPulse`, toggled by a body class from a map control. Other controls are locate, save default location, auto-rotate and a 3D toggle. The opening flies from a world view to the visitor's IP country. The Track module's code ships only to signed-in sessions, so their transition could not be decoded. They animate with Framer Motion.
+
+EzJobs adaptation, not a copy. MapLibre GL (same API family, open source) on OpenFreeMap tiles avoids a paid token. The ground is restyled at runtime: warm white land, sage parks, calm sky-blue water, quiet charcoal labels, no shields, POIs or one-way arrows. The globe has a white atmosphere over a navy starfield, and glass chrome stays opaque white while it shows. The pulse uses the theme ink as two staggered rings, not a status green. It runs on the selected company and, when switched on, on companies with a role from the last three days. It is static under reduced motion. Every motion has a visible control: the globe toggle pauses rotation and any touch stops it.
+
+List cards add a hiring line ("Hiring now · new role 2 days ago"), a facts panel (teams hiring, pay listed, stage and size) and the workplace mix. Each appears only when the loaded roles support it.
+
+Map and Tracker use a shared-element View Transition: the brand holds, the current-page pill slides, and the page moves on a shared axis (recede and blur out, rise and sharpen in).
+
+The app icon is a white tile with a dark-outlined pin, so the mascot and what it holds read at favicon size.
