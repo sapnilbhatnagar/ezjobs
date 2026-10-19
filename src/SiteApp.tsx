@@ -34,7 +34,7 @@ function Routes() {
     <Suspense
       fallback={
         <div className="route-loading" role="status">
-          <img src="/favicon-iris.svg" alt="" />
+          <img src="/ezjobs-mark.svg" alt="" />
           Opening your next possibility...
         </div>
       }
