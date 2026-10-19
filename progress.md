@@ -266,3 +266,7 @@ Geographic release1a9cadd verified live in dpl_AdbRMiJncX5n2tcBqA6TeNN6tRtT:10 f
 ## 19 October: primary product domain recorded
 
 User purchased www.ezjobs.company and confirmed it is already added to Vercel. Recorded https://www.ezjobs.company as the authoritative primary domain in AGENTS.md, handover.md and the README public link, so future agents use it consistently. Historical deployment evidence retains the legacy Vercel alias. No DNS or authentication configuration changed.
+
+## Primary-domain DNS verification, 19 October 2026
+
+www.ezjobs.company and ezjobs.company are correctly attached to the EzJobs production deployment. Purchased through Vercel at19:31 BST; intended and current nameservers match ns1/ns2.vercel-dns.com. Authoritative DNS, Google DNS and Cloudflare1.1.1.1 return valid A records. Verified www HTTPS200 with normal TLS certificate validation using a resolved Vercel address; apex HTTPS308 redirects to www. The current network resolver still returns cached NXDOMAIN from the .company parent zone, with2689 seconds remaining when checked at19:50 BST. Safari's failure is therefore local/upstream negative DNS caching, not a missing Vercel record or deployment failure. Allow the cached negative response to expire, or use an independent network such as mobile data. Do not reconfigure working domain records to address this cache. No DNS/auth settings changed; no email sent.
