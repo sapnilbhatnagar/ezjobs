@@ -8,7 +8,6 @@ import {
   Layers,
   LocateFixed,
   MapPin,
-  MapPinCheck,
   Minus,
   Plus,
   Radio,
@@ -897,7 +896,7 @@ export default function MapCanvas({
                 sound.play(next ? "save" : "remove");
               }}
             >
-              {savedHere ? <MapPinCheck size={19} /> : <MapPin size={19} />}
+              <MapPin size={19} fill={savedHere ? "currentColor" : "none"} />
             </IconButton>
           </Tooltip>
           <Tooltip title="Show my location" placement="left">
