@@ -1,6 +1,6 @@
 # EzJobs project rules
 
-- Primary product domain: https://www.ezjobs.company. The user purchased it and confirmed it is added to Vercel on 19 October 2026. Use it for future public links and production configuration. The ezjobs-woad.vercel.app address is the legacy Vercel alias; historical verification records may retain it.
+- Primary product domain: https://www.ezjobs.company. The user purchased it and confirmed it is added to Vercel on 19 October 2026. Use it for future public links and production configuration. The user deleted ezjobs-woad.vercel.app from Vercel on 19 October 2026. Never recommend it as a fallback or use it in current configuration; historical evidence and immutable migrations may retain it.
 
 - Product UI and copy must contain no arrows, chevrons, tick/checkmark symbols or em dashes. This includes library-default icons. Use words, selected fills, borders, circles, close, plus or ellipsis controls instead.
 - If a company mark is itself an arrow, use its readable initial rather than rendering that mark.

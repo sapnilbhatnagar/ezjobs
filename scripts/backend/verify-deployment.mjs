@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { gzipSync } from "node:zlib";
-const origin = process.env.PREVIEW_URL ?? "https://ezjobs-woad.vercel.app",
+const origin = process.env.PREVIEW_URL ?? "https://www.ezjobs.company",
   checks = [],
   timings = [];
 async function get(path, headers = {}) {

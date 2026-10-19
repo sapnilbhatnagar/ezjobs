@@ -1,6 +1,6 @@
 # EzJobs operated-beta runbook
 
-Runtime `90368f6` adds account data controls and protected health to the London release. The dedicated Supabase project is `jwazxgxywjnlldufrowx`; migrations001–015 are applied. NextMove is unchanged. Current verification remains a beta milestone, with sustained capacity and external alerting still to be established.
+Runtime `90368f6` adds account data controls and protected health to the London release. The dedicated Supabase project is `jwazxgxywjnlldufrowx`; migrations001–017 are applied. NextMove is unchanged. Current verification remains a beta milestone, with sustained capacity and external alerting still to be established.
 
 ## Health and collection
 
@@ -59,3 +59,7 @@ A literal native viewport query measured72.9ms in one cloud plan, while a scalar
 ## Discovery and appearance verification
 
 `node scripts/verify-discovery-coverage.mjs` checks real London totals, complete employer browsing, independent company-role/job paging, dense-location search and map request reuse. It simulates an oversized city to verify viewport fallback and explicit-area persistence without creating data. It also audits six workspace palettes at1440/360px, route/reload continuity and cross-tab changes. PREVIEW_URL selects a deployment. Preferences are browser-local; no private account record or email is needed. The client build targets ES2022-capable browsers.
+
+## Primary domain and removed alias
+
+Use https://www.ezjobs.company. The user removed ezjobs-woad.vercel.app; never recommend it as a fallback. Operational scripts now default to the primary. Auth site/login/recovery redirects and the hosted collector schedule use the primary, with existing security, SMTP and Vault credentials preserved. Migration017 enforces the new exact collector URL and updates the existing cron job. Current-network negative DNS cache was expected to expire around20:35 BST on19 October2026; authoritative/public DNS and verified HTTPS already work. Mobile data/hotspot bypasses that resolver while waiting. Do not change correct DNS records to address a cached NXDOMAIN response.

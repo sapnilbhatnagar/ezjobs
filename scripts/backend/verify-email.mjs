@@ -63,7 +63,7 @@ try {
   await ready;
   const greeting = await read();
   if (greeting.code !== 220) throw Error("SMTP greeting failed.");
-  await command("EHLO ezjobs-woad.vercel.app", [250]);
+  await command("EHLO www.ezjobs.company", [250]);
   await command(
     "AUTH PLAIN " + Buffer.from("\0resend\0" + key).toString("base64"),
     [235],

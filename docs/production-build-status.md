@@ -1,6 +1,6 @@
 # Production build checkpoint
 
-19 October 2026. The approved London-first product is live at https://ezjobs-woad.vercel.app. Runtime1a9cadd is Ready and verified live in deployment `dpl_AdbRMiJncX5n2tcBqA6TeNN6tRtT`. It adds the coverage/colour improvements below to the previously verified private account controls and protected health.
+19 October 2026. The approved London-first product is live at https://www.ezjobs.company. Runtime1a9cadd is Ready and verified live in deployment `dpl_AdbRMiJncX5n2tcBqA6TeNN6tRtT`. It adds the coverage/colour improvements below to the previously verified private account controls and protected health.
 
 | Area        | Evidence                                                                                                                                                                                                                                                               |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

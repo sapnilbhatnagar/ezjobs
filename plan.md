@@ -194,3 +194,5 @@ Coverage/colour follow-up complete and published as runtime2bf8f0c. All eight fo
 4. Verify distinct real plotted positions, known-office preservation, immutable placement across filters, SQL proximity exclusion, desktop/phone selection, accessibility and budgets. Publish and verify live. Initial unit/SQL/browser checks pass; final release verification pending.
 
 Geographic plotting follow-up is complete and live as runtime1a9cadd. Shared London layout, preserved source positions, progressive clustering and strict located-office area scope are verified.10 live focused checks,29 total UI accessibility states,111 unit tests, SQL through016,8 deployment checks and health pass. Remaining build phases are the operated-beta gates already recorded, with future city layouts requiring their own source review.
+
+Primary-domain migration: user removed the legacy Vercel alias. www.ezjobs.company is the sole primary/fallback guidance target. Auth callbacks and scheduled collection updated; original credentials/security and mail settings preserved. Current-network DNS negative cache is external to application configuration; mobile data/hotspot is the immediate workaround.

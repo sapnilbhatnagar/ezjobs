@@ -2,7 +2,7 @@
 
 ## Primary domain
 
-Use **https://www.ezjobs.company** as the primary product domain. The user purchased it and confirmed it is already added to Vercel on 19 October 2026. This is the authoritative domain for future public links and production configuration. The previous ezjobs-woad.vercel.app address remains the legacy alias in historical release evidence. This checkpoint records the domain; it does not change DNS or authentication settings.
+Use **https://www.ezjobs.company** as the primary product domain. The user purchased it and confirmed it is already added to Vercel on 19 October 2026. This is the authoritative domain for future public links and production configuration. The user deleted ezjobs-woad.vercel.app from Vercel. It is historical only and must not be recommended as a fallback. Auth site/redirect URLs and scheduled collection now use www.ezjobs.company.
 
 ## Current objective and authorization
 
@@ -10,8 +10,8 @@ The user approved the real product build. Continue the London-first web product,
 
 ## Current implementation
 
-- Dedicated Supabase project `jwazxgxywjnlldufrowx`, organisation `tnudjegffatifajfqvar`, Frankfurt, existing Free plan. CLI access resolved. Migrations001–016 applied remotely. Leave NextMove unchanged.
-- React/Vite on GitHub `sapnilbhatnagar/ezjobs`, main, Vercel project `ezjobs` in `grapevine9`. Primary public URL https://www.ezjobs.company; legacy Vercel alias https://ezjobs-woad.vercel.app. Current runtime1a9cadd, Ready and verified in deployment `dpl_AdbRMiJncX5n2tcBqA6TeNN6tRtT`. Later documentation-only commits retain identical application code.
+- Dedicated Supabase project `jwazxgxywjnlldufrowx`, organisation `tnudjegffatifajfqvar`, Frankfurt, existing Free plan. CLI access resolved. Migrations001–017 applied remotely. Leave NextMove unchanged.
+- React/Vite on GitHub `sapnilbhatnagar/ezjobs`, main, Vercel project `ezjobs` in `grapevine9`. Primary public URL https://www.ezjobs.company; deleted legacy alias https://ezjobs-woad.vercel.app (historical only). Current runtime1a9cadd, Ready and verified in deployment `dpl_AdbRMiJncX5n2tcBqA6TeNN6tRtT`. Later documentation-only commits retain identical application code.
 - Real email/password/PKCE auth, confirmation/recovery, private account workspace, separate guest state/import, paginated full account export and password-confirmed own-account deletion. Deletion validates remote identity, rejects target IDs and respects enrolled-factor assurance. Shared roles remain. Google OAuth hidden until configured; native apps remain future work.
 - Atomic/idempotent Top pick creates one application. Unsave/lower priority never deletes work. Employer visits never mark Applied. Plans use expected versions,409 conflicts, retained drafts and explicit account-version resolution. Offline retries retain request keys.
 - 385 reviewed public source entries across eight ATS providers. Current observed4223 fresh London roles,353 canonical employers,354 map locations. Sources refresh8h, public freshness3days, four bounded workers, leases/backoff and confirmed-empty protection. Descriptions stored once, incremental changed-content indexing, separate freshness updates, current apply URLs/offices and bounded retention.
@@ -67,3 +67,9 @@ Geographic release1a9cadd is Ready and verified in dpl_AdbRMiJncX5n2tcBqA6TeNN6t
 ## Primary-domain DNS verification, 19 October 2026
 
 www.ezjobs.company and ezjobs.company are correctly attached to the EzJobs production deployment. Purchased through Vercel at19:31 BST; intended and current nameservers match ns1/ns2.vercel-dns.com. Authoritative DNS, Google DNS and Cloudflare1.1.1.1 return valid A records. Verified www HTTPS200 with normal TLS certificate validation using a resolved Vercel address; apex HTTPS308 redirects to www. The current network resolver still returns cached NXDOMAIN from the .company parent zone, with2689 seconds remaining when checked at19:50 BST. Safari's failure is therefore local/upstream negative DNS caching, not a missing Vercel record or deployment failure. Allow the cached negative response to expire, or use an independent network such as mobile data. Do not reconfigure working domain records to address this cache. No DNS/auth settings changed; no email sent.
+
+## Deleted alias migration, 19 October 2026
+
+User removed ezjobs-woad.vercel.app. Primary remains https://www.ezjobs.company; do not restore the old alias or recommend it. Supabase auth site_url and login/recovery redirect allowlist now use the primary domain, retaining existing localhost entries. Reviewed CLI diff contained only those two fields before push; no SMTP/security settings changed and no emails sent. Local config and operational-script defaults updated. Migration017 replaces the exact collector URL allowlist and updates the existing cron destination to the primary domain while preserving its Vault token. Service schedule RPC accepted new URL and returned job1/15-minute cadence. Authenticated primary collector HTTP200 with12 bounded source claims was verified with TLS validation and a resolved Vercel address while local DNS is cached. No customer account work changed. Google/Cloudflare/authoritative DNS resolve the primary; network resolver's earlier negative cache is expected to expire around20:35 BST. Use mobile data/hotspot to access sooner; no working DNS records changed. Old immutable migrations/historical reports retain the removed URL by design.
+
+Primary-domain migration verification complete:120 unit tests, local SQL integration and TypeScript checks pass. Auth readback shows no config differences. Hosted017 applied and new exact scheduled URL accepted by service RPC. No email delivery tests or customer account writes.

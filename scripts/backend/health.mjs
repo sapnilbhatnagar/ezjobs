@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 if (!process.env.CRON_SECRET) throw Error("Configure operator access first.");
-const origin = process.env.PREVIEW_URL ?? "https://ezjobs-woad.vercel.app",
+const origin = process.env.PREVIEW_URL ?? "https://www.ezjobs.company",
   response = await fetch(origin + "/api/health", {
     headers: { Authorization: "Bearer " + process.env.CRON_SECRET },
     signal: AbortSignal.timeout(10000),

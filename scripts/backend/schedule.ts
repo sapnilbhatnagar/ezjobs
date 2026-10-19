@@ -4,7 +4,7 @@ if (!process.env.CRON_SECRET)
 console.log(
   JSON.stringify(
     await serviceRpc("ezjobs_schedule_collection", {
-      p_url: "https://ezjobs-woad.vercel.app/api/ingest",
+      p_url: "https://www.ezjobs.company/api/ingest",
       p_token: process.env.CRON_SECRET,
     }),
   ),
