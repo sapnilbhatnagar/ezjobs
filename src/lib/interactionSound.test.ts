@@ -33,6 +33,31 @@ function audioFixture(suspended = false) {
       voices.push(voice);
       return voice;
     },
+    sampleRate: 48000,
+    createDynamicsCompressor: () => ({
+      threshold: { setValueAtTime: () => {} },
+      knee: { setValueAtTime: () => {} },
+      ratio: { setValueAtTime: () => {} },
+      attack: { setValueAtTime: () => {} },
+      release: { setValueAtTime: () => {} },
+      connect: () => {},
+    }),
+    createBuffer: (_c: number, length: number) => ({ getChannelData: () => new Float32Array(length) }),
+    createBufferSource: () => {
+      const voice = {
+        starts: [] as number[],
+        stops: [] as number[],
+        onended: null as (() => void) | null,
+        buffer: null,
+        connect: () => {},
+        disconnect: () => {},
+        start: (at: number) => voice.starts.push(at),
+        stop: (at?: number) => voice.stops.push(at ?? 0),
+      };
+      voices.push(voice);
+      return voice;
+    },
+    createBiquadFilter: () => ({ type: "bandpass", frequency: { setValueAtTime: () => {} }, Q: { setValueAtTime: () => {} }, connect: () => {}, disconnect: () => {} }),
     createGain: () => ({
       gain: {
         setValueAtTime: () => {},
@@ -81,8 +106,10 @@ describe("shared interaction audio", () => {
     time += 150;
     engine.play("save");
     expect(f.creates()).toBe(1);
-    expect(f.voices).toHaveLength(3);
-    expect(Math.max(...f.gains)).toBeLessThanOrEqual(0.035);
+    expect(f.voices.length).toBeGreaterThanOrEqual(3);
+    // Audible on laptop speakers (user request 19 October 2026), still below clipping.
+    expect(Math.max(...f.gains)).toBeGreaterThanOrEqual(0.15);
+    expect(Math.max(...f.gains)).toBeLessThanOrEqual(0.9);
     engine.close();
     expect(f.closed()).toBe(1);
   });
@@ -94,8 +121,9 @@ describe("shared interaction audio", () => {
       visible: () => true,
     });
     engine.play("priority");
+    const after = f.voices.length;
     engine.play("click");
-    expect(f.voices).toHaveLength(2);
+    expect(f.voices).toHaveLength(after);
   });
   it("does not play a suspended action after mute or cleanup", async () => {
     for (const cancel of ["mute", "close"]) {
@@ -125,10 +153,19 @@ describe("shared interaction audio", () => {
       engine.play("stage");
       time += 70;
     }
-    expect(f.voices).toHaveLength(8);
-    expect(Math.max(...f.voices.map((v) => v.stops[0]))).toBeLessThan(0.25);
+    expect(f.voices.length).toBeLessThanOrEqual(12);
+    expect(Math.max(...f.voices.map((v) => v.stops[0]))).toBeLessThan(0.35);
     engine.setEnabled(false);
     expect(f.voices.every((v) => v.stops.at(-1) === 0)).toBe(true);
+  });
+  it("has distinct short sounds for opening and closing a map cluster", () => {
+    for (const kind of ["expand", "collapse", "toggle", "navigate"] as const) {
+      const f = audioFixture();
+      const engine = new InteractionSoundEngine(true, { createContext: f.create, now: () => 1000, visible: () => true });
+      engine.play(kind);
+      expect(f.voices.length).toBeGreaterThan(0);
+      expect(Math.max(...f.voices.map((v) => v.stops[0]))).toBeLessThan(0.35);
+    }
   });
   it("keeps hidden pages silent", () => {
     const f = audioFixture();

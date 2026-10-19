@@ -37,6 +37,8 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     const next = !enabled;
     engine.current!.setEnabled(next);
     setEnabled(next);
+    // Turning sound on answers with a sound, so people know it works.
+    if (next) engine.current!.play("toggle");
     try {
       localStorage.setItem("ezjobs.sound", next ? "on" : "off");
     } catch {
@@ -56,7 +58,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     const click = (event: MouseEvent) => {
       if (!event.isTrusted || document.hidden) return;
       const target = (event.target as Element | null)?.closest<HTMLElement>(
-        'button,a,[role="menuitem"]',
+        'button,a,[role="menuitem"],[role="switch"],input[type="checkbox"]',
       );
       if (
         !target ||
@@ -66,7 +68,9 @@ export function SoundProvider({ children }: { children: ReactNode }) {
         target.closest("[inert]")
       )
         return;
-      const kind: SoundKind = target.matches(".company-pin,.company-card-main")
+      // React has already applied the click's state, so aria-expanded is the new value.
+      const expanded = target.getAttribute("aria-expanded");
+      const kind: SoundKind = target.matches(".company-pin,.company-card-main,.bloom-pin")
         ? "company"
         : target.matches(".company-role-priority,.priority-control")
           ? "priority"
@@ -76,11 +80,19 @@ export function SoundProvider({ children }: { children: ReactNode }) {
               ? "remove"
               : target.getAttribute("aria-label")?.startsWith("Close ")
                 ? "close"
-                : target.matches(
-                      '.filter-chip,.MuiMenuItem-root,[role="tab"],[aria-pressed]',
-                    )
-                  ? "select"
-                  : "click";
+                : expanded === "true"
+                  ? "expand"
+                  : expanded === "false"
+                    ? "collapse"
+                    : target.matches('[role="switch"],.sound-toggle,input[type="checkbox"]')
+                      ? "toggle"
+                      : target.matches(
+                            '.filter-chip,.MuiMenuItem-root,[role="tab"],[aria-pressed]',
+                          )
+                        ? "select"
+                        : target.matches("a[href]")
+                          ? "navigate"
+                          : "click";
       play(kind);
     };
     const storage = (event: StorageEvent) => {

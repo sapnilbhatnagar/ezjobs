@@ -7,6 +7,14 @@
 - The prior glass revision was published as `8ee2b5f` and reviewed positively. The user then requested no arrows, tick/checkmark symbols or em dashes, plus further UI and UX improvements.
 - Backend development has not started. This phase remains frontend work and prototype review.
 
+## 2026-10-19 · Company logos, map clusters and louder sound, 19 October 2026
+
+User request: real company icons instead of A, B, C, D; crowded places shown as cluster circles that expand on click to show their companies and roles; audible, punchier and more frequent sound effects.
+
+- Logos: `BrandMark` keeps bundled tinted marks and otherwise draws the company's real icon from `/api/logo`, over its initial, so nothing is empty while loading or when no logo exists. `/api/logo?domain=` serves the site icon (Google then DuckDuckGo favicon services, 128px). 232 of 385 London employers list a job board as their website, so `/api/logo?board=` reads the logo from the board itself: Ashby's square logo, Lever's header logo, a Greenhouse board logo, or the Greenhouse company's own site found from its job links. Only those boards and their image hosts are fetched; the bytes decide the type and SVG/HTML is never served; responses are cached at the edge for a week. Icons under 32px keep the initial; white logos get a dark tile. SmartRecruiters, Workable and unresolved Greenhouse boards keep the initial rather than risk a wrong logo.
+- Clusters: a crowded place is an Iris count circle. Clicking it fans its companies (up to 8, real logos and names) around the circle and opens a roles card (newest six roles, company, salary) with See all N companies (the searchable list) and Zoom in here. Esc, the close button, a map drag or the circle itself collapses it and focus returns to the circle. The map recentres if the fan would leave the open area. Grouping distance is 40px at street zoom (the overview keeps at least 70 markers), 54px below zoom 13.
+- Sound: every earcon layers a 10-20ms filtered tick over a pitched body on a compressed shared bus, at laptop-audible levels (peaks 0.1 to 0.34 before compression, previously 0.014 to 0.035). New expand, collapse, toggle and navigate sounds; aria-expanded, switches and links now sound; turning sound on answers with a toggle sound. Still finite, gesture-only, bounded to 12 voices, silent when hidden and behind the visible mute.
+
 ## 2026-10-17
 
 - Confirmed the local EzJobs folder was empty and cloned sapnilbhatnagar/ezjobs (initial README only).

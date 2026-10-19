@@ -158,8 +158,20 @@ try {
   await audit("geographic-overview");
   // Very broad views still need a bounded, searchable cluster picker.
   for (let i = 0; i < 7; i++) await clickLabel("Zoom out");
-  const cluster = await page.waitForSelector('button[aria-label^="Browse "]');
-  await cluster.click();
+  // A cluster expands in place (19 October 2026); See all opens the searchable list.
+  await page.waitForSelector(".company-pin.cluster");
+  const biggest = await page.$$eval(".company-pin.cluster", (ns) => {
+    let best = 0;
+    ns.forEach((n, i) => {
+      if (Number(n.querySelector(".cluster-total")?.textContent) > Number(ns[best].querySelector(".cluster-total")?.textContent)) best = i;
+    });
+    return best;
+  });
+  await (await page.$$(".company-pin.cluster"))[biggest].click();
+  await page.waitForSelector(".cluster-bloom .bloom-pin");
+  await page.waitForSelector(".cluster-card li button");
+  const seeAll = await page.waitForSelector("xpath/.//button[starts-with(normalize-space(.), 'See all')]");
+  await seeAll.click();
   await page.waitForSelector(".cluster-search input");
   assert.equal(
     await page.$$eval(".cluster-company-list button", (ns) => ns.length),
@@ -180,7 +192,7 @@ try {
   await clickLabel("Close companies");
   await page.waitForSelector(".MuiDialog-root", { hidden: true });
   checks.push(
-    "Dense city-level group opens directly, searches beyond first40 and shows real role counts",
+    "Dense group expands in place with its companies and roles; See all searches beyond first40 with real role counts",
   );
   await page.click(".results-mode button:nth-child(2)");
   await page.waitForSelector(".job-result");

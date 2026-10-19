@@ -26,7 +26,12 @@
     },
     "api/health.ts": {
       "maxDuration": 15
+    },
+    "api/logo.ts": {
+      "maxDuration": 10
     }
   },
-  "regions": ["fra1"]
+  "regions": [
+    "fra1"
+  ]
 }

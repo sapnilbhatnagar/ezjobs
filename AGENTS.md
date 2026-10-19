@@ -13,7 +13,7 @@
 
 - The map and tracker share warm workspace palette tokens in `workspacePalettes.ts` through `useWorkspaceAppearance`. Iris is the default, based on the supplied Material recording; Graphite, Forest, Olive, Sand and Orchid are user-selectable alternatives. The shared preview panel is available on map and tracker; persist the browser preference and keep reading surfaces white. Legacy Coral/Papaya/Mulberry preferences migrate to Iris. Keep brand identity colours intact and retain the no-blue rule.
 - Company selection opens roles first in `CompanyPanel`, with the full company's catalogue roles and a separate About tab. Whole-card JD targets must keep Save and Top pick independently operable. A priority change must preserve application records and keyboard focus when filtered results disappear.
-- Interface pop sounds are quiet, finite and gesture-triggered only. Retain the visible persistent mute control. Spatial effects respect reduced motion, and navigation/reading materials respect reduced transparency.
+- Interface pop sounds are audible and punchy (user request 19 October 2026), finite and gesture-triggered only. Retain the visible persistent mute control. Spatial effects respect reduced motion, and navigation/reading materials respect reduced transparency.
 - Product fixed typography was increased by 1px and the Material UI base scale is 15. Preserve readable text and the visible first priority action in the phone shortlist.
 
 - Latest surface direction supersedes earlier blush materials: canvas and reading surfaces must be white or warm white. Tile outlines and selection borders are neutral, never red. Keep accent colour primarily in controls, icons and small status details.
@@ -29,3 +29,5 @@
 - Add richer finite click/action sounds and clear visible hover states. Preserve existing sound preferences and a visible persistent mute; sound must never be needed to understand an action.
 
 - Latest geographic plotting direction: city-only employers receive stable approximate city-wide display positions, inspired by NextMove. Keep city precision and original area/address metadata; preserve source-located coordinates. Explicit area search must set located_only so display layout cannot imply exact proximity. Pin placement must be stable across filters and shared by catalogue clients. London layout must never be reused for other cities.
+
+- Company marks show the real logo through `/api/logo` (site icon, or the job board's own logo for board-hosted employers); the initial is only a fallback. Crowded map places are count circles that expand in place to show their companies and roles.

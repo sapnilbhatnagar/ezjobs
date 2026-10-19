@@ -1,5 +1,6 @@
 import { backendConfigured } from "../lib/backend";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Layers, LocateFixed, Minus, Plus, Star, X } from "lucide-react";
 import {
   IconButton,
@@ -28,7 +29,8 @@ import {
   labelTemplate,
   type BasemapId,
 } from "../lib/geo/basemaps";
-import { type Company } from "../data/companies";
+import { salaryLabel, type Company } from "../data/companies";
+import { useInteractionSound } from "../lib/useInteractionSound";
 import BrandMark from "./BrandMark";
 export interface MapView {
   center: LngLat;
@@ -76,6 +78,33 @@ export default function MapCanvas({
   const clusterCompanies = coincident.filter((c) =>
     c.name.toLocaleLowerCase().includes(clusterQuery.toLocaleLowerCase()),
   );
+  // An expanded cluster (user request 19 October 2026): its companies fan out
+  // around the circle and their roles are listed beside it, without zooming.
+  const [bloom, setBloom] = useState<{ key: string; ids: string[]; anchor: LngLat; browse: boolean } | null>(null);
+  const sound = useInteractionSound();
+  const bloomMembers = bloom
+    ? bloom.ids.map((id) => companies.find((c) => c.id === id)).filter((c): c is Company => !!c)
+    : [];
+  const closeBloom = (restoreFocus = true) => {
+    if (!bloom) return;
+    const key = bloom.key;
+    setBloom(null);
+    sound.play("collapse");
+    if (restoreFocus)
+      requestAnimationFrame(() =>
+        host.current?.querySelector<HTMLElement>(`[data-cluster-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true }),
+      );
+  };
+  useEffect(() => {
+    if (!bloom) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeBloom();
+    };
+    document.addEventListener("keydown", key);
+    requestAnimationFrame(() => host.current?.querySelector<HTMLElement>(".bloom-pin")?.focus({ preventScroll: true }));
+    return () => document.removeEventListener("keydown", key);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bloom?.key]);
   const [failed, setFailed] = useState(false);
   const [tileAttempt, setTileAttempt] = useState(0);
   const drag = useRef<{ x: number; y: number; center: LngLat } | null>(null);
@@ -156,7 +185,8 @@ export default function MapCanvas({
   );
   const clusters = clusterByPixel(
     ordered.map((item) => ({ item, ...toScreen(item, viewport) })),
-    view.zoom >= 17 ? 0 : view.zoom >= 13 ? 34 : 49,
+    // Close to a pin's width (55px): crowded places become one circle while the city stays visibly populated.
+    view.zoom >= 17.5 ? 0 : view.zoom >= 13 ? 40 : 54,
   );
   return (
     <div
@@ -193,9 +223,10 @@ export default function MapCanvas({
         if (
           e.button !== 0 ||
           !e.currentTarget.contains(e.target as Node) ||
-          (e.target as HTMLElement).closest("button,a")
+          (e.target as HTMLElement).closest("button,a,.cluster-card")
         )
           return;
+        if (bloom && !(e.target as HTMLElement).closest(".cluster-bloom,.cluster-card")) closeBloom(false);
         e.currentTarget.setPointerCapture(e.pointerId);
         drag.current = { x: e.clientX, y: e.clientY, center: view.center };
         moved.current = false;
@@ -280,10 +311,53 @@ export default function MapCanvas({
             const active = cluster.members.some(
               (m) => m.id === selected || m.id === hovered,
             );
+            const many = cluster.members.length > 1;
+            const roles = cluster.members.reduce((n, m) => n + (m.roleCount ?? m.jobs.length), 0);
+            const key = `${c.id}:${cluster.members.length}`;
+            const open = !!bloom && bloom.key === key;
+            if (many)
+              return (
+                <button
+                  key={key}
+                  data-cluster-key={key}
+                  className={`company-pin cluster ${active ? "active" : ""} ${open ? "expanded" : ""} ${cluster.members.some((member) => topPicks.includes(member.id)) ? "has-top-pick" : ""}`}
+                  style={{ left: cluster.x, top: cluster.y, animationDelay: `${Math.min(index, 10) * 18}ms` }}
+                  aria-expanded={open}
+                  aria-label={`${cluster.members.length} companies with ${roles} roles near ${c.area}. ${open ? "Hide them" : "Show them"}`}
+                  onMouseEnter={() => onHover(c.id)}
+                  onMouseLeave={() => onHover(null)}
+                  onFocus={() => onHover(c.id)}
+                  onBlur={() => onHover(null)}
+                  onClick={() => {
+                    if (open) {
+                      closeBloom();
+                      return;
+                    }
+                    const lat = cluster.members.reduce((t, m) => t + m.lat, 0) / cluster.members.length;
+                    const lng = cluster.members.reduce((t, m) => t + m.lng, 0) / cluster.members.length;
+                    setBloom({ key, ids: cluster.members.map((m) => m.id), anchor: { lat, lng }, browse: browseCluster });
+                    // Room for the fan on every side: move the cluster into the open part of the map
+                    // (above the roles sheet on narrow screens, beside the Explore panel on wide ones).
+                    const narrow = size.width < 700;
+                    const goal = { x: narrow ? size.width / 2 : size.width >= 1100 ? (size.width + 380) / 2 - 150 : size.width / 2, y: narrow ? size.height * 0.3 : size.height / 2 };
+                    if (narrow || Math.abs(cluster.x - goal.x) > size.width / 2 - 200 || cluster.y < 160 || cluster.y > size.height - 160)
+                      changeView({ zoom: view.zoom, center: fromScreen({ x: size.width / 2 + (cluster.x - goal.x), y: size.height / 2 + (cluster.y - goal.y) }, viewport) });
+                    sound.play("expand");
+                  }}
+                >
+                  <span className="cluster-total">{cluster.members.length}</span>
+                  {cluster.members.some((member) => topPicks.includes(member.id)) && (
+                    <span className="pin-priority" aria-hidden="true">
+                      <Star size={10} fill="currentColor" />
+                    </span>
+                  )}
+                  <span className="pin-name">{roles} roles</span>
+                </button>
+              );
             return (
               <button
                 key={c.id}
-                className={`company-pin ${active ? "active" : ""} ${cluster.members.length > 1 ? "cluster" : ""} ${cluster.members.some((member) => topPicks.includes(member.id)) ? "has-top-pick" : ""}`}
+                className={`company-pin ${active ? "active" : ""} ${topPicks.includes(c.id) ? "has-top-pick" : ""}`}
                 data-precision={c.locationPrecision}
                 style={{
                   left: cluster.x,
@@ -294,48 +368,114 @@ export default function MapCanvas({
                 onMouseLeave={() => onHover(null)}
                 onFocus={() => onHover(c.id)}
                 onBlur={() => onHover(null)}
-                onClick={() => {
-                  if (cluster.members.length > 1 && browseCluster) {
-                    setClusterQuery("");
-                    setClusterLimit(40);
-                    setCoincident(cluster.members);
-                  } else if (cluster.members.length > 1) {
-                    changeView({
-                      center: { lat: c.lat, lng: c.lng },
-                      zoom: Math.min(18, view.zoom + 1.3),
-                    });
-                  } else onSelect(c);
-                }}
-                aria-label={
-                  cluster.members.length > 1
-                    ? browseCluster
-                      ? `Browse ${cluster.members.length} company locations in ${c.area}`
-                      : `Zoom into ${cluster.members.length} companies near ${c.area}`
-                    : `Explore ${c.name}, ${c.roleCount ?? c.jobs.length} ${c.jobs.some((j) => j.live) ? (c.locationPrecision === "city" ? "roles, approximate city-wide display position, office unknown" : "roles, approximate office area") : "sample roles, approximate location"}`
-                }
+                onClick={() => onSelect(c)}
+                aria-label={`Explore ${c.name}, ${c.roleCount ?? c.jobs.length} ${c.jobs.some((j) => j.live) ? (c.locationPrecision === "city" ? "roles, approximate city-wide display position, office unknown" : "roles, approximate office area") : "sample roles, approximate location"}`}
               >
                 <BrandMark company={c} />
-                {cluster.members.some((member) =>
-                  topPicks.includes(member.id),
-                ) && (
+                {topPicks.includes(c.id) && (
                   <span className="pin-priority" aria-hidden="true">
                     <Star size={10} fill="currentColor" />
                   </span>
                 )}
-                <span className="pin-count">
-                  {cluster.members.length > 1
-                    ? `+${cluster.members.length - 1}`
-                    : (c.roleCount ?? c.jobs.length)}
-                </span>
-                <span className="pin-name">
-                  {cluster.members.length > 1
-                    ? `${cluster.members.length} companies`
-                    : c.name}
-                </span>
+                <span className="pin-count">{c.roleCount ?? c.jobs.length}</span>
+                <span className="pin-name">{c.name}</span>
               </button>
             );
           })}
       </div>
+      {bloom && bloomMembers.length > 0 && size.width > 0 && (() => {
+        const p = toScreen(bloom.anchor, viewport);
+        const shown = bloomMembers.slice(0, 8);
+        const radius = shown.length <= 3 ? 72 : shown.length <= 5 ? 86 : 102;
+        const roles = bloomMembers
+          .flatMap((m) => m.jobs.map((job) => ({ company: m, job })))
+          .sort((a, b) => a.job.days - b.job.days)
+          .slice(0, 6);
+        const total = bloomMembers.reduce((n, m) => n + (m.roleCount ?? m.jobs.length), 0);
+        const cardLeft = p.x + radius + 56 + 300 < size.width ? p.x + radius + 56 : Math.max(12, p.x - radius - 56 - 300);
+        const cardTop = Math.min(Math.max(12, p.y - 150), Math.max(12, size.height - 340));
+        const choose = (company: Company) => {
+          setBloom(null);
+          onSelect(company);
+        };
+        return (
+          <>
+            <div className="cluster-bloom" style={{ left: p.x, top: p.y }} role="group" aria-label={`${bloomMembers.length} companies in this cluster`}>
+              <span className="bloom-ring" aria-hidden="true" style={{ width: radius * 2 + 64, height: radius * 2 + 64 }} />
+              {shown.map((m, i) => {
+                const angle = -Math.PI / 2 + (i * 2 * Math.PI) / shown.length;
+                return (
+                  <button
+                    key={m.id}
+                    className="bloom-pin"
+                    style={{ "--x": `${Math.cos(angle) * radius}px`, "--y": `${Math.sin(angle) * radius}px`, "--i": i } as React.CSSProperties}
+                    aria-label={`Explore ${m.name}, ${m.roleCount ?? m.jobs.length} roles`}
+                    onClick={() => choose(m)}
+                  >
+                    <BrandMark company={m} />
+                    <span className="bloom-name">{m.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {createPortal(
+            // Above the side panels, so the roles are never hidden behind the Explore list.
+            <section className="cluster-card" style={{ left: (host.current?.getBoundingClientRect().left ?? 0) + cardLeft, top: (host.current?.getBoundingClientRect().top ?? 0) + cardTop }} aria-label="Roles in this cluster">
+              <header>
+                <div>
+                  <strong>{bloomMembers.length} companies</strong>
+                  <span>{total} roles near {bloomMembers[0]!.area}</span>
+                </div>
+                <IconButton aria-label="Close cluster" size="small" onClick={() => closeBloom()}>
+                  <X size={18} />
+                </IconButton>
+              </header>
+              <ul>
+                {roles.map(({ company, job }) => (
+                  <li key={job.id}>
+                    <button onClick={() => choose(company)}>
+                      <BrandMark company={company} small />
+                      <span>
+                        <strong>{job.title}</strong>
+                        <span>
+                          {company.name} · {salaryLabel(job, company.city)}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <footer>
+                {bloomMembers.length > shown.length || bloom.browse ? (
+                  <Button
+                    size="small"
+                    onClick={() => {
+                      setBloom(null);
+                      setClusterQuery("");
+                      setClusterLimit(40);
+                      setCoincident(bloomMembers);
+                    }}
+                  >
+                    See all {bloomMembers.length} companies
+                  </Button>
+                ) : null}
+                {!bloom.browse && (
+                  <Button
+                    size="small"
+                    onClick={() => {
+                      setBloom(null);
+                      changeView({ center: bloom.anchor, zoom: Math.min(18, view.zoom + 1.6) });
+                    }}
+                  >
+                    Zoom in here
+                  </Button>
+                )}
+              </footer>
+            </section>,
+            document.body)}
+          </>
+        );
+      })()}
       <button
         className={`search-area ${areaChanged ? "visible" : ""}`}
         onClick={onSearchArea}

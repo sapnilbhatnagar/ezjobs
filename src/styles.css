@@ -87,7 +87,9 @@ button.MuiIconButton-root {
   height: 100dvh;
   min-height: 560px;
   width: 100%;
+  /* clip, not hidden: content near the edge (an expanded cluster) must never scroll the map away. */
   overflow: hidden;
+  overflow: clip;
   position: relative;
 }
 .discovery-layout {
@@ -98,6 +100,7 @@ button.MuiIconButton-root {
   inset: 0;
   z-index: 0;
   overflow: hidden;
+  overflow: clip;
   background: #eaeaea;
 }
 .map-panel:after {
@@ -552,6 +555,39 @@ button.MuiIconButton-root {
   box-shadow: inset 0 0 0 1px #00000006;
   overflow: hidden;
 }
+.brand-mark {
+  position: relative;
+  overflow: hidden;
+}
+/* Real company icons (19 October 2026): white tile, the initial fades out once the logo has loaded. */
+.brand-logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 14%;
+  object-fit: contain;
+  background: #fff;
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+.brand-mark.has-logo {
+  box-shadow: inset 0 0 0 1px #0000000f;
+}
+.brand-mark.has-logo .brand-logo {
+  opacity: 1;
+}
+.brand-mark.light-logo .brand-logo {
+  background: #2b2b2e;
+}
+.brand-mark.has-logo .brand-initial {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo {
+    transition: none;
+  }
+}
 .brand-mark.small {
   height: 30px;
   width: 30px;
@@ -765,6 +801,7 @@ button.MuiIconButton-root {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  overflow: clip;
   background: #eaeaea;
   cursor: grab;
   touch-action: none;
@@ -900,19 +937,280 @@ button.MuiIconButton-root {
   border-color: #303634;
   box-shadow: 0 3px 9px #30363430;
 }
+/* Cluster circle (19 October 2026): the count in an Iris disc; its logos appear when it opens. */
 .company-pin.cluster {
+  width: 58px;
+  height: 58px;
+  padding: 0;
   border-radius: 50%;
-  background: linear-gradient(145deg, #f2f2f2eb, #dadadadd);
+  flex-direction: column;
+  background: radial-gradient(circle at 35% 30%, #8a6bb8, #62458b 70%);
+  border: 3px solid #fff;
   box-shadow:
-    0 4px 18px #5c5c5c25,
-    0 0 0 5px #ffffff66,
-    inset 0 1px 0 #fff;
-}
-.company-pin.cluster .brand-mark {
-  border-radius: 50%;
+    0 0 0 6px #62458b2e,
+    0 0 0 12px #62458b14,
+    0 8px 22px #3e2a5a40;
 }
 .company-pin.cluster:after {
   display: none;
+}
+.company-pin.cluster:hover,
+.company-pin.cluster:focus-visible,
+.company-pin.cluster.active,
+.company-pin.cluster.expanded {
+  background: radial-gradient(circle at 35% 30%, #9474c4, #563b7d 70%);
+  border-color: #fff;
+  box-shadow:
+    0 0 0 7px #62458b40,
+    0 0 0 15px #62458b1c,
+    0 10px 26px #3e2a5a55;
+}
+.cluster-total {
+  color: #fff;
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.cluster-stack {
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  transform: translateX(-50%);
+  display: flex;
+}
+.cluster-stack .brand-mark.small {
+  width: 18px;
+  height: 18px;
+  flex-basis: 18px;
+  font-size: 10px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px #3e2a5a30;
+}
+.cluster-stack .brand-mark + .brand-mark {
+  margin-left: -5px;
+}
+.cluster-stack .brand-symbol {
+  width: 10px;
+  height: 10px;
+}
+.cluster-stack .brand-logo {
+  padding: 8%;
+}
+.company-pin.cluster .pin-name {
+  top: 68px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .company-pin.cluster {
+    transition:
+      transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 0.2s;
+  }
+  .company-pin.cluster:hover {
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+  .company-pin.cluster:active {
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+}
+/* The expanded cluster: companies fan out around the circle. */
+.cluster-bloom {
+  position: absolute;
+  z-index: 20;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.bloom-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffffd9 0%, #ffffffb3 55%, #ffffff00 72%);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.bloom-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 54px;
+  height: 54px;
+  padding: 6px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  border: 1px solid #fff;
+  background: linear-gradient(140deg, #fff, #f6f6f6);
+  box-shadow:
+    0 6px 18px #3e2a5a26,
+    0 0 0 1px #6c6c6c1a;
+  cursor: pointer;
+  transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)));
+}
+.bloom-pin .brand-mark {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
+}
+.bloom-pin:hover,
+.bloom-pin:focus-visible {
+  outline: none;
+  box-shadow:
+    0 8px 22px #3e2a5a40,
+    0 0 0 3px #62458b;
+  z-index: 2;
+}
+.bloom-name {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  color: #2f2f2f;
+  background: #fffffff0;
+  border-radius: 6px;
+  padding: 2px 7px;
+  box-shadow: 0 2px 6px #4444440f;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bloom-ring {
+    animation: bloom-ring-in 0.32s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  .bloom-pin {
+    animation: bloom-pin-in 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: calc(var(--i) * 28ms);
+    transition: box-shadow 0.15s;
+  }
+  .bloom-pin:active {
+    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(0.93);
+  }
+}
+@keyframes bloom-ring-in {
+  from {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0;
+  }
+}
+@keyframes bloom-pin-in {
+  from {
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+}
+/* Roles in the expanded cluster. */
+.cluster-card {
+  position: fixed;
+  z-index: 1200;
+  width: 300px;
+  max-height: 340px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  background: #fffffff5;
+  border: 1px solid #ffffff;
+  box-shadow:
+    0 18px 44px #3e2a5a2e,
+    0 0 0 1px #6c6c6c14;
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  overflow: hidden;
+  cursor: default;
+}
+.cluster-card header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 10px 8px 16px;
+}
+.cluster-card header strong {
+  display: block;
+  font-size: 16px;
+  color: #262626;
+}
+.cluster-card header span {
+  font-size: 12px;
+  color: #5e5e5e;
+}
+.cluster-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 8px;
+  overflow-y: auto;
+  flex: 1;
+}
+.cluster-card li button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.cluster-card li button:hover,
+.cluster-card li button:focus-visible {
+  background: #62458b14;
+  outline: none;
+}
+.cluster-card li button:focus-visible {
+  box-shadow: inset 0 0 0 2px #62458b;
+}
+.cluster-card li strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #262626;
+}
+.cluster-card li span span {
+  font-size: 12px;
+  color: #5e5e5e;
+}
+.cluster-card footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px 12px;
+  border-top: 1px solid #0000000d;
+}
+.cluster-card footer:empty {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cluster-card {
+    animation: cluster-card-in 0.28s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+}
+@keyframes cluster-card-in {
+  from {
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@media (max-width: 640px) {
+  .cluster-card {
+    left: 12px !important;
+    right: 12px;
+    top: auto !important;
+    bottom: 12px;
+    width: auto;
+    max-height: 45%;
+  }
 }
 .map-controls {
   position: absolute;
