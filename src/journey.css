@@ -77,7 +77,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
   box-shadow: 0 0 0 4px #c5c5c52b;
 }
 .landing-hero h1 {
@@ -226,8 +226,8 @@
   color: #595959;
 }
 .preview-categories > button[aria-pressed="true"] {
-  color: #fff;
-  background: #62458b;
+  color: var(--workspace-on, #fff);
+  background: var(--workspace-fill, #49379e);
 }
 .preview-pin {
   position: absolute;
@@ -312,8 +312,8 @@
   justify-content: center;
   gap: 6px;
   width: 100%;
-  background: #62458b;
-  color: #fff;
+  background: var(--workspace-fill, #49379e);
+  color: var(--workspace-on, #fff);
   border-radius: 11px;
   padding: 9px;
   font-size: 11px;
@@ -583,7 +583,7 @@
   height: 6px;
   width: 6px;
   border-radius: 50%;
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
 }
 .mini-board h3 > small {
   margin-left: auto;
@@ -799,9 +799,9 @@
   gap: 5px;
   margin-top: 13px;
   border-radius: 8px;
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
   padding: 7px;
-  color: #fff;
+  color: var(--workspace-on, #fff);
   font-size: 9px;
 }
 .phone-bottom {
@@ -1025,8 +1025,8 @@
   white-space: nowrap;
 }
 .workspace-nav > a[aria-current="page"] {
-  background: #62458b;
-  color: #fff;
+  background: var(--workspace-fill, #49379e);
+  color: var(--workspace-on, #fff);
   box-shadow: 0 3px 8px #30363421;
 }
 .workspace-nav > a > span {
@@ -1342,7 +1342,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
   flex-shrink: 0;
 }
 [data-stage="Applied"] .stage-dot,
@@ -1354,7 +1354,7 @@
   background: #757575;
 }
 [data-stage="Interview"] .stage-dot {
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
 }
 [data-stage="Offer"] .stage-dot {
   background: #7a7a7a;

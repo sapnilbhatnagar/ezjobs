@@ -1,10 +1,20 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, MenuItem, Select, ThemeProvider } from "@mui/material";
-import { Circle, FileText, LayoutGrid, List, Search, Star } from "lucide-react";
+import {
+  Circle,
+  FileText,
+  GripVertical,
+  LayoutGrid,
+  List,
+  Search,
+  Star,
+} from "lucide-react";
 import { companies as examples } from "../data/companies";
 import { useWorkspace } from "../lib/Workspace";
 import { AppLink, navigate } from "../lib/navigation";
 import {
+  applyTrackerOrder,
+  moveInOrder,
   needsAttention,
   stages,
   stageHints,
@@ -25,6 +35,9 @@ export default function Tracker() {
     applications,
     priorities,
     move,
+    remove,
+    trackerOrder,
+    reorder,
     loadExample,
     storageNotice,
     companies: accountCompanies = [],
@@ -71,18 +84,28 @@ export default function Tracker() {
   }, []);
   const rows = useMemo(
     () =>
-      applications
-        .flatMap((record) => {
-          const role = catalogue.find((r) => r.job.id === record.jobId);
-          return role ? [{ ...role, record }] : [];
-        })
-        .sort(
-          (a, b) =>
-            priorityRank[priorityFor(a.job.id, priorities)] -
-              priorityRank[priorityFor(b.job.id, priorities)] ||
-            b.record.updatedAt.localeCompare(a.record.updatedAt),
-        ),
-    [applications, priorities, accountCompanies, guestCatalogue.companies],
+      applyTrackerOrder(
+        applications
+          .flatMap((record) => {
+            const role = catalogue.find((r) => r.job.id === record.jobId);
+            return role ? [{ ...role, record }] : [];
+          })
+          .sort(
+            (a, b) =>
+              priorityRank[priorityFor(a.job.id, priorities)] -
+                priorityRank[priorityFor(b.job.id, priorities)] ||
+              b.record.updatedAt.localeCompare(a.record.updatedAt),
+          ),
+        (row) => row.job.id,
+        trackerOrder,
+      ),
+    [
+      applications,
+      priorities,
+      trackerOrder,
+      accountCompanies,
+      guestCatalogue.companies,
+    ],
   );
   const visible = rows.filter(
     (r) =>
@@ -93,6 +116,114 @@ export default function Tracker() {
         .includes(query.toLowerCase()),
   );
   const active = rows.find((r) => r.job.id === selected);
+  const [removing, setRemoving] = useState<string | null>(null),
+    [announcement, setAnnouncement] = useState(""),
+    [drag, setDrag] = useState<{
+      id: string;
+      over: string | null;
+      place: "before" | "after";
+    } | null>(null);
+  const dragRef = useRef(drag);
+  dragRef.current = drag;
+  const focusLater = (selector: string) =>
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>(selector)?.focus(),
+    );
+  function placeRole(id: string, target: string, place: "before" | "after") {
+    const next = moveInOrder(
+      rows.map((r) => r.job.id),
+      id,
+      target,
+      place,
+    );
+    if (next.every((jobId, i) => jobId === rows[i].job.id)) return;
+    reorder(next);
+    const role = rows.find((r) => r.job.id === id)!;
+    setAnnouncement(
+      `${role.job.title} moved to position ${next.indexOf(id) + 1} of ${next.length}`,
+    );
+    focusLater(`[data-handle="${CSS.escape(id)}"]`);
+  }
+  function startDrag(event: React.PointerEvent, id: string) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    setDrag({ id, over: null, place: "before" });
+    const track = (e: PointerEvent) => {
+      const row = (
+        document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null
+      )?.closest<HTMLElement>("tr[data-job]");
+      if (!row?.dataset.job) return;
+      const box = row.getBoundingClientRect();
+      const place = e.clientY < box.top + box.height / 2 ? "before" : "after";
+      setDrag((d) => d && { ...d, over: row.dataset.job!, place });
+    };
+    const finish = (commit: boolean) => () => {
+      window.removeEventListener("pointermove", track);
+      window.removeEventListener("pointerup", drop);
+      window.removeEventListener("pointercancel", cancel);
+      window.removeEventListener("keydown", escape);
+      const d = dragRef.current;
+      setDrag(null);
+      if (commit && d?.over && d.over !== d.id)
+        placeRole(d.id, d.over, d.place);
+    };
+    const drop = finish(true),
+      cancel = finish(false),
+      escape = (e: KeyboardEvent) => e.key === "Escape" && cancel();
+    window.addEventListener("pointermove", track);
+    window.addEventListener("pointerup", drop);
+    window.addEventListener("pointercancel", cancel);
+    window.addEventListener("keydown", escape);
+  }
+  function confirmRemove(id: string) {
+    const index = visible.findIndex((r) => r.job.id === id);
+    const role = visible[index];
+    const neighbour = visible[index + 1] ?? visible[index - 1];
+    remove(id);
+    setRemoving(null);
+    setAnnouncement(
+      `${role.job.title} removed from your tracker. It stays saved as Interested.`,
+    );
+    focusLater(
+      neighbour
+        ? `[data-remove="${CSS.escape(neighbour.job.id)}"]`
+        : ".tracker-search input",
+    );
+  }
+  const removeControls = (id: string, title: string) =>
+    removing === id ? (
+      <span
+        className="tracker-remove-confirm"
+        role="group"
+        aria-label={`Remove ${title}?`}
+      >
+        <span>Remove from tracker?</span>
+        <button
+          className="tracker-remove-yes"
+          onClick={() => confirmRemove(id)}
+          autoFocus
+        >
+          Remove
+        </button>
+        <button
+          onClick={() => {
+            setRemoving(null);
+            focusLater(`[data-remove="${CSS.escape(id)}"]`);
+          }}
+        >
+          Keep
+        </button>
+      </span>
+    ) : (
+      <button
+        className="tracker-remove-button"
+        data-remove={id}
+        aria-label={`Remove ${title} from tracker`}
+        onClick={() => setRemoving(id)}
+      >
+        Remove
+      </button>
+    );
   const select = (id: string | null) => {
     setSelected(id);
     history.replaceState(null, "", id ? `/tracker?role=${id}` : "/tracker");
@@ -317,6 +448,9 @@ export default function Tracker() {
                 <table className="tracker-table">
                   <thead>
                     <tr>
+                      <th className="tracker-order-cell">
+                        <span className="sr-only">Order</span>
+                      </th>
                       <th>Role & company</th>
                       <th>Priority</th>
                       <th>Application stage</th>
@@ -328,8 +462,48 @@ export default function Tracker() {
                     </tr>
                   </thead>
                   <tbody>
-                    {visible.map(({ record, company, job }) => (
-                      <tr key={job.id} data-job={job.id}>
+                    {visible.map(({ record, company, job }, index) => (
+                      <tr
+                        key={job.id}
+                        data-job={job.id}
+                        className={
+                          drag?.id === job.id
+                            ? "dragging"
+                            : drag?.over === job.id
+                              ? `drop-${drag.place}`
+                              : undefined
+                        }
+                      >
+                        <td className="tracker-order-cell">
+                          <button
+                            className="tracker-drag-handle"
+                            data-handle={job.id}
+                            aria-label={`Reorder ${job.title}, position ${index + 1} of ${visible.length}. Drag, or use the up and down arrow keys`}
+                            onPointerDown={(e) => startDrag(e, job.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === "ArrowUp" && index > 0) {
+                                e.preventDefault();
+                                placeRole(
+                                  job.id,
+                                  visible[index - 1].job.id,
+                                  "before",
+                                );
+                              } else if (
+                                e.key === "ArrowDown" &&
+                                index < visible.length - 1
+                              ) {
+                                e.preventDefault();
+                                placeRole(
+                                  job.id,
+                                  visible[index + 1].job.id,
+                                  "after",
+                                );
+                              }
+                            }}
+                          >
+                            <GripVertical size={16} />
+                          </button>
+                        </td>
                         <td>
                           <button
                             className="tracked-role"
@@ -387,12 +561,15 @@ export default function Tracker() {
                           )}
                         </td>
                         <td>
-                          <button
-                            className="open-workspace-button"
-                            onClick={() => select(job.id)}
-                          >
-                            Open role
-                          </button>
+                          <span className="tracker-row-actions">
+                            <button
+                              className="open-workspace-button"
+                              onClick={() => select(job.id)}
+                            >
+                              Open role
+                            </button>
+                            {removeControls(job.id, job.title)}
+                          </span>
                         </td>
                       </tr>
                     ))}
@@ -443,6 +620,7 @@ export default function Tracker() {
                               </MenuItem>
                             ))}
                           </Select>
+                          {removeControls(job.id, job.title)}
                         </article>
                       ))}
                   </section>
@@ -453,8 +631,16 @@ export default function Tracker() {
               <span>
                 {visible.length} of {rows.length} applications
               </span>
-              <span>Opening a posting never marks it as applied.</span>
+              <span>
+                {view === "list" && visible.length > 1
+                  ? "Drag a row by its handle, or focus the handle and use the arrow keys, to set your order. "
+                  : ""}
+                Opening a posting never marks it as applied.
+              </span>
             </footer>
+            <p className="sr-only" role="status">
+              {announcement}
+            </p>
           </section>
           <p className="tracker-prototype-note">
             {cloud

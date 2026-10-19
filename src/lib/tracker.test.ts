@@ -6,6 +6,9 @@ import {
   updateApplication,
   needsAttention,
   readApplications,
+  applyTrackerOrder,
+  moveInOrder,
+  readTrackerOrder,
 } from "./tracker";
 const id = companies[0].jobs[0].id;
 const at = "2026-10-17T12:00:00Z";
@@ -75,5 +78,41 @@ describe("application lifecycle", () => {
       },
     });
     expect(readApplications()).toEqual([]);
+  });
+});
+
+describe("tracker order", () => {
+  const same = (x: string) => x;
+  it("keeps unplaced roles first and placed roles in the saved order", () => {
+    expect(applyTrackerOrder(["a", "b", "c", "d"], same, ["c", "a"])).toEqual([
+      "b",
+      "d",
+      "c",
+      "a",
+    ]);
+  });
+  it("moves a role before or after another without losing any", () => {
+    expect(moveInOrder(["a", "b", "c", "d"], "d", "b", "before")).toEqual([
+      "a",
+      "d",
+      "b",
+      "c",
+    ]);
+    expect(moveInOrder(["a", "b", "c", "d"], "a", "c", "after")).toEqual([
+      "b",
+      "c",
+      "a",
+      "d",
+    ]);
+    expect(moveInOrder(["a", "b"], "a", "a", "after")).toEqual(["a", "b"]);
+    expect(moveInOrder(["a", "b"], "x", "a", "after")).toEqual(["a", "b"]);
+  });
+  it("reads only a bounded list of unique role IDs", () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => JSON.stringify(["a", "a", 3, "b", "x".repeat(201)]),
+    });
+    expect(readTrackerOrder()).toEqual(["a", "b"]);
+    vi.stubGlobal("localStorage", { getItem: () => "{bad" });
+    expect(readTrackerOrder()).toEqual([]);
   });
 });

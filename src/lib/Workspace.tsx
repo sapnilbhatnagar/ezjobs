@@ -16,6 +16,7 @@ import {
   ensureApplications,
   moveApplication,
   readApplications,
+  readTrackerOrder,
   updateApplication,
   type ApplicationRecord,
   type ApplicationStage,
@@ -42,6 +43,11 @@ export interface Workspace {
   applications: ApplicationRecord[];
   prioritise: (job: Job, priority?: Priority) => void;
   move: (id: string, stage: ApplicationStage) => void;
+  /** Remove a role from the tracker. Its application work is deleted and a Top pick becomes
+   * Interested, so the role stays saved but is not tracked again automatically. */
+  remove: (id: string) => void;
+  trackerOrder: string[];
+  reorder: (ids: string[]) => void;
   update: (
     id: string,
     patch: Partial<Pick<ApplicationRecord, "nextStep" | "followUp" | "notes">>,
@@ -80,6 +86,7 @@ function GuestWorkspaceProvider({ children }: { children: ReactNode }) {
   const [saved, setSaved] = useState(readSaved),
     [priorities, setPriorities] = useState(readPriorities);
   const [applications, setApplications] = useState(readApplications);
+  const [trackerOrder, setTrackerOrder] = useState(readTrackerOrder);
   const [storageNotice, setStorageNotice] = useState("");
   useEffect(
     () =>
@@ -93,12 +100,16 @@ function GuestWorkspaceProvider({ children }: { children: ReactNode }) {
       localStorage.setItem("ezjobs.saved", JSON.stringify(saved));
       localStorage.setItem("ezjobs.priorities", JSON.stringify(priorities));
       localStorage.setItem("ezjobs.applications", JSON.stringify(applications));
+      localStorage.setItem(
+        "ezjobs.tracker-order",
+        JSON.stringify(trackerOrder),
+      );
     } catch {
       setStorageNotice(
         "This browser could not save your changes. Keep this tab open to retain this session.",
       );
     }
-  }, [saved, priorities, applications]);
+  }, [saved, priorities, applications, trackerOrder]);
   const prioritise = (job: Job, priority: Priority = "top") => {
     sound.play("priority");
     setSaved((current) =>
@@ -168,6 +179,21 @@ function GuestWorkspaceProvider({ children }: { children: ReactNode }) {
               r.jobId === id ? moveApplication(r, stage) : r,
             ),
           );
+        },
+        remove: (id) => {
+          sound.play("remove");
+          setPriorities((current) =>
+            current[id] === "top"
+              ? { ...current, [id]: "interested" }
+              : current,
+          );
+          setApplications((current) => current.filter((r) => r.jobId !== id));
+          setTrackerOrder((current) => current.filter((jobId) => jobId !== id));
+        },
+        trackerOrder,
+        reorder: (ids) => {
+          sound.play("stage");
+          setTrackerOrder(ids.slice(0, 2000));
         },
         update: (id, patch) =>
           setApplications((current) =>

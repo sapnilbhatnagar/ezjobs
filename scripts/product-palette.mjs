@@ -10,17 +10,25 @@ export async function assertProductPalette(page) {
         .split(",")
         .map(Number);
     const visible = (value) => value && (value.length !== 4 || value[3] >= 0.1);
+    // Generic blue is a saturated hue between cyan and indigo. EzPost periwinkle (hue ~243,
+    // user request 19 October 2026) and the violets sit just above this band.
     const blue = (value) => {
       const c = rgb(value);
-      return (
-        visible(c) &&
-        c[2] - c[0] > 28 &&
-        c[2] - c[1] > 18 &&
-        c[2] > 80 &&
-        c[0] - c[1] < 12
-      );
+      if (!visible(c)) return false;
+      const [r, g, b] = c.slice(0, 3).map((v) => v / 255);
+      const max = Math.max(r, g, b),
+        min = Math.min(r, g, b),
+        d = max - min;
+      if (max !== b || d < 0.12 || d / max < 0.25) return false;
+      const hue = 60 * (4 + (r - g) / d);
+      return hue >= 195 && hue <= 238;
     };
+    // Ruby and Rose are the user's explicitly chosen red themes (19 October 2026).
+    const redTheme = ["ruby", "rose"].includes(
+      document.querySelector("[data-palette]")?.dataset.palette,
+    );
     const red = (value) => {
+      if (redTheme) return false;
       const c = rgb(value);
       return visible(c) && c[0] - c[1] > 24 && c[0] - c[2] > 18 && c[0] > 85;
     };

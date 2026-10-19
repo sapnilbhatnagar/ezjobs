@@ -6,7 +6,7 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --accent: #62458b;
+  --accent: #49379e;
   --accent-bright: #b69ad8;
   --blush: #f3f3f3;
   --spring: cubic-bezier(0.22, 1.28, 0.36, 1);
@@ -248,7 +248,7 @@ button.MuiIconButton-root {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #62458b;
+  background: var(--workspace-fill, var(--workspace-accent, #49379e));
   box-shadow: 0 0 0 3px #30363412;
 }
 .help-button.MuiIconButton-root {
@@ -327,8 +327,8 @@ button.MuiIconButton-root {
     0 0 0 1px #30363420;
 }
 .filter-number {
-  background: #62458b;
-  color: #fff;
+  background: var(--workspace-fill, var(--workspace-accent, #49379e));
+  color: var(--workspace-on, #fff);
   min-width: 16px;
   height: 16px;
   display: inline-flex;
@@ -368,7 +368,7 @@ button.MuiIconButton-root {
 .location-pulse {
   width: 5px;
   height: 5px;
-  background: #62458b;
+  background: var(--workspace-fill, var(--workspace-accent, #49379e));
   border-radius: 50%;
   box-shadow: 0 0 0 3px #30363416;
 }
@@ -932,9 +932,9 @@ button.MuiIconButton-root {
   backdrop-filter: blur(10px);
 }
 .company-pin.active .pin-name {
-  background: var(--workspace-accent, #62458b);
-  color: #fff;
-  border-color: var(--workspace-deep, #303634);
+  background: var(--workspace-fill, var(--workspace-accent, #49379e));
+  color: var(--workspace-on, #fff);
+  border-color: var(--workspace-deep, #332178);
   box-shadow: 0 3px 9px #30363430;
 }
 /* Cluster bubbles (19 October 2026). White liquid glass by default with a charcoal count; the
@@ -971,50 +971,50 @@ body
     inset 0 1px 1px #fff,
     inset 0 -7px 14px #dcdcd766,
     0 0 0 3px #fff,
-    0 0 0 6px var(--workspace-accent, #62458b),
+    0 0 0 6px var(--workspace-accent, #49379e),
     0 12px 28px #24242438;
 }
 .app-shell[data-clusters="tinted"] .company-pin.cluster {
-  --cluster-ink: var(--workspace-deep, #463064);
-  --cluster-halo: color-mix(in srgb, var(--workspace-glow, #c4b0e5) 38%, #ffffff00);
+  --cluster-ink: var(--workspace-deep, #332178);
+  --cluster-halo: color-mix(in srgb, var(--workspace-glow, #a5a0f9) 38%, #ffffff00);
   background:
     radial-gradient(circle at 32% 24%, #ffffff 0 16%, #ffffff00 44%),
     radial-gradient(
       circle at 50% 50%,
-      color-mix(in srgb, var(--workspace-soft, #ede6f7) 70%, #ffffffe6),
-      color-mix(in srgb, var(--workspace-glow, #c4b0e5) 55%, #ffffffb3) 92%
+      color-mix(in srgb, var(--workspace-soft, #eeeeff) 70%, #ffffffe6),
+      color-mix(in srgb, var(--workspace-glow, #a5a0f9) 55%, #ffffffb3) 92%
     );
 }
 .app-shell[data-clusters="solid"] .company-pin.cluster,
 .app-shell[data-clusters="density"] .company-pin.cluster[data-density="4"] {
-  --cluster-ink: #fff;
-  --cluster-halo: color-mix(in srgb, var(--workspace-accent, #62458b) 20%, #ffffff00);
+  --cluster-ink: var(--workspace-on, #fff);
+  --cluster-halo: color-mix(in srgb, var(--workspace-accent, #49379e) 20%, #ffffff00);
   border: 3px solid #fff;
   background: radial-gradient(
     circle at 35% 30%,
-    color-mix(in srgb, var(--workspace-accent, #62458b) 72%, #fff),
-    var(--workspace-accent, #62458b) 70%
+    color-mix(in srgb, var(--workspace-accent, #49379e) 72%, #fff),
+    var(--workspace-accent, #49379e) 70%
   );
 }
 .app-shell[data-clusters="density"] .company-pin.cluster[data-density="2"] {
-  --cluster-ink: var(--workspace-deep, #463064);
-  --cluster-halo: color-mix(in srgb, var(--workspace-glow, #c4b0e5) 30%, #ffffff00);
+  --cluster-ink: var(--workspace-deep, #332178);
+  --cluster-halo: color-mix(in srgb, var(--workspace-glow, #a5a0f9) 30%, #ffffff00);
   background:
     radial-gradient(circle at 32% 24%, #ffffff 0 16%, #ffffff00 44%),
     radial-gradient(
       circle at 50% 50%,
-      color-mix(in srgb, var(--workspace-soft, #ede6f7) 80%, #ffffffe6),
-      color-mix(in srgb, var(--workspace-glow, #c4b0e5) 45%, #ffffffcc) 92%
+      color-mix(in srgb, var(--workspace-soft, #eeeeff) 80%, #ffffffe6),
+      color-mix(in srgb, var(--workspace-glow, #a5a0f9) 45%, #ffffffcc) 92%
     );
 }
 .app-shell[data-clusters="density"] .company-pin.cluster[data-density="3"] {
-  --cluster-ink: #fff;
-  --cluster-halo: color-mix(in srgb, var(--workspace-glow, #c4b0e5) 40%, #ffffff00);
+  --cluster-ink: var(--workspace-on, #fff);
+  --cluster-halo: color-mix(in srgb, var(--workspace-glow, #a5a0f9) 40%, #ffffff00);
   border: 3px solid #fff;
   background: radial-gradient(
     circle at 35% 30%,
-    color-mix(in srgb, var(--workspace-accent, #62458b) 55%, #fff),
-    color-mix(in srgb, var(--workspace-accent, #62458b) 82%, #fff) 72%
+    color-mix(in srgb, var(--workspace-accent, #49379e) 55%, #fff),
+    color-mix(in srgb, var(--workspace-accent, #49379e) 82%, #fff) 72%
   );
 }
 .app-shell[data-clusters="density"] .company-pin.cluster[data-density="4"] {
@@ -1049,7 +1049,7 @@ body
   font-size: 10px;
   border-radius: 50%;
   border: 2px solid #fff;
-  box-shadow: 0 2px 6px #3e2a5a30;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--workspace-deep, #332178) 19%, transparent);
 }
 .cluster-stack .brand-mark + .brand-mark {
   margin-left: -5px;
@@ -1111,7 +1111,7 @@ body
   border: 1px solid #fff;
   background: linear-gradient(140deg, #fff, #f6f6f6);
   box-shadow:
-    0 6px 18px #3e2a5a26,
+    0 6px 18px color-mix(in srgb, var(--workspace-deep, #332178) 15%, transparent),
     0 0 0 1px #6c6c6c1a;
   cursor: pointer;
   transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)));
@@ -1125,8 +1125,8 @@ body
 .bloom-pin:focus-visible {
   outline: none;
   box-shadow:
-    0 8px 22px #3e2a5a40,
-    0 0 0 3px #62458b;
+    0 8px 22px color-mix(in srgb, var(--workspace-deep, #332178) 25%, transparent),
+    0 0 0 3px var(--workspace-ink, var(--workspace-accent, #49379e));
   z-index: 2;
 }
 .bloom-name {
@@ -1183,7 +1183,7 @@ body
   background: #fffffff5;
   border: 1px solid #ffffff;
   box-shadow:
-    0 18px 44px #3e2a5a2e,
+    0 18px 44px color-mix(in srgb, var(--workspace-deep, #332178) 18%, transparent),
     0 0 0 1px #6c6c6c14;
   backdrop-filter: blur(18px) saturate(1.6);
   -webkit-backdrop-filter: blur(18px) saturate(1.6);
@@ -1229,11 +1229,11 @@ body
 }
 .cluster-card li button:hover,
 .cluster-card li button:focus-visible {
-  background: #62458b14;
+  background: color-mix(in srgb, var(--workspace-accent, #49379e) 8%, transparent);
   outline: none;
 }
 .cluster-card li button:focus-visible {
-  box-shadow: inset 0 0 0 2px #62458b;
+  box-shadow: inset 0 0 0 2px var(--workspace-ink, var(--workspace-accent, #49379e));
 }
 .cluster-card li strong {
   display: block;
@@ -1374,7 +1374,7 @@ body
   height: 5px;
   width: 5px;
   border-radius: 50%;
-  background: var(--workspace-accent, #62458b);
+  background: var(--workspace-accent, #49379e);
 }
 .legend-divider {
   width: 1px;
@@ -1465,7 +1465,7 @@ body
   height: 4px;
   width: 4px;
   display: inline-block;
-  background: #62458b;
+  background: var(--workspace-fill, var(--workspace-accent, #49379e));
   border-radius: 50%;
 }
 /* A denser material gives job information a stable reading surface. */

@@ -43,7 +43,7 @@ Shared tokens live in `src/lib/designTokens.ts`, `workspacePalettes.ts` and `src
 | Primary text               | Charcoal `#242426`                                                                              |
 | Secondary text             | `#626260`                                                                                       |
 | Primary action             | Iris `#62458b`, deeper hover `#463064`                                                          |
-| Optional premium palettes  | Onyx `#1d1c20`, Emerald `#17604a`, Aubergine `#4a2a50`, Champagne `#76603c`, Magenta `#741a6e` |
+| Optional palettes          | Onyx `#1d1c20`, Ruby gradient `#bd3838`, Rose gradient `#b83962`, Jade light `#9be7c6`, Violet gradient `#6353c5` |
 | Navigation glass           | White translucent layers, bright inset edge, neutral shadow and backdrop blur                   |
 | Buttons                    | Specular top highlight, glossy secondary surface or accent-filled primary, inset pressed shadow |
 
@@ -165,3 +165,11 @@ Cluster bubbles default to white liquid glass: a specular highlight, inset depth
 ## EzJobs mascot mark, 19 October 2026
 
 The user asked to repurpose the EzPost logo for EzJobs everywhere, including the favicon. The EzPost mascot (black round character, curled ear, large highlighted eyes, small nose, motion lines) now holds a white map pin with an Iris briefcase instead of an envelope. The envelope flap is a chevron, which the product rules exclude, and the pin plus briefcase says jobs on a map. The tile is Iris lilac rather than EzPost's periwinkle, to keep the no-blue rule. `public/ezjobs-mark.svg` is the single source for the header mark and the SVG favicon. The 16/32/48 ICO, 32px PNG, full-bleed 180px apple-touch icon and 192/512 manifest icons are rendered from it. Retired Iris and coral favicon files were removed.
+
+## EzPost purple and the user's prioritised palettes, 19 October 2026
+
+The user pointed to the EzPost tile purple and asked for it on the theme, removed Emerald, Aubergine, Champagne and Magenta, and asked for the themes they prioritised in Theme Studio. Iris is rebuilt on `#a5a0f9`: deep violet `#49379e` actions, `#332178` deep text, `#eeeeff` soft fills and the periwinkle itself as the glow; the logo tile uses the same purple. The palettes are Iris, Onyx, Ruby, Rose, Jade and Violet. Ruby, Rose and Violet have gradient fills, with end stops deepened from the studio picks so white labels pass AA (5.0:1 or better). Jade is a light jade fill with deep green labels.
+
+Every accent use now reads the workspace variables. `--workspace-fill` paints primary surfaces, `--workspace-on` is their label colour, and `--workspace-ink` is used for accent-coloured text, rings and outlines (the deep shade when the fill is light). About 30 hardcoded Iris hex values in shared stylesheets were replaced, so other themes no longer show stray purple. The landing page falls back to Iris.
+
+Tracker list rows have a grip handle: drag with a pointer or touch, or focus it and use the up and down arrow keys. A drop line shows where a row will land, and a polite status announces the new position. Each row and board card has Remove, which asks for confirmation inline (neutral charcoal, never red) before deleting the application.

@@ -10,7 +10,7 @@ The user approved the real product build. Continue the London-first web product,
 
 ## Current implementation
 
-- Dedicated Supabase project `jwazxgxywjnlldufrowx`, organisation `tnudjegffatifajfqvar`, Frankfurt, existing Free plan. CLI access resolved. Migrations001–017 applied remotely. Leave NextMove unchanged.
+- Dedicated Supabase project `jwazxgxywjnlldufrowx`, organisation `tnudjegffatifajfqvar`, Frankfurt, existing Free plan. CLI access resolved. Migrations001–018 applied remotely (018: tracker order and removal, 19 October 2026). Leave NextMove unchanged.
 - React/Vite on GitHub `sapnilbhatnagar/ezjobs`, main, Vercel project `ezjobs` in `grapevine9`. Primary public URL https://www.ezjobs.company; deleted legacy alias https://ezjobs-woad.vercel.app (historical only). Current runtime1a9cadd, Ready and verified in deployment `dpl_AdbRMiJncX5n2tcBqA6TeNN6tRtT`. Later documentation-only commits retain identical application code.
 - Real email/password/PKCE auth, confirmation/recovery, private account workspace, separate guest state/import, paginated full account export and password-confirmed own-account deletion. Deletion validates remote identity, rejects target IDs and respects enrolled-factor assurance. Shared roles remain. Google OAuth hidden until configured; native apps remain future work.
 - Atomic/idempotent Top pick creates one application. Unsave/lower priority never deletes work. Employer visits never mark Applied. Plans use expected versions,409 conflicts, retained drafts and explicit account-version resolution. Offline retries retain request keys.

@@ -13,16 +13,20 @@ describe("workspace palette continuity", () => {
     }
   });
   it("preserves a supported non-red preference", () => {
-    vi.stubGlobal("localStorage", { getItem: () => "emerald" });
-    expect(readWorkspacePalette()).toBe("emerald");
+    vi.stubGlobal("localStorage", { getItem: () => "jade" });
+    expect(readWorkspacePalette()).toBe("jade");
   });
   it("moves retired palettes to their closest premium successor", () => {
     for (const [stored, expected] of [
       ["graphite", "onyx"],
-      ["forest", "emerald"],
-      ["olive", "emerald"],
-      ["sand", "champagne"],
-      ["orchid", "aubergine"],
+      ["forest", "jade"],
+      ["olive", "jade"],
+      ["sand", "onyx"],
+      ["orchid", "iris"],
+      ["emerald", "jade"],
+      ["aubergine", "iris"],
+      ["champagne", "onyx"],
+      ["magenta", "rose"],
     ]) {
       vi.stubGlobal("localStorage", { getItem: () => stored });
       expect(readWorkspacePalette()).toBe(expected);

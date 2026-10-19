@@ -31,6 +31,7 @@ interface Snapshot {
   priorities: Priorities;
   applications: ApplicationRecord[];
   companies: Company[];
+  trackerOrder: string[];
 }
 interface Page {
   items: {
@@ -46,6 +47,7 @@ const empty = (): Snapshot => ({
   priorities: {},
   applications: [],
   companies: [],
+  trackerOrder: [],
 });
 export default function CloudWorkspace({
   children,
@@ -101,6 +103,10 @@ export default function CloudWorkspace({
       after = page.next_cursor ?? "";
       pages++;
     } while (after && pages < 20 && alive.current);
+    // The personal order is a convenience; the workspace still opens in the default order without it.
+    next.trackerOrder = await rpc<string[]>("ezjobs_tracker_order", {}).catch(
+      () => ref.current.trackerOrder,
+    );
     if (alive.current && epoch.current === generation && !queue.current?.size) {
       versions.current = loadedVersions;
       const grouped = new Map<string, Company>();
@@ -247,6 +253,43 @@ export default function CloudWorkspace({
       ),
     });
   }
+  function remove(id: string) {
+    const before = ref.current;
+    if (!before.applications.some((r) => r.jobId === id)) return;
+    const request = crypto.randomUUID();
+    if (
+      !enqueue(async () => {
+        await rpc("ezjobs_remove_application", {
+          p_job_id: id,
+          p_request_id: request,
+        });
+        versions.current.delete(id);
+      }, id)
+    )
+      return;
+    sound.play("remove");
+    commit({
+      ...before,
+      priorities:
+        before.priorities[id] === "top"
+          ? { ...before.priorities, [id]: "interested" }
+          : before.priorities,
+      applications: before.applications.filter((r) => r.jobId !== id),
+      trackerOrder: before.trackerOrder.filter((jobId) => jobId !== id),
+    });
+  }
+  function reorder(ids: string[]) {
+    const before = ref.current,
+      order = ids.slice(0, 2000);
+    if (
+      !enqueue(async () => {
+        await rpc("ezjobs_set_tracker_order", { p_job_ids: order });
+      }, "tracker-order")
+    )
+      return;
+    sound.play("stage");
+    commit({ ...before, trackerOrder: order });
+  }
   function patch(
     id: string,
     patch: Record<string, unknown>,
@@ -293,6 +336,8 @@ export default function CloudWorkspace({
         setSaved,
         setPriorities,
         prioritise,
+        remove,
+        reorder,
         move: (id: string, stage: ApplicationStage) => {
           if (
             ref.current.applications.some(
@@ -358,13 +403,11 @@ export default function CloudWorkspace({
             let imported = 0,
               skipped = 0;
             for (let at = 0; at < saved.length; at += 100) {
-              const items = saved
-                .slice(at, at + 100)
-                .map((id) => ({
-                  id,
-                  priority: priorityFor(id, priorities),
-                  application: records.find((r) => r.jobId === id) ?? null,
-                }));
+              const items = saved.slice(at, at + 100).map((id) => ({
+                id,
+                priority: priorityFor(id, priorities),
+                application: records.find((r) => r.jobId === id) ?? null,
+              }));
               const result = await rpc<{ imported: number; skipped: number }>(
                 "ezjobs_import_guest",
                 { p_items: items, p_request_id: crypto.randomUUID() },

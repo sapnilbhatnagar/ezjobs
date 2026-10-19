@@ -35,8 +35,10 @@ export function useWorkspaceAppearance() {
     () =>
       createTheme(parentTheme, {
         palette: {
+          // Text buttons and links read the main colour, so a light fill hands MUI its deep
+          // shade; contained buttons are painted with the fill in materials.css.
           primary: {
-            main: palette.accent,
+            main: palette.on === "#ffffff" ? palette.accent : palette.deep,
             dark: palette.deep,
             contrastText: "#fff",
           },
@@ -66,6 +68,10 @@ export function useWorkspaceAppearance() {
     "--workspace-soft": palette.soft,
     "--workspace-edge": palette.edge,
     "--workspace-glow": palette.glow,
+    "--workspace-fill": palette.fill,
+    "--workspace-on": palette.on,
+    // Accent-coloured text and outlines use the deep shade when the fill is light.
+    "--workspace-ink": palette.on === "#ffffff" ? palette.accent : palette.deep,
   } as CSSProperties;
   return {
     paletteId,

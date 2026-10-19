@@ -1,6 +1,6 @@
 /* Editorial colour, spatial motion and bright functional materials. */
 :root {
-  --accent: #62458b;
+  --accent: var(--workspace-ink, var(--workspace-accent, #49379e));
   --accent-dark: #303634;
 }
 body {
@@ -50,7 +50,7 @@ body {
   font-size: 12px;
 }
 .launch-pill > span {
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
   box-shadow: 0 0 0 4px #e8e8e8;
 }
 .landing-hero h1 {
@@ -161,7 +161,7 @@ body {
 }
 .preview-categories > button[aria-pressed="true"],
 .preview-prioritise {
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
 }
 .preview-role {
   background: #fffffff0;
@@ -432,7 +432,7 @@ body {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
 }
 .scene-place {
   position: absolute;
@@ -552,7 +552,7 @@ body {
 .scene-role-kicker > span:first-child {
   width: 6px;
   height: 6px;
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
   border-radius: 50%;
 }
 .scene-source {
@@ -599,10 +599,10 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
   padding: 11px 12px;
   border-radius: 12px;
-  color: #fff;
+  color: var(--workspace-on, #fff);
   font-size: 12px;
   font-weight: 550;
   box-shadow: 0 4px 12px #30363425;
@@ -864,8 +864,8 @@ body {
 .nav-rail > button.active,
 .nav-rail > button[aria-pressed="true"],
 .workspace-nav > a[aria-current="page"] {
-  background: #62458b;
-  color: #fff;
+  background: var(--workspace-fill, #49379e);
+  color: var(--workspace-on, #fff);
   box-shadow: 0 4px 13px #30363429;
 }
 .priority-control.priority-top {
@@ -883,8 +883,8 @@ body {
   border-color: #e5e5e5;
 }
 .preview-priorities button[aria-pressed="true"] {
-  background: #62458b;
-  color: #fff;
+  background: var(--workspace-fill, #49379e);
+  color: var(--workspace-on, #fff);
   border-color: #303634;
 }
 .preview-priorities h3 {
@@ -988,19 +988,19 @@ body {
   color: #303634;
 }
 .tracker-stage-overview > button[data-stage="Prioritised"] .stage-dot {
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
 }
 .tracker-stage-overview > button[data-stage="Preparing"] .stage-dot {
   background: #919191;
 }
 .tracker-stage-overview > button[data-stage="Referral"] .stage-dot {
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
 }
 .tracker-stage-overview > button[data-stage="Applied"] .stage-dot {
   background: #218a80;
 }
 .tracker-stage-overview > button[data-stage="Interview"] .stage-dot {
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
 }
 .tracker-stage-overview > button[data-stage="Offer"] .stage-dot {
   background: #548638;
@@ -1515,8 +1515,8 @@ body {
   border-color: #e7e7e7;
 }
 .phone-preview article > div {
-  background: #62458b;
-  color: #fff;
+  background: var(--workspace-fill, #49379e);
+  color: var(--workspace-on, #fff);
 }
 .phone-preview > article > span,
 .phone-preview article > small,

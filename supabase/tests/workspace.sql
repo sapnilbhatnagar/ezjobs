@@ -72,7 +72,7 @@ select ezjobs.set_saved('job-a','top',true,'20000000-0000-4000-8000-000000000001
 select test_assert((select count(*) from ezjobs.applications)=1,'Same role/request ID in another account is independent');
 reset role;
 select test_assert((select count(*) from ezjobs.applications)=2,'Two users have independent application records');
-select test_assert((select count(*) from pg_tables where schemaname='ezjobs' and rowsecurity)=13,'Every exposed table has RLS enabled');
+select test_assert((select count(*) from pg_tables where schemaname='ezjobs' and rowsecurity)=14,'Every exposed table has RLS enabled');
 \o
 \echo 'Database isolation, idempotency, conflict, geography and bounded-query checks passed'
 \o /dev/null
@@ -224,3 +224,26 @@ do $$declare job text; company text; normal jsonb; located jsonb;begin
  perform test_assert((located->>'total')::integer=0,'Area job results cannot infer proximity from city-only display layout');
 end $$;
 \echo 'Geographic display versus actual area evidence checks passed'
+
+-- Tracker removal and personal order (migration 018).
+reset role;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',false);
+set role authenticated;
+select ezjobs.set_saved('job-b','top',true,'30000000-0000-4000-8000-000000000001');
+select test_assert(exists(select 1 from ezjobs.applications where job_id='job-b'),'Top pick creates the tracked application');
+select test_assert((public.ezjobs_set_tracker_order(array['job-b','job-a'])->>'count')::int=2,'Tracker order saves in one request');
+select test_assert(public.ezjobs_tracker_order()=jsonb_build_array('job-b','job-a'),'Tracker order reads back');
+do $$begin
+ begin perform public.ezjobs_set_tracker_order(array['job-a','job-a']);raise exception 'Expected duplicate order rejection';exception when sqlstate '22023' then null;end;
+end $$;
+select test_assert((public.ezjobs_remove_application('job-b','30000000-0000-4000-8000-000000000002')->>'removed')::boolean,'Removal deletes the application');
+select test_assert((public.ezjobs_remove_application('job-b','30000000-0000-4000-8000-000000000002')->>'removed')::boolean,'Removal retries idempotently');
+select test_assert(not exists(select 1 from ezjobs.applications where job_id='job-b'),'No application remains after removal');
+select test_assert((select priority from ezjobs.role_preferences where job_id='job-b')='interested','Removed Top pick is lowered to Interested and stays saved');
+select test_assert(public.ezjobs_tracker_order()=jsonb_build_array('job-a'),'Removed role leaves the tracker order');
+reset role;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
+set role authenticated;
+select test_assert(public.ezjobs_tracker_order()='[]'::jsonb,'Tracker order is private to each person');
+reset role;
+\echo 'Tracker removal and order checks passed'

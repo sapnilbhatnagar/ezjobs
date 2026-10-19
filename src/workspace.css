@@ -1,7 +1,7 @@
 /* EzJobs workspace system: navigation glass, quiet reading surfaces, warm accents. */
 .workspace-playful {
-  --accent: var(--workspace-accent, #62458b);
-  --accent-dark: var(--workspace-deep, #463064);
+  --accent: var(--workspace-accent, #49379e);
+  --accent-dark: var(--workspace-deep, #332178);
   --workspace-ring: color-mix(
     in srgb,
     var(--workspace-accent) 20%,
@@ -29,7 +29,7 @@
     inset 0 1px 0 #fff;
 }
 .workspace-playful :is(button, a, input, select, [tabindex]):focus-visible {
-  outline-color: var(--workspace-accent);
+  outline-color: var(--workspace-ink, var(--workspace-accent));
 }
 .workspace-playful .search-toolbar {
   border-radius: 26px;
@@ -50,7 +50,7 @@
   color: #4b4b4b;
 }
 .workspace-playful .location-select > svg:first-child {
-  color: var(--workspace-accent);
+  color: var(--workspace-ink, var(--workspace-accent));
 }
 .workspace-playful .header-right {
   gap: 9px;
@@ -70,11 +70,11 @@
   background: #fff;
 }
 .workspace-playful .sound-toggle[aria-pressed="true"] {
-  color: var(--workspace-accent);
+  color: var(--workspace-ink, var(--workspace-accent));
 }
 .workspace-playful .avatar {
   background: #fff;
-  color: var(--workspace-accent);
+  color: var(--workspace-ink, var(--workspace-accent));
 }
 .workspace-playful .workspace-nav {
   border-radius: 20px;
@@ -96,8 +96,8 @@
   background: var(--workspace-soft);
 }
 .workspace-playful .workspace-nav > a[aria-current="page"] {
-  color: #fff;
-  background: var(--workspace-accent);
+  color: var(--workspace-on, #fff);
+  background: var(--workspace-fill, var(--workspace-accent));
   box-shadow:
     0 5px 15px var(--workspace-ring),
     inset 0 1px 0 #ffffff4d;
@@ -123,7 +123,7 @@
 }
 .workspace-playful .filter-number,
 .workspace-playful .location-pulse {
-  background: var(--workspace-accent);
+  background: var(--workspace-fill, var(--workspace-accent));
 }
 .workspace-playful .results-panel {
   border-radius: 30px;
@@ -140,8 +140,8 @@
   font-size: 13px;
 }
 .workspace-playful .nav-rail > button.active:not(.MuiIconButton-root) {
-  background: var(--workspace-accent);
-  color: #fff;
+  background: var(--workspace-fill, var(--workspace-accent));
+  color: var(--workspace-on, #fff);
   box-shadow:
     0 5px 16px var(--workspace-ring),
     inset 0 1px 0 #ffffff47;
@@ -221,11 +221,11 @@
   font-size: 11px;
 }
 .workspace-playful .company-pin.active .pin-name {
-  background: var(--workspace-accent);
-  border-color: var(--workspace-accent);
+  background: var(--workspace-fill, var(--workspace-accent));
+  border-color: var(--workspace-ink, var(--workspace-accent));
 }
 .workspace-playful .company-pin.active {
-  border-color: var(--workspace-accent);
+  border-color: var(--workspace-ink, var(--workspace-accent));
   box-shadow:
     0 0 0 6px var(--workspace-ring),
     0 12px 22px #28282822;
@@ -233,7 +233,7 @@
 .workspace-playful .pin-priority,
 .workspace-playful .hint-icon {
   background: var(--workspace-soft);
-  color: var(--workspace-accent);
+  color: var(--workspace-ink, var(--workspace-accent));
 }
 .workspace-playful .map-controls > .MuiIconButton-root,
 .workspace-playful .zoom-buttons {
@@ -245,7 +245,7 @@
     inset 0 1px 0 #fff;
 }
 .workspace-playful .map-controls button:hover {
-  color: var(--workspace-accent);
+  color: var(--workspace-ink, var(--workspace-accent));
   background: var(--workspace-soft);
 }
 .workspace-playful .map-hint {
@@ -297,7 +297,7 @@
   height: 5px;
   width: 5px;
   border-radius: 50%;
-  background: var(--workspace-accent);
+  background: var(--workspace-fill, var(--workspace-accent));
   box-shadow: 0 0 0 4px var(--workspace-ring);
 }
 .company-panel-kicker .MuiIconButton-root {
@@ -347,7 +347,7 @@
   gap: 6px;
 }
 .company-panel-summary svg {
-  color: var(--workspace-accent);
+  color: var(--workspace-ink, var(--workspace-accent));
 }
 .company-panel-tabs {
   display: flex;
@@ -364,7 +364,7 @@
 }
 .company-panel-tabs button[aria-selected="true"] {
   color: var(--workspace-deep);
-  border-color: var(--workspace-accent);
+  border-color: var(--workspace-ink, var(--workspace-accent));
 }
 .company-panel-tabs button > .company-panel-tab-count {
   font-size: 10px;
@@ -672,9 +672,9 @@
 body .workspace-playful .map-tint {
   background: linear-gradient(
     140deg,
-    color-mix(in srgb, var(--workspace-glow, #c4b0e5) 10%, #ffffff00),
+    color-mix(in srgb, var(--workspace-glow, #a5a0f9) 10%, #ffffff00),
     #ffffff00 55%,
-    color-mix(in srgb, var(--workspace-glow, #c4b0e5) 7%, #ffffff00)
+    color-mix(in srgb, var(--workspace-glow, #a5a0f9) 7%, #ffffff00)
   );
 }
 .workspace-colour-subhead {
@@ -756,8 +756,8 @@ body .workspace-playful .map-tint {
 }
 .cluster-style-preview[data-style="solid"] i,
 .cluster-style-preview[data-style="density"] i + i {
-  color: #fff;
-  background: var(--workspace-accent);
+  color: var(--workspace-on, #fff);
+  background: var(--workspace-fill, var(--workspace-accent));
   box-shadow: 0 0 0 2px #fff, 0 2px 5px #24242433;
 }
 .cluster-style-preview[data-style="density"] i + i {
@@ -1059,7 +1059,7 @@ body .workspace-playful .map-tint {
 }
 .workspace-playful .tracker-intro h1 > span,
 .workspace-playful .tracker-view-buttons button[aria-pressed="true"] {
-  color: var(--workspace-accent);
+  color: var(--workspace-ink, var(--workspace-accent));
 }
 .workspace-playful .tracker-stage-overview > button[aria-pressed="true"] {
   color: var(--workspace-deep);
@@ -1074,8 +1074,8 @@ body .workspace-playful .map-tint {
 
 @media (prefers-reduced-transparency: reduce) {
   .workspace-playful .mobile-nav button[aria-pressed="true"] {
-    background: var(--workspace-accent);
-    color: #fff;
+    background: var(--workspace-fill, var(--workspace-accent));
+    color: var(--workspace-on, #fff);
   }
 }
 /* The role card is a generous JD target; secondary actions sit above it. */
@@ -1098,7 +1098,7 @@ body .workspace-playful .map-tint {
   z-index: 2;
 }
 .company-panel-job:has(.job-title:focus-visible) {
-  outline: 3px solid var(--workspace-accent);
+  outline: 3px solid var(--workspace-ink, var(--workspace-accent));
   outline-offset: 3px;
 }
 .workspace-playful .company-panel-job .job-title:focus-visible {
@@ -1158,4 +1158,106 @@ body .workspace-playful .map-tint {
   opacity: 1;
   max-width: 220px;
   z-index: 1;
+}
+/* Tracker ordering and removal (19 October 2026). The handle is the only drag target, so text,
+   selects and links in a row keep their normal behaviour. */
+.tracker-table .tracker-order-cell {
+  width: 44px;
+  padding-right: 0;
+}
+.tracker-drag-handle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 36px;
+  border-radius: 10px;
+  color: #8a8a85;
+  cursor: grab;
+  touch-action: none;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+.tracker-drag-handle:hover {
+  background: var(--workspace-soft);
+  color: var(--workspace-deep);
+}
+.tracker-drag-handle:focus-visible {
+  outline: 2px solid #242426;
+  outline-offset: 2px;
+}
+.tracker-table tr.dragging {
+  background: var(--workspace-soft) !important;
+  box-shadow: 0 10px 26px #24242422;
+  position: relative;
+  z-index: 1;
+}
+.tracker-table tr.dragging .tracker-drag-handle {
+  cursor: grabbing;
+  color: var(--workspace-deep);
+}
+.tracker-table tr.drop-before td {
+  box-shadow: inset 0 3px 0 var(--workspace-ink, var(--workspace-accent));
+}
+.tracker-table tr.drop-after td {
+  box-shadow: inset 0 -3px 0 var(--workspace-ink, var(--workspace-accent));
+}
+body:has(.tracker-table tr.dragging) {
+  cursor: grabbing;
+  user-select: none;
+}
+.tracker-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.tracker-remove-button {
+  font-size: 11px;
+  color: #626260;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+.tracker-remove-button:hover {
+  color: #242426;
+  background: #f1f1ee;
+  text-decoration: underline;
+}
+.tracker-remove-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #242426;
+  white-space: nowrap;
+}
+.tracker-remove-confirm button {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #d9d9d3;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  color: #242426;
+}
+.tracker-remove-confirm .tracker-remove-yes {
+  background: #242426;
+  border-color: #242426;
+  color: #fff;
+}
+.tracker-remove-confirm button:hover {
+  box-shadow: 0 3px 8px #2424241f;
+}
+.tracker-board-card .tracker-remove-button,
+.tracker-board-card .tracker-remove-confirm {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+:is(.tracker-remove-button, .tracker-remove-confirm button):focus-visible {
+  outline: 2px solid #242426;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tracker-drag-handle {
+    transition: none;
+  }
 }

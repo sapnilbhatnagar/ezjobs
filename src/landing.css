@@ -593,7 +593,7 @@
   font-size: 12px;
 }
 .landing-reimagined .atlas-role-open:hover {
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
 }
 .atlas-role-open > span {
   display: grid;

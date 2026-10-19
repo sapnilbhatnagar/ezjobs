@@ -177,3 +177,48 @@ export function readApplications(): ApplicationRecord[] {
     return [];
   }
 }
+/** The person's own tracker order. Roles they have not placed yet come first, in the default
+ * order, so a new Top pick is visible before it is dragged into place. */
+export function applyTrackerOrder<T>(
+  items: T[],
+  id: (item: T) => string,
+  order: string[],
+): T[] {
+  const position = new Map(order.map((jobId, index) => [jobId, index]));
+  const unplaced = items.filter((item) => !position.has(id(item)));
+  const placed = items
+    .filter((item) => position.has(id(item)))
+    .sort((a, b) => position.get(id(a))! - position.get(id(b))!);
+  return [...unplaced, ...placed];
+}
+/** Move one role before or after another, returning the complete new order. */
+export function moveInOrder(
+  ids: string[],
+  moving: string,
+  target: string,
+  place: "before" | "after",
+): string[] {
+  if (moving === target || !ids.includes(moving) || !ids.includes(target))
+    return ids;
+  const rest = ids.filter((id) => id !== moving);
+  const at = rest.indexOf(target) + (place === "after" ? 1 : 0);
+  return [...rest.slice(0, at), moving, ...rest.slice(at)];
+}
+export function readTrackerOrder(): string[] {
+  try {
+    const value: unknown = JSON.parse(
+      localStorage.getItem("ezjobs.tracker-order") || "[]",
+    );
+    return Array.isArray(value)
+      ? [
+          ...new Set(
+            value.filter(
+              (id): id is string => typeof id === "string" && id.length <= 200,
+            ),
+          ),
+        ].slice(0, 2000)
+      : [];
+  } catch {
+    return [];
+  }
+}

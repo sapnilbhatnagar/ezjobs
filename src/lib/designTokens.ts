@@ -8,7 +8,7 @@ export const surfaces = {
   ink: "#242426",
   secondary: "#626260",
 } as const;
-export const actions = { primary: "#62458b", hover: "#463064" } as const;
+export const actions = { primary: "#49379e", hover: "#332178" } as const;
 export const motion = {
   // Custom fast spring, tuned from the supplied Material motion-theming example.
   press: { stiffness: 3000, damping: 1 },

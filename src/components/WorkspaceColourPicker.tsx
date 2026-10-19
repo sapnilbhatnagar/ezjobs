@@ -58,6 +58,10 @@ export default function WorkspaceColourPicker({
               "--workspace-deep": current.deep,
               "--workspace-soft": current.soft,
               "--workspace-glow": current.glow,
+              "--workspace-fill": current.fill,
+              "--workspace-on": current.on,
+              "--workspace-ink":
+                current.on === "#ffffff" ? current.accent : current.deep,
             } as CSSProperties
           }
         >
@@ -86,7 +90,7 @@ export default function WorkspaceColourPicker({
                 onClick={() => onChange(p.id)}
                 style={
                   {
-                    "--choice-accent": p.accent,
+                    "--choice-accent": p.fill,
                     "--choice-soft": p.soft,
                   } as CSSProperties
                 }

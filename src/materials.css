@@ -166,14 +166,10 @@ body .MuiButton-contained,
 body .landing-reimagined .MuiButton-contained,
 body .workspace-playful .workspace-nav > a[aria-current="page"],
 body .workspace-playful .nav-rail > button.active:not(.MuiIconButton-root) {
-  background-image: linear-gradient(
-    180deg,
-    #ffffff12,
-    transparent 45%,
-    #00000008
-  );
-  background-color: var(--workspace-accent, #62458b);
-  color: #fff;
+  background:
+    linear-gradient(180deg, #ffffff12, transparent 45%, #00000008),
+    var(--workspace-fill, #49379e);
+  color: var(--workspace-on, #fff);
   box-shadow:
     inset 0 1px 0 #ffffff70,
     inset 0 -1px 0 #00000010,
@@ -186,7 +182,9 @@ body .workspace-playful .nav-rail > button.active:not(.MuiIconButton-root) {
 }
 body .MuiButton-contained:hover,
 body .landing-reimagined .MuiButton-contained:hover {
-  background-color: var(--workspace-deep, #463064);
+  background:
+    linear-gradient(#0000001f, #0000001f),
+    var(--workspace-fill, #49379e);
 }
 body .MuiButton-contained.Mui-disabled {
   background: #e4e4df;
@@ -336,12 +334,12 @@ body .workspace-playful .company-panel-header {
 body
   :is(.results-mode, .login-mode, .tracker-view-buttons)
   > button[aria-pressed="true"] {
-  background-color: #ede6f7;
-  color: #463064;
+  background-color: var(--workspace-soft, #eeeeff);
+  color: var(--workspace-deep, #332178);
 }
 body .landing-reimagined .atlas-category-indicator {
-  background: #ede6f7;
-  border-color: #d6cfdf;
+  background: #eeeeff;
+  border-color: #d3d1f2;
 }
 
 /* The tracker starts with the user's work, without a marketing introduction. */

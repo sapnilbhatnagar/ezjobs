@@ -7,13 +7,13 @@
   --action-ink: #303634;
 }
 .landing-reimagined .MuiButton-contained {
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
   box-shadow:
     0 5px 16px #3036341a,
     inset 0 1px 0 #ffffff40;
 }
 .landing-reimagined .MuiButton-contained:hover {
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
 }
 .landing-reimagined .MuiButton-outlined {
   color: #303634;
@@ -199,9 +199,9 @@
     transform 0.2s;
 }
 .preview-filter-row button[aria-pressed="true"] {
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
   border-color: #303634;
-  color: #fff;
+  color: var(--workspace-on, #fff);
 }
 .preview-filter-row button:active {
   transform: scale(0.96);
@@ -242,7 +242,7 @@
   transition: transform 0.25s;
 }
 .remote-toggle[aria-pressed="true"] i {
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
 }
 .remote-toggle[aria-pressed="true"] i::after {
   transform: translateX(10px);
@@ -571,7 +571,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #62458b;
+  background: var(--workspace-fill, #49379e);
 }
 .workflow-column-label b {
   margin-left: auto;
