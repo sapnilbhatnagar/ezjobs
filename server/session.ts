@@ -58,6 +58,7 @@ export interface Entitlement {
   status: string | null;
   current_period_end: string | null;
   cancel_at_period_end: boolean;
+  preview_free?: boolean;
 }
 
 /** Whether the bearer of this token may see every role. Fails closed. */

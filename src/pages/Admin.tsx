@@ -103,6 +103,7 @@ export default function Admin() {
     [coupons, setCoupons] = useState<Coupon[] | null>(null),
     [couponError, setCouponError] = useState(""),
     [busy, setBusy] = useState(false),
+    [previewBusy, setPreviewBusy] = useState(false),
     [form, setForm] = useState({
       code: "",
       kind: "percent",
@@ -214,6 +215,37 @@ export default function Admin() {
           ) : (
             <>
               <h1 className="admin-title">Members and money.</h1>
+              <section className="admin-preview" aria-labelledby="preview-title">
+                <div>
+                  <h2 id="preview-title">Your view of EzJobs</h2>
+                  <p>
+                    Administrators never pay. Switch to the Free view to test the
+                    product exactly as a free member sees it; switch back for full
+                    access. Only your own account changes.
+                  </p>
+                </div>
+                <div className="admin-segment large" role="radiogroup" aria-label="Your view">
+                  {([
+                    [false, "Full access"],
+                    [true, "Free view"],
+                  ] as const).map(([free, label]) => (
+                    <button
+                      key={label}
+                      role="radio"
+                      aria-checked={!!access.preview_free === free}
+                      disabled={previewBusy}
+                      onClick={async () => {
+                        if (!!access.preview_free === free) return;
+                        setPreviewBusy(true);
+                        await access.setPreview(free);
+                        setPreviewBusy(false);
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </section>
               <section className="admin-stats" aria-label="Totals">
                 <article style={{ "--tile-order": 0 } as React.CSSProperties}>
                   <Users size={18} />

@@ -44,3 +44,9 @@
   .coupon { grid-template-columns: 1fr auto; }
 }
 
+.admin-preview { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; margin-bottom: 18px; border-radius: 22px; background: var(--workspace-soft, #f1ebf8); animation: soft-in 0.5s both; }
+.admin-preview h2 { margin: 0 0 4px; font: 700 17px/1.2 var(--font-display, sans-serif); }
+.admin-preview p { margin: 0; max-width: 560px; font-size: 13.5px; color: #3a3a3c; }
+.admin-segment.large { background: #ffffffaa; }
+.admin-segment.large button { padding: 11px 18px; font-size: 14px; }
+.admin-segment button[aria-checked="true"] { background: #fff; box-shadow: 0 2px 8px rgba(24, 24, 22, 0.1); color: #1d1d1f; }

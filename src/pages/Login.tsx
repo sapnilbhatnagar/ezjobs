@@ -166,7 +166,9 @@ export default function Login() {
                       {access.plan
                         ? `${access.plan[0].toUpperCase()}${access.plan.slice(1)} pass`
                         : access.admin
-                          ? "Administrator"
+                          ? access.preview_free
+                            ? "Administrator · Free view"
+                            : "Administrator"
                           : "Free"}
                     </span>
                     <strong>

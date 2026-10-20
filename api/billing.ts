@@ -87,6 +87,13 @@ export default async function handler(
         user.authorization,
         "ezjobs_entitlement",
       );
+      if (current.admin) {
+        json(res, 409, {
+          error:
+            "Administrators already have full access. Switch between Free and full in the admin portal.",
+        });
+        return;
+      }
       const customer = await customerFor(user);
       if (current.active && current.plan) {
         // Already paying: plan changes and cancellations happen in the billing portal.

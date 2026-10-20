@@ -22,6 +22,8 @@ export interface Entitlement {
   status: string | null;
   current_period_end: string | null;
   cancel_at_period_end: boolean;
+  /** Administrators only: viewing the product as a Free member for testing. */
+  preview_free?: boolean;
 }
 interface AccessState extends Entitlement {
   loading: boolean;
@@ -30,6 +32,8 @@ interface AccessState extends Entitlement {
   openPaywall: (reason?: string) => void;
   checkout: (plan: PlanId) => Promise<void>;
   manageBilling: () => Promise<void>;
+  /** Administrators only: switch between the Free and full product. */
+  setPreview: (free: boolean) => Promise<void>;
   refresh: () => Promise<void>;
   busy: PlanId | "portal" | null;
   error: string;
@@ -44,6 +48,7 @@ const free: Entitlement = {
   status: null,
   current_period_end: null,
   cancel_at_period_end: false,
+  preview_free: false,
 };
 const Context = createContext<AccessState | null>(null);
 
@@ -152,6 +157,12 @@ export function AccessProvider({ children }: { children: ReactNode }) {
         return;
       }
       setPending(null);
+      if (state.admin) {
+        setError(
+          "Administrators already have full access. Switch between Free and full in the admin portal.",
+        );
+        return;
+      }
       setBusy(plan);
       try {
         const { url } = await billingRequest({ action: "checkout", plan });
@@ -161,7 +172,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
         setBusy(null);
       }
     },
-    [user?.id],
+    [user?.id, state.admin],
   );
   // Signed in with a plan still waiting: carry straight on to checkout.
   useEffect(() => {
@@ -211,6 +222,15 @@ export function AccessProvider({ children }: { children: ReactNode }) {
         openPaywall: (reason) => setPaywall({ open: true, reason }),
         checkout,
         manageBilling,
+        setPreview: async (free) => {
+          setError("");
+          try {
+            await rpc("ezjobs_admin_set_preview", { p_free: free });
+            await refresh();
+          } catch (e) {
+            setError((e as Error).message);
+          }
+        },
         refresh,
         busy,
         error,
