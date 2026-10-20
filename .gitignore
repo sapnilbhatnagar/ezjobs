@@ -12,3 +12,6 @@ videos/*/renders/
 videos/*/.hyperframes/
 videos/landing-flow/assets/globe-dive.mp4
 videos/*/.thumbnails/
+
+# Showreel capture frames (regenerable with videos/showreels/capture.mjs)
+videos/showreels/.raw/

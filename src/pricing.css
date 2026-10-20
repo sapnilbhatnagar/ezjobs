@@ -282,3 +282,26 @@
 @media (max-width: 860px) { .pricing-tiles:not(.compact) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .pricing-tiles:not(.compact) { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .pricing-tiles:not(.compact) .plan-art { animation: none; } }
+
+/* Alignment (20 October 2026, later): every tile shares the same rows through a subgrid, so the
+   art, name, price, period, daily cost, comparison and action line up across the four plans
+   whatever their content. The highlighted plan uses a ring rather than a thicker border. */
+.pricing-tiles:not(.compact) { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(7, auto) auto; row-gap: 0; column-gap: 16px; }
+.pricing-tiles:not(.compact) .pricing-tile {
+  display: grid; grid-row: span 7; grid-template-rows: subgrid; justify-items: center; align-items: center; row-gap: 0;
+  border: 1px solid #e7e6e1;
+}
+.pricing-tiles:not(.compact) .pricing-tile.popular { border: 1px solid transparent; box-shadow: 0 0 0 2px var(--workspace-fill, #62458b), 0 18px 44px color-mix(in srgb, var(--workspace-fill, #62458b) 22%, transparent); }
+.pricing-tiles:not(.compact) .pricing-tile > .pricing-flag { grid-row: auto; }
+.pricing-tiles:not(.compact) .plan-art { align-self: end; }
+.pricing-tiles:not(.compact) .pricing-value { margin-top: 2px; }
+.pricing-tiles:not(.compact) .pricing-day { margin-top: 8px; }
+.pricing-tiles:not(.compact) .pricing-feels { margin: 8px 0 14px; align-self: start; }
+.pricing-tiles:not(.compact) .pricing-tile .pricing-cta { margin-top: 0; align-self: end; }
+.pricing-tiles:not(.compact) .pricing-includes { grid-column: 1 / -1; margin-top: 18px; }
+@media (max-width: 860px) {
+  .pricing-tiles:not(.compact) { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
+}
+@media (max-width: 480px) {
+  .pricing-tiles:not(.compact) { grid-template-columns: minmax(0, 1fr); }
+}

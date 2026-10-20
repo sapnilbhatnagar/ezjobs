@@ -20,15 +20,15 @@ import BrandMark from "../components/BrandMark";
 import FilmPlayer, { type FilmHandle } from "../components/FilmPlayer";
 import PricingTiles from "../components/PricingTiles";
 import Testimonials from "../components/Testimonials";
-import { LandingBackdrop, StepArt, useInView } from "../components/LandingArt";
+import { LandingBackdrop, Reel, useInView } from "../components/LandingArt";
 import "../landing-v2.css";
 
 // Chapters of the product film, in its own seconds.
 const chapters = [
-  { at: 0, end: 3.6, title: "Dive in from the globe", text: "Start with the whole world, land on London." },
-  { at: 3.6, end: 15.6, title: "See who is hiring", text: "Companies and their roles pop up across the city." },
-  { at: 15.6, end: 18.4, title: "Filter the noise", text: "Team, work mode and pay narrow it in a tap." },
-  { at: 18.4, end: 28, title: "Prioritise and track", text: "Top pick sends the role to your tracker with a next step." },
+  { at: 0, end: 3.6, title: "Dive in from the globe", text: "Start with the whole world, land on London.", reel: "globe", label: "The EzJobs globe turning, then flying down to London as hiring pins appear" },
+  { at: 3.6, end: 15.6, title: "See who is hiring", text: "Hover a pin for the company, open a crowded corner to see every role.", reel: "hiring", label: "Hovering company pins and opening a cluster of seven companies with their roles" },
+  { at: 15.6, end: 18.4, title: "Search like you talk", text: "Type it how you'd say it. Typos and all, EzJobs knows what you mean.", reel: "search", label: "Typing senior product designer remote, with the search reading role, seniority and work mode" },
+  { at: 18.4, end: 28, title: "Prioritise and track", text: "A Top pick lands in your tracker, then on your own map of applications.", reel: "track", label: "Making a role a Top pick, opening the tracker over the map and its Map view" },
 ];
 const questions = [
   ["How does EzJobs work?", "Discover companies and roles on the London map. Save what interests you and choose your Top picks. Those roles appear in your application tracker, where you can prepare, open the employer’s posting and manage each next step."],
@@ -72,6 +72,7 @@ export default function Landing() {
   );
   const film = useRef<FilmHandle>(null);
   const [stepsRef, stepsInView] = useInView<HTMLElement>();
+  const [reels, setReels] = useState(true);
   const rows = useMemo(() => {
     const all = landingFriends.map(friendCompany);
     const third = Math.ceil(all.length / 3);
@@ -157,34 +158,57 @@ export default function Landing() {
             data-play={stepsInView}
             style={{ "--progress": Math.max(0, active) / (chapters.length - 1) } as React.CSSProperties}
           >
-            <h2 id="steps-title" className="sr-only">
-              How it works
-            </h2>
-            <span className="lp-steps-path" aria-hidden="true">
-              <i />
-            </span>
+            <div className="lp-steps-head">
+              <div>
+                <span className="lp-eyebrow">Real product, real roles</span>
+                <h2 id="steps-title">Four moves from the globe to your next interview.</h2>
+              </div>
+              <button
+                type="button"
+                className="lp-motion-toggle"
+                aria-pressed={!reels}
+                onClick={() => setReels((r) => !r)}
+              >
+                {reels ? <Pause size={14} /> : <Play size={14} />}
+                {reels ? "Pause reels" : "Play reels"}
+              </button>
+            </div>
             <ol>
               {chapters.map((c, i) => (
-                <li key={c.title} style={{ "--i": i } as React.CSSProperties}>
-                  <button
-                    type="button"
-                    aria-pressed={active === i}
-                    onClick={() => film.current?.seek(c.at + 0.05)}
-                  >
-                    <span className="lp-step-art">
-                      <StepArt step={i} />
-                      <span className="lp-step-n">{i + 1}</span>
-                    </span>
-                    <strong>{c.title}</strong>
-                    <span>{c.text}</span>
-                    <i className="lp-step-bar" aria-hidden="true">
-                      <b
-                        style={{
-                          transform: `scaleX(${active === i ? Math.min(1, (time - c.at) / (c.end - c.at)) : active > i ? 1 : 0})`,
-                        }}
-                      />
-                    </i>
-                  </button>
+                <li
+                  key={c.title}
+                  style={{ "--i": i } as React.CSSProperties}
+                  onPointerMove={(e) => {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    e.currentTarget.style.setProperty("--rx", `${((e.clientY - r.top) / r.height - 0.5) * -6}deg`);
+                    e.currentTarget.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 8}deg`);
+                  }}
+                  onPointerLeave={(e) => {
+                    e.currentTarget.style.setProperty("--rx", "0deg");
+                    e.currentTarget.style.setProperty("--ry", "0deg");
+                  }}
+                >
+                  <article className={`lp-step ${active === i ? "is-active" : ""}`}>
+                    <Reel name={c.reel} label={c.label} playing={reels && stepsInView} delay={i * 450} />
+                    <span className="lp-step-n" aria-hidden="true">{i + 1}</span>
+                    <button
+                      type="button"
+                      className="lp-step-body"
+                      aria-pressed={active === i}
+                      onClick={() => film.current?.seek(c.at + 0.05)}
+                    >
+                      <strong>{c.title}</strong>
+                      <span>{c.text}</span>
+                      <i className="lp-step-bar" aria-hidden="true">
+                        <b
+                          style={{
+                            transform: `scaleX(${active === i ? Math.min(1, (time - c.at) / (c.end - c.at)) : active > i ? 1 : 0})`,
+                          }}
+                        />
+                      </i>
+                      <span className="sr-only">Play this part of the film above</span>
+                    </button>
+                  </article>
                 </li>
               ))}
             </ol>

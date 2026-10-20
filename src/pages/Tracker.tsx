@@ -692,7 +692,12 @@ export default function Tracker({
                   </button>
                 </span>
               </div>
-              {!rows.length ? (
+              {!rows.length && applications.length > 0 && (loading || guestCatalogue.loading) ? (
+                <div className="tracker-empty" role="status">
+                  <Spinner size={28} />
+                  <h2>Opening your applications</h2>
+                </div>
+              ) : !rows.length ? (
                 <div className="tracker-empty">
                   <div>
                     <Star size={28} />

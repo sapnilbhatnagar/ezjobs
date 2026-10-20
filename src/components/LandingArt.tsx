@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Star } from "lucide-react";
+import { Play } from "lucide-react";
 
 // Small looping illustrations for the landing page (20 October 2026). Pure CSS and SVG:
 // they only animate while on screen and stand still under reduced motion.
@@ -26,77 +26,76 @@ export function useInView<T extends Element>(margin = "0px") {
 
 const v = (i: number) => ({ "--i": i }) as CSSProperties;
 
-/* How it works: one scene per chapter of the film. */
-export function StepArt({ step }: { step: number }) {
-  if (step === 0)
-    return (
-      <span className="art art-globe" aria-hidden="true">
-        <svg viewBox="0 0 120 80">
-          <defs>
-            <clipPath id="art-globe-clip">
-              <circle cx="60" cy="42" r="30" />
-            </clipPath>
-          </defs>
-          <circle cx="60" cy="42" r="30" className="globe-body" />
-          <g clipPath="url(#art-globe-clip)">
-            <g className="globe-spin">
-              {[-60, -30, 0, 30, 60, 90, 120].map((x) => (
-                <ellipse key={x} cx={60 + x} cy="42" rx="12" ry="30" className="globe-line" />
-              ))}
-            </g>
-            <path d="M30 34h60M30 50h60" className="globe-line" />
-          </g>
-        </svg>
-        <i className="globe-pin" />
-        <i className="globe-ring" />
-      </span>
-    );
-  if (step === 1)
-    return (
-      <span className="art art-city" aria-hidden="true">
-        <svg viewBox="0 0 120 80">
-          <path d="M0 52 C30 40 50 66 120 46" className="city-river" />
-          <path d="M10 10 L110 70 M20 70 L100 8 M60 0 V80" className="city-road" />
-        </svg>
-        {[
-          [18, 22],
-          [44, 14],
-          [78, 24],
-          [32, 48],
-          [64, 40],
-          [92, 52],
-        ].map(([x, y], i) => (
-          <i key={i} className="city-pin" style={{ left: `${x}%`, top: `${y}%`, ...v(i) }} />
-        ))}
-        <b className="city-bubble">+12 roles</b>
-      </span>
-    );
-  if (step === 2)
-    return (
-      <span className="art art-filter" aria-hidden="true">
-        <span className="filter-chips">
-          <i style={v(0)}>Design</i>
-          <i style={v(1)}>Hybrid</i>
-          <i style={v(2)}>£60k+</i>
-        </span>
-        <span className="filter-rows">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <i key={i} style={v(i)} />
-          ))}
-        </span>
-      </span>
-    );
+/* How it works: a live reel of the real product for each step (20 October 2026). Clips are
+   recorded from the running app by videos/showreels/capture.mjs. They load only near the screen,
+   play only while visible and while the section's reels are on, and never autoplay under reduced
+   motion, where the poster frame and a play button stand in. */
+export function Reel({
+  name,
+  label,
+  playing,
+  delay = 0,
+}: {
+  name: string;
+  label: string;
+  playing: boolean;
+  delay?: number;
+}) {
+  const video = useRef<HTMLVideoElement>(null);
+  const bar = useRef<HTMLElement>(null);
+  const [box, inView] = useInView<HTMLSpanElement>("200px 0px");
+  const [near, setNear] = useState(false);
+  const [chosen, setChosen] = useState(false);
+  const reduced =
+    typeof matchMedia === "function" &&
+    matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const run = inView && (reduced ? chosen : playing);
+  useEffect(() => {
+    if (inView) setNear(true);
+  }, [inView]);
+  useEffect(() => {
+    const v = video.current;
+    if (!v || !near) return;
+    if (!run) {
+      v.pause();
+      return;
+    }
+    const timer = setTimeout(() => void v.play().catch(() => undefined), delay);
+    let frame = 0;
+    const tick = () => {
+      if (bar.current && v.duration) bar.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    };
+  }, [run, near, delay]);
   return (
-    <span className="art art-track" aria-hidden="true">
-      <span className="track-card">
-        <Star size={12} fill="currentColor" />
-        <i />
+    <span className="reel" ref={box} data-running={run || undefined}>
+      <video
+        ref={video}
+        src={near ? `/media/reels/${name}.mp4` : undefined}
+        poster={`/media/reels/${name}.jpg`}
+        muted
+        loop
+        playsInline
+        preload={near ? "auto" : "none"}
+        aria-label={label}
+      />
+      <span className="reel-sheen" aria-hidden="true" />
+      <span className="reel-live" aria-hidden="true">
+        <i /> Live product
       </span>
-      <span className="track-column">
-        <i />
-        <i />
-        <i />
-      </span>
+      {reduced && !chosen && (
+        <button type="button" className="reel-play" aria-label={`Play: ${label}`} onClick={() => setChosen(true)}>
+          <Play size={16} fill="currentColor" />
+        </button>
+      )}
+      <i className="reel-progress" aria-hidden="true">
+        <b ref={bar} />
+      </i>
     </span>
   );
 }

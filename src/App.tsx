@@ -1172,8 +1172,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 ) : (
                   <>
                     <strong>
-                      {totalRoles.toLocaleString()}{" "}
-                      {totalRoles === 1 ? "role" : "roles"}
+                      {backendConfigured && remote.loading && !remote.items.length
+                        ? "Searching"
+                        : `${totalRoles.toLocaleString()} ${totalRoles === 1 ? "role" : "roles"}`}
                     </strong>{" "}
                     in {city.label}.{" "}
                     <span>
