@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #f3f2ee;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #f3f2ee;
+      }
+      [data-composition-id="main"] > div[data-composition-src] {
+        position: absolute;
+        inset: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- EzJobs landing film: the map world and the product UI are two layers on one 24s clock. -->
+    <div data-hf-id="hf-11z2" id="root" data-composition-id="main" data-width="1920" data-height="1080" data-duration="28">
+      <!-- 0 to 3.5s: the real product globe dives from space to London (captured frame by frame from the MapLibre engine). -->
+      <video id="globe" class="clip" src="assets/globe-dive.mp4" data-start="0" data-duration="3.5" data-track-index="1" muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>
+      <div id="el-map" data-composition-id="map-world" data-composition-src="compositions/map-world.html" data-start="3" data-duration="25" data-track-index="2" data-width="1920" data-height="1080"></div>
+      <div id="el-ui" data-composition-id="ui-flow" data-composition-src="compositions/ui-flow.html" data-start="0" data-duration="28" data-track-index="3" data-width="1920" data-height="1080"></div>
+      <!-- The loop closes on the dive's first frame, so the film restarts without a cut. -->
+      <img id="globe-end" class="clip" src="assets/globe-start.jpg" alt="" data-start="27" data-duration="1" data-track-index="4" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" />
+    </div>
+    <script>
+      const main = gsap.timeline({ paused: true });
+      main.fromTo("#globe-end", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.inOut" }, 27);
+      window.__timelines["main"] = main;
+    </script>
+  </body>
+</html>

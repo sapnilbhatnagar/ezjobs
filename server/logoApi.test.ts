@@ -69,6 +69,19 @@ describe("logos for companies whose website is a job board", () => {
       : url.startsWith("https://lever-client-logos.s3.amazonaws.com/") ? png() : new Response("", { status: 404 })));
     expect((await call(`/api/logo?board=${encodeURIComponent("https://jobs.lever.co/outreach")}`)).statusCode).toBe(200);
   });
+  it("falls back to the site an Ashby board names when it has no square logo", async () => {
+    const fetch = vi.fn(async (url: string) =>
+      url.startsWith("https://jobs.ashbyhq.com/linear") ? page('{"publicWebsite":"https://linear.app/","logoWordmarkImageUrl":"https://app.ashbyhq.com/w.png"}')
+      : url.includes("google.com/s2/favicons") && url.includes("linear.app") ? png() : new Response("", { status: 404 }));
+    vi.stubGlobal("fetch", fetch);
+    expect((await call(`/api/logo?board=${encodeURIComponent("https://jobs.ashbyhq.com/linear")}`)).statusCode).toBe(200);
+  });
+  it("accepts Lever logos from its regional image buckets", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) =>
+      url.startsWith("https://jobs.lever.co/palantir") ? page('<img alt="Palantir Technologies logo" src="https://lever-client-logos.s3.us-west-2.amazonaws.com/p.png">')
+      : url.startsWith("https://lever-client-logos.s3.us-west-2.amazonaws.com/") ? png() : new Response("", { status: 404 })));
+    expect((await call(`/api/logo?board=${encodeURIComponent("https://jobs.lever.co/palantir")}`)).statusCode).toBe(200);
+  });
   it("finds a Greenhouse company's own site from its job links when the board has no logo", async () => {
     const fetch = vi.fn(async (url: string) =>
       url.startsWith("https://job-boards.greenhouse.io/") ? page('"logo":{"href":null,"url":null}')

@@ -1,0 +1,495 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+      @font-face {
+        font-family: "Google Sans Flex";
+        src: url("assets/google-sans-flex-latin.woff2") format("woff2");
+        font-weight: 100 1000;
+        font-display: block;
+      }
+      #map-root {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        font-family: "Google Sans Flex", sans-serif;
+        color: #1f1d1b;
+      }
+      .mono { font-family: "JetBrains Mono", monospace; }
+      #map-stage {
+        position: absolute;
+        inset: 0;
+        background: #f3f2ee;
+        transform-origin: 50% 50%;
+      }
+      /* Role flashes: glass chips that pop over the city, each anchored by a pulsing dot. */
+      .flash {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 26px 12px 12px;
+        border-radius: 999px;
+        white-space: nowrap;
+        background: #ffffffee;
+        box-shadow:
+          inset 0 2px 0 #fff,
+          0 0 0 2px #1f1d1b10,
+          0 18px 38px #24242438;
+        transform-origin: 30px 100%;
+      }
+      .flash .mark {
+        width: 58px;
+        height: 58px;
+        border-radius: 18px;
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+      .flash b {
+        display: block;
+        font-size: 28px;
+        font-weight: 750;
+        letter-spacing: -0.01em;
+      }
+      .flash em {
+        display: block;
+        margin-top: 2px;
+        font-style: normal;
+        font-size: 22px;
+        font-weight: 700;
+        color: #03675a;
+      }
+      .flash i {
+        position: absolute;
+        left: 18px;
+        bottom: -30px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #00ccbc;
+        box-shadow: 0 0 0 5px #ffffffd9, 0 4px 10px #24242440;
+      }
+      .flash i::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+        border-radius: 50%;
+        border: 3px solid #03675a;
+        opacity: 0.6;
+      }
+      /* ---------- The map world (camera target) ---------- */
+      #world {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 3000px;
+        height: 1700px;
+        transform-origin: 0 0;
+        will-change: transform;
+      }
+      #world svg.ground {
+        position: absolute;
+        inset: 0;
+        width: 3000px;
+        height: 1700px;
+      }
+      .area {
+        position: absolute;
+        width: 420px;
+        margin-left: -210px;
+        text-align: center;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #6f6c66;
+        white-space: nowrap;
+      }
+      /* Count circles: white liquid glass, charcoal counts */
+      .count {
+        position: absolute;
+        width: 116px;
+        height: 116px;
+        margin: -58px 0 0 -58px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 44px;
+        font-weight: 800;
+        color: #1f1d1b;
+        background: radial-gradient(circle at 32% 26%, #ffffff 0 22%, #f6f6f3 70%, #ebebe7);
+        box-shadow:
+          inset 0 2px 2px #fff,
+          inset 0 -10px 18px #dcdcd7a0,
+          0 0 0 9px #ffffffb0,
+          0 0 0 10px #6c6c6c22,
+          0 16px 34px #24242440;
+      }
+      .ring {
+        position: absolute;
+        width: 116px;
+        height: 116px;
+        margin: -58px 0 0 -58px;
+        border-radius: 50%;
+        border: 4px solid #03675a;
+        opacity: 0;
+      }
+      .pin {
+        position: absolute;
+        width: 104px;
+        height: 104px;
+        margin: -52px 0 0 -52px;
+        border-radius: 30px;
+        display: grid;
+        place-items: center;
+        background: #fff;
+        box-shadow:
+          inset 0 2px 2px #fff,
+          0 0 0 2px #1f1d1b14,
+          0 18px 36px #24242436;
+      }
+      .pin .mark {
+        width: 66px;
+        height: 66px;
+        border-radius: 18px;
+        display: grid;
+        place-items: center;
+      }
+      .pin .mark img {
+        width: 40px;
+        height: 40px;
+      }
+      .rolecard {
+        position: absolute;
+        width: 380px;
+        padding: 20px 24px;
+        border-radius: 24px;
+        background: #ffffffef;
+        box-shadow:
+          0 0 0 2px #1f1d1b10,
+          0 22px 44px #24242430;
+      }
+      .rolecard b {
+        display: block;
+        font-size: 28px;
+        font-weight: 750;
+        letter-spacing: -0.01em;
+      }
+      .rolecard span {
+        display: block;
+        margin-top: 6px;
+        font-size: 22px;
+        color: #5f5d58;
+      }
+      .rolecard .pay {
+        margin-top: 10px;
+        font-size: 22px;
+        color: #03675a;
+        font-weight: 700;
+      }
+      #route {
+        fill: none;
+        stroke: #03675a;
+        stroke-width: 7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0.75;
+      }
+      #route-dots circle {
+        fill: #fff;
+        stroke: #03675a;
+        stroke-width: 5;
+      }
+      #mascot {
+        position: absolute;
+        width: 236px;
+        height: 254px;
+        margin: -212px 0 0 -118px;
+        transform-origin: 50% 100%;
+      }
+      #mascot svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      #mascot-shadow {
+        position: absolute;
+        width: 150px;
+        height: 30px;
+        margin: -10px 0 0 -75px;
+        border-radius: 50%;
+        background: radial-gradient(#24242440, transparent 70%);
+      }
+      </style>
+      <div data-hf-id="hf-udu9" id="map-root" data-composition-id="map-world" data-width="1920" data-height="1080" data-duration="25">
+        <div id="map-stage">
+        <div data-hf-id="hf-iix4" id="world" data-layout-allow-overflow data-layout-allow-occlusion data-layout-allow-overlap>
+          <svg data-hf-id="hf-5qvt" class="ground" viewBox="0 0 3000 1700" aria-hidden="true">
+            <rect data-hf-id="hf-fdtw" width="3000" height="1700" fill="#f3f2ee" />
+            <defs data-hf-id="hf-mh0t">
+              <pattern data-hf-id="hf-sxas" id="blocks" width="120" height="96" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+                <rect data-hf-id="hf-imhh" x="10" y="10" width="44" height="30" rx="6" fill="#ebe9e2" />
+                <rect data-hf-id="hf-3r6s" x="62" y="10" width="48" height="30" rx="6" fill="#ece9e3" />
+                <rect data-hf-id="hf-iiij" x="10" y="50" width="70" height="36" rx="6" fill="#eae8e1" />
+                <rect data-hf-id="hf-jles" x="88" y="50" width="24" height="36" rx="6" fill="#ece9e3" />
+              </pattern>
+            </defs>
+            <rect data-hf-id="hf-v7oc" width="3000" height="1700" fill="url(#blocks)" opacity="0.9" />
+            <!-- parks -->
+            <path data-hf-id="hf-xagy" d="M560 760 C660 700 860 720 900 800 C930 880 830 960 700 950 C590 940 500 850 560 760 Z" fill="#dcebd4" />
+            <path data-hf-id="hf-j5qm" d="M1080 330 C1180 270 1350 290 1380 380 C1400 460 1300 520 1180 500 C1070 480 1010 400 1080 330 Z" fill="#dcebd4" />
+            <path data-hf-id="hf-befi" d="M2180 380 C2260 340 2400 360 2420 430 C2440 500 2350 540 2260 520 C2170 500 2120 430 2180 380 Z" fill="#dcebd4" />
+            <path data-hf-id="hf-54cm" d="M1850 1290 C1920 1250 2040 1270 2050 1340 C2060 1400 1980 1430 1910 1420 C1830 1405 1800 1340 1850 1290 Z" fill="#dcebd4" />
+            <!-- roads: casing then fill -->
+            <g data-hf-id="hf-dsf1" stroke="#e3e1da" stroke-width="30" fill="none" stroke-linecap="round">
+              <path data-hf-id="hf-xn8z" id="r1" d="M0 620 C500 600 900 640 1300 600 S2100 560 3000 640" />
+              <path data-hf-id="hf-rcvt" d="M0 980 C400 960 800 900 1200 900 S1900 880 2300 860 S2800 840 3000 860" />
+              <path data-hf-id="hf-6ogm" d="M1300 0 C1290 300 1310 600 1300 900 S1330 1400 1320 1700" />
+              <path data-hf-id="hf-g9uy" d="M1880 0 C1860 400 1900 700 1880 1000 S1880 1400 1900 1700" />
+              <path data-hf-id="hf-bhyl" d="M300 0 C500 400 900 700 1300 900 S2200 1300 2700 1700" />
+              <path data-hf-id="hf-vmqu" d="M2900 0 C2500 300 2200 500 1880 640 S1300 760 900 1100 S300 1500 0 1650" />
+            </g>
+            <g data-hf-id="hf-l6oq" stroke="#ffffff" stroke-width="18" fill="none" stroke-linecap="round">
+              <path data-hf-id="hf-2f7a" d="M0 620 C500 600 900 640 1300 600 S2100 560 3000 640" />
+              <path data-hf-id="hf-xo0d" d="M0 980 C400 960 800 900 1200 900 S1900 880 2300 860 S2800 840 3000 860" />
+              <path data-hf-id="hf-fdiy" d="M1300 0 C1290 300 1310 600 1300 900 S1330 1400 1320 1700" />
+              <path data-hf-id="hf-7v72" d="M1880 0 C1860 400 1900 700 1880 1000 S1880 1400 1900 1700" />
+              <path data-hf-id="hf-ab1d" d="M300 0 C500 400 900 700 1300 900 S2200 1300 2700 1700" />
+              <path data-hf-id="hf-tw8a" d="M2900 0 C2500 300 2200 500 1880 640 S1300 760 900 1100 S300 1500 0 1650" />
+            </g>
+            <g data-hf-id="hf-mcgs" stroke="#ebe9e3" stroke-width="8" fill="none">
+              <path data-hf-id="hf-7i6w" d="M0 400 L3000 440" /><path data-hf-id="hf-8bww" d="M0 1260 L3000 1220" /><path data-hf-id="hf-lbil" d="M700 0 L760 1700" /><path data-hf-id="hf-56f6" d="M2300 0 L2240 1700" />
+              <path data-hf-id="hf-bh67" d="M1000 0 L1600 1700" /><path data-hf-id="hf-yezj" d="M2600 0 L2000 1700" /><path data-hf-id="hf-ripv" d="M0 800 L3000 780" />
+            </g>
+            <!-- the Thames -->
+            <path data-hf-id="hf-ziou" d="M0 1150 C300 1100 600 1180 900 1120 C1200 1060 1400 1000 1600 1040 C1800 1080 1950 1180 2150 1160 C2350 1140 2380 1360 2550 1360 C2700 1360 2700 1170 2850 1170 C2930 1170 2970 1190 3000 1200 L3000 1290 C2950 1270 2900 1250 2850 1255 C2760 1265 2760 1450 2550 1450 C2330 1450 2310 1240 2150 1250 C1950 1265 1800 1170 1600 1130 C1400 1090 1200 1150 900 1210 C600 1270 300 1190 0 1240 Z" fill="#b4dcf2" />
+            <path data-hf-id="hf-xq7m" id="route" d="M-120 900 C200 900 560 896 820 892 C1000 890 1150 905 1250 905 C1380 905 1460 860 1560 830 C1660 800 1740 790 1880 640" />
+          </svg>
+          <div data-hf-id="hf-kds5" id="pins"></div>
+          <div data-hf-id="hf-xhyl" id="mascot-shadow"></div>
+          <div data-hf-id="hf-gsnk" id="mascot">
+            <svg data-hf-id="hf-1lun" viewBox="60 60 410 440" aria-hidden="true">
+              <defs data-hf-id="hf-vl9d">
+                <linearGradient data-hf-id="hf-lkjj" id="m-pin" x1="0" y1="0" x2="0" y2="1">
+                  <stop data-hf-id="hf-10d0" offset="0" stop-color="#ffffff" /><stop data-hf-id="hf-e4j2" offset="1" stop-color="#f4f3f8" />
+                </linearGradient>
+              </defs>
+              <g data-hf-id="hf-ornw" stroke="#1a1720" stroke-width="15" stroke-linecap="round" fill="none" id="m-lines">
+                <path data-hf-id="hf-4ncp" d="M393 78 L381 118" /><path data-hf-id="hf-nltp" d="M428 104 L405 132" /><path data-hf-id="hf-vxpx" d="M446 150 L414 157" />
+              </g>
+              <ellipse data-hf-id="hf-bebg" cx="122" cy="122" rx="40" ry="26" transform="rotate(-32 122 122)" fill="#1a1720" />
+              <circle data-hf-id="hf-06az" cx="245" cy="272" r="170" fill="#1a1720" />
+              <g data-hf-id="hf-6lb7" id="m-eyes">
+                <circle data-hf-id="hf-jxm7" cx="142" cy="246" r="50" fill="#fff" /><circle data-hf-id="hf-kgt4" cx="146" cy="249" r="36" fill="#1a1720" /><circle data-hf-id="hf-qfib" cx="134" cy="236" r="10" fill="#fff" />
+                <circle data-hf-id="hf-l6t3" cx="326" cy="200" r="52" fill="#fff" /><circle data-hf-id="hf-far3" cx="330" cy="203" r="38" fill="#1a1720" /><circle data-hf-id="hf-0ocy" cx="318" cy="190" r="10" fill="#fff" />
+              </g>
+              <path data-hf-id="hf-plbn" d="M220 258 C226 250 252 250 258 258 C262 266 246 282 239 282 C232 282 216 266 220 258 Z" fill="#cdcafd" />
+              <g data-hf-id="hf-q43y" transform="translate(0 22) rotate(-14 312 368) scale(1.04) translate(-12 -15)">
+                <path data-hf-id="hf-3kav" d="M312 262 C262 262 228 298 228 344 C228 398 296 450 312 466 C328 450 396 398 396 344 C396 298 362 262 312 262 Z" fill="url(#m-pin)" stroke="#1a1720" stroke-width="7" />
+                <rect data-hf-id="hf-7iwn" x="276" y="318" width="72" height="52" rx="12" fill="#49379e" />
+                <path data-hf-id="hf-zvbv" d="M298 318 v-9 a8 8 0 0 1 8 -8 h12 a8 8 0 0 1 8 8 v9" fill="none" stroke="#49379e" stroke-width="9" />
+              </g>
+              <ellipse data-hf-id="hf-qbse" cx="214" cy="430" rx="50" ry="42" transform="rotate(-20 214 430)" fill="#1a1720" />
+              <ellipse data-hf-id="hf-bs17" cx="398" cy="336" rx="44" ry="52" transform="rotate(15 398 336)" fill="#1a1720" />
+            </svg>
+          </div>
+        </div>
+        </div>
+      </div>
+      <script>
+      const brands = {
+        notion: { bg: "#ffffff", ink: "#111111", ring: true },
+        linear: { bg: "#5e6ad2", ink: "#ffffff" },
+        figma: { bg: "#1e1e1e", ink: "#ffffff" },
+        monzo: { bg: "#14233c", ink: "#ff6b5b" },
+        stripe: { bg: "#635bff", ink: "#ffffff" },
+        deliveroo: { bg: "#00ccbc", ink: "#ffffff" },
+        datadog: { bg: "#632ca6", ink: "#ffffff" },
+        spotify: { bg: "#1db954", ink: "#0b1a10" },
+        anthropic: { bg: "#d97757", ink: "#191919" },
+        google: { bg: "#ffffff", ink: "#4285f4", ring: true },
+      };
+      const MARKS = {"monzo": {"vb": "0 0 24 24", "inner": "<path d=\"M4.244 1.174a.443.443 0 00-.271.13l-3.97 3.97-.001.001c3.884 3.882 8.093 8.092 11.748 11.748v-8.57L4.602 1.305a.443.443 0 00-.358-.131zm15.483 0a.443.443 0 00-.329.13L12.25 8.456v8.568L24 5.275c-1.316-1.322-2.647-2.648-3.97-3.97a.443.443 0 00-.301-.131zM0 5.979l.002 10.955c0 .294.118.577.326.785l4.973 4.976c.28.282.76.083.758-.314V12.037zm23.998.003l-6.06 6.061v10.338c-.004.399.48.6.76.314l4.974-4.976c.208-.208.326-.49.326-.785z\"/>"}, "notion": {"vb": "0 0 24 24", "inner": "<path d=\"M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z\"/>"}, "linear": {"vb": "0 0 24 24", "inner": "<path d=\"M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z\"/>"}, "figma": {"vb": "0 0 24 24", "inner": "<path d=\"M15.852 8.981h-4.588V0h4.588c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.491-4.49 4.491zM12.735 7.51h3.117c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-3.117V7.51zm0 1.471H8.148c-2.476 0-4.49-2.014-4.49-4.49S5.672 0 8.148 0h4.588v8.981zm-4.587-7.51c-1.665 0-3.019 1.355-3.019 3.019s1.354 3.02 3.019 3.02h3.117V1.471H8.148zm4.587 15.019H8.148c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h4.588v8.98zM8.148 8.981c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h3.117V8.981H8.148zM8.172 24c-2.489 0-4.515-2.014-4.515-4.49s2.014-4.49 4.49-4.49h4.588v4.441c0 2.503-2.047 4.539-4.563 4.539zm-.024-7.51a3.023 3.023 0 0 0-3.019 3.019c0 1.665 1.365 3.019 3.044 3.019 1.705 0 3.093-1.376 3.093-3.068v-2.97H8.148zm7.704 0h-.098c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h.098c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.49-4.49 4.49zm-.097-7.509c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h.098c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-.098z\"/>"}, "stripe": {"vb": "0 0 24 24", "inner": "<path d=\"M13.976 9.15c-2.172-.806-3.356-1.426-3.356-2.409 0-.831.683-1.305 1.901-1.305 2.227 0 4.515.858 6.09 1.631l.89-5.494C18.252.975 15.697 0 12.165 0 9.667 0 7.589.654 6.104 1.872 4.56 3.147 3.757 4.992 3.757 7.218c0 4.039 2.467 5.76 6.476 7.219 2.585.92 3.445 1.574 3.445 2.583 0 .98-.84 1.545-2.354 1.545-1.875 0-4.965-.921-6.99-2.109l-.9 5.555C5.175 22.99 8.385 24 11.714 24c2.641 0 4.843-.624 6.328-1.813 1.664-1.305 2.525-3.236 2.525-5.732 0-4.128-2.524-5.851-6.594-7.305h.003z\"/>"}, "deliveroo": {"vb": "0 0 24 24", "inner": "<path d=\"M16.861 0l-1.127 10.584L13.81 1.66 7.777 2.926l1.924 8.922-8.695 1.822 1.535 7.127L17.832 24l3.498-7.744L22.994.636 16.861 0zM11.39 13.61a.755.755 0 01.322.066c.208.093.56.29.63.592.103.434.004.799-.312 1.084v.002c-.315.284-.732.258-1.174.113-.441-.145-.637-.672-.47-1.309.124-.473.71-.544 1.004-.549zm4.142.548c.447-.012.832.186 1.05.543.217.357.107.75-.122 1.143h-.002c-.229.392-.83.445-1.422.16-.399-.193-.397-.684-.353-.983a.922.922 0 01.193-.447c.142-.177.381-.408.656-.416Z\"/>"}, "datadog": {"vb": "0 0 24 24", "inner": "<path d=\"M19.57 17.04l-1.997-1.316-1.665 2.782-1.937-.567-1.706 2.604.087.82 9.274-1.71-.538-5.794zm-8.649-2.498l1.488-.204c.241.108.409.15.697.223.45.117.97.23 1.741-.16.18-.088.553-.43.704-.625l6.096-1.106.622 7.527-10.444 1.882zm11.325-2.712l-.602.115L20.488 0 .789 2.285l2.427 19.693 2.306-.334c-.184-.263-.471-.581-.96-.989-.68-.564-.44-1.522-.039-2.127.53-1.022 3.26-2.322 3.106-3.956-.056-.594-.15-1.368-.702-1.898-.02.22.017.432.017.432s-.227-.289-.34-.683c-.112-.15-.2-.199-.319-.4-.085.233-.073.503-.073.503s-.186-.437-.216-.807c-.11.166-.137.48-.137.48s-.241-.69-.186-1.062c-.11-.323-.436-.965-.343-2.424.6.421 1.924.321 2.44-.439.171-.251.288-.939-.086-2.293-.24-.868-.835-2.16-1.066-2.651l-.028.02c.122.395.374 1.223.47 1.625.293 1.218.372 1.642.234 2.204-.116.488-.397.808-1.107 1.165-.71.358-1.653-.514-1.713-.562-.69-.55-1.224-1.447-1.284-1.883-.062-.477.275-.763.445-1.153-.243.07-.514.192-.514.192s.323-.334.722-.624c.165-.109.262-.178.436-.323a9.762 9.762 0 0 0-.456.003s.42-.227.855-.392c-.318-.014-.623-.003-.623-.003s.937-.419 1.678-.727c.509-.208 1.006-.147 1.286.257.367.53.752.817 1.569.996.501-.223.653-.337 1.284-.509.554-.61.99-.688.99-.688s-.216.198-.274.51c.314-.249.66-.455.66-.455s-.134.164-.259.426l.03.043c.366-.22.797-.394.797-.394s-.123.156-.268.358c.277-.002.838.012 1.056.037 1.285.028 1.552-1.374 2.045-1.55.618-.22.894-.353 1.947.68.903.888 1.609 2.477 1.259 2.833-.294.295-.874-.115-1.516-.916a3.466 3.466 0 0 1-.716-1.562 1.533 1.533 0 0 0-.497-.85s.23.51.23.96c0 .246.03 1.165.424 1.68-.039.076-.057.374-.1.43-.458-.554-1.443-.95-1.604-1.067.544.445 1.793 1.468 2.273 2.449.453.927.186 1.777.416 1.997.065.063.976 1.197 1.15 1.767.306.994.019 2.038-.381 2.685l-1.117.174c-.163-.045-.273-.068-.42-.153.08-.143.241-.5.243-.572l-.063-.111c-.348.492-.93.97-1.414 1.245-.633.359-1.363.304-1.838.156-1.348-.415-2.623-1.327-2.93-1.566 0 0-.01.191.048.234.34.383 1.119 1.077 1.872 1.56l-1.605.177.759 5.908c-.337.048-.39.071-.757.124-.325-1.147-.946-1.895-1.624-2.332-.599-.384-1.424-.47-2.214-.314l-.05.059a2.851 2.851 0 0 1 1.863.444c.654.413 1.181 1.481 1.375 2.124.248.822.42 1.7-.248 2.632-.476.662-1.864 1.028-2.986.237.3.481.705.876 1.25.95.809.11 1.577-.03 2.106-.574.452-.464.69-1.434.628-2.456l.714-.104.258 1.834 11.827-1.424zM15.05 6.848c-.034.075-.085.125-.007.37l.004.014.013.032.032.073c.14.287.295.558.552.696.067-.011.136-.019.207-.023.242-.01.395.028.492.08.009-.048.01-.119.005-.222-.018-.364.072-.982-.626-1.308-.264-.122-.634-.084-.757.068a.302.302 0 0 1 .058.013c.186.066.06.13.027.207m1.958 3.392c-.092-.05-.52-.03-.821.005-.574.068-1.193.267-1.328.372-.247.191-.135.523.047.66.511.382.96.638 1.432.575.29-.038.546-.497.728-.914.124-.288.124-.598-.058-.698m-5.077-2.942c.162-.154-.805-.355-1.556.156-.554.378-.571 1.187-.041 1.646.053.046.096.078.137.104a4.77 4.77 0 0 1 1.396-.412c.113-.125.243-.345.21-.745-.044-.542-.455-.456-.146-.749\"/>"}, "spotify": {"vb": "0 0 24 24", "inner": "<path d=\"M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z\"/>"}, "anthropic": {"vb": "0 0 24 24", "inner": "<path d=\"M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.5409Zm-.3712 10.2232 2.2914-5.9456 2.2914 5.9456Z\"/>"}, "google": {"vb": "0 0 24 24", "inner": "<path d=\"M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z\"/>"}};
+      const markEl = (id, size) => {
+        const b = brands[id];
+        const wrap = document.createElement("div");
+        wrap.className = "mark";
+        wrap.style.background = b.bg;
+        if (b.ring) wrap.style.boxShadow = "inset 0 0 0 2px #1f1d1b1a";
+        wrap.innerHTML = `<svg viewBox="${MARKS[id].vb}" width="${size}" height="${size}" fill="${b.ink}" aria-hidden="true">${MARKS[id].inner}</svg>`;
+        return wrap;
+      };
+      const pinsEl = document.getElementById("pins");
+      const place = (el, x, y) => {
+        // Map markers are backdrop: they may slide under the product panels as the camera moves.
+        el.setAttribute("data-layout-allow-occlusion", "");
+        el.setAttribute("data-layout-allow-overlap", "");
+        el.setAttribute("data-layout-allow-overflow", "");
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        pinsEl.appendChild(el);
+        return el;
+      };
+      const counts = [
+        { id: "c-ken", x: 760, y: 940, n: 9 },
+        { id: "c-kx", x: 1330, y: 290, n: 14 },
+        { id: "c-soho", x: 1250, y: 820, n: 8 },
+        { id: "c-sho", x: 1880, y: 640, n: 12 },
+        { id: "c-cw", x: 2620, y: 1080, n: 11 },
+        { id: "c-sw", x: 1600, y: 1150, n: 6 },
+      ];
+      const names = { "c-ken": "Kensington", "c-kx": "King's Cross", "c-soho": "Soho", "c-sho": "Shoreditch", "c-cw": "Canary Wharf", "c-sw": "Southwark" };
+      for (const c of counts) {
+        const label = Object.assign(document.createElement("div"), { className: "area", textContent: names[c.id] });
+        label.setAttribute("data-layout-allow-occlusion", "");
+        label.setAttribute("data-layout-allow-overflow", "");
+        label.style.left = c.x + "px";
+        label.style.top = c.y + 74 + "px";
+        document.getElementById("world").insertBefore(label, document.getElementById("pins"));
+        const ring1 = place(Object.assign(document.createElement("div"), { className: "ring", id: c.id + "-r1" }), c.x, c.y);
+        const ring2 = place(Object.assign(document.createElement("div"), { className: "ring", id: c.id + "-r2" }), c.x, c.y);
+        const el = place(Object.assign(document.createElement("div"), { className: "count", id: c.id }), c.x, c.y);
+        el.innerHTML = `<span class="mono" data-layout-allow-occlusion data-layout-allow-overlap>${c.n}</span>`;
+      }
+      // Soho: three company pins with role cards.
+      const soho = [
+        { id: "notion", x: 1090, y: 700, role: "Product Designer", sub: "Notion · Hybrid", pay: "£80k–95k", cx: 680, cy: 520 },
+        { id: "linear", x: 1250, y: 650, role: "Frontend Engineer", sub: "Linear · Remote", pay: "£90k–110k", cx: 1060, cy: 390 },
+        { id: "figma", x: 1410, y: 700, role: "Design Engineer", sub: "Figma · Hybrid", pay: "£85k–100k", cx: 1450, cy: 520 },
+      ];
+      soho.forEach((s, i) => {
+        const pin = place(Object.assign(document.createElement("div"), { className: "pin", id: "sp-" + i }), s.x, s.y);
+        pin.appendChild(markEl(s.id, 40));
+        const card = place(Object.assign(document.createElement("div"), { className: "rolecard", id: "sc-" + i }), s.cx, s.cy);
+        card.innerHTML = `<b>${s.role}</b><span>${s.sub}</span><span class="pay mono">${s.pay}</span>`;
+      });
+      // Shoreditch bloom: a ring of logos around the cluster.
+      const ring = ["monzo", "stripe", "deliveroo", "datadog", "spotify", "anthropic"];
+      const bloomR = 190;
+      ring.forEach((id, i) => {
+        const a = -Math.PI / 2 + (i / ring.length) * Math.PI * 2;
+        const pin = place(Object.assign(document.createElement("div"), { className: "pin", id: "bp-" + i }), 1880 + Math.cos(a) * bloomR, 640 + Math.sin(a) * bloomR);
+        pin.appendChild(markEl(id, 40));
+      });
+      // Role flashes: three waves of roles popping across the city (illustrative UI).
+      const FLASH = [
+        ["google", "ML Engineer", "£95k–130k", 1330, 290, 0.5, 1.45],
+        ["anthropic", "Research Engineer", "£150k+", 2620, 1080, 0.8, 1.45],
+        ["deliveroo", "Product Designer", "£70k–85k", 760, 940, 1.1, 1.45],
+        ["stripe", "Solutions Architect", "£100k–130k", 1880, 640, 1.4, 1.45],
+        ["datadog", "Account Executive", "£70k–90k", 1600, 1150, 1.7, 1.45],
+        ["spotify", "Data Engineer", "£80k–100k", 1250, 820, 2.0, 1.45],
+        ["monzo", "iOS Engineer", "£85k–110k", 640, 980, 2.7, 1.1],
+        ["notion", "Customer Success", "£55k–70k", 1330, 300, 3.1, 1.1],
+        ["linear", "Product Engineer", "£100k–120k", 520, 760, 3.5, 1.1],
+        ["google", "UX Researcher", "£75k–95k", 1560, 1000, 3.9, 1.1],
+        ["figma", "Brand Designer", "£70k–85k", 900, 1050, 4.3, 1.1],
+        ["spotify", "Engineering Manager", "£110k–140k", 2100, 420, 6.6, 1.1],
+        ["stripe", "Backend Engineer", "£95k–125k", 2250, 860, 7.0, 1.1],
+        ["monzo", "Data Scientist", "£75k–95k", 1560, 420, 7.4, 1.1],
+        ["anthropic", "Policy Analyst", "£80k–100k", 2350, 600, 7.8, 1.1],
+        ["datadog", "Site Reliability", "£85k–110k", 1500, 980, 8.2, 1.1],
+      ];
+      FLASH.forEach(([id, role, pay, x, y], i) => {
+        // Anchors sit just beside their area's circle so the count stays readable.
+        const el = place(Object.assign(document.createElement("div"), { className: "flash", id: "fl-" + i }), x + 40, y - 170);
+        el.appendChild(markEl(id, 34));
+        const t = document.createElement("div");
+        t.innerHTML = `<b>${role}</b><em class="mono">${pay}</em>`;
+        el.appendChild(t);
+        el.appendChild(document.createElement("i"));
+      });
+      // Every logo in the Shoreditch bloom names one of its roles.
+      const BLOOM_ROLES = ["Backend Engineer", "Product Manager", "Data Scientist", "SRE", "Eng Manager", "Research Engineer"];
+      ring.forEach((id, i) => {
+        const a = -Math.PI / 2 + (i / ring.length) * Math.PI * 2;
+        const tag = place(Object.assign(document.createElement("div"), { className: "flash", id: "bt-" + i }), 1880 + Math.cos(a) * (bloomR + 170) - 120, 640 + Math.sin(a) * (bloomR + 120) - 34);
+        tag.style.padding = "12px 22px";
+        tag.innerHTML = `<b style="font-size:24px">${BLOOM_ROLES[i]}</b>`;
+      });
+      const more = place(Object.assign(document.createElement("div"), { className: "count", id: "bp-more" }), 1880, 640);
+      more.innerHTML = '<span class="mono" style="font-size:30px" data-layout-allow-occlusion data-layout-allow-overlap>+6</span>';
+
+      // ---------- Camera ----------
+      const world = document.getElementById("world");
+      const cam = { s: 0.64, px: 1500, py: 850 };
+      const applyCamera = () => {
+        world.style.transform = `translate(${960 - cam.s * cam.px}px, ${540 - cam.s * cam.py}px) scale(${cam.s})`;
+      };
+      applyCamera();
+
+
+      // One paused timeline for the map layer: breathing circles, the mascot's route, the
+      // Soho and Shoreditch reveals, the camera push and the loop reset. Timings match ui-flow.
+      const tl = gsap.timeline({ paused: true, onUpdate: applyCamera });
+      const all = (sel) => gsap.utils.toArray(sel);
+      gsap.set(all("[id^=sp-],[id^=bp-]"), { scale: 0, opacity: 0 });
+      gsap.set(all("[id^=sc-]"), { scale: 0.6, opacity: 0, y: 20 });
+      gsap.set("#route", { strokeDasharray: 2600, strokeDashoffset: 2600, opacity: 0.75 });
+      gsap.set(["#mascot", "#mascot-shadow"], { x: -220, y: 900, opacity: 1 });
+      gsap.set(all(".flash"), { opacity: 0, scale: 0.4, y: 24 });
+      // The illustrated city lands from the globe dive: a soft push and focus pull.
+      tl.fromTo("#map-stage", { opacity: 0, scale: 1.18, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.9, ease: "power3.out" }, 0);
+      FLASH.forEach(([, , , , , at, size], i) => {
+        tl.to("#fl-" + i, { opacity: 1, scale: size, y: 0, duration: 0.5, ease: "back.out(2.2)" }, at);
+        tl.to("#fl-" + i, { y: -18, duration: 1.3, ease: "sine.inOut" }, at + 0.5);
+        tl.to("#fl-" + i, { opacity: 0, scale: size * 0.85, y: -34, duration: 0.35, ease: "power2.in" }, at + 1.8);
+      });
+      counts.forEach((c, i) => {
+        tl.fromTo("#" + c.id, { scale: 1 }, { scale: 1.06, duration: 0.9, yoyo: true, repeat: 1, ease: "sine.inOut" }, 0.1 * i);
+      });
+      const hop = (points, start) => {
+        points.forEach(([x, y], i) => {
+          const at = start + i * 0.42;
+          tl.to("#mascot", { x, duration: 0.42, ease: "none" }, at);
+          tl.to("#mascot", { keyframes: [{ y: y - 70, duration: 0.21, ease: "power2.out" }, { y, duration: 0.21, ease: "power2.in" }] }, at);
+          tl.to("#mascot-shadow", { x, y, duration: 0.42, ease: "none" }, at);
+          tl.fromTo("#mascot", { scaleY: 1, scaleX: 1 }, { scaleY: 0.9, scaleX: 1.08, duration: 0.07, yoyo: true, repeat: 1, ease: "sine.out", immediateRender: false }, at + 0.35);
+        });
+        return start + points.length * 0.42;
+      };
+      const atSoho = hop([[60, 900], [300, 900], [560, 896], [820, 892], [1060, 900], [1250, 905]], 1.7);
+      tl.to("#route", { strokeDashoffset: 1520, duration: atSoho - 1.7, ease: "none" }, 1.7);
+      tl.fromTo("#mascot", { rotation: 0 }, { rotation: -8, duration: 0.15, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, atSoho);
+      tl.fromTo("#m-eyes", { scaleY: 1, transformOrigin: "50% 50%" }, { scaleY: 0.1, duration: 0.08, yoyo: true, repeat: 1 }, atSoho + 0.1);
+      tl.to("#c-soho", { scale: 0, opacity: 0, duration: 0.3, ease: "back.in(2)" }, atSoho + 0.15);
+      tl.fromTo(all("[id^=sp-]"), { scale: 0, opacity: 0, x: (i) => [160, 0, -160][i], y: 120 }, { scale: 1, opacity: 1, x: 0, y: 0, duration: 0.6, ease: "back.out(2.2)", stagger: 0.08, immediateRender: false }, atSoho + 0.3);
+      tl.to(all("[id^=sc-]"), { scale: 1, opacity: 1, y: 0, duration: 0.55, ease: "back.out(1.8)", stagger: 0.12 }, atSoho + 0.75);
+      tl.to(all("[id^=sc-]"), { opacity: 0, scale: 0.85, duration: 0.35, ease: "power2.in", stagger: 0.05 }, 6.4);
+      const atSho = hop([[1440, 860], [1640, 800], [1780, 790]], 6.4);
+      // The camera follows the journey close enough for role cards to read at page size.
+      tl.to(cam, { s: 0.9, px: 1060, py: 760, duration: 1.6, ease: "power2.inOut" }, 1.4);
+      tl.to(cam, { px: 1200, py: 610, duration: 1.4, ease: "power2.inOut" }, 3.0);
+      tl.to(cam, { px: 1810, py: 610, duration: 1.8, ease: "power3.inOut" }, 6.3);
+      tl.to("#route", { strokeDashoffset: 0, duration: atSho - 6.4, ease: "none" }, 6.4);
+      ["#c-sho-r1", "#c-sho-r2"].forEach((r, i) => {
+        tl.fromTo(r, { scale: 0.9, opacity: 0.9 }, { scale: 1.9, opacity: 0, duration: 1.1, ease: "power2.out", repeat: 1, immediateRender: false }, atSho - 0.4 + i * 0.55);
+      });
+      tl.to(["#mascot", "#mascot-shadow"], { x: 1660, y: 900, duration: 0.4, ease: "power2.out" }, atSho);
+      tl.to("#c-sho", { scale: 0, opacity: 0, duration: 0.3, ease: "back.in(2)" }, atSho + 0.9);
+      tl.fromTo(
+        all("[id^=bp-]").filter((e) => e.id !== "bp-more"),
+        { scale: 0, opacity: 0, x: (i) => -Math.cos(-Math.PI / 2 + (i / 6) * Math.PI * 2) * bloomR, y: (i) => -Math.sin(-Math.PI / 2 + (i / 6) * Math.PI * 2) * bloomR },
+        { scale: 1, opacity: 1, x: 0, y: 0, duration: 0.7, ease: "back.out(1.9)", stagger: 0.06, immediateRender: false },
+        atSho + 1.05,
+      );
+      tl.to("#bp-more", { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2.4)" }, atSho + 1.3);
+      tl.to(all("[id^=bt-]"), { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(2)", stagger: 0.07 }, atSho + 1.5);
+      tl.to(all("[id^=bt-]"), { opacity: 0, scale: 0.8, duration: 0.3, ease: "power2.in", stagger: 0.03 }, 10.3);
+      tl.to(cam, { s: 1.05, px: 1700, py: 700, duration: 1.4, ease: "power3.inOut" }, 10.2);
+      tl.to(["#mascot", "#mascot-shadow"], { opacity: 0, duration: 0.4 }, 10.6);
+      tl.to(cam, { s: 0.64, px: 1500, py: 850, duration: 1.6, ease: "power3.inOut" }, 21.0);
+      tl.to(all("[id^=bp-]"), { scale: 0, opacity: 0, duration: 0.35, ease: "back.in(2)", stagger: 0.03 }, 21.6);
+      tl.to(all("[id^=sp-]"), { scale: 0, opacity: 0, duration: 0.35, ease: "back.in(2)", stagger: 0.03 }, 21.7);
+      tl.to(["#c-sho", "#c-soho"], { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2)" }, 22.1);
+      tl.to("#route", { opacity: 0, duration: 0.5 }, 22.3);
+      tl.set("#route", { strokeDashoffset: 2600, opacity: 0.75 }, 23.9);
+      tl.set(["#mascot", "#mascot-shadow"], { x: -220, y: 900, opacity: 1 }, 23.9);
+      window.__timelines["map-world"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

@@ -40,7 +40,8 @@ const BOARDS: [BoardKind, RegExp][] = [
   ["lever", /^jobs\.(?:eu\.)?lever\.co$/],
   ["greenhouse", /^(?:job-boards|boards)(?:\.eu)?\.greenhouse\.io$/],
 ];
-const IMAGE_HOSTS = [/^app\.ashbyhq\.com$/, /^lever-client-logos\.s3\.amazonaws\.com$/, /^[a-z0-9-]+\.cdn\.greenhouse\.io$/];
+// Lever now serves logos from regional buckets (lever-client-logos.s3.us-west-2.amazonaws.com).
+const IMAGE_HOSTS = [/^app\.ashbyhq\.com$/, /^lever-client-logos\.s3(?:\.[a-z0-9-]+)?\.amazonaws\.com$/, /^[a-z0-9-]+\.cdn\.greenhouse\.io$/];
 const NOT_A_COMPANY_SITE = /(^|\.)(greenhouse\.io|linkedin\.com|twitter\.com|x\.com|facebook\.com|instagram\.com|glassdoor\.[a-z.]+|youtube\.com|google\.com|bit\.ly)$/;
 
 export interface Board {
@@ -80,7 +81,11 @@ export async function resolveBoard(board: Board): Promise<{ image?: string; doma
     if (board.kind === "ashby") {
       const html = await textOf(`https://jobs.ashbyhq.com/${token}`);
       const image = /"logoSquareImageUrl":"(https:[^"]+)"/.exec(html)?.[1]?.replace(/\\u002F/g, "/");
-      return image && imageAllowed(image) ? { image } : {};
+      if (image && imageAllowed(image)) return { image };
+      // Boards without a square logo still name the company's own site, whose icon is square.
+      const site = /"publicWebsite":"(https?:[^"]+)"/.exec(html)?.[1]?.replace(/\\u002F/g, "/");
+      const domain = site ? logoDomain(site) : null;
+      return domain && !NOT_A_COMPANY_SITE.test(domain) ? { domain } : {};
     }
     if (board.kind === "lever") {
       const html = await textOf(`https://jobs.lever.co/${token}`);

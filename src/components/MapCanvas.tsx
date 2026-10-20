@@ -35,7 +35,7 @@ import {
   type Viewport,
   type Bounds,
 } from "../lib/geo/mercator";
-import { clusterByPixel } from "../lib/geo/cluster";
+import { clusterByPixel, spreadSmallClusters } from "../lib/geo/cluster";
 import {
   GLOBE_ZOOM,
   MAX_ZOOM,
@@ -457,12 +457,15 @@ export default function MapCanvas({
   const ordered = [...companies].sort(
     (a, b) => Number(b.id === selected) - Number(a.id === selected),
   );
-  const clusters = clusterByPixel(
-    ordered
-      .filter((item) => facesViewer(item, cam.center, cam.zoom))
-      .map((item) => ({ item, ...point(item) })),
-    // Close to a pin's width (55px): crowded places become one circle while the city stays visibly populated.
-    cam.zoom >= 17.5 ? 0 : cam.zoom >= 13 ? 40 : 54,
+  const clusters = spreadSmallClusters(
+    clusterByPixel(
+      ordered
+        .filter((item) => facesViewer(item, cam.center, cam.zoom))
+        .map((item) => ({ item, ...point(item) })),
+      // Close to a pin's width (55px): crowded places become one circle while the city stays visibly populated.
+      cam.zoom >= 17.5 ? 0 : cam.zoom >= 13 ? 40 : 54,
+    ),
+    point,
   );
   return (
     <div

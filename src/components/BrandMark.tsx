@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Company } from "../data/companies";
+import { logoDomains } from "../data/logoDomains";
 const available = new Set([
   "monzo",
   "notion",
@@ -35,7 +36,9 @@ export function logoHost(website: string): string | null {
 }
 const BOARD = /^https:\/\/(jobs\.ashbyhq\.com|jobs\.(eu\.)?lever\.co|(job-)?boards(\.eu)?\.greenhouse\.io)\/[A-Za-z0-9._-]+/;
 /** Where a company's logo comes from: its job board when its website is one, else its own domain. */
-export function logoSource(website: string): string | null {
+export function logoSource(website: string, name = ""): string | null {
+  const reviewed = logoDomains[name];
+  if (reviewed) return `/api/logo?domain=${encodeURIComponent(reviewed)}`;
   if (BOARD.test(website)) return `/api/logo?board=${encodeURIComponent(website)}`;
   if (/(greenhouse\.io|ashbyhq\.com|lever\.co|smartrecruiters\.com|workable\.com|recruitee\.com|teamtailor\.com|personio\.[a-z]+|bamboohr\.com|myworkdayjobs\.com)/i.test(website)) return null;
   const host = logoHost(website);
@@ -77,7 +80,7 @@ export default function BrandMark({
   small?: boolean;
 }) {
   const name = company.name.toLowerCase();
-  const host = available.has(name) ? null : logoSource(company.website ?? "");
+  const host = available.has(name) ? null : logoSource(company.website ?? "", company.name);
   const [state, setState] = useState<"loading" | "ready" | "failed">(
     host && failedLogos.has(host) ? "failed" : "loading",
   );

@@ -6,3 +6,9 @@ dist/
 test-results/
 .DS_Store
 .vercel
+
+# HyperFrames film: renders, Studio state and the regenerable globe capture stay local.
+videos/*/renders/
+videos/*/.hyperframes/
+videos/landing-flow/assets/globe-dive.mp4
+videos/*/.thumbnails/

@@ -1,0 +1,23 @@
+<!doctype html><html><head><link rel="stylesheet" href="../../../node_modules/maplibre-gl/dist/maplibre-gl.css"><style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden}
+#space{position:absolute;inset:0;background:
+radial-gradient(1.4px 1.4px at 12% 18%,#ffffffd9,transparent 60%),radial-gradient(1.2px 1.2px at 72% 12%,#ffffffb3,transparent 60%),
+radial-gradient(1.8px 1.8px at 38% 72%,#ffffffcc,transparent 60%),radial-gradient(1.2px 1.2px at 86% 64%,#ffffff99,transparent 60%),
+radial-gradient(1.5px 1.5px at 58% 38%,#ffffffa6,transparent 60%),radial-gradient(ellipse at 50% 55%,#10203b 0%,#070d1a 55%,#03060d 100%);
+background-size:420px 300px,380px 340px,520px 360px,300px 260px,460px 420px,100% 100%}
+#map{position:absolute;inset:0}
+</style></head><body><div id="space"></div><div id="map"></div>
+<script src="../../../node_modules/maplibre-gl/dist/maplibre-gl.js"></script><script>
+const P={land:"#f5f4f0",park:"#dcebd4",wood:"#d3e6ca",water:"#b4dcf2",waterway:"#a6d3ec",building:"#e8e6e0",road:"#ffffff",roadMajor:"#fbfaf7",casing:"#e3e1da",rail:"#d6d4ce",boundary:"#c9c6bf",label:"#55534f",labelMinor:"#7a7873",halo:"#ffffff"};
+function paint(l){const id=l.id,src=l["source-layer"]||"";
+ if(l.type==="background")return{p:{"background-color":P.land}};
+ if(l.type==="symbol"){if(/shield|transit|poi|aeroway|airport|ferry|arrow|highway-name|road/.test(id))return{p:{},h:1};return{p:{"text-color":/water|ocean|sea/.test(id)?"#5f8fa8":P.label,"text-halo-color":P.halo,"text-halo-width":1.4}}}
+ if(l.type==="fill"){if(src==="water"||/water/.test(id))return{p:{"fill-color":P.water}};if(/wood|forest/.test(id))return{p:{"fill-color":P.wood}};if(/park|grass|cemetery|pitch|golf|landcover|national/.test(id))return{p:{"fill-color":P.park}};if(/building/.test(id))return{p:{"fill-color":P.building}};if(/landuse|residential/.test(id))return{p:{"fill-color":P.land}};return{p:{}}}
+ if(l.type==="fill-extrusion")return{p:{},h:1};
+ if(l.type==="line"){if(src==="waterway")return{p:{"line-color":P.waterway}};if(/boundary|admin/.test(id))return{p:{"line-color":P.boundary}};if(/rail|transit/.test(id))return{p:{"line-color":P.rail}};if(/casing/.test(id))return{p:{"line-color":P.casing}};if(/motorway|trunk|primary/.test(id))return{p:{"line-color":P.roadMajor}};return{p:{"line-color":P.road}}}
+ return{p:{}}}
+window.map=new maplibregl.Map({container:"map",style:"https://tiles.openfreemap.org/styles/liberty",center:[-35,25],zoom:0.55,attributionControl:false,fadeDuration:0,interactive:false});
+map.on("style.load",()=>{map.setProjection({type:"globe"});map.setSky({"sky-color":"#cfe8fb","horizon-color":"#ffffff","fog-color":"#eef6fc","sky-horizon-blend":0.55,"horizon-fog-blend":0.7,"fog-ground-blend":0.85,"atmosphere-blend":["interpolate",["linear"],["zoom"],0,1,4,0.9,6,0]});
+ for(const l of map.getStyle().layers){const r=paint(l);try{if(r.h)map.setLayoutProperty(l.id,"visibility","none");for(const[k,v]of Object.entries(r.p))map.setPaintProperty(l.id,k,v)}catch(e){}}
+ map.once("idle",()=>window.ready=true)});
+</script></body></html>

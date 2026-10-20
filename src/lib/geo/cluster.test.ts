@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clusterByPixel, orderForClustering, type Placed } from "./cluster";
+import { clusterByPixel, orderForClustering, spreadSmallClusters, type Placed } from "./cluster";
 
 const at = (name: string, x: number, y: number): Placed<string> => ({
   item: name,
@@ -185,5 +185,24 @@ describe("indexed cluster compatibility", () => {
         );
       }
     }
+  });
+});
+
+describe("small groups stay as individual pins", () => {
+  const at = (x: number, y: number) => ({ x, y });
+  it("keeps a group of more than three as one cluster", () => {
+    const group = { x: 0, y: 0, members: ["a", "b", "c", "d"], lead: "a" };
+    expect(spreadSmallClusters([group], () => at(0, 0))).toEqual([group]);
+  });
+  it("shows two or three companies as pins, fanned out only when they would overlap", () => {
+    const pos: Record<string, { x: number; y: number }> = { a: at(100, 100), b: at(200, 100), c: at(102, 101), d: at(98, 99), e: at(100, 102) };
+    const apart = spreadSmallClusters([{ x: 150, y: 100, members: ["a", "b"], lead: "a" }], (i) => pos[i]);
+    expect(apart.map((c) => [c.lead, c.x, c.y])).toEqual([["a", 100, 100], ["b", 200, 100]]);
+    const tight = spreadSmallClusters([{ x: 100, y: 100, members: ["c", "d", "e"], lead: "c" }], (i) => pos[i]);
+    expect(tight.map((c) => c.members.length)).toEqual([1, 1, 1]);
+    const xs = tight.map((c) => [c.x, c.y]);
+    for (let i = 0; i < xs.length; i++)
+      for (let j = i + 1; j < xs.length; j++)
+        expect(Math.hypot(xs[i][0] - xs[j][0], xs[i][1] - xs[j][1])).toBeGreaterThanOrEqual(50);
   });
 });

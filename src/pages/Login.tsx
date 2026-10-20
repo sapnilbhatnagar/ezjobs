@@ -1,15 +1,41 @@
 import { useState } from "react";
 import { downloadAccountData, deleteOwnAccount } from "../lib/accountData";
-import { Button } from "@mui/material";
+import { Button, ThemeProvider, useTheme } from "@mui/material";
 import { LockKeyhole, Mail } from "lucide-react";
 import { useAuth } from "../lib/Auth";
 import { useWorkspace } from "../lib/Workspace";
 import { getBackend } from "../lib/backend";
 import SoundToggle from "../components/SoundToggle";
 import Brand from "../components/Brand";
-import OpportunityScene from "../components/OpportunityScene";
+import FilmPlayer from "../components/FilmPlayer";
+import BrandMark from "../components/BrandMark";
+import { landingFriends } from "../data/landingFriends";
+import type { Company } from "../data/companies";
+import { tealTheme, tealVars } from "../lib/marketingTheme";
+import "../login-v2.css";
 import { AppLink, navigate } from "../lib/navigation";
+const friendMarks = landingFriends.slice(0, 7).map(
+  ([name, domain]): Company => ({
+    id: `friend-${domain}`,
+    name,
+    mark: name[0],
+    color: "#ffffff",
+    ink: "#1d1d1f",
+    city: "london",
+    lat: 0,
+    lng: 0,
+    area: "",
+    industry: "",
+    stage: "",
+    size: "",
+    description: "",
+    website: `https://${domain}`,
+    jobs: [],
+  }),
+);
 export default function Login() {
+  const parentTheme = useTheme();
+  const [theme] = useState(() => tealTheme(parentTheme));
   const auth = useAuth(),
     workspace = useWorkspace();
   const deleted =
@@ -74,7 +100,8 @@ export default function Login() {
     }
   }
   return (
-    <div className="login-page">
+    <ThemeProvider theme={theme}>
+    <div className="login-page login-v2" style={tealVars}>
       <header>
         <Brand />
         <div className="login-header-actions">
@@ -407,32 +434,24 @@ export default function Login() {
             them.
           </small>
         </section>
-        <section
-          className="login-visual-side"
-          aria-label="EzJobs discovery preview"
-        >
-          <div>
-            <span className="section-kicker">
-              SOMETHING GOOD COULD BE CLOSE BY
-            </span>
-            <h2>
-              A place for
-              <br />
-              your next move.
-            </h2>
-            <p>
-              Discover on the map. Prioritise with intention.
-              <br />
-              Keep every next step in view.
-            </p>
+        <section className="login-visual-side" aria-label="EzJobs in motion">
+          <div className="login-visual-copy">
+            <span className="section-kicker">Something good could be close by</span>
+            <h2>A place for your next move.</h2>
+            <p>Dive in from the globe, see who is hiring around you and keep every next step in view.</p>
           </div>
-          <OpportunityScene account />
-          <div className="login-visual-footer">
-            <span>London, UK</span>
-            <span>Discover · Prioritise · Apply · Follow up</span>
+          <FilmPlayer className="login-film" />
+          <div className="login-friends">
+            <span className="login-friend-marks" aria-hidden="true">
+              {friendMarks.map((c) => (
+                <BrandMark key={c.id} company={c} small />
+              ))}
+            </span>
+            <span>Used by friends from some pretty cool places.</span>
           </div>
         </section>
       </main>
     </div>
+    </ThemeProvider>
   );
 }

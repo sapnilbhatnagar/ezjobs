@@ -195,3 +195,13 @@ List cards add a hiring line ("Hiring now · new role 2 days ago"), a facts pane
 Map and Tracker use a shared-element View Transition: the brand holds, the current-page pill slides, and the page moves on a shared axis (recede and blur out, rise and sharpen in).
 
 The app icon is a white tile with a dark-outlined pin, so the mascot and what it holds read at favicon size.
+
+## Landing film, landing page and login, 20 October 2026
+
+The landing hero is a 28-second HyperFrames film (`videos/landing-flow`). It opens with the real product globe, captured frame by frame from MapLibre, diving from space to London. The view then dissolves into an illustrated London where the mascot hops a drawn route. Three waves of role chips flash over the city (logo, role, pay in teal, a pulsing anchor). Soho reveals three companies and their roles; Shoreditch blooms into a ring of logos, each naming a role. The camera pushes in, Explore cascades, a tap cursor filters Engineering and Hybrid, Top pick lifts the Monzo role into the tracker's Prioritised column and the next step types itself. The film ends on the globe's first frame so the loop is seamless. It is silent by design; the cursor is a round tap indicator, never an arrow.
+
+The page around it: a sticky white glass nav, the headline "Find your next role on the map." with a teal second line, a search pill, and the film in a glass frame with a visible pause control. Four chapter steps track the film's playhead and seek it when pressed. "Used by friends from some pretty cool places" is three drifting rows of app-icon logos with a pause control. A three-card feature row, a dark teal call-to-action band, the FAQ and the footer follow. The testimonial feed (X post, Google review and App Store review cards) shows only real quotes, with a labelled sample preview for design review.
+
+Login: a white glass form beside the same film and a friends logo stack, in the Teal theme.
+
+Map clustering: a count circle needs more than three companies; smaller groups are individual logo pins.

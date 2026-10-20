@@ -133,3 +133,41 @@ export function orderForClustering<
     return a.slug.localeCompare(b.slug);
   });
 }
+
+/** Only a place with more than `maxSingles` companies becomes a count circle (user request
+ * 19 October 2026). Smaller groups are shown as their own pins: at their real screen positions
+ * when those are far enough apart, otherwise on a small fan around the group's centre so every
+ * logo stays visible and clickable. */
+const FANS: Record<number, [number, number][]> = {
+  2: [
+    [-30, 0],
+    [30, 0],
+  ],
+  3: [
+    [0, -28],
+    [-32, 18],
+    [32, 18],
+  ],
+};
+export function spreadSmallClusters<T>(
+  clusters: Cluster<T>[],
+  positionOf: (item: T) => { x: number; y: number },
+  maxSingles = 3,
+  minGap = 50,
+): Cluster<T>[] {
+  return clusters.flatMap((cluster) => {
+    const n = cluster.members.length;
+    if (n <= 1 || n > maxSingles) return [cluster];
+    const points = cluster.members.map((item) => ({ item, ...positionOf(item) }));
+    const tight = points.some((a, i) =>
+      points.some((b, j) => j > i && Math.hypot(a.x - b.x, a.y - b.y) < minGap),
+    );
+    const fan = FANS[n] ?? FANS[3];
+    return points.map((p, i) => ({
+      members: [p.item],
+      lead: p.item,
+      x: tight ? cluster.x + fan[i % fan.length][0] : p.x,
+      y: tight ? cluster.y + fan[i % fan.length][1] : p.y,
+    }));
+  });
+}
