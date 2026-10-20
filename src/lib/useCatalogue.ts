@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { backendConfigured, rpc } from "./backend";
+import { backendConfigured, getBackend, rpc } from "./backend";
 import {
   asCompanies,
   type CataloguePage,
@@ -17,6 +17,8 @@ export interface SearchOptions {
   senior_only?: boolean;
   posted_week?: boolean;
   located_only?: boolean;
+  /** "full" asks the proxy for every role; it is honoured only for a paid account. */
+  access?: "full";
   west?: number;
   south?: number;
   east?: number;
@@ -31,6 +33,8 @@ async function catalogue<T>(
   // Vite development calls the same bounded RPC. Production uses the public-only
   // cached proxy; it never forwards an account JWT or private workspace data.
   if (import.meta.env.DEV) {
+    const { access: _access, ...rest } = params;
+    params = rest;
     if (params.ids) return rpc<T>("ezjobs_roles", { p_ids: params.ids });
     if (params.id) return rpc<T>("ezjobs_job", { p_id: params.id });
     if (params.map) {
@@ -47,7 +51,13 @@ async function catalogue<T>(
         key,
         typeof value === "object" ? JSON.stringify(value) : String(value),
       );
-  const response = await fetch(`/api/catalogue?${query}`, { signal });
+  const headers: Record<string, string> = {};
+  if (params.access === "full") {
+    const { auth } = await getBackend();
+    const token = (await auth.getSession()).data.session?.access_token;
+    if (token) headers.Authorization = `Bearer ${token}`;
+  }
+  const response = await fetch(`/api/catalogue?${query}`, { signal, headers });
   if (!response.ok)
     throw Error("The catalogue could not be loaded. Please retry.");
   return response.json() as Promise<T>;
@@ -144,11 +154,15 @@ export function useCatalogue(options: SearchOptions, enabled = true) {
     loadMore,
   };
 }
-export async function fetchRole(id: string) {
-  const role = await catalogue<CatalogueRole | null>({ id });
+export async function fetchRole(id: string, access?: "full") {
+  const role = await catalogue<CatalogueRole | null>({ id, access });
   return role ? (asCompanies([role])[0] ?? null) : null;
 }
-export function useRoleDetail(id: string | undefined, enabled: boolean) {
+export function useRoleDetail(
+  id: string | undefined,
+  enabled: boolean,
+  access?: "full",
+) {
   const [company, setCompany] = useState<Company | null>(null),
     [error, setError] = useState("");
   useEffect(() => {
@@ -156,7 +170,7 @@ export function useRoleDetail(id: string | undefined, enabled: boolean) {
     let active = true;
     setCompany(null);
     setError("");
-    fetchRole(id)
+    fetchRole(id, access)
       .then((c) => {
         if (active) setCompany(c);
       })
@@ -169,7 +183,7 @@ export function useRoleDetail(id: string | undefined, enabled: boolean) {
     return () => {
       active = false;
     };
-  }, [id, enabled]);
+  }, [id, enabled, access]);
   return { company, error };
 }
 export interface Geography {
@@ -204,7 +218,11 @@ export function useGeographies() {
   return { cities, error };
 }
 
-export function useSavedCatalogue(ids: string[], enabled = true) {
+export function useSavedCatalogue(
+  ids: string[],
+  enabled = true,
+  access?: "full",
+) {
   const [companies, setCompanies] = useState<Company[]>([]),
     [error, setError] = useState("");
   const key = [...new Set(ids)].sort().join(",");
@@ -222,6 +240,7 @@ export function useSavedCatalogue(ids: string[], enabled = true) {
         roles.push(
           ...(await catalogue<CatalogueRole[]>({
             ids: wanted.slice(at, at + 100),
+            access,
           })),
         );
         if (!active) return;
@@ -237,7 +256,7 @@ export function useSavedCatalogue(ids: string[], enabled = true) {
     return () => {
       active = false;
     };
-  }, [key, enabled]);
+  }, [key, enabled, access]);
   return { companies, error };
 }
 export function mergeCompanies(...groups: Company[][]): Company[] {

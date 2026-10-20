@@ -25,6 +25,7 @@ import SoundToggle from "../components/SoundToggle";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
 import FilmPlayer, { type FilmHandle } from "../components/FilmPlayer";
+import PricingTiles from "../components/PricingTiles";
 import "../landing-v2.css";
 
 // Chapters of the product film, in its own seconds.
@@ -48,6 +49,7 @@ const questions = [
       ? "Current London roles from public employer hiring feeds. Create an account to sync your shortlist, priorities and plans across browsers; guest discoveries stay in this browser. The film shows the experience with illustrative roles."
       : "The London prototype with illustrative roles and dated posting snapshots. Guest discoveries stay in this browser.",
   ],
+  ["What does free include, and what does a pass add?", "Free gives you the whole map, search, saving, the tracker and the map tour, with 1 in 10 roles open to read and apply. A weekly (£3.99), monthly (£11.99) or quarterly (£27.99) pass opens every role and employer link. Passes renew until you cancel, which you can do any time from your account."],
   ["Will there be an iOS and Android app?", "Yes, that is the plan. The mobile companion will focus on searching, filtering, saving and prioritising roles. The web workspace will support deeper research and application management. The responsive website is available today."],
 ];
 const friendCompany = ([name, domain]: [string, string]): Company => ({
@@ -136,6 +138,7 @@ export default function Landing() {
           <nav aria-label="Main navigation">
             <a href="#how-it-works">How it works</a>
             <a href="#friends">Friends</a>
+            <a href="#pricing">Pricing</a>
             <a href="#questions">Questions</a>
           </nav>
           <div className="lp-nav-end">
@@ -283,6 +286,15 @@ export default function Landing() {
             </section>
           )}
 
+          <section className="lp-pricing" id="pricing" aria-labelledby="pricing-title">
+            <div className="lp-section-head">
+              <span className="lp-eyebrow">Friendly pricing</span>
+              <h2 id="pricing-title">Every role, for less than a coffee.</h2>
+              <p>Start free with 1 in 10 roles open. Unlock the whole map when you are ready. Cancel any time.</p>
+            </div>
+            <PricingTiles showFree />
+          </section>
+
           <section className="lp-cta" aria-labelledby="cta-title">
             <h2 id="cta-title">Your next move might be around the corner.</h2>
             <p>London first, more cities to come. Explore as a guest, sign in when you want your tracker everywhere.</p>
@@ -322,6 +334,7 @@ export default function Landing() {
           <nav aria-label="Footer navigation">
             <AppLink href="/map">Explore London</AppLink>
             <AppLink href="/tracker">Application tracker</AppLink>
+            <AppLink href="/pricing">Pricing</AppLink>
             <AppLink href="/login">Your account</AppLink>
           </nav>
           <small>

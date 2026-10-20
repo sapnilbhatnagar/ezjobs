@@ -1,0 +1,180 @@
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import type { IncomingMessage } from "node:http";
+
+// A deliberately small Stripe REST client. The functions only need a handful of
+// endpoints, and fetch keeps the server bundle free of a large SDK.
+export const STRIPE_VERSION = "2026-08-26.dahlia";
+
+export const PLANS = {
+  weekly: { amount: 399, interval: "week", count: 1, label: "Weekly access" },
+  monthly: { amount: 1199, interval: "month", count: 1, label: "Monthly access" },
+  quarterly: { amount: 2799, interval: "month", count: 3, label: "Quarterly access" },
+} as const;
+export type PlanId = keyof typeof PLANS;
+export const isPlan = (value: unknown): value is PlanId =>
+  typeof value === "string" && Object.hasOwn(PLANS, value);
+export const lookupKey = (plan: PlanId) => `ezjobs_${plan}`;
+export const planFromLookupKey = (key: unknown): PlanId | null => {
+  const plan = typeof key === "string" ? key.replace(/^ezjobs_/, "") : "";
+  return isPlan(plan) ? plan : null;
+};
+
+export function stripeKey() {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) throw Error("stripe_not_configured");
+  return key;
+}
+export const isLiveKey = (key: string) => /^(sk|rk)_live_/.test(key);
+
+export function form(
+  input: Record<string, unknown>,
+  prefix = "",
+  out = new URLSearchParams(),
+) {
+  for (const [key, value] of Object.entries(input)) {
+    if (value === undefined || value === null) continue;
+    const name = prefix ? `${prefix}[${key}]` : key;
+    if (Array.isArray(value))
+      value.forEach((item, i) =>
+        typeof item === "object" && item
+          ? form(item as Record<string, unknown>, `${name}[${i}]`, out)
+          : out.append(`${name}[${i}]`, String(item)),
+      );
+    else if (typeof value === "object")
+      form(value as Record<string, unknown>, name, out);
+    else out.append(name, String(value));
+  }
+  return out;
+}
+
+export class StripeError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+    public code?: string,
+  ) {
+    super(message);
+  }
+}
+
+export async function stripe<T = Record<string, any>>(
+  method: "GET" | "POST" | "DELETE",
+  path: string,
+  params: Record<string, unknown> = {},
+  key = stripeKey(),
+): Promise<T> {
+  const body = form(params).toString();
+  const response = await fetch(
+    `https://api.stripe.com/v1/${path}${method === "GET" && body ? `?${body}` : ""}`,
+    {
+      method,
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Stripe-Version": STRIPE_VERSION,
+        ...(method === "POST"
+          ? { "Content-Type": "application/x-www-form-urlencoded" }
+          : {}),
+      },
+      body: method === "POST" ? body : undefined,
+      signal: AbortSignal.timeout(10000),
+    },
+  );
+  const data = await response.json();
+  if (!response.ok)
+    throw new StripeError(
+      data?.error?.message ?? "Stripe request failed",
+      response.status,
+      data?.error?.code,
+    );
+  return data as T;
+}
+
+/** Tags Checkout sessions so flows can be compared in the Stripe Dashboard. */
+export function integrationIdentifier() {
+  const letters = [...randomBytes(8)]
+    .map((b) => String.fromCharCode(97 + (b % 26)))
+    .join("");
+  return `ezjobs_pass_${letters}`;
+}
+
+export async function rawBody(req: IncomingMessage, max = 256 * 1024) {
+  const chunks: Buffer[] = [];
+  let bytes = 0;
+  for await (const chunk of req) {
+    const buffer = Buffer.from(chunk);
+    bytes += buffer.length;
+    if (bytes > max) throw Error("invalid_body");
+    chunks.push(buffer);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+/** Verifies a Stripe-Signature header (v1 scheme) against one or more secrets. */
+export function verifySignature(
+  payload: string,
+  header: string | undefined,
+  secrets: string[],
+  toleranceSeconds = 300,
+  now = Math.floor(Date.now() / 1000),
+) {
+  if (!header || !secrets.length) return false;
+  const parts = header.split(",").map((p) => p.split("="));
+  const timestamp = Number(parts.find(([k]) => k === "t")?.[1]);
+  const signatures = parts.filter(([k]) => k === "v1").map(([, v]) => v);
+  if (!Number.isFinite(timestamp) || Math.abs(now - timestamp) > toleranceSeconds)
+    return false;
+  return secrets.some((secret) => {
+    const expected = createHmac("sha256", secret)
+      .update(`${timestamp}.${payload}`)
+      .digest("hex");
+    return signatures.some(
+      (signature) =>
+        signature?.length === expected.length &&
+        timingSafeEqual(Buffer.from(signature), Buffer.from(expected)),
+    );
+  });
+}
+
+/** The subset of a Stripe subscription the database mirrors. */
+export function subscriptionRecord(sub: Record<string, any>) {
+  const item = sub.items?.data?.[0];
+  const plan = planFromLookupKey(item?.price?.lookup_key);
+  if (!plan) return null;
+  return {
+    id: sub.id,
+    user_id: sub.metadata?.user_id ?? "",
+    customer: typeof sub.customer === "string" ? sub.customer : sub.customer?.id,
+    plan,
+    status: sub.status,
+    amount: item.price.unit_amount ?? PLANS[plan].amount,
+    currency: item.price.currency ?? "gbp",
+    current_period_end: item.current_period_end ?? sub.current_period_end,
+    cancel_at_period_end: !!sub.cancel_at_period_end || !!sub.cancel_at,
+    livemode: !!sub.livemode,
+  };
+}
+
+export function paymentRecord(invoice: Record<string, any>) {
+  const details = invoice.parent?.subscription_details;
+  return {
+    id: invoice.id,
+    user_id: details?.metadata?.user_id ?? "",
+    customer:
+      typeof invoice.customer === "string"
+        ? invoice.customer
+        : invoice.customer?.id,
+    subscription:
+      typeof details?.subscription === "string"
+        ? details.subscription
+        : (details?.subscription?.id ?? ""),
+    amount_paid: invoice.amount_paid ?? 0,
+    discount: (invoice.total_discount_amounts ?? []).reduce(
+      (sum: number, d: { amount: number }) => sum + (d.amount ?? 0),
+      0,
+    ),
+    currency: invoice.currency,
+    paid_at:
+      invoice.status_transitions?.paid_at ?? invoice.created ?? Date.now() / 1000,
+    livemode: !!invoice.livemode,
+  };
+}

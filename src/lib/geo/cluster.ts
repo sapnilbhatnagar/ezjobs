@@ -135,7 +135,7 @@ export function orderForClustering<
 }
 
 /** Only a place with more than `maxSingles` companies becomes a count circle (user request
- * 19 October 2026). Smaller groups are shown as their own pins: at their real screen positions
+ * 20 October 2026: more than 2, so three or more companies form a circle). Smaller groups are shown as their own pins: at their real screen positions
  * when those are far enough apart, otherwise on a small fan around the group's centre so every
  * logo stays visible and clickable. */
 const FANS: Record<number, [number, number][]> = {
@@ -152,7 +152,7 @@ const FANS: Record<number, [number, number][]> = {
 export function spreadSmallClusters<T>(
   clusters: Cluster<T>[],
   positionOf: (item: T) => { x: number; y: number },
-  maxSingles = 3,
+  maxSingles = 2,
   minGap = 50,
 ): Cluster<T>[] {
   return clusters.flatMap((cluster) => {

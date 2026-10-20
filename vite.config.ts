@@ -1,6 +1,6 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     {
@@ -10,6 +10,15 @@ export default defineConfig({
         server.middlewares.use("/api/logo", (req, res) => {
           void import("./api/logo.ts").then((m) => m.default(req, res));
         });
+        // Billing and admin functions run locally against server-only variables
+        // from .env.local (use test-mode Stripe keys there, never live ones).
+        Object.assign(process.env, loadEnv(mode, process.cwd(), ""), {
+          NODE_ENV: "development",
+        });
+        for (const name of ["billing", "admin", "stripe-webhook"])
+          server.middlewares.use(`/api/${name}`, (req, res) => {
+            void import(`./api/${name}.ts`).then((m) => m.default(req, res));
+          });
       },
     },
   ],
@@ -25,4 +34,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

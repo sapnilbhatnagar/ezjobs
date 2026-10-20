@@ -29,6 +29,15 @@
     },
     "api/logo.ts": {
       "maxDuration": 10
+    },
+    "api/billing.ts": {
+      "maxDuration": 20
+    },
+    "api/stripe-webhook.ts": {
+      "maxDuration": 20
+    },
+    "api/admin.ts": {
+      "maxDuration": 20
     }
   },
   "regions": [

@@ -16,6 +16,8 @@ import {
   Laptop,
   Volume2,
   VolumeX,
+  Lock,
+  Compass as TourIcon,
 } from "lucide-react";
 import {
   Button,
@@ -72,6 +74,10 @@ import {
   fetchRole,
 } from "./lib/useCatalogue";
 import { useWorkspace } from "./lib/Workspace";
+import { useAccess } from "./lib/Access";
+import { useExplored } from "./lib/useExplored";
+import MapTour from "./components/MapTour";
+import "./tour.css";
 import { AppLink, navigate } from "./lib/navigation";
 import ShortlistTransfer from "./components/ShortlistTransfer";
 import {
@@ -101,6 +107,12 @@ export default function App() {
     chooseClusterStyle,
   } = useWorkspaceAppearance();
   const sound = useInteractionSound();
+  const access = useAccess();
+  // Paid accounts ask the catalogue for every role; free views get 1 in 10 open.
+  const accessParam =
+    backendConfigured && access.active ? ("full" as const) : undefined;
+  const explored = useExplored();
+  const [touring, setTouring] = useState(false);
 
   const [compactLayout, setCompactLayout] = useState(
     () => matchMedia("(max-width:1100px)").matches,
@@ -245,6 +257,7 @@ export default function App() {
       sort: sort === "salary" ? "salary" : "recent",
       senior_only: filters.seniorOnly,
       posted_week: filters.postedWeek,
+      access: accessParam,
       ...(searchBounds ? { ...searchBounds, located_only: true } : {}),
     },
     !savedOnly,
@@ -260,6 +273,7 @@ export default function App() {
       sort: "recent",
       senior_only: filters.seniorOnly,
       posted_week: filters.postedWeek,
+      access: accessParam,
       ...(searchBounds ? { ...searchBounds, located_only: true } : {}),
     },
     !savedOnly,
@@ -268,6 +282,7 @@ export default function App() {
   const savedCatalogue = useSavedCatalogue(
     [...saved, ...applications.map((a) => a.jobId)],
     !cloud,
+    accessParam,
   );
   const selectedRoles = useCatalogue(
     {
@@ -280,6 +295,7 @@ export default function App() {
         selected?.replace(`${city.id}-`, "") ??
         "",
       limit: 40,
+      access: accessParam,
     },
     !!selected,
   );
@@ -508,7 +524,18 @@ export default function App() {
           ?.focus({ preventScroll: true });
     });
   }
+  /** Runs an action on a role, or shows plans when the role is locked on Free. */
+  function unlocked(job: Job, company: Company | undefined, action: () => void) {
+    if (access.canOpen(job.id)) action();
+    else {
+      sound.play("expand");
+      access.openPaywall(
+        `This ${job.team ? `${job.team} role` : "role"}${company ? ` at ${company.name}` : ""}`,
+      );
+    }
+  }
   function openRole(company: Company, job: Job) {
+    if (!access.canOpen(job.id)) return unlocked(job, company, () => {});
     selectCompany(company, true);
     setPreviewJob({ company, job });
   }
@@ -544,7 +571,7 @@ export default function App() {
       setPreviewJob({ company, job });
     }
     if (backendConfigured && !company)
-      void fetchRole(id)
+      void fetchRole(id, accessParam)
         .then((c) => {
           if (c) {
             selectCompany(c);
@@ -614,6 +641,8 @@ export default function App() {
     });
   }
   function toggleSave(job: Job) {
+    if (!saved.includes(job.id) && !access.canOpen(job.id))
+      return unlocked(job, undefined, () => {});
     if (!saved.includes(job.id)) sound.play("save");
     saveOrigin.current = document.activeElement as HTMLElement;
     if (savedOnly && jobResults.length === 1 && saved.includes(job.id))
@@ -643,6 +672,8 @@ export default function App() {
     setPriorityFilter("all");
   }
   function setPriority(job: Job, priority: Priority) {
+    if (!access.canOpen(job.id) && !saved.includes(job.id))
+      return unlocked(job, undefined, () => {});
     priorityRecovery.current =
       !!priorityMenu &&
       savedOnly &&
@@ -707,6 +738,7 @@ export default function App() {
                   : results
               }
               topPicks={topPickCompanies}
+              explored={explored.explored}
               selected={selected}
               hovered={hovered}
               view={view}
@@ -803,10 +835,13 @@ export default function App() {
               </Tooltip>
               <button
                 className="avatar glass"
-                onClick={() => navigate("/login")}
-                aria-label="Open account preview"
+                onClick={() => navigate("/account")}
+                aria-label={`Open your account. ${access.active ? (access.plan ? `${access.plan} pass` : "Full access") : "Free plan"}`}
               >
                 S<span />
+                <em className={`avatar-plan ${access.active ? "paid" : ""}`}>
+                  {access.active ? (access.plan ? "Pass" : "Admin") : "Free"}
+                </em>
               </button>
             </div>
           </header>
@@ -960,6 +995,19 @@ export default function App() {
                 <p className="shortlist-guidance">
                   Prioritise here. Follow up on the web.
                 </p>
+              )}
+              {!access.active && !access.loading && !savedOnly && (
+                <button
+                  className="free-banner slim"
+                  onClick={() => access.openPaywall()}
+                  aria-label="Free view shows 1 in 10 roles. See plans to unlock every role from £3.99"
+                >
+                  <Lock size={13} aria-hidden="true" />
+                  <span>
+                    <strong>1 in 10 roles open</strong> on Free
+                  </span>
+                  <em>Unlock all</em>
+                </button>
               )}
             </div>
             {savedOnly && (
@@ -1115,6 +1163,7 @@ export default function App() {
                       company={company}
                       job={job}
                       saved={saved.includes(job.id)}
+                      locked={!access.canOpen(job.id)}
                       selected={selected === company.id}
                       onOpen={() => openRole(company, job)}
                       onCompany={() => selectCompany(company, true)}
@@ -1391,8 +1440,23 @@ export default function App() {
               inspectorRef={inspectorRef}
               saved={saved}
               priorities={priorities}
+              canOpen={access.canOpen}
+              onLocked={(job) => unlocked(job, activeCompany, () => {})}
+              explored={explored.isExplored(
+                activeCompany.canonicalId ?? activeCompany.id,
+              )}
+              onExplored={(value) =>
+                explored.mark(
+                  activeCompany.canonicalId ?? activeCompany.id,
+                  value,
+                )
+              }
               onClose={closeCompany}
-              onOpen={(job) => setPreviewJob({ company: activeCompany, job })}
+              onOpen={(job) =>
+                unlocked(job, activeCompany, () =>
+                  setPreviewJob({ company: activeCompany, job }),
+                )
+              }
               onSave={toggleSave}
               onPrioritise={(job) =>
                 setPriority(
@@ -1405,16 +1469,39 @@ export default function App() {
               }
             />
           )}
-          {!activeCompany && (
-            <div className="map-hint glass">
-              <span className="hint-icon">
-                <MapPin size={18} />
-              </span>
-              <div>
-                <strong>London’s hiring, mapped.</strong>
-                <p>Zoom in to separate companies. Select a pin to see roles.</p>
+          {touring ? (
+            <MapTour
+              companies={directory.length ? directory : results}
+              start={view.center}
+              selected={selected}
+              explored={explored.explored}
+              onMark={explored.mark}
+              onReset={explored.reset}
+              onVisit={(company) => selectCompany(company)}
+              onEnd={() => setTouring(false)}
+            />
+          ) : (
+            !activeCompany && (
+              <div className="map-hint glass">
+                <span className="hint-icon">
+                  <MapPin size={18} />
+                </span>
+                <div>
+                  <strong>London’s hiring, mapped.</strong>
+                  <p>Select a pin to see roles, or tour every company in turn.</p>
+                </div>
+                <button
+                  className="map-tour-launch"
+                  onClick={() => {
+                    sound.play("expand");
+                    setTouring(true);
+                  }}
+                >
+                  <TourIcon size={15} />
+                  Tour
+                </button>
               </div>
-            </div>
+            )
           )}
           <nav className="mobile-nav glass" aria-label="Mobile discovery">
             <button

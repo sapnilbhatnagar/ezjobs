@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { downloadAccountData, deleteOwnAccount } from "../lib/accountData";
 import { Button, ThemeProvider, useTheme } from "@mui/material";
 import { LockKeyhole, Mail } from "lucide-react";
 import { useAuth } from "../lib/Auth";
+import { useAccess } from "../lib/Access";
+import { PRICING, type PlanId } from "../lib/accessRules";
+import Spinner from "../components/Spinner";
 import { useWorkspace } from "../lib/Workspace";
 import { getBackend } from "../lib/backend";
 import SoundToggle from "../components/SoundToggle";
@@ -13,6 +16,7 @@ import { landingFriends } from "../data/landingFriends";
 import type { Company } from "../data/companies";
 import { tealTheme, tealVars } from "../lib/marketingTheme";
 import "../login-v2.css";
+import "../pricing.css";
 import { AppLink, navigate } from "../lib/navigation";
 const friendMarks = landingFriends.slice(0, 7).map(
   ([name, domain]): Company => ({
@@ -38,9 +42,22 @@ export default function Login() {
   const [theme] = useState(() => tealTheme(parentTheme));
   const auth = useAuth(),
     workspace = useWorkspace();
-  const deleted =
-    !auth.user && new URLSearchParams(location.search).get("deleted") === "1";
-  const [mode, setMode] = useState<"login" | "signup" | "reset">("login"),
+  const access = useAccess();
+  const params = new URLSearchParams(location.search);
+  const deleted = !auth.user && params.get("deleted") === "1";
+  // Arriving from a pricing tile: once signed in, go straight to checkout.
+  const plan = PRICING.find((p) => p.id === params.get("plan"))?.id as
+    | PlanId
+    | undefined;
+  const startedCheckout = useRef(false);
+  useEffect(() => {
+    if (!auth.user || !plan || startedCheckout.current) return;
+    startedCheckout.current = true;
+    void access.checkout(plan);
+  }, [auth.user?.id, plan]);
+  const [mode, setMode] = useState<"login" | "signup" | "reset">(
+    params.get("mode") === "signup" ? "signup" : "login",
+  ),
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [busy, setBusy] = useState(false),
@@ -67,10 +84,15 @@ export default function Login() {
         const result = await client.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: new URL("/login", location.origin).href },
+          options: {
+            emailRedirectTo: new URL(
+              plan ? `/login?plan=${plan}` : "/login",
+              location.origin,
+            ).href,
+          },
         });
         if (result.error) throw result.error;
-        if (result.data.session) navigate("/map");
+        if (result.data.session && !plan) navigate("/map");
         else
           setMessage(
             "Check your email to confirm your account. Then return here to log in.",
@@ -81,7 +103,7 @@ export default function Login() {
           password,
         });
         if (result.error) throw result.error;
-        navigate("/map");
+        if (!plan) navigate("/map");
       }
     } catch (e) {
       const code = (e as { code?: string }).code;
@@ -131,9 +153,67 @@ export default function Login() {
             <br />
             your priorities and your next steps.
           </p>
+          {plan && !auth.user && (
+            <p className="pricing-banner positive" role="status">
+              {PRICING.find((p) => p.id === plan)!.label} pass chosen. Sign in
+              or create an account and secure checkout opens next.
+            </p>
+          )}
           {auth.user ? (
             <div className="account-summary">
               <p>Signed in as {auth.user.email}</p>
+              <section className="plan-card" aria-label="Your plan">
+                {access.loading || (plan && access.busy) ? (
+                  <Spinner size={22} label="Checking your plan" />
+                ) : (
+                  <>
+                    <span className={`plan-chip ${access.active ? "active" : ""}`}>
+                      {access.plan
+                        ? `${access.plan[0].toUpperCase()}${access.plan.slice(1)} pass`
+                        : access.admin
+                          ? "Administrator"
+                          : "Free"}
+                    </span>
+                    <strong>
+                      {access.active
+                        ? "Every role is open."
+                        : "1 in 10 roles open."}
+                    </strong>
+                    <span>
+                      {access.current_period_end
+                        ? `${access.cancel_at_period_end || !access.active ? "Ends" : "Renews"} ${new Date(access.current_period_end).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`
+                        : access.admin
+                          ? "Full access through your administrator role."
+                          : "Unlock every role from £3.99 a week."}
+                    </span>
+                    <div className="plan-card-actions">
+                      {access.plan ? (
+                        <Button
+                          variant="outlined"
+                          disabled={!!access.busy}
+                          onClick={() => void access.manageBilling()}
+                        >
+                          {access.busy === "portal" ? (
+                            <Spinner size={16} label="Opening billing" />
+                          ) : (
+                            "Manage billing"
+                          )}
+                        </Button>
+                      ) : (
+                        <Button component={AppLink} href="/pricing" variant="contained">
+                          See plans
+                        </Button>
+                      )}
+                      {access.admin && (
+                        <Button component={AppLink} href="/admin" variant="outlined">
+                          Admin portal
+                        </Button>
+                      )}
+                    </div>
+                    {access.error && <p role="alert">{access.error}</p>}
+                  </>
+                )}
+              </section>
               <Button component={AppLink} href="/tracker" variant="contained">
                 Open your tracker
               </Button>

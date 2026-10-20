@@ -204,4 +204,9 @@ The page around it: a sticky white glass nav, the headline "Find your next role 
 
 Login: a white glass form beside the same film and a friends logo stack, in the Teal theme.
 
-Map clustering: a count circle needs more than three companies; smaller groups are individual logo pins.
+Map clustering: a count circle needs three or more companies; two companies are individual logo pins.
+
+
+Pricing: small white tiles with a large price (pounds large, pence and currency small), a soft workspace-tint pill giving the daily cost, a filled "Most chosen" flag on Monthly and a charcoal "Save" flag on Quarterly. Actions are full-width glossy workspace buttons with spring press. The plans dialog is a springy glass sheet; success shows a short particle burst (removed under reduced motion).
+
+Locked roles keep their team, pay and work mode readable with a blurred title and a lock in place of Save. The map tour is a white glass player above the map: progress bar, Back and Next as words, a round Play/Pause, and a Mark explored chip with a filled dot when selected. Explored pins are desaturated with a small ring until hovered or selected. Loading uses the Apple activity indicator (twelve fading spokes, still under reduced motion).

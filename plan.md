@@ -196,3 +196,6 @@ Coverage/colour follow-up complete and published as runtime2bf8f0c. All eight fo
 Geographic plotting follow-up is complete and live as runtime1a9cadd. Shared London layout, preserved source positions, progressive clustering and strict located-office area scope are verified.10 live focused checks,29 total UI accessibility states,111 unit tests, SQL through016,8 deployment checks and health pass. Remaining build phases are the operated-beta gates already recorded, with future city layouts requiring their own source review.
 
 Primary-domain migration: user removed the legacy Vercel alias. www.ezjobs.company is the sole primary/fallback guidance target. Auth callbacks and scheduled collection updated; original credentials/security and mail settings preserved. Current-network DNS negative cache is external to application configuration; mobile data/hotspot is the immediate workaround.
+
+
+Paid access (20 October 2026): Free (1 in 10 roles), Weekly £3.99, Monthly £11.99, Quarterly £27.99 on Stripe. Next: move catalogue redaction into SQL so direct RPCs are gated too; add Stripe Tax once registered; email receipts are Stripe's; consider an in-app trial pass via coupon codes from the admin portal.

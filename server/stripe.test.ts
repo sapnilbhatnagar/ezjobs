@@ -1,0 +1,46 @@
+import { createHmac } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { form, paymentRecord, planFromLookupKey, subscriptionRecord, verifySignature } from "./stripe";
+
+const sign = (payload: string, secret: string, t: number) =>
+  `t=${t},v1=${createHmac("sha256", secret).update(`${t}.${payload}`).digest("hex")}`;
+
+describe("Stripe webhook signatures", () => {
+  const now = 1_790_000_000;
+  it("accepts a fresh signature from any configured secret", () => {
+    const header = sign("{}", "whsec_b", now);
+    expect(verifySignature("{}", header, ["whsec_a", "whsec_b"], 300, now)).toBe(true);
+  });
+  it("rejects tampering, stale timestamps and missing headers", () => {
+    expect(verifySignature("{\"x\":1}", sign("{}", "whsec_a", now), ["whsec_a"], 300, now)).toBe(false);
+    expect(verifySignature("{}", sign("{}", "whsec_a", now - 301), ["whsec_a"], 300, now)).toBe(false);
+    expect(verifySignature("{}", undefined, ["whsec_a"], 300, now)).toBe(false);
+    expect(verifySignature("{}", sign("{}", "whsec_a", now), [], 300, now)).toBe(false);
+  });
+});
+
+describe("Stripe records", () => {
+  it("encodes nested parameters the way the API expects", () => {
+    expect(form({ line_items: [{ price: "p", quantity: 1 }], metadata: { user_id: "u" }, skip: undefined }).toString()).toBe(
+      "line_items%5B0%5D%5Bprice%5D=p&line_items%5B0%5D%5Bquantity%5D=1&metadata%5Buser_id%5D=u",
+    );
+  });
+  it("reads the plan and the item-level period end", () => {
+    expect(planFromLookupKey("ezjobs_quarterly")).toBe("quarterly");
+    expect(planFromLookupKey("other")).toBeNull();
+    const record = subscriptionRecord({
+      id: "sub_1", customer: "cus_1", status: "active", livemode: false, metadata: { user_id: "u" },
+      items: { data: [{ current_period_end: 123, price: { lookup_key: "ezjobs_weekly", unit_amount: 399, currency: "gbp" } }] },
+    });
+    expect(record).toMatchObject({ plan: "weekly", amount: 399, current_period_end: 123, user_id: "u", cancel_at_period_end: false });
+  });
+  it("records the amount actually paid after discounts", () => {
+    expect(
+      paymentRecord({
+        id: "in_1", customer: "cus_1", amount_paid: 959, currency: "gbp", livemode: true,
+        total_discount_amounts: [{ amount: 240 }], status_transitions: { paid_at: 9 },
+        parent: { subscription_details: { subscription: "sub_1", metadata: { user_id: "u" } } },
+      }),
+    ).toMatchObject({ amount_paid: 959, discount: 240, subscription: "sub_1", user_id: "u", paid_at: 9 });
+  });
+});

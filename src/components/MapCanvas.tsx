@@ -68,6 +68,8 @@ export interface MapView {
 interface Props {
   companies: Company[];
   topPicks: string[];
+  /** Companies the person has marked explored; drawn quieter so new ground stands out. */
+  explored?: string[];
   selected: string | null;
   hovered: string | null;
   view: MapView;
@@ -85,6 +87,7 @@ interface Props {
 export default function MapCanvas({
   companies,
   topPicks,
+  explored = [],
   selected,
   hovered,
   view,
@@ -673,7 +676,7 @@ export default function MapCanvas({
             return (
               <button
                 key={c.id}
-                className={`company-pin ${active ? "active" : ""} ${topPicks.includes(c.id) ? "has-top-pick" : ""}`}
+                className={`company-pin ${active ? "active" : ""} ${topPicks.includes(c.id) ? "has-top-pick" : ""} ${explored.includes(c.canonicalId ?? c.id) ? "is-explored" : ""}`}
                 data-precision={c.locationPrecision}
                 style={{
                   left: cluster.x,
@@ -685,7 +688,7 @@ export default function MapCanvas({
                 onFocus={() => onHover(c.id)}
                 onBlur={() => onHover(null)}
                 onClick={() => onSelect(c)}
-                aria-label={`Explore ${c.name}, ${c.roleCount ?? c.jobs.length} ${c.jobs.some((j) => j.live) ? (c.locationPrecision === "city" ? "roles, approximate city-wide display position, office unknown" : "roles, approximate office area") : "sample roles, approximate location"}`}
+                aria-label={`${explored.includes(c.canonicalId ?? c.id) ? "Explored. " : ""}Explore ${c.name}, ${c.roleCount ?? c.jobs.length} ${c.jobs.some((j) => j.live) ? (c.locationPrecision === "city" ? "roles, approximate city-wide display position, office unknown" : "roles, approximate office area") : "sample roles, approximate location"}`}
               >
                 {(c.id === selected || (pulse && fresh(c))) && (
                   <span className={`pin-pulse ${c.id === selected ? "selected" : ""}`} aria-hidden="true" />
@@ -697,6 +700,9 @@ export default function MapCanvas({
                   </span>
                 )}
                 <span className="pin-count">{c.roleCount ?? c.jobs.length}</span>
+                {explored.includes(c.canonicalId ?? c.id) && (
+                  <span className="pin-explored" aria-hidden="true" />
+                )}
                 <span className="pin-name">{c.name}</span>
               </button>
             );

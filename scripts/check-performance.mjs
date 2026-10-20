@@ -36,7 +36,8 @@ const report = {
   budgets: {
     initialJsGzip: 180 * 1024,
     initialCssGzip: 33 * 1024, // 19 October 2026: themes, tracker ordering, list insights and globe controls.
-    allAppJsGzip: 240 * 1024,
+    // 20 October 2026: paid access adds lazy Pricing, Paywall and Admin routes (about 7 KB) and the map tour.
+    allAppJsGzip: 256 * 1024,
     mapEngineJsGzip: 290 * 1024,
     fontBytes: 90 * 1024,
   },

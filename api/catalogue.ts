@@ -1,4 +1,6 @@
 import { hydrateRoleDetail } from "../server/roleDetail.ts";
+import { hasFullAccess } from "../server/session.ts";
+import { isOpenRole, redactPage } from "../src/lib/accessRules.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 export default async function handler(
   req: IncomingMessage,
@@ -24,6 +26,10 @@ export default async function handler(
       .searchParams;
     let name = "ezjobs_search",
       args: Record<string, unknown> = {};
+    // Paid callers ask with access=full and their token. That keeps them in a
+    // separate, uncached response; everyone else shares the cached free view.
+    const wantsFull = input.get("access") === "full";
+    const full = wantsFull && (await hasFullAccess(req.headers.authorization));
     if (input.get("geographies") === "1") name = "ezjobs_geographies";
     else if (input.has("ids")) {
       name = "ezjobs_roles";
@@ -42,6 +48,17 @@ export default async function handler(
       const id = input.get("id")!;
       if (!/^[a-z0-9-]{1,180}$/.test(id)) throw Error("invalid");
       args = { p_id: id };
+      if (!full && !isOpenRole(id)) {
+        res.statusCode = 402;
+        res.setHeader("Cache-Control", "no-store");
+        res.end(
+          JSON.stringify({
+            error: "Unlock every role with an EzJobs pass.",
+            locked: true,
+          }),
+        );
+        return;
+      }
     } else {
       const options: Record<string, unknown> = {
         city: input.get("city") ?? "london",
@@ -117,13 +134,15 @@ export default async function handler(
     }
     res.setHeader(
       "Cache-Control",
-      "public, max-age=15, s-maxage=60, stale-while-revalidate=120",
+      wantsFull
+        ? "private, no-store"
+        : "public, max-age=15, s-maxage=60, stale-while-revalidate=120",
     );
-    res.end(
+    const text =
       name === "ezjobs_job"
         ? JSON.stringify(await hydrateRoleDetail(await response.json()))
-        : await response.text(),
-    );
+        : await response.text();
+    res.end(full || name === "ezjobs_geographies" ? text : redactPage(text));
   } catch (error) {
     if (
       !(error instanceof SyntaxError) &&

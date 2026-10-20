@@ -19,6 +19,7 @@ import "./journey.css";
 import "./editorial.css";
 import "./workspace.css";
 import "./materials.css";
+import "./billing.css";
 const theme = createTheme({
   palette: {
     primary: {

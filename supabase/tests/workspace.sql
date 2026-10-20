@@ -72,7 +72,7 @@ select ezjobs.set_saved('job-a','top',true,'20000000-0000-4000-8000-000000000001
 select test_assert((select count(*) from ezjobs.applications)=1,'Same role/request ID in another account is independent');
 reset role;
 select test_assert((select count(*) from ezjobs.applications)=2,'Two users have independent application records');
-select test_assert((select count(*) from pg_tables where schemaname='ezjobs' and rowsecurity)=14,'Every exposed table has RLS enabled');
+select test_assert((select count(*) from pg_tables where schemaname='ezjobs' and rowsecurity)=19,'Every exposed table has RLS enabled');
 \o
 \echo 'Database isolation, idempotency, conflict, geography and bounded-query checks passed'
 \o /dev/null
@@ -247,3 +247,37 @@ set role authenticated;
 select test_assert(public.ezjobs_tracker_order()='[]'::jsonb,'Tracker order is private to each person');
 reset role;
 \echo 'Tracker removal and order checks passed'
+
+-- Billing, admin overview and explored companies (migration 019).
+insert into auth.users(id,email,email_confirmed_at) values('10000000-0000-4000-8000-000000000003','sapnilbhatnagar@gmail.com',now());
+reset role;
+select test_assert((public.ezjobs_billing_sync_subscription(jsonb_build_object('id','sub_test1','user_id','10000000-0000-4000-8000-000000000001','customer','cus_test1','plan','monthly','status','active','amount',1199,'currency','gbp','current_period_end',extract(epoch from now()+interval '30 days'),'livemode',false))->>'synced')::boolean,'Webhook subscription sync stores the plan');
+select test_assert((public.ezjobs_billing_sync_subscription(jsonb_build_object('id','sub_test1','user_id','10000000-0000-4000-8000-000000000001','customer','cus_test1','plan','monthly','status','active','amount',1199,'currency','gbp','current_period_end',extract(epoch from now()+interval '30 days'),'cancel_at_period_end',true,'livemode',false))->>'synced')::boolean,'Subscription sync is an idempotent upsert');
+select public.ezjobs_billing_link_customer('10000000-0000-4000-8000-000000000001','cus_test1',false);
+select test_assert((public.ezjobs_billing_record_payment(jsonb_build_object('id','in_test1','customer','cus_test1','subscription','sub_test1','amount_paid',959,'discount',240,'currency','gbp','paid_at',extract(epoch from now()),'livemode',false))->>'recorded')::boolean,'Payments resolve the member from the Stripe customer');
+select public.ezjobs_billing_record_payment(jsonb_build_object('id','in_test1','customer','cus_test1','amount_paid',959,'currency','gbp','paid_at',extract(epoch from now()),'livemode',false));
+select test_assert((select count(*) from ezjobs.payments)=1,'Replayed invoice events are not double counted');
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
+set role authenticated;
+select test_assert((public.ezjobs_entitlement()->>'active')::boolean and public.ezjobs_entitlement()->>'plan'='monthly','A paying member has full access');
+select test_assert((public.ezjobs_entitlement()->>'cancel_at_period_end')::boolean,'Cancellation at period end is reported');
+do $$begin
+ begin perform public.ezjobs_admin_overview();raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
+ begin perform public.ezjobs_billing_sync_subscription('{}'::jsonb);raise exception 'Expected service-only refusal';exception when insufficient_privilege then null;end;
+end $$;
+select test_assert((public.ezjobs_set_explored(array['monzo','beam'])->>'count')::int=2,'Explored companies save');
+select test_assert(public.ezjobs_explored()=jsonb_build_array('monzo','beam'),'Explored companies read back');
+reset role;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',false);
+set role authenticated;
+select test_assert(not (public.ezjobs_entitlement()->>'active')::boolean,'A member without a plan is on Free');
+select test_assert(public.ezjobs_explored()='[]'::jsonb,'Explored companies are private');
+reset role;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',false);
+set role authenticated;
+select test_assert((public.ezjobs_entitlement()->>'admin')::boolean and (public.ezjobs_entitlement()->>'active')::boolean,'The administrator has full access');
+select test_assert((public.ezjobs_admin_overview()->'totals'->>'active')::int=1,'Admin overview counts paying members');
+select test_assert((public.ezjobs_admin_overview()->'totals'->>'test_revenue')::int=959,'Admin overview separates test revenue');
+select test_assert((select r->>'plan' from jsonb_array_elements(public.ezjobs_admin_overview('a@example')->'rows') r)='monthly','Admin search finds a member with their plan');
+reset role;
+\echo 'Billing, admin and explored checks passed'

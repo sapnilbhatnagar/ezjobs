@@ -14,6 +14,7 @@ import {
   Users,
   Info,
   BriefcaseBusiness,
+  Lock,
 } from "lucide-react";
 import { salaryLabel, type Company, type Job } from "../data/companies";
 import { priorityFor, type Priority } from "../lib/shortlist";
@@ -28,6 +29,10 @@ export default function CompanyPanel({
   onOpen,
   onSave,
   onPrioritise,
+  canOpen = () => true,
+  onLocked,
+  explored = false,
+  onExplored,
   hasMore = false,
   loading = false,
   onLoadMore,
@@ -45,7 +50,12 @@ export default function CompanyPanel({
   onOpen: (job: Job) => void;
   onSave: (job: Job) => void;
   onPrioritise: (job: Job) => void;
+  canOpen?: (roleId: string) => boolean;
+  onLocked?: (job: Job) => void;
+  explored?: boolean;
+  onExplored?: (value: boolean) => void;
 }) {
+  const lockedCount = company.jobs.filter((j) => !canOpen(j.id)).length;
   const [tab, setTab] = useState<"roles" | "about">("roles");
   function changeTab(event: KeyboardEvent, current: "roles" | "about") {
     if (!["Home", "End", "ArrowRight", "ArrowLeft"].includes(event.key)) return;
@@ -89,6 +99,16 @@ export default function CompanyPanel({
             </span>
           </div>
         </div>
+        {onExplored && (
+          <button
+            className={`explored-toggle ${explored ? "selected" : ""}`}
+            aria-pressed={explored}
+            onClick={() => onExplored(!explored)}
+          >
+            <span className="map-tour-dot" aria-hidden="true" />
+            {explored ? "Explored" : "Mark explored"}
+          </button>
+        )}
         <div className="company-panel-summary">
           <span>
             <MapPin size={14} /> London, UK
@@ -151,8 +171,62 @@ export default function CompanyPanel({
                 Open a role to read the details. A Top pick joins your tracker.
               </p>
             </div>
+            {lockedCount > 0 && onLocked && (
+              <button
+                className="free-banner compact"
+                onClick={() => onLocked(company.jobs.find((j) => !canOpen(j.id))!)}
+              >
+                <span className="free-banner-icon" aria-hidden="true">
+                  <Lock size={14} />
+                </span>
+                <span>
+                  <strong>
+                    {company.jobs.length - lockedCount} of {company.jobs.length} roles open on Free.
+                  </strong>
+                  Unlock the rest from £3.99
+                </span>
+                <em>See plans</em>
+              </button>
+            )}
             <div className="company-panel-jobs">
               {company.jobs.map((job, index) => {
+                const locked = !canOpen(job.id);
+                if (locked)
+                  return (
+                    <article
+                      className="job-row company-panel-job is-locked"
+                      key={job.id}
+                      style={{ "--role-order": index } as CSSProperties}
+                    >
+                      <div className="company-role-topline">
+                        <span className="job-team">{job.team}</span>
+                        <Lock size={15} aria-hidden="true" />
+                      </div>
+                      <button
+                        className="job-title locked-title"
+                        aria-label={`Locked ${job.team || ""} role at ${company.name}. See plans to unlock`}
+                        onClick={() => onLocked?.(job)}
+                      >
+                        {job.title}
+                      </button>
+                      <p>
+                        <strong>{salaryLabel(job, company.city)}</strong>
+                        <span>·</span>
+                        {job.workplace}
+                      </p>
+                      <div className="company-role-bottom">
+                        <span>Included with a pass</span>
+                        <Button
+                          size="small"
+                          className="company-role-priority"
+                          onClick={() => onLocked?.(job)}
+                        >
+                          <Lock size={14} />
+                          Unlock
+                        </Button>
+                      </div>
+                    </article>
+                  );
                 const top =
                   saved.includes(job.id) &&
                   priorityFor(job.id, priorities) === "top";

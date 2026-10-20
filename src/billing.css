@@ -1,0 +1,52 @@
+/* Paid access, pricing, admin, the map tour and the Apple-style loader (20 October 2026).
+   Colour comes only from the workspace variables, with an Iris fallback. */
+
+/* Apple activity indicator: twelve spokes fading in turn. */
+.apple-spinner {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+.apple-spinner i {
+  position: absolute;
+  left: 46%;
+  top: 0;
+  width: 8%;
+  height: 28%;
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: 50% 178%;
+  opacity: 0.16;
+  animation: apple-spoke 1s linear infinite;
+}
+@keyframes apple-spoke {
+  0% { opacity: 0.85; }
+  100% { opacity: 0.16; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .apple-spinner i { animation: none; }
+  .apple-spinner i:nth-child(n) { opacity: 0.25; }
+  .apple-spinner i:nth-child(-n + 4) { opacity: 0.7; }
+}
+.route-loading { color: #3a3a3c; font-size: 14px; letter-spacing: -0.01em; }
+.route-loading span { animation: soft-in 0.5s 0.25s both; }
+
+@keyframes soft-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+@keyframes tile-rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+}
+@keyframes spring-pop {
+  0% { opacity: 0; transform: scale(0.88) translateY(18px); }
+  60% { opacity: 1; transform: scale(1.015) translateY(-2px); }
+  100% { transform: none; }
+}
+
+/* Richer default motion for every MUI dialog and menu. */
+.MuiDialog-paper { animation: spring-pop 0.5s cubic-bezier(0.2, 1.25, 0.3, 1) both; }
+.MuiMenu-paper { transform-origin: top center; }
+@media (prefers-reduced-motion: reduce) {
+  .MuiDialog-paper, .plan-card, .admin-stats article, .admin-card, .coupon { animation: none; }
+}

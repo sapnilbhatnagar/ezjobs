@@ -1,4 +1,4 @@
-import { Bookmark, MapPin, Star, Ellipsis } from "lucide-react";
+import { Bookmark, Lock, MapPin, Star, Ellipsis } from "lucide-react";
 import { IconButton, Tooltip } from "@mui/material";
 import BrandMark from "./BrandMark";
 import { salaryLabel, type Company, type Job } from "../data/companies";
@@ -7,6 +7,7 @@ export default function JobResult({
   company,
   job,
   saved,
+  locked = false,
   selected,
   onOpen,
   onCompany,
@@ -18,6 +19,7 @@ export default function JobResult({
   company: Company;
   job: Job;
   saved: boolean;
+  locked?: boolean;
   selected: boolean;
   onOpen: () => void;
   onCompany: () => void;
@@ -28,7 +30,7 @@ export default function JobResult({
 }) {
   return (
     <article
-      className={`job-result ${selected ? "selected" : ""} ${saved ? "is-saved" : ""}`}
+      className={`job-result ${selected ? "selected" : ""} ${saved ? "is-saved" : ""} ${locked ? "is-locked" : ""}`}
       onMouseEnter={() => onHover(company.id)}
       onMouseLeave={() => onHover(null)}
       data-company={company.id}
@@ -47,23 +49,31 @@ export default function JobResult({
             {company.area}
           </span>
         </button>
-        <Tooltip title={saved ? "Remove saved role" : "Save role"}>
+        <Tooltip title={locked ? "Unlock to save" : saved ? "Remove saved role" : "Save role"}>
           <IconButton
             size="small"
             aria-label={`${saved ? "Unsave" : "Save"} ${job.title} at ${company.name}`}
             onClick={onSave}
           >
-            <Bookmark size={17} fill={saved ? "currentColor" : "none"} />
+            {locked ? (
+              <Lock size={16} />
+            ) : (
+              <Bookmark size={17} fill={saved ? "currentColor" : "none"} />
+            )}
           </IconButton>
         </Tooltip>
       </div>
       <button
         className="job-result-main"
         onClick={onOpen}
-        aria-label={`View ${job.title} at ${company.name}`}
+        aria-label={
+          locked
+            ? `Locked role at ${company.name}. See plans to unlock`
+            : `View ${job.title} at ${company.name}`
+        }
       >
         <span className="job-result-team">{job.team}</span>
-        <h2>{job.title}</h2>
+        <h2 className={locked ? "locked-title" : undefined}>{job.title}</h2>
         <div className="job-result-meta">
           <strong>{salaryLabel(job, company.city)}</strong>
           <span>{job.workplace}</span>
@@ -77,7 +87,9 @@ export default function JobResult({
                 : `${job.days}d ago`}
           </span>
         </div>
-        <span className="job-result-action">View role</span>
+        <span className="job-result-action">
+          {locked ? "Unlock role" : "View role"}
+        </span>
       </button>
       {priority && onPriority && (
         <button

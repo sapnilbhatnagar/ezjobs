@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect } from "react";
 import { SoundProvider } from "./lib/SoundProvider";
 import PressFeedback from "./components/PressFeedback";
 import { AuthProvider } from "./lib/Auth";
+import { AccessProvider } from "./lib/Access";
+import Spinner from "./components/Spinner";
 import { WorkspaceProvider } from "./lib/Workspace";
 import { AppLink, navigate, useRoute } from "./lib/navigation";
 const Landing = lazy(() => import("./pages/Landing"));
@@ -9,6 +11,8 @@ const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Login = lazy(() => import("./pages/Login"));
 const Discovery = lazy(() => import("./App"));
 const Tracker = lazy(() => import("./pages/Tracker"));
+const Pricing = lazy(() => import("./pages/Pricing"));
+const Admin = lazy(() => import("./pages/Admin"));
 function Routes() {
   const route = useRoute();
   const legacy =
@@ -24,8 +28,12 @@ function Routes() {
         ? "Application tracker · EzJobs"
         : route === "/account/reset"
           ? "Reset your password · EzJobs"
-          : route === "/login"
+          : route === "/login" || route === "/account"
             ? "Your account · EzJobs"
+            : route === "/pricing"
+              ? "Pricing · EzJobs"
+              : route === "/admin"
+                ? "Admin · EzJobs"
             : route === "/map"
               ? "Discover London · EzJobs"
               : "EzJobs · Your next role, closer than you think";
@@ -34,8 +42,8 @@ function Routes() {
     <Suspense
       fallback={
         <div className="route-loading" role="status">
-          <img src="/ezjobs-mark.svg" alt="" />
-          Opening your next possibility...
+          <Spinner size={30} />
+          <span>Opening your next possibility</span>
         </div>
       }
     >
@@ -45,8 +53,12 @@ function Routes() {
         <Tracker />
       ) : route === "/account/reset" ? (
         <ResetPassword />
-      ) : route === "/login" ? (
+      ) : route === "/login" || route === "/account" ? (
         <Login />
+      ) : route === "/pricing" ? (
+        <Pricing />
+      ) : route === "/admin" ? (
+        <Admin />
       ) : route === "/" ? (
         <Landing />
       ) : (
@@ -63,10 +75,12 @@ export default function SiteApp() {
   return (
     <SoundProvider>
       <AuthProvider>
-        <WorkspaceProvider>
-          <PressFeedback />
-          <Routes />
-        </WorkspaceProvider>
+        <AccessProvider>
+          <WorkspaceProvider>
+            <PressFeedback />
+            <Routes />
+          </WorkspaceProvider>
+        </AccessProvider>
       </AuthProvider>
     </SoundProvider>
   );
