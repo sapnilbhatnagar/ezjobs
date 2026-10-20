@@ -17,6 +17,7 @@ import {
   Volume2,
   VolumeX,
   Lock,
+  Keyboard,
   Compass as TourIcon,
   Sparkles,
 } from "lucide-react";
@@ -53,7 +54,17 @@ import {
   emptyFilters,
   type Filters,
 } from "./lib/discovery";
-import { fromScreen, withinBounds, type Bounds } from "./lib/geo/mercator";
+import {
+  distanceKm,
+  distanceLabel,
+  fromScreen,
+  travelEstimate,
+  withinBounds,
+  type Bounds,
+  type LngLat,
+} from "./lib/geo/mercator";
+import { useWorkspaceStage } from "./lib/WorkspaceStage";
+import { stages as applicationStages } from "./lib/tracker";
 import MapCanvas, { type MapView } from "./components/MapCanvas";
 import { readSavedView } from "./lib/geo/globe";
 import { companyInsights, hiringLabel } from "./lib/companyInsights";
@@ -80,6 +91,7 @@ import { useExplored } from "./lib/useExplored";
 import MapTour from "./components/MapTour";
 import { interpretQuery } from "./lib/queryIntent";
 import "./tour.css";
+import "./stage.css";
 import { AppLink, navigate } from "./lib/navigation";
 import ShortlistTransfer from "./components/ShortlistTransfer";
 import {
@@ -101,6 +113,19 @@ type FilterMenu = "team" | "workplace" | "stage";
 // The map stays mounted beneath the tracker (20 October 2026), so its keyboard
 // shortcuts and URL state only apply while the map itself is the page.
 const mapIsPage = () => location.pathname !== "/tracker";
+// Home is a point the person chooses on the map; it never leaves this browser.
+const HOME_KEY = "ezjobs.home";
+function readHome(): LngLat | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(HOME_KEY) ?? "null");
+    return value && Number.isFinite(value.lat) && Number.isFinite(value.lng)
+      ? { lat: value.lat, lng: value.lng }
+      : null;
+  } catch {
+    return null;
+  }
+}
+const DISTANCES = [2, 5, 10] as const;
 
 export default function App({ overlaid = false }: { overlaid?: boolean }) {
   const {
@@ -119,6 +144,30 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     backendConfigured && access.active ? ("full" as const) : undefined;
   const explored = useExplored();
   const [touring, setTouring] = useState(false);
+  // Beneath the tracker the map is either a still backdrop (list and board) or, in the tracker's
+  // Map view, a live map of the person's applications.
+  const stage = useWorkspaceStage();
+  const overlayMode = !overlaid
+    ? "none"
+    : stage.trackerView === "map"
+      ? "map"
+      : "cover";
+  const [home, setHomeState] = useState<LngLat | null>(readHome);
+  const setHome = (next: LngLat | null) => {
+    setHomeState(next);
+    if (!next) setMaxKm(null);
+    try {
+      if (next) localStorage.setItem(HOME_KEY, JSON.stringify(next));
+      else localStorage.removeItem(HOME_KEY);
+    } catch {
+      /* Home lasts for this visit. */
+    }
+  };
+  const [maxKm, setMaxKm] = useState<number | null>(null);
+  const [nearest, setNearest] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const distanceTo = (c: LngLat) => (home ? distanceKm(home, c) : 0);
+  const withinHome = (c: LngLat) => !home || !maxKm || distanceTo(c) <= maxKm;
 
   const [compactLayout, setCompactLayout] = useState(
     () => matchMedia("(max-width:1100px)").matches,
@@ -138,15 +187,30 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (
-        mapIsPage() &&
-        e.key === "/" &&
-        !document.querySelector('[role="dialog"],[role="menu"]') &&
-        !(e.target as HTMLElement).closest(
-          "input,textarea,[contenteditable=true]",
+        !mapIsPage() ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        document.querySelector('[role="dialog"],[role="menu"]') ||
+        (e.target as HTMLElement).closest(
+          "input,textarea,select,[contenteditable=true]",
         )
-      ) {
+      )
+        return;
+      if (e.key === "/") {
         e.preventDefault();
         searchInput.current?.focus();
+      } else if (e.key === "?") {
+        e.preventDefault();
+        setShortcutsOpen(true);
+      } else if (e.key === "t" || e.key === "T") {
+        e.preventDefault();
+        setTouring(true);
+      } else if (e.key === "h" || e.key === "H") {
+        e.preventDefault();
+        document
+          .querySelector<HTMLElement>('.map-controls button[aria-label*="home" i]')
+          ?.click();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -390,10 +454,19 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   const [companyLimit, setCompanyLimit] = useState(40);
   useEffect(() => setCompanyLimit(40), [mapCatalogue.companies]);
   const completeDirectory = backendConfigured && !savedOnly;
+  // Distance from home can narrow and order the list; the server search is unchanged.
+  const nearFirst = <T extends LngLat>(list: T[]) =>
+    home && nearest
+      ? [...list].sort((a, b) => distanceTo(a) - distanceTo(b))
+      : list;
+  const directoryNear = nearFirst(directory.filter(withinHome));
+  const resultsNear = nearFirst(results.filter(withinHome));
   const companyResults = completeDirectory
-    ? directory.slice(0, companyLimit)
-    : results;
-  const companyCount = completeDirectory ? directory.length : results.length;
+    ? directoryNear.slice(0, companyLimit)
+    : resultsNear;
+  const companyCount = completeDirectory
+    ? directoryNear.length
+    : resultsNear.length;
   const totalRoles = backendConfigured && !savedOnly ? remote.total : roleCount;
   const activeCompany =
     results.find((c) => c.id === selected) ??
@@ -404,14 +477,24 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     .filter((c) => c.canonicalId === activeCompany?.canonicalId)
     .flatMap((c) => c.jobs);
   const filterCount = Object.values(filters).filter(Boolean).length;
-  const mapResults =
-    backendConfigured && !savedOnly ? mapCatalogue.companies : results;
+  const mapResults = (
+    backendConfigured && !savedOnly ? mapCatalogue.companies : results
+  ).filter(withinHome);
   const visibleCompanyCount = bounds
     ? mapResults.filter((c) => withinBounds(c, bounds)).length
     : mapResults.length;
   const showJobs = savedOnly || resultsMode === "jobs";
   const jobResults = useMemo(() => {
-    const jobs = listJobs(results, sort);
+    const jobs = listJobs(
+      results.filter(
+        (c) => !home || !maxKm || distanceKm(home, c) <= maxKm,
+      ),
+      sort,
+    );
+    if (home && nearest)
+      return jobs.sort(
+        (a, b) => distanceKm(home, a.company) - distanceKm(home, b.company),
+      );
     return savedOnly && sort === "recommended"
       ? jobs.sort(
           (a, b) =>
@@ -419,7 +502,67 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
             priorityRank[priorityFor(b.job.id, priorities)],
         )
       : jobs;
-  }, [results, sort, savedOnly, priorities]);
+  }, [results, sort, savedOnly, priorities, home, maxKm, nearest]);
+  // The person's tracked roles, grouped by company, for the map beneath the tracker.
+  const tracked = (() => {
+    if (!overlaid || !applications.length) return [];
+    const ids = new Set(applications.map((a) => a.jobId));
+    const seen = new Map<string, { company: Company; stage: string }>();
+    for (const c of [...catalogue, ...exampleCatalogue]) {
+      if (seen.has(c.id)) continue;
+      const jobs = c.jobs.filter((j) => ids.has(j.id));
+      if (!jobs.length) continue;
+      const records = applications.filter((a) =>
+        jobs.some((j) => j.id === a.jobId),
+      );
+      const open = records.filter((r) => r.stage !== "Closed");
+      const furthest = (open.length ? open : records).reduce((best, r) =>
+        applicationStages.indexOf(r.stage) > applicationStages.indexOf(best.stage)
+          ? r
+          : best,
+      );
+      seen.set(c.id, {
+        company: { ...c, jobs, roleCount: jobs.length },
+        stage: furthest.stage,
+      });
+    }
+    return [...seen.values()];
+  })();
+  const trackedKey = tracked.map((t) => t.company.id).join(",");
+  const mapFit = useMemo(() => {
+    if (overlayMode === "none" || !tracked.length) return null;
+    const focusAt = stage.focus && Date.now() - stage.focus.at < 60000 ? stage.focus : null;
+    const focused = focusAt && tracked.find((t) => t.company.id === focusAt.companyId);
+    const padding =
+      overlayMode === "map"
+        ? { top: 130, right: 90, bottom: 60, left: 500 }
+        : { top: 150, right: 80, bottom: 80, left: 80 };
+    return focused
+      ? {
+          key: `focus-${focusAt!.at}`,
+          points: [focused.company],
+          padding,
+          maxZoom: 15,
+        }
+      : {
+          key: `${overlayMode}-${trackedKey}`,
+          points: tracked.map((t) => t.company),
+          padding,
+          maxZoom: 14,
+        };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [overlayMode, trackedKey, stage.focus?.at]);
+  // Leaving the tracker returns the map to where the person left it.
+  const viewBeforeTracker = useRef<MapView | null>(null);
+  useEffect(() => {
+    if (overlayMode !== "none" && !viewBeforeTracker.current)
+      viewBeforeTracker.current = view;
+    if (overlayMode === "none" && viewBeforeTracker.current) {
+      setView(viewBeforeTracker.current);
+      viewBeforeTracker.current = null;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [overlayMode]);
   const topPickCompanies = catalogue
     .filter((company) =>
       company.jobs.some(
@@ -748,9 +891,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   return (
     <ThemeProvider theme={workspaceTheme}>
       <div
-        className={`app-shell workspace-playful ${overlaid ? "under-tracker" : ""}`}
-        inert={overlaid}
-        aria-hidden={overlaid || undefined}
+        className={`app-shell workspace-playful ${overlayMode === "cover" ? "under-tracker" : overlayMode === "map" ? "under-tracker tracker-map-mode" : ""}`}
+        inert={overlayMode === "cover"}
+        aria-hidden={overlayMode === "cover" || undefined}
         data-palette={palette.id}
         data-clusters={clusterStyle}
         data-sound={sound.enabled ? "on" : "off"}
@@ -768,17 +911,31 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
           >
             <MapCanvas
               companies={
-                backendConfigured && !savedOnly
-                  ? mapCatalogue.companies
-                  : results
+                overlayMode !== "none" && tracked.length
+                  ? tracked.map((t) => t.company)
+                  : mapResults
               }
+              badges={
+                overlayMode !== "none"
+                  ? Object.fromEntries(
+                      tracked.map((t) => [t.company.id, t.stage]),
+                    )
+                  : undefined
+              }
+              fit={mapFit}
+              home={home}
+              onHomeChange={setHome}
               topPicks={topPickCompanies}
               explored={explored.explored}
               selected={selected}
               hovered={hovered}
               view={view}
               onViewChange={changeView}
-              onSelect={(company) => selectCompany(company, true)}
+              onSelect={(company) =>
+                overlayMode === "map"
+                  ? stage.openCompany.current?.(company.id)
+                  : selectCompany(company, true)
+              }
               onHover={setHovered}
               onBounds={updateBounds}
               onReset={resetView}
@@ -1215,6 +1372,27 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 <span className="company-order">Most roles</span>
               )}
             </div>
+            {home && (
+              <div className="home-tools" role="group" aria-label="Distance from home">
+                <button
+                  aria-pressed={nearest}
+                  onClick={() => setNearest((v) => !v)}
+                >
+                  Nearest first
+                </button>
+                <span className="home-tools-label">Within</span>
+                {DISTANCES.map((km) => (
+                  <button
+                    key={km}
+                    aria-pressed={maxKm === km}
+                    aria-label={`Within ${km} km of home`}
+                    onClick={() => setMaxKm((v) => (v === km ? null : km))}
+                  >
+                    {km} km
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="company-list">
               {showJobs
                 ? jobResults.map(({ company, job }) => (
@@ -1308,6 +1486,14 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                                   .join(" · ")
                               : "Workplace not stated"}
                           </span>
+                          {home && (
+                            <span className="distance-pill">
+                              {distanceLabel(distanceTo(c))} ·{" "}
+                              {travelEstimate(distanceTo(c)).walk < 60
+                                ? `${travelEstimate(distanceTo(c)).walk} min walk`
+                                : `${travelEstimate(distanceTo(c)).cycle} min cycle`}
+                            </span>
+                          )}
                           <span className="roles-pill">
                             {c.roleCount ?? c.jobs.length}{" "}
                             {(c.roleCount ?? c.jobs.length) === 1
@@ -1319,10 +1505,10 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                       <div className="featured-role">
                         <BriefcaseBusiness size={12} />
                         <button
-                          onClick={() => {
-                            selectCompany(c, true);
-                            setPreviewJob({ company: c, job: c.jobs[0] });
-                          }}
+                          className={
+                            access.canOpen(c.jobs[0].id) ? undefined : "locked-title"
+                          }
+                          onClick={() => openRole(c, c.jobs[0])}
                         >
                           {c.jobs[0].title}
                         </button>
@@ -1510,6 +1696,15 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   activeCompany.canonicalId ?? activeCompany.id,
                   value,
                 )
+              }
+              distance={
+                home
+                  ? (() => {
+                      const km = distanceTo(activeCompany);
+                      const t = travelEstimate(km);
+                      return `${distanceLabel(km)} from home · about ${t.walk} min walk or ${t.cycle} min cycle`;
+                    })()
+                  : undefined
               }
               onClose={closeCompany}
               onOpen={(job) =>
@@ -1919,10 +2114,61 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
             </p>
           </DialogContent>
           <DialogActions>
+            <Button
+              onClick={() => {
+                setAboutOpen(false);
+                setShortcutsOpen(true);
+              }}
+            >
+              Keyboard shortcuts
+            </Button>
             <Button variant="contained" onClick={() => setAboutOpen(false)}>
               Let’s explore
             </Button>
           </DialogActions>
+        </Dialog>
+        <Dialog
+          open={shortcutsOpen}
+          onClose={() => setShortcutsOpen(false)}
+          fullWidth
+          maxWidth="xs"
+          className="shortcuts-dialog"
+        >
+          <DialogTitle className="dialog-title">
+            <span>
+              <Keyboard size={18} aria-hidden="true" /> Keyboard shortcuts
+            </span>
+            <IconButton
+              aria-label="Close keyboard shortcuts"
+              onClick={() => setShortcutsOpen(false)}
+            >
+              <X size={20} />
+            </IconButton>
+          </DialogTitle>
+          <DialogContent>
+            <dl className="shortcut-list">
+              {(
+                [
+                  ["/", "Search roles, companies and places"],
+                  ["T", "Tour every company, nearest first"],
+                  ["H", "Set or clear home at the centre of the map"],
+                  ["+  -", "Zoom in and out (map focused)"],
+                  ["Arrow keys", "Pan the map (map focused)"],
+                  ["Esc", "Close the open company"],
+                  ["?", "Show these shortcuts"],
+                ] as const
+              ).map(([keys, label]) => (
+                <div key={keys}>
+                  <dt>
+                    {keys.split("  ").map((k) => (
+                      <kbd key={k}>{k}</kbd>
+                    ))}
+                  </dt>
+                  <dd>{label}</dd>
+                </div>
+              ))}
+            </dl>
+          </DialogContent>
         </Dialog>
         {previewJob && (
           <JobDetail

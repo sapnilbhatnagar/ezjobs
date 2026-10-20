@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, MenuItem, Select } from "@mui/material";
-import { stages, stageHints, type ApplicationRecord } from "../lib/tracker";
+import {
+  addDays,
+  daysInStage,
+  dueLabel,
+  localDay,
+  stages,
+  stageHints,
+  type ApplicationRecord,
+} from "../lib/tracker";
 import { useWorkspace } from "../lib/Workspace";
 export default function ApplicationPlan({
   record,
@@ -60,11 +68,26 @@ export default function ApplicationPlan({
     }
     setError("Use a valid date in DD/MM/YYYY format.");
   }
+  function chooseDate(iso: string) {
+    setError("");
+    setDue(iso ? iso.split("-").reverse().join("/") : "");
+    update(record.jobId, { followUp: iso });
+  }
+  const today = localDay();
+  const dueNow = dueLabel(record.followUp, today);
+  const days = daysInStage(record);
   return (
     <section className="application-plan" aria-label="Application plan">
       <span className="mini-eyebrow">YOUR NEXT STEP</span>
       <h3>Make this one count.</h3>
       <p>{stageHints[record.stage]}</p>
+      <p className="plan-stage-age">
+        {days === 0
+          ? `In ${record.stage} since today.`
+          : `In ${record.stage} for ${days} ${days === 1 ? "day" : "days"}.`}
+        {record.appliedAt &&
+          ` Applied ${new Date(record.appliedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}.`}
+      </p>
       <label>
         Application stage
         <Select
@@ -120,8 +143,38 @@ export default function ApplicationPlan({
           aria-describedby="followup-help"
         />
       </label>
+      <div className="followup-picks" role="group" aria-label="Quick follow-up dates">
+        {(
+          [
+            ["Tomorrow", 1],
+            ["In 3 days", 3],
+            ["Next week", 7],
+            ["In 2 weeks", 14],
+          ] as const
+        ).map(([label, n]) => {
+          const iso = addDays(today, n);
+          return (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={record.followUp === iso}
+              onClick={() => chooseDate(iso)}
+            >
+              {label}
+            </button>
+          );
+        })}
+        {record.followUp && (
+          <button type="button" onClick={() => chooseDate("")}>
+            Clear
+          </button>
+        )}
+      </div>
       <small id="followup-help" role={error ? "alert" : undefined}>
-        {error || "Optional. Use DD/MM/YYYY."}
+        {error ||
+          (dueNow
+            ? `${dueNow.label}. Add every follow-up to your calendar from the tracker.`
+            : "Optional. Use DD/MM/YYYY or a quick pick.")}
       </small>
       <label>
         My notes

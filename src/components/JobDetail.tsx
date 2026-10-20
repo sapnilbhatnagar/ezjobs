@@ -22,6 +22,8 @@ import { priorityFor, priorityOptions } from "../lib/shortlist";
 import BrandMark from "./BrandMark";
 import { useRoleDetail } from "../lib/useCatalogue";
 import ApplicationPlan from "./ApplicationPlan";
+import { useAccess } from "../lib/Access";
+import { backendConfigured } from "../lib/backend";
 export default function JobDetail({
   company,
   job,
@@ -41,7 +43,13 @@ export default function JobDetail({
     useWorkspace();
   const record = applications.find((r) => r.jobId === job.id),
     initialPosting = job.posting;
-  const detail = useRoleDetail(job.id, !!job.live && open);
+  const access = useAccess();
+  // Paid members read every description; without the flag the proxy refuses 9 in 10 roles.
+  const detail = useRoleDetail(
+    job.id,
+    !!job.live && open,
+    backendConfigured && access.active ? "full" : undefined,
+  );
   const full = detail.company?.jobs.find((j) => j.id === job.id);
   const posting = full?.posting ?? initialPosting;
   const [added, setAdded] = useState(false);

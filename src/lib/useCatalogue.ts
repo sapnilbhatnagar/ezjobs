@@ -227,7 +227,8 @@ export function useSavedCatalogue(
   access?: "full",
 ) {
   const [companies, setCompanies] = useState<Company[]>([]),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [loading, setLoading] = useState(false);
   const key = [...new Set(ids)].sort().join(",");
   useEffect(() => {
     if (!backendConfigured || !enabled) return;
@@ -237,6 +238,7 @@ export function useSavedCatalogue(
       setCompanies([]);
       return;
     }
+    setLoading(true);
     void (async () => {
       const roles: CatalogueRole[] = [];
       for (let at = 0; at < wanted.length && at < 2000; at += 100) {
@@ -252,15 +254,19 @@ export function useSavedCatalogue(
         setCompanies(asCompanies(roles));
         setError("");
       }
-    })().catch(() => {
-      if (active)
-        setError("Some saved roles could not be loaded. Please retry.");
-    });
+    })()
+      .catch(() => {
+        if (active)
+          setError("Some saved roles could not be loaded. Please retry.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
   }, [key, enabled, access]);
-  return { companies, error };
+  return { companies, error, loading };
 }
 export function mergeCompanies(...groups: Company[][]): Company[] {
   const output = new Map<string, Company>();

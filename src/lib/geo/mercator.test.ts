@@ -125,3 +125,15 @@ describe("city clamp", () => {
     expect(Number.isInteger(z)).toBe(false);
   });
 });
+
+import { distanceKm, distanceLabel, travelEstimate } from "./mercator";
+describe("distance from home", () => {
+  it("measures and describes distances", () => {
+    const km = distanceKm({ lat: 51.5074, lng: -0.1278 }, { lat: 51.5155, lng: -0.0922 });
+    expect(km).toBeGreaterThan(2.4);
+    expect(km).toBeLessThan(2.7);
+    expect(distanceLabel(0.42)).toBe("400 m");
+    expect(distanceLabel(3.456)).toBe("3.5 km");
+    expect(travelEstimate(2)).toEqual({ walk: 31, cycle: 10 });
+  });
+});

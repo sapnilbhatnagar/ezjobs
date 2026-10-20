@@ -4,6 +4,7 @@ import PressFeedback from "./components/PressFeedback";
 import { AuthProvider } from "./lib/Auth";
 import { AccessProvider } from "./lib/Access";
 import Spinner from "./components/Spinner";
+import { WorkspaceStageProvider } from "./lib/WorkspaceStage";
 import { WorkspaceProvider } from "./lib/Workspace";
 import { AppLink, navigate, useRoute } from "./lib/navigation";
 const Landing = lazy(() => import("./pages/Landing"));
@@ -37,14 +38,14 @@ function Workspace({ tracker }: { tracker: boolean }) {
     return () => clearTimeout(timer);
   }, [tracker]);
   return (
-    <>
+    <WorkspaceStageProvider trackerOpen={tracker}>
       <Discovery overlaid={tracker} />
       {shown && (
         <Suspense fallback={null}>
           <Tracker overlay leaving={leaving} />
         </Suspense>
       )}
-    </>
+    </WorkspaceStageProvider>
   );
 }
 function Routes() {

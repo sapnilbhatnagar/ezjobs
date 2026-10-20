@@ -165,3 +165,19 @@ export function zoomForBounds(
   const z = Math.min(Math.log2(w / boxW), Math.log2(h / boxH));
   return Math.max(min, Math.min(max, fractional ? z : Math.floor(z)));
 }
+
+/** Great-circle distance in kilometres. */
+export function distanceKm(a: LngLat, b: LngLat) {
+  const r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r,
+    dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+/** Rough door-to-door times from a straight line: streets add about 30%, walking 5 km/h,
+ *  cycling 15 km/h. Labelled as estimates wherever shown. */
+export function travelEstimate(km: number) {
+  const road = km * 1.3;
+  return { walk: Math.max(1, Math.round((road / 5) * 60)), cycle: Math.max(1, Math.round((road / 15) * 60)) };
+}
+export const distanceLabel = (km: number) => (km < 1 ? `${Math.round(km * 1000 / 50) * 50} m` : `${km < 10 ? km.toFixed(1) : Math.round(km)} km`);

@@ -5,6 +5,7 @@ import {
   Box,
   Crosshair,
   Globe,
+  House,
   Layers,
   LocateFixed,
   MapPin,
@@ -31,6 +32,7 @@ import {
   toScreen,
   viewportBounds,
   clampLatitude,
+  distanceKm,
   type LngLat,
   type Viewport,
   type Bounds,
@@ -80,7 +82,28 @@ interface Props {
   onReset: () => void;
   onSearchArea: () => void;
   areaChanged: boolean;
+  /** Tracker stage per company, drawn as a small badge under its pin. */
+  badges?: Record<string, string>;
+  /** Bring these points into view whenever the key changes (tracked companies, a focused role). */
+  fit?: {
+    key: string;
+    points: LngLat[];
+    padding?: { top: number; right: number; bottom: number; left: number };
+    maxZoom?: number;
+  } | null;
+  /** The person's home point: distance rings and a marker. */
+  home?: LngLat | null;
+  onHomeChange?: (home: LngLat | null) => void;
 }
+const RINGS = [1, 2, 5];
+const readBasemap = (): BasemapId => {
+  try {
+    const value = localStorage.getItem("ezjobs.basemap");
+    return value === "detailed" || value === "satellite" ? value : "clean";
+  } catch {
+    return "clean";
+  }
+};
 // Tile rendering and pointer-anchored pan/zoom adapted from NextMove's MapCanvas.
 // Geography and clustering are the original pure modules. App-specific server
 // dependencies and dark-theme UI have deliberately not been brought across.
@@ -98,11 +121,15 @@ export default function MapCanvas({
   onReset,
   onSearchArea,
   areaChanged,
+  badges,
+  fit,
+  home = null,
+  onHomeChange,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [dragging, setDragging] = useState(false);
-  const [basemap, setBasemap] = useState<BasemapId>("clean");
+  const [basemap, setBasemap] = useState<BasemapId>(readBasemap);
   const [layerAnchor, setLayerAnchor] = useState<HTMLElement | null>(null);
   const [coincident, setCoincident] = useState<Company[]>([]);
   const [clusterQuery, setClusterQuery] = useState("");
@@ -363,6 +390,45 @@ export default function MapCanvas({
   }, [tilted, engineReady]);
   useEffect(() => {
     try {
+      localStorage.setItem("ezjobs.basemap", basemap);
+    } catch {
+      /* The choice lasts for this visit. */
+    }
+  }, [basemap]);
+  // Fit the camera to a set of points (tracked companies, or one focused company).
+  useEffect(() => {
+    if (!fit || !fit.points.length || !size.width) return;
+    const m = engine.current;
+    const pad = fit.padding ?? { top: 120, right: 120, bottom: 120, left: 120 };
+    if (m && engineReady) {
+      if (intro.current) return;
+      setSpinning(false);
+      const lngs = fit.points.map((p) => p.lng),
+        lats = fit.points.map((p) => p.lat);
+      const safe = {
+        top: Math.min(pad.top, size.height / 3),
+        bottom: Math.min(pad.bottom, size.height / 3),
+        left: Math.min(pad.left, size.width * 0.6),
+        right: Math.min(pad.right, size.width / 4),
+      };
+      m.fitBounds(
+        [
+          [Math.min(...lngs), Math.min(...lats)],
+          [Math.max(...lngs), Math.max(...lats)],
+        ],
+        { padding: safe, maxZoom: toEngineZoom(fit.maxZoom ?? 15), duration: reducedMotion.current ? 0 : 1200 },
+      );
+      return;
+    }
+    const mean = {
+      lat: fit.points.reduce((t, p) => t + p.lat, 0) / fit.points.length,
+      lng: fit.points.reduce((t, p) => t + p.lng, 0) / fit.points.length,
+    };
+    onViewChange({ center: mean, zoom: fit.points.length > 1 ? 12.5 : Math.min(15, fit.maxZoom ?? 15) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fit?.key, engineReady, size.width > 0]);
+  useEffect(() => {
+    try {
       localStorage.setItem("ezjobs.hiring-pulse", pulse ? "on" : "off");
     } catch {
       /* The preference lasts for this visit. */
@@ -596,6 +662,26 @@ export default function MapCanvas({
       )}
       <div className="map-tint" />
       <div className="pin-layer">
+        {home && cam.zoom >= 10 && facesViewer(home, cam.center, cam.zoom) && (() => {
+          const centre = point(home);
+          const kmPerLng = 111.32 * Math.cos((home.lat * Math.PI) / 180);
+          return (
+            <span className="home-lens" aria-hidden="true">
+              {RINGS.map((km) => {
+                const edge = point({ lat: home.lat, lng: home.lng + km / kmPerLng });
+                const r = Math.hypot(edge.x - centre.x, edge.y - centre.y);
+                return r > 24 && r < Math.max(size.width, size.height) * 1.6 ? (
+                  <span key={km} className="home-ring" style={{ left: centre.x, top: centre.y, width: r * 2, height: r * 2 }}>
+                    <b>{km} km</b>
+                  </span>
+                ) : null;
+              })}
+              <span className="home-marker" style={{ left: centre.x, top: centre.y }}>
+                <House size={14} />
+              </span>
+            </span>
+          );
+        })()}
         {located && facesViewer(located, cam.center, cam.zoom) && (
           <span className="you-are-here" style={{ left: point(located).x, top: point(located).y }} aria-hidden="true">
             <i />
@@ -676,8 +762,9 @@ export default function MapCanvas({
             return (
               <button
                 key={c.id}
-                className={`company-pin ${active ? "active" : ""} ${topPicks.includes(c.id) ? "has-top-pick" : ""} ${explored.includes(c.canonicalId ?? c.id) ? "is-explored" : ""}`}
+                className={`company-pin ${active ? "active" : ""} ${topPicks.includes(c.id) ? "has-top-pick" : ""} ${explored.includes(c.canonicalId ?? c.id) ? "is-explored" : ""} ${badges?.[c.id] ? "has-stage" : ""}`}
                 data-precision={c.locationPrecision}
+                data-stage={badges?.[c.id]}
                 style={{
                   left: cluster.x,
                   top: cluster.y,
@@ -688,7 +775,7 @@ export default function MapCanvas({
                 onFocus={() => onHover(c.id)}
                 onBlur={() => onHover(null)}
                 onClick={() => onSelect(c)}
-                aria-label={`${explored.includes(c.canonicalId ?? c.id) ? "Explored. " : ""}Explore ${c.name}, ${c.roleCount ?? c.jobs.length} ${c.jobs.some((j) => j.live) ? (c.locationPrecision === "city" ? "roles, approximate city-wide display position, office unknown" : "roles, approximate office area") : "sample roles, approximate location"}`}
+                aria-label={`${explored.includes(c.canonicalId ?? c.id) ? "Explored. " : ""}${badges?.[c.id] ? `${badges[c.id]}. ` : ""}Explore ${c.name}, ${c.roleCount ?? c.jobs.length} ${c.jobs.some((j) => j.live) ? (c.locationPrecision === "city" ? "roles, approximate city-wide display position, office unknown" : "roles, approximate office area") : "sample roles, approximate location"}`}
               >
                 {(c.id === selected || (pulse && fresh(c))) && (
                   <span className={`pin-pulse ${c.id === selected ? "selected" : ""}`} aria-hidden="true" />
@@ -700,6 +787,15 @@ export default function MapCanvas({
                   </span>
                 )}
                 <span className="pin-count">{c.roleCount ?? c.jobs.length}</span>
+                {badges?.[c.id] && <span className="pin-stage">{badges[c.id]}</span>}
+                {home && (
+                  <span className="pin-distance">
+                    {(() => {
+                      const km = distanceKm(home, c);
+                      return km < 1 ? `${Math.round((km * 1000) / 50) * 50} m` : `${km.toFixed(km < 10 ? 1 : 0)} km`;
+                    })()}
+                  </span>
+                )}
                 {explored.includes(c.canonicalId ?? c.id) && (
                   <span className="pin-explored" aria-hidden="true" />
                 )}
@@ -934,6 +1030,29 @@ export default function MapCanvas({
               <Crosshair size={19} />
             </IconButton>
           </Tooltip>
+          {onHomeChange && (
+            <Tooltip title={home ? "Clear home. Distances are hidden" : "Set home here: distance rings and distances to every company"} placement="left">
+              <IconButton
+                aria-label={home ? "Clear home" : "Set home at the centre of the map"}
+                aria-pressed={!!home}
+                className={home ? "on" : ""}
+                onClick={() => {
+                  if (home) {
+                    onHomeChange(null);
+                    setMapNotice("Home cleared.");
+                    sound.play("remove");
+                    return;
+                  }
+                  const here = located ?? cam.center;
+                  onHomeChange({ lat: here.lat, lng: here.lng });
+                  setMapNotice(located ? "Home set at your location." : "Home set at the centre of the map. Rings show 1, 2 and 5 km.");
+                  sound.play("save");
+                }}
+              >
+                <House size={19} />
+              </IconButton>
+            </Tooltip>
+          )}
           <Tooltip title={savedView ? "Go to your saved view" : "Reset to city"} placement="left">
             <IconButton aria-label={savedView ? "Go to your saved view" : "Reset to city"} onClick={() => { setSpinning(false); onReset(); }}>
               <LocateFixed size={19} />

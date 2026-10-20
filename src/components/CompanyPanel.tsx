@@ -14,6 +14,7 @@ import {
   Users,
   Info,
   BriefcaseBusiness,
+  House,
   Lock,
 } from "lucide-react";
 import { salaryLabel, type Company, type Job } from "../data/companies";
@@ -33,6 +34,7 @@ export default function CompanyPanel({
   onLocked,
   explored = false,
   onExplored,
+  distance,
   hasMore = false,
   loading = false,
   onLoadMore,
@@ -54,6 +56,8 @@ export default function CompanyPanel({
   onLocked?: (job: Job) => void;
   explored?: boolean;
   onExplored?: (value: boolean) => void;
+  /** Straight-line distance and rough travel times from the person's home point. */
+  distance?: string;
 }) {
   const lockedCount = company.jobs.filter((j) => !canOpen(j.id)).length;
   const [tab, setTab] = useState<"roles" | "about">("roles");
@@ -119,6 +123,11 @@ export default function CompanyPanel({
             {company.jobs.some((j) => j.live) ? "roles" : "example roles"}
           </span>
         </div>
+        {distance && (
+          <p className="company-distance" title="Straight-line estimate">
+            <House size={13} aria-hidden="true" /> {distance}
+          </p>
+        )}
         {company.jobs.some((j) => j.live) && (
           <p className="company-location-note">
             {company.locationPrecision === "city"

@@ -222,3 +222,96 @@ export function readTrackerOrder(): string[] {
     return [];
   }
 }
+
+const DAY = 86400000;
+const dayOf = (iso: string) => iso.slice(0, 10);
+/** Today as YYYY-MM-DD in the person's own time zone. */
+export const localDay = (date = new Date()) => date.toLocaleDateString("en-CA");
+export function addDays(day: string, n: number) {
+  const d = new Date(`${day}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return localDay(d);
+}
+
+/** Whole days a role has been in its current stage, from the latest move or its creation. */
+export function daysInStage(record: ApplicationRecord, now = new Date()) {
+  const moved = record.events.find((e) => e.text === `Moved to ${record.stage}`);
+  const since = Date.parse(moved?.at ?? record.createdAt);
+  return Number.isFinite(since) ? Math.max(0, Math.floor((now.getTime() - since) / DAY)) : 0;
+}
+
+export type DueTone = "overdue" | "today" | "soon" | "later";
+/** A follow-up date in plain words, with a tone for styling. */
+export function dueLabel(followUp: string, today = localDay()): { label: string; tone: DueTone } | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(followUp)) return null;
+  const diff = Math.round((Date.parse(`${followUp}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / DAY);
+  if (diff < 0) return { label: diff === -1 ? "Overdue by a day" : `Overdue by ${-diff} days`, tone: "overdue" };
+  if (diff === 0) return { label: "Due today", tone: "today" };
+  if (diff === 1) return { label: "Tomorrow", tone: "soon" };
+  if (diff <= 6) return { label: `In ${diff} days`, tone: "soon" };
+  return {
+    label: new Date(`${followUp}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" }),
+    tone: "later",
+  };
+}
+
+export interface Momentum {
+  appliedThisWeek: number;
+  appliedLastWeek: number;
+  interviewing: number;
+  offers: number;
+  dueNow: number;
+  activeDays: number;
+}
+/** What moved in the last seven days, read from each application's own history. */
+export function weeklyMomentum(records: ApplicationRecord[], now = new Date()): Momentum {
+  const today = localDay(now);
+  const t = now.getTime();
+  const within = (iso: string | null, from: number, to: number) => {
+    if (!iso) return false;
+    const at = Date.parse(iso);
+    return at > t - to * DAY && at <= t - from * DAY;
+  };
+  const days = new Set<string>();
+  for (const r of records) for (const e of r.events) if (within(e.at, 0, 7)) days.add(dayOf(new Date(e.at).toISOString()));
+  return {
+    appliedThisWeek: records.filter((r) => within(r.appliedAt, 0, 7)).length,
+    appliedLastWeek: records.filter((r) => within(r.appliedAt, 7, 14)).length,
+    interviewing: records.filter((r) => r.stage === "Interview").length,
+    offers: records.filter((r) => r.stage === "Offer").length,
+    dueNow: records.filter((r) => r.stage !== "Closed" && !!r.followUp && r.followUp <= today).length,
+    activeDays: days.size,
+  };
+}
+
+/** An iCalendar file with an all-day reminder for each follow-up date. */
+export function followUpCalendar(
+  rows: { title: string; company: string; record: ApplicationRecord; url?: string }[],
+  stamp = new Date(),
+) {
+  const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/[,;]/g, (m) => `\\${m}`).replace(/\r?\n/g, "\\n");
+  const fold = (line: string) => line.match(/.{1,73}/g)!.join("\r\n ");
+  const dtstamp = stamp.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const events = rows
+    .filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.record.followUp) && r.record.stage !== "Closed")
+    .map((r) => {
+      const start = r.record.followUp.replace(/-/g, "");
+      const end = addDays(r.record.followUp, 1).replace(/-/g, "");
+      const description = [r.record.nextStep && `Next step: ${r.record.nextStep}`, `Stage: ${r.record.stage}`, r.url]
+        .filter(Boolean)
+        .join("\n");
+      return [
+        "BEGIN:VEVENT",
+        `UID:${r.record.jobId}-${start}@ezjobs.company`,
+        `DTSTAMP:${dtstamp}`,
+        `DTSTART;VALUE=DATE:${start}`,
+        `DTEND;VALUE=DATE:${end}`,
+        fold(`SUMMARY:${esc(`Follow up: ${r.title} at ${r.company}`)}`),
+        fold(`DESCRIPTION:${esc(description)}`),
+        "END:VEVENT",
+      ].join("\r\n");
+    });
+  return events.length
+    ? ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//EzJobs//Tracker//EN", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join("\r\n")
+    : "";
+}

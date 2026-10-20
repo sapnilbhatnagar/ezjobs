@@ -1,0 +1,237 @@
+/* ---- Map and tracker as one stage (20 October 2026, revised) ----
+   The map stays crisp beneath the tracker: no wash, no blur, no zoom. The tracker's controls
+   float over it as separate glass buttons, and its panels are solid white for reading. */
+
+:root {
+  --stage-prioritised: var(--workspace-ink, #62458b);
+  --stage-preparing: #8a6d1f;
+  --stage-referral: #7a5ab8;
+  --stage-applied: #1f8a7e;
+  --stage-interview: #b4690e;
+  --stage-offer: #3f7f35;
+  --stage-closed: #85857f;
+}
+[data-stage="Prioritised"] { --stage: var(--stage-prioritised); }
+[data-stage="Preparing"] { --stage: var(--stage-preparing); }
+[data-stage="Referral"] { --stage: var(--stage-referral); }
+[data-stage="Applied"] { --stage: var(--stage-applied); }
+[data-stage="Interview"] { --stage: var(--stage-interview); }
+[data-stage="Offer"] { --stage: var(--stage-offer); }
+[data-stage="Closed"] { --stage: var(--stage-closed); }
+body [data-stage] .stage-dot, body .tracker-stage-overview > button[data-stage] .stage-dot { background: var(--stage); }
+
+/* The map beneath: its own chrome steps aside, the map itself is untouched. */
+.app-shell.under-tracker { position: fixed; inset: 0; z-index: 0; }
+.app-shell.under-tracker :is(.map-workspace-nav, .app-header, .filter-toolbar, .results-panel, .reopen-results, .company-detail, .map-hint, .map-tour, .mobile-nav, .map-legend, .search-area) {
+  opacity: 0; transform: scale(0.98); pointer-events: none; visibility: hidden;
+  transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.2, 1, 0.3, 1), visibility 0s 0.3s;
+}
+.app-shell.under-tracker:not(.tracker-map-mode) .map-controls { opacity: 0; pointer-events: none; visibility: hidden; }
+.app-shell :is(.map-workspace-nav, .app-header, .filter-toolbar, .results-panel, .map-hint, .mobile-nav, .map-controls, .map-legend) {
+  transition: opacity 0.3s 0.08s ease, transform 0.45s 0.05s cubic-bezier(0.2, 1.2, 0.3, 1), visibility 0s;
+}
+.app-shell.tracker-map-mode .map-controls { top: 96px; }
+
+/* The tracker layer. */
+body .workspace-playful.tracker-page.tracker-overlay { position: relative; z-index: 5; background: transparent; min-height: 100dvh; }
+.tracker-overlay .tracker-main > *, .tracker-overlay .tracker-map-panel { animation: tracker-rise 0.5s cubic-bezier(0.2, 1.15, 0.3, 1) both; }
+.tracker-overlay .tracker-main > :nth-child(3) { animation-delay: 0.04s; }
+.tracker-overlay .tracker-main > :nth-child(4) { animation-delay: 0.08s; }
+.tracker-overlay .tracker-main > :nth-child(5) { animation-delay: 0.12s; }
+.tracker-overlay[data-leaving] { pointer-events: none; }
+.tracker-overlay[data-leaving] :is(.tracker-main, .tracker-map-panel, .product-page-header) { animation: tracker-sink 0.26s cubic-bezier(0.4, 0, 1, 1) forwards; }
+@keyframes tracker-rise { from { opacity: 0; transform: translateY(26px) scale(0.985); } }
+@keyframes tracker-sink { to { opacity: 0; transform: translateY(20px) scale(0.985); } }
+
+/* Floating header: separate glass buttons over the map, no bar behind them. */
+body .tracker-overlay .product-page-header {
+  position: sticky; top: 0; z-index: 30; background: transparent; box-shadow: none; pointer-events: none;
+  padding: 20px 26px; max-width: none; gap: 14px;
+}
+body .tracker-overlay .product-page-header > *, body .tracker-overlay .product-header-end > * { pointer-events: auto; }
+body .tracker-overlay .product-header-end { gap: 10px; }
+body .tracker-overlay .product-page-header .brand,
+body .tracker-overlay .product-page-header > a:first-child,
+body .tracker-overlay .prototype-label,
+body .tracker-overlay .profile-link {
+  background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(18px) saturate(1.7); -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 8px 24px rgba(24, 24, 22, 0.12), inset 0 1px 0 #fff;
+  border-radius: 999px;
+}
+body .tracker-overlay .product-page-header > a:first-child { padding: 7px 14px 7px 8px; }
+body .tracker-overlay .prototype-label { padding: 9px 14px; font-size: 12px; }
+body .tracker-overlay .profile-link { padding: 9px 16px; font-weight: 600; }
+body .tracker-overlay .tracker-find-roles { background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 8px 24px rgba(24, 24, 22, 0.12); }
+body .tracker-overlay :is(.palette-toggle, .sound-toggle) { box-shadow: 0 8px 24px rgba(24, 24, 22, 0.12); }
+
+/* Solid reading panels: legible on any part of the map, nothing behind them is blurred. */
+body .tracker-overlay .tracker-main { padding-top: 0; }
+body .tracker-overlay .tracker-workbench { background: #fff; box-shadow: 0 24px 70px rgba(24, 24, 22, 0.18); }
+body .tracker-overlay .tracker-stage-overview > button { background: #fff; box-shadow: 0 10px 26px rgba(24, 24, 22, 0.12); }
+body .tracker-overlay .tracker-prototype-note { display: inline-block; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.9); }
+
+/* Stage overview as a pipeline: each tile carries its share of the whole. */
+.tracker-stage-overview > button { position: relative; overflow: hidden; }
+.stage-share { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--stage); border-radius: 0 3px 3px 0; transition: width 0.6s cubic-bezier(0.2, 1.2, 0.3, 1); }
+
+/* Your week. */
+.tracker-momentum {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 12px 0; padding: 12px 18px; border-radius: 20px;
+  background: #fff; box-shadow: 0 10px 26px rgba(24, 24, 22, 0.1); font-size: 13.5px; color: #3a3a3c;
+}
+.tracker-momentum strong { font: 750 17px/1 var(--font-display, sans-serif); color: #1d1d1f; margin-right: 3px; }
+.tracker-momentum small { color: #6b6a66; }
+.momentum-title { font: 700 11.5px/1 var(--font-display, sans-serif); text-transform: uppercase; letter-spacing: 0.06em; color: var(--workspace-ink, #62458b); }
+.tracker-momentum > button { border: 0; background: #f4f4f1; padding: 7px 12px; border-radius: 999px; font: inherit; color: inherit; cursor: pointer; }
+.tracker-momentum > button.has-due { background: color-mix(in srgb, var(--stage-interview) 14%, #fff); color: #6a3d05; }
+.tracker-momentum > button:disabled { cursor: default; opacity: 0.7; }
+.momentum-days { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
+.momentum-days i { width: 9px; height: 9px; border-radius: 3px; background: #e7e6e1; }
+.momentum-days i.on { background: var(--workspace-fill, #62458b); }
+.momentum-days small { margin-left: 6px; }
+
+/* Due labels and time in stage. */
+.due-label { display: inline-flex; padding: 3px 9px; border-radius: 999px; font: 600 12px/1.4 var(--font-display, sans-serif); white-space: nowrap; background: #f1f1ee; color: #3a3a3c; }
+.due-label.due-overdue { background: color-mix(in srgb, var(--stage-interview) 18%, #fff); color: #6a3d05; }
+.due-label.due-today { background: var(--workspace-fill, #62458b); color: var(--workspace-on, #fff); }
+.due-label.due-soon { background: var(--workspace-soft, #f1ebf8); color: var(--workspace-deep, #3d2a5c); }
+.days-in-stage { display: block; margin-top: 4px; font-size: 11.5px; color: #6b6a66; }
+.tracker-order-number { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: #f4f4f1; font-size: 12px; font-weight: 650; color: #5f5e5a; }
+.tracker-exports { margin-left: auto; display: inline-flex; gap: 6px; }
+.tracker-exports .export-tracker:disabled { opacity: 0.45; cursor: default; }
+.workspace-sync-notice p { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Board: cards travel between stages. */
+.tracker-board-card { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: transform 0.25s cubic-bezier(0.2, 1.5, 0.3, 1), box-shadow 0.2s, opacity 0.2s; }
+.tracker-board-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(24, 24, 22, 0.1); }
+.tracker-board-card.dragging { opacity: 0.35; transform: scale(0.97); }
+.tracker-board-card > div:first-child { display: flex; align-items: center; gap: 8px; }
+.board-grip { margin-left: auto; color: #a3a29d; }
+.board-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 8px; }
+.board-card-meta .days-in-stage { margin: 0; }
+.tracker-board.is-dragging { cursor: grabbing; user-select: none; }
+.tracker-board-column { transition: background 0.2s, box-shadow 0.2s, transform 0.25s cubic-bezier(0.2, 1.4, 0.3, 1); }
+.tracker-board-column.drop-target { background: color-mix(in srgb, var(--stage) 10%, #fff) !important; box-shadow: inset 0 0 0 2px var(--stage); transform: translateY(-3px); }
+.board-drop-hint { margin-top: 8px; padding: 14px; border-radius: 14px; border: 2px dashed var(--stage); color: var(--stage); font-size: 12.5px; font-weight: 650; text-align: center; }
+.board-drag-ghost {
+  position: fixed; z-index: 2000; pointer-events: none; transform: translate(14px, 10px) rotate(-2deg);
+  display: grid; gap: 2px; max-width: 260px; padding: 10px 14px; border-radius: 14px; background: #1d1d1f; color: #fff;
+  font: 650 13px/1.3 var(--font-display, sans-serif); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+}
+.board-drag-ghost small { color: #ffffffb3; font-weight: 550; }
+
+/* Tracker Map view: a side list over a live map of your applications. */
+.tracker-view-map.tracker-overlay { pointer-events: none; }
+.tracker-view-map .product-page-header, .tracker-view-map .tracker-map-panel { pointer-events: auto; }
+.tracker-map-main { position: relative; }
+.tracker-map-panel {
+  position: fixed; left: 24px; top: 92px; bottom: 24px; width: 430px; z-index: 20;
+  display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 28px;
+  background: #fff; box-shadow: 0 24px 70px rgba(24, 24, 22, 0.2);
+}
+.tracker-map-panel > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tracker-map-panel > header strong { display: block; font: 750 18px/1.2 var(--font-display, sans-serif); letter-spacing: -0.02em; }
+.tracker-map-panel > header span { font-size: 12.5px; color: #6b6a66; }
+.tracker-map-panel .tracker-view-buttons button { padding: 6px 9px; font-size: 12px; }
+.tracker-map-stages { display: flex; flex-wrap: wrap; gap: 6px; }
+.tracker-map-stages button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; border: 1px solid #e7e6e1; background: #fff; font: 600 12px/1 var(--font-display, sans-serif); color: #3a3a3c; cursor: pointer; }
+.tracker-map-stages button span { color: #8a8984; }
+.tracker-map-stages button[aria-pressed="true"] { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
+.tracker-map-stages .stage-dot { width: 8px; height: 8px; border-radius: 50%; }
+.tracker-map-panel .tracker-search { flex: none; width: auto; max-width: none; padding: 9px 12px; }
+.tracker-map-list { list-style: none; margin: 0; padding: 0 2px; display: grid; gap: 8px; overflow: auto; flex: 1; min-height: 0; overscroll-behavior: contain; }
+.tracker-map-list li { position: relative; border-radius: 18px; border: 1px solid #ecebe7; transition: border-color 0.2s, box-shadow 0.2s, transform 0.25s cubic-bezier(0.2, 1.4, 0.3, 1); animation: tracker-rise 0.4s both; }
+.tracker-map-list li:hover { border-color: #d8d7d1; box-shadow: 0 8px 20px rgba(24, 24, 22, 0.08); }
+.tracker-map-list li.focused { border-color: var(--workspace-ink, #62458b); box-shadow: 0 0 0 3px var(--workspace-soft, #f1ebf8); }
+.tracker-map-card { display: flex; gap: 10px; width: 100%; padding: 12px 12px 40px; border: 0; background: transparent; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.tracker-map-card strong { display: block; font-size: 14px; }
+.tracker-map-card small { display: block; color: #6b6a66; font-size: 12px; margin-top: 2px; }
+.tracker-map-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.stage-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font: 650 11.5px/1.4 var(--font-display, sans-serif); background: color-mix(in srgb, var(--stage) 12%, #fff); color: color-mix(in srgb, var(--stage) 80%, #000); }
+.stage-chip .stage-dot { width: 7px; height: 7px; border-radius: 50%; }
+.tracker-map-open { position: absolute; right: 10px; bottom: 10px; padding: 6px 12px; border-radius: 999px; border: 0; background: var(--workspace-soft, #f1ebf8); color: var(--workspace-deep, #3d2a5c); font: 650 12px/1 var(--font-display, sans-serif); cursor: pointer; }
+.tracker-map-open:hover { filter: brightness(0.97); }
+.tracker-map-hint { margin: 0; font-size: 12px; color: #6b6a66; text-align: center; }
+.tracker-empty.compact { padding: 20px; }
+
+/* Stage badges on the map's pins. */
+.company-pin.has-stage .pin-stage {
+  position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap;
+  padding: 2px 8px; border-radius: 999px; font: 700 10.5px/1.5 var(--font-display, sans-serif);
+  background: var(--stage); color: #fff; box-shadow: 0 4px 10px rgba(24, 24, 22, 0.18); pointer-events: none;
+}
+.company-pin.has-stage { box-shadow: 0 0 0 3px var(--stage), 0 10px 22px rgba(24, 24, 22, 0.2); }
+.company-pin.has-stage .pin-count { display: none; }
+
+/* Home lens. */
+.home-lens { position: absolute; inset: 0; pointer-events: none; }
+.home-ring {
+  position: absolute; transform: translate(-50%, -50%); border-radius: 50%;
+  border: 1.5px dashed color-mix(in srgb, var(--workspace-ink, #62458b) 55%, transparent);
+  background: color-mix(in srgb, var(--workspace-fill, #62458b) 4%, transparent);
+}
+.home-ring b {
+  position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 1px 7px; border-radius: 999px;
+  background: #fff; color: var(--workspace-deep, #3d2a5c); font: 700 10.5px/1.5 var(--font-display, sans-serif); box-shadow: 0 2px 8px rgba(24, 24, 22, 0.14);
+}
+.home-marker {
+  position: absolute; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--workspace-fill, #62458b); color: var(--workspace-on, #fff);
+  box-shadow: 0 0 0 4px #fff, 0 10px 24px rgba(24, 24, 22, 0.25); animation: home-drop 0.6s cubic-bezier(0.3, 1.8, 0.4, 1) both;
+}
+@keyframes home-drop { from { transform: translate(-50%, -160%) scale(0.6); opacity: 0; } }
+.company-pin .pin-distance {
+  position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%); white-space: nowrap; opacity: 0;
+  padding: 2px 7px; border-radius: 999px; background: #1d1d1f; color: #fff; font: 650 10.5px/1.5 var(--font-display, sans-serif);
+  transition: opacity 0.15s; pointer-events: none;
+}
+.company-pin:is(:hover, :focus-visible, .active) .pin-distance { opacity: 1; }
+.company-pin.has-stage .pin-distance { display: none; }
+.distance-pill { font-size: 11px; font-weight: 600; color: var(--workspace-deep, #3d2a5c); background: var(--workspace-soft, #f1ebf8); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.company-distance { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 12.5px; color: var(--workspace-deep, #3d2a5c); }
+.home-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 21px 4px; }
+.home-tools button { padding: 5px 10px; border-radius: 999px; border: 1px solid #e4e3de; background: #fff; font: 600 11.5px/1 var(--font-display, sans-serif); color: #3a3a3c; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.home-tools button[aria-pressed="true"] { background: var(--workspace-fill, #62458b); border-color: transparent; color: var(--workspace-on, #fff); }
+
+/* Application plan. */
+.plan-stage-age { margin: -4px 0 4px !important; font-size: 12.5px !important; color: #5f5e5a !important; }
+.followup-picks { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 2px; }
+.followup-picks button { padding: 5px 10px; border-radius: 999px; border: 1px solid #e4e3de; background: #fff; font: 600 12px/1 var(--font-display, sans-serif); color: #3a3a3c; cursor: pointer; }
+.followup-picks button[aria-pressed="true"] { background: var(--workspace-soft, #f1ebf8); color: var(--workspace-deep, #3d2a5c); border-color: transparent; }
+
+/* Keyboard shortcuts. */
+.shortcuts-dialog .dialog-title > span { display: inline-flex; align-items: center; gap: 8px; }
+.shortcut-list { display: grid; gap: 10px; margin: 0; }
+.shortcut-list > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.shortcut-list dt { display: inline-flex; gap: 4px; }
+.shortcut-list dd { margin: 0; font-size: 14px; color: #3a3a3c; text-align: right; }
+.shortcut-list kbd { min-width: 26px; padding: 4px 8px; border-radius: 8px; background: #f4f4f1; box-shadow: inset 0 -2px 0 #e1e1dc; font: 650 12px/1.2 ui-monospace, "SF Mono", monospace; color: #1d1d1f; text-align: center; }
+
+/* Results panel: on shorter windows the intro gives way so the list keeps real room. */
+.results-panel { container-type: size; container-name: results; }
+@container results (max-height: 640px) {
+  .results-intro .eyebrow, .results-intro h1 { display: none; }
+  .results-intro { padding: 12px 18px 8px !important; }
+}
+@container results (max-height: 520px) {
+  .results-intro > p { display: none; }
+  .search-understood small { display: none; }
+}
+
+@media (max-width: 900px) {
+  .tracker-map-panel { left: 12px; right: 12px; top: auto; height: 46dvh; width: auto; bottom: 12px; }
+  .momentum-days { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tracker-overlay .tracker-main > *, .tracker-overlay .tracker-map-panel, .tracker-map-list li, .home-marker { animation: none; }
+  .tracker-board-card, .tracker-board-column { transition: none; }
+}
+/* Status and load more share one compact row so the list keeps its height. */
+body .catalogue-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 16px; font-size: 12px; }
+body .catalogue-status > p { margin: 0; flex-basis: 100%; }
+body .catalogue-load-more { margin: 0 0 0 auto !important; min-height: 30px !important; padding: 4px 12px !important; font-size: 12px !important; }
+.home-tools-label { align-self: center; margin-left: 4px; font-size: 11.5px; color: #6b6a66; }
+@container results (max-height: 640px) {
+  .results-panel-footer { display: none !important; }
+  .home-tools { margin: 4px 16px 2px; }
+}

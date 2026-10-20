@@ -22,6 +22,7 @@ import {
   type ApplicationStage,
 } from "./tracker";
 import { useAuth } from "./Auth";
+import Spinner from "../components/Spinner";
 const CloudWorkspace = lazy(() => import("./CloudWorkspace"));
 import { useInteractionSound } from "./useInteractionSound";
 export interface Workspace {
@@ -62,7 +63,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   if (auth.loading)
     return (
       <div className="route-loading" role="status">
-        Opening your workspace...
+        <Spinner size={30} />
+        <span>Opening your workspace</span>
       </div>
     );
   if (auth.user)
@@ -70,7 +72,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       <Suspense
         fallback={
           <div className="route-loading" role="status">
-            Loading your workspace...
+            <Spinner size={30} />
+            <span>Loading your workspace</span>
           </div>
         }
       >

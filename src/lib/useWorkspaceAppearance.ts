@@ -27,8 +27,17 @@ export function useWorkspaceAppearance() {
       if (event.key === "ezjobs.clusters.v2" || event.key === null)
         setClusterStyle(readClusterStyle());
     };
+    // Map and tracker are mounted together, so a choice in one must reach the other in this tab too.
+    const local = () => {
+      setPaletteId(readWorkspacePalette());
+      setClusterStyle(readClusterStyle());
+    };
     window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
+    window.addEventListener("ezjobs:appearance", local);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("ezjobs:appearance", local);
+    };
   }, []);
   const palette = workspacePalettes.find((p) => p.id === paletteId)!;
   const theme = useMemo(
@@ -53,6 +62,7 @@ export function useWorkspaceAppearance() {
     } catch {
       /* Keep the preference for this visit. */
     }
+    window.dispatchEvent(new Event("ezjobs:appearance"));
   }, []);
   const chooseClusterStyle = useCallback((id: ClusterStyle) => {
     setClusterStyle(id);
@@ -61,6 +71,7 @@ export function useWorkspaceAppearance() {
     } catch {
       /* Keep the preference for this visit. */
     }
+    window.dispatchEvent(new Event("ezjobs:appearance"));
   }, []);
   const style = {
     "--workspace-accent": palette.accent,
@@ -73,6 +84,12 @@ export function useWorkspaceAppearance() {
     // Accent-coloured text and outlines use the deep shade when the fill is light.
     "--workspace-ink": palette.ink,
   } as CSSProperties;
+  // Dialogs, menus and popovers render in a portal outside the page, so the palette also lives on
+  // the document root; without it they fell back to Iris whatever theme was chosen.
+  useEffect(() => {
+    const root = document.documentElement.style;
+    for (const [key, value] of Object.entries(style)) root.setProperty(key, String(value));
+  }, [paletteId]);
   return {
     paletteId,
     palette,
