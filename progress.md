@@ -311,3 +311,6 @@ Landing rebuilt and old Landing* components, landing.css, features.css, Opportun
 
 
 20 October 2026 (later): Landing refresh. Hero now a single centred line with the film beneath at the same width. Animated scenes for the four steps (globe pin drop, pins popping, filters narrowing, Top pick flying into the tracker) and a progress path tied to the film; feature tiles lead with live pictures (map with a moving lens, hiring pulse rings, tracker rows reordering). Pricing tiles gained per-plan characters (Free stamp with confetti and a Free forever flag, Weekly coffee with steam, Monthly calendar with a heartbeat, Quarterly gift popping open), count-up prices, everyday comparisons, perks and a shine on actions. CTA section replaced by an animated carousel of four early-user quotes. Checked in the browser on desktop; 146 tests and budgets pass (all-app JS budget 260 KB, initial unchanged).
+
+
+20 October 2026 (later): Testimonials rebuilt as one blue Apple Messages bubble per person (reaction pill, read line with month, name card, typing indicator then pop-in, once). Pricing tiles made compact and centred with shared perks in one line; plan art rests until hover. Upgrade bug fixed: the plans sheet closes before sign-in, the chosen plan survives sign-in and email confirmation, and checkout resumes.

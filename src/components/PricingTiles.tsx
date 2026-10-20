@@ -13,11 +13,6 @@ const feels = {
   monthly: "Less than a lunch out",
   quarterly: "About £2.15 a week",
 } as const;
-const perks = {
-  weekly: ["Every role and employer link", "Made for a sprint of applying"],
-  monthly: ["Every role and employer link", "Map tour, tracker and sync"],
-  quarterly: ["Every role and employer link", "A whole move, start to offer"],
-} as const;
 
 /** Counts up to the price once on screen; still and exact under reduced motion. */
 function useCountUp(target: number, run: boolean) {
@@ -80,10 +75,7 @@ export default function PricingTiles({
           <Price price={0} run={seen} label="£0" />
           <span className="pricing-per">no card needed</span>
           <p className="pricing-day">1 in 10 roles open</p>
-          <ul className="pricing-perks">
-            <li>The whole map, search and tour</li>
-            <li>Save roles and track them</li>
-          </ul>
+          {!compact && <span className="pricing-feels">Map, search, tour and tracker</span>}
           <AppLink className="pricing-cta ghost" href="/map">
             Start exploring
           </AppLink>
@@ -110,16 +102,7 @@ export default function PricingTiles({
             />
             <span className="pricing-per">per {per[plan.id]}</span>
             <p className="pricing-day">About {perDay(plan)}p a day</p>
-            {!compact && (
-              <>
-                <span className="pricing-feels">{feels[plan.id]}</span>
-                <ul className="pricing-perks">
-                  {perks[plan.id].map((perk) => (
-                    <li key={perk}>{perk}</li>
-                  ))}
-                </ul>
-              </>
-            )}
+            {!compact && <span className="pricing-feels">{feels[plan.id]}</span>}
             <button
               className="pricing-cta"
               disabled={!!access.busy || current}
@@ -136,6 +119,12 @@ export default function PricingTiles({
           </article>
         );
       })}
+      {!compact && (
+        <p className="pricing-includes">
+          Every pass opens <strong>every role and employer link</strong>, with the map
+          tour, tracker and sync. Cancel any time.
+        </p>
+      )}
     </div>
   );
 }

@@ -254,3 +254,31 @@
   .plan-art, .plan-art *, .pricing-cta::after, .pricing-flag.free-flag, .pricing-worth span { animation: none !important; }
   .pricing-tiles:not(.compact) .pricing-tile:hover, .pricing-tile:hover .plan-art { transform: none; }
 }
+
+/* Compact, centred tiles (20 October 2026, later): shorter, calmer, art plays on hover. */
+.pricing-tiles:not(.compact) { max-width: 1000px; gap: 16px; }
+.pricing-tiles:not(.compact) .pricing-tile { align-items: center; text-align: center; padding: 22px 18px 18px; gap: 0; }
+.pricing-tiles:not(.compact) .pricing-tile:hover { transform: translateY(-5px); }
+.pricing-tiles:not(.compact) .pricing-tile:nth-child(even):hover { transform: translateY(-5px); }
+.pricing-tiles:not(.compact) .plan-art { width: 84px; height: 72px; margin: 0 0 10px; scale: 0.82; }
+.pricing-tiles:not(.compact) .pricing-value { justify-content: center; margin-top: 4px; font-size: 42px; }
+.pricing-tiles:not(.compact) .pricing-name { font-size: 12px; letter-spacing: 0.06em; }
+.pricing-tiles:not(.compact) .pricing-day { margin-top: 10px; }
+.pricing-tiles:not(.compact) .pricing-feels { margin: 8px 0 14px; font-size: 12.5px; font-weight: 550; color: #6b6a66; min-height: 18px; }
+.pricing-tiles:not(.compact) .pricing-cta { min-height: 42px; }
+.pricing-tiles:not(.compact) .pricing-flag { left: 50%; right: auto; translate: -50% 0; white-space: nowrap; }
+.pricing-tiles:not(.compact) .pricing-flag.save { left: auto; right: 12px; translate: none; }
+.pricing-tiles:not(.compact) .pricing-tile.popular .pricing-flag.save { left: auto; right: 12px; }
+.pricing-tiles:not(.compact) .pricing-flag.free-flag { left: 14px; translate: none; }
+.pricing-includes { grid-column: 1 / -1; margin: 6px 0 0; text-align: center; font-size: 14px; color: #5f5e5a; }
+.pricing-includes strong { color: #1d1d1f; font-weight: 650; }
+/* Calm at rest, playful on hover or focus; one gentle hello as the tiles arrive. */
+.pricing-tiles:not(.compact) .plan-art * { animation-play-state: paused; }
+.pricing-tiles:not(.compact) .pricing-tile:is(:hover, :focus-within) .plan-art * { animation-play-state: running; }
+.pricing-tiles:not(.compact) .plan-art { animation: plan-hello 0.8s calc(var(--tile-order, 0) * 90ms + 0.3s) cubic-bezier(0.3, 1.7, 0.4, 1) backwards; }
+@keyframes plan-hello { from { opacity: 0; transform: translateY(10px) scale(0.7) rotate(-8deg); } }
+.pricing-tile:hover .plan-art { transform: rotate(-4deg); }
+.pricing-flag.free-flag { animation-iteration-count: 2; }
+@media (max-width: 860px) { .pricing-tiles:not(.compact) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .pricing-tiles:not(.compact) { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .pricing-tiles:not(.compact) .plan-art { animation: none; } }
