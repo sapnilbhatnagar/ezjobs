@@ -20,7 +20,7 @@ import BrandMark from "../components/BrandMark";
 import FilmPlayer, { type FilmHandle } from "../components/FilmPlayer";
 import PricingTiles from "../components/PricingTiles";
 import Testimonials from "../components/Testimonials";
-import { StepArt, useInView } from "../components/LandingArt";
+import { LandingBackdrop, StepArt, useInView } from "../components/LandingArt";
 import "../landing-v2.css";
 
 // Chapters of the product film, in its own seconds.
@@ -102,6 +102,7 @@ export default function Landing() {
             </Button>
           </div>
         </header>
+        <LandingBackdrop />
         <main id="landing-main">
           <section className="lp-hero" aria-labelledby="landing-title">
             <div className="lp-hero-copy">
@@ -233,11 +234,19 @@ export default function Landing() {
           </section>
 
           <section className="lp-questions" id="questions" aria-labelledby="questions-title">
-            <div className="lp-section-head">
+            <div className="lp-questions-aside">
               <span className="lp-eyebrow">A few things to know</span>
               <h2 id="questions-title">Practical details.</h2>
+              <p>Everything about how EzJobs works, what is free and what a pass adds.</p>
+              <div className="lp-curious">
+                <strong>Still curious?</strong>
+                <span>The quickest answer is the map itself. No account needed.</span>
+                <Button component={AppLink} href="/map" variant="contained">
+                  Explore London
+                </Button>
+              </div>
             </div>
-            <div>
+            <div className="lp-questions-list">
               {questions.map(([question, answer]) => (
                 <details key={question}>
                   <summary>

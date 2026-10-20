@@ -18,6 +18,7 @@ import {
   VolumeX,
   Lock,
   Compass as TourIcon,
+  Sparkles,
 } from "lucide-react";
 import {
   Button,
@@ -77,6 +78,7 @@ import { useWorkspace } from "./lib/Workspace";
 import { useAccess } from "./lib/Access";
 import { useExplored } from "./lib/useExplored";
 import MapTour from "./components/MapTour";
+import { interpretQuery } from "./lib/queryIntent";
 import "./tour.css";
 import { AppLink, navigate } from "./lib/navigation";
 import ShortlistTransfer from "./components/ShortlistTransfer";
@@ -96,7 +98,11 @@ import {
 } from "./lib/explorerState";
 
 type FilterMenu = "team" | "workplace" | "stage";
-export default function App() {
+// The map stays mounted beneath the tracker (20 October 2026), so its keyboard
+// shortcuts and URL state only apply while the map itself is the page.
+const mapIsPage = () => location.pathname !== "/tracker";
+
+export default function App({ overlaid = false }: { overlaid?: boolean }) {
   const {
     paletteId,
     palette,
@@ -132,6 +138,7 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (
+        mapIsPage() &&
         e.key === "/" &&
         !document.querySelector('[role="dialog"],[role="menu"]') &&
         !(e.target as HTMLElement).closest(
@@ -246,16 +253,22 @@ export default function App() {
     return () => window.removeEventListener("hashchange", read);
   }, []);
   const [sort, setSort] = useState<ResultSort>(initialState.sort);
+  // Searches are understood before they run: role, sector, work mode, seniority and pay.
+  const intent = useMemo(() => interpretQuery(query), [query]);
   const remote = useCatalogue(
     {
       city: city.id,
-      query,
+      query: intent.keywords,
+      roles: intent.roles.length ? intent.roles : undefined,
+      sector: intent.sector,
       team: filters.team,
-      workplace: filters.workplace,
+      workplace: filters.workplace || intent.workplace,
       stage: filters.stage,
-      min_salary: filters.salary ? filters.salary * 1000 : undefined,
+      min_salary: filters.salary
+        ? filters.salary * 1000
+        : intent.minSalary,
       sort: sort === "salary" ? "salary" : "recent",
-      senior_only: filters.seniorOnly,
+      senior_only: filters.seniorOnly || intent.senior,
       posted_week: filters.postedWeek,
       access: accessParam,
       ...(searchBounds ? { ...searchBounds, located_only: true } : {}),
@@ -265,13 +278,17 @@ export default function App() {
   const mapCatalogue = useMapCatalogue(
     {
       city: city.id,
-      query,
+      query: intent.keywords,
+      roles: intent.roles.length ? intent.roles : undefined,
+      sector: intent.sector,
       team: filters.team,
-      workplace: filters.workplace,
+      workplace: filters.workplace || intent.workplace,
       stage: filters.stage,
-      min_salary: filters.salary ? filters.salary * 1000 : undefined,
+      min_salary: filters.salary
+        ? filters.salary * 1000
+        : intent.minSalary,
       sort: "recent",
-      senior_only: filters.seniorOnly,
+      senior_only: filters.seniorOnly || intent.senior,
       posted_week: filters.postedWeek,
       access: accessParam,
       ...(searchBounds ? { ...searchBounds, located_only: true } : {}),
@@ -442,12 +459,14 @@ export default function App() {
       ? [{ key: "postedWeek" as const, label: "Last 7 days" }]
       : []),
   ];
+  const explorerSearch = useRef("");
   useEffect(() => {
     const search = writeExplorerState(
       { city: cityId, query, filters, mode: resultsMode, sort, savedOnly },
       location.search,
     );
-    if (search !== location.search)
+    explorerSearch.current = search;
+    if (mapIsPage() && search !== location.search)
       history.replaceState(
         null,
         "",
@@ -455,7 +474,20 @@ export default function App() {
       );
   }, [cityId, query, filters, resultsMode, sort, savedOnly]);
   useEffect(() => {
+    let lastPath = location.pathname;
     const restore = () => {
+      const from = lastPath;
+      lastPath = location.pathname;
+      if (!mapIsPage()) return;
+      // Back from the tracker: the map never left, so keep its search and restore the URL.
+      if (from === "/tracker") {
+        history.replaceState(
+          null,
+          "",
+          `${location.pathname}${explorerSearch.current}${location.hash}`,
+        );
+        return;
+      }
       const state = readExplorerState(location.search);
       setCityId(state.city);
       setQuery(state.query);
@@ -499,6 +531,7 @@ export default function App() {
       if (
         event.key === "Escape" &&
         selected &&
+        mapIsPage() &&
         !document.querySelector('[role="dialog"],[role="menu"]')
       ) {
         event.preventDefault();
@@ -715,7 +748,9 @@ export default function App() {
   return (
     <ThemeProvider theme={workspaceTheme}>
       <div
-        className="app-shell workspace-playful"
+        className={`app-shell workspace-playful ${overlaid ? "under-tracker" : ""}`}
+        inert={overlaid}
+        aria-hidden={overlaid || undefined}
         data-palette={palette.id}
         data-clusters={clusterStyle}
         data-sound={sound.enabled ? "on" : "off"}
@@ -1065,12 +1100,37 @@ export default function App() {
                 <span>{applications.length} roles</span>
               </AppLink>
             )}
+            {!savedOnly && intent.understood.length > 0 && (
+              <div className="search-understood" aria-live="polite">
+                <span className="search-understood-label">
+                  <Sparkles size={13} aria-hidden="true" />
+                  Searching for
+                </span>
+                {intent.understood.map((part) => (
+                  <span key={part} className="search-understood-chip">
+                    {part}
+                  </span>
+                ))}
+                {intent.corrected.length > 0 && (
+                  <small>
+                    Read {intent.corrected.map(([from, to]) => `“${from}” as “${to}”`).join(", ")}
+                  </small>
+                )}
+                <button
+                  className="search-understood-clear"
+                  aria-label="Clear search"
+                  onClick={() => setQuery("")}
+                >
+                  <X size={12} />
+                </button>
+              </div>
+            )}
             {hasSearchContext && (
               <div
                 className="active-filter-list"
                 aria-label="Active search filters"
               >
-                {query && (
+                {query && !intent.understood.length && (
                   <button
                     title={query}
                     onClick={() => setQuery("")}

@@ -670,3 +670,53 @@
   .voices-wall li:nth-child(even) .voice-person { margin: 12px 10px 0 0; }
 }
 @media (prefers-reduced-transparency: reduce) { .voice-bubble { box-shadow: none; } }
+
+/* ---- Using the gutters (20 October 2026): a faint map at the edges, wider sections ---- */
+.lp { position: relative; isolation: isolate; }
+.lp-backdrop {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 9%, transparent 24%, transparent 76%, #000 91%, #000 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 9%, transparent 24%, transparent 76%, #000 91%, #000 100%);
+}
+.lp-backdrop svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lp-bd-river { fill: none; stroke: #cfe9f2; stroke-width: 38; stroke-linecap: round; opacity: 0.8; }
+.lp-bd-roads path { fill: none; stroke: #e7e6e1; stroke-width: 6; }
+.lp-bd-parks ellipse { fill: #e6f1e4; }
+.lp-bd-pin {
+  position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+  background: var(--workspace-fill); box-shadow: 0 0 0 4px #fff, 0 6px 14px #1d1d1f22;
+}
+.lp-bd-pin::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--workspace-fill);
+  animation: lp-bd-pulse 3.2s calc(var(--i) * 0.6s) ease-out infinite; opacity: 0;
+}
+@keyframes lp-bd-pulse { 0% { transform: scale(0.8); opacity: 0.8; } 100% { transform: scale(3.2); opacity: 0; } }
+@media (max-width: 1180px) { .lp-backdrop { display: none; } }
+@media (prefers-reduced-motion: reduce) { .lp-bd-pin::after { animation: none; } }
+
+.lp-voices .voices-wall { max-width: 1240px; }
+.lp-pricing .pricing-tiles:not(.compact) { max-width: 1120px; }
+.lp-steps { max-width: 1340px; }
+
+.lp-questions {
+  max-width: 1180px; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 56px; align-items: start;
+}
+.lp-questions-aside { position: sticky; top: 110px; display: grid; gap: 12px; }
+.lp-questions-aside h2 { margin: 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.05; letter-spacing: -0.04em; font-weight: 750; }
+.lp-questions-aside > p { margin: 0; color: var(--lp-muted); font-size: 16px; line-height: 1.55; }
+.lp-curious {
+  display: grid; gap: 8px; justify-items: start; margin-top: 14px; padding: 22px; border-radius: 24px;
+  background: linear-gradient(160deg, var(--workspace-soft), #fff 70%); box-shadow: 0 0 0 1px #1d1d1f0d, 0 18px 40px #1d1d1f0d;
+}
+.lp-curious strong { font-size: 18px; letter-spacing: -0.01em; }
+.lp-curious span { color: var(--lp-muted); font-size: 14.5px; line-height: 1.5; }
+.lp-curious .MuiButton-root { margin-top: 6px; }
+.lp-questions-list details { transition: background 0.2s; border-radius: 14px; }
+.lp-questions-list details:hover { background: #ffffffa6; }
+.lp-questions-list details[open] { background: #fff; box-shadow: 0 10px 30px #1d1d1f0d; border-bottom-color: transparent; }
+.lp-questions-list summary { padding-left: 16px !important; padding-right: 16px !important; }
+.lp-questions-list details p { margin: 0 16px 22px !important; }
+@media (max-width: 900px) {
+  .lp-questions { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .lp-questions-aside { position: static; }
+}

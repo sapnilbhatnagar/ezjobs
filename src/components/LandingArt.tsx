@@ -160,3 +160,33 @@ export function PlanArt({ plan }: { plan: "free" | "weekly" | "monthly" | "quart
     </span>
   );
 }
+
+/* A faint living map in the page gutters: the Thames, a street grid and hiring pins that
+   breathe. Masked away from the centre so it never sits behind text. Pins pulse in place
+   (no drifting) and hold still under reduced motion. */
+const pins: [number, number, number][] = [
+  [6, 18, 0], [12, 34, 1], [4, 52, 2], [14, 66, 3], [8, 84, 4],
+  [91, 14, 2], [86, 30, 0], [94, 46, 3], [88, 62, 1], [93, 80, 4],
+];
+export function LandingBackdrop() {
+  return (
+    <div className="lp-backdrop" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <path className="lp-bd-river" d="M-40 610 C 180 520 300 700 520 640 S 860 520 1040 600 S 1300 720 1480 640" />
+        <g className="lp-bd-roads">
+          <path d="M0 120 H1440 M0 300 H1440 M0 470 H1440 M0 780 H1440" />
+          <path d="M90 0 V900 M230 0 V900 M1210 0 V900 M1350 0 V900" />
+          <path d="M-20 860 L 420 -20 M 1020 -20 L 1460 860 M 0 220 L 300 900 M 1140 0 L 1440 700" />
+        </g>
+        <g className="lp-bd-parks">
+          <ellipse cx="150" cy="380" rx="60" ry="34" />
+          <ellipse cx="1300" cy="230" rx="70" ry="38" />
+          <ellipse cx="1260" cy="760" rx="50" ry="28" />
+        </g>
+      </svg>
+      {pins.map(([x, y, i]) => (
+        <i key={`${x}-${y}`} className="lp-bd-pin" style={{ left: `${x}%`, top: `${y}%`, "--i": i } as CSSProperties} />
+      ))}
+    </div>
+  );
+}

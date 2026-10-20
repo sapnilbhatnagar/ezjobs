@@ -72,7 +72,7 @@ select ezjobs.set_saved('job-a','top',true,'20000000-0000-4000-8000-000000000001
 select test_assert((select count(*) from ezjobs.applications)=1,'Same role/request ID in another account is independent');
 reset role;
 select test_assert((select count(*) from ezjobs.applications)=2,'Two users have independent application records');
-select test_assert((select count(*) from pg_tables where schemaname='ezjobs' and rowsecurity)=19,'Every exposed table has RLS enabled');
+select test_assert((select count(*) from pg_tables where schemaname='ezjobs' and rowsecurity)=21,'Every exposed table has RLS enabled');
 \o
 \echo 'Database isolation, idempotency, conflict, geography and bounded-query checks passed'
 \o /dev/null
@@ -84,6 +84,23 @@ select test_assert(jsonb_array_length(public.ezjobs_workspace(p_limit=>1)->'item
 select test_assert(public.ezjobs_job('job-a')->>'description'='Public source description','Full JD lookup returns source text');
 select test_assert(jsonb_array_length(public.ezjobs_roles(array['job-a','job-c','job-d']))=2,'Saved role lookup retains closed roles but excludes disabled geographies');
 select test_assert((public.ezjobs_search('{"query":"designer"}')->>'total')::integer=1,'Public wrapper preserves full text search');
+select test_assert((public.ezjobs_search('{"roles":["design"]}')->>'total')::integer=1,'Role intent matches job titles');
+select test_assert((public.ezjobs_search('{"roles":["product manag"]}')->>'total')::integer=0,'Role intent never matches descriptions');
+select test_assert((public.ezjobs_search('{"query":"public"}')->>'total')::integer=2,'Plain keywords still search whole postings');
+select test_assert((public.ezjobs_search('{"roles":["engineer"],"query":"public"}')->>'total')::integer=0,'With an intent, keywords match titles, companies and places only');
+reset role;
+insert into ezjobs.company_sectors(company_id,sector,score) values('monzo','finance',9);
+set role authenticated;
+select test_assert((public.ezjobs_search('{"sector":"finance"}')->>'total')::integer=2,'Sector intent uses company sector tags');
+select test_assert((public.ezjobs_search('{"sector":"health"}')->>'total')::integer=0,'Untagged sectors return nothing');
+reset role;
+select test_assert(ezjobs.refresh_company_sectors()>=0,'Sector tags refresh');
+insert into ezjobs.company_sectors(company_id,sector,score) values('monzo','finance',9) on conflict do nothing;
+set role authenticated;
+do $$begin
+ begin perform public.ezjobs_search('{"roles":["c++"]}');raise exception 'Expected role validation';exception when sqlstate '22023' then null;end;
+ begin perform public.ezjobs_search('{"sector":"unknown"}');raise exception 'Expected sector validation';exception when sqlstate '22023' then null;end;
+end $$;
 select test_assert((public.ezjobs_import_guest('[{"id":"job-b","priority":"top","application":{"stage":"Preparing","notes":"Imported plan"}},{"id":"missing","priority":"top"}]','30000000-0000-4000-8000-000000000001')->>'imported')::integer=1,'Explicit import accepts live roles and skips unknown ones');
 select test_assert((public.ezjobs_import_guest('[{"id":"job-b","priority":"top","application":{"stage":"Preparing","notes":"Imported plan"}},{"id":"missing","priority":"top"}]','30000000-0000-4000-8000-000000000001')->>'imported')::integer=1,'Guest import retry is idempotent');
 select test_assert((select notes='Imported plan' and stage='Preparing' from ezjobs.applications where job_id='job-b'),'Guest import preserves the explicit plan');

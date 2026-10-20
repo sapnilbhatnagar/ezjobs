@@ -29,7 +29,13 @@ import WorkspaceNav from "../components/WorkspaceNav";
 import WorkspaceColourPicker from "../components/WorkspaceColourPicker";
 import { useWorkspaceAppearance } from "../lib/useWorkspaceAppearance";
 import JobDetail from "../components/JobDetail";
-export default function Tracker() {
+export default function Tracker({
+  overlay = false,
+  leaving = false,
+}: {
+  overlay?: boolean;
+  leaving?: boolean;
+}) {
   const appearance = useWorkspaceAppearance();
   const {
     applications,
@@ -265,7 +271,8 @@ export default function Tracker() {
   return (
     <ThemeProvider theme={appearance.theme}>
       <div
-        className="tracker-page workspace-playful"
+        className={`tracker-page workspace-playful ${overlay ? "tracker-overlay" : ""}`}
+        data-leaving={leaving || undefined}
         data-palette={appearance.paletteId}
         style={appearance.style}
       >

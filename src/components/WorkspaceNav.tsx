@@ -18,6 +18,8 @@ export default function WorkspaceNav({
       </AppLink>
       <AppLink
         href="/tracker"
+        onPointerEnter={() => void import("../pages/Tracker")}
+        onFocus={() => void import("../pages/Tracker")}
         aria-current={current === "tracker" ? "page" : undefined}
       >
         <PanelsTopLeft size={15} />

@@ -314,3 +314,6 @@ Landing rebuilt and old Landing* components, landing.css, features.css, Opportun
 
 
 20 October 2026 (later): Testimonials rebuilt as one blue Apple Messages bubble per person (reaction pill, read line with month, name card, typing indicator then pop-in, once). Pricing tiles made compact and centred with shared perks in one line; plan art rests until hover. Upgrade bug fixed: the plans sheet closes before sign-in, the chosen plan survives sign-in and email confirmation, and checkout resumes.
+
+
+20 October 2026 (evening): Tracker now overlays the mounted map as glass (instant switch, map visible beneath, search kept). Intelligent search: query interpreter with role families, sectors, typo correction, work mode, seniority and pay; sector tags derived from postings; role search on titles only (product manager went from 1,040 description hits to 132 real titles; 'bamnking jobs' reads as banking, 65 finance employers). Landing gutters use a soft living map; FAQ two-column. 153 unit tests and the SQL suite pass; all-app JS budget 264 KB.

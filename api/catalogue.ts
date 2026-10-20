@@ -75,6 +75,23 @@ export default async function handler(
         Number(options.limit) > 100
       )
         throw Error("invalid");
+      if (input.has("roles")) {
+        const roles = JSON.parse(input.get("roles")!);
+        if (
+          !Array.isArray(roles) ||
+          roles.length > 16 ||
+          roles.some(
+            (r) => typeof r !== "string" || !/^[a-z0-9][a-z0-9 &-]{0,40}$/.test(r),
+          )
+        )
+          throw Error("invalid");
+        if (roles.length) options.roles = roles;
+      }
+      if (input.has("sector")) {
+        const sector = input.get("sector")!;
+        if (!/^[a-z]{2,20}$/.test(sector)) throw Error("invalid");
+        options.sector = sector;
+      }
       for (const key of ["team", "workplace", "company", "stage"])
         if (input.has(key)) {
           const value = input.get(key)!;

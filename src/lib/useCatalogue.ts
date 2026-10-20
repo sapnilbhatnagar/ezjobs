@@ -19,6 +19,9 @@ export interface SearchOptions {
   located_only?: boolean;
   /** "full" asks the proxy for every role; it is honoured only for a paid account. */
   access?: "full";
+  /** Understood search: job title prefixes and a sector tag (see queryIntent.ts). */
+  roles?: string[];
+  sector?: string;
   west?: number;
   south?: number;
   east?: number;
