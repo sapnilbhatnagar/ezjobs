@@ -16,16 +16,14 @@ import { AppLink, navigate } from "../lib/navigation";
 import { tealTheme, tealVars } from "../lib/marketingTheme";
 import type { Company } from "../data/companies";
 import { landingFriends } from "../data/landingFriends";
-import {
-  sampleTestimonials,
-  testimonials,
-  type Testimonial,
-} from "../data/testimonials";
+import { testimonials } from "../data/testimonials";
 import SoundToggle from "../components/SoundToggle";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
 import FilmPlayer, { type FilmHandle } from "../components/FilmPlayer";
 import PricingTiles from "../components/PricingTiles";
+import Testimonials from "../components/Testimonials";
+import { FeatureArt, StepArt, useInView } from "../components/LandingArt";
 import "../landing-v2.css";
 
 // Chapters of the product film, in its own seconds.
@@ -36,10 +34,10 @@ const chapters = [
   { at: 18.4, end: 28, title: "Prioritise and track", text: "Top pick sends the role to your tracker with a next step." },
 ];
 const features = [
-  { icon: Globe, title: "A real map of who is hiring", text: "Every company with London roles, placed on a living map. Fly from the globe to a street in one gesture." },
-  { icon: Radio, title: "A hiring pulse", text: "Roles posted in the last three days light up, so the freshest openings get your attention first." },
-  { icon: GripVertical, title: "A tracker you arrange", text: "Drag roles into your own order, keep notes and next steps, and never lose an application again." },
-];
+  { icon: Globe, title: "A real map of who is hiring", text: "Every company with London roles, placed on a living map. Fly from the globe to a street in one gesture.", art: "map" },
+  { icon: Radio, title: "A hiring pulse", text: "Roles posted in the last three days light up, so the freshest openings get your attention first.", art: "pulse" },
+  { icon: GripVertical, title: "A tracker you arrange", text: "Drag roles into your own order, keep notes and next steps, and never lose an application again.", art: "tracker" },
+] as const;
 const questions = [
   ["How does EzJobs work?", "Discover companies and roles on the London map. Save what interests you and choose your Top picks. Those roles appear in your application tracker, where you can prepare, open the employer’s posting and manage each next step."],
   ["Can I apply directly from EzJobs?", "Roles with a sourced posting link take you to the employer’s application portal. After you apply there, mark the role as applied in your tracker. Visiting a posting never changes your application status automatically."],
@@ -70,42 +68,6 @@ const friendCompany = ([name, domain]: [string, string]): Company => ({
   jobs: [],
 });
 
-function Stars({ value }: { value: number }) {
-  return (
-    <span className="feed-stars" role="img" aria-label={`${value} out of 5 stars`}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <Star key={n} size={15} fill={n <= value ? "currentColor" : "none"} aria-hidden="true" />
-      ))}
-    </span>
-  );
-}
-function FeedPost({ post, sample }: { post: Testimonial; sample: boolean }) {
-  return (
-    <article className={`feed-post feed-${post.kind}`}>
-      {sample && <span className="feed-sample">Sample</span>}
-      <header>
-        <span className="feed-avatar" aria-hidden="true">
-          {post.name[0]}
-        </span>
-        <span>
-          <strong>{post.name}</strong>
-          <small>{post.kind === "x" ? post.handle : post.role}</small>
-        </span>
-        <span className="feed-source">
-          {post.kind === "x" ? "Post" : post.kind === "google" ? "Google review" : "App Store review"}
-        </span>
-      </header>
-      {post.rating && <Stars value={post.rating} />}
-      {post.title && <h3>{post.title}</h3>}
-      <p>{post.text}</p>
-      <footer>
-        <span>{post.kind === "x" ? post.role : ""}</span>
-        <time>{post.when}</time>
-      </footer>
-    </article>
-  );
-}
-
 export default function Landing() {
   const theme = useTheme();
   const [landingTheme] = useState(() => tealTheme(theme));
@@ -117,10 +79,8 @@ export default function Landing() {
         matchMedia("(prefers-reduced-motion: reduce)").matches),
   );
   const film = useRef<FilmHandle>(null);
-  const preview =
-    typeof location !== "undefined" &&
-    new URLSearchParams(location.search).get("preview") === "testimonials";
-  const feed = testimonials.length ? testimonials : preview ? sampleTestimonials : [];
+  const [stepsRef, stepsInView] = useInView<HTMLElement>();
+  const [featuresRef, featuresInView] = useInView<HTMLElement>();
   const rows = useMemo(() => {
     const all = landingFriends.map(friendCompany);
     const third = Math.ceil(all.length / 3);
@@ -197,19 +157,32 @@ export default function Landing() {
             </div>
           </section>
 
-          <section className="lp-steps" id="how-it-works" aria-labelledby="steps-title">
+          <section
+            ref={stepsRef}
+            className="lp-steps"
+            id="how-it-works"
+            aria-labelledby="steps-title"
+            data-play={stepsInView}
+            style={{ "--progress": Math.max(0, active) / (chapters.length - 1) } as React.CSSProperties}
+          >
             <h2 id="steps-title" className="sr-only">
               How it works
             </h2>
+            <span className="lp-steps-path" aria-hidden="true">
+              <i />
+            </span>
             <ol>
               {chapters.map((c, i) => (
-                <li key={c.title}>
+                <li key={c.title} style={{ "--i": i } as React.CSSProperties}>
                   <button
                     type="button"
                     aria-pressed={active === i}
                     onClick={() => film.current?.seek(c.at + 0.05)}
                   >
-                    <span className="lp-step-n">{i + 1}</span>
+                    <span className="lp-step-art">
+                      <StepArt step={i} />
+                      <span className="lp-step-n">{i + 1}</span>
+                    </span>
                     <strong>{c.title}</strong>
                     <span>{c.text}</span>
                     <i className="lp-step-bar" aria-hidden="true">
@@ -254,59 +227,45 @@ export default function Landing() {
             </div>
           </section>
 
-          <section className="lp-features" aria-labelledby="features-title">
+          <section
+            ref={featuresRef}
+            className="lp-features"
+            aria-labelledby="features-title"
+            data-play={featuresInView}
+          >
             <div className="lp-section-head">
               <span className="lp-eyebrow">Built for a calmer search</span>
               <h2 id="features-title">Everything you need, nothing you don’t.</h2>
             </div>
             <div className="lp-feature-grid">
-              {features.map(({ icon: Icon, title, text }) => (
-                <article key={title}>
-                  <span className="lp-feature-icon">
-                    <Icon size={22} aria-hidden="true" />
-                  </span>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
+              {features.map(({ icon: Icon, title, text, art }, i) => (
+                <article key={title} style={{ "--i": i } as React.CSSProperties}>
+                  <FeatureArt kind={art} />
+                  <div className="lp-feature-copy">
+                    <span className="lp-feature-icon">
+                      <Icon size={20} aria-hidden="true" />
+                    </span>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                  </div>
                 </article>
               ))}
             </div>
           </section>
 
-          {feed.length > 0 && (
-            <section className="lp-feed" aria-labelledby="feed-title">
-              <div className="lp-section-head">
-                <span className="lp-eyebrow">{preview && !testimonials.length ? "Design preview with sample posts" : "What people say"}</span>
-                <h2 id="feed-title">Job search, finally with a sense of place.</h2>
-              </div>
-              <div className="lp-feed-grid">
-                {feed.map((post, i) => (
-                  <FeedPost key={i} post={post} sample={!testimonials.length} />
-                ))}
-              </div>
-            </section>
-          )}
-
           <section className="lp-pricing" id="pricing" aria-labelledby="pricing-title">
             <div className="lp-section-head">
               <span className="lp-eyebrow">Friendly pricing</span>
-              <h2 id="pricing-title">Every role, for less than a coffee.</h2>
+              <h2 id="pricing-title">Every role, for about a coffee a week.</h2>
               <p>Start free with 1 in 10 roles open. Unlock the whole map when you are ready. Cancel any time.</p>
             </div>
             <PricingTiles showFree />
+            <p className="pricing-worth">
+              <span aria-hidden="true">✦</span> Find one role you would have missed and it has paid for itself.
+            </p>
           </section>
 
-          <section className="lp-cta" aria-labelledby="cta-title">
-            <h2 id="cta-title">Your next move might be around the corner.</h2>
-            <p>London first, more cities to come. Explore as a guest, sign in when you want your tracker everywhere.</p>
-            <div>
-              <Button component={AppLink} href="/map" variant="contained">
-                Explore London
-              </Button>
-              <Button component={AppLink} href="/login" variant="outlined">
-                Create an account
-              </Button>
-            </div>
-          </section>
+          {testimonials.length > 0 && <Testimonials items={testimonials} />}
 
           <section className="lp-questions" id="questions" aria-labelledby="questions-title">
             <div className="lp-section-head">

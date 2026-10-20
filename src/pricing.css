@@ -184,3 +184,73 @@
   .pricing-tiles.compact .pricing-day { margin: 0; }
   .pricing-tiles.compact .pricing-cta { margin-top: 6px; }
 }
+
+/* ---- 20 October 2026: a character per plan, value framing and playful motion ---- */
+[data-play="false"] .plan-art, [data-play="false"] .plan-art * { animation-play-state: paused !important; }
+.pricing-tiles:not(.compact) .pricing-tile { padding-top: 16px; }
+.pricing-tiles:not(.compact) .pricing-tile:hover { transform: translateY(-8px) rotate(-0.6deg); }
+.pricing-tiles:not(.compact) .pricing-tile:nth-child(even):hover { transform: translateY(-8px) rotate(0.6deg); }
+.pricing-tile:hover .plan-art { transform: scale(1.08) rotate(-3deg); }
+.pricing-tile.popular { background: linear-gradient(180deg, color-mix(in srgb, var(--workspace-soft, #f1ebf8) 70%, #fff), #fff 45%); }
+.pricing-tile.free { background: linear-gradient(180deg, #fffaf0, #fff 50%); }
+.pricing-feels { margin-top: 10px; font-size: 13px; font-weight: 600; color: #1d1d1f; }
+.pricing-perks { list-style: none; margin: 10px 0 16px; padding: 0; display: grid; gap: 6px; font-size: 13px; color: #5f5e5a; }
+.pricing-perks li { display: flex; gap: 8px; align-items: baseline; }
+.pricing-perks li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--workspace-fill, #62458b); transform: translateY(-1px); }
+.pricing-tile .pricing-cta { margin-top: auto; position: relative; overflow: hidden; }
+.pricing-cta::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-120%) skewX(-20deg);
+  background: linear-gradient(90deg, transparent, #ffffff70, transparent);
+}
+.pricing-tile:hover .pricing-cta::after, .pricing-tile.popular .pricing-cta::after { animation: cta-shine 2.6s 0.4s ease-in-out infinite; }
+@keyframes cta-shine { 0% { transform: translateX(-120%) skewX(-20deg); } 45%, 100% { transform: translateX(160%) skewX(-20deg); } }
+.pricing-cta.ghost { background: #fff; color: #1d1d1f; box-shadow: inset 0 0 0 1.5px #1d1d1f1f; text-decoration: none; }
+.pricing-cta.ghost::after { display: none; }
+.pricing-flag.free-flag { right: auto; left: 14px; background: #ffcf4d; color: #3a2a00; transform: rotate(-4deg); box-shadow: 0 6px 14px #ffcf4d55; animation: flag-wiggle 3.5s 1s ease-in-out infinite; }
+@keyframes flag-wiggle { 0%, 80%, 100% { transform: rotate(-4deg); } 85% { transform: rotate(4deg) scale(1.08); } 90% { transform: rotate(-6deg); } }
+.pricing-worth { max-width: 640px; margin: 26px auto 0; padding: 0 20px; text-align: center; font: 600 15px/1.5 var(--font-display, sans-serif); color: #3a3a3c; }
+.pricing-worth span { color: var(--workspace-ink, #62458b); display: inline-block; animation: worth-spin 6s linear infinite; }
+@keyframes worth-spin { to { transform: rotate(360deg); } }
+
+.plan-art { position: relative; display: block; width: 84px; height: 72px; margin: 4px 0 8px; transition: transform 0.4s cubic-bezier(0.2, 1.6, 0.3, 1); }
+/* Free: a spinning stamp with confetti. */
+.pa-stamp { position: absolute; inset: 0 6px 0 6px; display: grid; place-items: center; border-radius: 50%; background: #ffcf4d; box-shadow: inset 0 0 0 3px #fff, 0 8px 18px #ffcf4d66; }
+.pa-stamp svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: pa-rotate 12s linear infinite; }
+.pa-stamp text { font: 800 9.5px var(--font-display, sans-serif); letter-spacing: 1.4px; fill: #3a2a00; }
+.pa-stamp b { font: 850 17px/1 var(--font-display, sans-serif); color: #3a2a00; letter-spacing: -0.02em; }
+@keyframes pa-rotate { to { transform: rotate(360deg); } }
+.pa-confetti { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 2px; background: var(--workspace-fill, #62458b); opacity: 0; animation: pa-confetti 3s calc(var(--i) * 0.12s) cubic-bezier(0.1, 0.8, 0.3, 1) infinite; --a: calc(var(--i) * 60deg); }
+.pa-confetti:nth-child(odd) { background: #ff8fa3; border-radius: 50%; }
+@keyframes pa-confetti { 0% { opacity: 0; transform: rotate(var(--a)) translateY(0); } 15% { opacity: 1; } 60%, 100% { opacity: 0; transform: rotate(var(--a)) translateY(-52px) rotate(180deg); } }
+/* Weekly: a coffee with rising steam. */
+.pa-cup { position: absolute; left: 18px; bottom: 12px; width: 44px; height: 36px; border-radius: 4px 4px 18px 18px; background: #fff; box-shadow: inset 0 0 0 3px #1d1d1f; }
+.pa-cup::after { content: ""; position: absolute; right: -14px; top: 7px; width: 14px; height: 16px; border-radius: 0 10px 10px 0; border: 3px solid #1d1d1f; border-left: 0; }
+.pa-cup b { position: absolute; left: 3px; right: 3px; top: 3px; height: 9px; border-radius: 2px; background: #b07a4f; }
+.pa-saucer { position: absolute; left: 8px; bottom: 6px; width: 66px; height: 8px; border-radius: 999px; background: #1d1d1f; }
+.pa-steam { position: absolute; left: 22px; top: 0; display: flex; gap: 6px; }
+.pa-steam i { width: 5px; height: 18px; border-radius: 5px; background: #1d1d1f33; animation: pa-steam 2.4s calc(var(--i) * 0.4s) ease-in-out infinite; }
+@keyframes pa-steam { 0% { opacity: 0; transform: translateY(8px) scaleY(0.6); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px) translateX(3px) scaleY(1.2); } }
+.plan-weekly:hover .pa-cup { animation: pa-sip 0.8s ease-in-out; }
+@keyframes pa-sip { 50% { transform: rotate(-12deg) translateY(-4px); } }
+/* Monthly: a calendar filling day by day, with a heart. */
+.pa-cal { position: absolute; left: 6px; top: 6px; width: 62px; height: 58px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 2.5px #1d1d1f, 0 6px 14px #1d1d1f1a; overflow: hidden; }
+.pa-cal-top { display: block; height: 14px; background: var(--workspace-fill, #62458b); }
+.pa-cal-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; padding: 6px 7px; }
+.pa-cal-grid i { height: 7px; border-radius: 2px; background: #1d1d1f14; animation: pa-day 5s calc(var(--i) * 0.18s) infinite; }
+@keyframes pa-day { 0%, 5% { background: #1d1d1f14; transform: scale(1); } 10% { transform: scale(1.4); } 14%, 85% { background: var(--workspace-fill, #62458b); transform: scale(1); } 100% { background: #1d1d1f14; } }
+.pa-heart { position: absolute; right: 2px; top: 0; width: 20px; height: 20px; background: #ff6b8b; transform: rotate(45deg); border-radius: 4px 0 4px 4px; animation: pa-beat 1.6s ease-in-out infinite; }
+.pa-heart::before, .pa-heart::after { content: ""; position: absolute; width: 20px; height: 20px; border-radius: 50%; background: inherit; }
+.pa-heart::before { left: -10px; top: 0; }
+.pa-heart::after { left: 0; top: -10px; }
+@keyframes pa-beat { 0%, 100% { transform: rotate(45deg) scale(0.8); } 15% { transform: rotate(45deg) scale(1); } 30% { transform: rotate(45deg) scale(0.85); } 45% { transform: rotate(45deg) scale(1); } }
+/* Quarterly: a gift that keeps popping open. */
+.pa-gift-box { position: absolute; left: 14px; bottom: 6px; width: 54px; height: 36px; border-radius: 6px; background: var(--workspace-fill, #62458b); box-shadow: 0 8px 16px #1d1d1f22; }
+.pa-gift-box::after, .pa-gift-lid::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 9px; margin-left: -4.5px; background: #ffcf4d; }
+.pa-gift-lid { position: absolute; left: 10px; bottom: 40px; width: 62px; height: 13px; border-radius: 5px; background: color-mix(in srgb, var(--workspace-fill, #62458b) 80%, #000); animation: pa-lid 3s cubic-bezier(0.3, 1.8, 0.4, 1) infinite; transform-origin: 12% 100%; }
+@keyframes pa-lid { 0%, 40% { transform: none; } 55%, 80% { transform: translateY(-10px) rotate(-18deg); } 100% { transform: none; } }
+.pa-spark { position: absolute; left: 50%; top: 22px; width: 8px; height: 8px; background: #ffcf4d; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; animation: pa-spark 3s calc(1.6s + var(--i) * 0.08s) ease-out infinite; --x: calc((var(--i) - 1.5) * 16px); }
+@keyframes pa-spark { 0% { opacity: 0; transform: translate(0, 10px) scale(0.4); } 20% { opacity: 1; } 60%, 100% { opacity: 0; transform: translate(var(--x), -26px) scale(1.4) rotate(90deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .plan-art, .plan-art *, .pricing-cta::after, .pricing-flag.free-flag, .pricing-worth span { animation: none !important; }
+  .pricing-tiles:not(.compact) .pricing-tile:hover, .pricing-tile:hover .plan-art { transform: none; }
+}
