@@ -2,13 +2,10 @@ import { backendConfigured } from "../lib/backend";
 import { useMemo, useRef, useState } from "react";
 import { Button, ThemeProvider, useTheme } from "@mui/material";
 import {
-  GripVertical,
-  Globe,
   MapPin,
   Pause,
   Play,
   Plus,
-  Radio,
   Search,
   Star,
 } from "lucide-react";
@@ -23,7 +20,7 @@ import BrandMark from "../components/BrandMark";
 import FilmPlayer, { type FilmHandle } from "../components/FilmPlayer";
 import PricingTiles from "../components/PricingTiles";
 import Testimonials from "../components/Testimonials";
-import { FeatureArt, StepArt, useInView } from "../components/LandingArt";
+import { StepArt, useInView } from "../components/LandingArt";
 import "../landing-v2.css";
 
 // Chapters of the product film, in its own seconds.
@@ -33,11 +30,6 @@ const chapters = [
   { at: 15.6, end: 18.4, title: "Filter the noise", text: "Team, work mode and pay narrow it in a tap." },
   { at: 18.4, end: 28, title: "Prioritise and track", text: "Top pick sends the role to your tracker with a next step." },
 ];
-const features = [
-  { icon: Globe, title: "A real map of who is hiring", text: "Every company with London roles, placed on a living map. Fly from the globe to a street in one gesture.", art: "map" },
-  { icon: Radio, title: "A hiring pulse", text: "Roles posted in the last three days light up, so the freshest openings get your attention first.", art: "pulse" },
-  { icon: GripVertical, title: "A tracker you arrange", text: "Drag roles into your own order, keep notes and next steps, and never lose an application again.", art: "tracker" },
-] as const;
 const questions = [
   ["How does EzJobs work?", "Discover companies and roles on the London map. Save what interests you and choose your Top picks. Those roles appear in your application tracker, where you can prepare, open the employer’s posting and manage each next step."],
   ["Can I apply directly from EzJobs?", "Roles with a sourced posting link take you to the employer’s application portal. After you apply there, mark the role as applied in your tracker. Visiting a posting never changes your application status automatically."],
@@ -80,7 +72,6 @@ export default function Landing() {
   );
   const film = useRef<FilmHandle>(null);
   const [stepsRef, stepsInView] = useInView<HTMLElement>();
-  const [featuresRef, featuresInView] = useInView<HTMLElement>();
   const rows = useMemo(() => {
     const all = landingFriends.map(friendCompany);
     const third = Math.ceil(all.length / 3);
@@ -227,31 +218,7 @@ export default function Landing() {
             </div>
           </section>
 
-          <section
-            ref={featuresRef}
-            className="lp-features"
-            aria-labelledby="features-title"
-            data-play={featuresInView}
-          >
-            <div className="lp-section-head">
-              <span className="lp-eyebrow">Built for a calmer search</span>
-              <h2 id="features-title">Everything you need, nothing you don’t.</h2>
-            </div>
-            <div className="lp-feature-grid">
-              {features.map(({ icon: Icon, title, text, art }, i) => (
-                <article key={title} style={{ "--i": i } as React.CSSProperties}>
-                  <FeatureArt kind={art} />
-                  <div className="lp-feature-copy">
-                    <span className="lp-feature-icon">
-                      <Icon size={20} aria-hidden="true" />
-                    </span>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
+          {testimonials.length > 0 && <Testimonials items={testimonials} />}
 
           <section className="lp-pricing" id="pricing" aria-labelledby="pricing-title">
             <div className="lp-section-head">
@@ -264,8 +231,6 @@ export default function Landing() {
               <span aria-hidden="true">✦</span> Find one role you would have missed and it has paid for itself.
             </p>
           </section>
-
-          {testimonials.length > 0 && <Testimonials items={testimonials} />}
 
           <section className="lp-questions" id="questions" aria-labelledby="questions-title">
             <div className="lp-section-head">

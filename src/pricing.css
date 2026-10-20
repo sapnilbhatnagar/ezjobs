@@ -269,7 +269,7 @@
 .pricing-tiles:not(.compact) .pricing-flag { left: 50%; right: auto; translate: -50% 0; white-space: nowrap; }
 .pricing-tiles:not(.compact) .pricing-flag.save { left: auto; right: 12px; translate: none; }
 .pricing-tiles:not(.compact) .pricing-tile.popular .pricing-flag.save { left: auto; right: 12px; }
-.pricing-tiles:not(.compact) .pricing-flag.free-flag { left: 14px; translate: none; }
+.pricing-tiles:not(.compact) .pricing-flag.free-flag { left: 50%; translate: -50% 0; }
 .pricing-includes { grid-column: 1 / -1; margin: 6px 0 0; text-align: center; font-size: 14px; color: #5f5e5a; }
 .pricing-includes strong { color: #1d1d1f; font-weight: 650; }
 /* Calm at rest, playful on hover or focus; one gentle hello as the tiles arrive. */
@@ -278,7 +278,7 @@
 .pricing-tiles:not(.compact) .plan-art { animation: plan-hello 0.8s calc(var(--tile-order, 0) * 90ms + 0.3s) cubic-bezier(0.3, 1.7, 0.4, 1) backwards; }
 @keyframes plan-hello { from { opacity: 0; transform: translateY(10px) scale(0.7) rotate(-8deg); } }
 .pricing-tile:hover .plan-art { transform: rotate(-4deg); }
-.pricing-flag.free-flag { animation-iteration-count: 2; }
+.pricing-flag.free-flag { animation: none; transform: none; }
 @media (max-width: 860px) { .pricing-tiles:not(.compact) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .pricing-tiles:not(.compact) { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .pricing-tiles:not(.compact) .plan-art { animation: none; } }

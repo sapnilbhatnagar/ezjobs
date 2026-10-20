@@ -101,56 +101,6 @@ export function StepArt({ step }: { step: number }) {
   );
 }
 
-/* Feature tiles: the map, the hiring pulse, the tracker. */
-export function FeatureArt({ kind }: { kind: "map" | "pulse" | "tracker" }) {
-  if (kind === "map")
-    return (
-      <span className="feature-art fa-map" aria-hidden="true">
-        <svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice">
-          <path d="M-10 110 C60 80 120 140 190 100 S280 70 320 90" className="fa-river" />
-          <path d="M0 30 H300 M0 72 H300 M60 0 V150 M150 0 V150 M235 0 V150 M10 140 L290 10" className="fa-road" />
-        </svg>
-        {[
-          [14, 30, "M"],
-          [36, 58, "S"],
-          [52, 22, "D"],
-          [70, 64, "W"],
-          [86, 34, "A"],
-        ].map(([x, y, l], i) => (
-          <i key={i} className="fa-pin" style={{ left: `${x}%`, top: `${y}%`, ...v(i) }}>
-            {l}
-          </i>
-        ))}
-        <span className="fa-lens" />
-      </span>
-    );
-  if (kind === "pulse")
-    return (
-      <span className="feature-art fa-pulse" aria-hidden="true">
-        <span className="fa-pulse-core">
-          <i className="ring" style={v(0)} />
-          <i className="ring" style={v(1)} />
-          <i className="ring" style={v(2)} />
-          <b />
-        </span>
-        <em className="fa-new" style={{ left: "16%", top: "22%", ...v(0) }}>New today</em>
-        <em className="fa-new" style={{ right: "12%", top: "30%", ...v(1) }}>2h ago</em>
-        <em className="fa-new" style={{ left: "24%", bottom: "16%", ...v(2) }}>Yesterday</em>
-      </span>
-    );
-  return (
-    <span className="feature-art fa-tracker" aria-hidden="true">
-      {["Product designer", "Data analyst", "Platform engineer"].map((t, i) => (
-        <span key={t} className={`fa-row r${i}`}>
-          <i className="fa-grip" />
-          <b>{t}</b>
-          <em>{["Applied", "Top pick", "Saved"][i]}</em>
-        </span>
-      ))}
-    </span>
-  );
-}
-
 /* Pricing tiles: a small character for each plan. */
 export function PlanArt({ plan }: { plan: "free" | "weekly" | "monthly" | "quarterly" }) {
   if (plan === "free")

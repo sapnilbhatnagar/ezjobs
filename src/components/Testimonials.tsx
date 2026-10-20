@@ -22,8 +22,7 @@ export default function Testimonials({ items }: { items: Testimonial[] }) {
     >
       <div className="lp-section-head">
         <span className="lp-eyebrow">From early users</span>
-        <h2 id="voices-title">Job search, but it feels good.</h2>
-        <p>What early users told us after trying EzJobs.</p>
+        <h2 id="voices-title">Here’s what our users say.</h2>
       </div>
       <ul className="voices-wall">
         {items.map((t, i) => (
