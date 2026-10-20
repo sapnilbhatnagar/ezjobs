@@ -235,3 +235,64 @@ body .catalogue-load-more { margin: 0 0 0 auto !important; min-height: 30px !imp
   .results-panel-footer { display: none !important; }
   .home-tools { margin: 4px 16px 2px; }
 }
+
+/* ---- Locked companies and fanned stacks (20 October 2026, after nextdoor.company) ---- */
+.lock-tile {
+  display: grid; place-items: center; width: 39px; height: 39px; flex: 0 0 39px; border-radius: 12px;
+  background: #f2f2ef; color: #8f8e89; box-shadow: inset 0 0 0 1.5px #e2e1dc;
+}
+.lock-tile.small { width: 30px; height: 30px; flex-basis: 30px; border-radius: 9px; }
+.map-canvas[data-overview="true"] .company-pin .lock-tile { width: 32px; height: 32px; flex-basis: 32px; border-radius: 10px; }
+body .workspace-playful .company-pin.locked { background: #f7f7f4; border: 1.5px solid #e2e1dc; }
+body .workspace-playful .company-pin.locked .pin-count { background: #8f8e89; }
+body .workspace-playful .company-pin.locked:hover { background: #fff; }
+
+/* A stack: up to nine logo tiles, two or three to a row, overlapping and gently tilted. */
+body .workspace-playful .map-canvas .company-pin.stack {
+  width: auto; height: auto; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; transform: translate(-50%, -50%);
+}
+body .workspace-playful .map-canvas .company-pin.stack::after { display: none; }
+body .workspace-playful .map-canvas .company-pin.stack:hover,
+body .workspace-playful .map-canvas .company-pin.stack.active,
+body .workspace-playful .map-canvas .company-pin.stack:focus-visible { transform: translate(-50%, -54%) scale(1.06); }
+.stack-grid { display: flex; flex-direction: column; align-items: center; }
+.stack-row { display: flex; }
+.stack-row + .stack-row { margin-top: -10px; }
+.stack-tile {
+  position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; overflow: hidden;
+  background: #fff; border: 1px solid #ffffffe5; transform: rotate(var(--tilt, 0deg));
+  box-shadow: 0 2px 6px rgba(24, 24, 22, 0.22), inset 0 1px 0 #fff;
+  transition: transform 0.3s cubic-bezier(0.2, 1.6, 0.3, 1);
+}
+.stack-tile + .stack-tile { margin-left: -10px; }
+.stack-tile .brand-mark { width: 34px; height: 34px; flex-basis: 34px; border-radius: 10px; }
+.stack-tile.locked { background: #f2f2ef; color: #8f8e89; border: 1.5px solid #e2e1dc; }
+.company-pin.stack:hover .stack-tile { transform: rotate(calc(var(--tilt, 0deg) * 2)) translateY(-2px); }
+.map-canvas[data-overview="true"] .stack-tile { width: 34px; height: 34px; border-radius: 10px; }
+.map-canvas[data-overview="true"] .stack-tile .brand-mark { width: 28px; height: 28px; flex-basis: 28px; border-radius: 8px; }
+.stack-label {
+  padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.94); color: #2a2a2a;
+  font: 650 11px/1.5 var(--font-display, sans-serif); white-space: nowrap; box-shadow: 0 1px 4px rgba(24, 24, 22, 0.18);
+}
+.company-pin.stack.expanded .stack-label { background: var(--workspace-fill, #62458b); color: var(--workspace-on, #fff); }
+.company-pin.stack .pin-priority { top: -4px; right: -6px; }
+.bloom-pin[data-locked] { filter: saturate(0.4); }
+.cluster-card button[data-locked] .locked-title { filter: none; color: #6b6a66; }
+
+/* Locked company cards in the list. */
+.company-card.locked-company { background: #fafaf8; border-style: dashed; border-color: #deddd8; }
+.company-card.locked-company .company-card-title h2 { color: #5f5e5a; }
+.company-card.locked-company .workplace-label { color: #6b6a66; }
+@media (prefers-reduced-motion: reduce) { .stack-tile { transition: none; } }
+/* A stack pulses as one round light behind its tiles, not around its whole box. */
+.company-pin.stack .pin-pulse { inset: auto; left: 50%; top: 40%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; }
+/* Labels appear on hover, focus or selection, and always once zoomed in to street level. */
+.company-pin.stack .stack-label { opacity: 0; transform: translateY(-4px); transition: opacity 0.18s, transform 0.25s cubic-bezier(0.2, 1.4, 0.3, 1); }
+.company-pin.stack:is(:hover, :focus-visible, .active, .expanded) .stack-label,
+.map-canvas[data-overview="false"] .company-pin.stack .stack-label { opacity: 1; transform: none; }
+body .workspace-playful .map-canvas .company-pin.stack { backdrop-filter: none; -webkit-backdrop-filter: none; }
+body .workspace-playful .map-canvas .company-pin.stack::before { display: none; }
+/* Mapbox's required logo sits bottom right, above the attribution line. */
+.map-engine .mapboxgl-ctrl-bottom-right { bottom: 22px; right: 10px; }
+.map-engine .mapboxgl-ctrl-logo { opacity: 0.85; }

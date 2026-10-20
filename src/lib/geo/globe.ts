@@ -194,3 +194,62 @@ export const sameView = (a: SavedView | null, b: SavedView | null) =>
   Math.abs(a.center.lat - b.center.lat) < 0.002 &&
   Math.abs(a.center.lng - b.center.lng) < 0.002 &&
   Math.abs(a.zoom - b.zoom) < 0.15;
+
+/* --- Mapbox engine (20 October 2026) ----------------------------------------
+ * When /api/map-config grants a Mapbox map load (under a monthly cap kept below the free
+ * tier), the map runs on Mapbox GL with these styles; otherwise MapLibre and the keyless
+ * styles above. Satellite is the default look; light and street maps stay in Map layers. */
+export const MAPBOX_STYLES = {
+  satellite: "mapbox://styles/mapbox/satellite-streets-v12",
+  clean: "mapbox://styles/mapbox/light-v11",
+  detailed: "mapbox://styles/mapbox/streets-v12",
+} as const;
+/** Atmosphere and stars around the globe, warm white at the horizon. */
+export const mapboxFog = {
+  range: [0.8, 8],
+  color: "#f4f6f8",
+  "horizon-blend": 0.06,
+  "high-color": "#cfd8e3",
+  "space-color": "#0b0d12",
+  "star-intensity": 0.55,
+};
+type StyledMap = {
+  getStyle: () => { layers?: Layer[] } | undefined;
+  getLayer: (id: string) => unknown;
+  getSource: (id: string) => unknown;
+  addLayer: (layer: Record<string, unknown>) => void;
+  setLayoutProperty: (id: string, key: string, value: unknown) => void;
+};
+/** The product shows no arrow glyphs: hide one-way arrows, route shields and junction markers. */
+export function hideArrows(map: StyledMap) {
+  for (const layer of map.getStyle()?.layers ?? [])
+    if (layer.type === "symbol" && /arrow|oneway|shield|junction|motorway-exit/.test(layer.id))
+      try {
+        map.setLayoutProperty(layer.id, "visibility", "none");
+      } catch {
+        /* Leave layers the style does not let us change. */
+      }
+}
+/** Extruded buildings from Mapbox Streets, hidden until the person turns on 3D. */
+export function addBuildings3D(map: StyledMap, visible: boolean) {
+  if (map.getLayer("building-3d") || !map.getSource("composite")) return;
+  try {
+    map.addLayer({
+      id: "building-3d",
+      source: "composite",
+      "source-layer": "building",
+      filter: ["==", ["get", "extrude"], "true"],
+      type: "fill-extrusion",
+      minzoom: 14,
+      layout: { visibility: visible ? "visible" : "none" },
+      paint: {
+        "fill-extrusion-color": "#efede8",
+        "fill-extrusion-height": ["get", "height"],
+        "fill-extrusion-base": ["get", "min_height"],
+        "fill-extrusion-opacity": 0.85,
+      },
+    });
+  } catch {
+    /* Styles without building data keep the flat map. */
+  }
+}

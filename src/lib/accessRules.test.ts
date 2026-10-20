@@ -1,23 +1,46 @@
 import { describe, expect, it } from "vitest";
-import { PRICING, isOpenRole, perDay, redactPage, savingVsMonthly } from "./accessRules";
+import { PRICING, isOpenCompany, isOpenRole, lockNumber, perDay, redactPage, savingVsMonthly } from "./accessRules";
 import { tourRoute } from "./useExplored";
 
 describe("free access", () => {
-  it("opens about one role in ten, stably", () => {
-    const ids = Array.from({ length: 5000 }, (_, i) => `greenhouse-company-${i * 7919}`);
-    const share = ids.filter(isOpenRole).length / ids.length;
-    expect(share).toBeGreaterThan(0.08);
-    expect(share).toBeLessThan(0.12);
-    expect(ids.filter(isOpenRole)).toEqual(ids.filter(isOpenRole));
+  const companies = Array.from({ length: 4000 }, (_, i) => `greenhouse-company-${i * 7919}`);
+  it("opens about one company in four and half of their roles, stably", () => {
+    const open = companies.filter(isOpenCompany);
+    expect(open.length / companies.length).toBeGreaterThan(0.22);
+    expect(open.length / companies.length).toBeLessThan(0.28);
+    const roles = Array.from({ length: 2000 }, (_, i) => `${open[0]}-role-${i}`);
+    const share = roles.filter((r) => isOpenRole(r, open[0])).length / roles.length;
+    expect(share).toBeGreaterThan(0.45);
+    expect(share).toBeLessThan(0.55);
+    expect(isOpenRole(roles[0], companies.find((c) => !isOpenCompany(c))!)).toBe(false);
+    expect(companies.filter(isOpenCompany)).toEqual(open);
   });
-  it("removes links and text from locked roles only", () => {
-    const open = Array.from({ length: 100 }, (_, i) => `r-${i}`).find(isOpenRole)!;
-    const locked = Array.from({ length: 100 }, (_, i) => `r-${i}`).find((id) => !isOpenRole(id))!;
+  it("masks a locked company completely and a locked role partly", () => {
+    const shut = companies.find((c) => !isOpenCompany(c))!;
+    const open = companies.find(isOpenCompany)!;
+    const openRole = Array.from({ length: 50 }, (_, i) => `${open}-r${i}`).find((r) => isOpenRole(r, open))!;
+    const lockedRole = Array.from({ length: 50 }, (_, i) => `${open}-r${i}`).find((r) => !isOpenRole(r, open))!;
     const page = JSON.parse(
-      redactPage(JSON.stringify({ items: [{ id: open, source_url: "a", excerpt: "x" }, { job: { id: locked, source_url: "b", excerpt: "y" } }] })),
+      redactPage(
+        JSON.stringify({
+          items: [
+            { job: { id: `${shut}-1`, title: "Staff Engineer", source_url: "a", company: { id: shut, name: "Secret Ltd", website: "https://secret.example" }, offices: [{ id: `london-${shut}`, lat: 51.5, lng: -0.1 }] }, office_id: `london-${shut}`, role_count: 3 },
+            { id: openRole, title: "Designer", source_url: "b", company: { id: open, name: "Open Co" } },
+            { id: lockedRole, title: "Analyst", source_url: "c", company: { id: open, name: "Open Co" } },
+          ],
+        }),
+      ),
     );
-    expect(page.items[0].source_url).toBe("a");
-    expect(page.items[1].job).toMatchObject({ source_url: "", excerpt: "", locked: true });
+    const masked = page.items[0].job;
+    expect(JSON.stringify(page.items[0])).not.toContain("Secret");
+    expect(JSON.stringify(page.items[0])).not.toContain(shut);
+    expect(masked).toMatchObject({ title: "Locked role", source_url: "", locked: true, company: { name: `Company #${lockNumber(shut)}`, website: "" } });
+    expect(masked.offices[0]).toMatchObject({ lat: 51.5, lng: -0.1 });
+    expect(page.items[0].office_id).toBe(masked.offices[0].id);
+    expect(isOpenCompany(masked.company.id)).toBe(false);
+    expect(lockNumber(masked.company.id)).toBe(lockNumber(shut));
+    expect(page.items[1]).toMatchObject({ title: "Designer", source_url: "b" });
+    expect(page.items[2]).toMatchObject({ title: "Analyst", source_url: "", locked: true });
   });
   it("describes prices in friendly daily terms", () => {
     expect(PRICING.map(perDay)).toEqual([57, 40, 31]);

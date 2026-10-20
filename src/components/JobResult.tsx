@@ -8,6 +8,7 @@ export default function JobResult({
   job,
   saved,
   locked = false,
+  lockedCompany,
   selected,
   onOpen,
   onCompany,
@@ -20,6 +21,8 @@ export default function JobResult({
   job: Job;
   saved: boolean;
   locked?: boolean;
+  /** Set when the whole company is hidden on Free: its name, logo and title stay masked. */
+  lockedCompany?: string;
   selected: boolean;
   onOpen: () => void;
   onCompany: () => void;
@@ -37,13 +40,19 @@ export default function JobResult({
       data-job={job.id}
     >
       <div className="job-result-header">
-        <BrandMark company={company} small />
+        {lockedCompany ? (
+          <span className="lock-tile small" aria-hidden="true">
+            <Lock size={14} />
+          </span>
+        ) : (
+          <BrandMark company={company} small />
+        )}
         <button
           className="job-company-link"
           onClick={onCompany}
-          aria-label={`Explore ${company.name}`}
+          aria-label={lockedCompany ? `${lockedCompany}, locked on Free` : `Explore ${company.name}`}
         >
-          <strong>{company.name}</strong>
+          <strong>{lockedCompany ?? company.name}</strong>
           <span>
             <MapPin size={10} />
             {company.area}
@@ -68,12 +77,14 @@ export default function JobResult({
         onClick={onOpen}
         aria-label={
           locked
-            ? `Locked role at ${company.name}. See plans to unlock`
+            ? `Locked role at ${lockedCompany ?? company.name}. See plans to unlock`
             : `View ${job.title} at ${company.name}`
         }
       >
         <span className="job-result-team">{job.team}</span>
-        <h2 className={locked ? "locked-title" : undefined}>{job.title}</h2>
+        <h2 className={locked ? "locked-title" : undefined}>
+          {lockedCompany ? "Locked role" : job.title}
+        </h2>
         <div className="job-result-meta">
           <strong>{salaryLabel(job, company.city)}</strong>
           <span>{job.workplace}</span>

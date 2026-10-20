@@ -49,7 +49,7 @@
 .explored-toggle.selected { background: var(--workspace-soft, #f1ebf8); color: var(--workspace-deep, #3d2a5c); border-color: transparent; }
 
 /* Map tour player. */
-.map-hint .map-tour-launch {
+.map-hint .map-tour-launch, .traverse-dock .map-tour-launch {
   pointer-events: auto; margin-left: auto; flex: none;
   display: inline-flex; align-items: center; gap: 6px; padding: 9px 13px; border: 0; border-radius: 14px; cursor: pointer;
   font: 650 13px/1 var(--font-display, sans-serif);
@@ -57,8 +57,8 @@
   box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 6px 16px color-mix(in srgb, var(--workspace-fill, #62458b) 28%, transparent);
   transition: transform 0.18s cubic-bezier(0.2, 1.6, 0.3, 1), filter 0.2s;
 }
-.map-hint .map-tour-launch:hover { filter: brightness(1.06); }
-.map-hint .map-tour-launch:active { transform: scale(0.94); }
+.map-hint .map-tour-launch:hover, .traverse-dock .map-tour-launch:hover { filter: brightness(1.06); }
+.map-hint .map-tour-launch:active, .traverse-dock .map-tour-launch:active { transform: scale(0.94); }
 .map-tour {
   position: absolute; z-index: 12; left: calc(50% + 130px); bottom: 26px; transform: translateX(-50%);
   width: min(400px, calc(100vw - 32px)); padding: 14px; border-radius: 26px;
@@ -122,3 +122,91 @@
 .search-understood small { font-size: 11.5px; color: #6b6a66; }
 .search-understood-clear { width: 22px; height: 22px; border-radius: 50%; border: 0; display: grid; place-items: center; background: #f1f1ee; color: #3a3a3c; cursor: pointer; }
 .search-understood-clear:hover { background: #e7e6e1; }
+
+/* ---- Traverse (20 October 2026): always in reach, asks where to start, draws its trail ---- */
+.traverse-dock {
+  position: absolute; z-index: 12; left: calc(50% + 130px); bottom: 26px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; border-radius: 24px; width: min(440px, calc(100vw - 32px));
+  background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: 0 16px 44px rgba(24, 24, 22, 0.16), inset 0 1px 0 #fff;
+  animation: tour-in 0.55s cubic-bezier(0.2, 1.3, 0.3, 1) both;
+}
+.traverse-dock > div { flex: 1; min-width: 0; }
+.traverse-dock strong { display: block; font: 650 14px/1.25 var(--font-display, sans-serif); color: #1d1d1f; }
+.traverse-dock p { margin: 2px 0 0; font-size: 12px; color: #5f5e5a; line-height: 1.35; }
+.traverse-dock .map-tour-launch { margin: 0; padding: 12px 18px; font-size: 14px; border-radius: 16px; pointer-events: auto; }
+.has-selection .traverse-dock { left: calc(50% - 90px); }
+.traverse-dock.compact { width: min(360px, calc(100vw - 32px)); }
+.traverse-dock.compact p { display: none; }
+.traverse-ring {
+  --done: 0; flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--workspace-ink, #62458b);
+  background:
+    radial-gradient(closest-side, #fff 78%, transparent 80% 100%),
+    conic-gradient(var(--workspace-fill, #62458b) calc(var(--done) * 360deg), var(--workspace-soft, #f1ebf8) 0);
+}
+@media (max-width: 1100px) { .traverse-dock, .has-selection .traverse-dock { left: 50%; } }
+@media (max-width: 700px) { .traverse-dock { bottom: 84px; } }
+
+.pick-banner {
+  position: absolute; z-index: 30; left: 50%; top: 96px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
+  padding: 10px 10px 10px 16px; border-radius: 999px; background: #1d1d1f; color: #fff; font: 600 13.5px/1.2 var(--font-display, sans-serif);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3); animation: tour-in 0.4s both;
+}
+.pick-banner button { border: 0; border-radius: 999px; padding: 7px 12px; background: #ffffff26; color: #fff; font: inherit; cursor: pointer; }
+.map-canvas.picking, .map-canvas.picking .map-engine canvas { cursor: crosshair !important; }
+
+.traverse-trail { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 0; }
+.trail-walked { fill: none; stroke: var(--workspace-ink, #62458b); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 4px rgba(24, 24, 22, 0.25)); }
+.trail-ahead { fill: none; stroke: var(--workspace-ink, #62458b); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; opacity: 0.85; animation: trail-march 1.2s linear infinite; }
+@keyframes trail-march { to { stroke-dashoffset: -22; } }
+.trail-stop circle { fill: #fff; stroke: var(--workspace-ink, #62458b); stroke-width: 2; }
+.trail-stop text { font: 700 10px var(--font-display, sans-serif); fill: var(--workspace-deep, #3d2a5c); text-anchor: middle; }
+.trail-start circle { fill: var(--workspace-fill, #62458b); stroke: #fff; stroke-width: 3; }
+.trail-start .trail-start-core { fill: #fff; stroke: none; }
+
+.traverse-dialog .MuiDialog-paper { width: min(560px, calc(100vw - 32px)); max-width: none; margin: 16px; animation: spring-pop 0.55s cubic-bezier(0.2, 1.25, 0.3, 1) both; }
+.traverse-body { display: grid; gap: 12px; padding: 28px 24px 22px; }
+.traverse-body h2 { margin: 0; font: 760 26px/1.1 var(--font-display, sans-serif); letter-spacing: -0.035em; }
+.traverse-body > p { margin: 0; color: #5f5e5a; font-size: 14.5px; line-height: 1.5; }
+.traverse-badge { width: 44px; height: 44px; border-radius: 15px; display: grid; place-items: center; background: var(--workspace-fill, #62458b); color: var(--workspace-on, #fff); }
+.traverse-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.traverse-choice {
+  display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 16px; border: 1.5px solid #e7e6e1; background: #fff;
+  text-align: left; font: inherit; color: #1d1d1f; cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.2s cubic-bezier(0.2, 1.5, 0.3, 1);
+}
+.traverse-choice:hover:not(:disabled) { border-color: #cfcfc8; transform: translateY(-1px); }
+.traverse-choice[aria-checked="true"] { border-color: var(--workspace-ink, #62458b); background: var(--workspace-soft, #f1ebf8); }
+.traverse-choice:disabled { opacity: 0.5; cursor: default; }
+.traverse-choice strong { display: block; font-size: 14px; }
+.traverse-choice small { display: block; font-size: 12px; color: #6b6a66; }
+.traverse-choice-icon { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: #f4f4f1; color: var(--workspace-ink, #62458b); }
+.traverse-areas, .traverse-options > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.traverse-areas button, .traverse-options button {
+  padding: 7px 12px; border-radius: 999px; border: 1px solid #e4e3de; background: #fff; font: 600 12.5px/1 var(--font-display, sans-serif); color: #3a3a3c; cursor: pointer;
+}
+.traverse-areas button[aria-checked="true"], .traverse-options button[aria-checked="true"] { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
+.traverse-options { display: grid; gap: 10px; padding: 12px; border-radius: 16px; background: #fafaf8; }
+.traverse-options > div > span { min-width: 54px; font-size: 12px; font-weight: 650; color: #6b6a66; text-transform: uppercase; letter-spacing: 0.04em; }
+.traverse-skip { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: #3a3a3c; }
+.traverse-skip input { width: 18px; height: 18px; accent-color: var(--workspace-fill, #62458b); }
+.traverse-body .pricing-cta.wide { max-width: none; }
+.traverse-body button:focus-visible { outline: 3px solid var(--workspace-ink, #62458b); outline-offset: 2px; }
+.map-tour-keys { margin: 0; font-size: 11px; color: #8a8984; text-align: center; }
+.map-tour-icon-button.text { width: auto; padding: 0 10px; border-radius: 999px; font: 600 12px/1 var(--font-display, sans-serif); }
+@media (max-width: 560px) { .traverse-choices { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .trail-ahead, .traverse-dock, .pick-banner { animation: none; } }
+
+/* Mark explored, made obvious in the company panel. */
+.explored-toggle { padding: 9px 14px !important; font-size: 13px !important; border-width: 1.5px !important; gap: 8px !important; }
+.explored-toggle:not(.selected) { border-color: var(--workspace-ink, #62458b) !important; color: var(--workspace-deep, #3d2a5c) !important; }
+.explored-toggle.selected { background: var(--workspace-fill, #62458b) !important; color: var(--workspace-on, #fff) !important; }
+.traverse-close { position: absolute !important; top: 12px; right: 12px; }
+.traverse-start {
+  width: 100%; min-height: 50px; border: 0; border-radius: 16px; cursor: pointer; font: 650 15px/1 var(--font-display, sans-serif);
+  color: var(--workspace-on, #fff); background: linear-gradient(180deg, color-mix(in srgb, var(--workspace-fill, #62458b) 88%, #fff), var(--workspace-fill, #62458b));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 24px color-mix(in srgb, var(--workspace-fill, #62458b) 28%, transparent);
+  transition: transform 0.18s cubic-bezier(0.2, 1.6, 0.3, 1), filter 0.2s;
+}
+.traverse-start:hover:not(:disabled) { filter: brightness(1.05); }
+.traverse-start:active:not(:disabled) { transform: scale(0.97); }
+.traverse-start:disabled { opacity: 0.55; cursor: default; }

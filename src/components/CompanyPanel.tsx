@@ -52,14 +52,14 @@ export default function CompanyPanel({
   onOpen: (job: Job) => void;
   onSave: (job: Job) => void;
   onPrioritise: (job: Job) => void;
-  canOpen?: (roleId: string) => boolean;
+  canOpen?: (job: Job) => boolean;
   onLocked?: (job: Job) => void;
   explored?: boolean;
   onExplored?: (value: boolean) => void;
   /** Straight-line distance and rough travel times from the person's home point. */
   distance?: string;
 }) {
-  const lockedCount = company.jobs.filter((j) => !canOpen(j.id)).length;
+  const lockedCount = company.jobs.filter((j) => !canOpen(j)).length;
   const [tab, setTab] = useState<"roles" | "about">("roles");
   function changeTab(event: KeyboardEvent, current: "roles" | "about") {
     if (!["Home", "End", "ArrowRight", "ArrowLeft"].includes(event.key)) return;
@@ -183,7 +183,7 @@ export default function CompanyPanel({
             {lockedCount > 0 && onLocked && (
               <button
                 className="free-banner compact"
-                onClick={() => onLocked(company.jobs.find((j) => !canOpen(j.id))!)}
+                onClick={() => onLocked(company.jobs.find((j) => !canOpen(j))!)}
               >
                 <span className="free-banner-icon" aria-hidden="true">
                   <Lock size={14} />
@@ -199,7 +199,7 @@ export default function CompanyPanel({
             )}
             <div className="company-panel-jobs">
               {company.jobs.map((job, index) => {
-                const locked = !canOpen(job.id);
+                const locked = !canOpen(job);
                 if (locked)
                   return (
                     <article

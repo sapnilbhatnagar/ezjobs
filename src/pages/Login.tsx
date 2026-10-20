@@ -173,15 +173,15 @@ export default function Login() {
                     </span>
                     <strong>
                       {access.active
-                        ? "Every role is open."
-                        : "1 in 10 roles open."}
+                        ? "Every company and role is open."
+                        : "1 in 4 companies open."}
                     </strong>
                     <span>
                       {access.current_period_end
                         ? `${access.cancel_at_period_end || !access.active ? "Ends" : "Renews"} ${new Date(access.current_period_end).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`
                         : access.admin
                           ? "Full access through your administrator role."
-                          : "Unlock every role from £3.99 a week."}
+                          : "Unlock every company from £3.99 a week."}
                     </span>
                     <div className="plan-card-actions">
                       {access.plan ? (
@@ -442,11 +442,12 @@ export default function Login() {
                             : "current-password"
                         }
                         required
-                        minLength={mode === "signup" ? 12 : 1}
+                        // Supabase's own floor is 6 characters; no other rules apply (user request 20 October 2026).
+                        minLength={mode === "signup" ? 6 : 1}
                         maxLength={128}
                         placeholder={
                           mode === "signup"
-                            ? "At least 12 characters"
+                            ? "Any password, 6 characters or more"
                             : "Your password"
                         }
                         value={password}

@@ -26,11 +26,16 @@ const report = {
     .reduce((sum, f) => sum + f.gzip, 0),
   // The vector globe engine (MapLibre, 19 October 2026) loads lazily after first paint and is
   // budgeted on its own, so growth in the product's own code stays visible.
+  // 20 October 2026: Mapbox GL is the engine while the free monthly budget lasts, MapLibre the
+  // fallback. A page loads one or the other, so each engine is budgeted on its own.
   allAppJsGzip: sizes
-    .filter((f) => f.name.endsWith(".js") && !f.name.startsWith("maplibre-gl"))
+    .filter((f) => f.name.endsWith(".js") && !/^(maplibre-gl|mapbox-gl)/.test(f.name))
     .reduce((sum, f) => sum + f.gzip, 0),
   mapEngineJsGzip: sizes
     .filter((f) => f.name.endsWith(".js") && f.name.startsWith("maplibre-gl"))
+    .reduce((sum, f) => sum + f.gzip, 0),
+  mapboxEngineJsGzip: sizes
+    .filter((f) => f.name.endsWith(".js") && f.name.startsWith("mapbox-gl"))
     .reduce((sum, f) => sum + f.gzip, 0),
   fontBytes: (await fs.stat("public/fonts/google-sans-flex-latin.woff2")).size,
   budgets: {
@@ -42,12 +47,13 @@ const report = {
     // 20 October 2026 (night): tracker Map view, board drag, weekly momentum, calendar export, home lens.
     allAppJsGzip: 272 * 1024,
     mapEngineJsGzip: 290 * 1024,
+    mapboxEngineJsGzip: 560 * 1024,
     fontBytes: 90 * 1024,
   },
   clustering: [],
 };
 assert.ok(
-  !initial.some((f) => f.name.startsWith("maplibre-gl")),
+  !initial.some((f) => /^(maplibre-gl|mapbox-gl)/.test(f.name)),
   "The map engine must not block first paint",
 );
 for (const [metric, limit] of Object.entries(report.budgets))

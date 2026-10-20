@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useAuth } from "./Auth";
 import { backendConfigured, getBackend, rpc } from "./backend";
-import { isOpenRole, type PlanId } from "./accessRules";
+import { isOpenCompany, isOpenRole, type PlanId } from "./accessRules";
 import { navigate } from "./navigation";
 
 const Paywall = lazy(() => import("../components/Paywall"));
@@ -28,7 +28,9 @@ export interface Entitlement {
 interface AccessState extends Entitlement {
   loading: boolean;
   /** Whether a role is readable on the current plan. */
-  canOpen: (roleId: string) => boolean;
+  canOpen: (job: { id: string; companyId?: string }) => boolean;
+  /** Whether a company's name, logo and roles are shown on the current plan. */
+  companyOpen: (companyId?: string) => boolean;
   openPaywall: (reason?: string) => void;
   checkout: (plan: PlanId) => Promise<void>;
   manageBilling: () => Promise<void>;
@@ -218,7 +220,9 @@ export function AccessProvider({ children }: { children: ReactNode }) {
         ...state,
         active: full,
         loading,
-        canOpen: (id) => full || isOpenRole(id),
+        // Illustrative example roles carry no company id and stay open.
+        canOpen: (job) => full || !job.companyId || isOpenRole(job.id, job.companyId),
+        companyOpen: (companyId) => full || !companyId || isOpenCompany(companyId),
         openPaywall: (reason) => setPaywall({ open: true, reason }),
         checkout,
         manageBilling,

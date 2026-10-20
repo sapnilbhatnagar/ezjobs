@@ -42,7 +42,7 @@ export default function Paywall({
           <span className="paywall-badge">
             <Sparkles size={20} />
           </span>
-          <h2 id="paywall-title">Every role is open.</h2>
+          <h2 id="paywall-title">Every company and role is open.</h2>
           <p>
             {access.active
               ? "Thanks for backing EzJobs. The whole map is yours, with every role and employer link."
@@ -70,12 +70,12 @@ export default function Paywall({
         <span className="paywall-badge">
           <Lock size={18} />
         </span>
-        <h2 id="paywall-title">See every role on the map.</h2>
+        <h2 id="paywall-title">See every company on the map.</h2>
         <p>
           {reason
-            ? `${reason} is one of the roles on a pass. `
-            : "Free shows 1 in 10 roles. "}
-          A pass opens all of them, plus every employer link. Less than a coffee a week, cancel any time.
+            ? `${reason} is waiting behind a pass. `
+            : "Free shows 1 in 4 companies and half of their roles. "}
+          A pass opens every company, every role and every employer link. Less than a coffee a week, cancel any time.
         </p>
         <PricingTiles compact />
         {access.error && (

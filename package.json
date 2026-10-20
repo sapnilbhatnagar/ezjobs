@@ -23,6 +23,7 @@
     "@supabase/auth-js": "^2.118.0",
     "html-to-text": "^9.0.5",
     "lucide-react": "^0.468.0",
+    "mapbox-gl": "3.32.0",
     "maplibre-gl": "^5.24.0",
     "pg": "^8.23.1",
     "react": "^19.2.0",

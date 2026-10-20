@@ -44,7 +44,7 @@ export default function JobDetail({
   const record = applications.find((r) => r.jobId === job.id),
     initialPosting = job.posting;
   const access = useAccess();
-  // Paid members read every description; without the flag the proxy refuses 9 in 10 roles.
+  // Paid members read every description; without the flag the proxy refuses locked roles.
   const detail = useRoleDetail(
     job.id,
     !!job.live && open,

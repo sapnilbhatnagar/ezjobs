@@ -18,7 +18,8 @@ import {
   VolumeX,
   Lock,
   Keyboard,
-  Compass as TourIcon,
+  Target,
+  Route as TourIcon,
   Sparkles,
 } from "lucide-react";
 import {
@@ -89,7 +90,10 @@ import { useWorkspace } from "./lib/Workspace";
 import { useAccess } from "./lib/Access";
 import { useExplored } from "./lib/useExplored";
 import MapTour from "./components/MapTour";
+import TraverseSetup, { type TraversePlan } from "./components/TraverseSetup";
+import { orderRoute } from "./lib/useExplored";
 import { interpretQuery } from "./lib/queryIntent";
+import { lockNumber } from "./lib/accessRules";
 import "./tour.css";
 import "./stage.css";
 import { AppLink, navigate } from "./lib/navigation";
@@ -139,11 +143,19 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   } = useWorkspaceAppearance();
   const sound = useInteractionSound();
   const access = useAccess();
-  // Paid accounts ask the catalogue for every role; free views get 1 in 10 open.
+  // Paid accounts ask the catalogue for everything; Free shows 1 in 4 companies and half their roles.
   const accessParam =
     backendConfigured && access.active ? ("full" as const) : undefined;
   const explored = useExplored();
-  const [touring, setTouring] = useState(false);
+  // Traverse: a planned walk through the map's companies (20 October 2026).
+  const [traverseOpen, setTraverseOpen] = useState(false);
+  const [tour, setTour] = useState<{ id: number; plan: TraversePlan; route: Company[] } | null>(null);
+  const [tourIndex, setTourIndex] = useState(-1);
+  const [picking, setPicking] = useState(false);
+  const [picked, setPicked] = useState<LngLat | null>(null);
+  // On Free three companies in four are numbered locks: opening one offers a pass instead.
+  const companyLocked = (c: Company) => !access.companyOpen(c.canonicalId);
+  const lockedLabel = (c: Company) => `Company #${lockNumber(c.canonicalId ?? c.id)}`;
   // Beneath the tracker the map is either a still backdrop (list and board) or, in the tracker's
   // Map view, a live map of the person's applications.
   const stage = useWorkspaceStage();
@@ -205,7 +217,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
         setShortcutsOpen(true);
       } else if (e.key === "t" || e.key === "T") {
         e.preventDefault();
-        setTouring(true);
+        setTraverseOpen(true);
       } else if (e.key === "h" || e.key === "H") {
         e.preventDefault();
         document
@@ -459,8 +471,11 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     home && nearest
       ? [...list].sort((a, b) => distanceTo(a) - distanceTo(b))
       : list;
-  const directoryNear = nearFirst(directory.filter(withinHome));
-  const resultsNear = nearFirst(results.filter(withinHome));
+  // On Free the open companies lead the list; locked ones follow as numbered teasers.
+  const openFirst = <T extends Company>(list: T[]) =>
+    access.active ? list : [...list].sort((a, b) => Number(companyLocked(a)) - Number(companyLocked(b)));
+  const directoryNear = openFirst(nearFirst(directory.filter(withinHome)));
+  const resultsNear = openFirst(nearFirst(results.filter(withinHome)));
   const companyResults = completeDirectory
     ? directoryNear.slice(0, companyLimit)
     : resultsNear;
@@ -563,6 +578,13 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [overlayMode]);
+  const traverseCandidates = (directory.length ? directory : results).filter(
+    (c) => !companyLocked(c),
+  );
+  const exploredSet = new Set(explored.explored);
+  const exploredHere = traverseCandidates.filter((c) =>
+    exploredSet.has(c.canonicalId ?? c.id),
+  ).length;
   const topPickCompanies = catalogue
     .filter((company) =>
       company.jobs.some(
@@ -702,16 +724,16 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   }
   /** Runs an action on a role, or shows plans when the role is locked on Free. */
   function unlocked(job: Job, company: Company | undefined, action: () => void) {
-    if (access.canOpen(job.id)) action();
+    if (access.canOpen(job)) action();
     else {
       sound.play("expand");
       access.openPaywall(
-        `This ${job.team ? `${job.team} role` : "role"}${company ? ` at ${company.name}` : ""}`,
+        `This ${job.team ? `${job.team} role` : "role"}${company ? ` at ${companyLocked(company) ? lockedLabel(company) : company.name}` : ""}`,
       );
     }
   }
   function openRole(company: Company, job: Job) {
-    if (!access.canOpen(job.id)) return unlocked(job, company, () => {});
+    if (!access.canOpen(job)) return unlocked(job, company, () => {});
     selectCompany(company, true);
     setPreviewJob({ company, job });
   }
@@ -786,7 +808,12 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     setAreaChanged(true);
   }
   const updateBounds = useCallback((next: Bounds) => setBounds(next), []);
+  function offerUnlock(c: Company) {
+    sound.play("expand");
+    access.openPaywall(`${lockedLabel(c)}`);
+  }
   function selectCompany(c: Company, feedback = false) {
+    if (companyLocked(c)) return offerUnlock(c);
     if (feedback && c.id !== selected) sound.play("company");
     selectionOrigin.current = document.activeElement as HTMLElement;
     setSelected(c.id);
@@ -817,7 +844,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     });
   }
   function toggleSave(job: Job) {
-    if (!saved.includes(job.id) && !access.canOpen(job.id))
+    if (!saved.includes(job.id) && !access.canOpen(job))
       return unlocked(job, undefined, () => {});
     if (!saved.includes(job.id)) sound.play("save");
     saveOrigin.current = document.activeElement as HTMLElement;
@@ -848,7 +875,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     setPriorityFilter("all");
   }
   function setPriority(job: Job, priority: Priority) {
-    if (!access.canOpen(job.id) && !saved.includes(job.id))
+    if (!access.canOpen(job) && !saved.includes(job.id))
       return unlocked(job, undefined, () => {});
     priorityRecovery.current =
       !!priorityMenu &&
@@ -925,6 +952,16 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               fit={mapFit}
               home={home}
               onHomeChange={setHome}
+              isLocked={companyLocked}
+              onLocked={offerUnlock}
+              trail={tour ? { start: tour.plan.start, stops: tour.route, index: tourIndex } : null}
+              picking={picking}
+              onPick={(point) => {
+                setPicked(point);
+                setPicking(false);
+                setTraverseOpen(true);
+                sound.play("save");
+              }}
               topPicks={topPickCompanies}
               explored={explored.explored}
               selected={selected}
@@ -1193,11 +1230,11 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 <button
                   className="free-banner slim"
                   onClick={() => access.openPaywall()}
-                  aria-label="Free view shows 1 in 10 roles. See plans to unlock every role from £3.99"
+                  aria-label="Free shows 1 in 4 companies and half their roles. See plans to unlock everything from £3.99"
                 >
                   <Lock size={13} aria-hidden="true" />
                   <span>
-                    <strong>1 in 10 roles open</strong> on Free
+                    <strong>1 in 4 companies open</strong> on Free
                   </span>
                   <em>Unlock all</em>
                 </button>
@@ -1402,7 +1439,8 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                       company={company}
                       job={job}
                       saved={saved.includes(job.id)}
-                      locked={!access.canOpen(job.id)}
+                      locked={!access.canOpen(job)}
+                      lockedCompany={companyLocked(company) ? lockedLabel(company) : undefined}
                       selected={selected === company.id}
                       onOpen={() => openRole(company, job)}
                       onCompany={() => selectCompany(company, true)}
@@ -1417,6 +1455,42 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                     />
                   ))
                 : companyResults.map((c) => {
+                    if (companyLocked(c))
+                      return (
+                        <article
+                          className={`company-card locked-company ${hovered === c.id ? "hovered" : ""}`}
+                          key={c.id}
+                          data-company={c.id}
+                          onMouseEnter={() => setHovered(c.id)}
+                          onMouseLeave={() => setHovered(null)}
+                        >
+                          <button
+                            className="company-card-main"
+                            onClick={() => offerUnlock(c)}
+                            aria-label={`${lockedLabel(c)}, locked on Free. See plans to unlock`}
+                          >
+                            <div className="company-card-top">
+                              <span className="lock-tile" aria-hidden="true">
+                                <Lock size={18} />
+                              </span>
+                              <div className="company-card-title">
+                                <h2>{lockedLabel(c)}</h2>
+                                <span>Hidden on Free · {c.area}</span>
+                              </div>
+                            </div>
+                            <div className="company-card-foot">
+                              <span className="workplace-label">
+                                <span />
+                                Unlock to see who is hiring here
+                              </span>
+                              <span className="roles-pill">
+                                {c.roleCount ?? c.jobs.length}{" "}
+                                {(c.roleCount ?? c.jobs.length) === 1 ? "role" : "roles"}
+                              </span>
+                            </div>
+                          </button>
+                        </article>
+                      );
                     const insight = companyInsights(c);
                     return (
                     <article
@@ -1507,7 +1581,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                         <BriefcaseBusiness size={12} />
                         <button
                           className={
-                            access.canOpen(c.jobs[0].id) ? undefined : "locked-title"
+                            access.canOpen(c.jobs[0]) ? undefined : "locked-title"
                           }
                           onClick={() => openRole(c, c.jobs[0])}
                         >
@@ -1725,40 +1799,83 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               }
             />
           )}
-          {touring ? (
+          {tour ? (
             <MapTour
-              companies={directory.length ? directory : results}
-              start={view.center}
+              key={tour.id}
+              route={tour.route}
+              start={tour.plan.start}
+              startLabel={tour.plan.startLabel}
               selected={selected}
               explored={explored.explored}
               onMark={explored.mark}
-              onReset={explored.reset}
               onVisit={(company) => selectCompany(company)}
-              onEnd={() => setTouring(false)}
+              onIndex={setTourIndex}
+              onRestart={() => setTraverseOpen(true)}
+              onEnd={() => {
+                setTour(null);
+                setTourIndex(-1);
+              }}
             />
           ) : (
-            !activeCompany && (
-              <div className="map-hint glass">
-                <span className="hint-icon">
-                  <MapPin size={18} />
-                </span>
-                <div>
-                  <strong>London’s hiring, mapped.</strong>
-                  <p>Select a pin to see roles, or tour every company in turn.</p>
-                </div>
-                <button
-                  className="map-tour-launch"
-                  onClick={() => {
-                    sound.play("expand");
-                    setTouring(true);
-                  }}
-                >
-                  <TourIcon size={15} />
-                  Tour
-                </button>
+            <div className={`traverse-dock glass ${activeCompany ? "compact" : ""}`}>
+              <span className="traverse-ring" aria-hidden="true" style={{ "--done": traverseCandidates.length ? exploredHere / traverseCandidates.length : 0 } as React.CSSProperties}>
+                <TourIcon size={18} />
+              </span>
+              <div>
+                <strong>{activeCompany ? "Traverse the map" : `${city.label}’s hiring, mapped.`}</strong>
+                <p>
+                  {exploredHere
+                    ? `${exploredHere} of ${traverseCandidates.length} companies explored. Pick up where you left off.`
+                    : "Visit every company in turn and mark them explored as you go."}
+                </p>
               </div>
-            )
+              <button
+                className="map-tour-launch"
+                aria-keyshortcuts="T"
+                onClick={() => {
+                  sound.play("expand");
+                  setTraverseOpen(true);
+                }}
+              >
+                Traverse
+              </button>
+            </div>
           )}
+          {picking && (
+            <div className="pick-banner glass" role="status">
+              <Target size={16} aria-hidden="true" />
+              Tap anywhere on the map to start your traverse there.
+              <button onClick={() => { setPicking(false); setTraverseOpen(true); }}>Cancel</button>
+            </div>
+          )}
+          <TraverseSetup
+            open={traverseOpen}
+            city={city.id}
+            centre={view.center}
+            home={home}
+            companies={traverseCandidates}
+            explored={explored.explored}
+            picked={picked}
+            onPick={() => {
+              setTraverseOpen(false);
+              setPicking(true);
+            }}
+            onStart={(plan) => {
+              const seen = new Set(explored.explored);
+              const pool = traverseCandidates.filter(
+                (c) =>
+                  (!plan.skipExplored || !seen.has(c.canonicalId ?? c.id)) &&
+                  (!plan.radiusKm || distanceKm(plan.start, c) <= plan.radiusKm),
+              );
+              setTour({ id: Date.now(), plan, route: orderRoute(pool, plan.start, plan.order) });
+              setTourIndex(-1);
+              setTraverseOpen(false);
+              setSelected(null);
+              setView((v) => ({ center: plan.start, zoom: Math.max(v.zoom, 13.6) }));
+              sound.play("expand");
+            }}
+            onClose={() => setTraverseOpen(false)}
+          />
           <nav className="mobile-nav glass" aria-label="Mobile discovery">
             <button
               aria-label="Explore map on phone"

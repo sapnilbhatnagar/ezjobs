@@ -105,3 +105,18 @@ export function tourRoute<T extends { lat: number; lng: number }>(
   }
   return route;
 }
+
+export type TraverseOrder = "nearest" | "roles" | "newest";
+/** The order a traverse visits companies in. Nearest walks outward with no zig-zag; the others
+ *  rank by opportunity and still start from the chosen point when two rank the same. */
+export function orderRoute<
+  T extends { lat: number; lng: number; roleCount?: number; jobs: { days: number }[] },
+>(places: T[], start: { lat: number; lng: number }, order: TraverseOrder): T[] {
+  if (order === "nearest") return tourRoute(places, start);
+  const d = (p: T) => (p.lat - start.lat) ** 2 + ((p.lng - start.lng) * Math.cos((start.lat * Math.PI) / 180)) ** 2;
+  const roles = (p: T) => p.roleCount ?? p.jobs.length;
+  const newest = (p: T) => Math.min(...p.jobs.map((j) => j.days), Number.MAX_SAFE_INTEGER);
+  return [...places].sort((a, b) =>
+    order === "roles" ? roles(b) - roles(a) || d(a) - d(b) : newest(a) - newest(b) || d(a) - d(b),
+  );
+}

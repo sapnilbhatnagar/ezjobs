@@ -38,7 +38,7 @@ export default function ResetPassword() {
               type="password"
               autoComplete="new-password"
               required
-              minLength={12}
+              minLength={6}
               maxLength={128}
               value={password}
               onChange={(e) => setPassword(e.target.value)}

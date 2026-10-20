@@ -5,6 +5,8 @@ export type Team =
 export type Workplace = "Hybrid" | "On-site" | "Remote" | "Not stated";
 export interface Job {
   id: string;
+  /** The employer's catalogue id; free access is decided per company. */
+  companyId?: string;
   title: string;
   team: Team;
   workplace: Workplace;

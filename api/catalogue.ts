@@ -48,17 +48,6 @@ export default async function handler(
       const id = input.get("id")!;
       if (!/^[a-z0-9-]{1,180}$/.test(id)) throw Error("invalid");
       args = { p_id: id };
-      if (!full && !isOpenRole(id)) {
-        res.statusCode = 402;
-        res.setHeader("Cache-Control", "no-store");
-        res.end(
-          JSON.stringify({
-            error: "Unlock every role with an EzJobs pass.",
-            locked: true,
-          }),
-        );
-        return;
-      }
     } else {
       const options: Record<string, unknown> = {
         city: input.get("city") ?? "london",
@@ -155,10 +144,19 @@ export default async function handler(
         ? "private, no-store"
         : "public, max-age=15, s-maxage=60, stale-while-revalidate=120",
     );
-    const text =
-      name === "ezjobs_job"
-        ? JSON.stringify(await hydrateRoleDetail(await response.json()))
-        : await response.text();
+    if (name === "ezjobs_job") {
+      // A full description is only for roles open on the viewer's plan.
+      const role = await response.json();
+      if (!full && role && !isOpenRole(String(role.id), String(role.company?.id ?? ""))) {
+        res.statusCode = 402;
+        res.setHeader("Cache-Control", "no-store");
+        res.end(JSON.stringify({ error: "Unlock every company and role with an EzJobs pass.", locked: true }));
+        return;
+      }
+      res.end(JSON.stringify(await hydrateRoleDetail(role)));
+      return;
+    }
+    const text = await response.text();
     res.end(full || name === "ezjobs_geographies" ? text : redactPage(text));
   } catch (error) {
     if (

@@ -36,7 +36,7 @@ export default function Pricing() {
               <span className="lp-eyebrow">Friendly pricing</span>
               <h1 id="pricing-title">Every role in London, for pennies a day.</h1>
               <p>
-                Start free with 1 in 10 roles open. Pick a pass when you are
+                Start free with 1 in 4 companies open. Pick a pass when you are
                 ready to see them all. Cancel any time.
               </p>
             </div>
@@ -49,7 +49,7 @@ export default function Pricing() {
               <p className="pricing-banner positive" role="status">
                 {access.admin && !access.plan
                   ? "You have administrator access to every role."
-                  : "Your pass is active. Every role is open."}
+                  : "Your pass is active. Every company and role is open."}
               </p>
             )}
             <PricingTiles showFree />

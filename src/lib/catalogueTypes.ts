@@ -74,6 +74,7 @@ export function asCompanies(roles: CatalogueRole[], city?: string): Company[] {
     }
     company.jobs.push({
       id: role.id,
+      companyId: role.company.id,
       title: role.title,
       team: role.team as Job["team"],
       workplace: role.workplace,

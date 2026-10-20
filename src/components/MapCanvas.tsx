@@ -8,6 +8,7 @@ import {
   House,
   Layers,
   LocateFixed,
+  Lock,
   MapPin,
   Minus,
   Plus,
@@ -37,7 +38,8 @@ import {
   type Viewport,
   type Bounds,
 } from "../lib/geo/mercator";
-import { clusterByPixel, spreadSmallClusters } from "../lib/geo/cluster";
+import { clusterByPixel } from "../lib/geo/cluster";
+import { lockNumber } from "../lib/accessRules";
 import {
   GLOBE_ZOOM,
   MAX_ZOOM,
@@ -53,6 +55,10 @@ import {
   spinStep,
   toEngineZoom,
   writeSavedView,
+  MAPBOX_STYLES,
+  mapboxFog,
+  hideArrows,
+  addBuildings3D,
 } from "../lib/geo/globe";
 import {
   basemapFor,
@@ -94,14 +100,27 @@ interface Props {
   /** The person's home point: distance rings and a marker. */
   home?: LngLat | null;
   onHomeChange?: (home: LngLat | null) => void;
+  /** Companies hidden on the viewer's plan: drawn as numbered locks, and opening one asks to upgrade. */
+  isLocked?: (c: Company) => boolean;
+  onLocked?: (c: Company) => void;
+  /** A traverse in progress: the start, the planned stops and how far along it is. */
+  trail?: { start: LngLat; stops: LngLat[]; index: number } | null;
+  /** While picking, a click on open map chooses a point instead of panning to a pin. */
+  picking?: boolean;
+  onPick?: (point: LngLat) => void;
 }
+/** Up to nine companies sharing a place are drawn as a fanned stack of logo tiles (after
+ *  nextdoor.company's stacks); bigger groups stay count circles until you zoom in. */
+const STACK_MAX = 9;
 const RINGS = [1, 2, 5];
+// Satellite is the default view (user request 20 October 2026); the v2 key starts everyone there.
+const BASEMAP_KEY = "ezjobs.basemap.v2";
 const readBasemap = (): BasemapId => {
   try {
-    const value = localStorage.getItem("ezjobs.basemap");
-    return value === "detailed" || value === "satellite" ? value : "clean";
+    const value = localStorage.getItem(BASEMAP_KEY);
+    return value === "detailed" || value === "clean" ? value : "satellite";
   } catch {
-    return "clean";
+    return "satellite";
   }
 };
 // Tile rendering and pointer-anchored pan/zoom adapted from NextMove's MapCanvas.
@@ -125,7 +144,13 @@ export default function MapCanvas({
   fit,
   home = null,
   onHomeChange,
+  isLocked = () => false,
+  onLocked,
+  trail = null,
+  picking = false,
+  onPick,
 }: Props) {
+  const lockedName = (c: Company) => `Company #${lockNumber(c.canonicalId ?? c.id)}`;
   const host = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [dragging, setDragging] = useState(false);
@@ -135,7 +160,9 @@ export default function MapCanvas({
   const [clusterQuery, setClusterQuery] = useState("");
   const [clusterLimit, setClusterLimit] = useState(40);
   const clusterCompanies = coincident.filter((c) =>
-    c.name.toLocaleLowerCase().includes(clusterQuery.toLocaleLowerCase()),
+    (isLocked(c) ? `Company #${lockNumber(c.canonicalId ?? c.id)}` : c.name)
+      .toLocaleLowerCase()
+      .includes(clusterQuery.toLocaleLowerCase()),
   );
   // An expanded cluster (user request 19 October 2026): its companies fan out
   // around the circle and their roles are listed beside it, without zooming.
@@ -211,8 +238,8 @@ export default function MapCanvas({
   const [savedView, setSavedView] = useState(readSavedView);
   const [located, setLocated] = useState<LngLat | null>(null);
   const [mapNotice, setMapNotice] = useState("");
-  const latest = useRef({ onViewChange, onBounds, view, basemap });
-  latest.current = { onViewChange, onBounds, view, basemap };
+  const latest = useRef({ onViewChange, onBounds, view, basemap, picking, onPick });
+  latest.current = { onViewChange, onBounds, view, basemap, picking, onPick };
   const camera = (): MapView | null => {
     const m = engine.current;
     if (!m) return null;
@@ -233,7 +260,34 @@ export default function MapCanvas({
       north: Math.min(85, b.getNorth()),
     });
   };
+  // Which engine draws the map: Mapbox while the monthly free budget lasts, MapLibre otherwise.
+  const engineKind = useRef<"mapbox" | "maplibre">("maplibre");
+  const [engineName, setEngineName] = useState<"mapbox" | "maplibre" | null>(null);
+  const styleFor = (kind: "mapbox" | "maplibre", id: BasemapId) =>
+    kind === "mapbox"
+      ? MAPBOX_STYLES[id === "dark" ? "clean" : id]
+      : id === "satellite"
+        ? (satelliteStyle as never)
+        : OPENFREEMAP_STYLE;
   const dress = (m: EngineMap) => {
+    if (engineKind.current === "mapbox") {
+      try {
+        (m as unknown as { setFog: (f: unknown) => void }).setFog(mapboxFog);
+      } catch {
+        /* Styles without fog keep their own sky. */
+      }
+      hideArrows(m as never);
+      addBuildings3D(m as never, tiltedRef.current);
+      // Calm the imagery a touch so company marks stay the most vivid thing on the map.
+      if (m.getLayer("satellite"))
+        try {
+          m.setPaintProperty("satellite", "raster-saturation", -0.25);
+          m.setPaintProperty("satellite", "raster-brightness-max", 0.92);
+        } catch {
+          /* Keep the imagery as published. */
+        }
+      return;
+    }
     try {
       m.setProjection({ type: "globe" });
       m.setSky(globeSky as never);
@@ -253,69 +307,113 @@ export default function MapCanvas({
       intro.current = false;
       setSpinning(false);
     };
-    Promise.all([import("maplibre-gl"), import("maplibre-gl/dist/maplibre-gl.css")])
-      .then(([lib]) => {
+    async function chooseEngine(): Promise<{ engine: string; token?: string }> {
+      try {
+        const response = await fetch("/api/map-config", { signal: AbortSignal.timeout(2500) });
+        if (response.ok) return await response.json();
+      } catch {
+        /* Offline or no server: the keyless map. */
+      }
+      return { engine: "maplibre" };
+    }
+    async function boot(kind: "mapbox" | "maplibre", token?: string) {
+      const [lib] =
+        kind === "mapbox"
+          ? await Promise.all([import("mapbox-gl"), import("mapbox-gl/dist/mapbox-gl.css")])
+          : await Promise.all([import("maplibre-gl"), import("maplibre-gl/dist/maplibre-gl.css")]);
+      if (cancelled) return;
+      const gl = (lib as { default?: unknown }).default ?? lib;
+      if (kind === "mapbox") (gl as { accessToken: string }).accessToken = token!;
+      let first = false;
+      try {
+        first = !sessionStorage.getItem("ezjobs.globe-intro") && !reducedMotion.current;
+      } catch {
+        first = false;
+      }
+      const target = latest.current.view;
+      engineKind.current = kind;
+      styled.current = latest.current.basemap;
+      try {
+        map = new (gl as { Map: new (o: Record<string, unknown>) => EngineMap }).Map({
+          container: el,
+          style: styleFor(kind, latest.current.basemap),
+          center: first ? [target.center.lng - 70, 24] : [target.center.lng, target.center.lat],
+          zoom: toEngineZoom(first ? MIN_ZOOM : target.zoom),
+          minZoom: toEngineZoom(MIN_ZOOM),
+          maxZoom: toEngineZoom(MAX_ZOOM),
+          attributionControl: false,
+          dragRotate: false,
+          pitchWithRotate: false,
+          touchPitch: false,
+          keyboard: false,
+          fadeDuration: 150,
+          ...(kind === "mapbox" ? { projection: "globe", logoPosition: "bottom-right" } : {}),
+        });
+      } catch {
+        return; // No WebGL: the raster renderer stays in place.
+      }
+      const m = map!;
+      m.touchZoomRotate.disableRotation();
+      engine.current = m;
+      // The engine may measure before layout settles; keep it sized to its own container.
+      const fit = new ResizeObserver(() => {
+        if (engine.current === m) m.resize();
+      });
+      fit.observe(el!);
+      m.once("remove", () => fit.disconnect());
+      setTimeout(() => engine.current === m && m.resize(), 300);
+      setEngineName(kind);
+      if (import.meta.env.DEV) (window as unknown as { __ezjobsMap?: EngineMap }).__ezjobsMap = m;
+      if (kind === "mapbox")
+        // A refused token or an exhausted free tier hands the page back to the keyless map.
+        m.on("error", (event: { error?: { status?: number } }) => {
+          const status = event.error?.status;
+          if (cancelled || engineKind.current !== "mapbox" || !(status === 401 || status === 403 || status === 429)) return;
+          engineKind.current = "maplibre";
+          m.remove();
+          engine.current = null;
+          setEngineReady(false);
+          void boot("maplibre");
+        });
+      m.on("style.load", () => dress(m));
+      m.on("click", (e) => {
+        const { picking, onPick } = latest.current;
+        if (picking && onPick) onPick({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+      });
+      m.on("move", () => setFrame((n) => (n + 1) % 1e6));
+      m.on("moveend", () => {
+        if (!intro.current && !spinningRef.current) emitCamera();
+      });
+      el!.addEventListener("pointerdown", interrupt);
+      el!.addEventListener("wheel", interrupt, { passive: true });
+      m.once("load", () => {
         if (cancelled) return;
-        const maplibre = lib.default ?? lib;
-        let first = false;
+        m.resize();
+        setEngineReady(true);
+        if (!first) return emitCamera();
+        // The opening: a moment of the globe turning in space, then down to the city.
+        intro.current = true;
         try {
-          first = !sessionStorage.getItem("ezjobs.globe-intro") && !reducedMotion.current;
+          sessionStorage.setItem("ezjobs.globe-intro", "1");
         } catch {
-          first = false;
+          /* The intro may play again next visit. */
         }
-        const target = latest.current.view;
-        try {
-          map = new maplibre.Map({
-            container: el,
-            style: OPENFREEMAP_STYLE,
-            center: first ? [target.center.lng - 70, 24] : [target.center.lng, target.center.lat],
-            zoom: toEngineZoom(first ? MIN_ZOOM : target.zoom),
-            minZoom: toEngineZoom(MIN_ZOOM),
-            maxZoom: toEngineZoom(MAX_ZOOM),
-            attributionControl: false,
-            dragRotate: false,
-            pitchWithRotate: false,
-            touchPitch: false,
-            keyboard: false,
-            fadeDuration: 150,
-          });
-        } catch {
-          return; // No WebGL: the raster renderer stays in place.
-        }
-        const m = map;
-        m.touchZoomRotate.disableRotation();
-        engine.current = m;
-        if (import.meta.env.DEV) (window as unknown as { __ezjobsMap?: EngineMap }).__ezjobsMap = m;
-        m.on("style.load", () => dress(m));
-        m.on("move", () => setFrame((n) => (n + 1) % 1e6));
-        m.on("moveend", () => {
-          if (!intro.current && !spinningRef.current) emitCamera();
-        });
-        el.addEventListener("pointerdown", interrupt);
-        el.addEventListener("wheel", interrupt, { passive: true });
-        m.once("load", () => {
-          if (cancelled) return;
-          setEngineReady(true);
-          if (!first) return emitCamera();
-          // The opening: a moment of the globe turning in space, then down to the city.
-          intro.current = true;
-          try {
-            sessionStorage.setItem("ezjobs.globe-intro", "1");
-          } catch {
-            /* The intro may play again next visit. */
-          }
-          m.easeTo({ center: [target.center.lng - 40, 30], duration: 1600, easing: (t) => t });
+        m.easeTo({ center: [target.center.lng - 40, 30], duration: 1600, easing: (t) => t });
+        m.once("moveend", () => {
+          if (!intro.current) return emitCamera();
+          const v = latest.current.view;
+          m.flyTo({ center: [v.center.lng, v.center.lat], zoom: toEngineZoom(v.zoom), duration: 3800, curve: 1.45 });
           m.once("moveend", () => {
-            if (!intro.current) return emitCamera();
-            const v = latest.current.view;
-            m.flyTo({ center: [v.center.lng, v.center.lat], zoom: toEngineZoom(v.zoom), duration: 3800, curve: 1.45 });
-            m.once("moveend", () => {
-              intro.current = false;
-              emitCamera();
-            });
+            intro.current = false;
+            emitCamera();
           });
         });
-      })
+      });
+    }
+    void chooseEngine()
+      .then((config) =>
+        config.engine === "mapbox" && config.token ? boot("mapbox", config.token) : boot("maplibre"),
+      )
       .catch(() => {
         /* The engine chunk failed to load: keep the raster map. */
       });
@@ -374,7 +472,7 @@ export default function MapCanvas({
     const m = engine.current;
     if (!m || !engineReady || styled.current === basemap) return;
     styled.current = basemap;
-    m.setStyle(basemap === "satellite" ? (satelliteStyle as never) : OPENFREEMAP_STYLE, { diff: false });
+    m.setStyle(styleFor(engineKind.current, basemap), { diff: false });
   }, [basemap, engineReady]);
   useEffect(() => {
     const m = engine.current;
@@ -390,7 +488,7 @@ export default function MapCanvas({
   }, [tilted, engineReady]);
   useEffect(() => {
     try {
-      localStorage.setItem("ezjobs.basemap", basemap);
+      localStorage.setItem(BASEMAP_KEY, basemap);
     } catch {
       /* The choice lasts for this visit. */
     }
@@ -526,19 +624,24 @@ export default function MapCanvas({
   const ordered = [...companies].sort(
     (a, b) => Number(b.id === selected) - Number(a.id === selected),
   );
-  const clusters = spreadSmallClusters(
-    clusterByPixel(
+  // Pins closer than about a pin's width group together: as a fanned stack of logos for up to
+  // nine companies, as a count circle beyond that. Stacks keep the city legible without hiding
+  // who is there behind a number.
+  // The selected company always stands on its own, so a traverse stop or a chosen pin is never
+  // hidden inside a group.
+  const chosen = ordered.find((c) => c.id === selected && facesViewer(c, cam.center, cam.zoom));
+  const clusters = [
+    ...clusterByPixel(
       ordered
-        .filter((item) => facesViewer(item, cam.center, cam.zoom))
+        .filter((item) => item !== chosen && facesViewer(item, cam.center, cam.zoom))
         .map((item) => ({ item, ...point(item) })),
-      // Close to a pin's width (55px): crowded places become one circle while the city stays visibly populated.
-      cam.zoom >= 17.5 ? 0 : cam.zoom >= 13 ? 40 : 54,
+      cam.zoom >= 17.5 ? 0 : cam.zoom >= 14 ? 44 : 56,
     ),
-    point,
-  );
+    ...(chosen ? [{ ...point(chosen), members: [chosen], lead: chosen }] : []),
+  ];
   return (
     <div
-      className={`map-canvas ${dragging ? "dragging" : ""}`}
+      className={`map-canvas ${dragging ? "dragging" : ""} ${picking ? "picking" : ""}`}
       data-overview={cam.zoom < 14.5}
       data-globe={cam.zoom < GLOBE_ZOOM}
       ref={host}
@@ -609,6 +712,8 @@ export default function MapCanvas({
         });
       }}
       onPointerUp={(e) => {
+        if (picking && onPick && !moved.current && !engineOn && !(e.target as HTMLElement).closest("button"))
+          onPick(unpoint({ x: e.clientX - e.currentTarget.getBoundingClientRect().left, y: e.clientY - e.currentTarget.getBoundingClientRect().top }));
         drag.current = null;
         setDragging(false);
         if (e.currentTarget.hasPointerCapture(e.pointerId))
@@ -662,6 +767,29 @@ export default function MapCanvas({
       )}
       <div className="map-tint" />
       <div className="pin-layer">
+        {trail && cam.zoom >= GLOBE_ZOOM && size.width > 0 && (() => {
+          const pts = [trail.start, ...trail.stops].map(point);
+          const at = Math.min(trail.index + 1, pts.length - 1);
+          const walked = pts.slice(0, Math.max(1, at + 1));
+          const ahead = pts.slice(Math.max(0, at), Math.min(pts.length, at + 9));
+          const line = (list: { x: number; y: number }[]) => list.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+          return (
+            <svg className="traverse-trail" width={size.width} height={size.height} aria-hidden="true">
+              {walked.length > 1 && <polyline className="trail-walked" points={line(walked)} />}
+              {ahead.length > 1 && <polyline className="trail-ahead" points={line(ahead)} />}
+              {ahead.slice(1).map((p, i) => (
+                <g key={i} className="trail-stop" transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`}>
+                  <circle r="9" />
+                  <text dy="3.5">{at + i + 1}</text>
+                </g>
+              ))}
+              <g className="trail-start" transform={`translate(${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)})`}>
+                <circle r="11" />
+                <circle r="4" className="trail-start-core" />
+              </g>
+            </svg>
+          );
+        })()}
         {home && cam.zoom >= 10 && facesViewer(home, cam.center, cam.zoom) && (() => {
           const centre = point(home);
           const kmPerLng = 111.32 * Math.cos((home.lat * Math.PI) / 180);
@@ -711,6 +839,70 @@ export default function MapCanvas({
             const roles = cluster.members.reduce((n, m) => n + (m.roleCount ?? m.jobs.length), 0);
             const key = `${c.id}:${cluster.members.length}`;
             const open = !!bloom && bloom.key === key;
+            const openBloom = () => {
+              if (open) {
+                closeBloom();
+                return;
+              }
+              if (engineOn && cam.zoom < GLOBE_ZOOM) {
+                setSpinning(false);
+                engine.current!.flyTo({ center: [c.lng, c.lat], zoom: toEngineZoom(11.6), duration: reducedMotion.current ? 0 : 2600, curve: 1.4 });
+                sound.play("expand");
+                return;
+              }
+              const lat = cluster.members.reduce((t, m) => t + m.lat, 0) / cluster.members.length;
+              const lng = cluster.members.reduce((t, m) => t + m.lng, 0) / cluster.members.length;
+              setBloom({ key, ids: cluster.members.map((m) => m.id), anchor: { lat, lng }, browse: browseCluster });
+              const narrow = size.width < 700;
+              const goal = { x: narrow ? size.width / 2 : size.width >= 1100 ? (size.width + 380) / 2 - 150 : size.width / 2, y: narrow ? size.height * 0.3 : size.height / 2 };
+              if (narrow || Math.abs(cluster.x - goal.x) > size.width / 2 - 200 || cluster.y < 160 || cluster.y > size.height - 160)
+                changeView({ zoom: cam.zoom, center: unpoint({ x: size.width / 2 + (cluster.x - goal.x), y: size.height / 2 + (cluster.y - goal.y) }) });
+              sound.play("expand");
+            };
+            if (many && cluster.members.length <= STACK_MAX && cam.zoom >= GLOBE_ZOOM) {
+              const tiles = cluster.members;
+              const perRow = tiles.length >= 5 ? 3 : 2;
+              const rows = Array.from({ length: Math.ceil(tiles.length / perRow) }, (_, r) => tiles.slice(r * perRow, r * perRow + perRow));
+              const lockedCount = tiles.filter(isLocked).length;
+              return (
+                <button
+                  key={key}
+                  data-cluster-key={key}
+                  className={`company-pin stack ${active ? "active" : ""} ${open ? "expanded" : ""} ${tiles.some((m) => topPicks.includes(m.id)) ? "has-top-pick" : ""}`}
+                  style={{ left: cluster.x, top: cluster.y, animationDelay: `${Math.min(index, 10) * 18}ms` }}
+                  aria-expanded={open}
+                  aria-label={`${tiles.length} companies with ${roles} roles near ${c.area}${lockedCount ? `, ${lockedCount} locked` : ""}. ${open ? "Hide them" : "Show them"}`}
+                  onMouseEnter={() => onHover(c.id)}
+                  onMouseLeave={() => onHover(null)}
+                  onFocus={() => onHover(c.id)}
+                  onBlur={() => onHover(null)}
+                  onClick={openBloom}
+                >
+                  {pulse && tiles.some(fresh) && <span className="pin-pulse" aria-hidden="true" />}
+                  <span className="stack-grid" aria-hidden="true">
+                    {rows.map((row, r) => (
+                      <span key={r} className={`stack-row ${row.length === 1 && rows.length > 1 ? "single" : ""}`}>
+                        {row.map((m, k) => (
+                          <span
+                            key={m.id}
+                            className={`stack-tile ${isLocked(m) ? "locked" : ""}`}
+                            style={{ "--tilt": row.length === 1 ? "0deg" : perRow === 3 ? `${(k - 1) * 4}deg` : `${k % 2 ? 4 : -4}deg` } as React.CSSProperties}
+                          >
+                            {isLocked(m) ? <Lock size={16} /> : <BrandMark company={m} small />}
+                          </span>
+                        ))}
+                      </span>
+                    ))}
+                  </span>
+                  {tiles.some((m) => topPicks.includes(m.id)) && (
+                    <span className="pin-priority" aria-hidden="true">
+                      <Star size={10} fill="currentColor" />
+                    </span>
+                  )}
+                  <span className="stack-label">{tiles.length} companies</span>
+                </button>
+              );
+            }
             if (many)
               return (
                 <button
@@ -725,29 +917,7 @@ export default function MapCanvas({
                   onMouseLeave={() => onHover(null)}
                   onFocus={() => onHover(c.id)}
                   onBlur={() => onHover(null)}
-                  onClick={() => {
-                    if (open) {
-                      closeBloom();
-                      return;
-                    }
-                    if (engineOn && cam.zoom < GLOBE_ZOOM) {
-                      // On the globe a place opens by flying down to it.
-                      setSpinning(false);
-                      engine.current!.flyTo({ center: [c.lng, c.lat], zoom: toEngineZoom(11.6), duration: reducedMotion.current ? 0 : 2600, curve: 1.4 });
-                      sound.play("expand");
-                      return;
-                    }
-                    const lat = cluster.members.reduce((t, m) => t + m.lat, 0) / cluster.members.length;
-                    const lng = cluster.members.reduce((t, m) => t + m.lng, 0) / cluster.members.length;
-                    setBloom({ key, ids: cluster.members.map((m) => m.id), anchor: { lat, lng }, browse: browseCluster });
-                    // Room for the fan on every side: move the cluster into the open part of the map
-                    // (above the roles sheet on narrow screens, beside the Explore panel on wide ones).
-                    const narrow = size.width < 700;
-                    const goal = { x: narrow ? size.width / 2 : size.width >= 1100 ? (size.width + 380) / 2 - 150 : size.width / 2, y: narrow ? size.height * 0.3 : size.height / 2 };
-                    if (narrow || Math.abs(cluster.x - goal.x) > size.width / 2 - 200 || cluster.y < 160 || cluster.y > size.height - 160)
-                      changeView({ zoom: cam.zoom, center: unpoint({ x: size.width / 2 + (cluster.x - goal.x), y: size.height / 2 + (cluster.y - goal.y) }) });
-                    sound.play("expand");
-                  }}
+                  onClick={openBloom}
                 >
                   {pulse && cluster.members.some(fresh) && <span className="pin-pulse" aria-hidden="true" />}
                   <span className="cluster-total">{cluster.members.length}</span>
@@ -762,7 +932,7 @@ export default function MapCanvas({
             return (
               <button
                 key={c.id}
-                className={`company-pin ${active ? "active" : ""} ${topPicks.includes(c.id) ? "has-top-pick" : ""} ${explored.includes(c.canonicalId ?? c.id) ? "is-explored" : ""} ${badges?.[c.id] ? "has-stage" : ""}`}
+                className={`company-pin ${active ? "active" : ""} ${topPicks.includes(c.id) ? "has-top-pick" : ""} ${explored.includes(c.canonicalId ?? c.id) ? "is-explored" : ""} ${badges?.[c.id] ? "has-stage" : ""} ${isLocked(c) ? "locked" : ""}`}
                 data-precision={c.locationPrecision}
                 data-stage={badges?.[c.id]}
                 style={{
@@ -774,13 +944,19 @@ export default function MapCanvas({
                 onMouseLeave={() => onHover(null)}
                 onFocus={() => onHover(c.id)}
                 onBlur={() => onHover(null)}
-                onClick={() => onSelect(c)}
-                aria-label={`${explored.includes(c.canonicalId ?? c.id) ? "Explored. " : ""}${badges?.[c.id] ? `${badges[c.id]}. ` : ""}Explore ${c.name}, ${c.roleCount ?? c.jobs.length} ${c.jobs.some((j) => j.live) ? (c.locationPrecision === "city" ? "roles, approximate city-wide display position, office unknown" : "roles, approximate office area") : "sample roles, approximate location"}`}
+                onClick={() => (isLocked(c) && onLocked ? onLocked(c) : onSelect(c))}
+                aria-label={isLocked(c) ? `${lockedName(c)}, locked on the free plan, ${c.roleCount ?? c.jobs.length} roles. Unlock to see the company` : `${explored.includes(c.canonicalId ?? c.id) ? "Explored. " : ""}${badges?.[c.id] ? `${badges[c.id]}. ` : ""}Explore ${c.name}, ${c.roleCount ?? c.jobs.length} ${c.jobs.some((j) => j.live) ? (c.locationPrecision === "city" ? "roles, approximate city-wide display position, office unknown" : "roles, approximate office area") : "sample roles, approximate location"}`}
               >
                 {(c.id === selected || (pulse && fresh(c))) && (
                   <span className={`pin-pulse ${c.id === selected ? "selected" : ""}`} aria-hidden="true" />
                 )}
-                <BrandMark company={c} />
+                {isLocked(c) ? (
+                  <span className="lock-tile" aria-hidden="true">
+                    <Lock size={18} />
+                  </span>
+                ) : (
+                  <BrandMark company={c} />
+                )}
                 {topPicks.includes(c.id) && (
                   <span className="pin-priority" aria-hidden="true">
                     <Star size={10} fill="currentColor" />
@@ -799,7 +975,7 @@ export default function MapCanvas({
                 {explored.includes(c.canonicalId ?? c.id) && (
                   <span className="pin-explored" aria-hidden="true" />
                 )}
-                <span className="pin-name">{c.name}</span>
+                <span className="pin-name">{isLocked(c) ? lockedName(c) : c.name}</span>
               </button>
             );
           })}
@@ -817,7 +993,8 @@ export default function MapCanvas({
         const cardTop = Math.min(Math.max(12, p.y - 150), Math.max(12, size.height - 340));
         const choose = (company: Company) => {
           setBloom(null);
-          onSelect(company);
+          if (isLocked(company) && onLocked) onLocked(company);
+          else onSelect(company);
         };
         return (
           <>
@@ -830,11 +1007,18 @@ export default function MapCanvas({
                     key={m.id}
                     className="bloom-pin"
                     style={{ "--x": `${Math.cos(angle) * radius}px`, "--y": `${Math.sin(angle) * radius}px`, "--i": i } as React.CSSProperties}
-                    aria-label={`Explore ${m.name}, ${m.roleCount ?? m.jobs.length} roles`}
+                    aria-label={isLocked(m) ? `${lockedName(m)}, locked. Unlock to see the company` : `Explore ${m.name}, ${m.roleCount ?? m.jobs.length} roles`}
+                    data-locked={isLocked(m) || undefined}
                     onClick={() => choose(m)}
                   >
-                    <BrandMark company={m} />
-                    <span className="bloom-name">{m.name}</span>
+                    {isLocked(m) ? (
+                      <span className="lock-tile" aria-hidden="true">
+                        <Lock size={18} />
+                      </span>
+                    ) : (
+                      <BrandMark company={m} />
+                    )}
+                    <span className="bloom-name">{isLocked(m) ? lockedName(m) : m.name}</span>
                   </button>
                 );
               })}
@@ -845,7 +1029,10 @@ export default function MapCanvas({
               <header>
                 <div>
                   <strong>{bloomMembers.length} companies</strong>
-                  <span>{total} roles near {bloomMembers[0]!.area}</span>
+                  <span>
+                    {total} roles near {bloomMembers[0]!.area}
+                    {bloomMembers.some(isLocked) && ` · ${bloomMembers.filter(isLocked).length} locked`}
+                  </span>
                 </div>
                 <IconButton aria-label="Close cluster" size="small" onClick={() => closeBloom()}>
                   <X size={18} />
@@ -854,12 +1041,20 @@ export default function MapCanvas({
               <ul>
                 {roles.map(({ company, job }) => (
                   <li key={job.id}>
-                    <button onClick={() => choose(company)}>
-                      <BrandMark company={company} small />
+                    <button onClick={() => choose(company)} data-locked={isLocked(company) || undefined}>
+                      {isLocked(company) ? (
+                        <span className="lock-tile small" aria-hidden="true">
+                          <Lock size={14} />
+                        </span>
+                      ) : (
+                        <BrandMark company={company} small />
+                      )}
                       <span>
-                        <strong>{job.title}</strong>
+                        <strong className={isLocked(company) ? "locked-title" : undefined}>
+                          {isLocked(company) ? "Locked role" : job.title}
+                        </strong>
                         <span>
-                          {company.name} · {salaryLabel(job, company.city)}
+                          {isLocked(company) ? lockedName(company) : company.name} · {salaryLabel(job, company.city)}
                         </span>
                       </span>
                     </button>
@@ -1072,7 +1267,20 @@ export default function MapCanvas({
           : "Approximate locations"}
       </div>
       <div className="map-attribution">
-        {engineOn ? (
+        {engineOn && engineName === "mapbox" ? (
+          <>
+            <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noreferrer">
+              © Mapbox
+            </a>{" "}
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+              © OpenStreetMap
+            </a>
+            {basemap === "satellite" && " © Maxar"}{" "}
+            <a href="https://www.mapbox.com/map-feedback/" target="_blank" rel="noreferrer">
+              Improve this map
+            </a>
+          </>
+        ) : engineOn ? (
           basemap === "satellite" ? (
             "Imagery © Esri, Maxar, Earthstar Geographics"
           ) : (
@@ -1148,13 +1356,20 @@ export default function MapCanvas({
                 key={c.id}
                 onClick={() => {
                   setCoincident([]);
-                  onSelect(c);
+                  if (isLocked(c) && onLocked) onLocked(c);
+                  else onSelect(c);
                 }}
                 variant="outlined"
               >
-                <BrandMark company={c} />
+                {isLocked(c) ? (
+                  <span className="lock-tile" aria-hidden="true">
+                    <Lock size={16} />
+                  </span>
+                ) : (
+                  <BrandMark company={c} />
+                )}
                 <span>
-                  {c.name} · {c.roleCount ?? c.jobs.length} roles
+                  {isLocked(c) ? `${lockedName(c)} · locked` : c.name} · {c.roleCount ?? c.jobs.length} roles
                 </span>
               </Button>
             ))}
@@ -1171,7 +1386,7 @@ export default function MapCanvas({
         open={!!layerAnchor}
         onClose={() => setLayerAnchor(null)}
       >
-        {(["clean", "detailed", "satellite"] as BasemapId[]).map((id) => (
+        {(["satellite", "clean", "detailed"] as BasemapId[]).map((id) => (
           <MenuItem
             key={id}
             selected={basemap === id}
@@ -1185,7 +1400,7 @@ export default function MapCanvas({
               ? "Light map"
               : id === "detailed"
                 ? "Street map"
-                : "Satellite"}
+                : "Satellite with streets"}
           </MenuItem>
         ))}
       </Menu>
