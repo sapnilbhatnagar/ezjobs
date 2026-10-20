@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Bookmark,
   MapPin,
@@ -98,7 +98,7 @@ import { interpretQuery } from "./lib/queryIntent";
 import { lockNumber } from "./lib/accessRules";
 import "./tour.css";
 import "./stage.css";
-import { AppLink, navigate } from "./lib/navigation";
+import { AppLink } from "./lib/navigation";
 import ShortlistTransfer from "./components/ShortlistTransfer";
 import {
   mergeShortlist,
@@ -114,6 +114,7 @@ import {
   writeExplorerState,
   type ResultsMode,
 } from "./lib/explorerState";
+const AccountMenu = lazy(() => import("./components/AccountMenu"));
 
 type FilterMenu = "team" | "workplace" | "stage";
 // The map stays mounted beneath the tracker (20 October 2026), so its keyboard
@@ -320,6 +321,12 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   const [filterOpen, setFilterOpen] = useState(false);
   const [draft, setDraft] = useState<Filters>(emptyFilters);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [accountAnchor, setAccountAnchor] = useState<HTMLElement | null>(null);
+  // Loaded on first open and kept mounted, so its data dialog outlives the menu.
+  const [accountLoaded, setAccountLoaded] = useState(false);
+  useEffect(() => {
+    if (accountAnchor) setAccountLoaded(true);
+  }, [accountAnchor]);
   const [previewJob, setPreviewJob] = useState<{
     company: Company;
     job: Job;
@@ -1082,7 +1089,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               </Tooltip>
               <button
                 className="avatar glass"
-                onClick={() => navigate("/account")}
+                onClick={(e) => setAccountAnchor(e.currentTarget)}
+                aria-haspopup="dialog"
+                aria-expanded={!!accountAnchor}
                 aria-label={`${auth.user ? `Signed in as ${auth.user.email}. ` : "Not signed in. "}Open your account. ${access.active ? (access.plan ? `${access.plan} pass` : "Full access") : "Free plan"}`}
               >
                 {auth.user?.email ? auth.user.email[0].toUpperCase() : <UserRound size={18} />}
@@ -2206,6 +2215,16 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
             </Button>
           </DialogActions>
         </Dialog>
+        {accountLoaded && (
+          <Suspense fallback={null}>
+            <AccountMenu
+              anchor={accountAnchor}
+              onClose={() => setAccountAnchor(null)}
+              onShortcuts={() => setShortcutsOpen(true)}
+              onAbout={() => setAboutOpen(true)}
+            />
+          </Suspense>
+        )}
         <Dialog
           open={aboutOpen}
           onClose={() => setAboutOpen(false)}

@@ -1,12 +1,10 @@
-import { useEffect, useState } from "react";
-import { downloadAccountData, deleteOwnAccount } from "../lib/accountData";
+import { useEffect, useRef, useState } from "react";
 import { Button, ThemeProvider, useTheme } from "@mui/material";
 import { LockKeyhole, Mail } from "lucide-react";
 import { useAuth } from "../lib/Auth";
 import { pendingPlan, useAccess } from "../lib/Access";
 import { PRICING, type PlanId } from "../lib/accessRules";
 import Spinner from "../components/Spinner";
-import { useWorkspace } from "../lib/Workspace";
 import { getBackend } from "../lib/backend";
 import SoundToggle from "../components/SoundToggle";
 import Brand from "../components/Brand";
@@ -40,8 +38,7 @@ const friendMarks = landingFriends.slice(0, 7).map(
 export default function Login() {
   const parentTheme = useTheme();
   const [theme] = useState(() => tealTheme(parentTheme));
-  const auth = useAuth(),
-    workspace = useWorkspace();
+  const auth = useAuth();
   const access = useAccess();
   const params = new URLSearchParams(location.search);
   const deleted = !auth.user && params.get("deleted") === "1";
@@ -58,7 +55,6 @@ export default function Login() {
     [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [busy, setBusy] = useState(false),
-    [confirmation, setConfirmation] = useState(""),
     [message, setMessage] = useState(""),
     [error, setError] = useState(""),
     // The address a confirmation link went to; kept for this tab so a reload still shows it.
@@ -71,17 +67,27 @@ export default function Login() {
     }),
     [unconfirmed, setUnconfirmed] = useState(false),
     [cooldown, setCooldown] = useState(0);
-  // Arriving from the confirmation email: once the session is ready, go straight to the map.
-  const [fromEmail] = useState(() => /[?&#](code|access_token)=/.test(location.href));
+  // A signed-in visitor never stays here: the account lives in the avatar menu on the map.
+  // The one exception is a chosen pass, where this page holds while checkout opens.
+  const submitted = useRef(false);
+  const holdForCheckout = !!plan && (access.loading || !access.active);
   useEffect(() => {
-    if (!auth.user) return;
+    const user = auth.user;
+    if (!user || holdForCheckout) return;
+    let welcome = submitted.current ? "back" : "";
     try {
       sessionStorage.removeItem("ezjobs.confirm-sent");
+      // Arriving from the confirmation link: the address was confirmed moments ago.
+      const confirmed = Date.parse(user.email_confirmed_at ?? "");
+      if (!welcome && Date.now() - confirmed < 30 * 60e3 && localStorage.getItem("ezjobs.welcomed") !== user.id) {
+        welcome = "1";
+        localStorage.setItem("ezjobs.welcomed", user.id);
+      }
     } catch {
-      /* Nothing to clear. */
+      /* The welcome note is optional. */
     }
-    if (fromEmail && !plan) navigate("/map?welcome=1", true);
-  }, [auth.user?.id]);
+    navigate(welcome ? `/map?welcome=${welcome}` : "/map", true);
+  }, [auth.user?.id, holdForCheckout]);
   useEffect(() => {
     if (cooldown <= 0) return;
     const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
@@ -149,19 +155,21 @@ export default function Login() {
           },
         });
         if (result.error) throw result.error;
-        if (result.data.session) {
-          if (!plan) navigate("/map?welcome=1");
-        } else {
+        if (result.data.session) submitted.current = true;
+        else {
           rememberSent(email);
           setCooldown(60);
         }
       } else {
+        submitted.current = true;
         const result = await client.auth.signInWithPassword({
           email,
           password,
         });
-        if (result.error) throw result.error;
-        if (!plan) navigate("/map?welcome=back");
+        if (result.error) {
+          submitted.current = false;
+          throw result.error;
+        }
       }
     } catch (e) {
       const code = (e as { code?: string }).code;
@@ -200,7 +208,7 @@ export default function Login() {
             {deleted
               ? "Your account is deleted."
               : auth.user
-                ? "Your space."
+                ? "Welcome in."
                 : mode === "signup"
                   ? "Make room for possibility."
                   : mode === "reset"
@@ -219,202 +227,19 @@ export default function Login() {
             </p>
           )}
           {auth.user ? (
-            <div className="account-summary">
-              <p>Signed in as {auth.user.email}</p>
-              <section className="plan-card" aria-label="Your plan">
-                {access.loading || (plan && access.busy) ? (
-                  <Spinner size={22} label="Checking your plan" />
-                ) : (
-                  <>
-                    <span className={`plan-chip ${access.active ? "active" : ""}`}>
-                      {access.plan
-                        ? `${access.plan[0].toUpperCase()}${access.plan.slice(1)} pass`
-                        : access.admin
-                          ? access.preview_free
-                            ? "Administrator · Free view"
-                            : "Administrator"
-                          : "Free"}
-                    </span>
-                    <strong>
-                      {access.active
-                        ? "Every company and role is open."
-                        : "1 in 4 companies open."}
-                    </strong>
-                    <span>
-                      {access.current_period_end
-                        ? `${access.cancel_at_period_end || !access.active ? "Ends" : "Renews"} ${new Date(access.current_period_end).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`
-                        : access.admin
-                          ? "Full access through your administrator role."
-                          : "Unlock every company from £3.99 a week."}
-                    </span>
-                    <div className="plan-card-actions">
-                      {access.plan ? (
-                        <Button
-                          variant="outlined"
-                          disabled={!!access.busy}
-                          onClick={() => void access.manageBilling()}
-                        >
-                          {access.busy === "portal" ? (
-                            <Spinner size={16} label="Opening billing" />
-                          ) : (
-                            "Manage billing"
-                          )}
-                        </Button>
-                      ) : (
-                        <Button component={AppLink} href="/pricing" variant="contained">
-                          See plans
-                        </Button>
-                      )}
-                      {access.admin && (
-                        <Button component={AppLink} href="/admin" variant="outlined">
-                          Admin portal
-                        </Button>
-                      )}
-                    </div>
-                    {access.error && <p role="alert">{access.error}</p>}
-                  </>
-                )}
-              </section>
-              <Button component={AppLink} href="/tracker" variant="contained">
-                Open your tracker
-              </Button>
-              {!!workspace.guestCount && (
-                <div className="guest-import">
-                  <h2>Bring your shortlist along.</h2>
-                  <p>
-                    {workspace.guestCount} roles are saved in this browser. Live
-                    roles are imported in small batches. Existing account work
-                    is kept.
-                  </p>
-                  <Button
-                    disabled={
-                      workspace.importing ||
-                      !!workspace.pending ||
-                      workspace.loading
-                    }
-                    onClick={() => void workspace.importGuest?.()}
-                    variant="outlined"
-                  >
-                    {workspace.importing
-                      ? "Importing roles..."
-                      : "Import browser shortlist"}
-                  </Button>
-                </div>
+            <div className="account-summary" aria-live="polite">
+              {!access.error && (
+                <Spinner size={22} label={holdForCheckout ? "Opening secure checkout" : "Opening your map"} />
               )}
-              <p role="status">{workspace.storageNotice}</p>
-              <Button
-                disabled={!!workspace.pending || busy}
-                variant="outlined"
-                onClick={async () => {
-                  setBusy(true);
-                  try {
-                    await auth.signOut();
-                  } catch {
-                    setError("Could not sign out. Please retry.");
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-              >
-                Sign out
-              </Button>
-              <details className="account-data-controls">
-                <summary>Your account data</summary>
-                <p>
-                  Download your saved roles, application plans and activity as a
-                  JSON file.
+              <p>
+                {plan && !access.active
+                  ? `Signed in as ${auth.user.email}. Opening secure checkout for your ${PRICING.find((p) => p.id === plan)!.label} pass.`
+                  : `Signed in as ${auth.user.email}. Taking you to the map.`}
+              </p>
+              {access.error && (
+                <p className="account-notice is-error" role="alert">
+                  {access.error}
                 </p>
-                <Button
-                  variant="outlined"
-                  disabled={busy || !!workspace.pending || workspace.loading}
-                  onClick={async () => {
-                    if (!auth.user) return;
-                    setBusy(true);
-                    setError("");
-                    try {
-                      await downloadAccountData({
-                        id: auth.user.id,
-                        email: auth.user.email,
-                        created_at: auth.user.created_at,
-                      });
-                      setMessage("Your account export is ready in downloads.");
-                    } catch (e) {
-                      setError((e as Error).message);
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                >
-                  Download account data
-                </Button>
-                <details className="account-delete">
-                  <summary>Delete account</summary>
-                  <p>
-                    This permanently deletes your account, saved roles,
-                    application plans and activity. Download a copy first if you
-                    want to keep them.
-                  </p>
-                  <form
-                    onSubmit={async (e) => {
-                      e.preventDefault();
-                      if (confirmation !== "DELETE" || busy) return;
-                      setBusy(true);
-                      setError("");
-                      try {
-                        await deleteOwnAccount(password);
-                        setPassword("");
-                        setConfirmation("");
-                        setMessage("Your EzJobs account has been deleted.");
-                      } catch (e) {
-                        setError((e as Error).message);
-                      } finally {
-                        setBusy(false);
-                      }
-                    }}
-                  >
-                    <label>
-                      Current password
-                      <input
-                        aria-label="Current password"
-                        type="password"
-                        autoComplete="current-password"
-                        required
-                        maxLength={128}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        disabled={busy}
-                      />
-                    </label>
-                    <label>
-                      Type DELETE to confirm
-                      <input
-                        aria-label="Type DELETE to confirm"
-                        autoComplete="off"
-                        spellCheck={false}
-                        required
-                        value={confirmation}
-                        onChange={(e) => setConfirmation(e.target.value)}
-                        disabled={busy}
-                      />
-                    </label>
-                    <Button
-                      variant="outlined"
-                      type="submit"
-                      disabled={
-                        busy ||
-                        confirmation !== "DELETE" ||
-                        !password ||
-                        !!workspace.pending ||
-                        workspace.loading
-                      }
-                    >
-                      Delete my account
-                    </Button>
-                  </form>
-                </details>
-              </details>
-              {!!workspace.pending && (
-                <p>Wait for your changes to sync before signing out.</p>
               )}
             </div>
           ) : (
@@ -624,19 +449,9 @@ export default function Login() {
               </p>
             </>
           )}
-          {auth.user && error && (
-            <p className="account-notice" role="alert">
-              {error}
-            </p>
-          )}
-          {auth.user && message && (
-            <p className="account-notice" role="status">
-              {message}
-            </p>
-          )}
           {auth.error && <p role="alert">{auth.error}</p>}
           <AppLink className="guest-login-link" href="/map">
-            {auth.user ? "Return to the map" : "Explore as a guest"}
+            {auth.user ? "Continue to the map" : "Explore as a guest"}
           </AppLink>
           <small className="login-local-note">
             Guest discoveries stay in this browser until you choose to import

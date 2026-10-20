@@ -18,6 +18,10 @@ The user approved the real product build. Continue the London-first web product,
 - Public search/keyset pages max100, map aggregate max500, on-demand descriptions and exact employer URLs. Public CDN proxy receives no user tokens. Private RLS tables13. Protected health reports source lag, both scheduler outcomes, HTTP failures and DB size without user data.
 - Collection every15min and maintenance every5min are active; scheduled runs/HTTP200 verified. Do not reinstall them unnecessarily.
 
+## Account menu (20 October 2026)
+
+The avatar opens `src/components/AccountMenu.tsx` (lazy chunk) on the map and tracker. /login and /account redirect signed-in people to /map, except while a chosen pass opens checkout. Admin preview (Full access/Free view) is available both here and in /admin. Paid passes show days left from `current_period_end` against the plan length in `PRICING`.
+
 ## Current follow-up: coverage visibility and workspace colours
 
 User's recording and signed-in Safari show NextMove186 companies/200 roles with Week selected and open-only off. Source includes curated employers with no matching jobs and scatters coordinate stacks. EzJobs was showing only40 roles/29 employers in the prominent result header, while354 locations were on the map and279 were in one dense group. See docs/nextmove-aggregation-review.md.

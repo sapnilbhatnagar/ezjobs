@@ -47,6 +47,9 @@ export function useRoute() {
   useEffect(() => {
     const read = () => setRoute(location.pathname);
     window.addEventListener("popstate", read);
+    // A child's mount effect can navigate before this listener exists (signing in remounts
+    // the workspace tree), so catch up once on attach.
+    read();
     return () => window.removeEventListener("popstate", read);
   }, []);
   return route;

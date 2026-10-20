@@ -161,16 +161,7 @@
   .paywall-burst { display: none; }
 }
 
-/* Account plan card. */
-.plan-card {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
-  margin: 14px 0; padding: 18px; border-radius: 22px; background: #fff; border: 1px solid #e7e6e1;
-  box-shadow: 0 10px 30px rgba(24, 24, 22, 0.05);
-  animation: tile-rise 0.5s cubic-bezier(0.2, 1.3, 0.3, 1) both;
-}
-.plan-card strong { font: 700 20px/1.2 var(--font-display, sans-serif); letter-spacing: -0.02em; }
-.plan-card > span:not(.plan-chip) { color: #5f5e5a; font-size: 14px; }
-.plan-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+/* Plan chips (admin table). */
 .plan-chip { display: inline-flex; padding: 3px 10px; border-radius: 999px; font: 650 12px/1.5 var(--font-display, sans-serif); background: #f1f1ee; color: #3a3a3c; text-transform: capitalize; }
 .plan-chip.active { background: var(--workspace-soft, #f1ebf8); color: var(--workspace-deep, #3d2a5c); }
 
