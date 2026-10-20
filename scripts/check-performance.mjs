@@ -45,7 +45,8 @@ const report = {
     // 20 October 2026 (later): animated landing scenes, plan art and testimonials, about 3 KB in lazy chunks.
     // 20 October 2026 (evening): search understanding (queryIntent, about 3 KB) and the landing map backdrop.
     // 20 October 2026 (night): tracker Map view, board drag, weekly momentum, calendar export, home lens.
-    allAppJsGzip: 272 * 1024,
+    // 20 October 2026 (late night): sign-up confirmation panel, inline resend and signed-in feedback.
+    allAppJsGzip: 274 * 1024,
     mapEngineJsGzip: 290 * 1024,
     mapboxEngineJsGzip: 560 * 1024,
     fontBytes: 90 * 1024,
