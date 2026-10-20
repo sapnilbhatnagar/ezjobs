@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { downloadAccountData, deleteOwnAccount } from "../lib/accountData";
 import { Button, ThemeProvider, useTheme } from "@mui/material";
 import { LockKeyhole, Mail } from "lucide-react";
 import { useAuth } from "../lib/Auth";
-import { useAccess } from "../lib/Access";
+import { pendingPlan, useAccess } from "../lib/Access";
 import { PRICING, type PlanId } from "../lib/accessRules";
 import Spinner from "../components/Spinner";
 import { useWorkspace } from "../lib/Workspace";
@@ -45,16 +45,13 @@ export default function Login() {
   const access = useAccess();
   const params = new URLSearchParams(location.search);
   const deleted = !auth.user && params.get("deleted") === "1";
-  // Arriving from a pricing tile: once signed in, go straight to checkout.
-  const plan = PRICING.find((p) => p.id === params.get("plan"))?.id as
-    | PlanId
-    | undefined;
-  const startedCheckout = useRef(false);
-  useEffect(() => {
-    if (!auth.user || !plan || startedCheckout.current) return;
-    startedCheckout.current = true;
-    void access.checkout(plan);
-  }, [auth.user?.id, plan]);
+  // Arriving from a pricing tile: once signed in, the access provider resumes checkout.
+  const [plan] = useState(
+    () =>
+      (PRICING.find((p) => p.id === params.get("plan"))?.id as
+        | PlanId
+        | undefined) ?? pendingPlan() ?? undefined,
+  );
   const [mode, setMode] = useState<"login" | "signup" | "reset">(
     params.get("mode") === "signup" ? "signup" : "login",
   ),
@@ -85,10 +82,8 @@ export default function Login() {
           email,
           password,
           options: {
-            emailRedirectTo: new URL(
-              plan ? `/login?plan=${plan}` : "/login",
-              location.origin,
-            ).href,
+            // Must stay an exact allowlisted URL; the chosen plan is kept in storage.
+            emailRedirectTo: new URL("/login", location.origin).href,
           },
         });
         if (result.error) throw result.error;

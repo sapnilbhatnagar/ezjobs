@@ -47,6 +47,30 @@ const free: Entitlement = {
 };
 const Context = createContext<AccessState | null>(null);
 
+// A plan chosen before signing in. It survives the login page, email confirmation
+// (whose redirect must stay an exact allowlisted URL, so it cannot carry ?plan=) and
+// reloads, and resumes checkout as soon as there is a session.
+const PENDING = "ezjobs.pending-plan";
+const PENDING_MS = 24 * 3600 * 1000;
+export function pendingPlan(): PlanId | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(PENDING) ?? "null");
+    if (
+      value &&
+      ["weekly", "monthly", "quarterly"].includes(value.plan) &&
+      Date.now() - value.at < PENDING_MS
+    )
+      return value.plan;
+  } catch {}
+  return null;
+}
+function setPending(plan: PlanId | null) {
+  try {
+    if (plan) localStorage.setItem(PENDING, JSON.stringify({ plan, at: Date.now() }));
+    else localStorage.removeItem(PENDING);
+  } catch {}
+}
+
 export async function billingRequest(body: Record<string, unknown>) {
   const { auth } = await getBackend();
   const {
@@ -121,9 +145,13 @@ export function AccessProvider({ children }: { children: ReactNode }) {
     async (plan: PlanId) => {
       setError("");
       if (!user) {
+        // Close the plans sheet first, so the sign-in page is never hidden behind it.
+        setPending(plan);
+        setPaywall({ open: false });
         navigate(`/login?mode=signup&plan=${plan}`);
         return;
       }
+      setPending(null);
       setBusy(plan);
       try {
         const { url } = await billingRequest({ action: "checkout", plan });
@@ -135,6 +163,31 @@ export function AccessProvider({ children }: { children: ReactNode }) {
     },
     [user?.id],
   );
+  // Signed in with a plan still waiting: carry straight on to checkout.
+  useEffect(() => {
+    if (authLoading || !user || loading) return;
+    const plan = pendingPlan();
+    if (!plan) return;
+    setPending(null);
+    if (state.active) return;
+    setPaywall({ open: false });
+    void checkout(plan);
+  }, [authLoading, user?.id, loading, checkout]);
+
+  // Any route change closes the sheet; returning from Stripe with Back clears a stuck spinner.
+  useEffect(() => {
+    const close = () => setPaywall({ open: false });
+    const restored = (e: PageTransitionEvent) => {
+      if (e.persisted) setBusy(null);
+    };
+    window.addEventListener("popstate", close);
+    window.addEventListener("pageshow", restored);
+    return () => {
+      window.removeEventListener("popstate", close);
+      window.removeEventListener("pageshow", restored);
+    };
+  }, []);
+
   const manageBilling = useCallback(async () => {
     setError("");
     setBusy("portal");
