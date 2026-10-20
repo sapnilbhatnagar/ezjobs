@@ -19,6 +19,7 @@ import {
   Lock,
   Keyboard,
   Target,
+  UserRound,
   Route as TourIcon,
   Sparkles,
 } from "lucide-react";
@@ -88,6 +89,7 @@ import {
 } from "./lib/useCatalogue";
 import { useWorkspace } from "./lib/Workspace";
 import { useAccess } from "./lib/Access";
+import { useAuth } from "./lib/Auth";
 import { useExplored } from "./lib/useExplored";
 import MapTour from "./components/MapTour";
 import TraverseSetup, { type TraversePlan } from "./components/TraverseSetup";
@@ -143,6 +145,22 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   } = useWorkspaceAppearance();
   const sound = useInteractionSound();
   const access = useAccess();
+  const auth = useAuth();
+  // Arriving from a confirmed email or a fresh sign-in: say so, then tidy the address bar.
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const welcome = params.get("welcome");
+    if (!welcome) return;
+    params.delete("welcome");
+    history.replaceState(null, "", location.pathname + (params.size ? `?${params}` : "") + location.hash);
+    setToast(
+      welcome === "back"
+        ? `Signed in as ${auth.user?.email ?? "you"}.`
+        : `Email confirmed. Welcome to EzJobs${auth.user?.email ? `, ${auth.user.email}` : ""}.`,
+    );
+    setToastVersion((v) => v + 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth.user?.id]);
   // Paid accounts ask the catalogue for everything; Free shows 1 in 4 companies and half their roles.
   const accessParam =
     backendConfigured && access.active ? ("full" as const) : undefined;
@@ -1065,9 +1083,10 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               <button
                 className="avatar glass"
                 onClick={() => navigate("/account")}
-                aria-label={`Open your account. ${access.active ? (access.plan ? `${access.plan} pass` : "Full access") : "Free plan"}`}
+                aria-label={`${auth.user ? `Signed in as ${auth.user.email}. ` : "Not signed in. "}Open your account. ${access.active ? (access.plan ? `${access.plan} pass` : "Full access") : "Free plan"}`}
               >
-                S<span />
+                {auth.user?.email ? auth.user.email[0].toUpperCase() : <UserRound size={18} />}
+                {auth.user && <span />}
                 <em className={`avatar-plan ${access.active ? "paid" : ""}`}>
                   {access.active ? (access.plan ? "Pass" : "Admin") : "Free"}
                 </em>

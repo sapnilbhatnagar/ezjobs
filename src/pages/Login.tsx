@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { downloadAccountData, deleteOwnAccount } from "../lib/accountData";
 import { Button, ThemeProvider, useTheme } from "@mui/material";
 import { LockKeyhole, Mail } from "lucide-react";
@@ -60,7 +60,69 @@ export default function Login() {
     [busy, setBusy] = useState(false),
     [confirmation, setConfirmation] = useState(""),
     [message, setMessage] = useState(""),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    // The address a confirmation link went to; kept for this tab so a reload still shows it.
+    [sentTo, setSentTo] = useState<string | null>(() => {
+      try {
+        return sessionStorage.getItem("ezjobs.confirm-sent");
+      } catch {
+        return null;
+      }
+    }),
+    [unconfirmed, setUnconfirmed] = useState(false),
+    [cooldown, setCooldown] = useState(0);
+  // Arriving from the confirmation email: once the session is ready, go straight to the map.
+  const [fromEmail] = useState(() => /[?&#](code|access_token)=/.test(location.href));
+  useEffect(() => {
+    if (!auth.user) return;
+    try {
+      sessionStorage.removeItem("ezjobs.confirm-sent");
+    } catch {
+      /* Nothing to clear. */
+    }
+    if (fromEmail && !plan) navigate("/map?welcome=1", true);
+  }, [auth.user?.id]);
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
+  function rememberSent(address: string | null) {
+    setSentTo(address);
+    try {
+      if (address) sessionStorage.setItem("ezjobs.confirm-sent", address);
+      else sessionStorage.removeItem("ezjobs.confirm-sent");
+    } catch {
+      /* The panel lasts until reload. */
+    }
+  }
+  async function resend(address: string) {
+    if (cooldown > 0 || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const client = await getBackend();
+      const result = await client.auth.resend({
+        type: "signup",
+        email: address,
+        options: { emailRedirectTo: new URL("/login", location.origin).href },
+      });
+      if (result.error) throw result.error;
+      rememberSent(address);
+      setUnconfirmed(false);
+      setMessage(`A new confirmation link is on its way to ${address}.`);
+      setCooldown(60);
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      setError(
+        code === "over_email_send_rate_limit"
+          ? "Too many emails just now. Please wait a minute and try again."
+          : (e as Error).message || "The email could not be sent. Please retry.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
@@ -87,26 +149,28 @@ export default function Login() {
           },
         });
         if (result.error) throw result.error;
-        if (result.data.session && !plan) navigate("/map");
-        else
-          setMessage(
-            "Check your email to confirm your account. Then return here to log in.",
-          );
+        if (result.data.session) {
+          if (!plan) navigate("/map?welcome=1");
+        } else {
+          rememberSent(email);
+          setCooldown(60);
+        }
       } else {
         const result = await client.auth.signInWithPassword({
           email,
           password,
         });
         if (result.error) throw result.error;
-        if (!plan) navigate("/map");
+        if (!plan) navigate("/map?welcome=back");
       }
     } catch (e) {
       const code = (e as { code?: string }).code;
+      setUnconfirmed(code === "email_not_confirmed");
       setError(
         code === "invalid_credentials"
           ? "The email or password did not match. Try again or reset your password."
           : code === "email_not_confirmed"
-            ? "Confirm your email before logging in."
+            ? "This account is waiting for its confirmation link. Check your inbox, or send a new link."
             : code === "over_email_send_rate_limit"
               ? "Email delivery is temporarily limited. Please try again later."
               : (e as Error).message ||
@@ -410,6 +474,52 @@ export default function Login() {
                   </div>
                 </>
               )}
+              {sentTo ? (
+                <section className="confirm-panel" aria-live="polite">
+                  <span className="confirm-icon" aria-hidden="true">
+                    <Mail size={22} />
+                  </span>
+                  <h2>Check your inbox</h2>
+                  <p>
+                    We sent a confirmation link to <strong>{sentTo}</strong>.
+                    Open it on this device and you will land on the map, signed in.
+                  </p>
+                  <ol>
+                    <li>Look for an email from EzJobs, subject “Confirm your EzJobs account”.</li>
+                    <li>Not there after a minute? Check spam or promotions.</li>
+                  </ol>
+                  <Button variant="contained" disabled={busy || cooldown > 0} onClick={() => void resend(sentTo)}>
+                    {cooldown > 0 ? `Send again in ${cooldown}s` : "Send the link again"}
+                  </Button>
+                  <div className="confirm-actions">
+                    <button
+                      className="account-text-button"
+                      onClick={() => {
+                        rememberSent(null);
+                        setMessage("");
+                        setError("");
+                        setMode("signup");
+                      }}
+                    >
+                      Use a different email
+                    </button>
+                    <button
+                      className="account-text-button"
+                      onClick={() => {
+                        setEmail(sentTo);
+                        rememberSent(null);
+                        setMessage("");
+                        setError("");
+                        setMode("login");
+                      }}
+                    >
+                      Already confirmed? Log in
+                    </button>
+                  </div>
+                  {message && <p className="account-notice" role="status">{message}</p>}
+                  {error && <p className="account-notice is-error" role="alert">{error}</p>}
+                </section>
+              ) : (
               <form onSubmit={submit}>
                 <label>
                   Email address
@@ -457,6 +567,26 @@ export default function Login() {
                     </div>
                   </label>
                 )}
+                {error && (
+                  <div className="account-notice is-error" role="alert">
+                    {error}
+                    {unconfirmed && (
+                      <button
+                        type="button"
+                        className="account-text-button"
+                        disabled={busy || cooldown > 0}
+                        onClick={() => void resend(email)}
+                      >
+                        {cooldown > 0 ? `Send again in ${cooldown}s` : "Send a new confirmation link"}
+                      </button>
+                    )}
+                  </div>
+                )}
+                {message && (
+                  <p className="account-notice" role="status">
+                    {message}
+                  </p>
+                )}
                 <Button
                   type="submit"
                   variant="contained"
@@ -471,7 +601,8 @@ export default function Login() {
                         : "Log in with email"}
                 </Button>
               </form>
-              {mode === "login" && (
+              )}
+              {mode === "login" && !sentTo && (
                 <button
                   className="account-text-button"
                   onClick={() => {
@@ -493,12 +624,12 @@ export default function Login() {
               </p>
             </>
           )}
-          {error && (
+          {auth.user && error && (
             <p className="account-notice" role="alert">
               {error}
             </p>
           )}
-          {message && (
+          {auth.user && message && (
             <p className="account-notice" role="status">
               {message}
             </p>
