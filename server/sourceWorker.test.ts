@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import {
   boardPlaces,
   fingerprintFor,
+  inGreaterLondon,
   matchesLocation,
   normaliseSource,
   ukWideRole,
@@ -203,6 +204,17 @@ describe("UK-wide roles", () => {
       { place: "New York", count: 2 },
       { place: "Washington", count: 1 },
     ]);
+  });
+});
+
+describe("Greater London", () => {
+  it("counts boroughs, districts and postcodes without the word London", () => {
+    for (const text of ["Croydon, gb", "Shoreditch", "Canary Wharf, United Kingdom", "Kingston upon Thames, gb", "EC2A 4BX", "Southwark, gb", "Richmond, UK"])
+      expect(inGreaterLondon(text)).toBe(true);
+  });
+  it("keeps namesakes elsewhere out", () => {
+    for (const text of ["Richmond, VA", "Croydon, Victoria, Australia", "Sutton In Ashfield, gb", "Stratford-upon-Avon, gb", "Kingston, Jamaica", "Islington, Toronto", "Manchester M1 1AE"])
+      expect(inGreaterLondon(text)).toBe(false);
   });
 });
 

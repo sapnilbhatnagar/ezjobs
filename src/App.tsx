@@ -421,8 +421,6 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
         )?.canonicalId ??
         selected?.replace(`${city.id}-`, "") ??
         "",
-      // A company sheet shows every open role there, fresh first.
-      include_older: true,
       limit: 40,
       access: accessParam,
       v: feed.refreshKey,
@@ -1283,7 +1281,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 <div className="feed-live" aria-live="polite">
                   <span className="feed-live-dot" aria-hidden="true" />
                   <span>
-                    <strong>Live</strong>
+                    <strong>Live</strong> · last 21 days
                     {feed.pulse.posted_today
                       ? ` · ${feed.pulse.posted_today.toLocaleString()} posted today`
                       : ""}
@@ -2282,7 +2280,10 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                     </button>
                   ))}
                 </div>
-                <small>Discovery lists roles posted in the last 21 days, newest first.</small>
+                <small>
+                  EzJobs only lists roles posted in the last 21 days. Older roles are left out,
+                  even when they are still on the employer&rsquo;s portal.
+                </small>
               </div>
             </div>
           </DialogContent>

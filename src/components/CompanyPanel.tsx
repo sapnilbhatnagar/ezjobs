@@ -1,5 +1,4 @@
 import {
-  Fragment,
   useEffect,
   useRef,
   useState,
@@ -27,7 +26,7 @@ import {
 import type { CompanySummary } from "../lib/catalogueTypes";
 import { logoDomains } from "../data/logoDomains";
 import { companyInsights } from "../lib/companyInsights";
-import { ago, FRESH_DAYS, isNew, isOlder, postedLabel } from "../lib/freshness";
+import { ago, FRESH_DAYS, isNew, postedLabel } from "../lib/freshness";
 import { priorityFor, type Priority } from "../lib/shortlist";
 import BrandMark from "./BrandMark";
 import "../company-panel.css";
@@ -83,7 +82,7 @@ export default function CompanyPanel({
   loadError = "",
   summary = null,
 }: {
-  /** The whole employer: open roles at any age, fresh ones and what its own board lists. */
+  /** The whole employer: what EzJobs lists, what it leaves out and what its own board lists. */
   summary?: CompanySummary | null;
   hasMore?: boolean;
   loading?: boolean;
@@ -106,8 +105,10 @@ export default function CompanyPanel({
 }) {
   const insight = companyInsights(company);
   const live = company.jobs.some((j) => j.live);
-  const roleCount = summary?.open ?? company.roleCount ?? company.jobs.length;
-  const freshCount = summary?.fresh ?? null;
+  const roleCount = summary?.fresh ?? company.roleCount ?? company.jobs.length;
+  // What the employer's portal has that EzJobs deliberately leaves out.
+  const olderHere = summary ? Math.max(0, summary.open - summary.fresh) : 0;
+  const elsewhere = summary?.board_total ? Math.max(0, summary.board_total - summary.open) : 0;
   const shownCount = useCountUp(roleCount);
   const lockedCount = company.jobs.filter((j) => !canOpen(j)).length;
   const city = cities.find((c) => c.id === company.city);
@@ -149,7 +150,6 @@ export default function CompanyPanel({
       </p>
     ) : null;
   };
-  const firstOlder = company.jobs.findIndex((job) => isOlder(job));
   const body = useRef<HTMLDivElement>(null),
     about = useRef<HTMLElement>(null),
     roles = useRef<HTMLElement>(null);
@@ -215,14 +215,9 @@ export default function CompanyPanel({
           <span className="cp-live">
             <i aria-hidden="true" />
             <strong>{shownCount.toLocaleString()}</strong>
-            {live ? " open" : " example"} {roleCount === 1 ? "role" : "roles"}
-            {live && city ? ` in ${city.label}` : ""}
+            {live ? " live" : " example"} {roleCount === 1 ? "role" : "roles"}
+            {live ? ` from the last ${FRESH_DAYS} days` : ""}
           </span>
-          {live && freshCount !== null && (
-            <span>
-              {freshCount.toLocaleString()} in the last {FRESH_DAYS} days
-            </span>
-          )}
           {newest && <span>Newest {newest}</span>}
           {distance && (
             <span className="cp-distance" title={`${distance}. Straight-line estimate`}>
@@ -260,7 +255,7 @@ export default function CompanyPanel({
             About
           </button>
           <button aria-current={section === "roles" ? "true" : undefined} onClick={() => jump("roles")}>
-            Open roles <span>{roleCount.toLocaleString()}</span>
+            Live roles <span>{roleCount.toLocaleString()}</span>
           </button>
         </nav>
       </header>
@@ -303,8 +298,8 @@ export default function CompanyPanel({
         </section>
         <section className="cp-roles" ref={roles} aria-labelledby={`roles-${company.id}`}>
           <div className="cp-roles-head">
-            <h3 id={`roles-${company.id}`}>Open roles</h3>
-            <span>{live ? "Newest first" : "Illustrative roles"}</span>
+            <h3 id={`roles-${company.id}`}>Live roles</h3>
+            <span>{live ? `Posted in the last ${FRESH_DAYS} days, newest first` : "Illustrative roles"}</span>
           </div>
           {lockedCount > 0 && onLocked && (
             <button
@@ -327,18 +322,10 @@ export default function CompanyPanel({
             {company.jobs.map((job, index) => {
               const locked = !canOpen(job),
                 fresh = isNew(job),
-                order = { "--role-order": Math.min(index, 12) } as CSSProperties,
-                // Newest first: the first older role starts the "still open" group.
-                divider = live && index === firstOlder && (
-                  <div className="cp-older" role="presentation">
-                    <span>Still open, posted more than {FRESH_DAYS} days ago</span>
-                  </div>
-                );
+                order = { "--role-order": Math.min(index, 12) } as CSSProperties;
               if (locked)
                 return (
-                  <Fragment key={job.id}>
-                  {divider}
-                  <article className="cp-role is-locked" style={order}>
+                  <article className="cp-role is-locked" key={job.id} style={order}>
                     <div className="cp-role-top">
                       <span className="cp-role-team">{job.team}</span>
                       <Lock size={15} aria-hidden="true" />
@@ -359,14 +346,11 @@ export default function CompanyPanel({
                       </Button>
                     </div>
                   </article>
-                  </Fragment>
                 );
               const isSaved = saved.includes(job.id),
                 top = isSaved && priorityFor(job.id, priorities) === "top";
               return (
-                <Fragment key={job.id}>
-                {divider}
-                <article className={`cp-role ${fresh ? "is-new" : ""}`} style={order}>
+                <article className={`cp-role ${fresh ? "is-new" : ""}`} key={job.id} style={order}>
                   <div className="cp-role-top">
                     <span className="cp-role-team">{job.team}</span>
                     {fresh && <b className="fresh-badge">New</b>}
@@ -401,7 +385,6 @@ export default function CompanyPanel({
                     </Button>
                   </div>
                 </article>
-                </Fragment>
               );
             })}
             {loading && !company.jobs.length &&
@@ -417,7 +400,7 @@ export default function CompanyPanel({
           {loadError && <p className="cp-status" role="alert">{loadError}</p>}
           {!loading && live && roleCount === 0 && (
             <p className="cp-quiet">
-              No open roles in {city?.label ?? "this city"} right now.
+              Nothing posted here in the last {FRESH_DAYS} days.
               {portal && " Their job portal lists every opening."}
             </p>
           )}
@@ -426,13 +409,15 @@ export default function CompanyPanel({
               Load more roles
             </Button>
           )}
-          {live && summary?.board_total && summary.board_total > roleCount ? (
+          {live && summary && (olderHere > 0 || elsewhere > 0) ? (
             <div className="cp-elsewhere">
-              <h4>Also hiring elsewhere</h4>
+              <h4>Not listed on EzJobs</h4>
               <p>
-                Their job portal lists {summary.board_total.toLocaleString()} roles,{" "}
-                {(summary.board_total - roleCount).toLocaleString()} of them outside{" "}
-                {city?.label ?? "this city"}.
+                EzJobs only lists roles posted in the last {FRESH_DAYS} days in {city?.label ?? "this city"}.
+                {olderHere > 0 &&
+                  ` ${olderHere.toLocaleString()} older ${olderHere === 1 ? "role is" : "roles are"} still on their portal here.`}
+                {elsewhere > 0 &&
+                  ` ${elsewhere.toLocaleString()} more ${elsewhere === 1 ? "is" : "are"} in other locations.`}
               </p>
               {summary.places.length > 0 && (
                 <ul>
@@ -447,7 +432,9 @@ export default function CompanyPanel({
               {portal && (
                 <a className="cp-chip" href={portal} target="_blank" rel="noreferrer">
                   <BriefcaseBusiness size={14} aria-hidden="true" />
-                  See all {summary.board_total.toLocaleString()} on their job portal
+                  {summary.board_total
+                    ? `See all ${summary.board_total.toLocaleString()} on their job portal`
+                    : "Open their job portal"}
                 </a>
               )}
             </div>

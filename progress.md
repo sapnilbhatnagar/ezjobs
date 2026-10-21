@@ -333,3 +333,5 @@ Landing rebuilt and old Landing* components, landing.css, features.css, Opportun
 
 21 October 2026 (later): The user audited Elliptic (29 on its portal, 3 shown) and Hudl (36, 1 shown). An audit of all 384 boards (34,657 roles) showed the London pull complete: Elliptic 13 of 13 and Hudl 12 of 12 London roles held; the rest were other cities or older than 14 days. By the user's choice: discovery stays fresh (raised to 21 days), company sheets list every open London role with older ones marked and the board's total and other places with a portal link, and UK-wide or UK-remote roles now count for London (about 1,800 UK roles were outside London before, many UK-remote). Every board was scheduled for a re-read under the new rules.
 
+21 October 2026 (night): The user asked for the 21 day rule to be explicit and for all of London. Company sheets now list only 21 day roles and state what the portal has beyond them; the filter dialog, live line and landing FAQ say older roles are left out. London matching now covers boroughs, districts and postcodes (44 more roles) as well as UK-wide roles (302), for every board; all boards are re-read under the new rules.
+

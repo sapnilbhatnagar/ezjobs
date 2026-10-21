@@ -31,16 +31,8 @@ export function postedAge(job: Job, now = Date.now()): number | null {
   return job.days * DAY;
 }
 
-/** Discovery's window, in days. A company sheet also lists its older open roles. */
+/** EzJobs lists roles posted in the last FRESH_DAYS days, and only those. */
 export const FRESH_DAYS = 21;
-
-/** Posted (or, with no published date, first seen) more than FRESH_DAYS ago. */
-export function isOlder(job: Job, now = Date.now()) {
-  const age =
-    postedAge(job, now) ??
-    (job.firstSeenAt ? now - Date.parse(job.firstSeenAt) : null);
-  return age !== null && Number.isFinite(age) && age > FRESH_DAYS * DAY;
-}
 
 /** Posted in the last 24 hours. */
 export const isNew = (job: Job, now = Date.now()) => {

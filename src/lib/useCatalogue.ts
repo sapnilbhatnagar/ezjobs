@@ -29,8 +29,6 @@ export interface SearchOptions {
   east?: number;
   north?: number;
   company?: string;
-  /** With a company: every open role there, not only the last 21 days. */
-  include_older?: boolean;
   limit?: number;
   /** The catalogue version the view was refreshed to; a new value asks past every cache. */
   v?: number;

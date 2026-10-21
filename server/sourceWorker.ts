@@ -32,6 +32,31 @@ const clean = (text: string) =>
     .replace(/[\u2190-\u21ff\u2713\u2714\u2705]/g, "")
     .replace(/[ \t]+/g, " ")
     .trim();
+// All of Greater London, not only listings that say "London" (user request 21 October 2026).
+// Names found only in London: boroughs, the City and well known districts.
+const LONDON_ONLY =
+  /\b(?:greater london|city of london|shoreditch|canary wharf|clerkenwell|farringdon|king'?s cross|bloomsbury|fitzrovia|marylebone|holborn|aldgate|whitechapel|bermondsey|southwark|hackney|lambeth|wandsworth|hammersmith|battersea|vauxhall|brixton|covent garden|mayfair|old street|liverpool street|moorgate|tower hill|uxbridge|hounslow|heathrow|ealing|haringey|newham|dagenham|havering|hillingdon|redbridge|walthamstow|waltham forest|tower hamlets|wimbledon|romford|ilford|twickenham|peckham|euston|aldwych|blackfriars|london bridge|elephant and castle|nine elms|stratford city)\b/i;
+// Names shared with places abroad count only beside a UK marker ("Richmond, UK" but not "Richmond, VA").
+const LONDON_SHARED =
+  /\b(?:richmond|kingston|greenwich|camden|chelsea|kensington|westminster|soho|stratford|docklands|sutton|harrow|brent|croydon|islington|lewisham|enfield|barnet|bexley|bromley|merton|woolwich|wembley|camberwell|clapham|putney|tottenham|notting hill|chiswick|paddington|white city|angel|barking|deptford)\b/i;
+const UK_MARKER = /\b(?:united kingdom|uk|u\.k\.|gb|great britain|england)\b/i;
+// Central and inner London postcodes: EC and WC districts, or a full London postcode.
+const LONDON_POSTCODE =
+  /\b(?:(?:EC|WC)[1-4][A-Z]?|(?:E|N|NW|SE|SW|W)[1-9][0-9]?[A-Z]?\s?[0-9][A-Z]{2})\b/;
+
+// Towns elsewhere in England that share a London name.
+const NOT_LONDON = /\b(?:sutton[- ]in[- ]ashfield|sutton coldfield|stratford[- ](?:upon|on)[- ]avon|kingston upon hull|richmond,? north yorkshire)\b/i;
+
+/** Somewhere in Greater London, named or postcoded without the word London. */
+export function inGreaterLondon(text: string) {
+  if (NOT_LONDON.test(text)) return false;
+  return (
+    LONDON_ONLY.test(text) ||
+    (LONDON_SHARED.test(text) && UK_MARKER.test(text)) ||
+    LONDON_POSTCODE.test(text)
+  );
+}
+
 export function matchesLocation(
   text: string | null,
   place: Source["locations"][number],
@@ -42,7 +67,8 @@ export function matchesLocation(
   const candidate =
     place.city_id === "london" ? text.replace(/\bnew\s+london\b/gi, "") : text;
   const escaped = place.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  if (!new RegExp(`\\b${escaped}\\b`, "i").test(candidate)) return false;
+  if (!new RegExp(`\\b${escaped}\\b`, "i").test(candidate))
+    return place.city_id === "london" && inGreaterLondon(candidate);
   if (
     place.city_id === "london" &&
     /\blondon\s*[,;]?\s*(?:ontario|canada|ohio|kentucky|south africa)\b|\blondon\s*,\s*(?:ON|OH|KY|ZA)(?=\s*[,;]|\s*$)/i.test(
@@ -77,7 +103,7 @@ function sourceUrl(
   return url.href;
 }
 /** Bump when the rules that turn a feed into rows change, so unchanged feeds are re-read. */
-const NORMALISER = "2026-10-21.uk-wide";
+const NORMALISER = "2026-10-21.greater-london";
 /** A board's fingerprint covers its feed and the rules that read it. */
 export const fingerprintFor = (feed: string) =>
   createHash("sha256").update(`${NORMALISER}:${feed}`).digest("hex");
