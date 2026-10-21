@@ -43,6 +43,14 @@ describe("free access", () => {
     expect(page.items[1]).toMatchObject({ title: "Designer", source_url: "b" });
     expect(page.items[2]).toMatchObject({ title: "Analyst", source_url: "", locked: true });
   });
+  it("keeps a locked company's board summary private and an open one's visible", () => {
+    const shut = companies.find((c) => !isOpenCompany(c))!;
+    const open = companies.find(isOpenCompany)!;
+    const summary = (id: string) =>
+      JSON.parse(redactPage(JSON.stringify({ items: [], total: 0, company_summary: { company_id: id, open: 3, places: [{ place: "New York", count: 2 }] } }))).company_summary;
+    expect(summary(shut)).toBeNull();
+    expect(summary(open)).toMatchObject({ open: 3 });
+  });
   it("describes prices in friendly daily terms", () => {
     expect(PRICING.map(perDay)).toEqual([57, 40, 31]);
     expect(PRICING.map(savingVsMonthly)).toEqual([0, 0, 23]);

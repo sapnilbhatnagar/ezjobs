@@ -1,5 +1,12 @@
 import { describe, it, expect, vi } from "vitest";
-import { matchesLocation, normaliseSource, type Source } from "./sourceWorker";
+import {
+  boardPlaces,
+  fingerprintFor,
+  matchesLocation,
+  normaliseSource,
+  ukWideRole,
+  type Source,
+} from "./sourceWorker";
 import type { SourcedJob } from "./atsAdapters";
 const source: Source = {
   id: "ashby:example",
@@ -124,8 +131,8 @@ describe("collection cadence", () => {
         calls.push({ name, args });
         if (name === "ezjobs_claim_sources")
           return [
-            { ...source, id: "ashby:same", slug: "same", feed_hash: "a".repeat(64) },
-            { ...source, id: "ashby:changed", slug: "changed", feed_hash: "a".repeat(64) },
+            { ...source, id: "ashby:same", slug: "same", feed_hash: fingerprintFor("a".repeat(64)) },
+            { ...source, id: "ashby:changed", slug: "changed", feed_hash: fingerprintFor("a".repeat(64)) },
           ];
         return { accepted: 1 };
       }),
@@ -145,8 +152,57 @@ describe("collection cadence", () => {
     expect(names).toContain("ezjobs_reconcile_source");
     expect(report.outcomes.map((o) => o.status).sort()).toEqual(["success", "unchanged"]);
     const snapshot = calls.find((c) => c.name === "ezjobs_reconcile_source")!;
-    expect(snapshot.args.p_feed_hash).toBe("b".repeat(64));
+    expect(snapshot.args.p_feed_hash).toBe(fingerprintFor("b".repeat(64)));
+    expect(snapshot.args.p_board_total).toBe(1);
     vi.doUnmock("./serviceRpc.ts");
     vi.doUnmock("./atsAdapters.ts");
   });
 });
+
+describe("UK-wide roles", () => {
+  it("accepts roles open to anyone in the UK and keeps other UK cities out", () => {
+    for (const text of [
+      "United Kingdom",
+      "Remote - United Kingdom",
+      "Remote, UK",
+      "UK Remote",
+      "Remote (UK)",
+      "United Kingdom - Remote",
+      "England, United Kingdom",
+      "Belgium; Portugal; United Kingdom; United States",
+      "United Kingdom (Remote)",
+    ])
+      expect(ukWideRole(text)).toBe(true);
+    for (const text of [
+      "Manchester, England, United Kingdom",
+      "United Kingdom - Cambridge",
+      "Sydney, New South Wales, Australia",
+      "Remote",
+      "New York, United States",
+      "Europe (Remote)",
+      null,
+    ])
+      expect(ukWideRole(text)).toBe(false);
+  });
+  it("places a UK-wide role at the London office and keeps its own label", () => {
+    const row = normaliseSource(source, [role({ location: "Remote - United Kingdom", workplace: null })])[0];
+    expect(row.office_ids).toEqual(["london-example-com"]);
+    expect(row.location_label).toBe("Remote - United Kingdom");
+    expect(row.workplace).toBe("Remote");
+    expect(normaliseSource(source, [role({ location: "Manchester, United Kingdom" })])).toEqual([]);
+  });
+  it("summarises where else an employer hires", () => {
+    const jobs = [
+      role({ externalId: "ashby:1", location: "New York, United States" }),
+      role({ externalId: "ashby:2", location: "New York, United States; Remote" }),
+      role({ externalId: "ashby:3", location: "Washington, D.C." }),
+      role({ externalId: "ashby:4", location: "London" }),
+      role({ externalId: "ashby:5", location: "-" }),
+    ];
+    expect(boardPlaces(jobs, new Set(["ashby:4"]))).toEqual([
+      { place: "New York", count: 2 },
+      { place: "Washington", count: 1 },
+    ]);
+  });
+});
+

@@ -40,10 +40,22 @@ export interface CatalogueRole {
     location_precision: string;
   }[];
 }
+/** What a company sheet knows about the whole employer (see ezjobs.company_summary). */
+export interface CompanySummary {
+  company_id: string;
+  /** Open roles in the city, any age. */
+  open: number;
+  /** Of those, posted in the last 21 days. */
+  fresh: number;
+  /** Everything the employer's own board lists, all locations. */
+  board_total: number | null;
+  places: { place: string; count: number }[];
+}
 export interface CataloguePage {
   items: CatalogueRole[];
   total: number;
   next_cursor: { score: number; id: string } | null;
+  company_summary?: CompanySummary | null;
 }
 export function asCompanies(roles: CatalogueRole[], city?: string): Company[] {
   const groups = new Map<string, Company>();

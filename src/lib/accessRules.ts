@@ -75,6 +75,12 @@ export function redactRole<T extends Role>(role: T): T {
 
 export function redactPage(text: string) {
   const data = JSON.parse(text);
+  // A locked company's sheet never opens, so its board summary stays private too.
+  if (
+    data?.company_summary &&
+    !isOpenCompany(String(data.company_summary.company_id ?? ""))
+  )
+    data.company_summary = null;
   if (Array.isArray(data?.items))
     data.items = data.items.map((item: Record<string, unknown>) => {
       if (!item || typeof item.job !== "object" || !item.job) return redactRole(item);

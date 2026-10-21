@@ -421,6 +421,8 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
         )?.canonicalId ??
         selected?.replace(`${city.id}-`, "") ??
         "",
+      // A company sheet shows every open role there, fresh first.
+      include_older: true,
       limit: 40,
       access: accessParam,
       v: feed.refreshKey,
@@ -1853,6 +1855,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   ? { jobs: companyRoles, roleCount: selectedRoles.total }
                   : {}),
               }}
+              summary={backendConfigured ? selectedRoles.summary : null}
               hasMore={backendConfigured && selectedRoles.hasMore}
               loading={backendConfigured && selectedRoles.loading}
               onLoadMore={selectedRoles.loadMore}
@@ -2279,7 +2282,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                     </button>
                   ))}
                 </div>
-                <small>EzJobs only lists roles posted in the last 14 days.</small>
+                <small>Discovery lists roles posted in the last 21 days, newest first.</small>
               </div>
             </div>
           </DialogContent>

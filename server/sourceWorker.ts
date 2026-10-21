@@ -76,6 +76,50 @@ function sourceUrl(
     throw Error("invalid_role_url");
   return url.href;
 }
+/** Bump when the rules that turn a feed into rows change, so unchanged feeds are re-read. */
+const NORMALISER = "2026-10-21.uk-wide";
+/** A board's fingerprint covers its feed and the rules that read it. */
+export const fingerprintFor = (feed: string) =>
+  createHash("sha256").update(`${NORMALISER}:${feed}`).digest("hex");
+
+// Words that name the United Kingdom as a whole, or say where in it work happens, without
+// naming a place. A location made only of these is open to anyone in the UK.
+const UK_WIDE =
+  /\b(?:united kingdom|great britain|britain|england|scotland|wales|northern ireland|u\.k\.|uk|gb|remote|hybrid|home[ -]?based|work from home|wfh|anywhere in|flexible|country ?wide|nationwide)\b/gi;
+const UK_NAMED = /\b(?:united kingdom|great britain|britain|england|scotland|wales|northern ireland|u\.k\.|uk|gb)\b/i;
+
+/** "Remote, United Kingdom", "UK Remote", "United Kingdom": open to anyone in the UK, so to
+ *  Londoners (user decision 21 October 2026). "Manchester, United Kingdom" names a city and is
+ *  not; neither is "Remote" without a country. One qualifying part of a multi-place listing is
+ *  enough. */
+export function ukWideRole(text: string | null) {
+  if (!text) return false;
+  return text
+    .split(/[;|\n]| or | and /i)
+    .some(
+      (part) =>
+        UK_NAMED.test(part) &&
+        !part.replace(UK_WIDE, " ").replace(/[^a-z]+/gi, ""),
+    );
+}
+
+/** Where else an employer hires, for the company sheet: the first place named by each role
+ *  EzJobs does not list, counted and ranked. */
+export function boardPlaces(jobs: SourcedJob[], listed: Set<string>, limit = 6) {
+  const counts = new Map<string, number>();
+  for (const job of jobs) {
+    if (listed.has(job.externalId)) continue;
+    const first = (job.location ?? "").split(/[;|\n]/)[0].trim();
+    const place = first.split(",")[0].replace(/\s*\((?:remote|hybrid)\)\s*$/i, "").trim();
+    if (!place || place.length > 60 || !/[a-z]/i.test(place)) continue;
+    counts.set(place, (counts.get(place) ?? 0) + 1);
+  }
+  return [...counts]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([place, count]) => ({ place, count }));
+}
+
 export function normaliseSource(
   source: Source,
   jobs: SourcedJob[],
@@ -86,9 +130,14 @@ export function normaliseSource(
   for (const job of jobs) {
     if (!job.title?.trim() || !job.externalId?.trim())
       throw Error("incomplete_role_identity");
-    const locations = source.locations.filter((place) =>
+    let locations = source.locations.filter((place) =>
       matchesLocation(job.location, place),
     );
+    // A UK-wide or UK-remote role belongs at the employer's London office.
+    if (!locations.length && ukWideRole(job.location))
+      locations = source.locations.filter(
+        (place) => place.city_id === "london" && place.country_code === "GB",
+      );
     if (!locations.length) continue;
     if (seen.has(job.externalId)) throw Error("duplicate_role_identity");
     seen.add(job.externalId);
@@ -202,7 +251,10 @@ export async function collectSources(
           ),
           jobs = await fetchBoard(source.provider, source.slug, signal);
         if (!jobs || !completeBoard(jobs)) throw Error("incomplete_feed");
-        const fingerprint = (jobs as BoardJobs).fingerprint ?? null;
+        // The fingerprint covers the feed and the rules that read it, so changing those rules
+        // makes every board count as changed once.
+        const feed = (jobs as BoardJobs).fingerprint;
+        const fingerprint = feed ? fingerprintFor(feed) : null;
         // Most reads find a board exactly as it was. Confirm it without normalising or
         // rewriting roles; if the database disagrees, fall through to a full snapshot.
         if (fingerprint && fingerprint === source.feed_hash) {
@@ -226,6 +278,9 @@ export async function collectSources(
           }
         }
         const rows = normaliseSource(source, jobs, seenAt);
+        const listed = new Set(
+          rows.map((row) => `${source.provider}:${row.source_job_id}`),
+        );
         const result = await serviceRpc<{ accepted: number }>(
           "ezjobs_reconcile_source",
           {
@@ -236,6 +291,8 @@ export async function collectSources(
             p_started_at: seenAt,
             p_run: randomUUID(),
             p_feed_hash: fingerprint,
+            p_board_total: jobs.length,
+            p_board_places: boardPlaces(jobs, listed),
           },
           Math.max(1000, Math.min(10000, deadline - Date.now() - 1000)),
         );

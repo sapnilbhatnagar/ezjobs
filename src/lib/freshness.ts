@@ -1,7 +1,7 @@
 import type { Job } from "../data/companies";
 
-// How fresh a role is, in words a person would use (21 October 2026). EzJobs only lists roles
-// posted in the last 14 days, so the interesting differences are hours and days.
+// How fresh a role is, in words a person would use (21 October 2026). Discovery lists roles
+// posted in the last 21 days, so the interesting differences are hours and days.
 const MINUTE = 60_000,
   HOUR = 60 * MINUTE,
   DAY = 24 * HOUR;
@@ -29,6 +29,17 @@ export function postedAge(job: Job, now = Date.now()): number | null {
   }
   if (job.postedKnown === false || !Number.isFinite(job.days) || job.days > 3650) return null;
   return job.days * DAY;
+}
+
+/** Discovery's window, in days. A company sheet also lists its older open roles. */
+export const FRESH_DAYS = 21;
+
+/** Posted (or, with no published date, first seen) more than FRESH_DAYS ago. */
+export function isOlder(job: Job, now = Date.now()) {
+  const age =
+    postedAge(job, now) ??
+    (job.firstSeenAt ? now - Date.parse(job.firstSeenAt) : null);
+  return age !== null && Number.isFinite(age) && age > FRESH_DAYS * DAY;
 }
 
 /** Posted in the last 24 hours. */

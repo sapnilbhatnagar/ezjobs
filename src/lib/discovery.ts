@@ -13,15 +13,16 @@ export interface Filters {
   stage: string;
   salary: number;
   seniorOnly: boolean;
-  /** Posted within this many days; 0 means anywhere in the 14 day window. */
+  /** Posted within this many days; 0 means anywhere in the 21 day window. */
   posted: PostedWindow;
 }
-export type PostedWindow = 0 | 1 | 3 | 7;
+export type PostedWindow = 0 | 1 | 3 | 7 | 14;
 export const POSTED_WINDOWS: { days: PostedWindow; label: string }[] = [
   { days: 0, label: "Any time" },
   { days: 1, label: "24 hours" },
   { days: 3, label: "3 days" },
   { days: 7, label: "7 days" },
+  { days: 14, label: "14 days" },
 ];
 export const emptyFilters: Filters = {
   team: "",

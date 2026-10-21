@@ -4,6 +4,7 @@ import {
   asCompanies,
   type CataloguePage,
   type CatalogueRole,
+  type CompanySummary,
 } from "./catalogueTypes";
 import type { Company } from "../data/companies";
 export interface SearchOptions {
@@ -15,7 +16,7 @@ export interface SearchOptions {
   min_salary?: number;
   sort?: string;
   senior_only?: boolean;
-  /** Posted within 1, 3 or 7 days; the catalogue never lists roles older than 14 days. */
+  /** Posted within 1, 3, 7 or 14 days; discovery never lists roles older than 21 days. */
   posted_days?: number;
   located_only?: boolean;
   /** "full" asks the proxy for every role; it is honoured only for a paid account. */
@@ -28,6 +29,8 @@ export interface SearchOptions {
   east?: number;
   north?: number;
   company?: string;
+  /** With a company: every open role there, not only the last 21 days. */
+  include_older?: boolean;
   limit?: number;
   /** The catalogue version the view was refreshed to; a new value asks past every cache. */
   v?: number;
@@ -72,6 +75,7 @@ export function useCatalogue(options: SearchOptions, enabled = true) {
   const [items, setItems] = useState<CatalogueRole[]>([]),
     [total, setTotal] = useState(0),
     [cursor, setCursor] = useState<CataloguePage["next_cursor"]>(null),
+    [summary, setSummary] = useState<CompanySummary | null>(null),
     [loading, setLoading] = useState(backendConfigured && enabled),
     [error, setError] = useState(""),
     [retry, setRetry] = useState(0);
@@ -93,6 +97,7 @@ export function useCatalogue(options: SearchOptions, enabled = true) {
     setItems([]);
     setTotal(0);
     setCursor(null);
+    setSummary(null);
     const timer = setTimeout(() => {
       void catalogue<CataloguePage>(
         { ...options, limit: options.limit ?? 40 },
@@ -103,6 +108,7 @@ export function useCatalogue(options: SearchOptions, enabled = true) {
             setItems(page.items);
             setTotal(page.total);
             setCursor(page.next_cursor);
+            setSummary(page.company_summary ?? null);
           }
         })
         .catch(() => {
@@ -153,6 +159,7 @@ export function useCatalogue(options: SearchOptions, enabled = true) {
     companies: asCompanies(items, options.city),
     items,
     total,
+    summary,
     hasMore: !!cursor,
     loading,
     error,

@@ -2,7 +2,7 @@ import { Bookmark, Lock, MapPin, Star, Ellipsis } from "lucide-react";
 import { isNew, postedLabel } from "../lib/freshness";
 import { IconButton, Tooltip } from "@mui/material";
 import BrandMark from "./BrandMark";
-import { salaryLabel, type Company, type Job } from "../data/companies";
+import { salaryLabel, workplaceLabel, type Company, type Job } from "../data/companies";
 import { priorityLabel, type Priority } from "../lib/shortlist";
 export default function JobResult({
   company,
@@ -91,7 +91,7 @@ export default function JobResult({
           {!(job.live && job.salaryMin == null && job.salaryMax == null) && (
             <strong>{salaryLabel(job, company.city)}</strong>
           )}
-          {job.workplace !== "Not stated" && <span>{job.workplace}</span>}
+          {workplaceLabel(job, company.city) && <span>{workplaceLabel(job, company.city)}</span>}
           <span className="job-result-posted">
             {!job.live && job.posting ? "Source snapshot" : postedLabel(job)}
           </span>

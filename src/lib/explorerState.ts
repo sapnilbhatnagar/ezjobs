@@ -72,7 +72,7 @@ export function readExplorerState(search: string): ExplorerState {
         : 0,
       seniorOnly: params.get("senior") === "1",
       // "recent=1" is the older seven day link.
-      posted: (["1", "3", "7"].includes(params.get("posted") ?? "")
+      posted: (["1", "3", "7", "14"].includes(params.get("posted") ?? "")
         ? Number(params.get("posted"))
         : params.get("recent") === "1"
           ? 7

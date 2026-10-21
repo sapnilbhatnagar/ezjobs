@@ -301,15 +301,21 @@ reset role;
 \o /dev/null
 reset role;
 insert into ezjobs.jobs(id,company_id,title,team,workplace,description,search_text,source_provider,source_board,source_job_id,source_url,published_at,posted_precision,status) values
- ('job-old','monzo','Veteran Engineer','Engineering','Remote','Long open role','monzo veteran engineer london','greenhouse','monzo','old','https://job-boards.greenhouse.io/monzo/jobs/old',now()-interval '20 days','exact','open'),
+ ('job-old','monzo','Veteran Engineer','Engineering','Remote','Long open role','monzo veteran engineer london','greenhouse','monzo','old','https://job-boards.greenhouse.io/monzo/jobs/old',now()-interval '30 days','exact','open'),
  ('job-week','monzo','Weekly Analyst','Operations','Remote','Recent role','monzo weekly analyst london','greenhouse','monzo','week','https://job-boards.greenhouse.io/monzo/jobs/week',now()-interval '5 days','exact','open');
 insert into ezjobs.job_offices(job_id,office_id) values('job-old','london-monzo'),('job-week','london-monzo');
 select test_assert(ezjobs._job('job-a')->'company'->>'careers_url' like 'https://job-boards.greenhouse.io/%','Role payloads carry the employer job portal');
 set role anon;
-select test_assert((public.ezjobs_search('{"query":"veteran"}')->>'total')::integer=0,'Roles posted more than 14 days ago are not shown');
-select test_assert((public.ezjobs_search('{"query":"weekly"}')->>'total')::integer=1,'Roles from the last fortnight are shown');
+select test_assert((public.ezjobs_search('{"query":"veteran"}')->>'total')::integer=0,'Roles posted more than 21 days ago are not shown in discovery');
+select test_assert((public.ezjobs_search('{"query":"weekly"}')->>'total')::integer=1,'Roles from the last three weeks are shown');
+select test_assert((public.ezjobs_search('{"query":"veteran","include_older":true}')->>'total')::integer=0,'Older roles never reach discovery without a company');
+select test_assert((public.ezjobs_search('{"company":"monzo","include_older":true}')->>'total')::integer=(public.ezjobs_search('{"company":"monzo"}')->>'total')::integer+1,'A company sheet asks for every open role, older ones included');
+select test_assert((public.ezjobs_search('{"company":"monzo","include_older":true}')->'company_summary'->>'open')::integer=(public.ezjobs_search('{"company":"monzo","include_older":true}')->>'total')::integer,'The company summary counts every open role');
+select test_assert((public.ezjobs_search('{"company":"monzo"}')->'company_summary'->>'fresh')::integer=(public.ezjobs_search('{"company":"monzo"}')->>'total')::integer,'The company summary counts fresh roles');
+select test_assert(public.ezjobs_search('{}')->'company_summary'='null'::jsonb,'Discovery pages carry no company summary');
 select test_assert((public.ezjobs_search('{"query":"weekly","posted_days":3}')->>'total')::integer=0,'A narrower posting window excludes older roles');
 select test_assert((public.ezjobs_search('{"query":"weekly","posted_days":7}')->>'total')::integer=1,'The seven day window includes them');
+select test_assert((public.ezjobs_search('{"query":"weekly","posted_days":14}')->>'total')::integer=1,'The fourteen day window is offered');
 do $$begin
  begin perform public.ezjobs_search('{"posted_days":30}');raise exception 'Expected posting window validation';exception when sqlstate '22023' then null;end;
 end $$;
@@ -322,8 +328,8 @@ do $$declare claimed jsonb; lease uuid; fingerprint text:=repeat('b',64); snapsh
  select jsonb_agg(jsonb_build_object('id',id,'source_job_id',source_job_id,'source_url',source_url,'title',title,'team',team,'department',department,'workplace',workplace,'seniority',seniority,'location_label',location_label,'description',description,'search_text',search_text,'published_at',published_at,'posted_precision',posted_precision,'office_ids',jsonb_build_array('london-monzo'))) into snapshot from ezjobs.jobs where source_board='test-incremental' and status='open';
  claimed:=public.ezjobs_claim_sources(1);lease:=(claimed->0->>'lease')::uuid;
  perform test_assert(claimed->0->>'id'='test:incremental','The due board is claimed');
- perform public.ezjobs_reconcile_source('test:incremental',lease,snapshot,1,now(),gen_random_uuid(),fingerprint);
- perform test_assert((select feed_hash=fingerprint and next_poll_at>now()+interval '50 minutes' from ezjobs.sources where id='test:incremental'),'A full snapshot stores its fingerprint and an activity based next read');
+ perform public.ezjobs_reconcile_source('test:incremental',lease,snapshot,1,now(),gen_random_uuid(),fingerprint,4,'[{"place":"New York","count":3}]');
+ perform test_assert((select feed_hash=fingerprint and next_poll_at>now()+interval '50 minutes' and board_total=4 from ezjobs.sources where id='test:incremental'),'A full snapshot stores its fingerprint, board total and an activity based next read');
  update ezjobs.sources set next_poll_at=now() where id='test:incremental';
  claimed:=public.ezjobs_claim_sources(1);lease:=(claimed->0->>'lease')::uuid;
  perform test_assert(claimed->0->>'feed_hash'=fingerprint,'Claims carry the last fingerprint');
@@ -334,6 +340,9 @@ do $$declare claimed jsonb; lease uuid; fingerprint text:=repeat('b',64); snapsh
  insert into ezjobs.source_offices(source_id,office_id) values('test:incremental','london-monzo');
  perform test_assert((select feed_hash is null from ezjobs.sources where id='test:incremental'),'Changing a board''s offices forgets its fingerprint');
 end $$;
+reset role;
+set role anon;
+select test_assert((public.ezjobs_search('{"company":"monzo","include_older":true}')->'company_summary'->'places'->0->>'place')='New York' and (public.ezjobs_search('{"company":"monzo","include_older":true}')->'company_summary'->>'board_total')::integer>=4,'The company summary lists the board total and where else it hires');
 reset role;
 \o
 \echo 'Fresh role window, posting filters, feed pulse and unchanged board checks passed'

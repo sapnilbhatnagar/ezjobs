@@ -674,6 +674,13 @@ export const companies: Company[] = [
     seeds.map((s, i) => makeCompany(s, city as CityId, i)),
   ),
 ];
+/** UK-wide roles are listed at the London office; say so rather than imply a London desk. */
+export function workplaceLabel(job: Job, cityId: CityId): string | null {
+  const where = job.posting?.location ?? "";
+  if (cityId === "london" && job.live && where && !/london/i.test(where))
+    return job.workplace === "Remote" ? "Remote (UK)" : "UK-wide";
+  return job.workplace !== "Not stated" ? job.workplace : null;
+}
 export function salaryLabel(job: Job, cityId: CityId) {
   if (job.live) {
     const symbol =
