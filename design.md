@@ -213,3 +213,8 @@ Locked roles keep their team, pay and work mode readable with a blurred title an
 
 
 Landing (20 October 2026, later): centred hero with the headline on one line and the film beneath at the headline's width. Each step card has a tinted picture well with a looping scene and a numbered badge; a dashed path behind the cards fills with the film. Feature tiles put a 172px illustration above the copy and tilt slightly on hover. Testimonials are one large quote card at a time, words settling in, with a timer bar, person chips and a Pause control. Plan tiles each have a small character; the Free tile has a yellow rotated "Free forever" flag.
+
+## Company sheet and freshness, 21 October 2026
+
+The company sheet is a Material 3 side sheet on white: logo with a soft halo in the employer's own colour, name, place, a live role count that counts up, the newest posting time and distance, then assist chips (Mark explored with a circle indicator, Website, Job portal) and secondary tabs whose indicator follows the section being read. The header tightens to logo, name and chips once the reader scrolls. Role cards rise in sequence, carry a New badge inside their first day, and keep the posting time beside Top pick. Freshness elsewhere: a live line with a pulsing ink dot in the results panel, a filled "N new roles · Show" pill that never reorders the list on its own, and "Posted 3 hours ago" labels. Reduced motion removes the pulses, count-up, staggered arrivals and header transition.
+

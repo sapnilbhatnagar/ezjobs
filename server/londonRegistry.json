@@ -2714,7 +2714,7 @@
     {
       "id": "greenhouse-toogoodtogo",
       "name": "Too Good To Go",
-      "website": "https://job-boards.greenhouse.io/toogoodtogo",
+      "website": "https://www.toogoodtogo.com/",
       "description": "Too Good To Go is advertising roles in London. The plotted position is approximate and its office address has not been confirmed.",
       "industry": "",
       "brand_color": "#f0f0ed",
@@ -3482,9 +3482,9 @@
       "mark": "S"
     },
     {
-      "id": "greenhouse-deliveroo",
+      "id": "deliveroo",
       "name": "Deliveroo",
-      "website": "https://job-boards.greenhouse.io/deliveroo",
+      "website": "https://deliveroo.co.uk/",
       "description": "Deliveroo is advertising roles in London. The plotted position is approximate and its office address has not been confirmed.",
       "industry": "",
       "brand_color": "#f0f0ed",
@@ -7682,8 +7682,8 @@
       "source_reference": "NextMove curated London catalogue, imported 2026-10-18; London city-wide display layout v1; office location unconfirmed"
     },
     {
-      "id": "london-greenhouse-deliveroo",
-      "company_id": "greenhouse-deliveroo",
+      "id": "london-deliveroo",
+      "company_id": "deliveroo",
       "city_id": "london",
       "area": "London",
       "address": null,
@@ -8127,11 +8127,11 @@
       "city_id": "london"
     },
     {
-      "id": "greenhouse:wayve",
+      "id": "ashby:wayve",
       "company_id": "wayve-ai",
-      "provider": "greenhouse",
+      "provider": "ashby",
       "slug": "wayve",
-      "provenance": "NextMove public employer registry and London geo catalogue, reviewed 2026-10-18",
+      "provenance": "Moved from Greenhouse to Ashby; board verified 21 October 2026",
       "identity_status": "curated",
       "city_id": "london"
     },
@@ -9351,15 +9351,6 @@
       "city_id": "london"
     },
     {
-      "id": "greenhouse:postman",
-      "company_id": "postman-com",
-      "provider": "greenhouse",
-      "slug": "postman",
-      "provenance": "NextMove public employer registry and London geo catalogue, reviewed 2026-10-18",
-      "identity_status": "curated",
-      "city_id": "london"
-    },
-    {
       "id": "greenhouse:gympass",
       "company_id": "greenhouse-gympass",
       "provider": "greenhouse",
@@ -9396,11 +9387,11 @@
       "city_id": "london"
     },
     {
-      "id": "greenhouse:amplitude",
+      "id": "ashby:amplitude",
       "company_id": "amplitude-com",
-      "provider": "greenhouse",
+      "provider": "ashby",
       "slug": "amplitude",
-      "provenance": "NextMove public employer registry and London geo catalogue, reviewed 2026-10-18",
+      "provenance": "Moved from Greenhouse to Ashby; board verified 21 October 2026",
       "identity_status": "curated",
       "city_id": "london"
     },
@@ -10530,11 +10521,11 @@
       "city_id": "london"
     },
     {
-      "id": "greenhouse:toogoodtogo",
+      "id": "ashby:toogoodtogo",
       "company_id": "greenhouse-toogoodtogo",
-      "provider": "greenhouse",
+      "provider": "ashby",
       "slug": "toogoodtogo",
-      "provenance": "NextMove public employer registry and London geo catalogue, reviewed 2026-10-18",
+      "provenance": "Moved from Greenhouse to Ashby; board verified 21 October 2026",
       "identity_status": "curated",
       "city_id": "london"
     },
@@ -11224,7 +11215,7 @@
     },
     {
       "id": "greenhouse:deliveroo",
-      "company_id": "greenhouse-deliveroo",
+      "company_id": "deliveroo",
       "provider": "greenhouse",
       "slug": "deliveroo",
       "provenance": "NextMove public employer registry and London geo catalogue, reviewed 2026-10-18",

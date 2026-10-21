@@ -11,6 +11,7 @@ export interface CatalogueRole {
   currency: string | null;
   published_at: string;
   posted_precision?: string;
+  first_seen_at?: string;
   source_url: string;
   fetched_at: string;
   status?: "open" | "closed";
@@ -21,6 +22,7 @@ export interface CatalogueRole {
     id: string;
     name: string;
     website: string;
+    careers_url?: string | null;
     industry: string;
     stage: string;
     size: string;
@@ -66,6 +68,7 @@ export function asCompanies(roles: CatalogueRole[], city?: string): Company[] {
         size: role.company.size,
         description: role.company.description,
         website: role.company.website,
+        careersUrl: role.company.careers_url ?? undefined,
         jobs: [],
         canonicalId: role.company.id,
         locationPrecision: office.location_precision,
@@ -90,6 +93,8 @@ export function asCompanies(roles: CatalogueRole[], city?: string): Company[] {
                 (Date.now() - Date.parse(role.published_at)) / 86400000,
               ),
             ),
+      postedAt: role.posted_precision === "unknown" ? undefined : role.published_at,
+      firstSeenAt: role.first_seen_at,
       salaryMin: role.salary_min,
       salaryMax: role.salary_max,
       currency: role.currency,

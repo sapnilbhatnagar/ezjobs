@@ -47,7 +47,8 @@ const report = {
     // 20 October 2026 (night): tracker Map view, board drag, weekly momentum, calendar export, home lens.
     // 20 October 2026 (late night): sign-up confirmation panel, inline resend and signed-in feedback.
     // 20 October 2026 (later still): the account menu under the avatar, a lazy chunk.
-    allAppJsGzip: 276 * 1024,
+    // 21 October 2026: the live feed pulse, freshness labels and the redesigned company sheet.
+    allAppJsGzip: 278 * 1024,
     mapEngineJsGzip: 290 * 1024,
     mapboxEngineJsGzip: 560 * 1024,
     fontBytes: 90 * 1024,

@@ -9,7 +9,7 @@ describe("discovery context in the URL", () => {
       filters: emptyFilters,
       mode: "companies",
       savedOnly: false,
-      sort: "recommended",
+      sort: "newest",
     }));
   it("restores an entire filtered jobs view after refresh", () => {
     const state = {
@@ -22,7 +22,7 @@ describe("discovery context in the URL", () => {
         stage: "Series B",
         salary: 80,
         seniorOnly: true,
-        postedWeek: true,
+        posted: 3 as const,
       },
       mode: "jobs" as const,
       savedOnly: true,

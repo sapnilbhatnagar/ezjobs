@@ -1,4 +1,5 @@
 import type { Company, Workplace } from "../data/companies";
+import { ago, postedAge } from "./freshness";
 
 /** What a company card can say beyond its name, from the roles already loaded for it
  * (19 October 2026, after nextdoor.company's richer company list). Nothing here is
@@ -8,6 +9,8 @@ export interface CompanyInsights {
   hiring: "new" | "week" | "active";
   /** Days since the newest dated role, or null when no role carries a known date. */
   newestDays: number | null;
+  /** The newest exact posting time, when the employer publishes one. */
+  newestAt: string | null;
   facts: string[];
   teams: string[];
   workplaces: { workplace: Workplace; count: number }[];
@@ -25,6 +28,10 @@ const compact = (value: number) =>
 export function companyInsights(c: Company): CompanyInsights {
   const dated = c.jobs.filter((j) => j.postedKnown !== false && Number.isFinite(j.days));
   const newestDays = dated.length ? Math.min(...dated.map((j) => j.days)) : null;
+  const newestAt =
+    c.jobs
+      .filter((j) => j.postedAt)
+      .sort((a, b) => (postedAge(a) ?? 0) - (postedAge(b) ?? 0))[0]?.postedAt ?? null;
   const hiring = newestDays !== null && newestDays <= 3 ? "new" : newestDays !== null && newestDays <= 7 ? "week" : "active";
   const tally = <K extends string>(keys: K[]) => {
     const counts = new Map<K, number>();
@@ -53,6 +60,7 @@ export function companyInsights(c: Company): CompanyInsights {
   return {
     hiring,
     newestDays,
+    newestAt,
     facts: [c.stage, c.size].filter((f): f is string => !!f && !unstated.test(f.trim())),
     teams,
     workplaces,
@@ -61,6 +69,7 @@ export function companyInsights(c: Company): CompanyInsights {
   };
 }
 export function hiringLabel(i: CompanyInsights) {
+  if (i.newestAt) return `Hiring now · new role ${ago(i.newestAt)}`;
   if (i.newestDays === null) return "Hiring";
   if (i.newestDays === 0) return "Hiring now · new role today";
   if (i.newestDays === 1) return "Hiring now · new role yesterday";

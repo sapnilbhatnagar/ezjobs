@@ -188,7 +188,7 @@ body .tracker-overlay .tracker-prototype-note { display: inline-block; padding: 
 .company-pin:is(:hover, :focus-visible, .active) .pin-distance { opacity: 1; }
 .company-pin.has-stage .pin-distance { display: none; }
 .distance-pill { font-size: 11px; font-weight: 600; color: var(--workspace-deep, #3d2a5c); background: var(--workspace-soft, #f1ebf8); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-.company-distance { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 12.5px; color: var(--workspace-deep, #3d2a5c); }
+
 .home-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 21px 4px; }
 .home-tools button { padding: 5px 10px; border-radius: 999px; border: 1px solid #e4e3de; background: #fff; font: 600 11.5px/1 var(--font-display, sans-serif); color: #3a3a3c; cursor: pointer; transition: background 0.2s, color 0.2s; }
 .home-tools button[aria-pressed="true"] { background: var(--workspace-fill, #62458b); border-color: transparent; color: var(--workspace-on, #fff); }

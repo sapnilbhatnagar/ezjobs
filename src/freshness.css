@@ -1,0 +1,135 @@
+/* Freshness (21 October 2026): the live line, the new-roles offer, New badges and the posting
+   window. Colour stays on small markers; surfaces stay white. */
+.feed-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 8px 0 2px;
+  font-size: 12px;
+  color: #5f5e5a;
+}
+.feed-live > span:not(.feed-live-dot) strong {
+  color: var(--workspace-deep, #3d2a5c);
+  font-weight: 650;
+}
+.feed-live-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--workspace-ink, #62458b);
+}
+.feed-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--workspace-ink, #62458b);
+  opacity: 0;
+  animation: feed-live 2.4s ease-out infinite;
+}
+@keyframes feed-live {
+  0% { transform: scale(0.6); opacity: 0.7; }
+  70%, 100% { transform: scale(1.6); opacity: 0; }
+}
+.feed-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 6px 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--workspace-fill, #62458b);
+  color: var(--workspace-on, #fff);
+  font: 650 12.5px/1 var(--font-display, system-ui, sans-serif);
+  cursor: pointer;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--workspace-fill, #62458b) 30%, transparent);
+  animation: feed-new-in 0.5s cubic-bezier(0.2, 1.5, 0.3, 1) both;
+  transition: transform 0.2s cubic-bezier(0.2, 1.6, 0.3, 1), filter 0.2s;
+}
+.feed-new em {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--workspace-on, #fff) 22%, transparent);
+  font-style: normal;
+}
+.feed-new:hover { filter: brightness(1.05); }
+.feed-new:active { transform: scale(0.95); }
+.feed-new:focus-visible { outline: 2px solid var(--workspace-deep, #3d2a5c); outline-offset: 2px; }
+@keyframes feed-new-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.9); }
+}
+
+.fresh-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--workspace-soft, #f1ebf8);
+  color: var(--workspace-deep, #3d2a5c);
+  font: 700 10px/1.4 var(--font-display, system-ui, sans-serif);
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.cp-role-top .fresh-badge { margin-left: 0; }
+
+.posted-window {
+  display: grid;
+  gap: 8px;
+}
+.posted-window > span {
+  font-size: 13px;
+  font-weight: 600;
+}
+.posted-window-options {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 14px;
+  background: #f1f0ec;
+  justify-self: start;
+}
+.posted-window-options button {
+  border: 0;
+  background: transparent;
+  padding: 8px 12px;
+  border-radius: 11px;
+  font: 600 13px/1 var(--font-display, system-ui, sans-serif);
+  color: #3a3a3c;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.posted-window-options button[aria-checked="true"] {
+  background: #fff;
+  color: var(--workspace-deep, #3d2a5c);
+  box-shadow: 0 2px 8px #1d1d1f1a;
+}
+.posted-window-options button:focus-visible {
+  outline: 2px solid var(--workspace-ink, #62458b);
+  outline-offset: 1px;
+}
+.posted-window small {
+  font-size: 11.5px;
+  color: #6b6a66;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feed-live-dot::after, .feed-new { animation: none; }
+}
+/* Job rows: only stated facts, so the first one needs no divider. */
+.job-result-meta > span:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.job-result-main > .fresh-badge {
+  margin: -4px 0 8px;
+}
+.job-result-posted {
+  white-space: nowrap;
+}

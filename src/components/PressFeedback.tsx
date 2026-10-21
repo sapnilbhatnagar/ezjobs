@@ -33,9 +33,9 @@ export default function PressFeedback() {
         control.closest("[inert]")
       )
         return null;
-      if (control.matches(".company-card-main,.job-result-main,.job-title"))
+      if (control.matches(".company-card-main,.job-result-main,.job-title,.cp-role-title"))
         return control.closest<HTMLElement>(
-          ".company-card,.job-result,.company-panel-job",
+          ".company-card,.job-result,.cp-role",
         );
       return control;
     }
@@ -100,7 +100,7 @@ export default function PressFeedback() {
     }
     function press(element: HTMLElement) {
       const card = element.matches(
-        ".company-card,.job-result,.company-panel-job",
+        ".company-card,.job-result,.cp-role",
       );
       animate(element, card ? 0.985 : 0.94, true);
     }

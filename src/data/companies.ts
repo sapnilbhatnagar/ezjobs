@@ -13,6 +13,10 @@ export interface Job {
   salary: number;
   seniority: string;
   days: number;
+  /** When the employer posted it (ISO), for labels finer than whole days. */
+  postedAt?: string;
+  /** When EzJobs first found it (ISO). */
+  firstSeenAt?: string;
   posting?: Posting;
   live?: boolean;
   postedKnown?: boolean;
@@ -39,6 +43,8 @@ export interface Company {
   size: string;
   description: string;
   website: string;
+  /** The employer's own job board, when collected from one. */
+  careersUrl?: string;
   jobs: Job[];
 }
 export const cities: {

@@ -15,7 +15,8 @@ export interface SearchOptions {
   min_salary?: number;
   sort?: string;
   senior_only?: boolean;
-  posted_week?: boolean;
+  /** Posted within 1, 3 or 7 days; the catalogue never lists roles older than 14 days. */
+  posted_days?: number;
   located_only?: boolean;
   /** "full" asks the proxy for every role; it is honoured only for a paid account. */
   access?: "full";
@@ -28,6 +29,8 @@ export interface SearchOptions {
   north?: number;
   company?: string;
   limit?: number;
+  /** The catalogue version the view was refreshed to; a new value asks past every cache. */
+  v?: number;
 }
 async function catalogue<T>(
   params: Record<string, unknown>,
@@ -36,7 +39,7 @@ async function catalogue<T>(
   // Vite development calls the same bounded RPC. Production uses the public-only
   // cached proxy; it never forwards an account JWT or private workspace data.
   if (import.meta.env.DEV) {
-    const { access: _access, ...rest } = params;
+    const { access: _access, v: _v, ...rest } = params;
     params = rest;
     if (params.ids) return rpc<T>("ezjobs_roles", { p_ids: params.ids });
     if (params.id) return rpc<T>("ezjobs_job", { p_id: params.id });

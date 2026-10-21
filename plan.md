@@ -199,3 +199,8 @@ Primary-domain migration: user removed the legacy Vercel alias. www.ezjobs.compa
 
 
 Paid access (20 October 2026): Free (1 in 10 roles), Weekly £3.99, Monthly £11.99, Quarterly £27.99 on Stripe. Next: move catalogue redaction into SQL so direct RPCs are gated too; add Stripe Tax once registered; email receipts are Stripe's; consider an in-app trial pass via coupon codes from the admin portal.
+
+## Fresh roles and live feed, 21 October 2026
+
+Done: 14 day discovery window, Posted within filter, adaptive collection with fingerprint skips, feed pulse and new-roles offer, Newest first ordering, repaired boards, company sheet redesign. Next: watch Vercel and Supabase usage for a week at the new cadence; consider per-board conditional requests where providers support them; find Postman's new board.
+

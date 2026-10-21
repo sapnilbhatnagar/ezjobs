@@ -18,6 +18,10 @@ The user approved the real product build. Continue the London-first web product,
 - Public search/keyset pages max100, map aggregate max500, on-demand descriptions and exact employer URLs. Public CDN proxy receives no user tokens. Private RLS tables13. Protected health reports source lag, both scheduler outcomes, HTTP failures and DB size without user data.
 - Collection every15min and maintenance every5min are active; scheduled runs/HTTP200 verified. Do not reinstall them unnecessarily.
 
+## Fresh roles and live feed (21 October 2026)
+
+Discovery shows roles posted in the last 14 days (`ezjobs._eligible`, migration 026). Collection runs every 5 minutes (migration 027) with per-board cadence of 1, 2 or 6 hours by posting activity; unchanged feeds are confirmed by fingerprint (`sources.feed_hash`, `ezjobs_touch_source`). Clients poll `/api/catalogue?pulse=1` every 2 minutes. To inspect: `select status,count(*),min(next_poll_at) from ezjobs.sources where enabled group by 1` and `select public.ezjobs_pulse('london')`. Boards that move ATS (404 on every read) should be re-pointed like Wayve, Too Good To Go and Amplitude in migration 026, and the registry JSON kept in step.
+
 ## Account menu (20 October 2026)
 
 The avatar opens `src/components/AccountMenu.tsx` (lazy chunk) on the map and tracker. /login and /account redirect signed-in people to /map, except while a chosen pass opens checkout. Admin preview (Full access/Free view) is available both here and in /admin. Paid passes show days left from `current_period_end` against the plan length in `PRICING`.

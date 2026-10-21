@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { matchesLocation, normaliseSource, type Source } from "./sourceWorker";
 import type { SourcedJob } from "./atsAdapters";
 const source: Source = {
@@ -112,5 +112,41 @@ describe("shared employer collection", () => {
     expect(() => normaliseSource(source, [role({ externalId: "" })])).toThrow(
       "incomplete_role_identity",
     );
+  });
+});
+
+describe("collection cadence", () => {
+  it("confirms an unchanged board without rewriting it and sends a full snapshot when it changed", async () => {
+    const calls: { name: string; args: Record<string, unknown> }[] = [];
+    vi.resetModules();
+    vi.doMock("./serviceRpc.ts", () => ({
+      serviceRpc: vi.fn(async (name: string, args: Record<string, unknown>) => {
+        calls.push({ name, args });
+        if (name === "ezjobs_claim_sources")
+          return [
+            { ...source, id: "ashby:same", slug: "same", feed_hash: "a".repeat(64) },
+            { ...source, id: "ashby:changed", slug: "changed", feed_hash: "a".repeat(64) },
+          ];
+        return { accepted: 1 };
+      }),
+    }));
+    vi.doMock("./atsAdapters.ts", async (actual) => ({
+      ...(await actual<typeof import("./atsAdapters")>()),
+      fetchBoard: vi.fn(async (_provider: string, slug: string) =>
+        Object.assign([role()], {
+          fingerprint: (slug === "same" ? "a" : "b").repeat(64),
+        }),
+      ),
+    }));
+    const { collectSources } = await import("./sourceWorker");
+    const report = await collectSources({ concurrency: 1 });
+    const names = calls.map((c) => c.name);
+    expect(names).toContain("ezjobs_touch_source");
+    expect(names).toContain("ezjobs_reconcile_source");
+    expect(report.outcomes.map((o) => o.status).sort()).toEqual(["success", "unchanged"]);
+    const snapshot = calls.find((c) => c.name === "ezjobs_reconcile_source")!;
+    expect(snapshot.args.p_feed_hash).toBe("b".repeat(64));
+    vi.doUnmock("./serviceRpc.ts");
+    vi.doUnmock("./atsAdapters.ts");
   });
 });

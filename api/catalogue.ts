@@ -31,6 +31,13 @@ export default async function handler(
     const wantsFull = input.get("access") === "full";
     const full = wantsFull && (await hasFullAccess(req.headers.authorization));
     if (input.get("geographies") === "1") name = "ezjobs_geographies";
+    else if (input.get("pulse") === "1") {
+      // The feed pulse: counts and timestamps only, the same for every viewer.
+      name = "ezjobs_pulse";
+      const city = input.get("city") ?? "london";
+      if (!/^[a-z0-9-]{1,80}$/.test(city)) throw Error("invalid");
+      args = { p_city: city };
+    }
     else if (input.has("ids")) {
       name = "ezjobs_roles";
       const ids = JSON.parse(input.get("ids")!);
@@ -95,6 +102,11 @@ export default async function handler(
         }
       for (const key of ["senior_only", "posted_week", "located_only"])
         if (input.has(key)) options[key] = input.get(key) === "true";
+      if (input.has("posted_days")) {
+        const days = Number(input.get("posted_days"));
+        if (![1, 3, 7, 14].includes(days)) throw Error("invalid");
+        options.posted_days = days;
+      }
       if (input.has("cursor")) {
         const cursor = JSON.parse(input.get("cursor")!);
         if (
@@ -142,7 +154,9 @@ export default async function handler(
       "Cache-Control",
       wantsFull
         ? "private, no-store"
-        : "public, max-age=15, s-maxage=60, stale-while-revalidate=120",
+        : name === "ezjobs_pulse"
+          ? "public, max-age=20, s-maxage=30, stale-while-revalidate=30"
+          : "public, max-age=15, s-maxage=60, stale-while-revalidate=120",
     );
     if (name === "ezjobs_job") {
       // A full description is only for roles open on the viewer's plan.
@@ -157,7 +171,11 @@ export default async function handler(
       return;
     }
     const text = await response.text();
-    res.end(full || name === "ezjobs_geographies" ? text : redactPage(text));
+    res.end(
+      full || name === "ezjobs_geographies" || name === "ezjobs_pulse"
+        ? text
+        : redactPage(text),
+    );
   } catch (error) {
     if (
       !(error instanceof SyntaxError) &&

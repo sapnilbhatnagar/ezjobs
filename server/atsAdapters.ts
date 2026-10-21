@@ -1,7 +1,12 @@
 // Adapted from NextMove public ATS adapters after the authorised source review.
 import { AsyncLocalStorage } from "node:async_hooks";
+import { createHash, type Hash } from "node:crypto";
 import { convert } from "html-to-text";
-const requestScope = new AsyncLocalStorage<AbortSignal>();
+const requestScope = new AsyncLocalStorage<{
+  signal: AbortSignal;
+  digest: Hash;
+  bodies: number;
+}>();
 // Public employer feeds. Keep requests bounded and respect provider failures.
 
 export interface SourcedJob {
@@ -23,7 +28,12 @@ export interface SourcedJob {
 }
 
 /** An incomplete response can contribute rows but cannot close missing jobs. */
-export type BoardJobs = SourcedJob[] & { complete?: boolean; problem?: string };
+export type BoardJobs = SourcedJob[] & {
+  complete?: boolean;
+  problem?: string;
+  /** SHA-256 over every response body the read returned. Equal fingerprints mean nothing changed. */
+  fingerprint?: string;
+};
 function partial(jobs: SourcedJob[], problem: string): BoardJobs {
   return Object.assign(jobs, { complete: false, problem });
 }
@@ -118,7 +128,7 @@ async function getJson(
       signal: AbortSignal.any([
         AbortSignal.timeout(12000),
         ...(init?.signal ? [init.signal] : []),
-        ...(requestScope.getStore() ? [requestScope.getStore()!] : []),
+        ...(requestScope.getStore() ? [requestScope.getStore()!.signal] : []),
       ]),
       headers: { ...UA, ...init?.headers },
     });
@@ -140,7 +150,13 @@ async function getJson(
       }
       chunks.push(value);
     }
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    const body = Buffer.concat(chunks);
+    const scope = requestScope.getStore();
+    if (scope) {
+      scope.digest.update(url).update(body);
+      scope.bodies++;
+    }
+    return JSON.parse(body.toString("utf8"));
   } catch (err) {
     console.error(`[sourcing] ${url} threw`, err);
     return null;
@@ -178,7 +194,9 @@ async function greenhouse(slug: string): Promise<SourcedJob[] | null> {
     salaryMin: null,
     salaryMax: null,
     url: (j.absolute_url as string) ?? null,
-    jdText: stripHtml(j.content as string),
+    get jdText() {
+      return stripHtml(j.content as string);
+    },
     // first_published is the true original posting date; updated_at bumps on
     // any edit (typo fix, salary tweak), which would falsely re-freshen an
     // old listing under the age filters.
@@ -211,9 +229,11 @@ async function lever(slug: string): Promise<SourcedJob[] | null> {
         (j.salaryRange as { interval?: string })?.interval ?? null,
       employmentType: cat.commitment ?? null,
       url: (j.hostedUrl as string) ?? null,
-      jdText: stripHtml(
-        (j.descriptionPlain as string) ?? (j.description as string),
-      ),
+      get jdText() {
+        return stripHtml(
+          (j.descriptionPlain as string) ?? (j.description as string),
+        );
+      },
       postedAt: j.createdAt
         ? new Date(j.createdAt as number).toISOString()
         : null,
@@ -283,10 +303,13 @@ async function ashby(slug: string): Promise<SourcedJob[] | null> {
         salaryMin: null,
         salaryMax: null,
         url: (j.jobUrl as string) ?? (j.applyUrl as string) ?? null,
-        jdText:
-          stripHtml(j.descriptionHtml as string) ??
-          (j.descriptionPlain as string) ??
-          null,
+        get jdText() {
+          return (
+            stripHtml(j.descriptionHtml as string) ??
+            (j.descriptionPlain as string) ??
+            null
+          );
+        },
         postedAt: (j.publishedAt as string) ?? null,
       };
     });
@@ -311,7 +334,9 @@ async function workable(slug: string): Promise<SourcedJob[] | null> {
     salaryMin: null,
     salaryMax: null,
     url: (j.url as string) ?? (j.application_url as string) ?? null,
-    jdText: stripHtml(j.description as string),
+    get jdText() {
+      return stripHtml(j.description as string);
+    },
     postedAt: (j.published_on as string) ?? null,
     postedPrecision: /^\d{4}-\d{2}-\d{2}$/.test(String(j.published_on ?? ""))
       ? "day"
@@ -498,10 +523,13 @@ async function recruitee(slug: string): Promise<SourcedJob[] | null> {
     url: (j.careers_url as string) ?? (j.careers_apply_url as string) ?? null,
     // Requirements are a separate HTML field and are where the must-haves the
     // fitment scorer reads actually live, so both halves go in.
-    jdText:
-      [stripHtml(j.description as string), stripHtml(j.requirements as string)]
-        .filter(Boolean)
-        .join("\n\n") || null,
+    get jdText() {
+      return (
+        [stripHtml(j.description as string), stripHtml(j.requirements as string)]
+          .filter(Boolean)
+          .join("\n\n") || null
+      );
+    },
     postedAt: (j.published_at as string) ?? null,
   }));
 }
@@ -533,7 +561,9 @@ async function breezy(slug: string): Promise<SourcedJob[] | null> {
       salaryMin: null,
       salaryMax: null,
       url: (j.url as string) ?? null,
-      jdText: stripHtml(j.description as string),
+      get jdText() {
+        return stripHtml(j.description as string);
+      },
       postedAt: (j.published_date as string) ?? null,
     };
   });
@@ -560,5 +590,11 @@ export async function fetchBoard(
   signal: AbortSignal = AbortSignal.timeout(30000),
 ): Promise<BoardJobs | null> {
   if (!ADAPTERS[provider] || !validBoardSlug(provider, slug)) return null;
-  return requestScope.run(signal, () => ADAPTERS[provider](slug));
+  const scope = { signal, digest: createHash("sha256"), bodies: 0 };
+  const jobs = (await requestScope.run(scope, () =>
+    ADAPTERS[provider](slug),
+  )) as BoardJobs | null;
+  // Only a read that actually returned bodies can vouch for "unchanged".
+  if (jobs && scope.bodies > 0) jobs.fingerprint = scope.digest.digest("hex");
+  return jobs;
 }

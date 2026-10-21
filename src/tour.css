@@ -16,9 +16,7 @@
 .free-banner.compact { margin: 0 0 12px; }
 .locked-title { filter: blur(5px); user-select: none; opacity: 0.8; transition: filter 0.25s; }
 .is-locked:hover .locked-title { filter: blur(4px); }
-.job-result.is-locked .job-result-action,
-.company-panel-job.is-locked .company-role-priority { color: var(--workspace-deep, #3d2a5c); }
-.company-panel-job.is-locked .company-role-topline svg { color: #6b6a66; margin-right: 8px; }
+.job-result.is-locked .job-result-action { color: var(--workspace-deep, #3d2a5c); }
 
 /* Avatar plan badge. */
 .avatar .avatar-plan {
@@ -38,15 +36,6 @@
 }
 .map-tour-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; flex: none; transition: background 0.2s, transform 0.3s cubic-bezier(0.2, 1.8, 0.3, 1); }
 .selected > .map-tour-dot, [aria-pressed="true"] > .map-tour-dot { background: currentColor; transform: scale(1.15); }
-.explored-toggle {
-  align-self: flex-start; display: inline-flex; align-items: center; gap: 7px;
-  margin: 2px 0 10px; padding: 6px 12px; border-radius: 999px; border: 1px solid #e1e1dc;
-  background: #fff; font: 600 12.5px/1 var(--font-display, sans-serif); color: #3a3a3c; cursor: pointer;
-  transition: background 0.2s, color 0.2s, transform 0.18s cubic-bezier(0.2, 1.6, 0.3, 1);
-}
-.explored-toggle:hover { border-color: #cfcfc8; }
-.explored-toggle:active { transform: scale(0.95); }
-.explored-toggle.selected { background: var(--workspace-soft, #f1ebf8); color: var(--workspace-deep, #3d2a5c); border-color: transparent; }
 
 /* Map tour player. */
 .map-hint .map-tour-launch, .traverse-dock .map-tour-launch {
@@ -196,10 +185,6 @@
 @media (max-width: 560px) { .traverse-choices { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .trail-ahead, .traverse-dock, .pick-banner { animation: none; } }
 
-/* Mark explored, made obvious in the company panel. */
-.explored-toggle { padding: 9px 14px !important; font-size: 13px !important; border-width: 1.5px !important; gap: 8px !important; }
-.explored-toggle:not(.selected) { border-color: var(--workspace-ink, #62458b) !important; color: var(--workspace-deep, #3d2a5c) !important; }
-.explored-toggle.selected { background: var(--workspace-fill, #62458b) !important; color: var(--workspace-on, #fff) !important; }
 .traverse-close { position: absolute !important; top: 12px; right: 12px; }
 .traverse-start {
   width: 100%; min-height: 50px; border: 0; border-radius: 16px; cursor: pointer; font: 650 15px/1 var(--font-display, sans-serif);

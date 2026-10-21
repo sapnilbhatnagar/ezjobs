@@ -37,7 +37,7 @@ describe("map discovery contract", () => {
         workplace: "Remote",
         team: "Product",
         salary: 90,
-        postedWeek: true,
+        posted: 7,
       },
     });
     expect(found.length).toBeGreaterThan(0);

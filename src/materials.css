@@ -40,9 +40,7 @@ body :is(button, a, input, select, [tabindex]):focus-visible,
 .workspace-playful :is(button, a, input, select, [tabindex]):focus-visible {
   outline-color: #4d4d4a;
 }
-.workspace-playful .company-panel-job:has(.job-title:focus-visible) {
-  outline-color: #4d4d4a;
-}
+
 body .workspace-playful {
   --workspace-shadow: 0 12px 40px #24242414, 0 2px 6px #24242406;
   color: var(--text-main);
@@ -93,13 +91,13 @@ body
   ) {
   border-color: var(--tile-edge);
 }
-body .workspace-playful :is(.company-card, .job-result, .company-panel-job) {
+body .workspace-playful :is(.company-card, .job-result, .cp-role) {
   background: #fff;
   border-color: var(--tile-edge);
 }
 body
   .workspace-playful
-  :is(.company-card, .job-result, .company-panel-job):hover {
+  :is(.company-card, .job-result, .cp-role):hover {
   border-color: var(--tile-selected-edge);
   box-shadow: 0 8px 24px #2424240c;
 }
@@ -116,9 +114,7 @@ body .workspace-playful .company-pin.active {
 body .workspace-playful .company-pin.active .pin-name {
   border-color: #bdbdb6;
 }
-body .company-panel-tabs button[aria-selected="true"] {
-  border-color: #62625e;
-}
+
 body .login-form-side label > div:focus-within {
   border-color: #7a7a73;
   box-shadow: 0 0 0 4px #2424240b;
@@ -129,7 +125,7 @@ body
     .MuiButton-outlined,
     .filter-chip,
     .priority-control,
-    .company-role-priority,
+    .cp-pick,
     .palette-toggle,
     .sound-toggle,
     .header-right .avatar,
@@ -155,7 +151,7 @@ body
     .MuiButton-outlined,
     .filter-chip,
     .priority-control,
-    .company-role-priority
+    .cp-pick
   ):hover {
   border-color: #bdbdb6;
   box-shadow:
@@ -196,7 +192,7 @@ body
     .MuiButton-root,
     .filter-chip,
     .priority-control,
-    .company-role-priority,
+    .cp-pick,
     .workspace-nav > a,
     .mobile-nav > button,
     .nav-rail > button
@@ -233,10 +229,7 @@ body .workspace-playful .company-role-panel {
   animation-duration: var(--motion-default);
   animation-timing-function: var(--motion-spatial-default);
 }
-body .workspace-playful .company-panel-job {
-  animation-duration: var(--motion-fast);
-  animation-timing-function: var(--motion-spatial-fast);
-}
+
 body .workspace-playful .header-right {
   isolation: isolate;
 }
@@ -310,27 +303,8 @@ body
     top: 154px;
     bottom: 18px;
   }
-  body .workspace-playful .company-panel-header {
-    padding: 10px 20px 0;
-  }
-  body .workspace-playful .company-panel-summary {
-    margin: 12px 0 10px;
-  }
-  body .workspace-playful .company-panel-content {
-    padding: 16px 20px;
-  }
-  body .workspace-playful .company-panel-role-heading {
-    margin-bottom: 12px;
-  }
-  body .workspace-playful .company-panel-footer {
-    padding: 12px 20px;
-  }
 }
 
-/* The supplied Material recording informs functional lilac, not the canvas. */
-body .workspace-playful .company-panel-header {
-  background: #ffffffb8;
-}
 body
   :is(.results-mode, .login-mode, .tracker-view-buttons)
   > button[aria-pressed="true"] {
@@ -405,7 +379,7 @@ body .landing-reimagined .landing-nav > div {
       .sound-toggle,
       .palette-toggle,
       .priority-control,
-      .company-role-priority
+      .cp-pick
     ):hover:not([data-pressing]) {
     background-color: #f2edf8;
     border-color: #b7afc0;
@@ -422,7 +396,7 @@ body .landing-reimagined .landing-nav > div {
   }
   body
     .workspace-playful
-    :is(.company-card, .job-result, .company-panel-job):hover:not(
+    :is(.company-card, .job-result, .cp-role):hover:not(
       [data-pressing]
     ) {
     border-color: #ada6b4;
@@ -432,7 +406,7 @@ body .landing-reimagined .landing-nav > div {
   }
   body
     :is(
-      .company-panel-job .job-title,
+      .cp-role .cp-role-title,
       .workspace-nav a,
       .profile-link,
       .guest-login-link

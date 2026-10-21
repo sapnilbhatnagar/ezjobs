@@ -1,4 +1,5 @@
 import { Bookmark, Lock, MapPin, Star, Ellipsis } from "lucide-react";
+import { isNew, postedLabel } from "../lib/freshness";
 import { IconButton, Tooltip } from "@mui/material";
 import BrandMark from "./BrandMark";
 import { salaryLabel, type Company, type Job } from "../data/companies";
@@ -85,17 +86,14 @@ export default function JobResult({
         <h2 className={locked ? "locked-title" : undefined}>
           {lockedCompany ? "Locked role" : job.title}
         </h2>
+        {isNew(job) && <b className="fresh-badge">New</b>}
         <div className="job-result-meta">
-          <strong>{salaryLabel(job, company.city)}</strong>
-          <span>{job.workplace}</span>
-          <span>
-            {job.live
-              ? job.postedKnown === false
-                ? "Date not listed"
-                : `${job.days}d ago`
-              : job.posting
-                ? "Source snapshot"
-                : `${job.days}d ago`}
+          {!(job.live && job.salaryMin == null && job.salaryMax == null) && (
+            <strong>{salaryLabel(job, company.city)}</strong>
+          )}
+          {job.workplace !== "Not stated" && <span>{job.workplace}</span>}
+          <span className="job-result-posted">
+            {!job.live && job.posting ? "Source snapshot" : postedLabel(job)}
           </span>
         </div>
         <span className="job-result-action">

@@ -1,26 +1,60 @@
 import {
+  useEffect,
+  useRef,
   useState,
   type CSSProperties,
-  type KeyboardEvent,
   type RefObject,
 } from "react";
-import { Button, ButtonBase, IconButton, Tooltip } from "@mui/material";
+import { Button, IconButton, Tooltip } from "@mui/material";
 import {
   Bookmark,
+  BriefcaseBusiness,
+  Globe,
+  House,
+  Lock,
   MapPin,
   Star,
   X,
-  Globe,
-  Users,
-  Info,
-  BriefcaseBusiness,
-  House,
-  Lock,
 } from "lucide-react";
-import { salaryLabel, type Company, type Job } from "../data/companies";
+import { cities, salaryLabel, type Company, type Job } from "../data/companies";
+import { logoDomains } from "../data/logoDomains";
+import { companyInsights } from "../lib/companyInsights";
+import { ago, isNew, postedLabel } from "../lib/freshness";
 import { priorityFor, type Priority } from "../lib/shortlist";
 import BrandMark from "./BrandMark";
+import "../company-panel.css";
 
+// A job board address is the employer's portal, not its website.
+const JOB_BOARD =
+  /(greenhouse\.io|ashbyhq\.com|lever\.co|smartrecruiters\.com|workable\.com|recruitee\.com|breezy\.hr|myworkdayjobs\.com)/i;
+
+/** Counts up to a new number once, unless motion is reduced. */
+function useCountUp(value: number) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(0);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(value);
+      from.current = value;
+      return;
+    }
+    const start = performance.now(),
+      origin = from.current;
+    let frame = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 520);
+      setShown(Math.round(origin + (value - origin) * (1 - (1 - t) ** 3)));
+      if (t < 1) frame = requestAnimationFrame(tick);
+      else from.current = value;
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return shown;
+}
+
+/** The company sheet (21 October 2026): who they are, where, how many roles are live and how
+ *  fresh, then About and the live roles as one scrolling read. The header tightens as you read. */
 export default function CompanyPanel({
   company,
   inspectorRef,
@@ -59,319 +93,310 @@ export default function CompanyPanel({
   /** Straight-line distance and rough travel times from the person's home point. */
   distance?: string;
 }) {
+  const insight = companyInsights(company);
+  const live = company.jobs.some((j) => j.live);
+  const roleCount = company.roleCount ?? company.jobs.length;
+  const shownCount = useCountUp(roleCount);
   const lockedCount = company.jobs.filter((j) => !canOpen(j)).length;
-  const [tab, setTab] = useState<"roles" | "about">("roles");
-  function changeTab(event: KeyboardEvent, current: "roles" | "about") {
-    if (!["Home", "End", "ArrowRight", "ArrowLeft"].includes(event.key)) return;
-    event.preventDefault();
-    const next =
-      event.key === "Home"
-        ? "roles"
-        : event.key === "End"
-          ? "about"
-          : current === "roles"
-            ? "about"
-            : "roles";
-    setTab(next);
-    document.getElementById(`${next}-tab-${company.id}`)?.focus();
+  const city = cities.find((c) => c.id === company.city);
+  const place =
+    company.area && company.area !== city?.label
+      ? `${company.area}, ${city?.label ?? ""}`.replace(/, $/, "")
+      : (city?.label ?? company.area);
+  const website =
+    company.website && !JOB_BOARD.test(company.website)
+      ? company.website
+      : logoDomains[company.name]
+        ? `https://${logoDomains[company.name]}`
+        : null;
+  const portal =
+    company.careersUrl ??
+    (company.website && JOB_BOARD.test(company.website) ? company.website : null);
+  const newest = insight.newestAt
+    ? ago(insight.newestAt)
+    : insight.newestDays === null
+      ? null
+      : insight.newestDays === 0
+        ? "today"
+        : insight.newestDays === 1
+          ? "yesterday"
+          : `${insight.newestDays} days ago`;
+
+  // Pay and workplace only when the employer states them; "not stated" twice is noise.
+  const meta = (job: Job) => {
+    const pay =
+      job.live && job.salaryMin == null && job.salaryMax == null
+        ? null
+        : salaryLabel(job, company.city);
+    const where = job.workplace !== "Not stated" ? job.workplace : null;
+    return pay || where ? (
+      <p className="cp-role-meta">
+        {pay && <strong>{pay}</strong>}
+        {pay && where && <span aria-hidden="true">·</span>}
+        {where}
+      </p>
+    ) : null;
+  };
+  const body = useRef<HTMLDivElement>(null),
+    about = useRef<HTMLElement>(null),
+    roles = useRef<HTMLElement>(null);
+  const [compact, setCompact] = useState(false);
+  const [section, setSection] = useState<"about" | "roles">("about");
+  const [expanded, setExpanded] = useState(false);
+  function onScroll() {
+    const el = body.current;
+    if (!el) return;
+    setCompact(el.scrollTop > 28);
+    const rolesTop = roles.current?.offsetTop ?? Infinity;
+    setSection(el.scrollTop + 96 >= rolesTop ? "roles" : "about");
   }
+  function jump(to: "about" | "roles") {
+    const target = to === "about" ? about.current : roles.current;
+    if (!body.current || !target) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    body.current.scrollTo({
+      top: to === "about" ? 0 : target.offsetTop - 12,
+      behavior: reduce ? "auto" : "smooth",
+    });
+    setSection(to);
+  }
+  const facts = [
+    company.industry && { term: "Sector", value: company.industry },
+    insight.facts.includes(company.stage) && { term: "Stage", value: company.stage },
+    insight.facts.includes(company.size) && { term: "Size", value: `${company.size} people` },
+    insight.teams.length > 0 && { term: "Teams hiring", value: insight.teams.join(", ") },
+    insight.workplaces.length > 0 && {
+      term: "Workplace",
+      value: insight.workplaces.map((w) => `${w.workplace} ${w.count}`).join(", "),
+    },
+    insight.salary && { term: "Pay listed", value: insight.salary },
+  ].filter((f): f is { term: string; value: string } => !!f);
 
   return (
     <aside
       ref={inspectorRef}
       tabIndex={-1}
-      className="company-detail material company-role-panel"
+      className={`company-detail material company-role-panel company-sheet ${compact ? "is-compact" : ""}`}
       aria-label={`${company.name} company details`}
+      style={{ "--brand": company.color } as CSSProperties}
     >
-      <header className="company-panel-header">
-        <div className="company-panel-kicker">
-          <span>
-            <i /> COMPANY SPOTLIGHT
+      <header className="cp-head">
+        <div className="cp-identity">
+          <span className="cp-logo">
+            <BrandMark company={company} />
           </span>
+          <div className="cp-title">
+            <h2>{company.name}</h2>
+            <p>
+              <MapPin size={13} aria-hidden="true" />
+              {place}
+            </p>
+          </div>
           <Tooltip title="Close company">
-            <IconButton aria-label="Close company details" onClick={onClose}>
-              <X size={19} />
+            <IconButton className="cp-close" aria-label="Close company details" onClick={onClose}>
+              <X size={18} />
             </IconButton>
           </Tooltip>
         </div>
-        <div className="company-panel-identity">
-          <BrandMark company={company} />
-          <div>
-            <h2>{company.name}</h2>
-            <span>
-              {[company.industry, company.area].filter(Boolean).join(" · ")}
-            </span>
-          </div>
-        </div>
-        {onExplored && (
-          <button
-            className={`explored-toggle ${explored ? "selected" : ""}`}
-            aria-pressed={explored}
-            onClick={() => onExplored(!explored)}
-          >
-            <span className="map-tour-dot" aria-hidden="true" />
-            {explored ? "Explored" : "Mark explored"}
-          </button>
-        )}
-        <div className="company-panel-summary">
-          <span>
-            <MapPin size={14} /> London, UK
+        <div className="cp-stats" aria-live="polite">
+          <span className="cp-live">
+            <i aria-hidden="true" />
+            <strong>{shownCount.toLocaleString()}</strong>
+            {live ? " live" : " example"} {roleCount === 1 ? "role" : "roles"}
           </span>
-          <span>
-            <BriefcaseBusiness size={14} />
-            {company.roleCount ?? company.jobs.length}{" "}
-            {company.jobs.some((j) => j.live) ? "roles" : "example roles"}
-          </span>
-        </div>
-        {distance && (
-          <p className="company-distance" title="Straight-line estimate">
-            <House size={13} aria-hidden="true" /> {distance}
-          </p>
-        )}
-        {company.jobs.some((j) => j.live) && (
-          <p className="company-location-note">
-            {company.locationPrecision === "city"
-              ? "City-wide hiring. This pin is spread across London for browsing; the office location is unconfirmed."
-              : "Approximate office area from source information. Confirm the address with the employer."}
-          </p>
-        )}
-        <div
-          className="company-panel-tabs"
-          role="tablist"
-          aria-label="Company information"
-        >
-          <ButtonBase
-            id={`roles-tab-${company.id}`}
-            role="tab"
-            aria-controls={`company-roles-${company.id}`}
-            aria-selected={tab === "roles"}
-            tabIndex={tab === "roles" ? 0 : -1}
-            onClick={() => setTab("roles")}
-            onKeyDown={(event) => changeTab(event, "roles")}
-          >
-            Roles{" "}
-            <span className="company-panel-tab-count">
-              {company.roleCount ?? company.jobs.length}
+          {newest && <span>Newest {newest}</span>}
+          {distance && (
+            <span className="cp-distance" title={`${distance}. Straight-line estimate`}>
+              <House size={12} aria-hidden="true" />
+              {distance.split(" · ")[0]}
             </span>
-          </ButtonBase>
-          <ButtonBase
-            id={`about-tab-${company.id}`}
-            role="tab"
-            aria-controls={`company-about-${company.id}`}
-            aria-selected={tab === "about"}
-            tabIndex={tab === "about" ? 0 : -1}
-            onClick={() => setTab("about")}
-            onKeyDown={(event) => changeTab(event, "about")}
-          >
+          )}
+        </div>
+        <div className="cp-actions">
+          {onExplored && (
+            <button
+              className={`cp-chip cp-explored ${explored ? "selected" : ""}`}
+              aria-pressed={explored}
+              onClick={() => onExplored(!explored)}
+            >
+              <span className="cp-dot" aria-hidden="true" />
+              {explored ? "Explored" : "Mark explored"}
+            </button>
+          )}
+          {website && (
+            <a className="cp-chip" href={website} target="_blank" rel="noreferrer">
+              <Globe size={14} aria-hidden="true" />
+              Website
+            </a>
+          )}
+          {portal && (
+            <a className="cp-chip" href={portal} target="_blank" rel="noreferrer">
+              <BriefcaseBusiness size={14} aria-hidden="true" />
+              Job portal
+            </a>
+          )}
+        </div>
+        <nav className="cp-tabs" aria-label="Company sections">
+          <button aria-current={section === "about" ? "true" : undefined} onClick={() => jump("about")}>
             About
-          </ButtonBase>
-        </div>
+          </button>
+          <button aria-current={section === "roles" ? "true" : undefined} onClick={() => jump("roles")}>
+            Live roles <span>{roleCount.toLocaleString()}</span>
+          </button>
+        </nav>
       </header>
-      <div className="detail-body company-panel-content">
-        {tab === "roles" ? (
-          <div
-            id={`company-roles-${company.id}`}
-            role="tabpanel"
-            aria-labelledby={`roles-tab-${company.id}`}
-          >
-            <div className="company-panel-role-heading">
-              <h3>Find your fit.</h3>
-              <p>
-                Open a role to read the details. A Top pick joins your tracker.
-              </p>
-            </div>
-            {lockedCount > 0 && onLocked && (
-              <button
-                className="free-banner compact"
-                onClick={() => onLocked(company.jobs.find((j) => !canOpen(j))!)}
-              >
-                <span className="free-banner-icon" aria-hidden="true">
-                  <Lock size={14} />
-                </span>
-                <span>
-                  <strong>
-                    {company.jobs.length - lockedCount} of {company.jobs.length} roles open on Free.
-                  </strong>
-                  Unlock the rest from £3.99
-                </span>
-                <em>See plans</em>
-              </button>
-            )}
-            <div className="company-panel-jobs">
-              {company.jobs.map((job, index) => {
-                const locked = !canOpen(job);
-                if (locked)
-                  return (
-                    <article
-                      className="job-row company-panel-job is-locked"
-                      key={job.id}
-                      style={{ "--role-order": index } as CSSProperties}
-                    >
-                      <div className="company-role-topline">
-                        <span className="job-team">{job.team}</span>
-                        <Lock size={15} aria-hidden="true" />
-                      </div>
-                      <button
-                        className="job-title locked-title"
-                        aria-label={`Locked ${job.team || ""} role at ${company.name}. See plans to unlock`}
-                        onClick={() => onLocked?.(job)}
-                      >
-                        {job.title}
-                      </button>
-                      <p>
-                        <strong>{salaryLabel(job, company.city)}</strong>
-                        <span>·</span>
-                        {job.workplace}
-                      </p>
-                      <div className="company-role-bottom">
-                        <span>Included with a pass</span>
-                        <Button
-                          size="small"
-                          className="company-role-priority"
-                          onClick={() => onLocked?.(job)}
-                        >
-                          <Lock size={14} />
-                          Unlock
-                        </Button>
-                      </div>
-                    </article>
-                  );
-                const top =
-                  saved.includes(job.id) &&
-                  priorityFor(job.id, priorities) === "top";
+      <div className="cp-body" ref={body} onScroll={onScroll}>
+        <section className="cp-about" ref={about} aria-labelledby={`about-${company.id}`}>
+          <h3 id={`about-${company.id}`}>About {company.name}</h3>
+          {insight.description ? (
+            <>
+              <p className={expanded ? undefined : "cp-clamp"}>{insight.description}</p>
+              {insight.description.length > 220 && (
+                <button className="cp-more" onClick={() => setExpanded((v) => !v)}>
+                  {expanded ? "Show less" : "Read more"}
+                </button>
+              )}
+            </>
+          ) : (
+            <p className="cp-quiet">
+              {portal || website
+                ? "The employer has not shared a description with us yet. Their own pages say more."
+                : "The employer has not shared a description with us yet."}
+            </p>
+          )}
+          {facts.length > 0 && (
+            <dl className="cp-facts">
+              {facts.map((f) => (
+                <div key={f.term}>
+                  <dt>{f.term}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {live && (
+            <p className="cp-note">
+              {company.locationPrecision === "city"
+                ? `City-wide hiring. The pin is spread across ${city?.label ?? "the city"} for browsing; the office is not confirmed.`
+                : "Approximate office area from the employer's listing. Confirm the address before you travel."}
+            </p>
+          )}
+        </section>
+        <section className="cp-roles" ref={roles} aria-labelledby={`roles-${company.id}`}>
+          <div className="cp-roles-head">
+            <h3 id={`roles-${company.id}`}>Live roles</h3>
+            <span>{live ? "Posted in the last 14 days" : "Illustrative roles"}</span>
+          </div>
+          {lockedCount > 0 && onLocked && (
+            <button
+              className="free-banner compact"
+              onClick={() => onLocked(company.jobs.find((j) => !canOpen(j))!)}
+            >
+              <span className="free-banner-icon" aria-hidden="true">
+                <Lock size={14} />
+              </span>
+              <span>
+                <strong>
+                  {company.jobs.length - lockedCount} of {company.jobs.length} roles open on Free.
+                </strong>
+                Unlock the rest from £3.99
+              </span>
+              <em>See plans</em>
+            </button>
+          )}
+          <div className="cp-role-list">
+            {company.jobs.map((job, index) => {
+              const locked = !canOpen(job),
+                fresh = isNew(job),
+                order = { "--role-order": Math.min(index, 12) } as CSSProperties;
+              if (locked)
                 return (
-                  <article
-                    className="job-row company-panel-job"
-                    key={job.id}
-                    style={{ "--role-order": index } as CSSProperties}
-                  >
-                    <div className="company-role-topline">
-                      <span className="job-team">{job.team}</span>
-                      <Tooltip
-                        title={
-                          saved.includes(job.id)
-                            ? "Remove from saved"
-                            : "Save for later"
-                        }
-                      >
-                        <IconButton
-                          aria-label={`${saved.includes(job.id) ? "Unsave" : "Save"} ${job.title} at ${company.name}`}
-                          onClick={() => onSave(job)}
-                        >
-                          <Bookmark
-                            size={18}
-                            fill={
-                              saved.includes(job.id) ? "currentColor" : "none"
-                            }
-                          />
-                        </IconButton>
-                      </Tooltip>
+                  <article className="cp-role is-locked" key={job.id} style={order}>
+                    <div className="cp-role-top">
+                      <span className="cp-role-team">{job.team}</span>
+                      <Lock size={15} aria-hidden="true" />
                     </div>
-                    <button className="job-title" onClick={() => onOpen(job)}>
+                    <button
+                      className="cp-role-title locked-title"
+                      aria-label={`Locked ${job.team || ""} role at ${company.name}. See plans to unlock`}
+                      onClick={() => onLocked?.(job)}
+                    >
                       {job.title}
                     </button>
-                    <p>
-                      <strong>{salaryLabel(job, company.city)}</strong>
-                      <span>·</span>
-                      {job.workplace}
-                    </p>
-                    <div className="company-role-bottom">
-                      <span>
-                        {job.live
-                          ? "Employer posting"
-                          : job.posting
-                            ? "Employer snapshot"
-                            : "Illustrative role"}
-                      </span>
-                      <Button
-                        size="small"
-                        className="company-role-priority"
-                        aria-label={`${top ? "Remove Top pick from" : "Make Top pick:"} ${job.title}`}
-                        aria-pressed={top}
-                        onClick={() => onPrioritise(job)}
-                      >
-                        <Star size={14} fill={top ? "currentColor" : "none"} />
-                        {top ? "Top pick" : "Make Top pick"}
+                    {meta(job)}
+                    <div className="cp-role-actions">
+                      <span className="cp-role-time">{postedLabel(job)}</span>
+                      <Button size="small" className="cp-pick" onClick={() => onLocked?.(job)}>
+                        <Lock size={14} />
+                        Unlock
                       </Button>
                     </div>
                   </article>
                 );
-              })}
-            </div>
-            {loading && <p role="status">Loading company roles...</p>}
-            {loadError && <p role="alert">{loadError}</p>}
-            {hasMore && (
-              <Button onClick={onLoadMore} disabled={loading}>
-                Load more company roles
-              </Button>
-            )}
-            <div className="company-panel-footnote">
-              <Info size={14} />
-              <span>
-                {company.jobs.some((j) => j.live)
-                  ? "Refreshed from employer postings. Pins show city-level locations until office addresses are verified."
-                  : "Prototype roles and dated posting snapshots. Check the employer posting before applying."}
-              </span>
-            </div>
+              const isSaved = saved.includes(job.id),
+                top = isSaved && priorityFor(job.id, priorities) === "top";
+              return (
+                <article className={`cp-role ${fresh ? "is-new" : ""}`} key={job.id} style={order}>
+                  <div className="cp-role-top">
+                    <span className="cp-role-team">{job.team}</span>
+                    {fresh && <b className="fresh-badge">New</b>}
+                    <Tooltip title={isSaved ? "Remove from saved" : "Save for later"}>
+                      <IconButton
+                        className="cp-save"
+                        aria-label={`${isSaved ? "Unsave" : "Save"} ${job.title} at ${company.name}`}
+                        aria-pressed={isSaved}
+                        onClick={() => onSave(job)}
+                      >
+                        <Bookmark size={17} fill={isSaved ? "currentColor" : "none"} />
+                      </IconButton>
+                    </Tooltip>
+                  </div>
+                  <button className="cp-role-title" onClick={() => onOpen(job)}>
+                    {job.title}
+                  </button>
+                  {meta(job)}
+                  <div className="cp-role-actions">
+                    <span className="cp-role-time">
+                      {!job.live && job.posting ? "Employer snapshot" : postedLabel(job)}
+                    </span>
+                    <Button
+                      size="small"
+                      className="cp-pick"
+                      aria-label={`${top ? "Remove Top pick from" : "Make Top pick:"} ${job.title}`}
+                      aria-pressed={top}
+                      onClick={() => onPrioritise(job)}
+                    >
+                      <Star size={14} fill={top ? "currentColor" : "none"} />
+                      {top ? "Top pick" : "Make Top pick"}
+                    </Button>
+                  </div>
+                </article>
+              );
+            })}
+            {loading && !company.jobs.length &&
+              Array.from({ length: 3 }, (_, i) => (
+                <div className="cp-role cp-skeleton" key={i} aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              ))}
           </div>
-        ) : (
-          <div
-            id={`company-about-${company.id}`}
-            role="tabpanel"
-            aria-labelledby={`about-tab-${company.id}`}
-            className="company-about"
-          >
-            <span className="detail-eyebrow">
-              {[company.industry, company.stage].filter(Boolean).join(" · ") ||
-                "Company information"}
-            </span>
-            <h3>A closer look at {company.name}.</h3>
-            <p>
-              {company.description ||
-                "Visit the company website to learn more about this employer."}
+          {loading && company.jobs.length > 0 && <p className="cp-status" role="status">Loading more roles...</p>}
+          {loadError && <p className="cp-status" role="alert">{loadError}</p>}
+          {!loading && live && roleCount === 0 && (
+            <p className="cp-quiet">
+              Nothing posted in the last 14 days.
+              {portal && " Their job portal may list older openings."}
             </p>
-            <div className="detail-tags">
-              <span>
-                <MapPin size={14} />
-                {company.area}
-              </span>
-              <span>
-                <Users size={14} />
-                {company.size ? `${company.size} people` : "Size not listed"}
-              </span>
-            </div>
-            <a
-              className="company-website"
-              href={company.website}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Globe size={16} />
-              Explore company website
-            </a>
-            {loading && <p role="status">Loading company roles...</p>}
-            {loadError && <p role="alert">{loadError}</p>}
-            {hasMore && (
-              <Button onClick={onLoadMore} disabled={loading}>
-                Load more company roles
-              </Button>
-            )}
-            <div className="company-panel-footnote">
-              <Info size={14} />
-              <span>
-                Approximate location. Office address and company metadata are
-                illustrative.
-              </span>
-            </div>
-          </div>
-        )}
+          )}
+          {hasMore && (
+            <Button className="cp-load" onClick={onLoadMore} disabled={loading}>
+              Load more roles
+            </Button>
+          )}
+        </section>
       </div>
-      <footer className="company-panel-footer">
-        <span>
-          <Star size={14} /> Good finds deserve a next step.
-        </span>
-        <span>London first</span>
-      </footer>
     </aside>
   );
 }

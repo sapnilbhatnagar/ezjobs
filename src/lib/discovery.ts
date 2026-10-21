@@ -6,21 +6,30 @@ import {
   type Workplace,
 } from "../data/companies";
 import { withinBounds, type Bounds } from "./geo/mercator";
+import { postedAge } from "./freshness";
 export interface Filters {
   team: Team | "";
   workplace: Workplace | "";
   stage: string;
   salary: number;
   seniorOnly: boolean;
-  postedWeek: boolean;
+  /** Posted within this many days; 0 means anywhere in the 14 day window. */
+  posted: PostedWindow;
 }
+export type PostedWindow = 0 | 1 | 3 | 7;
+export const POSTED_WINDOWS: { days: PostedWindow; label: string }[] = [
+  { days: 0, label: "Any time" },
+  { days: 1, label: "24 hours" },
+  { days: 3, label: "3 days" },
+  { days: 7, label: "7 days" },
+];
 export const emptyFilters: Filters = {
   team: "",
   workplace: "",
   stage: "",
   salary: 0,
   seniorOnly: false,
-  postedWeek: false,
+  posted: 0,
 };
 export function discover({
   city,
@@ -52,7 +61,7 @@ export function discover({
           (!filters.stage || c.stage === filters.stage) &&
           j.salary >= filters.salary &&
           (!filters.seniorOnly || j.seniority === "Senior") &&
-          (!filters.postedWeek || j.days <= 7) &&
+          (!filters.posted || j.days < filters.posted) &&
           terms.every((t) =>
             `${c.name} ${c.industry} ${c.area} ${j.title} ${j.team}`
               .toLowerCase()
@@ -91,9 +100,10 @@ export function listJobs(rows: Company[], sort: ResultSort = "recommended") {
       company.jobs[index] ? [{ company, job: company.jobs[index] }] : [],
     ),
   ).flat();
+  const age = (job: Company["jobs"][number]) => postedAge(job) ?? Number.MAX_SAFE_INTEGER;
   return items.sort((a, b) =>
     sort === "newest"
-      ? a.job.days - b.job.days
+      ? age(a.job) - age(b.job)
       : sort === "salary"
         ? b.job.salary - a.job.salary
         : 0,

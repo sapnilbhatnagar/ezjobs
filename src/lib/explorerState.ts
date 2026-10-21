@@ -24,6 +24,7 @@ const ownedKeys = [
   "salary",
   "senior",
   "recent",
+  "posted",
   "view",
   "saved",
   "sort",
@@ -46,12 +47,17 @@ export function readExplorerState(search: string): ExplorerState {
     query: (params.get("q") || "").slice(0, 250),
     mode: params.get("view") === "jobs" ? "jobs" : "companies",
     savedOnly: params.get("saved") === "1",
+    // Fresh roles lead discovery; a shortlist keeps its own priority order.
     sort:
       params.get("sort") === "salary"
         ? "salary"
         : params.get("sort") === "newest"
           ? "newest"
-          : "recommended",
+          : params.get("sort") === "recommended"
+            ? "recommended"
+            : params.get("saved") === "1"
+              ? "recommended"
+              : "newest",
     filters: {
       ...emptyFilters,
       team: teams.has(params.get("team") || "")
@@ -65,7 +71,12 @@ export function readExplorerState(search: string): ExplorerState {
         ? Math.min(city === "bangalore" ? 60 : 140, Math.max(0, salary))
         : 0,
       seniorOnly: params.get("senior") === "1",
-      postedWeek: params.get("recent") === "1",
+      // "recent=1" is the older seven day link.
+      posted: (["1", "3", "7"].includes(params.get("posted") ?? "")
+        ? Number(params.get("posted"))
+        : params.get("recent") === "1"
+          ? 7
+          : 0) as Filters["posted"],
     },
   };
 }
@@ -79,8 +90,9 @@ export function writeExplorerState(state: ExplorerState, search = ""): string {
   if (state.filters.stage) p.set("stage", state.filters.stage);
   if (state.filters.salary) p.set("salary", String(state.filters.salary));
   if (state.filters.seniorOnly) p.set("senior", "1");
-  if (state.filters.postedWeek) p.set("recent", "1");
-  if (state.sort !== "recommended") p.set("sort", state.sort);
+  if (state.filters.posted) p.set("posted", String(state.filters.posted));
+  if (state.sort !== (state.savedOnly ? "recommended" : "newest"))
+    p.set("sort", state.sort);
   if (state.mode === "jobs") p.set("view", "jobs");
   if (state.savedOnly) p.set("saved", "1");
   const result = p.toString();

@@ -72,7 +72,7 @@ export function SoundProvider({ children }: { children: ReactNode }) {
       const expanded = target.getAttribute("aria-expanded");
       const kind: SoundKind = target.matches(".company-pin,.company-card-main,.bloom-pin")
         ? "company"
-        : target.matches(".company-role-priority,.priority-control")
+        : target.matches(".cp-pick,.priority-control")
           ? "priority"
           : target.getAttribute("aria-label")?.startsWith("Save ")
             ? "save"

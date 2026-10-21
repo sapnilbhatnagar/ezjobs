@@ -4,6 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import {
   fetchBoard,
   completeBoard,
+  type BoardJobs,
   type Provider,
   type SourcedJob,
 } from "./atsAdapters.ts";
@@ -15,6 +16,8 @@ export interface Source {
   company_name: string;
   website: string;
   lease: string;
+  /** Fingerprint of the last accepted snapshot; a matching read needs no rewrite. */
+  feed_hash?: string | null;
   locations: {
     office_id: string;
     city_id: string;
@@ -178,7 +181,7 @@ export async function collectSources(
   const started = Date.now(),
     deadline = started + (options.budgetMs ?? 45000),
     sources = await serviceRpc<Source[]>("ezjobs_claim_sources", {
-      p_limit: options.limit ?? 12,
+      p_limit: options.limit ?? 24,
     }),
     outcomes: {
       id: string;
@@ -199,6 +202,29 @@ export async function collectSources(
           ),
           jobs = await fetchBoard(source.provider, source.slug, signal);
         if (!jobs || !completeBoard(jobs)) throw Error("incomplete_feed");
+        const fingerprint = (jobs as BoardJobs).fingerprint ?? null;
+        // Most reads find a board exactly as it was. Confirm it without normalising or
+        // rewriting roles; if the database disagrees, fall through to a full snapshot.
+        if (fingerprint && fingerprint === source.feed_hash) {
+          const confirmed = await serviceRpc(
+            "ezjobs_touch_source",
+            {
+              p_source_id: source.id,
+              p_lease: source.lease,
+              p_feed_hash: fingerprint,
+              p_started_at: seenAt,
+              p_run: randomUUID(),
+            },
+            Math.max(1000, Math.min(5000, deadline - Date.now() - 1000)),
+          ).then(
+            () => true,
+            () => false,
+          );
+          if (confirmed) {
+            outcomes.push({ id: source.id, status: "unchanged" });
+            continue;
+          }
+        }
         const rows = normaliseSource(source, jobs, seenAt);
         const result = await serviceRpc<{ accepted: number }>(
           "ezjobs_reconcile_source",
@@ -209,6 +235,7 @@ export async function collectSources(
             p_fetched_count: jobs.length,
             p_started_at: seenAt,
             p_run: randomUUID(),
+            p_feed_hash: fingerprint,
           },
           Math.max(1000, Math.min(10000, deadline - Date.now() - 1000)),
         );

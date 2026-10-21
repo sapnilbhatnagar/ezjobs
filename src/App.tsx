@@ -54,6 +54,7 @@ import {
   listJobs,
   type ResultSort,
   emptyFilters,
+  POSTED_WINDOWS,
   type Filters,
 } from "./lib/discovery";
 import {
@@ -70,6 +71,8 @@ import { stages as applicationStages } from "./lib/tracker";
 import MapCanvas, { type MapView } from "./components/MapCanvas";
 import { readSavedView } from "./lib/geo/globe";
 import { companyInsights, hiringLabel } from "./lib/companyInsights";
+import { useFeedPulse } from "./lib/useFeedPulse";
+import { ago, isNew, postedAge } from "./lib/freshness";
 import BrandMark from "./components/BrandMark";
 import CompanyPanel from "./components/CompanyPanel";
 import { useInteractionSound } from "./lib/useInteractionSound";
@@ -98,6 +101,7 @@ import { interpretQuery } from "./lib/queryIntent";
 import { lockNumber } from "./lib/accessRules";
 import "./tour.css";
 import "./stage.css";
+import "./freshness.css";
 import { AppLink } from "./lib/navigation";
 import ShortlistTransfer from "./components/ShortlistTransfer";
 import {
@@ -354,6 +358,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     return () => window.removeEventListener("hashchange", read);
   }, []);
   const [sort, setSort] = useState<ResultSort>(initialState.sort);
+  // Live feed: new roles are offered as they arrive, never pushed under the reader.
+  const feed = useFeedPulse(city.id, backendConfigured && !savedOnly);
+  const listRef = useRef<HTMLDivElement>(null);
   // Searches are understood before they run: role, sector, work mode, seniority and pay.
   const intent = useMemo(() => interpretQuery(query), [query]);
   const remote = useCatalogue(
@@ -370,8 +377,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
         : intent.minSalary,
       sort: sort === "salary" ? "salary" : "recent",
       senior_only: filters.seniorOnly || intent.senior,
-      posted_week: filters.postedWeek,
+      posted_days: filters.posted || undefined,
       access: accessParam,
+      v: feed.refreshKey,
       ...(searchBounds ? { ...searchBounds, located_only: true } : {}),
     },
     !savedOnly,
@@ -390,8 +398,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
         : intent.minSalary,
       sort: "recent",
       senior_only: filters.seniorOnly || intent.senior,
-      posted_week: filters.postedWeek,
+      posted_days: filters.posted || undefined,
       access: accessParam,
+      v: feed.refreshKey,
       ...(searchBounds ? { ...searchBounds, located_only: true } : {}),
     },
     !savedOnly,
@@ -414,6 +423,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
         "",
       limit: 40,
       access: accessParam,
+      v: feed.refreshKey,
     },
     !!selected,
   );
@@ -488,6 +498,16 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     }
     return [...employers.values()];
   }, [mapCatalogue.companies]);
+  const [companySort, setCompanySort] = useState<"newest" | "roles">("newest");
+  // Companies that posted most recently lead; their newest role is the one each pin carries.
+  const byNewest = <T extends Company>(list: T[]) =>
+    companySort === "newest"
+      ? [...list].sort(
+          (a, b) =>
+            Math.min(...a.jobs.map((j) => postedAge(j) ?? Infinity)) -
+            Math.min(...b.jobs.map((j) => postedAge(j) ?? Infinity)),
+        )
+      : list;
   const [companyLimit, setCompanyLimit] = useState(40);
   useEffect(() => setCompanyLimit(40), [mapCatalogue.companies]);
   const completeDirectory = backendConfigured && !savedOnly;
@@ -499,8 +519,8 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   // On Free the open companies lead the list; locked ones follow as numbered teasers.
   const openFirst = <T extends Company>(list: T[]) =>
     access.active ? list : [...list].sort((a, b) => Number(companyLocked(a)) - Number(companyLocked(b)));
-  const directoryNear = openFirst(nearFirst(directory.filter(withinHome)));
-  const resultsNear = openFirst(nearFirst(results.filter(withinHome)));
+  const directoryNear = openFirst(nearFirst(byNewest(directory.filter(withinHome))));
+  const resultsNear = openFirst(nearFirst(byNewest(results.filter(withinHome))));
   const companyResults = completeDirectory
     ? directoryNear.slice(0, companyLimit)
     : resultsNear;
@@ -645,8 +665,16 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     ...(filters.seniorOnly
       ? [{ key: "seniorOnly" as const, label: "Senior roles" }]
       : []),
-    ...(filters.postedWeek
-      ? [{ key: "postedWeek" as const, label: "Last 7 days" }]
+    ...(filters.posted
+      ? [
+          {
+            key: "posted" as const,
+            label:
+              filters.posted === 1
+                ? "Posted in 24 hours"
+                : `Posted in ${filters.posted} days`,
+          },
+        ]
       : []),
   ];
   const explorerSearch = useRef("");
@@ -1249,6 +1277,35 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   </>
                 )}
               </p>
+              {!savedOnly && feed.pulse && (
+                <div className="feed-live" aria-live="polite">
+                  <span className="feed-live-dot" aria-hidden="true" />
+                  <span>
+                    <strong>Live</strong>
+                    {feed.pulse.posted_today
+                      ? ` · ${feed.pulse.posted_today.toLocaleString()} posted today`
+                      : ""}
+                    {feed.pulse.collected_at
+                      ? ` · checked ${ago(feed.pulse.collected_at)}`
+                      : ""}
+                  </span>
+                  {feed.changed && (
+                    <button
+                      className="feed-new"
+                      onClick={() => {
+                        sound.play("expand");
+                        feed.accept();
+                        listRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                    >
+                      {feed.arrived
+                        ? `${feed.arrived > 99 ? "99+" : feed.arrived} new ${feed.arrived === 1 ? "role" : "roles"}`
+                        : "Roles updated"}
+                      <em>Show</em>
+                    </button>
+                  )}
+                </div>
+              )}
               {savedOnly && (
                 <p className="shortlist-guidance">
                   Prioritise here. Follow up on the web.
@@ -1428,14 +1485,25 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   inputProps={{ "aria-label": "Sort results" }}
                   IconComponent={Ellipsis}
                 >
+                  <MenuItem value="newest">Newest first</MenuItem>
                   <MenuItem value="recommended">
-                    {savedOnly ? "Priority order" : "Discovery order"}
+                    {savedOnly ? "Priority order" : "Mixed employers"}
                   </MenuItem>
-                  <MenuItem value="newest">Newest roles</MenuItem>
                   <MenuItem value="salary">Highest salary</MenuItem>
                 </Select>
               ) : (
-                <span className="company-order">Most roles</span>
+                <Select
+                  className="sort-control"
+                  variant="standard"
+                  disableUnderline
+                  value={companySort}
+                  onChange={(e) => setCompanySort(e.target.value as "newest" | "roles")}
+                  inputProps={{ "aria-label": "Sort companies" }}
+                  IconComponent={Ellipsis}
+                >
+                  <MenuItem value="newest">Newest roles</MenuItem>
+                  <MenuItem value="roles">Most roles</MenuItem>
+                </Select>
               )}
             </div>
             {home && (
@@ -1459,7 +1527,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 ))}
               </div>
             )}
-            <div className="company-list">
+            <div className="company-list" ref={listRef}>
               {showJobs
                 ? jobResults.map(({ company, job }) => (
                     <JobResult
@@ -1554,6 +1622,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                         >
                           <i aria-hidden="true" />
                           {hiringLabel(insight)}
+                          {c.jobs.some((j) => isNew(j)) && (
+                            <b className="fresh-badge">New</b>
+                          )}
                         </span>
                         {insight.description && <p>{insight.description}</p>}
                         {(insight.facts.length > 0 ||
@@ -2189,17 +2260,27 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 }
                 label="Senior roles only"
               />
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={draft.postedWeek}
-                    onChange={(_, checked) =>
-                      setDraft((f) => ({ ...f, postedWeek: checked }))
-                    }
-                  />
-                }
-                label="Posted in the last 7 days"
-              />
+              <div className="posted-window">
+                <span id="filter-posted-label">Posted within</span>
+                <div
+                  className="posted-window-options"
+                  role="radiogroup"
+                  aria-labelledby="filter-posted-label"
+                >
+                  {POSTED_WINDOWS.map(({ days, label }) => (
+                    <button
+                      key={days}
+                      type="button"
+                      role="radio"
+                      aria-checked={draft.posted === days}
+                      onClick={() => setDraft((f) => ({ ...f, posted: days }))}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <small>EzJobs only lists roles posted in the last 14 days.</small>
+              </div>
             </div>
           </DialogContent>
           <DialogActions className="filter-dialog-actions">

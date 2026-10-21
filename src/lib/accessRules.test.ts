@@ -24,7 +24,7 @@ describe("free access", () => {
       redactPage(
         JSON.stringify({
           items: [
-            { job: { id: `${shut}-1`, title: "Staff Engineer", source_url: "a", company: { id: shut, name: "Secret Ltd", website: "https://secret.example" }, offices: [{ id: `london-${shut}`, lat: 51.5, lng: -0.1 }] }, office_id: `london-${shut}`, role_count: 3 },
+            { job: { id: `${shut}-1`, title: "Staff Engineer", source_url: "a", company: { id: shut, name: "Secret Ltd", website: "https://secret.example", careers_url: "https://jobs.ashbyhq.com/secret" }, offices: [{ id: `london-${shut}`, lat: 51.5, lng: -0.1 }] }, office_id: `london-${shut}`, role_count: 3 },
             { id: openRole, title: "Designer", source_url: "b", company: { id: open, name: "Open Co" } },
             { id: lockedRole, title: "Analyst", source_url: "c", company: { id: open, name: "Open Co" } },
           ],
@@ -34,6 +34,7 @@ describe("free access", () => {
     const masked = page.items[0].job;
     expect(JSON.stringify(page.items[0])).not.toContain("Secret");
     expect(JSON.stringify(page.items[0])).not.toContain(shut);
+    expect(JSON.stringify(page.items[0])).not.toContain("jobs.ashbyhq.com");
     expect(masked).toMatchObject({ title: "Locked role", source_url: "", locked: true, company: { name: `Company #${lockNumber(shut)}`, website: "" } });
     expect(masked.offices[0]).toMatchObject({ lat: 51.5, lng: -0.1 });
     expect(page.items[0].office_id).toBe(masked.offices[0].id);
