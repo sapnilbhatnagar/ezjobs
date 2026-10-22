@@ -336,6 +336,10 @@ do $$declare claimed jsonb; lease uuid; fingerprint text:=repeat('b',64); snapsh
  begin perform public.ezjobs_touch_source('test:incremental',lease,repeat('c',64),now(),gen_random_uuid());raise exception 'Expected a changed board to need a full snapshot';exception when sqlstate 'PT409' then null;end;
  perform test_assert((public.ezjobs_touch_source('test:incremental',lease,fingerprint,now(),gen_random_uuid())->>'unchanged')::boolean,'An unchanged board is confirmed without a snapshot');
  perform test_assert((select lease_token is null and next_poll_at>now() from ezjobs.sources where id='test:incremental'),'Confirming releases the lease and schedules the next read');
+ update ezjobs.sources set status='retry',next_poll_at=now() where id='test:incremental';
+ claimed:=public.ezjobs_claim_sources(1);lease:=(claimed->0->>'lease')::uuid;
+ perform public.ezjobs_touch_source('test:incremental',lease,fingerprint,now(),gen_random_uuid());
+ perform test_assert((select status='live' from ezjobs.sources where id='test:incremental'),'A confirmed board is no longer failing');
  delete from ezjobs.source_offices where source_id='test:incremental' and office_id='london-monzo';
  insert into ezjobs.source_offices(source_id,office_id) values('test:incremental','london-monzo');
  perform test_assert((select feed_hash is null from ezjobs.sources where id='test:incremental'),'Changing a board''s offices forgets its fingerprint');
@@ -346,3 +350,32 @@ select test_assert((public.ezjobs_search('{"company":"monzo","include_older":tru
 reset role;
 \o
 \echo 'Fresh role window, posting filters, feed pulse and unchanged board checks passed'
+
+-- Job sources in the admin portal (migration 030).
+\o /dev/null
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',false);
+set role authenticated;
+do $$begin
+ begin perform public.ezjobs_admin_sources();raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
+ begin perform public.ezjobs_admin_queue_sources(null);raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
+ begin perform public.ezjobs_admin_add_source('{}');raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',false);
+set role authenticated;
+select test_assert((public.ezjobs_admin_sources()->'summary'->>'boards')::int>=1,'Administrators see every board');
+select test_assert((public.ezjobs_admin_sources('incremental')->>'total')::int=1,'Boards can be searched');
+select test_assert(public.ezjobs_admin_queue_sources(array['test:incremental'])=1,'A board can be queued for a read');
+select test_assert(not (public.ezjobs_admin_set_source('test:incremental',false)->>'enabled')::boolean,'A board can be switched off');
+select test_assert((public.ezjobs_admin_sources('','disabled')->>'total')::int>=1,'Switched off boards are listed');
+select public.ezjobs_admin_set_source('test:incremental',true);
+select test_assert((public.ezjobs_admin_add_source('{"provider":"ashby","slug":"newco","name":"New Co","website":"https://newco.example","company_id":"newco","lat":51.51,"lng":-0.12}')->>'source_id')='ashby:newco','An administrator can add an employer board');
+do $$begin
+ begin perform public.ezjobs_admin_add_source('{"provider":"ashby","slug":"newco","name":"New Co","website":"https://newco.example","company_id":"newco","lat":51.51,"lng":-0.12}');raise exception 'Expected duplicate refusal';exception when sqlstate '23505' then null;end;
+ begin perform public.ezjobs_admin_add_source('{"provider":"ftp","slug":"x","name":"X","website":"https://x.example","company_id":"x","lat":51.51,"lng":-0.12}');raise exception 'Expected validation';exception when sqlstate '22023' then null;end;
+end $$;
+select test_assert((public.ezjobs_admin_add_source('{"provider":"lever","slug":"newco","name":"new co","website":"https://newco.example","company_id":"newco","lat":51.51,"lng":-0.12}')->>'company_id')='newco','A second board joins the same employer');
+reset role;
+select test_assert((select count(*) from ezjobs.source_offices where office_id='london-newco')=2,'Both boards draw at the employer office');
+\o
+\echo 'Admin job source checks passed'

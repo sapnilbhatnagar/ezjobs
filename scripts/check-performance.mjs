@@ -48,7 +48,8 @@ const report = {
     // 20 October 2026 (late night): sign-up confirmation panel, inline resend and signed-in feedback.
     // 20 October 2026 (later still): the account menu under the avatar, a lazy chunk.
     // 21 October 2026: the live feed pulse, freshness labels and the redesigned company sheet.
-    allAppJsGzip: 278 * 1024,
+    // 22 October 2026: job sources in the admin portal (refresh, add and switch boards), lazy admin chunk.
+    allAppJsGzip: 281 * 1024,
     mapEngineJsGzip: 290 * 1024,
     mapboxEngineJsGzip: 560 * 1024,
     fontBytes: 90 * 1024,

@@ -251,12 +251,19 @@ export function normaliseSource(
   return result;
 }
 export async function collectSources(
-  options: { limit?: number; budgetMs?: number; concurrency?: number } = {},
+  options: {
+    limit?: number;
+    budgetMs?: number;
+    concurrency?: number;
+    /** Only these boards (an administrator's refresh); they must already be due. */
+    ids?: string[];
+  } = {},
 ) {
   const started = Date.now(),
     deadline = started + (options.budgetMs ?? 45000),
     sources = await serviceRpc<Source[]>("ezjobs_claim_sources", {
       p_limit: options.limit ?? 24,
+      ...(options.ids ? { p_ids: options.ids } : {}),
     }),
     outcomes: {
       id: string;

@@ -335,3 +335,5 @@ Landing rebuilt and old Landing* components, landing.css, features.css, Opportun
 
 21 October 2026 (night): The user asked for the 21 day rule to be explicit and for all of London. Company sheets now list only 21 day roles and state what the portal has beyond them; the filter dialog, live line and landing FAQ say older roles are left out. London matching now covers boroughs, districts and postcodes (44 more roles) as well as UK-wide roles (302), for every board; all boards are re-read under the new rules.
 
+22 October 2026: Job sources in the admin portal. Administrators can refresh all boards (384 read in about a minute, unchanged ones confirmed cheaply), refresh one, switch boards off and on, and add employers after testing a board. Fixed boards staying "failing" after an unchanged confirmation (Veeva). Explained the pipeline in the doc "How EzJobs pulls jobs".
+

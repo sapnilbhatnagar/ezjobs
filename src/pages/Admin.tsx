@@ -9,6 +9,7 @@ import {
 import { Search, Ticket, Users, Wallet, BadgePercent } from "lucide-react";
 import Brand from "../components/Brand";
 import Spinner from "../components/Spinner";
+import AdminSources from "../components/AdminSources";
 import { useAccess } from "../lib/Access";
 import { useAuth } from "../lib/Auth";
 import { getBackend, rpc } from "../lib/backend";
@@ -214,7 +215,7 @@ export default function Admin() {
             </div>
           ) : (
             <>
-              <h1 className="admin-title">Members and money.</h1>
+              <h1 className="admin-title">Jobs, members and money.</h1>
               <section className="admin-preview" aria-labelledby="preview-title">
                 <div>
                   <h2 id="preview-title">Your view of EzJobs</h2>
@@ -277,6 +278,8 @@ export default function Admin() {
                   </span>
                 </article>
               </section>
+
+              <AdminSources />
 
               <section className="admin-card" aria-labelledby="members-title">
                 <div className="admin-card-head">
