@@ -296,3 +296,24 @@ body .workspace-playful .map-canvas .company-pin.stack::before { display: none; 
 /* Mapbox's required logo sits bottom right, above the attribution line. */
 .map-engine .mapboxgl-ctrl-bottom-right { bottom: 22px; right: 10px; }
 .map-engine .mapboxgl-ctrl-logo { opacity: 0.85; }
+
+/* Map chrome reads as neutral white over satellite imagery (user request 22 October 2026): opaque
+   enough that grass and trees never tint it, and no saturation boost behind it. Hover and
+   selected states keep their own colours. */
+body .workspace-playful :is(.filter-chip, .palette-toggle, .sound-toggle, .help-button, .header-right .avatar, .map-location-badge, .map-controls .MuiIconButton-root, .map-controls button):not(.selected):not([aria-pressed="true"]) {
+  background-color: #fbfbfa;
+  background-image: linear-gradient(180deg, #ffffff, #f5f5f3);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body .workspace-playful :is(.filter-chip, .palette-toggle, .sound-toggle, .help-button, .map-controls .MuiIconButton-root, .map-controls button):not(.selected):not([aria-pressed="true"]):hover {
+  background-image: none;
+  background-color: #f1f1ee;
+}
+/* The sound switch says on or off with its icon; it never takes a tint. */
+body .workspace-playful .header-right .sound-toggle[aria-pressed] {
+  background-color: #fbfbfa;
+  background-image: linear-gradient(180deg, #ffffff, #f5f5f3);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

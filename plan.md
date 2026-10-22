@@ -204,3 +204,14 @@ Paid access (20 October 2026): Free (1 in 10 roles), Weekly £3.99, Monthly £11
 
 Done: 14 day discovery window, Posted within filter, adaptive collection with fingerprint skips, feed pulse and new-roles offer, Newest first ordering, repaired boards, company sheet redesign. Next: watch Vercel and Supabase usage for a week at the new cadence; consider per-board conditional requests where providers support them; find Postman's new board.
 
+
+## Multi-city job sources and admin, 22 October 2026
+
+Goal: operate the job pull for many countries and cities from /admin, scaling to thousands of companies and boards and millions of roles.
+
+1. Data: cities for Manchester, Leeds, Milton Keynes (GB), Dublin, Cork, Galway (IE), and the IE and US countries, all `enabled=false` (not public). `companies.careers_url` (the human job portal link). `sources.fresh_count` written at every read so status filters never scan roles. Trigram index on company names for search.
+2. Collector: claims include offices in non-public cities so data is ready before launch. City matching per location segment with a country guard (Dublin, Ohio and Manchester, NH stay out). Country-wide roles (UK, Ireland, US) go to the company's office in that country, London first for GB. Non-London cities get their own stable spread positions around the city centre; the London layout is never reused.
+3. Admin API: one paged, company-level query (country, city, status, search, sort; 20 per page) with facets for the filters; add employer by careers URL (provider and board detected from the URL or from links on the careers page), to a new or existing company, in a chosen city; portals with no readable board are saved and flagged.
+4. Admin UI: section shortcuts; Members and Coupons above Job sources; Job sources as a filter bar, scoped stats, paged company list with expandable boards, and an Add employer dialog.
+
+Status: delivered 22 October 2026 (migration 032, `api/sources.ts`, `server/boardDetect.ts`, `AdminSources.tsx`). Next: connectors for SuccessFactors, Eightfold, Amazon, Google and Meta; enable a second city once its boards are curated.

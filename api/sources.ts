@@ -2,16 +2,23 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { json, readObject } from "../server/http.ts";
 import { sameOrigin, sessionUser, userRpc } from "../server/session.ts";
 import { fetchBoard, validBoardSlug, type Provider } from "../server/atsAdapters.ts";
-import { collectSources, matchesLocation, ukWideRole } from "../server/sourceWorker.ts";
-import { placeCityOffice, layoutReference } from "../server/cityMapLayout.ts";
+import { collectSources, countryWideRole, matchesLocation } from "../server/sourceWorker.ts";
+import { placeInCity } from "../server/cityMapLayout.ts";
+import { candidatesFromText, pageName, readPage, unreadableSystems } from "../server/boardDetect.ts";
 
-// Job sources for administrators (22 October 2026): read boards now, test a board before adding
-// it, and add an employer, all from the admin portal. Listing, switching boards off and on and
+// Job sources for administrators (22 October 2026): read boards now, find and test a board from
+// any careers link, and add employers in any city. Listing, switching boards off and on and
 // queueing go straight to admin-only database functions; this endpoint is for work that needs
-// the collector itself.
+// the collector or the network.
 const PROVIDERS: Provider[] = ["greenhouse", "lever", "ashby", "workable", "smartrecruiters", "workday", "recruitee", "breezy"];
-const LONDON = { office_id: "london", city_id: "london", name: "London", country: "United Kingdom", country_code: "GB" };
 const DAY = 86_400_000;
+interface City {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  country_code: string;
+}
 
 function board(body: Record<string, unknown>) {
   const provider = String(body.provider ?? "") as Provider;
@@ -20,18 +27,29 @@ function board(body: Record<string, unknown>) {
   return { provider, slug };
 }
 
-/** What a board would add: its size, London roles and fresh London roles, with a few examples. */
-async function testBoard(provider: Provider, slug: string) {
+/** Every city an administrator may use, public or not, from the admin geography list. */
+async function cityById(authorization: string, id: unknown): Promise<City> {
+  const countries = await userRpc<{ code: string; cities: Omit<City, "country_code">[] }[]>(authorization, "ezjobs_admin_geographies");
+  for (const country of countries)
+    for (const city of country.cities)
+      if (city.id === String(id ?? "london")) return { ...city, country_code: country.code };
+  throw Error("invalid_board");
+}
+
+/** What a board would add in a city: its size, the city's roles and the fresh ones, with examples. */
+async function testBoard(provider: Provider, slug: string, city: City) {
   const jobs = await fetchBoard(provider, slug, AbortSignal.timeout(20000));
   if (!jobs) return { found: false as const };
-  const london = jobs.filter((j) => matchesLocation(j.location, LONDON) || ukWideRole(j.location));
-  const fresh = london.filter((j) => j.postedAt && Date.now() - Date.parse(j.postedAt) <= 21 * DAY);
+  const place = { office_id: city.id, city_id: city.id, name: city.name, country: "", country_code: city.country_code };
+  const here = jobs.filter((j) => matchesLocation(j.location, place) || countryWideRole(j.location, city.country_code));
+  const fresh = here.filter((j) => j.postedAt && Date.now() - Date.parse(j.postedAt) <= 21 * DAY);
   return {
     found: true as const,
     total: jobs.length,
-    london: london.length,
+    city: city.name,
+    here: here.length,
     fresh: fresh.length,
-    examples: [...fresh, ...london.filter((j) => !fresh.includes(j))].slice(0, 5).map((j) => ({
+    examples: [...fresh, ...here.filter((j) => !fresh.includes(j))].slice(0, 5).map((j) => ({
       title: j.title,
       location: j.location,
       posted: j.postedAt,
@@ -62,56 +80,101 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       if (ids?.some((id) => !/^[a-z]+:[A-Za-z0-9_/-]{1,120}$/.test(id))) throw Error("invalid_board");
       if (body.queue !== false)
         await userRpc<number>(user.authorization, "ezjobs_admin_queue_sources", { p_ids: ids ?? null });
-      const report = await collectSources({ ids, limit: ids?.length ?? 30, budgetMs: 40000, concurrency: 6 });
-      json(res, 200, report);
+      json(res, 200, await collectSources({ ids, limit: ids?.length ?? 30, budgetMs: 40000, concurrency: 6 }));
+      return;
+    }
+    if (body.action === "detect") {
+      // Any careers link: a board link names its board; a company's own page is read for one.
+      const link = String(body.url ?? "").trim().slice(0, 500);
+      if (!link) throw Error("invalid_board");
+      let candidates = candidatesFromText(link),
+        name = "",
+        website = "",
+        unreadable: string[] = [];
+      try {
+        // A board link is the board's address, not the employer's site.
+        const origin = new URL(/^https?:\/\//i.test(link) ? link : `https://${link}`).origin;
+        if (!candidates.length) website = origin;
+      } catch {
+        throw Error("invalid_board");
+      }
+      if (!candidates.length) {
+        try {
+          const page = await readPage(link);
+          candidates = candidatesFromText(page.text);
+          name = pageName(page.text);
+          unreadable = unreadableSystems(page.text + page.url.href);
+          website = page.url.origin;
+        } catch {
+          json(res, 200, { candidates: [], name, website, unreadable, pageRead: false });
+          return;
+        }
+      }
+      json(res, 200, { candidates, name, website, unreadable, pageRead: true });
       return;
     }
     if (body.action === "test") {
       const { provider, slug } = board(body);
-      json(res, 200, await testBoard(provider, slug));
+      json(res, 200, await testBoard(provider, slug, await cityById(user.authorization, body.city)));
       return;
     }
     if (body.action === "add") {
-      const { provider, slug } = board(body);
+      const city = await cityById(user.authorization, body.city);
+      const existing = body.company_id_existing ? String(body.company_id_existing) : null;
+      const readable = Boolean(body.provider);
+      const target = readable ? board(body) : null;
       const name = String(body.name ?? "").trim().slice(0, 180);
-      let website = String(body.website ?? "").trim();
-      if (website && !/^https?:\/\//i.test(website)) website = `https://${website}`;
-      website = website.replace(/^http:/i, "https:");
-      if (!name || !/^https:\/\/[^\s]{3,300}$/.test(website)) throw Error("invalid_board");
-      const preview = await testBoard(provider, slug);
-      if (!preview.found) {
-        json(res, 422, { error: "That board could not be read. Check the provider and the board name." });
-        return;
+      const tidy = (value: unknown) => {
+        let v = String(value ?? "").trim();
+        if (!v) return null;
+        if (!/^https?:\/\//i.test(v)) v = `https://${v}`;
+        return v.replace(/^http:/i, "https:").slice(0, 500);
+      };
+      const website = tidy(body.website),
+        careers = tidy(body.careers_url);
+      if (!existing && (!name || !website)) throw Error("invalid_board");
+      if (!readable && !careers) throw Error("invalid_board");
+      if (target) {
+        const preview = await testBoard(target.provider, target.slug, city);
+        if (!preview.found) {
+          json(res, 422, { error: "That board could not be read. Check the job board and the board name." });
+          return;
+        }
       }
-      const companyId = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || "employer";
-      // City-wide employers get the same stable spread position every other one does.
-      const office = placeCityOffice({
-        id: `london-${companyId}`,
-        city_id: "london",
-        lat: 51.5074,
-        lng: -0.1278,
-        location_precision: "city",
-        source_reference: layoutReference,
+      const companyId = existing ?? (name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || "employer");
+      const spot = placeInCity(`${city.id}-${companyId}`, city);
+      const added = await userRpc<{ company_id: string; source_id: string | null }>(user.authorization, "ezjobs_admin_add_employer", {
+        p: {
+          ...(existing ? { company_id_existing: existing } : { name, website, company_id: companyId }),
+          ...(target ?? {}),
+          careers_url: careers,
+          city: city.id,
+          lat: spot.lat,
+          lng: spot.lng,
+        },
       });
-      const added = await userRpc<{ source_id: string; company_id: string }>(user.authorization, "ezjobs_admin_add_source", {
-        p: { provider, slug, name, website, company_id: companyId, lat: office.lat, lng: office.lng },
-      });
-      const report = await collectSources({ ids: [added.source_id], limit: 1, budgetMs: 40000 });
-      json(res, 200, { added, preview, report });
+      const report = added.source_id ? await collectSources({ ids: [added.source_id], limit: 1, budgetMs: 40000 }) : null;
+      json(res, 200, { added, report });
+      return;
+    }
+    if (body.action === "add_city") {
+      const id = String(body.id ?? "");
+      if (!/^[a-z]+:[A-Za-z0-9_/-]{1,120}$/.test(id)) throw Error("invalid_board");
+      const city = await cityById(user.authorization, body.city);
+      const companyId = String(body.company_id ?? "x");
+      const spot = placeInCity(`${city.id}-${companyId}`, city);
+      await userRpc(user.authorization, "ezjobs_admin_add_board_city", { p_source: id, p_city: city.id, p_lat: spot.lat, p_lng: spot.lng });
+      json(res, 200, await collectSources({ ids: [id], limit: 1, budgetMs: 40000 }));
       return;
     }
     json(res, 400, { error: "Unknown action." });
   } catch (error) {
     const message = (error as Error).message;
-    if (message === "invalid_board" || message === "invalid_body" || error instanceof SyntaxError) {
-      json(res, 400, { error: "Check the provider, board name and website." });
+    if (message === "invalid_board" || message === "invalid_body" || error instanceof SyntaxError || /_400$/.test(message)) {
+      json(res, 400, { error: "Check the job board, board name, website and city." });
       return;
     }
-    if (message === "user_rpc_ezjobs_admin_add_source_400") {
-      json(res, 400, { error: "Check the employer details." });
-      return;
-    }
-    if (message === "user_rpc_ezjobs_admin_add_source_409") {
+    if (/_409$/.test(message)) {
       json(res, 409, { error: "That board is already listed." });
       return;
     }

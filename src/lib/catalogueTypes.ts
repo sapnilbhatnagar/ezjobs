@@ -11,6 +11,8 @@ export interface CatalogueRole {
   currency: string | null;
   published_at: string;
   posted_precision?: string;
+  /** "country" when the posting names no city but the whole country (or remote in it). */
+  location_scope?: "city" | "country";
   first_seen_at?: string;
   source_url: string;
   fetched_at: string;
@@ -107,6 +109,7 @@ export function asCompanies(roles: CatalogueRole[], city?: string): Company[] {
             ),
       postedAt: role.posted_precision === "unknown" ? undefined : role.published_at,
       firstSeenAt: role.first_seen_at,
+      locationScope: role.location_scope,
       salaryMin: role.salary_min,
       salaryMax: role.salary_max,
       currency: role.currency,

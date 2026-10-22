@@ -57,26 +57,42 @@ export function inGreaterLondon(text: string) {
   );
 }
 
+// Country words, for country-wide roles and to keep namesakes abroad out ("Dublin, Ohio",
+// "Manchester, NH", "London, Ontario"). Northern Ireland is part of the UK, not Ireland.
+const COUNTRY_WORDS: Record<string, RegExp> = {
+  GB: /\b(?:united kingdom|great britain|britain|england|scotland|wales|northern ireland|u\.k\.|uk|gb)\b/i,
+  IE: /\b(?:republic of ireland|ireland|eire|éire)\b/i,
+  US: /\b(?:united states(?: of america)?|usa|u\.s\.a?\.?|us)\b/i,
+};
+const US_STATE =
+  /,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b|\b(?:alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|west virginia|wisconsin|wyoming)\b/i;
+const ELSEWHERE =
+  /\b(?:canada|ontario|quebec|british columbia|australia|new south wales|new zealand|india|singapore|south africa|germany|france|spain|portugal|netherlands|belgium|sweden|denmark|norway|finland|poland|italy|switzerland|austria|israel|japan|china|brazil|mexico)\b|,\s*(?:ON|QC|BC|AB|NSW|ZA)\b/i;
+
+/** A listing part that names somewhere outside the place's country. */
+function abroad(part: string, country: string) {
+  const text = part.replace(/\bnorthern ireland\b/gi, country === "GB" ? "united kingdom" : "northern-ireland-uk");
+  if (ELSEWHERE.test(text)) return true;
+  if (country !== "US" && (US_STATE.test(text) || COUNTRY_WORDS.US.test(text.replace(/\bus\b(?=\s*time)/gi, "")))) return true;
+  return Object.entries(COUNTRY_WORDS).some(([code, words]) => code !== country && code !== "US" && words.test(text));
+}
+const parts = (text: string) => text.split(/[;|\n/&]|\s+or\s+|\s+and\s+/i).map((p) => p.trim()).filter(Boolean);
+
+/** Whether a role's location names this office's city (London also by borough, district or
+ *  postcode), in its own country. Each part of a multi-place listing is judged on its own. */
 export function matchesLocation(
   text: string | null,
   place: Source["locations"][number],
 ) {
   if (!text) return false;
-  // New London is a separate city. Keep East London, a valid UK district,
-  // unless the feed explicitly identifies a different country/state.
-  const candidate =
-    place.city_id === "london" ? text.replace(/\bnew\s+london\b/gi, "") : text;
   const escaped = place.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  if (!new RegExp(`\\b${escaped}\\b`, "i").test(candidate))
-    return place.city_id === "london" && inGreaterLondon(candidate);
-  if (
-    place.city_id === "london" &&
-    /\blondon\s*[,;]?\s*(?:ontario|canada|ohio|kentucky|south africa)\b|\blondon\s*,\s*(?:ON|OH|KY|ZA)(?=\s*[,;]|\s*$)/i.test(
-      candidate,
-    )
-  )
-    return false;
-  return true;
+  const named = new RegExp(`\\b${escaped}\\b`, "i");
+  return parts(text).some((part) => {
+    // New London (Connecticut) is a separate city.
+    const candidate = place.city_id === "london" ? part.replace(/\bnew\s+london\b/gi, "") : part;
+    const here = named.test(candidate) || (place.city_id === "london" && inGreaterLondon(candidate));
+    return here && !abroad(candidate, place.country_code);
+  });
 }
 function sourceUrl(
   value: string | null,
@@ -103,31 +119,31 @@ function sourceUrl(
   return url.href;
 }
 /** Bump when the rules that turn a feed into rows change, so unchanged feeds are re-read. */
-const NORMALISER = "2026-10-21.greater-london";
+const NORMALISER = "2026-10-22.any-city";
 /** A board's fingerprint covers its feed and the rules that read it. */
 export const fingerprintFor = (feed: string) =>
   createHash("sha256").update(`${NORMALISER}:${feed}`).digest("hex");
 
-// Words that name the United Kingdom as a whole, or say where in it work happens, without
-// naming a place. A location made only of these is open to anyone in the UK.
-const UK_WIDE =
-  /\b(?:united kingdom|great britain|britain|england|scotland|wales|northern ireland|u\.k\.|uk|gb|remote|hybrid|home[ -]?based|work from home|wfh|anywhere in|flexible|country ?wide|nationwide)\b/gi;
-const UK_NAMED = /\b(?:united kingdom|great britain|britain|england|scotland|wales|northern ireland|u\.k\.|uk|gb)\b/i;
+// Words that only say where in a country work happens, without naming a place.
+const ANYWHERE =
+  /\b(?:remote|hybrid|home[ -]?based|work from home|wfh|anywhere in|anywhere|flexible|country ?wide|nationwide|distributed)\b/gi;
 
-/** "Remote, United Kingdom", "UK Remote", "United Kingdom": open to anyone in the UK, so to
- *  Londoners (user decision 21 October 2026). "Manchester, United Kingdom" names a city and is
- *  not; neither is "Remote" without a country. One qualifying part of a multi-place listing is
- *  enough. */
-export function ukWideRole(text: string | null) {
-  if (!text) return false;
-  return text
-    .split(/[;|\n]| or | and /i)
-    .some(
-      (part) =>
-        UK_NAMED.test(part) &&
-        !part.replace(UK_WIDE, " ").replace(/[^a-z]+/gi, ""),
-    );
+/** "Remote, United Kingdom", "UK Remote", "Ireland": open to anyone in that country, so listed at
+ *  the employer's office there (user decision 21 October 2026). "Manchester, United Kingdom"
+ *  names a city and is not; neither is "Remote" without a country. One qualifying part of a
+ *  multi-place listing is enough. */
+export function countryWideRole(text: string | null, country: string) {
+  const words = COUNTRY_WORDS[country];
+  if (!text || !words) return false;
+  return parts(text).some((raw) => {
+    // "Northern Ireland" is the UK's, never Ireland's.
+    const part = country === "IE" ? raw.replace(/\bnorthern ireland\b/gi, "") : raw;
+    if (!words.test(part)) return false;
+    const rest = part.replace(new RegExp(words.source, "gi"), " ").replace(ANYWHERE, " ");
+    return !rest.replace(/[^a-z]+/gi, "");
+  });
 }
+export const ukWideRole = (text: string | null) => countryWideRole(text, "GB");
 
 /** Where else an employer hires, for the company sheet: the first place named by each role
  *  EzJobs does not list, counted and ranked. */
@@ -159,11 +175,16 @@ export function normaliseSource(
     let locations = source.locations.filter((place) =>
       matchesLocation(job.location, place),
     );
-    // A UK-wide or UK-remote role belongs at the employer's London office.
-    if (!locations.length && ukWideRole(job.location))
-      locations = source.locations.filter(
-        (place) => place.city_id === "london" && place.country_code === "GB",
-      );
+    // A country-wide role belongs at the employer's office in that country (London first).
+    let scope: "city" | "country" = "city";
+    if (!locations.length)
+      for (const country of new Set(source.locations.map((p) => p.country_code))) {
+        if (!countryWideRole(job.location, country)) continue;
+        const there = source.locations.filter((p) => p.country_code === country);
+        locations = [there.find((p) => p.city_id === "london") ?? there[0]];
+        scope = "country";
+        break;
+      }
     if (!locations.length) continue;
     if (seen.has(job.externalId)) throw Error("duplicate_role_identity");
     seen.add(job.externalId);
@@ -243,6 +264,7 @@ export function normaliseSource(
         `${source.company_name} ${title} ${job.location ?? ""}`,
       ).slice(0, 1000),
       published_at: published ?? now,
+      location_scope: scope,
       posted_precision: published
         ? (job.postedPrecision ?? "exact")
         : "unknown",

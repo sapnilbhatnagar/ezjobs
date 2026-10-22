@@ -7,6 +7,16 @@
 - The prior glass revision was published as `8ee2b5f` and reviewed positively. The user then requested no arrows, tick/checkmark symbols or em dashes, plus further UI and UX improvements.
 - Backend development has not started. This phase remains frontend work and prototype review.
 
+## 2026-10-22 · Multi-city job sources, paged admin and neutral map buttons
+
+User request: prepare for Manchester, Leeds, Milton Keynes, Dublin, Cork, Galway and US cities; filter the admin's employers by country then city, 20 per page; put Members and Coupons above Job sources; make the section far easier to use; let admins add job boards, companies and job portals themselves; plan for scale. Later the same day: remove the greenish tint from the map's buttons.
+
+- Data (migration 032): six non-public cities and the IE and US countries; `companies.careers_url`; `sources.fresh_count` so status filters never scan roles; `jobs.location_scope`; trigram search on company names; indexes for offices by city and source offices. The collector now reads boards for cities before they launch.
+- Collector: location matching per segment for any city with a country guard (Dublin, Ohio and Manchester, NH stay out); country-wide roles go to the company's office in that country; NORMALISER bumped so every board re-reads once.
+- Admin: section shortcuts and the new order; Job sources as filters, scoped figures, a paged employer list (Previous, page numbers, Next, "1 to 20 of N") with expandable boards, Read for city, and an Add employer dialog that finds the board from any careers link, previews it for the chosen city, flags boards already listed and saves unreadable portals.
+- Map: header buttons, filter chips, the location badge and zoom controls are opaque white with no saturation boost, so satellite greenery no longer tints them.
+- Verified: 173 unit tests, database tests, type checks and build budgets (all-app JS budget raised to 285 KB for the lazy admin chunk); admin flow checked in the browser (country and city filters, paging, boards, detection from monzo.com/careers, already-listed warning).
+
 ## 2026-10-19 · Company logos, map clusters and louder sound, 19 October 2026
 
 User request: real company icons instead of A, B, C, D; crowded places shown as cluster circles that expand on click to show their companies and roles; audible, punchier and more frequent sound effects.

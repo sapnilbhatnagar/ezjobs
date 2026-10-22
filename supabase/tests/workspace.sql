@@ -351,31 +351,41 @@ reset role;
 \o
 \echo 'Fresh role window, posting filters, feed pulse and unchanged board checks passed'
 
--- Job sources in the admin portal (migration 030).
+-- Job sources in the admin portal (migrations 030 and 032).
 \o /dev/null
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',false);
 set role authenticated;
 do $$begin
- begin perform public.ezjobs_admin_sources();raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
+ begin perform public.ezjobs_admin_companies();raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
+ begin perform public.ezjobs_admin_geographies();raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
  begin perform public.ezjobs_admin_queue_sources(null);raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
- begin perform public.ezjobs_admin_add_source('{}');raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
+ begin perform public.ezjobs_admin_add_employer('{}');raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
 end $$;
 reset role;
+insert into ezjobs.cities(id,country_code,name,timezone,currency,lat,lng,enabled) values('manchester','GB','Manchester','Europe/London','GBP',53.48,-2.24,false) on conflict do nothing;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',false);
 set role authenticated;
-select test_assert((public.ezjobs_admin_sources()->'summary'->>'boards')::int>=1,'Administrators see every board');
-select test_assert((public.ezjobs_admin_sources('incremental')->>'total')::int=1,'Boards can be searched');
+select test_assert((public.ezjobs_admin_companies()->'summary'->>'companies')::int>=1,'Administrators see every company');
+select test_assert((public.ezjobs_admin_companies('{"q":"monz"}')->>'total')::int=1,'Companies can be searched');
+select test_assert(jsonb_array_length(public.ezjobs_admin_companies('{"size":1}')->'rows')=1,'Companies come in pages');
+select test_assert((public.ezjobs_admin_companies('{"country":"GB","city":"london"}')->'rows'->0->'boards') is not null,'A company row carries its boards');
+select test_assert(exists(select 1 from jsonb_array_elements(public.ezjobs_admin_geographies()) g where g->>'code'='GB'),'Countries and cities are listed for filters');
 select test_assert(public.ezjobs_admin_queue_sources(array['test:incremental'])=1,'A board can be queued for a read');
 select test_assert(not (public.ezjobs_admin_set_source('test:incremental',false)->>'enabled')::boolean,'A board can be switched off');
-select test_assert((public.ezjobs_admin_sources('','disabled')->>'total')::int>=1,'Switched off boards are listed');
+select test_assert((public.ezjobs_admin_companies('{"q":"monzo","status":"all"}')->'rows'->0->>'name')='Monzo','Switched off boards stay listed');
 select public.ezjobs_admin_set_source('test:incremental',true);
-select test_assert((public.ezjobs_admin_add_source('{"provider":"ashby","slug":"newco","name":"New Co","website":"https://newco.example","company_id":"newco","lat":51.51,"lng":-0.12}')->>'source_id')='ashby:newco','An administrator can add an employer board');
+select test_assert((public.ezjobs_admin_add_employer('{"provider":"ashby","slug":"newco","name":"New Co","website":"https://newco.example","company_id":"newco","city":"london","lat":51.51,"lng":-0.12}')->>'source_id')='ashby:newco','An administrator can add an employer board');
 do $$begin
- begin perform public.ezjobs_admin_add_source('{"provider":"ashby","slug":"newco","name":"New Co","website":"https://newco.example","company_id":"newco","lat":51.51,"lng":-0.12}');raise exception 'Expected duplicate refusal';exception when sqlstate '23505' then null;end;
- begin perform public.ezjobs_admin_add_source('{"provider":"ftp","slug":"x","name":"X","website":"https://x.example","company_id":"x","lat":51.51,"lng":-0.12}');raise exception 'Expected validation';exception when sqlstate '22023' then null;end;
+ begin perform public.ezjobs_admin_add_employer('{"provider":"ashby","slug":"newco","name":"New Co","website":"https://newco.example","company_id":"newco","city":"london","lat":51.51,"lng":-0.12}');raise exception 'Expected duplicate refusal';exception when sqlstate '23505' then null;end;
+ begin perform public.ezjobs_admin_add_employer('{"provider":"ftp","slug":"x","name":"X","website":"https://x.example","company_id":"x","city":"london","lat":51.51,"lng":-0.12}');raise exception 'Expected validation';exception when sqlstate '22023' then null;end;
+ begin perform public.ezjobs_admin_add_employer('{"provider":"ashby","slug":"far","name":"Far","website":"https://far.example","company_id":"far","city":"manchester","lat":51.51,"lng":-0.12}');raise exception 'Expected a position near the city';exception when sqlstate '22023' then null;end;
 end $$;
-select test_assert((public.ezjobs_admin_add_source('{"provider":"lever","slug":"newco","name":"new co","website":"https://newco.example","company_id":"newco","lat":51.51,"lng":-0.12}')->>'company_id')='newco','A second board joins the same employer');
+select test_assert((public.ezjobs_admin_add_employer('{"provider":"lever","slug":"newco","company_id_existing":"newco","city":"manchester","lat":53.48,"lng":-2.24}')->>'office_id')='manchester-newco','A second board can be added in another city for the same employer');
+select test_assert((public.ezjobs_admin_add_employer('{"name":"Portal Co","website":"https://portal.example","careers_url":"https://portal.example/careers","company_id":"portal-co","city":"london","lat":51.5,"lng":-0.1}')->>'source_id') is null,'A portal with no readable board is saved for later');
+select test_assert((public.ezjobs_admin_companies('{"status":"unreadable"}')->>'total')::int>=1,'Portals waiting for a connector can be listed');
+select test_assert((public.ezjobs_admin_add_board_city('ashby:newco','manchester',53.48,-2.24)->>'office_id')='manchester-newco','A board can be read for another city');
 reset role;
-select test_assert((select count(*) from ezjobs.source_offices where office_id='london-newco')=2,'Both boards draw at the employer office');
+select test_assert((select count(*) from ezjobs.source_offices where source_id='ashby:newco')=2,'The board now draws in both cities');
+select test_assert((select careers_url from ezjobs.companies where id='portal-co')='https://portal.example/careers','The job portal link is kept');
 \o
 \echo 'Admin job source checks passed'

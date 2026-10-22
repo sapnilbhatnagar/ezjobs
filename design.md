@@ -218,3 +218,11 @@ Landing (20 October 2026, later): centred hero with the headline on one line and
 
 The company sheet is a Material 3 side sheet on white: logo with a soft halo in the employer's own colour, name, place, a live role count that counts up, the newest posting time and distance, then assist chips (Mark explored with a circle indicator, Website, Job portal) and secondary tabs whose indicator follows the section being read. The header tightens to logo, name and chips once the reader scrolls. Role cards rise in sequence, carry a New badge inside their first day, and keep the posting time beside Top pick. The sheet lists the company's roles from the last 21 days, newest first, and a "Not listed on EzJobs" card says how many older roles and roles elsewhere their portal still has, with a link. Freshness elsewhere: a live line with a pulsing ink dot in the results panel, a filled "N new roles · Show" pill that never reorders the list on its own, and "Posted 3 hours ago" labels. Reduced motion removes the pulses, count-up, staggered arrivals and header transition.
 
+
+## Map chrome over satellite, 22 October 2026
+
+Map buttons (palette, sound, help, avatar, filter chips, location badge, zoom and layer controls) are opaque white (#fbfbfa to #f5f5f3) with no backdrop saturation, so grass and trees under the satellite view never tint them. Selected chips and pressed states keep their palette colours. The search bar and panels keep their glass.
+
+## Admin job sources, 22 October 2026
+
+Company rows on white with neutral borders; figures in display type with tabular numbers; warnings in dark amber text, never red. Filters are Material outlined selects (ellipsis icon, never chevrons) and a segmented status control. Pagination uses words (Previous, Next) and numbered pages with the current page in the workspace soft fill. The Add employer dialog is three numbered steps with a soft-fill preview of what the board would add.

@@ -45,3 +45,30 @@ export function placeCityOffice<
     source_reference: `${office.source_reference.split("; London city-wide display layout")[0]}; ${layoutReference}`,
   };
 }
+
+/** A stable browsing position for a city-wide employer outside London: a hash of the office id
+ *  spread over about 2 km around the city centre. London keeps its reviewed land layout above;
+ *  it is never reused for another city. */
+export function placeInCity(
+  officeId: string,
+  city: { id: string; lat: number; lng: number },
+): { lat: number; lng: number } {
+  if (city.id === "london") {
+    const placed = placeCityOffice({
+      id: officeId,
+      city_id: "london",
+      lat: city.lat,
+      lng: city.lng,
+      location_precision: "city",
+      source_reference: layoutReference,
+    });
+    return { lat: placed.lat, lng: placed.lng };
+  }
+  const hash = createHash("sha256").update(officeId).digest();
+  const angle = (hash.readUInt32BE(0) / 4294967296) * 2 * Math.PI;
+  const radius = 0.004 + (hash.readUInt32BE(4) / 4294967296) * 0.014;
+  return {
+    lat: city.lat + radius * Math.sin(angle),
+    lng: city.lng + (radius * Math.cos(angle)) / Math.cos((city.lat * Math.PI) / 180),
+  };
+}

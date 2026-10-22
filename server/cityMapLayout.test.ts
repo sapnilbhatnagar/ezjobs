@@ -69,3 +69,15 @@ describe("city-wide geographic browsing layout", () => {
     expect(placeCityOffice(office)).toEqual(office);
   });
 });
+
+describe("other cities", () => {
+  it("places city-wide employers stably near their own city centre", async () => {
+    const { placeInCity } = await import("./cityMapLayout");
+    const dublin = { id: "dublin", lat: 53.3498, lng: -6.2603 };
+    const a = placeInCity("dublin-acme", dublin);
+    expect(placeInCity("dublin-acme", dublin)).toEqual(a);
+    expect(Math.abs(a.lat - dublin.lat)).toBeLessThan(0.02);
+    expect(Math.abs(a.lng - dublin.lng)).toBeLessThan(0.04);
+    expect(placeInCity("dublin-other", dublin)).not.toEqual(a);
+  });
+});

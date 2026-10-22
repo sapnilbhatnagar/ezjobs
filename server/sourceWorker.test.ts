@@ -6,6 +6,7 @@ import {
   matchesLocation,
   normaliseSource,
   ukWideRole,
+  countryWideRole,
   type Source,
 } from "./sourceWorker";
 import type { SourcedJob } from "./atsAdapters";
@@ -215,6 +216,36 @@ describe("Greater London", () => {
   it("keeps namesakes elsewhere out", () => {
     for (const text of ["Richmond, VA", "Croydon, Victoria, Australia", "Sutton In Ashfield, gb", "Stratford-upon-Avon, gb", "Kingston, Jamaica", "Islington, Toronto", "Manchester M1 1AE"])
       expect(inGreaterLondon(text)).toBe(false);
+  });
+});
+
+describe("any city", () => {
+  const place = (city_id: string, name: string, country_code: string) => ({ office_id: `${city_id}-x`, city_id, name, country: "", country_code });
+  const manchester = place("manchester", "Manchester", "GB"), dublin = place("dublin", "Dublin", "IE");
+  it("matches each city in its own country and keeps namesakes abroad out", () => {
+    expect(matchesLocation("Manchester, England, United Kingdom", manchester)).toBe(true);
+    expect(matchesLocation("Manchester, NH", manchester)).toBe(false);
+    expect(matchesLocation("Dublin, Ireland", dublin)).toBe(true);
+    expect(matchesLocation("Dublin, OH", dublin)).toBe(false);
+    expect(matchesLocation("Dublin, California, United States", dublin)).toBe(false);
+    expect(matchesLocation("London, UK & Dublin, Ireland", source.locations[0])).toBe(true);
+    expect(matchesLocation("London, UK & Dublin, Ireland", dublin)).toBe(true);
+    expect(matchesLocation("London, Ontario", source.locations[0])).toBe(false);
+  });
+  it("recognises country-wide roles for each country", () => {
+    expect(countryWideRole("Remote, Ireland", "IE")).toBe(true);
+    expect(countryWideRole("Northern Ireland", "IE")).toBe(false);
+    expect(countryWideRole("Northern Ireland", "GB")).toBe(true);
+    expect(countryWideRole("Remote - US", "US")).toBe(true);
+    expect(countryWideRole("Remote - US", "GB")).toBe(false);
+    expect(countryWideRole("UK & Ireland (Remote)", "IE")).toBe(true);
+  });
+  it("lists a country-wide role at the London office first and marks its scope", () => {
+    const multi = { ...source, locations: [manchester, source.locations[0]] };
+    const row = normaliseSource(multi, [role({ location: "Remote, United Kingdom" })])[0];
+    expect(row.office_ids).toEqual(["london-example-com"]);
+    expect(row.location_scope).toBe("country");
+    expect(normaliseSource(multi, [role({ location: "Manchester" })])[0].office_ids).toEqual(["manchester-x"]);
   });
 });
 

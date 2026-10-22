@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, MenuItem, TextField } from "@mui/material";
-import { BriefcaseBusiness, RefreshCw, Search } from "lucide-react";
+import { Button, Dialog, IconButton, MenuItem, TextField } from "@mui/material";
+import { BriefcaseBusiness, Plus, RefreshCw, Search, X } from "lucide-react";
 import Spinner from "./Spinner";
 import { getBackend, rpc } from "../lib/backend";
 import { ago } from "../lib/freshness";
 
-// Job sources in the admin portal (22 October 2026): every employer board the collector reads,
-// with refresh, on and off, and adding an employer, so nobody needs a terminal.
+// Job sources in the admin portal (22 October 2026): every employer EzJobs reads, by country
+// and city, twenty to a page, with refresh, on and off, and a guided way to add employers from
+// any careers link. Built to grow to many countries, cities and thousands of employers.
 interface Board {
   id: string;
   provider: string;
   slug: string;
-  company_name: string;
   enabled: boolean;
   status: "pending" | "live" | "empty" | "retry";
   open: number;
@@ -21,55 +21,82 @@ interface Board {
   next_poll_at: string;
   last_error: string | null;
   url: string | null;
+  cities: string[];
 }
-interface Sources {
-  summary: {
-    boards: number;
-    disabled: number;
-    failing: number;
-    due: number;
-    companies: number;
-    last_read: string | null;
-    reads_24h: number;
-    fresh: number;
-    posted_today: number;
-    open: number;
-  };
+interface Company {
+  id: string;
+  name: string;
+  website: string;
+  careers_url: string | null;
+  fresh: number;
+  open: number;
+  failing: number;
+  last_read: string | null;
+  cities: string[];
+  boards: Board[];
+}
+interface Page {
   total: number;
-  rows: Board[];
+  page: number;
+  size: number;
+  summary: {
+    companies: number;
+    boards: number;
+    failing: number;
+    fresh: number;
+    open: number;
+    unreadable: number;
+    due: number;
+    last_read: string | null;
+  };
+  rows: Company[];
+}
+interface City {
+  id: string;
+  name: string;
+  public: boolean;
+  companies: number;
+}
+interface Country {
+  code: string;
+  name: string;
+  public: boolean;
+  cities: City[];
 }
 interface Report {
   claimed: number;
   completed: number;
   outcomes: { id: string; status: string; accepted?: number; error?: string }[];
 }
-interface Preview {
-  found: boolean;
-  total?: number;
-  london?: number;
-  fresh?: number;
-  examples?: { title: string; location: string | null; posted: string | null }[];
-}
 
-const PROVIDERS = [
-  ["greenhouse", "Greenhouse", "job-boards.greenhouse.io/{board}"],
-  ["ashby", "Ashby", "jobs.ashbyhq.com/{board}"],
-  ["lever", "Lever", "jobs.lever.co/{board}"],
-  ["smartrecruiters", "SmartRecruiters", "careers.smartrecruiters.com/{board}"],
-  ["workable", "Workable", "apply.workable.com/{board}"],
-  ["workday", "Workday", "tenant/site/wd3 from {tenant}.wd3.myworkdayjobs.com/{site}"],
-  ["recruitee", "Recruitee", "{board}.recruitee.com"],
-  ["breezy", "Breezy", "{board}.breezy.hr"],
-] as const;
-const FILTERS = [
+const SIZE = 20;
+const STATUSES = [
   ["all", "All"],
   ["failing", "Failing"],
   ["due", "Due now"],
   ["quiet", "No fresh roles"],
-  ["disabled", "Off"],
+  ["unreadable", "Portal only"],
+  ["off", "Switched off"],
 ] as const;
+const SORTS = [
+  ["name", "Name"],
+  ["fresh", "Most live roles"],
+  ["recent", "Recently read"],
+  ["failing", "Failing first"],
+] as const;
+export const PROVIDERS = [
+  ["greenhouse", "Greenhouse"],
+  ["ashby", "Ashby"],
+  ["lever", "Lever"],
+  ["smartrecruiters", "SmartRecruiters"],
+  ["workable", "Workable"],
+  ["workday", "Workday"],
+  ["recruitee", "Recruitee"],
+  ["breezy", "Breezy"],
+] as const;
+const providerName = (id: string) => PROVIDERS.find(([p]) => p === id)?.[1] ?? id;
 
-async function sourcesFetch(body: Record<string, unknown>) {
+export async function sourcesFetch(body: Record<string, unknown>) {
   const { auth } = await getBackend();
   const token = (await auth.getSession()).data.session?.access_token;
   const response = await fetch("/api/sources", {
@@ -91,68 +118,92 @@ function until(iso: string) {
   const hours = Math.round(minutes / 60);
   return `in ${hours} ${hours === 1 ? "hour" : "hours"}`;
 }
+export const outcomeLabel = (o: Report["outcomes"][number] | undefined) =>
+  !o
+    ? "Already being read. Try again in a minute."
+    : o.status === "unchanged"
+      ? "No change since the last read"
+      : o.status === "success"
+        ? `Read: ${o.accepted ?? 0} roles for its cities`
+        : `Failed: ${o.error ?? "unknown error"}`;
+const boardState = (b: Board) =>
+  !b.enabled ? "Off" : b.status === "retry" ? "Failing" : b.status === "empty" ? "No roles here" : b.status === "pending" ? "Not read yet" : "Live";
 
-const outcomeLabel = (o: Report["outcomes"][number]) =>
-  o.status === "unchanged"
-    ? "No change since the last read"
-    : o.status === "success"
-      ? `Read: ${o.accepted ?? 0} London roles`
-      : `Failed: ${o.error ?? "unknown error"}`;
+/** Page numbers with gaps: 1 ... 4 5 6 ... 20. */
+function pages(current: number, last: number) {
+  const set = new Set([1, last, current - 1, current, current + 1].filter((n) => n >= 1 && n <= last));
+  const list = [...set].sort((a, b) => a - b);
+  return list.flatMap((n, i) => (i && n - list[i - 1] > 1 ? ["gap" as const, n] : [n]));
+}
 
 export default function AdminSources() {
-  const [data, setData] = useState<Sources | null>(null),
-    [error, setError] = useState(""),
+  const [geo, setGeo] = useState<Country[]>([]),
+    [country, setCountry] = useState(""),
+    [city, setCity] = useState(""),
+    [status, setStatus] = useState<(typeof STATUSES)[number][0]>("all"),
+    [sort, setSort] = useState<(typeof SORTS)[number][0]>("name"),
     [query, setQuery] = useState(""),
-    [filter, setFilter] = useState<(typeof FILTERS)[number][0]>("all"),
+    [page, setPage] = useState(1),
+    [data, setData] = useState<Page | null>(null),
+    [loading, setLoading] = useState(true),
+    [error, setError] = useState(""),
+    [open, setOpen] = useState<Set<string>>(new Set()),
+    [notes, setNotes] = useState<Record<string, string>>({}),
     [running, setRunning] = useState<{ read: number; due: number } | null>(null),
-    [rowBusy, setRowBusy] = useState<Record<string, string>>({}),
-    [form, setForm] = useState({ name: "", website: "", provider: "greenhouse", slug: "" }),
-    [preview, setPreview] = useState<Preview | null>(null),
-    [formBusy, setFormBusy] = useState<"" | "test" | "add">(""),
-    [formNote, setFormNote] = useState("");
-  const stop = useRef(false);
+    [adding, setAdding] = useState(false);
+  const stop = useRef(false),
+    listTop = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    rpc<Country[]>("ezjobs_admin_geographies")
+      .then(setGeo)
+      .catch((e) => setError((e as Error).message));
+  }, []);
   const load = useCallback(async () => {
+    setLoading(true);
     try {
       setData(
-        await rpc<Sources>("ezjobs_admin_sources", {
-          p_search: query.trim(),
-          p_filter: filter,
-          p_limit: 200,
-          p_offset: 0,
+        await rpc<Page>("ezjobs_admin_companies", {
+          p: { country, city, status, sort, q: query.trim(), page, size: SIZE },
         }),
       );
       setError("");
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      setLoading(false);
     }
-  }, [query, filter]);
+  }, [country, city, status, sort, query, page]);
   useEffect(() => {
     const t = setTimeout(() => void load(), 200);
     return () => clearTimeout(t);
   }, [load]);
+  // A new filter starts at the first page.
+  useEffect(() => setPage(1), [country, city, status, sort, query]);
 
-  // Refresh everything: queue every board, then keep reading batches while this page is open.
-  // Anything left when the page closes is finished by the five-minute schedule.
+  const note = (id: string, text: string) => setNotes((n) => ({ ...n, [id]: text }));
+  async function refresh(ids: string[], key: string) {
+    note(key, "Reading...");
+    try {
+      const report: Report = await sourcesFetch({ action: "run", ids });
+      note(key, ids.length === 1 ? outcomeLabel(report.outcomes[0]) : `Read ${report.completed} of ${ids.length} boards`);
+      void load();
+    } catch (e) {
+      note(key, (e as Error).message);
+    }
+  }
   async function refreshAll() {
     stop.current = false;
     setError("");
-    let read = 0,
-      first = true;
-    setRunning({ read: 0, due: data?.summary.boards ?? 0 });
+    let read = 0;
+    setRunning({ read: 0, due: data?.summary.companies ?? 0 });
     try {
-      for (let round = 0; round < 40 && !stop.current; round++) {
-        const report: Report = await sourcesFetch({ action: "run", queue: first });
-        first = false;
+      for (let round = 0; round < 60 && !stop.current; round++) {
+        const report: Report = await sourcesFetch({ action: "run", queue: round === 0 });
         read += report.completed;
-        const latest = await rpc<Sources>("ezjobs_admin_sources", {
-          p_search: "",
-          p_filter: "due",
-          p_limit: 1,
-          p_offset: 0,
-        });
-        setRunning({ read, due: latest.summary.due });
-        if (!latest.summary.due || !report.claimed) break;
+        const due = await rpc<Page>("ezjobs_admin_companies", { p: { status: "due", size: 1 } });
+        setRunning({ read, due: due.total });
+        if (!due.total || !report.claimed) break;
       }
     } catch (e) {
       setError((e as Error).message);
@@ -161,78 +212,55 @@ export default function AdminSources() {
       void load();
     }
   }
-
-  async function refreshOne(board: Board) {
-    setRowBusy((b) => ({ ...b, [board.id]: "Reading..." }));
+  async function toggle(b: Board) {
     try {
-      const report: Report = await sourcesFetch({ action: "run", ids: [board.id] });
-      const outcome = report.outcomes[0];
-      setRowBusy((b) => ({
-        ...b,
-        [board.id]: outcome ? outcomeLabel(outcome) : "Already being read; try again in a minute",
-      }));
-      void load();
-    } catch (e) {
-      setRowBusy((b) => ({ ...b, [board.id]: (e as Error).message }));
-    }
-  }
-
-  async function toggle(board: Board) {
-    try {
-      await rpc("ezjobs_admin_set_source", { p_id: board.id, p_enabled: !board.enabled });
+      await rpc("ezjobs_admin_set_source", { p_id: b.id, p_enabled: !b.enabled });
       void load();
     } catch (e) {
       setError((e as Error).message);
     }
   }
-
-  async function test() {
-    setFormBusy("test");
-    setFormNote("");
-    setPreview(null);
+  async function addCity(b: Board, company: Company, cityId: string) {
+    note(b.id, "Adding city and reading...");
     try {
-      setPreview(await sourcesFetch({ action: "test", provider: form.provider, slug: form.slug.trim() }));
-    } catch (e) {
-      setFormNote((e as Error).message);
-    } finally {
-      setFormBusy("");
-    }
-  }
-
-  async function add(e: React.FormEvent) {
-    e.preventDefault();
-    setFormBusy("add");
-    setFormNote("");
-    try {
-      const result = await sourcesFetch({ action: "add", ...form, slug: form.slug.trim() });
-      const outcome = (result.report as Report).outcomes[0];
-      setFormNote(
-        `Added ${form.name}. ${outcome ? outcomeLabel(outcome) : "It will be read within five minutes."}`,
-      );
-      setForm({ name: "", website: "", provider: form.provider, slug: "" });
-      setPreview(null);
+      const report: Report = await sourcesFetch({ action: "add_city", id: b.id, city: cityId, company_id: company.id });
+      note(b.id, outcomeLabel(report.outcomes[0]));
       void load();
-    } catch (err) {
-      setFormNote((err as Error).message);
-    } finally {
-      setFormBusy("");
+    } catch (e) {
+      note(b.id, (e as Error).message);
     }
   }
 
-  const s = data?.summary;
-  const hint = PROVIDERS.find(([id]) => id === form.provider)?.[2] ?? "";
+  const s = data?.summary,
+    cities = geo.find((c) => c.code === country)?.cities ?? geo.flatMap((c) => c.cities),
+    lastPage = data ? Math.max(1, Math.ceil(data.total / SIZE)) : 1,
+    scope = city ? cities.find((c) => c.id === city)?.name : country ? geo.find((c) => c.code === country)?.name : "every city";
+  const goTo = (n: number) => {
+    setPage(n);
+    listTop.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
-    <section className="admin-card admin-sources" aria-labelledby="sources-title">
+    <section className="admin-card admin-sources" id="job-sources" aria-labelledby="sources-title">
       <div className="admin-card-head">
-        <h2 id="sources-title">
-          <BriefcaseBusiness size={18} /> Job sources
-        </h2>
+        <div>
+          <h2 id="sources-title">
+            <BriefcaseBusiness size={18} /> Job sources
+          </h2>
+          <p className="sources-lead">
+            Employers whose job boards EzJobs reads. Roles posted in the last 21 days appear on the map for public cities;
+            cities not live yet are collected in advance.
+          </p>
+        </div>
         <div className="admin-tools">
+          <Button variant="outlined" startIcon={<Plus size={16} />} onClick={() => setAdding(true)}>
+            Add employer
+          </Button>
           {running ? (
             <>
               <span className="sources-progress" role="status">
                 <Spinner size={16} label="Reading boards" />
-                {running.read} read, {running.due} still due
+                {running.read} boards read, {running.due} employers still due
               </span>
               <Button variant="outlined" onClick={() => (stop.current = true)}>
                 Stop
@@ -245,88 +273,538 @@ export default function AdminSources() {
           )}
         </div>
       </div>
-      <p className="sources-lead">
-        EzJobs reads each employer's public job board feed and lists London roles posted in the last 21
-        days. Boards are read automatically every 1 to 6 hours; refresh here to read them now.
-      </p>
-      <div className="sources-stats">
-        {[
-          [s?.boards, "boards read", `${s?.companies ?? "..."} employers`],
-          [s?.fresh, "live roles", "posted in 21 days"],
-          [s?.posted_today, "posted today", "in London"],
-          [s?.reads_24h, "reads in 24 hours", s?.last_read ? `last ${ago(s.last_read)}` : ""],
-          [s?.failing, "failing", s?.disabled ? `${s.disabled} switched off` : "none off"],
-        ].map(([value, label, note]) => (
-          <article key={String(label)}>
-            <strong>{value === undefined ? "..." : Number(value).toLocaleString()}</strong>
-            <span>{label}</span>
-            <small>{note}</small>
-          </article>
-        ))}
-      </div>
 
-      <form className="sources-add" onSubmit={add}>
-        <h3>Add an employer</h3>
-        <TextField
-          label="Employer name"
-          required
-          value={form.name}
-          inputProps={{ maxLength: 180 }}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
-        />
-        <TextField
-          label="Website"
-          required
-          value={form.website}
-          placeholder="https://www.example.com"
-          inputProps={{ maxLength: 300 }}
-          onChange={(e) => setForm({ ...form, website: e.target.value })}
-        />
+      <div className="sources-filters" role="group" aria-label="Filter employers">
         <TextField
           select
-          label="Job board"
-          value={form.provider}
+          size="small"
+          label="Country"
+          value={country}
+          SelectProps={{ displayEmpty: true }}
+          InputLabelProps={{ shrink: true }}
           onChange={(e) => {
-            setForm({ ...form, provider: e.target.value });
-            setPreview(null);
+            setCountry(e.target.value);
+            setCity("");
           }}
         >
-          {PROVIDERS.map(([id, label]) => (
-            <MenuItem key={id} value={id}>
-              {label}
+          <MenuItem value="">All countries</MenuItem>
+          {geo.map((c) => (
+            <MenuItem key={c.code} value={c.code}>
+              {c.name}
+              {c.public ? "" : " (not live)"}
             </MenuItem>
           ))}
         </TextField>
         <TextField
-          label="Board name"
-          required
-          value={form.slug}
-          helperText={hint}
-          inputProps={{ maxLength: 120 }}
-          onChange={(e) => {
-            setForm({ ...form, slug: e.target.value });
-            setPreview(null);
+          select
+          size="small"
+          label="City"
+          value={city}
+          SelectProps={{ displayEmpty: true }}
+          InputLabelProps={{ shrink: true }}
+          onChange={(e) => setCity(e.target.value)}
+        >
+          <MenuItem value="">{country ? "All its cities" : "All cities"}</MenuItem>
+          {cities.map((c) => (
+            <MenuItem key={c.id} value={c.id}>
+              {c.name}, {c.companies} {c.companies === 1 ? "employer" : "employers"}
+              {c.public ? "" : ", not live"}
+            </MenuItem>
+          ))}
+        </TextField>
+        <div className="admin-search">
+          <Search size={16} />
+          <input
+            aria-label="Search employers or boards"
+            placeholder="Search employer or board"
+            value={query}
+            maxLength={120}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+        <TextField select size="small" label="Sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+          {SORTS.map(([value, label]) => (
+            <MenuItem key={value} value={value}>
+              {label}
+            </MenuItem>
+          ))}
+        </TextField>
+        <div className="admin-segment sources-status" role="radiogroup" aria-label="Status">
+          {STATUSES.map(([value, label]) => (
+            <button key={value} role="radio" aria-checked={status === value} onClick={() => setStatus(value)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="sources-stats" aria-live="polite">
+        {[
+          [s?.companies, "employers", `in ${scope}`],
+          [s?.boards, "boards read", s?.last_read ? `last read ${ago(s.last_read)}` : "not read yet"],
+          [s?.fresh, "live roles", "posted in 21 days"],
+          [s?.open, "open roles", "any age, held for saved roles"],
+          [s?.failing, "employers failing", s?.unreadable ? `${s.unreadable} portal only` : "none portal only"],
+        ].map(([value, label, hint]) => (
+          <article key={String(label)}>
+            <strong>{value === undefined ? "..." : Number(value).toLocaleString()}</strong>
+            <span>{label}</span>
+            <small>{hint}</small>
+          </article>
+        ))}
+      </div>
+
+      {error && (
+        <p role="alert" className="paywall-error">
+          {error}
+        </p>
+      )}
+      <div ref={listTop} className="sources-list" aria-busy={loading}>
+        {!data ? (
+          <div className="admin-empty small">
+            <Spinner size={24} label="Loading employers" />
+          </div>
+        ) : data.rows.length === 0 ? (
+          <p className="sources-empty">No employers match. Clear a filter or add one.</p>
+        ) : (
+          data.rows.map((c) => {
+            const expanded = open.has(c.id),
+              on = c.boards.filter((b) => b.enabled);
+            return (
+              <article key={c.id} className={`sources-company ${expanded ? "is-open" : ""}`}>
+                <div className="sources-company-main">
+                  <span className="sources-initial" aria-hidden="true">
+                    {c.name.slice(0, 1).toUpperCase()}
+                  </span>
+                  <div className="sources-company-name">
+                    <strong>{c.name}</strong>
+                    <span>
+                      {c.cities.join(", ") || "No city yet"}
+                      {c.careers_url && (
+                        <>
+                          {" · "}
+                          <a href={c.careers_url} target="_blank" rel="noreferrer">
+                            job portal
+                          </a>
+                        </>
+                      )}
+                      {" · "}
+                      <a href={c.website} target="_blank" rel="noreferrer">
+                        website
+                      </a>
+                    </span>
+                  </div>
+                  <div className="sources-figure">
+                    <strong>{c.fresh.toLocaleString()}</strong>
+                    <span>live of {c.open.toLocaleString()} open</span>
+                  </div>
+                  <div className="sources-figure">
+                    {c.boards.length ? (
+                      <>
+                        <strong className={c.failing ? "is-warning" : undefined}>
+                          {c.failing ? `${c.failing} failing` : `${on.length} ${on.length === 1 ? "board" : "boards"}`}
+                        </strong>
+                        <span>{c.last_read ? `read ${ago(c.last_read)}` : "not read yet"}</span>
+                      </>
+                    ) : (
+                      <>
+                        <strong>Portal only</strong>
+                        <span>waiting for a connector</span>
+                      </>
+                    )}
+                  </div>
+                  <div className="sources-company-actions">
+                    {notes[c.id] && <span className="sources-row-note">{notes[c.id]}</span>}
+                    {on.length > 0 && (
+                      <Button size="small" variant="outlined" disabled={notes[c.id] === "Reading..."} onClick={() => void refresh(on.map((b) => b.id), c.id)}>
+                        Refresh
+                      </Button>
+                    )}
+                    {c.boards.length > 0 && (
+                      <Button
+                        size="small"
+                        aria-expanded={expanded}
+                        onClick={() =>
+                          setOpen((set) => {
+                            const next = new Set(set);
+                            if (next.has(c.id)) next.delete(c.id);
+                            else next.add(c.id);
+                            return next;
+                          })
+                        }
+                      >
+                        {expanded ? "Hide boards" : "Boards"}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+                {expanded && (
+                  <div className="sources-boards">
+                    {c.boards.map((b) => (
+                      <div key={b.id} className={`sources-board ${b.enabled ? "" : "is-off"}`}>
+                        <div>
+                          <strong>
+                            {b.url ? (
+                              <a href={b.url} target="_blank" rel="noreferrer">
+                                {providerName(b.provider)} · {b.slug}
+                              </a>
+                            ) : (
+                              `${providerName(b.provider)} · ${b.slug}`
+                            )}
+                          </strong>
+                          <span>Reads for {b.cities.join(", ") || "no city"}</span>
+                        </div>
+                        <div>
+                          <span className={`plan-chip ${boardState(b) === "Live" ? "active" : ""}`}>{boardState(b)}</span>
+                          {b.enabled && b.last_error && <span className="sources-error">{b.last_error}</span>}
+                        </div>
+                        <div>
+                          <strong>{b.fresh}</strong>
+                          <span>
+                            live · {b.open} open{b.board_total !== null ? ` · ${b.board_total} on board` : ""}
+                          </span>
+                        </div>
+                        <div>
+                          <span>{b.last_ok_at ? `Read ${ago(b.last_ok_at)}` : "Never read"}</span>
+                          <span>{!b.enabled ? "Switched off" : until(b.next_poll_at) === "Due now" ? "Due for a read" : `Next read ${until(b.next_poll_at)}`}</span>
+                        </div>
+                        <div className="sources-board-actions">
+                          {notes[b.id] && <span className="sources-row-note">{notes[b.id]}</span>}
+                          <Button size="small" variant="outlined" disabled={!b.enabled || notes[b.id] === "Reading..."} onClick={() => void refresh([b.id], b.id)}>
+                            Refresh
+                          </Button>
+                          <Button size="small" onClick={() => void toggle(b)}>
+                            {b.enabled ? "Switch off" : "Switch on"}
+                          </Button>
+                          <TextField
+                            select
+                            size="small"
+                            label="Read for city"
+                            value=""
+                            className="sources-add-city"
+                            onChange={(e) => void addCity(b, c, e.target.value)}
+                          >
+                            {geo.flatMap((co) =>
+                              co.cities
+                                .filter((ct) => !b.cities.includes(ct.name))
+                                .map((ct) => (
+                                  <MenuItem key={ct.id} value={ct.id}>
+                                    {ct.name}, {co.name}
+                                  </MenuItem>
+                                )),
+                            )}
+                          </TextField>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </article>
+            );
+          })
+        )}
+      </div>
+
+      {data && data.total > 0 && (
+        <nav className="sources-pages" aria-label="Employer pages">
+          <span>
+            {(data.page - 1) * SIZE + 1} to {Math.min(data.page * SIZE, data.total)} of {data.total.toLocaleString()} employers
+          </span>
+          <div>
+            <Button size="small" disabled={page <= 1 || loading} onClick={() => goTo(page - 1)}>
+              Previous
+            </Button>
+            {pages(page, lastPage).map((n, i) =>
+              n === "gap" ? (
+                <span key={`gap-${i}`} className="sources-gap" aria-hidden="true">
+                  ...
+                </span>
+              ) : (
+                <button key={n} className="sources-page" aria-current={n === page ? "page" : undefined} disabled={loading} onClick={() => goTo(n)}>
+                  {n}
+                </button>
+              ),
+            )}
+            <Button size="small" disabled={page >= lastPage || loading} onClick={() => goTo(page + 1)}>
+              Next
+            </Button>
+          </div>
+        </nav>
+      )}
+
+      {adding && (
+        <AddEmployer
+          geo={geo}
+          onClose={() => setAdding(false)}
+          onAdded={() => {
+            setAdding(false);
+            void load();
           }}
         />
-        <div className="sources-add-actions">
-          <Button variant="outlined" disabled={!form.slug.trim() || !!formBusy} onClick={() => void test()}>
-            {formBusy === "test" ? <Spinner size={16} label="Testing board" /> : "Test board"}
-          </Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={!preview?.found || !form.name.trim() || !form.website.trim() || !!formBusy}
-          >
-            {formBusy === "add" ? <Spinner size={16} label="Adding" /> : "Add and read now"}
-          </Button>
-        </div>
-        {preview && (
+      )}
+    </section>
+  );
+}
+
+interface Preview {
+  found: boolean;
+  total?: number;
+  city?: string;
+  here?: number;
+  fresh?: number;
+  examples?: { title: string; location: string | null; posted: string | null }[];
+}
+
+/** Add an employer from any careers link: find the board, choose or create the company and its
+ *  city, preview what it would add, then add and read it. A portal we cannot read yet is saved. */
+function AddEmployer({ geo, onClose, onAdded }: { geo: Country[]; onClose: () => void; onAdded: () => void }) {
+  const [link, setLink] = useState(""),
+    [detecting, setDetecting] = useState(false),
+    [detected, setDetected] = useState<{ candidates: { provider: string; slug: string }[]; unreadable: string[]; pageRead: boolean } | null>(null),
+    [provider, setProvider] = useState(""),
+    [slug, setSlug] = useState(""),
+    [manual, setManual] = useState(false),
+    [mode, setMode] = useState<"new" | "existing">("new"),
+    [name, setName] = useState(""),
+    [website, setWebsite] = useState(""),
+    [search, setSearch] = useState(""),
+    [matches, setMatches] = useState<Company[]>([]),
+    [existing, setExisting] = useState<Company | null>(null),
+    [country, setCountry] = useState("GB"),
+    [city, setCity] = useState("london"),
+    [preview, setPreview] = useState<Preview | null>(null),
+    [listed, setListed] = useState<string | null>(null),
+    [testing, setTesting] = useState(false),
+    [saving, setSaving] = useState(false),
+    [message, setMessage] = useState("");
+
+  async function detect() {
+    setDetecting(true);
+    setMessage("");
+    setPreview(null);
+    try {
+      const d = await sourcesFetch({ action: "detect", url: link });
+      setDetected(d);
+      if (d.name && !name) setName(d.name);
+      if (d.website && !website) setWebsite(d.website);
+      if (d.candidates[0]) {
+        setProvider(d.candidates[0].provider);
+        setSlug(d.candidates[0].slug);
+        setManual(false);
+      }
+    } catch (e) {
+      setMessage((e as Error).message);
+    } finally {
+      setDetecting(false);
+    }
+  }
+  // Preview again whenever the board or the city changes, and say if the board is already listed.
+  useEffect(() => {
+    if (!provider || !slug.trim()) return;
+    let live = true;
+    setTesting(true);
+    setPreview(null);
+    setListed(null);
+    const t = setTimeout(() => {
+      const id = `${provider}:${slug.trim()}`.toLowerCase();
+      rpc<Page>("ezjobs_admin_companies", { p: { q: slug.trim().split("/")[0], size: 10 } })
+        .then((p) => live && setListed(p.rows.find((c) => c.boards.some((b) => b.id.toLowerCase() === id))?.name ?? null))
+        .catch(() => undefined);
+      sourcesFetch({ action: "test", provider, slug: slug.trim(), city })
+        .then((p) => live && setPreview(p))
+        .catch((e) => live && setMessage((e as Error).message))
+        .finally(() => live && setTesting(false));
+    }, 400);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [provider, slug, city]);
+  useEffect(() => {
+    if (mode !== "existing" || search.trim().length < 2) return setMatches([]);
+    const t = setTimeout(() => {
+      rpc<Page>("ezjobs_admin_companies", { p: { q: search.trim(), size: 6 } })
+        .then((p) => setMatches(p.rows))
+        .catch(() => setMatches([]));
+    }, 250);
+    return () => clearTimeout(t);
+  }, [search, mode]);
+
+  const readable = Boolean(provider && slug.trim());
+  const ready =
+    !listed && (mode === "existing" ? !!existing : name.trim() && website.trim()) && (readable ? preview?.found : link.trim());
+  async function save() {
+    setSaving(true);
+    setMessage("");
+    try {
+      const result = await sourcesFetch({
+        action: "add",
+        ...(mode === "existing" ? { company_id_existing: existing!.id } : { name, website }),
+        ...(readable ? { provider, slug: slug.trim() } : {}),
+        careers_url: link.trim() || undefined,
+        city,
+      });
+      setMessage(result.report ? `Added. ${outcomeLabel(result.report.outcomes[0])}.` : "Saved. It will show as Portal only until a connector can read it.");
+      setTimeout(onAdded, 1400);
+    } catch (e) {
+      setMessage((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const cities = geo.find((c) => c.code === country)?.cities ?? [];
+  return (
+    <Dialog open onClose={onClose} className="sources-dialog" aria-labelledby="add-employer-title" maxWidth={false}>
+      <IconButton className="traverse-close" aria-label="Close" onClick={onClose}>
+        <X size={18} />
+      </IconButton>
+      <div className="sources-dialog-body">
+        <h2 id="add-employer-title">Add an employer</h2>
+        <p>Paste their careers page or job board link. EzJobs finds the board, shows what it would add, then reads it.</p>
+
+        <section>
+          <h3>1. Where are their jobs?</h3>
+          <div className="sources-detect">
+            <TextField
+              label="Careers page or job board link"
+              placeholder="https://careers.example.com or https://jobs.ashbyhq.com/example"
+              value={link}
+              fullWidth
+              inputProps={{ maxLength: 500 }}
+              onChange={(e) => setLink(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && link.trim()) void detect();
+              }}
+            />
+            <Button variant="contained" disabled={!link.trim() || detecting} onClick={() => void detect()}>
+              {detecting ? <Spinner size={16} label="Finding board" /> : "Find board"}
+            </Button>
+          </div>
+          {detected && (
+            <div className="sources-found" role="status">
+              {detected.candidates.length > 0 ? (
+                <div className="admin-segment" role="radiogroup" aria-label="Board found">
+                  {detected.candidates.map((cand) => (
+                    <button
+                      key={`${cand.provider}:${cand.slug}`}
+                      role="radio"
+                      aria-checked={!manual && provider === cand.provider && slug === cand.slug}
+                      onClick={() => {
+                        setProvider(cand.provider);
+                        setSlug(cand.slug);
+                        setManual(false);
+                      }}
+                    >
+                      {providerName(cand.provider)} · {cand.slug}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p>
+                  {detected.unreadable.length
+                    ? `This site uses ${detected.unreadable.join(", ")}, which EzJobs cannot read yet. You can still save the employer with this portal link.`
+                    : detected.pageRead
+                      ? "No job board found on that page. Enter it below if you know it, or save the portal link for later."
+                      : "That page could not be opened. Enter the board below, or save the portal link for later."}
+                </p>
+              )}
+              <button className="sources-link-button" onClick={() => setManual((m) => !m)}>
+                {manual ? "Use the board found" : "Enter the board myself"}
+              </button>
+            </div>
+          )}
+          {manual && (
+            <div className="sources-grid">
+              <TextField select label="Job board" value={provider} onChange={(e) => setProvider(e.target.value)}>
+                {PROVIDERS.map(([id, label]) => (
+                  <MenuItem key={id} value={id}>
+                    {label}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                label="Board name"
+                value={slug}
+                helperText={provider === "workday" ? "tenant/site/wd3 from tenant.wd3.myworkdayjobs.com/site" : "The name in the board's link"}
+                inputProps={{ maxLength: 120 }}
+                onChange={(e) => setSlug(e.target.value)}
+              />
+            </div>
+          )}
+        </section>
+
+        <section>
+          <h3>2. Which employer?</h3>
+          <div className="admin-segment" role="radiogroup" aria-label="Employer">
+            <button role="radio" aria-checked={mode === "new"} onClick={() => setMode("new")}>
+              New employer
+            </button>
+            <button role="radio" aria-checked={mode === "existing"} onClick={() => setMode("existing")}>
+              Already listed
+            </button>
+          </div>
+          {mode === "new" ? (
+            <div className="sources-grid">
+              <TextField label="Employer name" value={name} inputProps={{ maxLength: 180 }} onChange={(e) => setName(e.target.value)} />
+              <TextField label="Website" value={website} inputProps={{ maxLength: 300 }} onChange={(e) => setWebsite(e.target.value)} />
+            </div>
+          ) : (
+            <div className="sources-pick">
+              <TextField label="Find the employer" value={search} fullWidth onChange={(e) => setSearch(e.target.value)} />
+              {matches.length > 0 && (
+                <div role="radiogroup" aria-label="Employers found">
+                  {matches.map((m) => (
+                    <button key={m.id} role="radio" aria-checked={existing?.id === m.id} onClick={() => setExisting(m)}>
+                      <strong>{m.name}</strong>
+                      <span>{m.cities.join(", ") || "No city yet"}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
+        <section>
+          <h3>3. Which city?</h3>
+          <div className="sources-grid">
+            <TextField
+              select
+              label="Country"
+              value={country}
+              onChange={(e) => {
+                setCountry(e.target.value);
+                setCity(geo.find((c) => c.code === e.target.value)?.cities[0]?.id ?? "");
+              }}
+            >
+              {geo.map((c) => (
+                <MenuItem key={c.code} value={c.code}>
+                  {c.name}
+                  {c.public ? "" : " (not live)"}
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField select label="City" value={city} onChange={(e) => setCity(e.target.value)}>
+              {cities.map((c) => (
+                <MenuItem key={c.id} value={c.id}>
+                  {c.name}
+                  {c.public ? "" : " (not live)"}
+                </MenuItem>
+              ))}
+            </TextField>
+          </div>
+        </section>
+
+        {(testing || preview) && (
           <div className="sources-preview" role="status">
-            {preview.found ? (
+            {testing ? (
+              <Spinner size={18} label="Reading the board" />
+            ) : preview?.found ? (
               <>
                 <strong>
-                  {preview.total} roles on this board, {preview.london} in London or UK-wide, {preview.fresh} of
-                  them from the last 21 days.
+                  {preview.total} roles on this board. {preview.here} in {preview.city} or country-wide, {preview.fresh} posted in the
+                  last 21 days.
                 </strong>
                 {preview.examples?.length ? (
                   <ul>
@@ -343,112 +821,27 @@ export default function AdminSources() {
                 ) : null}
               </>
             ) : (
-              <strong>No board found. Check the job board and the board name.</strong>
+              <strong>That board could not be read. Check the job board and board name.</strong>
             )}
           </div>
         )}
-        {formNote && (
+        {listed && (
           <p className="sources-note" role="status">
-            {formNote}
+            This board is already listed under {listed}. Find {listed} in Job sources to refresh it or read it for another city.
           </p>
         )}
-      </form>
-
-      <div className="admin-card-head sources-list-head">
-        <h3>Boards</h3>
-        <div className="admin-tools">
-          <div className="admin-search">
-            <Search size={16} />
-            <input
-              aria-label="Search boards by employer or board name"
-              placeholder="Search employer or board"
-              value={query}
-              maxLength={120}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
-          <div className="admin-segment" role="group" aria-label="Show boards">
-            {FILTERS.map(([f, label]) => (
-              <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
-                {label}
-              </button>
-            ))}
-          </div>
+        {message && (
+          <p className="sources-note" role="status">
+            {message}
+          </p>
+        )}
+        <div className="sources-dialog-actions">
+          <Button onClick={onClose}>Cancel</Button>
+          <Button variant="contained" disabled={!ready || saving || testing} onClick={() => void save()}>
+            {saving ? <Spinner size={16} label="Adding" /> : readable ? "Add and read now" : "Save portal link"}
+          </Button>
         </div>
       </div>
-      {error && (
-        <p role="alert" className="paywall-error">
-          {error}
-        </p>
-      )}
-      {!data && !error ? (
-        <div className="admin-empty small">
-          <Spinner size={24} label="Loading boards" />
-        </div>
-      ) : (
-        <div className="admin-table-wrap">
-          <table className="admin-table sources-table">
-            <thead>
-              <tr>
-                <th scope="col">Employer</th>
-                <th scope="col">Status</th>
-                <th scope="col">Live roles</th>
-                <th scope="col">Last read</th>
-                <th scope="col">Next read</th>
-                <th scope="col">
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {data?.rows.map((b) => (
-                <tr key={b.id} className={b.enabled ? undefined : "is-off"}>
-                  <td>
-                    <strong>{b.company_name}</strong>
-                    <span>
-                      {b.url ? (
-                        <a href={b.url} target="_blank" rel="noreferrer">
-                          {b.provider} · {b.slug}
-                        </a>
-                      ) : (
-                        `${b.provider} · ${b.slug}`
-                      )}
-                    </span>
-                  </td>
-                  <td>
-                    <span className={`plan-chip ${b.enabled && b.status !== "retry" ? "active" : ""}`}>
-                      {!b.enabled ? "Off" : b.status === "retry" ? "Failing" : b.status === "empty" ? "No London roles" : b.status === "pending" ? "Not read yet" : "Live"}
-                    </span>
-                    {b.enabled && b.last_error && <span className="sources-error">{b.last_error}</span>}
-                  </td>
-                  <td>
-                    <strong>{b.fresh}</strong>
-                    <span>
-                      {b.open} open in London{b.board_total !== null ? ` · ${b.board_total} on board` : ""}
-                    </span>
-                  </td>
-                  <td>{b.last_ok_at ? ago(b.last_ok_at) : "Never"}</td>
-                  <td>{b.enabled ? until(b.next_poll_at) : "Off"}</td>
-                  <td className="sources-actions">
-                    {rowBusy[b.id] && <span className="sources-row-note">{rowBusy[b.id]}</span>}
-                    <Button size="small" variant="outlined" disabled={!b.enabled || rowBusy[b.id] === "Reading..."} onClick={() => void refreshOne(b)}>
-                      Refresh
-                    </Button>
-                    <Button size="small" onClick={() => void toggle(b)}>
-                      {b.enabled ? "Switch off" : "Switch on"}
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {data && data.total > data.rows.length && (
-            <p className="sources-note">
-              Showing {data.rows.length} of {data.total}. Search to narrow the list.
-            </p>
-          )}
-        </div>
-      )}
-    </section>
+    </Dialog>
   );
 }

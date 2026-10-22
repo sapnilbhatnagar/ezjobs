@@ -215,7 +215,12 @@ export default function Admin() {
             </div>
           ) : (
             <>
-              <h1 className="admin-title">Jobs, members and money.</h1>
+              <h1 className="admin-title">Members, money and jobs.</h1>
+              <nav className="admin-jump" aria-label="Admin sections">
+                <a href="#members">Members</a>
+                <a href="#coupons">Coupons</a>
+                <a href="#job-sources">Job sources</a>
+              </nav>
               <section className="admin-preview" aria-labelledby="preview-title">
                 <div>
                   <h2 id="preview-title">Your view of EzJobs</h2>
@@ -279,9 +284,7 @@ export default function Admin() {
                 </article>
               </section>
 
-              <AdminSources />
-
-              <section className="admin-card" aria-labelledby="members-title">
+              <section className="admin-card" id="members" aria-labelledby="members-title">
                 <div className="admin-card-head">
                   <h2 id="members-title">Members</h2>
                   <div className="admin-tools">
@@ -385,7 +388,7 @@ export default function Admin() {
                 )}
               </section>
 
-              <section className="admin-card" aria-labelledby="coupons-title">
+              <section className="admin-card" id="coupons" aria-labelledby="coupons-title">
                 <div className="admin-card-head">
                   <h2 id="coupons-title">
                     <Ticket size={18} /> Coupon codes
@@ -484,6 +487,8 @@ export default function Admin() {
                   ))}
                 </div>
               </section>
+
+              <AdminSources />
             </>
           )}
         </main>

@@ -17,6 +17,8 @@ export interface Job {
   postedAt?: string;
   /** When EzJobs first found it (ISO). */
   firstSeenAt?: string;
+  /** "country" when the role is open anywhere in the country rather than in this city. */
+  locationScope?: "city" | "country";
   posting?: Posting;
   live?: boolean;
   postedKnown?: boolean;
@@ -675,10 +677,18 @@ export const companies: Company[] = [
   ),
 ];
 /** UK-wide roles are listed at the London office; say so rather than imply a London desk. */
+const COUNTRY_SHORT: Record<string, string> = { "United Kingdom": "UK", "United States": "US" };
+/** Where a role is open. A role offered across the whole country says so, rather than the city. */
 export function workplaceLabel(job: Job, cityId: CityId): string | null {
   const where = job.posting?.location ?? "";
-  if (cityId === "london" && job.live && where && !/london/i.test(where))
-    return job.workplace === "Remote" ? "Remote (UK)" : "UK-wide";
+  const country = cities.find((c) => c.id === cityId)?.country ?? "United Kingdom";
+  const short = COUNTRY_SHORT[country] ?? country;
+  const label = cities.find((c) => c.id === cityId)?.label ?? cityId;
+  const countryWide =
+    job.locationScope === "country" ||
+    // Roles collected before the scope was stored: no mention of the city at all.
+    (!job.locationScope && job.live && where && !where.toLowerCase().includes(label.toLowerCase()));
+  if (countryWide) return job.workplace === "Remote" ? `Remote (${short})` : `${short}-wide`;
   return job.workplace !== "Not stated" ? job.workplace : null;
 }
 export function salaryLabel(job: Job, cityId: CityId) {
