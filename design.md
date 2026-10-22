@@ -226,3 +226,7 @@ Map buttons (palette, sound, help, avatar, filter chips, location badge, zoom an
 ## Admin job sources, 22 October 2026
 
 Company rows on white with neutral borders; figures in display type with tabular numbers; warnings in dark amber text, never red. Filters are Material outlined selects (ellipsis icon, never chevrons) and a segmented status control. Pagination uses words (Previous, Next) and numbered pages with the current page in the workspace soft fill. The Add employer dialog is three numbered steps with a soft-fill preview of what the board would add.
+
+## Apply and visa sponsors, 22 October 2026
+
+Apply is a compact filled button in the workspace fill colour (Teal by default, dark label), deep fill on hover, a small press scale, and a clear focus ring. It sits beside Make Top pick in the company sheet and at the bottom right of each result card. The Visa sponsor pill uses the workspace soft fill with deep text and a landmark icon (never a tick); on company cards it is a neutral outlined tag so it never competes with New. The sheet's licence block is a quiet bordered card on warm white with the caveat in smaller grey text and a GOV.UK link.

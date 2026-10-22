@@ -142,6 +142,46 @@
 .cp-distance svg {
   color: #6b6a66;
 }
+/* Licensed visa sponsor, from the Home Office register (22 October 2026). */
+.cp-sponsor-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--workspace-soft, #f1ebf8);
+  color: var(--workspace-deep, #3d2a5c);
+  font-weight: 600;
+  font-size: 11.5px;
+}
+.cp-sponsor {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid #ecebe6;
+  background: #fbfbf9;
+}
+.cp-sponsor strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 650 13.5px/1.3 var(--font-display, system-ui, sans-serif);
+  color: #1d1d1f;
+}
+.cp-sponsor strong svg {
+  color: var(--workspace-ink, #62458b);
+}
+.cp-sponsor p {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #3a3a37;
+}
+.cp-sponsor .cp-quiet {
+  font-size: 11.5px;
+  color: #6b6a66;
+}
+.cp-sponsor a {
+  color: var(--workspace-deep, #3d2a5c);
+  text-underline-offset: 3px;
+}
 
 /* Assist chips (Material 3): one row, equal height, neutral until selected. */
 .cp-actions {
@@ -453,9 +493,31 @@
   border-radius: inherit;
 }
 .cp-role-top .cp-save,
-.cp-role-actions .cp-pick {
+.cp-role-actions .cp-pick,
+.cp-role-actions .cp-apply {
   position: relative;
   z-index: 1;
+}
+.cp-role-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Apply goes straight to the employer's posting (22 October 2026). */
+.workspace-playful .cp-apply.MuiButton-root {
+  min-height: 32px;
+  padding: 5px 14px;
+  border-radius: 10px;
+  background: var(--workspace-fill, #62458b);
+  color: var(--workspace-on, #fff);
+  font-size: 11.5px;
+  box-shadow: none;
+  white-space: nowrap;
+}
+.workspace-playful .cp-apply.MuiButton-root:hover {
+  background: var(--workspace-deep, #3d2a5c);
+  color: #fff;
+  box-shadow: 0 4px 12px #1d1d1f1f;
 }
 .cp-role-meta {
   display: flex;

@@ -140,3 +140,33 @@
   .sources-detect { flex-direction: column; align-items: stretch; }
 }
 @media (prefers-reduced-motion: reduce) { .sources-list, .sources-company { transition: none; } }
+
+/* Job sources views, visa sponsors and suggestions (22 October 2026). */
+.sources-views { margin: 4px 0 14px; flex-wrap: wrap; }
+.sources-views button[aria-selected="true"] { background: #fff; box-shadow: 0 2px 8px rgba(24, 24, 22, 0.1); color: #1d1d1f; }
+.sponsors-view { display: grid; gap: 12px; }
+.sponsors-register { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; background: #f8f7f4; }
+.sponsors-register > div:first-child { display: grid; gap: 4px; max-width: 720px; }
+.sponsors-register strong { font: 650 14.5px/1.3 var(--font-display, sans-serif); color: #1d1d1f; }
+.sponsors-register span { font-size: 12.5px; line-height: 1.5; color: #5f5e5a; }
+.sponsors-register-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sponsors-filters { grid-template-columns: auto minmax(220px, 1fr); }
+.sponsor-row-main { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(220px, 1.6fr) auto; gap: 14px; align-items: center; padding: 12px 14px; }
+.sponsor-entry { display: grid; gap: 3px; min-width: 0; }
+.sponsor-entry strong { font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+.sponsor-entry span { font-size: 12.5px; color: #6b6a66; overflow-wrap: anywhere; }
+.sponsor-entry a { color: inherit; text-underline-offset: 3px; }
+.sponsor-caution { font-size: 11.5px !important; color: #7a4a00 !important; }
+.sponsor-picker { display: grid; gap: 8px; padding: 0 14px 14px; }
+.sponsor-picker .admin-search { height: 40px; }
+.sponsor-picker .admin-search input { border: 0; background: none; outline: none; font: inherit; width: 100%; }
+.sponsor-picker [role="list"] { display: grid; gap: 6px; }
+.sponsor-picker [role="listitem"] { display: grid; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid #e3e2dd; background: #fff; cursor: pointer; }
+.sponsor-picker [role="listitem"]:hover { border-color: var(--workspace-edge, #d7c9e8); background: var(--workspace-soft, #f1ebf8); }
+.sponsor-picker [role="listitem"]:focus-visible { outline: 2px solid var(--workspace-ink, #62458b); }
+.sponsor-picker [role="listitem"] span { font-size: 12.5px; color: #6b6a66; }
+@media (max-width: 900px) {
+  .sponsors-filters { grid-template-columns: 1fr; }
+  .sponsor-row-main { grid-template-columns: 1fr; }
+  .sponsor-row-main .sources-company-actions { justify-content: flex-start; }
+}

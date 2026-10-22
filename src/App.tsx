@@ -377,6 +377,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
         : intent.minSalary,
       sort: sort === "salary" ? "salary" : "recent",
       senior_only: filters.seniorOnly || intent.senior,
+      sponsor_only: filters.sponsorOnly || undefined,
       posted_days: filters.posted || undefined,
       access: accessParam,
       v: feed.refreshKey,
@@ -398,6 +399,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
         : intent.minSalary,
       sort: "recent",
       senior_only: filters.seniorOnly || intent.senior,
+      sponsor_only: filters.sponsorOnly || undefined,
       posted_days: filters.posted || undefined,
       access: accessParam,
       v: feed.refreshKey,
@@ -664,6 +666,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       : []),
     ...(filters.seniorOnly
       ? [{ key: "seniorOnly" as const, label: "Senior roles" }]
+      : []),
+    ...(filters.sponsorOnly
+      ? [{ key: "sponsorOnly" as const, label: "Visa sponsors" }]
       : []),
     ...(filters.posted
       ? [
@@ -1625,6 +1630,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                           {c.jobs.some((j) => isNew(j)) && (
                             <b className="fresh-badge">New</b>
                           )}
+                          {c.sponsor && (
+                            <b className="sponsor-badge">Visa sponsor</b>
+                          )}
                         </span>
                         {insight.description && <p>{insight.description}</p>}
                         {(insight.facts.length > 0 ||
@@ -2261,6 +2269,21 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 }
                 label="Senior roles only"
               />
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={draft.sponsorOnly}
+                    onChange={(_, checked) =>
+                      setDraft((f) => ({ ...f, sponsorOnly: checked }))
+                    }
+                  />
+                }
+                label="Licensed visa sponsors only"
+              />
+              <p className="filter-hint">
+                Employers on the Home Office register of licensed sponsors. Each advert says whether that
+                role can be sponsored.
+              </p>
               <div className="posted-window">
                 <span id="filter-posted-label">Posted within</span>
                 <div

@@ -1039,3 +1039,43 @@ body:has(.tracker-table tr.dragging) {
   background: #fffffff5;
 }
 
+
+/* Apply on each result goes straight to the employer's posting (22 October 2026). */
+.job-result {
+  position: relative;
+}
+.job-apply {
+  position: absolute;
+  right: 13px;
+  bottom: 12px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 4px 14px;
+  border-radius: 10px;
+  background: var(--workspace-fill, #62458b);
+  color: var(--workspace-on, #fff);
+  font: 600 12px/1 var(--font-display, sans-serif);
+  text-decoration: none;
+  transition: background 0.16s, box-shadow 0.16s, transform 0.12s;
+}
+.job-apply:hover {
+  background: var(--workspace-deep, #3d2a5c);
+  color: #fff;
+  box-shadow: 0 4px 12px #1d1d1f1f;
+}
+.job-apply:active {
+  transform: scale(0.96);
+}
+.job-apply:focus-visible {
+  outline: 2px solid var(--workspace-ink, #62458b);
+  outline-offset: 2px;
+}
+.job-result:has(.priority-control) .job-apply {
+  bottom: 58px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .job-apply { transition: none; }
+  .job-apply:active { transform: none; }
+}

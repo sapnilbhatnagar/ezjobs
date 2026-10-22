@@ -13,6 +13,8 @@ export interface Filters {
   stage: string;
   salary: number;
   seniorOnly: boolean;
+  /** Only employers confirmed on the Home Office register of licensed sponsors. */
+  sponsorOnly: boolean;
   /** Posted within this many days; 0 means anywhere in the 21 day window. */
   posted: PostedWindow;
 }
@@ -30,6 +32,7 @@ export const emptyFilters: Filters = {
   stage: "",
   salary: 0,
   seniorOnly: false,
+  sponsorOnly: false,
   posted: 0,
 };
 export function discover({
@@ -62,6 +65,7 @@ export function discover({
           (!filters.stage || c.stage === filters.stage) &&
           j.salary >= filters.salary &&
           (!filters.seniorOnly || j.seniority === "Senior") &&
+          (!filters.sponsorOnly || Boolean(c.sponsor)) &&
           (!filters.posted || j.days < filters.posted) &&
           terms.every((t) =>
             `${c.name} ${c.industry} ${c.area} ${j.title} ${j.team}`
@@ -81,7 +85,7 @@ export function readSaved(): string[] {
           (id): id is string =>
             typeof id === "string" &&
             (valid.has(id) ||
-              /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy)-[a-z0-9_-]{1,160}$/.test(
+              /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy|teamtailor|bamboohr)-[a-z0-9_-]{1,160}$/.test(
                 id,
               )),
         )

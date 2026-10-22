@@ -16,6 +16,8 @@ export interface SearchOptions {
   min_salary?: number;
   sort?: string;
   senior_only?: boolean;
+  /** Only employers confirmed on the Home Office register of licensed sponsors. */
+  sponsor_only?: boolean;
   /** Posted within 1, 3, 7 or 14 days; discovery never lists roles older than 21 days. */
   posted_days?: number;
   located_only?: boolean;

@@ -15,6 +15,7 @@ import {
   MapPin,
   Star,
   X,
+  Landmark,
 } from "lucide-react";
 import {
   cities,
@@ -33,7 +34,7 @@ import "../company-panel.css";
 
 // A job board address is the employer's portal, not its website.
 const JOB_BOARD =
-  /(greenhouse\.io|ashbyhq\.com|lever\.co|smartrecruiters\.com|workable\.com|recruitee\.com|breezy\.hr|myworkdayjobs\.com)/i;
+  /(greenhouse\.io|ashbyhq\.com|lever\.co|smartrecruiters\.com|workable\.com|recruitee\.com|breezy\.hr|myworkdayjobs\.com|teamtailor\.com|bamboohr\.com)/i;
 
 /** Counts up to a new number once, unless motion is reduced. */
 function useCountUp(value: number) {
@@ -219,6 +220,12 @@ export default function CompanyPanel({
             {live ? ` from the last ${FRESH_DAYS} days` : ""}
           </span>
           {newest && <span>Newest {newest}</span>}
+          {company.sponsor && (
+            <span className="cp-sponsor-pill">
+              <Landmark size={12} aria-hidden="true" />
+              Visa sponsor
+            </span>
+          )}
           {distance && (
             <span className="cp-distance" title={`${distance}. Straight-line estimate`}>
               <House size={12} aria-hidden="true" />
@@ -287,6 +294,31 @@ export default function CompanyPanel({
                 </div>
               ))}
             </dl>
+          )}
+          {company.sponsor && (
+            <div className="cp-sponsor">
+              <strong>
+                <Landmark size={14} aria-hidden="true" />
+                Licensed visa sponsor
+              </strong>
+              <p>
+                On the Home Office register as {company.sponsor.name}
+                {company.sponsor.town ? `, ${company.sponsor.town}` : ""}
+                {company.sponsor.rating ? `, ${company.sponsor.rating} rating` : ""}.
+                {company.sponsor.routes.length > 0 && ` Licensed for ${company.sponsor.routes.join(", ")}.`}
+              </p>
+              <p className="cp-quiet">
+                A licence means the employer can sponsor visas, not that every role is sponsored. Check each
+                advert.{" "}
+                <a
+                  href="https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  See the register on GOV.UK
+                </a>
+              </p>
+            </div>
           )}
           {live && (
             <p className="cp-note">
@@ -373,16 +405,32 @@ export default function CompanyPanel({
                     <span className="cp-role-time">
                       {!job.live && job.posting ? "Employer snapshot" : postedLabel(job)}
                     </span>
-                    <Button
-                      size="small"
-                      className="cp-pick"
-                      aria-label={`${top ? "Remove Top pick from" : "Make Top pick:"} ${job.title}`}
-                      aria-pressed={top}
-                      onClick={() => onPrioritise(job)}
-                    >
-                      <Star size={14} fill={top ? "currentColor" : "none"} />
-                      {top ? "Top pick" : "Make Top pick"}
-                    </Button>
+                    <span className="cp-role-buttons">
+                      <Button
+                        size="small"
+                        className="cp-pick"
+                        aria-label={`${top ? "Remove Top pick from" : "Make Top pick:"} ${job.title}`}
+                        aria-pressed={top}
+                        onClick={() => onPrioritise(job)}
+                      >
+                        <Star size={14} fill={top ? "currentColor" : "none"} />
+                        {top ? "Top pick" : "Make Top pick"}
+                      </Button>
+                      {job.posting?.url && job.status !== "closed" && (
+                        <Button
+                          size="small"
+                          variant="contained"
+                          className="cp-apply"
+                          component="a"
+                          href={job.posting.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Apply for ${job.title} at ${company.name} on the employer's site, opens in a new tab`}
+                        >
+                          Apply
+                        </Button>
+                      )}
+                    </span>
                   </div>
                 </article>
               );

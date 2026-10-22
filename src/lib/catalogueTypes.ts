@@ -25,6 +25,7 @@ export interface CatalogueRole {
     name: string;
     website: string;
     careers_url?: string | null;
+    sponsor?: { name: string; town: string | null; rating: string | null; routes: string[] | null } | null;
     industry: string;
     stage: string;
     size: string;
@@ -83,6 +84,9 @@ export function asCompanies(roles: CatalogueRole[], city?: string): Company[] {
         description: role.company.description,
         website: role.company.website,
         careersUrl: role.company.careers_url ?? undefined,
+        sponsor: role.company.sponsor?.name
+          ? { ...role.company.sponsor, routes: role.company.sponsor.routes ?? [] }
+          : undefined,
         jobs: [],
         canonicalId: role.company.id,
         locationPrecision: office.location_precision,

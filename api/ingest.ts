@@ -1,6 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { collectSources } from "../server/sourceWorker.ts";
+import { refreshRegister } from "../server/sponsorRegister.ts";
+import { probeSponsors } from "../server/boardProbe.ts";
 export default async function handler(
   req: IncomingMessage,
   res: ServerResponse,
@@ -19,7 +21,10 @@ export default async function handler(
     return;
   }
   try {
-    const report = await collectSources();
+    // The same scheduler also loads the sponsor register weekly and looks for sponsors' boards.
+    const task = new URL(req.url ?? "/", "https://www.ezjobs.company").searchParams.get("task");
+    const report =
+      task === "sponsors" ? await refreshRegister() : task === "probe" ? await probeSponsors() : await collectSources();
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify(report));
   } catch {

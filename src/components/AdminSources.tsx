@@ -4,6 +4,7 @@ import { BriefcaseBusiness, Plus, RefreshCw, Search, X } from "lucide-react";
 import Spinner from "./Spinner";
 import { getBackend, rpc } from "../lib/backend";
 import { ago } from "../lib/freshness";
+import { Suggestions, VisaSponsors, displayName, useSponsorStatus, type Suggestion } from "./AdminSponsors";
 
 // Job sources in the admin portal (22 October 2026): every employer EzJobs reads, by country
 // and city, twenty to a page, with refresh, on and off, and a guided way to add employers from
@@ -91,6 +92,8 @@ export const PROVIDERS = [
   ["smartrecruiters", "SmartRecruiters"],
   ["workable", "Workable"],
   ["workday", "Workday"],
+  ["teamtailor", "Teamtailor"],
+  ["bamboohr", "BambooHR"],
   ["recruitee", "Recruitee"],
   ["breezy", "Breezy"],
 ] as const;
@@ -150,7 +153,9 @@ export default function AdminSources() {
     [open, setOpen] = useState<Set<string>>(new Set()),
     [notes, setNotes] = useState<Record<string, string>>({}),
     [running, setRunning] = useState<{ read: number; due: number } | null>(null),
-    [adding, setAdding] = useState(false);
+    [adding, setAdding] = useState<false | AddInitial>(false),
+    [view, setView] = useState<"employers" | "sponsors" | "suggestions">("employers");
+  const [sponsorStatus, reloadSponsors] = useSponsorStatus();
   const stop = useRef(false),
     listTop = useRef<HTMLDivElement>(null);
 
@@ -253,7 +258,7 @@ export default function AdminSources() {
           </p>
         </div>
         <div className="admin-tools">
-          <Button variant="outlined" startIcon={<Plus size={16} />} onClick={() => setAdding(true)}>
+          <Button variant="outlined" startIcon={<Plus size={16} />} onClick={() => setAdding({})}>
             Add employer
           </Button>
           {running ? (
@@ -274,271 +279,301 @@ export default function AdminSources() {
         </div>
       </div>
 
-      <div className="sources-filters" role="group" aria-label="Filter employers">
-        <TextField
-          select
-          size="small"
-          label="Country"
-          value={country}
-          SelectProps={{ displayEmpty: true }}
-          InputLabelProps={{ shrink: true }}
-          onChange={(e) => {
-            setCountry(e.target.value);
-            setCity("");
-          }}
-        >
-          <MenuItem value="">All countries</MenuItem>
-          {geo.map((c) => (
-            <MenuItem key={c.code} value={c.code}>
-              {c.name}
-              {c.public ? "" : " (not live)"}
-            </MenuItem>
-          ))}
-        </TextField>
-        <TextField
-          select
-          size="small"
-          label="City"
-          value={city}
-          SelectProps={{ displayEmpty: true }}
-          InputLabelProps={{ shrink: true }}
-          onChange={(e) => setCity(e.target.value)}
-        >
-          <MenuItem value="">{country ? "All its cities" : "All cities"}</MenuItem>
-          {cities.map((c) => (
-            <MenuItem key={c.id} value={c.id}>
-              {c.name}, {c.companies} {c.companies === 1 ? "employer" : "employers"}
-              {c.public ? "" : ", not live"}
-            </MenuItem>
-          ))}
-        </TextField>
-        <div className="admin-search">
-          <Search size={16} />
-          <input
-            aria-label="Search employers or boards"
-            placeholder="Search employer or board"
-            value={query}
-            maxLength={120}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-        <TextField select size="small" label="Sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
-          {SORTS.map(([value, label]) => (
-            <MenuItem key={value} value={value}>
-              {label}
-            </MenuItem>
-          ))}
-        </TextField>
-        <div className="admin-segment sources-status" role="radiogroup" aria-label="Status">
-          {STATUSES.map(([value, label]) => (
-            <button key={value} role="radio" aria-checked={status === value} onClick={() => setStatus(value)}>
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="sources-stats" aria-live="polite">
-        {[
-          [s?.companies, "employers", `in ${scope}`],
-          [s?.boards, "boards read", s?.last_read ? `last read ${ago(s.last_read)}` : "not read yet"],
-          [s?.fresh, "live roles", "posted in 21 days"],
-          [s?.open, "open roles", "any age, held for saved roles"],
-          [s?.failing, "employers failing", s?.unreadable ? `${s.unreadable} portal only` : "none portal only"],
-        ].map(([value, label, hint]) => (
-          <article key={String(label)}>
-            <strong>{value === undefined ? "..." : Number(value).toLocaleString()}</strong>
-            <span>{label}</span>
-            <small>{hint}</small>
-          </article>
+      <div className="admin-segment sources-views" role="tablist" aria-label="Job sources views">
+        {(
+          [
+            ["employers", "Employers"],
+            ["sponsors", `Visa sponsors${sponsorStatus?.matches.review ? ` · ${sponsorStatus.matches.review} to review` : ""}`],
+            ["suggestions", `Suggestions${sponsorStatus?.suggestions.new ? ` · ${sponsorStatus.suggestions.new} new` : ""}`],
+          ] as const
+        ).map(([value, label]) => (
+          <button key={value} role="tab" aria-selected={view === value} onClick={() => setView(value)}>
+            {label}
+          </button>
         ))}
       </div>
 
-      {error && (
-        <p role="alert" className="paywall-error">
-          {error}
-        </p>
+      {view === "sponsors" && <VisaSponsors status={sponsorStatus} onChanged={() => void reloadSponsors()} />}
+      {view === "suggestions" && (
+        <Suggestions
+          status={sponsorStatus}
+          onChanged={() => void reloadSponsors()}
+          onReview={(s: Suggestion) =>
+            setAdding({ link: s.url, name: displayName(s.register_name), city: s.city_id, suggestionId: s.id })
+          }
+        />
       )}
-      <div ref={listTop} className="sources-list" aria-busy={loading}>
-        {!data ? (
-          <div className="admin-empty small">
-            <Spinner size={24} label="Loading employers" />
+      {view === "employers" && (
+        <>
+          <div className="sources-filters" role="group" aria-label="Filter employers">
+            <TextField
+              select
+              size="small"
+              label="Country"
+              value={country}
+              SelectProps={{ displayEmpty: true }}
+              InputLabelProps={{ shrink: true }}
+              onChange={(e) => {
+                setCountry(e.target.value);
+                setCity("");
+              }}
+            >
+              <MenuItem value="">All countries</MenuItem>
+              {geo.map((c) => (
+                <MenuItem key={c.code} value={c.code}>
+                  {c.name}
+                  {c.public ? "" : " (not live)"}
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              select
+              size="small"
+              label="City"
+              value={city}
+              SelectProps={{ displayEmpty: true }}
+              InputLabelProps={{ shrink: true }}
+              onChange={(e) => setCity(e.target.value)}
+            >
+              <MenuItem value="">{country ? "All its cities" : "All cities"}</MenuItem>
+              {cities.map((c) => (
+                <MenuItem key={c.id} value={c.id}>
+                  {c.name}, {c.companies} {c.companies === 1 ? "employer" : "employers"}
+                  {c.public ? "" : ", not live"}
+                </MenuItem>
+              ))}
+            </TextField>
+            <div className="admin-search">
+              <Search size={16} />
+              <input
+                aria-label="Search employers or boards"
+                placeholder="Search employer or board"
+                value={query}
+                maxLength={120}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+            <TextField select size="small" label="Sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+              {SORTS.map(([value, label]) => (
+                <MenuItem key={value} value={value}>
+                  {label}
+                </MenuItem>
+              ))}
+            </TextField>
+            <div className="admin-segment sources-status" role="radiogroup" aria-label="Status">
+              {STATUSES.map(([value, label]) => (
+                <button key={value} role="radio" aria-checked={status === value} onClick={() => setStatus(value)}>
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
-        ) : data.rows.length === 0 ? (
-          <p className="sources-empty">No employers match. Clear a filter or add one.</p>
-        ) : (
-          data.rows.map((c) => {
-            const expanded = open.has(c.id),
-              on = c.boards.filter((b) => b.enabled);
-            return (
-              <article key={c.id} className={`sources-company ${expanded ? "is-open" : ""}`}>
-                <div className="sources-company-main">
-                  <span className="sources-initial" aria-hidden="true">
-                    {c.name.slice(0, 1).toUpperCase()}
-                  </span>
-                  <div className="sources-company-name">
-                    <strong>{c.name}</strong>
-                    <span>
-                      {c.cities.join(", ") || "No city yet"}
-                      {c.careers_url && (
-                        <>
-                          {" · "}
-                          <a href={c.careers_url} target="_blank" rel="noreferrer">
-                            job portal
-                          </a>
-                        </>
-                      )}
-                      {" · "}
-                      <a href={c.website} target="_blank" rel="noreferrer">
-                        website
-                      </a>
-                    </span>
-                  </div>
-                  <div className="sources-figure">
-                    <strong>{c.fresh.toLocaleString()}</strong>
-                    <span>live of {c.open.toLocaleString()} open</span>
-                  </div>
-                  <div className="sources-figure">
-                    {c.boards.length ? (
-                      <>
-                        <strong className={c.failing ? "is-warning" : undefined}>
-                          {c.failing ? `${c.failing} failing` : `${on.length} ${on.length === 1 ? "board" : "boards"}`}
-                        </strong>
-                        <span>{c.last_read ? `read ${ago(c.last_read)}` : "not read yet"}</span>
-                      </>
-                    ) : (
-                      <>
-                        <strong>Portal only</strong>
-                        <span>waiting for a connector</span>
-                      </>
-                    )}
-                  </div>
-                  <div className="sources-company-actions">
-                    {notes[c.id] && <span className="sources-row-note">{notes[c.id]}</span>}
-                    {on.length > 0 && (
-                      <Button size="small" variant="outlined" disabled={notes[c.id] === "Reading..."} onClick={() => void refresh(on.map((b) => b.id), c.id)}>
-                        Refresh
-                      </Button>
-                    )}
-                    {c.boards.length > 0 && (
-                      <Button
-                        size="small"
-                        aria-expanded={expanded}
-                        onClick={() =>
-                          setOpen((set) => {
-                            const next = new Set(set);
-                            if (next.has(c.id)) next.delete(c.id);
-                            else next.add(c.id);
-                            return next;
-                          })
-                        }
-                      >
-                        {expanded ? "Hide boards" : "Boards"}
-                      </Button>
-                    )}
-                  </div>
-                </div>
-                {expanded && (
-                  <div className="sources-boards">
-                    {c.boards.map((b) => (
-                      <div key={b.id} className={`sources-board ${b.enabled ? "" : "is-off"}`}>
-                        <div>
-                          <strong>
-                            {b.url ? (
-                              <a href={b.url} target="_blank" rel="noreferrer">
-                                {providerName(b.provider)} · {b.slug}
+
+          <div className="sources-stats" aria-live="polite">
+            {[
+              [s?.companies, "employers", `in ${scope}`],
+              [s?.boards, "boards read", s?.last_read ? `last read ${ago(s.last_read)}` : "not read yet"],
+              [s?.fresh, "live roles", "posted in 21 days"],
+              [s?.open, "open roles", "any age, held for saved roles"],
+              [s?.failing, "employers failing", s?.unreadable ? `${s.unreadable} portal only` : "none portal only"],
+            ].map(([value, label, hint]) => (
+              <article key={String(label)}>
+                <strong>{value === undefined ? "..." : Number(value).toLocaleString()}</strong>
+                <span>{label}</span>
+                <small>{hint}</small>
+              </article>
+            ))}
+          </div>
+
+          {error && (
+            <p role="alert" className="paywall-error">
+              {error}
+            </p>
+          )}
+          <div ref={listTop} className="sources-list" aria-busy={loading}>
+            {!data ? (
+              <div className="admin-empty small">
+                <Spinner size={24} label="Loading employers" />
+              </div>
+            ) : data.rows.length === 0 ? (
+              <p className="sources-empty">No employers match. Clear a filter or add one.</p>
+            ) : (
+              data.rows.map((c) => {
+                const expanded = open.has(c.id),
+                  on = c.boards.filter((b) => b.enabled);
+                return (
+                  <article key={c.id} className={`sources-company ${expanded ? "is-open" : ""}`}>
+                    <div className="sources-company-main">
+                      <span className="sources-initial" aria-hidden="true">
+                        {c.name.slice(0, 1).toUpperCase()}
+                      </span>
+                      <div className="sources-company-name">
+                        <strong>{c.name}</strong>
+                        <span>
+                          {c.cities.join(", ") || "No city yet"}
+                          {c.careers_url && (
+                            <>
+                              {" · "}
+                              <a href={c.careers_url} target="_blank" rel="noreferrer">
+                                job portal
                               </a>
-                            ) : (
-                              `${providerName(b.provider)} · ${b.slug}`
-                            )}
-                          </strong>
-                          <span>Reads for {b.cities.join(", ") || "no city"}</span>
-                        </div>
-                        <div>
-                          <span className={`plan-chip ${boardState(b) === "Live" ? "active" : ""}`}>{boardState(b)}</span>
-                          {b.enabled && b.last_error && <span className="sources-error">{b.last_error}</span>}
-                        </div>
-                        <div>
-                          <strong>{b.fresh}</strong>
-                          <span>
-                            live · {b.open} open{b.board_total !== null ? ` · ${b.board_total} on board` : ""}
-                          </span>
-                        </div>
-                        <div>
-                          <span>{b.last_ok_at ? `Read ${ago(b.last_ok_at)}` : "Never read"}</span>
-                          <span>{!b.enabled ? "Switched off" : until(b.next_poll_at) === "Due now" ? "Due for a read" : `Next read ${until(b.next_poll_at)}`}</span>
-                        </div>
-                        <div className="sources-board-actions">
-                          {notes[b.id] && <span className="sources-row-note">{notes[b.id]}</span>}
-                          <Button size="small" variant="outlined" disabled={!b.enabled || notes[b.id] === "Reading..."} onClick={() => void refresh([b.id], b.id)}>
+                            </>
+                          )}
+                          {" · "}
+                          <a href={c.website} target="_blank" rel="noreferrer">
+                            website
+                          </a>
+                        </span>
+                      </div>
+                      <div className="sources-figure">
+                        <strong>{c.fresh.toLocaleString()}</strong>
+                        <span>live of {c.open.toLocaleString()} open</span>
+                      </div>
+                      <div className="sources-figure">
+                        {c.boards.length ? (
+                          <>
+                            <strong className={c.failing ? "is-warning" : undefined}>
+                              {c.failing ? `${c.failing} failing` : `${on.length} ${on.length === 1 ? "board" : "boards"}`}
+                            </strong>
+                            <span>{c.last_read ? `read ${ago(c.last_read)}` : "not read yet"}</span>
+                          </>
+                        ) : (
+                          <>
+                            <strong>Portal only</strong>
+                            <span>waiting for a connector</span>
+                          </>
+                        )}
+                      </div>
+                      <div className="sources-company-actions">
+                        {notes[c.id] && <span className="sources-row-note">{notes[c.id]}</span>}
+                        {on.length > 0 && (
+                          <Button size="small" variant="outlined" disabled={notes[c.id] === "Reading..."} onClick={() => void refresh(on.map((b) => b.id), c.id)}>
                             Refresh
                           </Button>
-                          <Button size="small" onClick={() => void toggle(b)}>
-                            {b.enabled ? "Switch off" : "Switch on"}
-                          </Button>
-                          <TextField
-                            select
+                        )}
+                        {c.boards.length > 0 && (
+                          <Button
                             size="small"
-                            label="Read for city"
-                            value=""
-                            className="sources-add-city"
-                            onChange={(e) => void addCity(b, c, e.target.value)}
+                            aria-expanded={expanded}
+                            onClick={() =>
+                              setOpen((set) => {
+                                const next = new Set(set);
+                                if (next.has(c.id)) next.delete(c.id);
+                                else next.add(c.id);
+                                return next;
+                              })
+                            }
                           >
-                            {geo.flatMap((co) =>
-                              co.cities
-                                .filter((ct) => !b.cities.includes(ct.name))
-                                .map((ct) => (
-                                  <MenuItem key={ct.id} value={ct.id}>
-                                    {ct.name}, {co.name}
-                                  </MenuItem>
-                                )),
-                            )}
-                          </TextField>
-                        </div>
+                            {expanded ? "Hide boards" : "Boards"}
+                          </Button>
+                        )}
                       </div>
-                    ))}
-                  </div>
-                )}
-              </article>
-            );
-          })
-        )}
-      </div>
-
-      {data && data.total > 0 && (
-        <nav className="sources-pages" aria-label="Employer pages">
-          <span>
-            {(data.page - 1) * SIZE + 1} to {Math.min(data.page * SIZE, data.total)} of {data.total.toLocaleString()} employers
-          </span>
-          <div>
-            <Button size="small" disabled={page <= 1 || loading} onClick={() => goTo(page - 1)}>
-              Previous
-            </Button>
-            {pages(page, lastPage).map((n, i) =>
-              n === "gap" ? (
-                <span key={`gap-${i}`} className="sources-gap" aria-hidden="true">
-                  ...
-                </span>
-              ) : (
-                <button key={n} className="sources-page" aria-current={n === page ? "page" : undefined} disabled={loading} onClick={() => goTo(n)}>
-                  {n}
-                </button>
-              ),
+                    </div>
+                    {expanded && (
+                      <div className="sources-boards">
+                        {c.boards.map((b) => (
+                          <div key={b.id} className={`sources-board ${b.enabled ? "" : "is-off"}`}>
+                            <div>
+                              <strong>
+                                {b.url ? (
+                                  <a href={b.url} target="_blank" rel="noreferrer">
+                                    {providerName(b.provider)} · {b.slug}
+                                  </a>
+                                ) : (
+                                  `${providerName(b.provider)} · ${b.slug}`
+                                )}
+                              </strong>
+                              <span>Reads for {b.cities.join(", ") || "no city"}</span>
+                            </div>
+                            <div>
+                              <span className={`plan-chip ${boardState(b) === "Live" ? "active" : ""}`}>{boardState(b)}</span>
+                              {b.enabled && b.last_error && <span className="sources-error">{b.last_error}</span>}
+                            </div>
+                            <div>
+                              <strong>{b.fresh}</strong>
+                              <span>
+                                live · {b.open} open{b.board_total !== null ? ` · ${b.board_total} on board` : ""}
+                              </span>
+                            </div>
+                            <div>
+                              <span>{b.last_ok_at ? `Read ${ago(b.last_ok_at)}` : "Never read"}</span>
+                              <span>{!b.enabled ? "Switched off" : until(b.next_poll_at) === "Due now" ? "Due for a read" : `Next read ${until(b.next_poll_at)}`}</span>
+                            </div>
+                            <div className="sources-board-actions">
+                              {notes[b.id] && <span className="sources-row-note">{notes[b.id]}</span>}
+                              <Button size="small" variant="outlined" disabled={!b.enabled || notes[b.id] === "Reading..."} onClick={() => void refresh([b.id], b.id)}>
+                                Refresh
+                              </Button>
+                              <Button size="small" onClick={() => void toggle(b)}>
+                                {b.enabled ? "Switch off" : "Switch on"}
+                              </Button>
+                              <TextField
+                                select
+                                size="small"
+                                label="Read for city"
+                                value=""
+                                className="sources-add-city"
+                                onChange={(e) => void addCity(b, c, e.target.value)}
+                              >
+                                {geo.flatMap((co) =>
+                                  co.cities
+                                    .filter((ct) => !b.cities.includes(ct.name))
+                                    .map((ct) => (
+                                      <MenuItem key={ct.id} value={ct.id}>
+                                        {ct.name}, {co.name}
+                                      </MenuItem>
+                                    )),
+                                )}
+                              </TextField>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </article>
+                );
+              })
             )}
-            <Button size="small" disabled={page >= lastPage || loading} onClick={() => goTo(page + 1)}>
-              Next
-            </Button>
           </div>
-        </nav>
+
+          {data && data.total > 0 && (
+            <nav className="sources-pages" aria-label="Employer pages">
+              <span>
+                {(data.page - 1) * SIZE + 1} to {Math.min(data.page * SIZE, data.total)} of {data.total.toLocaleString()} employers
+              </span>
+              <div>
+                <Button size="small" disabled={page <= 1 || loading} onClick={() => goTo(page - 1)}>
+                  Previous
+                </Button>
+                {pages(page, lastPage).map((n, i) =>
+                  n === "gap" ? (
+                    <span key={`gap-${i}`} className="sources-gap" aria-hidden="true">
+                      ...
+                    </span>
+                  ) : (
+                    <button key={n} className="sources-page" aria-current={n === page ? "page" : undefined} disabled={loading} onClick={() => goTo(n)}>
+                      {n}
+                    </button>
+                  ),
+                )}
+                <Button size="small" disabled={page >= lastPage || loading} onClick={() => goTo(page + 1)}>
+                  Next
+                </Button>
+              </div>
+            </nav>
+          )}
+        </>
       )}
 
       {adding && (
         <AddEmployer
           geo={geo}
+          initial={adding}
           onClose={() => setAdding(false)}
           onAdded={() => {
             setAdding(false);
             void load();
+            void reloadSponsors();
           }}
         />
       )}
@@ -557,21 +592,40 @@ interface Preview {
 
 /** Add an employer from any careers link: find the board, choose or create the company and its
  *  city, preview what it would add, then add and read it. A portal we cannot read yet is saved. */
-function AddEmployer({ geo, onClose, onAdded }: { geo: Country[]; onClose: () => void; onAdded: () => void }) {
-  const [link, setLink] = useState(""),
+interface AddInitial {
+  link?: string;
+  name?: string;
+  city?: string;
+  /** Set when the employer comes from a suggestion; it is marked added. */
+  suggestionId?: number;
+}
+function AddEmployer({
+  geo,
+  initial = {},
+  onClose,
+  onAdded,
+}: {
+  geo: Country[];
+  initial?: AddInitial;
+  onClose: () => void;
+  onAdded: () => void;
+}) {
+  const [link, setLink] = useState(initial.link ?? ""),
     [detecting, setDetecting] = useState(false),
     [detected, setDetected] = useState<{ candidates: { provider: string; slug: string }[]; unreadable: string[]; pageRead: boolean } | null>(null),
     [provider, setProvider] = useState(""),
     [slug, setSlug] = useState(""),
     [manual, setManual] = useState(false),
     [mode, setMode] = useState<"new" | "existing">("new"),
-    [name, setName] = useState(""),
+    [name, setName] = useState(initial.name ?? ""),
     [website, setWebsite] = useState(""),
     [search, setSearch] = useState(""),
     [matches, setMatches] = useState<Company[]>([]),
     [existing, setExisting] = useState<Company | null>(null),
-    [country, setCountry] = useState("GB"),
-    [city, setCity] = useState("london"),
+    [country, setCountry] = useState(
+      geo.find((c) => c.cities.some((ct) => ct.id === initial.city))?.code ?? "GB",
+    ),
+    [city, setCity] = useState(initial.city ?? "london"),
     [preview, setPreview] = useState<Preview | null>(null),
     [listed, setListed] = useState<string | null>(null),
     [testing, setTesting] = useState(false),
@@ -630,9 +684,16 @@ function AddEmployer({ geo, onClose, onAdded }: { geo: Country[]; onClose: () =>
     return () => clearTimeout(t);
   }, [search, mode]);
 
+  // A suggestion arrives with its board link: find the board straight away.
+  useEffect(() => {
+    if (initial.link) void detect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const readable = Boolean(provider && slug.trim());
   const ready =
-    !listed && (mode === "existing" ? !!existing : name.trim() && website.trim()) && (readable ? preview?.found : link.trim());
+    !listed &&
+    (mode === "existing" ? !!existing : name.trim() && (website.trim() || readable)) &&
+    (readable ? preview?.found : link.trim());
   async function save() {
     setSaving(true);
     setMessage("");
@@ -643,6 +704,7 @@ function AddEmployer({ geo, onClose, onAdded }: { geo: Country[]; onClose: () =>
         ...(readable ? { provider, slug: slug.trim() } : {}),
         careers_url: link.trim() || undefined,
         city,
+        suggestion_id: initial.suggestionId,
       });
       setMessage(result.report ? `Added. ${outcomeLabel(result.report.outcomes[0])}.` : "Saved. It will show as Portal only until a connector can read it.");
       setTimeout(onAdded, 1400);
@@ -726,7 +788,13 @@ function AddEmployer({ geo, onClose, onAdded }: { geo: Country[]; onClose: () =>
               <TextField
                 label="Board name"
                 value={slug}
-                helperText={provider === "workday" ? "tenant/site/wd3 from tenant.wd3.myworkdayjobs.com/site" : "The name in the board's link"}
+                helperText={
+                  provider === "workday"
+                    ? "tenant/site/wd3 from tenant.wd3.myworkdayjobs.com/site"
+                    : provider === "teamtailor"
+                      ? "acme for acme.teamtailor.com, or the careers site's own address"
+                      : "The name in the board's link"
+                }
                 inputProps={{ maxLength: 120 }}
                 onChange={(e) => setSlug(e.target.value)}
               />
@@ -747,7 +815,13 @@ function AddEmployer({ geo, onClose, onAdded }: { geo: Country[]; onClose: () =>
           {mode === "new" ? (
             <div className="sources-grid">
               <TextField label="Employer name" value={name} inputProps={{ maxLength: 180 }} onChange={(e) => setName(e.target.value)} />
-              <TextField label="Website" value={website} inputProps={{ maxLength: 300 }} onChange={(e) => setWebsite(e.target.value)} />
+              <TextField
+                label={readable ? "Website (optional)" : "Website"}
+                value={website}
+                helperText={readable && !website.trim() ? "Leave empty to use the job board's address" : undefined}
+                inputProps={{ maxLength: 300 }}
+                onChange={(e) => setWebsite(e.target.value)}
+              />
             </div>
           ) : (
             <div className="sources-pick">

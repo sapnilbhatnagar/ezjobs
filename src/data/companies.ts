@@ -47,7 +47,17 @@ export interface Company {
   website: string;
   /** The employer's own job board, when collected from one. */
   careersUrl?: string;
+  /** The employer's entry on the Home Office register of licensed sponsors, when confirmed. */
+  sponsor?: VisaSponsor;
   jobs: Job[];
+}
+export interface VisaSponsor {
+  /** The organisation's name on the register, which may be its legal name. */
+  name: string;
+  town: string | null;
+  /** "A", "B", "A (Premium)" or "Provisional". */
+  rating: string | null;
+  routes: string[];
 }
 export const cities: {
   id: CityId;

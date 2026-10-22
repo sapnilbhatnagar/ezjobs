@@ -23,6 +23,7 @@ const ownedKeys = [
   "stage",
   "salary",
   "senior",
+  "visa",
   "recent",
   "posted",
   "view",
@@ -71,6 +72,7 @@ export function readExplorerState(search: string): ExplorerState {
         ? Math.min(city === "bangalore" ? 60 : 140, Math.max(0, salary))
         : 0,
       seniorOnly: params.get("senior") === "1",
+      sponsorOnly: params.get("visa") === "1",
       // "recent=1" is the older seven day link.
       posted: (["1", "3", "7", "14"].includes(params.get("posted") ?? "")
         ? Number(params.get("posted"))
@@ -90,6 +92,7 @@ export function writeExplorerState(state: ExplorerState, search = ""): string {
   if (state.filters.stage) p.set("stage", state.filters.stage);
   if (state.filters.salary) p.set("salary", String(state.filters.salary));
   if (state.filters.seniorOnly) p.set("senior", "1");
+  if (state.filters.sponsorOnly) p.set("visa", "1");
   if (state.filters.posted) p.set("posted", String(state.filters.posted));
   if (state.sort !== (state.savedOnly ? "recommended" : "newest"))
     p.set("sort", state.sort);

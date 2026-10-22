@@ -1,6 +1,6 @@
 // Provider-shape regressions adapted from NextMove.
 import { describe, expect, it } from "vitest";
-import { ashbyLocations, ashbyWorkplace, stripHtml } from "./atsAdapters";
+import { ashbyLocations, ashbyWorkplace, bamboohrLocation, stripHtml, teamtailorHost, teamtailorJobs, validBoardSlug } from "./atsAdapters";
 
 describe("stripHtml", () => {
   it("strips plain HTML tags", () => {
@@ -87,5 +87,43 @@ describe("ashby workplace", () => {
     expect(ashbyWorkplace({ isRemote: true })).toBe("remote");
     expect(ashbyWorkplace({ isRemote: false })).toBeNull();
     expect(ashbyWorkplace({})).toBeNull();
+  });
+});
+
+describe("teamtailor", () => {
+  const feed = `<?xml version="1.0"?><rss version="2.0" xmlns:tt="https://teamtailor.com/locations"><channel><title>Acme</title>
+  <item><title>Data Engineer &amp; Analyst</title><description>&lt;p&gt;Build &lt;strong&gt;pipelines&lt;/strong&gt;&lt;/p&gt;</description>
+  <pubDate>Fri, 24 Jul 2026 09:05:16 +0200</pubDate><link>https://careers.acme.com/jobs/8118064-data-engineer</link>
+  <remoteStatus>hybrid</remoteStatus><guid>abc</guid><tt:locations><tt:location><tt:name>HQ</tt:name><tt:city>London</tt:city><tt:country>United Kingdom</tt:country></tt:location>
+  <tt:location><tt:name>Dublin office</tt:name><tt:city>Dublin</tt:city><tt:country>Ireland</tt:country></tt:location></tt:locations><tt:department>Data</tt:department></item>
+  <item><title>Remote Designer</title><description/><pubDate>Wed, 14 Oct 2026 14:33:33 +0200</pubDate><link>https://careers.acme.com/jobs/9-designer</link><remoteStatus>fully</remoteStatus><guid>d</guid></item>
+  </channel></rss>`;
+  it("reads every job with its places, work mode and original date", () => {
+    const [a, b] = teamtailorJobs(feed);
+    expect(a).toMatchObject({
+      externalId: "teamtailor:8118064",
+      title: "Data Engineer & Analyst",
+      location: "London, United Kingdom; Dublin, Ireland",
+      workplace: "hybrid",
+      postedAt: "2026-07-24T07:05:16.000Z",
+      url: "https://careers.acme.com/jobs/8118064-data-engineer",
+    });
+    expect(a.jdText).toBe("Build pipelines");
+    expect(b).toMatchObject({ externalId: "teamtailor:9", location: "Remote", workplace: "remote", remote: true });
+  });
+  it("accepts a teamtailor subdomain or the employer's own host, nothing else", () => {
+    expect(teamtailorHost("acme")).toBe("acme.teamtailor.com");
+    expect(teamtailorHost("careers.acme.com")).toBe("careers.acme.com");
+    expect(teamtailorHost("http://evil")).toBeNull();
+    expect(teamtailorHost("intranet.local")).toBeNull();
+    expect(validBoardSlug("teamtailor", "acme/../x")).toBe(false);
+  });
+});
+
+describe("bamboohr", () => {
+  it("names each place once, preferring the ATS location", () => {
+    expect(bamboohrLocation({ atsLocation: { city: "Dublin", state: "Dublin", country: "Ireland" } })).toBe("Dublin, Ireland");
+    expect(bamboohrLocation({ atsLocation: { city: null, country: null }, location: { city: "London", state: "England" } })).toBe("London, England");
+    expect(bamboohrLocation({})).toBeNull();
   });
 });

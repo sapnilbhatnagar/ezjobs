@@ -33,7 +33,7 @@ export function readPriorities(): Priorities {
       Object.entries(parsed).filter(
         ([id, value]) =>
           (validIds.has(id) ||
-            /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy)-[a-z0-9_-]{1,160}$/.test(
+            /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy|teamtailor|bamboohr)-[a-z0-9_-]{1,160}$/.test(
               id,
             )) &&
           isPriority(value),
@@ -61,7 +61,7 @@ export function createShortlistLink(
   const ids = [...new Set(saved)].filter(
     (id) =>
       validIds.has(id) ||
-      /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy)-[a-z0-9_-]{1,160}$/.test(
+      /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy|teamtailor|bamboohr)-[a-z0-9_-]{1,160}$/.test(
         id,
       ),
   );
@@ -87,7 +87,7 @@ export function readShortlistLink(hash: string): ShortlistSnapshot | null {
       extra !== undefined ||
       !(
         validIds.has(id) ||
-        /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy)-[a-z0-9_-]{1,160}$/.test(
+        /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy|teamtailor|bamboohr)-[a-z0-9_-]{1,160}$/.test(
           id,
         )
       ) ||

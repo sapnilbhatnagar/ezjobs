@@ -389,3 +389,57 @@ select test_assert((select count(*) from ezjobs.source_offices where source_id='
 select test_assert((select careers_url from ezjobs.companies where id='portal-co')='https://portal.example/careers','The job portal link is kept');
 \o
 \echo 'Admin job source checks passed'
+
+-- Teamtailor and BambooHR boards, the sponsor register, sponsor badges and suggestions (migration 033).
+\o /dev/null
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',false);
+set role authenticated;
+do $$begin
+ begin perform public.ezjobs_admin_sponsor_status();raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
+ begin perform public.ezjobs_admin_sponsors();raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
+ begin perform public.ezjobs_admin_suggestions();raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
+ begin perform public.ezjobs_admin_set_sponsor('monzo','rejected');raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
+ begin perform public.ezjobs_sponsor_begin();raise exception 'Expected service-only refusal';exception when sqlstate '42501' then null;end;
+ begin perform public.ezjobs_probe_claim(5);raise exception 'Expected service-only refusal';exception when sqlstate '42501' then null;end;
+end $$;
+reset role;
+do $$declare g integer; filler jsonb; begin
+ g:=public.ezjobs_sponsor_begin();
+ perform public.ezjobs_sponsor_load(g,'[{"name":"Monzo Bank Ltd","norm":"monzo bank","key":"monzobank","trading":null,"town":"London","county":"","london":true,"rating":"A","routes":["Skilled Worker"]},
+  {"name":"Acme Labs Ltd","norm":"acme labs","key":"acmelabs","trading":null,"town":"London","county":"","london":true,"rating":"A","routes":["Skilled Worker","Global Business Mobility: Senior or Specialist Worker"]}]');
+ select jsonb_agg(jsonb_build_object('name','Filler '||i,'norm','filler '||i,'key','filler'||i,'town','Leeds','county','','london',false,'rating','A','routes',jsonb_build_array('Skilled Worker'))) into filler from generate_series(1,1000) i;
+ perform public.ezjobs_sponsor_load(g,filler);
+ perform test_assert((public.ezjobs_sponsor_finish(g,'{"source_url":"https://assets.publishing.service.gov.uk/media/x/register.csv","organisations":1002}')->>'rows')::int=1002,'A register generation is loaded and swapped in');
+ begin perform public.ezjobs_sponsor_finish(g+5,'{}');raise exception 'Expected a stale generation refusal';exception when sqlstate '22023' then null;end;
+ perform test_assert(jsonb_array_length(public.ezjobs_sponsor_candidates(array['monzo']))=1,'A brand finds its longer legal name');
+ perform test_assert(public.ezjobs_sponsor_set_matches('[{"company_id":"monzo","register_name":"Monzo Bank Ltd","town":"London","rating":"A","routes":["Skilled Worker"],"match":"brand"}]',array['monzo'])=1,'Matches are stored');
+ perform test_assert(ezjobs.company_sponsor('monzo') is null,'A brand match waits for review before it is shown');
+ perform test_assert(jsonb_array_length(public.ezjobs_probe_claim(5))=1,'Unmatched London sponsors are claimed for a board search');
+ perform test_assert(jsonb_array_length(public.ezjobs_probe_claim(5))=0,'A sponsor is only searched once');
+ perform test_assert(public.ezjobs_probe_record('[{"norm":"acme labs","register_name":"Acme Labs Ltd","town":"London","rating":"A","routes":["Skilled Worker"],"provider":"ashby","slug":"acme","board_total":9,"here":3,"fresh":2,"sample":[{"title":"Engineer"}]},
+  {"norm":"acme labs","register_name":"Acme Labs Ltd","provider":"greenhouse","slug":"acme-far","here":0}]')=1,'Only boards with roles here become suggestions');
+end $$;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',false);
+set role authenticated;
+select test_assert((public.ezjobs_admin_sponsor_status()->'matches'->>'review')::int=1,'Administrators see matches waiting for review');
+select test_assert((public.ezjobs_admin_sponsors('{"status":"review"}')->'rows'->0->>'register_name')='Monzo Bank Ltd','Matches can be listed for review');
+select test_assert((public.ezjobs_admin_set_sponsor('monzo','confirmed')->>'name')='Monzo Bank Ltd','An administrator confirms a match');
+select test_assert(jsonb_array_length(public.ezjobs_admin_sponsor_search('acme'))=1,'The register can be searched');
+select test_assert((public.ezjobs_admin_suggestions()->'rows'->0->>'url')='https://jobs.ashbyhq.com/acme','Suggestions carry the board link');
+select test_assert((public.ezjobs_admin_set_suggestion((public.ezjobs_admin_suggestions()->'rows'->0->>'id')::bigint,'dismissed')->>'status')='dismissed','A suggestion can be dismissed');
+select test_assert(not public.ezjobs_admin_set_probing(false),'Background board searches can be paused');
+select test_assert((public.ezjobs_admin_add_employer('{"provider":"teamtailor","slug":"careers.tt-co.com","name":"TT Co","company_id":"tt-co","city":"london","lat":51.51,"lng":-0.12}')->>'source_id')='teamtailor:careers.tt-co.com','A Teamtailor board on the employer''s own host can be added without a website');
+reset role;
+select test_assert((select website from ezjobs.companies where id='tt-co')='https://careers.tt-co.com/jobs','The board stands in for a missing website');
+select test_assert(ezjobs.board_url('bamboohr','acme')='https://acme.bamboohr.com/careers','BambooHR boards have a public link');
+do $$begin
+ perform public.ezjobs_sponsor_set_matches('[]',array['monzo']);
+ perform test_assert(ezjobs.company_sponsor('monzo') is not null,'An administrator''s decision survives automatic re-matching');
+end $$;
+select test_assert((select count(*) from ezjobs._eligible('{"sponsor_only":true}'))<=(select count(*) from ezjobs._eligible('{}')),'The visa sponsor filter narrows discovery');
+select test_assert(not exists(select 1 from ezjobs._eligible('{"sponsor_only":true}') e join ezjobs.jobs j on j.id=e.id where j.company_id<>'monzo'),'Only confirmed sponsors pass the filter');
+set role anon;
+select test_assert(public.ezjobs_search('{"sponsor_only":true}') is not null,'Visitors can filter by visa sponsor');
+reset role;
+\o
+\echo 'Sponsor register, visa sponsor and suggestion checks passed'

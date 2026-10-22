@@ -42,7 +42,7 @@ export function ensureApplications(
   const added = [...new Set(saved)].filter(
     (id) =>
       (validIds.has(id) ||
-        /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy)-[a-z0-9_-]{1,160}$/.test(
+        /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy|teamtailor|bamboohr)-[a-z0-9_-]{1,160}$/.test(
           id,
         )) &&
       priorityFor(id, priorities) === "top" &&
@@ -137,7 +137,7 @@ export function readApplications(): ApplicationRecord[] {
           r &&
           (validIds.has(r.jobId) ||
             (typeof r.jobId === "string" &&
-              /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy)-[a-z0-9_-]{1,160}$/.test(
+              /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy|teamtailor|bamboohr)-[a-z0-9_-]{1,160}$/.test(
                 r.jobId,
               ))) &&
           stages.includes(r.stage) &&

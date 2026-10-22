@@ -100,6 +100,18 @@ export default function JobResult({
           {locked ? "Unlock role" : "View role"}
         </span>
       </button>
+      {!locked && job.posting?.url && job.status !== "closed" && (
+        // Straight to the employer's own posting; the description stays one click away.
+        <a
+          className="job-apply"
+          href={job.posting.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Apply for ${job.title} at ${company.name} on the employer's site, opens in a new tab`}
+        >
+          Apply
+        </a>
+      )}
       {priority && onPriority && (
         <button
           className={`priority-control priority-${priority}`}

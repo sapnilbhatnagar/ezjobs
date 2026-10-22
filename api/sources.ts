@@ -4,13 +4,18 @@ import { sameOrigin, sessionUser, userRpc } from "../server/session.ts";
 import { fetchBoard, validBoardSlug, type Provider } from "../server/atsAdapters.ts";
 import { collectSources, countryWideRole, matchesLocation } from "../server/sourceWorker.ts";
 import { placeInCity } from "../server/cityMapLayout.ts";
-import { candidatesFromText, pageName, readPage, unreadableSystems } from "../server/boardDetect.ts";
+import { candidatesFromText, ownHostCandidates, pageName, readPage, unreadableSystems } from "../server/boardDetect.ts";
+import { matchCompanies, refreshRegister } from "../server/sponsorRegister.ts";
+import { probeSponsors } from "../server/boardProbe.ts";
+import { serviceRpc } from "../server/serviceRpc.ts";
 
 // Job sources for administrators (22 October 2026): read boards now, find and test a board from
 // any careers link, and add employers in any city. Listing, switching boards off and on and
 // queueing go straight to admin-only database functions; this endpoint is for work that needs
 // the collector or the network.
-const PROVIDERS: Provider[] = ["greenhouse", "lever", "ashby", "workable", "smartrecruiters", "workday", "recruitee", "breezy"];
+const PROVIDERS: Provider[] = ["greenhouse", "lever", "ashby", "workable", "smartrecruiters", "workday", "recruitee", "breezy", "teamtailor", "bamboohr"];
+// Board ids are provider:slug; a Teamtailor slug may be the employer's own careers host.
+const BOARD_ID = /^[a-z]+:[A-Za-z0-9_./-]{1,120}$/;
 const DAY = 86_400_000;
 interface City {
   id: string;
@@ -77,7 +82,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       // Read now: queue the chosen boards (or all of them), then read as many as fit this call.
       // Boards left over stay due and the five-minute schedule finishes them.
       const ids = Array.isArray(body.ids) ? body.ids.map(String).slice(0, 60) : undefined;
-      if (ids?.some((id) => !/^[a-z]+:[A-Za-z0-9_/-]{1,120}$/.test(id))) throw Error("invalid_board");
+      if (ids?.some((id) => !BOARD_ID.test(id))) throw Error("invalid_board");
       if (body.queue !== false)
         await userRpc<number>(user.authorization, "ezjobs_admin_queue_sources", { p_ids: ids ?? null });
       json(res, 200, await collectSources({ ids, limit: ids?.length ?? 30, budgetMs: 40000, concurrency: 6 }));
@@ -102,6 +107,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         try {
           const page = await readPage(link);
           candidates = candidatesFromText(page.text);
+          if (!candidates.length) candidates = ownHostCandidates(page.text, page.url);
           name = pageName(page.text);
           unreadable = unreadableSystems(page.text + page.url.href);
           website = page.url.origin;
@@ -132,7 +138,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       };
       const website = tidy(body.website),
         careers = tidy(body.careers_url);
-      if (!existing && (!name || !website)) throw Error("invalid_board");
+      // Without a website, a readable board's own address stands in.
+      if (!existing && (!name || (!website && !readable))) throw Error("invalid_board");
       if (!readable && !careers) throw Error("invalid_board");
       if (target) {
         const preview = await testBoard(target.provider, target.slug, city);
@@ -153,13 +160,30 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           lng: spot.lng,
         },
       });
-      const report = added.source_id ? await collectSources({ ids: [added.source_id], limit: 1, budgetMs: 40000 }) : null;
+      const report = added.source_id ? await collectSources({ ids: [added.source_id], limit: 1, budgetMs: 35000 }) : null;
+      // A new employer is matched to the sponsor register straight away (an existing one keeps its match).
+      if (!existing)
+        await matchCompanies([{ id: added.company_id, name, cities: [city.id] }])
+          .then((rows) => serviceRpc("ezjobs_sponsor_set_matches", { p_rows: rows, p_ids: [added.company_id] }))
+          .catch(() => undefined);
+      if (body.suggestion_id)
+        await userRpc(user.authorization, "ezjobs_admin_set_suggestion", { p_id: Number(body.suggestion_id), p_status: "added" }).catch(() => undefined);
       json(res, 200, { added, report });
+      return;
+    }
+    if (body.action === "register") {
+      // Load the sponsor register now (it also loads every Monday) and re-match employers.
+      json(res, 200, await refreshRegister({ force: body.force === true }));
+      return;
+    }
+    if (body.action === "probe") {
+      // Look for more sponsors' job boards while an administrator waits.
+      json(res, 200, await probeSponsors({ limit: 16, budgetMs: 40000, concurrency: 10 }));
       return;
     }
     if (body.action === "add_city") {
       const id = String(body.id ?? "");
-      if (!/^[a-z]+:[A-Za-z0-9_/-]{1,120}$/.test(id)) throw Error("invalid_board");
+      if (!BOARD_ID.test(id)) throw Error("invalid_board");
       const city = await cityById(user.authorization, body.city);
       const companyId = String(body.company_id ?? "x");
       const spot = placeInCity(`${city.id}-${companyId}`, city);

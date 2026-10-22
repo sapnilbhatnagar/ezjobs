@@ -7,6 +7,16 @@
 - The prior glass revision was published as `8ee2b5f` and reviewed positively. The user then requested no arrows, tick/checkmark symbols or em dashes, plus further UI and UX improvements.
 - Backend development has not started. This phase remains frontend work and prototype review.
 
+## 2026-10-22 · Apply on every role, Teamtailor and BambooHR, visa sponsors and employer suggestions
+
+User request after a look at sponsormap.uk: build Apply on each role, Teamtailor and BambooHR readers, a visa sponsor badge and filter from the Home Office register, and suggested employers found from the register; not NHS Jobs.
+
+- Apply: role rows in the company sheet and the results list open the employer's posting directly in a new tab.
+- Providers: Teamtailor (RSS feed; subdomain or the employer's own host, DNS checked) and BambooHR (list plus detail for UK, Ireland and US roles, at most 200). Detection recognises both, including Teamtailor on custom domains. Tested live on career.teamtailor.com (13 jobs) and two BambooHR boards.
+- Sponsor register (migrations 033 to 037): 127,433 organisations loaded in about 26 seconds (whole new generation, then swapped); 165 employers confirmed as licensed sponsors by exact or trading name, 59 brand matches waiting for review. Candidate lookups are separate indexed reads (byte-order prefix index). Badge on company cards and the sheet with register name, rating and routes, the caveat, and a link to GOV.UK; "Licensed visa sponsors only" filter cuts London to 117 companies and 613 roles.
+- Suggestions: background finder every 10 minutes; first prioritised runs found Wheely, Veramed, Breathe Battery and Chattermill boards. Admin views to confirm or change sponsor matches, load the register now, check more sponsors now, pause checks, and Review and add (pre-filled Add employer; website optional when a board is found).
+- Verified: 183 unit tests, database tests (new sponsor checks), type checks, budgets (all-app JS 290 KB for the lazy admin chunk), and the admin and map flows in the browser.
+
 ## 2026-10-22 · Multi-city job sources, paged admin and neutral map buttons
 
 User request: prepare for Manchester, Leeds, Milton Keynes, Dublin, Cork, Galway and US cities; filter the admin's employers by country then city, 20 per page; put Members and Coupons above Job sources; make the section far easier to use; let admins add job boards, companies and job portals themselves; plan for scale. Later the same day: remove the greenish tint from the map's buttons.

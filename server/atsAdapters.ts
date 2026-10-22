@@ -42,7 +42,23 @@ export function completeBoard(jobs: SourcedJob[]): boolean {
 }
 export function validBoardSlug(provider: Provider, slug: string): boolean {
   if (provider === "workday") return workdayParts(slug) !== null;
+  // A Teamtailor careers site is either its teamtailor.com subdomain or the employer's own host.
+  if (provider === "teamtailor") return teamtailorHost(slug) !== null;
   return /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$/.test(slug);
+}
+
+/** The host a Teamtailor board is read from: "acme" is acme.teamtailor.com, "careers.acme.com" is
+ *  the employer's own careers site. Plain public hostnames only. */
+export function teamtailorHost(slug: string): string | null {
+  const s = slug.trim().toLowerCase();
+  if (/^[a-z0-9][a-z0-9-]{0,62}$/.test(s)) return `${s}.teamtailor.com`;
+  if (
+    s.length <= 120 &&
+    /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(s) &&
+    !/\.(?:local|internal|localhost|lan|home)$/.test(s)
+  )
+    return s;
+  return null;
 }
 
 export type Provider =
@@ -53,7 +69,9 @@ export type Provider =
   | "smartrecruiters"
   | "workday"
   | "recruitee"
-  | "breezy";
+  | "breezy"
+  | "teamtailor"
+  | "bamboohr";
 
 /** The three things a Workday endpoint needs, unpacked from one slug.
  *
@@ -112,6 +130,8 @@ export const PROVIDER_ENDPOINTS: Record<Provider, (slug: string) => string> = {
   },
   recruitee: (s) => `https://${s}.recruitee.com/api/offers/`,
   breezy: (s) => `https://${s}.breezy.hr/json`,
+  teamtailor: (s) => `https://${teamtailorHost(s)}/jobs.rss`,
+  bamboohr: (s) => `https://${s}.bamboohr.com/careers/list`,
 };
 
 const UA = { "User-Agent": "EzJobs/1.0 (employer catalogue)" };
@@ -120,6 +140,20 @@ async function getJson(
   url: string,
   init?: RequestInit,
 ): Promise<unknown | null> {
+  const body = await getBody(url, init);
+  if (!body) return null;
+  try {
+    return JSON.parse(body.toString("utf8"));
+  } catch (err) {
+    console.error(`[sourcing] ${url} returned invalid JSON`, err);
+    return null;
+  }
+}
+
+async function getBody(
+  url: string,
+  init?: RequestInit,
+): Promise<Buffer | null> {
   try {
     const r = await fetch(url, {
       ...init,
@@ -156,7 +190,7 @@ async function getJson(
       scope.digest.update(url).update(body);
       scope.bodies++;
     }
-    return JSON.parse(body.toString("utf8"));
+    return body;
   } catch (err) {
     console.error(`[sourcing] ${url} threw`, err);
     return null;
@@ -569,6 +603,139 @@ async function breezy(slug: string): Promise<SourcedJob[] | null> {
   });
 }
 
+// --- Teamtailor -------------------------------------------------------------------
+const XML_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+export function decodeXml(text: string): string {
+  const cdata = /^\s*<!\[CDATA\[([\s\S]*)\]\]>\s*$/.exec(text);
+  if (cdata) return cdata[1];
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, code: string) =>
+    code[0] === "#"
+      ? String.fromCodePoint(code[1].toLowerCase() === "x" ? parseInt(code.slice(2), 16) : Number(code.slice(1)))
+      : (XML_ENTITIES[code.toLowerCase()] ?? whole),
+  );
+}
+const xmlTag = (xml: string, tag: string) => {
+  const m = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "i").exec(xml);
+  return m ? decodeXml(m[1]).trim() : null;
+};
+
+/** One Teamtailor careers site, from its public RSS feed: title, description, original publish
+ *  date, link, remote status and every location (city and country) of each open job. */
+export function teamtailorJobs(xml: string): SourcedJob[] {
+  const items = xml.match(/<item>[\s\S]*?<\/item>/gi) ?? [];
+  return items.map((item) => {
+    const places = (item.match(/<tt:location>[\s\S]*?<\/tt:location>/gi) ?? [])
+      .map((loc) => [xmlTag(loc, "tt:city") || xmlTag(loc, "tt:name"), xmlTag(loc, "tt:country")].filter(Boolean).join(", "))
+      .filter(Boolean);
+    const remote = (xmlTag(item, "remoteStatus") ?? "").toLowerCase();
+    const link = xmlTag(item, "link");
+    const id = /\/jobs\/(\d+)/.exec(link ?? "")?.[1] ?? xmlTag(item, "guid") ?? link ?? "";
+    const published = xmlTag(item, "pubDate");
+    const description = xmlTag(item, "description");
+    return {
+      externalId: `teamtailor:${id}`,
+      title: xmlTag(item, "title") ?? "",
+      location: [...new Set(places)].join("; ") || (remote === "fully" ? "Remote" : null),
+      workplace: remote === "fully" ? "remote" : remote === "hybrid" ? "hybrid" : remote === "none" ? "on-site" : null,
+      remote: remote === "fully" ? true : remote ? false : null,
+      salaryText: null,
+      salaryMin: null,
+      salaryMax: null,
+      url: link,
+      get jdText() {
+        return stripHtml(description);
+      },
+      postedAt: published && !Number.isNaN(Date.parse(published)) ? new Date(published).toISOString() : null,
+      employmentType: xmlTag(item, "tt:department"),
+    };
+  });
+}
+
+async function teamtailor(slug: string): Promise<SourcedJob[] | null> {
+  const host = teamtailorHost(slug);
+  if (!host) return null;
+  // An employer's own careers host must resolve to the public internet.
+  if (!host.endsWith(".teamtailor.com")) {
+    const { publicUrl } = await import("./boardDetect.ts");
+    if (!(await publicUrl(`https://${host}`).then(() => true, () => false))) return null;
+  }
+  const body = await getBody(PROVIDER_ENDPOINTS.teamtailor(slug), {
+    headers: { Accept: "application/rss+xml, application/xml" },
+  });
+  if (!body) return null;
+  const xml = body.toString("utf8");
+  // A careers site that is not Teamtailor's (or an error page) has no RSS channel.
+  if (!/<rss[\s>]/i.test(xml) || !/<channel>/i.test(xml)) return null;
+  return teamtailorJobs(xml);
+}
+
+// --- BambooHR -----------------------------------------------------------------------
+/** BambooHR's list carries no dates or descriptions, so each listed job's detail is read too:
+ *  only jobs in countries EzJobs covers (or with no country), at most 200, four at a time. */
+const BAMBOO_DETAILS = 200;
+const BAMBOO_COUNTRIES = /united kingdom|^uk$|^gb$|england|scotland|wales|ireland|united states|^usa?$/i;
+export function bamboohrLocation(j: Record<string, unknown>): string | null {
+  const ats = (j.atsLocation ?? {}) as Record<string, string | null>;
+  const loc = (j.location ?? {}) as Record<string, string | null>;
+  const parts = ats.city || ats.country ? [ats.city, ats.state ?? ats.province, ats.country] : [loc.city, loc.state, loc.addressCountry];
+  const named = parts.filter((p): p is string => Boolean(p && p.trim())).map((p) => p.trim());
+  // "Dublin, Dublin, Ireland" names the county after the city; say each place once.
+  return named.filter((p, i) => named.findIndex((q) => q.toLowerCase() === p.toLowerCase()) === i).join(", ") || null;
+}
+const BAMBOO_WORKPLACE: Record<string, string> = { "0": "on-site", "1": "remote", "2": "hybrid" };
+
+async function bamboohr(slug: string): Promise<SourcedJob[] | null> {
+  const list = (await getJson(PROVIDER_ENDPOINTS.bamboohr(slug))) as {
+    result?: Array<Record<string, unknown>>;
+  } | null;
+  if (!list || !Array.isArray(list.result)) return null;
+  const rows = list.result;
+  const wanted = rows
+    .map((j, i) => ({ i, country: String(((j.atsLocation ?? {}) as Record<string, unknown>).country ?? "") }))
+    .filter((r) => !r.country || BAMBOO_COUNTRIES.test(r.country))
+    .map((r) => r.i);
+  const reading = wanted.slice(0, BAMBOO_DETAILS);
+  const details: (Record<string, unknown> | null)[] = new Array(rows.length).fill(null);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(4, reading.length) }, async () => {
+      while (next < reading.length) {
+        const i = reading[next++];
+        const d = (await getJson(`https://${slug}.bamboohr.com/careers/${encodeURIComponent(String(rows[i].id))}/detail`)) as {
+          result?: { jobOpening?: Record<string, unknown> };
+        } | null;
+        details[i] = d?.result?.jobOpening ?? null;
+      }
+    }),
+  );
+  const jobs = rows.map((j, i) => {
+    const d = details[i] ?? {};
+    const type = String(d.locationType ?? j.locationType ?? "");
+    const posted = typeof d.datePosted === "string" ? d.datePosted : null;
+    return {
+      externalId: `bamboohr:${j.id}`,
+      title: String(j.jobOpeningName ?? d.jobOpeningName ?? ""),
+      location: bamboohrLocation(Object.keys(d).length ? { ...j, ...d } : j),
+      workplace: BAMBOO_WORKPLACE[type] ?? (j.isRemote ? "remote" : null),
+      remote: type === "1" || j.isRemote === true ? true : type ? false : null,
+      salaryText: typeof d.compensation === "string" ? d.compensation : null,
+      salaryMin: null,
+      salaryMax: null,
+      url: (d.jobOpeningShareUrl as string) ?? `https://${slug}.bamboohr.com/careers/${j.id}`,
+      get jdText() {
+        return stripHtml(d.description as string);
+      },
+      postedAt: posted,
+      postedPrecision: posted && /^\d{4}-\d{2}-\d{2}$/.test(posted) ? ("day" as const) : posted ? ("exact" as const) : ("unknown" as const),
+      employmentType: (j.employmentStatusLabel as string) ?? null,
+    };
+  });
+  // Without every wanted detail the board is still usable, but cannot close roles it failed to read.
+  if (wanted.length > reading.length) return partial(jobs, "Board detail limit reached");
+  if (reading.some((i) => details[i] === null)) return partial(jobs, "Some job details could not be read");
+  return jobs;
+}
+
 export const ADAPTERS: Record<
   Provider,
   (slug: string) => Promise<SourcedJob[] | null>
@@ -581,6 +748,8 @@ export const ADAPTERS: Record<
   workday,
   recruitee,
   breezy,
+  teamtailor,
+  bamboohr,
 };
 
 /** Fetch all live postings for one company board. Null = board not found/error. */

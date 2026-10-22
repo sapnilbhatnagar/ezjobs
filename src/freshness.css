@@ -133,3 +133,24 @@
 .job-result-posted {
   white-space: nowrap;
 }
+
+/* A short note under a filter switch (visa sponsors, 22 October 2026). */
+.filter-hint {
+  margin: -6px 0 4px 48px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #6b6a66;
+}
+/* Licensed visa sponsor on a company card: neutral, so it never competes with New. */
+.sponsor-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid #e3e2dd;
+  background: #fff;
+  color: #3a3a37;
+  font: 600 10.5px/1.4 var(--font-display, system-ui, sans-serif);
+  vertical-align: middle;
+}

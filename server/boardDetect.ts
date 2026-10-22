@@ -22,9 +22,11 @@ const PATTERNS: [Provider, RegExp, (m: RegExpExecArray) => string][] = [
   ["workday", /([a-z0-9-]+)\.(wd\d+)\.myworkdayjobs\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?([A-Za-z0-9_-]+)/g, (m) => `${m[1]}/${m[3]}/${m[2]}`],
   ["recruitee", /\b([a-z0-9-]+)\.recruitee\.com/g, (m) => m[1]],
   ["breezy", /\b([a-z0-9-]+)\.breezy\.hr/g, (m) => m[1]],
+  ["teamtailor", /\b([a-z0-9-]+)\.teamtailor\.com/g, (m) => m[1]],
+  ["bamboohr", /\b([a-z0-9-]+)\.bamboohr\.com/g, (m) => m[1]],
 ];
 // Path words that are part of a provider's site, never a board name.
-const NOT_A_BOARD = /^(?:embed|api|v\d|jobs?|js|static|assets|images?|www|apply|careers|search|login|signin|privacy|en|en-us|en-gb|wday|cxs)$/i;
+const NOT_A_BOARD = /^(?:embed|api|v\d|jobs?|js|static|staticfe|assets|images?|www|apply|careers?|search|login|signin|privacy|en|en-us|en-gb|wday|cxs|app|help|support|status|marketplace|partners|resources|cdn|media)$/i;
 
 /** Systems we recognise but cannot read yet, so the admin knows why nothing was found. */
 const KNOWN_UNREADABLE: [string, RegExp][] = [
@@ -51,6 +53,14 @@ export function candidatesFromText(text: string): Candidate[] {
     }
   }
   return [...found.values()];
+}
+
+/** A Teamtailor careers site on the employer's own domain names Teamtailor in its page, not in
+ *  its address; the board is then that host itself. */
+export function ownHostCandidates(text: string, url: URL): Candidate[] {
+  return /teamtailor/i.test(text) && /<link[^>]+application\/rss\+xml|teamtailor-cdn|Teamtailor/.test(text)
+    ? [{ provider: "teamtailor", slug: url.host.toLowerCase() }]
+    : [];
 }
 
 export const unreadableSystems = (text: string) =>

@@ -215,3 +215,7 @@ Goal: operate the job pull for many countries and cities from /admin, scaling to
 4. Admin UI: section shortcuts; Members and Coupons above Job sources; Job sources as a filter bar, scoped stats, paged company list with expandable boards, and an Add employer dialog.
 
 Status: delivered 22 October 2026 (migration 032, `api/sources.ts`, `server/boardDetect.ts`, `AdminSources.tsx`). Next: connectors for SuccessFactors, Eightfold, Amazon, Google and Meta; enable a second city once its boards are curated.
+
+## Apply, more providers, visa sponsors and suggestions, 22 October 2026
+
+Requested after comparing with sponsormap.uk (NHS Jobs excluded by the user). 1. Apply on every role row, straight to the employer posting. 2. Teamtailor and BambooHR readers and detection. 3. Home Office sponsor register: weekly load, name matching per city with admin review, badge and filter. 4. Employer suggestions from London sponsors via a slow background board finder with admin review. Status: delivered 22 October 2026 (migrations 033 to 037). Next: review the 59 brand matches, add the strongest suggestions, consider Companies House names for better matching.
