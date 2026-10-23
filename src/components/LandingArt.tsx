@@ -160,42 +160,31 @@ export function PlanArt({ plan }: { plan: "free" | "weekly" | "monthly" | "quart
   );
 }
 
-/* A quiet globe behind the hero (23 October 2026, replacing the London street map in the
-   gutters): meridians and parallels in a faint line, fading out at the edges, with a few
-   hiring points that pulse in place. It sits only behind the hero and scrolls away with it,
-   and holds still under reduced motion. */
-const R = 560,
-  CX = 700,
-  CY = 640;
-const meridians = [0.18, 0.42, 0.66, 0.86];
-const parallels = [-0.72, -0.48, -0.24, 0, 0.24, 0.48];
-const points: [number, number, number][] = [
-  // Out at the globe's edges, clear of the headline, search and film.
-  [0.82, -0.36, 0], [-0.86, -0.22, 1], [0.92, 0.12, 2], [-0.9, 0.3, 3], [0.8, 0.45, 4],
-];
+/* The real satellite view behind the whole landing page (23 October 2026): Esri World Imagery
+   tiles of central London, the same imagery as the map's Satellite view, under a white veil so
+   every word stays readable. Still (nothing drifts), and replaced by plain white under reduced
+   transparency. Attribution stays visible while it shows. */
+const SAT_ZOOM = 13,
+  SAT_X = [4089, 4090, 4091, 4092, 4093, 4094, 4095, 4096],
+  SAT_Y = [2725, 2726, 2727, 2728];
 export function LandingBackdrop() {
   return (
-    <div className="lp-globe" aria-hidden="true">
-      <svg viewBox="0 0 1400 1000" preserveAspectRatio="xMidYMin meet">
-        <g className="lp-globe-lines">
-          <circle cx={CX} cy={CY} r={R} />
-          {meridians.map((m) => (
-            <ellipse key={m} cx={CX} cy={CY} rx={R * m} ry={R} />
-          ))}
-          {parallels.map((y) => {
-            const h = CY + y * R,
-              w = Math.sqrt(1 - y * y) * R;
-            return <path key={y} d={`M${CX - w} ${h} H${CX + w}`} />;
-          })}
-        </g>
-      </svg>
-      {points.map(([x, y, i]) => (
-        <i
-          key={`${x}${y}`}
-          className="lp-globe-point"
-          style={{ left: `${((CX + x * R) / 1400) * 100}%`, top: `${((CY + y * R) / 1000) * 100}%`, "--i": i } as CSSProperties}
-        />
-      ))}
+    <div className="lp-sat" aria-hidden="true">
+      <div className="lp-sat-tiles" style={{ gridTemplateColumns: `repeat(${SAT_X.length}, var(--tile))` }}>
+        {SAT_Y.flatMap((y) =>
+          SAT_X.map((x) => (
+            <img
+              key={`${x}-${y}`}
+              src={`https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${SAT_ZOOM}/${y}/${x}`}
+              alt=""
+              decoding="async"
+              draggable={false}
+            />
+          )),
+        )}
+      </div>
+      <div className="lp-sat-veil" />
+      <small className="lp-sat-credit">Imagery: Esri, Maxar, Earthstar Geographics</small>
     </div>
   );
 }

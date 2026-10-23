@@ -7,6 +7,10 @@
 - The prior glass revision was published as `8ee2b5f` and reviewed positively. The user then requested no arrows, tick/checkmark symbols or em dashes, plus further UI and UX improvements.
 - Backend development has not started. This phase remains frontend work and prototype review.
 
+## 2026-10-23 · Satellite landing, a colourful film and a bigger mascot
+
+Landing page on the real satellite view under a white veil; hero film widened to 1360px; the HyperFrames film recoloured (warm city, bright parks and river, rainbow route), the mascot enlarged with higher, bouncier hops, sparkles and confetti, re-rendered (28s, 1920x1080) and re-encoded to public/media. HyperFrames pin bumped 0.8.179 to 0.8.189; check passed.
+
 ## 2026-10-23 · Teal mascot mark and a calmer landing page
 
 The mascot moved to the Teal tile everywhere (header, favicons, app and touch icons, cache version mascot-teal). The London map in the landing gutters was replaced by a faint globe behind the hero only; the footer CodeHype badge is slightly smaller. Checked in the browser; 183 tests and budgets pass.

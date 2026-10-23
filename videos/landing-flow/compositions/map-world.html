@@ -21,7 +21,7 @@
       #map-stage {
         position: absolute;
         inset: 0;
-        background: #f3f2ee;
+        background: #fff6e6;
         transform-origin: 50% 50%;
       }
       /* Role flashes: glass chips that pop over the city, each anchored by a pulsing dot. */
@@ -69,7 +69,7 @@
         width: 22px;
         height: 22px;
         border-radius: 50%;
-        background: #00ccbc;
+        background: var(--dot, #00ccbc);
         box-shadow: 0 0 0 5px #ffffffd9, 0 4px 10px #24242440;
       }
       .flash i::after {
@@ -77,7 +77,7 @@
         position: absolute;
         inset: -8px;
         border-radius: 50%;
-        border: 3px solid #03675a;
+        border: 3px solid var(--dot, #00ccbc);
         opacity: 0.6;
       }
       /* ---------- The map world (camera target) ---------- */
@@ -105,7 +105,7 @@
         font-weight: 700;
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: #6f6c66;
+        color: #4b2c7a;
         white-space: nowrap;
       }
       /* Count circles: white liquid glass, charcoal counts */
@@ -134,7 +134,7 @@
         height: 116px;
         margin: -58px 0 0 -58px;
         border-radius: 50%;
-        border: 4px solid #03675a;
+        border: 5px solid #ff4fa0;
         opacity: 0;
       }
       .pin {
@@ -192,8 +192,8 @@
       }
       #route {
         fill: none;
-        stroke: #03675a;
-        stroke-width: 7;
+        stroke: url(#rainbow);
+        stroke-width: 14;
         stroke-linecap: round;
         stroke-linejoin: round;
         opacity: 0.75;
@@ -203,12 +203,27 @@
         stroke: #03675a;
         stroke-width: 5;
       }
+      /* Role cards, pins and flashes stay readable above the mascot. */
+      .rolecard, .pin, .flash { z-index: 3; }
+      #mascot-shadow { z-index: 1; }
       #mascot {
+        z-index: 2;
         position: absolute;
-        width: 236px;
-        height: 254px;
-        margin: -212px 0 0 -118px;
+        width: 344px;
+        height: 370px;
+        margin: -310px 0 0 -172px;
         transform-origin: 50% 100%;
+      }
+      .spark {
+        position: absolute;
+        width: 22px;
+        height: 22px;
+        margin: -11px 0 0 -11px;
+        border-radius: 50%;
+      }
+      .spark.star {
+        border-radius: 4px;
+        transform: rotate(45deg);
       }
       #mascot svg {
         width: 100%;
@@ -217,9 +232,9 @@
       }
       #mascot-shadow {
         position: absolute;
-        width: 150px;
-        height: 30px;
-        margin: -10px 0 0 -75px;
+        width: 220px;
+        height: 42px;
+        margin: -14px 0 0 -110px;
         border-radius: 50%;
         background: radial-gradient(#24242440, transparent 70%);
       }
@@ -228,23 +243,26 @@
         <div id="map-stage">
         <div data-hf-id="hf-iix4" id="world" data-layout-allow-overflow data-layout-allow-occlusion data-layout-allow-overlap>
           <svg data-hf-id="hf-5qvt" class="ground" viewBox="0 0 3000 1700" aria-hidden="true">
-            <rect data-hf-id="hf-fdtw" width="3000" height="1700" fill="#f3f2ee" />
+            <rect data-hf-id="hf-fdtw" width="3000" height="1700" fill="#fff6e6" />
             <defs data-hf-id="hf-mh0t">
+              <linearGradient id="rainbow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1900" y2="0">
+                <stop offset="0" stop-color="#00ccbc" /><stop offset="0.35" stop-color="#ffb020" /><stop offset="0.7" stop-color="#ff4fa0" /><stop offset="1" stop-color="#7c4dff" />
+              </linearGradient>
               <pattern data-hf-id="hf-sxas" id="blocks" width="120" height="96" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
-                <rect data-hf-id="hf-imhh" x="10" y="10" width="44" height="30" rx="6" fill="#ebe9e2" />
-                <rect data-hf-id="hf-3r6s" x="62" y="10" width="48" height="30" rx="6" fill="#ece9e3" />
-                <rect data-hf-id="hf-iiij" x="10" y="50" width="70" height="36" rx="6" fill="#eae8e1" />
-                <rect data-hf-id="hf-jles" x="88" y="50" width="24" height="36" rx="6" fill="#ece9e3" />
+                <rect data-hf-id="hf-imhh" x="10" y="10" width="44" height="30" rx="6" fill="#ffd9b8" />
+                <rect data-hf-id="hf-3r6s" x="62" y="10" width="48" height="30" rx="6" fill="#ffe9a8" />
+                <rect data-hf-id="hf-iiij" x="10" y="50" width="70" height="36" rx="6" fill="#ffc9dd" />
+                <rect data-hf-id="hf-jles" x="88" y="50" width="24" height="36" rx="6" fill="#ffe9a8" />
               </pattern>
             </defs>
-            <rect data-hf-id="hf-v7oc" width="3000" height="1700" fill="url(#blocks)" opacity="0.9" />
+            <rect data-hf-id="hf-v7oc" width="3000" height="1700" fill="url(#blocks)" opacity="0.7" />
             <!-- parks -->
-            <path data-hf-id="hf-xagy" d="M560 760 C660 700 860 720 900 800 C930 880 830 960 700 950 C590 940 500 850 560 760 Z" fill="#dcebd4" />
-            <path data-hf-id="hf-j5qm" d="M1080 330 C1180 270 1350 290 1380 380 C1400 460 1300 520 1180 500 C1070 480 1010 400 1080 330 Z" fill="#dcebd4" />
-            <path data-hf-id="hf-befi" d="M2180 380 C2260 340 2400 360 2420 430 C2440 500 2350 540 2260 520 C2170 500 2120 430 2180 380 Z" fill="#dcebd4" />
-            <path data-hf-id="hf-54cm" d="M1850 1290 C1920 1250 2040 1270 2050 1340 C2060 1400 1980 1430 1910 1420 C1830 1405 1800 1340 1850 1290 Z" fill="#dcebd4" />
+            <path data-hf-id="hf-xagy" d="M560 760 C660 700 860 720 900 800 C930 880 830 960 700 950 C590 940 500 850 560 760 Z" fill="#8fdc8a" />
+            <path data-hf-id="hf-j5qm" d="M1080 330 C1180 270 1350 290 1380 380 C1400 460 1300 520 1180 500 C1070 480 1010 400 1080 330 Z" fill="#8fdc8a" />
+            <path data-hf-id="hf-befi" d="M2180 380 C2260 340 2400 360 2420 430 C2440 500 2350 540 2260 520 C2170 500 2120 430 2180 380 Z" fill="#8fdc8a" />
+            <path data-hf-id="hf-54cm" d="M1850 1290 C1920 1250 2040 1270 2050 1340 C2060 1400 1980 1430 1910 1420 C1830 1405 1800 1340 1850 1290 Z" fill="#8fdc8a" />
             <!-- roads: casing then fill -->
-            <g data-hf-id="hf-dsf1" stroke="#e3e1da" stroke-width="30" fill="none" stroke-linecap="round">
+            <g data-hf-id="hf-dsf1" stroke="#ffffff" stroke-width="30" fill="none" stroke-linecap="round">
               <path data-hf-id="hf-xn8z" id="r1" d="M0 620 C500 600 900 640 1300 600 S2100 560 3000 640" />
               <path data-hf-id="hf-rcvt" d="M0 980 C400 960 800 900 1200 900 S1900 880 2300 860 S2800 840 3000 860" />
               <path data-hf-id="hf-6ogm" d="M1300 0 C1290 300 1310 600 1300 900 S1330 1400 1320 1700" />
@@ -260,12 +278,12 @@
               <path data-hf-id="hf-ab1d" d="M300 0 C500 400 900 700 1300 900 S2200 1300 2700 1700" />
               <path data-hf-id="hf-tw8a" d="M2900 0 C2500 300 2200 500 1880 640 S1300 760 900 1100 S300 1500 0 1650" />
             </g>
-            <g data-hf-id="hf-mcgs" stroke="#ebe9e3" stroke-width="8" fill="none">
+            <g data-hf-id="hf-mcgs" stroke="#fffaf0" stroke-width="8" fill="none">
               <path data-hf-id="hf-7i6w" d="M0 400 L3000 440" /><path data-hf-id="hf-8bww" d="M0 1260 L3000 1220" /><path data-hf-id="hf-lbil" d="M700 0 L760 1700" /><path data-hf-id="hf-56f6" d="M2300 0 L2240 1700" />
               <path data-hf-id="hf-bh67" d="M1000 0 L1600 1700" /><path data-hf-id="hf-yezj" d="M2600 0 L2000 1700" /><path data-hf-id="hf-ripv" d="M0 800 L3000 780" />
             </g>
             <!-- the Thames -->
-            <path data-hf-id="hf-ziou" d="M0 1150 C300 1100 600 1180 900 1120 C1200 1060 1400 1000 1600 1040 C1800 1080 1950 1180 2150 1160 C2350 1140 2380 1360 2550 1360 C2700 1360 2700 1170 2850 1170 C2930 1170 2970 1190 3000 1200 L3000 1290 C2950 1270 2900 1250 2850 1255 C2760 1265 2760 1450 2550 1450 C2330 1450 2310 1240 2150 1250 C1950 1265 1800 1170 1600 1130 C1400 1090 1200 1150 900 1210 C600 1270 300 1190 0 1240 Z" fill="#b4dcf2" />
+            <path data-hf-id="hf-ziou" d="M0 1150 C300 1100 600 1180 900 1120 C1200 1060 1400 1000 1600 1040 C1800 1080 1950 1180 2150 1160 C2350 1140 2380 1360 2550 1360 C2700 1360 2700 1170 2850 1170 C2930 1170 2970 1190 3000 1200 L3000 1290 C2950 1270 2900 1250 2850 1255 C2760 1265 2760 1450 2550 1450 C2330 1450 2310 1240 2150 1250 C1950 1265 1800 1170 1600 1130 C1400 1090 1200 1150 900 1210 C600 1270 300 1190 0 1240 Z" fill="#62c8f0" />
             <path data-hf-id="hf-xq7m" id="route" d="M-120 900 C200 900 560 896 820 892 C1000 890 1150 905 1250 905 C1380 905 1460 860 1560 830 C1660 800 1740 790 1880 640" />
           </svg>
           <div data-hf-id="hf-kds5" id="pins"></div>
@@ -289,8 +307,8 @@
               <path data-hf-id="hf-plbn" d="M220 258 C226 250 252 250 258 258 C262 266 246 282 239 282 C232 282 216 266 220 258 Z" fill="#cdcafd" />
               <g data-hf-id="hf-q43y" transform="translate(0 22) rotate(-14 312 368) scale(1.04) translate(-12 -15)">
                 <path data-hf-id="hf-3kav" d="M312 262 C262 262 228 298 228 344 C228 398 296 450 312 466 C328 450 396 398 396 344 C396 298 362 262 312 262 Z" fill="url(#m-pin)" stroke="#1a1720" stroke-width="7" />
-                <rect data-hf-id="hf-7iwn" x="276" y="318" width="72" height="52" rx="12" fill="#49379e" />
-                <path data-hf-id="hf-zvbv" d="M298 318 v-9 a8 8 0 0 1 8 -8 h12 a8 8 0 0 1 8 8 v9" fill="none" stroke="#49379e" stroke-width="9" />
+                <rect data-hf-id="hf-7iwn" x="276" y="318" width="72" height="52" rx="12" fill="#1a1720" />
+                <path data-hf-id="hf-zvbv" d="M298 318 v-9 a8 8 0 0 1 8 -8 h12 a8 8 0 0 1 8 8 v9" fill="none" stroke="#1a1720" stroke-width="9" />
               </g>
               <ellipse data-hf-id="hf-qbse" cx="214" cy="430" rx="50" ry="42" transform="rotate(-20 214 430)" fill="#1a1720" />
               <ellipse data-hf-id="hf-bs17" cx="398" cy="336" rx="44" ry="52" transform="rotate(15 398 336)" fill="#1a1720" />
@@ -400,7 +418,9 @@
         const t = document.createElement("div");
         t.innerHTML = `<b>${role}</b><em class="mono">${pay}</em>`;
         el.appendChild(t);
-        el.appendChild(document.createElement("i"));
+        const dot = document.createElement("i");
+        dot.style.setProperty("--dot", ["#00ccbc", "#ffb020", "#ff4fa0", "#7c4dff", "#2bd96b"][i % 5]);
+        el.appendChild(dot);
       });
       // Every logo in the Shoreditch bloom names one of its roles.
       const BLOOM_ROLES = ["Backend Engineer", "Product Manager", "Data Scientist", "SRE", "Eng Manager", "Research Engineer"];
@@ -412,6 +432,23 @@
       });
       const more = place(Object.assign(document.createElement("div"), { className: "count", id: "bp-more" }), 1880, 640);
       more.innerHTML = '<span class="mono" style="font-size:30px" data-layout-allow-occlusion data-layout-allow-overlap>+6</span>';
+
+      // Sparkle bursts where the mascot lands, and confetti when it reaches a cluster.
+      const SPARK = ["#00ccbc", "#ffb020", "#ff4fa0", "#7c4dff", "#2bd96b", "#ff7a45"];
+      const bursts = [];
+      const makeBurst = (x, y, n, r, big) => {
+        const pieces = [];
+        for (let k = 0; k < n; k++) {
+          const a = (k / n) * Math.PI * 2 + (big ? 0.3 : 0);
+          const el = place(Object.assign(document.createElement("div"), { className: "spark" + (k % 3 === 0 ? " star" : "") }), x, y - 40);
+          el.style.background = SPARK[k % SPARK.length];
+          gsap.set(el, { opacity: 0, scale: 0 });
+          if (big) el.style.width = el.style.height = 26 + (k % 3) * 6 + "px";
+          pieces.push({ el, dx: Math.cos(a) * r * (0.75 + (k % 4) * 0.12), dy: Math.sin(a) * r * 0.8 - (big ? 90 : 30) });
+        }
+        bursts.push(pieces);
+        return pieces;
+      };
 
       // ---------- Camera ----------
       const world = document.getElementById("world");
@@ -431,6 +468,12 @@
       gsap.set("#route", { strokeDasharray: 2600, strokeDashoffset: 2600, opacity: 0.75 });
       gsap.set(["#mascot", "#mascot-shadow"], { x: -220, y: 900, opacity: 1 });
       gsap.set(all(".flash"), { opacity: 0, scale: 0.4, y: 24 });
+      const burstAt = (pieces, at, big) => {
+        pieces.forEach(({ el, dx, dy }, k) => {
+          tl.fromTo(el, { x: 0, y: 0, opacity: 1, scale: 0.4, rotation: 0 }, { x: dx, y: dy, scale: big ? 1.1 : 0.9, rotation: big ? 200 + k * 25 : 90, duration: big ? 0.9 : 0.5, ease: "power3.out", immediateRender: false }, at);
+          tl.to(el, { opacity: 0, y: dy + (big ? 120 : 30), duration: big ? 0.6 : 0.3, ease: "power1.in" }, at + (big ? 0.75 : 0.4));
+        });
+      };
       // The illustrated city lands from the globe dive: a soft push and focus pull.
       tl.fromTo("#map-stage", { opacity: 0, scale: 1.18, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.9, ease: "power3.out" }, 0);
       FLASH.forEach(([, , , , , at, size], i) => {
@@ -445,9 +488,13 @@
         points.forEach(([x, y], i) => {
           const at = start + i * 0.42;
           tl.to("#mascot", { x, duration: 0.42, ease: "none" }, at);
-          tl.to("#mascot", { keyframes: [{ y: y - 70, duration: 0.21, ease: "power2.out" }, { y, duration: 0.21, ease: "power2.in" }] }, at);
+          tl.to("#mascot", { keyframes: [{ y: y - 150, duration: 0.2, ease: "power2.out" }, { y, duration: 0.22, ease: "power2.in" }] }, at);
+          tl.to("#mascot", { keyframes: [{ rotation: i % 2 ? 10 : -10, duration: 0.2, ease: "sine.out" }, { rotation: 0, duration: 0.22, ease: "sine.in" }] }, at);
           tl.to("#mascot-shadow", { x, y, duration: 0.42, ease: "none" }, at);
-          tl.fromTo("#mascot", { scaleY: 1, scaleX: 1 }, { scaleY: 0.9, scaleX: 1.08, duration: 0.07, yoyo: true, repeat: 1, ease: "sine.out", immediateRender: false }, at + 0.35);
+          tl.to("#mascot-shadow", { keyframes: [{ scale: 0.55, opacity: 0.5, duration: 0.2 }, { scale: 1, opacity: 1, duration: 0.22 }] }, at);
+          tl.fromTo("#mascot", { scaleY: 1, scaleX: 1 }, { scaleY: 1.14, scaleX: 0.9, duration: 0.1, yoyo: true, repeat: 1, ease: "sine.out", immediateRender: false }, at);
+          tl.fromTo("#mascot", { scaleY: 1, scaleX: 1 }, { scaleY: 0.8, scaleX: 1.16, duration: 0.08, yoyo: true, repeat: 1, ease: "sine.out", immediateRender: false }, at + 0.4);
+          burstAt(makeBurst(x, y, 8, 120, false), at + 0.42, false);
         });
         return start + points.length * 0.42;
       };
@@ -456,6 +503,7 @@
       tl.fromTo("#mascot", { rotation: 0 }, { rotation: -8, duration: 0.15, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, atSoho);
       tl.fromTo("#m-eyes", { scaleY: 1, transformOrigin: "50% 50%" }, { scaleY: 0.1, duration: 0.08, yoyo: true, repeat: 1 }, atSoho + 0.1);
       tl.to("#c-soho", { scale: 0, opacity: 0, duration: 0.3, ease: "back.in(2)" }, atSoho + 0.15);
+      burstAt(makeBurst(1250, 820, 18, 300, true), atSoho + 0.2, true);
       tl.fromTo(all("[id^=sp-]"), { scale: 0, opacity: 0, x: (i) => [160, 0, -160][i], y: 120 }, { scale: 1, opacity: 1, x: 0, y: 0, duration: 0.6, ease: "back.out(2.2)", stagger: 0.08, immediateRender: false }, atSoho + 0.3);
       tl.to(all("[id^=sc-]"), { scale: 1, opacity: 1, y: 0, duration: 0.55, ease: "back.out(1.8)", stagger: 0.12 }, atSoho + 0.75);
       tl.to(all("[id^=sc-]"), { opacity: 0, scale: 0.85, duration: 0.35, ease: "power2.in", stagger: 0.05 }, 6.4);
@@ -470,6 +518,7 @@
       });
       tl.to(["#mascot", "#mascot-shadow"], { x: 1660, y: 900, duration: 0.4, ease: "power2.out" }, atSho);
       tl.to("#c-sho", { scale: 0, opacity: 0, duration: 0.3, ease: "back.in(2)" }, atSho + 0.9);
+      burstAt(makeBurst(1880, 640, 22, 340, true), atSho + 0.95, true);
       tl.fromTo(
         all("[id^=bp-]").filter((e) => e.id !== "bp-more"),
         { scale: 0, opacity: 0, x: (i) => -Math.cos(-Math.PI / 2 + (i / 6) * Math.PI * 2) * bloomR, y: (i) => -Math.sin(-Math.PI / 2 + (i / 6) * Math.PI * 2) * bloomR },

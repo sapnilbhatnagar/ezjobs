@@ -522,27 +522,43 @@
 }
 @media (prefers-reduced-transparency: reduce) { .voice-bubble { box-shadow: none; } }
 
-/* ---- Hero globe (23 October 2026): replaces the London map that sat in the gutters. ---- */
+/* ---- Satellite backdrop (23 October 2026): the real aerial view, veiled in white. ---- */
 .lp { position: relative; isolation: isolate; }
-.lp-globe {
-  position: absolute; z-index: -1; pointer-events: none;
-  top: 0; left: 50%; width: min(1400px, 140vw); aspect-ratio: 1400 / 1000; transform: translateX(-50%);
-  -webkit-mask-image: radial-gradient(closest-side at 50% 58%, #000 0%, #000 55%, transparent 100%);
-  mask-image: radial-gradient(closest-side at 50% 58%, #000 0%, #000 55%, transparent 100%);
+.lp-sat { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: #fff; }
+.lp-sat-tiles {
+  --tile: 384px;
+  position: absolute; left: 50%; top: 50%; display: grid; transform: translate(-50%, -50%);
+  filter: saturate(1.7) brightness(1.12) contrast(1.08);
 }
-.lp-globe svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lp-globe-lines * { fill: none; stroke: #1d1d1f; stroke-opacity: 0.07; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.lp-globe-point {
-  position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
-  background: var(--workspace-fill, #00ccbc); box-shadow: 0 0 0 3px #fff;
+.lp-sat-tiles img { display: block; width: var(--tile); height: var(--tile); max-width: none; user-select: none; }
+.lp-sat-veil {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 40%, #ffffffdb 0%, #ffffffc2 55%, #ffffffa3 100%);
 }
-.lp-globe-point::after {
-  content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--workspace-fill, #00ccbc);
-  animation: lp-globe-pulse 3.6s calc(var(--i) * 0.7s) ease-out infinite; opacity: 0;
+.lp-sat-credit {
+  position: absolute; right: 14px; bottom: 10px; padding: 3px 8px; border-radius: 999px;
+  background: #ffffffcc; color: #5f5e5a; font-size: 11px;
 }
-@keyframes lp-globe-pulse { 0% { transform: scale(0.8); opacity: 0.7; } 100% { transform: scale(3); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .lp-globe-point::after { animation: none; } }
-@media (prefers-reduced-transparency: reduce) { .lp-globe { display: none; } }
+@media (max-width: 700px) { .lp-sat-tiles { --tile: 256px; } }
+@media (prefers-reduced-transparency: reduce) { .lp-sat-tiles, .lp-sat-credit { display: none; } }
+
+/* A bigger hero film, wider than the headline. */
+@media (min-width: 981px) {
+  .lp-hero { width: auto; max-width: none; }
+  .lp-hero-film { width: min(1360px, calc(100vw - 64px)); contain: none; }
+}
+
+/* A little more colour (23 October 2026). */
+.lp-hero h1 span {
+  background: linear-gradient(92deg, #00b3a4 0%, #00a39a 30%, #6a4bd8 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.lp-step:nth-of-type(n) > .lp-step-n { color: #fff; }
+.lp-steps li:nth-child(1) .lp-step-n { background: #00b3a4; }
+.lp-steps li:nth-child(2) .lp-step-n { background: #f59e0b; color: #1d1d1f; }
+.lp-steps li:nth-child(3) .lp-step-n { background: #7c4dff; }
+.lp-steps li:nth-child(4) .lp-step-n { background: #16a34a; }
 
 .lp-voices .voices-wall { max-width: 1240px; }
 .lp-pricing .pricing-tiles:not(.compact) { max-width: 1120px; }
