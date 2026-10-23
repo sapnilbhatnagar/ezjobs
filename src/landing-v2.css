@@ -645,3 +645,8 @@
   .lp-step { transform: none; }
   .reel video, .reel-sheen { transition: none; }
 }
+
+/* Featured on CodeHype (23 October 2026). */
+.lp-featured { display: inline-block; margin: 0 0 0 4px; vertical-align: middle; border-radius: 12px; line-height: 0; }
+.lp-featured img { display: inline-block; border: 0; width: 100%; max-width: 180px; height: auto; max-height: 65px; }
+.lp-featured:focus-visible { outline: 2px solid var(--workspace-ink, #62458b); outline-offset: 3px; }

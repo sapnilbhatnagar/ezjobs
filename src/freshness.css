@@ -141,16 +141,20 @@
   line-height: 1.45;
   color: #6b6a66;
 }
-/* Licensed visa sponsor on a company card: neutral, so it never competes with New. */
-.sponsor-badge {
+/* Licensed visa sponsor on a company card: a small neutral tag at the top right of the card,
+   level with the company name, so it never competes with New or the hiring line. */
+.company-card-top .sponsor-badge {
+  margin-left: auto;
+  align-self: flex-start;
+  flex: none;
   display: inline-flex;
   align-items: center;
-  margin-left: 6px;
-  padding: 2px 7px;
+  height: 22px;
+  padding: 0 9px;
   border-radius: 999px;
   border: 1px solid #e3e2dd;
   background: #fff;
   color: #3a3a37;
-  font: 600 10.5px/1.4 var(--font-display, system-ui, sans-serif);
-  vertical-align: middle;
+  font: 600 10.5px/1 var(--font-display, system-ui, sans-serif);
+  white-space: nowrap;
 }

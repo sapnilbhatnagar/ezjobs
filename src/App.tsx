@@ -1620,6 +1620,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                               {c.area}
                             </span>
                           </div>
+                          {c.sponsor && (
+                            <span className="sponsor-badge">Visa sponsor</span>
+                          )}
                         </div>
                         <span
                           className="company-card-hiring"
@@ -1629,9 +1632,6 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                           {hiringLabel(insight)}
                           {c.jobs.some((j) => isNew(j)) && (
                             <b className="fresh-badge">New</b>
-                          )}
-                          {c.sponsor && (
-                            <b className="sponsor-badge">Visa sponsor</b>
                           )}
                         </span>
                         {insight.description && <p>{insight.description}</p>}

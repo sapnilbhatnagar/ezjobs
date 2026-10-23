@@ -288,6 +288,21 @@ export default function Landing() {
           <div>
             <Brand />
             <span>Discover. Prioritise. Apply.</span>
+            <a
+              className="lp-featured"
+              href="https://www.codehype.ai/product/ezjobs?utm_source=codehype_badge"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img
+                src="https://www.codehype.ai/badges/ezjobs.svg?variant=find-us&v=20"
+                alt="Featured on CodeHype"
+                width={180}
+                height={65}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
           </div>
           <nav aria-label="Footer navigation">
             <AppLink href="/map">Explore London</AppLink>
