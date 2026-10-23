@@ -100,7 +100,7 @@ export default function Landing() {
               Log in
             </AppLink>
             <Button component={AppLink} href="/map" variant="contained">
-              Explore London
+              Explore jobs
             </Button>
           </div>
         </header>
@@ -109,7 +109,7 @@ export default function Landing() {
           <section className="lp-hero" aria-labelledby="landing-title">
             <div className="lp-hero-copy">
               <span className="lp-chip">
-                <i /> London first · Live roles from employer hiring feeds
+                <i /> Global Jobs · Live roles from employer hiring feeds
               </span>
               <h1 id="landing-title">
                 Find your next role <span>on the map.</span>
@@ -138,7 +138,7 @@ export default function Landing() {
                   maxLength={160}
                 />
                 <Button type="submit" variant="contained">
-                  Explore London
+                  Explore jobs
                 </Button>
               </form>
               <div className="lp-hint">
@@ -267,7 +267,7 @@ export default function Landing() {
                 <strong>Still curious?</strong>
                 <span>The quickest answer is the map itself. No account needed.</span>
                 <Button component={AppLink} href="/map" variant="contained">
-                  Explore London
+                  Explore jobs
                 </Button>
               </div>
             </div>
@@ -305,7 +305,7 @@ export default function Landing() {
             </a>
           </div>
           <nav aria-label="Footer navigation">
-            <AppLink href="/map">Explore London</AppLink>
+            <AppLink href="/map">Explore jobs</AppLink>
             <AppLink href="/tracker">Application tracker</AppLink>
             <AppLink href="/pricing">Pricing</AppLink>
             <AppLink href="/login">Your account</AppLink>

@@ -2029,8 +2029,8 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
             <button onClick={() => setAboutOpen(true)}>
               <span className="status-dot" />
               {backendConfigured
-                ? "London launch · Live roles"
-                : "London launch · Prototype"}
+                ? "Global Jobs · Live roles"
+                : "Global Jobs · Prototype"}
             </button>
           </div>
         </main>
@@ -2360,7 +2360,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
             <div className="about-steps">
               <span>
                 <MapPin size={19} />
-                Explore London first
+                Explore jobs on the map
               </span>
               <span>
                 <SlidersHorizontal size={19} />

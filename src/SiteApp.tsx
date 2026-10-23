@@ -70,7 +70,7 @@ function Routes() {
               : route === "/admin"
                 ? "Admin · EzJobs"
             : route === "/map"
-              ? "Discover London · EzJobs"
+              ? "Global Jobs · EzJobs"
               : "EzJobs · Your next role, closer than you think";
   }, [route, legacy]);
   return (

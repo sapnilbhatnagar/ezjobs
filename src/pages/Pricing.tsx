@@ -34,7 +34,7 @@ export default function Pricing() {
           <section className="lp-pricing" aria-labelledby="pricing-title">
             <div className="lp-section-head">
               <span className="lp-eyebrow">Friendly pricing</span>
-              <h1 id="pricing-title">Every role in London, for pennies a day.</h1>
+              <h1 id="pricing-title">Every role, for pennies a day.</h1>
               <p>
                 Start free with 1 in 4 companies open. Pick a pass when you are
                 ready to see them all. Cancel any time.

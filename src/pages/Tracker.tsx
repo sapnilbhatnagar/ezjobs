@@ -532,7 +532,7 @@ export default function Tracker({
                   <h2>Nothing tracked yet.</h2>
                   <p>Make a role a Top pick and it appears here, pinned where it is.</p>
                   <Button component={AppLink} href="/map?view=jobs" variant="contained">
-                    Discover London roles
+                    Discover roles
                   </Button>
                 </div>
               )}
@@ -712,7 +712,7 @@ export default function Tracker({
                     href="/map?view=jobs"
                     variant="contained"
                   >
-                    Discover London roles
+                    Discover roles
                   </Button>
                   <button
                     className="example-tracker-button"
