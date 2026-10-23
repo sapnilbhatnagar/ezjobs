@@ -19,7 +19,7 @@ type Seed = {
   hue: number;
   chroma: number;
   style: "solid" | "gradient" | "light";
-  /** Exact brand fill for a light theme, such as the Deliveroo tile teal. */
+  /** Exact brand fill, such as the Deliveroo tile teal or the EzJobs violet. */
   fillHex?: string;
   /** Second gradient stop's hue. */
   hue2?: number;
@@ -27,6 +27,16 @@ type Seed = {
   glowHex?: string;
 };
 const seeds = [
+  {
+    // The EzJobs brand violet (user choice, 23 October 2026): the product's default theme.
+    id: "brand",
+    name: "EzJobs Violet",
+    description: "The EzJobs brand violet, bright and clear",
+    hue: 284.6,
+    chroma: 0.181,
+    style: "solid",
+    fillHex: "#6352cc",
+  },
   {
     id: "teal",
     name: "Teal",
@@ -141,7 +151,7 @@ function build<S extends Seed>(seed: S) {
       : [
           light
             ? (seed.fillHex ?? tone(0.87, c * 0.5))
-            : tone(seed.lightness ?? 0.45),
+            : ("fillHex" in seed && seed.fillHex) || tone(seed.lightness ?? 0.45),
         ];
   return {
     id: seed.id as S["id"],
@@ -162,7 +172,7 @@ function build<S extends Seed>(seed: S) {
   };
 }
 export const workspacePalettes = seeds.map(build);
-export const defaultPalette = "teal";
+export const defaultPalette = "brand";
 export type WorkspacePalette = (typeof seeds)[number]["id"];
 const legacyPalettes: Record<string, WorkspacePalette> = {
   coral: "ruby-light",
@@ -179,11 +189,11 @@ const legacyPalettes: Record<string, WorkspacePalette> = {
   champagne: "onyx",
   magenta: "rose",
 };
-// The storage key moved to v2 when Teal became the default (19 October 2026), so every workspace
-// starts on it; the earlier key is read only to migrate retired palette names.
+// The storage key moved to v2 when Teal became the default (19 October 2026) and to v3 when the
+// EzJobs violet did (23 October 2026), so every workspace starts on the brand colour.
 export function readWorkspacePalette(): WorkspacePalette {
   try {
-    const value = localStorage.getItem("ezjobs.palette.v2");
+    const value = localStorage.getItem("ezjobs.palette.v3");
     return (
       workspacePalettes.find((p) => p.id === value)?.id ??
       legacyPalettes[value ?? ""] ??

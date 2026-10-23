@@ -7,6 +7,10 @@
 - The prior glass revision was published as `8ee2b5f` and reviewed positively. The user then requested no arrows, tick/checkmark symbols or em dashes, plus further UI and UX improvements.
 - Backend development has not started. This phase remains frontend work and prototype review.
 
+## 2026-10-23 · EzJobs Violet is the product colour
+
+The user picked #6352cc. Added as the `brand` palette and made the default (key v3), applied to marketing pages, the logo tile and every icon, and the film's accents; contrast tests pass. Film re-rendered and re-encoded.
+
 ## 2026-10-23 · Real map in the film, white landing page
 
 The user rejected the colourful illustrated city and the satellite page background. The film now runs on a capture of the real product map with real positions, the mascot walks real streets with a light bounce, and the landing page is plain white with glass navigation and cards. Re-rendered (28s, 1920x1080), re-encoded (MP4 7.2 MB, WebM 5.1 MB); check passed.

@@ -34,23 +34,24 @@ describe("generated workspace palettes", () => {
   });
   it("uses the exact brand fills and stays inside sRGB", () => {
     expect(workspacePalettes.find((p) => p.id === "teal")!.fill).toBe("#00ccbc");
+    expect(workspacePalettes.find((p) => p.id === "brand")!.fill).toBe("#6352cc");
     expect(workspacePalettes.find((p) => p.id === "jade")!.fill).toBe("#9be7c6");
     expect(oklch(0.6, 0.5, 250)).toMatch(/^#[0-9a-f]{6}$/);
     expect(oklch(1, 0, 0)).toBe("#ffffff");
   });
 });
 describe("workspace palette preference", () => {
-  it("defaults to Teal when a preference is missing, unknown or storage is blocked", () => {
+  it("defaults to the EzJobs violet when a preference is missing, unknown or storage is blocked", () => {
     for (const stored of [null, "obsolete"]) {
       vi.stubGlobal("localStorage", { getItem: () => stored });
-      expect(readWorkspacePalette()).toBe("teal");
+      expect(readWorkspacePalette()).toBe("brand");
     }
     vi.stubGlobal("localStorage", {
       getItem: () => {
         throw new Error("blocked");
       },
     });
-    expect(readWorkspacePalette()).toBe("teal");
+    expect(readWorkspacePalette()).toBe("brand");
   });
   it("preserves a supported choice and migrates retired names", () => {
     for (const [stored, expected] of [

@@ -65,7 +65,7 @@ try {
   check("Returning users receive reference Iris actions and matching favicon");
   const purpleIcon = await page.evaluate(async () => {
     const icon = new Image();
-    icon.src = "/favicon-mascot-32.png?v=mascot-teal";
+    icon.src = "/favicon-mascot-32.png?v=mascot-violet";
     await icon.decode();
     const canvas = document.createElement("canvas");
     canvas.width = 32;

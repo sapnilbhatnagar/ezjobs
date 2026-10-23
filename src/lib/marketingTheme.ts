@@ -1,10 +1,10 @@
 import type { CSSProperties } from "react";
 import { createTheme, type Theme } from "@mui/material";
-import { workspacePalettes } from "./workspacePalettes";
+import { defaultPalette, workspacePalettes } from "./workspacePalettes";
 
-// The landing and login pages wear the default Teal theme (19 October 2026), whatever a
-// person has chosen inside the workspace.
-const teal = workspacePalettes.find((p) => p.id === "teal")!;
+// The landing, login and pricing pages wear the brand theme (EzJobs violet since 23 October
+// 2026), whatever a person has chosen inside the workspace.
+const teal = workspacePalettes.find((p) => p.id === defaultPalette)!;
 export const tealVars = {
   "--workspace-accent": teal.accent,
   "--workspace-fill": teal.fill,

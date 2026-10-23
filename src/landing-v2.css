@@ -187,7 +187,7 @@
   position: absolute;
   inset: 8% -6% -10% 6%;
   border-radius: 48px;
-  background: radial-gradient(closest-side, #00ccbc33, transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--workspace-fill, #6352cc) 22%, transparent), transparent);
   filter: blur(30px);
   z-index: 0;
 }
@@ -533,13 +533,13 @@
 
 /* A little more colour (23 October 2026). */
 .lp-hero h1 span {
-  background: linear-gradient(92deg, #00b3a4 0%, #00a39a 30%, #6a4bd8 100%);
+  background: linear-gradient(92deg, #6352cc 0%, #7457e6 55%, #9a63ee 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .lp-step:nth-of-type(n) > .lp-step-n { color: #fff; }
-.lp-steps li:nth-child(1) .lp-step-n { background: #00b3a4; }
+.lp-steps li:nth-child(1) .lp-step-n { background: #6352cc; }
 .lp-steps li:nth-child(2) .lp-step-n { background: #f59e0b; color: #1d1d1f; }
-.lp-steps li:nth-child(3) .lp-step-n { background: #7c4dff; }
+.lp-steps li:nth-child(3) .lp-step-n { background: #0f9d8f; }
 .lp-steps li:nth-child(4) .lp-step-n { background: #16a34a; }
 
 .lp-voices .voices-wall { max-width: 1240px; }

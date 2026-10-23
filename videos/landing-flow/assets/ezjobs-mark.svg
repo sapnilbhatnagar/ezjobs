@@ -4,7 +4,7 @@
       <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff"/>
     </linearGradient>
   </defs>
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="#00ccbc"/>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="#6352cc"/>
   <rect x="17.5" y="17.5" width="477" height="477" rx="110.5" fill="none" stroke="#1a1720" stroke-opacity=".12" stroke-width="3"/>
   <!-- motion lines -->
   <g stroke="#1a1720" stroke-width="15" stroke-linecap="round" fill="none">
