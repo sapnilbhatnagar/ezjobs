@@ -160,31 +160,41 @@ export function PlanArt({ plan }: { plan: "free" | "weekly" | "monthly" | "quart
   );
 }
 
-/* A faint living map in the page gutters: the Thames, a street grid and hiring pins that
-   breathe. Masked away from the centre so it never sits behind text. Pins pulse in place
-   (no drifting) and hold still under reduced motion. */
-const pins: [number, number, number][] = [
-  [6, 18, 0], [12, 34, 1], [4, 52, 2], [14, 66, 3], [8, 84, 4],
-  [91, 14, 2], [86, 30, 0], [94, 46, 3], [88, 62, 1], [93, 80, 4],
+/* A quiet globe behind the hero (23 October 2026, replacing the London street map in the
+   gutters): meridians and parallels in a faint line, fading out at the edges, with a few
+   hiring points that pulse in place. It sits only behind the hero and scrolls away with it,
+   and holds still under reduced motion. */
+const R = 560,
+  CX = 700,
+  CY = 640;
+const meridians = [0.18, 0.42, 0.66, 0.86];
+const parallels = [-0.72, -0.48, -0.24, 0, 0.24, 0.48];
+const points: [number, number, number][] = [
+  // Out at the globe's edges, clear of the headline, search and film.
+  [0.82, -0.36, 0], [-0.86, -0.22, 1], [0.92, 0.12, 2], [-0.9, 0.3, 3], [0.8, 0.45, 4],
 ];
 export function LandingBackdrop() {
   return (
-    <div className="lp-backdrop" aria-hidden="true">
-      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-        <path className="lp-bd-river" d="M-40 610 C 180 520 300 700 520 640 S 860 520 1040 600 S 1300 720 1480 640" />
-        <g className="lp-bd-roads">
-          <path d="M0 120 H1440 M0 300 H1440 M0 470 H1440 M0 780 H1440" />
-          <path d="M90 0 V900 M230 0 V900 M1210 0 V900 M1350 0 V900" />
-          <path d="M-20 860 L 420 -20 M 1020 -20 L 1460 860 M 0 220 L 300 900 M 1140 0 L 1440 700" />
-        </g>
-        <g className="lp-bd-parks">
-          <ellipse cx="150" cy="380" rx="60" ry="34" />
-          <ellipse cx="1300" cy="230" rx="70" ry="38" />
-          <ellipse cx="1260" cy="760" rx="50" ry="28" />
+    <div className="lp-globe" aria-hidden="true">
+      <svg viewBox="0 0 1400 1000" preserveAspectRatio="xMidYMin meet">
+        <g className="lp-globe-lines">
+          <circle cx={CX} cy={CY} r={R} />
+          {meridians.map((m) => (
+            <ellipse key={m} cx={CX} cy={CY} rx={R * m} ry={R} />
+          ))}
+          {parallels.map((y) => {
+            const h = CY + y * R,
+              w = Math.sqrt(1 - y * y) * R;
+            return <path key={y} d={`M${CX - w} ${h} H${CX + w}`} />;
+          })}
         </g>
       </svg>
-      {pins.map(([x, y, i]) => (
-        <i key={`${x}-${y}`} className="lp-bd-pin" style={{ left: `${x}%`, top: `${y}%`, "--i": i } as CSSProperties} />
+      {points.map(([x, y, i]) => (
+        <i
+          key={`${x}${y}`}
+          className="lp-globe-point"
+          style={{ left: `${((CX + x * R) / 1400) * 100}%`, top: `${((CY + y * R) / 1000) * 100}%`, "--i": i } as CSSProperties}
+        />
       ))}
     </div>
   );

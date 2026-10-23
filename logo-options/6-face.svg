@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 60 400 400" aria-hidden="true">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f1f0f5"/>
+    </linearGradient>
+    <linearGradient id="pin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f4f3f8"/>
+    </linearGradient>
+  </defs>
+  <rect x="64" y="64" width="392" height="392" rx="96" fill="#00ccbc"/>
+  <rect x="65.5" y="65.5" width="389" height="389" rx="94.5" fill="none" stroke="#1a1720" stroke-opacity=".12" stroke-width="3"/>
+  <!-- motion lines -->
+  <g stroke="#1a1720" stroke-width="15" stroke-linecap="round" fill="none">
+    <path d="M393 78 L381 118"/>
+    <path d="M428 104 L405 132"/>
+    <path d="M446 150 L414 157"/>
+  </g>
+  <!-- ear -->
+  <ellipse cx="122" cy="122" rx="40" ry="26" transform="rotate(-32 122 122)" fill="#1a1720"/>
+  <!-- body -->
+  <circle cx="245" cy="272" r="170" fill="#1a1720"/>
+  <!-- eyes -->
+  <circle cx="142" cy="246" r="50" fill="#fff"/>
+  <circle cx="146" cy="249" r="36" fill="#1a1720"/>
+  <circle cx="134" cy="236" r="10" fill="#fff"/>
+  <circle cx="326" cy="200" r="52" fill="#fff"/>
+  <circle cx="330" cy="203" r="38" fill="#1a1720"/>
+  <circle cx="318" cy="190" r="10" fill="#fff"/>
+  <!-- nose -->
+  <path d="M220 258 C226 250 252 250 258 258 C262 266 246 282 239 282 C232 282 216 266 220 258 Z" fill="#cdcafd"/>
+  </svg>

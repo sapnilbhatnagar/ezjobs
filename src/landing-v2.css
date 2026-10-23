@@ -524,28 +524,27 @@
 }
 @media (prefers-reduced-transparency: reduce) { .voice-bubble { box-shadow: none; } }
 
-/* ---- Using the gutters (20 October 2026): a faint map at the edges, wider sections ---- */
+/* ---- Hero globe (23 October 2026): replaces the London map that sat in the gutters. ---- */
 .lp { position: relative; isolation: isolate; }
-.lp-backdrop {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 9%, transparent 24%, transparent 76%, #000 91%, #000 100%);
-  mask-image: linear-gradient(90deg, #000 0, #000 9%, transparent 24%, transparent 76%, #000 91%, #000 100%);
+.lp-globe {
+  position: absolute; z-index: -1; pointer-events: none;
+  top: 0; left: 50%; width: min(1400px, 140vw); aspect-ratio: 1400 / 1000; transform: translateX(-50%);
+  -webkit-mask-image: radial-gradient(closest-side at 50% 58%, #000 0%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(closest-side at 50% 58%, #000 0%, #000 55%, transparent 100%);
 }
-.lp-backdrop svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lp-bd-river { fill: none; stroke: #cfe9f2; stroke-width: 38; stroke-linecap: round; opacity: 0.8; }
-.lp-bd-roads path { fill: none; stroke: #e7e6e1; stroke-width: 6; }
-.lp-bd-parks ellipse { fill: #e6f1e4; }
-.lp-bd-pin {
-  position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
-  background: var(--workspace-fill); box-shadow: 0 0 0 4px #fff, 0 6px 14px #1d1d1f22;
+.lp-globe svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lp-globe-lines * { fill: none; stroke: #1d1d1f; stroke-opacity: 0.07; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.lp-globe-point {
+  position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  background: var(--workspace-fill, #00ccbc); box-shadow: 0 0 0 3px #fff;
 }
-.lp-bd-pin::after {
-  content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--workspace-fill);
-  animation: lp-bd-pulse 3.2s calc(var(--i) * 0.6s) ease-out infinite; opacity: 0;
+.lp-globe-point::after {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--workspace-fill, #00ccbc);
+  animation: lp-globe-pulse 3.6s calc(var(--i) * 0.7s) ease-out infinite; opacity: 0;
 }
-@keyframes lp-bd-pulse { 0% { transform: scale(0.8); opacity: 0.8; } 100% { transform: scale(3.2); opacity: 0; } }
-@media (max-width: 1180px) { .lp-backdrop { display: none; } }
-@media (prefers-reduced-motion: reduce) { .lp-bd-pin::after { animation: none; } }
+@keyframes lp-globe-pulse { 0% { transform: scale(0.8); opacity: 0.7; } 100% { transform: scale(3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lp-globe-point::after { animation: none; } }
+@media (prefers-reduced-transparency: reduce) { .lp-globe { display: none; } }
 
 .lp-voices .voices-wall { max-width: 1240px; }
 .lp-pricing .pricing-tiles:not(.compact) { max-width: 1120px; }
@@ -648,5 +647,5 @@
 
 /* Featured on CodeHype (23 October 2026). */
 .lp-featured { display: inline-block; margin: 0 0 0 4px; vertical-align: middle; border-radius: 12px; line-height: 0; }
-.lp-featured img { display: inline-block; border: 0; width: 100%; max-width: 180px; height: auto; max-height: 65px; }
+.lp-featured img { display: inline-block; border: 0; width: 100%; max-width: 150px; height: auto; max-height: 54px; }
 .lp-featured:focus-visible { outline: 2px solid var(--workspace-ink, #62458b); outline-offset: 3px; }

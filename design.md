@@ -230,3 +230,7 @@ Company rows on white with neutral borders; figures in display type with tabular
 ## Apply and visa sponsors, 22 October 2026
 
 Apply is a compact filled button in the workspace fill colour (Teal by default, dark label), deep fill on hover, a small press scale, and a clear focus ring. It sits beside Make Top pick in the company sheet and at the bottom right of each result card. The Visa sponsor pill uses the workspace soft fill with deep text and a landmark icon (never a tick); on company cards it is a neutral outlined tag so it never competes with New. The sheet's licence block is a quiet bordered card on warm white with the caveat in smaller grey text and a GOV.UK link.
+
+## Teal mascot mark and hero globe, 23 October 2026
+
+The mascot now sits on the Teal tile with a white map pin and a dark briefcase, matching the product's default theme. The landing hero has a faint globe outline (7% charcoal lines, radial fade) with five teal points at its edges, clear of the headline, search and film; the page gutters are plain warm white.

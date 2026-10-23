@@ -67,3 +67,5 @@
 - Visa sponsor tag sits at the top right of company cards, level with the name (23 October 2026). The landing footer carries the "Featured on CodeHype" badge linking to codehype.ai.
 
 - Product name for the hook is "Global Jobs" (user, 23 October 2026): no "London" in the headline copy, buttons (Explore jobs), page titles or meta description. London stays in factual copy (FAQ, coverage notes) while it is the only live city; more countries and cities will be plotted.
+- Mark and backdrop (23 October 2026, user choice): the EzJobs mark is the same mascot on a Teal tile (#00ccbc) with a white pin and a dark briefcase (`public/ezjobs-mark.svg`, `favicon-mascot.svg`; app and touch icons are full-bleed Teal, favicons rounded with transparent corners), cache version `mascot-teal`, superseding the white tile `mascot-3`. Alternatives are kept in `logo-options/`. The landing page no longer has the London map in the gutters: a faint globe (meridians and parallels, a few points pulsing in place at its edges) sits behind the hero only and scrolls away with it; hidden under reduced transparency, still under reduced motion.
+

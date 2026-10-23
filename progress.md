@@ -7,6 +7,10 @@
 - The prior glass revision was published as `8ee2b5f` and reviewed positively. The user then requested no arrows, tick/checkmark symbols or em dashes, plus further UI and UX improvements.
 - Backend development has not started. This phase remains frontend work and prototype review.
 
+## 2026-10-23 · Teal mascot mark and a calmer landing page
+
+The mascot moved to the Teal tile everywhere (header, favicons, app and touch icons, cache version mascot-teal). The London map in the landing gutters was replaced by a faint globe behind the hero only; the footer CodeHype badge is slightly smaller. Checked in the browser; 183 tests and budgets pass.
+
 ## 2026-10-22 · Apply on every role, Teamtailor and BambooHR, visa sponsors and employer suggestions
 
 User request after a look at sponsormap.uk: build Apply on each role, Teamtailor and BambooHR readers, a visa sponsor badge and filter from the Home Office register, and suggested employers found from the register; not NHS Jobs.
