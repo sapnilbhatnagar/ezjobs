@@ -1,7 +1,7 @@
 /* Landing page (rebuilt 19 October 2026). Teal theme, white glass, the product film as hero.
    Scoped under .lp so it never leaks into the workspace. */
 .lp {
-  --lp-bg: #fbfbf9;
+  --lp-bg: #ffffff;
   --lp-text: #1d1d1f;
   --lp-muted: #5f5e5a;
   --lp-line: #e7e6e1;
@@ -9,10 +9,8 @@
   --lp-radius: 28px;
   min-height: 100vh;
   color: var(--lp-text);
-  background:
-    radial-gradient(1200px 600px at 85% -10%, #e3f8f3 0%, transparent 60%),
-    radial-gradient(900px 500px at -10% 10%, #f1f0ec 0%, transparent 60%),
-    var(--lp-bg);
+  /* Clean white (user request 23 October 2026); no tinted washes. */
+  background: var(--lp-bg);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
   overflow-x: clip;
 }

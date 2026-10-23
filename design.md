@@ -233,4 +233,4 @@ Apply is a compact filled button in the workspace fill colour (Teal by default, 
 
 ## Teal mascot mark and hero globe, 23 October 2026
 
-The mascot now sits on the Teal tile with a white map pin and a dark briefcase, matching the product's default theme. The landing hero has a faint globe outline (7% charcoal lines, radial fade) with five teal points at its edges, clear of the headline, search and film; the page gutters are plain warm white.
+The mascot now sits on the Teal tile with a white map pin and a dark briefcase, matching the product's default theme. The landing hero has a faint globe outline (7% charcoal lines, radial fade) with five teal points at its edges, clear of the headline, search and film; the page and login backgrounds are plain white (#ffffff, no tinted washes, user request 23 October 2026).

@@ -3,9 +3,7 @@
 .login-v2 {
   min-height: 100vh;
   background:
-    radial-gradient(1000px 520px at 90% -10%, #e3f8f3 0%, transparent 60%),
-    radial-gradient(800px 480px at -10% 20%, #f1f0ec 0%, transparent 60%),
-    #fbfbf9;
+    #ffffff;
   color: #1d1d1f;
 }
 .login-v2 .login-layout {
