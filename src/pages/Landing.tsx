@@ -20,7 +20,7 @@ import BrandMark from "../components/BrandMark";
 import FilmPlayer, { type FilmHandle } from "../components/FilmPlayer";
 import PricingTiles from "../components/PricingTiles";
 import Testimonials from "../components/Testimonials";
-import { LandingBackdrop, Reel, useInView } from "../components/LandingArt";
+import { Reel, useInView } from "../components/LandingArt";
 import "../landing-v2.css";
 
 // Chapters of the product film, in its own seconds.
@@ -104,7 +104,6 @@ export default function Landing() {
             </Button>
           </div>
         </header>
-        <LandingBackdrop />
         <main id="landing-main">
           <section className="lp-hero" aria-labelledby="landing-title">
             <div className="lp-hero-copy">

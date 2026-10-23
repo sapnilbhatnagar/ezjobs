@@ -21,7 +21,7 @@
       #map-stage {
         position: absolute;
         inset: 0;
-        background: #fff6e6;
+        background: #f5f4f0;
         transform-origin: 50% 50%;
       }
       /* Role flashes: glass chips that pop over the city, each anchored by a pulsing dot. */
@@ -90,7 +90,7 @@
         transform-origin: 0 0;
         will-change: transform;
       }
-      #world svg.ground {
+      #world .ground {
         position: absolute;
         inset: 0;
         width: 3000px;
@@ -105,7 +105,8 @@
         font-weight: 700;
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: #4b2c7a;
+        color: #3a3a37;
+        text-shadow: 0 0 6px #fff, 0 0 3px #fff, 0 0 2px #fff;
         white-space: nowrap;
       }
       /* Count circles: white liquid glass, charcoal counts */
@@ -134,7 +135,7 @@
         height: 116px;
         margin: -58px 0 0 -58px;
         border-radius: 50%;
-        border: 5px solid #ff4fa0;
+        border: 4px solid #03675a;
         opacity: 0;
       }
       .pin {
@@ -192,8 +193,8 @@
       }
       #route {
         fill: none;
-        stroke: url(#rainbow);
-        stroke-width: 14;
+        stroke: #00a699;
+        stroke-width: 10;
         stroke-linecap: round;
         stroke-linejoin: round;
         opacity: 0.75;
@@ -209,21 +210,15 @@
       #mascot {
         z-index: 2;
         position: absolute;
-        width: 344px;
-        height: 370px;
-        margin: -310px 0 0 -172px;
+        width: 290px;
+        height: 312px;
+        margin: -262px 0 0 -145px;
         transform-origin: 50% 100%;
       }
-      .spark {
-        position: absolute;
-        width: 22px;
-        height: 22px;
-        margin: -11px 0 0 -11px;
-        border-radius: 50%;
-      }
-      .spark.star {
-        border-radius: 4px;
-        transform: rotate(45deg);
+      #mascot-body {
+        width: 100%;
+        height: 100%;
+        transform-origin: 50% 100%;
       }
       #mascot svg {
         width: 100%;
@@ -232,9 +227,9 @@
       }
       #mascot-shadow {
         position: absolute;
-        width: 220px;
-        height: 42px;
-        margin: -14px 0 0 -110px;
+        width: 190px;
+        height: 36px;
+        margin: -12px 0 0 -95px;
         border-radius: 50%;
         background: radial-gradient(#24242440, transparent 70%);
       }
@@ -242,54 +237,14 @@
       <div data-hf-id="hf-udu9" id="map-root" data-composition-id="map-world" data-width="1920" data-height="1080" data-duration="25">
         <div id="map-stage">
         <div data-hf-id="hf-iix4" id="world" data-layout-allow-overflow data-layout-allow-occlusion data-layout-allow-overlap>
-          <svg data-hf-id="hf-5qvt" class="ground" viewBox="0 0 3000 1700" aria-hidden="true">
-            <rect data-hf-id="hf-fdtw" width="3000" height="1700" fill="#fff6e6" />
-            <defs data-hf-id="hf-mh0t">
-              <linearGradient id="rainbow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1900" y2="0">
-                <stop offset="0" stop-color="#00ccbc" /><stop offset="0.35" stop-color="#ffb020" /><stop offset="0.7" stop-color="#ff4fa0" /><stop offset="1" stop-color="#7c4dff" />
-              </linearGradient>
-              <pattern data-hf-id="hf-sxas" id="blocks" width="120" height="96" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
-                <rect data-hf-id="hf-imhh" x="10" y="10" width="44" height="30" rx="6" fill="#ffd9b8" />
-                <rect data-hf-id="hf-3r6s" x="62" y="10" width="48" height="30" rx="6" fill="#ffe9a8" />
-                <rect data-hf-id="hf-iiij" x="10" y="50" width="70" height="36" rx="6" fill="#ffc9dd" />
-                <rect data-hf-id="hf-jles" x="88" y="50" width="24" height="36" rx="6" fill="#ffe9a8" />
-              </pattern>
-            </defs>
-            <rect data-hf-id="hf-v7oc" width="3000" height="1700" fill="url(#blocks)" opacity="0.7" />
-            <!-- parks -->
-            <path data-hf-id="hf-xagy" d="M560 760 C660 700 860 720 900 800 C930 880 830 960 700 950 C590 940 500 850 560 760 Z" fill="#8fdc8a" />
-            <path data-hf-id="hf-j5qm" d="M1080 330 C1180 270 1350 290 1380 380 C1400 460 1300 520 1180 500 C1070 480 1010 400 1080 330 Z" fill="#8fdc8a" />
-            <path data-hf-id="hf-befi" d="M2180 380 C2260 340 2400 360 2420 430 C2440 500 2350 540 2260 520 C2170 500 2120 430 2180 380 Z" fill="#8fdc8a" />
-            <path data-hf-id="hf-54cm" d="M1850 1290 C1920 1250 2040 1270 2050 1340 C2060 1400 1980 1430 1910 1420 C1830 1405 1800 1340 1850 1290 Z" fill="#8fdc8a" />
-            <!-- roads: casing then fill -->
-            <g data-hf-id="hf-dsf1" stroke="#ffffff" stroke-width="30" fill="none" stroke-linecap="round">
-              <path data-hf-id="hf-xn8z" id="r1" d="M0 620 C500 600 900 640 1300 600 S2100 560 3000 640" />
-              <path data-hf-id="hf-rcvt" d="M0 980 C400 960 800 900 1200 900 S1900 880 2300 860 S2800 840 3000 860" />
-              <path data-hf-id="hf-6ogm" d="M1300 0 C1290 300 1310 600 1300 900 S1330 1400 1320 1700" />
-              <path data-hf-id="hf-g9uy" d="M1880 0 C1860 400 1900 700 1880 1000 S1880 1400 1900 1700" />
-              <path data-hf-id="hf-bhyl" d="M300 0 C500 400 900 700 1300 900 S2200 1300 2700 1700" />
-              <path data-hf-id="hf-vmqu" d="M2900 0 C2500 300 2200 500 1880 640 S1300 760 900 1100 S300 1500 0 1650" />
-            </g>
-            <g data-hf-id="hf-l6oq" stroke="#ffffff" stroke-width="18" fill="none" stroke-linecap="round">
-              <path data-hf-id="hf-2f7a" d="M0 620 C500 600 900 640 1300 600 S2100 560 3000 640" />
-              <path data-hf-id="hf-xo0d" d="M0 980 C400 960 800 900 1200 900 S1900 880 2300 860 S2800 840 3000 860" />
-              <path data-hf-id="hf-fdiy" d="M1300 0 C1290 300 1310 600 1300 900 S1330 1400 1320 1700" />
-              <path data-hf-id="hf-7v72" d="M1880 0 C1860 400 1900 700 1880 1000 S1880 1400 1900 1700" />
-              <path data-hf-id="hf-ab1d" d="M300 0 C500 400 900 700 1300 900 S2200 1300 2700 1700" />
-              <path data-hf-id="hf-tw8a" d="M2900 0 C2500 300 2200 500 1880 640 S1300 760 900 1100 S300 1500 0 1650" />
-            </g>
-            <g data-hf-id="hf-mcgs" stroke="#fffaf0" stroke-width="8" fill="none">
-              <path data-hf-id="hf-7i6w" d="M0 400 L3000 440" /><path data-hf-id="hf-8bww" d="M0 1260 L3000 1220" /><path data-hf-id="hf-lbil" d="M700 0 L760 1700" /><path data-hf-id="hf-56f6" d="M2300 0 L2240 1700" />
-              <path data-hf-id="hf-bh67" d="M1000 0 L1600 1700" /><path data-hf-id="hf-yezj" d="M2600 0 L2000 1700" /><path data-hf-id="hf-ripv" d="M0 800 L3000 780" />
-            </g>
-            <!-- the Thames -->
-            <path data-hf-id="hf-ziou" d="M0 1150 C300 1100 600 1180 900 1120 C1200 1060 1400 1000 1600 1040 C1800 1080 1950 1180 2150 1160 C2350 1140 2380 1360 2550 1360 C2700 1360 2700 1170 2850 1170 C2930 1170 2970 1190 3000 1200 L3000 1290 C2950 1270 2900 1250 2850 1255 C2760 1265 2760 1450 2550 1450 C2330 1450 2310 1240 2150 1250 C1950 1265 1800 1170 1600 1130 C1400 1090 1200 1150 900 1210 C600 1270 300 1190 0 1240 Z" fill="#62c8f0" />
-            <path data-hf-id="hf-xq7m" id="route" d="M-120 900 C200 900 560 896 820 892 C1000 890 1150 905 1250 905 C1380 905 1460 860 1560 830 C1660 800 1740 790 1880 640" />
+          <img data-hf-id="hf-5qvt" class="ground" src="assets/london-map.jpg" width="3000" height="1700" alt="" />
+          <svg data-hf-id="hf-rt0s" class="ground" viewBox="0 0 3000 1700" aria-hidden="true">
+            <path data-hf-id="hf-xq7m" id="route" d="M-220 845 L586 839 L767 848 L890 821 L1003 801 L1091 805 L1116 837 L1161 770 L1306 752 L1458 683 L1604 623 L1756 567 L1888 592" />
           </svg>
           <div data-hf-id="hf-kds5" id="pins"></div>
           <div data-hf-id="hf-xhyl" id="mascot-shadow"></div>
           <div data-hf-id="hf-gsnk" id="mascot">
-            <svg data-hf-id="hf-1lun" viewBox="60 60 410 440" aria-hidden="true">
+            <div data-hf-id="hf-mb01" id="mascot-body"><svg data-hf-id="hf-1lun" viewBox="60 60 410 440" aria-hidden="true">
               <defs data-hf-id="hf-vl9d">
                 <linearGradient data-hf-id="hf-lkjj" id="m-pin" x1="0" y1="0" x2="0" y2="1">
                   <stop data-hf-id="hf-10d0" offset="0" stop-color="#ffffff" /><stop data-hf-id="hf-e4j2" offset="1" stop-color="#f4f3f8" />
@@ -312,7 +267,7 @@
               </g>
               <ellipse data-hf-id="hf-qbse" cx="214" cy="430" rx="50" ry="42" transform="rotate(-20 214 430)" fill="#1a1720" />
               <ellipse data-hf-id="hf-bs17" cx="398" cy="336" rx="44" ry="52" transform="rotate(15 398 336)" fill="#1a1720" />
-            </svg>
+            </svg></div>
           </div>
         </div>
         </div>
@@ -351,13 +306,15 @@
         pinsEl.appendChild(el);
         return el;
       };
+      // Real places on the captured map (tools/capture-city.mjs writes assets/london-points.json).
+      const AREA = {"ken": [285, 1159], "kx": [1251, 454], "soho": [1116, 837], "sho": [1888, 592], "cw": [2698, 1019], "sw": [1597, 1064]};
       const counts = [
-        { id: "c-ken", x: 760, y: 940, n: 9 },
-        { id: "c-kx", x: 1330, y: 290, n: 14 },
-        { id: "c-soho", x: 1250, y: 820, n: 8 },
-        { id: "c-sho", x: 1880, y: 640, n: 12 },
-        { id: "c-cw", x: 2620, y: 1080, n: 11 },
-        { id: "c-sw", x: 1600, y: 1150, n: 6 },
+        { id: "c-ken", x: AREA.ken[0], y: AREA.ken[1], n: 9 },
+        { id: "c-kx", x: AREA.kx[0], y: AREA.kx[1], n: 14 },
+        { id: "c-soho", x: AREA.soho[0], y: AREA.soho[1], n: 8 },
+        { id: "c-sho", x: AREA.sho[0], y: AREA.sho[1], n: 12 },
+        { id: "c-cw", x: AREA.cw[0], y: AREA.cw[1], n: 11 },
+        { id: "c-sw", x: AREA.sw[0], y: AREA.sw[1], n: 6 },
       ];
       const names = { "c-ken": "Kensington", "c-kx": "King's Cross", "c-soho": "Soho", "c-sho": "Shoreditch", "c-cw": "Canary Wharf", "c-sw": "Southwark" };
       for (const c of counts) {
@@ -374,9 +331,9 @@
       }
       // Soho: three company pins with role cards.
       const soho = [
-        { id: "notion", x: 1090, y: 700, role: "Product Designer", sub: "Notion · Hybrid", pay: "£80k–95k", cx: 680, cy: 520 },
-        { id: "linear", x: 1250, y: 650, role: "Frontend Engineer", sub: "Linear · Remote", pay: "£90k–110k", cx: 1060, cy: 390 },
-        { id: "figma", x: 1410, y: 700, role: "Design Engineer", sub: "Figma · Hybrid", pay: "£85k–100k", cx: 1450, cy: 520 },
+        { id: "notion", x: 956, y: 717, role: "Product Designer", sub: "Notion · Hybrid", pay: "£80k–95k", cx: 546, cy: 537 },
+        { id: "linear", x: 1116, y: 667, role: "Frontend Engineer", sub: "Linear · Remote", pay: "£90k–110k", cx: 926, cy: 407 },
+        { id: "figma", x: 1276, y: 717, role: "Design Engineer", sub: "Figma · Hybrid", pay: "£85k–100k", cx: 1316, cy: 537 },
       ];
       soho.forEach((s, i) => {
         const pin = place(Object.assign(document.createElement("div"), { className: "pin", id: "sp-" + i }), s.x, s.y);
@@ -389,27 +346,27 @@
       const bloomR = 190;
       ring.forEach((id, i) => {
         const a = -Math.PI / 2 + (i / ring.length) * Math.PI * 2;
-        const pin = place(Object.assign(document.createElement("div"), { className: "pin", id: "bp-" + i }), 1880 + Math.cos(a) * bloomR, 640 + Math.sin(a) * bloomR);
+        const pin = place(Object.assign(document.createElement("div"), { className: "pin", id: "bp-" + i }), AREA.sho[0] + Math.cos(a) * bloomR, AREA.sho[1] + Math.sin(a) * bloomR);
         pin.appendChild(markEl(id, 40));
       });
       // Role flashes: three waves of roles popping across the city (illustrative UI).
       const FLASH = [
-        ["google", "ML Engineer", "£95k–130k", 1330, 290, 0.5, 1.45],
-        ["anthropic", "Research Engineer", "£150k+", 2620, 1080, 0.8, 1.45],
-        ["deliveroo", "Product Designer", "£70k–85k", 760, 940, 1.1, 1.45],
-        ["stripe", "Solutions Architect", "£100k–130k", 1880, 640, 1.4, 1.45],
-        ["datadog", "Account Executive", "£70k–90k", 1600, 1150, 1.7, 1.45],
-        ["spotify", "Data Engineer", "£80k–100k", 1250, 820, 2.0, 1.45],
-        ["monzo", "iOS Engineer", "£85k–110k", 640, 980, 2.7, 1.1],
-        ["notion", "Customer Success", "£55k–70k", 1330, 300, 3.1, 1.1],
-        ["linear", "Product Engineer", "£100k–120k", 520, 760, 3.5, 1.1],
-        ["google", "UX Researcher", "£75k–95k", 1560, 1000, 3.9, 1.1],
-        ["figma", "Brand Designer", "£70k–85k", 900, 1050, 4.3, 1.1],
-        ["spotify", "Engineering Manager", "£110k–140k", 2100, 420, 6.6, 1.1],
-        ["stripe", "Backend Engineer", "£95k–125k", 2250, 860, 7.0, 1.1],
-        ["monzo", "Data Scientist", "£75k–95k", 1560, 420, 7.4, 1.1],
-        ["anthropic", "Policy Analyst", "£80k–100k", 2350, 600, 7.8, 1.1],
-        ["datadog", "Site Reliability", "£85k–110k", 1500, 980, 8.2, 1.1],
+        ["google", "ML Engineer", "£95k–130k", 1251, 454, 0.5, 1.45],
+        ["anthropic", "Research Engineer", "£150k+", 2698, 1019, 0.8, 1.45],
+        ["deliveroo", "Product Designer", "£70k–85k", 285, 1159, 1.1, 1.45],
+        ["stripe", "Solutions Architect", "£100k–130k", 1888, 592, 1.4, 1.45],
+        ["datadog", "Account Executive", "£70k–90k", 1597, 1064, 1.7, 1.45],
+        ["spotify", "Data Engineer", "£80k–100k", 1116, 837, 2.0, 1.45],
+        ["monzo", "iOS Engineer", "£85k–110k", 165, 1199, 2.7, 1.1],
+        ["notion", "Customer Success", "£55k–70k", 1251, 464, 3.1, 1.1],
+        ["linear", "Product Engineer", "£100k–120k", 45, 979, 3.5, 1.1],
+        ["google", "UX Researcher", "£75k–95k", 1557, 914, 3.9, 1.1],
+        ["figma", "Brand Designer", "£70k–85k", 425, 1269, 4.3, 1.1],
+        ["spotify", "Engineering Manager", "£110k–140k", 2108, 372, 6.6, 1.1],
+        ["stripe", "Backend Engineer", "£95k–125k", 2258, 812, 7.0, 1.1],
+        ["monzo", "Data Scientist", "£75k–95k", 1481, 424, 7.4, 1.1],
+        ["anthropic", "Policy Analyst", "£80k–100k", 2428, 539, 7.8, 1.1],
+        ["datadog", "Site Reliability", "£85k–110k", 1497, 894, 8.2, 1.1],
       ];
       FLASH.forEach(([id, role, pay, x, y], i) => {
         // Anchors sit just beside their area's circle so the count stays readable.
@@ -418,37 +375,18 @@
         const t = document.createElement("div");
         t.innerHTML = `<b>${role}</b><em class="mono">${pay}</em>`;
         el.appendChild(t);
-        const dot = document.createElement("i");
-        dot.style.setProperty("--dot", ["#00ccbc", "#ffb020", "#ff4fa0", "#7c4dff", "#2bd96b"][i % 5]);
-        el.appendChild(dot);
+        el.appendChild(document.createElement("i"));
       });
       // Every logo in the Shoreditch bloom names one of its roles.
       const BLOOM_ROLES = ["Backend Engineer", "Product Manager", "Data Scientist", "SRE", "Eng Manager", "Research Engineer"];
       ring.forEach((id, i) => {
         const a = -Math.PI / 2 + (i / ring.length) * Math.PI * 2;
-        const tag = place(Object.assign(document.createElement("div"), { className: "flash", id: "bt-" + i }), 1880 + Math.cos(a) * (bloomR + 170) - 120, 640 + Math.sin(a) * (bloomR + 120) - 34);
+        const tag = place(Object.assign(document.createElement("div"), { className: "flash", id: "bt-" + i }), AREA.sho[0] + Math.cos(a) * (bloomR + 170) - 120, AREA.sho[1] + Math.sin(a) * (bloomR + 120) - 34);
         tag.style.padding = "12px 22px";
         tag.innerHTML = `<b style="font-size:24px">${BLOOM_ROLES[i]}</b>`;
       });
-      const more = place(Object.assign(document.createElement("div"), { className: "count", id: "bp-more" }), 1880, 640);
+      const more = place(Object.assign(document.createElement("div"), { className: "count", id: "bp-more" }), AREA.sho[0], AREA.sho[1]);
       more.innerHTML = '<span class="mono" style="font-size:30px" data-layout-allow-occlusion data-layout-allow-overlap>+6</span>';
-
-      // Sparkle bursts where the mascot lands, and confetti when it reaches a cluster.
-      const SPARK = ["#00ccbc", "#ffb020", "#ff4fa0", "#7c4dff", "#2bd96b", "#ff7a45"];
-      const bursts = [];
-      const makeBurst = (x, y, n, r, big) => {
-        const pieces = [];
-        for (let k = 0; k < n; k++) {
-          const a = (k / n) * Math.PI * 2 + (big ? 0.3 : 0);
-          const el = place(Object.assign(document.createElement("div"), { className: "spark" + (k % 3 === 0 ? " star" : "") }), x, y - 40);
-          el.style.background = SPARK[k % SPARK.length];
-          gsap.set(el, { opacity: 0, scale: 0 });
-          if (big) el.style.width = el.style.height = 26 + (k % 3) * 6 + "px";
-          pieces.push({ el, dx: Math.cos(a) * r * (0.75 + (k % 4) * 0.12), dy: Math.sin(a) * r * 0.8 - (big ? 90 : 30) });
-        }
-        bursts.push(pieces);
-        return pieces;
-      };
 
       // ---------- Camera ----------
       const world = document.getElementById("world");
@@ -465,15 +403,15 @@
       const all = (sel) => gsap.utils.toArray(sel);
       gsap.set(all("[id^=sp-],[id^=bp-]"), { scale: 0, opacity: 0 });
       gsap.set(all("[id^=sc-]"), { scale: 0.6, opacity: 0, y: 20 });
-      gsap.set("#route", { strokeDasharray: 2600, strokeDashoffset: 2600, opacity: 0.75 });
-      gsap.set(["#mascot", "#mascot-shadow"], { x: -220, y: 900, opacity: 1 });
+      // The mascot's walk: west along Oxford Street to Soho, then east by High Holborn,
+      // Clerkenwell Road and Old Street to Shoreditch, at a steady pace on real streets.
+      const ROUTE = [[-220, 845], [586, 839], [767, 848], [890, 821], [1003, 801], [1091, 805], [1116, 837], [1161, 770], [1306, 752], [1458, 683], [1604, 623], [1756, 567], [1888, 592]];
+      const cum = [0];
+      for (let k = 1; k < ROUTE.length; k++) cum.push(cum[k - 1] + Math.hypot(ROUTE[k][0] - ROUTE[k - 1][0], ROUTE[k][1] - ROUTE[k - 1][1]));
+      const L = Math.ceil(cum[cum.length - 1]);
+      gsap.set("#route", { strokeDasharray: L, strokeDashoffset: L, opacity: 0.85 });
+      gsap.set(["#mascot", "#mascot-shadow"], { x: ROUTE[0][0], y: ROUTE[0][1], opacity: 1 });
       gsap.set(all(".flash"), { opacity: 0, scale: 0.4, y: 24 });
-      const burstAt = (pieces, at, big) => {
-        pieces.forEach(({ el, dx, dy }, k) => {
-          tl.fromTo(el, { x: 0, y: 0, opacity: 1, scale: 0.4, rotation: 0 }, { x: dx, y: dy, scale: big ? 1.1 : 0.9, rotation: big ? 200 + k * 25 : 90, duration: big ? 0.9 : 0.5, ease: "power3.out", immediateRender: false }, at);
-          tl.to(el, { opacity: 0, y: dy + (big ? 120 : 30), duration: big ? 0.6 : 0.3, ease: "power1.in" }, at + (big ? 0.75 : 0.4));
-        });
-      };
       // The illustrated city lands from the globe dive: a soft push and focus pull.
       tl.fromTo("#map-stage", { opacity: 0, scale: 1.18, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.9, ease: "power3.out" }, 0);
       FLASH.forEach(([, , , , , at, size], i) => {
@@ -484,41 +422,54 @@
       counts.forEach((c, i) => {
         tl.fromTo("#" + c.id, { scale: 1 }, { scale: 1.06, duration: 0.9, yoyo: true, repeat: 1, ease: "sine.inOut" }, 0.1 * i);
       });
-      const hop = (points, start) => {
-        points.forEach(([x, y], i) => {
-          const at = start + i * 0.42;
-          tl.to("#mascot", { x, duration: 0.42, ease: "none" }, at);
-          tl.to("#mascot", { keyframes: [{ y: y - 150, duration: 0.2, ease: "power2.out" }, { y, duration: 0.22, ease: "power2.in" }] }, at);
-          tl.to("#mascot", { keyframes: [{ rotation: i % 2 ? 10 : -10, duration: 0.2, ease: "sine.out" }, { rotation: 0, duration: 0.22, ease: "sine.in" }] }, at);
-          tl.to("#mascot-shadow", { x, y, duration: 0.42, ease: "none" }, at);
-          tl.to("#mascot-shadow", { keyframes: [{ scale: 0.55, opacity: 0.5, duration: 0.2 }, { scale: 1, opacity: 1, duration: 0.22 }] }, at);
-          tl.fromTo("#mascot", { scaleY: 1, scaleX: 1 }, { scaleY: 1.14, scaleX: 0.9, duration: 0.1, yoyo: true, repeat: 1, ease: "sine.out", immediateRender: false }, at);
-          tl.fromTo("#mascot", { scaleY: 1, scaleX: 1 }, { scaleY: 0.8, scaleX: 1.16, duration: 0.08, yoyo: true, repeat: 1, ease: "sine.out", immediateRender: false }, at + 0.4);
-          burstAt(makeBurst(x, y, 8, 120, false), at + 0.42, false);
-        });
-        return start + points.length * 0.42;
+      // Walk from one route point to another in a fixed time: constant speed along the streets,
+      // the route drawing itself behind, and a light step bounce with a tilt and a soft squash.
+      const walk = (from, to, start, dur) => {
+        const d0 = cum[from], d1 = cum[to];
+        for (let k = from; k < to; k++) {
+          const t0 = start + ((cum[k] - d0) / (d1 - d0)) * dur,
+            t1 = start + ((cum[k + 1] - d0) / (d1 - d0)) * dur;
+          tl.to(["#mascot", "#mascot-shadow"], { x: ROUTE[k + 1][0], y: ROUTE[k + 1][1], duration: t1 - t0, ease: "none" }, t0);
+        }
+        tl.fromTo("#route", { strokeDashoffset: L - d0 }, { strokeDashoffset: L - d1, duration: dur, ease: "none", immediateRender: false }, start);
+        const steps = Math.max(2, Math.round(dur / 0.34)),
+          h = dur / steps / 2;
+        for (let k = 0; k < steps; k++) {
+          const at = start + k * 2 * h;
+          tl.to("#mascot-body", {
+            keyframes: [
+              { y: -30, rotation: k % 2 ? 4 : -4, scaleY: 1.04, scaleX: 0.97, duration: h * 0.9, ease: "sine.out" },
+              { y: 0, rotation: 0, scaleY: 1, scaleX: 1, duration: h * 0.9, ease: "sine.in" },
+              { scaleY: 0.94, scaleX: 1.05, duration: h * 0.1, ease: "sine.out" },
+              { scaleY: 1, scaleX: 1, duration: h * 0.1, ease: "sine.in" },
+            ],
+          }, at);
+          tl.to("#mascot-shadow", { keyframes: [{ scale: 0.8, opacity: 0.65, duration: h }, { scale: 1, opacity: 1, duration: h }] }, at);
+        }
+        return start + dur;
       };
-      const atSoho = hop([[60, 900], [300, 900], [560, 896], [820, 892], [1060, 900], [1250, 905]], 1.7);
-      tl.to("#route", { strokeDashoffset: 1520, duration: atSoho - 1.7, ease: "none" }, 1.7);
-      tl.fromTo("#mascot", { rotation: 0 }, { rotation: -8, duration: 0.15, yoyo: true, repeat: 1, ease: "sine.inOut", immediateRender: false }, atSoho);
+      // A little hop to one side, so pins and cards bloom where the mascot was standing.
+      const stepAside = (x, y, at) => {
+        tl.to(["#mascot", "#mascot-shadow"], { x, y, duration: 0.4, ease: "power2.out" }, at);
+        tl.to("#mascot-body", { keyframes: [{ y: -56, duration: 0.18, ease: "power2.out" }, { y: 0, duration: 0.18, ease: "power2.in" }, { scaleY: 0.9, scaleX: 1.07, duration: 0.06 }, { scaleY: 1, scaleX: 1, duration: 0.08 }] }, at);
+      };
+      const atSoho = walk(0, 6, 1.7, 2.5);
+      stepAside(AREA.soho[0] - 30, AREA.soho[1] + 250, atSoho);
       tl.fromTo("#m-eyes", { scaleY: 1, transformOrigin: "50% 50%" }, { scaleY: 0.1, duration: 0.08, yoyo: true, repeat: 1 }, atSoho + 0.1);
       tl.to("#c-soho", { scale: 0, opacity: 0, duration: 0.3, ease: "back.in(2)" }, atSoho + 0.15);
-      burstAt(makeBurst(1250, 820, 18, 300, true), atSoho + 0.2, true);
       tl.fromTo(all("[id^=sp-]"), { scale: 0, opacity: 0, x: (i) => [160, 0, -160][i], y: 120 }, { scale: 1, opacity: 1, x: 0, y: 0, duration: 0.6, ease: "back.out(2.2)", stagger: 0.08, immediateRender: false }, atSoho + 0.3);
       tl.to(all("[id^=sc-]"), { scale: 1, opacity: 1, y: 0, duration: 0.55, ease: "back.out(1.8)", stagger: 0.12 }, atSoho + 0.75);
       tl.to(all("[id^=sc-]"), { opacity: 0, scale: 0.85, duration: 0.35, ease: "power2.in", stagger: 0.05 }, 6.4);
-      const atSho = hop([[1440, 860], [1640, 800], [1780, 790]], 6.4);
+      const atSho = walk(6, 12, 6.4, 1.8);
       // The camera follows the journey close enough for role cards to read at page size.
-      tl.to(cam, { s: 0.9, px: 1060, py: 760, duration: 1.6, ease: "power2.inOut" }, 1.4);
-      tl.to(cam, { px: 1200, py: 610, duration: 1.4, ease: "power2.inOut" }, 3.0);
-      tl.to(cam, { px: 1810, py: 610, duration: 1.8, ease: "power3.inOut" }, 6.3);
-      tl.to("#route", { strokeDashoffset: 0, duration: atSho - 6.4, ease: "none" }, 6.4);
+      tl.to(cam, { s: 0.9, px: AREA.soho[0] - 56, py: AREA.soho[1] - 80, duration: 1.6, ease: "power2.inOut" }, 1.4);
+      tl.to(cam, { px: AREA.soho[0] - 50, py: AREA.soho[1] - 210, duration: 1.4, ease: "power2.inOut" }, 3.0);
+      tl.to(cam, { px: AREA.sho[0] - 70, py: AREA.sho[1] - 30, duration: 1.8, ease: "power3.inOut" }, 6.3);
       ["#c-sho-r1", "#c-sho-r2"].forEach((r, i) => {
         tl.fromTo(r, { scale: 0.9, opacity: 0.9 }, { scale: 1.9, opacity: 0, duration: 1.1, ease: "power2.out", repeat: 1, immediateRender: false }, atSho - 0.4 + i * 0.55);
       });
-      tl.to(["#mascot", "#mascot-shadow"], { x: 1660, y: 900, duration: 0.4, ease: "power2.out" }, atSho);
+      stepAside(AREA.sho[0] - 360, AREA.sho[1] + 330, atSho);
       tl.to("#c-sho", { scale: 0, opacity: 0, duration: 0.3, ease: "back.in(2)" }, atSho + 0.9);
-      burstAt(makeBurst(1880, 640, 22, 340, true), atSho + 0.95, true);
       tl.fromTo(
         all("[id^=bp-]").filter((e) => e.id !== "bp-more"),
         { scale: 0, opacity: 0, x: (i) => -Math.cos(-Math.PI / 2 + (i / 6) * Math.PI * 2) * bloomR, y: (i) => -Math.sin(-Math.PI / 2 + (i / 6) * Math.PI * 2) * bloomR },
@@ -528,15 +479,15 @@
       tl.to("#bp-more", { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2.4)" }, atSho + 1.3);
       tl.to(all("[id^=bt-]"), { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(2)", stagger: 0.07 }, atSho + 1.5);
       tl.to(all("[id^=bt-]"), { opacity: 0, scale: 0.8, duration: 0.3, ease: "power2.in", stagger: 0.03 }, 10.3);
-      tl.to(cam, { s: 1.05, px: 1700, py: 700, duration: 1.4, ease: "power3.inOut" }, 10.2);
+      tl.to(cam, { s: 1.05, px: AREA.sho[0] - 180, py: AREA.sho[1] + 60, duration: 1.4, ease: "power3.inOut" }, 10.2);
       tl.to(["#mascot", "#mascot-shadow"], { opacity: 0, duration: 0.4 }, 10.6);
       tl.to(cam, { s: 0.64, px: 1500, py: 850, duration: 1.6, ease: "power3.inOut" }, 21.0);
       tl.to(all("[id^=bp-]"), { scale: 0, opacity: 0, duration: 0.35, ease: "back.in(2)", stagger: 0.03 }, 21.6);
       tl.to(all("[id^=sp-]"), { scale: 0, opacity: 0, duration: 0.35, ease: "back.in(2)", stagger: 0.03 }, 21.7);
       tl.to(["#c-sho", "#c-soho"], { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2)" }, 22.1);
       tl.to("#route", { opacity: 0, duration: 0.5 }, 22.3);
-      tl.set("#route", { strokeDashoffset: 2600, opacity: 0.75 }, 23.9);
-      tl.set(["#mascot", "#mascot-shadow"], { x: -220, y: 900, opacity: 1 }, 23.9);
+      tl.set("#route", { strokeDashoffset: L, opacity: 0.85 }, 23.9);
+      tl.set(["#mascot", "#mascot-shadow"], { x: ROUTE[0][0], y: ROUTE[0][1], opacity: 1 }, 23.9);
       window.__timelines["map-world"] = tl;
       </script>
     </template>

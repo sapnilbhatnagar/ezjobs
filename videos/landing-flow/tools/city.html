@@ -1,0 +1,19 @@
+<!doctype html><html><head><link rel="stylesheet" href="../../../node_modules/maplibre-gl/dist/maplibre-gl.css"><style>
+html,body{margin:0;width:3000px;height:1700px;overflow:hidden;background:#f2f0eb}#map{position:absolute;inset:0}
+</style></head><body><div id="map"></div>
+<script src="../../../node_modules/maplibre-gl/dist/maplibre-gl.js"></script><script>
+// The film's city: the same OpenFreeMap style the product's globe and street map use, flat, centred on
+// central London so Kensington, Soho, Shoreditch and Canary Wharf all sit on one 3000x1700 still.
+const P={land:"#f5f4f0",park:"#dcebd4",wood:"#d3e6ca",water:"#b4dcf2",waterway:"#a6d3ec",building:"#e8e6e0",road:"#ffffff",roadMajor:"#fbfaf7",casing:"#e3e1da",rail:"#d6d4ce",boundary:"#c9c6bf",label:"#55534f",labelMinor:"#7a7873",halo:"#ffffff"};
+function paint(l){const id=l.id,src=l["source-layer"]||"";
+ if(l.type==="background")return{p:{"background-color":P.land}};
+ if(l.type==="symbol"){if(/shield|transit|poi|aeroway|airport|ferry|arrow|highway-name|road/.test(id))return{p:{},h:1};return{p:{"text-color":/water|ocean|sea/.test(id)?"#5f8fa8":P.label,"text-halo-color":P.halo,"text-halo-width":1.4}}}
+ if(l.type==="fill"){if(src==="water"||/water/.test(id))return{p:{"fill-color":P.water}};if(/wood|forest/.test(id))return{p:{"fill-color":P.wood}};if(/park|grass|cemetery|pitch|golf|landcover|national/.test(id))return{p:{"fill-color":P.park}};if(/building/.test(id))return{p:{"fill-color":P.building}};if(/landuse|residential/.test(id))return{p:{"fill-color":P.land}};return{p:{}}}
+ if(l.type==="fill-extrusion")return{p:{},h:1};
+ if(l.type==="line"){if(src==="waterway")return{p:{"line-color":P.waterway}};if(/boundary|admin/.test(id))return{p:{"line-color":P.boundary}};if(/rail|transit/.test(id))return{p:{"line-color":P.rail}};if(/casing/.test(id))return{p:{"line-color":P.casing}};if(/motorway|trunk|primary/.test(id))return{p:{"line-color":P.roadMajor}};return{p:{"line-color":P.road}}}
+ return{p:{}}}
+window.map=new maplibregl.Map({container:"map",style:"https://tiles.openfreemap.org/styles/liberty",center:[-0.106,51.513],zoom:13.25,attributionControl:false,fadeDuration:0,interactive:false,pixelRatio:1});
+map.on("style.load",()=>{
+ for(const l of map.getStyle().layers){const r=paint(l);try{if(r.h)map.setLayoutProperty(l.id,"visibility","none");for(const[k,v]of Object.entries(r.p))map.setPaintProperty(l.id,k,v)}catch(e){}}
+ map.once("idle",()=>window.ready=true)});
+</script></body></html>

@@ -7,6 +7,10 @@
 - The prior glass revision was published as `8ee2b5f` and reviewed positively. The user then requested no arrows, tick/checkmark symbols or em dashes, plus further UI and UX improvements.
 - Backend development has not started. This phase remains frontend work and prototype review.
 
+## 2026-10-23 · Real map in the film, white landing page
+
+The user rejected the colourful illustrated city and the satellite page background. The film now runs on a capture of the real product map with real positions, the mascot walks real streets with a light bounce, and the landing page is plain white with glass navigation and cards. Re-rendered (28s, 1920x1080), re-encoded (MP4 7.2 MB, WebM 5.1 MB); check passed.
+
 ## 2026-10-23 · Satellite landing, a colourful film and a bigger mascot
 
 Landing page on the real satellite view under a white veil; hero film widened to 1360px; the HyperFrames film recoloured (warm city, bright parks and river, rainbow route), the mascot enlarged with higher, bouncier hops, sparkles and confetti, re-rendered (28s, 1920x1080) and re-encoded to public/media. HyperFrames pin bumped 0.8.179 to 0.8.189; check passed.

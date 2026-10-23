@@ -160,31 +160,3 @@ export function PlanArt({ plan }: { plan: "free" | "weekly" | "monthly" | "quart
   );
 }
 
-/* The real satellite view behind the whole landing page (23 October 2026): Esri World Imagery
-   tiles of central London, the same imagery as the map's Satellite view, under a white veil so
-   every word stays readable. Still (nothing drifts), and replaced by plain white under reduced
-   transparency. Attribution stays visible while it shows. */
-const SAT_ZOOM = 13,
-  SAT_X = [4089, 4090, 4091, 4092, 4093, 4094, 4095, 4096],
-  SAT_Y = [2725, 2726, 2727, 2728];
-export function LandingBackdrop() {
-  return (
-    <div className="lp-sat" aria-hidden="true">
-      <div className="lp-sat-tiles" style={{ gridTemplateColumns: `repeat(${SAT_X.length}, var(--tile))` }}>
-        {SAT_Y.flatMap((y) =>
-          SAT_X.map((x) => (
-            <img
-              key={`${x}-${y}`}
-              src={`https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${SAT_ZOOM}/${y}/${x}`}
-              alt=""
-              decoding="async"
-              draggable={false}
-            />
-          )),
-        )}
-      </div>
-      <div className="lp-sat-veil" />
-      <small className="lp-sat-credit">Imagery: Esri, Maxar, Earthstar Geographics</small>
-    </div>
-  );
-}

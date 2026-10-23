@@ -522,26 +522,8 @@
 }
 @media (prefers-reduced-transparency: reduce) { .voice-bubble { box-shadow: none; } }
 
-/* ---- Satellite backdrop (23 October 2026): the real aerial view, veiled in white. ---- */
+/* ---- White glass page (23 October 2026): plain white behind glass navigation and cards. ---- */
 .lp { position: relative; isolation: isolate; }
-.lp-sat { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: #fff; }
-.lp-sat-tiles {
-  --tile: 384px;
-  position: absolute; left: 50%; top: 50%; display: grid; transform: translate(-50%, -50%);
-  filter: saturate(1.7) brightness(1.12) contrast(1.08);
-}
-.lp-sat-tiles img { display: block; width: var(--tile); height: var(--tile); max-width: none; user-select: none; }
-.lp-sat-veil {
-  position: absolute; inset: 0;
-  background:
-    radial-gradient(ellipse 60% 70% at 50% 40%, #ffffffdb 0%, #ffffffc2 55%, #ffffffa3 100%);
-}
-.lp-sat-credit {
-  position: absolute; right: 14px; bottom: 10px; padding: 3px 8px; border-radius: 999px;
-  background: #ffffffcc; color: #5f5e5a; font-size: 11px;
-}
-@media (max-width: 700px) { .lp-sat-tiles { --tile: 256px; } }
-@media (prefers-reduced-transparency: reduce) { .lp-sat-tiles, .lp-sat-credit { display: none; } }
 
 /* A bigger hero film, wider than the headline. */
 @media (min-width: 981px) {
