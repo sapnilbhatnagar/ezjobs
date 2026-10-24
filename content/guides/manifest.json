@@ -402,6 +402,964 @@
           "answer": "Not automatically. Schemes offer structure and rotations. Entry level roles offer faster starts and real responsibility sooner. Apply to both and compare the actual role, team and salary."
         }
       ]
+    },
+    {
+      "id": "finding-founder-emails",
+      "sourceFolder": "jobs",
+      "sourceFile": "Find Founder Emails and Get Replies from Startups.html",
+      "sourceSha256": "667ddd3579efbd0291ebe416ef2c7495f3cc59baee0bdb8193282bc1154f48c0",
+      "published": "2026-10-24",
+      "modified": "2026-10-24",
+      "route": "/guides/finding-founder-emails",
+      "title": "Find founder emails. Get replies. Lift conversion 10X.",
+      "indexTitle": "Find Founder Emails and Get Replies from Startups",
+      "summary": "Most founder outreach fails before the first line is read: wrong person, dead address, no reason to care. This playbook fixes the order. Find the right founder, verify the address, score the list, personalise one true line, and manage the whole thing like a pipeline, not a blast.",
+      "standfirst": "Most founder outreach fails before the first line is read: wrong person, dead address, no reason to care. This playbook fixes the order. Find the right founder, verify the address, score the list, personalise one true line, and manage the whole thing like a pipeline, not a blast.",
+      "titleTag": "Find Founder Emails and Get Replies: 10X Outreach Playbook | EzJobs",
+      "description": "How to find verified founder emails at London startups, score your list for coachability, personalise at scale and lift reply rates 10X. Tools, templates and follow-ups.",
+      "primaryKeyword": "find founder emails",
+      "secondaryKeywords": "founder email finder, startup outreach, cold email reply rate, email list verification, London startup outreach",
+      "bodyFile": "finding-founder-emails.html",
+      "bodyTextSha256": "2107517a04ac322a8c14a8203f36dc468f496785cf157f1e7a19d176adcb2c4a",
+      "image": {
+        "src": "/guide-assets/finding-founder-emails-1.webp",
+        "width": 1280,
+        "height": 714,
+        "thumbnail": "/guide-assets/finding-founder-emails-1-640.webp",
+        "thumbnailWidth": 640,
+        "thumbnailHeight": 357,
+        "alt": "A small London startup team working around a table with the City skyline and the Shard behind them",
+        "caption": "The people you are emailing sit in rooms like this, in Shoreditch, Clerkenwell, King’s Cross and the City. Write like you know that."
+      },
+      "inlineImages": [
+        {
+          "src": "/guide-assets/finding-founder-emails-2.webp",
+          "width": 1024,
+          "height": 622,
+          "thumbnail": "/guide-assets/finding-founder-emails-2-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 389,
+          "alt": "Aerial view of Old Street roundabout in Shoreditch, the centre of London's Silicon Roundabout startup cluster",
+          "caption": "Old Street roundabout, Shoreditch. Start area by area: one hub, one sector, one stage at a time, so every email can name the neighbourhood context."
+        },
+        {
+          "src": "/guide-assets/finding-founder-emails-3.webp",
+          "width": 1360,
+          "height": 906,
+          "thumbnail": "/guide-assets/finding-founder-emails-3-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 426,
+          "alt": "Techspace coworking building on a quiet street in Shoreditch, London",
+          "caption": "Techspace in Shoreditch. Naming the actual hub, building or cohort a founder sits in is the cheapest credibility there is."
+        }
+      ],
+      "cta": "Explore jobs on the map",
+      "related": [
+        {
+          "route": "/guides/visa-sponsorship-jobs-london",
+          "title": "Visa sponsorship jobs in London: find employers who can actually sponsor you"
+        },
+        {
+          "route": "/guides/startup-jobs-in-shoreditch",
+          "title": "Startup jobs in Shoreditch"
+        },
+        {
+          "route": "/guides/graduate-jobs-london",
+          "title": "Graduate jobs in London: schemes, entry level roles and your first salary"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Is it legal to email founders at their work address?",
+          "answer": "In the UK, B2B outreach to a work address can be done under legitimate interests under UK GDPR and PECR for relevant business offers, provided you identify yourself, give a clear opt-out, honour it fast, and only contact people for whom the offer is genuinely relevant. This guide is practical guidance, not legal advice."
+        },
+        {
+          "question": "What is a good reply rate for founder outreach?",
+          "answer": "Generic cold email often gets 0.5 to 1 percent replies. A verified, tightly targeted list with one specific personalised line and a low-friction ask commonly reaches 5 to 10 percent replies, with 2 to 4 percent positive."
+        },
+        {
+          "question": "Should I buy a founder email list?",
+          "answer": "No. Bought lists are usually stale, unverified and shared with every other buyer, so bounces are high and relevance is low. Build a small list yourself from live sources and verify every address."
+        },
+        {
+          "question": "How many follow-ups should I send?",
+          "answer": "Four to five touches over 18 to 21 days is the sweet spot for founders. Each follow-up should add a new angle, asset or piece of proof, not just bump the thread."
+        },
+        {
+          "question": "Why do my emails land in spam?",
+          "answer": "Usually because you sent from your main domain without warm-up, your list had high bounces, or the copy used spam trigger patterns like heavy links, images and sales language. Use a separate outreach domain, verify the list, warm the inbox and keep the first email plain text."
+        }
+      ]
+    },
+    {
+      "id": "startup-jobs-in-bethnal-green",
+      "sourceFolder": "jobs",
+      "sourceFile": "Startup Jobs in Bethnal Green.html",
+      "sourceSha256": "4fe87afb493e66828660e8269eb4f8ccc4290812ce276c832364111f63f4afe8",
+      "published": "2026-10-24",
+      "modified": "2026-10-24",
+      "route": "/guides/startup-jobs-in-bethnal-green",
+      "title": "Startup Jobs in Bethnal Green",
+      "indexTitle": "Startup Jobs in Bethnal Green",
+      "summary": "Bethnal Green is where London startups go when Shoreditch gets too expensive and they still want to be ten minutes from Liverpool Street. Early-stage teams along Cambridge Heath Road, Hackney Road and Bethnal Green Road hire generalists, builders and first commercial hires. This guide shows where they cluster, what they hire, and how to find them on a map.",
+      "standfirst": "Bethnal Green is where London startups go when Shoreditch gets too expensive and they still want to be ten minutes from Liverpool Street. Early-stage teams along Cambridge Heath Road, Hackney Road and Bethnal Green Road hire generalists, builders and first commercial hires. This guide shows where they cluster, what they hire, and how to find them on a map.",
+      "titleTag": "Startup Jobs in Bethnal Green | EzJobs Guides",
+      "description": "Startup jobs in Bethnal Green, E2: where early-stage teams cluster on Cambridge Heath Road and Hackney Road, roles in demand, pay, commute and sponsorship.",
+      "primaryKeyword": "startup jobs in Bethnal Green",
+      "secondaryKeywords": "jobs in Bethnal Green, Bethnal Green startups, E2 jobs, Cambridge Heath Road jobs, East London startup jobs",
+      "bodyFile": "startup-jobs-in-bethnal-green.html",
+      "bodyTextSha256": "b0950fa47a5ad148cc9580d85c0c7211d9d625756809ade0d9d811dec30c5ec2",
+      "image": {
+        "src": "/guide-assets/startup-jobs-in-bethnal-green-1.webp",
+        "width": 1024,
+        "height": 768,
+        "thumbnail": "/guide-assets/startup-jobs-in-bethnal-green-1-640.webp",
+        "thumbnailWidth": 640,
+        "thumbnailHeight": 480,
+        "alt": "Bethnal Green Underground station sign on Cambridge Heath Road, with St John on Bethnal Green church behind",
+        "caption": "Bethnal Green station, Central line, Zone 2. One stop from Liverpool Street, at the centre of the E2 startup cluster."
+      },
+      "inlineImages": [
+        {
+          "src": "/guide-assets/startup-jobs-in-bethnal-green-2.webp",
+          "width": 1024,
+          "height": 768,
+          "thumbnail": "/guide-assets/startup-jobs-in-bethnal-green-2-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 480,
+          "alt": "Aerial view over Bethnal Green rooftops and estates in E2, looking east across East London",
+          "caption": "Aerial over Bethnal Green, E2. The cluster is low-rise and spread out: small offices, studios and coworking spaces, not tower HQs."
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-bethnal-green-3.webp",
+          "width": 1200,
+          "height": 801,
+          "thumbnail": "/guide-assets/startup-jobs-in-bethnal-green-3-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 427,
+          "alt": "Cobbled Georgian street in Bethnal Green with yellow brick terraced houses",
+          "caption": "A cobbled Georgian street in Bethnal Green. Many small teams work from converted houses, studios and mews buildings like these, not glass towers."
+        }
+      ],
+      "cta": "Explore jobs on the map",
+      "related": [
+        {
+          "route": "/guides/jobs-in-shoreditch",
+          "title": "Jobs in Shoreditch: startup, product and design roles by Old Street"
+        },
+        {
+          "route": "/guides/jobs-in-liverpool-street-city",
+          "title": "Jobs in Liverpool Street and the City: banking, insurance and fintech in the Square Mile"
+        },
+        {
+          "route": "/guides/jobs-in-canary-wharf",
+          "title": "Jobs in Canary Wharf: finance, fintech and data roles in E14"
+        },
+        {
+          "route": "/guides/jobs-in-kings-cross",
+          "title": "Jobs in King's Cross: tech, AI and media roles around Pancras Square"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Is Bethnal Green a real startup hub or just spillover from Shoreditch?",
+          "answer": "Both. Bethnal Green has its own early-stage cluster along Cambridge Heath Road, Hackney Road and Bethnal Green Road, and it also catches teams priced out of Shoreditch and Old Street. That mix is the point: rents are lower, the commute is still Zone 2 on the Central line, and you are a short walk or one stop from Liverpool Street and Shoreditch."
+        },
+        {
+          "question": "What roles do Bethnal Green startups hire most?",
+          "answer": "Generalist early hires: software engineers, product designers, product managers, growth and content marketers, operations managers, customer success and support, and founder associate or chief of staff roles. At seed and Series A stage, one hire often covers two jobs, so job specs here tend to be broader than in Canary Wharf or the City."
+        },
+        {
+          "question": "How do I get to Bethnal Green for work?",
+          "answer": "Bethnal Green station is on the Central line in Zone 2, one stop from Liverpool Street. Cambridge Heath and Bethnal Green Overground stations serve the Weaver line towards Liverpool Street and Chingford. The area is also walkable from Shoreditch, Hackney and London Fields, and well served by buses along Bethnal Green Road and Hackney Road."
+        },
+        {
+          "question": "Do startups in Bethnal Green sponsor Skilled Worker visas?",
+          "answer": "Some do, many early-stage startups do not. Sponsorship needs a sponsor licence and a salary that meets the Skilled Worker threshold for that role. Always check the employer on the GOV.UK register of licensed sponsors before you apply, and check the salary in the advert against the current threshold for your occupation code."
+        },
+        {
+          "question": "Is Bethnal Green cheaper for startups than Shoreditch?",
+          "answer": "Generally yes for office and coworking space, which is why younger companies start or move here. For jobseekers that matters because more of the budget goes on headcount. You will see more seed and Series A teams, more hybrid roles, and more equity as part of the package than in larger corporate hubs."
+        }
+      ]
+    },
+    {
+      "id": "startup-jobs-in-camden",
+      "sourceFolder": "jobs",
+      "sourceFile": "Startup Jobs in Camden.html",
+      "sourceSha256": "79cf67fe7b8b1658e84ec7be328e880223a3b9e24f1dbf0a02dd6f2ac9d95633",
+      "published": "2026-10-24",
+      "modified": "2026-10-24",
+      "route": "/guides/startup-jobs-in-camden",
+      "title": "Startup jobs in Camden: who hires, what pays, how to get there",
+      "indexTitle": "Startup Jobs in Camden",
+      "summary": "Camden is where London startups go when they want energy over polish. Fashion, media, music and consumer tech, packed between Camden Town, Kentish Town and the canal, with rents and formality a step below Shoreditch and the City. This guide covers who hires here, what the roles pay, the micro-areas to search, and how to check sponsorship before you apply.",
+      "standfirst": "Camden is where London startups go when they want energy over polish. Fashion, media, music and consumer tech, packed between Camden Town, Kentish Town and the canal, with rents and formality a step below Shoreditch and the City. This guide covers who hires here, what the roles pay, the micro-areas to search, and how to check sponsorship before you apply.",
+      "titleTag": "Startup Jobs in Camden | London Startup Hiring Guide | EzJobs",
+      "description": "Find startup jobs in Camden, London: who hires in Camden Town and Kentish Town, roles and pay, the commute, visa sponsorship, and how to search on a map.",
+      "primaryKeyword": "startup jobs in Camden",
+      "secondaryKeywords": "Camden startup jobs, tech jobs Camden Town, jobs in Kentish Town, NW1 jobs, NW5 jobs",
+      "bodyFile": "startup-jobs-in-camden.html",
+      "bodyTextSha256": "79295385d506edb46b4d5c2ae5e0902e536f85a728b88f289ea2424b29c32025",
+      "image": {
+        "src": "/guide-assets/startup-jobs-in-camden-1.webp",
+        "width": 1600,
+        "height": 1093,
+        "thumbnail": "/guide-assets/startup-jobs-in-camden-1-640.webp",
+        "thumbnailWidth": 640,
+        "thumbnailHeight": 437,
+        "alt": "Camden Lock on the Regent's Canal in Camden Town, London, with the market terraces and a narrowboat",
+        "caption": "Camden Lock and the market terraces on the Regent's Canal, the centre of the Camden startup map. LABS coworking sits in the market buildings behind it."
+      },
+      "inlineImages": [
+        {
+          "src": "/guide-assets/startup-jobs-in-camden-2.webp",
+          "width": 1600,
+          "height": 600,
+          "thumbnail": "/guide-assets/startup-jobs-in-camden-2-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 240,
+          "alt": "Camden High Street in Camden Town, London, with its painted shopfronts and crowds",
+          "caption": "Camden High Street, NW1. Most Camden Town startup offices sit on the streets just off it, between the station and the canal."
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-camden-3.webp",
+          "width": 1200,
+          "height": 800,
+          "thumbnail": "/guide-assets/startup-jobs-in-camden-3-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 427,
+          "alt": "Camden Lock and the Regent's Canal in London seen from the towpath, with the market buildings behind",
+          "caption": "The Regent's Canal at Camden Lock. The towpath runs east to King's Cross and Angel, which is why Camden roles often appear in King's Cross searches too."
+        }
+      ],
+      "cta": "Explore jobs on the map",
+      "related": [
+        {
+          "route": "/guides/startup-jobs-in-shoreditch",
+          "title": "Startup jobs in Shoreditch"
+        },
+        {
+          "route": "/guides/startup-jobs-in-bethnal-green",
+          "title": "Startup Jobs in Bethnal Green"
+        },
+        {
+          "route": "/guides/jobs-in-liverpool-street-city",
+          "title": "Jobs in Liverpool Street and the City: banking, insurance and fintech in the Square Mile"
+        },
+        {
+          "route": "/guides/jobs-in-canary-wharf",
+          "title": "Jobs in Canary Wharf: finance, fintech and data roles in E14"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Is Camden a good place to find a startup job in London?",
+          "answer": "Yes. Camden has one of the densest startup scenes in London, built on fashion, media, music and consumer tech. The borough was named London's startup capital in research reported by the Evening Standard, with 1,055 new small businesses created in Camden in 2020 to 2021, more per head than anywhere else in the capital. ASOS is headquartered at Mornington Crescent, Mumsnet is based in Kentish Town, and hundreds of smaller startups work from coworking spaces around Camden Market and Kentish Town."
+        },
+        {
+          "question": "Which part of Camden has the most startup jobs?",
+          "answer": "Camden Town itself, around the market, the canal and Camden High Street in NW1, has the most, with Kentish Town in NW5 close behind for media, publishing and consumer startups. Chalk Farm and the Primrose Hill edge suit smaller creative and wellness brands, and the Mornington Crescent and Euston fringe in NW1 holds larger head offices like ASOS at Greater London House."
+        },
+        {
+          "question": "How do I get to Camden for work?",
+          "answer": "Camden Town station is on the Northern line, with trains via both the Bank and Charing Cross branches. Mornington Crescent and Chalk Farm are also on the Northern line, Kentish Town adds Thameslink trains on top of the Tube, and Camden Road and Kentish Town West give you the Overground Mildmay line across north London. Euston and King's Cross St Pancras are a short walk or one or two stops south."
+        },
+        {
+          "question": "Do Camden startups sponsor work visas?",
+          "answer": "Some do, but smaller startups are less likely to hold a sponsor licence than the big employers in the City or Canary Wharf. Larger Camden employers and scaleups are the realistic sponsorship targets. Any sponsor must be on the GOV.UK register of licensed sponsors, and a Skilled Worker role must meet the salary threshold, £38,700 at the standard rate. Check the register before you apply, and check the exact offer against the current threshold on GOV.UK."
+        },
+        {
+          "question": "What do startup jobs in Camden pay?",
+          "answer": "As a guide to London startup bands: mid level software engineers often sit between £50,000 and £75,000, senior engineers £75,000 to £100,000 or more, product managers £55,000 to £85,000, product designers £45,000 to £70,000, and operations, growth and commercial roles £35,000 to £55,000. Entry level and graduate roles usually start between £28,000 and £38,000. Bands move with funding stage, so a seed stage startup may pay less basic and more equity than a scaleup."
+        }
+      ]
+    },
+    {
+      "id": "startup-jobs-in-canary-wharf",
+      "sourceFolder": "jobs",
+      "sourceFile": "Startup Jobs in Canary Wharf.html",
+      "sourceSha256": "fcc7fd7cf4a8e38fa50a65dffdf6261337df9dd2132245024340be3eea21ab11",
+      "published": "2026-10-24",
+      "modified": "2026-10-24",
+      "route": "/guides/startup-jobs-in-canary-wharf",
+      "title": "Startup jobs in Canary Wharf",
+      "indexTitle": "Startup Jobs in Canary Wharf",
+      "summary": "The Wharf is bank country, but it is also one of London's biggest fintech startup clusters. Level39 fills floors of One Canada Square with young finance companies, Revolut runs its head office here, and the scale-ups around them hire engineers, product managers and compliance staff all year. This guide shows where the startup jobs are, who hires, and what they pay.",
+      "standfirst": "The Wharf is bank country, but it is also one of London's biggest fintech startup clusters. Level39 fills floors of One Canada Square with young finance companies, Revolut runs its head office here, and the scale-ups around them hire engineers, product managers and compliance staff all year. This guide shows where the startup jobs are, who hires, and what they pay.",
+      "titleTag": "Startup Jobs in Canary Wharf: Fintech Startups Hiring in E14 | EzJobs",
+      "description": "Find startup jobs in Canary Wharf: the fintech startups and scale-ups hiring in E14, roles in demand, pay bands, visa sponsorship, and how to search the map.",
+      "primaryKeyword": "startup jobs in Canary Wharf",
+      "secondaryKeywords": "fintech jobs Canary Wharf, fintech startups London, scale-up jobs London, startup jobs E14",
+      "bodyFile": "startup-jobs-in-canary-wharf.html",
+      "bodyTextSha256": "a4d3b1bf46a80f014c3061ccfeb206a925aff9e037b0d678b9acc64fcb43ff30",
+      "image": {
+        "src": "/guide-assets/startup-jobs-in-canary-wharf-1.webp",
+        "width": 1600,
+        "height": 1067,
+        "thumbnail": "/guide-assets/startup-jobs-in-canary-wharf-1-640.webp",
+        "thumbnailWidth": 640,
+        "thumbnailHeight": 427,
+        "alt": "Aerial view of Canary Wharf and the Isle of Dogs, with One Canada Square and the office towers around the docks",
+        "caption": "Canary Wharf from above: the towers around North Dock and Heron Quays, where the district's fintech startups sit inside and beside the big banks."
+      },
+      "inlineImages": [
+        {
+          "src": "/guide-assets/startup-jobs-in-canary-wharf-2.webp",
+          "width": 1600,
+          "height": 1066,
+          "thumbnail": "/guide-assets/startup-jobs-in-canary-wharf-2-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 426,
+          "alt": "The Crossrail Place roof garden in Canary Wharf, a planted garden under a latticed timber canopy with office towers behind it",
+          "caption": "The Crossrail Place roof garden, above the Elizabeth line station. The Wharf's startup floors sit in and around towers like these, not in converted warehouses."
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-canary-wharf-3.webp",
+          "width": 1600,
+          "height": 1000,
+          "thumbnail": "/guide-assets/startup-jobs-in-canary-wharf-3-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 400,
+          "alt": "Canary Wharf at dusk seen across the Thames, with One Canada Square between the HSBC and Citi towers and office lights coming on",
+          "caption": "Canary Wharf at dusk across the Thames. Two lines, the DLR and the river bus serve the district, so hybrid teams here draw staff from every side of London."
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-canary-wharf-4.webp",
+          "width": 1600,
+          "height": 1059,
+          "thumbnail": "/guide-assets/startup-jobs-in-canary-wharf-4-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 424,
+          "alt": "Aerial view of the Old Street roundabout in Shoreditch, the centre of London's startup district",
+          "caption": ""
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-canary-wharf-5.webp",
+          "width": 1600,
+          "height": 1066,
+          "thumbnail": "/guide-assets/startup-jobs-in-canary-wharf-5-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 426,
+          "alt": "Office workers at Broadgate Circle beside Liverpool Street station at lunchtime",
+          "caption": ""
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-canary-wharf-6.webp",
+          "width": 792,
+          "height": 486,
+          "thumbnail": "/guide-assets/startup-jobs-in-canary-wharf-6-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 393,
+          "alt": "A Bethnal Green street in east London with a red bus, independent shops and new towers behind",
+          "caption": ""
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-canary-wharf-7.webp",
+          "width": 1280,
+          "height": 964,
+          "thumbnail": "/guide-assets/startup-jobs-in-canary-wharf-7-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 482,
+          "alt": "Coal Drops Yard at King's Cross, converted Victorian coal sheds now holding shops and offices",
+          "caption": ""
+        }
+      ],
+      "cta": "Explore jobs on the map",
+      "related": [
+        {
+          "route": "/guides/visa-sponsorship-jobs-london",
+          "title": "Visa sponsorship jobs in London: find employers who can actually sponsor you"
+        },
+        {
+          "route": "/guides/startup-jobs-in-shoreditch",
+          "title": "Startup jobs in Shoreditch"
+        },
+        {
+          "route": "/guides/startup-jobs-in-liverpool-street",
+          "title": "Startup jobs in Liverpool Street: fintech energy on the edge of the City"
+        },
+        {
+          "route": "/guides/startup-jobs-in-bethnal-green",
+          "title": "Startup Jobs in Bethnal Green"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Are there really startups in Canary Wharf, or just banks?",
+          "answer": "Both. The banks anchor the district, but Level39 at One Canada Square is one of Europe's best known fintech communities, home to startups and scale-ups working in payments, banking tech and regtech, and Revolut keeps its head office on the Wharf. Search E14 on the EzJobs map and filter by company size to see the startup layer on its own."
+        },
+        {
+          "question": "What roles do Canary Wharf startups hire for?",
+          "answer": "Engineering and product lead the list, followed by data, design, compliance and KYC operations, risk, finance operations and growth. Fintech startups hire compliance earlier than most startups because regulation is part of the product."
+        },
+        {
+          "question": "Do startups in Canary Wharf sponsor visas?",
+          "answer": "Some do. Many established fintechs hold a sponsor licence because they hire specialist engineers and risk staff internationally. Check the employer on the GOV.UK Register of Licensed Sponsors before you apply, and use the sponsorship filter on the EzJobs map to narrow the field first."
+        },
+        {
+          "question": "How do startup salaries in Canary Wharf compare with the banks?",
+          "answer": "Base salaries follow the same London fintech bands, but banks usually add larger bonuses, while startups add equity and faster progression. Compare the full package, not just the base, and check the salary band shown on the role before you apply."
+        },
+        {
+          "question": "Which station is best for startup offices in Canary Wharf?",
+          "answer": "Canary Wharf station covers both the Jubilee line and the Elizabeth line, and Heron Quays DLR station sits closest to One Canada Square and Level39. South Quay and Crossharbour DLR stations serve the offices across the dock in Millharbour."
+        }
+      ]
+    },
+    {
+      "id": "startup-jobs-in-clerkenwell",
+      "sourceFolder": "jobs",
+      "sourceFile": "Startup Jobs in Clerkenwell.html",
+      "sourceSha256": "6ca022c6a525c2bb178879f425f4402657681febfa48f0448006cc296d9bfe6a",
+      "published": "2026-10-24",
+      "modified": "2026-10-24",
+      "route": "/guides/startup-jobs-in-clerkenwell",
+      "title": "Startup Jobs in Clerkenwell: design, media and creative tech between Farringdon and Exmouth Market",
+      "indexTitle": "Startup Jobs in Clerkenwell",
+      "summary": "Clerkenwell is the quiet startup hub. No single landmark tower, no Silicon Roundabout branding, just converted warehouses and studio streets in EC1 where design, architecture, media and proptech teams hire small, hire carefully, and stay for years. If Shoreditch feels noisy and the City feels corporate, start here.",
+      "standfirst": "Clerkenwell is the quiet startup hub. No single landmark tower, no Silicon Roundabout branding, just converted warehouses and studio streets in EC1 where design, architecture, media and proptech teams hire small, hire carefully, and stay for years. If Shoreditch feels noisy and the City feels corporate, start here.",
+      "titleTag": "Startup Jobs in Clerkenwell | London EC1 Guide | EzJobs",
+      "description": "Find startup jobs in Clerkenwell, London EC1. Design, media, creative tech and proptech roles around Farringdon, Exmouth Market and Clerkenwell Green, with pay, commute and sponsorship notes.",
+      "primaryKeyword": "startup jobs in Clerkenwell",
+      "secondaryKeywords": "",
+      "bodyFile": "startup-jobs-in-clerkenwell.html",
+      "bodyTextSha256": "5ea85ed9326409811341a34d085fe04e3aecea0894f4e98e4655b543a75b6e38",
+      "image": {
+        "src": "/guide-assets/startup-jobs-in-clerkenwell-1.webp",
+        "width": 1600,
+        "height": 900,
+        "thumbnail": "/guide-assets/startup-jobs-in-clerkenwell-1-640.webp",
+        "thumbnailWidth": 640,
+        "thumbnailHeight": 360,
+        "alt": "Clerkenwell Green in London EC1 with St James Church, historic buildings and a red telephone box",
+        "caption": "Clerkenwell Green, EC1. St James Church, the Crown Tavern and streets of converted workshops where many Clerkenwell startups and studios are based."
+      },
+      "inlineImages": [
+        {
+          "src": "/guide-assets/startup-jobs-in-clerkenwell-2.webp",
+          "width": 666,
+          "height": 388,
+          "thumbnail": "/guide-assets/startup-jobs-in-clerkenwell-2-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 373,
+          "alt": "Exmouth Market in Clerkenwell, London, with cafes, independent shops and people walking in the street",
+          "caption": "Exmouth Market. Cafes, independent shops and studio offices above them. A lot of Clerkenwell hiring happens within two streets of here."
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-clerkenwell-3.webp",
+          "width": 1024,
+          "height": 512,
+          "thumbnail": "/guide-assets/startup-jobs-in-clerkenwell-3-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 320,
+          "alt": "Farringdon station entrance in Clerkenwell, London, with commuters entering the Elizabeth line and Tube station",
+          "caption": "Farringdon station, Cowcross Street. The front door to Clerkenwell for most commuters."
+        }
+      ],
+      "cta": "Explore jobs on the map",
+      "related": [
+        {
+          "route": "/guides/visa-sponsorship-jobs-london",
+          "title": "Visa sponsorship jobs in London: find employers who can actually sponsor you"
+        },
+        {
+          "route": "/guides/jobs-in-shoreditch",
+          "title": "Jobs in Shoreditch: startup, product and design roles by Old Street"
+        },
+        {
+          "route": "/guides/jobs-in-liverpool-street-city",
+          "title": "Jobs in Liverpool Street and the City: banking, insurance and fintech in the Square Mile"
+        },
+        {
+          "route": "/guides/jobs-in-canary-wharf",
+          "title": "Jobs in Canary Wharf: finance, fintech and data roles in E14"
+        }
+      ],
+      "faq": [
+        {
+          "question": "What kinds of startups hire in Clerkenwell?",
+          "answer": "Clerkenwell leans creative and built environment: design and architecture studios, media and publishing tech, proptech, food and hospitality tech, and small fintech and B2B software teams that want a City fringe address without City rent. It is less consumer app heavy than Shoreditch and less finance heavy than Liverpool Street."
+        },
+        {
+          "question": "Is Clerkenwell good for junior and graduate startup roles?",
+          "answer": "Yes, especially in design, content, operations, customer success and junior product roles. Studios and small teams here often hire generalists who can cover more than one job in the early months, so show a portfolio or side project, not just a degree."
+        },
+        {
+          "question": "How do I get to Clerkenwell for work?",
+          "answer": "Farringdon is the main station, with the Elizabeth line, Circle, Hammersmith and City and Metropolitan lines, plus Thameslink north to south through London. Angel, Barbican and Old Street are a short walk for the northern and eastern edges of Clerkenwell."
+        },
+        {
+          "question": "Do Clerkenwell startups sponsor Skilled Worker visas?",
+          "answer": "Some do, many early stage teams do not. Sponsorship needs a sponsor licence and a salary that meets the Skilled Worker threshold for the role. Always check the employer on the GOV.UK register of licensed sponsors before you apply, and confirm sponsorship in the first conversation."
+        },
+        {
+          "question": "Clerkenwell or Shoreditch for startup jobs, which is better?",
+          "answer": "Search both, they are a 20 minute walk apart and many people commute between them. Shoreditch has more consumer tech, agencies and late stage scaleups. Clerkenwell has more design, media, architecture and proptech, with quieter streets and often slightly lower competition per role."
+        }
+      ]
+    },
+    {
+      "id": "startup-jobs-in-kings-cross",
+      "sourceFolder": "jobs",
+      "sourceFile": "Startup Jobs in King's Cross.html",
+      "sourceSha256": "3597a39c23120f7c7bf89a2efc1d7255f64a3c0dc93964ffff4813f984ebfa05",
+      "published": "2026-10-24",
+      "modified": "2026-10-24",
+      "route": "/guides/startup-jobs-in-kings-cross",
+      "title": "Startup jobs in King's Cross",
+      "indexTitle": "Startup Jobs in King's Cross",
+      "summary": "King's Cross is where London's AI and research money sits. Google and DeepMind anchor Pancras Square, the Knowledge Quarter wraps around the British Library and the Francis Crick Institute, and in between them hundreds of smaller AI, life sciences and product teams hire in the same few streets. This guide shows you where those teams actually cluster, what they hire for, and how to search the area properly.",
+      "standfirst": "King's Cross is where London's AI and research money sits. Google and DeepMind anchor Pancras Square, the Knowledge Quarter wraps around the British Library and the Francis Crick Institute, and in between them hundreds of smaller AI, life sciences and product teams hire in the same few streets. This guide shows you where those teams actually cluster, what they hire for, and how to search the area properly.",
+      "titleTag": "Startup Jobs in King's Cross | EzJobs Guides",
+      "description": "Startup jobs in King's Cross, London: AI, life sciences and product roles around Pancras Square, Granary Square and the Knowledge Quarter, on a map.",
+      "primaryKeyword": "startup jobs in King's Cross",
+      "secondaryKeywords": "King's Cross startup jobs, tech jobs King's Cross London, AI jobs King's Cross, Knowledge Quarter jobs, product jobs London N1C",
+      "bodyFile": "startup-jobs-in-kings-cross.html",
+      "bodyTextSha256": "7f62b783afbcbac783fddbcbacaaf00843365d9269c04be0675354b715a594df",
+      "image": {
+        "src": "/guide-assets/startup-jobs-in-kings-cross-1.webp",
+        "width": 1600,
+        "height": 900,
+        "thumbnail": "/guide-assets/startup-jobs-in-kings-cross-1-640.webp",
+        "thumbnailWidth": 640,
+        "thumbnailHeight": 360,
+        "alt": "Aerial view of King's Cross, London, showing the Gasholder apartments, Coal Drops Yard, the Regent's Canal and the office blocks around Pancras Square and Granary Square",
+        "caption": "King's Cross from above: the Gasholders and Coal Drops Yard in the centre, the canal below, and the Pancras Square and Granary Square office cluster where most hiring in N1C happens."
+      },
+      "inlineImages": [
+        {
+          "src": "/guide-assets/startup-jobs-in-kings-cross-2.webp",
+          "width": 1600,
+          "height": 1067,
+          "thumbnail": "/guide-assets/startup-jobs-in-kings-cross-2-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 427,
+          "alt": "Entrance to Google at 6 Pancras Square, King's Cross, with office workers walking through the square",
+          "caption": "Google at 6 Pancras Square. The big tech anchor is the reason so many AI and product startups choose to base themselves within a five minute walk of this square."
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-kings-cross-3.webp",
+          "width": 1600,
+          "height": 900,
+          "thumbnail": "/guide-assets/startup-jobs-in-kings-cross-3-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 360,
+          "alt": "Granary Square in King's Cross with its fountains, crowds on the canal steps and the Central Saint Martins building behind",
+          "caption": "Granary Square and the Granary Building, home to Central Saint Martins. The streets north of here, toward Coal Drops Yard, hold the smaller, design led end of the King's Cross startup scene."
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-kings-cross-4.webp",
+          "width": 1600,
+          "height": 1066,
+          "thumbnail": "/guide-assets/startup-jobs-in-kings-cross-4-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 426,
+          "alt": "Coal Drops Yard in King's Cross at dusk, showing the kissing roof of the converted coal drops and the Gasholder apartments behind",
+          "caption": "Coal Drops Yard at dusk, with the Gasholder apartments behind. A good landmark for the northern edge of your search: most startup offices in N1C sit between here and the station."
+        }
+      ],
+      "cta": "Explore jobs on the map",
+      "related": [
+        {
+          "route": "/guides/visa-sponsorship-jobs-london",
+          "title": "Visa sponsorship jobs in London: find employers who can actually sponsor you"
+        },
+        {
+          "route": "/guides/startup-jobs-in-shoreditch",
+          "title": "Startup jobs in Shoreditch"
+        },
+        {
+          "route": "/guides/startup-jobs-in-liverpool-street",
+          "title": "Startup jobs in Liverpool Street: fintech energy on the edge of the City"
+        },
+        {
+          "route": "/guides/startup-jobs-in-bethnal-green",
+          "title": "Startup Jobs in Bethnal Green"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Is King's Cross good for startup jobs or is it mostly big tech?",
+          "answer": "Both, and that mix is the point. Google and DeepMind anchor the area, but the streets around Pancras Square, Granary Square and York Way hold smaller AI, life sciences, design and B2B software teams that hire off the back of that anchor. You get big tech salaries in the same postcode as 20 person startups, so compare stage, not just location."
+        },
+        {
+          "question": "What kinds of startups hire in King's Cross?",
+          "answer": "AI and machine learning teams linked to the DeepMind and Google ecosystem, life sciences and health research spinouts from the Knowledge Quarter around the Francis Crick Institute and the British Library, plus B2B SaaS, design led product studios and media and publishing tech near Granary Square and Coal Drops Yard."
+        },
+        {
+          "question": "Which micro-areas should I search in King's Cross?",
+          "answer": "Start with Pancras Square for the largest cluster, then Granary Square and Coal Drops Yard for product, design and creative tech, York Way heading north for smaller offices and studios, and the streets toward Euston and Bloomsbury for research and health linked teams in the Knowledge Quarter."
+        },
+        {
+          "question": "Do King's Cross startups sponsor Skilled Worker visas?",
+          "answer": "Some do, many early stage ones do not. A startup needs a sponsor licence before it can sponsor anyone, and smaller teams often have not applied yet. Always check the employer on the GOV.UK register of licensed sponsors and confirm sponsorship in the first conversation, before you invest in a full application."
+        },
+        {
+          "question": "How is King's Cross different from Shoreditch for startup jobs?",
+          "answer": "Shoreditch skews earlier stage, consumer, fintech and creative, with more seed and Series A teams in converted warehouses. King's Cross skews AI, research and scale-up, with bigger offices, higher average pay and more structured hiring. If you want research depth and AI, start at King's Cross. If you want earliest stage energy, start in Shoreditch and Bethnal Green."
+        },
+        {
+          "question": "How do I find startup jobs in King's Cross on EzJobs?",
+          "answer": "Open the EzJobs map, centre it on King's Cross station (N1C), zoom in until Pancras Square and Granary Square separate out, then filter by role. Check each company pin for size and stage clues, save the roles that fit, and track them so you can see new King's Cross postings first, since EzJobs shows roles from the last 21 days, newest first."
+        }
+      ]
+    },
+    {
+      "id": "startup-jobs-in-liverpool-street",
+      "sourceFolder": "jobs",
+      "sourceFile": "Startup Jobs in Liverpool Street.html",
+      "sourceSha256": "301aaa946fb0729732d8854564cb38b4dc16652f36e9c5b02cf4d6f9f8e70974",
+      "published": "2026-10-24",
+      "modified": "2026-10-24",
+      "route": "/guides/startup-jobs-in-liverpool-street",
+      "title": "Startup jobs in Liverpool Street: fintech energy on the edge of the City",
+      "indexTitle": "Startup Jobs in Liverpool Street",
+      "summary": "Liverpool Street is where London startups go to be taken seriously. The towers are banks and law firms, but the floors and flex spaces between them are full of fintech, AI and data teams hiring within walking distance of their biggest customers. This guide covers who hires here, which roles pay, how sponsorship works, and how to search the hub on the EzJobs map.",
+      "standfirst": "Liverpool Street is where London startups go to be taken seriously. The towers are banks and law firms, but the floors and flex spaces between them are full of fintech, AI and data teams hiring within walking distance of their biggest customers. This guide covers who hires here, which roles pay, how sponsorship works, and how to search the hub on the EzJobs map.",
+      "titleTag": "Startup Jobs in Liverpool Street | EzJobs",
+      "description": "Find startup jobs in Liverpool Street: fintech and tech roles around Broadgate and Bishopsgate, pay, visa sponsorship, and how to search the EzJobs map.",
+      "primaryKeyword": "startup jobs in Liverpool Street",
+      "secondaryKeywords": "fintech jobs Liverpool Street London, tech jobs Broadgate, startup jobs London, jobs in Liverpool Street, London jobs on a map",
+      "bodyFile": "startup-jobs-in-liverpool-street.html",
+      "bodyTextSha256": "18ceaa2f446998d6d779c2d6afe7f4e404617db3b2ed6c4d0bc7cfb4fc800630",
+      "image": {
+        "src": "/guide-assets/startup-jobs-in-liverpool-street-1.webp",
+        "width": 1600,
+        "height": 905,
+        "thumbnail": "/guide-assets/startup-jobs-in-liverpool-street-1-640.webp",
+        "thumbnailWidth": 640,
+        "thumbnailHeight": 362,
+        "alt": "100 Liverpool Street and Broadgate Circle with the City of London skyline behind, including the Gherkin and Heron Tower",
+        "caption": "100 Liverpool Street above Broadgate Circle, with Heron Tower and the Gherkin behind. The startup cluster sits in and around buildings like this, not in a separate tech park."
+      },
+      "inlineImages": [
+        {
+          "src": "/guide-assets/startup-jobs-in-liverpool-street-2.webp",
+          "width": 1600,
+          "height": 1066,
+          "thumbnail": "/guide-assets/startup-jobs-in-liverpool-street-2-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 426,
+          "alt": "Broadgate Circle beside Liverpool Street station filled with office workers at lunch",
+          "caption": "Broadgate Circle at lunch. Interviews, coffee chats and recruiter meetups for this hub mostly happen within a few streets of here."
+        }
+      ],
+      "cta": "Explore jobs on the map",
+      "related": [
+        {
+          "route": "/guides/visa-sponsorship-jobs-london",
+          "title": "Visa sponsorship jobs in London: find employers who can actually sponsor you"
+        },
+        {
+          "route": "/guides/startup-jobs-in-shoreditch",
+          "title": "Startup jobs in Shoreditch"
+        },
+        {
+          "route": "/guides/startup-jobs-in-bethnal-green",
+          "title": "Startup Jobs in Bethnal Green"
+        },
+        {
+          "route": "/guides/startup-jobs-in-canary-wharf",
+          "title": "Startup jobs in Canary Wharf"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Are there really startup jobs in Liverpool Street, or is it all banks?",
+          "answer": "Both. The big banks and law firms are here, but the Broadgate and Bishopsgate fringe hosts a dense cluster of fintech startups and scale-ups that want to sit next to their bank customers. Flexible workspaces around Liverpool Street and up toward Shoreditch hold many of the smaller teams."
+        },
+        {
+          "question": "Which startups hire near Liverpool Street?",
+          "answer": "Mostly fintech: payments, banking infrastructure, trading technology, insurtech, regtech and wealth platforms, plus AI and data companies selling into financial services. Listings change weekly, so check the live EzJobs map for who is hiring now rather than relying on a static list."
+        },
+        {
+          "question": "Do Liverpool Street startups sponsor Skilled Worker visas?",
+          "answer": "Fintech scale-ups here sponsor more often than very early stage startups, because many already hold a sponsor licence for specialist engineering, data and compliance hires. Check the employer on the GOV.UK register of licensed sponsors before you apply, and confirm the role meets the salary threshold."
+        },
+        {
+          "question": "What is the commute to Liverpool Street like?",
+          "answer": "It is one of the best connected spots in London: Central, Circle, Hammersmith and City and Metropolitan lines, the Elizabeth line, London Overground and National Rail services into Essex, Hertfordshire and Stansted. Moorgate, Bank and Old Street are all a short walk."
+        },
+        {
+          "question": "How is Liverpool Street different from Shoreditch for startup jobs?",
+          "answer": "They border each other, but the feel differs. Liverpool Street skews fintech, suits and enterprise customers, with higher pay and more sponsorship. Shoreditch, ten minutes north, skews earlier stage, creative and consumer tech. Many candidates search both hubs in the same session."
+        }
+      ]
+    },
+    {
+      "id": "startup-jobs-in-shoreditch",
+      "sourceFolder": "jobs",
+      "sourceFile": "Startup Jobs in Shoreditch.html",
+      "sourceSha256": "6ae7efeb205498bd105df4a3caa058ec3649f6c42f222c7a3ec0d846b08b8563",
+      "published": "2026-10-24",
+      "modified": "2026-10-24",
+      "route": "/guides/startup-jobs-in-shoreditch",
+      "title": "Startup jobs in Shoreditch",
+      "indexTitle": "Startup Jobs in Shoreditch",
+      "summary": "Shoreditch is where London startup hiring started, around Old Street roundabout, and it is still the densest pocket of early stage teams in the city. This guide covers who hires here, which roles come up most, what pay looks like and how the hiring process actually runs. Then it maps the other eight startup hubs, one guide each.",
+      "standfirst": "Shoreditch is where London startup hiring started, around Old Street roundabout, and it is still the densest pocket of early stage teams in the city. This guide covers who hires here, which roles come up most, what pay looks like and how the hiring process actually runs. Then it maps the other eight startup hubs, one guide each.",
+      "titleTag": "Startup Jobs in Shoreditch | EzJobs Guides",
+      "description": "Startup jobs in Shoreditch: who hires around Old Street and Brick Lane, roles in demand, pay, sponsorship, plus eight more London startup hub guides, area by area.",
+      "primaryKeyword": "startup jobs in Shoreditch",
+      "secondaryKeywords": "",
+      "bodyFile": "startup-jobs-in-shoreditch.html",
+      "bodyTextSha256": "c1d5b6dfc97b227c80ae271de0ef07aa1636ee9c8bc18dd3702cd3bce6545601",
+      "image": {
+        "src": "/guide-assets/startup-jobs-in-shoreditch-1.webp",
+        "width": 1592,
+        "height": 892,
+        "thumbnail": "/guide-assets/startup-jobs-in-shoreditch-1-640.webp",
+        "thumbnailWidth": 640,
+        "thumbnailHeight": 359,
+        "alt": "Brick Lane in Shoreditch on a busy Sunday, with the Truman Brewery chimney behind the market crowds",
+        "caption": "Brick Lane, Shoreditch. The market streets east of Old Street are full of small studios, coworking spaces and early stage teams."
+      },
+      "inlineImages": [
+        {
+          "src": "/guide-assets/startup-jobs-in-shoreditch-2.webp",
+          "width": 1600,
+          "height": 1060,
+          "thumbnail": "/guide-assets/startup-jobs-in-shoreditch-2-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 424,
+          "alt": "Aerial view of the Old Street roundabout in Shoreditch, the centre of the Silicon Roundabout startup cluster",
+          "caption": "Old Street roundabout from above. Most Shoreditch startup offices sit within a few streets of this junction."
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-shoreditch-3.webp",
+          "width": 1600,
+          "height": 1066,
+          "thumbnail": "/guide-assets/startup-jobs-in-shoreditch-3-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 426,
+          "alt": "Exchange Square at 100 Liverpool Street in Broadgate, with office workers walking through the planted terraces",
+          "caption": ""
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-shoreditch-4.webp",
+          "width": 792,
+          "height": 486,
+          "thumbnail": "/guide-assets/startup-jobs-in-shoreditch-4-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 393,
+          "alt": "Bethnal Green street scene with a red London bus and the City towers in the distance",
+          "caption": ""
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-shoreditch-5.webp",
+          "width": 1440,
+          "height": 700,
+          "thumbnail": "/guide-assets/startup-jobs-in-shoreditch-5-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 311,
+          "alt": "Canary Wharf towers at dusk across the Thames, with the HSBC, Citi and One Canada Square towers lit up",
+          "caption": ""
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-shoreditch-6.webp",
+          "width": 1600,
+          "height": 1066,
+          "thumbnail": "/guide-assets/startup-jobs-in-shoreditch-6-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 426,
+          "alt": "Coal Drops Yard at King's Cross, with the Gasholder apartments behind the curved roof",
+          "caption": ""
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-shoreditch-7.webp",
+          "width": 1280,
+          "height": 853,
+          "thumbnail": "/guide-assets/startup-jobs-in-shoreditch-7-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 427,
+          "alt": "The Welcome to Carnaby Street arch in Soho, with shoppers and office workers on the pedestrianised street",
+          "caption": ""
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-shoreditch-8.webp",
+          "width": 960,
+          "height": 720,
+          "thumbnail": "/guide-assets/startup-jobs-in-shoreditch-8-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 480,
+          "alt": "The Farringdon Elizabeth line platform, showing the Farringdon roundel and platform screen doors",
+          "caption": ""
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-shoreditch-9.webp",
+          "width": 1024,
+          "height": 683,
+          "thumbnail": "/guide-assets/startup-jobs-in-shoreditch-9-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 427,
+          "alt": "Aerial view of the Shard and London Bridge station above the Thames",
+          "caption": ""
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-shoreditch-10.webp",
+          "width": 1280,
+          "height": 800,
+          "thumbnail": "/guide-assets/startup-jobs-in-shoreditch-10-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 400,
+          "alt": "Television Centre at White City, with its curved red facade and the Television Centre sign on the brick wall",
+          "caption": ""
+        }
+      ],
+      "cta": "Explore jobs on the map",
+      "related": [
+        {
+          "route": "/guides/startup-jobs-in-liverpool-street",
+          "title": "Startup jobs in Liverpool Street: fintech energy on the edge of the City"
+        },
+        {
+          "route": "/guides/startup-jobs-in-bethnal-green",
+          "title": "Startup Jobs in Bethnal Green"
+        },
+        {
+          "route": "/guides/startup-jobs-in-canary-wharf",
+          "title": "Startup jobs in Canary Wharf"
+        },
+        {
+          "route": "/guides/startup-jobs-in-kings-cross",
+          "title": "Startup jobs in King's Cross"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Where do most Shoreditch startups actually sit?",
+          "answer": "Most sit within a ten minute walk of Old Street station: around the roundabout itself, along Great Eastern Street and Curtain Road, up towards Hoxton, and south towards Liverpool Street. A second pocket runs along Brick Lane and into Spitalfields. On a map search, centre on Old Street and set a tight radius first, then widen it."
+        },
+        {
+          "question": "What roles do Shoreditch startups hire most?",
+          "answer": "Software engineering, product management, product design and data recur most, followed by growth marketing, sales and operations roles as teams move from building to selling. Very early teams hire generalists: a founding engineer or a first operations hire matters more than a narrow specialist title."
+        },
+        {
+          "question": "Do Shoreditch startups sponsor Skilled Worker visas?",
+          "answer": "Some do, but fewer than large employers, because a sponsor licence costs money and admin time a ten person team feels. Later stage startups and scaleups sponsor more often. Check the employer on the GOV.UK register of licensed sponsors before you apply, and check the salary meets the Skilled Worker threshold for the role."
+        },
+        {
+          "question": "Is Shoreditch only for tech roles?",
+          "answer": "No. Startups here hire across operations, customer success, finance, people, marketing and sales as soon as they have customers. Creative and media startups around Brick Lane and Hoxton also hire producers, editors and community roles that rarely appear in the City or Canary Wharf."
+        },
+        {
+          "question": "How is startup hiring here different from the City or Canary Wharf?",
+          "answer": "Processes are shorter and less formal: a call, a practical task or take home exercise, and a meeting with the founder or hiring lead, often inside two to three weeks. Pay bands are wider and equity is part of the offer more often. In return, job security and structure are lower than at a bank or a large insurer."
+        }
+      ]
+    },
+    {
+      "id": "startup-jobs-in-stratford",
+      "sourceFolder": "jobs",
+      "sourceFile": "Startup Jobs in Stratford.html",
+      "sourceSha256": "0debf08f9c7e82bf35b3d897931bf3c16a8ffd3431264e747ca3f1d048cd8718",
+      "published": "2026-10-24",
+      "modified": "2026-10-24",
+      "route": "/guides/startup-jobs-in-stratford",
+      "title": "Startup jobs in Stratford: Here East, East Bank and the Olympic Park",
+      "indexTitle": "Startup Jobs in Stratford",
+      "summary": "Stratford is London's youngest startup hub, built on the Olympic Park rather than around a Tube station coffee strip. Startups and scaleups cluster at Here East, research and creative employers line East Bank, and the International Quarter adds bigger organisations a five minute walk from one of the best-connected stations in the city.",
+      "standfirst": "Stratford is London's youngest startup hub, built on the Olympic Park rather than around a Tube station coffee strip. Startups and scaleups cluster at Here East, research and creative employers line East Bank, and the International Quarter adds bigger organisations a five minute walk from one of the best-connected stations in the city.",
+      "titleTag": "Startup Jobs in Stratford | Here East & Olympic Park Guide | EzJobs",
+      "description": "Find startup jobs in Stratford, London: Here East and Plexal, East Bank, the International Quarter, roles in demand, pay, sponsorship and the best-connected commute in east London.",
+      "primaryKeyword": "startup jobs in Stratford",
+      "secondaryKeywords": "jobs in Stratford London, Here East jobs, Plexal jobs, Queen Elizabeth Olympic Park jobs, tech jobs Stratford, E20 jobs",
+      "bodyFile": "startup-jobs-in-stratford.html",
+      "bodyTextSha256": "0b0a56ebd0fe4168307fa8395e87c61df11a305612acca7320fd2e071a76df77",
+      "image": {
+        "src": "/guide-assets/startup-jobs-in-stratford-1.webp",
+        "width": 1600,
+        "height": 656,
+        "thumbnail": "/guide-assets/startup-jobs-in-stratford-1-640.webp",
+        "thumbnailWidth": 640,
+        "thumbnailHeight": 262,
+        "alt": "Aerial view of Queen Elizabeth Olympic Park in Stratford with London Stadium, the ArcelorMittal Orbit and the Canary Wharf skyline behind",
+        "caption": "Queen Elizabeth Olympic Park from above: London Stadium and the ArcelorMittal Orbit in Stratford, with Canary Wharf on the horizon. Photo: Queen Elizabeth Olympic Park."
+      },
+      "inlineImages": [
+        {
+          "src": "/guide-assets/startup-jobs-in-stratford-2.webp",
+          "width": 595,
+          "height": 388,
+          "thumbnail": "/guide-assets/startup-jobs-in-stratford-2-640.webp",
+          "thumbnailWidth": 595,
+          "thumbnailHeight": 388,
+          "alt": "Aerial view of the Here East campus in Queen Elizabeth Olympic Park, Stratford, with London Stadium behind",
+          "caption": "Here East, centre, the converted Olympic media centre that anchors Stratford's startup cluster, with the park and London Stadium beyond. Photo: Queen Elizabeth Olympic Park."
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-stratford-3.webp",
+          "width": 1600,
+          "height": 1066,
+          "thumbnail": "/guide-assets/startup-jobs-in-stratford-3-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 426,
+          "alt": "East Bank on Queen Elizabeth Olympic Park, Stratford, showing London College of Fashion (UAL), BBC Music Studios and Sadler's Wells East beside the river",
+          "caption": "East Bank: London College of Fashion (UAL), BBC Music Studios and Sadler's Wells East on the park waterfront. Photo: Queen Elizabeth Olympic Park via Arts Professional."
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-stratford-4.webp",
+          "width": 1600,
+          "height": 1022,
+          "thumbnail": "/guide-assets/startup-jobs-in-stratford-4-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 409,
+          "alt": "Stratford station entrance at dusk with its illuminated sign, commuters on the steps and Westfield Stratford City beside it",
+          "caption": "Stratford station at dusk, with Westfield Stratford City alongside. Six rail and Tube services meet here. Photo: Stratford Original."
+        },
+        {
+          "src": "/guide-assets/startup-jobs-in-stratford-5.webp",
+          "width": 1600,
+          "height": 656,
+          "thumbnail": "/guide-assets/startup-jobs-in-stratford-5-640.webp",
+          "thumbnailWidth": 640,
+          "thumbnailHeight": 262,
+          "alt": "London Stadium and the ArcelorMittal Orbit in Queen Elizabeth Olympic Park, Stratford, with the City and Canary Wharf skylines behind",
+          "caption": "London Stadium and the ArcelorMittal Orbit, with East Bank's UAL building between them and both skylines behind. Photo: Queen Elizabeth Olympic Park."
+        }
+      ],
+      "cta": "Explore jobs on the map",
+      "related": [
+        {
+          "route": "/guides/startup-jobs-in-shoreditch",
+          "title": "Startup jobs in Shoreditch"
+        },
+        {
+          "route": "/guides/graduate-jobs-london",
+          "title": "Graduate jobs in London: schemes, entry level roles and your first salary"
+        },
+        {
+          "route": "/guides/jobs-in-shoreditch",
+          "title": "Jobs in Shoreditch: startup, product and design roles by Old Street"
+        },
+        {
+          "route": "/guides/jobs-in-canary-wharf",
+          "title": "Jobs in Canary Wharf: finance, fintech and data roles in E14"
+        }
+      ],
+      "faq": [
+        {
+          "question": "Is Stratford a real startup hub or just offices?",
+          "answer": "It is a real, still-growing hub anchored on Queen Elizabeth Olympic Park. Here East, the former Olympic media centre, houses Plexal's innovation centre plus startups, scaleups and university labs, and East Bank adds UCL East, London College of Fashion, the BBC, V&A East and Sadler's Wells East next door. It is smaller and younger than Shoreditch, which is exactly why roles there are easier to miss on generic job boards."
+        },
+        {
+          "question": "What kinds of startups hire in Stratford?",
+          "answer": "The mix leans towards mobility, smart cities, sport and health tech, creative technology, media production and sustainability, reflecting Here East's labs and tenants and the park's sporting and cultural venues. Around the International Quarter you also get larger organisations and charities, which hire product, data and operations roles in a similar way to scaleups."
+        },
+        {
+          "question": "How long is the commute from Stratford to central London?",
+          "answer": "Stratford is one of the best-connected stations in London: Central, Jubilee and Elizabeth lines, two DLR branches, London Overground and National Rail, plus Stratford International for high-speed trains to St Pancras. Liverpool Street is roughly 10 minutes away, Canary Wharf roughly 13 minutes on the Jubilee line, and King's Cross around 20 minutes, so most of London is in easy reach."
+        },
+        {
+          "question": "Do Stratford startups sponsor Skilled Worker visas?",
+          "answer": "Some do, but sponsorship is less common among very early-stage startups anywhere in London, and Stratford is no exception. Larger tenants, universities and research-linked employers in the park are more likely to hold a sponsor licence. Check the employer on the GOV.UK register of licensed sponsors before you apply, and filter for sponsorship on the EzJobs map so you only spend time on roles that can support it."
+        },
+        {
+          "question": "Is Stratford cheaper for startups than Shoreditch?",
+          "answer": "Office and coworking space in Stratford has generally cost less than Shoreditch or the City, which is one reason younger companies base themselves at Here East and around the park. For jobseekers the draw is different: you get a growing cluster with far less application competition than the famous postcodes, while keeping a Zone 2/3 station with six rail and Tube services."
+        }
+      ]
     }
   ]
 }

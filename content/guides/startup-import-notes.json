@@ -1,0 +1,84 @@
+{
+  "sourceFolder": "/Users/sapnilbhatnagar/Downloads/jobs",
+  "imported": "2026-10-24",
+  "missingArticles": [
+    "/guides/startup-jobs-in-london-bridge",
+    "/guides/startup-jobs-in-soho",
+    "/guides/startup-jobs-in-white-city"
+  ],
+  "routeCorrections": {
+    "/guides/graduate-jobs-in-london": "/guides/graduate-jobs-london",
+    "/guides/visa-sponsorship-jobs-in-london": "/guides/visa-sponsorship-jobs-london",
+    "/guides/jobs-in-liverpool-street": "/guides/jobs-in-liverpool-street-city",
+    "/guides/startup-jobs-in-clerkenwell-farringdon": "/guides/startup-jobs-in-clerkenwell"
+  },
+  "excludedPublishingSections": [
+    "Publish specifications and keyword allocation panels",
+    "Source site headers, footers and duplicate navigation"
+  ],
+  "guides": [
+    {
+      "sourceFile": "Find Founder Emails and Get Replies from Startups.html",
+      "route": "/guides/finding-founder-emails",
+      "images": 3,
+      "faq": 5,
+      "sourceSha256": "667ddd3579efbd0291ebe416ef2c7495f3cc59baee0bdb8193282bc1154f48c0"
+    },
+    {
+      "sourceFile": "Startup Jobs in Bethnal Green.html",
+      "route": "/guides/startup-jobs-in-bethnal-green",
+      "images": 3,
+      "faq": 5,
+      "sourceSha256": "4fe87afb493e66828660e8269eb4f8ccc4290812ce276c832364111f63f4afe8"
+    },
+    {
+      "sourceFile": "Startup Jobs in Camden.html",
+      "route": "/guides/startup-jobs-in-camden",
+      "images": 3,
+      "faq": 5,
+      "sourceSha256": "79cf67fe7b8b1658e84ec7be328e880223a3b9e24f1dbf0a02dd6f2ac9d95633"
+    },
+    {
+      "sourceFile": "Startup Jobs in Canary Wharf.html",
+      "route": "/guides/startup-jobs-in-canary-wharf",
+      "images": 7,
+      "faq": 5,
+      "sourceSha256": "fcc7fd7cf4a8e38fa50a65dffdf6261337df9dd2132245024340be3eea21ab11"
+    },
+    {
+      "sourceFile": "Startup Jobs in Clerkenwell.html",
+      "route": "/guides/startup-jobs-in-clerkenwell",
+      "images": 3,
+      "faq": 5,
+      "sourceSha256": "6ca022c6a525c2bb178879f425f4402657681febfa48f0448006cc296d9bfe6a"
+    },
+    {
+      "sourceFile": "Startup Jobs in King's Cross.html",
+      "route": "/guides/startup-jobs-in-kings-cross",
+      "images": 4,
+      "faq": 6,
+      "sourceSha256": "3597a39c23120f7c7bf89a2efc1d7255f64a3c0dc93964ffff4813f984ebfa05"
+    },
+    {
+      "sourceFile": "Startup Jobs in Liverpool Street.html",
+      "route": "/guides/startup-jobs-in-liverpool-street",
+      "images": 2,
+      "faq": 5,
+      "sourceSha256": "301aaa946fb0729732d8854564cb38b4dc16652f36e9c5b02cf4d6f9f8e70974"
+    },
+    {
+      "sourceFile": "Startup Jobs in Shoreditch.html",
+      "route": "/guides/startup-jobs-in-shoreditch",
+      "images": 10,
+      "faq": 5,
+      "sourceSha256": "6ae7efeb205498bd105df4a3caa058ec3649f6c42f222c7a3ec0d846b08b8563"
+    },
+    {
+      "sourceFile": "Startup Jobs in Stratford.html",
+      "route": "/guides/startup-jobs-in-stratford",
+      "images": 5,
+      "faq": 5,
+      "sourceSha256": "0debf08f9c7e82bf35b3d897931bf3c16a8ffd3431264e747ca3f1d048cd8718"
+    }
+  ]
+}

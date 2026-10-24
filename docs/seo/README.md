@@ -77,3 +77,31 @@ Schema validation demonstrates valid markup, not Google rich-result eligibility,
 4. Monitor indexing, crawl failures and queries for the seven requested primary topics: visa sponsorship jobs in London; jobs in Canary Wharf; jobs in King's Cross; jobs in Shoreditch; jobs in Liverpool Street and the City of London; jobs in London Bridge; graduate jobs in London. The Liverpool Street pack's exact primary keyword is `jobs in Liverpool Street London`.
 
 Search Console actions require the verified property and are pending; this task prepares the files and deployment, not a ranking guarantee.
+
+## Startup and outreach expansion, 24 October 2026
+
+Nine additional full articles were imported from the founder-supplied `Downloads/jobs` folder. The initially quoted standalone founder-email path was absent; the identical named article was present in that folder. There are now 16 public static guide pages and 18 sitemap entries. The original seven routes and homepage metadata are unchanged.
+
+New routes:
+
+- https://www.ezjobs.company/guides/finding-founder-emails
+- https://www.ezjobs.company/guides/startup-jobs-in-bethnal-green
+- https://www.ezjobs.company/guides/startup-jobs-in-camden
+- https://www.ezjobs.company/guides/startup-jobs-in-canary-wharf
+- https://www.ezjobs.company/guides/startup-jobs-in-clerkenwell
+- https://www.ezjobs.company/guides/startup-jobs-in-kings-cross
+- https://www.ezjobs.company/guides/startup-jobs-in-liverpool-street
+- https://www.ezjobs.company/guides/startup-jobs-in-shoreditch
+- https://www.ezjobs.company/guides/startup-jobs-in-stratford
+
+Each new manifest entry records its original filename, source SHA-256, supplied canonical route, exact H1, publish-spec SEO metadata, FAQ and body-text checksum. All 40 embedded photos were retained and converted to responsive WebP pairs, including inline and related-hub photos. Article tables scroll within their own focusable regions on small screens. All source email templates retain their line breaks. Publish specifications, source navigation and the publisher-facing keyword allocation panel are omitted from reader pages; article prose, hub overviews, comparisons, FAQs and captions are retained.
+
+`public/guide-assets/guide-tools.js` progressively enhances the founder pattern generator, list score, template copy buttons and Shoreditch hub filters. It sends no form data or email and adds no framework dependency. Article text and FAQ content remain in HTML without JavaScript.
+
+The build and source verifier now support arbitrary guide/FAQ counts and check all inline photos as well as heroes, dimension attributes, empty link targets and full source text. Local build, all 183 tests, existing performance budgets and all 16 external Schema.org validations passed. Each schema validation returned zero errors and warnings. All 17 reading/index pages had no horizontal viewport overflow at both 320px and 390px. The reader tools were exercised in Chrome. Generated production reports are under ignored `test-results/seo/`; repeat the production commands above after release.
+
+Gaps: the Shoreditch series references startup guides for Soho, London Bridge and White City, but those three full articles were not supplied. Their overview copy/photos remain in Shoreditch; unavailable links were removed. They have no invented full page, canonical or sitemap entry. The existing generic London Bridge guide remains a separate article. Legacy spelling variants for graduate jobs, visa sponsorship, Liverpool Street and Clerkenwell/Farringdon were resolved to the actual supplied/existing routes. See `content/guides/startup-import-notes.json` for the audit.
+
+Supplied metadata was preserved even when over the recommended length: new title lengths are 67, 45, 61, 69, 55, 44, 41, 42 and 67 characters; description lengths are 169, 155, 153, 157, 191, 148, 152, 163 and 180. No counts, employers, pay bands, visa figures or editorial claims were invented. Founder outreach and visa guidance are supplied editorial content, rather than new product functionality or independently verified advice.
+
+After deployment, submit the expanded sitemap in Search Console, inspect/request indexing for all nine new URLs and monitor their manifest primary keywords. Publishing and sitemap inclusion do not themselves confirm Google indexing.

@@ -238,3 +238,7 @@ The mascot now sits on the Teal tile with a white map pin and a dark briefcase, 
 ## 24 October 2026: public SEO guides
 
 Added seven separate static guide pages and `/guides` from the supplied article pack, preserving the complete text, exact metadata, FAQ, captions and alt text. The build generates HTML, XML sitemap and plain-text robots, with clean URLs outside the app-shell rewrite. Added homepage SEO tags and native Guides links in its navigation/footer. The guides use the requested pink/white/charcoal palette without changing the product's map, tracker, accounts, pricing or billing implementation. Source/route/validation details and editorial issues are in `docs/seo/README.md`; repeatable checks are `npm run verify:seo` and `npm run verify:schemas`. This SEO release is authorised for main/production; it is separate from the pending mobile redesign.
+
+## Startup guide reading layouts, 24 October 2026
+
+Extend the existing white/charcoal guide theme with the user-requested #FA516E actions and #FFF0F3 selections. Rich articles use responsive photo cards, readable subheadings, contained keyboard-focusable table scrolling and wrapping email templates. Founder reader tools and hub filters have explicit labels, focus states and neutral status text. Native details retain the complete FAQ in HTML, with plus/close controls. No product workspace theme or capability changes.

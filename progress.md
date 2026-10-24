@@ -377,3 +377,7 @@ Landing rebuilt and old Landing* components, landing.css, features.css, Opportun
 ## 24 October 2026: public SEO guides
 
 Added seven separate static guide pages and `/guides` from the supplied article pack, preserving the complete text, exact metadata, FAQ, captions and alt text. The build generates HTML, XML sitemap and plain-text robots, with clean URLs outside the app-shell rewrite. Added homepage SEO tags and native Guides links in its navigation/footer. The guides use the requested pink/white/charcoal palette without changing the product's map, tracker, accounts, pricing or billing implementation. Source/route/validation details and editorial issues are in `docs/seo/README.md`; repeatable checks are `npm run verify:seo` and `npm run verify:schemas`. This SEO release is authorised for main/production; it is separate from the pending mobile redesign.
+
+## Nine startup and founder articles, 24 October 2026
+
+Imported nine complete supplied articles, 40 photos and 46 FAQs. The static index now lists 16 guides and the XML sitemap lists 18 URLs. Local source checks cover complete body copy, metadata, all 94 image resources and links; all pass. External schema checks for all 16 pages have zero errors/warnings. Build, 183 tests and performance budgets pass. Chrome checks at 320px/390px show no viewport overflow across the index and every guide; founder tools and hub filters work. Three referenced full startup articles were absent and are documented in startup-import-notes.json. Production release verification follows the main push.

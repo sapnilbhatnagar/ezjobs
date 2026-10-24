@@ -223,3 +223,7 @@ Requested after comparing with sponsormap.uk (NHS Jobs excluded by the user). 1.
 ## 24 October 2026: public SEO guides
 
 Added seven separate static guide pages and `/guides` from the supplied article pack, preserving the complete text, exact metadata, FAQ, captions and alt text. The build generates HTML, XML sitemap and plain-text robots, with clean URLs outside the app-shell rewrite. Added homepage SEO tags and native Guides links in its navigation/footer. The guides use the requested pink/white/charcoal palette without changing the product's map, tracker, accounts, pricing or billing implementation. Source/route/validation details and editorial issues are in `docs/seo/README.md`; repeatable checks are `npm run verify:seo` and `npm run verify:schemas`. This SEO release is authorised for main/production; it is separate from the pending mobile redesign.
+
+## Startup guides expansion, 24 October 2026
+
+Publish the nine full articles from Downloads/jobs as separate static guide routes. Preserve supplied prose, 40 photos, metadata, templates and FAQs; expand the guides index and sitemap to 16 guides. Keep the existing app, billing and homepage configuration intact. Missing full Soho, startup London Bridge and White City articles are reported rather than fabricated. Local build, source, schema, mobile and existing test/performance checks pass; push main and verify the connected Vercel release.
