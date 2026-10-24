@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/((?!assets/|api/|guide-assets/|guides(?:/|\\.html$|$)|sitemap\\.xml$|robots\\.txt$).*)",
-      "destination": "/index.html"
+      "destination": "/index"
     }
   ],
   "crons": [

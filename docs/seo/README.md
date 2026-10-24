@@ -23,7 +23,7 @@ Embedded pack photos were extracted, EXIF orientation applied, resized to at mos
 
 `npm run build` runs the existing TypeScript and Vite build, then `scripts/seo/build-guides.mjs`. Generated files include `dist/guides.html`, `dist/guides/*.html`, `dist/sitemap.xml` and `dist/robots.txt`. All content, links, metadata and JSON-LD are in the response source.
 
-`vercel.json` uses clean URLs and excludes guides/assets/sitemap/robots from the SPA rewrite. XML and plain-text response types are explicit. Unknown guide slugs do not fall through to the app shell. `vite.config.ts` serves equivalent documents for local development and preview. `npm run dev` generates the guides first.
+`vercel.json` uses clean URLs and excludes guides/assets/sitemap/robots from the SPA rewrite. Its SPA destination is the extensionless `/index`, as required by Vercel when clean URLs are enabled. XML and plain-text response types are explicit. Unknown guide slugs do not fall through to the app shell. `vite.config.ts` serves equivalent documents for local development and preview. `npm run dev` generates the guides first.
 
 The homepage has the exact requested title and description, canonical, Open Graph, Twitter and Organization metadata. Its existing client route effect keeps the title and canonical correct when navigating the SPA. Plain anchors in the homepage navigation/footer load the static guide index rather than routing it through the app shell. No map/tracker or payment implementation was changed.
 
