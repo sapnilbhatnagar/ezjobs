@@ -528,7 +528,7 @@
 /* A bigger hero film, wider than the headline. */
 @media (min-width: 981px) {
   .lp-hero { width: auto; max-width: none; }
-  .lp-hero-film { width: min(1360px, calc(100vw - 64px)); contain: none; }
+  .lp-hero-film { width: min(1080px, calc(100vw - 64px)); contain: none; }
 }
 
 /* A little more colour (23 October 2026). */
@@ -647,7 +647,7 @@
 .lp-featured:focus-visible { outline: 2px solid var(--workspace-ink, #62458b); outline-offset: 3px; }
 
 /* Listed buttons and the rotating company (24 October 2026). */
-.lp-listed { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px 0 4px; }
+.lp-listed { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 16px; }
 .lp-listed a {
   display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 8px; border-radius: 999px;
   background: #ffffffe6; color: var(--lp-text); text-decoration: none; font-size: 14px;
@@ -663,7 +663,8 @@
 .lp-listed b.ch { background: #f97316; color: #fff; }
 .lp-listed strong { font-weight: 750; }
 .lp-listed a:focus-visible { outline: 3px solid #1d1d1f; outline-offset: 3px; }
-.lp-rotor { display: inline-block; min-width: 8.4em; text-align: left; vertical-align: bottom; white-space: nowrap; }
+.lp-rotor { display: inline-flex; justify-content: center; align-items: center; height: 1.15em; vertical-align: middle; white-space: nowrap; }
+.lp-at { vertical-align: middle; }
 .lp-rotor-item { position: relative; display: inline-flex; align-items: center; gap: 0.22em; animation: lp-rotor-in 0.55s cubic-bezier(0.2, 1.4, 0.3, 1) both; }
 .lp-rotor-item img { width: 0.9em; height: 0.9em; border-radius: 0.22em; background: #fff; box-shadow: 0 0 0 1px #1d1d1f14, 0 6px 14px #1d1d1f1f; object-fit: contain; }
 .lp-rotor-item > span { background: linear-gradient(92deg, #6352cc, #9a63ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -673,3 +674,4 @@
 @keyframes lp-draw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .lp-rotor-item, .lp-rotor-item svg path { animation: none; stroke-dashoffset: 0; } }
 .lp-hero h1 .lp-rotor, .lp-hero h1 .lp-rotor-item { background: none; color: inherit; }
+.lp-hero h1 .lp-at { background: none; color: var(--lp-text); }

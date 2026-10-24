@@ -107,11 +107,27 @@ export default function Landing() {
         <main id="landing-main">
           <section className="lp-hero" aria-labelledby="landing-title">
             <div className="lp-hero-copy">
+              <nav className="lp-listed" aria-label="Where EzJobs is listed">
+                <a href="https://trustmrr.com/startup/ezjobs" target="_blank" rel="noopener noreferrer">
+                  <b aria-hidden="true">T</b>
+                  <span>
+                    Listed on <strong>TrustMRR</strong>
+                  </span>
+                </a>
+                <a href="https://www.codehype.ai/product/ezjobs?utm_source=codehype_badge" target="_blank" rel="noopener noreferrer">
+                  <b aria-hidden="true" className="ch">C</b>
+                  <span>
+                    Featured on <strong>CodeHype</strong>
+                  </span>
+                </a>
+              </nav>
               <span className="lp-chip">
                 <i /> Global Jobs · Live roles from employer hiring feeds
               </span>
               <h1 id="landing-title">
-                Find your next role at <RotatingCompany />
+                Find your next role
+                <br />
+                <span className="lp-at">at</span> <RotatingCompany />
               </h1>
               <p>
                 See every company hiring around you, filter the noise in a tap and send the right
@@ -140,20 +156,6 @@ export default function Landing() {
                   Explore jobs
                 </Button>
               </form>
-              <nav className="lp-listed" aria-label="Where EzJobs is listed">
-                <a href="https://trustmrr.com/startup/ezjobs" target="_blank" rel="noopener noreferrer">
-                  <b aria-hidden="true">T</b>
-                  <span>
-                    Listed on <strong>TrustMRR</strong>
-                  </span>
-                </a>
-                <a href="https://www.codehype.ai/product/ezjobs?utm_source=codehype_badge" target="_blank" rel="noopener noreferrer">
-                  <b aria-hidden="true" className="ch">C</b>
-                  <span>
-                    Featured on <strong>CodeHype</strong>
-                  </span>
-                </a>
-              </nav>
               <div className="lp-hint">
                 <MapPin size={13} aria-hidden="true" />
                 <span>No account needed to explore</span>
@@ -301,21 +303,6 @@ export default function Landing() {
           <div>
             <Brand />
             <span>Discover. Prioritise. Apply.</span>
-            <a
-              className="lp-featured"
-              href="https://www.codehype.ai/product/ezjobs?utm_source=codehype_badge"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <img
-                src="https://www.codehype.ai/badges/ezjobs.svg?variant=find-us&v=20"
-                alt="Featured on CodeHype"
-                width={180}
-                height={65}
-                loading="lazy"
-                decoding="async"
-              />
-            </a>
           </div>
           <nav aria-label="Footer navigation">
             <AppLink href="/map">Explore jobs</AppLink>
