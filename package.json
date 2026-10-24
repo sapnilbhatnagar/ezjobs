@@ -4,8 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "tsc --noEmit && tsc -p tsconfig.server.json && vite build",
+    "dev": "npm run build:guides && vite --host 0.0.0.0",
+    "build": "tsc --noEmit && tsc -p tsconfig.server.json && vite build && npm run build:guides",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
     "check:performance": "node scripts/check-performance.mjs",
@@ -14,7 +14,10 @@
     "test:db": "node scripts/backend/test-database.mjs",
     "test:feedback": "node scripts/verify-feedback.mjs",
     "test:materials": "node scripts/verify-materials.mjs",
-    "test:ui": "node scripts/verify-ui.mjs && node scripts/verify-journey.mjs && node scripts/verify-workspace.mjs"
+    "test:ui": "node scripts/verify-ui.mjs && node scripts/verify-journey.mjs && node scripts/verify-workspace.mjs",
+    "build:guides": "node scripts/seo/build-guides.mjs",
+    "verify:seo": "node scripts/seo/verify-guides.mjs",
+    "verify:schemas": "node scripts/seo/validate-schema.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

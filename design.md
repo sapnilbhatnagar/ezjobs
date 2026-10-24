@@ -234,3 +234,7 @@ Apply is a compact filled button in the workspace fill colour (Teal by default, 
 ## Teal mascot mark and hero globe, 23 October 2026
 
 The mascot now sits on the Teal tile with a white map pin and a dark briefcase, matching the product's default theme. The landing hero has a faint globe outline (7% charcoal lines, radial fade) with five teal points at its edges, clear of the headline, search and film; the page and login backgrounds are plain white (#ffffff, no tinted washes, user request 23 October 2026).
+
+## 24 October 2026: public SEO guides
+
+Added seven separate static guide pages and `/guides` from the supplied article pack, preserving the complete text, exact metadata, FAQ, captions and alt text. The build generates HTML, XML sitemap and plain-text robots, with clean URLs outside the app-shell rewrite. Added homepage SEO tags and native Guides links in its navigation/footer. The guides use the requested pink/white/charcoal palette without changing the product's map, tracker, accounts, pricing or billing implementation. Source/route/validation details and editorial issues are in `docs/seo/README.md`; repeatable checks are `npm run verify:seo` and `npm run verify:schemas`. This SEO release is authorised for main/production; it is separate from the pending mobile redesign.

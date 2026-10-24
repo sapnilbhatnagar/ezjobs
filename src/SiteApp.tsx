@@ -71,7 +71,13 @@ function Routes() {
                 ? "Admin · EzJobs"
             : route === "/map"
               ? "Global Jobs · EzJobs"
-              : "EzJobs · Your next role, closer than you think";
+              : "London Jobs on a Map | EzJobs";
+    // The homepage owns the map-search metadata; keep SPA navigation canonical to its route.
+    const canonical = new URL(route, "https://www.ezjobs.company").href;
+    document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonical);
+    document.querySelector('meta[property="og:url"]')?.setAttribute("content", canonical);
+    document.querySelector('meta[property="og:title"]')?.setAttribute("content", document.title);
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", document.title);
   }, [route, legacy]);
   return (
     <Suspense

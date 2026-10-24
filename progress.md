@@ -373,3 +373,7 @@ Landing rebuilt and old Landing* components, landing.css, features.css, Opportun
 
 22 October 2026: Job sources in the admin portal. Administrators can refresh all boards (384 read in about a minute, unchanged ones confirmed cheaply), refresh one, switch boards off and on, and add employers after testing a board. Fixed boards staying "failing" after an unchanged confirmation (Veeva). Explained the pipeline in the doc "How EzJobs pulls jobs".
 
+
+## 24 October 2026: public SEO guides
+
+Added seven separate static guide pages and `/guides` from the supplied article pack, preserving the complete text, exact metadata, FAQ, captions and alt text. The build generates HTML, XML sitemap and plain-text robots, with clean URLs outside the app-shell rewrite. Added homepage SEO tags and native Guides links in its navigation/footer. The guides use the requested pink/white/charcoal palette without changing the product's map, tracker, accounts, pricing or billing implementation. Source/route/validation details and editorial issues are in `docs/seo/README.md`; repeatable checks are `npm run verify:seo` and `npm run verify:schemas`. This SEO release is authorised for main/production; it is separate from the pending mobile redesign.

@@ -219,3 +219,7 @@ Status: delivered 22 October 2026 (migration 032, `api/sources.ts`, `server/boar
 ## Apply, more providers, visa sponsors and suggestions, 22 October 2026
 
 Requested after comparing with sponsormap.uk (NHS Jobs excluded by the user). 1. Apply on every role row, straight to the employer posting. 2. Teamtailor and BambooHR readers and detection. 3. Home Office sponsor register: weekly load, name matching per city with admin review, badge and filter. 4. Employer suggestions from London sponsors via a slow background board finder with admin review. Status: delivered 22 October 2026 (migrations 033 to 037). Next: review the 59 brand matches, add the strongest suggestions, consider Companies House names for better matching.
+
+## 24 October 2026: public SEO guides
+
+Added seven separate static guide pages and `/guides` from the supplied article pack, preserving the complete text, exact metadata, FAQ, captions and alt text. The build generates HTML, XML sitemap and plain-text robots, with clean URLs outside the app-shell rewrite. Added homepage SEO tags and native Guides links in its navigation/footer. The guides use the requested pink/white/charcoal palette without changing the product's map, tracker, accounts, pricing or billing implementation. Source/route/validation details and editorial issues are in `docs/seo/README.md`; repeatable checks are `npm run verify:seo` and `npm run verify:schemas`. This SEO release is authorised for main/production; it is separate from the pending mobile redesign.

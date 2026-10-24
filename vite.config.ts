@@ -1,8 +1,25 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
+import { readFile } from "node:fs/promises";
+import type { IncomingMessage, ServerResponse } from "node:http";
+// Production serves these documents as static files with clean URLs. Keep local dev/preview equivalent.
+function guideDocuments(req: IncomingMessage, res: ServerResponse, next: () => void) {
+  const route = new URL(req.url ?? "/", "http://localhost").pathname.replace(/\/$/, "");
+  if (!/^\/guides(?:\/[a-z0-9-]+)?$/.test(route) && route !== "/sitemap.xml" && route !== "/robots.txt") return next();
+  const file = route.startsWith("/guides") ? route + ".html" : route;
+  void readFile(new URL("./dist" + file, import.meta.url)).then((body) => {
+    res.setHeader("Content-Type", file.endsWith(".xml") ? "application/xml; charset=utf-8" : file.endsWith(".txt") ? "text/plain; charset=utf-8" : "text/html; charset=utf-8");
+    res.end(req.method === "HEAD" ? undefined : body);
+  }).catch(() => { res.statusCode = 404; res.end("Guide not found"); });
+}
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
+    {
+      name: "ezjobs-static-guides",
+      configureServer(server) { server.middlewares.use(guideDocuments); },
+      configurePreviewServer(server) { server.middlewares.use(guideDocuments); },
+    },
     {
       // The logo function runs locally too, so development shows real marks.
       name: "ezjobs-dev-logo",

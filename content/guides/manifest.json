@@ -1,0 +1,407 @@
+{
+  "sourceFile": "Visa Sponsorship Jobs in London.html",
+  "sourceSha256": "93f911bfcabe19b1923e0b517ae7e9dccae2a674fbbeae0012cf61feebff9d67",
+  "published": "2026-10-24",
+  "modified": "2026-10-24",
+  "guides": [
+    {
+      "id": "guide-1",
+      "route": "/guides/visa-sponsorship-jobs-london",
+      "title": "Visa sponsorship jobs in London: find employers who can actually sponsor you",
+      "indexTitle": "Visa sponsorship jobs in London",
+      "summary": "How sponsorship actually works, the salary thresholds, the four step sponsor register check, and how to spot a fake sponsor before you waste an application.",
+      "standfirst": "Most job boards let anyone tick a sponsorship box. This guide shows you how to check, in about five minutes, whether a London employer genuinely holds a sponsor licence and can pay a salary that clears the Skilled Worker threshold.",
+      "titleTag": "Visa Sponsorship Jobs in London That Actually Sponsor | EzJobs",
+      "description": "Find London employers who can really sponsor a Skilled Worker visa. Check the sponsor register, salary thresholds and live sponsored roles on the EzJobs map.",
+      "primaryKeyword": "visa sponsorship jobs in London",
+      "secondaryKeywords": "Skilled Worker visa jobs, sponsor licence, Tier 2 sponsorship London",
+      "bodyFile": "visa-sponsorship-jobs-london.html",
+      "bodyTextSha256": "178a3da87bbb8bd77fc873706926a93d92e7acfc92affac986f3b6b74fb0a130",
+      "image": {
+        "src": "/guide-assets/city-aerial.jpg",
+        "width": 1100,
+        "height": 733,
+        "thumbnail": "/guide-assets/city-aerial-640.webp",
+        "thumbnailWidth": 640,
+        "thumbnailHeight": 426,
+        "alt": "Aerial view of skyscrapers in the City of London financial district",
+        "caption": "The City of London from above. Sponsorship in London concentrates in finance, tech, health and professional services."
+      },
+      "cta": "See sponsored roles on the map",
+      "related": [
+        {
+          "title": "Jobs in Canary Wharf",
+          "route": "/guides/jobs-in-canary-wharf"
+        },
+        {
+          "title": "Jobs in Liverpool Street and the City",
+          "route": "/guides/jobs-in-liverpool-street-city"
+        },
+        {
+          "title": "Graduate jobs in London",
+          "route": "/guides/graduate-jobs-london"
+        }
+      ],
+      "faq": [
+        {
+          "question": "How do I check if a London employer can sponsor my visa?",
+          "answer": "Search the employer legal name on the GOV.UK register of licensed sponsors. If it appears with a Worker licence and an A rating, it can sponsor. Then confirm the role salary clears the Skilled Worker threshold and the occupation going rate."
+        },
+        {
+          "question": "What salary do I need for a Skilled Worker visa in London?",
+          "answer": "The general threshold is £38,700 per year, or the going rate for your occupation code if that is higher. New entrants can qualify at £30,960, and some PhD holders at £34,830. Check GOV.UK for the current figures before applying."
+        },
+        {
+          "question": "Can a small London startup sponsor me?",
+          "answer": "Yes, if it holds a sponsor licence. Size does not matter, the licence does. Small firms sponsor less often because of cost and compliance, so always verify the company on the register before you invest time in the application."
+        },
+        {
+          "question": "Should I ever pay for visa sponsorship?",
+          "answer": "No. The employer must pay the sponsor licence fee and the Certificate of Sponsorship fee, and cannot pass the Immigration Skills Charge to you. Anyone asking you to pay for sponsorship is a red flag for a scam."
+        }
+      ]
+    },
+    {
+      "id": "guide-2",
+      "route": "/guides/jobs-in-canary-wharf",
+      "title": "Jobs in Canary Wharf: finance, fintech and data roles in E14",
+      "indexTitle": "Jobs in Canary Wharf",
+      "summary": "Finance, fintech and data roles around One Canada Square and Heron Quays, the towers that hire, salary bands, and the Jubilee and Elizabeth line commute.",
+      "standfirst": "Canary Wharf is London's second financial district, built around One Canada Square. This guide covers who hires in the towers, which roles pay what, and how to search the Wharf without wading through the whole of London.",
+      "titleTag": "Jobs in Canary Wharf: Finance, Fintech + Data Roles | EzJobs",
+      "description": "Search live jobs in Canary Wharf on a map: banking, fintech, data and tech roles in E14, with salary bands, sponsor info and the towers hiring right now.",
+      "primaryKeyword": "jobs in Canary Wharf",
+      "secondaryKeywords": "finance jobs Canary Wharf, fintech jobs E14, Canary Wharf careers",
+      "bodyFile": "jobs-in-canary-wharf.html",
+      "bodyTextSha256": "0a00b907cb40a36b970464071ae8fc01113fb38807c68f964df06d4f7543d8e3",
+      "image": {
+        "src": "/guide-assets/canary-wharf.webp",
+        "width": 1600,
+        "height": 1067,
+        "thumbnail": "/guide-assets/canary-wharf-640.webp",
+        "thumbnailWidth": 640,
+        "thumbnailHeight": 427,
+        "alt": "Aerial view of Canary Wharf and the Isle of Dogs, with One Canada Square at the centre of the towers",
+        "caption": "Canary Wharf from above: the Isle of Dogs towers around One Canada Square, with the Thames bending past the peninsula."
+      },
+      "cta": "See Canary Wharf roles on the map",
+      "related": [
+        {
+          "title": "Visa sponsorship jobs in London",
+          "route": "/guides/visa-sponsorship-jobs-london"
+        },
+        {
+          "title": "Jobs in Liverpool Street and the City",
+          "route": "/guides/jobs-in-liverpool-street-city"
+        },
+        {
+          "title": "Jobs in London Bridge",
+          "route": "/guides/jobs-in-london-bridge"
+        }
+      ],
+      "faq": [
+        {
+          "question": "What jobs is Canary Wharf known for?",
+          "answer": "Banking, payments, fintech, risk and compliance, plus the large technology and data teams inside the banks. Software engineering and data roles are now among the biggest hiring categories in E14."
+        },
+        {
+          "question": "Do Canary Wharf employers sponsor visas?",
+          "answer": "Many do. The global banks and larger fintech firms hold sponsor licences and sponsor skilled roles regularly. Always confirm the specific employer on the GOV.UK sponsor register before applying."
+        },
+        {
+          "question": "What is the commute to Canary Wharf like?",
+          "answer": "The Jubilee line, DLR and Elizabeth line serve the Wharf. Bank station is roughly 10 minutes on the Jubilee line, and the Elizabeth line connects it directly to Liverpool Street, Farringdon and Heathrow."
+        },
+        {
+          "question": "Are there tech jobs in Canary Wharf, or only finance?",
+          "answer": "Both. Banks run some of the largest engineering teams in London from the Wharf, and fintech and payments firms add product, design and data roles across South Quay and Heron Quays."
+        }
+      ]
+    },
+    {
+      "id": "guide-3",
+      "route": "/guides/jobs-in-kings-cross",
+      "title": "Jobs in King's Cross: tech, AI and media roles around Pancras Square",
+      "indexTitle": "Jobs in King's Cross",
+      "summary": "Tech, AI, media and publishing roles around Pancras Square and Coal Drops Yard, why this hub sponsors well, and how the Knowledge Quarter hires.",
+      "standfirst": "In fifteen years King's Cross went from rail yards to London's densest tech cluster. This guide covers the employers around Pancras Square and Coal Drops Yard, the roles they hire, and why this hub is a sponsorship stronghold.",
+      "titleTag": "Jobs in King's Cross London: Tech, AI + Media Roles | EzJobs",
+      "description": "Find live jobs in King's Cross on a map: tech, AI, data and media roles around Pancras Square and Coal Drops Yard, with sponsors and salary bands.",
+      "primaryKeyword": "jobs in King's Cross",
+      "secondaryKeywords": "tech jobs King's Cross, AI jobs London, jobs N1C",
+      "bodyFile": "jobs-in-kings-cross.html",
+      "bodyTextSha256": "4f14787b42cb7042ac674d665d7a038e3bb9a1ebb1940f5caf1fedc155c7ef7f",
+      "image": {
+        "src": "/guide-assets/kings-cross.webp",
+        "width": 1600,
+        "height": 1066,
+        "thumbnail": "/guide-assets/kings-cross-640.webp",
+        "thumbnailWidth": 640,
+        "thumbnailHeight": 426,
+        "alt": "Coal Drops Yard at King's Cross, London, with its curved Victorian coal depot roofs",
+        "caption": "Coal Drops Yard at King's Cross, two minutes from the tech offices on Pancras Square."
+      },
+      "cta": "See King's Cross roles on the map",
+      "related": [
+        {
+          "title": "Visa sponsorship jobs in London",
+          "route": "/guides/visa-sponsorship-jobs-london"
+        },
+        {
+          "title": "Jobs in Shoreditch",
+          "route": "/guides/jobs-in-shoreditch"
+        },
+        {
+          "title": "Graduate jobs in London",
+          "route": "/guides/graduate-jobs-london"
+        }
+      ],
+      "faq": [
+        {
+          "question": "What companies hire in King's Cross?",
+          "answer": "Global tech platforms, AI research teams, streaming and media companies, publishers and Knowledge Quarter institutions. The biggest hiring categories are engineering, data, product and design."
+        },
+        {
+          "question": "Is King's Cross good for AI jobs in London?",
+          "answer": "Yes. It is one of the main AI clusters in the city, with research labs and applied ML teams around Pancras Square. Expect strong competition and portfolios or publications to matter for research roles."
+        },
+        {
+          "question": "Do King's Cross tech employers sponsor visas?",
+          "answer": "The large platforms do, routinely, for engineering, AI and data roles. Mid size firms vary, so check the GOV.UK sponsor register for each employer before applying."
+        },
+        {
+          "question": "What is the postcode for jobs in King's Cross?",
+          "answer": "The regenerated district is N1C, around Pancras Square and Coal Drops Yard. Older streets nearby use N1 and WC1X, which is why map based search beats postcode search here."
+        }
+      ]
+    },
+    {
+      "id": "guide-4",
+      "route": "/guides/jobs-in-shoreditch",
+      "title": "Jobs in Shoreditch: startup, product and design roles by Old Street",
+      "indexTitle": "Jobs in Shoreditch",
+      "summary": "Startup, product, design and engineering roles around Old Street and Brick Lane, how small companies hire differently, and what to check before you apply.",
+      "standfirst": "Shoreditch hires differently from the corporate hubs. Startups and scale ups around Old Street, Rivington Street and Brick Lane want builders who ship. This guide covers who hires, how the process differs, and the checks that matter with small companies.",
+      "titleTag": "Jobs in Shoreditch: Startup, Product + Design Roles | EzJobs",
+      "description": "Search live jobs in Shoreditch on a map: startup, product, design and engineering roles around Old Street and Brick Lane, with honest checks before you apply.",
+      "primaryKeyword": "jobs in Shoreditch",
+      "secondaryKeywords": "startup jobs Shoreditch, Old Street jobs, product manager jobs London",
+      "bodyFile": "jobs-in-shoreditch.html",
+      "bodyTextSha256": "7166e2f966c5103c2c38419b9ccce63fabbce0aa79fd3ca23fdd17770d18e15c",
+      "image": {
+        "src": "/guide-assets/shoreditch.webp",
+        "width": 1592,
+        "height": 892,
+        "thumbnail": "/guide-assets/shoreditch-640.webp",
+        "thumbnailWidth": 640,
+        "thumbnailHeight": 359,
+        "alt": "Brick Lane in Shoreditch, London, busy with people below the Truman chimney",
+        "caption": "Brick Lane in Shoreditch, with the Truman chimney behind. The startup cluster runs from here to Old Street roundabout."
+      },
+      "cta": "See Shoreditch roles on the map",
+      "related": [
+        {
+          "title": "Visa sponsorship jobs in London",
+          "route": "/guides/visa-sponsorship-jobs-london"
+        },
+        {
+          "title": "Jobs in King's Cross",
+          "route": "/guides/jobs-in-kings-cross"
+        },
+        {
+          "title": "Jobs in Liverpool Street and the City",
+          "route": "/guides/jobs-in-liverpool-street-city"
+        }
+      ],
+      "faq": [
+        {
+          "question": "What jobs is Shoreditch known for?",
+          "answer": "Startup and tech roles: software engineering, product management, product design and growth. Agencies and creative studios add design, strategy and client services roles around Brick Lane and Rivington Street."
+        },
+        {
+          "question": "Do Shoreditch startups sponsor visas?",
+          "answer": "Some do, many do not. Sponsorship costs money and admin, so early stage firms often skip the licence. Check the employer legal name on the GOV.UK register before applying if sponsorship is essential."
+        },
+        {
+          "question": "How do I find product manager jobs in Shoreditch?",
+          "answer": "Filter the EzJobs map to the Old Street area and the product role family, then work newest first. Small teams hire PMs in ones and twos, so a weekly check catches most openings."
+        },
+        {
+          "question": "Is Shoreditch or the City better paid?",
+          "answer": "The City usually pays more for the same role title, especially in finance linked firms. Shoreditch packages often include equity and broader responsibility earlier in your career. Compare both on the map before choosing."
+        }
+      ]
+    },
+    {
+      "id": "guide-5",
+      "route": "/guides/jobs-in-liverpool-street-city",
+      "title": "Jobs in Liverpool Street and the City: banking, insurance and fintech in the Square Mile",
+      "indexTitle": "Jobs in Liverpool Street and the City",
+      "summary": "Banking, insurance, legal and fintech roles across Broadgate, Bishopsgate and the Square Mile, the highest salary bands in London, and sponsor depth.",
+      "standfirst": "The City is London's original financial centre and still its deepest job market. This guide covers the employers around Liverpool Street, Broadgate and Bishopsgate, the salary bands, and why sponsor coverage here is the strongest in the country.",
+      "titleTag": "Jobs in Liverpool Street + the City of London Roles | EzJobs",
+      "description": "Search live City of London jobs on a map: banking, insurance, legal and fintech roles around Liverpool Street and Broadgate, with salary bands and sponsors.",
+      "primaryKeyword": "jobs in Liverpool Street London",
+      "secondaryKeywords": "City of London jobs, finance jobs EC2, Broadgate jobs",
+      "bodyFile": "jobs-in-liverpool-street-city.html",
+      "bodyTextSha256": "fc53856fb163729e78a2383fdcc382805b9059b80223ec8f3ed1022f9c071752",
+      "image": {
+        "src": "/guide-assets/liverpool-street.jpg",
+        "width": 1600,
+        "height": 905,
+        "thumbnail": "/guide-assets/liverpool-street-640.webp",
+        "thumbnailWidth": 640,
+        "thumbnailHeight": 362,
+        "alt": "Broadgate Circle beside Liverpool Street station, full of office workers at lunch",
+        "caption": "Broadgate Circle beside Liverpool Street station, the lunch hour heart of the City jobs market."
+      },
+      "cta": "See City roles on the map",
+      "related": [
+        {
+          "title": "Visa sponsorship jobs in London",
+          "route": "/guides/visa-sponsorship-jobs-london"
+        },
+        {
+          "title": "Jobs in Canary Wharf",
+          "route": "/guides/jobs-in-canary-wharf"
+        },
+        {
+          "title": "Jobs in Shoreditch",
+          "route": "/guides/jobs-in-shoreditch"
+        }
+      ],
+      "faq": [
+        {
+          "question": "What jobs is the City of London known for?",
+          "answer": "Banking, insurance, asset management, legal services and financial technology. Technology and data teams inside those firms are now one of the largest hiring groups in the Square Mile."
+        },
+        {
+          "question": "Do City employers sponsor visas?",
+          "answer": "Yes, extensively. The large banks, insurers and law firms hold A rated sponsor licences and sponsor from graduate to senior level. Confirm the group legal name on the GOV.UK register."
+        },
+        {
+          "question": "What is the difference between City and Canary Wharf jobs?",
+          "answer": "The City is older, broader and denser, with insurance and legal depth the Wharf lacks. Canary Wharf concentrates big banking groups and trading operations. Many employers hire in both, so search both hubs."
+        },
+        {
+          "question": "Which stations serve Liverpool Street jobs?",
+          "answer": "Liverpool Street itself, plus Moorgate and Bank within a short walk. Between them they cover eight Tube lines, the Elizabeth line and two mainline termini."
+        }
+      ]
+    },
+    {
+      "id": "guide-6",
+      "route": "/guides/jobs-in-london-bridge",
+      "title": "Jobs in London Bridge: media, health and professional services in SE1",
+      "indexTitle": "Jobs in London Bridge",
+      "summary": "Media, health, professional services and tech roles around The Shard, London Bridge station and Bermondsey Street, on both sides of the river.",
+      "standfirst": "London Bridge mixes The Shard and City sized employers with media, hospitals, publishers and a growing tech strip along Bermondsey Street. This guide covers who hires in SE1, what the roles pay, and how the hub differs from the City across the river.",
+      "titleTag": "Jobs in London Bridge: Media, Health + Tech Roles SE1 | EzJobs",
+      "description": "Find live jobs in London Bridge on a map: media, health, professional services and tech roles in SE1 around The Shard, Borough and Bermondsey Street.",
+      "primaryKeyword": "jobs in London Bridge",
+      "secondaryKeywords": "jobs SE1, London Bridge careers, Borough jobs",
+      "bodyFile": "jobs-in-london-bridge.html",
+      "bodyTextSha256": "d80560a6925865f608085b31d5aa60d5baa129eed98be5221e0fc024ce83d7ec",
+      "image": {
+        "src": "/guide-assets/london-bridge.webp",
+        "width": 1000,
+        "height": 667,
+        "thumbnail": "/guide-assets/london-bridge-640.webp",
+        "thumbnailWidth": 640,
+        "thumbnailHeight": 427,
+        "alt": "Tower Bridge and The Shard at sunset, seen from the London Bridge area of the Thames",
+        "caption": "Tower Bridge and The Shard at sunset, the view from London Bridge. The SE1 offices sit between the station and Borough Market."
+      },
+      "cta": "See London Bridge roles on the map",
+      "related": [
+        {
+          "title": "Visa sponsorship jobs in London",
+          "route": "/guides/visa-sponsorship-jobs-london"
+        },
+        {
+          "title": "Jobs in Canary Wharf",
+          "route": "/guides/jobs-in-canary-wharf"
+        },
+        {
+          "title": "Graduate jobs in London",
+          "route": "/guides/graduate-jobs-london"
+        }
+      ],
+      "faq": [
+        {
+          "question": "What jobs is London Bridge known for?",
+          "answer": "Media and publishing, health, professional services and a growing tech scene in SE1. The Shard quarter adds consultancy and HQ functions, and the hospitals add one of London's largest health employers."
+        },
+        {
+          "question": "Are London Bridge salaries lower than the City?",
+          "answer": "Slightly, on average, outside the Shard quarter HQs, which pay City level bands. Media and health roles follow their sector bands rather than City finance bands."
+        },
+        {
+          "question": "Do London Bridge employers sponsor visas?",
+          "answer": "The hospital trusts and large professional services firms do. Smaller media and creative firms vary. Verify each employer on the GOV.UK sponsor register before applying."
+        },
+        {
+          "question": "Which areas count as London Bridge for jobs?",
+          "answer": "SE1 around the station, The Shard quarter, Borough, Southwark and Bermondsey Street. Adverts sometimes stretch to Waterloo, so check the actual map pin."
+        }
+      ]
+    },
+    {
+      "id": "guide-7",
+      "route": "/guides/graduate-jobs-london",
+      "title": "Graduate jobs in London: schemes, entry level roles and your first salary",
+      "indexTitle": "Graduate jobs in London",
+      "summary": "Graduate schemes versus entry level roles, the application calendar, the new entrant salary threshold, and which hubs hire the most first jobbers.",
+      "standfirst": "Graduate schemes get the headlines, but most graduates in London start in ordinary entry level roles that never carry the word graduate. This guide covers both routes, the calendar that decides them, and the hubs that hire the most first jobbers.",
+      "titleTag": "Graduate Jobs in London: Schemes + Entry Level Roles | EzJobs",
+      "description": "Graduate jobs in London explained: schemes vs entry level roles, the application calendar, starting salaries, sponsorship for graduates and the best hubs.",
+      "primaryKeyword": "graduate jobs in London",
+      "secondaryKeywords": "graduate schemes London, entry level jobs London, graduate salary London",
+      "bodyFile": "graduate-jobs-london.html",
+      "bodyTextSha256": "773b51d12c4123f68d286b79517cce4cc483bf006b644572ec615c6c376ef1a3",
+      "image": {
+        "src": "/guide-assets/graduate-team.jpg",
+        "width": 1600,
+        "height": 1065,
+        "thumbnail": "/guide-assets/graduate-team-640.webp",
+        "thumbnailWidth": 640,
+        "thumbnailHeight": 426,
+        "alt": "Young professionals working together on laptops in a bright London style office",
+        "caption": "A first job team in a London office. Schemes train in cohorts, entry level roles train on the job. Both count."
+      },
+      "cta": "See graduate roles on the map",
+      "related": [
+        {
+          "title": "Visa sponsorship jobs in London",
+          "route": "/guides/visa-sponsorship-jobs-london"
+        },
+        {
+          "title": "Jobs in King's Cross",
+          "route": "/guides/jobs-in-kings-cross"
+        },
+        {
+          "title": "Jobs in London Bridge",
+          "route": "/guides/jobs-in-london-bridge"
+        }
+      ],
+      "faq": [
+        {
+          "question": "When should I apply for graduate schemes in London?",
+          "answer": "Most large schemes open in September and close between October and January for a start the following summer. Entry level roles open all year, with a peak from April to August."
+        },
+        {
+          "question": "What is a typical graduate starting salary in London?",
+          "answer": "Most London graduate roles start between £26,000 and £45,000. Banking, consulting and big tech schemes pay £38,000 to £55,000, while media and public sector roles usually start lower."
+        },
+        {
+          "question": "Can international graduates get sponsored in London?",
+          "answer": "Yes. The new entrant threshold of £30,960 makes sponsorship easier at graduate salaries, and the Graduate visa allows two years of work without a sponsor. Check each employer on the GOV.UK register."
+        },
+        {
+          "question": "Are graduate schemes better than entry level jobs?",
+          "answer": "Not automatically. Schemes offer structure and rotations. Entry level roles offer faster starts and real responsibility sooner. Apply to both and compare the actual role, team and salary."
+        }
+      ]
+    }
+  ]
+}

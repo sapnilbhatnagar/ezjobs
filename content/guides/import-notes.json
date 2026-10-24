@@ -1,0 +1,50 @@
+{
+  "missingContent": [],
+  "routeFallbacks": [],
+  "metadataLengths": [
+    {
+      "route": "/guides/visa-sponsorship-jobs-london",
+      "titleCharacters": 62,
+      "descriptionCharacters": 157,
+      "decision": "Preserve exact pack metadata; do not rewrite to fit length targets."
+    },
+    {
+      "route": "/guides/jobs-in-canary-wharf",
+      "titleCharacters": 60,
+      "descriptionCharacters": 153,
+      "decision": "Preserve exact pack metadata; do not rewrite to fit length targets."
+    },
+    {
+      "route": "/guides/jobs-in-kings-cross",
+      "titleCharacters": 60,
+      "descriptionCharacters": 146,
+      "decision": "Preserve exact pack metadata; do not rewrite to fit length targets."
+    },
+    {
+      "route": "/guides/jobs-in-shoreditch",
+      "titleCharacters": 60,
+      "descriptionCharacters": 158,
+      "decision": "Preserve exact pack metadata; do not rewrite to fit length targets."
+    },
+    {
+      "route": "/guides/jobs-in-liverpool-street-city",
+      "titleCharacters": 60,
+      "descriptionCharacters": 156,
+      "decision": "Preserve exact pack metadata; do not rewrite to fit length targets."
+    },
+    {
+      "route": "/guides/jobs-in-london-bridge",
+      "titleCharacters": 62,
+      "descriptionCharacters": 149,
+      "decision": "Preserve exact pack metadata; do not rewrite to fit length targets."
+    },
+    {
+      "route": "/guides/graduate-jobs-london",
+      "titleCharacters": 61,
+      "descriptionCharacters": 154,
+      "decision": "Preserve exact pack metadata; do not rewrite to fit length targets."
+    }
+  ],
+  "dates": "Publication and modification dates are the actual release date, 24 October 2026. The pack has no historic article dates.",
+  "sourcePreserved": true
+}

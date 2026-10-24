@@ -93,6 +93,7 @@ export default function Landing() {
             <a href="#friends">Friends</a>
             <a href="#pricing">Pricing</a>
             <a href="#questions">Questions</a>
+            <a href="/guides">Guides</a>
           </nav>
           <div className="lp-nav-end">
             <SoundToggle />
@@ -307,6 +308,7 @@ export default function Landing() {
           <nav aria-label="Footer navigation">
             <AppLink href="/map">Explore jobs</AppLink>
             <AppLink href="/tracker">Application tracker</AppLink>
+            <a href="/guides">Guides</a>
             <AppLink href="/pricing">Pricing</AppLink>
             <AppLink href="/login">Your account</AppLink>
           </nav>

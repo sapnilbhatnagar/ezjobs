@@ -1,0 +1,50 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const source = path.join(root, 'content/guides');
+const output = path.join(root, 'dist');
+const origin = 'https://www.ezjobs.company';
+const manifest = JSON.parse(await fs.readFile(path.join(source, 'manifest.json'), 'utf8'));
+const guides = manifest.guides;
+const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
+const absolute = (route) => new URL(route, origin).href;
+const organization = { '@type': 'Organization', '@id': origin + '/#organization', name: 'EzJobs', url: origin + '/', address: { '@type': 'PostalAddress', addressLocality: 'London', addressCountry: 'GB' } };
+function head({title, description, route, image}) {
+  const imageUrl = absolute(image.src);
+  return `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>${escape(title)}</title>
+<meta name="description" content="${escape(description)}"><link rel="canonical" href="${absolute(route)}">
+<meta property="og:type" content="${route === '/guides' ? 'website' : 'article'}"><meta property="og:site_name" content="EzJobs"><meta property="og:locale" content="en_GB"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${absolute(route)}"><meta property="og:image" content="${imageUrl}"><meta property="og:image:alt" content="${escape(image.alt)}"><meta property="og:image:width" content="${image.width}"><meta property="og:image:height" content="${image.height}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}"><meta name="twitter:image" content="${imageUrl}"><meta name="twitter:image:alt" content="${escape(image.alt)}">
+<link rel="icon" href="/favicon-mascot.svg?v=mascot-violet" type="image/svg+xml"><link rel="preload" href="/fonts/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/guide-assets/guides.css">`;
+}
+function navigation() { return `<a class="guide-skip" href="#main">Skip to content</a><header class="guide-nav"><div class="guide-nav-inner"><a class="guide-brand" href="/" aria-label="EzJobs home">ezjobs<span aria-hidden="true">.</span></a><nav aria-label="Main navigation"><a href="/guides" aria-current="page">Guides</a><a class="guide-button guide-button-small" href="/map">Explore jobs</a></nav></div></header>`; }
+function footer() { return `<footer class="guide-footer"><a class="guide-brand" href="/" aria-label="EzJobs home">ezjobs<span aria-hidden="true">.</span></a><nav aria-label="Footer navigation"><a href="/guides">All guides</a><a href="/map">Explore jobs</a><a href="/pricing">Pricing</a><a href="/login">Your account</a></nav></footer>`; }
+function breadcrumbs(items) { return `<nav class="guide-breadcrumbs" aria-label="Breadcrumb"><ol>${items.map(([name,url],i)=>`<li>${i?'<span aria-hidden="true">/</span>':''}${url?`<a href="${escape(url)}">${escape(name)}</a>`:`<span aria-current="page">${escape(name)}</span>`}</li>`).join('')}</ol></nav>`; }
+function breadcrumbSchema(items) { return { '@type':'BreadcrumbList', itemListElement: items.map(([name,url],i)=>({ '@type':'ListItem', position:i+1, name, item:absolute(url) })) }; }
+function imageTag(image, {hero=false, index=false}={}) { return `<img src="${image.src}" srcset="${image.thumbnail} 640w, ${image.src} ${image.width}w" sizes="${index?'(max-width:700px) calc(100vw - 40px), (max-width:1000px) 45vw, 370px':'(max-width:700px) calc(100vw - 40px), 1120px'}" width="${image.width}" height="${image.height}" alt="${escape(image.alt)}" decoding="async" ${hero?'fetchpriority="high"':'loading="lazy"'}>`; }
+function card(g, featured=false) { return `<article class="guide-card ${featured?'guide-card-featured':''}"><a class="guide-card-image" href="${g.route}" tabindex="-1" aria-hidden="true">${imageTag(g.image,{index:true,hero:featured})}</a><div class="guide-card-copy"><span class="guide-eyebrow">${featured?'Visa sponsorship':'London guide'}</span><h2><a href="${g.route}">${escape(g.indexTitle)}</a></h2><p>${escape(g.summary)}</p><a class="guide-read" href="${g.route}">Read guide<span class="guide-sr-only">: ${escape(g.indexTitle)}</span></a></div></article>`; }
+if (guides.length !== 7 || new Set(guides.map(g=>g.route)).size !== 7) throw Error('The pack must contain seven distinct guide routes.');
+await fs.mkdir(path.join(output, 'guides'), {recursive:true});
+for (const g of guides) {
+  for (const key of ['title','titleTag','description','standfirst','bodyFile','image','cta','faq','related']) if (!g[key]) throw Error(`Missing ${key}: ${g.route}`);
+  if (!/^\/guides\/[a-z0-9-]+$/.test(g.route) || g.faq.length !== 4 || g.related.length < 2) throw Error(`Incomplete guide: ${g.route}`);
+  await fs.access(path.join(root,'public',g.image.src));
+  let body = await fs.readFile(path.join(source,g.bodyFile),'utf8');
+  let heading=0; const sections=[];
+  body=body.replace(/<h2>(.*?)<\/h2>/g,(_,label)=>{const id=`section-${++heading}`;sections.push({id,label});return `<h2 id="${id}">${label}</h2>`});
+  const articleSchema = { '@type':'Article', '@id':absolute(g.route)+'#article', mainEntityOfPage:absolute(g.route), headline:g.title, description:g.description, image:{'@type':'ImageObject',url:absolute(g.image.src),width:g.image.width,height:g.image.height,caption:g.image.caption}, author:{'@type':'Organization',name:'EzJobs',url:origin+'/'}, publisher:{'@id':organization['@id']}, datePublished:manifest.published, dateModified:manifest.modified, inLanguage:'en-GB' };
+  const faqSchema = { '@type':'FAQPage', '@id':absolute(g.route)+'#faq', mainEntity:g.faq.map(f=>({'@type':'Question',name:f.question,acceptedAnswer:{'@type':'Answer',text:f.answer}})) };
+  const schema = { '@context':'https://schema.org', '@graph':[organization,articleSchema,faqSchema,breadcrumbSchema([['Home','/'],['Guides','/guides'],[g.title,g.route]])] };
+  const toc=`<aside class="guide-toc"><details open><summary>In this guide</summary><ol>${sections.map(s=>`<li><a href="#${s.id}">${s.label}</a></li>`).join('')}</ol></details><a class="guide-button" href="/map">Explore jobs</a></aside>`;
+  const html=`<!doctype html><html lang="en-GB"><head>${head({title:g.titleTag,description:g.description,route:g.route,image:g.image})}<meta property="article:published_time" content="${manifest.published}"><meta property="article:modified_time" content="${manifest.modified}"><script type="application/ld+json">${jsonLd(schema)}</script></head><body>${navigation()}<main id="main" class="guide-page">${breadcrumbs([['Home','/'],['Guides','/guides'],[g.title,null]])}<article><header class="guide-hero"><p class="guide-eyebrow">The EzJobs guides</p><h1>${escape(g.title)}</h1><p class="guide-standfirst">${escape(g.standfirst)}</p><div class="guide-byline"><span>By EzJobs</span><time datetime="${manifest.published}">24 October 2026</time></div></header><figure class="guide-photo">${imageTag(g.image,{hero:true})}<figcaption>${escape(g.image.caption)}</figcaption></figure><div class="guide-reading-layout"><div><div class="guide-prose">${body}</div><div class="guide-cta"><a class="guide-button" href="/map">${escape(g.cta)}</a><a class="guide-text-link" href="/guides">All guides</a></div><section class="guide-related" aria-labelledby="related-title"><h2 id="related-title">Read next</h2><ul>${g.related.map(r=>`<li><a href="${r.route}">${escape(r.title)}</a></li>`).join('')}</ul></section></div>${toc}</div></article></main>${footer()}</body></html>`;
+  await fs.writeFile(path.join(output,g.route+'.html'),html);
+}
+const indexDescription='Explore London by area, career stage and visa sponsorship with seven practical EzJobs guides.';
+const indexSchema={'@context':'https://schema.org','@graph':[organization,breadcrumbSchema([['Home','/'],['Guides','/guides']]),{'@type':'CollectionPage',name:'London job guides',url:origin+'/guides',description:indexDescription,hasPart:guides.map(g=>({'@type':'Article',headline:g.title,url:absolute(g.route)}))}]};
+await fs.writeFile(path.join(output,'guides.html'),`<!doctype html><html lang="en-GB"><head>${head({title:'London Job Guides | EzJobs',description:indexDescription,route:'/guides',image:guides[0].image})}<script type="application/ld+json">${jsonLd(indexSchema)}</script></head><body>${navigation()}<main id="main" class="guide-page">${breadcrumbs([['Home','/'],['Guides',null]])}<header class="guide-index-hero"><p class="guide-eyebrow">A closer look at London</p><h1>London job guides</h1><p>${escape(indexDescription)}</p></header><section class="guide-card-grid" aria-label="All seven guides">${guides.map((g,i)=>card(g,i===0)).join('')}</section></main>${footer()}</body></html>`);
+const urls=['/','/guides',...guides.map(g=>g.route)];
+await fs.writeFile(path.join(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(route=>`  <url><loc>${absolute(route)}</loc><lastmod>${manifest.modified}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+await fs.writeFile(path.join(output,'robots.txt'),`User-agent: *\nAllow: /\nAllow: /guides\nAllow: /guides/\n\nSitemap: ${origin}/sitemap.xml\n`);
+console.log(`Built /guides, ${guides.length} static guide pages, sitemap.xml and robots.txt.`);
