@@ -113,14 +113,15 @@ interface Props {
  *  nextdoor.company's stacks); bigger groups stay count circles until you zoom in. */
 const STACK_MAX = 9;
 const RINGS = [1, 2, 5];
-// Satellite is the default view (user request 20 October 2026); the v2 key starts everyone there.
-const BASEMAP_KEY = "ezjobs.basemap.v2";
+// The street map is the default view (user request 24 October 2026, after satellite from
+// 20 October); the v3 key starts everyone there. Satellite and Light stay in Map layers.
+const BASEMAP_KEY = "ezjobs.basemap.v3";
 const readBasemap = (): BasemapId => {
   try {
     const value = localStorage.getItem(BASEMAP_KEY);
-    return value === "detailed" || value === "clean" ? value : "satellite";
+    return value === "satellite" || value === "clean" ? value : "detailed";
   } catch {
-    return "satellite";
+    return "detailed";
   }
 };
 // Tile rendering and pointer-anchored pan/zoom adapted from NextMove's MapCanvas.
@@ -1386,7 +1387,7 @@ export default function MapCanvas({
         open={!!layerAnchor}
         onClose={() => setLayerAnchor(null)}
       >
-        {(["satellite", "clean", "detailed"] as BasemapId[]).map((id) => (
+        {(["detailed", "clean", "satellite"] as BasemapId[]).map((id) => (
           <MenuItem
             key={id}
             selected={basemap === id}

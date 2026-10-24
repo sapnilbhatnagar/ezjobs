@@ -645,3 +645,31 @@
 .lp-featured { display: inline-block; margin: 0 0 0 4px; vertical-align: middle; border-radius: 12px; line-height: 0; }
 .lp-featured img { display: inline-block; border: 0; width: 100%; max-width: 150px; height: auto; max-height: 54px; }
 .lp-featured:focus-visible { outline: 2px solid var(--workspace-ink, #62458b); outline-offset: 3px; }
+
+/* Listed buttons and the rotating company (24 October 2026). */
+.lp-listed { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px 0 4px; }
+.lp-listed a {
+  display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 8px; border-radius: 999px;
+  background: #ffffffe6; color: var(--lp-text); text-decoration: none; font-size: 14px;
+  box-shadow: 0 0 0 1px #1d1d1f14, 0 8px 22px #1d1d1f12;
+  transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.4, 1), box-shadow 0.2s;
+}
+.lp-listed a:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 0 0 1px var(--workspace-fill), 0 12px 28px #6352cc2e; }
+.lp-listed a:active { transform: scale(0.97); }
+.lp-listed b {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--workspace-fill); color: var(--workspace-on); font: 800 15px/1 var(--font-display, sans-serif);
+}
+.lp-listed b.ch { background: #f97316; color: #fff; }
+.lp-listed strong { font-weight: 750; }
+.lp-listed a:focus-visible { outline: 3px solid #1d1d1f; outline-offset: 3px; }
+.lp-rotor { display: inline-block; min-width: 8.4em; text-align: left; vertical-align: bottom; white-space: nowrap; }
+.lp-rotor-item { position: relative; display: inline-flex; align-items: center; gap: 0.22em; animation: lp-rotor-in 0.55s cubic-bezier(0.2, 1.4, 0.3, 1) both; }
+.lp-rotor-item img { width: 0.9em; height: 0.9em; border-radius: 0.22em; background: #fff; box-shadow: 0 0 0 1px #1d1d1f14, 0 6px 14px #1d1d1f1f; object-fit: contain; }
+.lp-rotor-item > span { background: linear-gradient(92deg, #6352cc, #9a63ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lp-rotor-item svg { position: absolute; left: 0; right: 0; bottom: -0.12em; width: 100%; height: 0.14em; overflow: visible; }
+.lp-rotor-item svg path { fill: none; stroke: #9a63ee; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 220; stroke-dashoffset: 220; animation: lp-draw 0.7s 0.25s ease-out forwards; }
+@keyframes lp-rotor-in { from { opacity: 0; transform: translateY(0.45em) scale(0.92); filter: blur(6px); } }
+@keyframes lp-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .lp-rotor-item, .lp-rotor-item svg path { animation: none; stroke-dashoffset: 0; } }
+.lp-hero h1 .lp-rotor, .lp-hero h1 .lp-rotor-item { background: none; color: inherit; }

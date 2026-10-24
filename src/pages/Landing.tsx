@@ -20,7 +20,7 @@ import BrandMark from "../components/BrandMark";
 import FilmPlayer, { type FilmHandle } from "../components/FilmPlayer";
 import PricingTiles from "../components/PricingTiles";
 import Testimonials from "../components/Testimonials";
-import { Reel, useInView } from "../components/LandingArt";
+import { Reel, RotatingCompany, useInView } from "../components/LandingArt";
 import "../landing-v2.css";
 
 // Chapters of the product film, in its own seconds.
@@ -111,7 +111,7 @@ export default function Landing() {
                 <i /> Global Jobs · Live roles from employer hiring feeds
               </span>
               <h1 id="landing-title">
-                Find your next role <span>on the map.</span>
+                Find your next role at <RotatingCompany />
               </h1>
               <p>
                 See every company hiring around you, filter the noise in a tap and send the right
@@ -140,6 +140,20 @@ export default function Landing() {
                   Explore jobs
                 </Button>
               </form>
+              <nav className="lp-listed" aria-label="Where EzJobs is listed">
+                <a href="https://trustmrr.com/startup/ezjobs" target="_blank" rel="noopener noreferrer">
+                  <b aria-hidden="true">T</b>
+                  <span>
+                    Listed on <strong>TrustMRR</strong>
+                  </span>
+                </a>
+                <a href="https://www.codehype.ai/product/ezjobs?utm_source=codehype_badge" target="_blank" rel="noopener noreferrer">
+                  <b aria-hidden="true" className="ch">C</b>
+                  <span>
+                    Featured on <strong>CodeHype</strong>
+                  </span>
+                </a>
+              </nav>
               <div className="lp-hint">
                 <MapPin size={13} aria-hidden="true" />
                 <span>No account needed to explore</span>

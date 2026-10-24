@@ -160,3 +160,34 @@ export function PlanArt({ plan }: { plan: "free" | "weekly" | "monthly" | "quart
   );
 }
 
+
+/* The headline's changing company (23 October 2026, after a reference recording): a logo chip and
+   name that swap every two seconds with a drawn underline. Roles at these employers are live in
+   the catalogue. The first company shows when motion is reduced or the tab is hidden. */
+const COMPANIES: [string, string][] = [
+  ["Wise", "wise.com"], ["Deliveroo", "deliveroo.co.uk"], ["ElevenLabs", "elevenlabs.io"], ["Wayve", "wayve.ai"],
+  ["Monzo", "monzo.com"], ["Spotify", "spotify.com"], ["Stripe", "stripe.com"], ["Anthropic", "anthropic.com"],
+];
+export function RotatingCompany() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => {
+      if (!document.hidden) setI((n) => (n + 1) % COMPANIES.length);
+    }, 2200);
+    return () => clearInterval(t);
+  }, []);
+  const [name, domain] = COMPANIES[i];
+  return (
+    <span className="lp-rotor">
+      <span key={name} className="lp-rotor-item">
+        <img src={`/api/logo?domain=${domain}`} alt="" width={64} height={64} />
+        <span>{name}</span>
+        <svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2 8 C 40 2, 70 12, 110 6 S 170 2, 198 7" />
+        </svg>
+      </span>
+      <span className="sr-only">, hiring now in the last 21 days</span>
+    </span>
+  );
+}
