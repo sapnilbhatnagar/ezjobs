@@ -17,7 +17,7 @@ export default function Pricing() {
     new URLSearchParams(location.search).get("checkout") === "cancelled";
   return (
     <ThemeProvider theme={theme}>
-      <div className="lp pricing-page" style={tealVars}>
+      <div className="lp pricing-page" data-palette="pink" style={tealVars}>
         <header className="lp-nav">
           <Brand />
           <div className="lp-nav-end">

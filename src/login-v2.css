@@ -156,7 +156,7 @@
 .confirm-panel h2 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
 .confirm-panel p { margin: 0; color: #3a3a3c; line-height: 1.5; }
 .confirm-panel ol { margin: 0; padding-left: 18px; color: #5f5e5a; font-size: 13.5px; display: grid; gap: 4px; }
-.confirm-icon { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; background: var(--workspace-fill, #0f766e); color: var(--workspace-on, #ffffff); animation: confirm-bob 2.4s ease-in-out infinite; }
+.confirm-icon { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; background: var(--workspace-fill, #62458b); color: var(--workspace-on, #ffffff); animation: confirm-bob 2.4s ease-in-out infinite; }
 .confirm-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 .account-notice.is-error { display: grid; gap: 6px; background: #fff4e5; color: #5a3a00; border-radius: 12px; padding: 10px 12px; }
 form .account-notice { margin: 4px 0 2px; }

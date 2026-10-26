@@ -5,10 +5,10 @@
    .is-phone shell, so the web workspace above 600px is untouched. Reading surfaces stay white,
    colour comes from the workspace palette (Lagoon by default). */
 
-/* The mark's amber point, on every wordmark. */
+/* Neutral wordmark details complement the pink journey mark. */
 .wordmark-dot,
 .site-brand > span > span {
-  color: #f59e0b;
+  color: #232326;
 }
 .map-tools-toggle.MuiIconButton-root,
 .sheet-grabber {
@@ -30,7 +30,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--workspace-fill, #0f766e);
+  background: var(--workspace-fill, #62458b);
   animation: companion-burst 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
 .companion-burst i:nth-child(3n) {
@@ -124,7 +124,7 @@
     width: 36px;
     height: 36px;
     border-radius: 11px;
-    box-shadow: 0 3px 10px #0f766e40;
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--workspace-accent, #62458b) 25%, transparent);
     transition: transform 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
   }
   .app-shell.is-phone .app-header:focus-within .wordmark img {
@@ -925,7 +925,7 @@
     font: 650 13.5px/1 var(--font-display);
     white-space: nowrap;
     box-shadow:
-      0 4px 12px color-mix(in srgb, var(--workspace-accent, #0f766e) 34%, transparent),
+      0 4px 12px color-mix(in srgb, var(--workspace-accent, #62458b) 34%, transparent),
       inset 0 1px 0 #ffffff47;
     transition:
       background 0.25s ease,
@@ -1232,7 +1232,7 @@
   opacity: 0;
 }
 .swipe-demo-under.is-right {
-  background: var(--workspace-fill, #0f766e);
+  background: var(--workspace-fill, #62458b);
   color: var(--workspace-on, #fff);
   animation: demo-right 3.2s 0.3s ease 2 both;
 }
@@ -1284,7 +1284,7 @@
 .swipe-demo-actions b {
   padding: 7px 10px;
   border-radius: 14px;
-  background: var(--workspace-fill, #0f766e);
+  background: var(--workspace-fill, #62458b);
   color: var(--workspace-on, #fff);
   font: 650 12px/1 var(--font-display);
 }

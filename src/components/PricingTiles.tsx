@@ -1,12 +1,21 @@
-import { useEffect, useState, type CSSProperties } from "react";
-import { PRICING, perDay, savingVsMonthly, type PlanId } from "../lib/accessRules";
+import { type CSSProperties } from "react";
+import {
+  PRICING,
+  perDay,
+  savingVsMonthly,
+  type PlanId,
+} from "../lib/accessRules";
 import { useAccess } from "../lib/Access";
 import { AppLink } from "../lib/navigation";
 import Spinner from "./Spinner";
 import { PlanArt, useInView } from "./LandingArt";
 import "../pricing.css";
 
-const per = { weekly: "week", monthly: "month", quarterly: "3 months" } as const;
+const per = {
+  weekly: "week",
+  monthly: "month",
+  quarterly: "3 months",
+} as const;
 // Everyday comparisons, so the price reads as small as it is.
 const feels = {
   weekly: "About one coffee a week",
@@ -14,30 +23,9 @@ const feels = {
   quarterly: "About £2.15 a week",
 } as const;
 
-/** Counts up to the price once on screen; still and exact under reduced motion. */
-function useCountUp(target: number, run: boolean) {
-  const reduced =
-    typeof matchMedia === "function" &&
-    matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const [value, setValue] = useState(reduced ? target : 0);
-  useEffect(() => {
-    if (!run || reduced) return;
-    let frame = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / 900);
-      setValue(target * (1 - Math.pow(1 - t, 3)));
-      if (t < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [run, target]);
-  return value;
-}
-
-function Price({ price, run, label }: { price: number; run: boolean; label: string }) {
-  const shown = useCountUp(price, run);
-  const [pounds, pence] = shown.toFixed(2).split(".");
+/** Show the actual price immediately, including before the section enters view. */
+function Price({ price, label }: { price: number; label: string }) {
+  const [pounds, pence] = price.toFixed(2).split(".");
   return (
     <strong className="pricing-value" aria-label={label}>
       <small>£</small>
@@ -57,10 +45,6 @@ export default function PricingTiles({
 }) {
   const access = useAccess();
   const [ref, inView] = useInView<HTMLDivElement>();
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    if (inView) setSeen(true);
-  }, [inView]);
   return (
     <div
       ref={ref}
@@ -68,14 +52,19 @@ export default function PricingTiles({
       data-play={inView}
     >
       {showFree && (
-        <article className="pricing-tile free" style={{ "--tile-order": 0 } as CSSProperties}>
+        <article
+          className="pricing-tile free"
+          style={{ "--tile-order": 0 } as CSSProperties}
+        >
           <span className="pricing-flag free-flag">Free forever</span>
           {!compact && <PlanArt plan="free" />}
           <span className="pricing-name">Free</span>
-          <Price price={0} run={seen} label="£0" />
+          <Price price={0} label="£0" />
           <span className="pricing-per">no card needed</span>
           <p className="pricing-day">1 in 4 companies open</p>
-          {!compact && <span className="pricing-feels">Map, search, tour and tracker</span>}
+          {!compact && (
+            <span className="pricing-feels">Map, search, tour and tracker</span>
+          )}
           <AppLink className="pricing-cta ghost" href="/map">
             Start exploring
           </AppLink>
@@ -92,17 +81,20 @@ export default function PricingTiles({
             style={{ "--tile-order": i + 1 } as CSSProperties}
           >
             {popular && <span className="pricing-flag">Most chosen</span>}
-            {saving > 0 && <span className="pricing-flag save">Save {saving}%</span>}
+            {saving > 0 && (
+              <span className="pricing-flag save">Save {saving}%</span>
+            )}
             {!compact && <PlanArt plan={plan.id} />}
             <span className="pricing-name">{plan.label}</span>
             <Price
               price={plan.price}
-              run={seen}
               label={`£${plan.price} per ${per[plan.id]}`}
             />
             <span className="pricing-per">per {per[plan.id]}</span>
             <p className="pricing-day">About {perDay(plan)}p a day</p>
-            {!compact && <span className="pricing-feels">{feels[plan.id]}</span>}
+            {!compact && (
+              <span className="pricing-feels">{feels[plan.id]}</span>
+            )}
             <button
               className="pricing-cta"
               disabled={!!access.busy || current}
@@ -121,8 +113,8 @@ export default function PricingTiles({
       })}
       {!compact && (
         <p className="pricing-includes">
-          Every pass opens <strong>every role and employer link</strong>, with the map
-          tour, tracker and sync. Cancel any time.
+          Every pass opens <strong>every role and employer link</strong>, with
+          the map tour, tracker and sync. Cancel any time.
         </p>
       )}
     </div>

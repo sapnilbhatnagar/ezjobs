@@ -71,7 +71,7 @@ function Routes() {
                 ? "Admin · EzJobs"
             : route === "/map"
               ? "Global Jobs · EzJobs"
-              : "London Jobs on a Map | EzJobs";
+              : "Global Jobs, a Fresh Perspective | EzJobs";
     // The homepage owns the map-search metadata; keep SPA navigation canonical to its route.
     const canonical = new URL(route, "https://www.ezjobs.company").href;
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonical);

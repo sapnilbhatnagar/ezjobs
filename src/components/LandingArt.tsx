@@ -63,7 +63,8 @@ export function Reel({
     const timer = setTimeout(() => void v.play().catch(() => undefined), delay);
     let frame = 0;
     const tick = () => {
-      if (bar.current && v.duration) bar.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
+      if (bar.current && v.duration)
+        bar.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -76,8 +77,8 @@ export function Reel({
     <span className="reel" ref={box} data-running={run || undefined}>
       <video
         ref={video}
-        src={near ? `/media/reels/${name}.mp4` : undefined}
-        poster={`/media/reels/${name}.jpg`}
+        src={near ? `/media/reels/${name}.mp4?v=journey-pink-1` : undefined}
+        poster={`/media/reels/${name}.jpg?v=journey-pink-1`}
         muted
         loop
         playsInline
@@ -89,7 +90,12 @@ export function Reel({
         <i /> Live product
       </span>
       {reduced && !chosen && (
-        <button type="button" className="reel-play" aria-label={`Play: ${label}`} onClick={() => setChosen(true)}>
+        <button
+          type="button"
+          className="reel-play"
+          aria-label={`Play: ${label}`}
+          onClick={() => setChosen(true)}
+        >
           <Play size={16} fill="currentColor" />
         </button>
       )}
@@ -101,17 +107,26 @@ export function Reel({
 }
 
 /* Pricing tiles: a small character for each plan. */
-export function PlanArt({ plan }: { plan: "free" | "weekly" | "monthly" | "quarterly" }) {
+export function PlanArt({
+  plan,
+}: {
+  plan: "free" | "weekly" | "monthly" | "quarterly";
+}) {
   if (plan === "free")
     return (
       <span className="plan-art pa-free" aria-hidden="true">
         <span className="pa-stamp">
           <svg viewBox="0 0 100 100">
             <defs>
-              <path id="pa-free-circle" d="M50 50 m-36 0 a36 36 0 1 1 72 0 a36 36 0 1 1 -72 0" />
+              <path
+                id="pa-free-circle"
+                d="M50 50 m-36 0 a36 36 0 1 1 72 0 a36 36 0 1 1 -72 0"
+              />
             </defs>
             <text>
-              <textPath href="#pa-free-circle">FREE FOREVER · NO CARD · </textPath>
+              <textPath href="#pa-free-circle">
+                FREE FOREVER · NO CARD ·{" "}
+              </textPath>
             </text>
           </svg>
           <b>Free</b>
@@ -160,23 +175,29 @@ export function PlanArt({ plan }: { plan: "free" | "weekly" | "monthly" | "quart
   );
 }
 
-
 /* The headline's changing company (23 October 2026, after a reference recording): a logo chip and
    name that swap every two seconds with a drawn underline. Roles at these employers are live in
    the catalogue. The first company shows when motion is reduced or the tab is hidden. */
 const COMPANIES: [string, string][] = [
-  ["Wise", "wise.com"], ["Deliveroo", "deliveroo.co.uk"], ["ElevenLabs", "elevenlabs.io"], ["Wayve", "wayve.ai"],
-  ["Monzo", "monzo.com"], ["Spotify", "spotify.com"], ["Stripe", "stripe.com"], ["Anthropic", "anthropic.com"],
+  ["Wise", "wise.com"],
+  ["Deliveroo", "deliveroo.co.uk"],
+  ["ElevenLabs", "elevenlabs.io"],
+  ["Wayve", "wayve.ai"],
+  ["Monzo", "monzo.com"],
+  ["Spotify", "spotify.com"],
+  ["Stripe", "stripe.com"],
+  ["Anthropic", "anthropic.com"],
 ];
-export function RotatingCompany() {
+export function RotatingCompany({ playing = true }: { playing?: boolean }) {
   const [i, setI] = useState(0);
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!playing || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
     const t = setInterval(() => {
       if (!document.hidden) setI((n) => (n + 1) % COMPANIES.length);
     }, 2200);
     return () => clearInterval(t);
-  }, []);
+  }, [playing]);
   const [name, domain] = COMPANIES[i];
   return (
     <span className="lp-rotor">
@@ -187,7 +208,7 @@ export function RotatingCompany() {
           <path d="M2 8 C 40 2, 70 12, 110 6 S 170 2, 198 7" />
         </svg>
       </span>
-      <span className="sr-only">, hiring now in the last 21 days</span>
+      <span className="sr-only">, on the hiring map</span>
     </span>
   );
 }

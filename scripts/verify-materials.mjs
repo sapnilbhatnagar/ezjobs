@@ -65,20 +65,25 @@ try {
   check("Returning users receive reference Iris actions and matching favicon");
   const purpleIcon = await page.evaluate(async () => {
     const icon = new Image();
-    icon.src = "/favicon-mascot-32.png?v=lagoon-e";
+    icon.src = "/favicon-mascot-32.png?v=journey-pink-1";
     await icon.decode();
     const canvas = document.createElement("canvas");
     canvas.width = 32;
     canvas.height = 32;
     const context = canvas.getContext("2d");
     context.drawImage(icon, 0, 0, 32, 32);
-    const [r, g, b, a] = context.getImageData(16, 3, 1, 1).data;
-    const stroke = context.getImageData(14, 16, 1, 1).data;
-    // Lagoon tile at the top edge, the white e's crossbar through the middle (26 October 2026).
-    return a > 200 && r < 60 && g > 90 && b > 80 && Math.min(stroke[0], stroke[1], stroke[2]) > 200;
+    const data = context.getImageData(0, 0, 32, 32).data;
+    let pink = 0,
+      charcoal = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 200) continue;
+      if (data[i] > 220 && data[i + 1] < 120 && data[i + 2] < 155) pink++;
+      if (data[i] < 60 && data[i + 1] < 60 && data[i + 2] < 65) charcoal++;
+    }
+    return pink > 100 && charcoal > 200;
   });
-  assert.ok(purpleIcon, "Raster favicon is the Lagoon e tile");
-  check("Raster favicon shows the white e on a Lagoon tile");
+  assert.ok(purpleIcon, "Raster favicon is the pink journey mark on charcoal");
+  check("Raster favicon shows the new pink journey identity");
 
   const width = await page.$eval(".sound-toggle", (el) => el.offsetWidth);
   await pressAt(".sound-toggle");

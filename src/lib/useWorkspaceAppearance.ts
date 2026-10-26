@@ -50,7 +50,7 @@ export function useWorkspaceAppearance() {
           primary: {
             main: palette.ink,
             dark: palette.deep,
-            contrastText: "#fff",
+            contrastText: palette.on,
           },
         },
       }),
@@ -89,7 +89,8 @@ export function useWorkspaceAppearance() {
   // the document root; without it they fell back to Iris whatever theme was chosen.
   useEffect(() => {
     const root = document.documentElement.style;
-    for (const [key, value] of Object.entries(style)) root.setProperty(key, String(value));
+    for (const [key, value] of Object.entries(style))
+      root.setProperty(key, String(value));
   }, [paletteId]);
   return {
     paletteId,

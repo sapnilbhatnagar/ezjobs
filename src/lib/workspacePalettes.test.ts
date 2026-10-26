@@ -20,10 +20,19 @@ describe("generated workspace palettes", () => {
   it("keeps every label, link and selected chip readable in every theme", () => {
     for (const p of workspacePalettes) {
       for (const stop of p.stops)
-        expect(contrast(p.on, stop), `${p.id} label`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(p.ink, "#ffffff"), `${p.id} ink`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(p.deep, p.soft), `${p.id} chip`).toBeGreaterThanOrEqual(7);
-      expect(contrast(p.deep, "#ffffff"), `${p.id} deep`).toBeGreaterThanOrEqual(7);
+        expect(contrast(p.on, stop), `${p.id} label`).toBeGreaterThanOrEqual(
+          4.5,
+        );
+      expect(contrast(p.ink, "#ffffff"), `${p.id} ink`).toBeGreaterThanOrEqual(
+        4.5,
+      );
+      expect(contrast(p.deep, p.soft), `${p.id} chip`).toBeGreaterThanOrEqual(
+        7,
+      );
+      expect(
+        contrast(p.deep, "#ffffff"),
+        `${p.id} deep`,
+      ).toBeGreaterThanOrEqual(7);
     }
   });
   it("keeps containers pale and edges neutral so chrome stays white", () => {
@@ -33,26 +42,39 @@ describe("generated workspace palettes", () => {
     }
   });
   it("uses the exact brand fills and stays inside sRGB", () => {
-    expect(workspacePalettes.find((p) => p.id === "teal")!.fill).toBe("#00ccbc");
-    expect(workspacePalettes.find((p) => p.id === "brand")!.fill).toBe("#6352cc");
-    expect(workspacePalettes.find((p) => p.id === "lagoon")!.fill).toBe("#0f766e");
-    expect(workspacePalettes.find((p) => p.id === "jade")!.fill).toBe("#9be7c6");
+    expect(workspacePalettes.find((p) => p.id === "teal")!.fill).toBe(
+      "#00ccbc",
+    );
+    expect(workspacePalettes.find((p) => p.id === "brand")!.fill).toBe(
+      "#6352cc",
+    );
+    expect(workspacePalettes.find((p) => p.id === "lagoon")!.fill).toBe(
+      "#0f766e",
+    );
+    expect(workspacePalettes.find((p) => p.id === "pink")!.fill).toBe(
+      "#fa516e",
+    );
+    expect(workspacePalettes.find((p) => p.id === "jade")!.fill).toBe(
+      "#9be7c6",
+    );
+    const pink = workspacePalettes.find((p) => p.id === "pink")!;
+    expect([pink.on, pink.ink, pink.deep]).toEqual(["#232326", "#232326", "#232326"]);
     expect(oklch(0.6, 0.5, 250)).toMatch(/^#[0-9a-f]{6}$/);
     expect(oklch(1, 0, 0)).toBe("#ffffff");
   });
 });
 describe("workspace palette preference", () => {
-  it("defaults to Lagoon when a preference is missing, unknown or storage is blocked", () => {
+  it("defaults to EzJobs Pink when a preference is missing, unknown or storage is blocked", () => {
     for (const stored of [null, "obsolete"]) {
       vi.stubGlobal("localStorage", { getItem: () => stored });
-      expect(readWorkspacePalette()).toBe("lagoon");
+      expect(readWorkspacePalette()).toBe("pink");
     }
     vi.stubGlobal("localStorage", {
       getItem: () => {
         throw new Error("blocked");
       },
     });
-    expect(readWorkspacePalette()).toBe("lagoon");
+    expect(readWorkspacePalette()).toBe("pink");
   });
   it("preserves a supported choice and migrates retired names", () => {
     for (const [stored, expected] of [

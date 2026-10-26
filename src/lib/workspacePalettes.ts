@@ -25,8 +25,25 @@ type Seed = {
   hue2?: number;
   lightness?: number;
   glowHex?: string;
+  onHex?: string;
+  inkHex?: string;
+  deepHex?: string;
 };
 const seeds = [
+  {
+    // User reference, 26 October 2026: sampled through its Display P3 profile into sRGB.
+    id: "pink",
+    name: "EzJobs Pink",
+    description:
+      "Bright pink actions, charcoal labels and light pearl selections",
+    hue: 12,
+    chroma: 0.2,
+    style: "light",
+    fillHex: "#fa516e",
+    onHex: "#232326",
+    inkHex: "#232326",
+    deepHex: "#232326",
+  },
   {
     // Lagoon (user choice, 26 October 2026): the product's default theme, beside the e mark's
     // amber point. White labels on the fill measure 5.5:1.
@@ -162,7 +179,8 @@ function build<S extends Seed>(seed: S) {
       : [
           light
             ? (seed.fillHex ?? tone(0.87, c * 0.5))
-            : ("fillHex" in seed && seed.fillHex) || tone(seed.lightness ?? 0.45),
+            : ("fillHex" in seed && seed.fillHex) ||
+              tone(seed.lightness ?? 0.45),
         ];
   return {
     id: seed.id as S["id"],
@@ -174,16 +192,16 @@ function build<S extends Seed>(seed: S) {
         ? `linear-gradient(135deg, ${stops.join(", ")})`
         : stops[0],
     stops,
-    on: light ? tone(0.27, Math.min(c, 0.08)) : "#ffffff",
-    ink: light ? tone(0.46, c * 0.85) : stops[0],
-    deep: tone(0.33, c * 0.85),
+    on: seed.onHex ?? (light ? tone(0.27, Math.min(c, 0.08)) : "#ffffff"),
+    ink: seed.inkHex ?? (light ? tone(0.46, c * 0.85) : stops[0]),
+    deep: seed.deepHex ?? tone(0.33, c * 0.85),
     soft: tone(0.962, Math.min(c * 0.18, 0.03)),
     edge: "#dededa",
     glow: seed.glowHex ?? tone(0.82, c * 0.55),
   };
 }
 export const workspacePalettes = seeds.map(build);
-export const defaultPalette = "lagoon";
+export const defaultPalette = "pink";
 export type WorkspacePalette = (typeof seeds)[number]["id"];
 const legacyPalettes: Record<string, WorkspacePalette> = {
   coral: "ruby-light",
@@ -201,9 +219,9 @@ const legacyPalettes: Record<string, WorkspacePalette> = {
   magenta: "rose",
 };
 // The storage key moved to v2 when Teal became the default (19 October 2026), to v3 when the
-// EzJobs violet did (23 October 2026) and to v4 for Lagoon (26 October 2026), so every workspace
-// starts on the current brand colour.
-export const PALETTE_KEY = "ezjobs.palette.v4";
+// EzJobs violet did (23 October 2026), v4 for Lagoon and v5 for EzJobs Pink (26 October 2026),
+// so every workspace starts on the user’s current brand colour.
+export const PALETTE_KEY = "ezjobs.palette.v5";
 export function readWorkspacePalette(): WorkspacePalette {
   try {
     const value = localStorage.getItem(PALETTE_KEY);

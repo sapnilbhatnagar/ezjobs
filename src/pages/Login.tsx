@@ -190,7 +190,7 @@ export default function Login() {
   }
   return (
     <ThemeProvider theme={theme}>
-    <div className="login-page login-v2" style={tealVars}>
+    <div className="login-page login-v2" data-palette="pink" style={tealVars}>
       <header>
         <Brand />
         <div className="login-header-actions">

@@ -1,5 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="EzJobs">
-  <rect width="512" height="512" rx="114" fill="#0f766e"/>
-  <path d="M92 256H352A130 130 0 1 0 321.6 339.6" fill="none" stroke="#fff" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="402" cy="373" r="34" fill="#f59e0b"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="EzJobs: make your next move">
+  <rect width="512" height="512" rx="114" fill="#232326"/>
+  <circle cx="256" cy="256" r="207" fill="none" stroke="#fa516e" stroke-width="23" opacity=".38"/>
+  <path d="M103 395A207 207 0 0 1 354 74" fill="none" stroke="#fa516e" stroke-width="23" stroke-linecap="round"/>
+  <g fill="#fa516e">
+    <path d="M240 89c14-15 39-17 56-5 8 6 18 9 31 7-1 18-13 28-29 30l-5 32c-2 12-12 21-23 19-25-4-42-26-43-48-1-13 4-26 13-35Z"/>
+    <path d="M222 187c17-11 35-9 50-1l26 21-12 102h-76l-1-60-21 35-20-13 28-58c6-13 14-20 26-26Z"/>
+    <path d="M217 311h37l-30 55-55 45c-7 6-17 6-24 0l-7-6 57-60 22-34Z"/>
+    <path d="M248 311h38l24 54 39 60c4 7 1 16-6 19l-9 4-54-63-32-35-15-18 15-21Z"/>
+  </g>
+  <path d="M287 211c24 22 49 39 94 50" fill="none" stroke="#fa516e" stroke-width="22" stroke-linecap="round"/>
+  <path d="m180 270-27 42" fill="none" stroke="#fa516e" stroke-width="19" stroke-linecap="round"/>
+  <path d="m251 196 13 8-5 12-10-6Z M250 218l9 4-3 57-15 12 1-20Z" fill="#232326"/>
+  <path d="M236 104c14 12 30 16 49 14" fill="none" stroke="#232326" stroke-width="8" stroke-linecap="round"/>
+  <g transform="rotate(17 134 349)" fill="none" stroke="#fa516e" stroke-width="13" stroke-linejoin="round">
+    <rect x="91" y="322" width="87" height="62" rx="10" fill="#232326"/>
+    <path d="M117 321v-12c0-4 3-7 7-7h20c4 0 7 3 7 7v12"/>
+  </g>
 </svg>
