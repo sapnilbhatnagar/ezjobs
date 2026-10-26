@@ -30,6 +30,8 @@ import { companyInsights } from "../lib/companyInsights";
 import { ago, FRESH_DAYS, isNew, postedLabel } from "../lib/freshness";
 import { priorityFor, type Priority } from "../lib/shortlist";
 import BrandMark from "./BrandMark";
+import PhoneRoleCard from "./PhoneRoleCard";
+import { SwipeCoach } from "./SwipeGuide";
 import "../company-panel.css";
 
 // A job board address is the employer's portal, not its website.
@@ -82,7 +84,28 @@ export default function CompanyPanel({
   onLoadMore,
   loadError = "",
   summary = null,
+  phone = false,
+  tracked = [],
+  onApplyWeb,
+  onTracked,
+  onLater,
+  onGuide,
+  onArm,
+  coach = false,
+  onCoachDone,
 }: {
+  /** The phone companion: swipeable role cards with Save and Apply on web. */
+  phone?: boolean;
+  /** Roles that already have an application in the tracker. */
+  tracked?: string[];
+  onApplyWeb?: (job: Job, origin: HTMLElement | null) => void;
+  onTracked?: (job: Job, anchor: HTMLElement) => void;
+  onLater?: (job: Job) => void;
+  onGuide?: () => void;
+  onArm?: () => void;
+  /** Show the one-time swipe tip above the first role. */
+  coach?: boolean;
+  onCoachDone?: () => void;
   /** The whole employer: what EzJobs lists, what it leaves out and what its own board lists. */
   summary?: CompanySummary | null;
   hasMore?: boolean;
@@ -155,21 +178,23 @@ export default function CompanyPanel({
     about = useRef<HTMLElement>(null),
     roles = useRef<HTMLElement>(null);
   const [compact, setCompact] = useState(false);
-  const [section, setSection] = useState<"about" | "roles">("about");
+  const [section, setSection] = useState<"about" | "roles">(phone ? "roles" : "about");
   const [expanded, setExpanded] = useState(false);
+  // On the phone the roles come first and About follows; the tabs follow the reading order.
+  const order: ("about" | "roles")[] = phone ? ["roles", "about"] : ["about", "roles"];
   function onScroll() {
     const el = body.current;
     if (!el) return;
     setCompact(el.scrollTop > 28);
-    const rolesTop = roles.current?.offsetTop ?? Infinity;
-    setSection(el.scrollTop + 96 >= rolesTop ? "roles" : "about");
+    const second = (order[1] === "roles" ? roles : about).current?.offsetTop ?? Infinity;
+    setSection(el.scrollTop + 96 >= second ? order[1] : order[0]);
   }
   function jump(to: "about" | "roles") {
     const target = to === "about" ? about.current : roles.current;
     if (!body.current || !target) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     body.current.scrollTo({
-      top: to === "about" ? 0 : target.offsetTop - 12,
+      top: to === order[0] ? 0 : target.offsetTop - 12,
       behavior: reduce ? "auto" : "smooth",
     });
     setSection(to);
@@ -194,6 +219,7 @@ export default function CompanyPanel({
       aria-label={`${company.name} company details`}
       style={{ "--brand": company.color } as CSSProperties}
     >
+      {phone && <div className="sheet-grabber" aria-hidden="true" />}
       <header className="cp-head">
         <div className="cp-identity">
           <span className="cp-logo">
@@ -258,12 +284,17 @@ export default function CompanyPanel({
           )}
         </div>
         <nav className="cp-tabs" aria-label="Company sections">
-          <button aria-current={section === "about" ? "true" : undefined} onClick={() => jump("about")}>
-            About
-          </button>
-          <button aria-current={section === "roles" ? "true" : undefined} onClick={() => jump("roles")}>
-            Live roles <span>{roleCount.toLocaleString()}</span>
-          </button>
+          {order.map((to) => (
+            <button key={to} aria-current={section === to ? "true" : undefined} onClick={() => jump(to)}>
+              {to === "about" ? (
+                "About"
+              ) : (
+                <>
+                  Live roles <span>{roleCount.toLocaleString()}</span>
+                </>
+              )}
+            </button>
+          ))}
         </nav>
       </header>
       <div className="cp-body" ref={body} onScroll={onScroll}>
@@ -350,8 +381,37 @@ export default function CompanyPanel({
               <em>See plans</em>
             </button>
           )}
+          {phone && (
+            <p className="swipe-hint">
+              <span>Swipe right to apply on web, left for later.</span>
+              {onGuide && <button onClick={onGuide}>How it works</button>}
+            </p>
+          )}
           <div className="cp-role-list">
+            {phone && coach && onCoachDone && onGuide && company.jobs.some(canOpen) && (
+              <SwipeCoach onDone={onCoachDone} onGuide={onGuide} />
+            )}
             {company.jobs.map((job, index) => {
+              if (phone && onApplyWeb && onLater && onTracked)
+                return (
+                  <PhoneRoleCard
+                    key={job.id}
+                    company={company}
+                    job={job}
+                    index={index}
+                    saved={saved.includes(job.id)}
+                    priority={saved.includes(job.id) ? priorityFor(job.id, priorities) : null}
+                    tracked={tracked.includes(job.id)}
+                    locked={!canOpen(job)}
+                    onSave={() => onSave(job)}
+                    onApplyWeb={(origin) => onApplyWeb(job, origin)}
+                    onTracked={(anchor) => onTracked(job, anchor)}
+                    onLater={() => onLater(job)}
+                    onOpenFull={() => onOpen(job)}
+                    onLocked={() => onLocked?.(job)}
+                    onArm={onArm}
+                  />
+                );
               const locked = !canOpen(job),
                 fresh = isNew(job),
                 order = { "--role-order": Math.min(index, 12) } as CSSProperties;

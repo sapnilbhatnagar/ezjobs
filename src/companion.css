@@ -1,0 +1,1455 @@
+/* Phone companion (26 October 2026, approved from design review revision 4).
+   Map first: one glass search capsule with quick chips, a results sheet and a company sheet with
+   peek, half and full detents, swipeable role cards with Save and Apply on web, and a tab bar for
+   Explore, Saved and You. Every rule that changes layout lives under the phone query and the
+   .is-phone shell, so the web workspace above 600px is untouched. Reading surfaces stay white,
+   colour comes from the workspace palette (Lagoon by default). */
+
+/* The mark's amber point, on every wordmark. */
+.wordmark-dot,
+.site-brand > span > span {
+  color: #f59e0b;
+}
+.map-tools-toggle.MuiIconButton-root,
+.sheet-grabber {
+  display: none;
+}
+
+/* Finite flourishes, on any width. */
+.companion-burst {
+  position: fixed;
+  z-index: 2000;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.companion-burst i {
+  position: absolute;
+  left: -3.5px;
+  top: -3.5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--workspace-fill, #0f766e);
+  animation: companion-burst 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.companion-burst i:nth-child(3n) {
+  background: #f59e0b;
+}
+.companion-burst i:nth-child(3n + 1) {
+  width: 5px;
+  height: 5px;
+}
+@keyframes companion-burst {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y)) scale(1);
+    opacity: 0;
+  }
+}
+.companion-token {
+  position: fixed;
+  z-index: 2000;
+  margin: 0;
+  pointer-events: none;
+  border-radius: 12px;
+  box-shadow: 0 10px 26px #1d1d1f33;
+}
+
+@media (max-width: 600px) {
+  .app-shell.is-phone {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --tabbar: calc(66px + max(10px, var(--safe-bottom)));
+    --sheet-top: calc(var(--safe-top) + 74px);
+    --phone-glass: color-mix(in srgb, #ffffff 86%, transparent);
+    --phone-edge: #1d1d1f14;
+  }
+
+  /* ---- Chrome that the phone does not need ---- */
+  .app-shell.is-phone :is(.map-workspace-nav, .map-location-badge, .map-legend, .app-footer, .traverse-dock, .reopen-results, .results-panel-footer, .brand-caption, .help-button, .avatar, .location-select, .search-field kbd, .search-field > svg) {
+    display: none !important;
+  }
+  .app-shell.is-phone .header-right .palette-toggle {
+    display: none;
+  }
+
+  /* ---- Search capsule: the mark, the field and the persistent mute ---- */
+  .app-shell.is-phone .app-header {
+    position: absolute;
+    top: calc(var(--safe-top) + 10px);
+    left: 12px;
+    right: 12px;
+    height: 54px;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    padding: 0 6px 0 8px;
+    border-radius: 27px;
+    background: var(--phone-glass);
+    backdrop-filter: blur(22px) saturate(1.7);
+    -webkit-backdrop-filter: blur(22px) saturate(1.7);
+    box-shadow:
+      0 0 0 1px var(--phone-edge),
+      0 10px 28px #1d1d1f1f,
+      inset 0 1px 0 #ffffff;
+    z-index: 45;
+    transition:
+      box-shadow 0.3s ease,
+      transform 0.45s cubic-bezier(0.2, 1.3, 0.3, 1);
+  }
+  .app-shell.is-phone .app-header:focus-within {
+    transform: translateY(1px) scale(1.012);
+    box-shadow:
+      0 0 0 2px var(--workspace-glow, #8fd3cb),
+      0 16px 36px #1d1d1f26,
+      inset 0 1px 0 #ffffff;
+  }
+  .app-shell.is-phone .wordmark {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    margin: 0;
+    min-width: 0;
+    gap: 0;
+  }
+  .app-shell.is-phone .wordmark img {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    box-shadow: 0 3px 10px #0f766e40;
+    transition: transform 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+  .app-shell.is-phone .app-header:focus-within .wordmark img {
+    transform: rotate(-8deg) scale(1.06);
+  }
+  .app-shell.is-phone .wordmark > span {
+    display: none;
+  }
+  .app-shell.is-phone .search-toolbar {
+    position: static;
+    order: 0;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    max-width: none;
+    padding: 0 2px 0 6px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .app-shell.is-phone .search-field {
+    height: 100%;
+    gap: 2px;
+  }
+  .app-shell.is-phone .search-field input {
+    /* 16px keeps iOS from zooming the page on focus. */
+    font-size: 16px;
+    font-weight: 500;
+    color: #1d1d1f;
+  }
+  .app-shell.is-phone .search-field input::placeholder {
+    color: #6b6a70;
+  }
+  .app-shell.is-phone .header-right {
+    flex: none;
+    order: 1;
+    height: auto;
+    margin: 0;
+    gap: 0;
+  }
+  .app-shell.is-phone .header-right .sound-toggle {
+    width: 40px;
+    height: 40px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: #3a3a3c;
+  }
+
+  /* ---- Quick chips ---- */
+  .app-shell.is-phone .filter-toolbar {
+    position: absolute;
+    top: calc(var(--safe-top) + 74px);
+    left: 0;
+    right: 0;
+    height: auto;
+    padding: 0 12px 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    z-index: 15;
+  }
+  .app-shell.is-phone .filter-toolbar::-webkit-scrollbar {
+    display: none;
+  }
+  .app-shell.is-phone .filter-options {
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .app-shell.is-phone :is(.filter-chip, .clear-filters) {
+    flex: none;
+    min-height: 38px;
+    height: 38px;
+    padding: 0 14px;
+    gap: 7px;
+    border-radius: 19px;
+    font: 600 14px/1 var(--font-display);
+    color: #2b2b2e;
+    background: var(--phone-glass);
+    border: 0;
+    box-shadow:
+      0 0 0 1px var(--phone-edge),
+      0 4px 14px #1d1d1f14;
+    backdrop-filter: blur(18px) saturate(1.6);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  }
+  .app-shell.is-phone .filter-chip.selected {
+    color: var(--workspace-deep);
+    background: var(--workspace-soft);
+    box-shadow:
+      0 0 0 1.5px var(--workspace-glow),
+      0 4px 14px #1d1d1f14;
+  }
+  .app-shell.is-phone .filter-chip > svg {
+    width: 15px;
+  }
+
+  /* ---- Map tools: layers and a toggle, the rest behind it ---- */
+  .app-shell.is-phone .map-controls {
+    display: flex;
+    top: calc(var(--safe-top) + 128px);
+    right: 12px;
+    bottom: auto;
+    gap: 8px;
+    z-index: 12;
+    transition: opacity 0.2s ease;
+  }
+  /* Attribution and the Mapbox logo move above the sheets, where the map stays visible. */
+  .app-shell.is-phone .map-attribution {
+    visibility: visible;
+    top: calc(var(--safe-top) + 126px);
+    bottom: auto;
+    left: 12px;
+    right: auto;
+    max-width: calc(100% - 90px);
+    font-size: 9px;
+  }
+  .app-shell.is-phone .map-engine :is(.mapboxgl-ctrl-bottom-left, .mapboxgl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right) {
+    top: calc(var(--safe-top) + 146px);
+    bottom: auto;
+    left: 4px;
+    right: auto;
+  }
+  .app-shell.is-phone[data-sheet="full"] .map-controls,
+  .app-shell.is-phone[data-sheet="company-full"] .map-controls {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .app-shell.is-phone .map-controls .zoom-buttons:not(.map-tool-group) {
+    display: none;
+  }
+  .app-shell.is-phone .map-controls .map-tool-group {
+    display: none;
+  }
+  .app-shell.is-phone .map-controls.tools-open .map-tool-group {
+    display: flex;
+    animation: tools-in 0.4s cubic-bezier(0.2, 1.3, 0.3, 1) both;
+  }
+  .app-shell.is-phone .map-controls.tools-open .map-tool-group + .map-tool-group {
+    animation-delay: 0.05s;
+  }
+  .app-shell.is-phone .map-tools-toggle.MuiIconButton-root {
+    display: inline-flex;
+  }
+  .app-shell.is-phone .map-controls > .MuiIconButton-root {
+    width: 44px;
+    height: 44px;
+  }
+  @keyframes tools-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.9);
+    }
+  }
+  .app-shell.is-phone .search-area {
+    top: calc(var(--safe-top) + 128px);
+  }
+  .app-shell.is-phone .map-notice {
+    top: calc(var(--safe-top) + 128px);
+    bottom: auto;
+  }
+
+  /* ---- Sheets ---- */
+  .app-shell.is-phone .sheet-grabber {
+    display: block;
+    flex: none;
+    position: relative;
+    width: 72px;
+    height: 22px;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+  }
+  .app-shell.is-phone .sheet-grabber::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 9px;
+    width: 38px;
+    height: 5px;
+    margin-left: -19px;
+    border-radius: 3px;
+    background: #c9c8c2;
+    transition:
+      width 0.3s cubic-bezier(0.2, 1.4, 0.3, 1),
+      margin 0.3s cubic-bezier(0.2, 1.4, 0.3, 1),
+      background 0.2s;
+  }
+  .app-shell.is-phone .sheet-grabber:active::before,
+  .app-shell.is-phone .sheet-grabber:focus-visible::before {
+    width: 52px;
+    margin-left: -26px;
+    background: #9e9d97;
+  }
+  .app-shell.is-phone .sheet-grabber:focus-visible {
+    outline: 2px solid var(--workspace-ink);
+    outline-offset: -2px;
+    border-radius: 11px;
+  }
+  .app-shell.is-phone :is(.results-panel, .company-detail.company-sheet) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--sheet-top);
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 var(--tabbar);
+    border: 0;
+    border-radius: 28px 28px 0 0;
+    background: #ffffff;
+    box-shadow:
+      0 -1px 0 #1d1d1f0d,
+      0 -10px 36px #1d1d1f24;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform-origin: 50% 0;
+    will-change: transform;
+    animation: none;
+    transition:
+      opacity 0.24s ease,
+      visibility 0s;
+    overflow: hidden;
+    z-index: 20;
+    container-type: normal;
+  }
+  .app-shell.is-phone .has-selection .results-panel {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.18s ease,
+      visibility 0s 0.18s;
+  }
+  .app-shell.is-phone .company-detail.company-sheet {
+    z-index: 30;
+    animation: sheet-rise 0.55s cubic-bezier(0.2, 1.12, 0.3, 1) both;
+  }
+  @keyframes sheet-rise {
+    from {
+      translate: 0 46vh;
+    }
+  }
+  .app-shell.is-phone.under-tracker :is(.results-panel, .company-detail, .mobile-nav) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* Content moves the sheet until it is full; then it scrolls. */
+  .app-shell.is-phone :is(.results-panel:not([data-detent="full"]) .company-list, .company-sheet:not([data-detent="full"]) .cp-body) {
+    overflow: hidden;
+    touch-action: none;
+  }
+  .app-shell.is-phone :is(.results-panel[data-detent="full"] .company-list, .company-sheet[data-detent="full"] .cp-body) {
+    overflow-y: auto;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+  }
+
+  /* ---- Results sheet ---- */
+  .app-shell.is-phone .results-panel .nav-rail {
+    display: none;
+  }
+  .app-shell.is-phone .results-intro {
+    flex: none;
+    padding: 2px 20px 10px !important;
+    background: none;
+    border: 0;
+  }
+  .app-shell.is-phone .results-intro .eyebrow {
+    display: none;
+  }
+  .app-shell.is-phone .results-intro h1 {
+    display: none;
+  }
+  .app-shell.is-phone .results-panel.is-shortlist .results-intro h1 {
+    display: block;
+    margin: 0 0 2px;
+    font: 700 24px/1.15 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .app-shell.is-phone .results-intro > p {
+    display: block;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.4;
+    color: #4a4a4f;
+  }
+  .app-shell.is-phone .results-intro > p strong {
+    font: 700 19px/1.3 var(--font-display);
+    letter-spacing: -0.01em;
+    color: #1d1d1f;
+  }
+  .app-shell.is-phone .results-intro > p span {
+    display: block;
+    font-size: 13.5px;
+    color: #6b6a70;
+  }
+  .app-shell.is-phone .feed-live {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 7px;
+    margin-top: 6px;
+    font-size: 12.5px;
+  }
+  .app-shell.is-phone .feed-live > span:not(.feed-live-dot) {
+    min-width: 0;
+  }
+  .app-shell.is-phone .feed-live-dot {
+    flex: none;
+    margin: 0;
+  }
+  .app-shell.is-phone .free-banner.slim {
+    margin-top: 10px;
+  }
+  .app-shell.is-phone .results-heading {
+    flex: none;
+    gap: 8px;
+    margin: 0 16px 6px;
+  }
+  .app-shell.is-phone .results-heading .results-mode {
+    flex: none;
+  }
+  .app-shell.is-phone .results-heading .sort-control {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 46%;
+  }
+  .app-shell.is-phone .results-mode button {
+    min-height: 36px;
+    font-size: 14px;
+  }
+  .app-shell.is-phone .shortlist-tools {
+    flex: none;
+    padding: 0 16px 8px;
+  }
+  .app-shell.is-phone .priority-filters {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .app-shell.is-phone .priority-filters button {
+    flex: none;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 18px;
+    font: 600 14px/1 var(--font-display);
+  }
+  .app-shell.is-phone .shortlist-tracker-link {
+    flex: none;
+    margin: 0 16px 8px;
+    padding: 12px 16px;
+    border-radius: 18px;
+    background: var(--workspace-soft);
+    color: var(--workspace-deep);
+    font: 650 15px/1.3 var(--font-display);
+  }
+  .app-shell.is-phone .company-list {
+    flex: 1;
+    min-height: 0;
+    padding: 6px 12px 20px;
+  }
+  .app-shell.is-phone .company-card {
+    border-radius: 22px;
+  }
+  .app-shell.is-phone .company-card-title h2 {
+    font-size: 16.5px;
+  }
+  .app-shell.is-phone .company-card-title > span,
+  .app-shell.is-phone .company-card-foot,
+  .app-shell.is-phone .roles-pill {
+    font-size: 13px;
+  }
+  .app-shell.is-phone .company-card-main > p {
+    font-size: 14px;
+  }
+  .app-shell.is-phone .featured-role > button:not(.MuiIconButton-root) {
+    font-size: 13.5px;
+  }
+  .app-shell.is-phone .catalogue-status {
+    flex: none;
+    font-size: 13px;
+  }
+
+  @media (max-width: 360px) {
+    .app-shell.is-phone .results-mode button span {
+      display: none;
+    }
+  }
+
+  /* ---- Company sheet ---- */
+  .app-shell.is-phone .company-sheet .cp-head {
+    padding: 0 16px;
+    border-bottom: 1px solid #efeee9;
+    touch-action: none;
+  }
+  .app-shell.is-phone :is(.cp-head, .results-intro, .results-heading, .sheet-grabber),
+  .swipe-row[data-swiping] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .app-shell.is-phone .company-sheet .cp-roles-head {
+    display: none;
+  }
+  .app-shell.is-phone .swipe-hint:has(+ .cp-role-list .swipe-coach) {
+    display: none;
+  }
+  .app-shell.is-phone .company-sheet .cp-head :is(a, button) {
+    touch-action: manipulation;
+  }
+  .app-shell.is-phone .company-sheet .cp-body {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 12px 24px;
+  }
+  .app-shell.is-phone .company-sheet .cp-roles {
+    order: -1;
+  }
+  .app-shell.is-phone .company-sheet .cp-about {
+    margin-top: 18px;
+    padding: 4px 6px 0;
+  }
+  .app-shell.is-phone .cp-roles-head {
+    padding: 0 6px;
+  }
+  .app-shell.is-phone .cp-title h2 {
+    font-size: 21px;
+  }
+  .app-shell.is-phone .cp-stats {
+    font-size: 13.5px;
+  }
+  .app-shell.is-phone .cp-chip {
+    min-height: 36px;
+    font-size: 14px;
+  }
+
+  /* ---- Swipe hint, coach and rows ---- */
+  .app-shell.is-phone .swipe-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 2px 6px 10px;
+    font-size: 13px;
+    color: #6b6a70;
+  }
+  .app-shell.is-phone .swipe-hint button {
+    flex: none;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--workspace-soft);
+    color: var(--workspace-deep);
+    font: 650 13px/1 var(--font-display);
+  }
+  .swipe-coach {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 12px;
+    padding: 14px 16px;
+    border-radius: 20px;
+    background: #1f1f22;
+    color: #ffffff;
+    box-shadow: 0 12px 30px #1d1d1f33;
+    animation: coach-in 0.55s cubic-bezier(0.2, 1.3, 0.3, 1) both;
+  }
+  .swipe-coach p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: #e8e8ea;
+  }
+  .swipe-coach strong {
+    color: #ffffff;
+  }
+  .swipe-coach span {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  .swipe-coach button {
+    min-height: 36px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 18px;
+    background: #ffffff24;
+    color: #ffffff;
+    font: 650 14px/1 var(--font-display);
+  }
+  .swipe-coach button:last-child {
+    background: #ffffff;
+    color: #1d1d1f;
+  }
+  .swipe-coach button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+  @keyframes coach-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+    }
+  }
+  .swipe-coach + .pr-swipe .swipe-card {
+    animation: coach-nudge 2.6s 0.7s cubic-bezier(0.3, 1.1, 0.4, 1) 1 backwards;
+  }
+  .swipe-coach + .pr-swipe .swipe-under-right {
+    animation: coach-right 2.6s 0.7s ease 1 backwards;
+  }
+  .swipe-coach + .pr-swipe .swipe-under-left {
+    animation: coach-left 2.6s 0.7s ease 1 backwards;
+  }
+  @keyframes coach-nudge {
+    0%,
+    100% {
+      transform: none;
+    }
+    20% {
+      transform: translateX(72px);
+    }
+    40%,
+    50% {
+      transform: none;
+    }
+    70% {
+      transform: translateX(-60px);
+    }
+    88% {
+      transform: none;
+    }
+  }
+  @keyframes coach-right {
+    0%,
+    6%,
+    40%,
+    100% {
+      opacity: 0;
+    }
+    18% {
+      opacity: 1;
+    }
+  }
+  @keyframes coach-left {
+    0%,
+    55%,
+    88%,
+    100% {
+      opacity: 0;
+    }
+    68% {
+      opacity: 1;
+    }
+  }
+
+  .swipe-row {
+    position: relative;
+    margin: 0 0 10px;
+    border-radius: 20px;
+    isolation: isolate;
+    container-type: inline-size;
+    animation: role-in 0.5s cubic-bezier(0.2, 1.2, 0.3, 1) backwards;
+    animation-delay: calc(var(--role-order, 0) * 40ms);
+  }
+  @keyframes role-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+    }
+  }
+  .swipe-under {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 22px;
+    border-radius: 20px;
+    background: #ecebe6;
+    color: #3a3a3c;
+    font: 650 15px/1 var(--font-display);
+    opacity: 0;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease;
+  }
+  .swipe-under span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transform: scale(calc(0.86 + var(--swipe, 0) * 0.14));
+    transition: transform 0.25s cubic-bezier(0.2, 1.8, 0.4, 1);
+  }
+  .swipe-under-left {
+    justify-content: flex-end;
+  }
+  .swipe-row[data-side="right"] .swipe-under-right,
+  .swipe-row[data-side="left"] .swipe-under-left {
+    opacity: min(1, calc(var(--swipe, 0) * 1.6));
+  }
+  .swipe-row[data-armed="right"] .swipe-under-right {
+    background: var(--workspace-fill);
+    color: var(--workspace-on);
+  }
+  .swipe-row[data-armed="left"] .swipe-under-left {
+    background: #2b2b2e;
+    color: #ffffff;
+  }
+  .swipe-row[data-armed] .swipe-under span {
+    transform: scale(1.08);
+  }
+  .swipe-card {
+    position: relative;
+    z-index: 1;
+    border-radius: 20px;
+    touch-action: pan-y;
+  }
+  .swipe-row[data-swiping] .swipe-card {
+    cursor: grabbing;
+  }
+
+  /* ---- Role card ---- */
+  .pr-card {
+    position: relative;
+    padding: 14px 12px 12px 16px;
+    border: 1px solid #e7e6e1;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow:
+      0 1px 2px #1d1d1f0a,
+      0 6px 18px #1d1d1f0d;
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.3s ease;
+  }
+  .is-locked.pr-card {
+    margin: 0 0 10px;
+  }
+  .pr-card.is-open {
+    border-color: var(--workspace-glow);
+    box-shadow:
+      0 0 0 1px var(--workspace-glow),
+      0 14px 34px #1d1d1f1a;
+  }
+  .pr-card.is-tracked::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 16px;
+    bottom: 16px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--workspace-ink);
+  }
+  .pr-company {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin: 0 0 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    color: inherit;
+  }
+  .pr-company .brand-mark {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+    border-radius: 9px;
+  }
+  .pr-company > span:last-child {
+    display: grid;
+    min-width: 0;
+  }
+  .pr-company strong {
+    font: 650 14.5px/1.25 var(--font-display);
+    color: #1d1d1f;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pr-company small {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 12.5px;
+    color: #6b6a70;
+  }
+  .pr-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px;
+  }
+  .pr-title {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    padding: 2px 0 0;
+    border: 0;
+    background: none;
+    color: #1d1d1f;
+    text-align: left;
+    cursor: pointer;
+  }
+  .pr-title:focus-visible {
+    outline: 2px solid var(--workspace-ink);
+    outline-offset: 4px;
+    border-radius: 8px;
+  }
+  .pr-team {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #6b6a70;
+  }
+  .pr-team .fresh-badge {
+    animation: fresh-shimmer 1.4s 0.4s ease 1 both;
+  }
+  @keyframes fresh-shimmer {
+    0% {
+      box-shadow: 0 0 0 0 var(--workspace-glow);
+    }
+    50% {
+      box-shadow: 0 0 0 5px transparent;
+    }
+  }
+  .pr-state {
+    padding: 2px 7px;
+    border-radius: 7px;
+    background: #f0efea;
+    color: #4a4a4f;
+    font-size: 11.5px;
+    font-style: normal;
+  }
+  .pr-title strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font: 650 17px/1.28 var(--font-display);
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+  .is-open .pr-title strong {
+    -webkit-line-clamp: unset;
+  }
+  .pr-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pr-save.MuiIconButton-root {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #e3e2dd;
+    background: #ffffff;
+    color: #3a3a3c;
+  }
+  .pr-save.MuiIconButton-root.is-saved {
+    border-color: var(--workspace-glow);
+    background: var(--workspace-soft);
+    color: var(--workspace-deep);
+  }
+  .pr-save.is-saved svg {
+    animation: save-pop 0.42s cubic-bezier(0.2, 1.8, 0.4, 1);
+  }
+  .pr-web {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 13px 0 11px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--workspace-fill);
+    color: var(--workspace-on);
+    font: 650 13.5px/1 var(--font-display);
+    white-space: nowrap;
+    box-shadow:
+      0 4px 12px color-mix(in srgb, var(--workspace-accent, #0f766e) 34%, transparent),
+      inset 0 1px 0 #ffffff47;
+    transition:
+      background 0.25s ease,
+      color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  .pr-web.is-on {
+    background: var(--workspace-soft);
+    color: var(--workspace-deep);
+    box-shadow: 0 0 0 1.5px var(--workspace-glow);
+  }
+  .pr-web.is-unlock {
+    background: #f0efea;
+    color: #2b2b2e;
+    box-shadow: none;
+  }
+  .pr-web:focus-visible,
+  .pr-save.MuiIconButton-root:focus-visible {
+    outline: 2px solid var(--workspace-ink);
+    outline-offset: 2px;
+  }
+  @container (max-width: 330px) {
+    .pr-web span {
+      display: none;
+    }
+    .pr-web {
+      width: 40px;
+      padding: 0;
+    }
+  }
+  .pr-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 0;
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.35;
+    color: #5f5e63;
+  }
+  .pr-meta > * + *::before {
+    content: "·";
+    margin: 0 7px;
+    color: #a3a2a6;
+  }
+  .pr-meta strong {
+    font-weight: 650;
+    color: #1d1d1f;
+  }
+  .pr-more {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.42s cubic-bezier(0.2, 1.05, 0.3, 1);
+  }
+  .is-open .pr-more {
+    grid-template-rows: 1fr;
+  }
+  .pr-more > div {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .is-open .pr-more > div {
+    animation: more-in 0.45s 0.06s cubic-bezier(0.2, 1, 0.3, 1) both;
+  }
+  @keyframes more-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  .pr-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: #f6f5f1;
+  }
+  .pr-facts div {
+    min-width: 0;
+  }
+  .pr-facts dt {
+    font-size: 12px;
+    color: #6b6a70;
+  }
+  .pr-facts dd {
+    margin: 2px 0 0;
+    font: 600 14px/1.3 var(--font-display);
+    color: #1d1d1f;
+  }
+  .pr-excerpt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 7;
+    overflow: hidden;
+    margin: 12px 2px 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: #2b2b2e;
+    white-space: pre-line;
+  }
+  .pr-quiet {
+    margin: 12px 2px 0;
+    font-size: 14px;
+    color: #6b6a70;
+  }
+  .pr-note {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: var(--workspace-soft);
+    color: var(--workspace-deep);
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .pr-more-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 2px;
+  }
+  .pr-link {
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid #e3e2dd;
+    border-radius: 19px;
+    background: #ffffff;
+    color: #2b2b2e;
+    font: 650 14px/1 var(--font-display);
+  }
+  .pr-link:focus-visible {
+    outline: 2px solid var(--workspace-ink);
+    outline-offset: 2px;
+  }
+
+  /* ---- Tab bar ---- */
+  .app-shell.is-phone .mobile-nav {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: max(10px, var(--safe-bottom));
+    width: auto;
+    height: 64px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 6px;
+    transform: none;
+    border: 0;
+    border-radius: 26px;
+    background: var(--phone-glass);
+    backdrop-filter: blur(24px) saturate(1.8);
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    box-shadow:
+      0 0 0 1px var(--phone-edge),
+      0 12px 32px #1d1d1f29,
+      inset 0 1px 0 #ffffff;
+    z-index: 50;
+  }
+  .app-shell.is-phone .mobile-nav > button {
+    position: relative;
+    min-height: 0;
+    height: 100%;
+    gap: 3px;
+    border-radius: 20px;
+    background: transparent;
+    box-shadow: none;
+    color: #5b5b60;
+    font: 650 12px/1 var(--font-display);
+  }
+  .app-shell.is-phone .mobile-nav > button[aria-current="page"] {
+    background: var(--workspace-soft);
+    color: var(--workspace-deep);
+  }
+  .app-shell.is-phone .mobile-nav > button[aria-current="page"] svg {
+    animation: tab-bounce 0.5s cubic-bezier(0.2, 1.8, 0.4, 1);
+  }
+  @keyframes tab-bounce {
+    40% {
+      transform: translateY(-3px) scale(1.14);
+    }
+  }
+  .app-shell.is-phone .mobile-nav > button:focus-visible {
+    outline: 2px solid var(--workspace-ink);
+    outline-offset: -2px;
+  }
+  .app-shell.is-phone .tab-count {
+    position: absolute;
+    top: 5px;
+    left: calc(50% + 6px);
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--workspace-fill);
+    color: var(--workspace-on);
+    font: 700 11px/18px var(--font-display);
+    font-style: normal;
+    box-shadow: 0 0 0 2px #ffffff;
+  }
+  .app-shell.is-phone .tab-plan {
+    position: absolute;
+    top: 5px;
+    left: calc(50% + 6px);
+    padding: 2px 5px;
+    border-radius: 6px;
+    background: #efeee9;
+    color: #4a4a4f;
+    font: 700 10px/1.2 var(--font-display);
+    font-style: normal;
+  }
+
+  /* ---- Toasts, menus and preferences ---- */
+  .phone-toast.MuiSnackbar-root {
+    left: 12px;
+    right: 12px;
+    bottom: calc(max(10px, env(safe-area-inset-bottom, 0px)) + 76px);
+  }
+  .phone-toast .MuiSnackbarContent-root {
+    flex-wrap: nowrap;
+    border-radius: 18px;
+    font-size: 14px;
+    animation: toast-in 0.45s cubic-bezier(0.2, 1.3, 0.3, 1) both;
+  }
+  @keyframes toast-in {
+    from {
+      transform: translateY(16px) scale(0.96);
+      opacity: 0;
+    }
+  }
+  .MuiPopover-paper.account-menu {
+    left: 8px !important;
+    right: 8px;
+    top: auto !important;
+    bottom: calc(max(10px, env(safe-area-inset-bottom, 0px)) + 80px);
+    width: auto;
+    max-width: none !important;
+    max-height: calc(100dvh - 120px) !important;
+    border-radius: 28px;
+    transform-origin: 50% 100% !important;
+  }
+  .phone-prefs {
+    display: grid;
+    gap: 4px;
+    margin: 0 0 6px;
+    padding: 8px 4px;
+    border-top: 1px solid #efeee9;
+    border-bottom: 1px solid #efeee9;
+  }
+  .phone-pref,
+  .phone-pref.MuiFormControlLabel-root {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 6px;
+  }
+  .phone-pref > span:first-child,
+  .phone-pref .MuiFormControlLabel-label > span {
+    display: grid;
+  }
+  .phone-pref strong {
+    font: 650 15px/1.3 var(--font-display);
+    color: #1d1d1f;
+  }
+  .phone-pref small {
+    font-size: 12.5px;
+    color: #6b6a70;
+  }
+  .phone-pref-link {
+    justify-self: start;
+    min-height: 40px;
+    margin: 2px 6px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--workspace-soft);
+    color: var(--workspace-deep);
+    font: 650 14px/1 var(--font-display);
+  }
+}
+
+/* ---- Swipe guide (also opens from the account menu on any width) ---- */
+.swipe-demo {
+  position: relative;
+  height: 112px;
+  margin: 4px 0 18px;
+  border-radius: 20px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.swipe-demo-under {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  border-radius: 20px;
+  font: 650 15px/1 var(--font-display);
+  opacity: 0;
+}
+.swipe-demo-under.is-right {
+  background: var(--workspace-fill, #0f766e);
+  color: var(--workspace-on, #fff);
+  animation: demo-right 3.2s 0.3s ease 2 both;
+}
+.swipe-demo-under.is-left {
+  justify-content: flex-end;
+  background: #2b2b2e;
+  color: #fff;
+  animation: demo-left 3.2s 0.3s ease 2 both;
+}
+.swipe-demo-card {
+  position: absolute;
+  inset: 14px 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  border: 1px solid #e7e6e1;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 20px #1d1d1f14;
+  animation: demo-card 3.2s 0.3s cubic-bezier(0.3, 1.1, 0.4, 1) 2 both;
+}
+.swipe-demo-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--workspace-soft, #e6f4f2);
+}
+.swipe-demo-lines {
+  display: grid;
+  flex: 1;
+  gap: 7px;
+}
+.swipe-demo-lines i {
+  height: 9px;
+  border-radius: 5px;
+  background: #e3e2dd;
+}
+.swipe-demo-lines i:last-child {
+  width: 60%;
+}
+.swipe-demo-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #3a3a3c;
+}
+.swipe-demo-actions b {
+  padding: 7px 10px;
+  border-radius: 14px;
+  background: var(--workspace-fill, #0f766e);
+  color: var(--workspace-on, #fff);
+  font: 650 12px/1 var(--font-display);
+}
+.swipe-demo-finger {
+  position: absolute;
+  z-index: 2;
+  left: 42%;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  background: #1d1d1f2e;
+  box-shadow: 0 0 0 6px #1d1d1f12;
+  animation: demo-finger 3.2s 0.3s cubic-bezier(0.3, 1.1, 0.4, 1) 2 both;
+}
+@keyframes demo-card {
+  0%,
+  100% {
+    transform: none;
+  }
+  22%,
+  30% {
+    transform: translateX(46%);
+  }
+  42%,
+  52% {
+    transform: none;
+  }
+  72%,
+  80% {
+    transform: translateX(-40%);
+  }
+  92% {
+    transform: none;
+  }
+}
+@keyframes demo-finger {
+  0%,
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  22%,
+  30% {
+    transform: translateX(150px);
+    opacity: 1;
+  }
+  40% {
+    opacity: 0;
+    transform: translateX(150px);
+  }
+  50% {
+    opacity: 1;
+    transform: none;
+  }
+  72%,
+  80% {
+    transform: translateX(-130px);
+    opacity: 1;
+  }
+  90% {
+    opacity: 0;
+  }
+}
+@keyframes demo-right {
+  0%,
+  8%,
+  44%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes demo-left {
+  0%,
+  52%,
+  92%,
+  100% {
+    opacity: 0;
+  }
+  70%,
+  80% {
+    opacity: 1;
+  }
+}
+.swipe-legend {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.swipe-legend dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 650 15px/1.3 var(--font-display);
+  color: #1d1d1f;
+}
+.swipe-legend dd {
+  margin: 3px 0 0 24px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #4a4a4f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swipe-row,
+  .swipe-coach,
+  .swipe-coach + .pr-swipe .swipe-card,
+  .swipe-coach + .pr-swipe .swipe-under,
+  .pr-team .fresh-badge,
+  .pr-save.is-saved svg,
+  .is-open .pr-more > div,
+  .app-shell.is-phone .company-detail.company-sheet,
+  .app-shell.is-phone .mobile-nav > button[aria-current="page"] svg,
+  .phone-toast .MuiSnackbarContent-root,
+  .app-shell.is-phone .map-controls.tools-open .map-tool-group,
+  .swipe-demo-under,
+  .swipe-demo-card,
+  .swipe-demo-finger {
+    animation: none !important;
+  }
+  .pr-more,
+  .swipe-under,
+  .swipe-under span,
+  .app-shell.is-phone .app-header,
+  .app-shell.is-phone .wordmark img {
+    transition: none !important;
+  }
+  .app-shell.is-phone .app-header:focus-within,
+  .app-shell.is-phone .app-header:focus-within .wordmark img {
+    transform: none;
+  }
+  .swipe-demo-under.is-right {
+    opacity: 1;
+    right: 50%;
+  }
+  .swipe-demo-under.is-left {
+    opacity: 1;
+    left: 50%;
+  }
+  .swipe-demo-card {
+    inset: 14px 18%;
+  }
+  .swipe-demo-finger {
+    display: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app-shell.is-phone :is(.app-header, .filter-chip, .clear-filters, .mobile-nav) {
+    background: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .pr-card,
+  .pr-save.MuiIconButton-root,
+  .pr-link {
+    border-color: #6b6a66;
+  }
+}

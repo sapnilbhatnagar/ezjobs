@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f766e">
+<title>EzJobs design review</title>
+<link rel="icon" href="assets/ezjobs-e.svg">
+<link rel="stylesheet" href="/vendor/maplibre-gl.css">
+<link rel="stylesheet" href="styles/app.css">
+<link rel="stylesheet" href="styles/shell.css">
+</head>
+<body data-view="mobile">
+
+<header class="shell-bar">
+  <a class="shell-brand" href="./"><img src="assets/ezjobs-e.svg" alt=""><span><b>EzJobs</b> design review</span><em>Revision 4.2</em></a>
+  <nav class="shell-tabs" aria-label="Review views">
+    <button type="button" data-view="mobile" aria-pressed="true">Mobile</button>
+    <button type="button" data-view="web" aria-pressed="false">Web</button>
+    <button type="button" data-view="identity" aria-pressed="false">Identity</button>
+  </nav>
+  <div class="shell-end">
+    <a href="research.md" target="_blank" rel="noopener">Research</a>
+    <a href="archive/rev3/index.html">Revision 3</a>
+    <span class="shell-flag">Prototype only</span>
+  </div>
+</header>
+
+<main class="stage">
+
+  <section class="view view-mobile" data-panel="mobile">
+    <aside class="brief">
+      <p class="eyebrow">Revision 4 · 26 October 2026</p>
+      <h1>Find it here.<br>Finish it on the web.</h1>
+      <p class="brief-lede">A calmer phone companion for discovering, filtering, saving and prioritising roles. Application work waits in the web tracker.</p>
+      <ol class="journey" aria-label="Try the journey">
+        <li><button type="button" data-step="company"><i aria-hidden="true"></i><span><b>Open a company</b><small>Tap a pin, a cluster or the list</small></span></button></li>
+        <li><button type="button" data-step="role"><i aria-hidden="true"></i><span><b>Read a role in place</b><small>Tap a card. The company stays above it</small></span></button></li>
+        <li><button type="button" data-step="save"><i aria-hidden="true"></i><span><b>Save a role</b><small>The bookmark on any card</small></span></button></li>
+        <li><button type="button" data-step="prioritise"><i aria-hidden="true"></i><span><b>Swipe right to prioritise</b><small>Or press Apply on web</small></span></button></li>
+        <li><button type="button" data-step="later"><i aria-hidden="true"></i><span><b>Swipe left for later</b><small>Tracker work is always kept</small></span></button></li>
+        <li><button type="button" data-step="web"><i aria-hidden="true"></i><span><b>Continue on the web</b><small>Saved, then Open web tracker</small></span></button></li>
+      </ol>
+      <p class="journey-progress"><span class="journey-bar"><i></i></span><span><b data-done>0</b> of 6 tried</span></p>
+    </aside>
+
+    <div class="device-slot">
+      <div class="device" id="device" data-size="standard">
+        <div class="status-bar" aria-hidden="true"><b>9:41</b><i class="island"></i><span class="status-icons"><i class="sig"></i><i class="wifi"></i><i class="bat"></i></span></div>
+        <div class="app" id="app">
+          <div id="map" class="map" role="img" aria-label="Map of London with sample company positions"></div>
+          <div id="pins" class="pins" role="group" aria-label="Companies on the map"></div>
+
+          <header class="top">
+            <form id="search" class="search glass" role="search">
+              <svg class="search-mark" viewBox="18 22 68 56" role="img" aria-label="EzJobs"><path d="M26.5 50H69.5A21.5 21.5 0 1 0 62.4 66" fill="none" stroke="currentColor" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="76.5" cy="71.5" r="6.2" fill="var(--mark-dot)"/></svg>
+              <label class="sr-only" for="q">Search roles, companies or areas</label>
+              <input id="q" type="search" placeholder="Search roles, companies, areas" autocomplete="off" enterkeyhint="search">
+              <button type="button" class="search-clear icon-btn icon-btn-sm" data-act="clear" aria-label="Clear search" hidden><span data-icon="close"></span></button>
+              <span class="search-sep" aria-hidden="true"></span>
+              <button type="button" class="sound-btn" data-act="sound" aria-pressed="false" aria-label="Mute interface sounds"></button>
+            </form>
+            <div class="chips" role="toolbar" aria-label="Quick filters">
+              <button type="button" class="chip chip-city" data-act="city"><i class="live-dot" aria-hidden="true"></i>London</button>
+              <button type="button" class="chip" data-quick="all" aria-pressed="true">All roles</button>
+              <button type="button" class="chip" data-quick="today" aria-pressed="false">New today</button>
+              <button type="button" class="chip" data-quick="remote" aria-pressed="false">Remote</button>
+              <button type="button" class="chip" data-quick="design" aria-pressed="false">Design</button>
+              <button type="button" class="chip" data-quick="engineering" aria-pressed="false">Engineering</button>
+              <button type="button" class="chip chip-filters" data-act="filters" aria-label="Filters"><span data-icon="sliders"></span>Filters<span class="chip-count" hidden></span></button>
+            </div>
+            <div class="suggest" hidden></div>
+          </header>
+
+          <div class="walk glass" hidden></div>
+
+          <div class="map-ctrls">
+            <button type="button" class="ctrl glass" data-act="layers" aria-label="Map options"><span data-icon="layers"></span></button>
+            <button type="button" class="ctrl glass" data-act="recenter" aria-label="Recentre the map"><span data-icon="locate"></span></button>
+          </div>
+
+          <section class="peek" aria-label="Newest roles on the map">
+            <button type="button" class="peek-head glass" aria-label="Open the list of companies hiring">
+              <span class="peek-logos" id="peek-logos" aria-hidden="true"></span>
+              <span class="peek-text"><b><span id="peek-companies" class="roll"></span> <span id="peek-noun">companies hiring</span></b><small id="peek-sub"></small></span>
+              <span class="peek-list"><span data-icon="list"></span>List</span>
+            </button>
+            <div class="reel" id="reel" role="list" aria-label="Newest roles. Scroll sideways for more"></div>
+          </section>
+
+          <section id="sheet" class="sheet" hidden aria-label="Companies hiring">
+            <div class="sheet-grab"><button type="button" class="grabber" aria-label="Expand the sheet"><i></i></button></div>
+            <div id="sheet-body" class="sheet-body"></div>
+          </section>
+
+          <section id="page-saved" class="page" hidden aria-label="Saved roles"></section>
+          <section id="page-you" class="page" hidden aria-label="You"></section>
+
+          <nav class="tabbar glass" aria-label="Main">
+            <i class="tab-pill" aria-hidden="true"></i>
+            <button type="button" class="tab" data-page="explore" aria-current="page"><span class="tab-icon-wrap"><span class="tab-icon" data-icon="map"></span></span><span class="tab-label">Explore</span></button>
+            <button type="button" class="tab" data-page="saved"><span class="tab-icon-wrap"><span class="tab-icon" data-icon="bookmark"></span><b class="tab-badge" hidden></b></span><span class="tab-label">Saved</span></button>
+            <button type="button" class="tab" data-page="you"><span class="tab-icon-wrap"><span class="tab-icon" data-icon="user"></span></span><span class="tab-label">You</span></button>
+          </nav>
+
+          <p class="map-credit">© OpenMapTiles · © OpenStreetMap · OpenFreeMap</p>
+          <div class="snack" role="status" aria-live="polite"></div>
+          <div class="modal-layer" hidden><div class="scrim"></div><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1"></div></div>
+          <div class="fly-layer" aria-hidden="true"></div>
+          <p id="swipe-keys" class="sr-only">Right arrow key: apply on web. Left arrow key: keep for later.</p>
+
+          <div class="intro" aria-hidden="true" hidden>
+            <svg class="intro-mark" viewBox="0 0 100 100"><defs><linearGradient id="intro-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa596"/><stop offset=".55" stop-color="#0f766e"/><stop offset="1" stop-color="#0a5650"/></linearGradient><radialGradient id="intro-dot" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffe08a"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#f59e0b"/></radialGradient></defs><rect class="intro-tile" width="100" height="100" rx="23" fill="url(#intro-bg)"/><path class="intro-e" pathLength="1" d="M26.5 50H69.5A21.5 21.5 0 1 0 62.4 66"/><circle class="intro-dot" cx="76.5" cy="71.5" r="7" fill="url(#intro-dot)"/></svg>
+            <p class="intro-word">ezjobs<i></i></p>
+            <p class="intro-line">Global Jobs</p>
+          </div>
+        </div>
+        <div class="home-bar" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <aside class="controls" aria-label="Review controls">
+      <h2 class="eyebrow">Review controls</h2>
+      <div class="ctl ctl-stack"><span class="ctl-label" id="ctl-palette">Colour</span>
+        <div class="ctl-seg ctl-seg-wide ctl-palettes" role="group" aria-labelledby="ctl-palette"><button type="button" data-palette="lagoon" aria-pressed="true">Lagoon</button><button type="button" data-palette="rose" aria-pressed="false">Rosé</button><button type="button" data-palette="nomad" aria-pressed="false">Coral</button><button type="button" data-palette="ink" aria-pressed="false">Ink</button><button type="button" data-palette="iris" aria-pressed="false">Iris</button><button type="button" data-palette="fern" aria-pressed="false">Fern</button><button type="button" data-palette="terracotta" aria-pressed="false">Terracotta</button><button type="button" data-palette="plum" aria-pressed="false">Plum</button><button type="button" data-palette="saffron" aria-pressed="false">Saffron</button></div></div>
+      <div class="ctl"><span class="ctl-label" id="ctl-size">Phone width</span>
+        <div class="ctl-seg" role="group" aria-labelledby="ctl-size"><button type="button" data-size="compact" aria-pressed="false">320</button><button type="button" data-size="standard" aria-pressed="true">390</button><button type="button" data-size="large" aria-pressed="false">430</button></div></div>
+      <div class="ctl"><span class="ctl-label" id="ctl-motion">Motion</span>
+        <div class="ctl-seg" role="group" aria-labelledby="ctl-motion"><button type="button" data-motion="full" aria-pressed="true">Full</button><button type="button" data-motion="reduced" aria-pressed="false">Reduced</button></div></div>
+      <div class="ctl"><span class="ctl-label" id="ctl-glass">Controls</span>
+        <div class="ctl-seg" role="group" aria-labelledby="ctl-glass"><button type="button" data-glass="glass" aria-pressed="true">Glass</button><button type="button" data-glass="solid" aria-pressed="false">Solid</button></div></div>
+      <div class="ctl"><span class="ctl-label" id="ctl-sound">Sound</span>
+        <div class="ctl-seg" role="group" aria-labelledby="ctl-sound"><button type="button" data-sound="on" aria-pressed="true">On</button><button type="button" data-sound="off" aria-pressed="false">Off</button></div></div>
+      <div class="ctl-actions">
+        <button type="button" data-shell="intro">Replay intro</button>
+        <button type="button" data-shell="guide">Swipe guide</button>
+        <button type="button" data-shell="reset">Reset sample state</button>
+      </div>
+      <div class="palette" aria-live="polite"></div>
+      <p class="ctl-note">Roles, pay, posting times and office positions are illustrative. Company names and logos are real, from EzJobs’ logo service. Sample state stays in this browser.</p>
+    </aside>
+  </section>
+
+  <section class="view view-web" data-panel="web" hidden>
+    <div class="web-bar">
+      <p><b>The existing EzJobs web product</b>, unchanged in function, with the proposed theme layer. Guest state in this browser. No account changes.</p>
+      <div class="ctl-seg" role="group" aria-label="Open in the web product"><button type="button" data-web-path="/map" aria-pressed="true">Map</button><button type="button" data-web-path="/tracker" aria-pressed="false">Tracker</button></div>
+    </div>
+    <div class="web-wrap">
+      <iframe id="web-frame" title="Existing EzJobs web product with the proposed theme"></iframe>
+      <div class="curtain" hidden>
+        <div class="curtain-card">
+          <div class="handoff-art" aria-hidden="true"><span class="lt-screen"><i></i><i></i><i></i></span><span class="lt-base"></span></div>
+          <b>Continuing on the web</b>
+          <p><span data-curtain-n>0</span> prioritised roles are waiting in your tracker.</p>
+        </div>
+      </div>
+      <div class="web-offline" hidden>
+        <b>The web preview is not running</b>
+        <p>Start it from the repository root, then choose Web again:</p>
+        <code>node design-prototypes/2026-10-24/web-theme/server.mjs</code>
+      </div>
+    </div>
+  </section>
+
+  <section class="view view-identity" data-panel="identity" hidden>
+    <div class="id-hero">
+      <div class="id-mark-stage">
+        <svg class="id-mark" viewBox="0 0 100 100" role="img" aria-label="Proposed EzJobs icon: a white open e on a teal tile with a glossy amber dot"><defs><linearGradient id="id-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fa596"/><stop offset=".55" stop-color="#0f766e"/><stop offset="1" stop-color="#0a5650"/></linearGradient><radialGradient id="id-glow" cx=".25" cy=".15" r=".8"><stop offset="0" stop-color="#5eead4" stop-opacity=".45"/><stop offset="1" stop-color="#5eead4" stop-opacity="0"/></radialGradient><radialGradient id="id-dot" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffe08a"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#f59e0b"/></radialGradient><linearGradient id="id-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="100" height="100" rx="23" fill="url(#id-bg)"/><rect width="100" height="100" rx="23" fill="url(#id-glow)"/><rect width="100" height="100" rx="23" fill="url(#id-gloss)"/><path d="M26.5 50H69.5A21.5 21.5 0 1 0 62.4 66" fill="none" stroke="rgba(0,0,0,.14)" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 1.6)"/><path class="id-e" pathLength="1" d="M26.5 50H69.5A21.5 21.5 0 1 0 62.4 66" fill="none" stroke="#fff" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="id-dot" cx="76.5" cy="71.5" r="7" fill="url(#id-dot)"/><circle class="id-dot" cx="74.3" cy="69.3" r="2" fill="#fff" opacity=".75"/></svg>
+      </div>
+      <div class="id-copy">
+        <p class="eyebrow">Proposed identity</p>
+        <h1>An open e, and a place to land.</h1>
+        <p>A bold white e on a deep lagoon tile, with a glossy amber point where your search lands. One shape and two colours, simple like Nomadtable's icon, but entirely our own. It stays legible at 16 pixels.</p>
+        <button type="button" class="shell-btn" data-shell="draw">Replay the mark</button>
+      </div>
+    </div>
+    <div class="id-grid">
+      <figure><div class="id-tiles"><img src="assets/ezjobs-e.svg" alt="Lagoon app tile"><img src="assets/ezjobs-e-light.svg" alt="Light app tile"><img src="assets/ezjobs-e-ink.svg" alt="Charcoal app tile"></div><figcaption>App icon<span>Lagoon is the icon; light and charcoal for special surfaces.</span></figcaption></figure>
+      <figure><div class="id-sizes"><img src="assets/ezjobs-e.svg" alt="48 pixel mark" width="48" height="48"><img src="assets/ezjobs-e.svg" alt="32 pixel mark" width="32" height="32"><img src="assets/ezjobs-e.svg" alt="16 pixel mark" width="16" height="16"></div><figcaption>Small sizes<span>The open counter and dot hold at 16 pixels.</span></figcaption></figure>
+      <figure><div class="id-lockup"><span class="wordmark">ezjobs<i></i></span></div><figcaption>Wordmark<span>Lowercase Google Sans Flex with the amber full stop.</span></figcaption></figure>
+      <figure><div class="id-tab"><span class="id-tab-chip"><img src="assets/ezjobs-e.svg" alt="">Global Jobs · EzJobs</span><span class="id-tab-url">ezjobs.company</span></div><figcaption>In a browser tab<span>Reads as one shape beside other favicons.</span></figcaption></figure>
+    </div>
+    <p class="id-note">Proposal only. Production keeps the current violet mascot until approved. Original design: no mascot, no copy of Nomadtable’s four-loop knot. Earlier marks are kept in archive/rev3/.</p>
+  </section>
+</main>
+
+<script src="/vendor/maplibre-gl.js"></script>
+<script type="module" src="js/app.js"></script>
+<script type="module" src="js/shell.js"></script>
+</body>
+</html>

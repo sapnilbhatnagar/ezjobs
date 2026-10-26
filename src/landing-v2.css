@@ -187,7 +187,7 @@
   position: absolute;
   inset: 8% -6% -10% 6%;
   border-radius: 48px;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--workspace-fill, #6352cc) 22%, transparent), transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--workspace-fill, #0f766e) 22%, transparent), transparent);
   filter: blur(30px);
   z-index: 0;
 }
@@ -531,15 +531,15 @@
   .lp-hero-film { width: min(1080px, calc(100vw - 64px)); contain: none; }
 }
 
-/* A little more colour (23 October 2026). */
+/* A little more colour (23 October 2026; Lagoon since 26 October 2026). */
 .lp-hero h1 span {
-  background: linear-gradient(92deg, #6352cc 0%, #7457e6 55%, #9a63ee 100%);
+  background: linear-gradient(92deg, #0f766e 0%, #0d8a7f 55%, #0f9d8f 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .lp-step:nth-of-type(n) > .lp-step-n { color: #fff; }
-.lp-steps li:nth-child(1) .lp-step-n { background: #6352cc; }
+.lp-steps li:nth-child(1) .lp-step-n { background: #0f766e; }
 .lp-steps li:nth-child(2) .lp-step-n { background: #f59e0b; color: #1d1d1f; }
-.lp-steps li:nth-child(3) .lp-step-n { background: #0f9d8f; }
+.lp-steps li:nth-child(3) .lp-step-n { background: #6352cc; }
 .lp-steps li:nth-child(4) .lp-step-n { background: #16a34a; }
 
 .lp-voices .voices-wall { max-width: 1240px; }
@@ -654,7 +654,7 @@
   box-shadow: 0 0 0 1px #1d1d1f14, 0 8px 22px #1d1d1f12;
   transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.4, 1), box-shadow 0.2s;
 }
-.lp-listed a:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 0 0 1px var(--workspace-fill), 0 12px 28px #6352cc2e; }
+.lp-listed a:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 0 0 1px var(--workspace-fill), 0 12px 28px #0f766e2e; }
 .lp-listed a:active { transform: scale(0.97); }
 .lp-listed b {
   display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
@@ -667,9 +667,9 @@
 .lp-at { vertical-align: middle; }
 .lp-rotor-item { position: relative; display: inline-flex; align-items: center; gap: 0.22em; animation: lp-rotor-in 0.55s cubic-bezier(0.2, 1.4, 0.3, 1) both; }
 .lp-rotor-item img { width: 0.9em; height: 0.9em; border-radius: 0.22em; background: #fff; box-shadow: 0 0 0 1px #1d1d1f14, 0 6px 14px #1d1d1f1f; object-fit: contain; }
-.lp-rotor-item > span { background: linear-gradient(92deg, #6352cc, #9a63ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lp-rotor-item > span { background: linear-gradient(92deg, #0f766e, #0f9d8f); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lp-rotor-item svg { position: absolute; left: 0; right: 0; bottom: -0.12em; width: 100%; height: 0.14em; overflow: visible; }
-.lp-rotor-item svg path { fill: none; stroke: #9a63ee; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 220; stroke-dashoffset: 220; animation: lp-draw 0.7s 0.25s ease-out forwards; }
+.lp-rotor-item svg path { fill: none; stroke: #f59e0b; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 220; stroke-dashoffset: 220; animation: lp-draw 0.7s 0.25s ease-out forwards; }
 @keyframes lp-rotor-in { from { opacity: 0; transform: translateY(0.45em) scale(0.92); filter: blur(6px); } }
 @keyframes lp-draw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .lp-rotor-item, .lp-rotor-item svg path { animation: none; stroke-dashoffset: 0; } }

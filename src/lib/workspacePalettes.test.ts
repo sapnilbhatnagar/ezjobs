@@ -35,27 +35,29 @@ describe("generated workspace palettes", () => {
   it("uses the exact brand fills and stays inside sRGB", () => {
     expect(workspacePalettes.find((p) => p.id === "teal")!.fill).toBe("#00ccbc");
     expect(workspacePalettes.find((p) => p.id === "brand")!.fill).toBe("#6352cc");
+    expect(workspacePalettes.find((p) => p.id === "lagoon")!.fill).toBe("#0f766e");
     expect(workspacePalettes.find((p) => p.id === "jade")!.fill).toBe("#9be7c6");
     expect(oklch(0.6, 0.5, 250)).toMatch(/^#[0-9a-f]{6}$/);
     expect(oklch(1, 0, 0)).toBe("#ffffff");
   });
 });
 describe("workspace palette preference", () => {
-  it("defaults to the EzJobs violet when a preference is missing, unknown or storage is blocked", () => {
+  it("defaults to Lagoon when a preference is missing, unknown or storage is blocked", () => {
     for (const stored of [null, "obsolete"]) {
       vi.stubGlobal("localStorage", { getItem: () => stored });
-      expect(readWorkspacePalette()).toBe("brand");
+      expect(readWorkspacePalette()).toBe("lagoon");
     }
     vi.stubGlobal("localStorage", {
       getItem: () => {
         throw new Error("blocked");
       },
     });
-    expect(readWorkspacePalette()).toBe("brand");
+    expect(readWorkspacePalette()).toBe("lagoon");
   });
   it("preserves a supported choice and migrates retired names", () => {
     for (const [stored, expected] of [
       ["ruby-light", "ruby-light"],
+      ["brand", "brand"],
       ["violet", "violet"],
       ["coral", "ruby-light"],
       ["graphite", "onyx"],

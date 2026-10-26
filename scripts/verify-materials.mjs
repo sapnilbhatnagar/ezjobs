@@ -65,7 +65,7 @@ try {
   check("Returning users receive reference Iris actions and matching favicon");
   const purpleIcon = await page.evaluate(async () => {
     const icon = new Image();
-    icon.src = "/favicon-mascot-32.png?v=mascot-violet";
+    icon.src = "/favicon-mascot-32.png?v=lagoon-e";
     await icon.decode();
     const canvas = document.createElement("canvas");
     canvas.width = 32;
@@ -73,12 +73,12 @@ try {
     const context = canvas.getContext("2d");
     context.drawImage(icon, 0, 0, 32, 32);
     const [r, g, b, a] = context.getImageData(16, 3, 1, 1).data;
-    const body = context.getImageData(18, 8, 1, 1).data;
-    // White tile at the top edge, black mascot in the middle (19 October 2026).
-    return a > 200 && Math.min(r, g, b) > 225 && body[0] + body[1] + body[2] < 120;
+    const stroke = context.getImageData(14, 16, 1, 1).data;
+    // Lagoon tile at the top edge, the white e's crossbar through the middle (26 October 2026).
+    return a > 200 && r < 60 && g > 90 && b > 80 && Math.min(stroke[0], stroke[1], stroke[2]) > 200;
   });
-  assert.ok(purpleIcon, "Raster favicon is the white mascot tile");
-  check("Raster favicon shows the mascot on a white tile");
+  assert.ok(purpleIcon, "Raster favicon is the Lagoon e tile");
+  check("Raster favicon shows the white e on a Lagoon tile");
 
   const width = await page.$eval(".sound-toggle", (el) => el.offsetWidth);
   await pressAt(".sound-toggle");

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button, Dialog, IconButton, Popover } from "@mui/material";
 import {
   CircleHelp,
@@ -30,11 +30,14 @@ export default function AccountMenu({
   onClose,
   onShortcuts,
   onAbout,
+  children,
 }: {
   anchor: HTMLElement | null;
   onClose: () => void;
   onShortcuts: () => void;
   onAbout: () => void;
+  /** Preferences the phone moves out of its toolbar, such as colour and sound. */
+  children?: ReactNode;
 }) {
   const auth = useAuth();
   const access = useAccess();
@@ -202,6 +205,7 @@ export default function AccountMenu({
             </Button>
           </div>
         )}
+        {children && <section className="account-extra">{children}</section>}
         <nav className="account-menu-list" aria-label="Account">
           <button onClick={() => go("/tracker")}>
             <LayoutList size={18} /> Your tracker

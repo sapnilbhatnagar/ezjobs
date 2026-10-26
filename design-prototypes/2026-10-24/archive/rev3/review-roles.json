@@ -1,0 +1,482 @@
+[
+  {
+    "id": "greenhouse-ezreview-m1",
+    "title": "Senior Product Designer",
+    "team": "Design",
+    "department": "Design review role",
+    "workplace": "Hybrid",
+    "seniority": "Mid-level",
+    "salary_min": 75000,
+    "salary_max": 95000,
+    "currency": "GBP",
+    "published_at": "2026-10-23T00:27:51.112Z",
+    "source_url": "",
+    "fetched_at": "2026-10-24T00:27:51.111Z",
+    "status": "open",
+    "location_label": "London · Illustrative design review",
+    "excerpt": "Illustrative role for the mobile-to-web design review. No application is submitted. Use the tracker to try notes, next steps and stages.",
+    "description": "<p>This is an illustrative role for reviewing the mobile-to-web workflow. Pay and office location are sample content.</p><p>Prepare your CV, keep notes and plan your next step here. No employer application link is fabricated.</p>",
+    "company": {
+      "id": "review-monzo",
+      "name": "Monzo",
+      "website": "https://monzo.com",
+      "industry": "",
+      "stage": "",
+      "size": "",
+      "description": "Illustrative design review.",
+      "brand_color": "#fff",
+      "brand_ink": "#232326",
+      "mark": "M"
+    },
+    "offices": [
+      {
+        "id": "review-london-monzo",
+        "city_id": "london",
+        "area": "Liverpool Street",
+        "lat": 51.519,
+        "lng": -0.079,
+        "location_precision": "city"
+      }
+    ]
+  },
+  {
+    "id": "greenhouse-ezreview-m2",
+    "title": "Software Engineer",
+    "team": "Engineering",
+    "department": "Design review role",
+    "workplace": "Remote",
+    "seniority": "Mid-level",
+    "salary_min": 85000,
+    "salary_max": 110000,
+    "currency": "GBP",
+    "published_at": "2026-10-22T00:27:51.112Z",
+    "source_url": "",
+    "fetched_at": "2026-10-24T00:27:51.111Z",
+    "status": "open",
+    "location_label": "London · Illustrative design review",
+    "excerpt": "Illustrative role for the mobile-to-web design review. No application is submitted. Use the tracker to try notes, next steps and stages.",
+    "description": "<p>This is an illustrative role for reviewing the mobile-to-web workflow. Pay and office location are sample content.</p><p>Prepare your CV, keep notes and plan your next step here. No employer application link is fabricated.</p>",
+    "company": {
+      "id": "review-monzo",
+      "name": "Monzo",
+      "website": "https://monzo.com",
+      "industry": "",
+      "stage": "",
+      "size": "",
+      "description": "Illustrative design review.",
+      "brand_color": "#fff",
+      "brand_ink": "#232326",
+      "mark": "M"
+    },
+    "offices": [
+      {
+        "id": "review-london-monzo",
+        "city_id": "london",
+        "area": "Liverpool Street",
+        "lat": 51.519,
+        "lng": -0.079,
+        "location_precision": "city"
+      }
+    ]
+  },
+  {
+    "id": "greenhouse-ezreview-d1",
+    "title": "Product Designer",
+    "team": "Design",
+    "department": "Design review role",
+    "workplace": "Hybrid",
+    "seniority": "Mid-level",
+    "salary_min": 60000,
+    "salary_max": 80000,
+    "currency": "GBP",
+    "published_at": "2026-10-23T00:27:51.112Z",
+    "source_url": "",
+    "fetched_at": "2026-10-24T00:27:51.111Z",
+    "status": "open",
+    "location_label": "London · Illustrative design review",
+    "excerpt": "Illustrative role for the mobile-to-web design review. No application is submitted. Use the tracker to try notes, next steps and stages.",
+    "description": "<p>This is an illustrative role for reviewing the mobile-to-web workflow. Pay and office location are sample content.</p><p>Prepare your CV, keep notes and plan your next step here. No employer application link is fabricated.</p>",
+    "company": {
+      "id": "review-deliveroo",
+      "name": "Deliveroo",
+      "website": "https://deliveroo.co.uk",
+      "industry": "",
+      "stage": "",
+      "size": "",
+      "description": "Illustrative design review.",
+      "brand_color": "#fff",
+      "brand_ink": "#232326",
+      "mark": "D"
+    },
+    "offices": [
+      {
+        "id": "review-london-deliveroo",
+        "city_id": "london",
+        "area": "Cannon Street",
+        "lat": 51.511,
+        "lng": -0.09,
+        "location_precision": "city"
+      }
+    ]
+  },
+  {
+    "id": "greenhouse-ezreview-d2",
+    "title": "Operations Manager",
+    "team": "Operations",
+    "department": "Design review role",
+    "workplace": "On-site",
+    "seniority": "Mid-level",
+    "salary_min": null,
+    "salary_max": null,
+    "currency": "GBP",
+    "published_at": "2026-10-21T00:27:51.112Z",
+    "source_url": "",
+    "fetched_at": "2026-10-24T00:27:51.111Z",
+    "status": "open",
+    "location_label": "London · Illustrative design review",
+    "excerpt": "Illustrative role for the mobile-to-web design review. No application is submitted. Use the tracker to try notes, next steps and stages.",
+    "description": "<p>This is an illustrative role for reviewing the mobile-to-web workflow. Pay and office location are sample content.</p><p>Prepare your CV, keep notes and plan your next step here. No employer application link is fabricated.</p>",
+    "company": {
+      "id": "review-deliveroo",
+      "name": "Deliveroo",
+      "website": "https://deliveroo.co.uk",
+      "industry": "",
+      "stage": "",
+      "size": "",
+      "description": "Illustrative design review.",
+      "brand_color": "#fff",
+      "brand_ink": "#232326",
+      "mark": "D"
+    },
+    "offices": [
+      {
+        "id": "review-london-deliveroo",
+        "city_id": "london",
+        "area": "Cannon Street",
+        "lat": 51.511,
+        "lng": -0.09,
+        "location_precision": "city"
+      }
+    ]
+  },
+  {
+    "id": "greenhouse-ezreview-n1",
+    "title": "Product Designer",
+    "team": "Design",
+    "department": "Design review role",
+    "workplace": "Hybrid",
+    "seniority": "Mid-level",
+    "salary_min": 70000,
+    "salary_max": 90000,
+    "currency": "GBP",
+    "published_at": "2026-10-21T00:27:51.112Z",
+    "source_url": "",
+    "fetched_at": "2026-10-24T00:27:51.111Z",
+    "status": "open",
+    "location_label": "London · Illustrative design review",
+    "excerpt": "Illustrative role for the mobile-to-web design review. No application is submitted. Use the tracker to try notes, next steps and stages.",
+    "description": "<p>This is an illustrative role for reviewing the mobile-to-web workflow. Pay and office location are sample content.</p><p>Prepare your CV, keep notes and plan your next step here. No employer application link is fabricated.</p>",
+    "company": {
+      "id": "review-notion",
+      "name": "Notion",
+      "website": "https://notion.so",
+      "industry": "",
+      "stage": "",
+      "size": "",
+      "description": "Illustrative design review.",
+      "brand_color": "#fff",
+      "brand_ink": "#232326",
+      "mark": "N"
+    },
+    "offices": [
+      {
+        "id": "review-london-notion",
+        "city_id": "london",
+        "area": "Soho",
+        "lat": 51.514,
+        "lng": -0.135,
+        "location_precision": "city"
+      }
+    ]
+  },
+  {
+    "id": "greenhouse-ezreview-n2",
+    "title": "Customer Success Manager",
+    "team": "Operations",
+    "department": "Design review role",
+    "workplace": "Remote",
+    "seniority": "Mid-level",
+    "salary_min": null,
+    "salary_max": null,
+    "currency": "GBP",
+    "published_at": "2026-10-19T00:27:51.112Z",
+    "source_url": "",
+    "fetched_at": "2026-10-24T00:27:51.111Z",
+    "status": "open",
+    "location_label": "London · Illustrative design review",
+    "excerpt": "Illustrative role for the mobile-to-web design review. No application is submitted. Use the tracker to try notes, next steps and stages.",
+    "description": "<p>This is an illustrative role for reviewing the mobile-to-web workflow. Pay and office location are sample content.</p><p>Prepare your CV, keep notes and plan your next step here. No employer application link is fabricated.</p>",
+    "company": {
+      "id": "review-notion",
+      "name": "Notion",
+      "website": "https://notion.so",
+      "industry": "",
+      "stage": "",
+      "size": "",
+      "description": "Illustrative design review.",
+      "brand_color": "#fff",
+      "brand_ink": "#232326",
+      "mark": "N"
+    },
+    "offices": [
+      {
+        "id": "review-london-notion",
+        "city_id": "london",
+        "area": "Soho",
+        "lat": 51.514,
+        "lng": -0.135,
+        "location_precision": "city"
+      }
+    ]
+  },
+  {
+    "id": "greenhouse-ezreview-s1",
+    "title": "Frontend Engineer",
+    "team": "Engineering",
+    "department": "Design review role",
+    "workplace": "Remote",
+    "seniority": "Mid-level",
+    "salary_min": 90000,
+    "salary_max": 120000,
+    "currency": "GBP",
+    "published_at": "2026-10-22T00:27:51.112Z",
+    "source_url": "",
+    "fetched_at": "2026-10-24T00:27:51.111Z",
+    "status": "open",
+    "location_label": "London · Illustrative design review",
+    "excerpt": "Illustrative role for the mobile-to-web design review. No application is submitted. Use the tracker to try notes, next steps and stages.",
+    "description": "<p>This is an illustrative role for reviewing the mobile-to-web workflow. Pay and office location are sample content.</p><p>Prepare your CV, keep notes and plan your next step here. No employer application link is fabricated.</p>",
+    "company": {
+      "id": "review-stripe",
+      "name": "Stripe",
+      "website": "https://stripe.com",
+      "industry": "",
+      "stage": "",
+      "size": "",
+      "description": "Illustrative design review.",
+      "brand_color": "#fff",
+      "brand_ink": "#232326",
+      "mark": "S"
+    },
+    "offices": [
+      {
+        "id": "review-london-stripe",
+        "city_id": "london",
+        "area": "Fitzrovia",
+        "lat": 51.521,
+        "lng": -0.133,
+        "location_precision": "city"
+      }
+    ]
+  },
+  {
+    "id": "greenhouse-ezreview-s2",
+    "title": "Product Manager",
+    "team": "Operations",
+    "department": "Design review role",
+    "workplace": "Hybrid",
+    "seniority": "Mid-level",
+    "salary_min": null,
+    "salary_max": null,
+    "currency": "GBP",
+    "published_at": "2026-10-18T00:27:51.112Z",
+    "source_url": "",
+    "fetched_at": "2026-10-24T00:27:51.111Z",
+    "status": "open",
+    "location_label": "London · Illustrative design review",
+    "excerpt": "Illustrative role for the mobile-to-web design review. No application is submitted. Use the tracker to try notes, next steps and stages.",
+    "description": "<p>This is an illustrative role for reviewing the mobile-to-web workflow. Pay and office location are sample content.</p><p>Prepare your CV, keep notes and plan your next step here. No employer application link is fabricated.</p>",
+    "company": {
+      "id": "review-stripe",
+      "name": "Stripe",
+      "website": "https://stripe.com",
+      "industry": "",
+      "stage": "",
+      "size": "",
+      "description": "Illustrative design review.",
+      "brand_color": "#fff",
+      "brand_ink": "#232326",
+      "mark": "S"
+    },
+    "offices": [
+      {
+        "id": "review-london-stripe",
+        "city_id": "london",
+        "area": "Fitzrovia",
+        "lat": 51.521,
+        "lng": -0.133,
+        "location_precision": "city"
+      }
+    ]
+  },
+  {
+    "id": "greenhouse-ezreview-f1",
+    "title": "Design Advocate",
+    "team": "Design",
+    "department": "Design review role",
+    "workplace": "Hybrid",
+    "seniority": "Mid-level",
+    "salary_min": null,
+    "salary_max": null,
+    "currency": "GBP",
+    "published_at": "2026-10-20T00:27:51.112Z",
+    "source_url": "",
+    "fetched_at": "2026-10-24T00:27:51.111Z",
+    "status": "open",
+    "location_label": "London · Illustrative design review",
+    "excerpt": "Illustrative role for the mobile-to-web design review. No application is submitted. Use the tracker to try notes, next steps and stages.",
+    "description": "<p>This is an illustrative role for reviewing the mobile-to-web workflow. Pay and office location are sample content.</p><p>Prepare your CV, keep notes and plan your next step here. No employer application link is fabricated.</p>",
+    "company": {
+      "id": "review-figma",
+      "name": "Figma",
+      "website": "https://figma.com",
+      "industry": "",
+      "stage": "",
+      "size": "",
+      "description": "Illustrative design review.",
+      "brand_color": "#fff",
+      "brand_ink": "#232326",
+      "mark": "F"
+    },
+    "offices": [
+      {
+        "id": "review-london-figma",
+        "city_id": "london",
+        "area": "Clerkenwell",
+        "lat": 51.523,
+        "lng": -0.104,
+        "location_precision": "city"
+      }
+    ]
+  },
+  {
+    "id": "greenhouse-ezreview-f2",
+    "title": "Account Executive",
+    "team": "Operations",
+    "department": "Design review role",
+    "workplace": "Hybrid",
+    "seniority": "Mid-level",
+    "salary_min": 65000,
+    "salary_max": 85000,
+    "currency": "GBP",
+    "published_at": "2026-10-16T00:27:51.112Z",
+    "source_url": "",
+    "fetched_at": "2026-10-24T00:27:51.111Z",
+    "status": "open",
+    "location_label": "London · Illustrative design review",
+    "excerpt": "Illustrative role for the mobile-to-web design review. No application is submitted. Use the tracker to try notes, next steps and stages.",
+    "description": "<p>This is an illustrative role for reviewing the mobile-to-web workflow. Pay and office location are sample content.</p><p>Prepare your CV, keep notes and plan your next step here. No employer application link is fabricated.</p>",
+    "company": {
+      "id": "review-figma",
+      "name": "Figma",
+      "website": "https://figma.com",
+      "industry": "",
+      "stage": "",
+      "size": "",
+      "description": "Illustrative design review.",
+      "brand_color": "#fff",
+      "brand_ink": "#232326",
+      "mark": "F"
+    },
+    "offices": [
+      {
+        "id": "review-london-figma",
+        "city_id": "london",
+        "area": "Clerkenwell",
+        "lat": 51.523,
+        "lng": -0.104,
+        "location_precision": "city"
+      }
+    ]
+  },
+  {
+    "id": "greenhouse-ezreview-sp1",
+    "title": "Data Scientist",
+    "team": "Engineering",
+    "department": "Design review role",
+    "workplace": "Remote",
+    "seniority": "Mid-level",
+    "salary_min": 70000,
+    "salary_max": 95000,
+    "currency": "GBP",
+    "published_at": "2026-10-21T00:27:51.112Z",
+    "source_url": "",
+    "fetched_at": "2026-10-24T00:27:51.111Z",
+    "status": "open",
+    "location_label": "London · Illustrative design review",
+    "excerpt": "Illustrative role for the mobile-to-web design review. No application is submitted. Use the tracker to try notes, next steps and stages.",
+    "description": "<p>This is an illustrative role for reviewing the mobile-to-web workflow. Pay and office location are sample content.</p><p>Prepare your CV, keep notes and plan your next step here. No employer application link is fabricated.</p>",
+    "company": {
+      "id": "review-spotify",
+      "name": "Spotify",
+      "website": "https://spotify.com",
+      "industry": "",
+      "stage": "",
+      "size": "",
+      "description": "Illustrative design review.",
+      "brand_color": "#fff",
+      "brand_ink": "#232326",
+      "mark": "S"
+    },
+    "offices": [
+      {
+        "id": "review-london-spotify",
+        "city_id": "london",
+        "area": "Adelphi",
+        "lat": 51.509,
+        "lng": -0.122,
+        "location_precision": "city"
+      }
+    ]
+  },
+  {
+    "id": "greenhouse-ezreview-sp2",
+    "title": "Backend Engineer",
+    "team": "Engineering",
+    "department": "Design review role",
+    "workplace": "Hybrid",
+    "seniority": "Mid-level",
+    "salary_min": null,
+    "salary_max": null,
+    "currency": "GBP",
+    "published_at": "2026-10-14T00:27:51.112Z",
+    "source_url": "",
+    "fetched_at": "2026-10-24T00:27:51.111Z",
+    "status": "open",
+    "location_label": "London · Illustrative design review",
+    "excerpt": "Illustrative role for the mobile-to-web design review. No application is submitted. Use the tracker to try notes, next steps and stages.",
+    "description": "<p>This is an illustrative role for reviewing the mobile-to-web workflow. Pay and office location are sample content.</p><p>Prepare your CV, keep notes and plan your next step here. No employer application link is fabricated.</p>",
+    "company": {
+      "id": "review-spotify",
+      "name": "Spotify",
+      "website": "https://spotify.com",
+      "industry": "",
+      "stage": "",
+      "size": "",
+      "description": "Illustrative design review.",
+      "brand_color": "#fff",
+      "brand_ink": "#232326",
+      "mark": "S"
+    },
+    "offices": [
+      {
+        "id": "review-london-spotify",
+        "city_id": "london",
+        "area": "Adelphi",
+        "lat": 51.509,
+        "lng": -0.122,
+        "location_precision": "city"
+      }
+    ]
+  }
+]

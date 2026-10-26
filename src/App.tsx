@@ -1,4 +1,13 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Bookmark,
   MapPin,
@@ -102,7 +111,12 @@ import { lockNumber } from "./lib/accessRules";
 import "./tour.css";
 import "./stage.css";
 import "./freshness.css";
-import { AppLink } from "./lib/navigation";
+import { AppLink, navigate } from "./lib/navigation";
+import { usePhone } from "./lib/usePhone";
+import { useDetentSheet, type Detent } from "./lib/useDetentSheet";
+import { burst, flyTo, haptic } from "./lib/companionMotion";
+import PhoneRoleCard from "./components/PhoneRoleCard";
+import { SwipeGuide, useSwipeCoach } from "./components/SwipeGuide";
 import ShortlistTransfer from "./components/ShortlistTransfer";
 import {
   mergeShortlist,
@@ -118,6 +132,7 @@ import {
   writeExplorerState,
   type ResultsMode,
 } from "./lib/explorerState";
+import "./companion.css";
 const AccountMenu = lazy(() => import("./components/AccountMenu"));
 
 type FilterMenu = "team" | "workplace" | "stage";
@@ -342,10 +357,32 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     wasSaved: boolean;
   } | null>(null);
   useEffect(() => {
-    if (storageNotice) setToast(storageNotice);
+    if (!storageNotice) return;
+    setToast(storageNotice);
+    setToastAction(null);
   }, [storageNotice]);
   const [mobileMap, setMobileMap] = useState(false);
   const [resultsOpen, setResultsOpen] = useState(true);
+  // The phone companion (26 October 2026): one results sheet over the map, a company sheet,
+  // swipeable role cards and a tab bar. Wider screens keep the workspace exactly as it was.
+  const phone = usePhone();
+  const [sheet, setSheet] = useState<Detent>(() =>
+    initialState.savedOnly ? "full" : "peek",
+  );
+  const [companyDetent, setCompanyDetent] = useState<Detent>("half");
+  const [resultsEl, setResultsEl] = useState<HTMLElement | null>(null);
+  const [companyEl, setCompanyEl] = useState<HTMLElement | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [coachPending, dismissCoach] = useSwipeCoach();
+  const [toastAction, setToastAction] = useState<{
+    label: string;
+    run: () => void;
+  } | null>(null);
+  const [trackedMenu, setTrackedMenu] = useState<{
+    job: Job;
+    company?: Company;
+    anchor: HTMLElement;
+  } | null>(null);
   useEffect(() => {
     const read = () => {
       const snapshot = readShortlistLink(location.hash);
@@ -876,6 +913,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     selectionOrigin.current = document.activeElement as HTMLElement;
     setSelected(c.id);
     setMobileMap(true);
+    if (c.id !== selected) setCompanyDetent("half");
     const panel = document.querySelector(".map-panel");
     const width = panel?.clientWidth || 800,
       height = panel?.clientHeight || 600;
@@ -888,6 +926,8 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       width >= 1600 ? 440 : width > 1250 ? 420 : width > 1100 ? 380 : 360;
     const targetX =
       width > 600 ? (leftEdge + width - companyWidth - 50) / 2 : width / 2;
+    // On the phone the pin sits in the map that stays visible above the half-open sheet.
+    const targetY = phone ? height * 0.24 : height / 2;
     setView((v) => {
       // Keep the current scale so company selection retains the loaded street map,
       // but come down from the globe to street level first.
@@ -895,7 +935,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       return {
         zoom,
         center: fromScreen(
-          { x: width - targetX, y: height / 2 },
+          { x: width - targetX, y: height - targetY },
           { center: c, zoom, width, height },
         ),
       };
@@ -914,6 +954,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
             ?.focus();
       });
     setUndoChange({ jobId: job.id, wasSaved: saved.includes(job.id) });
+    setToastAction(null);
     setToastVersion((v) => v + 1);
     setSaved((current) =>
       current.includes(job.id)
@@ -943,6 +984,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     prioritise(job, priority);
     setPriorityMenu(null);
     setUndoChange(null);
+    setToastAction(null);
     setToastVersion((version) => version + 1);
     setToast(`${priorityLabel(priority)} set for ${job.title}`);
     if (
@@ -973,10 +1015,135 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     setFilters((f) => ({ ...f, [key]: value }));
     setFilterMenu(null);
   }
+  const trackedIds = useMemo(
+    () => applications.map((a) => a.jobId),
+    [applications],
+  );
+  function notify(message: string, action?: { label: string; run: () => void }) {
+    setUndoChange(null);
+    setToast(message);
+    setToastAction(action ?? null);
+    setToastVersion((v) => v + 1);
+  }
+  const viewInTracker = (job: Job) => ({
+    label: "View",
+    run: () => navigate(`/tracker?role=${encodeURIComponent(job.id)}`),
+  });
+  /** Apply on web (phone): save, prioritise and create one tracker application at Prioritised.
+   *  Repeating it changes nothing and says so. Visiting the employer is never implied. */
+  function applyOnWeb(job: Job, company: Company | undefined, origin: HTMLElement | null) {
+    if (!access.canOpen(job) && !saved.includes(job.id))
+      return unlocked(job, company, () => {});
+    if (trackedIds.includes(job.id)) {
+      // Raise it again if it was lowered; the existing application is reused, never copied.
+      if (!(saved.includes(job.id) && priorityFor(job.id, priorities) === "top"))
+        prioritise(job, "top");
+      notify("Already in your tracker. Nothing was duplicated.", viewInTracker(job));
+      return;
+    }
+    prioritise(job, "top");
+    haptic(sound.enabled, 16);
+    burst(document.querySelector(`.pr-card[data-job="${CSS.escape(job.id)}"] .pr-web`));
+    flyTo(
+      origin ?? document.querySelector(".company-sheet .cp-logo .brand-mark"),
+      document.querySelector('.mobile-nav [data-tab="saved"]'),
+    );
+    notify("Added to your tracker at Prioritised. Finish it on the web.", viewInTracker(job));
+  }
+  /** Later (phone): keep it saved at a lower priority. Application work is never touched. */
+  function keepForLater(job: Job, company?: Company) {
+    if (!access.canOpen(job) && !saved.includes(job.id))
+      return unlocked(job, company, () => {});
+    const wasSaved = saved.includes(job.id),
+      previous = priorities[job.id];
+    if (wasSaved && priorityFor(job.id, priorities) === "later") {
+      notify("Already kept for later.");
+      return;
+    }
+    prioritise(job, "later");
+    haptic(sound.enabled, 8);
+    notify(
+      trackedIds.includes(job.id)
+        ? "Kept for later. Your tracker work is unchanged."
+        : "Kept for later. It stays in Saved.",
+      {
+        label: "Undo",
+        run: () => {
+          setPriorities((current) => {
+            const next = { ...current };
+            if (previous) next[job.id] = previous;
+            else delete next[job.id];
+            return next;
+          });
+          if (!wasSaved) setSaved((current) => current.filter((id) => id !== job.id));
+          notify("Priority restored.");
+        },
+      },
+    );
+  }
+  const armSwipe = () => {
+    haptic(sound.enabled, 6);
+    sound.play("select");
+  };
+  // Phone sheets: the results list and the company sheet, each with its own detents.
+  useLayoutEffect(() => {
+    setCompanyEl(activeCompany ? inspectorRef.current : null);
+  }, [activeCompany?.id, phone]);
+  useDetentSheet({
+    element: resultsEl,
+    enabled: phone && overlayMode === "none",
+    detents: savedOnly ? ["half", "full"] : ["peek", "half", "full"],
+    detent: savedOnly && sheet === "peek" ? "half" : sheet,
+    onDetent: setSheet,
+    peek: 212,
+    dragSelector: ".sheet-grabber, .results-intro, .results-heading",
+    contentSelector: ".company-list",
+  });
+  useDetentSheet({
+    element: companyEl,
+    enabled: phone && !!activeCompany && overlayMode === "none",
+    detents: ["half", "full"],
+    detent: companyDetent,
+    onDetent: setCompanyDetent,
+    onDismiss: closeCompany,
+    half: innerHeight < 720 ? 0.62 : 0.56,
+    dragSelector: ".sheet-grabber, .cp-head",
+    contentSelector: ".cp-body",
+    identity: activeCompany?.id,
+  });
+  // A tap on open map lowers whichever sheet is up, so the map is never more than a tap away.
+  const mapPanel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const panel = mapPanel.current;
+    if (!phone || !panel) return;
+    let start: { x: number; y: number } | null = null;
+    const down = (e: PointerEvent) => {
+      start = (e.target as Element).closest("button, a, [role='button'], .cluster-card")
+        ? null
+        : { x: e.clientX, y: e.clientY };
+    };
+    const up = (e: PointerEvent) => {
+      if (!start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) return;
+      start = null;
+      if (selected) setCompanyDetent("half");
+      else setSheet((current) => (current === "peek" ? current : "peek"));
+    };
+    panel.addEventListener("pointerdown", down);
+    panel.addEventListener("pointerup", up);
+    return () => {
+      panel.removeEventListener("pointerdown", down);
+      panel.removeEventListener("pointerup", up);
+    };
+  }, [phone, selected]);
+  const tab = accountAnchor && phone ? "you" : savedOnly ? "saved" : "explore";
+  const phonePriorityLabel = (value: Priority, label: string) =>
+    phone && value === "top" ? "In tracker" : label;
   return (
     <ThemeProvider theme={workspaceTheme}>
       <div
-        className={`app-shell workspace-playful ${overlayMode === "cover" ? "under-tracker" : overlayMode === "map" ? "under-tracker tracker-map-mode" : ""}`}
+        className={`app-shell workspace-playful ${phone ? "is-phone" : ""} ${overlayMode === "cover" ? "under-tracker" : overlayMode === "map" ? "under-tracker tracker-map-mode" : ""}`}
+        data-tab={phone ? tab : undefined}
+        data-sheet={phone ? (activeCompany ? `company-${companyDetent}` : sheet) : undefined}
         inert={overlayMode === "cover"}
         aria-hidden={overlayMode === "cover" || undefined}
         data-palette={palette.id}
@@ -991,6 +1158,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
           className={`discovery-layout ${mobileMap ? "show-mobile-map" : ""} ${activeCompany ? "has-selection" : ""} ${!resultsOpen ? "results-collapsed" : ""}`}
         >
           <section
+            ref={mapPanel}
             className="map-panel"
             aria-label="Explore opportunities on the map"
           >
@@ -1044,7 +1212,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
           </section>
           <header className="app-header">
             <a className="wordmark" href="/" aria-label="EzJobs home">
-              <img src="/ezjobs-mark.svg?v=violet" alt="" />
+              <img src="/ezjobs-mark.svg?v=lagoon-e" alt="" />
               <span>
                 ezjobs<span className="wordmark-dot">.</span>
               </span>
@@ -1059,9 +1227,16 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   ref={searchInput}
                   aria-label="Search roles, companies or keywords"
                   maxLength={250}
-                  placeholder="Your next role, company or neighbourhood"
+                  placeholder={phone ? "Search roles, companies, places" : "Your next role, company or neighbourhood"}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
+                  enterKeyHint="search"
+                  onKeyDown={(e) => {
+                    if (!phone || e.key !== "Enter") return;
+                    e.currentTarget.blur();
+                    setSelected(null);
+                    setSheet((current) => (current === "full" ? current : "half"));
+                  }}
                 />
                 {query ? (
                   <IconButton
@@ -1184,6 +1359,18 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   <span className="filter-number">{filterCount}</span>
                 )}
               </button>
+              {phone && (
+                <button
+                  className="filter-chip glass phone-traverse-chip"
+                  onClick={() => {
+                    sound.play("expand");
+                    setTraverseOpen(true);
+                  }}
+                >
+                  <TourIcon size={15} />
+                  Traverse
+                </button>
+              )}
               {(filterCount > 0 || query || searchBounds) && (
                 <button className="clear-filters glass" onClick={clearFilters}>
                   <X size={12} />
@@ -1212,6 +1399,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
             </button>
           )}
           <section
+            ref={setResultsEl}
             className={`results-panel material ${savedOnly ? "is-shortlist" : ""}`}
             inert={!!activeCompany && compactLayout}
             aria-label={
@@ -1222,6 +1410,17 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   : "Company results"
             }
           >
+            {phone && (
+              <button
+                className="sheet-grabber"
+                aria-label={sheet === "full" ? "Lower the list" : "Raise the list"}
+                onClick={() =>
+                  setSheet((current) =>
+                    current === "full" ? (savedOnly ? "half" : "peek") : current === "half" ? "full" : "half",
+                  )
+                }
+              />
+            )}
             <nav className="nav-rail" aria-label="Workspace navigation">
               <button
                 aria-label="Explore map"
@@ -1351,7 +1550,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                         setSelected(null);
                       }}
                     >
-                      {option.label}
+                      {option.value === "all"
+                        ? option.label
+                        : phonePriorityLabel(option.value, option.label)}
                       <span>
                         {filtered.reduce(
                           (count, company) =>
@@ -1382,7 +1583,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
             {savedOnly && applications.length > 0 && (
               <AppLink className="shortlist-tracker-link" href="/tracker">
                 Open application tracker{" "}
-                <span>{applications.length} roles</span>
+                <span>
+                  {applications.length} {applications.length === 1 ? "role" : "roles"}
+                </span>
               </AppLink>
             )}
             {!savedOnly && intent.understood.length > 0 && (
@@ -1533,7 +1736,30 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               </div>
             )}
             <div className="company-list" ref={listRef}>
-              {showJobs
+              {showJobs && phone
+                ? jobResults.map(({ company, job }, index) => (
+                    <PhoneRoleCard
+                      key={job.id}
+                      company={company}
+                      job={job}
+                      index={index}
+                      showCompany
+                      saved={saved.includes(job.id)}
+                      priority={saved.includes(job.id) ? priorityFor(job.id, priorities) : null}
+                      tracked={trackedIds.includes(job.id)}
+                      locked={!access.canOpen(job)}
+                      lockedCompany={companyLocked(company) ? lockedLabel(company) : undefined}
+                      onSave={() => toggleSave(job)}
+                      onApplyWeb={(origin) => applyOnWeb(job, company, origin)}
+                      onTracked={(anchor) => setTrackedMenu({ job, company, anchor })}
+                      onLater={() => keepForLater(job, company)}
+                      onOpenFull={() => openRole(company, job)}
+                      onCompany={() => selectCompany(company, true)}
+                      onLocked={() => unlocked(job, company, () => {})}
+                      onArm={armSwipe}
+                    />
+                  ))
+                : showJobs
                 ? jobResults.map(({ company, job }) => (
                     <JobResult
                       key={job.id}
@@ -1905,6 +2131,18 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                     : "top",
                 )
               }
+              phone={phone}
+              tracked={trackedIds}
+              onApplyWeb={(job, origin) => applyOnWeb(job, activeCompany, origin)}
+              onTracked={(job, anchor) => setTrackedMenu({ job, company: activeCompany, anchor })}
+              onLater={(job) => keepForLater(job, activeCompany)}
+              onGuide={() => {
+                dismissCoach();
+                setGuideOpen(true);
+              }}
+              onArm={armSwipe}
+              coach={coachPending}
+              onCoachDone={dismissCoach}
             />
           )}
           {tour ? (
@@ -1984,46 +2222,93 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
             }}
             onClose={() => setTraverseOpen(false)}
           />
-          <nav className="mobile-nav glass" aria-label="Mobile discovery">
-            <button
-              aria-label="Explore map on phone"
-              aria-pressed={mobileMap && !activeCompany}
-              onClick={() => {
-                setSelected(null);
-                setMobileMap(true);
-                setSavedOnly(false);
-              }}
-            >
-              <MapIcon size={19} />
-              <span>Map</span>
-            </button>
-            <button
-              aria-label="Browse jobs on phone"
-              aria-pressed={!mobileMap && !savedOnly}
-              onClick={() => {
-                setSelected(null);
-                setResultsOpen(true);
-                setMobileMap(false);
-                setSavedOnly(false);
-                setResultsMode("jobs");
-              }}
-            >
-              <List size={19} />
-              <span>Jobs</span>
-            </button>
-            <button
-              aria-label="Open shortlist on phone"
-              aria-pressed={!mobileMap && savedOnly}
-              onClick={() => {
-                setSelected(null);
-                setResultsOpen(true);
-                setMobileMap(false);
-                setSavedOnly(true);
-              }}
-            >
-              <Bookmark size={19} />
-              <span>Shortlist{saved.length ? ` · ${saved.length}` : ""}</span>
-            </button>
+          <nav className="mobile-nav glass" aria-label="Phone navigation">
+            {phone ? (
+              <>
+                <button
+                  data-tab="explore"
+                  aria-current={tab === "explore" ? "page" : undefined}
+                  onClick={() => {
+                    if (selected) closeCompany();
+                    setSavedOnly(false);
+                    setSheet((current) => (tab === "explore" && current !== "peek" ? "peek" : current === "full" ? "half" : current));
+                  }}
+                >
+                  <Compass size={20} />
+                  <span>Explore</span>
+                </button>
+                <button
+                  data-tab="saved"
+                  aria-current={tab === "saved" ? "page" : undefined}
+                  onClick={() => {
+                    setSelected(null);
+                    setSavedOnly(true);
+                    setSheet("full");
+                  }}
+                >
+                  <Bookmark size={20} />
+                  <span>Saved</span>
+                  {saved.length > 0 && (
+                    <em className="tab-count" aria-label={`${saved.length} saved`}>
+                      {saved.length > 99 ? "99+" : saved.length}
+                    </em>
+                  )}
+                </button>
+                <button
+                  data-tab="you"
+                  aria-current={tab === "you" ? "page" : undefined}
+                  aria-haspopup="dialog"
+                  aria-expanded={!!accountAnchor}
+                  onClick={(e) => setAccountAnchor(e.currentTarget)}
+                >
+                  <UserRound size={20} />
+                  <span>{auth.user ? "You" : "Account"}</span>
+                  {!access.active && !access.loading && <i className="tab-plan">Free</i>}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  aria-label="Explore map on phone"
+                  aria-pressed={mobileMap && !activeCompany}
+                  onClick={() => {
+                    setSelected(null);
+                    setMobileMap(true);
+                    setSavedOnly(false);
+                  }}
+                >
+                  <MapIcon size={19} />
+                  <span>Map</span>
+                </button>
+                <button
+                  aria-label="Browse jobs on phone"
+                  aria-pressed={!mobileMap && !savedOnly}
+                  onClick={() => {
+                    setSelected(null);
+                    setResultsOpen(true);
+                    setMobileMap(false);
+                    setSavedOnly(false);
+                    setResultsMode("jobs");
+                  }}
+                >
+                  <List size={19} />
+                  <span>Jobs</span>
+                </button>
+                <button
+                  aria-label="Open shortlist on phone"
+                  aria-pressed={!mobileMap && savedOnly}
+                  onClick={() => {
+                    setSelected(null);
+                    setResultsOpen(true);
+                    setMobileMap(false);
+                    setSavedOnly(true);
+                  }}
+                >
+                  <Bookmark size={19} />
+                  <span>Shortlist{saved.length ? ` · ${saved.length}` : ""}</span>
+                </button>
+              </>
+            )}
           </nav>
           <div className="app-footer">
             <button onClick={() => setAboutOpen(true)}>
@@ -2330,7 +2615,44 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               onClose={() => setAccountAnchor(null)}
               onShortcuts={() => setShortcutsOpen(true)}
               onAbout={() => setAboutOpen(true)}
-            />
+            >
+              {phone && (
+                <div className="phone-prefs">
+                  <div className="phone-pref">
+                    <span>
+                      <strong>Colour</strong>
+                      <small>{palette.name}</small>
+                    </span>
+                    <WorkspaceColourPicker
+                      value={paletteId}
+                      onChange={choosePalette}
+                      clusterStyle={clusterStyle}
+                      onClusterStyleChange={chooseClusterStyle}
+                    />
+                  </div>
+                  <FormControlLabel
+                    className="phone-pref"
+                    labelPlacement="start"
+                    control={<Switch checked={sound.enabled} onChange={sound.toggle} />}
+                    label={
+                      <span>
+                        <strong>Sounds and haptics</strong>
+                        <small>Short taps on gestures only</small>
+                      </span>
+                    }
+                  />
+                  <button
+                    className="phone-pref-link"
+                    onClick={() => {
+                      setAccountAnchor(null);
+                      setGuideOpen(true);
+                    }}
+                  >
+                    Swipe guide
+                  </button>
+                </div>
+              )}
+            </AccountMenu>
           </Suspense>
         )}
         <Dialog
@@ -2434,6 +2756,37 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
             </dl>
           </DialogContent>
         </Dialog>
+        <SwipeGuide open={guideOpen} onClose={() => setGuideOpen(false)} />
+        <Menu
+          anchorEl={trackedMenu?.anchor}
+          open={!!trackedMenu}
+          onClose={() => setTrackedMenu(null)}
+        >
+          <MenuItem
+            onClick={() => {
+              const job = trackedMenu!.job;
+              setTrackedMenu(null);
+              navigate(`/tracker?role=${encodeURIComponent(job.id)}`);
+            }}
+          >
+            <span className="priority-menu-label">
+              Open your tracker
+              <small>Finish the application on the web</small>
+            </span>
+          </MenuItem>
+          <MenuItem
+            onClick={() => {
+              const { job, company } = trackedMenu!;
+              setTrackedMenu(null);
+              keepForLater(job, company);
+            }}
+          >
+            <span className="priority-menu-label">
+              Keep for later
+              <small>Stays saved; tracker work is kept</small>
+            </span>
+          </MenuItem>
+        </Menu>
         {previewJob && (
           <JobDetail
             key={previewJob.job.id}
@@ -2458,7 +2811,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
           onClose={() => {
             setToast("");
             setUndoChange(null);
+            setToastAction(null);
           }}
+          className={phone ? "phone-toast" : undefined}
           message={toast}
           anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
           action={
@@ -2468,6 +2823,20 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   Undo
                 </Button>
               )}
+              {toastAction && (
+                <Button
+                  color="inherit"
+                  size="small"
+                  onClick={() => {
+                    const action = toastAction;
+                    setToastAction(null);
+                    setToast("");
+                    action.run();
+                  }}
+                >
+                  {toastAction.label}
+                </Button>
+              )}
               <IconButton
                 size="small"
                 color="inherit"
@@ -2475,6 +2844,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 onClick={() => {
                   setToast("");
                   setUndoChange(null);
+                  setToastAction(null);
                 }}
               >
                 <X size={15} />

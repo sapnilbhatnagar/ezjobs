@@ -1,0 +1,225 @@
+/* Review theme layer over the existing compiled web app, revision 4.1. Visual only: every route,
+   control and data contract is the production one. The review palette (Rosé by default, chosen in
+   the review shell) drives primary actions; selections are a soft pill; reading stays white. */
+
+:root[data-rv-palette="rose"] {
+  --rv-accent: #db2e6a; --rv-accent-hi: #e6457c; --rv-on: #fff; --rv-soft: #fff0f5; --rv-glow: #f7b9cf; --rv-deep: #29262d;
+}
+:root[data-rv-palette="nomad"] { --rv-accent: #fa516e; --rv-accent-hi: #ff7a92; --rv-on: #232326; --rv-soft: #fff0f3; --rv-glow: #f3c7d0; --rv-deep: #29262d; }
+:root[data-rv-palette="ink"] { --rv-accent: #1d1c21; --rv-accent-hi: #3a3940; --rv-on: #fff; --rv-soft: #f2f1f4; --rv-glow: #d9d7de; --rv-deep: #1d1c21; }
+:root[data-rv-palette="iris"] { --rv-accent: #6352cc; --rv-accent-hi: #7666da; --rv-on: #fff; --rv-soft: #f1eefc; --rv-glow: #cfc7f5; --rv-deep: #3d2f8f; }
+
+:root, :root[data-rv-palette="lagoon"] { --rv-accent: #0f766e; --rv-accent-hi: #14897f; --rv-on: #fff; --rv-soft: #ecf7f5; --rv-glow: #c9ebe5; --rv-deep: #29262d; }
+:root[data-rv-palette="fern"] { --rv-accent: #1f7a4d; --rv-accent-hi: #268c59; --rv-on: #fff; --rv-soft: #eef7f0; --rv-glow: #cfe9d8; --rv-deep: #29262d; }
+:root[data-rv-palette="terracotta"] { --rv-accent: #c2410c; --rv-accent-hi: #d4520f; --rv-on: #fff; --rv-soft: #fdf1ea; --rv-glow: #f8d6c4; --rv-deep: #29262d; }
+:root[data-rv-palette="plum"] { --rv-accent: #7b2d8e; --rv-accent-hi: #8e3aa3; --rv-on: #fff; --rv-soft: #f6eef9; --rv-glow: #e5d0ee; --rv-deep: #29262d; }
+:root[data-rv-palette="saffron"] { --rv-accent: #f5b700; --rv-accent-hi: #ffc72c; --rv-on: #1d1c21; --rv-soft: #fff8e1; --rv-glow: #ffe9a8; --rv-deep: #29262d; }
+
+:root:not([data-preview-palette]), :root[data-preview-palette="brand"], body .workspace-playful[data-palette="brand"] {
+  --workspace-fill: var(--rv-accent) !important;
+  --workspace-accent: var(--rv-accent) !important;
+  --workspace-on: var(--rv-on) !important;
+  --workspace-ink: #343039 !important;
+  --workspace-deep: var(--rv-deep) !important;
+  --workspace-soft: var(--rv-soft) !important;
+  --workspace-glow: var(--rv-glow) !important;
+  --workspace-edge: #dedde2 !important;
+}
+:root {
+  --rv-glass: linear-gradient(180deg, rgba(255, 255, 255, .96), rgba(255, 255, 255, .84));
+  --rv-edge: #e6e5ea;
+  --rv-shadow: 0 1px 1px rgba(30, 26, 36, .03), 0 2px 8px rgba(30, 26, 36, .05);
+  --rv-lift: 0 2px 4px rgba(30, 26, 36, .05), 0 12px 28px rgba(30, 26, 36, .1);
+  --rv-float: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(30, 26, 36, .04), 0 1px 2px rgba(30, 26, 36, .06), 0 8px 24px rgba(30, 26, 36, .1);
+  --rv-primary: linear-gradient(180deg, var(--rv-accent-hi), var(--rv-accent));
+  --rv-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -1px 0 rgba(0, 0, 0, .08), 0 3px 10px color-mix(in srgb, var(--rv-accent) 30%, transparent);
+  --rv-select: linear-gradient(180deg, #fff, var(--rv-soft));
+  --rv-spring: cubic-bezier(.3, 1.45, .5, 1);
+}
+
+/* Glass on floating controls, with a narrow specular edge; reading panels stay solid white. */
+body .workspace-playful :is(.glass, .map-control-group, .workspace-nav, .filter-chip, .map-location-chip, .map-utility, .search-toolbar, .traverse-dock) {
+  background: var(--rv-glass) !important;
+  border-color: rgba(255, 255, 255, .95) !important;
+  box-shadow: var(--rv-float) !important;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+body .workspace-playful :is(.results-panel, .company-sheet) {
+  background: #fff !important;
+  border: 1px solid var(--rv-edge) !important;
+  box-shadow: 0 4px 10px rgba(30, 26, 36, .04), 0 20px 45px rgba(30, 26, 36, .1), inset 0 1px 0 #fff !important;
+}
+
+/* Brand: one wordmark with the accent full stop, the tagline inside the same capsule. */
+body .wordmark {
+  min-width: 0 !important;
+  flex-direction: column;
+  align-items: flex-start !important;
+  justify-content: center;
+  gap: 0 !important;
+  padding: 8px 18px 9px 16px;
+  border-radius: 22px;
+  background: var(--rv-glass);
+  box-shadow: var(--rv-float);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  filter: none !important;
+}
+body .wordmark img { display: none !important; }
+body .wordmark > span:not(.brand-caption) { font-size: 27px !important; line-height: 1 !important; letter-spacing: -1.4px !important; color: #1d1c21 !important; }
+body .wordmark-dot { color: var(--rv-accent) !important; }
+body .wordmark .brand-caption { position: static !important; margin-top: 4px; font-size: 10.5px !important; color: #66666b !important; }
+body .product-page-header .site-brand > img { display: none !important; }
+body .product-page-header .site-brand > span > span { color: var(--rv-accent) !important; }
+
+/* Selections are a soft pill with charcoal text; primary actions carry the accent. */
+body .workspace-playful .workspace-nav > a[aria-current="page"],
+body .workspace-playful .nav-rail > button.active:not(.MuiIconButton-root) {
+  background: var(--rv-select) !important;
+  color: #1d1c21 !important;
+  border: 1px solid color-mix(in srgb, var(--rv-accent) 18%, transparent) !important;
+  box-shadow: 0 1px 2px rgba(30, 26, 36, .06), 0 3px 10px color-mix(in srgb, var(--rv-accent) 14%, transparent) !important;
+}
+body .workspace-playful :is(.MuiButton-contained, .primary-action, .map-tour-launch, .traverse-start, .free-banner button),
+body .MuiDialog-root .MuiButton-contained {
+  background: var(--rv-primary) !important;
+  color: var(--rv-on) !important;
+  border-color: transparent !important;
+  box-shadow: var(--rv-primary-shadow) !important;
+}
+body .workspace-playful :is(.MuiButton-text, .MuiButton-outlined, .MuiIconButton-root) { color: var(--workspace-ink) !important; }
+body .workspace-playful :is(.MuiButton-outlined, .cp-chip) {
+  background: #fff !important;
+  border-color: #dcdce1 !important;
+  box-shadow: 0 1px 2px rgba(30, 26, 36, .05) !important;
+}
+body .feed-live { flex-wrap: nowrap !important; align-items: flex-start !important; }
+body .feed-live-dot { margin-top: 4px; }
+
+/* Pins: rounder tiles, charcoal counts, a crisp ink ring on the selected company. */
+body .workspace-playful .company-pin:not(.cluster) {
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(20, 20, 30, .06), 0 2px 4px rgba(30, 26, 36, .1), 0 8px 18px rgba(30, 26, 36, .12);
+}
+body .workspace-playful .company-pin .pin-count {
+  min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+  background: #1d1c21; color: #fff; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+  font-size: 10.5px; font-weight: 700;
+}
+body .workspace-playful .company-pin.active:not(.cluster) {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5.5px #1d1c21, 0 12px 26px rgba(30, 26, 36, .24) !important;
+}
+/* Locked companies stay on the map, quieter, so open employers lead. Masking is unchanged. */
+body .workspace-playful .company-pin.locked:not(.active):not(:hover):not(:focus-visible) { opacity: .6; box-shadow: 0 1px 3px rgba(30, 26, 36, .1); }
+body .workspace-playful .company-pin.active .pin-name { border-color: transparent !important; box-shadow: 0 3px 10px color-mix(in srgb, var(--rv-accent) 32%, transparent) !important; }
+
+/* Space around the globe: a dense starfield and an atmosphere that follows the globe's edge. */
+body .map-space {
+  background:
+    url('/__review/stars.svg') 0 0 / 1200px 800px,
+    radial-gradient(ellipse at 50% 55%, #151d31 0%, #0a0f1c 52%, #04060c 100%) !important;
+}
+body .map-space::after { background: url('/__review/stars.svg') 600px 380px / 1800px 1200px !important; opacity: .5; }
+body .map-canvas[data-globe="true"] .map-engine canvas {
+  filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, .75)) drop-shadow(0 0 28px rgba(200, 214, 240, .55));
+}
+body:has(.map-canvas[data-globe="true"]) .workspace-playful :is(.glass, .map-control-group, .workspace-nav, .filter-chip, .map-location-chip, .map-utility, .search-toolbar, .traverse-dock),
+body:has(.map-canvas[data-globe="true"]) .wordmark {
+  background: rgba(255, 255, 255, .97) !important;
+}
+
+/* Cards: white, neutral edges, a soft lift on hover with a spring settle. */
+body .workspace-playful :is(.company-card, .job-card, .tracker-board-card, .cp-role) {
+  background: #fff !important;
+  border-color: var(--rv-edge) !important;
+  box-shadow: var(--rv-shadow) !important;
+  transition: transform .45s var(--rv-spring), box-shadow .25s, border-color .2s !important;
+}
+@media (hover: hover) {
+  body .workspace-playful :is(.company-card, .job-card, .tracker-board-card, .cp-role:not(.is-locked)):hover {
+    border-color: #d3d2d9 !important;
+    box-shadow: var(--rv-lift) !important;
+    transform: translateY(-1px);
+  }
+}
+
+/* Company sheet role rows: team and title left, Save / Star / Apply tiles right, pay, workplace
+   and posting time on one line beneath, with no stranded gap when pay is unlisted. */
+body .workspace-playful .cp-role:not(.is-locked) {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) repeat(3, auto);
+  grid-template-areas: "team badge save pick apply" "title title save pick apply" "meta meta time time time";
+  column-gap: 6px;
+  row-gap: 3px;
+  align-items: center;
+  padding: 12px 12px 12px 15px !important;
+  border-radius: 20px !important;
+}
+body .workspace-playful .cp-role:not(.is-locked):not(:has(.cp-role-meta)) {
+  grid-template-areas: "team badge save pick apply" "title title save pick apply" "time time time time time";
+}
+body .workspace-playful .cp-role:not(.is-locked) :is(.cp-role-top, .cp-role-actions, .cp-role-buttons) { display: contents !important; }
+body .workspace-playful .cp-role:not(.is-locked) .cp-role-team { grid-area: team; font-size: 11.5px; line-height: 1.3; color: #66666b !important; }
+body .workspace-playful .cp-role:not(.is-locked) .fresh-badge { grid-area: badge; justify-self: start; position: static; margin: 0; padding: 1px 8px; border-radius: 10px; background: var(--rv-soft); color: #1d1c21; font-size: 11px; }
+body .workspace-playful .cp-role:not(.is-locked) .cp-role-title { grid-area: title; margin: 0; padding: 2px 0; min-height: 40px; display: flex; align-items: center; text-align: left; font-size: 15px; line-height: 1.3; text-wrap: balance; }
+body .workspace-playful .cp-role:not(.is-locked) .cp-role-meta { grid-area: meta; margin: 4px 0 0 !important; font-size: 12.5px; gap: 6px; text-wrap: pretty; }
+body .workspace-playful .cp-role:not(.is-locked) .cp-role-time { grid-area: time; justify-self: end; margin-top: 4px; font-size: 12px; color: #66666b !important; white-space: nowrap; }
+body .workspace-playful .cp-role:not(.is-locked):not(:has(.cp-role-meta)) .cp-role-time { justify-self: start; }
+body .workspace-playful .cp-role:not(.is-locked) :is(.cp-save, .cp-pick, .cp-apply) {
+  grid-row: 1 / 3;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 50px;
+  min-width: 50px !important;
+  height: 50px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 16px !important;
+  font-size: 11px !important;
+  font-weight: 620 !important;
+  line-height: 1 !important;
+  transition: transform .4s var(--rv-spring), box-shadow .2s, background-color .2s !important;
+}
+body .workspace-playful .cp-role:not(.is-locked) .cp-save { grid-area: save; }
+body .workspace-playful .cp-role:not(.is-locked) .cp-pick { grid-area: pick; }
+body .workspace-playful .cp-role:not(.is-locked) .cp-apply { grid-area: apply; width: 58px; min-width: 58px !important; font-size: 12.5px !important; }
+body .workspace-playful .cp-role:not(.is-locked) :is(.cp-save, .cp-pick) {
+  background: #fff !important;
+  border: 0 !important;
+  box-shadow: inset 0 0 0 1px #dcdce1, 0 1px 2px rgba(30, 26, 36, .05) !important;
+  color: #3b3b41 !important;
+}
+body .workspace-playful .cp-role:not(.is-locked) :is(.cp-save, .cp-pick)[aria-pressed="true"] { background: var(--rv-soft) !important; color: #1d1c21 !important; }
+body .workspace-playful .cp-role:not(.is-locked) :is(.cp-save, .cp-pick)[aria-pressed="true"] svg { color: var(--rv-accent); }
+body .workspace-playful .cp-role:not(.is-locked) .cp-pick svg { margin: 0 !important; }
+body .workspace-playful .cp-role:not(.is-locked) .cp-save::after { content: 'Save'; font-size: 11px; font-weight: 620; line-height: 1; }
+body .workspace-playful .cp-role:not(.is-locked) .cp-save[aria-pressed="true"]::after { content: 'Saved'; }
+body .workspace-playful .cp-role:not(.is-locked) :is(.cp-save, .cp-pick, .cp-apply):active { transform: scale(.92); transition-duration: 90ms !important; }
+
+/* Tracker: white stage cards with the accent share bar, a calmer table. */
+body .tracker-stage-overview > button { background: #fff !important; border-color: var(--rv-edge) !important; box-shadow: var(--rv-shadow) !important; transition: transform .4s var(--rv-spring), box-shadow .2s !important; }
+body .tracker-stage-overview > button:hover { transform: translateY(-1px); box-shadow: var(--rv-lift) !important; }
+body .tracker-stage-overview > button[aria-pressed="true"] { background: var(--rv-select) !important; border-color: color-mix(in srgb, var(--rv-accent) 22%, transparent) !important; }
+body .tracker-stage-overview .stage-share { background: var(--rv-accent) !important; height: 3px !important; border-radius: 2px; }
+body .tracker-stage-overview > button strong { font-variant-numeric: tabular-nums; }
+body .tracker-workbench { border-radius: 24px !important; }
+body .tracker-table tbody tr:hover { background: #fafafb !important; }
+
+/* Role reading dialog: white, balanced headings and a comfortable measure. */
+body .job-detail-dialog .MuiDialog-paper { border-radius: 28px; background: #fff; box-shadow: 0 25px 70px rgba(39, 35, 45, .19); }
+body .job-detail-dialog :is(h1, h2, h3) { text-wrap: balance; }
+body .job-detail-dialog p { max-width: 68ch; line-height: 1.7; text-wrap: pretty; }
+body .job-detail-dialog .jd-reading { background: #fff !important; }
+
+@media (prefers-reduced-transparency: reduce) {
+  body .workspace-playful :is(.glass, .map-control-group, .workspace-nav, .filter-chip, .map-location-chip, .search-toolbar, .traverse-dock), body .wordmark {
+    background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .workspace-playful :is(button, a, .cp-role, .company-card, .job-card, .tracker-board-card) { transition: none !important; animation: none !important; transform: none !important; }
+}

@@ -7,6 +7,7 @@ import {
 } from "react";
 import { createTheme, useTheme } from "@mui/material";
 import {
+  PALETTE_KEY,
   readClusterStyle,
   readWorkspacePalette,
   workspacePalettes,
@@ -22,7 +23,7 @@ export function useWorkspaceAppearance() {
     useState<ClusterStyle>(readClusterStyle);
   useEffect(() => {
     const sync = (event: StorageEvent) => {
-      if (event.key === "ezjobs.palette.v3" || event.key === null)
+      if (event.key === PALETTE_KEY || event.key === null)
         setPaletteId(readWorkspacePalette());
       if (event.key === "ezjobs.clusters.v2" || event.key === null)
         setClusterStyle(readClusterStyle());
@@ -58,7 +59,7 @@ export function useWorkspaceAppearance() {
   const choosePalette = useCallback((id: WorkspacePalette) => {
     setPaletteId(id);
     try {
-      localStorage.setItem("ezjobs.palette.v3", id);
+      localStorage.setItem(PALETTE_KEY, id);
     } catch {
       /* Keep the preference for this visit. */
     }

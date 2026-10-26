@@ -52,7 +52,9 @@ const report = {
     // 22 October 2026 (later): multi-city job sources, paged employers and Add employer, lazy admin chunk.
     // 22 October 2026 (evening): visa sponsors and employer suggestions in the lazy admin chunk,
     // plus Apply on each role and the sponsor badge in the app.
-    allAppJsGzip: 290 * 1024,
+    // 26 October 2026: the phone companion (detent sheets, swipeable role cards, swipe guide,
+    // Lagoon palette) measured +7.1 KB over the 294,013 byte baseline.
+    allAppJsGzip: 300 * 1024,
     mapEngineJsGzip: 290 * 1024,
     mapboxEngineJsGzip: 560 * 1024,
     fontBytes: 90 * 1024,

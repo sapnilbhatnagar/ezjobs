@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>EzJobs revision 4</title>
+<link rel="icon" href="assets/ezjobs-e.svg">
+<style>
+@font-face { font-family: 'Google Sans Flex'; src: url('assets/google-sans-flex-latin.woff2') format('woff2'); font-weight: 100 1000; }
+:root { --ink: #1d1c21; --muted: #66666b; --line: #e6e5ea; --pink: #db2e6a; --display: 'Google Sans Flex', system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f2f1ed; color: var(--ink); font: 15px/1.55 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 1240px; margin: 0 auto; padding: 36px 24px 8px; }
+header div { display: flex; align-items: center; gap: 14px; }
+header img { width: 52px; border-radius: 13px; box-shadow: 0 4px 12px rgba(30, 26, 36, .1); }
+h1 { margin: 0; font: 700 30px/1.1 var(--display); letter-spacing: -.03em; }
+header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+header a { padding: 10px 18px; border-radius: 20px; background: linear-gradient(180deg, #e6457c, var(--pink)); color: #fff; font: 650 14px var(--display); text-decoration: none; box-shadow: 0 3px 10px rgba(219, 46, 106, .28); white-space: nowrap; }
+section { max-width: 1240px; margin: 0 auto; padding: 28px 24px 8px; }
+h2 { margin: 0 0 4px; font: 650 20px var(--display); letter-spacing: -.01em; }
+section > p { margin: 0 0 18px; color: var(--muted); max-width: 70ch; }
+.phones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.wide { display: grid; grid-template-columns: 2fr 1fr; gap: 22px; align-items: start; }
+.wide.even { grid-template-columns: 1fr 1fr; }
+figure { margin: 0; }
+figure img { display: block; width: 100%; border-radius: 22px; }
+.wide figure img { border: 1px solid var(--line); box-shadow: 0 14px 40px rgba(30, 26, 36, .08); }
+figcaption { padding: 10px 2px 0; font: 600 14.5px/1.35 var(--display); }
+figcaption span { display: block; margin-top: 3px; font: 13px/1.45 -apple-system, BlinkMacSystemFont, sans-serif; color: var(--muted); }
+footer { max-width: 1240px; margin: 0 auto; padding: 28px 24px 44px; font-size: 12.5px; color: var(--muted); }
+@media (max-width: 900px) { .phones { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wide, .wide.even { grid-template-columns: 1fr; } header { flex-direction: column; align-items: flex-start; } }
+</style>
+</head>
+<body>
+<header>
+  <div><img src="assets/ezjobs-e.svg" alt="Proposed EzJobs mark"><div><h1>Find it here. Finish it on the web.</h1><p>EzJobs design review · Revision 4.1 · 26 October 2026 · Prototype only</p></div></div>
+  <a href="./">Open the interactive prototype</a>
+</header>
+
+<section>
+  <h2>From the globe to your street</h2>
+  <p>The app opens on the globe in a starfield, then dives into London. Controls float over a warm, colourful map. A reel of the newest roles sits over it: browsing a card lights its company's pin.</p>
+  <div class="phones">
+    <figure><img src="review/mobile-intro.jpg" alt="Intro showing the drawn e mark and the ezjobs wordmark"><figcaption>The mark draws itself<span>Then the camera dives from the globe. Skipped with reduced motion.</span></figcaption></figure>
+    <figure><img src="review/mobile-explore.jpg" alt="Warm colourful map with logo pins, a dock and a role reel"><figcaption>Roles before chrome<span>The newest roles are on screen at once, each one tappable.</span></figcaption></figure>
+    <figure><img src="review/mobile-reel.jpg" alt="Reel scrolled to a GoCardless role with its pin highlighted and labelled"><figcaption>The reel drives the map<span>The card in view highlights its company and pans to it if needed.</span></figcaption></figure>
+    <figure><img src="review/mobile-globe.jpg" alt="Globe view in a starfield with the London cluster"><figcaption>See the globe<span>Stars, an atmosphere glow and white status bar in space.</span></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>A company, then a role</h2>
+  <div class="phones">
+    <figure><img src="review/mobile-list.jpg" alt="Results sheet listing companies with role previews and distances"><figcaption>Pull up what is hiring<span>Newest or nearest, with role titles at a glance.</span></figcaption></figure>
+    <figure><img src="review/mobile-company.jpg" alt="Company sheet with header, research chips, swipe hint and coach tip"><figcaption>A company, in context<span>The logo flies from list to header. A one-time coach shows the swipe.</span></figcaption></figure>
+    <figure><img src="review/mobile-role.jpg" alt="Role card expanded in place with facts, description and the web note"><figcaption>Read in place<span>The card opens under the company. Its title and actions stay pinned while reading.</span></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Save here, prioritise for web</h2>
+  <p>Save and Apply on web sit beside every title. A right swipe prioritises, a left swipe keeps it for later. Each action has a button, a keyboard route, a sound, a haptic tick and an undo or view.</p>
+  <div class="phones">
+    <figure><img src="review/mobile-swipe.jpg" alt="A role card swiped right past the threshold revealing a pink Apply on web layer"><figcaption>Swipe past the threshold<span>The layer turns pink and the icon pops when release will commit.</span></figcaption></figure>
+    <figure><img src="review/mobile-saved.jpg" alt="Saved page with segments, a web handoff card and saved roles"><figcaption>Saved, with a way forward<span>All, In tracker and Later. The handoff card counts roles waiting on web.</span></figcaption></figure>
+    <figure><img src="review/mobile-guide.jpg" alt="Swipe guide sheet with animated demonstration and legend"><figcaption>A replayable guide<span>Finite, with words for both directions and the keyboard keys.</span></figcaption></figure>
+    <figure><img src="review/mobile-filters.jpg" alt="Filters sheet with workplace, freshness, team and pay choices"><figcaption>Filters inside the phone<span>The count on the button updates as you choose.</span></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>More of the companion</h2>
+  <div class="phones">
+    <figure><img src="review/mobile-walk.jpg" alt="Walk mode bar showing stop 2 of 11 with Back, Next and close"><figcaption>Walk the map<span>Nearest first. Visited companies quieten on the map.</span></figcaption></figure>
+    <figure><img src="review/mobile-you.jpg" alt="You page with guest profile, plan and comfort switches"><figcaption>You<span>Plan, sounds, haptics, reduced motion and solid controls.</span></figcaption></figure>
+    <figure><img src="review/mobile-compact.jpg" alt="Company sheet on a 320 pixel phone with compact actions"><figcaption>320 pixels wide<span>Apply on web becomes an icon; nothing overflows.</span></figcaption></figure>
+    <figure><img src="review/identity.jpg" alt="Identity board with the proposed open e mark and pink full stop"><figcaption>An open e and a full stop<span>Original, simple, legible at 16 pixels. Proposal only.</span></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Continue on the web</h2>
+  <p>The existing product, unchanged in function, with the proposed theme layer in Rosé. Roles prioritised on the phone appear in the real tracker at Prioritised, never Applied.</p>
+  <div class="wide even" style="margin-bottom:22px">
+    <figure><img src="review/web-globe.jpg" alt="Existing web globe view with a dense starfield and atmosphere glow"><figcaption>The web globe, with stars<span>A denser, seamless starfield and an atmosphere around the globe.</span></figcaption></figure>
+    <figure><img src="review/mobile-ink.jpg" alt="The same company sheet in the Ink palette"><figcaption>Other palettes to compare<span>Rosé, Coral, Ink and Iris switch live in the review controls.</span></figcaption></figure>
+  </div>
+  <div class="wide even">
+    <figure><img src="review/web-handoff-curtain.jpg" alt="Continuing on the web curtain over the loading tracker"><figcaption>The jump between devices<span>A short curtain explains the handoff while the tracker loads.</span></figcaption></figure>
+    <figure><img src="review/web-tracker.jpg" alt="Existing web tracker listing the two roles prioritised on the phone"><figcaption>The real tracker, with the phone’s roles<span>List, Board and Map, stages, notes and follow-ups are all production’s.</span></figcaption></figure>
+  </div>
+  <div class="wide" style="margin-top:22px">
+    <figure><img src="review/web-map.jpg" alt="Existing web map with the review theme and a company sheet open"><figcaption>Theme enrichment, nothing removed<span>Selections are blush pills; pink is kept for Unlock all, Traverse, Apply and plans.</span></figcaption></figure>
+    <figure><img src="review/web-roles.jpg" alt="Web company sheet role rows with Save, Star and Apply tiles"><figcaption>Compact role rows<span>Posting time sits under the title; no stranded gap.</span></figcaption></figure>
+  </div>
+</section>
+
+<footer>Visual prototype only. Roles, pay, posting times and office positions are illustrative; company names and logos are real, from EzJobs’ logo service. The local handoff works in one browser and is not production account sync. Production source, branding, backend and deployment are unchanged.</footer>
+</body>
+</html>

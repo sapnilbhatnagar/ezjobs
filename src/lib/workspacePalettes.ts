@@ -28,7 +28,18 @@ type Seed = {
 };
 const seeds = [
   {
-    // The EzJobs brand violet (user choice, 23 October 2026): the product's default theme.
+    // Lagoon (user choice, 26 October 2026): the product's default theme, beside the e mark's
+    // amber point. White labels on the fill measure 5.5:1.
+    id: "lagoon",
+    name: "Lagoon",
+    description: "Deep lagoon teal, calm and clear",
+    hue: 186.4,
+    chroma: 0.086,
+    style: "solid",
+    fillHex: "#0f766e",
+  },
+  {
+    // The EzJobs brand violet (user choice, 23 October 2026), the default until Lagoon.
     id: "brand",
     name: "EzJobs Violet",
     description: "The EzJobs brand violet, bright and clear",
@@ -172,7 +183,7 @@ function build<S extends Seed>(seed: S) {
   };
 }
 export const workspacePalettes = seeds.map(build);
-export const defaultPalette = "brand";
+export const defaultPalette = "lagoon";
 export type WorkspacePalette = (typeof seeds)[number]["id"];
 const legacyPalettes: Record<string, WorkspacePalette> = {
   coral: "ruby-light",
@@ -189,11 +200,13 @@ const legacyPalettes: Record<string, WorkspacePalette> = {
   champagne: "onyx",
   magenta: "rose",
 };
-// The storage key moved to v2 when Teal became the default (19 October 2026) and to v3 when the
-// EzJobs violet did (23 October 2026), so every workspace starts on the brand colour.
+// The storage key moved to v2 when Teal became the default (19 October 2026), to v3 when the
+// EzJobs violet did (23 October 2026) and to v4 for Lagoon (26 October 2026), so every workspace
+// starts on the current brand colour.
+export const PALETTE_KEY = "ezjobs.palette.v4";
 export function readWorkspacePalette(): WorkspacePalette {
   try {
-    const value = localStorage.getItem("ezjobs.palette.v3");
+    const value = localStorage.getItem(PALETTE_KEY);
     return (
       workspacePalettes.find((p) => p.id === value)?.id ??
       legacyPalettes[value ?? ""] ??
