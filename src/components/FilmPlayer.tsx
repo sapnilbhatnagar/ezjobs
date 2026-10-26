@@ -16,13 +16,9 @@ export interface FilmHandle {
 const FilmPlayer = forwardRef<
   FilmHandle,
   { className?: string; label?: string; onTime?: (seconds: number) => void }
->(function FilmPlayer(
-  { className = "", label = "EzJobs product film", onTime },
-  ref,
-) {
+>(function FilmPlayer({ className = "", label = "EzJobs product film", onTime }, ref) {
   const video = useRef<HTMLVideoElement>(null);
   const userPaused = useRef(false);
-  const onScreen = useRef(false);
   const [playing, setPlaying] = useState(false);
   const reduced =
     typeof matchMedia === "function" &&
@@ -34,8 +30,7 @@ const FilmPlayer = forwardRef<
       v.currentTime = seconds;
       if (v.paused && !reduced) {
         userPaused.current = false;
-        if (onScreen.current && !document.hidden)
-          void v.play().catch(() => undefined);
+        void v.play().catch(() => undefined);
       }
     },
   }));
@@ -43,31 +38,16 @@ const FilmPlayer = forwardRef<
     const v = video.current;
     if (!v) return;
     if (reduced) userPaused.current = true;
-    const syncPlayback = () => {
-      if (onScreen.current && !document.hidden && !userPaused.current)
-        void v.play().catch(() => undefined);
-      else v.pause();
-    };
     const observer = new IntersectionObserver(
       ([entry]) => {
-        onScreen.current = entry.isIntersecting;
-        syncPlayback();
+        if (entry.isIntersecting && !userPaused.current)
+          void v.play().catch(() => undefined);
+        else if (!entry.isIntersecting) v.pause();
       },
       { threshold: 0.25 },
     );
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const motionChanged = () => {
-      if (motion.matches) userPaused.current = true;
-      syncPlayback();
-    };
     observer.observe(v);
-    document.addEventListener("visibilitychange", syncPlayback);
-    motion.addEventListener("change", motionChanged);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", syncPlayback);
-      motion.removeEventListener("change", motionChanged);
-    };
+    return () => observer.disconnect();
   }, [reduced]);
   return (
     <figure className={`film ${className}`}>
@@ -77,14 +57,14 @@ const FilmPlayer = forwardRef<
         loop
         playsInline
         preload={reduced ? "metadata" : "auto"}
-        poster="/media/landing-flow-poster.jpg?v=journey-pink-1"
+        poster="/media/landing-flow-poster.jpg?v=mascot-restored-1"
         aria-label={label}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => onTime?.(e.currentTarget.currentTime)}
       >
-        <source src="/media/landing-flow.webm?v=journey-pink-1" type="video/webm" />
-        <source src="/media/landing-flow.mp4?v=journey-pink-1" type="video/mp4" />
+        <source src="/media/landing-flow.webm?v=mascot-restored-1" type="video/webm" />
+        <source src="/media/landing-flow.mp4?v=mascot-restored-1" type="video/mp4" />
       </video>
       <button
         type="button"

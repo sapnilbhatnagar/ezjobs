@@ -63,9 +63,9 @@ try {
     ),
   );
   check("Returning users receive reference Iris actions and matching favicon");
-  const purpleIcon = await page.evaluate(async () => {
+  const mascotIcon = await page.evaluate(async () => {
     const icon = new Image();
-    icon.src = "/favicon-mascot-32.png?v=journey-pink-1";
+    icon.src = "/favicon-mascot-32.png?v=mascot-cyan-1";
     await icon.decode();
     const canvas = document.createElement("canvas");
     canvas.width = 32;
@@ -73,17 +73,17 @@ try {
     const context = canvas.getContext("2d");
     context.drawImage(icon, 0, 0, 32, 32);
     const data = context.getImageData(0, 0, 32, 32).data;
-    let pink = 0,
+    let cyan = 0,
       charcoal = 0;
     for (let i = 0; i < data.length; i += 4) {
       if (data[i + 3] < 200) continue;
-      if (data[i] > 220 && data[i + 1] < 120 && data[i + 2] < 155) pink++;
+      if (data[i] < 100 && data[i + 1] > 150 && data[i + 2] > 180) cyan++;
       if (data[i] < 60 && data[i + 1] < 60 && data[i + 2] < 65) charcoal++;
     }
-    return pink > 100 && charcoal > 200;
+    return cyan > 100 && charcoal > 100;
   });
-  assert.ok(purpleIcon, "Raster favicon is the pink journey mark on charcoal");
-  check("Raster favicon shows the new pink journey identity");
+  assert.ok(mascotIcon, "Raster favicon is the original mascot on cyan");
+  check("Raster favicon shows the restored mascot identity");
 
   const width = await page.$eval(".sound-toggle", (el) => el.offsetWidth);
   await pressAt(".sound-toggle");

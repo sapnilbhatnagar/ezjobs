@@ -51,30 +51,30 @@ describe("generated workspace palettes", () => {
     expect(workspacePalettes.find((p) => p.id === "lagoon")!.fill).toBe(
       "#0f766e",
     );
-    expect(workspacePalettes.find((p) => p.id === "pink")!.fill).toBe(
-      "#fa516e",
+    expect(workspacePalettes.find((p) => p.id === "cyan")!.fill).toBe(
+      "#22d3ee",
     );
     expect(workspacePalettes.find((p) => p.id === "jade")!.fill).toBe(
       "#9be7c6",
     );
-    const pink = workspacePalettes.find((p) => p.id === "pink")!;
-    expect([pink.on, pink.ink, pink.deep]).toEqual(["#232326", "#232326", "#232326"]);
+    const cyan = workspacePalettes.find((p) => p.id === "cyan")!;
+    expect([cyan.on, cyan.ink, cyan.deep]).toEqual(["#232326", "#232326", "#232326"]);
     expect(oklch(0.6, 0.5, 250)).toMatch(/^#[0-9a-f]{6}$/);
     expect(oklch(1, 0, 0)).toBe("#ffffff");
   });
 });
 describe("workspace palette preference", () => {
-  it("defaults to EzJobs Pink when a preference is missing, unknown or storage is blocked", () => {
+  it("defaults to Cyan when a preference is missing, unknown or storage is blocked", () => {
     for (const stored of [null, "obsolete"]) {
       vi.stubGlobal("localStorage", { getItem: () => stored });
-      expect(readWorkspacePalette()).toBe("pink");
+      expect(readWorkspacePalette()).toBe("cyan");
     }
     vi.stubGlobal("localStorage", {
       getItem: () => {
         throw new Error("blocked");
       },
     });
-    expect(readWorkspacePalette()).toBe("pink");
+    expect(readWorkspacePalette()).toBe("cyan");
   });
   it("preserves a supported choice and migrates retired names", () => {
     for (const [stored, expected] of [

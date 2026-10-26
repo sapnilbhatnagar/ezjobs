@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 // Product colours are checked in portals too. Company identity marks and map
-// imagery, and the colour picker's theme previews, retain their own colours; the explicitly approved EzJobs Pink fill is allowed, while product text stays neutral.
+// imagery, and the colour picker's theme previews, retain their own colours; neither permits red product text/actions.
 export async function assertProductPalette(page) {
   const violations = await page.evaluate(() => {
     const rgb = (value) =>
@@ -27,17 +27,6 @@ export async function assertProductPalette(page) {
     const redTheme = ["ruby", "ruby-light", "rose"].includes(
       document.querySelector("[data-palette]")?.dataset.palette,
     );
-    const pinkBrand = document.querySelector('[data-palette="pink"]') !== null;
-    const requestedPink = (value) => {
-      const c = rgb(value);
-      return (
-        pinkBrand &&
-        visible(c) &&
-        Math.abs(c[0] - 250) < 30 &&
-        Math.abs(c[1] - 81) < 30 &&
-        Math.abs(c[2] - 110) < 30
-      );
-    };
     const red = (value) => {
       if (redTheme) return false;
       const c = rgb(value);
@@ -46,9 +35,7 @@ export async function assertProductPalette(page) {
     const shown = (n) =>
       n.getClientRects().length &&
       getComputedStyle(n).visibility !== "hidden" &&
-      !n.closest(
-        ".brand-mark,.google-letter,.workspace-colour-scene,.workspace-colour-name",
-      );
+      !n.closest(".brand-mark,.google-letter,.workspace-colour-scene,.workspace-colour-name");
     const describe = (n, key, value) => ({
       element: n.className?.baseVal ?? n.className,
       label: n.textContent.trim().slice(0, 50),
@@ -63,20 +50,12 @@ export async function assertProductPalette(page) {
     const found = controls.flatMap((n) => {
       const s = getComputedStyle(n);
       return ["color", "backgroundColor", "borderTopColor", "outlineColor"]
-        .filter(
-          (key) =>
-            blue(s[key]) ||
-            (red(s[key]) && !(key !== "color" && requestedPink(s[key]))),
-        )
+        .filter((key) => blue(s[key]) || red(s[key]))
         .map((key) => describe(n, key, s[key]));
     });
     for (const n of controls) {
       const background = getComputedStyle(n).backgroundImage;
-      if (
-        [...background.matchAll(/rgba?\([^)]+\)/g)].some(
-          (m) => red(m[0]) && !requestedPink(m[0]),
-        )
-      )
+      if ([...background.matchAll(/rgba?\([^)]+\)/g)].some((m) => red(m[0])))
         found.push(describe(n, "backgroundImage", background));
     }
     // Direct text nodes avoid counting a coloured decorative child as text.

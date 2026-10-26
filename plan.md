@@ -271,3 +271,18 @@ The user’s button reference supersedes Lagoon and the earlier prohibition on p
 The new original vector mark is a walking professional with a briefcase inside a circular journey, pink on charcoal, based on the user’s supplied visual direction. Source: `public/ezjobs-mark.svg`; SVG/ICO/32px favicon, full-bleed 192/512px app icons and 180px touch icon were regenerated, cache version `journey-pink-1`. The previous e tile is preserved in `logo-options/8-lagoon-e.svg`. Manifest and static guide favicon references are updated. Vector rasterisation used a temporary resvg tool outside the repository; no app dependency was added.
 
 Landing typography is lighter, shared controls use the new pink with dark labels, and hardcoded green companion/login/landing accents now read workspace tokens. The HyperFrames hero film was refreshed with the new mark, pink route/controls and neutral labels, preserving real geographic positions and timing; it remains illustrative. The four real-product reels were re-recorded from the local app. Public video sources are cache-versioned. The film is 28 seconds, encoded at 1280×720 as MP4/WebM, with a new poster. HyperFrames check passes with no lint/runtime errors or warnings; its existing small-text/short-hold motion advisories remain, and were reviewed as a separate polish limitation. No payments, account changes or backend migrations are involved.
+
+
+## 26 October 2026: landing layout restored at the user’s request
+
+The user rejected the editorial landing refresh. Restored `src/pages/Landing.tsx` from the preceding production version (`2d15072`): centred two-line rotating-company headline, listing badges above it, original search and full-width film beneath, four-column walkthroughs and the original section order/copy. `landing-refresh.css` is no longer imported. The separately requested pink theme, walking-professional logo/favicons and refreshed branded film/reels remain. Persistent mute remains visible on phones. No workspace behavior, pricing amounts or account state changed. This restoration supersedes the editorial landing-layout direction above.
+
+
+## 26 October 2026: restore the original mascot and media
+
+Latest user correction rejects the walking-professional mark and the changed film. The original violet mascot is restored from `logo-options/7-mascot-violet.svg`, including generated SVG/ICO/PNG favicons, app/touch icons and mark references (`mascot-restored-1`). The hero film, poster, all four reel MP4s/JPGs and film composition sources/assets are restored byte-for-byte from `2d15072`; media URLs get a fresh cache key. The earlier centred landing layout remains restored. These instructions supersede the walking-professional logo and film directions above. Pink theme settings are retained from the separate colour request.
+
+
+## 26 October 2026: Cyan everywhere (latest)
+
+The user rejected Pink and explicitly requested Cyan throughout the product, including every guide. The `cyan` seed uses bright cyan `#22d3ee` with charcoal labels and neutral readable text. Default/storage key: Cyan / `ezjobs.palette.v6`; the rejected Pink seed is removed. Marketing, login, pricing, workspace, admin and portals read the shared palette. Static guide generation now imports that same palette and injects its variables, so guides and their tools cannot retain an independent pink theme. White reading surfaces remain. The restored original mascot retains its artwork on a cyan tile (`mascot-cyan-1` icons), while the restored previous video, poster and four walkthroughs remain unchanged as explicitly requested. This supersedes all Pink and walking-professional mark directions.

@@ -31,15 +31,15 @@ type Seed = {
 };
 const seeds = [
   {
-    // User reference, 26 October 2026: sampled through its Display P3 profile into sRGB.
-    id: "pink",
-    name: "EzJobs Pink",
+    // Latest user correction, 26 October 2026: cyan across the product and guides.
+    id: "cyan",
+    name: "Cyan",
     description:
-      "Bright pink actions, charcoal labels and light pearl selections",
-    hue: 12,
-    chroma: 0.2,
+      "Bright cyan actions, charcoal labels and light selections",
+    hue: 196.8,
+    chroma: 0.126,
     style: "light",
-    fillHex: "#fa516e",
+    fillHex: "#22d3ee",
     onHex: "#232326",
     inkHex: "#232326",
     deepHex: "#232326",
@@ -201,7 +201,7 @@ function build<S extends Seed>(seed: S) {
   };
 }
 export const workspacePalettes = seeds.map(build);
-export const defaultPalette = "pink";
+export const defaultPalette = "cyan";
 export type WorkspacePalette = (typeof seeds)[number]["id"];
 const legacyPalettes: Record<string, WorkspacePalette> = {
   coral: "ruby-light",
@@ -219,9 +219,9 @@ const legacyPalettes: Record<string, WorkspacePalette> = {
   magenta: "rose",
 };
 // The storage key moved to v2 when Teal became the default (19 October 2026), to v3 when the
-// EzJobs violet did (23 October 2026), v4 for Lagoon and v5 for EzJobs Pink (26 October 2026),
+// EzJobs violet did (23 October 2026), v4 for Lagoon and v5 for Pink and v6 for Cyan (26 October 2026),
 // so every workspace starts on the user’s current brand colour.
-export const PALETTE_KEY = "ezjobs.palette.v5";
+export const PALETTE_KEY = "ezjobs.palette.v6";
 export function readWorkspacePalette(): WorkspacePalette {
   try {
     const value = localStorage.getItem(PALETTE_KEY);

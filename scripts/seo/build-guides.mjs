@@ -1,3 +1,4 @@
+import { defaultPalette, workspacePalettes } from '../../src/lib/workspacePalettes.ts';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -5,6 +6,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const source = path.join(root, 'content/guides');
 const output = path.join(root, 'dist');
 const origin = 'https://www.ezjobs.company';
+const brand = workspacePalettes.find(p => p.id === defaultPalette);
+const brandStyle = `<style>:root{--workspace-fill:${brand.fill};--workspace-soft:${brand.soft};--workspace-ink:${brand.ink};--workspace-on:${brand.on}}</style>`;
 const manifest = JSON.parse(await fs.readFile(path.join(source, 'manifest.json'), 'utf8'));
 const guides = manifest.guides;
 const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -17,7 +20,7 @@ function head({title, description, route, image}) {
 <meta name="description" content="${escape(description)}"><link rel="canonical" href="${absolute(route)}">
 <meta property="og:type" content="${route === '/guides' ? 'website' : 'article'}"><meta property="og:site_name" content="EzJobs"><meta property="og:locale" content="en_GB"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${absolute(route)}"><meta property="og:image" content="${imageUrl}"><meta property="og:image:alt" content="${escape(image.alt)}"><meta property="og:image:width" content="${image.width}"><meta property="og:image:height" content="${image.height}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}"><meta name="twitter:image" content="${imageUrl}"><meta name="twitter:image:alt" content="${escape(image.alt)}">
-<link rel="icon" href="/favicon-mascot.svg?v=journey-pink-1" type="image/svg+xml"><link rel="preload" href="/fonts/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/guide-assets/guides.css">`;
+<link rel="icon" href="/favicon-mascot.svg?v=mascot-cyan-1" type="image/svg+xml"><link rel="preload" href="/fonts/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin>${brandStyle}<link rel="stylesheet" href="/guide-assets/guides.css?v=cyan-1">`;
 }
 function navigation() { return `<a class="guide-skip" href="#main">Skip to content</a><header class="guide-nav"><div class="guide-nav-inner"><a class="guide-brand" href="/" aria-label="EzJobs home">ezjobs<span aria-hidden="true">.</span></a><nav aria-label="Main navigation"><a href="/guides" aria-current="page">Guides</a><a class="guide-button guide-button-small" href="/map">Explore jobs</a></nav></div></header>`; }
 function footer() { return `<footer class="guide-footer"><a class="guide-brand" href="/" aria-label="EzJobs home">ezjobs<span aria-hidden="true">.</span></a><nav aria-label="Footer navigation"><a href="/guides">All guides</a><a href="/map">Explore jobs</a><a href="/pricing">Pricing</a><a href="/login">Your account</a></nav></footer>`; }

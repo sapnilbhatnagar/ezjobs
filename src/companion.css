@@ -8,7 +8,7 @@
 /* Neutral wordmark details complement the pink journey mark. */
 .wordmark-dot,
 .site-brand > span > span {
-  color: #232326;
+  color: var(--workspace-accent, #62458b);
 }
 .map-tools-toggle.MuiIconButton-root,
 .sheet-grabber {

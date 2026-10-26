@@ -675,3 +675,26 @@
 @media (prefers-reduced-motion: reduce) { .lp-rotor-item, .lp-rotor-item svg path { animation: none; stroke-dashoffset: 0; } }
 .lp-hero h1 .lp-rotor, .lp-hero h1 .lp-rotor-item { background: none; color: inherit; }
 .lp-hero h1 .lp-at { background: none; color: var(--lp-text); }
+
+/* Persistent sound control remains available on the restored landing page. */
+@media (max-width: 640px) {
+  .lp-nav-end .sound-toggle { display: inline-flex; }
+  .lp-nav-end { gap: 6px; }
+  .lp-nav-end .sound-toggle { width: 32px; height: 36px; }
+}
+
+/* Latest user correction: cyan is the shared theme, including testimonial bubbles and steps. */
+.lp-steps li:nth-child(n) .lp-step-n {
+  background: var(--workspace-fill, #62458b);
+  color: var(--workspace-on, #fff);
+}
+.voice-bubble {
+  background: var(--workspace-fill, #62458b);
+  color: var(--workspace-on, #fff);
+  box-shadow: inset 0 1px 0 #ffffff55, 0 12px 30px #1d1d1f12;
+}
+.voice-bubble::after { background: var(--workspace-fill, #62458b); }
+.voices-wall li:hover .voice-bubble { box-shadow: inset 0 1px 0 #ffffff55, 0 18px 36px #1d1d1f18; }
+.voice-receipt { color: var(--workspace-ink, #232326); opacity: .72; }
+.voice-avatar { background: var(--workspace-fill, #62458b); color: var(--workspace-on, #fff); }
+.lp-rotor-item svg path { stroke: var(--workspace-accent, #62458b); }
