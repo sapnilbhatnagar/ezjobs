@@ -186,3 +186,5 @@ The user rejected Pink and explicitly requested Cyan throughout the product, inc
 
 
 Restoration/Cyan validation: all 183 unit tests and the production build pass. All 11 media files match `2d15072` byte-for-byte. Guide verification passes for 16 articles, the index, 94 images and internal links; every generated guide receives `#22d3ee` from the shared palette. Chrome confirms cyan buttons with charcoal labels on the guide index and inside the founder-email interactive tools. The centred landing layout and original mascot were visually checked locally.
+
+The root design tokens also read the shared Cyan seed, so direct-entry recovery pages, initial loading routes and portalled controls receive the same default rather than an old Iris fallback.

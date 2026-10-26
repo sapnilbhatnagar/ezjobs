@@ -25,7 +25,7 @@ const theme = createTheme({
     primary: {
       main: actions.primary,
       dark: actions.hover,
-      contrastText: "#fff",
+      contrastText: actions.on,
     },
     background: { default: surfaces.canvas, paper: surfaces.paper },
     text: { primary: surfaces.ink, secondary: surfaces.secondary },
