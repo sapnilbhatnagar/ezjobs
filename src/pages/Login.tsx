@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, ThemeProvider, useTheme } from "@mui/material";
-import { LockKeyhole, Mail } from "lucide-react";
+import { LockKeyhole, Mail, Pause, Play } from "lucide-react";
 import { useAuth } from "../lib/Auth";
 import { pendingPlan, useAccess } from "../lib/Access";
 import { PRICING, type PlanId } from "../lib/accessRules";
@@ -8,13 +8,14 @@ import Spinner from "../components/Spinner";
 import { getBackend } from "../lib/backend";
 import SoundToggle from "../components/SoundToggle";
 import Brand from "../components/Brand";
-import FilmPlayer from "../components/FilmPlayer";
 import BrandMark from "../components/BrandMark";
+import CityScene from "../components/CityScene";
+import { useCity } from "../lib/cityBoard";
 import { landingFriends } from "../data/landingFriends";
 import type { Company } from "../data/companies";
 import { tealTheme, tealVars } from "../lib/marketingTheme";
-import "../login-v2.css";
 import "../pricing.css";
+import "../login-v3.css";
 import { AppLink, navigate } from "../lib/navigation";
 const friendMarks = landingFriends.slice(0, 7).map(
   ([name, domain]): Company => ({
@@ -35,8 +36,14 @@ const friendMarks = landingFriends.slice(0, 7).map(
     jobs: [],
   }),
 );
+// Login, reimagined 2 November 2026: a white form beside the night city from the landing page,
+// with the live counts. Account logic is unchanged.
 export default function Login() {
   const parentTheme = useTheme();
+  const city = useCity();
+  const [motion, setMotion] = useState(
+    () => !(typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches),
+  );
   const [theme] = useState(() => tealTheme(parentTheme));
   const auth = useAuth();
   const access = useAccess();
@@ -190,20 +197,17 @@ export default function Login() {
   }
   return (
     <ThemeProvider theme={theme}>
-    <div className="login-page login-v2" data-palette="cyan" style={tealVars}>
-      <header>
-        <Brand />
-        <div className="login-header-actions">
-          <SoundToggle />
-          <AppLink href="/">Back to EzJobs</AppLink>
-        </div>
-      </header>
-      <main className="login-layout">
-        <section className="login-form-side">
-          <span className="launch-pill">
-            <span />
-            Your next chapter starts here
-          </span>
+    <div className="login-page lgx" data-palette="cyan" style={tealVars}>
+      <main className="lgx-layout">
+        <section className="lgx-form-side">
+          <header className="lgx-header">
+            <Brand />
+            <div className="login-header-actions">
+              <SoundToggle />
+              <AppLink href="/">Back to EzJobs</AppLink>
+            </div>
+          </header>
+          <div className="lgx-card">
           <h1>
             {deleted
               ? "Your account is deleted."
@@ -215,11 +219,7 @@ export default function Login() {
                     ? "Let’s get you back in."
                     : "Good to see you."}
           </h1>
-          <p>
-            One place for your discoveries,
-            <br />
-            your priorities and your next steps.
-          </p>
+          <p className="lgx-sub">Your shortlist, priorities and next steps, in one place.</p>
           {plan && !auth.user && (
             <p className="pricing-banner positive" role="status">
               {PRICING.find((p) => p.id === plan)!.label} pass chosen. Sign in
@@ -248,7 +248,9 @@ export default function Login() {
                 className="login-mode"
                 role="group"
                 aria-label="Account mode"
+                data-mode={mode === "signup" ? "signup" : "login"}
               >
+                <span className="lgx-mode-thumb" aria-hidden="true" />
                 {(["login", "signup"] as const).map((m) => (
                   <button
                     key={m}
@@ -345,12 +347,13 @@ export default function Login() {
                   {error && <p className="account-notice is-error" role="alert">{error}</p>}
                 </section>
               ) : (
-              <form onSubmit={submit}>
-                <label>
-                  Email address
-                  <div>
-                    <Mail size={17} />
+              <form onSubmit={submit} className="lgx-form">
+                <div className="lgx-field">
+                  <label htmlFor="login-email">Email address</label>
+                  <div className="lgx-input">
+                    <Mail size={17} aria-hidden="true" />
                     <input
+                      id="login-email"
                       aria-label="Email address"
                       type="email"
                       autoComplete="email"
@@ -362,13 +365,29 @@ export default function Login() {
                       disabled={busy}
                     />
                   </div>
-                </label>
+                </div>
                 {mode !== "reset" && (
-                  <label>
-                    Password
-                    <div>
-                      <LockKeyhole size={17} />
+                  <div className="lgx-field">
+                    <span className="lgx-label-row">
+                      <label htmlFor="login-password">Password</label>
+                      {mode === "login" && !sentTo && (
+                        <button
+                          type="button"
+                          className="account-text-button"
+                          onClick={() => {
+                            setMode("reset");
+                            setError("");
+                            setMessage("");
+                          }}
+                        >
+                          Forgot password?
+                        </button>
+                      )}
+                    </span>
+                    <div className="lgx-input">
+                      <LockKeyhole size={17} aria-hidden="true" />
                       <input
+                        id="login-password"
                         aria-label="Password"
                         type="password"
                         autoComplete={
@@ -390,7 +409,7 @@ export default function Login() {
                         disabled={busy}
                       />
                     </div>
-                  </label>
+                  </div>
                 )}
                 {error && (
                   <div className="account-notice is-error" role="alert">
@@ -425,53 +444,75 @@ export default function Login() {
                         ? "Send recovery link"
                         : "Log in with email"}
                 </Button>
+                {mode === "reset" && (
+                  <button
+                    type="button"
+                    className="account-text-button lgx-back"
+                    onClick={() => {
+                      setMode("login");
+                      setError("");
+                      setMessage("");
+                    }}
+                  >
+                    Back to log in
+                  </button>
+                )}
               </form>
               )}
-              {mode === "login" && !sentTo && (
-                <button
-                  className="account-text-button"
-                  onClick={() => {
-                    setMode("reset");
-                    setError("");
-                    setMessage("");
-                  }}
-                >
-                  Forgot password?
-                </button>
+              {!auth.configured && (
+                <p className="login-preview-note">
+                  <LockKeyhole size={15} />
+                  <span>Account services are being configured. You can explore as a guest.</span>
+                </p>
               )}
-              <p className="login-preview-note">
-                <LockKeyhole size={15} />
-                <span>
-                  {auth.configured
-                    ? "Your account keeps your shortlist, priorities and application plans together across devices."
-                    : "Account services are being configured. You can explore as a guest."}
-                </span>
-              </p>
             </>
           )}
           {auth.error && <p role="alert">{auth.error}</p>}
+          <div className="lgx-or">
+            <span />
+            or
+            <span />
+          </div>
           <AppLink className="guest-login-link" href="/map">
             {auth.user ? "Continue to the map" : "Explore as a guest"}
           </AppLink>
+          </div>
           <small className="login-local-note">
             Guest discoveries stay in this browser until you choose to import
             them.
           </small>
         </section>
-        <section className="login-visual-side" aria-label="EzJobs in motion">
-          <div className="login-visual-copy">
-            <span className="section-kicker">Something good could be close by</span>
-            <h2>A place for your next move.</h2>
-            <p>Dive in from the globe, see who is hiring around you and keep every next step in view.</p>
-          </div>
-          <FilmPlayer className="login-film" />
-          <div className="login-friends">
-            <span className="login-friend-marks" aria-hidden="true">
-              {friendMarks.map((c) => (
-                <BrandMark key={c.id} company={c} small />
-              ))}
+        <section className="lgx-night" aria-label="EzJobs, live">
+          <div className="lgx-night-copy">
+            <span className="lgx-chip">
+              <i aria-hidden="true" />
+              {city.postedToday ? `Live · ${city.postedToday.toLocaleString("en-GB")} roles posted today` : "Live from employer hiring feeds"}
             </span>
-            <span>Used by friends from some pretty cool places.</span>
+            <h2>The city is hiring.</h2>
+            <p>
+              <strong>{city.roles.toLocaleString("en-GB")}</strong> live roles at{" "}
+              <strong>{city.companies.toLocaleString("en-GB")}</strong> companies, all from the last 21 days.
+            </p>
+          </div>
+          <CityScene city={city} variant="panel" paused={!motion} className="lgx-city" />
+          <div className="lgx-night-foot">
+            <div className="login-friends">
+              <span className="login-friend-marks" aria-hidden="true">
+                {friendMarks.map((c) => (
+                  <BrandMark key={c.id} company={c} small />
+                ))}
+              </span>
+              <span>Used by friends from some pretty cool places.</span>
+            </div>
+            <button
+              type="button"
+              className="lgx-motion"
+              aria-pressed={!motion}
+              onClick={() => setMotion((m) => !m)}
+            >
+              {motion ? <Pause size={14} /> : <Play size={14} />}
+              {motion ? "Pause motion" : "Play motion"}
+            </button>
           </div>
         </section>
       </main>

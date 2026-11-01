@@ -188,3 +188,14 @@ The user rejected Pink and explicitly requested Cyan throughout the product, inc
 Restoration/Cyan validation: all 183 unit tests and the production build pass. All 11 media files match `2d15072` byte-for-byte. Guide verification passes for 16 articles, the index, 94 images and internal links; every generated guide receives `#22d3ee` from the shared palette. Chrome confirms cyan buttons with charcoal labels on the guide index and inside the founder-email interactive tools. The centred landing layout and original mascot were visually checked locally.
 
 The root design tokens also read the shared Cyan seed, so direct-entry recovery pages, initial loading routes and portalled controls receive the same default rather than an old Iris fallback.
+
+
+## 2 November 2026: night city landing, login and map focus
+
+Where things are: the 3D city is `src/components/CityScene.tsx` with `src/city.css` (read the header comment before touching transforms: opacity, filter, mask or overflow inside the 3D chain flattens the scene). Data comes from `src/lib/cityBoard.ts` (`useCity`), which renders the anonymous snapshot in `src/data/cityFallback.ts` first, then the live public map and pulse. The board image is generated: `node scripts/landing/city-board.mjs` (needs network for OpenFreeMap tiles); its bounds must match `BOARD`. If the snapshot needs refreshing, regenerate positions and counts only, never names. Landing is `src/pages/Landing.tsx` + `src/landing-v3.css` (it still imports `landing-v2.css` for the shared quotes and reels styles); login is `src/pages/Login.tsx` + `src/login-v3.css`. `landing-v2.css` and `login-v2.css` stay for Pricing and Admin, and as the record of the previous design.
+
+Map focus: `App.selectCompany` sets a `MapFocus` (zoom 15.8 located, 15 city-wide, tilt 40 on wide screens, 0 on phones); `MapCanvas` flies there with `flyTo` and re-centres the pin where a column of role cards fits (`openSpan`, bounded by the results list and the map tools' `offsetLeft`). `focusRoles` comes from the selected company's loaded roles in `App`. The raster fallback keeps the old settling without tilt. Closing the company eases the tilt back to 0 unless 3D buildings are on.
+
+Verification recipe: run the dev server with `MAPBOX_TOKEN= npx vite --host 127.0.0.1 --port 5173` so browser checks never spend Mapbox loads; then `PREVIEW_URL=http://127.0.0.1:5173 npm run test:companion`, `npm test`, `npm run build`, `npm run check:performance`. `verify-live-ui` needs its animation wait to ignore paused animations before it can audit the landing again.
+
+Next: user review of the new direction; physical-device and Safari passes; measure the 3D scene's frame rate on a mid-range phone and lower the beam count further if needed; consider re-recording the four reels and the film in the night style only if the user asks (they were kept unchanged on purpose).

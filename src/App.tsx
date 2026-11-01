@@ -69,7 +69,6 @@ import {
 import {
   distanceKm,
   distanceLabel,
-  fromScreen,
   travelEstimate,
   withinBounds,
   type Bounds,
@@ -77,7 +76,7 @@ import {
 } from "./lib/geo/mercator";
 import { useWorkspaceStage } from "./lib/WorkspaceStage";
 import { stages as applicationStages } from "./lib/tracker";
-import MapCanvas, { type MapView } from "./components/MapCanvas";
+import MapCanvas, { type FocusRoles, type MapFocus, type MapView } from "./components/MapCanvas";
 import { readSavedView } from "./lib/geo/globe";
 import { companyInsights, hiringLabel } from "./lib/companyInsights";
 import { useFeedPulse } from "./lib/useFeedPulse";
@@ -111,6 +110,7 @@ import { lockNumber } from "./lib/accessRules";
 import "./tour.css";
 import "./stage.css";
 import "./freshness.css";
+import "./map-focus.css";
 import { AppLink, navigate } from "./lib/navigation";
 import { usePhone } from "./lib/usePhone";
 import { useDetentSheet, type Detent } from "./lib/useDetentSheet";
@@ -363,6 +363,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   }, [storageNotice]);
   const [mobileMap, setMobileMap] = useState(false);
   const [resultsOpen, setResultsOpen] = useState(true);
+  // The camera's last flight to a chosen company, and the open map it settled into.
+  const [focusTarget, setFocusTarget] = useState<MapFocus | null>(null);
+  const [focusBounds, setFocusBounds] = useState<{ left: number; right: number }>({ left: 0, right: 0 });
   // The phone companion (26 October 2026): one results sheet over the map, a company sheet,
   // swipeable role cards and a tab bar. Wider screens keep the workspace exactly as it was.
   const phone = usePhone();
@@ -575,6 +578,30 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   const companyRoles = selectedRoles.companies
     .filter((c) => c.canonicalId === activeCompany?.canonicalId)
     .flatMap((c) => c.jobs);
+  // The chosen company's newest roles, fanned out beside its pin on wide screens.
+  const orbitPool = activeCompany
+    ? backendConfigured && companyRoles.length
+      ? companyRoles
+      : activeCompany.jobs
+    : [];
+  const focusRoles: FocusRoles | null =
+    activeCompany && !phone && overlayMode === "none"
+      ? {
+          companyId: activeCompany.id,
+          roles: [...orbitPool]
+            .filter((job) => job.status !== "closed")
+            .sort((a, b) => Number(access.canOpen(b)) - Number(access.canOpen(a)) || a.days - b.days)
+            .slice(0, 5),
+          total: backendConfigured && companyRoles.length ? selectedRoles.total : orbitPool.length,
+          loading: backendConfigured && selectedRoles.loading,
+          bounds: focusBounds,
+          canOpen: access.canOpen,
+          onOpen: (job) =>
+            unlocked(job, activeCompany, () => setPreviewJob({ company: activeCompany, job })),
+          onMore: () =>
+            document.querySelector<HTMLButtonElement>(".company-sheet .cp-tabs button:last-child")?.click(),
+        }
+      : null;
   const filterCount = Object.values(filters).filter(Boolean).length;
   const mapResults = (
     backendConfigured && !savedOnly ? mapCatalogue.companies : results
@@ -927,18 +954,18 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     const targetX =
       width > 600 ? (leftEdge + width - companyWidth - 50) / 2 : width / 2;
     // On the phone the pin sits in the map that stays visible above the half-open sheet.
-    const targetY = phone ? height * 0.24 : height / 2;
-    setView((v) => {
-      // Keep the current scale so company selection retains the loaded street map,
-      // but come down from the globe to street level first.
-      const zoom = v.zoom < 11 ? 13 : v.zoom;
-      return {
-        zoom,
-        center: fromScreen(
-          { x: width - targetX, y: height - targetY },
-          { center: c, zoom, width, height },
-        ),
-      };
+    const targetY = phone ? height * 0.29 : height / 2 + 30;
+    // Fly down to street level (2 November 2026, user request): close enough that the company
+    // and its roles are unmistakable. City-wide employers stop a step higher, since their pin is a
+    // browsing position rather than a confirmed office.
+    setFocusBounds({ left: leftEdge, right: width > 600 ? width - companyWidth - 40 : width });
+    setFocusTarget({
+      key: Date.now(),
+      lat: c.lat,
+      lng: c.lng,
+      zoom: c.locationPrecision === "city" ? 15 : 15.8,
+      pitch: phone ? 0 : 40,
+      offset: [targetX - width / 2, targetY - height / 2],
     });
   }
   function toggleSave(job: Job) {
@@ -1190,6 +1217,8 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               }}
               topPicks={topPickCompanies}
               explored={explored.explored}
+              focus={focusTarget}
+              focusRoles={focusRoles}
               selected={selected}
               hovered={hovered}
               view={view}

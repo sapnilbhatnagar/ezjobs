@@ -67,7 +67,8 @@ import {
   labelTemplate,
   type BasemapId,
 } from "../lib/geo/basemaps";
-import { salaryLabel, type Company } from "../data/companies";
+import { salaryLabel, workplaceLabel, type Company, type Job } from "../data/companies";
+import { isNew, postedLabel } from "../lib/freshness";
 import { useInteractionSound } from "../lib/useInteractionSound";
 import BrandMark from "./BrandMark";
 export interface MapView {
@@ -109,6 +110,32 @@ interface Props {
   /** While picking, a click on open map chooses a point instead of panning to a pin. */
   picking?: boolean;
   onPick?: (point: LngLat) => void;
+  /** A chosen company: the camera flies in to street level and settles it in the open map. */
+  focus?: MapFocus | null;
+  /** The chosen company's roles, fanned out around its pin (wide screens). */
+  focusRoles?: FocusRoles | null;
+}
+export interface MapFocus {
+  key: number;
+  lat: number;
+  lng: number;
+  /** The zoom to come down to; a closer view is kept. */
+  zoom: number;
+  /** A slight tilt for depth; 0 keeps the map flat. */
+  pitch?: number;
+  /** Where the company should settle, in pixels from the map's centre. */
+  offset?: [number, number];
+}
+export interface FocusRoles {
+  companyId: string;
+  roles: Job[];
+  total: number;
+  loading: boolean;
+  /** The open part of the map, between the results list and the company sheet. */
+  bounds: { left: number; right: number };
+  canOpen: (job: Job) => boolean;
+  onOpen: (job: Job) => void;
+  onMore: () => void;
 }
 /** Up to nine companies sharing a place are drawn as a fanned stack of logo tiles (after
  *  nextdoor.company's stacks); bigger groups stay count circles until you zoom in. */
@@ -151,6 +178,8 @@ export default function MapCanvas({
   trail = null,
   picking = false,
   onPick,
+  focus = null,
+  focusRoles = null,
 }: Props) {
   const lockedName = (c: Company) => `Company #${lockNumber(c.canonicalId ?? c.id)}`;
   const host = useRef<HTMLDivElement>(null);
@@ -482,6 +511,7 @@ export default function MapCanvas({
     const m = engine.current;
     if (!m || !engineReady || tiltApplied.current === tilted) return;
     tiltApplied.current = tilted;
+    focusTilt.current = false;
     if (m.getLayer("building-3d"))
       m.setLayoutProperty("building-3d", "visibility", tilted ? "visible" : "none");
     m.easeTo({
@@ -529,6 +559,74 @@ export default function MapCanvas({
     onViewChange({ center: mean, zoom: fit.points.length > 1 ? 12.5 : Math.min(15, fit.maxZoom ?? 15) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fit?.key, engineReady, size.width > 0]);
+  // The map tools column narrows the open map on the right; its edge bounds the role cards.
+  const controlsBox = useRef<HTMLDivElement>(null);
+  const controlsLeft = useRef(Infinity);
+  useLayoutEffect(() => {
+    controlsLeft.current = controlsBox.current?.offsetLeft || Infinity;
+  }, [selected, size.width, size.height, toolsOpen]);
+  /** The open map between the results list and the tools, for a chosen company's role cards. */
+  const openSpan = () =>
+    focusRoles
+      ? { left: focusRoles.bounds.left, right: Math.min(focusRoles.bounds.right, controlsLeft.current - 14) }
+      : null;
+  const ORBIT_CARD = 248,
+    ORBIT_GAP = 58;
+  // A chosen company (2 November 2026): fly down to street level so its pin and roles are
+  // unmistakable, with a slight tilt for depth, and settle it in the open part of the map.
+  const focusTilt = useRef(false);
+  useEffect(() => {
+    if (!focus || !size.width) return;
+    const m = engine.current;
+    const offset: [number, number] = [...(focus.offset ?? [0, 0])];
+    // With role cards beside it, the pin settles where a column of cards fits on its right
+    // (or centred, when the open map is wide enough for cards on both sides).
+    const span = size.width >= 900 && openSpan();
+    if (span) {
+      const width = span.right - span.left;
+      const x =
+        width >= 2 * (ORBIT_CARD + ORBIT_GAP) + 120
+          ? (span.left + span.right) / 2
+          : Math.max(span.left + 70, span.right - (ORBIT_CARD + ORBIT_GAP + 30));
+      offset[0] = x - size.width / 2;
+    }
+    if (m && engineReady) {
+      intro.current = false;
+      setSpinning(false);
+      const current = fromEngineZoom(m.getZoom());
+      const zoom = Math.min(17.4, Math.max(current, focus.zoom));
+      const tilt = !tiltedRef.current && !!focus.pitch;
+      focusTilt.current = tilt || focusTilt.current;
+      m.flyTo({
+        center: [focus.lng, focus.lat],
+        zoom: toEngineZoom(zoom),
+        pitch: tiltedRef.current ? m.getPitch() : (focus.pitch ?? 0),
+        offset,
+        curve: 1.42,
+        speed: 1.3,
+        duration: reducedMotion.current ? 0 : current < GLOBE_ZOOM ? 2800 : Math.abs(zoom - current) < 0.4 ? 900 : 1600,
+        essential: true,
+      } as never);
+      return;
+    }
+    // The raster map: the same settling, without tilt.
+    const zoom = Math.max(view.zoom, Math.min(focus.zoom, 16));
+    onViewChange({
+      zoom,
+      center: fromScreen(
+        { x: size.width / 2 - offset[0], y: size.height / 2 - offset[1] },
+        { center: { lat: focus.lat, lng: focus.lng }, zoom, ...size },
+      ),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus?.key, engineReady]);
+  // Closing the company lays the map flat again, unless 3D buildings are on.
+  useEffect(() => {
+    const m = engine.current;
+    if (selected || !m || !engineReady || !focusTilt.current) return;
+    focusTilt.current = false;
+    if (!tiltedRef.current) m.easeTo({ pitch: 0, duration: reducedMotion.current ? 0 : 700 });
+  }, [selected, engineReady]);
   useEffect(() => {
     try {
       localStorage.setItem("ezjobs.hiring-pulse", pulse ? "on" : "off");
@@ -646,6 +744,7 @@ export default function MapCanvas({
   return (
     <div
       className={`map-canvas ${dragging ? "dragging" : ""} ${picking ? "picking" : ""}`}
+      data-focused={(!!selected && cam.zoom >= GLOBE_ZOOM) || undefined}
       data-overview={cam.zoom < 14.5}
       data-globe={cam.zoom < GLOBE_ZOOM}
       ref={host}
@@ -984,6 +1083,88 @@ export default function MapCanvas({
             );
           })}
       </div>
+      {focusRoles && size.width >= 900 && cam.zoom >= 12 && (() => {
+        // The chosen company's roles, fanned out beside its pin (2 November 2026): newest first,
+        // open roles before locked ones, each one click from its description.
+        const company = companies.find((c) => c.id === focusRoles.companyId);
+        if (!company || !facesViewer(company, cam.center, cam.zoom)) return null;
+        const p = point(company);
+        if (p.x < -40 || p.x > size.width + 40 || p.y < 60 || p.y > size.height - 40) return null;
+        const span = openSpan()!;
+        const GAP = ORBIT_GAP,
+          ROW = 66;
+        const widest = Math.max(span.right - p.x, p.x - span.left) - GAP - 6;
+        const W = Math.min(ORBIT_CARD, widest);
+        if (W < 180) return null;
+        const loading = focusRoles.loading && !focusRoles.roles.length;
+        const items: ({ kind: "role"; job: Job } | { kind: "more" } | { kind: "ghost" })[] = loading
+          ? [{ kind: "ghost" }, { kind: "ghost" }, { kind: "ghost" }]
+          : focusRoles.roles.map((job) => ({ kind: "role" as const, job }));
+        if (!loading && focusRoles.total > focusRoles.roles.length) items.push({ kind: "more" });
+        if (!items.length) return null;
+        const roomRight = span.right - p.x - GAP - W;
+        const roomLeft = p.x - span.left - GAP - W;
+        const both = roomRight > 0 && roomLeft > 0;
+        const side: ("left" | "right")[] = items.map((_, i) =>
+          both ? (i % 2 ? "left" : "right") : roomRight >= roomLeft ? "right" : "left",
+        );
+        const columns = { left: side.filter((s) => s === "left").length, right: side.filter((s) => s === "right").length };
+        const seen = { left: 0, right: 0 };
+        const placed = items.map((item, i) => {
+          const s = side[i]!;
+          const row = seen[s]++;
+          const y = (row - (columns[s] - 1) / 2) * ROW;
+          // A gentle arc: rows further from the pin sit a little further out.
+          const x = (s === "right" ? GAP : -GAP - W) + (s === "right" ? 1 : -1) * Math.abs(y) * 0.18;
+          return { item, x, y, s, i };
+        });
+        return (
+          <div className="role-orbit" style={{ left: p.x, top: p.y, "--card": `${W}px` } as React.CSSProperties} role="group" aria-label={`${company.name} roles on the map`}>
+            <svg className="role-orbit-links" aria-hidden="true">
+              {placed.map(({ x, y, s, i }) => {
+                const ax = s === "right" ? x : x + W;
+                return (
+                  <path
+                    key={i}
+                    style={{ "--i": i } as React.CSSProperties}
+                    d={`M0 0 C ${(ax * 0.55).toFixed(1)} 0, ${(ax * 0.45).toFixed(1)} ${y.toFixed(1)}, ${ax.toFixed(1)} ${y.toFixed(1)}`}
+                  />
+                );
+              })}
+            </svg>
+            {placed.map(({ item, x, y, i }) => {
+              const style = { left: x, top: y, "--fx": `${-x - W / 2}px`, "--fy": `${-y}px`, "--i": i } as React.CSSProperties;
+              if (item.kind === "ghost") return <span key={`ghost-${i}`} className="role-chip ghost" style={style} aria-hidden="true" />;
+              if (item.kind === "more")
+                return (
+                  <button key="more" className="role-chip more" style={style} onClick={focusRoles.onMore}>
+                    <strong>See all {focusRoles.total.toLocaleString()} roles</strong>
+                    <small>In the company sheet</small>
+                  </button>
+                );
+              const job = item.job;
+              const open = focusRoles.canOpen(job);
+              const pay = job.live && job.salaryMin == null && job.salaryMax == null ? "" : salaryLabel(job, company.city);
+              const where = workplaceLabel(job, company.city);
+              return (
+                <button
+                  key={job.id}
+                  className={`role-chip ${open ? "" : "locked"} ${isNew(job) ? "is-new" : ""}`}
+                  style={style}
+                  onClick={() => focusRoles.onOpen(job)}
+                  aria-label={open ? `View ${job.title} at ${company.name}` : `Locked role at ${company.name}. See plans to unlock`}
+                >
+                  <span className="role-chip-top">
+                    <strong className={open ? undefined : "locked-title"}>{job.title}</strong>
+                    {!open ? <Lock size={13} aria-hidden="true" /> : isNew(job) ? <b>New</b> : null}
+                  </span>
+                  <small>{[job.team, pay || where, job.postedAt || job.days < 3650 ? postedLabel(job).replace(/^Posted /, "") : ""].filter(Boolean).join(" · ")}</small>
+                </button>
+              );
+            })}
+          </div>
+        );
+      })()}
       {bloom && bloomMembers.length > 0 && size.width > 0 && (() => {
         const p = point(bloom.anchor);
         const shown = bloomMembers.slice(0, 8);
@@ -1116,7 +1297,7 @@ export default function MapCanvas({
           </button>
         </div>
       )}
-      <div className={`map-controls ${toolsOpen ? "tools-open" : ""}`}>
+      <div ref={controlsBox} className={`map-controls ${toolsOpen ? "tools-open" : ""}`}>
         <Tooltip title="Map layers" placement="left">
           <IconButton
             aria-label="Map layers"

@@ -1,0 +1,203 @@
+/* A chosen company on the map (2 November 2026, user request: clicking a company should feel
+   premium and the map should come close enough that its roles are clearly visible).
+   The camera flies down to street level with a slight tilt (MapCanvas), the other pins step
+   back, the chosen pin lifts, and its newest roles fan out beside it on dashed threads. */
+
+body .map-canvas .company-pin {
+  transition:
+    transform 0.32s var(--spring, cubic-bezier(0.3, 1.4, 0.45, 1)),
+    opacity 0.38s ease,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+body .map-canvas[data-focused] .company-pin:not(.active):not(:hover):not(:focus-visible) {
+  opacity: 0.36;
+  transform: translate(-50%, -50%) scale(0.86);
+}
+body .map-canvas[data-focused] .company-pin.active {
+  z-index: 14;
+  transform: translate(-50%, -60%) scale(1.24);
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 0 0 7px color-mix(in srgb, var(--workspace-fill, #22d3ee) 60%, transparent),
+    0 22px 44px rgba(20, 20, 23, 0.34);
+}
+body .map-canvas[data-focused] .company-pin.active .pin-name {
+  top: 66px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+}
+
+/* A locked title in a company card stays readable in contrast terms, even while blurred. */
+.featured-role > .locked-title {
+  opacity: 1;
+  color: #5c5c59;
+}
+
+.role-orbit {
+  position: absolute;
+  z-index: 12;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.role-orbit-links {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+}
+.role-orbit-links path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--workspace-ink, #232326) 60%, transparent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 3 5;
+  animation: orbit-thread 0.5s calc(80ms + var(--i) * 55ms) ease-out both;
+}
+@keyframes orbit-thread {
+  from {
+    opacity: 0;
+  }
+}
+.role-chip {
+  position: absolute;
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  width: var(--card, 248px);
+  min-height: 56px;
+  margin-top: -28px;
+  padding: 9px 13px 9px 14px;
+  border: 0;
+  border-radius: 16px;
+  color: #18181b;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow:
+    0 0 0 1px rgba(20, 20, 23, 0.08),
+    0 14px 34px rgba(20, 20, 23, 0.2),
+    inset 0 1px 0 #ffffff;
+  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  pointer-events: auto;
+  cursor: pointer;
+  font: inherit;
+  animation: role-chip-in 0.62s calc(110ms + var(--i) * 55ms) cubic-bezier(0.3, 1.4, 0.45, 1) both;
+  transition:
+    transform 0.26s cubic-bezier(0.3, 1.5, 0.45, 1),
+    box-shadow 0.2s;
+}
+@keyframes role-chip-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--fx), var(--fy)) scale(0.3);
+  }
+}
+.role-chip:hover {
+  transform: translateY(-2px) scale(1.025);
+  box-shadow:
+    0 0 0 2px var(--workspace-fill, #22d3ee),
+    0 20px 44px rgba(20, 20, 23, 0.24),
+    inset 0 1px 0 #ffffff;
+}
+.role-chip:active {
+  transform: scale(0.97);
+}
+.role-chip:focus-visible {
+  outline: 3px solid #232326;
+  outline-offset: 2px;
+}
+.role-chip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.role-chip strong {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 660 14px/1.25 var(--font-display, sans-serif);
+  letter-spacing: -0.01em;
+}
+.role-chip small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  color: #5c5d63;
+}
+.role-chip b {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--workspace-soft, #ecfcff);
+  color: var(--workspace-deep, #232326);
+  font: 750 11px/1.4 var(--font-display, sans-serif);
+}
+.role-chip.is-new {
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--workspace-fill, #22d3ee) 70%, transparent),
+    0 14px 34px rgba(20, 20, 23, 0.2),
+    inset 0 1px 0 #ffffff;
+}
+.role-chip.locked strong {
+  filter: blur(4.5px);
+  user-select: none;
+}
+.role-chip.locked svg {
+  flex: none;
+  color: #5c5d63;
+}
+.role-chip.more {
+  color: #ffffff;
+  background: rgba(24, 24, 27, 0.94);
+  box-shadow: 0 14px 34px rgba(20, 20, 23, 0.3);
+}
+.role-chip.more small {
+  color: #b9bac0;
+}
+.role-chip.more:hover {
+  box-shadow:
+    0 0 0 2px var(--workspace-fill, #22d3ee),
+    0 20px 44px rgba(20, 20, 23, 0.3);
+}
+.role-chip.ghost {
+  height: 56px;
+  cursor: default;
+  background: linear-gradient(100deg, #ffffff 20%, #eeeeeb 45%, #ffffff 70%);
+  background-size: 220% 100%;
+  animation:
+    role-chip-in 0.5s calc(var(--i) * 55ms) cubic-bezier(0.3, 1.4, 0.45, 1) both,
+    role-chip-wait 1.3s linear infinite;
+}
+@keyframes role-chip-wait {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .map-canvas .company-pin {
+    transition: none;
+  }
+  .role-chip,
+  .role-chip.ghost,
+  .role-orbit-links path {
+    animation: none;
+    transition: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .role-chip {
+    background: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

@@ -54,7 +54,10 @@ const report = {
     // plus Apply on each role and the sponsor badge in the app.
     // 26 October 2026: the phone companion (detent sheets, swipeable role cards, swipe guide,
     // Lagoon palette) measured +7.1 KB over the 294,013 byte baseline.
-    allAppJsGzip: 300 * 1024,
+    // 2 November 2026: the 3D city (CityScene with its anonymous snapshot), the reimagined
+    // landing and login, and the map's company fly-in with role cards: 307,381 bytes. The new
+    // code lives in lazy route chunks (Landing, Login, CityScene, App).
+    allAppJsGzip: 310 * 1024,
     mapEngineJsGzip: 290 * 1024,
     mapboxEngineJsGzip: 560 * 1024,
     fontBytes: 90 * 1024,

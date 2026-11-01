@@ -441,3 +441,22 @@ The user rejected Pink and explicitly requested Cyan throughout the product, inc
 Restoration/Cyan validation: all 183 unit tests and the production build pass. All 11 media files match `2d15072` byte-for-byte. Guide verification passes for 16 articles, the index, 94 images and internal links; every generated guide receives `#22d3ee` from the shared palette. Chrome confirms cyan buttons with charcoal labels on the guide index and inside the founder-email interactive tools. The centred landing layout and original mascot were visually checked locally.
 
 The root design tokens also read the shared Cyan seed, so direct-entry recovery pages, initial loading routes and portalled controls receive the same default rather than an old Iris fallback.
+
+
+## 2 November 2026: night city landing, login and map focus
+
+Request: dramatically redesign the landing and login (3D, animation, punchier, less text, new colour themes; nextdoor.company and postiz.com as references) and make choosing a company on the map premium, zooming in far enough that its roles are clearly visible.
+
+Research: both reference sites captured page by page in headless Chrome (the Chrome extension was not connected and no desktop-control tool was available this session, so the Safari session was not used). The current landing, login and map were captured for comparison; the map showed the problem the user described (selection kept the city zoom and roles appeared only in the side sheet).
+
+Built:
+- `scripts/landing/city-board.mjs` extracts water, green space, rail and roads from the product's OpenFreeMap tiles into `public/media/london-night.svg` (58.5 KB gzip).
+- `src/lib/cityBoard.ts` (board projection, live map and pulse loading with free-plan masking, beam heights, spaced logo towers) and `src/data/cityFallback.ts` (anonymous positions and counts only).
+- `src/components/CityScene.tsx` and `src/city.css`: the 3D city.
+- `src/pages/Landing.tsx` and `src/landing-v3.css`: night hero, cube-flip headline company, live counts, 3D friends ring, film on a straightening screen with chapters, reel bento, quotes, pricing, questions, footer.
+- `src/pages/Login.tsx` and `src/login-v3.css`: white form beside the night city; account logic unchanged.
+- `MapCanvas` `focus` and `focusRoles`, `App.selectCompany`, `src/map-focus.css`: fly-in with tilt, spotlight, role cards beside the pin, flat again on close.
+
+Checks: typecheck; 189 unit tests (183 existing plus 6 for the city board, including that locked companies are never named and the snapshot holds numbers only); production build; performance budgets (initial JS 173,723 and CSS 30,567 bytes gzip, within the 180 and 33 KiB budgets; all app JS 307,381 bytes, budget raised from 300 to 310 KiB with a note; the new landing, login and city code is in lazy route chunks); `test:companion` 14 of 14; a scoped audit of landing, login and map at 1440 and 390 plus a chosen company with role cards: no forbidden glyphs or directional icons, the product palette rule holds, zero axe WCAG 2.1 AA violations after two contrast fixes (login captions and a pre-existing locked title in company cards), no horizontal overflow, no page errors. Reduced motion: no running animations, static city and headline. Camera trace: zoom 12.6 to 14 (engine units) and tilt 0 to 40 degrees over about 1.5 seconds, five role cards. Phone: the map flies flat to street level with the pin above the half sheet and no cards.
+
+Known, pre-existing: `verify-ui` and `verify-journey` expect the sample catalogue and retired landing; `verify-live-ui` waits forever on the pricing tiles' plan art, whose finite animations pause while off screen (unchanged component). All browser checks ran on MapLibre with an empty `MAPBOX_TOKEN`, so no Mapbox loads were spent; Mapbox rendering of the fly-in was not exercised locally. Not done: physical devices, Safari, screen readers, frame-rate measurement of the 3D scene on low-end phones.

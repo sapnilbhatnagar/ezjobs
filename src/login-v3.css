@@ -1,0 +1,450 @@
+/* Login, reimagined 2 November 2026: a calm white form beside the night city. Account logic and
+   the shared account classes (login-mode, confirm-panel, account-notice, guest-login-link) are
+   unchanged; this file restyles them under .lgx. */
+.lgx {
+  --night: #07080b;
+  --on-night: #f4f5f7;
+  --on-night-muted: #a4a7b1;
+  --cyan: #22d3ee;
+  --amber: #fbbf24;
+  --ink: #141417;
+  --ink-muted: #5c5d63;
+  --line: #e3e3de;
+  --spring: cubic-bezier(0.3, 1.35, 0.45, 1);
+  --display: var(--font-display, "Google Sans Flex"), -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+  background: #ffffff;
+  color: var(--ink);
+}
+.lgx :focus-visible {
+  outline: 3px solid #0e7490;
+  outline-offset: 3px;
+}
+.lgx-layout {
+  display: grid;
+  grid-template-columns: minmax(380px, 0.92fr) minmax(0, 1.2fr);
+  min-height: 100vh;
+}
+.lgx-form-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px clamp(22px, 4vw, 64px) 26px;
+}
+.lgx-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.lgx-header .site-brand > span {
+  font-size: 28px;
+}
+.lgx-header .site-brand > img {
+  width: 36px;
+  height: 36px;
+}
+.lgx .login-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lgx .login-header-actions > a {
+  color: var(--ink-muted);
+  font: 600 14px var(--display);
+  text-decoration: none;
+}
+.lgx .login-header-actions > a:hover {
+  color: var(--ink);
+}
+.lgx-card {
+  display: grid;
+  gap: 16px;
+  width: min(440px, 100%);
+  margin: auto;
+  padding: 40px 0 30px;
+  animation: lgx-rise 0.8s var(--spring) both;
+}
+@keyframes lgx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+.lgx-card h1 {
+  margin: 0;
+  font: 770 clamp(38px, 3.7vw, 54px) / 1.02 var(--display);
+  letter-spacing: -0.046em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.lgx-sub {
+  margin: -4px 0 6px;
+  font-size: 16.5px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+/* Log in / Create an account: one sliding thumb behind two words. */
+.lgx .login-mode {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 5px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #f1f1ee;
+}
+.lgx-mode-thumb {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc(50% - 5px);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow:
+    0 4px 14px rgba(20, 20, 23, 0.09),
+    0 0 0 1px rgba(20, 20, 23, 0.04);
+  transition: transform 0.5s var(--spring);
+}
+.lgx .login-mode[data-mode="signup"] .lgx-mode-thumb {
+  transform: translateX(100%);
+}
+.lgx .login-mode > button {
+  position: relative;
+  z-index: 1;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: #6b6c72;
+  font: 650 14.5px var(--display);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.lgx .login-mode > button[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+}
+.lgx-form {
+  display: grid;
+  gap: 14px;
+}
+.lgx-field {
+  display: grid;
+  gap: 8px;
+}
+.lgx-field label,
+.lgx-label-row {
+  font: 650 13.5px var(--display);
+  color: #2c2d31;
+}
+.lgx-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lgx-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: #fafaf8;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.25s,
+    background 0.2s;
+}
+.lgx-input:hover {
+  border-color: #cfcfc9;
+}
+.lgx-input:focus-within {
+  border-color: #0e7490;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.22);
+}
+.lgx-input svg {
+  flex: none;
+  color: #8a8b90;
+}
+.lgx-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.lgx .MuiButton-contained {
+  min-height: 54px;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  background: linear-gradient(180deg, #4fe0f5, var(--cyan));
+  color: #07080b;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 10px 26px rgba(34, 211, 238, 0.3);
+}
+.lgx .MuiButton-contained:hover {
+  background: linear-gradient(180deg, #67e8f9, #2fd8f0);
+}
+.lgx .MuiButton-contained.Mui-disabled {
+  background: #e8e8e4;
+  color: #8a8b90;
+  box-shadow: none;
+}
+.lgx .account-text-button {
+  justify-self: start;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  line-height: 1.2;
+  border: 0;
+  background: none;
+  color: #0e7490;
+  font: 650 13.5px var(--display);
+  text-decoration: none;
+  cursor: pointer;
+}
+.lgx .account-text-button:hover {
+  text-decoration: underline;
+}
+.lgx-back {
+  justify-self: center !important;
+}
+.lgx-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #6b6c72;
+  font-size: 13px;
+}
+.lgx-or span {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.lgx .guest-login-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  color: var(--ink);
+  font: 680 15px var(--display);
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.25s var(--spring);
+}
+.lgx .guest-login-link:hover {
+  background: #f5f5f2;
+  border-color: #cfcfc9;
+  transform: translateY(-1px);
+}
+.lgx .login-local-note {
+  display: block;
+  text-align: center;
+  font-size: 12.5px;
+  color: #6b6c72;
+}
+.lgx .login-preview-note {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f5f5f2;
+  color: var(--ink-muted);
+  font-size: 13.5px;
+}
+.lgx .confirm-panel {
+  border-radius: 22px;
+}
+
+/* The night side: the same live city as the landing page, closer. */
+.lgx-night {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 28px);
+  margin: 14px 14px 14px 0;
+  border-radius: 36px;
+  overflow: hidden;
+  color: var(--on-night);
+  background:
+    radial-gradient(60% 40% at 20% 0%, rgba(34, 211, 238, 0.18), transparent 70%),
+    radial-gradient(30% 30% at 90% 20%, rgba(251, 191, 36, 0.08), transparent 70%),
+    var(--night);
+  box-shadow: 0 30px 80px rgba(20, 20, 23, 0.18);
+}
+.lgx-night-copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  max-width: 600px;
+  padding: 52px 54px 0;
+  animation: lgx-rise 0.9s 0.1s var(--spring) both;
+}
+.lgx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px 7px 12px;
+  border-radius: 999px;
+  font: 650 13.5px var(--display);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.lgx-chip i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--amber);
+  animation: lgx-live 1.8s ease-out infinite;
+}
+@keyframes lgx-live {
+  0% {
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(251, 191, 36, 0);
+  }
+}
+.lgx-night h2 {
+  margin: 6px 0 0;
+  font: 770 clamp(42px, 4.6vw, 72px) / 0.98 var(--display);
+  letter-spacing: -0.048em;
+  background: linear-gradient(180deg, #ffffff 30%, #c4c8d0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.lgx-night-copy p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--on-night-muted);
+}
+.lgx-night-copy strong {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.lgx-city {
+  position: absolute !important;
+  inset: 26% -16% 4% -16%;
+  width: auto !important;
+  height: auto !important;
+  z-index: 1;
+}
+.lgx-night-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding: 22px 26px;
+  background: linear-gradient(to top, rgba(7, 8, 11, 0.92), rgba(7, 8, 11, 0));
+}
+.lgx .login-friends {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--on-night-muted);
+  font-size: 14px;
+}
+.lgx .login-friend-marks {
+  display: flex;
+}
+.lgx .login-friend-marks .brand-mark {
+  width: 32px;
+  height: 32px;
+  flex-basis: 32px;
+  margin-left: -8px;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 2px var(--night),
+    0 6px 14px rgba(0, 0, 0, 0.4);
+}
+.lgx .login-friend-marks .brand-mark:first-child {
+  margin-left: 0;
+}
+.lgx-motion {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--on-night);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  font: 650 12.5px var(--display);
+  cursor: pointer;
+}
+.lgx-motion:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+@media (max-width: 980px) {
+  .lgx-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lgx-night {
+    order: -1;
+    min-height: 300px;
+    margin: 10px 10px 0;
+    border-radius: 28px;
+  }
+  .lgx-night-copy {
+    padding: 26px 24px 0;
+    gap: 10px;
+  }
+  .lgx-night h2 {
+    font-size: clamp(32px, 8vw, 46px);
+  }
+  .lgx-night-copy p {
+    display: none;
+  }
+  .lgx-city {
+    inset: 40% -45% -14% -45%;
+  }
+  .lgx .login-friends span:last-child {
+    display: none;
+  }
+  .lgx-night-foot {
+    padding: 14px 16px;
+  }
+  .lgx-card {
+    padding: 28px 0 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lgx-card,
+  .lgx-night-copy,
+  .lgx-chip i {
+    animation: none;
+  }
+  .lgx-mode-thumb,
+  .lgx .guest-login-link {
+    transition: none;
+  }
+}

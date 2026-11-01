@@ -286,3 +286,8 @@ Latest user correction rejects the walking-professional mark and the changed fil
 ## 26 October 2026: Cyan everywhere (latest)
 
 The user rejected Pink and explicitly requested Cyan throughout the product, including every guide. The `cyan` seed uses bright cyan `#22d3ee` with charcoal labels and neutral readable text. Default/storage key: Cyan / `ezjobs.palette.v6`; the rejected Pink seed is removed. Marketing, login, pricing, workspace, admin and portals read the shared palette. Static guide generation now imports that same palette and injects its variables, so guides and their tools cannot retain an independent pink theme. White reading surfaces remain. The restored original mascot retains its artwork on a cyan tile (`mascot-cyan-1` icons), while the restored previous video, poster and four walkthroughs remain unchanged as explicitly requested. This supersedes all Pink and walking-professional mark directions.
+
+
+## 2 November 2026: night city landing, login and map focus (released for review)
+
+The user asked for a dramatic, 3D, animated landing and login with less text and new colour, and a premium company selection that zooms in until roles are clearly visible. Delivered: the night city hero and 3D city component on live public data, the new landing and login, the map fly-in with tilt, spotlight and role cards. The workspace keeps the Cyan default; the film and reels are unchanged. Remaining: user review, physical devices and Safari, 3D frame-rate on low-end phones.
