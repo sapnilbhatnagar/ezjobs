@@ -199,3 +199,5 @@ Map focus: `App.selectCompany` sets a `MapFocus` (zoom 15.8 located, 15 city-wid
 Verification recipe: run the dev server with `MAPBOX_TOKEN= npx vite --host 127.0.0.1 --port 5173` so browser checks never spend Mapbox loads; then `PREVIEW_URL=http://127.0.0.1:5173 npm run test:companion`, `npm test`, `npm run build`, `npm run check:performance`. `verify-live-ui` needs its animation wait to ignore paused animations before it can audit the landing again.
 
 Next: user review of the new direction; physical-device and Safari passes; measure the 3D scene's frame rate on a mid-range phone and lower the beam count further if needed; consider re-recording the four reels and the film in the night style only if the user asks (they were kept unchanged on purpose).
+
+City entrance contract: `CityScene` keeps its own copy of the city. It renders the live map if it arrives within 1.1 s, otherwise the snapshot; a later live answer swaps in with `data-settled` (no replayed entrance). Role cards wait 2.6 s for the plates. Production commits for this release: `279bfd8` (redesign), `fa57679` (focus rings on night sections), `e564aa4` (single entrance).
