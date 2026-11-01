@@ -34,9 +34,25 @@
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
   overflow-x: clip;
 }
-.lx :focus-visible {
-  outline: 3px solid var(--cyan);
+/* Focus stays obvious on both grounds: deep cyan on white, bright cyan on the night sections.
+   The selectors outrank the global body :is(...):focus-visible rule. */
+.lx :is(button, a, input, select, summary, [tabindex]):focus-visible {
+  outline: 3px solid #0e7490;
   outline-offset: 3px;
+}
+.lx :is(.lx-nav.on-dark, .lx-hero, .lx-friends, .lx-footer, .lx-move, .lx-curious, .lx-screen)
+  :is(button, a, input, select, summary, [tabindex]):focus-visible {
+  outline-color: var(--cyan);
+}
+.lx .lx-bento li:nth-child(2) .lx-move :is(button, a, [tabindex]):focus-visible {
+  outline-color: #07080b;
+}
+.lx .lx-bento li:nth-child(3) .lx-move :is(button, a, [tabindex]):focus-visible {
+  outline-color: #0e7490;
+}
+/* The search pill shows its own ring, so the field inside it does not draw a second one. */
+.lx .lx-search input:focus-visible {
+  outline: none;
 }
 .lx h1,
 .lx h2,

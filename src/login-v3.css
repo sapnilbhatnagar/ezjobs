@@ -16,9 +16,15 @@
   background: #ffffff;
   color: var(--ink);
 }
-.lgx :focus-visible {
+.lgx :is(button, a, input, select, [tabindex]):focus-visible {
   outline: 3px solid #0e7490;
   outline-offset: 3px;
+}
+.lgx .lgx-night :is(button, a, [tabindex]):focus-visible {
+  outline-color: #22d3ee;
+}
+.lgx .lgx-input input:focus-visible {
+  outline: none;
 }
 .lgx-layout {
   display: grid;
