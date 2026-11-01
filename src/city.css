@@ -394,6 +394,12 @@
 .city3d[data-reduced] .cb.tower .cb-beam::after {
   animation: none;
 }
+/* A live answer that arrives after the snapshot swaps in quietly, without a second entrance. */
+.city3d[data-settled] .cb-glow,
+.city3d[data-settled] .cb-beam b,
+.city3d[data-settled] .cb-plate {
+  animation: none;
+}
 .city3d[data-reduced] .cb-ring {
   animation: none;
   opacity: 0.6;

@@ -44,10 +44,33 @@ function useReducedMotion() {
   return reduced;
 }
 
-export default function CityScene({ city, paused = false, variant = "hero", className = "" }: Props) {
+export default function CityScene({ city: incoming, paused = false, variant = "hero", className = "" }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const rig = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
+  // The city rises once: with the live map if it answers quickly, otherwise with the snapshot,
+  // and a later live answer then swaps in without replaying the entrance.
+  const [city, setCity] = useState<CityData | null>(incoming.live ? incoming : null);
+  const [settled, setSettled] = useState(false);
+  const [cardsReady, setCardsReady] = useState(false);
+  useEffect(() => {
+    if (incoming.live || reduced) {
+      setCity((current) => {
+        if (current && current !== incoming) setSettled(true);
+        return incoming;
+      });
+      return;
+    }
+    const timer = setTimeout(() => setCity((current) => current ?? incoming), 1100);
+    return () => clearTimeout(timer);
+  }, [incoming, reduced]);
+  // Role cards wait until the towers have risen and their plates have landed.
+  useEffect(() => {
+    if (!city || cardsReady) return;
+    const timer = setTimeout(() => setCardsReady(true), reduced || settled ? 0 : 2600);
+    return () => clearTimeout(timer);
+  }, [city, cardsReady, reduced, settled]);
+  const shownCity = city ?? { ...incoming, places: [] };
   const [fit, setFit] = useState(0.7);
   const [onScreen, setOnScreen] = useState(true);
   const [hidden, setHidden] = useState(false);
@@ -104,18 +127,18 @@ export default function CityScene({ city, paused = false, variant = "hero", clas
 
   // Phones draw the busier places only, to keep the scene light.
   const places = useMemo(() => {
-    const all = [...city.places].sort((a, b) => b.roles - a.roles);
+    const all = [...shownCity.places].sort((a, b) => b.roles - a.roles);
     return (narrow ? all.slice(0, 120) : all).sort((a, b) => a.y - b.y);
-  }, [city.places, narrow]);
+  }, [shownCity.places, narrow]);
   // Logo towers stand in the nearer part of the city, so they never reach up into the page's words.
   const towers = useMemo(
     () =>
       featuredPlaces(
-        city.places.filter((p) => nearness(p) > (variant === "hero" ? -140 : -260)),
+        shownCity.places.filter((p) => nearness(p) > (variant === "hero" ? -140 : -260)),
         variant === "hero" ? (narrow ? 6 : 11) : 7,
         narrow ? 0.12 : 0.075,
       ),
-    [city.places, variant, narrow],
+    [shownCity.places, variant, narrow],
   );
   const towerKeys = useMemo(() => new Set(towers.map((t) => t.key)), [towers]);
 
@@ -132,14 +155,14 @@ export default function CityScene({ city, paused = false, variant = "hero", clas
   );
   const [turn, setTurn] = useState(0);
   useEffect(() => {
-    if (still || speaking.length < 2) return;
+    if (still || !cardsReady || speaking.length < 2) return;
     const timer = setInterval(() => setTurn((n) => n + 1), 2800);
     return () => clearInterval(timer);
   }, [still, speaking.length]);
   // Cards shown together stand well apart, so none covers another.
   const shown = new Set<string>();
   {
-    const want = Math.min(narrow ? 1 : variant === "hero" ? 3 : 2, speaking.length);
+    const want = cardsReady ? Math.min(narrow ? 1 : variant === "hero" ? 3 : 2, speaking.length) : 0;
     const picked: typeof speaking = [];
     for (let i = 0; i < speaking.length && picked.length < want; i++) {
       const t = speaking[(turn + i) % speaking.length]!;
@@ -154,9 +177,10 @@ export default function CityScene({ city, paused = false, variant = "hero", clas
       className={`city3d city3d-${variant} ${className}`}
       data-still={still || undefined}
       data-reduced={reduced || undefined}
-      data-live={city.live || undefined}
+      data-live={shownCity.live || undefined}
+      data-settled={settled || undefined}
       role="img"
-      aria-label={`A 3D map of London at night. Each of ${city.companies.toLocaleString("en-GB")} hiring companies stands as a beam of light, taller where there are more of its ${city.roles.toLocaleString("en-GB")} live roles.`}
+      aria-label={`A 3D map of London at night. Each of ${incoming.companies.toLocaleString("en-GB")} hiring companies stands as a beam of light, taller where there are more of its ${incoming.roles.toLocaleString("en-GB")} live roles.`}
       style={{ "--fit": fit, "--plate": Math.max(1, 0.62 / fit).toFixed(2), "--spin": `${SPIN}deg`, "--counter": `${-SPIN}deg` } as CSSProperties}
     >
       <div className="city3d-stage">
