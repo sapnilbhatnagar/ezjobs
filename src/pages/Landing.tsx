@@ -19,7 +19,9 @@ import { Reel, useInView } from "../components/LandingArt";
 import "../landing-v2.css";
 import "../landing-v3.css";
 
-// Landing page, reimagined 2 November 2026 (user request: dramatic, 3D, animated, less text).
+// Landing page, reimagined 2 November 2026 (user request: dramatic, 3D, animated, less text), then
+// reworked the same day as one dark world with a centred city (user review: misaligned map, mixed
+// colours, stray side borders; motionsites.ai and Apple's Pro pages as references).
 // A night hero where London is a 3D model lit by who is hiring, from the live public map; the
 // headline's company turns over on a cube; friends' companies ride a 3D ring; the product film
 // sits on a screen that straightens as it scrolls into view; four live reels; real quotes;
@@ -189,7 +191,6 @@ export default function Landing() {
   const [reels, setReels] = useState(true);
   const [time, setTime] = useState(0);
   const [scrolled, setScrolled] = useState(false);
-  const [darkNav, setDarkNav] = useState(true);
   const film = useRef<FilmHandle>(null);
   const [statsRef, statsInView] = useInView<HTMLDivElement>();
   const [movesRef, movesInView] = useInView<HTMLElement>();
@@ -208,7 +209,6 @@ export default function Landing() {
       const h = hero.offsetHeight || 1;
       const y = scrollY;
       setScrolled(y > 8);
-      setDarkNav(y < h - 80);
       // Set on each moving layer (the property does not inherit, so the city's beams never restyle).
       if (!reduced)
         for (const layer of hero.querySelectorAll<HTMLElement>("[data-hero-scroll]"))
@@ -234,7 +234,7 @@ export default function Landing() {
         <a className="skip-link" href="#landing-main">
           Skip to content
         </a>
-        <header className={`lx-nav ${darkNav ? "on-dark" : "on-light"} ${scrolled ? "scrolled" : ""}`}>
+        <header className={`lx-nav ${scrolled ? "scrolled" : ""}`}>
           <Brand />
           <nav aria-label="Main navigation">
             <a href="#how-it-works">How it works</a>
@@ -329,15 +329,17 @@ export default function Landing() {
                 <span>fresh roles only</span>
               </div>
             </div>
-            <button
-              type="button"
-              className="lx-motion"
-              aria-pressed={!motion}
-              onClick={() => setMotion((m) => !m)}
-            >
-              {motion ? <Pause size={14} /> : <Play size={14} />}
-              {motion ? "Pause motion" : "Play motion"}
-            </button>
+            <div className="lx-hero-foot">
+              <button
+                type="button"
+                className="lx-motion"
+                aria-pressed={!motion}
+                onClick={() => setMotion((m) => !m)}
+              >
+                {motion ? <Pause size={14} /> : <Play size={14} />}
+                {motion ? "Pause motion" : "Play motion"}
+              </button>
+            </div>
           </section>
 
           <section className="lx-friends" id="friends" aria-labelledby="friends-title">
@@ -370,7 +372,7 @@ export default function Landing() {
             </div>
           </section>
 
-          <section className="lx-film" aria-labelledby="film-title">
+          <section className="lx-film lx-section" aria-labelledby="film-title">
             <div className="lx-head">
               <span className="lx-eyebrow">See it in motion</span>
               <h2 id="film-title">From the globe to your next interview.</h2>
@@ -402,7 +404,7 @@ export default function Landing() {
             </div>
           </section>
 
-          <section ref={movesRef} className="lx-moves" id="how-it-works" aria-labelledby="moves-title" data-play={movesInView}>
+          <section ref={movesRef} className="lx-moves lx-section" id="how-it-works" aria-labelledby="moves-title" data-play={movesInView}>
             <div className="lx-head lx-head-row">
               <div>
                 <span className="lx-eyebrow">Real product, real roles</span>
@@ -448,7 +450,7 @@ export default function Landing() {
 
           {testimonials.length > 0 && <Testimonials items={testimonials} />}
 
-          <section className="lx-pricing" id="pricing" aria-labelledby="pricing-title">
+          <section className="lx-pricing lx-section" id="pricing" aria-labelledby="pricing-title">
             <div className="lx-head">
               <span className="lx-eyebrow">Friendly pricing</span>
               <h2 id="pricing-title">Every role, for about a coffee a week.</h2>
@@ -457,7 +459,8 @@ export default function Landing() {
             <PricingTiles showFree />
           </section>
 
-          <section className="lx-questions" id="questions" aria-labelledby="questions-title">
+          <section className="lx-section" id="questions" aria-labelledby="questions-title">
+            <div className="lx-questions">
             <div className="lx-questions-aside">
               <span className="lx-eyebrow">Good to know</span>
               <h2 id="questions-title">Questions, answered.</h2>
@@ -479,6 +482,7 @@ export default function Landing() {
                   <p>{answer}</p>
                 </details>
               ))}
+            </div>
             </div>
           </section>
         </main>

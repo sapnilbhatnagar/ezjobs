@@ -196,7 +196,7 @@ function build<S extends Seed>(seed: S) {
     ink: seed.inkHex ?? (light ? tone(0.46, c * 0.85) : stops[0]),
     deep: seed.deepHex ?? tone(0.33, c * 0.85),
     soft: tone(0.962, Math.min(c * 0.18, 0.03)),
-    edge: "#dededa",
+    edge: "#dcdce1",
     glow: seed.glowHex ?? tone(0.82, c * 0.55),
   };
 }

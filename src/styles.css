@@ -10,8 +10,8 @@
   --accent-bright: #b69ad8;
   --blush: #f3f3f3;
   --spring: cubic-bezier(0.22, 1.28, 0.36, 1);
-  --ink: #222222;
-  --secondary: #5e5e5e;
+  --ink: #1d1d1f;
+  --secondary: #6e6e73;
   --line: #3a3a3a12;
   --glass-edge: #ffffffdb;
   --glass-shadow:
@@ -63,7 +63,7 @@ select:focus-visible,
   margin-left: 7px;
 }
 button.MuiIconButton-root {
-  color: #5f5f5f;
+  color: #3a3a3c;
 }
 .glass {
   background: linear-gradient(135deg, #fdfdfdcf, #f7f7f780);
@@ -645,7 +645,7 @@ button.MuiIconButton-root {
 }
 .middle-dot {
   padding: 0 5px;
-  color: #7b7b7b;
+  color: #6e6e73;
 }
 .company-arrow {
   margin-left: auto;
@@ -697,7 +697,7 @@ button.MuiIconButton-root {
   padding: 0 10px 0 14px;
   height: 31px;
   background: #f8f8f832;
-  color: #7b7b7b;
+  color: #6e6e73;
 }
 .featured-role > button:not(.MuiIconButton-root) {
   flex: 1;
@@ -711,7 +711,7 @@ button.MuiIconButton-root {
   padding: 6px 0;
 }
 .featured-role .MuiIconButton-root {
-  color: #6f6f6f;
+  color: #6e6e73;
   padding: 5px;
 }
 .results-panel-footer {
@@ -940,7 +940,7 @@ button.MuiIconButton-root {
 /* Cluster bubbles (19 October 2026). White liquid glass by default with a charcoal count; the
    workspace colour only reaches them through the chosen cluster style (data-clusters on the shell). */
 .company-pin.cluster {
-  --cluster-ink: #242426;
+  --cluster-ink: #1d1d1f;
   --cluster-halo: #ffffff80;
   width: 58px;
   height: 58px;
@@ -1022,7 +1022,7 @@ body
   height: 64px;
 }
 .cluster-total {
-  color: var(--cluster-ink, #242426);
+  color: var(--cluster-ink, #1d1d1f);
   font-size: 19px;
   font-weight: 750;
   line-height: 1;
@@ -1441,7 +1441,7 @@ body
   margin: 4px 0 0;
 }
 .hint-sparkle {
-  color: #7b7b7b;
+  color: #6e6e73;
   margin-left: auto;
   font-size: 23px;
 }
@@ -1787,7 +1787,7 @@ body
   display: flex;
   gap: 17px;
   flex-wrap: wrap;
-  color: #6f6f6f;
+  color: #6e6e73;
   font-size: 12px;
   margin-bottom: 30px;
 }
@@ -1827,7 +1827,7 @@ body
 .MuiMenuItem-root.Mui-selected {
   border-radius: 12px;
   margin: 0 5px;
-  background: #f4f4f1 !important;
+  background: #f5f5f7 !important;
 }
 .MuiSnackbarContent-root {
   background: #353535eb !important;
@@ -2959,7 +2959,7 @@ body
 }
 .job-result-header .MuiIconButton-root {
   margin-left: auto;
-  color: #6f6f6f;
+  color: #6e6e73;
 }
 .job-company-link {
   text-align: left;
@@ -3012,7 +3012,7 @@ body
   align-items: center;
   flex-wrap: wrap;
   font-size: 10px;
-  color: #6f6f6f;
+  color: #6e6e73;
 }
 .job-result-meta strong {
   font-size: 12px;
@@ -3145,7 +3145,7 @@ body
   border-color: #c8c8c8;
 }
 .MuiMenuItem-root.Mui-selected {
-  background: #f4f4f1 !important;
+  background: #f5f5f7 !important;
 }
 .results-mode button[aria-pressed="true"] {
   color: #303634;
@@ -3713,7 +3713,7 @@ body
   position: absolute;
   inset: 4px;
   border-radius: 50%;
-  background: #242426;
+  background: #1d1d1f;
 }
 .map-tool-group .MuiIconButton-root.on {
   color: var(--workspace-ink, #49379e);
@@ -3731,7 +3731,7 @@ body
   box-shadow: 0 6px 20px #24242424;
   font-size: 12.5px;
   font-weight: 600;
-  color: #242426;
+  color: #1d1d1f;
   z-index: 14;
   opacity: 0;
   pointer-events: none;

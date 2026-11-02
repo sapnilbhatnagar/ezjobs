@@ -133,6 +133,7 @@ import {
   type ResultsMode,
 } from "./lib/explorerState";
 import "./companion.css";
+import "./surfaces.css";
 const AccountMenu = lazy(() => import("./components/AccountMenu"));
 
 type FilterMenu = "team" | "workplace" | "stage";

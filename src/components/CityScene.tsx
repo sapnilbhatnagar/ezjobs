@@ -6,14 +6,16 @@ import "../city.css";
 
 // London at night, lit by who is hiring (2 November 2026). The street plan is a board tilted in
 // 3D; every place on the public map stands on it as a beam of light, taller where there are more
-// live roles, and the busiest open companies carry their logo. Roles posted in the last day ring
-// in amber. Pure CSS 3D: the board, its beams and the logo plates are transformed elements, and
+// live roles, and the busiest open companies carry their logo. Places with a role posted in the
+// last day pulse with a white ring. Pure CSS 3D: the board, its beams and the logo plates are transformed elements, and
 // the only continuous motion is one compositor animation that sways the board.
 //
 // Motion is controllable: `paused` (the page's visible Pause control), off screen and hidden tabs
 // stop everything, and reduced motion shows the finished city without rising, sway or parallax.
 
-const SPIN = -24; // The board turns a little for a three-quarter view; towers turn back to face us.
+// The board is square to the screen and centred (user correction 2 November 2026: the turned,
+// cropped board read as misaligned). Its edges dissolve into the night instead of ending in sides.
+const SPIN = 0;
 const RAD = (SPIN * Math.PI) / 180;
 /** How near a place sits to the viewer once the board is turned, in board pixels (front is positive). */
 const nearness = (p: { x: number; y: number }) =>
@@ -83,7 +85,8 @@ export default function CityScene({ city: incoming, paused = false, variant = "h
     if (!el) return;
     const measure = () => {
       const width = el.clientWidth;
-      setNarrow(width < 640);
+      // The stage may be wider than the screen (it bleeds past the edges), so the screen decides.
+      setNarrow(Math.min(width, innerWidth) < 640);
       setFit(Math.max(0.24, Math.min(0.96, (width / 1600) * (variant === "hero" ? (width < 640 ? 1.5 : 1.02) : 1.18))));
     };
     measure();
@@ -135,7 +138,8 @@ export default function CityScene({ city: incoming, paused = false, variant = "h
     () =>
       featuredPlaces(
         shownCity.places.filter((p) => nearness(p) > (variant === "hero" ? -140 : -260)),
-        variant === "hero" ? (narrow ? 6 : 11) : 7,
+        // The login page's short phone band shows the beams alone, clear of its heading.
+        variant === "hero" ? (narrow ? 6 : 11) : narrow ? 0 : 7,
         narrow ? 0.12 : 0.075,
       ),
     [shownCity.places, variant, narrow],
@@ -189,10 +193,6 @@ export default function CityScene({ city: incoming, paused = false, variant = "h
             <div className="city3d-orbit">
               <div className="city3d-board">
                 <img className="city3d-plan" src="/media/london-night.svg?v=city-1" alt="" draggable={false} decoding="async" />
-                <i className="city3d-side s" />
-                <i className="city3d-side e" />
-                <i className="city3d-side n" />
-                <i className="city3d-side w" />
                 {places.map((p) => {
                   const h = beamHeight(p.roles);
                   const tower = towerKeys.has(p.key);

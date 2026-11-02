@@ -80,23 +80,23 @@ body .tracker-overlay .tracker-prototype-note { display: inline-block; padding: 
   background: #fff; box-shadow: 0 10px 26px rgba(24, 24, 22, 0.1); font-size: 13.5px; color: #3a3a3c;
 }
 .tracker-momentum strong { font: 750 17px/1 var(--font-display, sans-serif); color: #1d1d1f; margin-right: 3px; }
-.tracker-momentum small { color: #6b6a66; }
+.tracker-momentum small { color: #6e6e73; }
 .momentum-title { font: 700 11.5px/1 var(--font-display, sans-serif); text-transform: uppercase; letter-spacing: 0.06em; color: var(--workspace-ink, #62458b); }
-.tracker-momentum > button { border: 0; background: #f4f4f1; padding: 7px 12px; border-radius: 999px; font: inherit; color: inherit; cursor: pointer; }
+.tracker-momentum > button { border: 0; background: #f5f5f7; padding: 7px 12px; border-radius: 999px; font: inherit; color: inherit; cursor: pointer; }
 .tracker-momentum > button.has-due { background: color-mix(in srgb, var(--stage-interview) 14%, #fff); color: #6a3d05; }
 .tracker-momentum > button:disabled { cursor: default; opacity: 0.7; }
 .momentum-days { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; }
-.momentum-days i { width: 9px; height: 9px; border-radius: 3px; background: #e7e6e1; }
+.momentum-days i { width: 9px; height: 9px; border-radius: 3px; background: #e5e5ea; }
 .momentum-days i.on { background: var(--workspace-fill, #62458b); }
 .momentum-days small { margin-left: 6px; }
 
 /* Due labels and time in stage. */
-.due-label { display: inline-flex; padding: 3px 9px; border-radius: 999px; font: 600 12px/1.4 var(--font-display, sans-serif); white-space: nowrap; background: #f1f1ee; color: #3a3a3c; }
+.due-label { display: inline-flex; padding: 3px 9px; border-radius: 999px; font: 600 12px/1.4 var(--font-display, sans-serif); white-space: nowrap; background: #ededf0; color: #3a3a3c; }
 .due-label.due-overdue { background: color-mix(in srgb, var(--stage-interview) 18%, #fff); color: #6a3d05; }
 .due-label.due-today { background: var(--workspace-fill, #62458b); color: var(--workspace-on, #fff); }
 .due-label.due-soon { background: var(--workspace-soft, #f1ebf8); color: var(--workspace-deep, #3d2a5c); }
-.days-in-stage { display: block; margin-top: 4px; font-size: 11.5px; color: #6b6a66; }
-.tracker-order-number { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: #f4f4f1; font-size: 12px; font-weight: 650; color: #5f5e5a; }
+.days-in-stage { display: block; margin-top: 4px; font-size: 11.5px; color: #6e6e73; }
+.tracker-order-number { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: #f5f5f7; font-size: 12px; font-weight: 650; color: #6e6e73; }
 .tracker-exports { margin-left: auto; display: inline-flex; gap: 6px; }
 .tracker-exports .export-tracker:disabled { opacity: 0.45; cursor: default; }
 .workspace-sync-notice p { display: inline-flex; align-items: center; gap: 8px; }
@@ -131,10 +131,10 @@ body .tracker-overlay .tracker-prototype-note { display: inline-block; padding: 
 }
 .tracker-map-panel > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .tracker-map-panel > header strong { display: block; font: 750 18px/1.2 var(--font-display, sans-serif); letter-spacing: -0.02em; }
-.tracker-map-panel > header span { font-size: 12.5px; color: #6b6a66; }
+.tracker-map-panel > header span { font-size: 12.5px; color: #6e6e73; }
 .tracker-map-panel .tracker-view-buttons button { padding: 6px 9px; font-size: 12px; }
 .tracker-map-stages { display: flex; flex-wrap: wrap; gap: 6px; }
-.tracker-map-stages button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; border: 1px solid #e7e6e1; background: #fff; font: 600 12px/1 var(--font-display, sans-serif); color: #3a3a3c; cursor: pointer; }
+.tracker-map-stages button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; border: 1px solid #e5e5ea; background: #fff; font: 600 12px/1 var(--font-display, sans-serif); color: #3a3a3c; cursor: pointer; }
 .tracker-map-stages button span { color: #8a8984; }
 .tracker-map-stages button[aria-pressed="true"] { background: #1d1d1f; color: #fff; border-color: #1d1d1f; }
 .tracker-map-stages .stage-dot { width: 8px; height: 8px; border-radius: 50%; }
@@ -145,13 +145,13 @@ body .tracker-overlay .tracker-prototype-note { display: inline-block; padding: 
 .tracker-map-list li.focused { border-color: var(--workspace-ink, #62458b); box-shadow: 0 0 0 3px var(--workspace-soft, #f1ebf8); }
 .tracker-map-card { display: flex; gap: 10px; width: 100%; padding: 12px 12px 40px; border: 0; background: transparent; text-align: left; cursor: pointer; font: inherit; color: inherit; }
 .tracker-map-card strong { display: block; font-size: 14px; }
-.tracker-map-card small { display: block; color: #6b6a66; font-size: 12px; margin-top: 2px; }
+.tracker-map-card small { display: block; color: #6e6e73; font-size: 12px; margin-top: 2px; }
 .tracker-map-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .stage-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font: 650 11.5px/1.4 var(--font-display, sans-serif); background: color-mix(in srgb, var(--stage) 12%, #fff); color: color-mix(in srgb, var(--stage) 80%, #000); }
 .stage-chip .stage-dot { width: 7px; height: 7px; border-radius: 50%; }
 .tracker-map-open { position: absolute; right: 10px; bottom: 10px; padding: 6px 12px; border-radius: 999px; border: 0; background: var(--workspace-soft, #f1ebf8); color: var(--workspace-deep, #3d2a5c); font: 650 12px/1 var(--font-display, sans-serif); cursor: pointer; }
 .tracker-map-open:hover { filter: brightness(0.97); }
-.tracker-map-hint { margin: 0; font-size: 12px; color: #6b6a66; text-align: center; }
+.tracker-map-hint { margin: 0; font-size: 12px; color: #6e6e73; text-align: center; }
 .tracker-empty.compact { padding: 20px; }
 
 /* Stage badges on the map's pins. */
@@ -194,7 +194,7 @@ body .tracker-overlay .tracker-prototype-note { display: inline-block; padding: 
 .home-tools button[aria-pressed="true"] { background: var(--workspace-fill, #62458b); border-color: transparent; color: var(--workspace-on, #fff); }
 
 /* Application plan. */
-.plan-stage-age { margin: -4px 0 4px !important; font-size: 12.5px !important; color: #5f5e5a !important; }
+.plan-stage-age { margin: -4px 0 4px !important; font-size: 12.5px !important; color: #6e6e73 !important; }
 .followup-picks { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 2px; }
 .followup-picks button { padding: 5px 10px; border-radius: 999px; border: 1px solid #e4e3de; background: #fff; font: 600 12px/1 var(--font-display, sans-serif); color: #3a3a3c; cursor: pointer; }
 .followup-picks button[aria-pressed="true"] { background: var(--workspace-soft, #f1ebf8); color: var(--workspace-deep, #3d2a5c); border-color: transparent; }
@@ -205,7 +205,7 @@ body .tracker-overlay .tracker-prototype-note { display: inline-block; padding: 
 .shortcut-list > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .shortcut-list dt { display: inline-flex; gap: 4px; }
 .shortcut-list dd { margin: 0; font-size: 14px; color: #3a3a3c; text-align: right; }
-.shortcut-list kbd { min-width: 26px; padding: 4px 8px; border-radius: 8px; background: #f4f4f1; box-shadow: inset 0 -2px 0 #e1e1dc; font: 650 12px/1.2 ui-monospace, "SF Mono", monospace; color: #1d1d1f; text-align: center; }
+.shortcut-list kbd { min-width: 26px; padding: 4px 8px; border-radius: 8px; background: #f5f5f7; box-shadow: inset 0 -2px 0 #dcdce1; font: 650 12px/1.2 ui-monospace, "SF Mono", monospace; color: #1d1d1f; text-align: center; }
 
 /* Results panel: on shorter windows the intro gives way so the list keeps real room. */
 .results-panel { container-type: size; container-name: results; }
@@ -230,7 +230,7 @@ body .tracker-overlay .tracker-prototype-note { display: inline-block; padding: 
 body .catalogue-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 16px; font-size: 12px; }
 body .catalogue-status > p { margin: 0; flex-basis: 100%; }
 body .catalogue-load-more { margin: 0 0 0 auto !important; min-height: 30px !important; padding: 4px 12px !important; font-size: 12px !important; }
-.home-tools-label { align-self: center; margin-left: 4px; font-size: 11.5px; color: #6b6a66; }
+.home-tools-label { align-self: center; margin-left: 4px; font-size: 11.5px; color: #6e6e73; }
 @container results (max-height: 640px) {
   .results-panel-footer { display: none !important; }
   .home-tools { margin: 4px 16px 2px; }
@@ -239,11 +239,11 @@ body .catalogue-load-more { margin: 0 0 0 auto !important; min-height: 30px !imp
 /* ---- Locked companies and fanned stacks (20 October 2026, after nextdoor.company) ---- */
 .lock-tile {
   display: grid; place-items: center; width: 39px; height: 39px; flex: 0 0 39px; border-radius: 12px;
-  background: #f2f2ef; color: #8f8e89; box-shadow: inset 0 0 0 1.5px #e2e1dc;
+  background: #f0f0f3; color: #8f8e89; box-shadow: inset 0 0 0 1.5px #dcdce1;
 }
 .lock-tile.small { width: 30px; height: 30px; flex-basis: 30px; border-radius: 9px; }
 .map-canvas[data-overview="true"] .company-pin .lock-tile { width: 32px; height: 32px; flex-basis: 32px; border-radius: 10px; }
-body .workspace-playful .company-pin.locked { background: #f7f7f4; border: 1.5px solid #e2e1dc; }
+body .workspace-playful .company-pin.locked { background: #f5f5f7; border: 1.5px solid #dcdce1; }
 body .workspace-playful .company-pin.locked .pin-count { background: #8f8e89; }
 body .workspace-playful .company-pin.locked:hover { background: #fff; }
 
@@ -267,7 +267,7 @@ body .workspace-playful .map-canvas .company-pin.stack:focus-visible { transform
 }
 .stack-tile + .stack-tile { margin-left: -10px; }
 .stack-tile .brand-mark { width: 34px; height: 34px; flex-basis: 34px; border-radius: 10px; }
-.stack-tile.locked { background: #f2f2ef; color: #8f8e89; border: 1.5px solid #e2e1dc; }
+.stack-tile.locked { background: #f0f0f3; color: #8f8e89; border: 1.5px solid #dcdce1; }
 .company-pin.stack:hover .stack-tile { transform: rotate(calc(var(--tilt, 0deg) * 2)) translateY(-2px); }
 .map-canvas[data-overview="true"] .stack-tile { width: 34px; height: 34px; border-radius: 10px; }
 .map-canvas[data-overview="true"] .stack-tile .brand-mark { width: 28px; height: 28px; flex-basis: 28px; border-radius: 8px; }
@@ -278,12 +278,12 @@ body .workspace-playful .map-canvas .company-pin.stack:focus-visible { transform
 .company-pin.stack.expanded .stack-label { background: var(--workspace-fill, #62458b); color: var(--workspace-on, #fff); }
 .company-pin.stack .pin-priority { top: -4px; right: -6px; }
 .bloom-pin[data-locked] { filter: saturate(0.4); }
-.cluster-card button[data-locked] .locked-title { filter: none; color: #6b6a66; }
+.cluster-card button[data-locked] .locked-title { filter: none; color: #6e6e73; }
 
 /* Locked company cards in the list. */
-.company-card.locked-company { background: #fafaf8; border-style: dashed; border-color: #deddd8; }
-.company-card.locked-company .company-card-title h2 { color: #5f5e5a; }
-.company-card.locked-company .workplace-label { color: #6b6a66; }
+.company-card.locked-company { background: #f5f5f7; border-style: dashed; border-color: #deddd8; }
+.company-card.locked-company .company-card-title h2 { color: #6e6e73; }
+.company-card.locked-company .workplace-label { color: #6e6e73; }
 @media (prefers-reduced-motion: reduce) { .stack-tile { transition: none; } }
 /* A stack pulses as one round light behind its tiles, not around its whole box. */
 .company-pin.stack .pin-pulse { inset: auto; left: 50%; top: 40%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; }
@@ -301,19 +301,19 @@ body .workspace-playful .map-canvas .company-pin.stack::before { display: none; 
    enough that grass and trees never tint it, and no saturation boost behind it. Hover and
    selected states keep their own colours. */
 body .workspace-playful :is(.filter-chip, .palette-toggle, .sound-toggle, .help-button, .header-right .avatar, .map-location-badge, .map-controls .MuiIconButton-root, .map-controls button):not(.selected):not([aria-pressed="true"]) {
-  background-color: #fbfbfa;
-  background-image: linear-gradient(180deg, #ffffff, #f5f5f3);
+  background-color: #ffffff;
+  background-image: linear-gradient(180deg, #ffffff, #f5f5f7);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 body .workspace-playful :is(.filter-chip, .palette-toggle, .sound-toggle, .help-button, .map-controls .MuiIconButton-root, .map-controls button):not(.selected):not([aria-pressed="true"]):hover {
   background-image: none;
-  background-color: #f1f1ee;
+  background-color: #ededf0;
 }
 /* The sound switch says on or off with its icon; it never takes a tint. */
 body .workspace-playful .header-right .sound-toggle[aria-pressed] {
-  background-color: #fbfbfa;
-  background-image: linear-gradient(180deg, #ffffff, #f5f5f3);
+  background-color: #ffffff;
+  background-image: linear-gradient(180deg, #ffffff, #f5f5f7);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }

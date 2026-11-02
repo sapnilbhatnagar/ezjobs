@@ -1,0 +1,118 @@
+/* Product surfaces after Apple and Google (user correction 2 November 2026: pale, dull white made
+   the product look faint). Measured on apple.com and Google's sites: Apple pairs pure white
+   (#ffffff) with light grey #f5f5f7, text #1d1d1f and secondary #6e6e73, dividers #d2d2d7;
+   Google pairs white with #f8f9fa and #f1f3f4, text #1f1f1f and #5f6368, dividers #dadce0.
+   Neither uses warm off-white or see-through white glass for working surfaces.
+   So: the canvas is #f5f5f7, working panels are opaque white with a hairline edge and a crisp
+   shadow, text is #1d1d1f and #6e6e73, and colour stays in actions and markers.
+   Loaded last; the selectors outrank the older layered materials on purpose. */
+
+:root {
+  --surface-canvas: #f5f5f7;
+  --surface-panel: #ffffff;
+  --surface-fill: #ededf0;
+  --surface-line: #d2d2d7;
+  --surface-hairline: rgba(0, 0, 0, 0.07);
+  --text-1: #1d1d1f;
+  --text-2: #6e6e73;
+  --panel-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 12px 36px rgba(0, 0, 0, 0.09);
+}
+
+body .workspace-playful {
+  color: var(--text-1);
+}
+
+/* Floating chrome over the map: solid white, a hairline and a clear shadow. */
+body .workspace-playful .glass {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--surface-hairline);
+  box-shadow: var(--panel-shadow);
+  backdrop-filter: blur(24px) saturate(1.3);
+  -webkit-backdrop-filter: blur(24px) saturate(1.3);
+}
+body .workspace-playful .material {
+  background: var(--surface-panel);
+  border: 1px solid var(--surface-hairline);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05), 0 20px 56px rgba(0, 0, 0, 0.12);
+}
+body .workspace-playful :is(.search-toolbar, .workspace-nav, .nav-rail) {
+  background: var(--surface-panel);
+  border-color: var(--surface-hairline);
+}
+body .workspace-playful .header-right :is(.palette-toggle, .sound-toggle, .avatar) {
+  background: var(--surface-panel);
+  background-image: none;
+  box-shadow:
+    0 0 0 1px var(--surface-hairline),
+    0 4px 14px rgba(0, 0, 0, 0.08);
+}
+body .workspace-playful .header-right :is(.palette-toggle, .sound-toggle, .avatar):hover {
+  background: #fafafc;
+}
+
+/* The tracker's header controls float over the map too: the same solid white. */
+body .workspace-playful .product-header-end > :is(.sound-toggle, .palette-toggle, .tracker-find-roles, .prototype-label, .profile-link) {
+  color: var(--text-1);
+  background: var(--surface-panel);
+  background-image: none;
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1px var(--surface-hairline),
+    0 4px 14px rgba(0, 0, 0, 0.12);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body .workspace-playful .product-header-end > .prototype-label {
+  color: var(--text-2);
+}
+body .workspace-playful .product-header-end > :is(.sound-toggle, .palette-toggle, .tracker-find-roles, .profile-link):hover {
+  background: #fafafc;
+}
+
+body .tracker-overlay .product-page-header > a:first-child,
+body .tracker-overlay .tracker-prototype-note,
+body .workspace-playful .app-footer {
+  color: var(--text-1);
+  background: var(--surface-panel);
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1px var(--surface-hairline),
+    0 4px 14px rgba(0, 0, 0, 0.12);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body .tracker-overlay .tracker-prototype-note {
+  color: var(--text-2);
+}
+body .workspace-playful .app-footer {
+  border-radius: 999px;
+}
+
+/* Quiet containers inside white panels use the canvas grey, as Apple does. */
+body .workspace-playful :is(.featured-role, .cp-facts, .company-card-insight, .tracker-empty-icon) {
+  background-color: var(--surface-canvas);
+}
+
+/* Pricing: white tiles on the canvas grey. */
+.pricing-page {
+  background: var(--surface-canvas);
+}
+.pricing-page .pricing-tile {
+  background: var(--surface-panel);
+  border-color: var(--surface-hairline);
+  box-shadow: var(--panel-shadow);
+}
+.pricing-page .pricing-tile.free {
+  background: var(--surface-panel);
+}
+.pricing-page .lp-nav {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body .workspace-playful .glass {
+    background: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

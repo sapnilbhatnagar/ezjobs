@@ -3,13 +3,13 @@ const brand = workspacePalettes.find((p) => p.id === defaultPalette)!;
 
 // Shared web interpretation of Apple materials and Material 3 Expressive.
 export const surfaces = {
-  canvas: "#fafaf8",
+  canvas: "#f5f5f7",
   paper: "#ffffff",
-  subtle: "#f4f4f1",
-  edge: "#e1e1dc",
-  selectedEdge: "#bdbdb6",
-  ink: "#242426",
-  secondary: "#626260",
+  subtle: "#f5f5f7",
+  edge: "#dcdce1",
+  selectedEdge: "#b8b8bf",
+  ink: "#1d1d1f",
+  secondary: "#6e6e73",
 } as const;
 export const actions = { primary: brand.ink, hover: brand.deep, on: brand.on } as const;
 export const motion = {

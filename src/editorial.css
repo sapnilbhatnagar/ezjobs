@@ -132,7 +132,7 @@ body {
 }
 .product-preview-heading > p {
   font-size: 15px;
-  color: #6f6f6f;
+  color: #6e6e73;
 }
 .section-kicker {
   color: #303634;
@@ -227,7 +227,7 @@ body {
   box-shadow: 0 4px 14px #30363410;
 }
 .journey-cards > article:nth-child(2) .journey-icon {
-  color: #888888;
+  color: #6e6e73;
 }
 .journey-cards > article:nth-child(3) .journey-icon {
   color: #4a702b;

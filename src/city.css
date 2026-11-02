@@ -13,10 +13,9 @@
   initial-value: 0;
 }
 .city3d {
-  --tilt: 57deg;
-  --city-bg: #07080b;
+  --tilt: 60deg;
+  --city-bg: #000000;
   --beam: 34, 211, 238;
-  --spark: 251, 191, 36;
   position: relative;
   width: 100%;
   height: 100%;
@@ -26,8 +25,8 @@
 .city3d-stage {
   position: absolute;
   inset: 0;
-  perspective: 2600px;
-  perspective-origin: 50% 12%;
+  perspective: 2400px;
+  perspective-origin: 50% 20%;
   animation: city-fade 1.1s ease both;
 }
 @keyframes city-fade {
@@ -78,66 +77,25 @@
   inset: 0;
   transform-style: preserve-3d;
   transform: rotateZ(var(--spin));
-  border-radius: 8px;
-  background:
-    radial-gradient(64% 70% at 54% 46%, #1b1e28 0%, #14161d 52%, #0e0f14 100%);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.07);
 }
-/* A pool of cyan light under the board, as if the city glows onto the table. */
+/* A pool of cyan light under the city, as if it glows onto the table. */
 .city3d-board::before {
   content: "";
   position: absolute;
-  inset: -22% -16%;
-  transform: translateZ(-160px);
-  background: radial-gradient(closest-side, rgba(var(--beam), 0.16), rgba(var(--beam), 0.05) 55%, transparent);
+  inset: -18% -12%;
+  transform: translateZ(-140px);
+  background: radial-gradient(closest-side, rgba(var(--beam), 0.14), rgba(var(--beam), 0.04) 55%, transparent);
   pointer-events: none;
 }
+/* The street plan dissolves into the night at its edges: no frame, no sides. */
 .city3d-plan {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: inherit;
-}
-/* The board's thickness, so it reads as a model rather than a picture. */
-.city3d-side {
-  position: absolute;
-  backface-visibility: hidden;
-  background: linear-gradient(180deg, #1f222c, #0a0b0f);
-}
-.city3d-side.s {
-  left: 0;
-  top: 100%;
-  width: 100%;
-  height: 34px;
-  transform-origin: top;
-  transform: rotateX(-90deg);
-}
-.city3d-side.n {
-  left: 0;
-  bottom: 100%;
-  width: 100%;
-  height: 34px;
-  transform-origin: bottom;
-  transform: rotateX(90deg);
-}
-.city3d-side.e {
-  top: 0;
-  left: 100%;
-  width: 34px;
-  height: 100%;
-  transform-origin: left;
-  transform: rotateY(90deg);
-  background: linear-gradient(90deg, #1b1e27, #0a0b0f);
-}
-.city3d-side.w {
-  top: 0;
-  right: 100%;
-  width: 34px;
-  height: 100%;
-  transform-origin: right;
-  transform: rotateY(-90deg);
-  background: linear-gradient(270deg, #1b1e27, #0a0b0f);
+  opacity: 0.95;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 52%, rgba(0, 0, 0, 0.55) 74%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 52%, rgba(0, 0, 0, 0.55) 74%, transparent 100%);
 }
 
 /* One beam per place. */
@@ -235,13 +193,10 @@
     opacity: 0;
   }
 }
-/* Posted in the last day: an amber beam and a ring on the ground. */
+/* Posted in the last day: a white-hot beam and a ring on the ground. */
 .cb.fresh .cb-beam b {
-  background: linear-gradient(to top, #fff8dc, rgba(var(--spark), 0.92) 18%, rgba(var(--spark), 0.3) 68%, rgba(var(--spark), 0));
-  box-shadow: 0 0 14px rgba(var(--spark), 0.55);
-}
-.cb.fresh .cb-glow {
-  background: radial-gradient(closest-side, rgba(var(--spark), 0.55), rgba(var(--spark), 0.14) 56%, transparent);
+  background: linear-gradient(to top, #ffffff, rgba(220, 252, 255, 0.95) 22%, rgba(var(--beam), 0.4) 70%, rgba(var(--beam), 0));
+  box-shadow: 0 0 16px rgba(220, 252, 255, 0.6);
 }
 .cb-ring {
   position: absolute;
@@ -250,7 +205,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 2.5px solid rgba(var(--spark), 0.9);
+  border: 2.5px solid rgba(220, 252, 255, 0.85);
   transform: translateZ(1px);
   opacity: 0;
   animation: cb-ping 2.8s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
@@ -372,11 +327,11 @@
 /* The far edge of the city fades into the night. */
 .city3d-haze {
   position: absolute;
-  inset: -12% 0 0;
+  inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(to bottom, rgba(7, 8, 11, 0) 0%, rgba(7, 8, 11, 0.74) 9%, rgba(7, 8, 11, 0.22) 19%, rgba(7, 8, 11, 0) 27%),
-    linear-gradient(to top, var(--city-bg) 0%, rgba(7, 8, 11, 0) 20%);
+    linear-gradient(to bottom, var(--city-bg) 0%, rgba(0, 0, 0, 0.6) 12%, rgba(0, 0, 0, 0) 30%),
+    linear-gradient(to top, var(--city-bg) 0%, rgba(0, 0, 0, 0) 18%);
 }
 
 /* Still: the page's Pause control, off screen or a hidden tab. Reduced motion: no motion at all. */

@@ -863,7 +863,7 @@
 .london-coordinate {
   font-size: 10px;
   letter-spacing: 1px;
-  color: #7e7e7e;
+  color: #6e6e73;
 }
 .london-pin {
   width: 100px;
@@ -1100,7 +1100,7 @@
 }
 .login-page > header > a:last-child {
   font-size: 13px;
-  color: #6f6f6f;
+  color: #6e6e73;
 }
 .login-layout {
   display: grid;
@@ -1126,7 +1126,7 @@
 .login-form-side > p:not(.login-preview-note) {
   font-size: 15px;
   line-height: 1.75;
-  color: #6f6f6f;
+  color: #6e6e73;
   margin-bottom: 25px;
 }
 .login-mode {
@@ -1194,7 +1194,7 @@
   border: 1px solid #bdbdbd;
   border-radius: 13px;
   background: #fff;
-  color: #858585;
+  color: #6e6e73;
 }
 .login-form-side input {
   min-width: 0;
@@ -1408,7 +1408,7 @@
   flex: 1;
   min-width: 170px;
   max-width: 320px;
-  color: #808080;
+  color: #6e6e73;
 }
 .tracker-search > input {
   border: 0;
@@ -1424,7 +1424,7 @@
   border: 1px solid #d8d8d8;
   border-radius: 12px;
   font-size: 11px;
-  color: #6f6f6f;
+  color: #6e6e73;
   white-space: nowrap;
   background: #fafafa;
 }
@@ -1504,7 +1504,7 @@
 }
 .tracked-role small {
   font-size: 10px;
-  color: #7a7a7a;
+  color: #6e6e73;
 }
 .tracked-role:hover strong {
   text-decoration: underline;
@@ -1559,7 +1559,7 @@
 }
 .tracker-prototype-note {
   font-size: 11px;
-  color: #858585;
+  color: #6e6e73;
   margin: 20px 0;
 }
 .tracker-empty {
@@ -1589,7 +1589,7 @@
 .tracker-empty p {
   font-size: 14px;
   line-height: 1.8;
-  color: #7b7b7b;
+  color: #6e6e73;
   margin: 0 0 25px;
 }
 .example-tracker-button {

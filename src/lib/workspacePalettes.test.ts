@@ -36,9 +36,10 @@ describe("generated workspace palettes", () => {
     }
   });
   it("keeps containers pale and edges neutral so chrome stays white", () => {
+    // Neutral, after Apple's and Google's dividers (2 November 2026), not the old warm grey.
     for (const p of workspacePalettes) {
       expect(luminance(p.soft), p.id).toBeGreaterThan(0.85);
-      expect(p.edge).toBe("#dededa");
+      expect(p.edge).toBe("#dcdce1");
     }
   });
   it("uses the exact brand fills and stays inside sRGB", () => {

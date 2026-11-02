@@ -7,7 +7,7 @@
   gap: 6px 10px;
   margin: 8px 0 2px;
   font-size: 12px;
-  color: #5f5e5a;
+  color: #6e6e73;
 }
 .feed-live > span:not(.feed-live-dot) strong {
   color: var(--workspace-deep, #3d2a5c);
@@ -92,7 +92,7 @@
   gap: 4px;
   padding: 3px;
   border-radius: 14px;
-  background: #f1f0ec;
+  background: #ededf0;
   justify-self: start;
 }
 .posted-window-options button {
@@ -116,7 +116,7 @@
 }
 .posted-window small {
   font-size: 11.5px;
-  color: #6b6a66;
+  color: #6e6e73;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -139,7 +139,7 @@
   margin: -6px 0 4px 48px;
   font-size: 12px;
   line-height: 1.45;
-  color: #6b6a66;
+  color: #6e6e73;
 }
 /* Licensed visa sponsor on a company card: a small neutral tag at the top right of the card,
    level with the company name, so it never competes with New or the hiring line. */

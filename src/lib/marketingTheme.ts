@@ -18,6 +18,6 @@ export const tealTheme = (parent: Theme) =>
   createTheme(parent, {
     palette: {
       primary: { main: teal.ink, dark: teal.deep, contrastText: teal.on },
-      text: { primary: "#1d1d1f", secondary: "#5f5e5a" },
+      text: { primary: "#1d1d1f", secondary: "#6e6e73" },
     },
   });

@@ -12,7 +12,7 @@
 }
 :root {
   --spring: var(--motion-spatial-fast);
-  --blush: #f4f4f1;
+  --blush: #f5f5f7;
 }
 body {
   background: var(--canvas);
@@ -50,9 +50,9 @@ body .workspace-playful.tracker-page {
   background: var(--canvas);
 }
 body .landing-reimagined {
-  --paper: #fafaf8;
-  --ink: #242426;
-  --muted: #626260;
+  --paper: #f5f5f7;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
   background: var(--canvas);
 }
 body .map-canvas {
@@ -62,7 +62,7 @@ body .map-tint {
   background: linear-gradient(135deg, #ffffff14, #ffffff00 55%, #ffffff12);
 }
 body :is(.login-visual-side, .opportunity-scene) {
-  background: #f5f5f2;
+  background: #f5f5f7;
   border-color: var(--tile-edge);
 }
 body :is(.scene-orb-blue, .scene-orb-lime) {
@@ -75,7 +75,7 @@ body .landing-reimagined .atlas-halo > span {
   border-color: #aaaaa525;
 }
 body .landing-reimagined :is(.discovery-visual, .role-visual) {
-  background: linear-gradient(145deg, #f3f4ef, #fafaf8);
+  background: linear-gradient(145deg, #f3f4ef, #f5f5f7);
 }
 body .landing-reimagined .feature-panel {
   border-color: var(--tile-edge);
@@ -103,16 +103,16 @@ body
 }
 body .workspace-playful .company-card.selected {
   border-color: var(--tile-selected-edge);
-  background: #f7f7f4;
+  background: #f5f5f7;
 }
 body .workspace-playful .company-pin.active {
-  border-color: #bdbdb6;
+  border-color: #b8b8bf;
   box-shadow:
     0 0 0 6px #ffffffa6,
     0 12px 22px #24242422;
 }
 body .workspace-playful .company-pin.active .pin-name {
-  border-color: #bdbdb6;
+  border-color: #b8b8bf;
 }
 
 body .login-form-side label > div:focus-within {
@@ -153,7 +153,7 @@ body
     .priority-control,
     .cp-pick
   ):hover {
-  border-color: #bdbdb6;
+  border-color: #b8b8bf;
   box-shadow:
     inset 0 1px 0 #fff,
     0 5px 15px #2424240e;
@@ -341,7 +341,7 @@ body .landing-reimagined .atlas-category-indicator {
   align-items: center;
   gap: 16px;
   font-size: 13px;
-  color: #626260;
+  color: #6e6e73;
 }
 body .landing-reimagined .landing-nav > div {
   gap: 16px;
@@ -452,7 +452,7 @@ body .landing-reimagined .landing-nav > div {
 .account-recovery input {
   font: inherit;
   padding: 16px;
-  border: 1px solid #bdbdb6;
+  border: 1px solid #b8b8bf;
   border-radius: 14px;
 }
 .workspace-sync-notice {
@@ -498,7 +498,7 @@ body .landing-reimagined .landing-nav > div {
 
 /* Keep the companion caption readable at phone widths. */
 body .login-visual-footer {
-  color: #626260;
+  color: #6e6e73;
   font-size: 12px;
   flex-wrap: wrap;
   padding-bottom: 16px;
@@ -506,7 +506,7 @@ body .login-visual-footer {
 
 .company-order {
   font-size: 12px;
-  color: #626260;
+  color: #6e6e73;
 }
 .cluster-search {
   display: grid;
@@ -517,9 +517,9 @@ body .login-visual-footer {
 .cluster-search input {
   width: 100%;
   border-radius: 14px;
-  border: 1px solid #bdbdb6;
+  border: 1px solid #b8b8bf;
   padding: 12px;
   font: inherit;
-  color: #242426;
+  color: #1d1d1f;
   background: #fff;
 }

@@ -8,6 +8,7 @@ import { useAccess } from "../lib/Access";
 import { AppLink } from "../lib/navigation";
 import { tealTheme, tealVars } from "../lib/marketingTheme";
 import "../landing-v2.css";
+import "../surfaces.css";
 
 export default function Pricing() {
   const parent = useTheme();
