@@ -1,7 +1,7 @@
 // EzJobs design prototype, 3 November 2026. A static server for the review pages plus a read-only
 // proxy to the live public catalogue (the same redacted free view anyone gets), so the prototype
 // shows real roles without touching production code. Run from the repository root:
-//   node design-prototypes/2026-11-03/server.mjs   then open http://127.0.0.1:4190
+//   node design-prototypes/2026-11-03/server.mjs   then open http://127.0.0.1:4321
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -81,4 +81,4 @@ http
       res.end("Not found");
     }
   })
-  .listen(4190, "127.0.0.1", () => console.log("EzJobs design prototype: http://127.0.0.1:4190"));
+  .listen(4321, "127.0.0.1", () => console.log("EzJobs design prototype: http://127.0.0.1:4321"));

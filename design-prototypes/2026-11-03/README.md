@@ -11,7 +11,7 @@ From the repository root:
 node design-prototypes/2026-11-03/server.mjs
 ```
 
-Open http://127.0.0.1:4190. The server serves these pages, MapLibre from `node_modules`, the
+Open http://127.0.0.1:4321. The server serves these pages, MapLibre from `node_modules`, the
 product's font, mark and media from `public/`, and proxies two public endpoints read-only:
 `/api/catalogue` (the redacted free view anyone gets) and `/api/logo`. With no network, the map
 data falls back to `data/snapshot-map.json` (1 November and 3 November public snapshots).
