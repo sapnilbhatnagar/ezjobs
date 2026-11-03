@@ -1,0 +1,78 @@
+/* Workspace, Daylight (4 November 2026, from the approved prototype). Loaded last on the map
+   page. Space around the globe is near black with stars, as on the landing page and login; the
+   light map takes over on the way down. Locked companies are quiet dots across the city. The
+   results header is the city and the live count. */
+.map-space {
+  background:
+    radial-gradient(1px 1px at 12% 18%, #ffffffd9, transparent 60%),
+    radial-gradient(1px 1px at 72% 12%, #ffffffb3, transparent 60%),
+    radial-gradient(1.4px 1.4px at 38% 72%, #ffffffcc, transparent 60%),
+    radial-gradient(1px 1px at 86% 64%, #ffffff99, transparent 60%),
+    radial-gradient(1.2px 1.2px at 58% 38%, #ffffffa6, transparent 60%),
+    radial-gradient(ellipse at 50% 55%, #142235 0%, #070b14 52%, #03050a 100%);
+  background-size: 420px 300px, 380px 340px, 520px 360px, 300px 260px, 460px 420px, 100% 100%;
+}
+
+/* Locked on Free, across the city: a quiet dot that still opens the plans. */
+.company-dot {
+  position: absolute;
+  z-index: 0;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.company-dot::before {
+  content: "";
+  position: absolute;
+  inset: 4.5px;
+  border-radius: 50%;
+  background: #a9abb3;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95);
+  transition:
+    scale 0.35s var(--spring, ease),
+    background-color 0.2s;
+}
+.company-dot:hover::before {
+  scale: 1.5;
+  background: #6e6e73;
+}
+
+/* Results header: the city, then the live count. */
+.results-intro h1 {
+  margin: 0 0 6px;
+  font-family: var(--font-display, "Google Sans Flex"), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  color: #1d1d1f;
+}
+.results-intro > p {
+  font-size: 13.5px;
+  color: #6e6e73;
+}
+.results-intro > p strong {
+  color: #1d1d1f;
+}
+.feed-live {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.feed-live > span:not(.feed-live-dot) {
+  min-width: 0;
+}
+.feed-live-dot {
+  background: #22d3ee;
+  box-shadow: 0 0 0 2px #cffafe;
+}
+@media (prefers-reduced-motion: reduce) {
+  .company-dot::before {
+    transition: none;
+  }
+}

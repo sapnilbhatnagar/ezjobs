@@ -138,15 +138,22 @@ function lines(features, tol, minLength) {
 }
 const stroke = (colour, width, extra = "") =>
   `fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${extra}`;
-const svg =
+// Night (the 2 November landing) and Daylight (the 4 November pricing view) share one geometry.
+const palettes = {
+  night: { green: "#12291f", minor: "#1c1e25", middle: "#272a33", rail: "#2b2e37", major: "#363944", canal: "#17606c", water: "#0e4450" },
+  day: { green: "#dcecd5", minor: "#e6e8ec", middle: "#dcdee3", rail: "#d4d6dc", major: "#cdd0d6", canal: "#b5d9e7", water: "#c4e2ee" },
+};
+const draw = (c) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">` +
-  `<g fill="#12291f">${polygons(raw.green, 1.3, 260)}</g>` +
-  `<path d="${lines(raw.minor, 1.6, 34)}" ${stroke("#1c1e25", 0.9)}/>` +
-  `<path d="${lines(raw.middle, 1.3, 8)}" ${stroke("#272a33", 1.6)}/>` +
-  `<path d="${lines(raw.rail, 1.8, 16)}" ${stroke("#2b2e37", 1.1, ' stroke-dasharray="4 3"')}/>` +
-  `<path d="${lines(raw.major, 1.2, 6)}" ${stroke("#363944", 2.6)}/>` +
-  `<path d="${lines(raw.canal, 0.6, 0)}" ${stroke("#17606c", 2)}/>` +
-  `<g fill="#0e4450">${polygons(raw.water, 0.6, 30)}</g>` +
+  `<g fill="${c.green}">${polygons(raw.green, 1.3, 260)}</g>` +
+  `<path d="${lines(raw.minor, 1.6, 34)}" ${stroke(c.minor, 0.9)}/>` +
+  `<path d="${lines(raw.middle, 1.3, 8)}" ${stroke(c.middle, 1.6)}/>` +
+  `<path d="${lines(raw.rail, 1.8, 16)}" ${stroke(c.rail, 1.1, ' stroke-dasharray="4 3"')}/>` +
+  `<path d="${lines(raw.major, 1.2, 6)}" ${stroke(c.major, 2.6)}/>` +
+  `<path d="${lines(raw.canal, 0.6, 0)}" ${stroke(c.canal, 2)}/>` +
+  `<g fill="${c.water}">${polygons(raw.water, 0.6, 30)}</g>` +
   `</svg>`;
+const svg = draw(palettes.night);
 writeFileSync(out, svg);
+writeFileSync(resolve("public/media/london-day.svg"), draw(palettes.day));
 console.log(`${out}: ${(svg.length / 1024).toFixed(1)} KB, ${(gzipSync(svg).length / 1024).toFixed(1)} KB gzip, ${W}x${H}`);

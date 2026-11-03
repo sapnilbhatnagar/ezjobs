@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { Button, ThemeProvider, useTheme } from "@mui/material";
-import { LockKeyhole, Mail, Pause, Play } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useAuth } from "../lib/Auth";
 import { pendingPlan, useAccess } from "../lib/Access";
 import { PRICING, type PlanId } from "../lib/accessRules";
@@ -8,43 +6,30 @@ import Spinner from "../components/Spinner";
 import { getBackend } from "../lib/backend";
 import SoundToggle from "../components/SoundToggle";
 import Brand from "../components/Brand";
-import BrandMark from "../components/BrandMark";
-import CityScene from "../components/CityScene";
-import { useCity } from "../lib/cityBoard";
-import { landingFriends } from "../data/landingFriends";
-import type { Company } from "../data/companies";
-import { tealTheme, tealVars } from "../lib/marketingTheme";
-import "../pricing.css";
-import "../login-v3.css";
+import { arrivalCamera, globeZoom } from "../lib/geo/daylight";
+import { writeHandoff } from "../lib/geo/handoff";
+import { createStoryMap, LONDON, StoryPins, type StoryMap } from "../lib/geo/storyMap";
+import { liquidLens, reducedMotion, riseLines } from "../lib/daylightMotion";
+import { useLiveCity } from "../lib/livePlaces";
+import { tealVars } from "../lib/marketingTheme";
+import { useInteractionSound } from "../lib/useInteractionSound";
+import "../daylight.css";
+import "../login-daylight.css";
 import { AppLink, navigate } from "../lib/navigation";
-const friendMarks = landingFriends.slice(0, 7).map(
-  ([name, domain]): Company => ({
-    id: `friend-${domain}`,
-    name,
-    mark: name[0],
-    color: "#ffffff",
-    ink: "#1d1d1f",
-    city: "london",
-    lat: 0,
-    lng: 0,
-    area: "",
-    industry: "",
-    stage: "",
-    size: "",
-    description: "",
-    website: `https://${domain}`,
-    jobs: [],
-  }),
-);
-// Login, reimagined 2 November 2026: a white form beside the night city from the landing page,
-// with the live counts. Account logic is unchanged.
+
+const SPLIT = 0.46;
+const narrow = () => innerWidth <= 860;
+
+// Login, Daylight (4 November 2026, from the approved prototype): a calm white form beside a big
+// satellite globe in space, with the live counts. Signing in, or exploring as a guest, widens the
+// globe to the whole screen and dives into London, where it turns into the light map and hands
+// the camera to the workspace, which carries on from exactly there. Account logic is unchanged.
 export default function Login() {
-  const parentTheme = useTheme();
-  const city = useCity();
-  const [motion, setMotion] = useState(
-    () => !(typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches),
-  );
-  const [theme] = useState(() => tealTheme(parentTheme));
+  const city = useLiveCity(true);
+  const sound = useInteractionSound();
+  const [spinning, setSpinning] = useState(() => !reducedMotion());
+  const spinRef = useRef(spinning);
+  spinRef.current = spinning;
   const auth = useAuth();
   const access = useAccess();
   const params = new URLSearchParams(location.search);
@@ -77,6 +62,99 @@ export default function Login() {
   // A signed-in visitor never stays here: the account lives in the avatar menu on the map.
   // The one exception is a chosen pass, where this page holds while checkout opens.
   const submitted = useRef(false);
+  const root = useRef<HTMLDivElement>(null);
+  const earthHost = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLElement>(null);
+  const story = useRef<StoryMap | null>(null);
+  const pins = useRef<StoryPins | null>(null);
+  const cityRef = useRef(city);
+  cityRef.current = city;
+  const arriving = useRef(false);
+  // Into the workspace: the globe widens to the whole screen and dives to the roles, then the map
+  // page carries on from the same camera. Without motion (or before the globe is ready) it is a
+  // plain navigation, and the map page still opens on the same frame.
+  const arriveRef = useRef<(path: string, animate: boolean) => void>(() => {});
+  arriveRef.current = (path, animate) => {
+    if (arriving.current) return;
+    const cam = arrivalCamera(cityRef.current.places, innerWidth, innerHeight);
+    writeHandoff({ center: cam.center, zoom: cam.zoom });
+    const s = story.current;
+    if (!animate || !s || reducedMotion()) return navigate(path, true);
+    arriving.current = true;
+    sound.play("navigate");
+    setSpinning(false);
+    root.current?.classList.add("is-arriving");
+    requestAnimationFrame(() => s.map.resize());
+    earthHost.current?.animate([{ clipPath: `inset(0 0 0 ${narrow() ? 0 : SPLIT * 100}%)` }, { clipPath: "inset(0 0 0 0%)" }], {
+      duration: 900,
+      easing: "cubic-bezier(.76,0,.18,1)",
+      fill: "forwards",
+    });
+    s.map.flyTo({ center: cam.center, zoom: cam.zoom, padding: { top: 0, bottom: 0, left: 0, right: 0 }, curve: 1.5, speed: 0.9, duration: 3400, essential: true });
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      navigate(path, true);
+    };
+    s.map.once("moveend", go);
+    setTimeout(go, 4600);
+  };
+
+  // The globe beside the form: satellite, turning slowly until you take it or pause it.
+  useEffect(() => {
+    liquidLens();
+    riseLines(card.current, 120, 80);
+    const host = earthHost.current;
+    if (!host) return;
+    let cancelled = false,
+      frame = 0;
+    const panel = () => (narrow() ? { w: innerWidth, h: innerHeight * 0.42 } : { w: innerWidth * (1 - SPLIT), h: innerHeight });
+    const pad = () => ({ top: 0, bottom: 0, right: 0, left: narrow() ? 0 : Math.round(innerWidth * SPLIT) });
+    void createStoryMap(host, { center: [LONDON.lng - 16, 30], zoom: globeZoom(panel().w, panel().h, narrow() ? 0.4 : 0.42), interactive: true }).then((s) => {
+      if (cancelled) return s.destroy();
+      story.current = s;
+      s.map.scrollZoom.disable();
+      s.map.setPadding(pad());
+      const p = new StoryPins(s, { focusable: false });
+      pins.current = p;
+      const c = cityRef.current;
+      p.setPlaces(c.places);
+      p.setCity({ ...LONDON, name: "London" }, `${c.roles.toLocaleString("en-GB")} live roles`, () => arriveRef.current("/map", true));
+      s.map.getCanvas().addEventListener("pointerdown", () => setSpinning(false));
+      let last = performance.now();
+      const tick = (now: number) => {
+        frame = requestAnimationFrame(tick);
+        const dt = Math.min(64, now - last);
+        last = now;
+        if (!spinRef.current || document.hidden || arriving.current) return;
+        const center = s.map.getCenter();
+        s.map.setCenter([center.lng + (360 / 120) * (dt / 1000), center.lat]);
+      };
+      frame = requestAnimationFrame(tick);
+    });
+    const onResize = () => {
+      const s = story.current;
+      if (!s || arriving.current) return;
+      s.map.setPadding(pad());
+      s.map.setZoom(globeZoom(panel().w, panel().h, narrow() ? 0.4 : 0.42));
+    };
+    addEventListener("resize", onResize);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      removeEventListener("resize", onResize);
+      story.current?.destroy();
+      story.current = null;
+      pins.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    const p = pins.current;
+    if (!p) return;
+    p.setPlaces(city.places);
+    p.setCity({ ...LONDON, name: "London" }, `${city.roles.toLocaleString("en-GB")} live roles`, () => arriveRef.current("/map", true));
+  }, [city]);
   const holdForCheckout = !!plan && (access.loading || !access.active);
   useEffect(() => {
     const user = auth.user;
@@ -93,7 +171,7 @@ export default function Login() {
     } catch {
       /* The welcome note is optional. */
     }
-    navigate(welcome ? `/map?welcome=${welcome}` : "/map", true);
+    arriveRef.current(welcome ? `/map?welcome=${welcome}` : "/map", !!welcome);
   }, [auth.user?.id, holdForCheckout]);
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -195,49 +273,85 @@ export default function Login() {
       setBusy(false);
     }
   }
+  const title = deleted
+    ? "Your account is deleted."
+    : auth.user
+      ? "Welcome in."
+      : mode === "signup"
+        ? "Make room for possibility."
+        : mode === "reset"
+          ? "Let’s get you back in."
+          : "Good to see you.";
+  const switchMode = (m: "login" | "signup" | "reset") => {
+    if (m !== mode) sound.play("toggle");
+    setMode(m);
+    setError("");
+    setMessage("");
+  };
   return (
-    <ThemeProvider theme={theme}>
-    <div className="login-page lgx" data-palette="cyan" style={tealVars}>
-      <main className="lgx-layout">
-        <section className="lgx-form-side">
-          <header className="lgx-header">
-            <Brand />
-            <div className="login-header-actions">
-              <SoundToggle />
-              <AppLink href="/">Back to EzJobs</AppLink>
-            </div>
-          </header>
-          <div className="lgx-card">
-          <h1>
-            {deleted
-              ? "Your account is deleted."
-              : auth.user
-                ? "Welcome in."
-                : mode === "signup"
-                  ? "Make room for possibility."
-                  : mode === "reset"
-                    ? "Let’s get you back in."
-                    : "Good to see you."}
+    <div className="lgd dl-scope" ref={root} style={tealVars}>
+      <div className="lgd-earth" ref={earthHost} aria-hidden="true" />
+      <div className="lgd-night">
+        <span className="dl-label dl-glass-night lgd-chip">
+          <i className="dl-live-dot" aria-hidden="true" />
+          <span>{city.postedToday ? `Live · ${city.postedToday.toLocaleString("en-GB")} roles posted today` : "Live from employer hiring feeds"}</span>
+        </span>
+        <p className="lgd-stat dl-glass-night">
+          <strong>{city.roles.toLocaleString("en-GB")}</strong>
+          <span>
+            live roles at <b>{city.companies.toLocaleString("en-GB")}</b> London companies, every one posted in the last 21 days.
+          </span>
+        </p>
+        <button type="button" className="dl-btn dl-btn-sm lgd-spin" aria-pressed={!spinning} onClick={() => setSpinning((v) => !v)}>
+          {spinning ? "Pause globe" : "Turn globe"}
+        </button>
+      </div>
+
+      <main className="lgd-form-side">
+        <header className="lgd-top">
+          <Brand />
+          <div className="lgd-top-end">
+            <SoundToggle />
+            <AppLink href="/" className="lgd-back">
+              Back to EzJobs
+            </AppLink>
+          </div>
+        </header>
+        <section className="lgd-card" ref={card} aria-labelledby="login-title">
+          <span className="dl-mask">
+            <span className="dl-label dl-ink2 dl-line" data-rise>
+              Your account
+            </span>
+          </span>
+          <h1 id="login-title">
+            <span className="dl-mask">
+              <span key={title} className="dl-line lgd-title" data-rise>
+                {title}
+              </span>
+            </span>
           </h1>
-          <p className="lgx-sub">Your shortlist, priorities and next steps, in one place.</p>
+          <p className="lgd-sub">
+            <span className="dl-mask">
+              <span className="dl-line" data-rise>
+                Your shortlist, priorities and next steps, together.
+              </span>
+            </span>
+          </p>
           {plan && !auth.user && (
-            <p className="pricing-banner positive" role="status">
-              {PRICING.find((p) => p.id === plan)!.label} pass chosen. Sign in
-              or create an account and secure checkout opens next.
+            <p className="lgd-plan" role="status">
+              {PRICING.find((p) => p.id === plan)!.label} pass chosen. Sign in or create an account and secure checkout opens next.
             </p>
           )}
           {auth.user ? (
-            <div className="account-summary" aria-live="polite">
-              {!access.error && (
-                <Spinner size={22} label={holdForCheckout ? "Opening secure checkout" : "Opening your map"} />
-              )}
+            <div className="lgd-signed" aria-live="polite">
+              {!access.error && <Spinner size={22} label={holdForCheckout ? "Opening secure checkout" : "Opening your map"} />}
               <p>
                 {plan && !access.active
                   ? `Signed in as ${auth.user.email}. Opening secure checkout for your ${PRICING.find((p) => p.id === plan)!.label} pass.`
                   : `Signed in as ${auth.user.email}. Taking you to the map.`}
               </p>
               {access.error && (
-                <p className="account-notice is-error" role="alert">
+                <p className="lgd-notice is-error" role="alert">
                   {access.error}
                 </p>
               )}
@@ -245,56 +359,42 @@ export default function Login() {
           ) : (
             <>
               <div
-                className="login-mode"
+                className="dl-seg lgd-mode"
                 role="group"
                 aria-label="Account mode"
-                data-mode={mode === "signup" ? "signup" : "login"}
+                style={{ "--n": 2, "--i": mode === "signup" ? 1 : 0 } as CSSProperties}
               >
-                <span className="lgx-mode-thumb" aria-hidden="true" />
+                <span className="dl-seg-thumb" aria-hidden="true" />
                 {(["login", "signup"] as const).map((m) => (
-                  <button
-                    key={m}
-                    aria-pressed={mode === m}
-                    onClick={() => {
-                      setMode(m);
-                      setError("");
-                      setMessage("");
-                    }}
-                  >
+                  <button key={m} type="button" aria-pressed={mode === m || (m === "login" && mode === "reset")} onClick={() => switchMode(m)}>
                     {m === "login" ? "Log in" : "Create an account"}
                   </button>
                 ))}
               </div>
               {import.meta.env.VITE_GOOGLE_AUTH_ENABLED === "true" && (
                 <>
-                  <Button
-                    className="google-login-button"
-                    variant="outlined"
+                  <button
+                    type="button"
+                    className="dl-btn dl-btn-ghost dl-btn-lg lgd-google"
                     disabled={busy}
                     onClick={async () => {
                       setBusy(true);
-                      const { error } = await (
-                        await getBackend()
-                      ).auth.signInWithOAuth({
+                      const { error } = await (await getBackend()).auth.signInWithOAuth({
                         provider: "google",
-                        options: {
-                          redirectTo: new URL("/login", location.origin).href,
-                        },
+                        options: { redirectTo: new URL("/login", location.origin).href },
                       });
                       if (error) {
-                        setError(
-                          "Google sign-in could not start. Use your email instead.",
-                        );
+                        setError("Google sign-in could not start. Use your email instead.");
                         setBusy(false);
                       }
                     }}
                   >
-                    <span className="google-letter" aria-hidden="true">
+                    <span className="lgd-google-letter" aria-hidden="true">
                       G
                     </span>
                     Continue with Google
-                  </Button>
-                  <div className="login-divider">
+                  </button>
+                  <div className="lgd-or" aria-hidden="true">
                     <span />
                     or use your email
                     <span />
@@ -302,25 +402,22 @@ export default function Login() {
                 </>
               )}
               {sentTo ? (
-                <section className="confirm-panel" aria-live="polite">
-                  <span className="confirm-icon" aria-hidden="true">
-                    <Mail size={22} />
-                  </span>
+                <section className="lgd-confirm" aria-live="polite">
                   <h2>Check your inbox</h2>
                   <p>
-                    We sent a confirmation link to <strong>{sentTo}</strong>.
-                    Open it on this device and you will land on the map, signed in.
+                    We sent a confirmation link to <strong>{sentTo}</strong>. Open it on this device and you will land on the map, signed in.
                   </p>
                   <ol>
                     <li>Look for an email from EzJobs, subject “Confirm your EzJobs account”.</li>
                     <li>Not there after a minute? Check spam or promotions.</li>
                   </ol>
-                  <Button variant="contained" disabled={busy || cooldown > 0} onClick={() => void resend(sentTo)}>
+                  <button type="button" className="dl-btn dl-btn-primary dl-btn-lg" disabled={busy || cooldown > 0} onClick={() => void resend(sentTo)}>
                     {cooldown > 0 ? `Send again in ${cooldown}s` : "Send the link again"}
-                  </Button>
-                  <div className="confirm-actions">
+                  </button>
+                  <div className="lgd-confirm-actions">
                     <button
-                      className="account-text-button"
+                      type="button"
+                      className="lgd-text-btn"
                       onClick={() => {
                         rememberSent(null);
                         setMessage("");
@@ -331,7 +428,8 @@ export default function Login() {
                       Use a different email
                     </button>
                     <button
-                      className="account-text-button"
+                      type="button"
+                      className="lgd-text-btn"
                       onClick={() => {
                         setEmail(sentTo);
                         rememberSent(null);
@@ -343,18 +441,23 @@ export default function Login() {
                       Already confirmed? Log in
                     </button>
                   </div>
-                  {message && <p className="account-notice" role="status">{message}</p>}
-                  {error && <p className="account-notice is-error" role="alert">{error}</p>}
+                  {message && (
+                    <p className="lgd-notice" role="status">
+                      {message}
+                    </p>
+                  )}
+                  {error && (
+                    <p className="lgd-notice is-error" role="alert">
+                      {error}
+                    </p>
+                  )}
                 </section>
               ) : (
-              <form onSubmit={submit} className="lgx-form">
-                <div className="lgx-field">
-                  <label htmlFor="login-email">Email address</label>
-                  <div className="lgx-input">
-                    <Mail size={17} aria-hidden="true" />
+                <form onSubmit={submit} className="lgd-form">
+                  <div className="lgd-field">
+                    <label htmlFor="login-email">Email address</label>
                     <input
                       id="login-email"
-                      aria-label="Email address"
                       type="email"
                       autoComplete="email"
                       placeholder="you@example.com"
@@ -365,158 +468,78 @@ export default function Login() {
                       disabled={busy}
                     />
                   </div>
-                </div>
-                {mode !== "reset" && (
-                  <div className="lgx-field">
-                    <span className="lgx-label-row">
-                      <label htmlFor="login-password">Password</label>
-                      {mode === "login" && !sentTo && (
-                        <button
-                          type="button"
-                          className="account-text-button"
-                          onClick={() => {
-                            setMode("reset");
-                            setError("");
-                            setMessage("");
-                          }}
-                        >
-                          Forgot password?
-                        </button>
-                      )}
-                    </span>
-                    <div className="lgx-input">
-                      <LockKeyhole size={17} aria-hidden="true" />
+                  {mode !== "reset" && (
+                    <div className="lgd-field">
+                      <span className="lgd-field-row">
+                        <label htmlFor="login-password">Password</label>
+                        {mode === "login" && (
+                          <button type="button" className="lgd-text-btn" onClick={() => switchMode("reset")}>
+                            Forgot password?
+                          </button>
+                        )}
+                      </span>
                       <input
                         id="login-password"
-                        aria-label="Password"
                         type="password"
-                        autoComplete={
-                          mode === "signup"
-                            ? "new-password"
-                            : "current-password"
-                        }
+                        autoComplete={mode === "signup" ? "new-password" : "current-password"}
                         required
                         // Supabase's own floor is 6 characters; no other rules apply (user request 20 October 2026).
                         minLength={mode === "signup" ? 6 : 1}
                         maxLength={128}
-                        placeholder={
-                          mode === "signup"
-                            ? "Any password, 6 characters or more"
-                            : "Your password"
-                        }
+                        placeholder={mode === "signup" ? "Any password, 6 characters or more" : "Your password"}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         disabled={busy}
                       />
                     </div>
-                  </div>
-                )}
-                {error && (
-                  <div className="account-notice is-error" role="alert">
-                    {error}
-                    {unconfirmed && (
-                      <button
-                        type="button"
-                        className="account-text-button"
-                        disabled={busy || cooldown > 0}
-                        onClick={() => void resend(email)}
-                      >
-                        {cooldown > 0 ? `Send again in ${cooldown}s` : "Send a new confirmation link"}
-                      </button>
-                    )}
-                  </div>
-                )}
-                {message && (
-                  <p className="account-notice" role="status">
-                    {message}
-                  </p>
-                )}
-                <Button
-                  type="submit"
-                  variant="contained"
-                  disabled={busy || !auth.configured}
-                >
-                  {busy
-                    ? "Connecting..."
-                    : mode === "signup"
-                      ? "Create account"
-                      : mode === "reset"
-                        ? "Send recovery link"
-                        : "Log in with email"}
-                </Button>
-                {mode === "reset" && (
-                  <button
-                    type="button"
-                    className="account-text-button lgx-back"
-                    onClick={() => {
-                      setMode("login");
-                      setError("");
-                      setMessage("");
-                    }}
-                  >
-                    Back to log in
+                  )}
+                  {error && (
+                    <div className="lgd-notice is-error" role="alert">
+                      {error}
+                      {unconfirmed && (
+                        <button type="button" className="lgd-text-btn" disabled={busy || cooldown > 0} onClick={() => void resend(email)}>
+                          {cooldown > 0 ? `Send again in ${cooldown}s` : "Send a new confirmation link"}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {message && (
+                    <p className="lgd-notice" role="status">
+                      {message}
+                    </p>
+                  )}
+                  <button type="submit" className="dl-btn dl-btn-primary dl-btn-lg lgd-submit" disabled={busy || !auth.configured}>
+                    {busy ? "Connecting…" : mode === "signup" ? "Create account" : mode === "reset" ? "Send recovery link" : "Log in"}
                   </button>
-                )}
-              </form>
+                  {mode === "reset" && (
+                    <button type="button" className="lgd-text-btn lgd-back-to" onClick={() => switchMode("login")}>
+                      Back to log in
+                    </button>
+                  )}
+                </form>
               )}
-              {!auth.configured && (
-                <p className="login-preview-note">
-                  <LockKeyhole size={15} />
-                  <span>Account services are being configured. You can explore as a guest.</span>
-                </p>
-              )}
+              {!auth.configured && <p className="lgd-notice">Account services are being configured. You can explore as a guest.</p>}
             </>
           )}
           {auth.error && <p role="alert">{auth.error}</p>}
-          <div className="lgx-or">
+          <div className="lgd-or" aria-hidden="true">
             <span />
             or
             <span />
           </div>
-          <AppLink className="guest-login-link" href="/map">
+          <a
+            className="dl-btn dl-btn-ghost dl-btn-lg lgd-guest"
+            href="/map"
+            onClick={(e) => {
+              e.preventDefault();
+              arriveRef.current("/map", true);
+            }}
+          >
             {auth.user ? "Continue to the map" : "Explore as a guest"}
-          </AppLink>
-          </div>
-          <small className="login-local-note">
-            Guest discoveries stay in this browser until you choose to import
-            them.
-          </small>
-        </section>
-        <section className="lgx-night" aria-label="EzJobs, live">
-          <div className="lgx-night-copy">
-            <span className="lgx-chip">
-              <i aria-hidden="true" />
-              {city.postedToday ? `Live · ${city.postedToday.toLocaleString("en-GB")} roles posted today` : "Live from employer hiring feeds"}
-            </span>
-            <h2>The city is hiring.</h2>
-            <p>
-              <strong>{city.roles.toLocaleString("en-GB")}</strong> live roles at{" "}
-              <strong>{city.companies.toLocaleString("en-GB")}</strong> companies, all from the last 21 days.
-            </p>
-          </div>
-          <CityScene city={city} variant="panel" paused={!motion} className="lgx-city" />
-          <div className="lgx-night-foot">
-            <div className="login-friends">
-              <span className="login-friend-marks" aria-hidden="true">
-                {friendMarks.map((c) => (
-                  <BrandMark key={c.id} company={c} small />
-                ))}
-              </span>
-              <span>Used by friends from some pretty cool places.</span>
-            </div>
-            <button
-              type="button"
-              className="lgx-motion"
-              aria-pressed={!motion}
-              onClick={() => setMotion((m) => !m)}
-            >
-              {motion ? <Pause size={14} /> : <Play size={14} />}
-              {motion ? "Pause motion" : "Play motion"}
-            </button>
-          </div>
+          </a>
+          <p className="dl-label dl-ink2 lgd-note">Guest discoveries stay in this browser until you choose to import them.</p>
         </section>
       </main>
     </div>
-    </ThemeProvider>
   );
 }

@@ -57,7 +57,11 @@ const report = {
     // 2 November 2026: the 3D city (CityScene with its anonymous snapshot), the reimagined
     // landing and login, and the map's company fly-in with role cards: 307,381 bytes. The new
     // code lives in lazy route chunks (Landing, Login, CityScene, App).
-    allAppJsGzip: 310 * 1024,
+    // 4 November 2026: Daylight. The landing's map story (globe, flight, live search, company,
+    // tracker), shelf and pricing lens, the login globe with its arrival, and the light map's
+    // opening and hand-off: 324,115 bytes. The new code is in lazy chunks (Landing 17.6 KB,
+    // Login 4.4 KB, a shared Daylight map chunk 7.5 KB, gzipped); first paint is unchanged.
+    allAppJsGzip: 325 * 1024,
     mapEngineJsGzip: 290 * 1024,
     mapboxEngineJsGzip: 560 * 1024,
     fontBytes: 90 * 1024,

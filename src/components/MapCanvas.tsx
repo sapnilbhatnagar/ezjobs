@@ -46,7 +46,6 @@ import {
   MAX_ZOOM,
   MIN_ZOOM,
   OPENFREEMAP_STYLE,
-  applyGround,
   facesViewer,
   fromEngineZoom,
   globeSky,
@@ -67,6 +66,8 @@ import {
   labelTemplate,
   type BasemapId,
 } from "../lib/geo/basemaps";
+import { addDaylightBuildings, addImageryFade, applyDaylight, arrivalCamera, daylightSky, globeZoom as globeZoomFor, POSITRON_STYLE } from "../lib/geo/daylight";
+import { takeHandoff } from "../lib/geo/handoff";
 import { salaryLabel, workplaceLabel, type Company, type Job } from "../data/companies";
 import { isNew, postedLabel } from "../lib/freshness";
 import { useInteractionSound } from "../lib/useInteractionSound";
@@ -141,15 +142,16 @@ export interface FocusRoles {
  *  nextdoor.company's stacks); bigger groups stay count circles until you zoom in. */
 const STACK_MAX = 9;
 const RINGS = [1, 2, 5];
-// The street map is the default view (user request 24 October 2026, after satellite from
-// 20 October); the v3 key starts everyone there. Satellite and Light stay in Map layers.
-const BASEMAP_KEY = "ezjobs.basemap.v3";
+// The light map is the default view (Daylight, approved 4 November 2026; the street map was the
+// default from 24 October). The v4 key starts everyone there; Street and Satellite stay in Map
+// layers. The light map is satellite from space and fades to a clean light city on the way down.
+const BASEMAP_KEY = "ezjobs.basemap.v4";
 const readBasemap = (): BasemapId => {
   try {
     const value = localStorage.getItem(BASEMAP_KEY);
-    return value === "satellite" || value === "clean" ? value : "detailed";
+    return value === "satellite" || value === "detailed" ? value : "clean";
   } catch {
-    return "detailed";
+    return "clean";
   }
 };
 // Tile rendering and pointer-anchored pan/zoom adapted from NextMove's MapCanvas.
@@ -271,8 +273,8 @@ export default function MapCanvas({
   const [savedView, setSavedView] = useState(readSavedView);
   const [located, setLocated] = useState<LngLat | null>(null);
   const [mapNotice, setMapNotice] = useState("");
-  const latest = useRef({ onViewChange, onBounds, view, basemap, picking, onPick });
-  latest.current = { onViewChange, onBounds, view, basemap, picking, onPick };
+  const latest = useRef({ onViewChange, onBounds, view, basemap, picking, onPick, companies });
+  latest.current = { onViewChange, onBounds, view, basemap, picking, onPick, companies };
   const camera = (): MapView | null => {
     const m = engine.current;
     if (!m) return null;
@@ -301,7 +303,9 @@ export default function MapCanvas({
       ? MAPBOX_STYLES[id === "dark" ? "clean" : id]
       : id === "satellite"
         ? (satelliteStyle as never)
-        : OPENFREEMAP_STYLE;
+        : id === "clean"
+          ? POSITRON_STYLE
+          : OPENFREEMAP_STYLE;
   const dress = (m: EngineMap) => {
     if (engineKind.current === "mapbox") {
       try {
@@ -311,6 +315,8 @@ export default function MapCanvas({
       }
       hideArrows(m as never);
       addBuildings3D(m as never, tiltedRef.current);
+      // The light map wears satellite imagery from space, fading out as the camera comes down.
+      if (latest.current.basemap === "clean") addImageryFade(m as never, "mapbox");
       // Calm the imagery a touch so company marks stay the most vivid thing on the map.
       if (m.getLayer("satellite"))
         try {
@@ -321,13 +327,17 @@ export default function MapCanvas({
         }
       return;
     }
+    const light = latest.current.basemap === "clean";
     try {
       m.setProjection({ type: "globe" });
-      m.setSky(globeSky as never);
+      m.setSky((light ? daylightSky : globeSky) as never);
     } catch {
       /* Older engines keep the flat map. */
     }
-    if (latest.current.basemap === "clean") applyGround(m as never);
+    if (light) {
+      applyDaylight(m as never, "maplibre");
+      addDaylightBuildings(m as never, tiltedRef.current);
+    }
     if (m.getLayer("building-3d"))
       m.setLayoutProperty("building-3d", "visibility", tiltedRef.current ? "visible" : "none");
   };
@@ -357,21 +367,27 @@ export default function MapCanvas({
       if (cancelled) return;
       const gl = (lib as { default?: unknown }).default ?? lib;
       if (kind === "mapbox") (gl as { accessToken: string }).accessToken = token!;
+      // Arriving from the landing page or login: carry on from the camera they handed over.
+      const handoff = takeHandoff();
       let first = false;
       try {
-        first = !sessionStorage.getItem("ezjobs.globe-intro") && !reducedMotion.current;
+        first = !handoff && !sessionStorage.getItem("ezjobs.globe-intro") && !reducedMotion.current;
+        if (handoff) sessionStorage.setItem("ezjobs.globe-intro", "1");
       } catch {
         first = false;
       }
       const target = latest.current.view;
+      const box = { w: el!.clientWidth || innerWidth, h: el!.clientHeight || innerHeight };
+      // The opening globe fills most of the screen (Daylight): satellite, in space, with stars.
+      const globeStart = Math.max(toEngineZoom(MIN_ZOOM), globeZoomFor(box.w, box.h, box.w > 900 ? 0.42 : 0.36));
       engineKind.current = kind;
       styled.current = latest.current.basemap;
       try {
         map = new (gl as { Map: new (o: Record<string, unknown>) => EngineMap }).Map({
           container: el,
           style: styleFor(kind, latest.current.basemap),
-          center: first ? [target.center.lng - 70, 24] : [target.center.lng, target.center.lat],
-          zoom: toEngineZoom(first ? MIN_ZOOM : target.zoom),
+          center: handoff ? handoff.center : first ? [target.center.lng - 42, 28] : [target.center.lng, target.center.lat],
+          zoom: handoff ? handoff.zoom : first ? globeStart : toEngineZoom(target.zoom),
           minZoom: toEngineZoom(MIN_ZOOM),
           maxZoom: toEngineZoom(MAX_ZOOM),
           attributionControl: false,
@@ -424,18 +440,29 @@ export default function MapCanvas({
         m.resize();
         setEngineReady(true);
         if (!first) return emitCamera();
-        // The opening: a moment of the globe turning in space, then down to the city.
+        // The opening: a moment of the big globe turning in space, then down to where the roles
+        // are densest (or to the person's saved start), turning light on the way.
         intro.current = true;
         try {
           sessionStorage.setItem("ezjobs.globe-intro", "1");
         } catch {
           /* The intro may play again next visit. */
         }
-        m.easeTo({ center: [target.center.lng - 40, 30], duration: 1600, easing: (t) => t });
+        const arrival = () => {
+          const saved = readSavedView();
+          if (saved) return { center: [saved.center.lng, saved.center.lat] as [number, number], zoom: toEngineZoom(saved.zoom) };
+          const places = latest.current.companies
+            .filter((c) => Number.isFinite(c.lat) && Number.isFinite(c.lng))
+            .map((c) => ({ lat: c.lat, lng: c.lng, roles: c.roleCount ?? c.jobs.length }));
+          if (places.length >= 5) return arrivalCamera(places, el!.clientWidth || innerWidth, el!.clientHeight || innerHeight);
+          const v = latest.current.view;
+          return { center: [v.center.lng, v.center.lat] as [number, number], zoom: toEngineZoom(v.zoom) };
+        };
+        m.easeTo({ center: [target.center.lng - 24, 32], duration: 1800, easing: (t) => t });
         m.once("moveend", () => {
           if (!intro.current) return emitCamera();
-          const v = latest.current.view;
-          m.flyTo({ center: [v.center.lng, v.center.lat], zoom: toEngineZoom(v.zoom), duration: 3800, curve: 1.45 });
+          const to = arrival();
+          m.flyTo({ center: to.center, zoom: to.zoom, duration: 4200, curve: 1.42, essential: true });
           m.once("moveend", () => {
             intro.current = false;
             emitCamera();
@@ -732,10 +759,17 @@ export default function MapCanvas({
   // The selected company always stands on its own, so a traverse stop or a chosen pin is never
   // hidden inside a group.
   const chosen = ordered.find((c) => c.id === selected && facesViewer(c, cam.center, cam.zoom));
+  // Daylight (4 November 2026, from the approved prototype): across the city, companies locked on
+  // Free are quiet dots, so open companies' logos are what you see; closer in they are lock tiles
+  // again. A dot still opens the plans.
+  const quietLocked = engineOn && cam.zoom >= GLOBE_ZOOM && cam.zoom < 16 && !trail;
+  const lockedDots = quietLocked
+    ? ordered.filter((c) => c !== chosen && isLocked(c) && !badges?.[c.id] && facesViewer(c, cam.center, cam.zoom))
+    : [];
   const clusters = [
     ...clusterByPixel(
       ordered
-        .filter((item) => item !== chosen && facesViewer(item, cam.center, cam.zoom))
+        .filter((item) => item !== chosen && facesViewer(item, cam.center, cam.zoom) && !(quietLocked && isLocked(item) && !badges?.[item.id]))
         .map((item) => ({ item, ...point(item) })),
       cam.zoom >= 17.5 ? 0 : cam.zoom >= 14 ? 44 : 56,
     ),
@@ -918,6 +952,21 @@ export default function MapCanvas({
             <i />
           </span>
         )}
+        {lockedDots.map((c) => {
+          const at = point(c);
+          if (at.x < -20 || at.y < -20 || at.x > size.width + 20 || at.y > size.height + 20) return null;
+          return (
+            <button
+              key={`dot-${c.id}`}
+              type="button"
+              className="company-dot"
+              style={{ left: at.x, top: at.y }}
+              tabIndex={-1}
+              onClick={() => onLocked?.(c)}
+              aria-label={`${lockedName(c)}, locked on the free plan, ${c.roleCount ?? c.jobs.length} roles. Unlock to see the company`}
+            />
+          );
+        })}
         {clusters
           .filter(
             (c) =>
@@ -1579,7 +1628,7 @@ export default function MapCanvas({
         open={!!layerAnchor}
         onClose={() => setLayerAnchor(null)}
       >
-        {(["detailed", "clean", "satellite"] as BasemapId[]).map((id) => (
+        {(["clean", "detailed", "satellite"] as BasemapId[]).map((id) => (
           <MenuItem
             key={id}
             selected={basemap === id}

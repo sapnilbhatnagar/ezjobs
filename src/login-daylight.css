@@ -1,0 +1,387 @@
+/* Login, Daylight (4 November 2026, from the approved prototype): a calm white form beside a big
+   satellite globe in space. Signing in widens the globe to the whole screen and dives into the
+   city, which turns light as it arrives. Prefixed lgd-; shared Daylight parts are dl-. */
+.lgd {
+  --split: 46%;
+  min-height: 100svh;
+  background: #fff;
+}
+.lgd-earth {
+  position: fixed;
+  inset: 0;
+  clip-path: inset(0 0 0 var(--split));
+  background: #03050a;
+}
+.lgd-night {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--split);
+  z-index: 5;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.lgd-night > * {
+  pointer-events: auto;
+}
+.lgd-chip {
+  position: absolute;
+  left: 32px;
+  top: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  color: #c8f6fd;
+}
+.lgd-stat {
+  position: absolute;
+  left: 32px;
+  bottom: 32px;
+  display: grid;
+  gap: 4px;
+  max-width: 340px;
+  margin: 0;
+  padding: 18px 20px;
+  border-radius: 24px;
+}
+.lgd-stat strong {
+  font: 640 44px/1 var(--dl-display);
+  letter-spacing: -0.04em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.lgd-stat span {
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.lgd-stat b {
+  color: #fff;
+}
+.lgd-spin {
+  position: absolute;
+  right: 28px;
+  bottom: 32px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+.lgd-spin:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.lgd-spin:focus-visible {
+  outline-color: #a5f3fc;
+}
+.lgd.is-arriving .lgd-night {
+  opacity: 0;
+}
+
+.lgd-form-side {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--split);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 26px clamp(24px, 4vw, 60px);
+  background: #fff;
+}
+.lgd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lgd .site-brand {
+  gap: 10px;
+  color: var(--dl-ink);
+  text-decoration: none;
+}
+.lgd .site-brand > img {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.lgd .site-brand > span {
+  font: 720 26px/1 var(--dl-display);
+  letter-spacing: -0.04em;
+}
+.lgd .site-brand > span > span {
+  color: var(--dl-cyan-ink);
+}
+.lgd-top-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lgd-top-end .shared-sound-toggle.MuiIconButton-root {
+  color: var(--dl-ink);
+}
+.lgd-back {
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: var(--dl-ink-2);
+  font: 600 14px var(--dl-display);
+  text-decoration: none;
+}
+.lgd-back:hover {
+  color: var(--dl-ink);
+  background: var(--dl-canvas);
+}
+.lgd-card {
+  display: grid;
+  gap: 14px;
+  width: min(410px, 100%);
+  margin: auto;
+  padding: 24px 0;
+}
+.lgd-card h1 {
+  font-size: clamp(40px, 3.8vw, 56px);
+  font-weight: 600;
+  letter-spacing: -0.048em;
+  line-height: 1;
+}
+.lgd-title {
+  animation: lgd-title-in 0.6s var(--dl-ease-out) both;
+}
+@keyframes lgd-title-in {
+  from {
+    transform: translateY(105%);
+  }
+}
+.lgd-sub {
+  margin-top: -4px !important;
+  color: var(--dl-ink-2);
+  font-size: 16.5px;
+}
+.lgd-plan {
+  padding: 12px 14px;
+  border-radius: 14px;
+  color: var(--dl-cyan-deep);
+  background: var(--dl-cyan-soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.lgd-mode {
+  display: grid;
+  margin-top: 6px;
+}
+.lgd-mode > button {
+  min-height: 40px;
+}
+.lgd-form {
+  display: grid;
+  gap: 14px;
+}
+.lgd-field {
+  display: grid;
+  gap: 7px;
+}
+.lgd-field label,
+.lgd-field-row {
+  font: 620 13.5px var(--dl-display);
+  color: #2c2c2e;
+}
+.lgd-field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lgd-field input {
+  height: 54px;
+  padding: 0 16px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  outline: none;
+  background: var(--dl-canvas);
+  color: var(--dl-ink);
+  font: 450 16px var(--dl-text);
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    box-shadow 0.25s;
+}
+.lgd-field input::placeholder {
+  color: var(--dl-ink-2);
+  opacity: 1;
+}
+.lgd-field input:hover {
+  background: #efeff2;
+}
+.lgd-field input:focus {
+  border-color: var(--dl-cyan-ink);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.22);
+}
+.lgd-text-btn {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dl-cyan-ink);
+  font: 620 13.5px var(--dl-display);
+  cursor: pointer;
+}
+.lgd-text-btn:hover {
+  text-decoration: underline;
+}
+.lgd-text-btn:disabled {
+  color: var(--dl-ink-2);
+  cursor: default;
+  text-decoration: none;
+}
+.lgd-back-to {
+  justify-self: center;
+}
+.lgd-submit,
+.lgd-guest,
+.lgd-google {
+  width: 100%;
+  border-radius: 14px;
+}
+.lgd-google-letter {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--dl-ink);
+  font: 700 12px/1 var(--dl-display);
+}
+.lgd-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--dl-ink-2);
+  font-size: 13px;
+}
+.lgd-or span {
+  flex: 1;
+  height: 1px;
+  background: var(--dl-line);
+}
+.lgd-note {
+  text-align: center;
+  line-height: 1.5;
+}
+.lgd-notice {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  color: var(--dl-ink);
+  background: var(--dl-canvas);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.lgd-notice.is-error {
+  color: #1d1d1f;
+  background: #fff4e5;
+  box-shadow: inset 0 0 0 1px #f5c98a;
+}
+.lgd-signed {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--dl-canvas);
+}
+.lgd-confirm {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--dl-canvas);
+}
+.lgd-confirm h2 {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+.lgd-confirm p,
+.lgd-confirm li {
+  color: #3a3a3c;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.lgd-confirm ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+}
+.lgd-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lgd.is-arriving .lgd-form-side {
+  animation: lgd-form-out 0.6s var(--dl-ease-sheet) both;
+}
+@keyframes lgd-form-out {
+  to {
+    translate: -36px 0;
+    opacity: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .lgd-earth {
+    position: absolute;
+    height: 42svh;
+    inset: 0 0 auto 0;
+    clip-path: none;
+  }
+  .lgd-night {
+    position: absolute;
+    left: 0;
+    height: 42svh;
+    bottom: auto;
+  }
+  .lgd-stat {
+    display: none;
+  }
+  .lgd-chip {
+    left: 16px;
+    top: 16px;
+  }
+  .lgd-spin {
+    right: 14px;
+    bottom: 14px;
+  }
+  .lgd-form-side {
+    position: relative;
+    width: auto;
+    min-height: 58svh;
+    margin-top: 42svh;
+    padding: 20px 20px 34px;
+    overflow: visible;
+    border-radius: 28px 28px 0 0;
+  }
+  .lgd-card {
+    margin: 22px auto 0;
+  }
+  .lgd.is-arriving .lgd-earth {
+    position: fixed;
+    height: 100svh;
+    z-index: 7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lgd-title {
+    animation: none;
+  }
+}
+/* The dive stays clean: the workspace brings its own pins when it takes over. */
+.lgd.is-arriving .dl-pins,
+.lgd.is-arriving .dl-city {
+  opacity: 0;
+  transition: opacity 0.3s;
+}

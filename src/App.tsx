@@ -134,6 +134,7 @@ import {
 } from "./lib/explorerState";
 import "./companion.css";
 import "./surfaces.css";
+import "./workspace-daylight.css";
 const AccountMenu = lazy(() => import("./components/AccountMenu"));
 
 type FilterMenu = "team" | "workplace" | "stage";
@@ -935,6 +936,24 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     sound.play("expand");
     access.openPaywall(`${lockedLabel(c)}`);
   }
+  // Arriving with ?company=<id> (the landing page's shelf, pins and role cards): open it once the
+  // map has loaded it, then tidy the address bar.
+  const deepCompany = useRef<string | null>(new URLSearchParams(location.search).get("company"));
+  useEffect(() => {
+    const id = deepCompany.current;
+    if (!id || !mapCatalogue.companies.length) return;
+    const c = mapCatalogue.companies.find((x) => x.canonicalId === id || x.id === id || x.id === `${city.id}-${id}`);
+    if (!c) {
+      if (!mapCatalogue.loading) deepCompany.current = null;
+      return;
+    }
+    deepCompany.current = null;
+    const params = new URLSearchParams(location.search);
+    params.delete("company");
+    history.replaceState(null, "", location.pathname + (params.size ? `?${params}` : "") + location.hash);
+    selectCompany(c);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapCatalogue.companies, mapCatalogue.loading]);
   function selectCompany(c: Company, feedback = false) {
     if (companyLocked(c)) return offerUnlock(c);
     if (feedback && c.id !== selected) sound.play("company");
@@ -1486,13 +1505,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 </IconButton>
               </Tooltip>
             </nav>
+            {/* Daylight header (4 November 2026): the city, then the live count. Less to read. */}
             <div className="results-intro">
-              <span className="eyebrow">
-                {savedOnly
-                  ? "A LITTLE CLOSER TO YOUR NEXT MOVE"
-                  : "OPPORTUNITY IS EVERYWHERE"}
-              </span>
-              <h1>{savedOnly ? "Your saved roles." : "Find your place."}</h1>
+              <h1>{savedOnly ? "Your saved roles." : city.label}</h1>
               <p aria-live="polite" aria-atomic="true">
                 {savedOnly ? (
                   `${roleCount} ${roleCount === 1 ? "role" : "roles"} saved in ${city.label}.`
@@ -1503,11 +1518,8 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                         ? "Searching"
                         : `${totalRoles.toLocaleString()} ${totalRoles === 1 ? "role" : "roles"}`}
                     </strong>{" "}
-                    in {city.label}.{" "}
-                    <span>
-                      {companyCount.toLocaleString()} companies{" "}
-                      {mapCatalogue.viewportScoped ? "in view" : "to explore"}.
-                    </span>
+                    at <strong>{companyCount.toLocaleString()} {companyCount === 1 ? "company" : "companies"}</strong>{" "}
+                    <span>{mapCatalogue.viewportScoped ? "in view" : "to explore"}.</span>
                   </>
                 )}
               </p>

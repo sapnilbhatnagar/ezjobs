@@ -296,3 +296,7 @@ The user asked for a dramatic, 3D, animated landing and login with less text and
 ## 3 November 2026: Daylight (prototype for review)
 
 Light landing and login in the product's language; light default map that lands on the roles; satellite globe with stars at login and in the workspace opening; liquid glass chrome and mask-and-sheet motion. Prototype in `design-prototypes/2026-11-03`; implement in the product after approval, in the order recorded in handover.md.
+
+## 4 November 2026: Daylight shipped
+
+Approved and built into the product with the improvements the user asked for (globe journey, landing, pricing). Next: confirm the Mapbox light map on production, Safari and phone checks, and light-UI reels when wanted.
