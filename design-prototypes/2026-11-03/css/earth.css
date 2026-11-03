@@ -1,0 +1,484 @@
+/* The globe and light map, pins and the city marker (shared by every prototype page). */
+.earth {
+  --space: 1;
+  position: relative;
+  overflow: hidden;
+  background: #f3f4f6;
+  isolation: isolate;
+}
+.earth-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: var(--space);
+  z-index: 0;
+}
+.earth-map {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.earth-map .maplibregl-canvas {
+  outline: none;
+}
+.earth-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.earth-credit {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  z-index: 3;
+  margin: 0;
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: rgba(29, 29, 31, 0.62);
+  pointer-events: none;
+}
+.earth.is-space .earth-credit {
+  color: rgba(255, 255, 255, 0.6);
+}
+.earth:not(.is-space) .credit-sat {
+  display: none;
+}
+
+/* ---------- City marker on the globe ---------- */
+.city-marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.city-dot {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.9),
+    0 0 22px 6px rgba(34, 211, 238, 0.65);
+}
+.city-ring {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--cyan-hi);
+  animation: city-ring 2.4s var(--ease-out) infinite;
+}
+@keyframes city-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  to {
+    transform: scale(5.5);
+    opacity: 0;
+  }
+}
+.city-label {
+  position: absolute;
+  left: 18px;
+  top: -24px;
+  display: grid;
+  gap: 2px;
+  padding: 9px 14px 9px 13px;
+  border-radius: 16px;
+  white-space: nowrap;
+  text-align: left;
+  color: var(--ink);
+  transition: transform 0.45s var(--ease-spring);
+}
+.city-label strong {
+  font: 650 15px/1.1 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.city-label .label {
+  color: var(--cyan-ink);
+}
+.city-marker:hover .city-label {
+  transform: scale(1.05);
+}
+.city-marker:focus-visible {
+  outline: none;
+}
+.city-marker:focus-visible .city-label {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/* ---------- Pins ---------- */
+.pin-layer {
+  position: absolute;
+  inset: 0;
+}
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  padding: 0;
+  border: 0;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 6px 16px rgba(0, 0, 0, 0.14);
+  pointer-events: auto;
+  cursor: pointer;
+  will-change: transform;
+}
+.pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  rotate: 45deg;
+  border-radius: 0 0 3px 0;
+  background: #fff;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.06);
+}
+.pin > .logo-tile {
+  box-shadow: none;
+  border-radius: 12px;
+}
+.pin > * {
+  transition: scale 0.45s var(--ease-spring);
+}
+.pin-count {
+  position: absolute;
+  right: -7px;
+  top: -7px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font: 600 11px/1 var(--font-mono);
+  box-shadow: 0 0 0 2px #fff;
+}
+.pin-name {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.12),
+    0 4px 10px rgba(0, 0, 0, 0.08);
+  font: 600 12px/1.2 var(--font-display);
+  opacity: 0;
+  scale: 0.9;
+  transition:
+    opacity 0.2s,
+    scale 0.35s var(--ease-spring);
+  pointer-events: none;
+}
+.pin:hover,
+.pin:focus-visible,
+.pin.is-selected {
+  z-index: 5;
+}
+.pin:hover .pin-name,
+.pin:focus-visible .pin-name,
+.pin.is-selected .pin-name {
+  opacity: 1;
+  scale: 1;
+}
+.pin:hover > .logo-tile,
+.pin:focus-visible > .logo-tile {
+  scale: 1.06;
+}
+.pin.is-selected {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px var(--cyan),
+    0 16px 34px rgba(0, 0, 0, 0.22);
+}
+.pin.is-selected .pin-name {
+  color: var(--on-cyan);
+  background: var(--cyan);
+}
+.pin.is-locked {
+  background: var(--canvas);
+}
+.pin.is-locked::after {
+  background: var(--canvas);
+}
+.pin-badge {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 4px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--ink);
+  font-size: 10px;
+}
+.pin-pulse {
+  position: absolute;
+  inset: -6px;
+  border-radius: 22px;
+  border: 2px solid rgba(14, 116, 144, 0.5);
+  pointer-events: none;
+  animation: pin-pulse 2.6s var(--ease-out) infinite;
+}
+.pin-pulse.round {
+  border-radius: 50%;
+}
+@keyframes pin-pulse {
+  from {
+    transform: scale(0.92);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+.pin-stack {
+  width: 64px;
+  height: 52px;
+  margin: -26px 0 0 -32px;
+  background: transparent;
+  box-shadow: none;
+}
+.pin-stack::after {
+  display: none;
+}
+.stack-tiles {
+  position: relative;
+  width: 64px;
+  height: 44px;
+}
+.stack-tile {
+  position: absolute;
+  top: 6px;
+  left: calc(50% - 17px + (var(--k) - (var(--n) - 1) / 2) * 15px);
+  padding: 2px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 5px 12px rgba(0, 0, 0, 0.14);
+  rotate: calc((var(--k) - (var(--n) - 1) / 2) * 7deg);
+  transition: translate 0.45s var(--ease-spring);
+}
+.stack-tile .logo-tile {
+  box-shadow: none;
+  border-radius: 10px;
+}
+.pin-stack:hover .stack-tile {
+  translate: calc((var(--k) - (var(--n) - 1) / 2) * 6px) -3px;
+}
+.pin-cluster {
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 0 0 5px rgba(255, 255, 255, 0.55),
+    0 8px 20px rgba(0, 0, 0, 0.14);
+}
+.pin-cluster::after {
+  display: none;
+}
+.pin-cluster strong {
+  font: 660 17px/1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.cluster-logos {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  display: flex;
+  translate: -50% 0;
+}
+.cluster-logos .logo-tile {
+  margin-left: -5px;
+  border-radius: 6px !important;
+  box-shadow:
+    0 0 0 1.5px #fff,
+    0 2px 5px rgba(0, 0, 0, 0.15);
+}
+.cluster-logos .logo-tile:first-child {
+  margin-left: 0;
+}
+.pin-cluster .pin-name {
+  top: 60px;
+  font-size: 11.5px;
+}
+/* Locked on Free at city zoom: a dot with a comfortable hit area. */
+.pin-dot {
+  z-index: 0;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+}
+.pin-dot::after {
+  display: none;
+}
+.pin-dot i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #b9bbc2;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95);
+  transition: scale 0.3s var(--ease-spring);
+}
+.pin-dot:hover i,
+.pin-dot:focus-visible i {
+  scale: 1.6;
+  background: var(--ink-2);
+}
+/* Locked on Free: small and quiet; it still opens the plans. */
+.pin-locked {
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  color: #8a8a8f;
+  background: #f0f1f3;
+  box-shadow:
+    0 0 0 1.5px #fff,
+    0 2px 6px rgba(0, 0, 0, 0.12);
+}
+.pin-locked::after {
+  display: none;
+}
+.pin-locked .pin-name {
+  top: 32px;
+}
+.pin-layer .pin {
+  animation: pin-in 0.6s var(--ease-spring) backwards;
+  animation-delay: calc(var(--i, 0) * 14ms);
+}
+@keyframes pin-in {
+  from {
+    scale: 0.3;
+    opacity: 0;
+  }
+}
+
+/* ---------- Role cards fanned out beside the chosen pin ---------- */
+.orbit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 6;
+}
+.orbit svg {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+.orbit path {
+  fill: none;
+  stroke: rgba(29, 29, 31, 0.45);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+  stroke-linecap: round;
+}
+.orbit-card {
+  color: var(--ink);
+  text-decoration: none;
+  position: absolute;
+  display: grid;
+  gap: 3px;
+  width: var(--w, 250px);
+  margin-top: -29px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.12),
+    0 14px 34px rgba(0, 0, 0, 0.16);
+  text-align: left;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: orbit-in 0.7s var(--ease-spring) backwards;
+  animation-delay: calc(120ms + var(--i) * 60ms);
+  transition:
+    translate 0.4s var(--ease-spring),
+    box-shadow 0.2s;
+}
+@keyframes orbit-in {
+  from {
+    translate: var(--fx) var(--fy);
+    scale: 0.3;
+    opacity: 0;
+  }
+}
+.orbit-card:hover {
+  translate: 0 -2px;
+  box-shadow:
+    0 0 0 2px var(--cyan),
+    0 18px 40px rgba(0, 0, 0, 0.18);
+}
+.orbit-card strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 620 14px/1.25 var(--font-display);
+}
+.orbit-card span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.orbit-card.more {
+  color: #fff;
+  background: rgba(29, 29, 31, 0.94);
+}
+.orbit-card.more span {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .city-ring,
+  .pin-pulse {
+    display: none;
+  }
+}

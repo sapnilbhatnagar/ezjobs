@@ -201,3 +201,10 @@ Verification recipe: run the dev server with `MAPBOX_TOKEN= npx vite --host 127.
 Next: user review of the new direction; physical-device and Safari passes; measure the 3D scene's frame rate on a mid-range phone and lower the beam count further if needed; consider re-recording the four reels and the film in the night style only if the user asks (they were kept unchanged on purpose).
 
 City entrance contract: `CityScene` keeps its own copy of the city. It renders the live map if it arrives within 1.1 s, otherwise the snapshot; a later live answer swaps in with `data-settled` (no replayed entrance). Role cards wait 2.6 s for the plates. Production commits for this release: `279bfd8` (redesign), `fa57679` (focus rings on night sections), `e564aa4` (single entrance).
+
+
+## 3 November 2026: Daylight prototype awaiting review
+
+Production is `551c4d5`: dark landing with the centred 3D city, login card beside a black city panel, and the Apple-style neutral surfaces (`src/surfaces.css`). The user then asked for a light landing and login in the product's language, a light default map that lands close to the roles, a bigger satellite globe with stars at login, and premium motion and liquid materials, prototyped first.
+
+Review: `node design-prototypes/2026-11-03/server.mjs`, then http://127.0.0.1:4190 (index, landing, login, workspace). After approval, port in this order: tokens and glass into `src/materials.css` and `designTokens.ts`; the map style (Positron recolour, imagery fade, stars) into `src/lib/geo/globe.ts` and `MapCanvas`, with the arrival fit replacing the current city view and the company fly-in values kept; the workspace shell (one search, one results sheet, quiet locked dots, open-first lists); then landing and login (both read `useCity` and the live pulse already). Keep the Mapbox budget rule: browser checks run on MapLibre. Open questions for the user: whether the 3D city stays anywhere, and whether the shelf replaces the friends ring.

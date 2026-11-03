@@ -291,3 +291,8 @@ The user rejected Pink and explicitly requested Cyan throughout the product, inc
 ## 2 November 2026: night city landing, login and map focus (released for review)
 
 The user asked for a dramatic, 3D, animated landing and login with less text and new colour, and a premium company selection that zooms in until roles are clearly visible. Delivered: the night city hero and 3D city component on live public data, the new landing and login, the map fly-in with tilt, spotlight and role cards. The workspace keeps the Cyan default; the film and reels are unchanged. Remaining: user review, physical devices and Safari, 3D frame-rate on low-end phones.
+
+
+## 3 November 2026: Daylight (prototype for review)
+
+Light landing and login in the product's language; light default map that lands on the roles; satellite globe with stars at login and in the workspace opening; liquid glass chrome and mask-and-sheet motion. Prototype in `design-prototypes/2026-11-03`; implement in the product after approval, in the order recorded in handover.md.

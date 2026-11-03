@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Log in · EzJobs prototype</title>
+    <link rel="icon" href="/brand/favicon-mascot.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/vendor/maplibre-gl.css" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/earth.css" />
+    <link rel="stylesheet" href="css/login.css" />
+    <script src="/vendor/maplibre-gl.js"></script>
+  </head>
+  <body class="lg">
+    <div id="earth" class="lg-earth" aria-hidden="true" inert></div>
+    <div class="lg-night" aria-label="EzJobs, live">
+      <span class="label glass-night lg-chip"><i class="live-dot"></i><span data-live>Live from employer hiring feeds</span></span>
+      <div class="lg-stat glass-night">
+        <strong data-roles>1,290</strong>
+        <span>live roles at <b data-companies>255</b> London companies, every one posted in the last 21 days.</span>
+      </div>
+      <button type="button" class="btn lg-spin" data-spin aria-pressed="false">Pause globe</button>
+    </div>
+
+    <main class="lg-form-side">
+      <header class="lg-top">
+        <a class="lg-brand" href="landing.html"><img src="/brand/ezjobs-mark.svg?v=mascot-cyan-1" alt="" width="36" height="36" /><span>ezjobs<i>.</i></span></a>
+        <div class="lg-top-end">
+          <button type="button" class="icon-btn" data-sound aria-pressed="true" aria-label="Mute interface sounds">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" /><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+          </button>
+          <a class="lg-back" href="landing.html">Back to EzJobs</a>
+        </div>
+      </header>
+      <section class="lg-card" aria-labelledby="lg-title">
+        <span class="mask"><span class="label label-ink2 mask-line" data-rise>Your account</span></span>
+        <h1 id="lg-title"><span class="mask"><span class="mask-line" data-rise data-title>Good to see you.</span></span></h1>
+        <p class="lg-sub"><span class="mask"><span class="mask-line" data-rise>Your shortlist, priorities and next steps, together.</span></span></p>
+        <div class="seg seg-small lg-mode" role="tablist" aria-label="Account mode">
+          <span class="seg-thumb" aria-hidden="true"></span>
+          <button type="button" role="tab" aria-selected="true" data-mode="login">Log in</button>
+          <button type="button" role="tab" aria-selected="false" data-mode="signup">Create an account</button>
+        </div>
+        <form class="lg-form" data-form novalidate>
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" type="email" autocomplete="email" placeholder="you@example.com" />
+          </div>
+          <div class="field">
+            <span class="field-row"><label for="password">Password</label><button type="button" class="text-btn" data-forgot>Forgot password?</button></span>
+            <input id="password" type="password" autocomplete="current-password" placeholder="Your password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg lg-submit" data-submit>Log in</button>
+        </form>
+        <div class="lg-or" aria-hidden="true"><span></span>or<span></span></div>
+        <a class="btn btn-ghost btn-lg lg-guest" href="workspace.html" data-guest>Explore as a guest</a>
+        <p class="label label-ink2 lg-note">Prototype: nothing you type is sent. Log in plays the arrival.</p>
+      </section>
+    </main>
+    <script type="module" src="js/login.js"></script>
+  </body>
+</html>

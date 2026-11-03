@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Daylight · EzJobs design prototype</title>
+    <link rel="icon" href="/brand/favicon-mascot.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <style>
+      body {
+        background: var(--canvas);
+      }
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 56px 24px 80px;
+      }
+      header {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 36px;
+      }
+      header h1 {
+        font-size: clamp(40px, 5vw, 64px);
+        font-weight: 580;
+        letter-spacing: -0.05em;
+      }
+      header p {
+        max-width: 64ch;
+        color: var(--ink-2);
+        font-size: 17px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .card {
+        display: grid;
+        align-content: start;
+        gap: 10px;
+        padding: 24px;
+        border-radius: 28px;
+        background: #fff;
+        box-shadow: var(--shadow-1);
+        text-decoration: none;
+        transition:
+          translate 0.45s var(--ease-spring),
+          box-shadow 0.25s;
+      }
+      .card:hover {
+        translate: 0 -3px;
+        box-shadow: var(--shadow-2);
+      }
+      .card h2 {
+        font-size: 26px;
+        font-weight: 600;
+      }
+      .card p {
+        color: var(--ink-2);
+      }
+      .card .btn {
+        justify-self: start;
+        margin-top: 6px;
+      }
+      section {
+        margin-top: 44px;
+      }
+      section h2 {
+        margin-bottom: 14px;
+        font-size: 28px;
+        font-weight: 600;
+      }
+      .swatches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .swatch {
+        display: grid;
+        gap: 8px;
+        width: 150px;
+        padding: 10px;
+        border-radius: 20px;
+        background: #fff;
+        box-shadow: var(--shadow-1);
+      }
+      .swatch i {
+        height: 64px;
+        border-radius: 12px;
+        box-shadow: inset 0 0 0 1px var(--hair);
+      }
+      .swatch b {
+        font: 620 14px var(--font-display);
+      }
+      ul.notes {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      ul.notes li {
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 0 0 1px var(--hair);
+      }
+      ul.notes strong {
+        font-family: var(--font-display);
+      }
+      @media (max-width: 860px) {
+        .cards {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <span class="label label-ink2">Design prototype · 3 November 2026 · for review</span>
+        <h1>Daylight: one light language for EzJobs.</h1>
+        <p>A light landing page and login that speak the product's language, a globe in satellite with stars that turns into a clean light map as you dive in, and a calmer workspace: one search, one results sheet, one company sheet. Live London data, read-only. Nothing here changes the product until you approve it.</p>
+      </header>
+      <div class="cards">
+        <a class="card" href="landing.html">
+          <span class="label label-ink2">01</span>
+          <h2>Landing</h2>
+          <p>A window opens from a hairline onto the live globe. Scroll to dive from space into London, open a company and see the tracker. Then a 3D shelf of companies hiring now.</p>
+          <span class="btn btn-primary btn-sm">Open landing</span>
+        </a>
+        <a class="card" href="login.html">
+          <span class="label label-ink2">02</span>
+          <h2>Login</h2>
+          <p>A calm white form beside a big satellite globe in space. Log in, or explore as a guest, and the globe widens and dives straight into the roles.</p>
+          <span class="btn btn-primary btn-sm">Open login</span>
+        </a>
+        <a class="card" href="workspace.html">
+          <span class="label label-ink2">03</span>
+          <h2>Workspace</h2>
+          <p>Opens on the globe. Click it to land close to the roles on a light map. Pick a company: the camera tilts in, its roles fan out, and every role opens in a sheet that grows from where you tapped.</p>
+          <span class="btn btn-primary btn-sm">Open workspace</span>
+        </a>
+      </div>
+
+      <section aria-labelledby="palette">
+        <h2 id="palette">Palette</h2>
+        <div class="swatches">
+          <div class="swatch"><i style="background: #ffffff"></i><b>Paper</b><span class="label label-ink2">#ffffff</span></div>
+          <div class="swatch"><i style="background: #f5f5f7"></i><b>Canvas</b><span class="label label-ink2">#f5f5f7</span></div>
+          <div class="swatch"><i style="background: #1d1d1f"></i><b>Ink</b><span class="label label-ink2">#1d1d1f</span></div>
+          <div class="swatch"><i style="background: #6e6e73"></i><b>Ink 2</b><span class="label label-ink2">#6e6e73</span></div>
+          <div class="swatch"><i style="background: #22d3ee"></i><b>Cyan</b><span class="label label-ink2">#22d3ee · actions</span></div>
+          <div class="swatch"><i style="background: #0e7490"></i><b>Cyan ink</b><span class="label label-ink2">#0e7490 · text</span></div>
+          <div class="swatch"><i style="background: #03050a"></i><b>Space</b><span class="label label-ink2">globe only</span></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="decisions">
+        <h2 id="decisions">What changes, and why</h2>
+        <ul class="notes">
+          <li><strong>Light everywhere.</strong> White and #f5f5f7, as Apple and Google use, with charcoal text. Dark appears only where it is literally space: the globe.</li>
+          <li><strong>The globe is the opening, the light map is the work.</strong> From space it is satellite imagery with an atmosphere and stars. Imagery fades out between zoom 3.6 and 6.8, and the light map takes over.</li>
+          <li><strong>Land close to the roles.</strong> The dive frames where roles are densest (not the whole city) at zoom 13.4. Choosing a company tilts in to 15.8, or 15 for city-wide positions.</li>
+          <li><strong>A clean workspace.</strong> One search capsule, one results sheet, one company sheet, five map tools. Open companies first; locked ones are quiet dots and a single "on a pass" divider.</li>
+          <li><strong>Liquid glass for chrome, solid white for reading.</strong> Floating controls bend the map behind them (Chromium) or blur it; anything you read is opaque white.</li>
+          <li><strong>Motion with meaning.</strong> Words slide through masks, a window opens from a hairline, sheets grow from what you tapped and shrink back into it, springs on presses. Every autonomous motion has a pause and stops under reduced motion.</li>
+          <li><strong>From your references.</strong> Nova: mono catalogue labels, typing prompt, corner brackets, a step rail. Wild: the hairline-to-stadium reveal, drop cap and footer rule. Quantum: black pill nav, headline wipe, the product sitting on a live media band. Vasari: the 3D shelf with a turning cover, mask-only text swaps, the sheet growing from the cover, the custom cursor.</li>
+          <li><strong>Kept as is.</strong> Cyan accent, the mascot, the film and the four reels, real quotes and prices, no arrows, ticks or em dashes.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

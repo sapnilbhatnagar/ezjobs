@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Workspace · EzJobs prototype</title>
+    <link rel="icon" href="/brand/favicon-mascot.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/vendor/maplibre-gl.css" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/earth.css" />
+    <link rel="stylesheet" href="css/workspace.css" />
+    <script src="/vendor/maplibre-gl.js"></script>
+  </head>
+  <body class="ws" data-stage="globe">
+    <a class="skip-link" href="#results">Skip to results</a>
+    <div id="earth" class="ws-earth" role="region" aria-label="Interactive job map"></div>
+
+    <!-- The opening: a big satellite globe in space. Click it, or London, to dive in. -->
+    <section class="ws-intro" aria-labelledby="intro-title">
+      <div class="intro-card glass-night">
+        <span class="label intro-live"><i class="live-dot"></i><span data-live>Live from employer hiring feeds</span></span>
+        <h1 id="intro-title"><span class="mask"><span class="mask-line" data-rise>Where is your</span></span><span class="mask"><span class="mask-line" data-rise>next role?</span></span></h1>
+        <p data-city-line>London is live, with every role from the last 21 days.</p>
+        <div class="intro-actions">
+          <button type="button" class="btn btn-primary btn-lg" data-dive>Dive into London</button>
+          <button type="button" class="btn intro-spin" data-spin aria-pressed="false">Pause globe</button>
+        </div>
+        <span class="label intro-soon">More cities are on the way</span>
+      </div>
+    </section>
+
+    <!-- Floating chrome -->
+    <header class="ws-top">
+      <form class="ws-command glass lens" role="search" data-search>
+        <a class="ws-mark" href="landing.html" aria-label="EzJobs home"><img src="/brand/ezjobs-mark.svg?v=mascot-cyan-1" alt="" width="34" height="34" /></a>
+        <label class="sr-only" for="q">Search roles, companies or places</label>
+        <svg class="ws-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.6-3.6" /></svg>
+        <input id="q" name="q" autocomplete="off" placeholder="Roles, companies, places" maxlength="160" />
+        <kbd class="label" aria-hidden="true">/</kbd>
+        <span class="ws-city label" aria-label="City: London">London</span>
+        <button type="button" class="btn btn-sm ws-filters-btn" data-filters aria-haspopup="dialog" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+          Filters<b class="ws-filter-count" hidden>0</b>
+        </button>
+      </form>
+      <div class="ws-chips" data-chips hidden></div>
+      <div class="ws-right">
+        <div class="seg glass lens" role="tablist" aria-label="Workspace">
+          <span class="seg-thumb" aria-hidden="true"></span>
+          <button type="button" role="tab" aria-selected="true" data-view="map">Map</button>
+          <button type="button" role="tab" aria-selected="false" data-view="tracker">Tracker <b class="seg-count" data-tracked hidden>0</b></button>
+        </div>
+        <button type="button" class="icon-btn glass lens round" data-sound aria-pressed="true" aria-label="Mute interface sounds">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" /><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+        </button>
+        <button type="button" class="avatar" data-account aria-haspopup="dialog" aria-expanded="false" aria-label="Your account, Free plan">
+          <span>S</span><b class="label">Free</b>
+        </button>
+      </div>
+    </header>
+
+    <!-- Results -->
+    <aside id="results" class="ws-results glass glass-dense" aria-label="Results" tabindex="-1">
+      <span class="sheet-grabber" aria-hidden="true"></span>
+      <header class="results-head">
+        <div class="results-title">
+          <h2>London</h2>
+          <span class="label results-live"><i class="live-dot"></i><span data-checked>Live</span></span>
+        </div>
+        <p class="results-count"><strong data-count-roles>0</strong> roles at <strong data-count-companies>0</strong> companies <span class="label label-ink2">· last 21 days</span></p>
+        <div class="results-controls">
+          <div class="seg seg-small" role="tablist" aria-label="Show">
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <button type="button" role="tab" aria-selected="true" data-mode="companies">Companies</button>
+            <button type="button" role="tab" aria-selected="false" data-mode="roles">Roles</button>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost" data-sort aria-label="Sort by most roles">Most roles</button>
+        </div>
+      </header>
+      <div class="free-note">
+        <span class="logo-tile locked" style="width: 30px; height: 30px; border-radius: 9px" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg></span>
+        <span><strong>1 in 4 companies</strong> open on Free</span>
+        <button type="button" class="btn btn-sm btn-primary" data-unlock>Unlock all</button>
+      </div>
+      <ol class="results-list" data-list aria-live="polite"></ol>
+    </aside>
+
+    <!-- Map tools -->
+    <div class="ws-tools glass lens" role="toolbar" aria-label="Map tools">
+      <button type="button" class="icon-btn" data-zoom="1" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg></button>
+      <button type="button" class="icon-btn" data-zoom="-1" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14" /></svg></button>
+      <i class="tools-rule" aria-hidden="true"></i>
+      <button type="button" class="icon-btn" data-fit aria-label="Frame all roles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4" /><circle cx="12" cy="12" r="2.5" /></svg></button>
+      <button type="button" class="icon-btn" data-globe aria-label="Back to the globe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" /></svg></button>
+      <button type="button" class="icon-btn" data-layers aria-label="Map layers" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z" /><path d="m3 13 9 5 9-5" /></svg></button>
+    </div>
+    <div class="ws-layers glass" data-layer-menu role="menu" hidden>
+      <span class="label label-ink2">Map</span>
+      <button type="button" role="menuitemradio" aria-checked="true" data-base="light"><i class="swatch light" aria-hidden="true"></i>Light</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-base="satellite"><i class="swatch sat" aria-hidden="true"></i>Satellite</button>
+      <span class="label label-ink2">Show</span>
+      <button type="button" role="menuitemcheckbox" aria-checked="true" data-pulse><i class="swatch pulse" aria-hidden="true"></i>Hiring pulse</button>
+    </div>
+
+    <!-- Traverse -->
+    <div class="ws-dock glass lens" data-dock>
+      <span class="dock-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.4" /><circle cx="18" cy="6" r="2.4" /><path d="M8.4 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.6" /></svg></span>
+      <span class="dock-copy"><strong>Traverse the map</strong><span class="label label-ink2">Nearest first</span></span>
+      <button type="button" class="btn btn-sm btn-primary" data-traverse>Start</button>
+    </div>
+    <div class="ws-tour glass" data-tour hidden>
+      <span class="label label-ink2" data-tour-step>Stop 1 of 20</span>
+      <strong data-tour-name>Company</strong>
+      <div class="tour-actions">
+        <button type="button" class="btn btn-sm btn-ghost" data-tour-back>Back</button>
+        <button type="button" class="btn btn-sm btn-primary" data-tour-next>Next</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-tour-stop>Stop</button>
+      </div>
+    </div>
+
+    <!-- Company sheet -->
+    <aside class="ws-company glass glass-dense" data-company aria-labelledby="company-name" tabindex="-1" hidden>
+      <span class="sheet-grabber" aria-hidden="true"></span>
+      <header class="company-head">
+        <div class="company-id">
+          <span class="company-logo" data-company-logo></span>
+          <div>
+            <h2 id="company-name"><span class="mask"><span class="mask-line" data-company-title>Company</span></span></h2>
+            <p class="label label-ink2" data-company-place>London</p>
+          </div>
+          <button type="button" class="icon-btn close" data-close-company aria-label="Close company">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="company-stats">
+          <span class="stat"><strong data-company-count>0</strong><span class="label label-ink2">live roles</span></span>
+          <span class="stat"><strong data-company-newest>today</strong><span class="label label-ink2">newest</span></span>
+          <span class="stat" data-company-sponsor hidden><strong>Yes</strong><span class="label label-ink2">visa licence</span></span>
+        </div>
+        <div class="company-links" data-company-links></div>
+      </header>
+      <div class="company-body" data-company-body>
+        <ol class="role-list" data-roles></ol>
+        <p class="company-note" data-company-note></p>
+      </div>
+    </aside>
+
+    <!-- Role detail: a sheet that grows out of the role you tapped -->
+    <div class="ws-detail" data-detail role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+      <div class="detail-scrim" data-close-detail></div>
+      <article class="detail-sheet" data-detail-sheet>
+        <header class="detail-head">
+          <span class="detail-logo" data-detail-logo></span>
+          <div class="detail-titles">
+            <span class="mask"><span class="label label-ink2" data-rise data-detail-company>Company</span></span>
+            <h2 id="detail-title"><span class="mask"><span data-rise data-detail-title>Role</span></span></h2>
+          </div>
+          <button type="button" class="icon-btn close" data-close-detail aria-label="Close role">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+        <div class="mask"><div class="detail-facts" data-rise data-detail-facts></div></div>
+        <div class="mask"><div class="detail-actions" data-rise data-detail-actions></div></div>
+        <div class="detail-body" data-detail-body></div>
+      </article>
+    </div>
+
+    <!-- Tracker -->
+    <section class="ws-tracker" data-tracker aria-labelledby="tracker-title" hidden>
+      <div class="tracker-sheet">
+        <header class="tracker-head">
+          <h2 id="tracker-title">Your applications</h2>
+          <p class="label label-ink2" data-tracker-sub>Top picks land here. Opening a posting never marks it as applied.</p>
+          <div class="tracker-actions">
+            <button type="button" class="btn btn-sm btn-ghost" data-examples>Preview with examples</button>
+          </div>
+        </header>
+        <div class="board" data-board></div>
+      </div>
+    </section>
+
+    <!-- Paywall -->
+    <div class="ws-paywall" data-paywall role="dialog" aria-modal="true" aria-labelledby="paywall-title" hidden>
+      <div class="detail-scrim" data-close-paywall></div>
+      <article class="paywall-sheet">
+        <button type="button" class="icon-btn close" data-close-paywall aria-label="Close plans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+        <span class="label label-ink2">Free shows 1 in 4 companies</span>
+        <h2 id="paywall-title">Open every company and role</h2>
+        <div class="plans">
+          <div class="plan"><span class="label">Weekly</span><strong>£3.99</strong><span>About 57p a day</span></div>
+          <div class="plan is-popular"><span class="label">Monthly · Most chosen</span><strong>£11.99</strong><span>About 40p a day</span></div>
+          <div class="plan"><span class="label">Quarterly · Save 23%</span><strong>£27.99</strong><span>About 31p a day</span></div>
+        </div>
+        <p class="label label-ink2">Prototype: checkout is not connected. Cancel any time in the product.</p>
+      </article>
+    </div>
+
+    <!-- Account -->
+    <div class="ws-account glass" data-account-menu role="dialog" aria-label="Your account" hidden>
+      <div class="account-who"><span class="avatar big"><span>S</span></span><div><strong>Prototype account</strong><span class="label label-ink2">Free plan · 1 in 4 companies</span></div></div>
+      <i class="account-meter" aria-hidden="true"><b></b></i>
+      <button type="button" class="btn btn-primary btn-sm" data-unlock>Upgrade</button>
+      <div class="account-row"><span>Colour</span><span class="account-swatches"><i style="--c: #22d3ee" aria-label="Cyan, current"></i><i style="--c: #6352cc" aria-label="Violet"></i><i style="--c: #0f766e" aria-label="Lagoon"></i><i style="--c: #1d1d1f" aria-label="Onyx"></i></span></div>
+      <div class="account-row"><span>Shortcuts</span><span class="label label-ink2">/ search · F fit · G globe · Esc close</span></div>
+      <a class="account-row link" href="login.html">Sign out</a>
+    </div>
+
+    <div class="ws-toast glass" data-toast role="status" hidden><span data-toast-text></span><button type="button" class="btn btn-sm btn-ghost" data-toast-action hidden>Undo</button></div>
+
+    <script type="module" src="js/workspace.js"></script>
+  </body>
+</html>

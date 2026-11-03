@@ -1,0 +1,272 @@
+/* Login prototype: a calm white form beside a big satellite globe in space. Signing in widens
+   the globe to the whole screen and dives into the city, which turns light as it arrives. */
+.lg {
+  overflow: hidden;
+  height: 100svh;
+  background: #fff;
+}
+.lg-earth {
+  position: fixed;
+  inset: 0;
+  clip-path: inset(0 0 0 var(--split, 46%));
+}
+.lg-night {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--split, 46%);
+  z-index: 5;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.lg-night > * {
+  pointer-events: auto;
+}
+.lg-chip {
+  position: absolute;
+  left: 32px;
+  top: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  color: #c8f6fd;
+}
+.lg-stat {
+  position: absolute;
+  left: 32px;
+  bottom: 32px;
+  display: grid;
+  gap: 4px;
+  max-width: 340px;
+  padding: 18px 20px;
+  border-radius: 24px;
+}
+.lg-stat strong {
+  font: 640 44px/1 var(--font-display);
+  letter-spacing: -0.04em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.lg-stat span {
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.lg-stat b {
+  color: #fff;
+}
+.lg-spin {
+  position: absolute;
+  right: 28px;
+  bottom: 32px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+.lg.arriving .lg-night {
+  opacity: 0;
+}
+
+.lg-form-side {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--split, 46%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  padding: 26px clamp(24px, 4vw, 60px);
+  background: #fff;
+}
+.lg-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lg-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font: 720 26px/1 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.lg-brand img {
+  border-radius: 10px;
+}
+.lg-brand i {
+  font-style: normal;
+  color: var(--cyan);
+}
+.lg-top-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lg-back {
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  font: 600 14px var(--font-display);
+  text-decoration: none;
+}
+.lg-back:hover {
+  color: var(--ink);
+  background: var(--canvas);
+}
+.icon-btn[data-sound][aria-pressed="false"] .wave {
+  opacity: 0.18;
+}
+.lg-card {
+  display: grid;
+  gap: 14px;
+  width: min(410px, 100%);
+  margin: auto;
+}
+.lg-card h1 {
+  font-size: clamp(40px, 3.8vw, 56px);
+  font-weight: 600;
+  letter-spacing: -0.048em;
+  line-height: 1;
+}
+.lg-sub {
+  margin-top: -4px;
+  color: var(--ink-2);
+  font-size: 16.5px;
+}
+.lg-mode {
+  display: grid;
+  margin-top: 6px;
+}
+.lg-mode > button {
+  min-height: 40px;
+}
+.lg-form {
+  display: grid;
+  gap: 14px;
+}
+.field {
+  display: grid;
+  gap: 7px;
+}
+.field label,
+.field-row {
+  font: 620 13.5px var(--font-display);
+  color: #2c2c2e;
+}
+.field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.field input {
+  height: 54px;
+  padding: 0 16px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  outline: none;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 450 16px var(--font-text);
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    box-shadow 0.25s;
+}
+.field input:hover {
+  background: #efeff2;
+}
+.field input:focus {
+  border-color: var(--cyan-ink);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.22);
+}
+.text-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cyan-ink);
+  font: 620 13.5px var(--font-display);
+  cursor: pointer;
+}
+.text-btn:hover {
+  text-decoration: underline;
+}
+.lg-submit,
+.lg-guest {
+  width: 100%;
+  border-radius: 14px;
+}
+.lg-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.lg-or span {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.lg-note {
+  text-align: center;
+}
+.lg.arriving .lg-form-side {
+  animation: form-out 0.6s var(--ease-sheet) both;
+}
+@keyframes form-out {
+  to {
+    translate: -36px 0;
+    opacity: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .lg {
+    overflow: auto;
+    height: auto;
+  }
+  .lg-earth {
+    position: absolute;
+    height: 42svh;
+    inset: 0 0 auto 0;
+    clip-path: none;
+  }
+  .lg-night {
+    position: absolute;
+    left: 0;
+    height: 42svh;
+    bottom: auto;
+  }
+  .lg-stat {
+    display: none;
+  }
+  .lg-chip {
+    left: 16px;
+    top: 16px;
+  }
+  .lg-spin {
+    right: 14px;
+    bottom: 14px;
+  }
+  .lg-form-side {
+    position: relative;
+    width: auto;
+    margin-top: 42svh;
+    padding: 20px 20px 34px;
+    border-radius: 28px 28px 0 0;
+    min-height: 58svh;
+  }
+  .lg-card {
+    margin: 26px auto 0;
+  }
+  .lg.arriving .lg-earth {
+    position: fixed;
+    height: 100svh;
+  }
+}
