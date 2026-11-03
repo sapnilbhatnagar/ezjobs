@@ -15,15 +15,15 @@
     <script src="/vendor/maplibre-gl.js"></script>
   </head>
   <body class="lp">
-    <a class="skip-link" href="#main">Skip to content</a>
-    <!-- One live map behind the page: a window into it in the hero, the whole screen in the story. -->
+    <a class="skip-link" href="#hiring-now">Skip the map story</a>
+    <!-- One live map behind the opening: a window into it at rest, the whole screen in the story. -->
     <div id="earth" class="lp-earth" role="region" aria-label="Live map of companies hiring in London"></div>
 
-    <header class="lp-nav" data-nav>
+    <header class="lp-nav">
       <a class="lp-brand" href="landing.html" aria-label="EzJobs home"><img src="/brand/ezjobs-mark.svg?v=mascot-cyan-1" alt="" width="34" height="34" /><span>ezjobs<i>.</i></span></a>
       <nav aria-label="Main">
-        <a href="#how-it-works">How it works</a>
         <a href="#hiring-now">Hiring now</a>
+        <a href="#how-it-works">How it works</a>
         <a href="#pricing">Pricing</a>
         <a href="#questions">Questions</a>
       </nav>
@@ -37,53 +37,59 @@
     </header>
 
     <main id="main">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <div class="hero-meta">
-            <a class="listed" href="https://trustmrr.com/startup/ezjobs" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">T</b>Listed on <strong>TrustMRR</strong></a>
-            <a class="listed" href="https://www.codehype.ai/product/ezjobs?utm_source=codehype_badge" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">C</b>Featured on <strong>CodeHype</strong></a>
-            <span class="label live-chip"><i class="live-dot"></i><span data-live>Live from employer hiring feeds</span></span>
+      <!-- The opening and the map story share one sticky stage, so the map never shows outside it. -->
+      <section class="story" aria-labelledby="hero-title" data-story>
+        <div class="story-stage" data-stage-box>
+          <div class="hero-copy" data-hero-copy>
+            <div class="hero-meta">
+              <a class="listed" href="https://trustmrr.com/startup/ezjobs" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">T</b><span>Listed on <strong>TrustMRR</strong></span></a>
+              <a class="listed" href="https://www.codehype.ai/product/ezjobs?utm_source=codehype_badge" target="_blank" rel="noopener noreferrer"><b aria-hidden="true">C</b><span>Featured on <strong>CodeHype</strong></span></a>
+              <span class="label live-chip"><i class="live-dot"></i><span data-live>Live from employer hiring feeds</span></span>
+            </div>
+            <h1 id="hero-title" data-wipe>
+              <span class="h1-line">Find your next role</span>
+              <span class="h1-line"><span class="h1-at">at</span> <span class="flip" data-flip aria-live="polite"><span class="mask"><span class="mask-line"></span></span></span></span>
+            </h1>
+            <p class="hero-sub">Every company hiring near you, on one living map.</p>
+            <form class="hero-search" role="search" data-hero-search>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.6-3.6" /></svg>
+              <label class="sr-only" for="hero-q">Search roles, companies or skills</label>
+              <span class="search-field"><input id="hero-q" autocomplete="off" maxlength="160" placeholder="Senior product designer, hybrid" /><i class="caret" aria-hidden="true"></i></span>
+              <button type="submit" class="btn btn-primary">Explore jobs</button>
+            </form>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-ghost btn-sm" data-film><span class="play-dot" aria-hidden="true"></span>Watch the film · 0:28</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-pause aria-pressed="false">Pause motion</button>
+              <span class="label label-ink2 hero-free">Free to explore · No account needed</span>
+            </div>
           </div>
-          <h1 id="hero-title" data-wipe>
-            <span class="h1-line">Find your next role</span>
-            <span class="h1-line"><span class="h1-at">at</span> <span class="flip" data-flip aria-live="polite"><span class="mask"><span class="mask-line"></span></span></span></span>
-          </h1>
-          <p class="hero-sub">Every company hiring near you, on one living map.</p>
-          <form class="hero-search brackets" role="search" data-hero-search>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.6-3.6" /></svg>
-            <label class="sr-only" for="hero-q">Search roles, companies or skills</label>
-            <span class="search-field"><input id="hero-q" autocomplete="off" maxlength="160" placeholder="Senior product designer, hybrid" /><i class="caret" aria-hidden="true"></i></span>
-            <button type="submit" class="btn btn-primary">Explore jobs</button>
-          </form>
-          <div class="hero-actions">
-            <button type="button" class="btn btn-ghost btn-sm" data-film><span class="play-dot" aria-hidden="true"></span>Watch the film · 0:28</button>
-            <span class="label label-ink2">Free to explore · No account needed</span>
-          </div>
-        </div>
-        <div class="hero-window-slot">
-          <div class="hero-window" id="window"><i class="window-line" aria-hidden="true"></i></div>
-          <aside class="live-card glass" aria-labelledby="live-title" data-live-card>
-            <header><span class="label label-ink2" id="live-title">Posted in the last day</span><span class="label live-count" data-today></span></header>
-            <ol data-today-list></ol>
-            <a class="btn btn-dark btn-sm" href="workspace.html">Open the map</a>
-          </aside>
-          <button type="button" class="btn btn-sm window-pause" data-pause aria-pressed="false">Pause globe</button>
-        </div>
-      </section>
 
-      <section class="story" id="how-it-works" aria-label="How it works">
-        <div class="story-stage">
-          <div class="story-caption glass">
-            <span class="mask"><span class="mask-line label" data-step-n>01 / 04 · Globe</span></span>
+          <div class="window-slot" data-slot>
+            <div class="hero-window" data-window aria-hidden="true"><i class="window-line"></i></div>
+            <aside class="live-card" aria-labelledby="live-title" data-live-card>
+              <header><span class="label label-ink2" id="live-title">New today</span><span class="label live-count" data-today></span></header>
+              <ol data-today-list></ol>
+              <a class="btn btn-dark btn-sm" href="workspace.html#arrive">Open the map</a>
+            </aside>
+            <span class="scroll-cue label" data-cue aria-hidden="true"><i></i>Scroll to dive in</span>
+          </div>
+
+          <div class="story-caption glass" data-caption>
+            <span class="mask"><span class="mask-line label step-n" data-step-n>01 / 04 · Globe</span></span>
             <h2><span class="mask"><span class="mask-line" data-step-title>Start with the world.</span></span></h2>
             <p><span class="mask"><span class="mask-line" data-step-text>Every company hiring, plotted where it works.</span></span></p>
           </div>
-          <nav class="story-rail" aria-label="Steps">
-            <span class="rail-label label" data-rail-label>01 Globe</span>
-            <button type="button" data-goto="0" aria-label="Step 1, globe"></button>
-            <button type="button" data-goto="1" aria-label="Step 2, city"></button>
-            <button type="button" data-goto="2" aria-label="Step 3, company"></button>
-            <button type="button" data-goto="3" aria-label="Step 4, tracker"></button>
+
+          <aside class="apps-card glass glass-dense" data-apps aria-label="Example applications" hidden>
+            <header><strong>Your applications</strong><span class="label label-ink2">Example</span></header>
+            <ol data-apps-list></ol>
+          </aside>
+
+          <nav class="story-rail glass" aria-label="Story steps" data-rail>
+            <button type="button" data-goto="0" aria-label="Globe"></button>
+            <button type="button" data-goto="1" aria-label="City"></button>
+            <button type="button" data-goto="2" aria-label="Company"></button>
+            <button type="button" data-goto="3" aria-label="Tracker"></button>
           </nav>
         </div>
       </section>
@@ -95,12 +101,12 @@
         </div>
         <nav class="shelf-tabs" aria-label="Show">
           <span class="tab-thumb" aria-hidden="true"></span>
-          <button type="button" data-tab="all" aria-pressed="true">All</button>
+          <button type="button" data-tab="all" aria-pressed="true">Newest</button>
           <button type="button" data-tab="new" aria-pressed="false">New today</button>
           <button type="button" data-tab="most" aria-pressed="false">Most roles</button>
           <button type="button" data-tab="visa" aria-pressed="false">Visa sponsors</button>
         </nav>
-        <div class="shelf" data-shelf aria-label="Companies hiring now" role="group">
+        <div class="shelf" data-shelf aria-label="Companies hiring now. Use the arrow keys to move along the shelf" role="group">
           <div class="shelf-stage" data-stage></div>
           <span class="shelf-cursor" data-cursor aria-hidden="true"><i></i><b>Open</b></span>
         </div>
@@ -115,17 +121,37 @@
         </div>
       </section>
 
-      <section class="moves" aria-labelledby="moves-title">
+      <section class="moves" id="how-it-works" aria-labelledby="moves-title">
         <div class="section-head">
           <span class="label label-ink2">Real product, real roles</span>
           <h2 id="moves-title" class="rv">Four moves. One map.</h2>
           <button type="button" class="btn btn-ghost btn-sm" data-reels aria-pressed="false">Pause reels</button>
         </div>
         <ol class="bento">
-          <li class="rv"><article><span class="label">01</span><h3>Land on your city</h3><p>Start from the globe and dive in.</p><video muted loop playsinline preload="none" poster="/media/reels/globe.jpg" data-src="/media/reels/globe.mp4" aria-label="The globe turning, then flying down to London"></video></article></li>
-          <li class="rv d1"><article><span class="label">02</span><h3>See who is hiring</h3><p>Every pin is a company with live roles.</p><video muted loop playsinline preload="none" poster="/media/reels/hiring.jpg" data-src="/media/reels/hiring.mp4" aria-label="Opening a crowded corner of the map"></video></article></li>
-          <li class="rv d2"><article><span class="label">03</span><h3>Search like you talk</h3><p>Typos and all, it knows what you mean.</p><video muted loop playsinline preload="none" poster="/media/reels/search.jpg" data-src="/media/reels/search.mp4" aria-label="Typing a search that reads role, seniority and work mode"></video></article></li>
-          <li class="rv d3"><article><span class="label">04</span><h3>Prioritise and track</h3><p>Top picks land in your tracker.</p><video muted loop playsinline preload="none" poster="/media/reels/track.jpg" data-src="/media/reels/track.mp4" aria-label="Making a role a Top pick and opening the tracker"></video></article></li>
+          <li class="move rv">
+            <span class="label">01</span>
+            <h3>Land on your city</h3>
+            <p>Start from the globe and dive in.</p>
+            <span class="reel-frame"><video muted loop playsinline preload="none" poster="/media/reels/globe.jpg" data-src="/media/reels/globe.mp4" aria-label="The globe turning, then flying down to London"></video></span>
+          </li>
+          <li class="move rv d1">
+            <span class="label">02</span>
+            <h3>See who is hiring</h3>
+            <p>Every pin is a company with live roles.</p>
+            <span class="reel-frame"><video muted loop playsinline preload="none" poster="/media/reels/hiring.jpg" data-src="/media/reels/hiring.mp4" aria-label="Opening a crowded corner of the map"></video></span>
+          </li>
+          <li class="move rv">
+            <span class="label">03</span>
+            <h3>Search like you talk</h3>
+            <p>Typos and all, it knows what you mean.</p>
+            <span class="reel-frame"><video muted loop playsinline preload="none" poster="/media/reels/search.jpg" data-src="/media/reels/search.mp4" aria-label="Typing a search that reads role, seniority and work mode"></video></span>
+          </li>
+          <li class="move rv d1">
+            <span class="label">04</span>
+            <h3>Prioritise and track</h3>
+            <p>Top picks land in your tracker.</p>
+            <span class="reel-frame"><video muted loop playsinline preload="none" poster="/media/reels/track.jpg" data-src="/media/reels/track.mp4" aria-label="Making a role a Top pick and opening the tracker"></video></span>
+          </li>
         </ol>
       </section>
 
@@ -135,10 +161,10 @@
           <h2 id="voices-title" class="rv">Here’s what our users say.</h2>
         </div>
         <ul class="voice-wall">
-          <li class="rv"><blockquote>Job searching is usually a dull, draining process. EzJobs makes it fun, and that was the selling point for me. It made finding jobs easy.</blockquote><span class="who"><b>A</b>Abhimanyu<small>Early user</small></span></li>
-          <li class="rv d1"><blockquote>I like the interface and everything it can do. It was seamless to use, and I found jobs I didn’t know existed.</blockquote><span class="who"><b>P</b>Pranjal<small>Early user</small></span></li>
-          <li class="rv d2"><blockquote>I love the design. It feels seamless, and the sound effects kept me calm and engaged, so I could search for much longer.</blockquote><span class="who"><b>A</b>Ankita<small>Early user</small></span></li>
-          <li class="rv d3"><blockquote>It feels a little like a game. I found roles I liked and could prioritise them far better.</blockquote><span class="who"><b>R</b>Rebecca<small>Early user</small></span></li>
+          <li class="rv"><blockquote>Job searching is usually a dull, draining process. EzJobs makes it fun, and that was the selling point for me. It made finding jobs easy.</blockquote><span class="who"><b aria-hidden="true">A</b><span>Abhimanyu<small>Early user</small></span></span></li>
+          <li class="rv d1"><blockquote>I like the interface and everything it can do. It was seamless to use, and I found jobs I didn’t know existed.</blockquote><span class="who"><b aria-hidden="true">P</b><span>Pranjal<small>Early user</small></span></span></li>
+          <li class="rv d2"><blockquote>I love the design. It feels seamless, and the sound effects kept me calm and engaged, so I could search for much longer.</blockquote><span class="who"><b aria-hidden="true">A</b><span>Ankita<small>Early user</small></span></span></li>
+          <li class="rv d3"><blockquote>It feels a little like a game. I found roles I liked and could prioritise them far better.</blockquote><span class="who"><b aria-hidden="true">R</b><span>Rebecca<small>Early user</small></span></span></li>
         </ul>
       </section>
 
@@ -146,22 +172,72 @@
         <div class="section-head">
           <span class="label label-ink2">Friendly pricing</span>
           <h2 id="pricing-title" class="rv">Every role, for about a coffee a week.</h2>
-          <p class="rv d1">Start free with 1 in 4 companies open. Unlock the whole map when you are ready.</p>
+          <p class="rv d1">Start free with 1 in 4 companies open. Take a pass for as long as your search lasts.</p>
         </div>
-        <div class="plans-grid">
-          <article class="tile rv"><span class="label label-ink2">Free</span><strong>£0</strong><span>no card needed</span><em>1 in 4 companies open</em><a class="btn btn-ghost" href="workspace.html">Start exploring</a></article>
-          <article class="tile rv d1"><span class="label label-ink2">Weekly</span><strong>£3.99</strong><span>per week</span><em>About 57p a day</em><button type="button" class="btn btn-primary">Unlock weekly</button></article>
-          <article class="tile rv d2 is-popular"><span class="flag label">Most chosen</span><span class="label label-ink2">Monthly</span><strong>£11.99</strong><span>per month</span><em>About 40p a day</em><button type="button" class="btn btn-primary">Unlock monthly</button></article>
-          <article class="tile rv d3"><span class="flag label dark">Save 23%</span><span class="label label-ink2">Quarterly</span><strong>£27.99</strong><span>per 3 months</span><em>About 31p a day</em><button type="button" class="btn btn-primary">Unlock quarterly</button></article>
+
+        <div class="price-grid">
+          <article class="price-card free-card rv" aria-labelledby="free-title">
+            <header class="price-head">
+              <span class="label label-ink2" id="free-title">Free</span>
+              <span class="pill">Forever</span>
+            </header>
+            <div class="amount"><strong>£0</strong><span>no card needed</span></div>
+            <p class="per-day">Try the whole map first</p>
+            <ul class="incl">
+              <li>The whole map, search and the map tour</li>
+              <li>1 in 4 companies open, half of their roles</li>
+              <li>Save roles and track applications</li>
+            </ul>
+            <a class="btn btn-ghost btn-lg" href="workspace.html#arrive">Start exploring free</a>
+            <p class="fine">No account needed to explore.</p>
+          </article>
+
+          <article class="price-card pass-card rv d1" aria-labelledby="pass-title">
+            <header class="price-head">
+              <span class="label" id="pass-title">EzJobs pass</span>
+              <span class="pill pill-cyan" data-pass-flag>Most chosen</span>
+            </header>
+            <div class="seg seg-small pass-length" role="radiogroup" aria-label="How long is your search?" data-length>
+              <span class="seg-thumb" aria-hidden="true"></span>
+              <button type="button" role="radio" aria-checked="false" data-plan="weekly">A week</button>
+              <button type="button" role="radio" aria-checked="true" data-plan="monthly">A month</button>
+              <button type="button" role="radio" aria-checked="false" data-plan="quarterly">Three months</button>
+            </div>
+            <div class="amount">
+              <strong><span class="mask"><span class="mask-line" data-price>£11.99</span></span></strong>
+              <span><span class="mask"><span class="mask-line" data-per>per month</span></span></span>
+            </div>
+            <p class="per-day"><span class="mask"><span class="mask-line" data-day>About 40p a day · less than a lunch out</span></span></p>
+            <ul class="incl">
+              <li><strong>Every company and every role</strong> on the map</li>
+              <li>Every employer link, to apply on their site</li>
+              <li>Map tour, tracker and sync across devices</li>
+              <li>Renews until you cancel, any time, from your account</li>
+            </ul>
+            <button type="button" class="btn btn-primary btn-lg" data-checkout>Get the monthly pass</button>
+            <p class="fine" data-checkout-note>Secure checkout by Stripe · Promotion codes welcome</p>
+          </article>
         </div>
-        <p class="plans-note label label-ink2">Every pass opens every role and employer link. Cancel any time.</p>
+
+        <div class="cta-band rv" aria-labelledby="cta-title">
+          <div class="cta-copy">
+            <span class="cta-logos" data-cta-logos aria-hidden="true"></span>
+            <span class="label label-ink2" data-cta-count>Companies hiring in London right now</span>
+            <h3 id="cta-title">Your next role could already be on the map.</h3>
+            <p>Find one role you would have missed, and the pass has paid for itself.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-primary btn-lg" href="workspace.html#arrive">Explore jobs free</a>
+            <a class="btn btn-ghost btn-lg" href="login.html">Create an account</a>
+          </div>
+        </div>
       </section>
 
       <section class="faq" id="questions" aria-labelledby="faq-title">
         <div class="faq-aside">
           <span class="label label-ink2">Good to know</span>
           <h2 id="faq-title">Questions, answered.</h2>
-          <div class="curious"><strong>Still curious?</strong><span>The quickest answer is the map itself. No account needed.</span><a class="btn btn-primary" href="workspace.html">Explore jobs</a></div>
+          <div class="curious"><strong>Still curious?</strong><span>The quickest answer is the map itself. No account needed.</span><a class="btn btn-primary" href="workspace.html#arrive">Explore jobs</a></div>
         </div>
         <div class="faq-list">
           <details><summary>How fresh are the roles?<i aria-hidden="true"></i></summary><p>EzJobs lists only roles posted in the last 21 days, newest first, across all of London, including roles open to anyone in the UK. Older roles are left out, even when they are still on an employer’s own job portal. Busy employer boards are checked every hour.</p></details>
@@ -176,7 +252,7 @@
       <div class="foot-row">
         <p class="foot-para"><span class="drop">E</span>very role on EzJobs was posted in the last 21 days, straight from employer hiring feeds. Explore the whole map free, no account needed.</p>
         <i class="foot-rule" aria-hidden="true"></i>
-        <a class="btn btn-dark btn-lg" href="workspace.html">Explore jobs</a>
+        <a class="btn btn-dark btn-lg" href="workspace.html#arrive">Explore jobs</a>
       </div>
       <nav class="foot-links" aria-label="Footer"><a href="workspace.html">Explore jobs</a><a href="workspace.html">Application tracker</a><a href="#pricing">Pricing</a><a href="login.html">Your account</a></nav>
       <small class="label label-ink2">Starting in London, UK · Roles from employer hiring feeds; availability can change.</small>
