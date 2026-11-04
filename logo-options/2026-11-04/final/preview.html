@@ -1,0 +1,408 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EzJobs mark: Map and searching eyes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;750&display=swap">
+<style>
+body{margin:0;padding:48px;background:#f5f5f7;font-family:Inter,-apple-system,sans-serif;color:#1d1d1f}
+h1{margin:0 0 6px;font-size:34px;letter-spacing:-.035em}h2{margin:0 0 14px;font-size:20px;letter-spacing:-.02em}
+p{margin:0;color:#6e6e73;line-height:1.5}
+.wrap{max-width:1180px;display:grid;gap:22px}
+.panel{align-self:start;background:#fff;border-radius:30px;padding:30px;box-shadow:0 0 0 1px #0000000d}
+.hero{display:grid;grid-template-columns:320px 1fr;gap:40px;align-items:center}
+.hero > svg{width:320px;height:320px;filter:drop-shadow(0 24px 40px rgba(6,182,212,.35))}
+.sizes{display:flex;gap:28px;align-items:end;flex-wrap:wrap}.sizes figure{margin:0;display:grid;justify-items:center;gap:8px;color:#6e6e73;font-size:12px}
+.dark{background:#0b0b0d;color:#f5f5f7}.dark p{color:#a1a1a6}
+.lock{display:flex;align-items:center;gap:12px;font:750 34px/1 Inter,sans-serif;letter-spacing:-.045em}.lock i{font-style:normal;color:#06b6d4}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.tabbar{display:flex;gap:6px;padding:10px 10px 0;background:#dee1e6;border-radius:14px 14px 0 0}
+.tab{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px 10px 0 0;background:#fff;font-size:13px}.tab.off{background:transparent;color:#5f6368}
+.addr{background:#fff;padding:10px 16px;border-bottom:1px solid #e5e7eb;font-size:13px;color:#5f6368}
+.nav{display:flex;align-items:center;justify-content:space-between;background:#111113;color:#fff;border-radius:999px;padding:8px 8px 8px 12px}
+.nav .lock{font-size:22px;gap:9px}.nav span.btn{background:#22d3ee;color:#04131a;border-radius:999px;padding:10px 16px;font-weight:650;font-size:14px}
+.phone{width:260px;height:300px;border-radius:36px;background:linear-gradient(160deg,#1e3a5f,#0f172a);padding:26px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-content:start;justify-self:center}
+.app{display:grid;justify-items:center;gap:5px;color:#fff;font-size:10px}.app b{width:48px;height:48px;border-radius:12px;background:#ffffff26}
+/* Motion: the eyes look around the map, blink now and then; the map drifts beneath them. */
+.anim .pupils{animation:look 5.6s cubic-bezier(.45,0,.2,1) infinite}
+.anim .lids{transform-box:fill-box;transform-origin:center;animation:blink 5.6s infinite}
+.anim .map-pan{animation:pan 11s ease-in-out infinite alternate}
+@keyframes look{0%,12%{transform:translate(0,0)}20%,36%{transform:translate(-4px,2px)}44%,58%{transform:translate(4px,3px)}66%,80%{transform:translate(2px,-2px)}90%,100%{transform:translate(0,0)}}
+@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+@keyframes pan{from{transform:translate(0,0)}to{transform:translate(-10px,-6px)}}
+@media (prefers-reduced-motion:reduce){.anim *{animation:none!important}}
+</style></head><body><div class="wrap">
+<div><h1>Map and searching eyes</h1><p>The approved Duo stack (I1), enhanced: the pin becomes a pair of eyes looking across a scrap of London's map. Preview only; nothing in the product has changed yet.</p></div>
+
+<div class="panel hero"><svg viewBox="0 0 120 120" class="anim">  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+    <clipPath id="mapclip"><rect x="20" y="42" width="50" height="50" rx="15"/></clipPath>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#04131a" flood-opacity=".32"/></filter>
+  </defs>
+  <rect width="120" height="120" rx="30" fill="url(#bg)"/>
+  <!-- The map: a dark tile with London's river and a few streets -->
+  <g transform="rotate(-10 45 67)">
+    <rect x="20" y="42" width="50" height="50" rx="15" fill="#0b0b0d"/>
+    <g clip-path="url(#mapclip)" fill="none" stroke-linecap="round">
+      <g class="map-pan">
+        <path d="M6 64h76M30 30l8 76M54 30l-6 76M6 84h76" stroke="#2e2f35" stroke-width="3"/>
+        <path d="M2 76c12-10 22 6 34-2s18-14 30-6 14 2 22-2" stroke="#22d3ee" stroke-width="6"/>
+        <circle cx="38" cy="56" r="2.6" fill="#22d3ee" stroke="none"/><circle cx="58" cy="88" r="2.6" fill="#22d3ee" stroke="none"/>
+      </g>
+    </g>
+  </g>
+  <!-- The searcher: a white tile with two eyes that look across the map -->
+  <g filter="url(#lift)" class="seeker">
+    <rect x="48" y="28" width="50" height="50" rx="15" fill="#ffffff" transform="rotate(8 73 53)"/>
+  </g>
+  <g transform="rotate(8 73 53)">
+    <g class="lids">
+      <ellipse cx="62" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+      <ellipse cx="84" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+    </g>
+    <g class="pupils">
+      <circle cx="59.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="81.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="64.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+      <circle cx="86.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+    </g>
+  </g></svg>
+<div style="display:grid;gap:14px"><h2>The idea</h2><p>Behind: the map, a dark tile with the river in cyan, a few streets and two hiring dots. In front: the searcher, a white tile with two eyes. In motion the eyes look left, right and up across the map, blink now and then, and the map drifts slowly beneath them, like someone scanning a city for roles.</p>
+<p>Motion runs on the landing page, login and loading states only; it stops under reduced motion. Favicons and app icons use the still version, eyes glancing down-right toward the map.</p>
+<div class="lock"><svg viewBox="0 0 120 120" width="56" height="56" class="anim">  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+    <clipPath id="mapclip"><rect x="20" y="42" width="50" height="50" rx="15"/></clipPath>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#04131a" flood-opacity=".32"/></filter>
+  </defs>
+  <rect width="120" height="120" rx="30" fill="url(#bg)"/>
+  <!-- The map: a dark tile with London's river and a few streets -->
+  <g transform="rotate(-10 45 67)">
+    <rect x="20" y="42" width="50" height="50" rx="15" fill="#0b0b0d"/>
+    <g clip-path="url(#mapclip)" fill="none" stroke-linecap="round">
+      <g class="map-pan">
+        <path d="M6 64h76M30 30l8 76M54 30l-6 76M6 84h76" stroke="#2e2f35" stroke-width="3"/>
+        <path d="M2 76c12-10 22 6 34-2s18-14 30-6 14 2 22-2" stroke="#22d3ee" stroke-width="6"/>
+        <circle cx="38" cy="56" r="2.6" fill="#22d3ee" stroke="none"/><circle cx="58" cy="88" r="2.6" fill="#22d3ee" stroke="none"/>
+      </g>
+    </g>
+  </g>
+  <!-- The searcher: a white tile with two eyes that look across the map -->
+  <g filter="url(#lift)" class="seeker">
+    <rect x="48" y="28" width="50" height="50" rx="15" fill="#ffffff" transform="rotate(8 73 53)"/>
+  </g>
+  <g transform="rotate(8 73 53)">
+    <g class="lids">
+      <ellipse cx="62" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+      <ellipse cx="84" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+    </g>
+    <g class="pupils">
+      <circle cx="59.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="81.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="64.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+      <circle cx="86.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+    </g>
+  </g></svg><span>ezjobs<i>.</i></span></div></div></div>
+
+<div class="panel"><h2>Every size</h2><div class="sizes">
+<figure><svg viewBox="0 0 120 120" width="180" height="180">  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+    <clipPath id="mapclip"><rect x="20" y="42" width="50" height="50" rx="15"/></clipPath>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#04131a" flood-opacity=".32"/></filter>
+  </defs>
+  <rect width="120" height="120" rx="30" fill="url(#bg)"/>
+  <!-- The map: a dark tile with London's river and a few streets -->
+  <g transform="rotate(-10 45 67)">
+    <rect x="20" y="42" width="50" height="50" rx="15" fill="#0b0b0d"/>
+    <g clip-path="url(#mapclip)" fill="none" stroke-linecap="round">
+      <g class="map-pan">
+        <path d="M6 64h76M30 30l8 76M54 30l-6 76M6 84h76" stroke="#2e2f35" stroke-width="3"/>
+        <path d="M2 76c12-10 22 6 34-2s18-14 30-6 14 2 22-2" stroke="#22d3ee" stroke-width="6"/>
+        <circle cx="38" cy="56" r="2.6" fill="#22d3ee" stroke="none"/><circle cx="58" cy="88" r="2.6" fill="#22d3ee" stroke="none"/>
+      </g>
+    </g>
+  </g>
+  <!-- The searcher: a white tile with two eyes that look across the map -->
+  <g filter="url(#lift)" class="seeker">
+    <rect x="48" y="28" width="50" height="50" rx="15" fill="#ffffff" transform="rotate(8 73 53)"/>
+  </g>
+  <g transform="rotate(8 73 53)">
+    <g class="lids">
+      <ellipse cx="62" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+      <ellipse cx="84" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+    </g>
+    <g class="pupils">
+      <circle cx="59.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="81.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="64.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+      <circle cx="86.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+    </g>
+  </g></svg>App icon 180</figure>
+<figure><svg viewBox="0 0 120 120" width="96" height="96">  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+    <clipPath id="mapclip"><rect x="20" y="42" width="50" height="50" rx="15"/></clipPath>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#04131a" flood-opacity=".32"/></filter>
+  </defs>
+  <rect width="120" height="120" rx="30" fill="url(#bg)"/>
+  <!-- The map: a dark tile with London's river and a few streets -->
+  <g transform="rotate(-10 45 67)">
+    <rect x="20" y="42" width="50" height="50" rx="15" fill="#0b0b0d"/>
+    <g clip-path="url(#mapclip)" fill="none" stroke-linecap="round">
+      <g class="map-pan">
+        <path d="M6 64h76M30 30l8 76M54 30l-6 76M6 84h76" stroke="#2e2f35" stroke-width="3"/>
+        <path d="M2 76c12-10 22 6 34-2s18-14 30-6 14 2 22-2" stroke="#22d3ee" stroke-width="6"/>
+        <circle cx="38" cy="56" r="2.6" fill="#22d3ee" stroke="none"/><circle cx="58" cy="88" r="2.6" fill="#22d3ee" stroke="none"/>
+      </g>
+    </g>
+  </g>
+  <!-- The searcher: a white tile with two eyes that look across the map -->
+  <g filter="url(#lift)" class="seeker">
+    <rect x="48" y="28" width="50" height="50" rx="15" fill="#ffffff" transform="rotate(8 73 53)"/>
+  </g>
+  <g transform="rotate(8 73 53)">
+    <g class="lids">
+      <ellipse cx="62" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+      <ellipse cx="84" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+    </g>
+    <g class="pupils">
+      <circle cx="59.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="81.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="64.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+      <circle cx="86.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+    </g>
+  </g></svg>96</figure>
+<figure><svg viewBox="0 0 120 120" width="64" height="64">  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+    <clipPath id="mapclip"><rect x="20" y="42" width="50" height="50" rx="15"/></clipPath>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#04131a" flood-opacity=".32"/></filter>
+  </defs>
+  <rect width="120" height="120" rx="30" fill="url(#bg)"/>
+  <!-- The map: a dark tile with London's river and a few streets -->
+  <g transform="rotate(-10 45 67)">
+    <rect x="20" y="42" width="50" height="50" rx="15" fill="#0b0b0d"/>
+    <g clip-path="url(#mapclip)" fill="none" stroke-linecap="round">
+      <g class="map-pan">
+        <path d="M6 64h76M30 30l8 76M54 30l-6 76M6 84h76" stroke="#2e2f35" stroke-width="3"/>
+        <path d="M2 76c12-10 22 6 34-2s18-14 30-6 14 2 22-2" stroke="#22d3ee" stroke-width="6"/>
+        <circle cx="38" cy="56" r="2.6" fill="#22d3ee" stroke="none"/><circle cx="58" cy="88" r="2.6" fill="#22d3ee" stroke="none"/>
+      </g>
+    </g>
+  </g>
+  <!-- The searcher: a white tile with two eyes that look across the map -->
+  <g filter="url(#lift)" class="seeker">
+    <rect x="48" y="28" width="50" height="50" rx="15" fill="#ffffff" transform="rotate(8 73 53)"/>
+  </g>
+  <g transform="rotate(8 73 53)">
+    <g class="lids">
+      <ellipse cx="62" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+      <ellipse cx="84" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+    </g>
+    <g class="pupils">
+      <circle cx="59.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="81.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="64.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+      <circle cx="86.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+    </g>
+  </g></svg>64</figure>
+<figure><svg viewBox="0 0 120 120" width="32" height="32">  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+    <clipPath id="mapclip"><rect x="20" y="42" width="50" height="50" rx="15"/></clipPath>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#04131a" flood-opacity=".32"/></filter>
+  </defs>
+  <rect width="120" height="120" rx="30" fill="url(#bg)"/>
+  <!-- The map: a dark tile with London's river and a few streets -->
+  <g transform="rotate(-10 45 67)">
+    <rect x="20" y="42" width="50" height="50" rx="15" fill="#0b0b0d"/>
+    <g clip-path="url(#mapclip)" fill="none" stroke-linecap="round">
+      <g class="map-pan">
+        <path d="M6 64h76M30 30l8 76M54 30l-6 76M6 84h76" stroke="#2e2f35" stroke-width="3"/>
+        <path d="M2 76c12-10 22 6 34-2s18-14 30-6 14 2 22-2" stroke="#22d3ee" stroke-width="6"/>
+        <circle cx="38" cy="56" r="2.6" fill="#22d3ee" stroke="none"/><circle cx="58" cy="88" r="2.6" fill="#22d3ee" stroke="none"/>
+      </g>
+    </g>
+  </g>
+  <!-- The searcher: a white tile with two eyes that look across the map -->
+  <g filter="url(#lift)" class="seeker">
+    <rect x="48" y="28" width="50" height="50" rx="15" fill="#ffffff" transform="rotate(8 73 53)"/>
+  </g>
+  <g transform="rotate(8 73 53)">
+    <g class="lids">
+      <ellipse cx="62" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+      <ellipse cx="84" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+    </g>
+    <g class="pupils">
+      <circle cx="59.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="81.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="64.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+      <circle cx="86.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+    </g>
+  </g></svg>Favicon 32</figure>
+<figure><svg viewBox="0 0 120 120" width="16" height="16">  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+    <clipPath id="mapclip"><rect x="20" y="42" width="50" height="50" rx="15"/></clipPath>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#04131a" flood-opacity=".32"/></filter>
+  </defs>
+  <rect width="120" height="120" rx="30" fill="url(#bg)"/>
+  <!-- The map: a dark tile with London's river and a few streets -->
+  <g transform="rotate(-10 45 67)">
+    <rect x="20" y="42" width="50" height="50" rx="15" fill="#0b0b0d"/>
+    <g clip-path="url(#mapclip)" fill="none" stroke-linecap="round">
+      <g class="map-pan">
+        <path d="M6 64h76M30 30l8 76M54 30l-6 76M6 84h76" stroke="#2e2f35" stroke-width="3"/>
+        <path d="M2 76c12-10 22 6 34-2s18-14 30-6 14 2 22-2" stroke="#22d3ee" stroke-width="6"/>
+        <circle cx="38" cy="56" r="2.6" fill="#22d3ee" stroke="none"/><circle cx="58" cy="88" r="2.6" fill="#22d3ee" stroke="none"/>
+      </g>
+    </g>
+  </g>
+  <!-- The searcher: a white tile with two eyes that look across the map -->
+  <g filter="url(#lift)" class="seeker">
+    <rect x="48" y="28" width="50" height="50" rx="15" fill="#ffffff" transform="rotate(8 73 53)"/>
+  </g>
+  <g transform="rotate(8 73 53)">
+    <g class="lids">
+      <ellipse cx="62" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+      <ellipse cx="84" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+    </g>
+    <g class="pupils">
+      <circle cx="59.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="81.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="64.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+      <circle cx="86.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+    </g>
+  </g></svg>16</figure></div></div>
+
+<div class="grid2">
+<div class="panel" style="padding:0;overflow:hidden"><div class="tabbar"><div class="tab"><svg viewBox="0 0 120 120" width="16" height="16">  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+    <clipPath id="mapclip"><rect x="20" y="42" width="50" height="50" rx="15"/></clipPath>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#04131a" flood-opacity=".32"/></filter>
+  </defs>
+  <rect width="120" height="120" rx="30" fill="url(#bg)"/>
+  <!-- The map: a dark tile with London's river and a few streets -->
+  <g transform="rotate(-10 45 67)">
+    <rect x="20" y="42" width="50" height="50" rx="15" fill="#0b0b0d"/>
+    <g clip-path="url(#mapclip)" fill="none" stroke-linecap="round">
+      <g class="map-pan">
+        <path d="M6 64h76M30 30l8 76M54 30l-6 76M6 84h76" stroke="#2e2f35" stroke-width="3"/>
+        <path d="M2 76c12-10 22 6 34-2s18-14 30-6 14 2 22-2" stroke="#22d3ee" stroke-width="6"/>
+        <circle cx="38" cy="56" r="2.6" fill="#22d3ee" stroke="none"/><circle cx="58" cy="88" r="2.6" fill="#22d3ee" stroke="none"/>
+      </g>
+    </g>
+  </g>
+  <!-- The searcher: a white tile with two eyes that look across the map -->
+  <g filter="url(#lift)" class="seeker">
+    <rect x="48" y="28" width="50" height="50" rx="15" fill="#ffffff" transform="rotate(8 73 53)"/>
+  </g>
+  <g transform="rotate(8 73 53)">
+    <g class="lids">
+      <ellipse cx="62" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+      <ellipse cx="84" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+    </g>
+    <g class="pupils">
+      <circle cx="59.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="81.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="64.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+      <circle cx="86.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+    </g>
+  </g></svg>EzJobs · Global Jobs</div><div class="tab off">New tab</div></div><div class="addr">www.ezjobs.company</div><div style="padding:26px"><p>Browser tab favicon</p></div></div>
+<div class="panel"><h2>Landing navigation</h2><div class="nav"><div class="lock"><svg viewBox="0 0 120 120" width="34" height="34" class="anim">  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+    <clipPath id="mapclip"><rect x="20" y="42" width="50" height="50" rx="15"/></clipPath>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#04131a" flood-opacity=".32"/></filter>
+  </defs>
+  <rect width="120" height="120" rx="30" fill="url(#bg)"/>
+  <!-- The map: a dark tile with London's river and a few streets -->
+  <g transform="rotate(-10 45 67)">
+    <rect x="20" y="42" width="50" height="50" rx="15" fill="#0b0b0d"/>
+    <g clip-path="url(#mapclip)" fill="none" stroke-linecap="round">
+      <g class="map-pan">
+        <path d="M6 64h76M30 30l8 76M54 30l-6 76M6 84h76" stroke="#2e2f35" stroke-width="3"/>
+        <path d="M2 76c12-10 22 6 34-2s18-14 30-6 14 2 22-2" stroke="#22d3ee" stroke-width="6"/>
+        <circle cx="38" cy="56" r="2.6" fill="#22d3ee" stroke="none"/><circle cx="58" cy="88" r="2.6" fill="#22d3ee" stroke="none"/>
+      </g>
+    </g>
+  </g>
+  <!-- The searcher: a white tile with two eyes that look across the map -->
+  <g filter="url(#lift)" class="seeker">
+    <rect x="48" y="28" width="50" height="50" rx="15" fill="#ffffff" transform="rotate(8 73 53)"/>
+  </g>
+  <g transform="rotate(8 73 53)">
+    <g class="lids">
+      <ellipse cx="62" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+      <ellipse cx="84" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+    </g>
+    <g class="pupils">
+      <circle cx="59.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="81.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="64.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+      <circle cx="86.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+    </g>
+  </g></svg><span>ezjobs<i>.</i></span></div><span class="btn">Explore jobs</span></div></div>
+</div>
+
+<div class="grid2">
+<div class="panel dark"><h2>On dark</h2><div class="lock" style="color:#fff"><svg viewBox="0 0 120 120" width="72" height="72" class="anim">  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+    <clipPath id="mapclip"><rect x="20" y="42" width="50" height="50" rx="15"/></clipPath>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#04131a" flood-opacity=".32"/></filter>
+  </defs>
+  <rect width="120" height="120" rx="30" fill="url(#bg)"/>
+  <!-- The map: a dark tile with London's river and a few streets -->
+  <g transform="rotate(-10 45 67)">
+    <rect x="20" y="42" width="50" height="50" rx="15" fill="#0b0b0d"/>
+    <g clip-path="url(#mapclip)" fill="none" stroke-linecap="round">
+      <g class="map-pan">
+        <path d="M6 64h76M30 30l8 76M54 30l-6 76M6 84h76" stroke="#2e2f35" stroke-width="3"/>
+        <path d="M2 76c12-10 22 6 34-2s18-14 30-6 14 2 22-2" stroke="#22d3ee" stroke-width="6"/>
+        <circle cx="38" cy="56" r="2.6" fill="#22d3ee" stroke="none"/><circle cx="58" cy="88" r="2.6" fill="#22d3ee" stroke="none"/>
+      </g>
+    </g>
+  </g>
+  <!-- The searcher: a white tile with two eyes that look across the map -->
+  <g filter="url(#lift)" class="seeker">
+    <rect x="48" y="28" width="50" height="50" rx="15" fill="#ffffff" transform="rotate(8 73 53)"/>
+  </g>
+  <g transform="rotate(8 73 53)">
+    <g class="lids">
+      <ellipse cx="62" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+      <ellipse cx="84" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+    </g>
+    <g class="pupils">
+      <circle cx="59.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="81.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="64.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+      <circle cx="86.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+    </g>
+  </g></svg><span>ezjobs<i>.</i></span></div><p style="margin-top:14px">Login globe panel, night sections, social avatars.</p></div>
+<div class="panel" style="display:grid"><div class="phone">
+<div class="app"><b></b>Maps</div><div class="app"><b></b>Mail</div><div class="app"><svg viewBox="0 0 120 120" width="48" height="48">  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+    <clipPath id="mapclip"><rect x="20" y="42" width="50" height="50" rx="15"/></clipPath>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#04131a" flood-opacity=".32"/></filter>
+  </defs>
+  <rect width="120" height="120" rx="30" fill="url(#bg)"/>
+  <!-- The map: a dark tile with London's river and a few streets -->
+  <g transform="rotate(-10 45 67)">
+    <rect x="20" y="42" width="50" height="50" rx="15" fill="#0b0b0d"/>
+    <g clip-path="url(#mapclip)" fill="none" stroke-linecap="round">
+      <g class="map-pan">
+        <path d="M6 64h76M30 30l8 76M54 30l-6 76M6 84h76" stroke="#2e2f35" stroke-width="3"/>
+        <path d="M2 76c12-10 22 6 34-2s18-14 30-6 14 2 22-2" stroke="#22d3ee" stroke-width="6"/>
+        <circle cx="38" cy="56" r="2.6" fill="#22d3ee" stroke="none"/><circle cx="58" cy="88" r="2.6" fill="#22d3ee" stroke="none"/>
+      </g>
+    </g>
+  </g>
+  <!-- The searcher: a white tile with two eyes that look across the map -->
+  <g filter="url(#lift)" class="seeker">
+    <rect x="48" y="28" width="50" height="50" rx="15" fill="#ffffff" transform="rotate(8 73 53)"/>
+  </g>
+  <g transform="rotate(8 73 53)">
+    <g class="lids">
+      <ellipse cx="62" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+      <ellipse cx="84" cy="54" rx="9" ry="11" fill="#0b0b0d"/>
+    </g>
+    <g class="pupils">
+      <circle cx="59.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="81.5" cy="50.5" r="3.6" fill="#ffffff"/>
+      <circle cx="64.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+      <circle cx="86.5" cy="57.5" r="1.6" fill="#22d3ee"/>
+    </g>
+  </g></svg>EzJobs</div><div class="app"><b></b>Notes</div>
+<div class="app"><b></b>Photos</div><div class="app"><b></b>Music</div><div class="app"><b></b>Clock</div><div class="app"><b></b>Wallet</div></div></div>
+</div>
+</div></body></html>

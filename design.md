@@ -373,3 +373,7 @@ The approved workspace prototype applied to the product's interface (the earlier
 ## 4 November 2026: workspace revision 2 (user review)
 
 Filters moved inside the search capsule; Workplace and Company stage live only in the Filters panel. The left panel now matches the prototype (city and live label, count, window, free note, one Companies / Roles / Saved switch, compact cards with the newest role line, an "Open with a pass" divider). The company sheet drops filler (the city-wide pin paragraph, the teams and workplace box, an empty About). The map has no "Search this area": a click on open map zooms in there, under a ring cursor with a ripple. Hover uses a soft palette-coloured light that follows the pointer instead of underlines; focus keeps a ring and glow.
+
+## 4 November 2026: the map-and-eyes mark
+
+New mark, approved: a map scrap behind a white tile with two searching eyes, on cyan. Generated from `scripts/brand/mark.mjs` into a still mark, a finitely animated mark (the eyes glance across the map and settle), a simplified favicon and full-bleed app icons. Version `eyes-1`.

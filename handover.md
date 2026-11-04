@@ -224,3 +224,7 @@ The map workspace and tracker now follow the approved `workspace.html` above 600
 ## 4 November 2026: workspace revision 2
 
 `App.tsx`: the Filters button lives in `.search-toolbar` (`.search-filters`, not on phones); `STAGE_OPTIONS` is shared by the stage menu and the Filters panel; the results header for wider screens is `.results-head` (phones keep the companion header and `.nav-rail`); the switch has a Saved button above 600px; cards add `.company-card-role` and `.results-divider`. `MapCanvas.tsx`: no `search-area` button or `onSearchArea`/`areaChanged` props; a click on open map zooms in (double-click zoom is off so clicks stay single). `CompanyPanel.tsx`: About only when there is a description or sponsor licence; no facts box or pin paragraph. `src/lib/hoverGlow.ts` drives the hover light. `scripts/verify-companion.mjs` and `scripts/verify-ui.mjs` were updated for the new panel.
+
+## 4 November 2026: new mark
+
+Change the mark only in `scripts/brand/mark.mjs`, then run `node scripts/brand/icons.mjs` and bump the `eyes-1` cache version in `index.html`, `site.webmanifest`, `Brand.tsx`, `App.tsx` and `scripts/seo/build-guides.mjs`. The landing film and four reels still show the old mascot; re-record them to match.

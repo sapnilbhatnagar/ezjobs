@@ -310,3 +310,7 @@ The approved workspace design is now the product's interface above 600px; phones
 ## 4 November 2026: workspace revision 2
 
 User review applied (filters in the capsule, prototype left panel, quieter company sheet, click-to-zoom, glow instead of underlines). Next: Safari and phone checks.
+
+## 4 November 2026: new mark shipped
+
+Next: re-record the film and reels with the new mark and light UI when wanted.

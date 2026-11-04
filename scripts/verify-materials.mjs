@@ -65,7 +65,7 @@ try {
   check("Returning users receive reference Iris actions and matching favicon");
   const mascotIcon = await page.evaluate(async () => {
     const icon = new Image();
-    icon.src = "/favicon-mascot-32.png?v=mascot-cyan-1";
+    icon.src = "/favicon-mascot-32.png?v=eyes-1";
     await icon.decode();
     const canvas = document.createElement("canvas");
     canvas.width = 32;
@@ -82,8 +82,8 @@ try {
     }
     return cyan > 100 && charcoal > 100;
   });
-  assert.ok(mascotIcon, "Raster favicon is the original mascot on cyan");
-  check("Raster favicon shows the restored mascot identity");
+  assert.ok(mascotIcon, "Raster favicon is the map-and-eyes mark on cyan");
+  check("Raster favicon shows the EzJobs mark");
 
   const width = await page.$eval(".sound-toggle", (el) => el.offsetWidth);
   await pressAt(".sound-toggle");

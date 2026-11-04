@@ -1,39 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="EzJobs">
-  <defs>
-    <linearGradient id="pin" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff"/>
-    </linearGradient>
-  </defs>
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="#22d3ee"/>
-  <rect x="17.5" y="17.5" width="477" height="477" rx="110.5" fill="none" stroke="#1a1720" stroke-opacity=".12" stroke-width="3"/>
-  <!-- motion lines -->
-  <g stroke="#1a1720" stroke-width="15" stroke-linecap="round" fill="none">
-    <path d="M393 78 L381 118"/>
-    <path d="M428 104 L405 132"/>
-    <path d="M446 150 L414 157"/>
-  </g>
-  <!-- ear -->
-  <ellipse cx="122" cy="122" rx="40" ry="26" transform="rotate(-32 122 122)" fill="#1a1720"/>
-  <!-- body -->
-  <circle cx="245" cy="272" r="170" fill="#1a1720"/>
-  <!-- eyes -->
-  <circle cx="142" cy="246" r="50" fill="#fff"/>
-  <circle cx="146" cy="249" r="36" fill="#1a1720"/>
-  <circle cx="134" cy="236" r="10" fill="#fff"/>
-  <circle cx="326" cy="200" r="52" fill="#fff"/>
-  <circle cx="330" cy="203" r="38" fill="#1a1720"/>
-  <circle cx="318" cy="190" r="10" fill="#fff"/>
-  <!-- nose -->
-  <path d="M220 258 C226 250 252 250 258 258 C262 266 246 282 239 282 C232 282 216 266 220 258 Z" fill="#cdcafd"/>
-  <!-- map pin with briefcase, held in front -->
-  <g transform="translate(0 22) rotate(-14 312 368) scale(1.04) translate(-12 -15)">
-    <path d="M312 262 C262 262 228 298 228 344 C228 398 296 450 312 466 C328 450 396 398 396 344 C396 298 362 262 312 262 Z" fill="url(#pin)"/>
-    <path d="M312 262 C262 262 228 298 228 344 C228 398 296 450 312 466 C328 450 396 398 396 344 C396 298 362 262 312 262 Z" fill="none" stroke="#1a1720" stroke-width="7"/>
-    <rect x="276" y="318" width="72" height="52" rx="12" fill="#1a1720"/>
-    <path d="M298 318 v-9 a8 8 0 0 1 8 -8 h12 a8 8 0 0 1 8 8 v9" fill="none" stroke="#1a1720" stroke-width="9"/>
-    <rect x="276" y="338" width="72" height="6" fill="#1a1720"/>
-  </g>
-  <!-- paws -->
-  <ellipse cx="214" cy="430" rx="50" ry="42" transform="rotate(-20 214 430)" fill="#1a1720"/>
-  <ellipse cx="398" cy="336" rx="44" ry="52" transform="rotate(15 398 336)" fill="#1a1720"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="EzJobs">
+<title>EzJobs</title>
+<defs>
+  <linearGradient id="ezm-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+  <linearGradient id="ezm-sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="ezm-face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef6f8"/></linearGradient>
+  <clipPath id="ezm-map"><rect x="20" y="42" width="50" height="50" rx="15"/></clipPath>
+  <filter id="ezm-lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#04131a" flood-opacity=".32"/></filter>
+</defs>
+<rect width="120" height="120" rx="30" fill="url(#ezm-bg)"/>
+<rect width="120" height="120" rx="30" fill="url(#ezm-sheen)"/>
+<g transform="rotate(-10 45 67)">
+  <rect x="20" y="42" width="50" height="50" rx="15" fill="#0b0b0d"/>
+  <g clip-path="url(#ezm-map)" fill="none" stroke-linecap="round"><g class="ezm-pan"><path d="M6 66h76M44 30l-6 76" stroke="#2e2f35" stroke-width="5"/><path d="M2 76c12-10 22 6 34-2s18-14 30-6 14 2 22-2" stroke="#22d3ee" stroke-width="9"/></g></g>
+</g>
+<g filter="url(#ezm-lift)"><rect x="48" y="28" width="50" height="50" rx="15" fill="url(#ezm-face)" transform="rotate(8 73 53)"/></g>
+<g transform="rotate(8 73 53)">
+  <g class="ezm-lid"><ellipse cx="62" cy="54" rx="10" ry="12" fill="#0b0b0d"/><ellipse cx="84" cy="54" rx="10" ry="12" fill="#0b0b0d"/></g>
+  <g class="ezm-look"><circle cx="64.5" cy="57.5" r="4.6" fill="#ffffff"/><circle cx="86.5" cy="57.5" r="4.6" fill="#ffffff"/></g>
+</g>
 </svg>

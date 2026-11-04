@@ -1252,7 +1252,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
           </section>
           <header className="app-header">
             <a className="wordmark" href="/" aria-label="EzJobs home">
-              <img src="/ezjobs-mark.svg?v=mascot-cyan-1" alt="" />
+              <img src="/ezjobs-mark-animated.svg?v=eyes-1" alt="" />
               <span>
                 ezjobs<span className="wordmark-dot">.</span>
               </span>
