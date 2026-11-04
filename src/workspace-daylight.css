@@ -1492,3 +1492,8 @@ body .workspace-playful :is(button, a, input, select, [tabindex]):focus-visible 
     display: none;
   }
 }
+
+/* With no About section, the roles start straight under the sheet's header. */
+body .workspace-playful .cp-body > .cp-roles:first-child {
+  margin-top: 0;
+}
