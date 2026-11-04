@@ -228,3 +228,5 @@ The map workspace and tracker now follow the approved `workspace.html` above 600
 ## 4 November 2026: new mark
 
 Change the mark only in `scripts/brand/mark.mjs`, then run `node scripts/brand/icons.mjs` and bump the `eyes-1` cache version in `index.html`, `site.webmanifest`, `Brand.tsx`, `App.tsx` and `scripts/seo/build-guides.mjs`. The landing film and four reels still show the old mascot; re-record them to match.
+
+On hold (user, 4 November 2026): do not re-record the landing film or the four reels yet. The user is choosing a product mascot first; re-record once it is decided.
