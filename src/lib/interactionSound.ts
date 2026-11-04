@@ -107,7 +107,6 @@ export class InteractionSoundEngine {
   play(kind: SoundKind = "click") {
     if (!this.enabled || !this.visible() || this.now() - this.lastPlayed < 60)
       return;
-    this.lastPlayed = this.now();
     try {
       const audio = (this.context ??= this.options.createContext());
       if (!audio) return;
@@ -120,6 +119,7 @@ export class InteractionSoundEngine {
           audio.state !== "running"
         )
           return;
+        this.lastPlayed = this.now();
         const bus = this.output(audio);
         for (const tone of recipes[kind]) {
           if (this.voices.size >= 12) break;

@@ -59,13 +59,13 @@ try {
   );
   assert.ok(
     await page.$eval('link[type="image/svg+xml"]', (el) =>
-      el.href.includes("/favicon-mascot.svg"),
+      el.href.includes("/favicon-eyes.svg"),
     ),
   );
   check("Returning users receive reference Iris actions and matching favicon");
   const mascotIcon = await page.evaluate(async () => {
     const icon = new Image();
-    icon.src = "/favicon-mascot-32.png?v=eyes-1";
+    icon.src = "/favicon-eyes-32.png?v=eyes-2";
     await icon.decode();
     const canvas = document.createElement("canvas");
     canvas.width = 32;

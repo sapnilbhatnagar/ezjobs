@@ -269,8 +269,8 @@ export default function MapCanvas({
   const [savedView, setSavedView] = useState(readSavedView);
   const [located, setLocated] = useState<LngLat | null>(null);
   const [mapNotice, setMapNotice] = useState("");
-  const latest = useRef({ onViewChange, onBounds, view, basemap, picking, onPick, companies });
-  latest.current = { onViewChange, onBounds, view, basemap, picking, onPick, companies };
+  const latest = useRef({ onViewChange, onBounds, view, basemap, picking, onPick, companies, playSound: (_k: "expand") => {} });
+  latest.current = { onViewChange, onBounds, view, basemap, picking, onPick, companies, playSound: (k: "expand") => sound.play(k) };
   const camera = (): MapView | null => {
     const m = engine.current;
     if (!m) return null;
@@ -442,6 +442,7 @@ export default function MapCanvas({
           host.current.append(ring);
           setTimeout(() => ring.remove(), 750);
         }
+        latest.current.playSound?.("expand");
         m.easeTo({ center: [e.lngLat.lng, e.lngLat.lat], zoom: toEngineZoom(to), duration: reducedMotion.current ? 0 : 720, essential: true });
       });
       m.on("move", () => setFrame((n) => (n + 1) % 1e6));

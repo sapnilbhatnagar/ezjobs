@@ -293,8 +293,13 @@ export default function PassPricing({ city }: { city: LiveCity }) {
   const segRef = useRef<HTMLDivElement>(null);
   const p = plan(chosen);
   const save = savingVsMonthly(p);
-  const lens = (m: Mode, by: "user" | "auto") => {
+  const lens = (m: Mode, by: "user" | "auto" | "hover") => {
     if (by === "auto" && userMoved.current) return;
+    if (by === "hover") {
+      userMoved.current = true;
+      setMode(m);
+      return;
+    }
     if (by === "user") {
       userMoved.current = true;
       if (m !== mode) sound.play("toggle");
@@ -340,7 +345,7 @@ export default function PassPricing({ city }: { city: LiveCity }) {
       <PassLens city={city} mode={mode} onMode={lens} />
 
       <div className="dlx-price-grid">
-        <article className="dlx-price-card dlx-free-card dlx-rv" aria-labelledby="free-title" onPointerEnter={() => lens("free", "user")} onFocus={() => lens("free", "user")}>
+        <article className="dlx-price-card dlx-free-card dlx-rv" aria-labelledby="free-title" onPointerEnter={() => lens("free", "hover")} onFocus={() => lens("free", "hover")}>
           <header className="dlx-price-head">
             <span className="dl-label dl-ink2" id="free-title">
               Free
@@ -363,7 +368,7 @@ export default function PassPricing({ city }: { city: LiveCity }) {
           <p className="dlx-fine">No account needed to explore.</p>
         </article>
 
-        <article className="dlx-price-card dlx-pass-card dlx-rv" aria-labelledby="pass-title" onPointerEnter={() => lens("pass", "user")}>
+        <article className="dlx-price-card dlx-pass-card dlx-rv" aria-labelledby="pass-title" onPointerEnter={() => lens("pass", "hover")}>
           <header className="dlx-price-head">
             <span className="dl-label" id="pass-title">
               EzJobs pass
