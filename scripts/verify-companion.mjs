@@ -174,7 +174,9 @@ try {
   await desk.waitForSelector(".results-panel");
   assert.equal(await desk.$(".app-shell.is-phone"), null);
   assert.equal(await desk.$(".sheet-grabber"), null);
-  assert.ok(await desk.$(".nav-rail"));
+  // Wider screens use the Daylight panel: no phone tab rail, one Companies/Roles/Saved switch.
+  assert.equal(await desk.$(".nav-rail"), null);
+  assert.equal(await desk.$$eval(".results-mode button", (els) => els.length), 3);
   assert.ok(await desk.$(".map-workspace-nav"));
   check("The web workspace keeps its layout above 600px");
   await desk.close();

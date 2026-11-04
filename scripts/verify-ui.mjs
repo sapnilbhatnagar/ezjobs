@@ -320,7 +320,7 @@ try {
     "Priority persistence, priority filters, map badges and explicit snapshot handoff/import",
   );
 
-  await page.click('button[aria-label="Explore map"]');
+  await page.click(".results-mode button:first-child");
   await waitCount(".company-card", 12);
   checks.push("Save undo and durable individual shortlist");
   await clickText(".filter-chip", "All roles");

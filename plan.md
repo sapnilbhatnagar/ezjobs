@@ -305,3 +305,8 @@ Approved and built into the product with the improvements the user asked for (gl
 ## 4 November 2026: workspace redesign applied
 
 The approved workspace design is now the product's interface above 600px; phones keep the companion. Next: Safari and phone checks, light-UI reels when wanted.
+
+
+## 4 November 2026: workspace revision 2
+
+User review applied (filters in the capsule, prototype left panel, quieter company sheet, click-to-zoom, glow instead of underlines). Next: Safari and phone checks.

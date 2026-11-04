@@ -35,6 +35,7 @@ import SoundToggle from "../components/SoundToggle";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
 import WorkspaceNav from "../components/WorkspaceNav";
+import { installHoverGlow } from "../lib/hoverGlow";
 import WorkspaceColourPicker from "../components/WorkspaceColourPicker";
 import Spinner from "../components/Spinner";
 import { useWorkspaceAppearance } from "../lib/useWorkspaceAppearance";
@@ -70,6 +71,7 @@ export default function Tracker({
   overlay?: boolean;
   leaving?: boolean;
 }) {
+  useEffect(installHoverGlow, []);
   const appearance = useWorkspaceAppearance();
   const sound = useInteractionSound();
   const stageBridge = useWorkspaceStage();

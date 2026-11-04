@@ -219,3 +219,8 @@ Follow-ups: check the Mapbox light-v11 imagery fade on production (development u
 ## 4 November 2026: workspace in the Daylight design
 
 The map workspace and tracker now follow the approved `workspace.html` above 600px, through `src/workspace-daylight.css` (loaded last in `App.tsx`; the tracker reads it from the same bundle). Markup changes are small: `.map-workspace-nav` now sits inside `.header-right`; the avatar's initial is `.avatar-face`; the Traverse pill copy; company cards use `newestLabel`. Keep pins, stacks and count circles as they are (user requirement). Follow-up: update `scripts/verify-materials.mjs` to seed `ezjobs.palette.v6` instead of the retired `v2` key.
+
+
+## 4 November 2026: workspace revision 2
+
+`App.tsx`: the Filters button lives in `.search-toolbar` (`.search-filters`, not on phones); `STAGE_OPTIONS` is shared by the stage menu and the Filters panel; the results header for wider screens is `.results-head` (phones keep the companion header and `.nav-rail`); the switch has a Saved button above 600px; cards add `.company-card-role` and `.results-divider`. `MapCanvas.tsx`: no `search-area` button or `onSearchArea`/`areaChanged` props; a click on open map zooms in (double-click zoom is off so clicks stay single). `CompanyPanel.tsx`: About only when there is a description or sponsor licence; no facts box or pin paragraph. `src/lib/hoverGlow.ts` drives the hover light. `scripts/verify-companion.mjs` and `scripts/verify-ui.mjs` were updated for the new panel.

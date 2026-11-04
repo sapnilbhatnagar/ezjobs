@@ -89,8 +89,6 @@ interface Props {
   onHover: (id: string | null) => void;
   onBounds: (b: Bounds) => void;
   onReset: () => void;
-  onSearchArea: () => void;
-  areaChanged: boolean;
   /** Tracker stage per company, drawn as a small badge under its pin. */
   badges?: Record<string, string>;
   /** Bring these points into view whenever the key changes (tracked companies, a focused role). */
@@ -169,8 +167,6 @@ export default function MapCanvas({
   onHover,
   onBounds,
   onReset,
-  onSearchArea,
-  areaChanged,
   badges,
   fit,
   home = null,
@@ -425,9 +421,28 @@ export default function MapCanvas({
           void boot("maplibre");
         });
       m.on("style.load", () => dress(m));
+      // A click on open map zooms in there (Daylight, 4 November 2026, user request); the ring
+      // cursor says so. There is no "Search this area" step: the pins you land on are the next
+      // action. Pins, stacks and count circles keep their own clicks above the map.
+      m.doubleClickZoom.disable();
       m.on("click", (e) => {
         const { picking, onPick } = latest.current;
-        if (picking && onPick) onPick({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+        if (picking && onPick) return onPick({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+        if (intro.current) return;
+        setSpinning(false);
+        const now = fromEngineZoom(m.getZoom());
+        const to = now < 11 ? 13.2 : Math.min(16.8, now + 1.4);
+        if (to - now < 0.05) return;
+        if (!reducedMotion.current && host.current) {
+          const ring = document.createElement("span");
+          ring.className = "map-click-ripple";
+          ring.style.left = `${e.point.x}px`;
+          ring.style.top = `${e.point.y}px`;
+          ring.setAttribute("aria-hidden", "true");
+          host.current.append(ring);
+          setTimeout(() => ring.remove(), 750);
+        }
+        m.easeTo({ center: [e.lngLat.lng, e.lngLat.lat], zoom: toEngineZoom(to), duration: reducedMotion.current ? 0 : 720, essential: true });
       });
       m.on("move", () => setFrame((n) => (n + 1) % 1e6));
       m.on("moveend", () => {
@@ -1326,12 +1341,6 @@ export default function MapCanvas({
           </>
         );
       })()}
-      <button
-        className={`search-area ${areaChanged ? "visible" : ""}`}
-        onClick={onSearchArea}
-      >
-        Search this area
-      </button>
       {failed && (
         <div className="tile-error" role="status">
           Some map tiles could not load.{" "}

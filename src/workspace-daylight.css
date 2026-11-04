@@ -884,28 +884,12 @@ body .workspace-playful {
     font: 500 10px/1.2 var(--dw-mono);
     letter-spacing: 0.04em;
   }
-  body .app-shell.workspace-playful .search-area {
-    border: 0;
-    border-radius: 999px;
-    background: var(--dw-ink);
-    color: #ffffff;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
-    font: 620 13.5px/1 var(--dw-display);
-  }
 }
 
 /* ---------- Where things float, on wide screens ---------- */
 @media (min-width: 1051px) {
-  body .app-shell.workspace-playful .filter-toolbar {
-    top: 88px;
-    left: calc(16px + var(--dw-panel-w) + 16px);
-    right: 16px;
-  }
-  body .app-shell.workspace-playful .results-collapsed .filter-toolbar {
-    left: 16px;
-  }
   body .app-shell.workspace-playful .results-collapsed .reopen-results {
-    top: 140px;
+    top: 88px;
     left: 16px;
   }
   body .app-shell.workspace-playful .map-location-badge,
@@ -932,7 +916,7 @@ body .workspace-playful {
     right: calc(16px + var(--dw-sheet-w) + 12px);
   }
   body .app-shell.workspace-playful .map-legend {
-    top: 140px;
+    top: 90px;
     right: 16px;
     bottom: auto;
   }
@@ -946,16 +930,54 @@ body .workspace-playful {
   body .app-shell.workspace-playful .has-selection .traverse-dock {
     left: calc(50% + (var(--dw-panel-w) - var(--dw-sheet-w)) / 2);
   }
-  body .app-shell.workspace-playful .search-area {
-    top: 140px;
-    left: calc(50% + (var(--dw-panel-w) + 32px) / 2);
-  }
 }
 
-/* Tablets: with a company open, its sheet needs the bottom of the screen. */
+/* Tablets: the panel and sheet start under the capsule (there is no filter row now), and with a
+   company open its sheet needs the bottom of the screen. */
 @media (min-width: 601px) and (max-width: 1050px) {
+  body .app-shell.workspace-playful .results-panel {
+    top: 88px;
+    left: 16px;
+    bottom: 16px;
+  }
+  body .app-shell.workspace-playful .company-detail {
+    top: 88px;
+    right: 16px;
+    bottom: 16px;
+  }
+  body .app-shell.workspace-playful .app-footer {
+    display: none;
+  }
   body .app-shell.workspace-playful .has-selection .traverse-dock {
     display: none;
+  }
+}
+@media (min-width: 601px) {
+  /* City, then the live label beside it, then close at the far right. On narrow panels the
+     live label takes its own line under the city. */
+  body .app-shell.workspace-playful .results-title {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  body .app-shell.workspace-playful .results-title h1 {
+    display: block;
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+  body .app-shell.workspace-playful .results-title .results-hide {
+    margin-left: auto;
+  }
+}
+@media (min-width: 601px) and (max-width: 1250px) {
+  body .app-shell.workspace-playful .results-title h1 {
+    flex: 1 1 auto;
+  }
+  body .app-shell.workspace-playful .results-title .results-hide {
+    order: 1;
+  }
+  body .app-shell.workspace-playful .results-title .results-live {
+    order: 2;
+    flex-basis: 100%;
   }
 }
 
@@ -1105,5 +1127,368 @@ body .workspace-playful {
     background: #ffffff;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+
+/* ---------- Revision 2 (4 November 2026, user review) ---------- */
+@media (min-width: 601px) {
+  /* Filters live inside the search capsule; Roles, Workplace and Company stage are in the panel. */
+  body .app-shell.workspace-playful .filter-toolbar {
+    display: none;
+  }
+  body .app-shell.workspace-playful .search-filters {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    height: 40px;
+    margin-left: 4px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 0 0 1px var(--dw-hair-2);
+    color: var(--dw-ink);
+    font: 620 14px/1 var(--dw-display);
+    cursor: pointer;
+    transition:
+      transform 0.45s var(--dw-spring),
+      box-shadow 0.2s;
+  }
+  body .app-shell.workspace-playful .search-filters:active {
+    transform: scale(0.95);
+  }
+  body .app-shell.workspace-playful .search-filters > svg {
+    color: var(--dw-ink-2);
+  }
+  body .app-shell.workspace-playful .search-filters.active {
+    background: var(--dw-soft);
+    color: var(--dw-deep);
+    box-shadow: inset 0 0 0 1.5px var(--dw-accent-ink);
+  }
+  body .app-shell.workspace-playful .search-filters-count {
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--dw-fill);
+    color: var(--dw-on);
+    font: 600 11px/1 var(--dw-mono);
+  }
+
+  /* The results header: city and live state on one line, the count beneath. */
+  body .app-shell.workspace-playful .results-head {
+    padding: 20px 20px 6px 22px;
+  }
+  body .app-shell.workspace-playful .results-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  body .app-shell.workspace-playful .results-title h1 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  body .app-shell.workspace-playful .results-live {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    color: var(--dw-accent-ink);
+    font: 500 10.5px/1 var(--dw-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  body .app-shell.workspace-playful .results-live > i {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dw-fill);
+  }
+  body .app-shell.workspace-playful .results-live > i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--dw-fill);
+    animation: dw-live 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  }
+  @keyframes dw-live {
+    to {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+  body .app-shell.workspace-playful .results-hide.MuiIconButton-root {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    margin-right: -6px;
+    color: var(--dw-ink-2);
+  }
+  body .app-shell.workspace-playful .results-count {
+    margin: 6px 0 0;
+    color: var(--dw-ink-2);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  body .app-shell.workspace-playful .results-count strong {
+    color: var(--dw-ink);
+    font-weight: 650;
+  }
+  body .app-shell.workspace-playful .results-window {
+    display: block;
+    margin-top: 4px;
+    color: var(--dw-ink-2);
+    font: 500 10.5px/1 var(--dw-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  body .app-shell.workspace-playful .results-head .feed-new {
+    margin-top: 10px;
+  }
+  body .app-shell.workspace-playful .results-extra {
+    padding: 4px 16px 8px;
+  }
+  body .app-shell.workspace-playful .results-extra:empty {
+    display: none;
+  }
+  body .app-shell.workspace-playful .results-extra .free-banner.slim {
+    margin-top: 6px;
+  }
+
+  /* One switch: Companies, Roles, Saved. Counts live in the line above, except Saved's. */
+  body .app-shell.workspace-playful .results-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0;
+    padding: 4px 16px 12px;
+  }
+  body .app-shell.workspace-playful .results-mode {
+    flex: 1 1 200px;
+    display: flex;
+    min-width: 0;
+  }
+  body .app-shell.workspace-playful .results-mode button {
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 0 9px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  /* With no tabs, the company sheet's roles start right under its header. */
+  body .app-shell.workspace-playful .cp-head:not(:has(.cp-tabs)) {
+    padding-bottom: 14px;
+  }
+  body .app-shell.workspace-playful .results-mode button:not(:last-child) > span {
+    display: none;
+  }
+  body .app-shell.workspace-playful .results-heading .sort-control {
+    flex: none;
+    margin-left: auto;
+    padding: 0 6px 0 12px;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 0 0 1px var(--dw-hair-2);
+    font: 600 12.5px/1 var(--dw-display);
+  }
+  body .app-shell.workspace-playful .results-heading .sort-control .MuiSelect-select {
+    padding: 9px 22px 9px 0;
+    color: var(--dw-ink);
+  }
+
+  /* Company cards, as in the prototype: name, newest role, freshness, role count. */
+  body .app-shell.workspace-playful .company-card-title > span {
+    display: none;
+  }
+  body .app-shell.workspace-playful .company-card-main {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    row-gap: 3px;
+    padding: 13px 14px 12px;
+  }
+  body .app-shell.workspace-playful .company-card-main .brand-mark {
+    grid-row: 1 / span 3;
+  }
+  body .app-shell.workspace-playful .company-card-role {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    overflow: hidden;
+    color: #3a3a3c;
+    font-size: 13.5px;
+    line-height: 1.35;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  body .app-shell.workspace-playful .company-card-role > svg {
+    flex: none;
+    color: var(--dw-ink-2);
+  }
+  body .app-shell.workspace-playful .company-card-main .roles-pill {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  body .app-shell.workspace-playful .company-card-hiring {
+    grid-column: 2 / 4;
+    grid-row: 3;
+  }
+  body .app-shell.workspace-playful .company-card-hiring > i {
+    display: none;
+  }
+  body .app-shell.workspace-playful .company-card-main .distance-pill {
+    grid-column: 2 / 4;
+    grid-row: 4;
+    justify-self: start;
+  }
+  /* Locked on Free: the same card, quieter. */
+  body .app-shell.workspace-playful .locked-company .company-card-main .lock-tile {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+  }
+  body .app-shell.workspace-playful .locked-company .company-card-title h2 {
+    color: var(--dw-ink-2);
+  }
+  body .app-shell.workspace-playful .locked-company .company-card-main .roles-pill {
+    grid-row: 1;
+  }
+  body .app-shell.workspace-playful .results-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 6px 4px 10px;
+    color: var(--dw-ink-2);
+    font: 500 10.5px/1 var(--dw-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  body .app-shell.workspace-playful .results-divider::before,
+  body .app-shell.workspace-playful .results-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--dw-hair-2);
+  }
+
+  /* The map: a ring cursor that says "click to look closer", and a soft ripple where you do. */
+  body .app-shell.workspace-playful .map-engine .maplibregl-canvas-container.maplibregl-interactive,
+  body .app-shell.workspace-playful .map-engine .mapboxgl-canvas-container.mapboxgl-interactive {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='13' fill='rgba(255,255,255,0.18)' stroke='white' stroke-width='4'/%3E%3Ccircle cx='18' cy='18' r='13' fill='none' stroke='%231d1d1f' stroke-width='1.6'/%3E%3Ccircle cx='18' cy='18' r='2' fill='%231d1d1f'/%3E%3C/svg%3E")
+        18 18,
+      zoom-in;
+  }
+  body .app-shell.workspace-playful .map-engine .maplibregl-canvas-container.maplibregl-interactive:active,
+  body .app-shell.workspace-playful .map-engine .mapboxgl-canvas-container.mapboxgl-interactive:active,
+  body .app-shell.workspace-playful .map-canvas.dragging .map-engine :is(.maplibregl-canvas-container, .mapboxgl-canvas-container) {
+    cursor: grabbing;
+  }
+  body .app-shell.workspace-playful .map-click-ripple {
+    position: absolute;
+    z-index: 3;
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    border-radius: 50%;
+    border: 2px solid var(--dw-fill);
+    background: color-mix(in srgb, var(--dw-fill) 18%, transparent);
+    pointer-events: none;
+    animation: dw-ripple 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+  @keyframes dw-ripple {
+    to {
+      transform: scale(3.4);
+      opacity: 0;
+    }
+  }
+
+  /* The Filters panel in the same language. */
+  body .filter-dialog .MuiDialog-paper {
+    border-radius: 28px;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.3);
+  }
+  body .filter-dialog .dialog-title {
+    font: 600 24px/1.1 "Google Sans Flex", -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.03em;
+  }
+  body .filter-dialog .filter-dialog-actions .MuiButton-root {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font: 620 14.5px/1 "Google Sans Flex", -apple-system, BlinkMacSystemFont, sans-serif;
+    text-transform: none;
+  }
+}
+
+/* ---------- Hover: a light that follows the pointer, never an underline ---------- */
+body :is(.workspace-playful, .tracker-page) a:hover,
+body .workspace-playful :is(.cp-role .cp-role-title, .workspace-nav a, .profile-link, .guest-login-link):hover {
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  body .workspace-playful
+    :is(
+      .company-card,
+      .job-result,
+      .cp-role,
+      .cp-chip,
+      .results-mode button,
+      .search-filters,
+      .location-select,
+      .header-right > button,
+      .map-controls .MuiIconButton-root,
+      .traverse-dock,
+      .free-banner,
+      .product-header-end > *,
+      .tracker-view-buttons > button,
+      .tracker-stage-overview > *,
+      .feed-new,
+      .workspace-nav > a:not([aria-current="page"])
+    ):hover {
+    background-image: radial-gradient(
+      150px circle at var(--gx, 50%) var(--gy, 50%),
+      color-mix(in srgb, var(--workspace-fill, #62458b) 18%, transparent),
+      transparent 72%
+    );
+  }
+  body .workspace-playful .workspace-nav > a[aria-current="page"]:hover {
+    background-image: radial-gradient(
+      90px circle at var(--gx, 50%) var(--gy, 50%),
+      rgba(255, 255, 255, 0.5),
+      transparent 72%
+    );
+  }
+}
+/* Keyboard focus stays clearly visible: a ring with a soft glow. */
+body .workspace-playful :is(button, a, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--workspace-ink, #62458b);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--workspace-fill, #62458b) 24%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  body .app-shell.workspace-playful .results-live > i::after,
+  body .app-shell.workspace-playful .map-click-ripple {
+    animation: none;
+    display: none;
   }
 }

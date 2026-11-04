@@ -1,4 +1,5 @@
 import {
+  Fragment,
   lazy,
   Suspense,
   useCallback,
@@ -135,8 +136,10 @@ import {
 import "./companion.css";
 import "./surfaces.css";
 import "./workspace-daylight.css";
+import { installHoverGlow } from "./lib/hoverGlow";
 const AccountMenu = lazy(() => import("./components/AccountMenu"));
 
+const STAGE_OPTIONS = ["Growth", "Series B", "Series C", "Series D", "Series E", "Series F", "Series G", "Public", "Bootstrapped"];
 type FilterMenu = "team" | "workplace" | "stage";
 // The map stays mounted beneath the tracker (20 October 2026), so its keyboard
 // shortcuts and URL state only apply while the map itself is the page.
@@ -331,7 +334,6 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   );
   const [bounds, setBounds] = useState<Bounds | null>(null);
   const [searchBounds, setSearchBounds] = useState<Bounds | null>(null);
-  const [areaChanged, setAreaChanged] = useState(false);
   const [locationAnchor, setLocationAnchor] = useState<HTMLElement | null>(
     null,
   );
@@ -913,7 +915,6 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       setFilters((current) => ({ ...current, salary: 0 }));
     setView({ center: { ...next, lng: next.lng - 0.024 }, zoom: next.zoom });
     setSearchBounds(null);
-    setAreaChanged(false);
     setSelected(null);
     setLocationAnchor(null);
   }
@@ -925,17 +926,16 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       },
     );
     setSearchBounds(null);
-    setAreaChanged(false);
   }
   function changeView(next: MapView) {
     setView(next);
-    setAreaChanged(true);
   }
   const updateBounds = useCallback((next: Bounds) => setBounds(next), []);
   function offerUnlock(c: Company) {
     sound.play("expand");
     access.openPaywall(`${lockedLabel(c)}`);
   }
+  useEffect(installHoverGlow, []);
   // Arriving with ?company=<id> (the landing page's shelf, pins and role cards): open it once the
   // map has loaded it, then tidy the address bar.
   const deepCompany = useRef<string | null>(new URLSearchParams(location.search).get("company"));
@@ -1248,12 +1248,6 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               onHover={setHovered}
               onBounds={updateBounds}
               onReset={resetView}
-              onSearchArea={() => {
-                setSearchBounds(bounds);
-                setAreaChanged(false);
-                setSelected(null);
-              }}
-              areaChanged={areaChanged}
             />
           </section>
           <header className="app-header">
@@ -1306,6 +1300,23 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 <span>{city.label}</span>
                 <Ellipsis size={14} />
               </button>
+              {!phone && (
+                <button
+                  className={`search-filters ${filterCount ? "active" : ""}`}
+                  aria-haspopup="dialog"
+                  aria-expanded={filterOpen}
+                  aria-label={filterCount ? `Filters, ${filterCount} on` : "Filters"}
+                  onClick={() => {
+                    sound.play("expand");
+                    setDraft(filters);
+                    setFilterOpen(true);
+                  }}
+                >
+                  <SlidersHorizontal size={16} aria-hidden="true" />
+                  Filters
+                  {filterCount > 0 && <b className="search-filters-count">{filterCount}</b>}
+                </button>
+              )}
             </section>
             <div className="header-right">
               {/* Map and Tracker sit with the other controls at the top right (Daylight). */}
@@ -1473,6 +1484,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 }
               />
             )}
+            {phone && (
             <nav className="nav-rail" aria-label="Workspace navigation">
               <button
                 aria-label="Explore map"
@@ -1508,8 +1520,69 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 </IconButton>
               </Tooltip>
             </nav>
-            {/* Daylight header (4 November 2026): the city, then the live count. Less to read. */}
-            <div className="results-intro">
+            )}
+            {/* Daylight header (4 November 2026, as in the approved workspace prototype): the city
+                with its live state, the count, then one switch for Companies, Roles and Saved. */}
+            {!phone && (
+              <div className="results-intro results-head">
+                <div className="results-title">
+                  <h1>{savedOnly ? "Saved roles" : city.label}</h1>
+                  {!savedOnly && feed.pulse && (
+                    <span className="results-live">
+                      <i aria-hidden="true" />
+                      Live{feed.pulse.collected_at ? ` · checked ${ago(feed.pulse.collected_at)}` : ""}
+                    </span>
+                  )}
+                  <Tooltip title="Hide results">
+                    <IconButton className="results-hide" aria-label="Hide results" onClick={() => setResultsOpen(false)}>
+                      <X size={16} />
+                    </IconButton>
+                  </Tooltip>
+                </div>
+                <p className="results-count" aria-live="polite" aria-atomic="true">
+                  {savedOnly ? (
+                    <>
+                      <strong>
+                        {roleCount} {roleCount === 1 ? "role" : "roles"}
+                      </strong>{" "}
+                      saved in {city.label}
+                    </>
+                  ) : (
+                    <>
+                      <strong>
+                        {backendConfigured && remote.loading && !remote.items.length
+                          ? "Searching"
+                          : `${totalRoles.toLocaleString()} ${totalRoles === 1 ? "role" : "roles"}`}
+                      </strong>{" "}
+                      at <strong>{companyCount.toLocaleString()} {companyCount === 1 ? "company" : "companies"}</strong>
+                      <span className="results-window">
+                        Last 21 days
+                        {feed.pulse?.posted_today ? ` · ${feed.pulse.posted_today.toLocaleString()} today` : ""}
+                      </span>
+                    </>
+                  )}
+                </p>
+                {!savedOnly && feed.changed && (
+                  <button
+                    className="feed-new"
+                    onClick={() => {
+                      sound.play("expand");
+                      feed.accept();
+                      listRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                  >
+                    {feed.arrived
+                      ? `${feed.arrived > 99 ? "99+" : feed.arrived} new ${feed.arrived === 1 ? "role" : "roles"}`
+                      : "Roles updated"}
+                    <em>Show</em>
+                  </button>
+                )}
+              </div>
+            )}
+            {/* Phones keep the companion header; every width keeps the free note and guidance. */}
+            <div className={`results-intro ${phone ? "" : "results-extra"}`}>
+              {phone && (
+              <>
               <h1>{savedOnly ? "Your saved roles." : city.label}</h1>
               <p aria-live="polite" aria-atomic="true">
                 {savedOnly ? (
@@ -1554,6 +1627,8 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                     </button>
                   )}
                 </div>
+              )}
+              </>
               )}
               {savedOnly && (
                 <p className="shortlist-guidance">
@@ -1693,7 +1768,6 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                     className="area-scope-filter"
                     onClick={() => {
                       setSearchBounds(null);
-                      setAreaChanged(false);
                     }}
                     aria-label="Search the whole city"
                   >
@@ -1704,7 +1778,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               </div>
             )}
             <div className="results-heading">
-              {savedOnly ? (
+              {savedOnly && phone ? (
                 <span>
                   {roleCount} saved {roleCount === 1 ? "role" : "roles"}
                 </span>
@@ -1715,17 +1789,41 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   aria-label="Result type"
                 >
                   <button
-                    aria-pressed={resultsMode === "companies"}
-                    onClick={() => setResultsMode("companies")}
+                    aria-pressed={!savedOnly && resultsMode === "companies"}
+                    onClick={() => {
+                      if (savedOnly) {
+                        setSavedOnly(false);
+                        setSelected(null);
+                      }
+                      setResultsMode("companies");
+                    }}
                   >
-                    Companies<span>{companyCount.toLocaleString()}</span>
+                    Companies{!savedOnly && <span>{companyCount.toLocaleString()}</span>}
                   </button>
                   <button
-                    aria-pressed={resultsMode === "jobs"}
-                    onClick={() => setResultsMode("jobs")}
+                    aria-pressed={!savedOnly && resultsMode === "jobs"}
+                    onClick={() => {
+                      if (savedOnly) {
+                        setSavedOnly(false);
+                        setSelected(null);
+                      }
+                      setResultsMode("jobs");
+                    }}
                   >
-                    Jobs<span>{totalRoles.toLocaleString()}</span>
+                    Roles{!savedOnly && <span>{totalRoles.toLocaleString()}</span>}
                   </button>
+                  {!phone && (
+                    <button
+                      aria-pressed={savedOnly}
+                      aria-label={`Saved jobs${saved.length ? `, ${saved.length}` : ""}`}
+                      onClick={() => {
+                        setSavedOnly(true);
+                        setSelected(null);
+                      }}
+                    >
+                      Saved{saved.length > 0 && <span>{saved.length}</span>}
+                    </button>
+                  )}
                 </div>
               )}
               {showJobs ? (
@@ -1737,6 +1835,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   onChange={(e) => setSort(e.target.value as ResultSort)}
                   inputProps={{ "aria-label": "Sort results" }}
                   IconComponent={Ellipsis}
+                  renderValue={(value) =>
+                    value === "newest" ? "Newest" : value === "salary" ? "Pay" : savedOnly ? "Priority" : "Mixed"
+                  }
                 >
                   <MenuItem value="newest">Newest first</MenuItem>
                   <MenuItem value="recommended">
@@ -1753,6 +1854,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   onChange={(e) => setCompanySort(e.target.value as "newest" | "roles")}
                   inputProps={{ "aria-label": "Sort companies" }}
                   IconComponent={Ellipsis}
+                  renderValue={(value) => (value === "roles" ? "Most roles" : "Newest")}
                 >
                   <MenuItem value="newest">Newest roles</MenuItem>
                   <MenuItem value="roles">Most roles</MenuItem>
@@ -1826,12 +1928,17 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                       }
                     />
                   ))
-                : companyResults.map((c) => {
+                : companyResults.map((c, i) => {
                     if (companyLocked(c))
                       return (
+                        <Fragment key={c.id}>
+                        {!access.active && (i === 0 || !companyLocked(companyResults[i - 1]!)) && (
+                          <p className="results-divider">
+                            <span>Open with a pass</span>
+                          </p>
+                        )}
                         <article
                           className={`company-card locked-company ${hovered === c.id ? "hovered" : ""}`}
-                          key={c.id}
                           data-company={c.id}
                           onMouseEnter={() => setHovered(c.id)}
                           onMouseLeave={() => setHovered(null)}
@@ -1862,6 +1969,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                             </div>
                           </button>
                         </article>
+                        </Fragment>
                       );
                     const insight = companyInsights(c);
                     return (
@@ -1895,6 +2003,18 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                             <span className="sponsor-badge">Visa sponsor</span>
                           )}
                         </div>
+                        {!phone && c.jobs[0] && (
+                          <span className="company-card-role">
+                            {access.canOpen(c.jobs[0]) ? (
+                              c.jobs[0].title
+                            ) : (
+                              <>
+                                <Lock size={12} aria-hidden="true" />
+                                {c.jobs[0].team ? `${c.jobs[0].team} role` : "Role open with a pass"}
+                              </>
+                            )}
+                          </span>
+                        )}
                         <span
                           className="company-card-hiring"
                           data-hiring={insight.hiring}
@@ -1955,6 +2075,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                           </span>
                         </div>
                       </button>
+                      {phone && (
                       <div className="featured-role">
                         <BriefcaseBusiness size={12} />
                         <button
@@ -1988,6 +2109,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                           </IconButton>
                         </Tooltip>
                       </div>
+                      )}
                     </article>
                     );
                   })}
@@ -2476,17 +2598,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   ]
                 : filterMenu.type === "workplace"
                   ? ["Hybrid", "On-site", "Remote"]
-                  : [
-                      "Growth",
-                      "Series B",
-                      "Series C",
-                      "Series D",
-                      "Series E",
-                      "Series F",
-                      "Series G",
-                      "Public",
-                      "Bootstrapped",
-                    ]),
+                  : STAGE_OPTIONS),
             ].map((value) => (
               <MenuItem
                 key={value}
@@ -2503,6 +2615,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
           onClose={() => setFilterOpen(false)}
           fullWidth
           maxWidth="xs"
+          className="filter-dialog"
         >
           <DialogTitle className="dialog-title">
             Make it your kind of work
@@ -2564,6 +2677,24 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 >
                   <MenuItem value="">Any workplace</MenuItem>
                   {["Hybrid", "On-site", "Remote"].map((t) => (
+                    <MenuItem value={t} key={t}>
+                      {t}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </label>
+              <label>
+                <span id="filter-stage-label">Company stage</span>
+                <Select
+                  labelId="filter-stage-label"
+                  id="filter-stage"
+                  size="small"
+                  value={draft.stage}
+                  onChange={(e) => setDraft((f) => ({ ...f, stage: e.target.value }))}
+                  displayEmpty
+                >
+                  <MenuItem value="">Any stage</MenuItem>
+                  {STAGE_OPTIONS.map((t) => (
                     <MenuItem value={t} key={t}>
                       {t}
                     </MenuItem>

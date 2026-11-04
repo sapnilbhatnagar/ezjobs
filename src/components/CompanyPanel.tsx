@@ -137,9 +137,9 @@ export default function CompanyPanel({
   const lockedCount = company.jobs.filter((j) => !canOpen(j)).length;
   const city = cities.find((c) => c.id === company.city);
   const place =
-    company.area && company.area !== city?.label
+    (company.area && company.area !== city?.label
       ? `${company.area}, ${city?.label ?? ""}`.replace(/, $/, "")
-      : (city?.label ?? company.area);
+      : (city?.label ?? company.area)) + (live && company.locationPrecision === "city" ? " · city-wide" : "");
   const website =
     company.website && !JOB_BOARD.test(company.website)
       ? company.website
@@ -178,15 +178,20 @@ export default function CompanyPanel({
     about = useRef<HTMLElement>(null),
     roles = useRef<HTMLElement>(null);
   const [compact, setCompact] = useState(false);
-  const [section, setSection] = useState<"about" | "roles">(phone ? "roles" : "about");
+  const [section, setSection] = useState<"about" | "roles">(
+    phone || !(companyInsights(company).description || company.sponsor) ? "roles" : "about",
+  );
   const [expanded, setExpanded] = useState(false);
+  // About appears only when there is something to read: the employer's description or a sponsor
+  // licence (4 November 2026, user request: no filler). Otherwise the roles lead, with no tabs.
+  const hasAbout = !!insight.description || !!company.sponsor;
   // On the phone the roles come first and About follows; the tabs follow the reading order.
-  const order: ("about" | "roles")[] = phone ? ["roles", "about"] : ["about", "roles"];
+  const order: ("about" | "roles")[] = !hasAbout ? ["roles"] : phone ? ["roles", "about"] : ["about", "roles"];
   function onScroll() {
     const el = body.current;
     if (!el) return;
     setCompact(el.scrollTop > 28);
-    const second = (order[1] === "roles" ? roles : about).current?.offsetTop ?? Infinity;
+    const second = order[1] ? (order[1] === "roles" ? roles : about).current?.offsetTop ?? Infinity : Infinity;
     setSection(el.scrollTop + 96 >= second ? order[1] : order[0]);
   }
   function jump(to: "about" | "roles") {
@@ -199,17 +204,6 @@ export default function CompanyPanel({
     });
     setSection(to);
   }
-  const facts = [
-    company.industry && { term: "Sector", value: company.industry },
-    insight.facts.includes(company.stage) && { term: "Stage", value: company.stage },
-    insight.facts.includes(company.size) && { term: "Size", value: `${company.size} people` },
-    insight.teams.length > 0 && { term: "Teams hiring", value: insight.teams.join(", ") },
-    insight.workplaces.length > 0 && {
-      term: "Workplace",
-      value: insight.workplaces.map((w) => `${w.workplace} ${w.count}`).join(", "),
-    },
-    insight.salary && { term: "Pay listed", value: insight.salary },
-  ].filter((f): f is { term: string; value: string } => !!f);
 
   return (
     <aside
@@ -283,6 +277,7 @@ export default function CompanyPanel({
             </a>
           )}
         </div>
+        {order.length > 1 && (
         <nav className="cp-tabs" aria-label="Company sections">
           {order.map((to) => (
             <button key={to} aria-current={section === to ? "true" : undefined} onClick={() => jump(to)}>
@@ -296,11 +291,13 @@ export default function CompanyPanel({
             </button>
           ))}
         </nav>
+        )}
       </header>
       <div className="cp-body" ref={body} onScroll={onScroll}>
+        {hasAbout && (
         <section className="cp-about" ref={about} aria-labelledby={`about-${company.id}`}>
           <h3 id={`about-${company.id}`}>About {company.name}</h3>
-          {insight.description ? (
+          {insight.description && (
             <>
               <p className={expanded ? undefined : "cp-clamp"}>{insight.description}</p>
               {insight.description.length > 220 && (
@@ -309,22 +306,6 @@ export default function CompanyPanel({
                 </button>
               )}
             </>
-          ) : (
-            <p className="cp-quiet">
-              {portal || website
-                ? "The employer has not shared a description with us yet. Their own pages say more."
-                : "The employer has not shared a description with us yet."}
-            </p>
-          )}
-          {facts.length > 0 && (
-            <dl className="cp-facts">
-              {facts.map((f) => (
-                <div key={f.term}>
-                  <dt>{f.term}</dt>
-                  <dd>{f.value}</dd>
-                </div>
-              ))}
-            </dl>
           )}
           {company.sponsor && (
             <div className="cp-sponsor">
@@ -351,14 +332,8 @@ export default function CompanyPanel({
               </p>
             </div>
           )}
-          {live && (
-            <p className="cp-note">
-              {company.locationPrecision === "city"
-                ? `City-wide hiring. The pin is spread across ${city?.label ?? "the city"} for browsing; the office is not confirmed.`
-                : "Approximate office area from the employer's listing. Confirm the address before you travel."}
-            </p>
-          )}
         </section>
+        )}
         <section className="cp-roles" ref={roles} aria-labelledby={`roles-${company.id}`}>
           <div className="cp-roles-head">
             <h3 id={`roles-${company.id}`}>Live roles</h3>

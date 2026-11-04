@@ -368,3 +368,8 @@ The user approved the prototype and asked for a better landing, globe journey an
 ## 4 November 2026: the workspace in the Daylight design
 
 The approved workspace prototype applied to the product's interface (the earlier release had only changed the map beneath it). One search capsule with the mark inside; Map and Tracker as a sliding switch at the top right of both pages with round glass controls and an account pill; filter pills floating over the map beside a results sheet whose cards are compact (logo, name, place, newest freshness in the catalogue voice, role count, newest role); a company sheet whose roles are cards with Save, Top pick and Apply; the role sheet, one glass tools column and a Traverse pill in the same language. Pins, logo stacks, count circles and role cards beside a pin are deliberately unchanged. Colour comes from the workspace palette, so every theme in the colour picker still applies.
+
+
+## 4 November 2026: workspace revision 2 (user review)
+
+Filters moved inside the search capsule; Workplace and Company stage live only in the Filters panel. The left panel now matches the prototype (city and live label, count, window, free note, one Companies / Roles / Saved switch, compact cards with the newest role line, an "Open with a pass" divider). The company sheet drops filler (the city-wide pin paragraph, the teams and workplace box, an empty About). The map has no "Search this area": a click on open map zooms in there, under a ring cursor with a ripple. Hover uses a soft palette-coloured light that follows the pointer instead of underlines; focus keeps a ring and glow.
