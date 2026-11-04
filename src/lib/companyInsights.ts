@@ -68,6 +68,14 @@ export function companyInsights(c: Company): CompanyInsights {
     description: c.description && !placeholder.test(c.description) ? c.description : null,
   };
 }
+/** The short freshness line on a company card (Daylight, 4 November 2026): "Newest 4 hours ago". */
+export function newestLabel(i: CompanyInsights) {
+  if (i.newestAt) return `Newest ${ago(i.newestAt)}`;
+  if (i.newestDays === null) return "Hiring";
+  if (i.newestDays === 0) return "Newest today";
+  if (i.newestDays === 1) return "Newest yesterday";
+  return `Newest ${i.newestDays} days ago`;
+}
 export function hiringLabel(i: CompanyInsights) {
   if (i.newestAt) return `Hiring now · new role ${ago(i.newestAt)}`;
   if (i.newestDays === null) return "Hiring";

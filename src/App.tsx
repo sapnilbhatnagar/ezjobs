@@ -78,7 +78,7 @@ import { useWorkspaceStage } from "./lib/WorkspaceStage";
 import { stages as applicationStages } from "./lib/tracker";
 import MapCanvas, { type FocusRoles, type MapFocus, type MapView } from "./components/MapCanvas";
 import { readSavedView } from "./lib/geo/globe";
-import { companyInsights, hiringLabel } from "./lib/companyInsights";
+import { companyInsights, newestLabel } from "./lib/companyInsights";
 import { useFeedPulse } from "./lib/useFeedPulse";
 import { ago, isNew, postedAge } from "./lib/freshness";
 import BrandMark from "./components/BrandMark";
@@ -1198,9 +1198,6 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
         data-sound={sound.enabled ? "on" : "off"}
         style={workspaceStyle}
       >
-        <div className="map-workspace-nav">
-          <WorkspaceNav current="map" />
-        </div>
         <main
           className={`discovery-layout ${mobileMap ? "show-mobile-map" : ""} ${activeCompany ? "has-selection" : ""} ${!resultsOpen ? "results-collapsed" : ""}`}
         >
@@ -1311,6 +1308,10 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               </button>
             </section>
             <div className="header-right">
+              {/* Map and Tracker sit with the other controls at the top right (Daylight). */}
+              <div className="map-workspace-nav">
+                <WorkspaceNav current="map" />
+              </div>
               <WorkspaceColourPicker
                 value={paletteId}
                 onChange={choosePalette}
@@ -1351,7 +1352,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 aria-expanded={!!accountAnchor}
                 aria-label={`${auth.user ? `Signed in as ${auth.user.email}. ` : "Not signed in. "}Open your account. ${access.active ? (access.plan ? `${access.plan} pass` : "Full access") : "Free plan"}`}
               >
-                {auth.user?.email ? auth.user.email[0].toUpperCase() : <UserRound size={18} />}
+                <i className="avatar-face" aria-hidden="true">
+                  {auth.user?.email ? auth.user.email[0].toUpperCase() : <UserRound size={18} />}
+                </i>
                 {auth.user && <span />}
                 <em className={`avatar-plan ${access.active ? "paid" : ""}`}>
                   {access.active ? (access.plan ? "Pass" : "Admin") : "Free"}
@@ -1897,7 +1900,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                           data-hiring={insight.hiring}
                         >
                           <i aria-hidden="true" />
-                          {hiringLabel(insight)}
+                          {newestLabel(insight)}
                           {c.jobs.some((j) => isNew(j)) && (
                             <b className="fresh-badge">New</b>
                           )}
@@ -2210,11 +2213,11 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 <TourIcon size={18} />
               </span>
               <div>
-                <strong>{activeCompany ? "Traverse the map" : `${city.label}’s hiring, mapped.`}</strong>
+                <strong>Traverse the map</strong>
                 <p>
                   {exploredHere
-                    ? `${exploredHere} of ${traverseCandidates.length} companies explored. Pick up where you left off.`
-                    : "Visit every company in turn and mark them explored as you go."}
+                    ? `${exploredHere} of ${traverseCandidates.length} explored`
+                    : "Every company, in turn"}
                 </p>
               </div>
               <button
@@ -2225,7 +2228,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   setTraverseOpen(true);
                 }}
               >
-                Traverse
+                {exploredHere ? "Continue" : "Start"}
               </button>
             </div>
           )}

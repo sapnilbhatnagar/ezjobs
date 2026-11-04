@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Company, Job } from "../data/companies";
-import { companyInsights, hiringLabel } from "./companyInsights";
+import { companyInsights, hiringLabel, newestLabel } from "./companyInsights";
 const job = (patch: Partial<Job>): Job => ({
   id: "j",
   title: "Role",
@@ -48,6 +48,7 @@ describe("company insights", () => {
     expect(i.facts).toEqual(["Series B"]);
     expect(i.description).toBeNull();
     expect(hiringLabel(i)).toBe("Hiring now · new role 2 days ago");
+    expect(newestLabel(i)).toBe("Newest 2 days ago");
   });
   it("leaves out unknown dates, mixed currencies and placeholders rather than guessing", () => {
     const i = companyInsights(
@@ -65,5 +66,6 @@ describe("company insights", () => {
     expect(i.facts).toEqual([]);
     expect(i.description).toBe("Builds payments infrastructure.");
     expect(hiringLabel(i)).toBe("Hiring");
+    expect(newestLabel(i)).toBe("Hiring");
   });
 });

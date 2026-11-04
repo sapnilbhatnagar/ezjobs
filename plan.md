@@ -300,3 +300,8 @@ Light landing and login in the product's language; light default map that lands 
 ## 4 November 2026: Daylight shipped
 
 Approved and built into the product with the improvements the user asked for (globe journey, landing, pricing). Next: confirm the Mapbox light map on production, Safari and phone checks, and light-UI reels when wanted.
+
+
+## 4 November 2026: workspace redesign applied
+
+The approved workspace design is now the product's interface above 600px; phones keep the companion. Next: Safari and phone checks, light-UI reels when wanted.
