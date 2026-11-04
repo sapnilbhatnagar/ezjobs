@@ -1497,3 +1497,31 @@ body .workspace-playful :is(button, a, input, select, [tabindex]):focus-visible 
 body .workspace-playful .cp-body > .cp-roles:first-child {
   margin-top: 0;
 }
+
+/* Sort: a pill the same height as the switch beside it, label and dots centred. */
+@media (min-width: 601px) {
+  body .app-shell.workspace-playful .results-heading .sort-control {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 10px 0 14px;
+    border-radius: 999px;
+    background: var(--dw-canvas);
+    box-shadow: none;
+  }
+  body .app-shell.workspace-playful .results-heading .sort-control .MuiSelect-select {
+    display: flex;
+    align-items: center;
+    min-height: 0;
+    padding: 0 24px 0 0 !important;
+    color: var(--dw-ink);
+    font: 620 13.5px/1 var(--dw-display);
+  }
+  body .app-shell.workspace-playful .results-heading .sort-control svg {
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    width: 16px;
+    color: var(--dw-ink-2);
+  }
+}
