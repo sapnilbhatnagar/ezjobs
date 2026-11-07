@@ -1,0 +1,85 @@
+{
+  "at": "2026-11-07T21:45:28.513Z",
+  "origin": "https://www.ezjobs.company",
+  "applicationCommit": "89650b7",
+  "posthog": {
+    "region": "EU",
+    "projectId": 339484,
+    "paidPlanAdded": false
+  },
+  "checks": [
+    "No PostHog requests before consent",
+    "Accepted homepage page_view includes UTM source, medium and campaign",
+    "Opening the London hub and a real company, saving and opening a real role emit the exact events with catalogue properties",
+    "A real disposable confirmed account links earlier anonymous activity using only its user ID; no email is sent",
+    "Signed-in analytics consent is stored for verified billing events",
+    "Withdrawing consent stops requests through navigation and reload",
+    "Declining consent sends zero analytics requests through map, company and save interactions",
+    "Static guides share consent, page views and a privacy footer link",
+    "Every captured payload omits personal/contact/form/search data, strips URL queries, replaces IP and disables GeoIP",
+    "EU ingestion acknowledges browser events"
+  ],
+  "ingestionStatuses": [
+    200
+  ],
+  "eventNames": [
+    "page_view",
+    "hub_viewed",
+    "company_opened",
+    "role_saved",
+    "role_opened",
+    "locked_role_clicked",
+    "pass_viewed",
+    "search_performed",
+    "pass_clicked",
+    "$identify"
+  ],
+  "unitIntegrationTests": 214,
+  "isolatedDatabaseChecks": "passed",
+  "packagedFunctions": 6,
+  "liveChargesMade": false,
+  "realSubscriptionsCancelled": false,
+  "runtimeErrors": [],
+  "productionGuidePages": 16,
+  "productionGuideEventAcknowledged": true,
+  "directPosthogInspection": [
+    "EU Discard client IP data is on",
+    "Live-domain page_view, hub_viewed, company_opened, role_opened and role_saved are present",
+    "Saved-role properties contain public company/title/hub and sanitized UTM tags, no name or email",
+    "Anonymous and account UUIDs are merged on one profile, with no name or email properties"
+  ],
+  "bundle": {
+    "initialJsGzip": 177278,
+    "initialCssGzip": 31472,
+    "allAppJsGzip": 331681,
+    "mapEngineJsGzip": 276015,
+    "analyticsJsGzip": 51627,
+    "mapboxEngineJsGzip": 519810,
+    "fontBytes": 84884,
+    "budgets": {
+      "initialJsGzip": 184320,
+      "initialCssGzip": 33792,
+      "allAppJsGzip": 332800,
+      "mapEngineJsGzip": 296960,
+      "analyticsJsGzip": 56320,
+      "mapboxEngineJsGzip": 573440,
+      "fontBytes": 92160
+    },
+    "clustering": [
+      {
+        "distribution": "sparse",
+        "points": 50000,
+        "clusters": 50000,
+        "medianMs": 32.63,
+        "note": "Local Node synthetic timing; not a browser frame or service load test"
+      },
+      {
+        "distribution": "dense",
+        "points": 50000,
+        "clusters": 1,
+        "medianMs": 2.41,
+        "note": "Local Node synthetic timing; not a browser frame or service load test"
+      }
+    ]
+  }
+}

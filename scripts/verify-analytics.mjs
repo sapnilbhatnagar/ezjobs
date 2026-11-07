@@ -148,9 +148,11 @@ try {
   await rejected.screenshot({ path: out + "/privacy-phone.png" });
   const guideContext = await browser.createBrowserContext(); const guide = await guideContext.newPage(); await setup(guide, "guide");
   await guide.goto(origin + "/guides", { waitUntil: "networkidle2" }); await guide.waitForSelector(".cookie-banner");
+  assert.ok(await guide.$('.guide-footer a[href="/privacy"]'));
   await guide.setViewport({ width: 390, height: 844 }); await guide.screenshot({ path: out + "/cookie-phone.png" });
   assert.equal(requests.filter((r) => r.group === "guide").length, 0); await guide.click(".cookie-accept");
   await until(() => events.some((e) => e.group === "guide" && e.event === "page_view" && e.properties.page === "/guides"), "static guide consent and page_view");
+  if (live) await until(() => ingestion.some((r) => r.group === "guide" && r.status === 200), "guide event ingestion acknowledgement");
   check("Static guides share consent, page views and a privacy footer link");
   const redacted = events.map(({ event, properties }) => ({ event, properties: Object.fromEntries(Object.entries(properties).filter(([key]) => key !== "token")) }));
   const payload = JSON.stringify(redacted);
