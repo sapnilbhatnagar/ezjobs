@@ -24,7 +24,7 @@ function readEnabled() {
 export function SoundProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState(readEnabled);
   const engine = useRef<InteractionSoundEngine | null>(null);
-  const gesture = useRef({ active: false, played: false });
+  const gesture = useRef({ active: false, played: false, inert: false });
   engine.current ??= new InteractionSoundEngine(enabled, {
     createContext: () => (window.AudioContext ? new AudioContext() : null),
   });
@@ -47,7 +47,13 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   }, [enabled]);
   useEffect(() => {
     const beginClick = (event: MouseEvent) => {
-      const current = { active: event.isTrusted, played: false };
+      // Whether the click began inside an inactive area, read now: React applies the click's
+      // state (a page change can make the old page inert) before the bubbling listener runs.
+      const current = {
+        active: event.isTrusted,
+        played: false,
+        inert: !!(event.target as Element | null)?.closest?.("[inert]"),
+      };
       gesture.current = current;
       // Microtasks can run between capture and React listeners. Hold the
       // gesture until the next task so one action never plays two earcons.
@@ -58,16 +64,21 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     const click = (event: MouseEvent) => {
       if (!event.isTrusted || document.hidden) return;
       const target = (event.target as Element | null)?.closest<HTMLElement>(
-        'button,a,[role="menuitem"],[role="switch"],input[type="checkbox"]',
+        'button,a,summary,[role="menuitem"],[role="switch"],input[type="checkbox"]',
       );
       if (
         !target ||
         target.matches(
           ':disabled,[aria-disabled="true"],.Mui-disabled,.sound-toggle',
         ) ||
-        target.closest("[inert]")
+        gesture.current.inert
       )
         return;
+      // A question opening or closing: the browser toggles <details> after the click.
+      if (target.matches("summary")) {
+        play((target.parentElement as HTMLDetailsElement | null)?.open ? "collapse" : "expand");
+        return;
+      }
       // React has already applied the click's state, so aria-expanded is the new value.
       const expanded = target.getAttribute("aria-expanded");
       const kind: SoundKind = target.matches(".company-pin,.company-card-main,.bloom-pin")

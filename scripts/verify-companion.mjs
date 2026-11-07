@@ -36,6 +36,9 @@ const state = (page) =>
     applications: JSON.parse(localStorage.getItem("ezjobs.applications") || "[]"),
   }));
 async function swipe(page, selector, dx) {
+  // Bring the card into view first: with live data, locked roles can come before the first open one.
+  await page.$eval(selector, (el) => el.scrollIntoView({ block: "center" }));
+  await sleep(400);
   const box = await (await page.$(selector)).boundingBox();
   const x = box.x + box.width * 0.4,
     y = box.y + Math.min(40, box.height * 0.3);
