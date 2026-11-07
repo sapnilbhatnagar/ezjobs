@@ -12,6 +12,8 @@ import { useAuth } from "./Auth";
 import { backendConfigured, getBackend, rpc } from "./backend";
 import { isOpenCompany, isOpenRole, type PlanId } from "./accessRules";
 import { navigate } from "./navigation";
+import { track, trackCheckoutCompleted } from "./analytics";
+import { analyticsPlan } from "../../shared/analytics";
 
 const Paywall = lazy(() => import("../components/Paywall"));
 
@@ -95,7 +97,7 @@ export async function billingRequest(body: Record<string, unknown>) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok)
     throw Error(data.error ?? "Payments could not be reached. Please retry.");
-  return data as { url?: string; status?: string; payment_status?: string };
+  return data as { url?: string; portal?: boolean; status?: string; payment_status?: string; analytics?: { plan: string; price: number; currency: string; receipt: string; occurred_at?: string } | null };
 }
 
 export function AccessProvider({ children }: { children: ReactNode }) {
@@ -143,13 +145,20 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       location.pathname + (params.size ? `?${params}` : "") + location.hash,
     );
     void billingRequest({ action: "sync", session_id: session })
-      .catch(() => undefined)
-      .then(refresh)
-      .then(() => setCelebrate(true));
+      .then(async (result) => {
+        if (result.analytics) {
+          const { receipt, occurred_at, ...properties } = result.analytics;
+          trackCheckoutCompleted(properties, receipt, occurred_at);
+        }
+        await refresh();
+        if (result.status === "complete") setCelebrate(true);
+      })
+      .catch(() => { void refresh(); });
   }, [authLoading, user?.id]);
 
   const checkout = useCallback(
-    async (plan: PlanId) => {
+    async (plan: PlanId, resumed = false) => {
+      if (!resumed) track("pass_clicked", { plan: analyticsPlan(plan), currency: "GBP" });
       setError("");
       if (!user) {
         // Close the plans sheet first, so the sign-in page is never hidden behind it.
@@ -167,8 +176,11 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       }
       setBusy(plan);
       try {
-        const { url } = await billingRequest({ action: "checkout", plan });
-        if (url) location.assign(url);
+        const { url, portal } = await billingRequest({ action: "checkout", plan });
+        if (url) {
+          if (!portal) track("checkout_started", { plan: analyticsPlan(plan), currency: "GBP" });
+          location.assign(url);
+        }
       } catch (e) {
         setError((e as Error).message);
         setBusy(null);
@@ -184,7 +196,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
     setPending(null);
     if (state.active) return;
     setPaywall({ open: false });
-    void checkout(plan);
+    void checkout(plan, true);
   }, [authLoading, user?.id, loading, checkout]);
 
   // Any route change closes the sheet; returning from Stripe with Back clears a stuck spinner.

@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 8 November 2026: visitor analytics
+
+Add consent-gated PostHog on the free EU project, with exact product event names, a strict privacy allowlist, account ID linkage, verified Stripe conversion/cancellation events and `/privacy`. Preserve the current white, black and cyan design, prices and map behaviour. Include static guide visitors. Migration 038 and production environment configuration are applied; unit/database/SEO checks pass. All nine browser acceptance checks pass locally, and real EU ingestion and anonymous/account profile merging are confirmed in PostHog. Production release verification is in progress. See [analytics operation](docs/analytics.md).
+
 Current phase, 18 October 2026: the user approved the real product build. Dedicated Supabase migrations, live London aggregation, accounts and private sync are implemented; release verification is in progress. Historical prototype gates below are superseded. See docs/production-build-status.md and handover.md for current operation.
 
 ## Historical prototype plan

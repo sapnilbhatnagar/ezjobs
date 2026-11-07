@@ -42,6 +42,7 @@ export async function rpc<T>(
     `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/rpc/${name}`,
     {
       method: "POST",
+      keepalive: name === "ezjobs_set_analytics_consent",
       headers: {
         apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         "Content-Type": "application/json",

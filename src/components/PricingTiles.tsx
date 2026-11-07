@@ -5,6 +5,7 @@ import { AppLink } from "../lib/navigation";
 import Spinner from "./Spinner";
 import { PlanArt, useInView } from "./LandingArt";
 import "../pricing.css";
+import { useTrackPassView } from "../lib/useAnalytics";
 
 const per = { weekly: "week", monthly: "month", quarterly: "3 months" } as const;
 // Everyday comparisons, so the price reads as small as it is.
@@ -57,6 +58,7 @@ export default function PricingTiles({
 }) {
   const access = useAccess();
   const [ref, inView] = useInView<HTMLDivElement>();
+  useTrackPassView(inView, PRICING.map((p) => p.id), compact ? "paywall" : "pricing");
   const [seen, setSeen] = useState(false);
   useEffect(() => {
     if (inView) setSeen(true);

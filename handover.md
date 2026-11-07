@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## Current: visitor analytics, 8 November 2026
+
+PostHog is implemented on the free EU project [339484](https://eu.posthog.com/project/339484/activity/events). The user completed EU organization creation; the original supplied key is US-only and is not used. Production `VITE_POSTHOG_KEY`/`VITE_POSTHOG_HOST` are configured; values exist only in ignored local/Vercel environment settings. Migration 038 stores signed-in consent for billing webhooks with owner isolation and service-only reads. No browser PostHog load or call occurs before acceptance. Broad autocapture and replay are disabled; the allowlist excludes visitor personal content and raw URLs. The privacy page is `/privacy`, with links from both footers and the account menu. The default product theme, map, pricing and logo are unchanged.
+
+All 214 unit/integration tests, isolated database checks, build, existing bundle budgets and the 16 guide source/schema checks pass. All nine browser acceptance checks pass locally; real EU events, safe role properties and merged anonymous/account identifiers were inspected in PostHog. Production release checks are in progress. Billing verification uses synthetic Stripe responses/signatures; no real charge or cancellation. See [analytics.md](docs/analytics.md) for the event contract, test commands, consent storage and current measurements. Keep the free tier; do not add a payment method or paid plan.
+
 ## Primary domain
 
 Use **https://www.ezjobs.company** as the primary product domain. The user purchased it and confirmed it is already added to Vercel on 19 October 2026. This is the authoritative domain for future public links and production configuration. The user deleted ezjobs-woad.vercel.app from Vercel. It is historical only and must not be recommended as a fallback. Auth site/redirect URLs and scheduled collection now use www.ezjobs.company.

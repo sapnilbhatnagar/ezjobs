@@ -137,6 +137,8 @@ import "./companion.css";
 import "./surfaces.css";
 import "./workspace-daylight.css";
 import { installHoverGlow } from "./lib/hoverGlow";
+import { track, trackHub, trackRole } from "./lib/analytics";
+import { useAnalyticsConsent, useTrackSearch } from "./lib/useAnalytics";
 const AccountMenu = lazy(() => import("./components/AccountMenu"));
 
 const STAGE_OPTIONS = ["Growth", "Series B", "Series C", "Series D", "Series E", "Series F", "Series G", "Public", "Bootstrapped"];
@@ -305,7 +307,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     pending,
     retrySync,
     loading: workspaceLoading,
-    prioritise,
+    prioritise: savePriority,
     storageNotice,
   } = useWorkspace();
   const [priorityFilter, setPriorityFilter] = useState<Priority | "all">("all");
@@ -407,6 +409,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   const listRef = useRef<HTMLDivElement>(null);
   // Searches are understood before they run: role, sector, work mode, seniority and pay.
   const intent = useMemo(() => interpretQuery(query), [query]);
+  const analyticsConsent = useAnalyticsConsent();
+  useEffect(() => { if (!overlaid) trackHub(city.id); }, [city.id, overlaid, analyticsConsent]);
+  useTrackSearch(query, city.id, intent, !overlaid && !savedOnly);
   const remote = useCatalogue(
     {
       city: city.id,
@@ -852,6 +857,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   function unlocked(job: Job, company: Company | undefined, action: () => void) {
     if (access.canOpen(job)) action();
     else {
+      trackRole("locked_role_clicked", job, company);
       sound.play("expand");
       access.openPaywall(
         `This ${job.team ? `${job.team} role` : "role"}${company ? ` at ${companyLocked(company) ? lockedLabel(company) : company.name}` : ""}`,
@@ -932,6 +938,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   }
   const updateBounds = useCallback((next: Bounds) => setBounds(next), []);
   function offerUnlock(c: Company) {
+    track("locked_role_clicked", { hub: c.city, company: lockedLabel(c), locked: true });
     sound.play("expand");
     access.openPaywall(`${lockedLabel(c)}`);
   }
@@ -956,6 +963,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   }, [mapCatalogue.companies, mapCatalogue.loading]);
   function selectCompany(c: Company, feedback = false) {
     if (companyLocked(c)) return offerUnlock(c);
+    if (c.id !== selected) track("company_opened", { hub: c.city, company: c.name, company_id: c.canonicalId ?? c.id });
     if (feedback && c.id !== selected) sound.play("company");
     selectionOrigin.current = document.activeElement as HTMLElement;
     setSelected(c.id);
@@ -991,7 +999,10 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   function toggleSave(job: Job) {
     if (!saved.includes(job.id) && !access.canOpen(job))
       return unlocked(job, undefined, () => {});
-    if (!saved.includes(job.id)) sound.play("save");
+    if (!saved.includes(job.id)) {
+      sound.play("save");
+      trackRole("role_saved", job, catalogue.find((c) => c.jobs.some((j) => j.id === job.id)));
+    }
     saveOrigin.current = document.activeElement as HTMLElement;
     if (savedOnly && jobResults.length === 1 && saved.includes(job.id))
       requestAnimationFrame(() => {
@@ -1051,6 +1062,10 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
         }
       });
     }
+  }
+  function prioritise(job: Job, priority: Priority = "top") {
+    if (!saved.includes(job.id)) trackRole("role_saved", job, catalogue.find((c) => c.jobs.some((j) => j.id === job.id)));
+    savePriority(job, priority);
   }
   function closeTransfer() {
     setTransferOpen(false);

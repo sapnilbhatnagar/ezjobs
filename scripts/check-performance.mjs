@@ -29,11 +29,13 @@ const report = {
   // 20 October 2026: Mapbox GL is the engine while the free monthly budget lasts, MapLibre the
   // fallback. A page loads one or the other, so each engine is budgeted on its own.
   allAppJsGzip: sizes
-    .filter((f) => f.name.endsWith(".js") && !/^(maplibre-gl|mapbox-gl)/.test(f.name))
+    .filter((f) => f.name.endsWith(".js") && !/^(maplibre-gl|mapbox-gl|analytics-)/.test(f.name))
     .reduce((sum, f) => sum + f.gzip, 0),
   mapEngineJsGzip: sizes
     .filter((f) => f.name.endsWith(".js") && f.name.startsWith("maplibre-gl"))
     .reduce((sum, f) => sum + f.gzip, 0),
+  // The slim analytics core is fetched only after explicit consent; no replay/extensions.
+  analyticsJsGzip: sizes.filter((f) => /^analytics-.*\.js$/.test(f.name)).reduce((sum, f) => sum + f.gzip, 0),
   mapboxEngineJsGzip: sizes
     .filter((f) => f.name.endsWith(".js") && f.name.startsWith("mapbox-gl"))
     .reduce((sum, f) => sum + f.gzip, 0),
@@ -63,14 +65,15 @@ const report = {
     // Login 4.4 KB, a shared Daylight map chunk 7.5 KB, gzipped); first paint is unchanged.
     allAppJsGzip: 325 * 1024,
     mapEngineJsGzip: 290 * 1024,
+    analyticsJsGzip: 55 * 1024,
     mapboxEngineJsGzip: 560 * 1024,
     fontBytes: 90 * 1024,
   },
   clustering: [],
 };
 assert.ok(
-  !initial.some((f) => /^(maplibre-gl|mapbox-gl)/.test(f.name)),
-  "The map engine must not block first paint",
+  !initial.some((f) => /^(maplibre-gl|mapbox-gl|analytics-)/.test(f.name)),
+  "Map and analytics engines must not block first paint",
 );
 for (const [metric, limit] of Object.entries(report.budgets))
   assert.ok(

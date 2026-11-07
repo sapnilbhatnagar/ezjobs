@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Button,
   Dialog,
@@ -24,6 +24,7 @@ import { useRoleDetail } from "../lib/useCatalogue";
 import ApplicationPlan from "./ApplicationPlan";
 import { useAccess } from "../lib/Access";
 import { backendConfigured } from "../lib/backend";
+import { trackRole } from "../lib/analytics";
 export default function JobDetail({
   company,
   job,
@@ -39,8 +40,17 @@ export default function JobDetail({
   onTransfer?: () => void;
   workspace?: boolean;
 }) {
-  const { saved, setSaved, priorities, prioritise, applications } =
+  const { saved, setSaved, priorities, prioritise: savePriority, applications } =
     useWorkspace();
+  const viewed = useRef(false);
+  useEffect(() => {
+    if (open && !viewed.current) trackRole("role_opened", job, company);
+    viewed.current = open;
+  }, [open, job.id, company.id]);
+  const prioritise = (job: Job, priority?: import("../lib/shortlist").Priority) => {
+    if (!saved.includes(job.id)) trackRole("role_saved", job, company);
+    savePriority(job, priority);
+  };
   const record = applications.find((r) => r.jobId === job.id),
     initialPosting = job.posting;
   const access = useAccess();
@@ -241,13 +251,14 @@ export default function JobDetail({
               fill={saved.includes(job.id) ? "currentColor" : "none"}
             />
           }
-          onClick={() =>
+          onClick={() => {
+            if (!saved.includes(job.id)) trackRole("role_saved", job, company);
             setSaved((current) =>
               current.includes(job.id)
                 ? current.filter((id) => id !== job.id)
                 : [...current, job.id],
-            )
-          }
+            );
+          }}
         >
           {saved.includes(job.id) ? "Remove save" : "Save role"}
         </Button>

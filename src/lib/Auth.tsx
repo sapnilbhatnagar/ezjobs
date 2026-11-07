@@ -3,10 +3,15 @@ import {
   useContext,
   useEffect,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import type { User } from "@supabase/auth-js";
-import { backendConfigured, getBackend } from "./backend";
+import { backendConfigured, getBackend, rpc } from "./backend";
+import { getAnalyticsConsent, setAnalyticsUser, subscribeAnalyticsConsent } from "./analytics";
+import { consentVersion } from "../../shared/analytics";
+// Preserve order when Accept and Reject are clicked while a request is in flight.
+let consentWrite = Promise.resolve();
 interface AuthState {
   user: User | null;
   loading: boolean;
@@ -19,6 +24,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null),
     [loading, setLoading] = useState(backendConfigured),
     [error, setError] = useState("");
+  const consent = useSyncExternalStore(subscribeAnalyticsConsent, getAnalyticsConsent);
+  useEffect(() => {
+    if (loading) return;
+    setAnalyticsUser(user?.id ?? null);
+    if (!user || consent === "pending") return;
+    const write = () => {
+      consentWrite = consentWrite.catch(() => {}).then(async () => {
+        await rpc("ezjobs_set_analytics_consent", { p_accepted: consent === "accepted", p_version: consentVersion });
+      }).catch(() => {});
+    };
+    write();
+    window.addEventListener("online", write);
+    return () => window.removeEventListener("online", write);
+  }, [user?.id, loading, consent]);
   useEffect(() => {
     if (!backendConfigured) return;
     let active = true,

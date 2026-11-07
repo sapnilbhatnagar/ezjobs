@@ -1,0 +1,63 @@
+/** The complete product analytics contract. Never pass arbitrary application objects. */
+export const analyticsEvents = [
+  "page_view", "hub_viewed", "company_opened", "role_opened", "role_saved",
+  "locked_role_clicked", "pass_viewed", "pass_clicked", "checkout_started",
+  "checkout_completed", "subscription_cancelled", "search_performed",
+] as const;
+export type AnalyticsEvent = (typeof analyticsEvents)[number];
+export type AnalyticsProperties = Record<string, string | number | boolean | undefined>;
+export const consentVersion = 1;
+export function analyticsUuid(receipt: string) {
+  const hex = receipt.slice(0, 32);
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-5${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+}
+
+export function analyticsPlan(plan: string): "week" | "month" | "quarter" | undefined {
+  return ({ weekly: "week", monthly: "month", quarterly: "quarter" } as const)[plan as "weekly"];
+}
+
+/** URLs can contain auth codes, notes, email addresses and precise map positions. */
+export function analyticsPage(path: string) {
+  if (["/", "/map", "/tracker", "/pricing", "/login", "/account", "/account/reset", "/admin", "/privacy"].includes(path)) return path;
+  return path === "/guides" || path.startsWith("/guides/") ? "/guides" : "/other";
+}
+
+function publicText(value: unknown, max = 160): string | undefined {
+  if (typeof value !== "string" || !value.trim() || value.length > max) return;
+  // Defence in depth for accidentally supplied contact details, tokens or URLs.
+  if (/@|https?:|www\.|\b(?:Bearer|phc_|sk_|rk_|eyJ)[\w.-]*|\b\d[\d ()+.-]{8,}\d\b/i.test(value)) return;
+  return value.replace(/[\u0000-\u001f\u007f]/g, "").trim();
+}
+
+export function campaignProperties(search: string): AnalyticsProperties {
+  const params = new URLSearchParams(search), out: AnalyticsProperties = {};
+  for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
+    const value = publicText(params.get(key), 100);
+    if (value && /^[a-z0-9][a-z0-9_.-]*$/i.test(value)) out[key] = value;
+  }
+  return out;
+}
+
+/** Final allowlist, applied to both browser and verified billing events. */
+export function analyticsProperties(input: Record<string, unknown>): AnalyticsProperties {
+  const out: AnalyticsProperties = {};
+  for (const key of ["company", "company_id", "role_title", "role_id", "role_family", "sector", "surface", "priority"]) {
+    const value = publicText(input[key]);
+    if (value) out[key] = value;
+  }
+  if (typeof input.hub === "string" && /^[a-z][a-z-]{0,59}$/.test(input.hub)) out.hub = input.hub;
+  if (typeof input.page === "string") out.page = analyticsPage(input.page);
+  for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
+    const value = publicText(input[key], 100);
+    if (value && /^[a-z0-9][a-z0-9_.-]*$/i.test(value)) out[key] = value;
+  }
+  if (["week", "month", "quarter"].includes(String(input.plan))) out.plan = String(input.plan);
+  if (input.currency === "GBP") out.currency = "GBP";
+  for (const key of ["price", "result_count", "query_length"]) {
+    const value = input[key];
+    if (typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1e7) out[key] = value;
+  }
+  for (const key of ["has_keywords", "senior", "locked"]) if (typeof input[key] === "boolean") out[key] = input[key];
+  if (["Remote", "Hybrid", "On-site"].includes(String(input.workplace))) out.workplace = String(input.workplace);
+  return out;
+}

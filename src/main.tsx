@@ -14,12 +14,14 @@ import {
   surfaces,
 } from "./lib/designTokens";
 import SiteApp from "./SiteApp";
+import { initialiseAnalytics } from "./lib/analytics";
 import "./styles.css";
 import "./journey.css";
 import "./editorial.css";
 import "./workspace.css";
 import "./materials.css";
 import "./billing.css";
+initialiseAnalytics();
 const theme = createTheme({
   palette: {
     primary: {

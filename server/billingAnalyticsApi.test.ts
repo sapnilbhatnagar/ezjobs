@@ -1,0 +1,52 @@
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { createHmac } from "node:crypto";
+import billing from "../api/billing";
+import webhook from "../api/stripe-webhook";
+import { stripe } from "./stripe";
+import { serviceRpc } from "./serviceRpc";
+import { sessionUser } from "./session";
+vi.mock("./serviceRpc.ts", () => ({ serviceRpc: vi.fn() }));
+vi.mock("./stripe.ts", async (actual) => ({ ...await actual(), stripe: vi.fn() }));
+vi.mock("./session.ts", async (actual) => ({ ...await actual(), sessionUser: vi.fn() }));
+const owner = "10000000-0000-4000-8000-000000000001";
+const sub = { id: "sub_synthetic", customer: "cus_synthetic", metadata: { user_id: owner }, status: "active", created: 1794000000, cancel_at_period_end: true, canceled_at: 1794000200, items: { data: [{ price: { lookup_key: "ezjobs_weekly", unit_amount: 399, currency: "gbp" } }] } };
+function response() {
+  return { statusCode: 200, body: "", setHeader() {}, end(value: string) { this.body = value; } };
+}
+beforeEach(() => {
+  vi.clearAllMocks();
+  for (const [key, value] of Object.entries({ STRIPE_SECRET_KEY: "sk_test_synthetic", STRIPE_WEBHOOK_SECRET: "whsec_synthetic", SUPABASE_SECRET_KEY: "server-synthetic", VITE_POSTHOG_KEY: "public-project-token", VITE_POSTHOG_HOST: "https://eu.i.posthog.com" })) vi.stubEnv(key, value);
+  vi.mocked(sessionUser).mockResolvedValue({ id: owner, email: "private@example.invalid", authorization: "Bearer synthetic" });
+});
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+describe("billing analytics trust boundaries", () => {
+  it("refuses another user's checkout before returning any conversion properties", async () => {
+    vi.mocked(stripe).mockResolvedValue({ id: "cs_test_0123456789", client_reference_id: "another-user", status: "complete", payment_status: "paid", currency: "gbp", amount_total: 399, subscription: sub });
+    const res = response();
+    await billing({ method: "POST", headers: { "content-type": "application/json" }, body: { action: "sync", session_id: "cs_test_0123456789" } } as unknown as IncomingMessage, res as unknown as ServerResponse);
+    expect(res.statusCode).toBe(403); expect(JSON.parse(res.body).analytics).toBeUndefined();
+    expect(serviceRpc).not.toHaveBeenCalled();
+  });
+  it("returns only verified plan, discounted GBP total and an opaque receipt, without customer/card data", async () => {
+    vi.mocked(stripe).mockResolvedValue({ id: "cs_test_0123456789", client_reference_id: owner, status: "complete", payment_status: "paid", currency: "gbp", amount_total: 299, subscription: sub, customer_details: { email: "private@example.invalid", name: "Private Person" }, payment_method: { card: { last4: "4242" } } });
+    const res = response();
+    await billing({ method: "POST", headers: { "content-type": "application/json" }, body: { action: "sync", session_id: "cs_test_0123456789" } } as unknown as IncomingMessage, res as unknown as ServerResponse);
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body).analytics).toMatchObject({ plan: "week", price: 2.99, currency: "GBP", occurred_at: "2026-11-06T21:20:00.000Z", receipt: expect.stringMatching(/^[a-f0-9]{64}$/) });
+    expect(res.body).not.toMatch(/private|Private|4242|cus_synthetic/);
+  });
+  it("requires a valid Stripe signature before cancellation analytics can be sent", async () => {
+    const fetch = vi.fn().mockResolvedValue(Response.json({ status: 1 })); vi.stubGlobal("fetch", fetch);
+    vi.mocked(stripe).mockResolvedValue(sub); vi.mocked(serviceRpc).mockImplementation(async (name) => name === "ezjobs_analytics_consent");
+    const payload = JSON.stringify({ id: "evt_synthetic", type: "customer.subscription.updated", data: { object: sub, previous_attributes: { cancel_at_period_end: false } } });
+    const req = (signature: string) => ({ method: "POST", headers: { "stripe-signature": signature }, async *[Symbol.asyncIterator]() { yield Buffer.from(payload); } }) as unknown as IncomingMessage;
+    const rejected = response(); await webhook(req("invalid"), rejected as unknown as ServerResponse);
+    expect(rejected.statusCode).toBe(400); expect(stripe).not.toHaveBeenCalled(); expect(fetch).not.toHaveBeenCalled();
+    const now = Math.floor(Date.now() / 1000), signature = createHmac("sha256", "whsec_synthetic").update(`${now}.${payload}`).digest("hex");
+    const accepted = response(); await webhook(req(`t=${now},v1=${signature}`), accepted as unknown as ServerResponse);
+    expect(accepted.statusCode).toBe(200);
+    expect(serviceRpc).toHaveBeenCalledWith("ezjobs_billing_sync_subscription", { p: expect.objectContaining({ user_id: owner }) });
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({ event: "subscription_cancelled", properties: { distinct_id: owner, plan: "week" } });
+  });
+});

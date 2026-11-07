@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 8 November 2026: consent-gated PostHog
+
+Implemented the exact visitor/product events, consent banner, privacy route and footer/account links, safe UTM attribution, ID-only account linkage and verified Stripe billing analytics. Static guides share the same choice and SDK. User created the free EU organization after the browser's terms step; project 339484 replaces the supplied US token. Production variables are configured through stdin, values hidden. EU Discard client IP data is on, and payloads also suppress GeoIP.
+
+Migration 038 is applied in Supabase. All 214 unit/integration tests, isolated database tests and 16 guide source/schema checks pass. Build and existing performance budgets pass: initial JS 177,278 bytes gzip, CSS 31,472, application JS 331,681; separate consent-only SDK 51,627. Browser checks have verified UTM, catalogue events and real disposable-account linkage. All nine browser acceptance checks pass locally, including opt-out and guides. The EU activity feed and merged anonymous/account profile were inspected directly. Production deployment verification is in progress. No real charge, customer cancellation, delivery email or paid PostHog plan. [Operation and event contract](docs/analytics.md).
+
 ## Current review build
 
 - Current revision: full-journey London prototype with landing, account design, map discovery, reusable JD and prioritised application tracker. Verification and publication details are recorded in the latest entry below.

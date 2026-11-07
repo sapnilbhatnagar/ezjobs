@@ -1,15 +1,17 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import type { IncomingMessage, ServerResponse } from "node:http";
 // Production serves these documents as static files with clean URLs. Keep local dev/preview equivalent.
-function guideDocuments(req: IncomingMessage, res: ServerResponse, next: () => void) {
+function guideDocuments(req: IncomingMessage, res: ServerResponse, next: () => void, transform?: (url: string, html: string) => Promise<string>) {
   const route = new URL(req.url ?? "/", "http://localhost").pathname.replace(/\/$/, "");
   if (!/^\/guides(?:\/[a-z0-9-]+)?$/.test(route) && route !== "/sitemap.xml" && route !== "/robots.txt") return next();
   const file = route.startsWith("/guides") ? route + ".html" : route;
-  void readFile(new URL("./dist" + file, import.meta.url)).then((body) => {
+  void readFile(new URL("./dist" + file, import.meta.url)).then(async (body) => {
     res.setHeader("Content-Type", file.endsWith(".xml") ? "application/xml; charset=utf-8" : file.endsWith(".txt") ? "text/plain; charset=utf-8" : "text/html; charset=utf-8");
-    res.end(req.method === "HEAD" ? undefined : body);
+    const content = transform && file.endsWith(".html") ? await transform(req.url ?? route, body.toString()) : body;
+    res.end(req.method === "HEAD" ? undefined : content);
   }).catch(() => { res.statusCode = 404; res.end("Guide not found"); });
 }
 export default defineConfig(({ mode }) => ({
@@ -17,7 +19,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     {
       name: "ezjobs-static-guides",
-      configureServer(server) { server.middlewares.use(guideDocuments); },
+      configureServer(server) { server.middlewares.use((req, res, next) => guideDocuments(req, res, next, (url, html) => server.transformIndexHtml(url, html))); },
       configurePreviewServer(server) { server.middlewares.use(guideDocuments); },
     },
     {
@@ -40,13 +42,16 @@ export default defineConfig(({ mode }) => ({
     },
   ],
   build: {
+    manifest: true,
     target: "es2022",
     minify: "terser",
     terserOptions: { compress: { passes: 2 } },
     rollupOptions: {
+      input: { main: fileURLToPath(new URL("./index.html", import.meta.url)), guideAnalytics: fileURLToPath(new URL("./src/guideAnalytics.tsx", import.meta.url)) },
       output: {
         manualChunks: {
           material: ["@mui/material", "@emotion/react", "@emotion/styled"],
+          analytics: ["posthog-js/dist/module.slim"],
         },
       },
     },

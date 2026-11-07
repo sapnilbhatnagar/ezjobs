@@ -226,6 +226,9 @@ export default function AccountMenu({
           >
             <CircleHelp size={18} /> About EzJobs
           </button>
+          <button onClick={() => go("/privacy")}>
+            <Shield size={18} /> Privacy and cookies
+          </button>
           {user && (
             <>
               <button

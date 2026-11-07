@@ -6,6 +6,8 @@ for (const [kind, method, expected] of [
   ["ingest", "GET", 401],
   ["health", "GET", 401],
   ["account", "POST", 405],
+  ["billing", "GET", 405],
+  ["stripe-webhook", "GET", 405],
 ]) {
   const { default: handler } = await import(
     `../.vercel/output/functions/api/${kind}.func/api/${kind}.js`

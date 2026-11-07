@@ -8,6 +8,7 @@ export async function downloadAccountData(account: {
     schema_version: 1,
     exported_at: new Date().toISOString(),
     account,
+    analytics_consent: await rpc("ezjobs_my_analytics_consent"),
   };
   let bytes = 0;
   for (const kind of ["preferences", "applications", "activity"]) {

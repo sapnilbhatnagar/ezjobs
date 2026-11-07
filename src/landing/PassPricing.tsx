@@ -8,6 +8,8 @@ import { reducedMotion } from "../lib/daylightMotion";
 import type { LiveCity, LivePlace } from "../lib/livePlaces";
 import { AppLink } from "../lib/navigation";
 import { useInteractionSound } from "../lib/useInteractionSound";
+import { useInView } from "../components/LandingArt";
+import { useTrackPassView } from "../lib/useAnalytics";
 
 // Pricing on the landing page (4 November 2026). It shows what a pass opens before asking for
 // anything: London's live companies as points on its street plan, 1 in 4 lit on Free, and every
@@ -288,6 +290,8 @@ export default function PassPricing({ city }: { city: LiveCity }) {
   const access = useAccess();
   const sound = useInteractionSound();
   const [chosen, setChosen] = useState<PlanId>("monthly");
+  const [pricingRef, pricingVisible] = useInView<HTMLElement>();
+  useTrackPassView(pricingVisible, [chosen], "landing");
   const [mode, setMode] = useState<Mode>("free");
   const userMoved = useRef(false);
   const segRef = useRef<HTMLDivElement>(null);
@@ -333,7 +337,7 @@ export default function PassPricing({ city }: { city: LiveCity }) {
   const busy = access.busy === chosen;
   const owned = access.active && !access.admin;
   return (
-    <section className="dlx-pricing" id="pricing" aria-labelledby="pricing-title">
+    <section ref={pricingRef} className="dlx-pricing" id="pricing" aria-labelledby="pricing-title">
       <div className="dlx-head">
         <span className="dl-label dl-ink2">Friendly pricing</span>
         <h2 id="pricing-title" className="dlx-rv">

@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { json } from "../server/http.ts";
 import { serviceRpc } from "../server/serviceRpc.ts";
+import { captureSubscriptionCancelled } from "../server/analytics.ts";
 import {
   paymentRecord,
   rawBody,
@@ -74,11 +75,11 @@ export default async function handler(
       case "customer.subscription.paused":
       case "customer.subscription.resumed": {
         // Events can arrive out of order, so mirror the current state rather than the payload.
-        const record = subscriptionRecord(
-          await stripe("GET", `subscriptions/${object.id}`),
-        );
+        const subscription = await stripe("GET", `subscriptions/${object.id}`);
+        const record = subscriptionRecord(subscription);
         if (record)
           await serviceRpc("ezjobs_billing_sync_subscription", { p: record });
+        await captureSubscriptionCancelled(subscription, event);
         break;
       }
       case "invoice.paid": {

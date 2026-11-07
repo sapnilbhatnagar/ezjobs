@@ -4,10 +4,11 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "npm run build:guides && vite --host 0.0.0.0",
+    "dev": "npm run build:guides -- --dev && vite --host 0.0.0.0",
     "build": "tsc --noEmit && tsc -p tsconfig.server.json && vite build && npm run build:guides",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
+    "test:analytics": "node --env-file=.env.local scripts/verify-analytics.mjs",
     "check:performance": "node scripts/check-performance.mjs",
     "ingest": "node --env-file=.env.local scripts/backend/collect.ts",
     "db:local": "node scripts/backend/start-local.mjs",
@@ -30,6 +31,7 @@
     "mapbox-gl": "3.32.0",
     "maplibre-gl": "^5.24.0",
     "pg": "^8.23.1",
+    "posthog-js": "^1.447.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

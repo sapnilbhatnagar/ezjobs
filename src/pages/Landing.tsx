@@ -508,6 +508,7 @@ export default function Landing() {
           <a href="/guides">Guides</a>
           <AppLink href="/pricing">Pricing</AppLink>
           <AppLink href="/login">Your account</AppLink>
+          <AppLink href="/privacy">Privacy and cookies</AppLink>
         </nav>
         <small className="dl-label dl-ink2">
           Starting in London, UK · {backendConfigured ? "Roles from employer hiring feeds; availability can change." : "Prototype with illustrative data."}

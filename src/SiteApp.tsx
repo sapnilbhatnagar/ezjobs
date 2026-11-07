@@ -4,6 +4,7 @@ import PressFeedback from "./components/PressFeedback";
 import { AuthProvider } from "./lib/Auth";
 import { AccessProvider } from "./lib/Access";
 import Spinner from "./components/Spinner";
+import CookieConsent from "./components/CookieConsent";
 import { WorkspaceStageProvider } from "./lib/WorkspaceStage";
 import { WorkspaceProvider } from "./lib/Workspace";
 import { AppLink, navigate, useRoute } from "./lib/navigation";
@@ -14,6 +15,7 @@ const Discovery = lazy(() => import("./App"));
 const Tracker = lazy(() => import("./pages/Tracker"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 const Admin = lazy(() => import("./pages/Admin"));
+const Privacy = lazy(() => import("./pages/Privacy"));
 // Map and tracker are one space (20 October 2026): the map stays mounted and the tracker
 // rises over it as a glass layer, then settles away again. Nothing reloads in between.
 function Workspace({ tracker }: { tracker: boolean }) {
@@ -69,6 +71,8 @@ function Routes() {
               ? "Pricing · EzJobs"
               : route === "/admin"
                 ? "Admin · EzJobs"
+                : route === "/privacy"
+                  ? "Privacy and cookies · EzJobs"
             : route === "/map"
               ? "Global Jobs · EzJobs"
               : "Global Jobs on a Map | EzJobs";
@@ -98,6 +102,8 @@ function Routes() {
         <Pricing />
       ) : route === "/admin" ? (
         <Admin />
+      ) : route === "/privacy" ? (
+        <Privacy />
       ) : route === "/" ? (
         <Landing />
       ) : (
@@ -119,6 +125,7 @@ export default function SiteApp() {
             <PressFeedback />
             <Routes />
           </WorkspaceProvider>
+          <CookieConsent />
         </AccessProvider>
       </AuthProvider>
     </SoundProvider>

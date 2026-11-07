@@ -10,6 +10,17 @@ const brand = workspacePalettes.find(p => p.id === defaultPalette);
 const brandStyle = `<style>:root{--workspace-fill:${brand.fill};--workspace-soft:${brand.soft};--workspace-ink:${brand.ink};--workspace-on:${brand.on}}</style>`;
 const manifest = JSON.parse(await fs.readFile(path.join(source, 'manifest.json'), 'utf8'));
 const guides = manifest.guides;
+let analyticsAssets = '<script type="module" src="/src/guideAnalytics.tsx"></script>';
+if (!process.argv.includes('--dev')) try {
+  const build = JSON.parse(await fs.readFile(path.join(output, '.vite/manifest.json'), 'utf8'));
+  const entry = build['src/guideAnalytics.tsx'];
+  if (entry) {
+    const styles = new Set();
+    const visit = (chunk) => { for (const css of chunk.css ?? []) styles.add(css); for (const name of chunk.imports ?? []) visit(build[name]); };
+    visit(entry);
+    analyticsAssets = [...styles].map(file => `<link rel="stylesheet" href="/${file}">`).join('') + `<script type="module" src="/${entry.file}"></script>`;
+  }
+} catch {}
 const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 const absolute = (route) => new URL(route, origin).href;
@@ -20,10 +31,10 @@ function head({title, description, route, image}) {
 <meta name="description" content="${escape(description)}"><link rel="canonical" href="${absolute(route)}">
 <meta property="og:type" content="${route === '/guides' ? 'website' : 'article'}"><meta property="og:site_name" content="EzJobs"><meta property="og:locale" content="en_GB"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${absolute(route)}"><meta property="og:image" content="${imageUrl}"><meta property="og:image:alt" content="${escape(image.alt)}"><meta property="og:image:width" content="${image.width}"><meta property="og:image:height" content="${image.height}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}"><meta name="twitter:image" content="${imageUrl}"><meta name="twitter:image:alt" content="${escape(image.alt)}">
-<link rel="icon" href="/favicon-eyes.svg?v=eyes-2" type="image/svg+xml"><link rel="preload" href="/fonts/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin>${brandStyle}<link rel="stylesheet" href="/guide-assets/guides.css?v=cyan-1">`;
+<link rel="icon" href="/favicon-eyes.svg?v=eyes-2" type="image/svg+xml"><link rel="preload" href="/fonts/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin>${brandStyle}<link rel="stylesheet" href="/guide-assets/guides.css?v=cyan-1">${analyticsAssets}`;
 }
 function navigation() { return `<a class="guide-skip" href="#main">Skip to content</a><header class="guide-nav"><div class="guide-nav-inner"><a class="guide-brand" href="/" aria-label="EzJobs home"><img src="/ezjobs-mark.svg?v=eyes-1" width="30" height="30" alt="" style="display:inline-block;vertical-align:-8px;margin-right:9px;border-radius:8px">ezjobs<span aria-hidden="true">.</span></a><nav aria-label="Main navigation"><a href="/guides" aria-current="page">Guides</a><a class="guide-button guide-button-small" href="/map">Explore jobs</a></nav></div></header>`; }
-function footer() { return `<footer class="guide-footer"><a class="guide-brand" href="/" aria-label="EzJobs home"><img src="/ezjobs-mark.svg?v=eyes-1" width="30" height="30" alt="" style="display:inline-block;vertical-align:-8px;margin-right:9px;border-radius:8px">ezjobs<span aria-hidden="true">.</span></a><nav aria-label="Footer navigation"><a href="/guides">All guides</a><a href="/map">Explore jobs</a><a href="/pricing">Pricing</a><a href="/login">Your account</a></nav></footer>`; }
+function footer() { return `<footer class="guide-footer"><a class="guide-brand" href="/" aria-label="EzJobs home"><img src="/ezjobs-mark.svg?v=eyes-1" width="30" height="30" alt="" style="display:inline-block;vertical-align:-8px;margin-right:9px;border-radius:8px">ezjobs<span aria-hidden="true">.</span></a><nav aria-label="Footer navigation"><a href="/guides">All guides</a><a href="/map">Explore jobs</a><a href="/pricing">Pricing</a><a href="/login">Your account</a><a href="/privacy">Privacy and cookies</a></nav></footer>`; }
 function breadcrumbs(items) { return `<nav class="guide-breadcrumbs" aria-label="Breadcrumb"><ol>${items.map(([name,url],i)=>`<li>${i?'<span aria-hidden="true">/</span>':''}${url?`<a href="${escape(url)}">${escape(name)}</a>`:`<span aria-current="page">${escape(name)}</span>`}</li>`).join('')}</ol></nav>`; }
 function breadcrumbSchema(items) { return { '@type':'BreadcrumbList', itemListElement: items.map(([name,url],i)=>({ '@type':'ListItem', position:i+1, name, item:absolute(url) })) }; }
 function imageTag(image, {hero=false, index=false}={}) { return `<img src="${image.src}" srcset="${image.thumbnail} 640w, ${image.src} ${image.width}w" sizes="${index?'(max-width:700px) calc(100vw - 40px), (max-width:1000px) 45vw, 370px':'(max-width:700px) calc(100vw - 40px), 1120px'}" width="${image.width}" height="${image.height}" alt="${escape(image.alt)}" decoding="async" ${hero?'fetchpriority="high"':'loading="lazy"'}>`; }
