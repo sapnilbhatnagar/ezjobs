@@ -289,11 +289,22 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       : exampleCities.slice(0, 1)
     : exampleCities;
   const [cityId, setCityId] = useState<CityId>(initialState.city);
-  const city = cities.find((c) => c.id === cityId) ?? cities[0];
+  // Until the city list arrives, a linked city (?city=manchester) is asked for by its id, so its
+  // roles load straight away; the map moves to it when its position is known.
+  const city =
+    cities.find((c) => c.id === cityId) ??
+    (!geographies.loaded && /^[a-z0-9-]{1,80}$/.test(cityId)
+      ? {
+          ...cities[0],
+          id: cityId,
+          label: cityId.split("-").map((w) => w[0]!.toUpperCase() + w.slice(1)).join(" "),
+        }
+      : cities[0]);
   useEffect(() => {
-    if (backendConfigured && !cities.some((c) => c.id === cityId))
+    // Fall back only once the real list is known, never while it is loading.
+    if (geographies.loaded && !cities.some((c) => c.id === cityId))
       setCityId(cities[0].id);
-  }, [cityId, cities.map((c) => c.id).join(",")]);
+  }, [cityId, geographies.loaded, cities.map((c) => c.id).join(",")]);
   const [query, setQuery] = useState(initialState.query);
   const [filters, setFilters] = useState<Filters>(initialState.filters);
   const {
@@ -334,6 +345,14 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
         zoom: city.zoom,
       },
   );
+  // When the city resolves or changes, frame it (a saved start view belongs to its own city).
+  const framed = useRef(`${city.id}:${city.lat}:${city.lng}`);
+  useEffect(() => {
+    const key = `${city.id}:${city.lat}:${city.lng}`;
+    if (framed.current === key) return;
+    framed.current = key;
+    setView({ center: { ...city, lng: city.lng - 0.024 }, zoom: city.zoom });
+  }, [city.id, city.lat, city.lng]);
   const [bounds, setBounds] = useState<Bounds | null>(null);
   const [searchBounds, setSearchBounds] = useState<Bounds | null>(null);
   const [locationAnchor, setLocationAnchor] = useState<HTMLElement | null>(
@@ -793,7 +812,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       setSavedOnly(state.savedOnly);
       setSelected(null);
       setSearchBounds(null);
-      const next = cities.find((c) => c.id === state.city)!;
+      const next = cities.find((c) => c.id === state.city) ?? cities[0];
       setView({ center: { ...next, lng: next.lng - 0.024 }, zoom: next.zoom });
     };
     window.addEventListener("popstate", restore);
@@ -915,7 +934,8 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
         );
   }, []);
   function changeCity(id: CityId) {
-    const next = cities.find((c) => c.id === id)!;
+    const next = cities.find((c) => c.id === id);
+    if (!next) return;
     setCityId(id);
     if (next.currency !== city.currency)
       setFilters((current) => ({ ...current, salary: 0 }));
@@ -1545,7 +1565,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   {!savedOnly && feed.pulse && (
                     <span className="results-live">
                       <i aria-hidden="true" />
-                      Live{feed.pulse.collected_at ? ` · checked ${ago(feed.pulse.collected_at)}` : ""}
+                      <span>Live{feed.pulse.collected_at ? ` · checked ${ago(feed.pulse.collected_at)}` : ""}</span>
                     </span>
                   )}
                   <Tooltip title="Hide results">
@@ -2579,14 +2599,19 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               key={c.id}
               selected={c.id === cityId}
               onClick={() => changeCity(c.id)}
-              disabled={c.id !== "london"}
+              disabled={!backendConfigured && c.id !== "london"}
             >
               <MapPin size={16} />
               <span className="city-menu-label">
                 {c.label}
-                <small>{c.country}</small>
+                <small>
+                  {c.country}
+                  {"roles" in c && typeof c.roles === "number"
+                    ? ` · ${c.roles.toLocaleString("en-GB")} ${c.roles === 1 ? "role" : "roles"}`
+                    : ""}
+                </small>
               </span>
-              {c.id !== "london" && (
+              {!backendConfigured && c.id !== "london" && (
                 <span className="current-city-label">Later</span>
               )}
               {c.id === cityId && (
@@ -2886,7 +2911,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
             </div>
             <p className="prototype-disclosure">
               {backendConfigured
-                ? "Roles are refreshed daily from employer job boards. City-wide hiring pins are spread across London for browsing, not verified office addresses. Area searches use located offices. Read the employer posting for current availability. Sign in to keep your shortlist and application plans across devices."
+                ? "Roles are refreshed daily from employer job boards. City-wide hiring pins are spread across each city for browsing, not verified office addresses. Area searches use located offices. Read the employer posting for current availability. Sign in to keep your shortlist and application plans across devices."
                 : "This is an interactive UI prototype. Most roles and map positions are illustrative. Selected London roles include dated employer posting snapshots and source links. Your shortlist and application tracker stay in this browser."}
             </p>
           </DialogContent>

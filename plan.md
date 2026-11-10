@@ -318,3 +318,7 @@ User review applied (filters in the capsule, prototype left panel, quieter compa
 ## 4 November 2026: new mark shipped
 
 Next: re-record the film and reels with the new mark and light UI when wanted.
+
+## 10 November 2026: many cities and admin monitoring
+
+Status: delivered (see progress). Next, in order: 1. the landing and login rework (the user will switch models first): a calmer scroll story with clear steps, value proposition up front, and cities chosen from the live list rather than London only; 2. lift the consent banner above the phone sheet handle; 3. review the 6 failing boards; 4. read Dublin's 26 listed boards and add Irish employers before making Dublin public.

@@ -381,3 +381,7 @@ Filters moved inside the search capsule; Workplace and Company stage live only i
 ## 4 November 2026: the map-and-eyes mark
 
 New mark, approved: a map scrap behind a white tile with two searching eyes, on cyan. Generated from `scripts/brand/mark.mjs` into a still mark, a finitely animated mark (the eyes glance across the map and settle), a simplified favicon and full-bleed app icons. Version `eyes-1`.
+
+## 10 November 2026: admin Activity and Cities
+
+Admin stays one column of white cards. Activity has two tabs (Members, Visitors), one status line for collection health (green dot when fresh, amber when collection is late or boards fail), four quiet figures, one single-series bar chart per tab in the workspace accent with a hover label per day and a screen-reader table, and a short feed or ranked lists. Cities is a list of rows (name, three counts, a Public/Hidden switch) and one small add form. In the workspace the city name keeps its room in the results heading; the live label gives way first.

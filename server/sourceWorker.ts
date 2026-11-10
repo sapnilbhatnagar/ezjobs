@@ -1,6 +1,7 @@
 import { serviceRpc } from "./serviceRpc.ts";
 export { serviceRpc } from "./serviceRpc.ts";
 import { createHash, randomUUID } from "node:crypto";
+import { abroad, COUNTRIES } from "./countries.ts";
 import {
   fetchBoard,
   completeBoard,
@@ -57,25 +58,6 @@ export function inGreaterLondon(text: string) {
   );
 }
 
-// Country words, for country-wide roles and to keep namesakes abroad out ("Dublin, Ohio",
-// "Manchester, NH", "London, Ontario"). Northern Ireland is part of the UK, not Ireland.
-const COUNTRY_WORDS: Record<string, RegExp> = {
-  GB: /\b(?:united kingdom|great britain|britain|england|scotland|wales|northern ireland|u\.k\.|uk|gb)\b/i,
-  IE: /\b(?:republic of ireland|ireland|eire|éire)\b/i,
-  US: /\b(?:united states(?: of america)?|usa|u\.s\.a?\.?|us)\b/i,
-};
-const US_STATE =
-  /,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b|\b(?:alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|west virginia|wisconsin|wyoming)\b/i;
-const ELSEWHERE =
-  /\b(?:canada|ontario|quebec|british columbia|australia|new south wales|new zealand|india|singapore|south africa|germany|france|spain|portugal|netherlands|belgium|sweden|denmark|norway|finland|poland|italy|switzerland|austria|israel|japan|china|brazil|mexico)\b|,\s*(?:ON|QC|BC|AB|NSW|ZA)\b/i;
-
-/** A listing part that names somewhere outside the place's country. */
-function abroad(part: string, country: string) {
-  const text = part.replace(/\bnorthern ireland\b/gi, country === "GB" ? "united kingdom" : "northern-ireland-uk");
-  if (ELSEWHERE.test(text)) return true;
-  if (country !== "US" && (US_STATE.test(text) || COUNTRY_WORDS.US.test(text.replace(/\bus\b(?=\s*time)/gi, "")))) return true;
-  return Object.entries(COUNTRY_WORDS).some(([code, words]) => code !== country && code !== "US" && words.test(text));
-}
 const parts = (text: string) => text.split(/[;|\n/&]|\s+or\s+|\s+and\s+/i).map((p) => p.trim()).filter(Boolean);
 
 /** Whether a role's location names this office's city (London also by borough, district or
@@ -119,7 +101,7 @@ function sourceUrl(
   return url.href;
 }
 /** Bump when the rules that turn a feed into rows change, so unchanged feeds are re-read. */
-const NORMALISER = "2026-10-22.any-city";
+const NORMALISER = "2026-11-10.any-country";
 /** A board's fingerprint covers its feed and the rules that read it. */
 export const fingerprintFor = (feed: string) =>
   createHash("sha256").update(`${NORMALISER}:${feed}`).digest("hex");
@@ -133,7 +115,7 @@ const ANYWHERE =
  *  names a city and is not; neither is "Remote" without a country. One qualifying part of a
  *  multi-place listing is enough. */
 export function countryWideRole(text: string | null, country: string) {
-  const words = COUNTRY_WORDS[country];
+  const words = COUNTRIES[country]?.words;
   if (!text || !words) return false;
   return parts(text).some((raw) => {
     // "Northern Ireland" is the UK's, never Ireland's.
@@ -147,7 +129,7 @@ export const ukWideRole = (text: string | null) => countryWideRole(text, "GB");
 
 /** Where else an employer hires, for the company sheet: the first place named by each role
  *  EzJobs does not list, counted and ranked. */
-export function boardPlaces(jobs: SourcedJob[], listed: Set<string>, limit = 6) {
+export function boardPlaces(jobs: SourcedJob[], listed: Set<string>, limit = 12) {
   const counts = new Map<string, number>();
   for (const job of jobs) {
     if (listed.has(job.externalId)) continue;

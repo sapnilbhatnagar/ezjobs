@@ -23,6 +23,8 @@ async function phone(width, height) {
   await page.evaluate(() => {
     localStorage.clear();
     localStorage.setItem("ezjobs.swipe-coach.v1", "seen");
+    // The consent banner (8 November 2026) sits over the sheet's grab handle until a choice is made.
+    localStorage.setItem("ezjobs.analytics-consent.v1", JSON.stringify({ version: 1, choice: "declined", at: new Date().toISOString() }));
   });
   await page.goto(`${origin}/map`, { waitUntil: "networkidle2", timeout: 60000 });
   await page.waitForSelector(".company-card:not(.locked-company)", { timeout: 30000 });

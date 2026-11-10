@@ -34,7 +34,10 @@ describe("discovery context in the URL", () => {
     const state = readExplorerState(
       "?city=unknown&team=not-a-team&work=unknown&stage=untrusted&salary=Infinity",
     );
-    expect(state.city).toBe("london");
+    // A well-formed id is kept for the live city list to judge; a malformed one is London.
+    expect(state.city).toBe("unknown");
+    expect(readExplorerState("?city=../admin").city).toBe("london");
+    expect(readExplorerState("?city=manchester").city).toBe("manchester");
     expect(state.filters).toEqual(emptyFilters);
     expect(readExplorerState("?city=bangalore&salary=999").filters.salary).toBe(
       60,

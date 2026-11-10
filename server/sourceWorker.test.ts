@@ -240,6 +240,20 @@ describe("any city", () => {
     expect(countryWideRole("Remote - US", "GB")).toBe(false);
     expect(countryWideRole("UK & Ireland (Remote)", "IE")).toBe(true);
   });
+  it("reads cities in any listed country, where a country code is not a US state", () => {
+    const berlin = place("berlin", "Berlin", "DE"), toronto = place("toronto", "Toronto", "CA"), bengaluru = place("bengaluru", "Bengaluru", "IN");
+    expect(matchesLocation("Berlin, Germany", berlin)).toBe(true);
+    expect(matchesLocation("Berlin, DE", berlin)).toBe(true);
+    expect(matchesLocation("Berlin, NH, United States", berlin)).toBe(false);
+    expect(matchesLocation("Toronto, ON, Canada", toronto)).toBe(true);
+    expect(matchesLocation("Toronto, Ohio", toronto)).toBe(false);
+    expect(matchesLocation("Bengaluru, India", bengaluru)).toBe(true);
+    expect(matchesLocation("Manchester, Germany", manchester)).toBe(false);
+    expect(countryWideRole("Remote, Germany", "DE")).toBe(true);
+    expect(countryWideRole("Berlin, Germany", "DE")).toBe(false);
+    expect(countryWideRole("Remote, Germany", "GB")).toBe(false);
+    expect(countryWideRole("Remote", "ZZ")).toBe(false);
+  });
   it("lists a country-wide role at the London office first and marks its scope", () => {
     const multi = { ...source, locations: [manchester, source.locations[0]] };
     const row = normaliseSource(multi, [role({ location: "Remote, United Kingdom" })])[0];

@@ -25,6 +25,12 @@ import ApplicationPlan from "./ApplicationPlan";
 import { useAccess } from "../lib/Access";
 import { backendConfigured } from "../lib/backend";
 import { trackRole } from "../lib/analytics";
+/** "Shoreditch, London", or just "Manchester" for a city-wide employer. */
+function placeLine(company: { area: string; city: string }) {
+  const city = company.city.split("-").map((w) => (w ? w[0]!.toUpperCase() + w.slice(1) : w)).join(" ");
+  return !company.area || company.area.toLowerCase() === city.toLowerCase() ? city : `${company.area}, ${city}`;
+}
+
 export default function JobDetail({
   company,
   job,
@@ -84,7 +90,7 @@ export default function JobDetail({
               <BrandMark company={company} />
               <span>
                 {company.name}
-                <small>{posting?.location || `${company.area}, London`}</small>
+                <small>{posting?.location || placeLine(company)}</small>
               </span>
               <span className="sample-job-chip">
                 {job.live

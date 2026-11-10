@@ -10,6 +10,9 @@ import { Search, Ticket, Users, Wallet, BadgePercent } from "lucide-react";
 import Brand from "../components/Brand";
 import Spinner from "../components/Spinner";
 import AdminSources from "../components/AdminSources";
+import AdminActivity, { useActivity } from "../components/AdminActivity";
+import AdminCities from "../components/AdminCities";
+import { ago } from "../lib/freshness";
 import { useAccess } from "../lib/Access";
 import { useAuth } from "../lib/Auth";
 import { getBackend, rpc } from "../lib/backend";
@@ -138,6 +141,7 @@ export default function Admin() {
       .catch((e) => setCouponError((e as Error).message));
   }, [access.admin]);
 
+  const { activity, error: activityError } = useActivity(!!access.admin);
   const rows = useMemo(
     () =>
       (overview?.rows ?? []).filter((r) =>
@@ -217,8 +221,10 @@ export default function Admin() {
             <>
               <h1 className="admin-title">Members, money and jobs.</h1>
               <nav className="admin-jump" aria-label="Admin sections">
+                <a href="#activity">Activity</a>
                 <a href="#members">Members</a>
                 <a href="#coupons">Coupons</a>
+                <a href="#cities">Cities</a>
                 <a href="#job-sources">Job sources</a>
               </nav>
               <section className="admin-preview" aria-labelledby="preview-title">
@@ -284,6 +290,8 @@ export default function Admin() {
                 </article>
               </section>
 
+              <AdminActivity activity={activity} error={activityError} />
+
               <section className="admin-card" id="members" aria-labelledby="members-title">
                 <div className="admin-card-head">
                   <h2 id="members-title">Members</h2>
@@ -323,6 +331,7 @@ export default function Admin() {
                         <tr>
                           <th scope="col">Member</th>
                           <th scope="col">Joined</th>
+                          <th scope="col">Activity</th>
                           <th scope="col">Plan</th>
                           <th scope="col">Paid</th>
                           <th scope="col">Expires</th>
@@ -341,6 +350,24 @@ export default function Admin() {
                                 </span>
                               </td>
                               <td>{day(r.created_at)}</td>
+                              <td>
+                                {(() => {
+                                  const a = activity?.members[r.id];
+                                  if (!a) return activity ? "None yet" : "...";
+                                  const parts = [
+                                    a.saved && `${a.saved} saved`,
+                                    a.top_picks && `${a.top_picks} Top picks`,
+                                    a.applications && `${a.applications} tracked`,
+                                    a.explored && `${a.explored} explored`,
+                                  ].filter(Boolean);
+                                  return (
+                                    <>
+                                      <strong>{parts.length ? parts.join(" · ") : "Nothing kept yet"}</strong>
+                                      <span>{a.last_active ? `Active ${ago(a.last_active)}` : "Not active yet"}</span>
+                                    </>
+                                  );
+                                })()}
+                              </td>
                               <td>
                                 <span className={`plan-chip ${r.active ? "active" : ""}`}>
                                   {r.plan && r.active
@@ -379,7 +406,7 @@ export default function Admin() {
                         })}
                         {!rows.length && (
                           <tr>
-                            <td colSpan={5}>No members match.</td>
+                            <td colSpan={6}>No members match.</td>
                           </tr>
                         )}
                       </tbody>
@@ -487,6 +514,8 @@ export default function Admin() {
                   ))}
                 </div>
               </section>
+
+              <AdminCities />
 
               <AdminSources />
             </>

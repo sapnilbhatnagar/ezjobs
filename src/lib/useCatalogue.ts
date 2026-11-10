@@ -209,10 +209,14 @@ export interface Geography {
   lat: number;
   lng: number;
   zoom: number;
+  /** Fresh roles and hiring companies in the city now. */
+  roles?: number;
+  companies?: number;
 }
 export function useGeographies() {
   const [cities, setCities] = useState<Geography[]>([]),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [loaded, setLoaded] = useState(!backendConfigured);
   useEffect(() => {
     if (!backendConfigured) return;
     let active = true;
@@ -223,12 +227,15 @@ export function useGeographies() {
       .catch(() => {
         if (active)
           setError("Locations could not be loaded. London is available.");
+      })
+      .finally(() => {
+        if (active) setLoaded(true);
       });
     return () => {
       active = false;
     };
   }, []);
-  return { cities, error };
+  return { cities, error, loaded };
 }
 
 export function useSavedCatalogue(

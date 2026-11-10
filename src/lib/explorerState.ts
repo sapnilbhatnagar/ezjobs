@@ -41,7 +41,10 @@ const workplaces = new Set(["Hybrid", "On-site", "Remote"]);
 const stages = new Set(companies.map((c) => c.stage));
 export function readExplorerState(search: string): ExplorerState {
   const params = new URLSearchParams(search);
-  const city = cities.find((c) => c.id === params.get("city"))?.id || "london";
+  // Any city id is read here; the workspace falls back to the first live city if it is not one
+  // (cities come from the catalogue, so a new city works without a release).
+  const wanted = params.get("city") ?? "";
+  const city = /^[a-z0-9-]{1,80}$/.test(wanted) ? wanted : (cities[0]?.id ?? "london");
   const salary = Number(params.get("salary") || 0);
   return {
     city,

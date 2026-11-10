@@ -8,6 +8,19 @@ import { candidatesFromText, ownHostCandidates, pageName, readPage, unreadableSy
 import { matchCompanies, refreshRegister } from "../server/sponsorRegister.ts";
 import { probeSponsors } from "../server/boardProbe.ts";
 import { serviceRpc } from "../server/serviceRpc.ts";
+import { COUNTRIES } from "../server/countries.ts";
+
+/** A city's centre from OpenStreetMap's Nominatim search (one request per administrator action,
+ *  within its usage policy), restricted to the country and to cities, towns and their kin. */
+async function findCity(name: string, country: string) {
+  const url = new URL("https://nominatim.openstreetmap.org/search");
+  url.search = new URLSearchParams({ city: name, countrycodes: country.toLowerCase(), format: "jsonv2", limit: "1" }).toString();
+  const response = await fetch(url, { headers: { "User-Agent": "EzJobs/1.0 (admin city lookup; https://www.ezjobs.company)" }, signal: AbortSignal.timeout(8000) });
+  if (!response.ok) return null;
+  const [hit] = (await response.json()) as { lat: string; lon: string }[];
+  const lat = Number(hit?.lat), lng = Number(hit?.lon);
+  return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+}
 
 // Job sources for administrators (22 October 2026): read boards now, find and test a board from
 // any careers link, and add employers in any city. Listing, switching boards off and on and
@@ -181,6 +194,37 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       json(res, 200, await probeSponsors({ limit: 16, budgetMs: 40000, concurrency: 10 }));
       return;
     }
+    if (body.action === "new_city") {
+      // A city by name and country: its position comes from OpenStreetMap's place search, its time
+      // zone and currency from the countries EzJobs can read. It starts hidden.
+      const name = String(body.name ?? "").trim().slice(0, 60);
+      const code = String(body.country ?? "").toUpperCase();
+      const country = COUNTRIES[code];
+      if (name.length < 2 || !country) throw Error("invalid_board");
+      const place = await findCity(name, code);
+      if (!place) {
+        json(res, 422, { error: `${name} could not be found in ${country.name}. Check the spelling.` });
+        return;
+      }
+      const added = await userRpc(user.authorization, "ezjobs_admin_add_city", {
+        p: { name, country_code: code, country: country.name, lat: place.lat, lng: place.lng, timezone: country.timezone, currency: country.currency },
+      });
+      json(res, 200, { added });
+      return;
+    }
+    if (body.action === "city_boards") {
+      // Read every listed board that already hires in a city for that city too.
+      const city = await cityById(user.authorization, body.city);
+      const found = await userRpc<{ source: string; company_id: string }[]>(user.authorization, "ezjobs_admin_city_candidates", { p_city: city.id });
+      const chosen = found.slice(0, 20);
+      for (const b of chosen) {
+        const spot = placeInCity(`${city.id}-${b.company_id}`, city);
+        await userRpc(user.authorization, "ezjobs_admin_add_board_city", { p_source: b.source, p_city: city.id, p_lat: spot.lat, p_lng: spot.lng });
+      }
+      const report = chosen.length ? await collectSources({ ids: chosen.map((b) => b.source), limit: chosen.length, budgetMs: 40000, concurrency: 6 }) : null;
+      json(res, 200, { added: chosen.length, remaining: found.length - chosen.length, report });
+      return;
+    }
     if (body.action === "add_city") {
       const id = String(body.id ?? "");
       if (!BOARD_ID.test(id)) throw Error("invalid_board");
@@ -199,7 +243,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       return;
     }
     if (/_409$/.test(message)) {
-      json(res, 409, { error: "That board is already listed." });
+      json(res, 409, { error: /add_city_409$/.test(message) ? "That city is already listed." : "That board is already listed." });
       return;
     }
     console.warn(JSON.stringify({ event: "sources_failure", kind: message.slice(0, 80) }));

@@ -407,14 +407,14 @@ do $$declare g integer; filler jsonb; begin
  g:=public.ezjobs_sponsor_begin();
  perform public.ezjobs_sponsor_load(g,'[{"name":"Monzo Bank Ltd","norm":"monzo bank","key":"monzobank","trading":null,"town":"London","county":"","london":true,"rating":"A","routes":["Skilled Worker"]},
   {"name":"Acme Labs Ltd","norm":"acme labs","key":"acmelabs","trading":null,"town":"London","county":"","london":true,"rating":"A","routes":["Skilled Worker","Global Business Mobility: Senior or Specialist Worker"]}]');
- select jsonb_agg(jsonb_build_object('name','Filler '||i,'norm','filler '||i,'key','filler'||i,'town','Leeds','county','','london',false,'rating','A','routes',jsonb_build_array('Skilled Worker'))) into filler from generate_series(1,1000) i;
+ select jsonb_agg(jsonb_build_object('name','Filler '||i,'norm','filler '||i,'key','filler'||i,'town','Bristol','county','','london',false,'rating','A','routes',jsonb_build_array('Skilled Worker'))) into filler from generate_series(1,1000) i;
  perform public.ezjobs_sponsor_load(g,filler);
  perform test_assert((public.ezjobs_sponsor_finish(g,'{"source_url":"https://assets.publishing.service.gov.uk/media/x/register.csv","organisations":1002}')->>'rows')::int=1002,'A register generation is loaded and swapped in');
  begin perform public.ezjobs_sponsor_finish(g+5,'{}');raise exception 'Expected a stale generation refusal';exception when sqlstate '22023' then null;end;
  perform test_assert(jsonb_array_length(public.ezjobs_sponsor_candidates(array['monzo']))=1,'A brand finds its longer legal name');
  perform test_assert(public.ezjobs_sponsor_set_matches('[{"company_id":"monzo","register_name":"Monzo Bank Ltd","town":"London","rating":"A","routes":["Skilled Worker"],"match":"brand"}]',array['monzo'])=1,'Matches are stored');
  perform test_assert(ezjobs.company_sponsor('monzo') is null,'A brand match waits for review before it is shown');
- perform test_assert(jsonb_array_length(public.ezjobs_probe_claim(5))=1,'Unmatched London sponsors are claimed for a board search');
+ perform test_assert(jsonb_array_length(public.ezjobs_probe_claim(5))=1,'Unmatched sponsors in a listed city are claimed for a board search');
  perform test_assert(jsonb_array_length(public.ezjobs_probe_claim(5))=0,'A sponsor is only searched once');
  perform test_assert(public.ezjobs_probe_record('[{"norm":"acme labs","register_name":"Acme Labs Ltd","town":"London","rating":"A","routes":["Skilled Worker"],"provider":"ashby","slug":"acme","board_total":9,"here":3,"fresh":2,"sample":[{"title":"Engineer"}]},
   {"norm":"acme labs","register_name":"Acme Labs Ltd","provider":"greenhouse","slug":"acme-far","here":0}]')=1,'Only boards with roles here become suggestions');
@@ -443,3 +443,67 @@ select test_assert(public.ezjobs_search('{"sponsor_only":true}') is not null,'Vi
 reset role;
 \o
 \echo 'Sponsor register, visa sponsor and suggestion checks passed'
+
+-- Cities you add, sponsors in every city and administrator activity (migration 039).
+\o /dev/null
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000002',false);
+set role authenticated;
+do $$begin
+ begin perform public.ezjobs_admin_add_city('{}');raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
+ begin perform public.ezjobs_admin_set_city('manchester',true);raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
+ begin perform public.ezjobs_admin_city_candidates('manchester');raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
+ begin perform public.ezjobs_admin_activity();raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
+end $$;
+reset role;
+set role anon;
+do $$begin
+ begin perform public.ezjobs_admin_activity();raise exception 'Expected anonymous refusal';exception when sqlstate '42501' then null;end;
+end $$;
+select test_assert(not exists(select 1 from jsonb_array_elements(public.ezjobs_geographies()) g where g->>'id'='manchester'),'A collected city stays out of the public list');
+select test_assert((select (g->>'roles') is not null and (g->>'companies') is not null from jsonb_array_elements(public.ezjobs_geographies()) g where g->>'id'='london'),'Public cities say how much they hold');
+reset role;
+update ezjobs.sources set board_places='[{"place":"Manchester","count":4},{"place":"Leeds","count":1}]' where id='teamtailor:careers.tt-co.com';
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',false);
+set role authenticated;
+select test_assert((public.ezjobs_admin_city_candidates('manchester')->0->>'roles')::int=4,'Boards that already hire in a city are found for it');
+select test_assert((select (c->>'candidates')::int from jsonb_array_elements(public.ezjobs_admin_geographies()) g, jsonb_array_elements(g->'cities') c where c->>'id'='manchester')=1,'The city list counts boards waiting to be read there');
+select test_assert((public.ezjobs_admin_add_board_city('teamtailor:careers.tt-co.com','manchester',53.48,-2.24)->>'office_id') is not null,'A found board is read for the city');
+select test_assert(jsonb_array_length(public.ezjobs_admin_city_candidates('manchester'))=0,'A board read for the city is no longer a candidate');
+select test_assert((public.ezjobs_admin_set_city('manchester',true)->>'public')::boolean,'An administrator makes a city public');
+select test_assert((public.ezjobs_admin_add_city('{"name":"Lisbon","country_code":"PT","country":"Portugal","lat":38.72,"lng":-9.14,"timezone":"Europe/Lisbon","currency":"EUR"}')->>'id')='lisbon','A city in a new country is added hidden');
+do $$begin
+ begin perform public.ezjobs_admin_add_city('{"name":"Lisbon","country_code":"PT","country":"Portugal","lat":38.72,"lng":-9.14,"timezone":"Europe/Lisbon","currency":"EUR"}');raise exception 'Expected a duplicate refusal';exception when sqlstate '23505' then null;end;
+ begin perform public.ezjobs_admin_add_city('{"name":"Nowhere","country_code":"GB","lat":52,"lng":0,"timezone":"Mars/Olympus","currency":"GBP"}');raise exception 'Expected a time zone refusal';exception when sqlstate '22023' then null;end;
+ begin perform public.ezjobs_admin_add_city('{"name":"X","country_code":"GB","lat":52,"lng":0,"timezone":"Europe/London","currency":"GBP"}');raise exception 'Expected a name refusal';exception when sqlstate '22023' then null;end;
+ begin perform public.ezjobs_admin_set_city('atlantis',true);raise exception 'Expected an unknown city refusal';exception when sqlstate 'P0002' then null;end;
+end $$;
+select test_assert((public.ezjobs_admin_activity(14)->'health'->>'boards')::int>0,'Activity reports the state of collection');
+select test_assert(jsonb_array_length(public.ezjobs_admin_activity(14)->'days')=14,'Activity covers each day asked for');
+select test_assert((public.ezjobs_admin_activity(14)->'members') ? '10000000-0000-4000-8000-000000000001','Activity lists what each member keeps');
+do $$begin
+ begin perform public.ezjobs_admin_activity(400);raise exception 'Expected a range refusal';exception when sqlstate '22023' then null;end;
+end $$;
+reset role;
+select test_assert(not (select enabled from ezjobs.cities where id='lisbon') and not (select enabled from ezjobs.countries where code='PT'),'A new city and its country start hidden');
+set role anon;
+select test_assert(exists(select 1 from jsonb_array_elements(public.ezjobs_geographies()) g where g->>'id'='manchester'),'A public city is listed for everyone');
+reset role;
+set role authenticated;
+select test_assert(not (public.ezjobs_admin_set_city('manchester',false)->>'public')::boolean,'A city can be hidden again');
+do $$begin
+ begin perform public.ezjobs_admin_set_city('london',false);raise exception 'Expected the last public city to stay';exception when sqlstate '22023' then null;end;
+end $$;
+reset role;
+insert into ezjobs.sponsor_register(generation,name,norm,key,trading,town,county,london,rating,routes)
+select m.generation,'Northern Data Labs Ltd','northern data labs','northerndatalabs',null,'Manchester','',false,'A',array['Skilled Worker'] from ezjobs.sponsor_register_meta m;
+update ezjobs.sponsor_register_meta set probe_enabled=true;
+select test_assert(jsonb_array_length(public.ezjobs_probe_claim(5,'leeds'))=0,'A search can be kept to one city');
+select test_assert((public.ezjobs_probe_claim(5)->0->>'city_id')='manchester','Sponsors in any listed city are claimed, with their city');
+select test_assert(public.ezjobs_probe_record('[{"norm":"northern data labs","register_name":"Northern Data Labs Ltd","town":"Manchester","rating":"A","routes":["Skilled Worker"],"provider":"ashby","slug":"northerndata","city_id":"manchester","board_total":5,"here":2,"fresh":1,"sample":[]}]')=1,'A suggestion keeps its city');
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',false);
+set role authenticated;
+select test_assert((public.ezjobs_admin_suggestions('{"city":"manchester"}')->'rows'->0->>'city_name')='Manchester','Suggestions can be narrowed to a city');
+select test_assert((public.ezjobs_admin_suggestions('{"city":"manchester"}')->>'total')::int=1,'Only that city''s suggestions are listed');
+reset role;
+\o
+\echo 'City, multi-city sponsor and administrator activity checks passed'

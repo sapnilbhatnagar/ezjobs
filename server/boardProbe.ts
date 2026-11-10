@@ -3,10 +3,11 @@ import { countryWideRole, matchesLocation } from "./sourceWorker.ts";
 import { serviceRpc } from "./serviceRpc.ts";
 import { BRAND_WORDS, sponsorNorm, splitTrading } from "./sponsorRegister.ts";
 
-// Finding job boards for licensed sponsors (22 October 2026). Each London Skilled Worker sponsor
-// on the Home Office register is checked once: its likely board names are tried on each provider
-// that can be read by name, and a board with London or UK-wide roles becomes a suggestion for an
-// administrator to review. Nothing is added to the map without that review.
+// Finding job boards for licensed sponsors (22 October 2026; every listed UK city since
+// 10 November 2026). Each sponsor on the Home Office register in a listed city is checked once: its
+// likely board names are tried on each provider that can be read by name, and a board with roles
+// in that city or UK-wide becomes a suggestion for an administrator to review. Nothing is added to
+// the map without that review.
 type Probeable = "greenhouse" | "lever" | "ashby" | "smartrecruiters" | "workable" | "teamtailor" | "bamboohr" | "recruitee";
 interface Light {
   title: string;
@@ -141,10 +142,11 @@ export const PROBES: Record<Probeable, (slug: string, signal: AbortSignal) => Pr
 };
 
 const LONDON = { office_id: "london", city_id: "london", name: "London", country: "United Kingdom", country_code: "GB" };
+type Place = typeof LONDON;
 
-/** What a board holds for London: every role, the London or UK-wide ones, and the fresh ones. */
-export function boardSummary(jobs: Light[], now = Date.now()) {
-  const here = jobs.filter((j) => matchesLocation(j.location, LONDON) || countryWideRole(j.location, "GB"));
+/** What a board holds for a city: every role, the ones there or country-wide, and the fresh ones. */
+export function boardSummary(jobs: Light[], now = Date.now(), place: Place = LONDON) {
+  const here = jobs.filter((j) => matchesLocation(j.location, place) || countryWideRole(j.location, place.country_code));
   const fresh = here.filter((j) => j.postedAt && now - Date.parse(j.postedAt) <= 21 * DAY);
   return {
     board_total: jobs.length,
@@ -160,13 +162,16 @@ interface Claimed {
   town: string;
   rating: string;
   routes: string[];
+  /** The listed city the sponsor is registered in (every listed UK city since 10 November 2026). */
+  city_id?: string;
+  city_name?: string;
 }
 
 /** Checks the next sponsors' likely boards within a time budget and records what was found. */
-export async function probeSponsors(options: { limit?: number; budgetMs?: number; concurrency?: number } = {}) {
+export async function probeSponsors(options: { limit?: number; budgetMs?: number; concurrency?: number; /** Only sponsors in this city. */ city?: string } = {}) {
   const started = Date.now(),
     deadline = started + (options.budgetMs ?? 40000);
-  const orgs = await serviceRpc<Claimed[]>("ezjobs_probe_claim", { p_limit: options.limit ?? 12 });
+  const orgs = await serviceRpc<Claimed[]>("ezjobs_probe_claim", { p_limit: options.limit ?? 12, ...(options.city ? { p_city: options.city } : {}) });
   const tasks = orgs.flatMap((org) =>
     slugCandidates(org.name).flatMap((slug) => (Object.keys(PROBES) as Probeable[]).map((provider) => ({ org, slug, provider }))),
   );
@@ -179,9 +184,10 @@ export async function probeSponsors(options: { limit?: number; budgetMs?: number
       requests++;
       const jobs = await PROBES[provider](slug, AbortSignal.timeout(Math.max(1000, Math.min(6000, deadline - Date.now() - 2000))));
       if (!jobs?.length) continue;
-      const summary = boardSummary(jobs);
+      const city = org.city_id && org.city_name ? { ...LONDON, office_id: org.city_id, city_id: org.city_id, name: org.city_name } : LONDON;
+      const summary = boardSummary(jobs, Date.now(), city);
       if (summary.here > 0)
-        found.push({ norm: org.norm, register_name: org.name, town: org.town, rating: org.rating, routes: org.routes, provider, slug, ...summary });
+        found.push({ norm: org.norm, register_name: org.name, town: org.town, rating: org.rating, routes: org.routes, provider, slug, city_id: city.city_id, ...summary });
     }
   }
   await Promise.all(Array.from({ length: options.concurrency ?? 8 }, worker));

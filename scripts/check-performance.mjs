@@ -63,7 +63,10 @@ const report = {
     // tracker), shelf and pricing lens, the login globe with its arrival, and the light map's
     // opening and hand-off: 324,115 bytes. The new code is in lazy chunks (Landing 17.6 KB,
     // Login 4.4 KB, a shared Daylight map chunk 7.5 KB, gzipped); first paint is unchanged.
-    allAppJsGzip: 325 * 1024,
+    // 10 November 2026: admin Activity (member activity, collection health, PostHog visitors) and
+    // Cities, plus the city switch in the workspace: 336,261 bytes. The admin code is in the lazy
+    // admin chunk; first paint is unchanged.
+    allAppJsGzip: 330 * 1024,
     mapEngineJsGzip: 290 * 1024,
     analyticsJsGzip: 55 * 1024,
     mapboxEngineJsGzip: 560 * 1024,

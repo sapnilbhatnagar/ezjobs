@@ -1,5 +1,13 @@
 # EzJobs handover
 
+## Current: cities and admin activity, 10 November 2026
+
+London and Manchester are public (`ezjobs.cities.enabled`). Add cities in Admin > Cities: name and country (the position comes from OpenStreetMap search, time zone and currency from `server/countries.ts`); a new city is hidden. Press "Read N boards hiring here" to read listed boards that already name the city, add employers that only hire there in Job sources, then switch the city to Public. To cover a country not in `server/countries.ts`, add it there. The sponsor board finder now searches licensed sponsors in every listed UK city.
+
+Admin > Activity shows member activity and collection health from the database. Visitors (PostHog) needs a personal API key with only the Query: read scope for project 339484, set in Vercel Production as `POSTHOG_PERSONAL_API_KEY`, then a redeploy. Never expose it as a `VITE_` variable.
+
+Open: the landing, login and pricing still read London only (`src/lib/livePlaces.ts`, `src/landing/*`, `src/pages/Login.tsx`); the user wants that rework done after switching models. On phones the consent banner covers the results sheet's grab handle until a choice is made. 6 boards are failing in Job sources.
+
 ## Current: visitor analytics, 8 November 2026
 
 PostHog is implemented on the free EU project [339484](https://eu.posthog.com/project/339484/activity/events). The user completed EU organization creation; the original supplied key is US-only and is not used. Production `VITE_POSTHOG_KEY`/`VITE_POSTHOG_HOST` are configured; values exist only in ignored local/Vercel environment settings. Migration 038 stores signed-in consent for billing webhooks with owner isolation and service-only reads. No browser PostHog load or call occurs before acceptance. Broad autocapture and replay are disabled; the allowlist excludes visitor personal content and raw URLs. The privacy page is `/privacy`, with links from both footers and the account menu. The default product theme, map, pricing and logo are unchanged.

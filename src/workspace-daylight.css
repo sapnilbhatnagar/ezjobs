@@ -1188,8 +1188,9 @@ body .workspace-playful {
     gap: 10px;
     min-width: 0;
   }
+  /* The city name keeps its room; the live label gives way and fades its words first. */
   body .app-shell.workspace-playful .results-title h1 {
-    flex: 1;
+    flex: 0 1 auto;
     min-width: 0;
     margin: 0;
     overflow: hidden;
@@ -1198,7 +1199,8 @@ body .workspace-playful {
   }
   body .app-shell.workspace-playful .results-live {
     display: inline-flex;
-    flex: none;
+    flex: 1 1 0;
+    min-width: 0;
     align-items: center;
     gap: 7px;
     color: var(--dw-accent-ink);
@@ -1207,7 +1209,13 @@ body .workspace-playful {
     text-transform: uppercase;
     white-space: nowrap;
   }
+  body .app-shell.workspace-playful .results-live > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   body .app-shell.workspace-playful .results-live > i {
+    flex: none;
     position: relative;
     width: 8px;
     height: 8px;

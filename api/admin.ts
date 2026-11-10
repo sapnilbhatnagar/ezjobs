@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { json, readObject } from "../server/http.ts";
 import { sameOrigin, sessionUser, userRpc } from "../server/session.ts";
 import { stripe, StripeError } from "../server/stripe.ts";
+import { visitorSummary } from "../server/posthogRead.ts";
 
 // Administrator coupon management. The user list itself is read straight from
 // the database through ezjobs_admin_overview, which enforces the same check.
@@ -47,6 +48,20 @@ export default async function handler(
 ) {
   if (req.method !== "GET" && req.method !== "POST") {
     json(res, 405, { error: "Use GET or POST." });
+    return;
+  }
+  // Visitors (PostHog, consented visits only): needs no payment keys.
+  if (req.method === "GET" && new URL(req.url ?? "/", "https://x.invalid").searchParams.get("view") === "visitors") {
+    if (!sameOrigin(req)) return json(res, 403, { error: "Open EzJobs to continue." });
+    try {
+      const user = await sessionUser(req);
+      if (!user || !(await userRpc<boolean>(user.authorization, "ezjobs_is_admin")))
+        return json(res, 403, { error: "Administrator access only." });
+      json(res, 200, await visitorSummary());
+    } catch (error) {
+      console.warn(JSON.stringify({ event: "visitors_failure", kind: (error as Error).message.slice(0, 80) }));
+      json(res, 503, { error: "Visitor analytics could not be reached. Please retry." });
+    }
     return;
   }
   if (!process.env.STRIPE_SECRET_KEY) {
