@@ -41,7 +41,12 @@ export async function visitorSummary() {
   return {
     configured: true as const,
     project: PROJECT,
-    days: days.map(([day, visitors, views]) => ({ day: String(day).slice(0, 10), visitors: num(visitors), views: num(views) })),
+    // Every one of the 14 days, quiet ones as zero, so the chart's spacing means time.
+    days: Array.from({ length: 14 }, (_, i) => {
+      const day = new Date(Date.now() - (13 - i) * 86_400_000).toISOString().slice(0, 10);
+      const row = days.find(([d]) => String(d).slice(0, 10) === day);
+      return { day, visitors: num(row?.[1]), views: num(row?.[2]) };
+    }),
     events: events.map(([event, count, people]) => ({ event: text(event), count: num(count), people: num(people) })),
     pages: pages.map(([page, count]) => ({ label: text(page), count: num(count) })),
     sources: sources.map(([source, count]) => ({ label: text(source), count: num(count) })),
