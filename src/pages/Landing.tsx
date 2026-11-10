@@ -30,7 +30,7 @@ import "../landing-daylight.css";
 const moves = [
   { title: "Land on your city", text: "Start from the globe and dive in.", reel: "globe", label: "The EzJobs globe turning, then flying down to London as hiring pins appear" },
   { title: "See who is hiring", text: "Every pin is a company with live roles.", reel: "hiring", label: "Hovering company pins and opening a cluster of companies with their roles" },
-  { title: "Search like you talk", text: "Typos and all, it knows what you mean.", reel: "search", label: "Typing senior product designer remote, with the search reading role, seniority and work mode" },
+  { title: "Search like you talk", text: "Typos and all, it knows what you mean.", reel: "search", label: "Typing senior engineer hybrid with a typo, and the search reading role, seniority and work mode" },
   { title: "Prioritise and track", text: "Top picks land in your tracker.", reel: "track", label: "Making a role a Top pick, opening the tracker over the map and its Map view" },
 ];
 const questionsFor = (where: string): [string, string][] => [
@@ -483,7 +483,7 @@ export default function Landing() {
           </div>
         )}
 
-        <PassPricing city={city} />
+        <PassPricing city={city} cities={cities} />
 
         <section className="dlx-faq" id="questions" aria-labelledby="questions-title">
           <div className="dlx-faq-aside">

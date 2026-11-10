@@ -116,7 +116,7 @@ const scenes = {
     await page.click(input);
     keys.push({ t: now() + 0.4, x: field.x - 40, y: field.y + 130, z: 2 });
     await sleep(300);
-    await page.type(input, "senior product desinger remote", { delay: 85 });
+    await page.type(input, "senior enginer hybrid", { delay: 85 });
     await sleep(600);
     const chips = await centreOf(page, ".search-understood").catch(() => ({ x: 200, y: 380 }));
     keys.push({ t: now() + 0.5, x: chips.x + 40, y: chips.y + 20, z: 2.2 });
@@ -131,13 +131,21 @@ const scenes = {
     await page.evaluate(() => localStorage.setItem("ezjobs.tracker-view", "list"));
     await page.waitForSelector(".company-card", { timeout: 60000 });
     const input = 'input[aria-label="Search roles, companies or keywords"]';
-    await page.type(input, "designer", { delay: 20 });
-    await sleep(2400);
-    await page.evaluate(() =>
-      [...document.querySelectorAll(".results-mode button")].find((b) => b.textContent.startsWith("Jobs"))?.click(),
-    );
-    await sleep(2200);
-    const open = await page.$(".job-result:not(.is-locked) .job-company-link");
+    // On Free only some roles are open; try broader words until the first page holds one.
+    let open = null;
+    for (const word of ["designer", "product", "engineer", "manager"]) {
+      await page.focus(input);
+      await page.$eval(input, (el) => el.select());
+      await page.keyboard.press("Backspace");
+      await page.type(input, word, { delay: 20 });
+      await sleep(2400);
+      await page.evaluate(() =>
+        [...document.querySelectorAll(".results-mode button")].find((b) => /^(Jobs|Roles)/.test(b.textContent))?.click(),
+      );
+      await sleep(2200);
+      open = await page.$(".job-result:not(.is-locked) .job-company-link");
+      if (open) break;
+    }
     if (!open) throw Error("no open role to prioritise");
     const title = await page.$eval(".job-result:not(.is-locked) h2", (el) => el.textContent);
     const at = await centreOf(page, ".job-result:not(.is-locked) .job-company-link");
@@ -146,10 +154,8 @@ const scenes = {
     await open.click();
     await sleep(1300);
     const target = await page.evaluate((t) => {
-      const card = [...document.querySelectorAll(".company-panel-job")].find(
-        (c) => c.textContent.includes(t) && !c.classList.contains("is-locked"),
-      );
-      const b = card?.querySelector(".company-role-priority");
+      const card = [...document.querySelectorAll(".cp-role")].find((c) => c.textContent.includes(t) && !c.querySelector(".locked-title"));
+      const b = card?.querySelector(".cp-role-buttons .cp-pick");
       b?.scrollIntoView({ block: "center" });
       const r = b?.getBoundingClientRect();
       return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
@@ -227,6 +233,10 @@ for (const [name, run] of Object.entries(scenes)) {
   const page = await context.newPage();
   await page.setViewport({ width: W, height: H, deviceScaleFactor: S });
   if (name !== "globe") await page.evaluateOnNewDocument(() => sessionStorage.setItem("ezjobs.globe-intro", "1"));
+  // The reels show the product, not the cookie banner: a choice is recorded first (declined).
+  await page.evaluateOnNewDocument(() =>
+    localStorage.setItem("ezjobs.analytics-consent.v1", JSON.stringify({ version: 1, choice: "declined", at: new Date().toISOString() })),
+  );
   await page.goto(`${base}/map`, { waitUntil: "domcontentloaded" });
   const stop = await record(page, dir);
   let keys, frames;

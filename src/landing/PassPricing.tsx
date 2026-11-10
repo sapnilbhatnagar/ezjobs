@@ -5,7 +5,7 @@ import { BOARD } from "../lib/cityBoard";
 import { rolesBounds } from "../lib/geo/daylight";
 import { lockSvg, logoTileHtml } from "../lib/geo/storyMap";
 import { reducedMotion } from "../lib/daylightMotion";
-import type { LiveCity, LivePlace } from "../lib/livePlaces";
+import { cityNames, type LiveCity, type LiveGeo, type LivePlace } from "../lib/livePlaces";
 import { AppLink } from "../lib/navigation";
 import { useInteractionSound } from "../lib/useInteractionSound";
 import { useInView } from "../components/LandingArt";
@@ -56,7 +56,7 @@ function Odometer({ value }: { value: string }) {
 
 type Mode = "free" | "pass";
 /** London's live companies on its street plan: lit if they are open to you. */
-function PassLens({ city, mode, onMode }: { city: LiveCity; mode: Mode; onMode: (m: Mode, by: "user" | "auto") => void }) {
+function PassLens({ city, others, mode, onMode }: { city: LiveCity; others: LiveGeo[]; mode: Mode; onMode: (m: Mode, by: "user" | "auto") => void }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const marks = useRef<HTMLDivElement>(null);
@@ -260,15 +260,20 @@ function PassLens({ city, mode, onMode }: { city: LiveCity; mode: Mode; onMode: 
           {city.live ? (
             <>
               <strong>{mode === "pass" ? `All ${counts.all.toLocaleString("en-GB")}` : `${counts.open.toLocaleString("en-GB")} of ${counts.all.toLocaleString("en-GB")}`}</strong>
-              <span>companies hiring in London, open to you</span>
+              <span>companies hiring in {city.label}, open to you</span>
             </>
           ) : (
             <>
               <strong>{mode === "pass" ? "Every company" : "1 in 4 companies"}</strong>
-              <span>hiring in London, open to you</span>
+              <span>hiring in {city.label}, open to you</span>
             </>
           )}
         </p>
+        {others.length > 0 && (
+          <p className="dlx-lens-more">
+            The same goes for {others.map((c) => `${c.companies.toLocaleString("en-GB")} in ${c.label}`).join(", ")}. One pass opens every city.
+          </p>
+        )}
         <p className="dlx-lens-key">
           <span>
             <i className="on" aria-hidden="true" />
@@ -286,7 +291,10 @@ function PassLens({ city, mode, onMode }: { city: LiveCity; mode: Mode; onMode: 
   );
 }
 
-export default function PassPricing({ city }: { city: LiveCity }) {
+export default function PassPricing({ city, cities = [] }: { city: LiveCity; cities?: LiveGeo[] }) {
+  const others = cities.filter((c) => c.id !== city.id && c.companies > 0);
+  const allCompanies = city.companies + others.reduce((t, c) => t + c.companies, 0);
+  const everywhere = cityNames([city, ...others]);
   const access = useAccess();
   const sound = useInteractionSound();
   const [chosen, setChosen] = useState<PlanId>("monthly");
@@ -346,7 +354,7 @@ export default function PassPricing({ city }: { city: LiveCity }) {
         <p className="dlx-rv">Explore free with 1 in 4 companies open. Take a pass for as long as your search lasts.</p>
       </div>
 
-      <PassLens city={city} mode={mode} onMode={lens} />
+      <PassLens others={others} city={city} mode={mode} onMode={lens} />
 
       <div className="dlx-price-grid">
         <article className="dlx-price-card dlx-free-card dlx-rv" aria-labelledby="free-title" onPointerEnter={() => lens("free", "hover")} onFocus={() => lens("free", "hover")}>
@@ -445,7 +453,7 @@ export default function PassPricing({ city }: { city: LiveCity }) {
         <div className="dlx-cta-copy">
           {ctaLogos.length > 0 && <span className="dlx-cta-logos" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ctaLogos.map((x) => logoTileHtml(x, 40)).join("") }} />}
           <span className="dl-label dl-ink2">
-            {city.live ? `${city.companies.toLocaleString("en-GB")} companies hiring in London right now` : "Companies hiring in London right now"}
+            {city.live ? `${allCompanies.toLocaleString("en-GB")} companies hiring in ${everywhere} right now` : `Companies hiring in ${everywhere} right now`}
           </span>
           <h3>Your next role could already be on the map.</h3>
           <p>Explore free first. Take a pass when you are ready to apply everywhere.</p>

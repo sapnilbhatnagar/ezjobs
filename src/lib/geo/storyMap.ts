@@ -245,7 +245,11 @@ export class StoryPins {
       const p = map.project([g.lng, g.lat]);
       g.el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
       // Near the right edge the label sits to the left of its dot, so it is never cut off.
-      g.el.classList.toggle("is-left", p.x > map.getContainer().clientWidth - 250);
+      const w = map.getContainer().clientWidth;
+      const right = p.x < w - 250,
+        leftSide = p.x > 250;
+      g.el.classList.toggle("is-left", !right && leftSide);
+      g.el.classList.toggle("is-above", !right && !leftSide);
     }
   }
   point(place: { lat: number; lng: number }) {

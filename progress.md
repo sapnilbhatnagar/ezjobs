@@ -1,5 +1,14 @@
 # EzJobs progress
 
+## 10 November 2026 (night): remaining items
+
+- The four "How it works" clips are re-recorded from the current product (`videos/showreels/capture.mjs`, updated for the Roles tab and the company sheet's classes; it records a consent choice first and tries broader searches until an open role shows). The search clip now types "senior enginer hybrid". Cache key `2026-11-10`.
+- Six boards whose job boards no longer exist (HTTP 404) are switched off: Innovid, Parloa and Fractile on Greenhouse, Adzuna on Recruitee, Sana and Clarity on Ashby. Fractile and Parloa moved to Ashby; those boards are added and read (22 and 5 London roles).
+- Phone consent banner is compact, and over the map workspace it sits at the top so the sheet handle and tab bar stay usable.
+- Pricing copy reads the live cities ("One pass opens every city"); the lens map itself is still London's street plan.
+- City labels on the globe stay on screen on phones (left of or above the dot).
+Not done: the hero film still shows the older interface and London (a HyperFrames re-render); THG and THG Ingenuity show a letter because their sites only serve a tiny icon.
+
 ## 10 November 2026 (later): landing story and login rework
 
 The landing's map story is now scenes: scroll picks the scene and the camera flies there in its own time, so stopping anywhere shows a finished picture (the scrubbed camera left half-way frames with clumped pins). Six scenes: the globe with every live city, the biggest city, search, a company, the tracker, and a hop to the next city (dropped when only one city is live). Pins are decluttered: one logo pin where there is room, quiet dots otherwise, no stacks or count circles, locked companies always dots. The caption is larger with its progress bar inside; the altitude readout shows only in flight. Phones get role cards under the company pin. Copy is city-neutral and reads live cities ("Live in London and Manchester"). Login: every live city on the globe, totals across cities, the newest open role under the count, a Show/Hide control on the password, a shorter globe on phones. Fixed: a place used a role's first office rather than the office the map grouped by (Manchester companies could plot in London). Checked in headless Chrome at 1440 and 390 on MapLibre; Safari and physical phones not tested.

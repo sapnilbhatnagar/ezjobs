@@ -868,3 +868,8 @@ a.dl-card:hover {
   left: auto;
   right: 18px;
 }
+.dl-city.is-above .dl-city-label {
+  left: 0;
+  top: -66px;
+  translate: -50% 0;
+}

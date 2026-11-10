@@ -76,8 +76,8 @@ export function Reel({
     <span className="reel" ref={box} data-running={run || undefined}>
       <video
         ref={video}
-        src={near ? `/media/reels/${name}.mp4?v=mascot-restored-1` : undefined}
-        poster={`/media/reels/${name}.jpg?v=mascot-restored-1`}
+        src={near ? `/media/reels/${name}.mp4?v=2026-11-10` : undefined}
+        poster={`/media/reels/${name}.jpg?v=2026-11-10`}
         muted
         loop
         playsInline
