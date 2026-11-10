@@ -10,7 +10,7 @@ import { startStory, type StoryElements, type StoryHandle } from "../landing/sto
 import { backendConfigured } from "../lib/backend";
 import { growSheet, liquidLens, maskSwap, reducedMotion, typewriter, wipe } from "../lib/daylightMotion";
 import { writeHandoff } from "../lib/geo/handoff";
-import { useLiveCity, type LivePlace } from "../lib/livePlaces";
+import { cityNames, useLiveCities, useLiveCity, type LivePlace } from "../lib/livePlaces";
 import { tealVars } from "../lib/marketingTheme";
 import { AppLink, navigate } from "../lib/navigation";
 import { useInteractionSound } from "../lib/useInteractionSound";
@@ -33,15 +33,15 @@ const moves = [
   { title: "Search like you talk", text: "Typos and all, it knows what you mean.", reel: "search", label: "Typing senior product designer remote, with the search reading role, seniority and work mode" },
   { title: "Prioritise and track", text: "Top picks land in your tracker.", reel: "track", label: "Making a role a Top pick, opening the tracker over the map and its Map view" },
 ];
-const questions: [string, string][] = [
+const questionsFor = (where: string): [string, string][] => [
   ["How does EzJobs work?", "Explore companies and roles on the map, save what interests you and choose your Top picks. They land in your tracker, where you open the employer’s posting and manage each next step."],
   ["Can I apply directly from EzJobs?", "Apply opens the employer’s own posting in a new tab. After you apply there, mark the role as applied in your tracker. Visiting a posting never changes your status by itself."],
-  ["How fresh are the roles?", "EzJobs lists only roles posted in the last 21 days, newest first, across all of London, including roles open to anyone in the UK. Older roles are left out, even when they are still on an employer’s own job portal. Busy employer boards are checked every hour."],
+  ["How fresh are the roles?", `EzJobs lists only roles posted in the last 21 days, newest first, across ${where}, including roles open to anyone in the UK. Older roles are left out, even when they are still on an employer’s own job portal. Busy employer boards are checked every hour.`],
   ["What does free include, and what does a pass add?", "Free gives you the whole map, search, saving, the tracker and the map tour, with 1 in 4 companies open and half of their roles ready to read and apply. A weekly (£3.99), monthly (£11.99) or quarterly (£27.99) pass opens every company, role and employer link. Passes renew until you cancel, any time, from your account."],
   [
     "What can I explore today?",
     backendConfigured
-      ? "Current London roles from public employer hiring feeds. Create an account to sync your shortlist, priorities and plans across browsers; guest discoveries stay in this browser. The film uses illustrative roles."
+      ? `Current roles in ${where} from public employer hiring feeds, with more cities being added. Create an account to sync your shortlist, priorities and plans across browsers; guest discoveries stay in this browser. The film uses illustrative roles.`
       : "The London prototype with illustrative roles and dated posting snapshots. Guest discoveries stay in this browser.",
   ],
   ["Will there be an iOS and Android app?", "That is the plan. The phone companion will focus on searching, filtering, saving and prioritising roles; the web keeps deeper research and application management. The website works on phones today."],
@@ -93,7 +93,13 @@ function FlipCompany({ paused }: { paused: boolean }) {
 
 export default function Landing() {
   const sound = useInteractionSound();
-  const city = useLiveCity(true);
+  // Every live city marks the globe; the story lands on the biggest and ends on the next.
+  const cities = useLiveCities(true);
+  const city = useLiveCity(true, cities[0]);
+  const nextCity = useLiveCity(cities.length > 1, cities[1]);
+  const where = cityNames(cities.length ? cities : [city]);
+  const questions = questionsFor(where);
+  const postedToday = (city.postedToday ?? 0) + (cities.length > 1 && nextCity.live && nextCity.id !== city.id ? (nextCity.postedToday ?? 0) : 0);
   const [paused, setPaused] = useState(() => reducedMotion());
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
@@ -172,6 +178,9 @@ export default function Landing() {
       if (!h) return;
       handle.current = h;
       if (cityRef.current !== first) h.setCity(cityRef.current);
+      const now = citiesRef.current;
+      h.setCities(now.cities);
+      h.setNext(now.cities.length > 1 && now.nextCity.live && now.nextCity.id === now.cities[1]?.id ? now.nextCity : null);
     });
     const io = new IntersectionObserver(([en]) => en?.isIntersecting && footer.current?.classList.add("in"), { threshold: 0.3 });
     if (footer.current) io.observe(footer.current);
@@ -210,6 +219,12 @@ export default function Landing() {
     r.querySelectorAll(".dlx-rv:not(.in)").forEach((n) => reveal.observe(n));
     return () => reveal.disconnect();
   }, [city]);
+  useEffect(() => {
+    handle.current?.setCities(cities);
+    handle.current?.setNext(cities.length > 1 && nextCity.live && nextCity.id === cities[1]?.id ? nextCity : null);
+  }, [cities, nextCity]);
+  const citiesRef = useRef({ cities, nextCity });
+  citiesRef.current = { cities, nextCity };
   useEffect(() => {
     if (!input.current) return;
     return typewriter(input.current, PROMPTS, caret.current, () => pausedRef.current);
@@ -256,7 +271,9 @@ export default function Landing() {
     const cam = handle.current?.camera();
     if (cam && cam.zoom >= 9) writeHandoff({ center: cam.center, zoom: cam.zoom });
     sound.play("navigate");
-    openOnMap("/map", (e.currentTarget as HTMLElement).getBoundingClientRect());
+    // From the last scene the map opens on the city the camera is over.
+    const there = root.current?.dataset.scene === "next" && cities[1] ? `/map?city=${cities[1].id}` : "/map";
+    openOnMap(there, (e.currentTarget as HTMLElement).getBoundingClientRect());
   };
 
   return (
@@ -265,7 +282,7 @@ export default function Landing() {
         Skip the map story
       </a>
       {/* One live map behind the opening: a window into it at rest, the whole stage in the story. */}
-      <div className="dlx-earth" data-earth role="region" aria-label="Live map of companies hiring in London" />
+      <div className="dlx-earth" data-earth role="region" aria-label={`Live map of companies hiring in ${where}`} />
 
       <header className="dlx-nav">
         <Brand />
@@ -307,7 +324,7 @@ export default function Landing() {
                 </a>
                 <span className="dl-label dlx-live-chip">
                   <i className="dl-live-dot" aria-hidden="true" />
-                  <span>{city.postedToday ? `Live · ${city.postedToday.toLocaleString("en-GB")} roles posted today` : "Live from employer hiring feeds"}</span>
+                  <span>{postedToday ? `Live · ${postedToday.toLocaleString("en-GB")} roles posted today` : "Live from employer hiring feeds"}</span>
                 </span>
               </div>
               <h1 id="landing-title" data-wipe>
@@ -316,7 +333,10 @@ export default function Landing() {
                   <span className="dlx-h1-at">at</span> <FlipCompany paused={paused} />
                 </span>
               </h1>
-              <p className="dlx-sub">Every company hiring near you, on one living map.</p>
+              <p className="dlx-sub">
+                Every company hiring, pinned where it works. Live in {where}
+                {cities.length > 1 ? ", with more cities on the way." : "."}
+              </p>
               <form
                 className="dlx-search"
                 role="search"
@@ -390,6 +410,11 @@ export default function Landing() {
             </div>
 
             <div className="dlx-caption dl-glass">
+              <nav className="dlx-rail" data-rail aria-label="Story steps">
+                {["The world", "Your city", "Search", "A company", "Your tracker", "The next city"].map((label) => (
+                  <button key={label} type="button" aria-label={label} />
+                ))}
+              </nav>
               <span className="dl-mask dlx-step-n" data-step-n />
               <h2>
                 <span className="dl-mask" data-step-title />
@@ -422,11 +447,6 @@ export default function Landing() {
               <ol data-apps-list />
             </aside>
 
-            <nav className="dlx-rail dl-glass" data-rail aria-label="Story steps">
-              {["Globe", "London", "Search", "Company", "Tracker"].map((label) => (
-                <button key={label} type="button" aria-label={label} />
-              ))}
-            </nav>
             <button type="button" className="dl-btn dl-btn-sm dlx-story-pause dl-glass" aria-pressed={paused} onClick={togglePause}>
               {paused ? "Play motion" : "Pause motion"}
             </button>
@@ -511,7 +531,7 @@ export default function Landing() {
           <AppLink href="/privacy">Privacy and cookies</AppLink>
         </nav>
         <small className="dl-label dl-ink2">
-          Starting in London, UK · {backendConfigured ? "Roles from employer hiring feeds; availability can change." : "Prototype with illustrative data."}
+          Live in {where} · {backendConfigured ? "Roles from employer hiring feeds; availability can change." : "Prototype with illustrative data."}
         </small>
       </footer>
 

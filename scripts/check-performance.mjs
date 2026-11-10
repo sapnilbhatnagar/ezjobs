@@ -66,7 +66,9 @@ const report = {
     // 10 November 2026: admin Activity (member activity, collection health, PostHog visitors) and
     // Cities, plus the city switch in the workspace: 336,261 bytes. The admin code is in the lazy
     // admin chunk; first paint is unchanged.
-    allAppJsGzip: 330 * 1024,
+    // 10 November 2026 (later): the scene-based landing story, several cities on the globe and
+    // decluttered story pins: 338,183 bytes, in the lazy landing and login chunks.
+    allAppJsGzip: 332 * 1024,
     mapEngineJsGzip: 290 * 1024,
     analyticsJsGzip: 55 * 1024,
     mapboxEngineJsGzip: 560 * 1024,

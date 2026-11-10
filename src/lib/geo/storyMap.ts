@@ -95,6 +95,13 @@ export async function createStoryMap(host: HTMLElement, options: { center: [numb
 }
 
 /* ---------- Pins ---------- */
+export interface CityMark {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  roles: number;
+}
 type Group = { x: number; y: number; lat: number; lng: number; members: LivePlace[]; dot?: boolean };
 function cluster(points: { place: LivePlace; x: number; y: number }[], radius: number, alone: Set<string>): Group[] {
   const groups: Group[] = [];
@@ -126,8 +133,12 @@ export class StoryPins {
   private places: LivePlace[] = [];
   private groups: Group[] = [];
   private lastZoom = -1;
-  private cityMarker: HTMLButtonElement | null = null;
-  private city: { lat: number; lng: number } | null = null;
+  private cityLayer: HTMLDivElement;
+  private cities: CityMark[] = [];
+  private cityClick: (id: string) => void = () => undefined;
+  private citySignature = "";
+  private cityGroups: { lat: number; lng: number; el: HTMLButtonElement }[] = [];
+  private fromZoom: number;
   selected: string | null = null;
   badges = new Map<string, string>();
   /** Places to light up (the search beat); everything else steps back. */
@@ -135,9 +146,22 @@ export class StoryPins {
   pulse = true;
   constructor(
     private story: StoryMap,
-    private handlers: { onPlace?: (p: LivePlace) => void; /** Keep pins out of the tab order (a story map). */ focusable?: boolean } = {},
+    private handlers: {
+      onPlace?: (p: LivePlace) => void;
+      /** Keep pins out of the tab order (a story map). */
+      focusable?: boolean;
+      /** A calm map for storytelling: no stacks or count circles. The busiest open companies get
+       *  a logo pin each where there is room; the rest are quiet dots, thinned where they crowd. */
+      declutter?: boolean;
+      /** Engine zoom from which pins show (below it the city markers stand in). */
+      fromZoom?: number;
+    } = {},
   ) {
     this.map = story.map;
+    this.fromZoom = handlers.fromZoom ?? PINS_FROM_ZOOM;
+    this.cityLayer = document.createElement("div");
+    this.cityLayer.className = "dl-cities";
+    story.overlay.append(this.cityLayer);
     this.layer = document.createElement("div");
     this.layer.className = "dl-pins";
     story.overlay.append(this.layer);
@@ -162,22 +186,67 @@ export class StoryPins {
     this.highlight = keys ? new Set(keys) : null;
     this.rebuild();
   }
+  /** One city on the globe (kept for callers with a single city). */
   setCity(city: { lat: number; lng: number; name: string }, label: string, onClick: () => void) {
-    this.cityMarker?.remove();
-    const el = document.createElement("button");
-    el.type = "button";
-    el.className = "dl-city";
-    el.innerHTML = `<i class="dl-city-ring" aria-hidden="true"></i><i class="dl-city-dot" aria-hidden="true"></i><span class="dl-city-label"><strong>${esc(city.name)}</strong><span>${esc(label)}</span></span>`;
-    el.setAttribute("aria-label", `${city.name}, ${label}`);
-    if (this.handlers.focusable === false) el.tabIndex = -1;
-    el.addEventListener("click", (e) => {
-      e.stopPropagation();
-      onClick();
-    });
-    this.city = city;
-    this.cityMarker = el;
-    this.story.overlay.append(el);
+    const roles = Number(label.replace(/[^0-9]/g, "")) || 0;
+    this.setCities([{ id: "city", name: city.name, lat: city.lat, lng: city.lng, roles }], () => onClick());
+  }
+  /** Every live city on the globe. Cities too close to tell apart at the current zoom share one
+   *  marker ("London and Manchester"), and part as the camera comes down. */
+  setCities(cities: CityMark[], onClick: (id: string) => void) {
+    this.cities = [...cities].sort((a, b) => b.roles - a.roles);
+    this.cityClick = onClick;
+    this.citySignature = "";
     this.position();
+  }
+  private placeCities(show: boolean) {
+    const map = this.map;
+    const c = map.getCenter();
+    const r = Math.PI / 180;
+    const facing = (p: { lat: number; lng: number }) => {
+      const h = Math.sin(((p.lat - c.lat) * r) / 2) ** 2 + Math.cos(c.lat * r) * Math.cos(p.lat * r) * Math.sin(((p.lng - c.lng) * r) / 2) ** 2;
+      return (2 * Math.asin(Math.min(1, Math.sqrt(h)))) / r < 78;
+    };
+    const groups: { members: CityMark[]; x: number; y: number }[] = [];
+    if (show)
+      for (const city of this.cities) {
+        if (!facing(city)) continue;
+        const p = map.project([city.lng, city.lat]);
+        const home = groups.find((g) => Math.hypot(g.x - p.x, g.y - p.y) < 96);
+        if (home) home.members.push(city);
+        else groups.push({ members: [city], x: p.x, y: p.y });
+      }
+    const signature = groups.map((g) => g.members.map((m) => `${m.id}:${m.roles}`).join("+")).join("|");
+    if (signature !== this.citySignature) {
+      this.citySignature = signature;
+      this.cityLayer.replaceChildren();
+      this.cityGroups = groups.map((g) => {
+        const lead = g.members[0]!;
+        const names = g.members.map((m) => m.name);
+        const name = names.length <= 2 ? names.join(" and ") : `${names[0]} and ${names.length - 1} more`;
+        const roles = g.members.reduce((t, m) => t + m.roles, 0);
+        const label = roles ? `${roles.toLocaleString("en-GB")} live roles` : "Live roles";
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "dl-city";
+        el.innerHTML = `<i class="dl-city-ring" aria-hidden="true"></i><i class="dl-city-dot" aria-hidden="true"></i><span class="dl-city-label"><strong>${esc(name)}</strong><span>${esc(label)}</span></span>`;
+        el.setAttribute("aria-label", `${name}, ${label}`);
+        if (this.handlers.focusable === false) el.tabIndex = -1;
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          this.cityClick(lead.id);
+        });
+        this.cityLayer.append(el);
+        // The marker sits on the biggest city of its group.
+        return { lat: lead.lat, lng: lead.lng, el };
+      });
+    }
+    for (const g of this.cityGroups) {
+      const p = map.project([g.lng, g.lat]);
+      g.el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
+      // Near the right edge the label sits to the left of its dot, so it is never cut off.
+      g.el.classList.toggle("is-left", p.x > map.getContainer().clientWidth - 250);
+    }
   }
   point(place: { lat: number; lng: number }) {
     return this.map.project([place.lng, place.lat]);
@@ -187,7 +256,7 @@ export class StoryPins {
     const z = map.getZoom();
     this.lastZoom = z;
     const { width, height } = map.getContainer().getBoundingClientRect();
-    const visible = z >= PINS_FROM_ZOOM;
+    const visible = z >= this.fromZoom;
     this.layer.hidden = !visible;
     if (!visible) {
       this.layer.replaceChildren();
@@ -200,13 +269,30 @@ export class StoryPins {
     for (const place of this.places) {
       const p = map.project([place.lng, place.lat]);
       if (p.x < -120 || p.y < -120 || p.x > width + 120 || p.y > height + 120) continue;
-      if (place.locked && z < 15.5 && !this.badges.has(place.key)) dots.push({ x: p.x, y: p.y, lat: place.lat, lng: place.lng, members: [place], dot: true });
+      if (place.locked && (z < 15.5 || this.handlers.declutter) && !this.badges.has(place.key)) dots.push({ x: p.x, y: p.y, lat: place.lat, lng: place.lng, members: [place], dot: true });
       else pts.push({ place, x: p.x, y: p.y });
     }
     const radius = z >= 17 ? 0 : z >= 14.5 ? 40 : z >= 13 ? 48 : 54;
     const alone = new Set([this.selected, ...this.badges.keys(), ...(this.highlight ?? [])].filter(Boolean) as string[]);
-    const groups: Group[] = radius ? cluster(pts, radius, alone) : pts.map((p) => ({ x: p.x, y: p.y, lat: p.place.lat, lng: p.place.lng, members: [p.place] }));
-    groups.push(...dots);
+    let groups: Group[];
+    if (this.handlers.declutter) {
+      // Chosen, badged and matching places first, then the busiest: a pin wherever it has room.
+      const single = (p: { place: LivePlace; x: number; y: number }, dot = false): Group => ({ x: p.x, y: p.y, lat: p.place.lat, lng: p.place.lng, members: [p.place], dot });
+      const ordered = [...pts].sort((a, b) => Number(alone.has(b.place.key)) - Number(alone.has(a.place.key)));
+      const pinned: Group[] = [], quiet: Group[] = [];
+      const room = (x: number, y: number, list: Group[], dx: number, dy: number) => list.every((g) => Math.abs(g.x - x) > dx || Math.abs(g.y - y) > dy);
+      for (const p of ordered) {
+        if (alone.has(p.place.key) || room(p.x, p.y, pinned, 58, 62)) pinned.push(single(p));
+        else quiet.push(single(p, true));
+      }
+      // Quiet dots keep clear of the pins and of each other.
+      const kept: Group[] = [];
+      for (const d of [...quiet, ...dots]) if (room(d.x, d.y, pinned, 34, 36) && room(d.x, d.y, kept, 16, 16)) kept.push(d);
+      groups = [...pinned, ...kept];
+    } else {
+      groups = radius ? cluster(pts, radius, alone) : pts.map((p) => ({ x: p.x, y: p.y, lat: p.place.lat, lng: p.place.lng, members: [p.place] }));
+      groups.push(...dots);
+    }
     const html: string[] = [];
     groups.forEach((g, i) => {
       const lead = g.members[0]!;
@@ -216,7 +302,7 @@ export class StoryPins {
       const lit = this.highlight && g.members.some((m) => this.highlight!.has(m.key)) ? " is-lit" : "";
       const delay = `style="--i:${Math.min(i, 24)}"${this.handlers.focusable === false ? ' tabindex="-1"' : ""}`;
       if (g.dot) {
-        html.push(`<button type="button" class="dl-pin dl-dot${dim}${lit}" data-g="${i}" tabindex="-1" aria-label="${esc(`${lead.name}, locked on Free, ${lead.roles} roles`)}"><i></i></button>`);
+        html.push(`<button type="button" class="dl-pin dl-dot${dim}${lit}" data-g="${i}" tabindex="-1" aria-label="${esc(lead.locked ? `${lead.name}, locked on Free, ${lead.roles} roles` : `${lead.name}, ${lead.roles} live roles`)}"><i></i></button>`);
       } else if (g.members.length === 1) {
         const badge = this.badges.get(lead.key);
         html.push(`<button type="button" class="dl-pin${lead.key === this.selected ? " is-selected" : ""}${lead.locked ? " is-locked" : ""}${badge ? " has-badge" : ""}${dim}${lit}" data-g="${i}" ${delay}
@@ -251,7 +337,7 @@ export class StoryPins {
   position() {
     const map = this.map;
     const z = map.getZoom();
-    if (Math.abs(z - this.lastZoom) > 0.45 && z >= PINS_FROM_ZOOM - 0.5) return this.rebuild();
+    if (Math.abs(z - this.lastZoom) > 0.45 && z >= this.fromZoom - 0.5) return this.rebuild();
     const els = this.layer.children;
     for (let i = 0; i < els.length; i++) {
       const el = els[i] as HTMLElement;
@@ -260,19 +346,6 @@ export class StoryPins {
       const p = map.project([g.lng, g.lat]);
       el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
     }
-    if (this.cityMarker && this.city) {
-      const c = map.getCenter();
-      const r = Math.PI / 180;
-      const h =
-        Math.sin(((this.city.lat - c.lat) * r) / 2) ** 2 +
-        Math.cos(c.lat * r) * Math.cos(this.city.lat * r) * Math.sin(((this.city.lng - c.lng) * r) / 2) ** 2;
-      const facing = (2 * Math.asin(Math.min(1, Math.sqrt(h)))) / r < 78;
-      const show = z < PINS_FROM_ZOOM && facing;
-      this.cityMarker.hidden = !show;
-      if (show) {
-        const p = map.project([this.city.lng, this.city.lat]);
-        this.cityMarker.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
-      }
-    }
+    if (this.cities.length) this.placeCities(z < this.fromZoom);
   }
 }

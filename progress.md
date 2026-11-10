@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 10 November 2026 (later): landing story and login rework
+
+The landing's map story is now scenes: scroll picks the scene and the camera flies there in its own time, so stopping anywhere shows a finished picture (the scrubbed camera left half-way frames with clumped pins). Six scenes: the globe with every live city, the biggest city, search, a company, the tracker, and a hop to the next city (dropped when only one city is live). Pins are decluttered: one logo pin where there is room, quiet dots otherwise, no stacks or count circles, locked companies always dots. The caption is larger with its progress bar inside; the altitude readout shows only in flight. Phones get role cards under the company pin. Copy is city-neutral and reads live cities ("Live in London and Manchester"). Login: every live city on the globe, totals across cities, the newest open role under the count, a Show/Hide control on the password, a shorter globe on phones. Fixed: a place used a role's first office rather than the office the map grouped by (Manchester companies could plot in London). Checked in headless Chrome at 1440 and 390 on MapLibre; Safari and physical phones not tested.
+
 ## 10 November 2026: London and Manchester, cities you add, admin activity
 
 Request: improve the landing, login and workspace, fix bugs, add startup roles for London and Manchester (the product is jobs on a map, not London only; more cities will be added), and give the admin portal better monitoring including PostHog, without clutter. The user asked to be told before the landing and login rework starts (they will switch models for it) and to push everything else to main and production first.

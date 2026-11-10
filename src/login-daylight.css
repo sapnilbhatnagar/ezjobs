@@ -335,14 +335,14 @@
 @media (max-width: 860px) {
   .lgd-earth {
     position: absolute;
-    height: 42svh;
+    height: 34svh;
     inset: 0 0 auto 0;
     clip-path: none;
   }
   .lgd-night {
     position: absolute;
     left: 0;
-    height: 42svh;
+    height: 34svh;
     bottom: auto;
   }
   .lgd-stat {
@@ -359,8 +359,8 @@
   .lgd-form-side {
     position: relative;
     width: auto;
-    min-height: 58svh;
-    margin-top: 42svh;
+    min-height: 66svh;
+    margin-top: 34svh;
     padding: 20px 20px 34px;
     overflow: visible;
     border-radius: 28px 28px 0 0;
@@ -384,4 +384,55 @@
 .lgd.is-arriving .dl-city {
   opacity: 0;
   transition: opacity 0.3s;
+}
+
+
+/* 10 November 2026: the newest open role under the count, and a Show/Hide control in the password field. */
+.lgd-stat {
+  max-width: 380px;
+}
+.lgd-latest {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 8px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13.5px;
+  line-height: 1.4;
+  animation: lgd-latest 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.lgd-latest .dl-live-dot {
+  flex: none;
+  translate: 0 -1px;
+}
+.lgd-latest b {
+  color: #fff;
+  font-weight: 600;
+}
+@keyframes lgd-latest {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+.lgd-password {
+  position: relative;
+  display: block;
+}
+.lgd-password input {
+  width: 100%;
+  padding-right: 68px;
+}
+.lgd-reveal {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  translate: 0 -50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lgd-latest {
+    animation: none;
+  }
 }

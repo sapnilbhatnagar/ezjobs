@@ -99,7 +99,8 @@
 /* ---------- Story: one sticky stage for the opening and the map ---------- */
 .dlx-story {
   position: relative;
-  height: 760vh;
+  /* One screen for the opening, then a stretch of scroll for each scene (set by the story). */
+  height: calc(160vh + var(--scenes, 5) * 78vh);
 }
 .dlx-stage {
   position: sticky;
@@ -1848,5 +1849,88 @@
   }
   .dlx.is-space :is(.dlx-caption, .dlx-hud, .dlx-story-pause) {
     background: #16171c;
+  }
+}
+
+
+/* ---------- Story rework (10 November 2026): scenes, a bigger caption, progress in the caption ---------- */
+.dlx-caption {
+  width: min(460px, calc(100vw - 48px));
+  gap: 12px;
+  padding: 24px 26px 26px;
+  bottom: 9vh;
+}
+.dlx-caption h2 {
+  font-size: clamp(30px, 3.1vw, 46px);
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.dlx-caption p {
+  font-size: 17px;
+  text-wrap: pretty;
+}
+.dlx-caption .dlx-rail {
+  position: static;
+  display: flex;
+  gap: 6px;
+  padding: 0;
+  margin-bottom: 4px;
+  translate: none;
+  opacity: 1;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.dlx-caption .dlx-rail button {
+  position: relative;
+  flex: 1;
+  width: auto;
+  height: 18px;
+  border-radius: 6px;
+  background: none;
+  scale: 1;
+}
+.dlx-caption .dlx-rail button[hidden] {
+  display: none;
+}
+.dlx-caption .dlx-rail button::before {
+  content: "";
+  position: absolute;
+  inset: 7px 0;
+  border-radius: 2px;
+  background: rgba(29, 29, 31, 0.16);
+  transition: background-color 0.35s;
+}
+.dlx-caption .dlx-rail button:hover::before {
+  background: rgba(29, 29, 31, 0.4);
+}
+.dlx-caption .dlx-rail button[aria-current="step"] {
+  background: none;
+  scale: 1;
+}
+.dlx-caption .dlx-rail button[aria-current="step"]::before {
+  background: var(--dl-cyan-ink);
+}
+.dlx.is-space .dlx-caption .dlx-rail button::before {
+  background: rgba(255, 255, 255, 0.24);
+}
+.dlx.is-space .dlx-caption .dlx-rail button[aria-current="step"]::before {
+  background: #67e8f9;
+}
+/* The altitude readout belongs to the flight; it steps away once the camera is in a city. */
+.dlx.in-story:not(.is-space) .dlx-hud {
+  opacity: 0;
+}
+@media (max-width: 900px) {
+  .dlx-caption {
+    bottom: 12px;
+    padding: 16px 18px 18px;
+    gap: 8px;
+  }
+  .dlx-caption h2 {
+    font-size: 26px;
+  }
+  .dlx-caption p {
+    font-size: 15px;
   }
 }

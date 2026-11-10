@@ -1,21 +1,23 @@
-// The landing page's map story (4 November 2026, from the approved Daylight prototype, improved).
-// One sticky stage holds the opening and the story. The live map shows through a window under the
-// headline; scrolling grows the window to fill the stage, then the camera:
-//   1. turns the globe (satellite, atmosphere, stars),
-//   2. dives to London along a real flight path (it travels high, then comes down) with a
-//      gentle swoop of tilt, the light map taking over from the imagery on the way down,
-//   3. holds over the roles while new ones pop up,
-//   4. types a search and lights up the companies that match, from the live catalogue,
-//   5. flies down to one company at street level and fans out its newest roles,
-//   6. pulls back to three example applications on the map.
-// The clip never leaves the stage, so the map cannot show anywhere else on the page. Autonomous
-// motion (the turning globe, pop-ups, typing) stops when paused, off screen, in a hidden tab and
-// under reduced motion, where each step shows its end state.
+// The landing page's map story (reworked 10 November 2026 after user review: "the map traversing
+// is a bit off"). One sticky stage holds the opening and the story. The live map shows through a
+// window under the headline; scrolling grows the window to fill the stage. From there the story is
+// a set of scenes, one per stretch of scroll:
+//   1. the globe, with every live city marked,
+//   2. a dive to the biggest city, where new roles pop up,
+//   3. a search that types itself and lights the companies with a match (live catalogue),
+//   4. one company at street level with its newest roles fanned out,
+//   5. three example applications on the map,
+//   6. a hop to the next live city, when there is one.
+// Scroll chooses the scene; the camera then flies there in its own time, so stopping anywhere
+// shows a finished picture, never a half-way frame. A new scene interrupts a flight from where the
+// camera is. Pins are decluttered (StoryPins `declutter`). Autonomous motion (the swaying globe,
+// pop-ups, typing) stops when paused, off screen, in a hidden tab and under reduced motion, where
+// the camera jumps straight to each scene.
 import { ago } from "../lib/freshness";
 import { fitCamera, flightPath, globeZoom, rolesBounds, type Padding } from "../lib/geo/daylight";
-import { createStoryMap, LONDON, logoTileHtml, PINS_FROM_ZOOM, StoryPins, type StoryMap } from "../lib/geo/storyMap";
+import { createStoryMap, logoTileHtml, StoryPins, type StoryMap } from "../lib/geo/storyMap";
 import { clamp, easeInOut, lerp, maskSwap, reducedMotion } from "../lib/daylightMotion";
-import { hoursSince, loadCompanyRoles, loadMatches, rolePay, roleWorkplace, type LiveCity, type LivePlace, type LiveRole } from "../lib/livePlaces";
+import { hoursSince, loadCompanyRoles, loadMatches, rolePay, roleWorkplace, type LiveCity, type LiveGeo, type LivePlace, type LiveRole } from "../lib/livePlaces";
 
 export interface StoryElements {
   root: HTMLElement;
@@ -43,6 +45,10 @@ export interface StoryElements {
 }
 export interface StoryHandle {
   setCity: (city: LiveCity) => void;
+  /** Every live city, for the globe's markers. */
+  setCities: (cities: LiveGeo[]) => void;
+  /** The second city, for the last scene; null when there is only one. */
+  setNext: (city: LiveCity | null) => void;
   goTo: (step: number) => void;
   /** The camera now, for a seamless hand-off to the workspace map. */
   camera: () => { center: [number, number]; zoom: number } | null;
@@ -57,11 +63,10 @@ interface Cam {
 }
 
 const ZERO: Padding = { top: 0, right: 0, bottom: 0, left: 0 };
-// The first 7% of the story grows the window; the rest is the camera's story in q (0 to 1).
-const EXPAND = 0.07;
-const Q = { globe: 0.08, dive: 0.34, city: 0.5, search: 0.64, fly: 0.75, company: 0.85 };
-const stepOf = (q: number) => (q < 0.2 ? 0 : q < 0.5 ? 1 : q < 0.65 ? 2 : q < 0.86 ? 3 : 4);
-const STEP_AT = [0.03, 0.42, 0.57, 0.8, 0.95];
+// The first 60% of a screen of scroll grows the window; each scene then gets an equal stretch.
+const EXPAND_SCREENS = 0.6;
+/** Pins show from this engine zoom; below it the city markers stand in. */
+const PINS_FROM = 10.6;
 const STAGES: [string, string][] = [
   ["Top pick", "top"],
   ["Applied", "applied"],
@@ -80,16 +85,6 @@ const lerpPad = (a: Padding, b: Padding, t: number): Padding => ({
   bottom: lerp(a.bottom, b.bottom, t),
   left: lerp(a.left, b.left, t),
 });
-const blend = (a: Cam, b: Cam, t: number): Cam => {
-  const s = easeInOut(t);
-  return {
-    center: [lerp(a.center[0], b.center[0], s), lerp(a.center[1], b.center[1], s)],
-    zoom: lerp(a.zoom, b.zoom, s),
-    pitch: lerp(a.pitch, b.pitch, s),
-    bearing: lerp(a.bearing, b.bearing, s),
-    pad: lerpPad(a.pad, b.pad, s),
-  };
-};
 /** Camera height above the ground, in words, from the engine's zoom (512px tiles). */
 export function altitude(zoom: number, lat: number, height: number, pitch = 0) {
   const metresPerPixel = (40075016.686 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** zoom);
@@ -108,9 +103,12 @@ export async function startStory(
   opts: { isPaused: () => boolean; onOpenCompany: (place: LivePlace) => void; onStep?: (step: number) => void; signal?: AbortSignal },
 ): Promise<StoryHandle | null> {
   let city = initial;
+  let next: LiveCity | null = null;
+  let geos: LiveGeo[] = [];
   const vw = () => innerWidth,
     vh = () => innerHeight;
   const wide = () => innerWidth > 900;
+  const still = () => reducedMotion();
 
   /* ---------- The window under the headline ---------- */
   function layoutStage() {
@@ -126,7 +124,7 @@ export async function startStory(
   layoutStage();
   void document.fonts?.ready.then(layoutStage);
   addEventListener("resize", layoutStage);
-  if (!reducedMotion()) {
+  if (!still()) {
     // The window opens from a hairline into a slit, a circle, then the wide stadium.
     const w = el.slot.clientWidth,
       h = el.slot.clientHeight;
@@ -151,77 +149,105 @@ export async function startStory(
   }
 
   /* ---------- The map ---------- */
-  let spinLng = LONDON.lng - 28;
-  const story: StoryMap = await createStoryMap(el.earth, { center: [spinLng, 27], zoom: 1.2, interactive: false });
+  // The globe sways gently around the live cities instead of turning them out of sight.
+  let phase = 0;
+  const swayLng = () => city.lng - 8 + 20 * Math.sin(phase);
+  const GLOBE_LAT = 36;
+  const story: StoryMap = await createStoryMap(el.earth, { center: [swayLng(), GLOBE_LAT], zoom: 1.2, interactive: false });
   if (opts.signal?.aborted) {
     removeEventListener("resize", layoutStage);
     story.destroy();
     return null;
   }
   const map = story.map;
-  const pins = new StoryPins(story, { onPlace: (p) => !p.locked && opts.onOpenCompany(p), focusable: false });
+  const pins = new StoryPins(story, { onPlace: (p) => !p.locked && opts.onOpenCompany(p), focusable: false, declutter: true, fromZoom: PINS_FROM });
 
-  /* ---------- What the story needs from the city ---------- */
+  /* ---------- What the story needs from the cities ---------- */
   let open: LivePlace[] = [];
   let featured: LivePlace | undefined;
   let trackPlaces: LivePlace[] = [];
   let orbitRoles: LiveRole[] | null = null;
   let match: { query: string; label: string; keys: string[]; roles: number; companies: number } | null = null;
-  let K: Record<"globe" | "city" | "search" | "company" | "track", Cam>;
   let version = 0;
-  const STEPS = () => [
-    { n: "01 / 05 · Globe", title: "Start with the world.", text: "Every company hiring, plotted where it works." },
-    { n: "02 / 05 · London", title: "Land on London.", text: `${city.roles.toLocaleString("en-GB")} roles from the last 21 days, close enough to read.` },
-    { n: "03 / 05 · Search", title: "Search like you talk.", text: "Companies with a matching role light up. Typos and all." },
-    { n: "04 / 05 · Company", title: "Open a company.", text: "Its newest roles fan out, one tap from applying." },
-    { n: "05 / 05 · Tracker", title: "Keep every next step.", text: "Top picks land in your tracker, on your map. These stages are examples." },
-  ];
+  type Scene = "globe" | "city" | "search" | "company" | "track" | "next";
+  const scenes = (): Scene[] => ["globe", "city", "search", "company", "track", ...(next?.places.length ? (["next"] as Scene[]) : [])];
+  const num = (v: number) => v.toLocaleString("en-GB");
+  const STEPS = (): Record<Scene, [string, string, string]> => {
+    const all = geos.length ? geos : [{ label: city.label, roles: city.roles }];
+    const total = all.reduce((t, c) => t + c.roles, 0);
+    const where = all.length === 1 ? all[0]!.label : all.length === 2 ? `${all[0]!.label} and ${all[1]!.label}` : `${all.length} cities`;
+    return {
+      globe: ["World", "Jobs live on a map.", `${num(total)} fresh roles across ${where}, each pinned where the company works.`],
+      city: [city.label, "See who is hiring around you.", `${num(city.roles)} roles at ${num(city.companies)} companies in ${city.label}, all posted in the last 21 days.`],
+      search: ["Search", "Search the way you talk.", "Type a role. Every company with a match lights up, typos and all."],
+      company: ["Company", "Open a company. Apply at the source.", "Its newest roles fan out. Apply opens the employer’s own posting."],
+      track: ["Tracker", "Keep every next step.", "Top picks land in your tracker, on the same map. These three are examples."],
+      next: [next?.label ?? "Next city", "Then hop to the next city.", next ? `${next.label} is live with ${num(next.roles)} roles at ${num(next.companies)} companies. More cities are on the way.` : ""],
+    };
+  };
 
-  function keyframes(): typeof K {
+  function target(scene: Scene): Cam {
     const W = vw(),
       H = vh(),
       w = wide();
-    const places = city.places;
-    const cityFit = fitCamera(rolesBounds(places, 0.1), W, H, { top: 130, bottom: w ? 120 : 270, left: w ? 520 : 24, right: w ? 120 : 24 }, 13.4);
-    const searchFit = fitCamera(rolesBounds(places, 0.07), W, H, { top: 190, bottom: w ? 110 : 270, left: w ? 520 : 24, right: w ? 110 : 24 }, 13.1);
-    const company: Cam = featured
-      ? {
-          center: [featured.lng, featured.lat],
-          zoom: featured.precision === "city" ? 15.2 : 15.8,
-          pitch: 52,
-          bearing: -18,
-          pad: { top: Math.round(H * 0.14), bottom: w ? 0 : Math.round(H * 0.32), left: w ? Math.round(W * 0.27) : 0, right: 0 },
-        }
-      : { center: cityFit.center, zoom: cityFit.zoom, pitch: 0, bearing: 0, pad: ZERO };
-    let track: Cam = { ...company };
-    if (trackPlaces.length) {
-      const fit = fitCamera(
-        [
-          [Math.min(...trackPlaces.map((p) => p.lng)), Math.min(...trackPlaces.map((p) => p.lat))],
-          [Math.max(...trackPlaces.map((p) => p.lng)), Math.max(...trackPlaces.map((p) => p.lat))],
-        ],
-        W,
-        H,
-        { top: 170, bottom: w ? 170 : 290, left: w ? 500 : 40, right: W > 1100 ? 470 : 40 },
-        14.4,
+    const side = { top: 120, bottom: w ? 70 : Math.round(H * 0.36), left: w ? 540 : 24, right: w ? 70 : 24 };
+    const flat = (f: { center: [number, number]; zoom: number }): Cam => ({ center: f.center, zoom: f.zoom, pitch: 0, bearing: 0, pad: ZERO });
+    if (scene === "globe")
+      return {
+        center: [swayLng(), GLOBE_LAT],
+        zoom: globeZoom(w ? W - 460 : W, w ? H : H * 0.62, w ? 0.4 : 0.42),
+        pitch: 0,
+        bearing: 0,
+        pad: { top: w ? 40 : 70, bottom: w ? 0 : Math.round(H * 0.34), left: w ? 460 : 0, right: 0 },
+      };
+    if (scene === "city") return flat(fitCamera(rolesBounds(city.places, 0.08), W, H, side, 13.6));
+    if (scene === "search") return flat(fitCamera(rolesBounds(city.places, 0.06), W, H, { ...side, top: 190 }, 13.3));
+    if (scene === "next" && next) return flat(fitCamera(rolesBounds(next.places, 0.04), W, H, side, 13.4));
+    if (scene === "company" && featured)
+      return {
+        center: [featured.lng, featured.lat],
+        zoom: featured.precision === "city" ? 15.2 : 15.8,
+        pitch: w ? 48 : 30,
+        bearing: -16,
+        pad: w
+          ? { top: Math.round(H * 0.1), bottom: 0, left: Math.round(W * 0.3), right: 0 }
+          : { top: 0, bottom: Math.round(H * 0.5), left: 0, right: 0 },
+      };
+    if (scene === "track" && trackPlaces.length)
+      return flat(
+        fitCamera(
+          [
+            [Math.min(...trackPlaces.map((p) => p.lng)), Math.min(...trackPlaces.map((p) => p.lat))],
+            [Math.max(...trackPlaces.map((p) => p.lng)), Math.max(...trackPlaces.map((p) => p.lat))],
+          ],
+          W,
+          H,
+          { top: 170, bottom: w ? 150 : Math.round(H * 0.42), left: w ? 560 : 60, right: W > 1100 ? 540 : 60 },
+          14.4,
+        ),
       );
-      track = { center: fit.center, zoom: fit.zoom, pitch: 32, bearing: -8, pad: ZERO };
-    }
-    return {
-      globe: { center: [spinLng, 27], zoom: globeZoom(W, H, w ? 0.42 : 0.36), pitch: 0, bearing: 0, pad: ZERO },
-      city: { center: cityFit.center, zoom: cityFit.zoom, pitch: 0, bearing: 0, pad: ZERO },
-      search: { center: searchFit.center, zoom: searchFit.zoom, pitch: 0, bearing: 0, pad: ZERO },
-      company,
-      track,
-    };
+    return target("city");
   }
 
-  function applyCity(next: LiveCity) {
-    city = next;
+  function applyPlaces() {
+    pins.setPlaces(next ? [...city.places, ...next.places] : city.places);
+    const marks = (geos.length ? geos : [{ id: city.id, label: city.label, lat: city.lat, lng: city.lng, roles: city.roles }]).map((g) => ({ id: g.id, name: g.label, lat: g.lat, lng: g.lng, roles: g.roles }));
+    pins.setCities(marks, (id) => goTo(next && id === next.id ? scenes().indexOf("next") : 1));
+    const list = scenes();
+    el.story.style.setProperty("--scenes", String(list.length));
+    el.rail.forEach((b, i) => (b.hidden = i >= list.length));
+    if (step >= 0 && step < list.length) {
+      const s = STEPS()[list[step]!];
+      const line = el.stepText.querySelector(".dl-line");
+      if (line) line.textContent = s[2];
+    }
+    refly();
+  }
+
+  function applyCity(nextCity: LiveCity) {
+    city = nextCity;
     version++;
     const v = version;
-    pins.setPlaces(city.places);
-    pins.setCity({ ...LONDON, name: "London" }, `${city.roles.toLocaleString("en-GB")} live roles`, () => goTo(1));
     open = city.places.filter((p) => !p.locked && !p.newest.locked);
     featured =
       open.filter((p) => p.precision !== "city").sort((a, b) => b.roles - a.roles)[0] ?? [...open].sort((a, b) => b.roles - a.roles)[0];
@@ -233,7 +259,7 @@ export async function startStory(
     trackPlaces = [];
     for (const p of open.filter((p) => p !== featured).sort((a, b) => near(a) - near(b))) {
       if (trackPlaces.length >= 3) break;
-      if (trackPlaces.every((q) => Math.hypot((q.lng - p.lng) * 0.62, q.lat - p.lat) > 0.01)) trackPlaces.push(p);
+      if (trackPlaces.every((q) => Math.hypot((q.lng - p.lng) * 0.62, q.lat - p.lat) > 0.012)) trackPlaces.push(p);
     }
     el.appsList.innerHTML = trackPlaces
       .map(
@@ -251,17 +277,13 @@ export async function startStory(
           }</span></div></li>`,
       )
       .join("");
-    el.liveCount.textContent = city.postedToday ? `${city.postedToday.toLocaleString("en-GB")} today` : "";
+    el.liveCount.textContent = city.postedToday ? `${num(city.postedToday)} today` : "";
     layoutStage();
-    K = keyframes();
-    flights.clear();
-    if (step >= 0) {
-      el.stepText.querySelector(".dl-line")!.textContent = STEPS()[step]!.text;
-    }
+    applyPlaces();
     orbitRoles = null;
     if (featured && city.live) {
       const id = featured.id;
-      loadCompanyRoles(id)
+      loadCompanyRoles(id, undefined, city.id)
         .then((roles) => {
           if (v === version) orbitRoles = roles.sort((a, b) => Number(a.locked) - Number(b.locked)).slice(0, 4);
         })
@@ -271,7 +293,7 @@ export async function startStory(
     if (city.live)
       (async () => {
         for (const q of SEARCHES) {
-          const found = await loadMatches(q).catch(() => null);
+          const found = await loadMatches(q, undefined, city.id).catch(() => null);
           if (v !== version) return;
           if (found && found.keys.length >= 5) {
             match = found;
@@ -286,43 +308,48 @@ export async function startStory(
   let typed = 0;
   let typedAt = 0;
   const masks = [el.stepN, el.stepTitle, el.stepText];
-  function setStep(next: number) {
-    if (next === step) return;
-    const dir = next > step ? 1 : -1;
+  function setStep(nextStep: number) {
+    if (nextStep === step) return;
+    const list = scenes();
+    const dir = nextStep > step ? 1 : -1;
     const first = step === -1;
-    step = next;
-    const s = STEPS()[next]!;
-    const html = [`<span class="dl-label">${esc(s.n)}</span>`, esc(s.title), esc(s.text)];
+    step = nextStep;
+    const scene = list[nextStep]!;
+    const s = STEPS()[scene];
+    const html = [`<span class="dl-label">${String(nextStep + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")} · ${esc(s[0])}</span>`, esc(s[1]), esc(s[2])];
     masks.forEach((m, i) => (first ? (m.innerHTML = `<span class="dl-line">${html[i]}</span>`) : maskSwap(m, html[i]!, dir)));
-    el.rail.forEach((b, i) => b.setAttribute("aria-current", i === next ? "step" : "false"));
-    el.root.dataset.step = String(next);
-    pins.select(next === 3 && featured ? featured.key : null);
-    pins.setBadges(next === 4 ? trackPlaces.map((p, i) => [p.key, STAGES[i]![0]]) : []);
-    el.earth.classList.toggle("is-tracking", next === 4);
-    el.apps.hidden = next !== 4 || !trackPlaces.length;
-    el.search.hidden = next !== 2;
-    if (next === 2) {
+    el.rail.forEach((b, i) => b.setAttribute("aria-current", i === nextStep ? "step" : "false"));
+    el.root.dataset.step = String(nextStep);
+    el.root.dataset.scene = scene;
+    pins.select(scene === "company" && featured ? featured.key : null);
+    pins.setBadges(scene === "track" ? trackPlaces.map((p, i) => [p.key, STAGES[i]![0]]) : []);
+    el.earth.classList.toggle("is-tracking", scene === "track");
+    el.apps.hidden = scene !== "track" || !trackPlaces.length;
+    el.search.hidden = scene !== "search";
+    if (scene === "search") {
       typed = 0;
       typedAt = performance.now();
       el.searchText.textContent = "";
       el.searchCount.textContent = "";
+      delete el.search.dataset.done;
     } else pins.setHighlight(null);
-    if (next === 3) showOrbit();
-    else hideOrbit();
-    if (next !== 1) clearPops();
-    opts.onStep?.(next);
+    if (scene !== "company") hideOrbit();
+    if (scene !== "city") clearPops();
+    opts.onStep?.(nextStep);
   }
+  const expandPx = () => EXPAND_SCREENS * vh();
   function goTo(i: number) {
-    const p = EXPAND + STEP_AT[i]! * (1 - EXPAND);
-    scrollTo({ top: el.story.offsetTop + p * (el.story.offsetHeight - vh()), behavior: reducedMotion() ? "auto" : "smooth" });
+    const n = scenes().length;
+    const range = el.story.offsetHeight - vh() - expandPx();
+    scrollTo({ top: el.story.offsetTop + expandPx() + ((Math.max(0, Math.min(n - 1, i)) + 0.5) / n) * range, behavior: still() ? "auto" : "smooth" });
   }
   el.rail.forEach((b, i) => b.addEventListener("click", () => goTo(i)));
 
   /* ---------- Search: the query types itself, then its matches light up ---------- */
   function tickSearch(now: number) {
-    if (step !== 2) return;
+    if (scenes()[step] !== "search" || flight) return;
     const query = match?.query ?? SEARCHES[0]!;
-    const full = reducedMotion() || opts.isPaused();
+    const full = still() || opts.isPaused();
     const want = full ? query.length : Math.min(query.length, Math.floor((now - typedAt - 250) / 55));
     if (want > typed) {
       typed = want;
@@ -330,14 +357,12 @@ export async function startStory(
     }
     if (typed >= query.length && match && !pins.highlight) {
       pins.setHighlight(match.keys);
-      el.searchCount.textContent = `${match.roles.toLocaleString("en-GB")} ${match.roles === 1 ? "role" : "roles"} at ${match.companies.toLocaleString("en-GB")} ${
-        match.companies === 1 ? "company" : "companies"
-      }`;
+      el.searchCount.textContent = `${num(match.roles)} ${match.roles === 1 ? "role" : "roles"} at ${num(match.companies)} ${match.companies === 1 ? "company" : "companies"}`;
       el.search.dataset.done = "";
-    } else if (typed < query.length) delete el.search.dataset.done;
+    }
   }
 
-  /* ---------- London: new roles pop up over their pins ---------- */
+  /* ---------- City: new roles pop up over their pins ---------- */
   type Pop = { node: HTMLElement; place: LivePlace; until: number };
   let pops: Pop[] = [];
   let lastPop = 0;
@@ -352,15 +377,15 @@ export async function startStory(
       p.node.remove();
       return false;
     });
-    if (step !== 1 || opts.isPaused() || reducedMotion() || document.hidden || map.getZoom() < PINS_FROM_ZOOM + 2) return;
-    if (now - lastPop < 1500 || pops.length >= 2) return;
+    if (scenes()[step] !== "city" || flight || opts.isPaused() || still() || document.hidden) return;
+    if (now - lastPop < 1700 || pops.length >= 2) return;
     const { width, height } = el.earth.getBoundingClientRect();
-    const left = wide() ? 520 : 20;
+    const left = wide() ? 540 : 20;
     const candidates = open
       .filter((p) => !popped.has(p.key))
       .map((p) => ({ p, pt: map.project([p.lng, p.lat]) }))
-      .filter(({ pt }) => pt.x > left + 130 && pt.x < width - 140 && pt.y > 190 && pt.y < height - 60)
-      .filter(({ pt }) => pops.every((q) => Math.hypot(map.project([q.place.lng, q.place.lat]).x - pt.x, map.project([q.place.lng, q.place.lat]).y - pt.y) > 280))
+      .filter(({ pt }) => pt.x > left + 130 && pt.x < width - 150 && pt.y > 190 && pt.y < height - (wide() ? 60 : height * 0.4))
+      .filter(({ pt }) => pops.every((q) => Math.hypot(map.project([q.place.lng, q.place.lat]).x - pt.x, map.project([q.place.lng, q.place.lat]).y - pt.y) > 300))
       .sort((a, b) => since(a.p) - since(b.p))
       .slice(0, 12);
     if (!candidates.length) {
@@ -379,33 +404,32 @@ export async function startStory(
       when ? ` · ${esc(when)}` : ""
     }</span></div>`;
     story.overlay.append(node);
-    pops.push({ node, place: p, until: now + 3200 });
+    pops.push({ node, place: p, until: now + 3400 });
   }
 
-  /* ---------- Company: its newest roles fan out beside the pin ---------- */
+  /* ---------- Company: its newest roles fan out beside the pin (beneath it on phones) ---------- */
   let orbit: HTMLElement | null = null;
   function showOrbit() {
-    if (orbit || !featured || !orbitRoles?.length || !wide()) return;
-    const roles = orbitRoles;
+    if (orbit || !featured || !orbitRoles?.length) return;
+    const w = wide();
+    const roles = orbitRoles.slice(0, w ? 4 : 2);
     const ROW = 68;
     orbit = document.createElement("div");
     orbit.className = "dl-orbit";
-    orbit.style.setProperty("--w", "260px");
-    orbit.innerHTML =
-      `<svg width="1" height="1" aria-hidden="true">${roles
-        .map((_, i) => {
-          const y = (i - (roles.length - 1) / 2) * ROW;
-          return `<path d="M0 0 C 34 0, 28 ${y}, 62 ${y}"/>`;
-        })
-        .join("")}</svg>` +
-      roles
-        .map((r, i) => {
-          const y = (i - (roles.length - 1) / 2) * ROW;
-          const line = [r.team, rolePay(r) ?? roleWorkplace(r), ago(r.posted ?? r.seen)].filter(Boolean).join(" · ");
-          return `<a class="dl-card" href="/map?company=${encodeURIComponent(featured!.id)}" tabindex="-1" style="left:62px;top:${y}px;--i:${i};--fx:-190px;--fy:${-y}px">
+    orbit.style.setProperty("--w", w ? "260px" : "min(280px, 78vw)");
+    const card = (r: LiveRole, i: number, left: string, y: number, fx: string) => {
+      const line = [r.team, rolePay(r) ?? roleWorkplace(r), ago(r.posted ?? r.seen)].filter(Boolean).join(" · ");
+      return `<a class="dl-card" href="/map?company=${encodeURIComponent(featured!.id)}" tabindex="-1" style="left:${left};top:${y}px;--i:${i};--fx:${fx};--fy:${-y}px">
             <strong class="${r.locked ? "dl-blurred" : ""}">${esc(r.locked ? "Role open with a pass" : r.title)}</strong><span>${esc(line)}</span></a>`;
-        })
-        .join("");
+    };
+    orbit.innerHTML = w
+      ? `<svg width="1" height="1" aria-hidden="true">${roles
+          .map((_, i) => {
+            const y = (i - (roles.length - 1) / 2) * ROW;
+            return `<path d="M0 0 C 34 0, 28 ${y}, 62 ${y}"/>`;
+          })
+          .join("")}</svg>` + roles.map((r, i) => card(r, i, "62px", (i - (roles.length - 1) / 2) * ROW, "-190px")).join("")
+      : roles.map((r, i) => card(r, i, "calc(min(280px, 78vw) / -2)", 84 + i * ROW, "0px")).join("");
     orbit.addEventListener("click", (e) => {
       if ((e.target as HTMLElement).closest("a")) {
         e.preventDefault();
@@ -419,72 +443,52 @@ export async function startStory(
     orbit = null;
   }
 
-  /* ---------- The camera ---------- */
-  const flights = new Map<string, (k: number) => { center: [number, number]; zoom: number }>();
-  const fly = (key: string, a: Cam, b: Cam) => {
-    let f = flights.get(key);
-    if (!f) {
-      f = flightPath(a, b, { width: vw(), height: vh() });
-      flights.set(key, f);
+  /* ---------- The camera: scroll picks the scene, the camera flies there in its own time ---------- */
+  let cam: Cam | null = null;
+  let camScene: Scene | null = null;
+  let flight: { from: Cam; to: Cam; path: (k: number) => { center: [number, number]; zoom: number }; start: number; dur: number; swoop: boolean } | null = null;
+  function flyTo(scene: Scene, now: number) {
+    const to = target(scene);
+    const prev = camScene;
+    camScene = scene;
+    if (!cam || still()) {
+      cam = to;
+      flight = null;
+      return;
     }
-    return f;
-  };
+    const from = cam;
+    const dz = Math.abs(to.zoom - from.zoom);
+    const far = Math.hypot(to.center[0] - from.center[0], to.center[1] - from.center[1]) > 0.5;
+    const dur = scene === "next" || prev === "next" ? 3000 : dz > 6 ? 2800 : dz > 1.5 ? 1900 : far ? 2200 : 1000;
+    flight = { from, to, path: flightPath(from, to, { width: vw(), height: vh() }), start: now, dur, swoop: from.zoom < 5 && to.zoom > 10 };
+  }
+  /** After data or the viewport changes: fly again to the scene the camera is in. */
+  function refly() {
+    if (camScene && camScene !== "globe") flyTo(scenes().includes(camScene) ? camScene : "city", performance.now());
+  }
   function globeIn(R: { left: number; top: number; width: number; height: number }): Cam {
     const cap = (v: number, room: number) => Math.min(Math.max(0, v), Math.max(0, room));
     const cx = R.left + R.width / 2 - vw() / 2,
       cy = R.top + R.height / 2 - vh() / 2;
     const fullH = el.slot.clientHeight || 340;
     return {
-      center: [spinLng, 27],
+      center: [swayLng(), GLOBE_LAT],
       zoom: Math.max(0.6, globeZoom(Math.max(R.width, fullH), Math.max(R.height, fullH * 0.7), 0.42)),
       pitch: 0,
       bearing: 0,
       pad: { top: cap(2 * cy, vh() - 80), bottom: cap(-2 * cy, vh() - 80), left: cap(2 * cx, vw() - 80), right: cap(-2 * cx, vw() - 80) },
     };
   }
-  function cameraAt(q: number, R: { left: number; top: number; width: number; height: number }, e: number): Cam {
-    if (e < 1) return globeIn(R);
-    const g: Cam = { ...K.globe, center: [spinLng, 27] };
-    if (q <= Q.globe) return g;
-    if (q < Q.dive) {
-      // The dive: a flight path that keeps the city in sight, with a swoop of tilt on the way down.
-      const t = easeInOut(clamp((q - Q.globe) / (Q.dive - Q.globe)));
-      const path = fly(`dive:${spinLng.toFixed(3)}`, g, K.city)(t);
-      const swoop = Math.sin(Math.PI * t);
-      return { center: path.center, zoom: path.zoom, pitch: 30 * swoop * smooth(0.12, 0.4, t), bearing: -14 * swoop, pad: ZERO };
-    }
-    if (q < Q.city) return blend(K.city, { ...K.city, bearing: -4 }, (q - Q.dive) / (Q.city - Q.dive));
-    if (q < Q.search) return blend({ ...K.city, bearing: -4 }, K.search, clamp((q - Q.city) / 0.05));
-    if (q < Q.fly) {
-      const t = easeInOut(clamp((q - Q.search) / (Q.fly - Q.search)));
-      const path = fly("company", K.search, K.company)(t);
-      return {
-        center: path.center,
-        zoom: path.zoom,
-        pitch: lerp(K.search.pitch, K.company.pitch, smooth(0.25, 1, t)),
-        bearing: lerp(K.search.bearing, K.company.bearing, t),
-        pad: lerpPad(K.search.pad, K.company.pad, t),
-      };
-    }
-    if (q < Q.company) return K.company;
-    return blend(K.company, K.track, clamp((q - Q.company) / 0.1));
-  }
-  const reducedCam = () => [null, K.city, K.search, K.company, K.track][step] ?? null;
 
   applyCity(initial);
-  const onResize = () => {
-    K = keyframes();
-    flights.clear();
-  };
-  addEventListener("resize", onResize);
+  addEventListener("resize", refly);
   const onFocus = () => {
-    if (scrollY > 4) scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
+    if (scrollY > 4) scrollTo({ top: 0, behavior: still() ? "auto" : "smooth" });
   };
   el.copy.addEventListener("focusin", onFocus);
 
   let last = performance.now();
   let lastCam = "";
-  let progress: number | null = null;
   let frame = 0;
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
@@ -492,12 +496,11 @@ export async function startStory(
     last = now;
     const st = el.story.getBoundingClientRect();
     const S = el.stage.getBoundingClientRect();
-    const raw = clamp(-st.top / Math.max(1, st.height - vh()));
-    progress = progress === null || reducedMotion() ? raw : progress + (raw - progress) * (1 - Math.exp(-dt / 90));
-    if (Math.abs(raw - progress) < 0.0004) progress = raw;
-    const p = progress;
-    const e = clamp(p / EXPAND);
-    const q = clamp((p - EXPAND) / (1 - EXPAND));
+    const scrolled = Math.max(0, -st.top);
+    const e = clamp(scrolled / expandPx());
+    const list = scenes();
+    const q = clamp((scrolled - expandPx()) / Math.max(1, st.height - vh() - expandPx()));
+    const index = Math.min(list.length - 1, Math.floor(q * list.length));
     const ee = easeInOut(e);
 
     // The opening steps aside as the window grows.
@@ -531,18 +534,45 @@ export async function startStory(
     el.root.classList.toggle("in-story", e >= 1 && S.bottom > vh() * 0.55);
     if (!visible) return;
 
-    if (q === 0 && !opts.isPaused() && !document.hidden && !reducedMotion()) {
-      spinLng += (360 / 160) * (dt / 1000);
-      if (spinLng > 180) spinLng -= 360;
+    const moving = !opts.isPaused() && !document.hidden && !still();
+    if (e < 1) {
+      // The window is still growing: the globe sways in it, driven by the window itself.
+      if (moving) phase += (2 * Math.PI * dt) / 46000;
+      cam = globeIn(R);
+      camScene = null;
+      flight = null;
+    } else {
+      const scene = list[index]!;
+      if (scene !== camScene) flyTo(scene, now);
+      if (flight) {
+        const t = clamp((now - flight.start) / flight.dur);
+        const k = easeInOut(t);
+        const pos = flight.path(k);
+        const swoop = flight.swoop ? Math.sin(Math.PI * k) : 0;
+        cam = {
+          center: pos.center,
+          zoom: pos.zoom,
+          pitch: lerp(flight.from.pitch, flight.to.pitch, k) + 26 * swoop * smooth(0.15, 0.45, k),
+          bearing: lerp(flight.from.bearing, flight.to.bearing, k) - 12 * swoop,
+          pad: lerpPad(flight.from.pad, flight.to.pad, k),
+        };
+        if (t >= 1) {
+          cam = flight.to;
+          flight = null;
+        }
+      } else if (scene === "globe") {
+        if (moving) phase += (2 * Math.PI * dt) / 46000;
+        cam = target("globe");
+      }
     }
-    let cam = cameraAt(q, R, e);
-    if (reducedMotion() && e >= 1 && step > 0) cam = reducedCam() ?? cam;
-    const vals = [cam.center[0], cam.center[1], cam.zoom, cam.pitch, cam.bearing, cam.pad.top, cam.pad.left, cam.pad.bottom, cam.pad.right];
-    if (vals.every(Number.isFinite)) {
-      const key = vals.map((v) => v.toFixed(4)).join("|");
-      if (key !== lastCam) {
-        lastCam = key;
-        map.jumpTo({ center: cam.center, zoom: cam.zoom, pitch: cam.pitch, bearing: cam.bearing, padding: cam.pad });
+    if (cam) {
+      const vals = [cam.center[0], cam.center[1], cam.zoom, cam.pitch, cam.bearing, cam.pad.top, cam.pad.left, cam.pad.bottom, cam.pad.right];
+      if (vals.every(Number.isFinite)) {
+        const key = vals.map((v) => v.toFixed(4)).join("|");
+        if (key !== lastCam) {
+          lastCam = key;
+          map.jumpTo({ center: cam.center, zoom: cam.zoom, pitch: cam.pitch, bearing: cam.bearing, padding: cam.pad });
+        }
       }
     }
     const z = map.getZoom();
@@ -550,24 +580,31 @@ export async function startStory(
     const c = map.getCenter();
     el.hudAlt.textContent = altitude(z, c.lat, vh(), map.getPitch());
     el.hudPos.textContent = coords(c.lng, c.lat);
-    setStep(stepOf(q));
+    setStep(index);
     tickSearch(now);
     tickPops(now);
     for (const pop of pops) {
       const pt = map.project([pop.place.lng, pop.place.lat]);
       pop.node.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0)`;
     }
-    if (step === 3 && !orbit) showOrbit();
+    if (list[step] === "company" && !orbit && !flight && e >= 1) showOrbit();
     if (orbit && featured) {
       const pt = map.project([featured.lng, featured.lat]);
       orbit.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0)`;
-      orbit.hidden = z < 14.6;
     }
   }
   frame = requestAnimationFrame(tick);
 
   return {
-    setCity: (next) => applyCity(next),
+    setCity: (c) => applyCity(c),
+    setCities: (list) => {
+      geos = list;
+      applyPlaces();
+    },
+    setNext: (c) => {
+      next = c && c.places.length && c.id !== city.id ? c : null;
+      applyPlaces();
+    },
     goTo,
     camera: () => {
       const c = map.getCenter();
@@ -576,7 +613,7 @@ export async function startStory(
     destroy() {
       cancelAnimationFrame(frame);
       removeEventListener("resize", layoutStage);
-      removeEventListener("resize", onResize);
+      removeEventListener("resize", refly);
       el.copy.removeEventListener("focusin", onFocus);
       clearPops();
       hideOrbit();

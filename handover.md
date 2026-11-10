@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## Current: landing story and login, 10 November 2026 (later)
+
+`src/landing/story.ts` is scene-based (see its header); `StoryPins` takes `declutter` and `fromZoom` and marks several cities with `setCities`. Landing and login read live cities from `useLiveCities`. The four "How it works" reels and the film still show older UI and London only.
+
 ## Current: cities and admin activity, 10 November 2026
 
 London and Manchester are public (`ezjobs.cities.enabled`). Add cities in Admin > Cities: name and country (the position comes from OpenStreetMap search, time zone and currency from `server/countries.ts`); a new city is hidden. Press "Read N boards hiring here" to read listed boards that already name the city, add employers that only hire there in Job sources, then switch the city to Public. To cover a country not in `server/countries.ts`, add it there. The sponsor board finder now searches licensed sponsors in every listed UK city.

@@ -10,7 +10,8 @@ import { arrivalCamera, globeZoom } from "../lib/geo/daylight";
 import { writeHandoff } from "../lib/geo/handoff";
 import { createStoryMap, LONDON, StoryPins, type StoryMap } from "../lib/geo/storyMap";
 import { liquidLens, reducedMotion, riseLines } from "../lib/daylightMotion";
-import { useLiveCity } from "../lib/livePlaces";
+import { cityNames, hoursSince, useLiveCities, useLiveCity } from "../lib/livePlaces";
+import { ago } from "../lib/freshness";
 import { tealVars } from "../lib/marketingTheme";
 import { useInteractionSound } from "../lib/useInteractionSound";
 import "../daylight.css";
@@ -25,7 +26,19 @@ const narrow = () => innerWidth <= 860;
 // globe to the whole screen and dives into London, where it turns into the light map and hands
 // the camera to the workspace, which carries on from exactly there. Account logic is unchanged.
 export default function Login() {
-  const city = useLiveCity(true);
+  // Every live city marks the globe; arriving dives to the biggest.
+  const cities = useLiveCities(true);
+  const city = useLiveCity(true, cities[0]);
+  const totals = cities.length
+    ? { roles: cities.reduce((t, c) => t + c.roles, 0), companies: cities.reduce((t, c) => t + c.companies, 0), where: cityNames(cities) }
+    : { roles: city.roles, companies: city.companies, where: city.label };
+  // The newest roles open on Free, one at a time under the count.
+  const newest = city.places
+    .filter((p) => !p.locked && !p.newest.locked)
+    .sort((a, b) => hoursSince(a.newest.posted ?? a.newest.seen) - hoursSince(b.newest.posted ?? b.newest.seen))
+    .slice(0, 6);
+  const [tick, setTick] = useState(0);
+  const [showPassword, setShowPassword] = useState(false);
   const sound = useInteractionSound();
   const [spinning, setSpinning] = useState(() => !reducedMotion());
   const spinRef = useRef(spinning);
@@ -67,6 +80,9 @@ export default function Login() {
   const card = useRef<HTMLElement>(null);
   const story = useRef<StoryMap | null>(null);
   const pins = useRef<StoryPins | null>(null);
+  const marks = (cities.length ? cities : [{ id: city.id, label: city.label, lat: city.lat, lng: city.lng, roles: city.roles }]).map((c) => ({ id: c.id, name: c.label, lat: c.lat, lng: c.lng, roles: c.roles }));
+  const marksRef = useRef(marks);
+  marksRef.current = marks;
   const cityRef = useRef(city);
   cityRef.current = city;
   const arriving = useRef(false);
@@ -109,7 +125,7 @@ export default function Login() {
     if (!host) return;
     let cancelled = false,
       frame = 0;
-    const panel = () => (narrow() ? { w: innerWidth, h: innerHeight * 0.42 } : { w: innerWidth * (1 - SPLIT), h: innerHeight });
+    const panel = () => (narrow() ? { w: innerWidth, h: innerHeight * 0.34 } : { w: innerWidth * (1 - SPLIT), h: innerHeight });
     const pad = () => ({ top: 0, bottom: 0, right: 0, left: narrow() ? 0 : Math.round(innerWidth * SPLIT) });
     void createStoryMap(host, { center: [LONDON.lng - 16, 30], zoom: globeZoom(panel().w, panel().h, narrow() ? 0.4 : 0.42), interactive: true }).then((s) => {
       if (cancelled) return s.destroy();
@@ -120,7 +136,7 @@ export default function Login() {
       pins.current = p;
       const c = cityRef.current;
       p.setPlaces(c.places);
-      p.setCity({ ...LONDON, name: "London" }, `${c.roles.toLocaleString("en-GB")} live roles`, () => arriveRef.current("/map", true));
+      p.setCities(marksRef.current, () => arriveRef.current("/map", true));
       s.map.getCanvas().addEventListener("pointerdown", () => setSpinning(false));
       let last = performance.now();
       const tick = (now: number) => {
@@ -153,8 +169,15 @@ export default function Login() {
     const p = pins.current;
     if (!p) return;
     p.setPlaces(city.places);
-    p.setCity({ ...LONDON, name: "London" }, `${city.roles.toLocaleString("en-GB")} live roles`, () => arriveRef.current("/map", true));
-  }, [city]);
+    p.setCities(marks, () => arriveRef.current("/map", true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [city, cities]);
+  useEffect(() => {
+    if (!spinning || newest.length < 2) return;
+    const timer = setInterval(() => !document.hidden && setTick((n) => n + 1), 4200);
+    return () => clearInterval(timer);
+  }, [spinning, newest.length]);
+  const latest = newest.length ? newest[tick % newest.length]! : null;
   const holdForCheckout = !!plan && (access.loading || !access.active);
   useEffect(() => {
     const user = auth.user;
@@ -296,12 +319,21 @@ export default function Login() {
           <i className="dl-live-dot" aria-hidden="true" />
           <span>{city.postedToday ? `Live · ${city.postedToday.toLocaleString("en-GB")} roles posted today` : "Live from employer hiring feeds"}</span>
         </span>
-        <p className="lgd-stat dl-glass-night">
-          <strong>{city.roles.toLocaleString("en-GB")}</strong>
+        <div className="lgd-stat dl-glass-night">
+          <strong>{totals.roles.toLocaleString("en-GB")}</strong>
           <span>
-            live roles at <b>{city.companies.toLocaleString("en-GB")}</b> London companies, every one posted in the last 21 days.
+            live roles at <b>{totals.companies.toLocaleString("en-GB")}</b> companies in {totals.where}, every one posted in the last 21 days.
           </span>
-        </p>
+          {latest && (
+            <p className="lgd-latest" key={latest.key}>
+              <i className="dl-live-dot" aria-hidden="true" />
+              <span>
+                <b>{latest.newest.title}</b> at {latest.name}
+                {ago(latest.newest.posted ?? latest.newest.seen) ? ` · ${ago(latest.newest.posted ?? latest.newest.seen)}` : ""}
+              </span>
+            </p>
+          )}
+        </div>
         <button type="button" className="dl-btn dl-btn-sm lgd-spin" aria-pressed={!spinning} onClick={() => setSpinning((v) => !v)}>
           {spinning ? "Pause globe" : "Turn globe"}
         </button>
@@ -333,7 +365,7 @@ export default function Login() {
           <p className="lgd-sub">
             <span className="dl-mask">
               <span className="dl-line" data-rise>
-                Your shortlist, priorities and next steps, together.
+                Your shortlist, Top picks and next steps, on every device.
               </span>
             </span>
           </p>
@@ -478,9 +510,10 @@ export default function Login() {
                           </button>
                         )}
                       </span>
+                      <span className="lgd-password">
                       <input
                         id="login-password"
-                        type="password"
+                        type={showPassword ? "text" : "password"}
                         autoComplete={mode === "signup" ? "new-password" : "current-password"}
                         required
                         // Supabase's own floor is 6 characters; no other rules apply (user request 20 October 2026).
@@ -491,6 +524,10 @@ export default function Login() {
                         onChange={(e) => setPassword(e.target.value)}
                         disabled={busy}
                       />
+                        <button type="button" className="lgd-text-btn lgd-reveal" aria-pressed={showPassword} onClick={() => setShowPassword((v) => !v)}>
+                          {showPassword ? "Hide" : "Show"}
+                        </button>
+                      </span>
                     </div>
                   )}
                   {error && (

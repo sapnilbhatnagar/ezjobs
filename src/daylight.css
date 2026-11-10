@@ -862,3 +862,9 @@ a.dl-card:hover {
     backdrop-filter: none;
   }
 }
+
+/* A city label near the right edge sits to the left of its dot (10 November 2026). */
+.dl-city.is-left .dl-city-label {
+  left: auto;
+  right: 18px;
+}
