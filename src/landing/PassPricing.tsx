@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useAccess } from "../lib/Access";
 import { PRICING, perDay, savingVsMonthly, type PlanId } from "../lib/accessRules";
-import { BOARD } from "../lib/cityBoard";
+import { boardFor } from "../lib/cityBoard";
 import { rolesBounds } from "../lib/geo/daylight";
 import { lockSvg, logoTileHtml } from "../lib/geo/storyMap";
 import { reducedMotion } from "../lib/daylightMotion";
@@ -56,7 +56,8 @@ function Odometer({ value }: { value: string }) {
 
 type Mode = "free" | "pass";
 /** London's live companies on its street plan: lit if they are open to you. */
-function PassLens({ city, others, mode, onMode }: { city: LiveCity; others: LiveGeo[]; mode: Mode; onMode: (m: Mode, by: "user" | "auto") => void }) {
+function PassLens({ city, shown, onShow, others, mode, onMode }: { city: LiveCity; shown: LiveCity[]; onShow: (id: string) => void; others: LiveGeo[]; mode: Mode; onMode: (m: Mode, by: "user" | "auto") => void }) {
+  const board = useMemo(() => boardFor(city), [city.id, city.lat, city.lng]);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const marks = useRef<HTMLDivElement>(null);
@@ -124,10 +125,10 @@ function PassLens({ city, others, mode, onMode }: { city: LiveCity; others: Live
       const s = Math.sin((lat * Math.PI) / 180);
       return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI);
     };
-    const bx0 = mx(BOARD.west),
-      bx1 = mx(BOARD.east),
-      by0 = my(BOARD.north),
-      by1 = my(BOARD.south);
+    const bx0 = mx(board.west),
+      bx1 = mx(board.east),
+      by0 = my(board.north),
+      by1 = my(board.south);
     function layout() {
       const rect = host!.getBoundingClientRect();
       const W = rect.width,
@@ -135,9 +136,9 @@ function PassLens({ city, others, mode, onMode }: { city: LiveCity; others: Live
       if (!W || !H) return;
       const wideLens = W > 760;
       // Cover the box with the plan, centred on where the roles are (right of the panel when wide).
-      const scale = Math.max(W / BOARD.width, H / BOARD.height) * 1.08;
-      const iw = BOARD.width * scale,
-        ih = BOARD.height * scale;
+      const scale = Math.max(W / board.width, H / board.height) * 1.08;
+      const iw = board.width * scale,
+        ih = board.height * scale;
       const [[w, s], [e, n]] = rolesBounds(places.length ? places : [{ lat: 51.51, lng: -0.12 }], 0.1);
       const fx = (mx((w + e) / 2) - bx0) / (bx1 - bx0),
         fy = (my((s + n) / 2) - by0) / (by1 - by0);
@@ -197,7 +198,7 @@ function PassLens({ city, others, mode, onMode }: { city: LiveCity; others: Live
       ro.disconnect();
       cancelAnimationFrame(frame.current);
     };
-  }, [places]);
+  }, [places, board]);
 
   // A change of mode spreads the light out from the middle (or gathers it back in).
   useEffect(() => {
@@ -243,12 +244,13 @@ function PassLens({ city, others, mode, onMode }: { city: LiveCity; others: Live
   return (
     <figure className="dlx-lens" data-mode={mode}>
       <div className="dlx-lens-map" ref={box} aria-hidden="true">
-        <img ref={plan} src="/media/london-day.svg" alt="" decoding="async" loading="lazy" />
+        {/* A city without a drawn plan shows its companies as points on a plain board. */}
+        <img ref={plan} src={board.plan ?? "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="} alt="" decoding="async" loading="lazy" />
         <canvas ref={canvas} />
         <div className="dlx-lens-marks" ref={marks} />
       </div>
       <figcaption className="dlx-lens-panel dl-glass dl-glass-dense">
-        <div className="dl-seg dlx-lens-seg" role="radiogroup" aria-label="Show London on" onKeyDown={onKey} style={{ "--n": 2, "--i": mode === "pass" ? 1 : 0 } as CSSProperties}>
+        <div className="dl-seg dlx-lens-seg" role="radiogroup" aria-label={`Show ${city.label} on`} onKeyDown={onKey} style={{ "--n": 2, "--i": mode === "pass" ? 1 : 0 } as CSSProperties}>
           <span className="dl-seg-thumb" aria-hidden="true" />
           {(["free", "pass"] as Mode[]).map((m) => (
             <button key={m} type="button" role="radio" data-mode={m} aria-checked={mode === m} tabIndex={mode === m ? 0 : -1} onClick={() => choose(m)}>
@@ -269,6 +271,15 @@ function PassLens({ city, others, mode, onMode }: { city: LiveCity; others: Live
             </>
           )}
         </p>
+        {shown.length > 1 && (
+          <div className="dlx-lens-cities" role="group" aria-label="City shown">
+            {shown.map((c) => (
+              <button key={c.id} type="button" aria-pressed={c.id === city.id} onClick={() => onShow(c.id)}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+        )}
         {others.length > 0 && (
           <p className="dlx-lens-more">
             The same goes for {others.map((c) => `${c.companies.toLocaleString("en-GB")} in ${c.label}`).join(", ")}. One pass opens every city.
@@ -291,7 +302,11 @@ function PassLens({ city, others, mode, onMode }: { city: LiveCity; others: Live
   );
 }
 
-export default function PassPricing({ city, cities = [] }: { city: LiveCity; cities?: LiveGeo[] }) {
+export default function PassPricing({ city: primary, more = [], cities = [] }: { city: LiveCity; /** Other loaded cities, for the lens. */ more?: LiveCity[]; cities?: LiveGeo[] }) {
+  const shown = [primary, ...more.filter((c) => c.live && c.id !== primary.id && c.places.length > 0)];
+  const [shownId, setShownId] = useState(primary.id);
+  const lensCity = shown.find((c) => c.id === shownId) ?? primary;
+  const city = primary;
   const others = cities.filter((c) => c.id !== city.id && c.companies > 0);
   const allCompanies = city.companies + others.reduce((t, c) => t + c.companies, 0);
   const everywhere = cityNames([city, ...others]);
@@ -354,7 +369,7 @@ export default function PassPricing({ city, cities = [] }: { city: LiveCity; cit
         <p className="dlx-rv">Explore free with 1 in 4 companies open. Take a pass for as long as your search lasts.</p>
       </div>
 
-      <PassLens others={others} city={city} mode={mode} onMode={lens} />
+      <PassLens shown={shown} onShow={setShownId} others={others.filter((c) => c.id !== lensCity.id).concat(lensCity.id !== primary.id ? [{ id: primary.id, label: primary.label, lat: primary.lat, lng: primary.lng, roles: primary.roles, companies: primary.companies }] : [])} city={lensCity} mode={mode} onMode={lens} />
 
       <div className="dlx-price-grid">
         <article className="dlx-price-card dlx-free-card dlx-rv" aria-labelledby="free-title" onPointerEnter={() => lens("free", "hover")} onFocus={() => lens("free", "hover")}>

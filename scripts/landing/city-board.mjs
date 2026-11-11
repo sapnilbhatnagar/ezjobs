@@ -10,10 +10,17 @@ import { resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import puppeteer from "puppeteer";
 
-export const BOUNDS = { west: -0.23, east: -0.035, south: 51.47, north: 51.556 };
+// One plan per city: node scripts/landing/city-board.mjs [city]. Bounds match PLANS in cityBoard.ts.
+const CITIES = {
+  london: { west: -0.23, east: -0.035, south: 51.47, north: 51.556 },
+  manchester: { west: -2.32, east: -2.17, south: 53.4485, north: 53.5131 },
+};
+const city = process.argv[2] ?? "london";
+if (!CITIES[city]) throw Error(`Add ${city} to CITIES here and to PLANS in src/lib/cityBoard.ts first.`);
+export const BOUNDS = CITIES[city];
 const W = 1600;
 const engine = resolve("node_modules/maplibre-gl/dist/maplibre-gl.js");
-const out = resolve("public/media/london-night.svg");
+const out = resolve(`public/media/${city}-night.svg`);
 
 const browser = await puppeteer.launch({
   headless: true,
@@ -154,6 +161,7 @@ const draw = (c) =>
   `<g fill="${c.water}">${polygons(raw.water, 0.6, 30)}</g>` +
   `</svg>`;
 const svg = draw(palettes.night);
-writeFileSync(out, svg);
-writeFileSync(resolve("public/media/london-day.svg"), draw(palettes.day));
+// The night plan was only ever used for London's retired 3D city; other cities get the day plan.
+if (city === "london") writeFileSync(out, svg);
+writeFileSync(resolve(`public/media/${city}-day.svg`), draw(palettes.day));
 console.log(`${out}: ${(svg.length / 1024).toFixed(1)} KB, ${(gzipSync(svg).length / 1024).toFixed(1)} KB gzip, ${W}x${H}`);

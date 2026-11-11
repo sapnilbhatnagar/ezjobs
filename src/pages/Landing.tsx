@@ -483,7 +483,7 @@ export default function Landing() {
           </div>
         )}
 
-        <PassPricing city={city} cities={cities} />
+        <PassPricing city={city} more={cities.length > 1 ? [nextCity] : []} cities={cities} />
 
         <section className="dlx-faq" id="questions" aria-labelledby="questions-title">
           <div className="dlx-faq-aside">

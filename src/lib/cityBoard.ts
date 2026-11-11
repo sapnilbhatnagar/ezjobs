@@ -17,6 +17,23 @@ export const BOARD = {
   height: 1134,
 } as const;
 
+export type Board = { west: number; east: number; south: number; north: number; width: number; height: number };
+/** Street plans drawn for the pricing view (public/media/<city>-day.svg). Add a city here and run
+ *  `node scripts/landing/city-board.mjs <city>`; its bounds must match the script's. */
+export const PLANS: Record<string, Board> = {
+  london: BOARD,
+  manchester: { west: -2.32, east: -2.17, south: 53.4485, north: 53.5131, width: 1600, height: 1158 },
+};
+/** The board for a city: its drawn plan, or a plain board of the same shape around its centre
+ *  (points only) until a plan is drawn. */
+export function boardFor(city: { id: string; lat: number; lng: number }): Board & { plan: string | null } {
+  const drawn = PLANS[city.id];
+  if (drawn) return { ...drawn, plan: `/media/${city.id}-day.svg` };
+  const half = 0.075,
+    tall = ((half * 1134) / 1600) * Math.cos((city.lat * Math.PI) / 180);
+  return { west: city.lng - half, east: city.lng + half, south: city.lat - tall, north: city.lat + tall, width: 1600, height: 1134, plan: null };
+}
+
 const mercatorX = (lng: number) => (lng + 180) / 360;
 const mercatorY = (lat: number) => {
   const s = Math.sin((lat * Math.PI) / 180);
