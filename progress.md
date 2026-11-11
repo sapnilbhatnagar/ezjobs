@@ -1,5 +1,10 @@
 # EzJobs progress
 
+## 11 November 2026: pricing view per city and the film refresh
+
+- Pricing view: each live city on its own street plan (`public/media/<city>-day.svg`, written by `node scripts/landing/city-board.mjs <city>` from the product's OpenFreeMap tiles; bounds in `PLANS` in `src/lib/cityBoard.ts`). A row of city buttons switches London and Manchester; the counts, the Free/pass lens and the logos follow the chosen city. A city without a drawn plan shows its points on a plain board until one is drawn.
+- Hero film (`videos/landing-flow`): the map-and-eyes mark, cyan accents with charcoal labels instead of EzJobs Violet, and a city-neutral caption ("Jobs, mapped by who’s hiring"). Rendering needs `PRODUCER_ENABLE_CHUNKED_ENCODE=true` (the single ffmpeg pass times out at 10 minutes). The map scenes are still London; the roles in the film are illustrative.
+
 ## 10 November 2026 (night): remaining items
 
 - The four "How it works" clips are re-recorded from the current product (`videos/showreels/capture.mjs`, updated for the Roles tab and the company sheet's classes; it records a consent choice first and tries broader searches until an open role shows). The search clip now types "senior enginer hybrid". Cache key `2026-11-10`.

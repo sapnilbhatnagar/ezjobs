@@ -48,7 +48,7 @@
       }
       #topbar .word i {
         font-style: normal;
-        color: #6352cc;
+        color: #0e7490;
       }
       .seg {
         display: flex;
@@ -66,8 +66,8 @@
         color: #1f1d1b;
       }
       .seg .on {
-        background: #6352cc;
-        color: #ffffff;
+        background: #22d3ee;
+        color: #1d1d1f;
       }
       #trk-badge {
         position: absolute;
@@ -81,8 +81,8 @@
         place-items: center;
         font-size: 20px;
         font-weight: 800;
-        color: #ffffff;
-        background: #6352cc;
+        color: #1d1d1f;
+        background: #22d3ee;
         box-shadow: 0 0 0 4px #fff;
       }
       #caption {
@@ -101,7 +101,7 @@
         width: 14px;
         height: 14px;
         border-radius: 50%;
-        background: #4b3bb0;
+        background: #0e7490;
         display: block;
       }
       #panel {
@@ -142,7 +142,7 @@
         position: absolute;
         inset: 0;
         border-radius: 999px;
-        background: #6352cc;
+        background: #22d3ee;
         opacity: 0;
       }
       .chip span {
@@ -202,14 +202,14 @@
         border-radius: 999px;
         font-size: 21px;
         font-weight: 800;
-        color: #4b3bb0;
-        background: #efecfb;
+        color: #0e7490;
+        background: #ecfeff;
       }
       .toppick .tp-fill {
         position: absolute;
         inset: 0;
         border-radius: 999px;
-        background: #6352cc;
+        background: #22d3ee;
         opacity: 0;
       }
       .toppick span {
@@ -222,8 +222,8 @@
         border-radius: 999px;
         font-size: 18px;
         font-weight: 800;
-        color: #4b3bb0;
-        background: #efecfb;
+        color: #0e7490;
+        background: #ecfeff;
         vertical-align: 3px;
       }
       #tracker {
@@ -272,7 +272,7 @@
         box-shadow: inset 0 0 0 2px #1f1d1b10;
       }
       .col.prio {
-        background: #efecfb;
+        background: #ecfeff;
       }
       .mini {
         border-radius: 22px;
@@ -301,7 +301,7 @@
         border-radius: 22px;
         background: #fff;
         box-shadow:
-          0 0 0 3px #6352cc,
+          0 0 0 3px #22d3ee,
           0 18px 36px #24242424;
       }
       #landed b {
@@ -318,9 +318,9 @@
       #landed .next {
         margin-top: 14px;
         padding-top: 12px;
-        border-top: 2px solid #efecfb;
+        border-top: 2px solid #ecfeff;
         font-size: 19px;
-        color: #4b3bb0;
+        color: #0e7490;
         font-weight: 700;
         min-height: 54px;
       }
@@ -366,7 +366,7 @@
             <div data-hf-id="hf-j5pq" id="seg-trk">Tracker<span data-hf-id="hf-lr64" id="trk-badge">1</span></div>
           </div>
         </div>
-        <div data-hf-id="hf-7s4o" id="caption" class="glass"><i data-hf-id="hf-wt6k"></i><span data-hf-id="hf-o7gd" id="caption-text">London, mapped by who's hiring</span></div>
+        <div data-hf-id="hf-7s4o" id="caption" class="glass"><i data-hf-id="hf-wt6k"></i><span data-hf-id="hf-o7gd" id="caption-text">Jobs, mapped by who’s hiring</span></div>
 
         <div data-hf-id="hf-mpz0" id="panel" class="glass">
           <h2 data-hf-id="hf-xiza">Shoreditch</h2>
@@ -514,22 +514,22 @@
         };
         let hit = tapAt(chipEng, 13.1);
         tl.to("#chip-eng .chip-fill", { opacity: 1, duration: 0.2 }, hit);
-        tl.to("#chip-eng span", { color: "#ffffff", duration: 0.2 }, hit);
+        tl.to("#chip-eng span", { color: "#1d1d1f", duration: 0.2 }, hit);
         hit = tapAt(chipHyb, 13.9);
         tl.to("#chip-hyb .chip-fill", { opacity: 1, duration: 0.2 }, hit);
-        tl.to("#chip-hyb span", { color: "#ffffff", duration: 0.2 }, hit);
+        tl.to("#chip-hyb span", { color: "#1d1d1f", duration: 0.2 }, hit);
         tl.to(["#job-1", "#job-2", "#job-3"], { opacity: 0, x: -60, scale: 0.94, duration: 0.35, ease: "power2.in", stagger: 0.06 }, hit + 0.25);
         tl.to("#job-4", { y: -3 * ROW, duration: 0.6, ease: "back.out(1.4)" }, hit + 0.7);
 
         // Frame 6: Top pick; the row lifts and flies into Prioritised; the next step types itself.
         hit = tapAt(topPick, 15.7);
         tl.to("#toppick .tp-fill", { opacity: 1, duration: 0.2 }, hit);
-        tl.to("#toppick span", { color: "#ffffff", duration: 0.2 }, hit);
+        tl.to("#toppick span", { color: "#1d1d1f", duration: 0.2 }, hit);
         tl.to("#tracker", { x: 0, opacity: 1, duration: 0.8, ease: "expo.out" }, hit + 0.15);
         const lift = hit + 0.7;
         tl.set("#flycard", { x: row0.x, y: row0.y, opacity: 1, rotation: 0, scale: 1, transformOrigin: "0% 0%" }, lift);
         tl.set("#fly-tp .tp-fill", { opacity: 1 }, lift);
-        tl.set("#fly-tp span", { color: "#ffffff" }, lift);
+        tl.set("#fly-tp span", { color: "#1d1d1f" }, lift);
         tl.set("#job-0", { opacity: 0 }, lift);
         tl.to("#flycard", { rotation: -2, duration: 0.25, ease: "power2.out" }, lift);
         const target = { x: trackerBox.x + landedX, y: trackerBox.y + landedY };

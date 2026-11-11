@@ -541,9 +541,9 @@ export default function Landing() {
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>
         </button>
-        <video controls playsInline preload="none" poster="/media/landing-flow-poster.jpg?v=mascot-restored-1" aria-label="The EzJobs product film">
-          <source src="/media/landing-flow.webm?v=mascot-restored-1" type="video/webm" />
-          <source src="/media/landing-flow.mp4?v=mascot-restored-1" type="video/mp4" />
+        <video controls playsInline preload="none" poster="/media/landing-flow-poster.jpg?v=2026-11-11" aria-label="The EzJobs product film">
+          <source src="/media/landing-flow.webm?v=2026-11-11" type="video/webm" />
+          <source src="/media/landing-flow.mp4?v=2026-11-11" type="video/mp4" />
         </video>
       </div>
       <div className="dlx-cover-sheet" ref={coverSheet} aria-hidden="true" hidden />
