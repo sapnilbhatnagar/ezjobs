@@ -1,0 +1,113 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Google Sans Flex";
+          src: url("assets/google-sans-flex-latin.woff2") format("woff2");
+          font-weight: 100 1000;
+          font-display: block;
+        }
+        #root {
+          position: absolute;
+          inset: 0;
+          font-family: "Google Sans Flex", sans-serif;
+          color: var(--color-ink, #1d1d1f);
+          pointer-events: none;
+        }
+        /* The tracker card grows into this world, then the world whips away to the next city. */
+        #v-world {
+          position: absolute;
+          inset: 0;
+          background: var(--color-ground, #f5f5f7);
+        }
+        #v-kicker {
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 92px;
+          text-align: center;
+          font-size: 40px;
+          font-weight: 560;
+          letter-spacing: -0.015em;
+          color: #48484d;
+        }
+        .bubble {
+          position: absolute;
+          max-width: 900px;
+          opacity: 0;
+        }
+        .bubble p {
+          margin: 0;
+          padding: 26px 36px 30px;
+          border-radius: 36px;
+          font-size: 54px;
+          font-weight: 560;
+          line-height: 1.2;
+          letter-spacing: -0.02em;
+          color: #0b0b0d;
+        }
+        .bubble.l p {
+          background: #ffffff;
+          border-bottom-left-radius: 10px;
+          box-shadow: 0 0 0 1px rgba(29, 29, 31, 0.07), 0 14px 34px rgba(29, 29, 31, 0.1);
+        }
+        .bubble.r p {
+          background: var(--color-accent, #22d3ee);
+          border-bottom-right-radius: 10px;
+          box-shadow: 0 14px 34px rgba(8, 145, 178, 0.2);
+        }
+        .bubble span {
+          display: block;
+          margin-top: 10px;
+          font-size: 32px;
+          font-weight: 560;
+          color: #5b5b60;
+        }
+        .bubble.l { left: 150px; }
+        .bubble.l span { text-align: left; padding-left: 14px; }
+        .bubble.r { right: 150px; }
+        .bubble.r span { text-align: right; padding-right: 14px; }
+      </style>
+      <div id="root" data-composition-id="voices" data-width="1920" data-height="1080">
+        <div id="v-world">
+          <div id="v-kicker">What early users told us</div>
+          <!-- Real, consented early-user quotes (src/data/testimonials.ts), shortened with an ellipsis where words are left out. -->
+          <div id="v-b1" class="bubble l" style="top: 160px"><p>EzJobs makes it fun… It made finding jobs easy.</p><span>Abhimanyu</span></div>
+          <div id="v-b2" class="bubble r" style="top: 420px"><p>I found jobs I didn’t know existed.</p><span>Pranjal</span></div>
+          <div id="v-b3" class="bubble l" style="top: 612px"><p>I love the design.</p><span>Ankita</span></div>
+          <div id="v-b4" class="bubble r" style="top: 800px"><p>It feels a little like a game.</p><span>Rebecca</span></div>
+        </div>
+      </div>
+      <script>
+        const M = /*MARKS*/{"dive.start":{"t":0},"dive.dive":{"t":3.784},"dive.arrive":{"t":8.311},"co-a.start":{"t":9.467},"co-a.closer":{"t":11.614},"co-a.group":{"t":11.615,"x":897,"y":498,"w":107,"h":99},"co-a.open-group":{"t":12.5,"x":897,"y":498,"w":107,"h":99},"co-b.open-group":{"t":12.5,"x":897,"y":498,"w":107,"h":99},"co-b.pin":{"t":13.6,"x":897,"y":385,"w":65,"h":65},"co-b.click":{"t":14.567,"x":897,"y":385,"w":65,"h":65},"co-c.click":{"t":14.567,"x":897,"y":385,"w":65,"h":65},"co-c.pin-after":{"t":17.73,"x":666,"y":253,"w":139,"h":139},"co-c.sheet":{"t":17.733,"x":1907,"y":573,"w":898,"h":1624},"co-c.orbit":{"t":17.734,"x":617,"y":560,"w":0,"h":0},"co-c.end":{"t":18.732},"pick.click":{"t":20.734,"x":1549,"y":572},"tracker.open":{"t":23.176,"x":1541,"y":54,"w":140,"h":50},"tracker.board":{"t":26.18},"tracker.card":{"t":26.183,"x":250,"y":689,"w":264,"h":310},"tracker.applied":{"t":26.183,"x":1200,"y":654,"w":300,"h":452},"tracker.grab":{"t":27.15,"x":294,"y":551},"tracker.drop":{"t":28.072,"x":1656,"y":671},"manchester.switch":{"t":35.333,"x":721,"y":204,"w":337,"h":80}}/*END*/;
+        const HOST = 28.4;
+        const L = (t) => +(t - HOST).toFixed(3);
+        const tl = gsap.timeline({ paused: true });
+        // The card that landed in Applied grows to become this world (its rect at 1920 x 1080).
+        const drop = M["tracker.drop"] ?? { x: 1656, y: 671 };
+        const card = { left: drop.x - 190, top: drop.y - 165, right: drop.x + 190, bottom: drop.y + 280 };
+        tl.fromTo(
+          "#v-world",
+          { clipPath: `inset(${card.top}px ${1920 - card.right}px ${1080 - card.bottom}px ${card.left}px round 22px)`, opacity: 0 },
+          { clipPath: "inset(0px 0px 0px 0px round 0px)", opacity: 1, duration: 0.62, ease: "power2.inOut" },
+          L(28.45),
+        );
+        tl.set("#v-world", { opacity: 1 }, L(28.47));
+        tl.fromTo("#v-kicker", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, L(28.95));
+        // One message per beat pair, each springing from its tail.
+        const times = [29.35, 30.5, 31.65, 32.8];
+        ["#v-b1", "#v-b2", "#v-b3", "#v-b4"].forEach((id, i) => {
+          const left = i % 2 === 0;
+          tl.fromTo(id, { opacity: 0, scale: 0.72, transformOrigin: left ? "0% 100%" : "100% 100%" }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.7)" }, L(times[i]));
+          tl.fromTo(`${id} span`, { opacity: 0 }, { opacity: 1, duration: 0.2 }, L(times[i]) + 0.18);
+        });
+        // A whip to the next city: the world leaves fast to the left with a smear.
+        tl.to("#v-world", { x: -1980, filter: "blur(14px)", duration: 0.26, ease: "power3.in" }, L(34.8));
+        window.__timelines["voices"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Google Sans Flex";
+          src: url("assets/google-sans-flex-latin.woff2") format("woff2");
+          font-weight: 100 1000;
+          font-display: block;
+        }
+        #root {
+          position: absolute;
+          inset: 0;
+          font-family: "Google Sans Flex", sans-serif;
+          color: var(--color-ink, #1d1d1f);
+          pointer-events: none;
+        }
+        /* The product's own capsule: a solid white plate with a crisp shadow. */
+        .plate {
+          position: absolute;
+          display: grid;
+          gap: 2px;
+          padding: 26px 38px 30px;
+          border-radius: 30px;
+          background: #ffffff;
+          box-shadow:
+            0 0 0 1px rgba(29, 29, 31, 0.06),
+            0 18px 50px rgba(29, 29, 31, 0.18);
+          opacity: 0;
+        }
+        .line {
+          display: block;
+          font-size: 72px;
+          font-weight: 640;
+          line-height: 1.08;
+          letter-spacing: -0.03em;
+          white-space: nowrap;
+        }
+        .line.small {
+          font-size: 46px;
+          font-weight: 520;
+          letter-spacing: -0.015em;
+          color: #48484d;
+          margin-top: 8px;
+        }
+        .w {
+          display: inline-block;
+          opacity: 0;
+        }
+        /* One word per title on a cyan band, charcoal on cyan as the product's own buttons. */
+        .hl {
+          padding: 0 14px 4px;
+          margin: 0 -4px;
+          border-radius: 14px;
+          background: var(--color-accent, #22d3ee);
+        }
+        /* The hook sits on the dark of space, so it needs no plate. */
+        #t-hook {
+          position: absolute;
+          left: 110px;
+          top: 372px;
+          color: #ffffff;
+        }
+        #t-hook .line {
+          font-size: 98px;
+          letter-spacing: -0.045em;
+          line-height: 1.04;
+        }
+        #t-hook .hl {
+          color: #0b0b0d;
+        }
+      </style>
+      <div id="root" data-composition-id="titles" data-width="1920" data-height="1080">
+        <div id="t-hook">
+          <span class="line"><span class="w">Your</span> <span class="w">next</span> <span class="w">job</span></span>
+          <span class="line"><span class="w">is</span> <span class="w">on</span> <span class="w">this</span> <span class="w hl">map.</span></span>
+        </div>
+        <div id="t-city" class="plate" style="left: 600px; top: 118px">
+          <span class="line"><span class="w">Every</span> <span class="w">company</span> <span class="w hl">hiring,</span></span>
+          <span class="line"><span class="w">pinned</span> <span class="w">where</span> <span class="w">it</span> <span class="w">works.</span></span>
+        </div>
+        <div id="t-company" class="plate" style="left: 70px; bottom: 70px">
+          <span class="line"><span class="w">Open</span> <span class="w">a</span> <span class="w">company.</span></span>
+          <span class="line small"><span class="w">Its</span> <span class="w">newest</span> <span class="w">roles</span> <span class="w">fan</span> <span class="w">out.</span></span>
+        </div>
+        <div id="t-pick" class="plate" style="left: 70px; bottom: 70px">
+          <span class="line"><span class="w">Make</span> <span class="w">the</span> <span class="w">best</span> <span class="w">ones</span></span>
+          <span class="line"><span class="w hl">Top</span> <span class="w hl">picks.</span></span>
+        </div>
+        <div id="t-track" class="plate" style="left: 70px; bottom: 70px">
+          <span class="line"><span class="w">Track</span> <span class="w">every</span> <span class="w hl">application.</span></span>
+          <span class="line small"><span class="w">From</span> <span class="w">Top</span> <span class="w">pick</span> <span class="w">to</span> <span class="w">offer.</span></span>
+        </div>
+        <div id="t-cities" class="plate" style="right: 70px; bottom: 70px">
+          <span class="line"><span class="w">London.</span> <span class="w hl">Manchester.</span></span>
+          <span class="line small"><span class="w">More</span> <span class="w">cities</span> <span class="w">on</span> <span class="w">the</span> <span class="w">way.</span></span>
+        </div>
+      </div>
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        const words = (id) => gsap.utils.toArray(`#${id} .w`);
+        /** A plate lands with a long tail, its words blur in one by one, then it holds dead still. */
+        function title(id, tIn, tOut, plate = true) {
+          if (plate)
+            tl.fromTo(`#${id}`, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.42, ease: "expo.out" }, tIn);
+          tl.fromTo(words(id), { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, ease: "power2.out", stagger: 0.067 }, tIn + (plate ? 0.08 : 0));
+          // Out: one clean blur and fade, shorter than the way in.
+          tl.to(plate ? `#${id}` : words(id), { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power2.in" }, tOut);
+        }
+        // The hook: the first line is already there on frame 0, the thumbnail.
+        tl.set(words("t-hook").slice(0, 3), { opacity: 1, filter: "blur(0px)" }, 0);
+        tl.fromTo(words("t-hook").slice(3), { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power2.out", stagger: 0.09 }, 0.4);
+        tl.to(words("t-hook"), { opacity: 0, filter: "blur(10px)", duration: 0.2, ease: "power2.in", stagger: 0.03 }, 3.3);
+        title("t-city", 8.75, 11.3);
+        title("t-company", 15.9, 18.55);
+        title("t-pick", 19.05, 22.6);
+        title("t-track", 23.75, 26.15);
+        title("t-cities", 35.55, 37.55);
+        window.__timelines["titles"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

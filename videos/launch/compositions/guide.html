@@ -1,0 +1,221 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #root {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+        }
+        /* The guide: the mark's white tile with its two searching eyes, given legs. Its position is
+           its feet; the body hops, squashes and leans around the feet. */
+        #g-guide {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 0;
+          height: 0;
+        }
+        #g-shadow {
+          position: absolute;
+          left: -62px;
+          top: -14px;
+          width: 124px;
+          height: 26px;
+          border-radius: 50%;
+          background: radial-gradient(closest-side, rgba(11, 11, 13, 0.32), rgba(11, 11, 13, 0));
+        }
+        #g-body {
+          position: absolute;
+          left: -84px;
+          top: -204px;
+          width: 168px;
+          height: 204px;
+          transform-origin: 84px 204px;
+        }
+        #g-body svg {
+          display: block;
+          width: 168px;
+          height: 204px;
+          overflow: visible;
+        }
+      </style>
+      <div id="root" data-composition-id="guide" data-width="1920" data-height="1080">
+        <div id="g-guide">
+          <div id="g-shadow"></div>
+          <div id="g-body">
+            <svg viewBox="0 0 140 170" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-face" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffffff" />
+                  <stop offset="1" stop-color="#eef6f8" />
+                </linearGradient>
+                <filter id="g-lift" x="-30%" y="-30%" width="160%" height="160%">
+                  <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#04131a" flood-opacity="0.3" />
+                </filter>
+              </defs>
+              <g id="g-legs">
+                <g id="g-leg-l">
+                  <rect x="43" y="112" width="16" height="44" rx="8" fill="#0b0b0d" />
+                  <ellipse cx="49" cy="158" rx="16" ry="8" fill="#0b0b0d" />
+                </g>
+                <g id="g-leg-r">
+                  <rect x="81" y="112" width="16" height="44" rx="8" fill="#0b0b0d" />
+                  <ellipse cx="91" cy="158" rx="16" ry="8" fill="#0b0b0d" />
+                </g>
+              </g>
+              <g filter="url(#g-lift)">
+                <rect x="10" y="6" width="120" height="120" rx="36" fill="url(#g-face)" stroke="#dde3e8" stroke-width="1.6" />
+              </g>
+              <!-- Eyes exactly as in the mark (scaled 2.4x from its 50 px face tile). -->
+              <g id="g-lids">
+                <ellipse cx="43.6" cy="68.4" rx="21.6" ry="26.4" fill="#0b0b0d" />
+                <ellipse cx="96.4" cy="68.4" rx="21.6" ry="26.4" fill="#0b0b0d" />
+              </g>
+              <g id="g-look">
+                <circle cx="49.6" cy="76.8" r="9.1" fill="#ffffff" />
+                <circle cx="102.4" cy="76.8" r="9.1" fill="#ffffff" />
+                <circle cx="38.8" cy="60" r="4.1" fill="#22d3ee" />
+                <circle cx="91.6" cy="60" r="4.1" fill="#22d3ee" />
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <script>
+        // Where and when things happen in the product clips, in film seconds and 1920x1080 pixels
+        // (written by tools/place.mjs from the recording).
+        const M = /*MARKS*/{"dive.start":{"t":0},"dive.dive":{"t":3.784},"dive.arrive":{"t":8.311},"co-a.start":{"t":9.467},"co-a.closer":{"t":11.614},"co-a.group":{"t":11.615,"x":897,"y":498,"w":107,"h":99},"co-a.open-group":{"t":12.5,"x":897,"y":498,"w":107,"h":99},"co-b.open-group":{"t":12.5,"x":897,"y":498,"w":107,"h":99},"co-b.pin":{"t":13.6,"x":897,"y":385,"w":65,"h":65},"co-b.click":{"t":14.567,"x":897,"y":385,"w":65,"h":65},"co-c.click":{"t":14.567,"x":897,"y":385,"w":65,"h":65},"co-c.pin-after":{"t":17.73,"x":666,"y":253,"w":139,"h":139},"co-c.sheet":{"t":17.733,"x":1907,"y":573,"w":898,"h":1624},"co-c.orbit":{"t":17.734,"x":617,"y":560,"w":0,"h":0},"co-c.end":{"t":18.732},"pick.click":{"t":20.734,"x":1549,"y":572},"tracker.open":{"t":23.176,"x":1541,"y":54,"w":140,"h":50},"tracker.board":{"t":26.18},"tracker.card":{"t":26.183,"x":250,"y":689,"w":264,"h":310},"tracker.applied":{"t":26.183,"x":1200,"y":654,"w":300,"h":452},"tracker.grab":{"t":27.15,"x":294,"y":551},"tracker.drop":{"t":28.072,"x":1656,"y":671},"manchester.switch":{"t":35.333,"x":721,"y":204,"w":337,"h":80}}/*END*/;
+        const HOST = 9.4; // this scene's start in the film
+        const L = (t) => +(t - HOST).toFixed(3);
+        const tl = gsap.timeline({ paused: true });
+        const g = "#g-guide",
+          body = "#g-body",
+          shadow = "#g-shadow";
+        tl.set(g, { x: 2060, y: 900, opacity: 1 }, 0);
+        tl.set(body, { x: 0, y: 0, scale: 1, rotation: 0 }, 0);
+        tl.set("#g-lids", { scaleY: 1, transformOrigin: "50% 50%" }, 0);
+        tl.set(["#g-leg-l", "#g-leg-r"], { scaleY: 1, transformOrigin: "50% 0%" }, 0);
+
+        /** A hop to (x, y): anticipation, an arc, a squash on landing and a settle. It owns the body's
+         *  scale from t - 0.07 to t + d + 0.07 + settle, so hops are spaced at least that far apart. */
+        function hop(t, x, y, d = 0.42, h = 64, settle = 0.24) {
+          tl.to(body, { scaleY: 0.86, scaleX: 1.08, duration: 0.07, ease: "power2.out" }, L(t) - 0.07);
+          tl.to(g, { x, y, duration: d, ease: "power1.inOut" }, L(t));
+          tl.to(body, { keyframes: [{ y: -h, scaleY: 1.07, scaleX: 0.94, duration: d / 2, ease: "power2.out" }, { y: 0, scaleY: 1, scaleX: 1, duration: d / 2, ease: "power2.in" }] }, L(t));
+          tl.to(body, { keyframes: [{ scaleY: 0.82, scaleX: 1.13, duration: 0.07, ease: "power2.out" }, { scaleY: 1, scaleX: 1, duration: settle, ease: "back.out(2.2)" }] }, L(t) + d);
+          tl.to(shadow, { keyframes: [{ scale: 0.62, opacity: 0.5, duration: d / 2, ease: "power2.out" }, { scale: 1, opacity: 1, duration: d / 2, ease: "power2.in" }] }, L(t));
+        }
+        /** A tap: lean toward the target and push, contact on t. It moves only lean and height, so it
+         *  can follow a landing while the landing's squash settles. */
+        function tap(t, lean = 0, up = 26) {
+          tl.to(body, { rotation: lean, y: -up, duration: 0.12, ease: "power2.out" }, L(t) - 0.12);
+          tl.to(body, { rotation: 0, y: 0, duration: 0.3, ease: "back.out(2)" }, L(t));
+        }
+        /** The eyes look somewhere (in tile units, at most about 7). */
+        function look(t, dx, dy, d = 0.16) {
+          tl.to("#g-look", { x: dx, y: dy, duration: d, ease: "power2.out" }, L(t));
+        }
+        function blink(t) {
+          tl.to("#g-lids", { keyframes: [{ scaleY: 0.08, duration: 0.06, ease: "power2.in" }, { scaleY: 1, duration: 0.09, ease: "power2.out" }] }, L(t));
+        }
+
+        // 1. The map: in from the right, along the river, to the group of companies.
+        const group = M["co-a.group"] ?? { x: 897, y: 498 };
+        const wise = M["co-b.pin"] ?? { x: 897, y: 385 };
+        look(9.85, -6, 0);
+        hop(9.95, 1790, 905, 0.34, 50, 0.14);
+        hop(10.57, 1580, 890, 0.34, 50, 0.14);
+        blink(10.95);
+        hop(11.19, 1360, 905, 0.34, 50, 0.14);
+        look(11.6, -3, -6);
+        hop(11.81, group.x, group.y + 350, 0.42, 70);
+        tap(M["co-a.open-group"]?.t ?? 12.5, 0, 46);
+        // 2. The group opens; it hops round to Wise and taps it.
+        look(12.75, -2, -6);
+        blink(13.0);
+        hop(13.2, wise.x - 150, wise.y + 92, 0.5, 90);
+        look(13.75, 7, -2);
+        tap(M["co-b.click"]?.t ?? 14.567, 14, 18);
+        // ...and jumps into the company as the camera comes down.
+        tl.to(g, { x: wise.x, y: wise.y + 40, duration: 0.3, ease: "power2.in" }, L(14.62));
+        tl.to(body, { scale: 0.12, rotation: 20, duration: 0.3, ease: "power3.in" }, L(14.62));
+        tl.to(shadow, { scale: 0, duration: 0.25 }, L(14.62));
+        tl.set(g, { opacity: 0 }, L(14.93));
+
+        // 3. Back for the Top pick: it jumps up from below the frame and bumps the button with its head.
+        const pick = M["pick.click"] ?? { t: 20.734, x: 1549, y: 572 };
+        const bump = pick.y + 212; // feet height at which the top of the tile meets the button
+        tl.set(g, { x: pick.x - 6, y: 1310, opacity: 1 }, L(20.2));
+        tl.set(body, { scale: 1, rotation: 0, y: 0 }, L(20.2));
+        tl.set(shadow, { scale: 1, opacity: 0 }, L(20.2));
+        tl.set("#g-look", { x: 0, y: -7 }, L(20.2));
+        tl.to(g, { y: bump, duration: pick.t - 20.25, ease: "power2.out" }, L(20.25));
+        tl.to(body, { scaleY: 1.08, scaleX: 0.94, duration: (pick.t - 20.25) * 0.6, ease: "power2.out" }, L(20.25));
+        tl.to(body, { keyframes: [{ scaleY: 0.86, scaleX: 1.1, duration: 0.06, ease: "power2.out" }, { scaleY: 1, scaleX: 1, duration: 0.12 }] }, L(pick.t));
+        // ...and drops back out of frame, so the Top pick stays clear to read.
+        tl.to(g, { y: 1330, duration: 0.42, ease: "power2.in" }, L(pick.t + 0.04));
+        look(pick.t + 0.1, 0, 5);
+        // 4. Up to the Tracker button, which raises the tracker over the map.
+        const nav = M["tracker.open"] ?? { t: 23.176, x: 1541, y: 54 };
+        // In from the right edge as the cut lands, onto the Tracker button.
+        tl.set(g, { x: 2010, y: 420 }, L(22.5));
+        tl.set(shadow, { opacity: 1, scale: 1 }, L(22.5));
+        look(22.5, -6, -6);
+        hop(22.6, nav.x, nav.y + 252, 0.44, 110);
+        tap(nav.t, 0, 40);
+        look(23.5, 2, 6);
+        hop(23.62, 1560, 700, 0.46, 80);
+        hop(24.5, 1520, 1010, 0.44, 70);
+        look(24.95, -7, -3);
+        blink(25.6);
+        // 5. It carries the card from Prioritised to Applied, on its head.
+        const grab = M["tracker.grab"] ?? { t: 27.15, x: 294, y: 551 };
+        const drop = M["tracker.drop"] ?? { t: 28.07, x: 1656, y: 671 };
+        const under = (p) => ({ x: p.x + 150, y: p.y + 330 });
+        const a = under(grab),
+          b = under(drop);
+        hop(grab.t - 0.62, a.x, a.y, 0.6, 170);
+        look(grab.t - 0.02, 6, -5);
+        const moveFor = Math.min(0.78, drop.t - grab.t - 0.1);
+        const points = [];
+        for (let i = 1; i <= 16; i++) {
+          const k = i / 16,
+            e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+          points.push({ x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e - Math.sin(Math.PI * k) * 42, duration: moveFor / 16, ease: "none" });
+        }
+        tl.to(g, { keyframes: points }, L(grab.t));
+        tl.to(body, { keyframes: [0, 1, 2, 3].flatMap(() => [{ y: -12, duration: moveFor / 8, ease: "sine.out" }, { y: 0, duration: moveFor / 8, ease: "sine.in" }]) }, L(grab.t));
+        tl.to(["#g-leg-l", "#g-leg-r"], { keyframes: [0, 1, 2, 3].flatMap(() => [{ scaleY: 0.82, duration: moveFor / 8 }, { scaleY: 1, duration: moveFor / 8 }]) }, L(grab.t));
+        // Dropped in Applied: a hop for joy.
+        look(drop.t, 0, 2);
+        tap(drop.t + 0.22, 0, 70);
+        blink(drop.t + 0.55);
+
+        // 6. Early users: it reads each message as it arrives (voices.html).
+        hop(28.62, 700, 1052, 0.6, 150);
+        const bubbles = [[29.35, -7, -6], [30.5, 7, -6], [31.65, -7, -4], [32.8, 7, -4]];
+        for (const [t, dx, dy] of bubbles) look(t + 0.05, dx, dy, 0.2);
+        blink(31.25);
+        blink(33.45);
+        tap(33.95, 0, 40);
+
+        // 7. Manchester, from the city menu.
+        const man = M["manchester.switch"] ?? { t: 35.24, x: 721, y: 204 };
+        look(34.6, -6, -7);
+        hop(34.72, man.x + 40, man.y + 268, 0.46, 110);
+        tap(man.t + 0.02, -10, 34);
+        look(35.6, 4, 3);
+        blink(36.4);
+        look(36.8, 0, 0);
+        // 8. A leap to the centre, legs tucked: it lands in the mark (endcard.html takes over at 38.0).
+        hop(37.6, 960, 650, 0.37, 170);
+        tl.to(["#g-leg-l", "#g-leg-r"], { scaleY: 0, duration: 0.18, ease: "power2.in" }, L(37.79));
+        tl.to(shadow, { opacity: 0, duration: 0.2 }, L(37.75));
+        window.__timelines["guide"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

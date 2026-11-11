@@ -1,0 +1,175 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Google Sans Flex";
+          src: url("assets/google-sans-flex-latin.woff2") format("woff2");
+          font-weight: 100 1000;
+          font-display: block;
+        }
+        #root {
+          position: absolute;
+          inset: 0;
+          font-family: "Google Sans Flex", sans-serif;
+          color: var(--color-ink, #1d1d1f);
+          pointer-events: none;
+        }
+        #e-world {
+          position: absolute;
+          inset: 0;
+          background: #ffffff;
+        }
+        /* The mark without its face (the cyan tile and the scrap of map); the face is the guide. */
+        #e-mark {
+          position: absolute;
+          left: 600px;
+          top: 360px;
+          width: 240px;
+          height: 240px;
+        }
+        #e-mark svg {
+          position: absolute;
+          inset: 0;
+          width: 240px;
+          height: 240px;
+          overflow: visible;
+        }
+        #e-face {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 144px;
+          height: 144px;
+        }
+        #e-face svg {
+          display: block;
+          width: 144px;
+          height: 144px;
+          overflow: visible;
+        }
+        #e-word {
+          position: absolute;
+          left: 880px;
+          top: 396px;
+          font-size: 150px;
+          font-weight: 720;
+          line-height: 1;
+          letter-spacing: -0.045em;
+          white-space: nowrap;
+        }
+        #e-word b {
+          font-weight: 720;
+          color: var(--color-accent, #22d3ee);
+        }
+        #e-line {
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 660px;
+          text-align: center;
+          font-size: 52px;
+          font-weight: 520;
+          letter-spacing: -0.02em;
+          color: #48484d;
+        }
+        #e-line .w {
+          display: inline-block;
+          opacity: 0;
+        }
+        #e-cta {
+          position: absolute;
+          left: 50%;
+          top: 760px;
+          padding: 24px 48px 26px;
+          border-radius: 999px;
+          background: var(--color-accent, #22d3ee);
+          color: #0b0b0d;
+          font-size: 44px;
+          font-weight: 660;
+          letter-spacing: -0.015em;
+          white-space: nowrap;
+          box-shadow: 0 16px 40px rgba(8, 145, 178, 0.28);
+          opacity: 0;
+        }
+      </style>
+      <div id="root" data-composition-id="endcard" data-width="1920" data-height="1080">
+        <div id="e-world">
+          <div id="e-mark">
+            <svg id="e-tile" viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="e-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9" /><stop offset="1" stop-color="#06b6d4" /></linearGradient>
+                <linearGradient id="e-sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28" /><stop offset=".45" stop-color="#fff" stop-opacity="0" /></linearGradient>
+              </defs>
+              <rect width="120" height="120" rx="30" fill="url(#e-bg)" />
+              <rect width="120" height="120" rx="30" fill="url(#e-sheen)" />
+            </svg>
+            <svg id="e-map" viewBox="0 0 120 120" aria-hidden="true">
+              <defs><clipPath id="e-clip"><rect x="20" y="42" width="50" height="50" rx="15" /></clipPath></defs>
+              <g transform="rotate(-10 45 67)">
+                <rect x="20" y="42" width="50" height="50" rx="15" fill="#0b0b0d" />
+                <g clip-path="url(#e-clip)" fill="none" stroke-linecap="round">
+                  <path d="M6 64h76M30 30l8 76M54 30l-6 76M6 84h76" stroke="#2e2f35" stroke-width="3" />
+                  <path d="M2 76c12-10 22 6 34-2s18-14 30-6 14 2 22-2" stroke="#22d3ee" stroke-width="6" />
+                  <circle cx="38" cy="56" r="2.8" fill="#22d3ee" /><circle cx="58" cy="88" r="2.8" fill="#22d3ee" />
+                </g>
+              </g>
+            </svg>
+          </div>
+          <!-- The face: the guide's tile and eyes without its legs, in screen space. -->
+          <div id="e-face">
+            <svg viewBox="10 6 120 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="e-facefill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" /><stop offset="1" stop-color="#eef6f8" /></linearGradient>
+                <filter id="e-lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#04131a" flood-opacity="0.3" /></filter>
+              </defs>
+              <g filter="url(#e-lift)"><rect x="10" y="6" width="120" height="120" rx="36" fill="url(#e-facefill)" stroke="#dde3e8" stroke-width="1.6" /></g>
+              <g id="e-lids">
+                <ellipse cx="43.6" cy="68.4" rx="21.6" ry="26.4" fill="#0b0b0d" />
+                <ellipse cx="96.4" cy="68.4" rx="21.6" ry="26.4" fill="#0b0b0d" />
+              </g>
+              <g id="e-look">
+                <circle cx="49.6" cy="76.8" r="9.1" fill="#ffffff" />
+                <circle cx="102.4" cy="76.8" r="9.1" fill="#ffffff" />
+                <circle cx="38.8" cy="60" r="4.1" fill="#22d3ee" />
+                <circle cx="91.6" cy="60" r="4.1" fill="#22d3ee" />
+              </g>
+            </svg>
+          </div>
+          <div id="e-word">ezjobs<b>.</b></div>
+          <div id="e-line"><span class="w">Every</span> <span class="w">company</span> <span class="w">hiring,</span> <span class="w">on</span> <span class="w">one</span> <span class="w">map.</span></div>
+          <div id="e-cta" data-var-text="cta">Explore free at ezjobs.company</div>
+        </div>
+      </div>
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        // The iris opens from the guide as it leaps to the centre (guide.html lands it at 960, 650).
+        tl.fromTo("#e-world", { clipPath: "circle(0px at 960px 540px)" }, { clipPath: "circle(1250px at 960px 540px)", duration: 0.4, ease: "power2.in" }, 0.02);
+        // At 38.0 (local 0.4) the guide's tile becomes this face: same place, same size, no legs.
+        const start = { x: 960 - 72, y: 650 - 204 + 1.2 * 6 + 0, size: 144 };
+        // Face in the mark: centre (73, 53) of a 120 grid scaled to 240 px, 50 units wide, turned 8 degrees.
+        const mark = { left: 600, top: 360, size: 240 };
+        const face = { cx: mark.left + (73 * mark.size) / 120, cy: mark.top + (53 * mark.size) / 120, size: (50 * mark.size) / 120 };
+        tl.set("#e-face", { x: start.x, y: start.y, scale: 1, rotation: 0, transformOrigin: "50% 50%", opacity: 0 }, 0);
+        tl.set("#e-face", { opacity: 1 }, 0.4);
+        tl.to("#e-face", { x: face.cx - 72, y: face.cy - 72, scale: face.size / 144, rotation: 8, duration: 0.55, ease: "expo.out" }, 0.4);
+        tl.to("#e-face", { keyframes: [{ scaleY: (face.size / 144) * 0.86, duration: 0.07 }, { scaleY: face.size / 144, duration: 0.3, ease: "back.out(2.4)" }] }, 0.95);
+        // The cyan tile pops in under it on the hit; the scrap of map slides out from behind.
+        tl.fromTo("#e-tile", { scale: 0.4, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, opacity: 1, duration: 0.55, ease: "back.out(1.8)" }, 0.42);
+        tl.fromTo("#e-map", { x: 26, y: -10, rotation: 6, opacity: 0, transformOrigin: "40% 55%" }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.5, ease: "expo.out" }, 0.58);
+        // The eyes look around the map, then at the viewer.
+        tl.to("#e-look", { x: -4, y: 2, duration: 0.2, ease: "power2.out" }, 1.1);
+        tl.to("#e-look", { x: 4, y: 3, duration: 0.25, ease: "power2.inOut" }, 1.7);
+        tl.to("#e-look", { x: 0, y: 0, duration: 0.2, ease: "power2.out" }, 2.3);
+        tl.to("#e-lids", { keyframes: [{ scaleY: 0.08, duration: 0.06 }, { scaleY: 1, duration: 0.09 }], transformOrigin: "50% 50%" }, 2.75);
+        // The name wipes in beside the mark, then the line and the call to action.
+        tl.fromTo("#e-word", { clipPath: "inset(-20px 100% -40px -10px)", x: -24 }, { clipPath: "inset(-20px -10px -40px -10px)", x: 0, duration: 0.5, ease: "power3.out" }, 0.82);
+        tl.fromTo(gsap.utils.toArray("#e-line .w"), { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, ease: "power2.out", stagger: 0.07 }, 1.35);
+        tl.fromTo("#e-cta", { opacity: 0, scale: 0.9, xPercent: -50 }, { opacity: 1, scale: 1, xPercent: -50, duration: 0.5, ease: "expo.out" }, 1.85);
+        window.__timelines["endcard"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

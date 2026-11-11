@@ -1,0 +1,197 @@
+{
+ "dive": {
+  "duration": 9.467,
+  "fitDuration": 9.4667,
+  "marks": [
+   {
+    "name": "start",
+    "t": 0
+   },
+   {
+    "name": "dive",
+    "t": 3.784
+   },
+   {
+    "name": "arrive",
+    "t": 8.311
+   }
+  ]
+ },
+ "co-a": {
+  "duration": 3.033,
+  "fitDuration": 3.0333,
+  "marks": [
+   {
+    "name": "start",
+    "t": 0
+   },
+   {
+    "name": "closer",
+    "t": 2.147
+   },
+   {
+    "name": "group",
+    "t": 2.148,
+    "x": 897.3,
+    "y": 498,
+    "w": 106.5,
+    "h": 99
+   },
+   {
+    "name": "open-group",
+    "t": 3.033,
+    "x": 897.3,
+    "y": 498,
+    "w": 106.5,
+    "h": 99
+   }
+  ]
+ },
+ "co-b": {
+  "duration": 2.067,
+  "fitDuration": 2.0667,
+  "marks": [
+   {
+    "name": "open-group",
+    "t": 0,
+    "x": 897.3,
+    "y": 498,
+    "w": 106.5,
+    "h": 99
+   },
+   {
+    "name": "pin",
+    "t": 1.1,
+    "x": 897.3,
+    "y": 385.2,
+    "w": 64.8,
+    "h": 64.8,
+    "company": "Explore Wise, 97 roles"
+   },
+   {
+    "name": "click",
+    "t": 2.067,
+    "x": 897.3,
+    "y": 385.2,
+    "w": 64.8,
+    "h": 64.8,
+    "company": "Explore Wise, 97 roles"
+   }
+  ]
+ },
+ "co-c": {
+  "duration": 4.133,
+  "fitDuration": 4.1333,
+  "marks": [
+   {
+    "name": "click",
+    "t": 0,
+    "x": 897.3,
+    "y": 385.2,
+    "w": 64.8,
+    "h": 64.8,
+    "company": "Explore Wise, 97 roles"
+   },
+   {
+    "name": "pin-after",
+    "t": 3.163,
+    "x": 665.9,
+    "y": 253.1,
+    "w": 139.1,
+    "h": 139.1
+   },
+   {
+    "name": "sheet",
+    "t": 3.166,
+    "x": 1906.6,
+    "y": 572.6,
+    "w": 897.6,
+    "h": 1623.8
+   },
+   {
+    "name": "orbit",
+    "t": 3.167,
+    "x": 617.3,
+    "y": 560.4,
+    "w": 0,
+    "h": 0
+   },
+   {
+    "name": "end",
+    "t": 4.165
+   }
+  ]
+ },
+ "pick": {
+  "duration": 4.167,
+  "fitDuration": 4.1667,
+  "marks": [
+   {
+    "name": "click",
+    "t": 2.034,
+    "x": 1548.8,
+    "y": 571.5
+   }
+  ]
+ },
+ "tracker": {
+  "duration": 6.133,
+  "fitDuration": 6.1333,
+  "marks": [
+   {
+    "name": "open",
+    "t": 0.309,
+    "x": 1540.6,
+    "y": 54,
+    "w": 139.5,
+    "h": 50.4
+   },
+   {
+    "name": "board",
+    "t": 3.313
+   },
+   {
+    "name": "card",
+    "t": 3.316,
+    "x": 249.6,
+    "y": 689.3,
+    "w": 264,
+    "h": 309.9
+   },
+   {
+    "name": "applied",
+    "t": 3.316,
+    "x": 1200,
+    "y": 654.1,
+    "w": 300,
+    "h": 452.1
+   },
+   {
+    "name": "grab",
+    "t": 4.283,
+    "x": 294.3,
+    "y": 550.9
+   },
+   {
+    "name": "drop",
+    "t": 5.205,
+    "x": 1656,
+    "y": 670.7
+   }
+  ]
+ },
+ "manchester": {
+  "duration": 3.2,
+  "fitDuration": 3.2,
+  "marks": [
+   {
+    "name": "switch",
+    "t": 0.533,
+    "x": 720.5,
+    "y": 203.7,
+    "w": 337,
+    "h": 79.8
+   }
+  ]
+ }
+}

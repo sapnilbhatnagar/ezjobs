@@ -1,0 +1,9 @@
+{
+  "name": "launch",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "npx --yes hyperframes@0.8.189 check",
+    "render": "PRODUCER_ENABLE_CHUNKED_ENCODE=true npx --yes hyperframes@0.8.189 render"
+  }
+}

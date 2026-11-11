@@ -1,0 +1,133 @@
+[
+ {
+  "name": "dive",
+  "scene": "dive",
+  "from": "start",
+  "to": [
+   "arrive",
+   1.1
+  ],
+  "fit": 9.4667
+ },
+ {
+  "name": "co-a",
+  "scene": "company",
+  "from": "start",
+  "to": "open-group",
+  "fit": 3.0333
+ },
+ {
+  "name": "co-b",
+  "scene": "company",
+  "from": "open-group",
+  "to": "click",
+  "fit": 2.0667
+ },
+ {
+  "name": "co-c",
+  "scene": "company",
+  "from": "click",
+  "to": [
+   "click",
+   4.97
+  ],
+  "fit": 4.1333,
+  "camera": [
+   {
+    "at": 0,
+    "z": 1
+   },
+   {
+    "at": 1.6,
+    "z": 1
+   },
+   {
+    "at": 3.3,
+    "x": 900,
+    "y": 470,
+    "z": 1.7
+   }
+  ]
+ },
+ {
+  "name": "pick",
+  "scene": "pick",
+  "from": [
+   "click",
+   -2.05
+  ],
+  "to": [
+   "click",
+   2.15
+  ],
+  "fit": 4.1667,
+  "camera": [
+   {
+    "at": 0,
+    "x": 900,
+    "y": 470,
+    "z": 1.7
+   },
+   {
+    "at": 0.5,
+    "x": 900,
+    "y": 470,
+    "z": 1.7
+   },
+   {
+    "at": 1.8,
+    "x": 1250,
+    "y": 560,
+    "z": 1.55
+   }
+  ]
+ },
+ {
+  "name": "tracker",
+  "scene": "tracker",
+  "from": [
+   "open",
+   -0.45
+  ],
+  "to": [
+   "drop",
+   1.35
+  ],
+  "fit": 6.1333,
+  "camera": [
+   {
+    "at": 0,
+    "z": 1
+   },
+   {
+    "at": [
+     "board",
+     0.1
+    ],
+    "z": 1
+   },
+   {
+    "at": [
+     "grab",
+     -0.2
+    ],
+    "x": 600,
+    "y": 470,
+    "z": 1.45
+   }
+  ]
+ },
+ {
+  "name": "manchester",
+  "scene": "manchester",
+  "from": [
+   "switch",
+   -0.8
+  ],
+  "to": [
+   "switch",
+   4.0
+  ],
+  "fit": 3.2
+ }
+]

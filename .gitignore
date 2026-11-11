@@ -15,3 +15,6 @@ videos/*/.thumbnails/
 
 # Showreel capture frames (regenerable with videos/showreels/capture.mjs)
 videos/showreels/.raw/
+videos/launch/.raw/
+videos/launch/assets/*.mp4
+videos/launch/assets/music.mp3
