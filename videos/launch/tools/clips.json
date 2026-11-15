@@ -7,21 +7,21 @@
    "arrive",
    1.1
   ],
-  "fit": 9.4667
+  "fit": 7.9
  },
  {
   "name": "co-a",
   "scene": "company",
   "from": "start",
   "to": "open-group",
-  "fit": 3.0333
+  "fit": 2.5
  },
  {
   "name": "co-b",
   "scene": "company",
   "from": "open-group",
   "to": "click",
-  "fit": 2.0667
+  "fit": 1.7333
  },
  {
   "name": "co-c",
@@ -31,7 +31,7 @@
    "click",
    4.97
   ],
-  "fit": 4.1333,
+  "fit": 3.4667,
   "camera": [
    {
     "at": 0,
@@ -60,7 +60,7 @@
    "click",
    2.15
   ],
-  "fit": 4.1667,
+  "fit": 3.4667,
   "camera": [
    {
     "at": 0,
@@ -93,7 +93,7 @@
    "drop",
    1.35
   ],
-  "fit": 6.1333,
+  "fit": 5.1,
   "camera": [
    {
     "at": 0,
@@ -128,6 +128,6 @@
    "switch",
    4.0
   ],
-  "fit": 3.2
+  "fit": 2.6667
  }
 ]

@@ -1,5 +1,12 @@
 # EzJobs progress
 
+## 16 November 2026: launch film, second cut
+
+- `videos/launch` is now 35 s (was 42 s): the whole film plays 1.2x faster. The product clips are re-cut from the same recording (`tools/clips.json`), the music is the same edit at 1.2x tempo (`assets/music-120.mp3`), and each scene keeps its authored timing and is played at `timeScale(1.2)`; `tools/place.mjs` writes marks in authoring seconds (film seconds x 1.2).
+- New layer `compositions/fx.html`: the live count rides the dive ("1,674 roles at 336 companies, posted in the last 21 days", the product's own header at recording time, 11 November), a cyan ring opens on every control the guide taps, and after the Top pick the real "Licensed visa sponsor" card is spotlit with "Visa sponsors, badged." (the card's own wording that a licence does not mean a role is sponsored stays readable).
+- Sound on visible actions (pops, clicks, short whooshes, one riser into an impact on the mark) from the HyperFrames bundled library (Pixabay licence), kept local in `assets/sfx/` like the music. Mix measured at -14.4 LUFS, -1.9 dBTP; measured, not listened to.
+- Output: `videos/launch/renders/ezjobs-launch-v2.mp4` and `-v2-poster.png` (renders stay out of git). The first cut is kept as `ezjobs-launch.mp4`. No social cuts were made (stopped by request).
+
 ## 11 November 2026: pricing view per city and the film refresh
 
 - Pricing view: each live city on its own street plan (`public/media/<city>-day.svg`, written by `node scripts/landing/city-board.mjs <city>` from the product's OpenFreeMap tiles; bounds in `PLANS` in `src/lib/cityBoard.ts`). A row of city buttons switches London and Manchester; the counts, the Free/pass lens and the logos follow the chosen city. A city without a drawn plan shows its points on a plain board until one is drawn.

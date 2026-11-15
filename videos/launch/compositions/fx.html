@@ -1,0 +1,193 @@
+<!doctype html>
+<html>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        @font-face {
+          font-family: "Google Sans Flex";
+          src: url("assets/google-sans-flex-latin.woff2") format("woff2");
+          font-weight: 100 1000;
+          font-display: block;
+        }
+        #root {
+          position: absolute;
+          inset: 0;
+          font-family: "Google Sans Flex", sans-serif;
+          color: var(--color-ink, #1d1d1f);
+          pointer-events: none;
+          overflow: hidden;
+        }
+        /* The live count, over the dive: the same numbers the results panel shows on arrival. */
+        #x-hud {
+          position: absolute;
+          left: 96px;
+          bottom: 96px;
+          padding: 30px 46px 34px;
+          border-radius: 34px;
+          background: #ffffff;
+          box-shadow:
+            0 0 0 1px rgba(29, 29, 31, 0.06),
+            0 18px 50px rgba(29, 29, 31, 0.18);
+          opacity: 0;
+        }
+        #x-hud-kicker {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          font-size: 30px;
+          font-weight: 640;
+          letter-spacing: 0.08em;
+          color: #48484d;
+        }
+        #x-hud-dot {
+          width: 18px;
+          height: 18px;
+          border-radius: 50%;
+          background: var(--color-accent, #22d3ee);
+        }
+        #x-hud-big {
+          display: flex;
+          align-items: baseline;
+          gap: 22px;
+          margin-top: 2px;
+          font-weight: 660;
+          letter-spacing: -0.045em;
+          line-height: 1;
+        }
+        #x-hud-roles {
+          font-size: 176px;
+          font-variant-numeric: tabular-nums;
+          min-width: 470px;
+        }
+        #x-hud-unit {
+          font-size: 76px;
+          letter-spacing: -0.03em;
+        }
+        #x-hud-sub {
+          margin-top: 10px;
+          font-size: 40px;
+          font-weight: 520;
+          letter-spacing: -0.015em;
+          color: #48484d;
+        }
+        #x-hud-sub b {
+          font-weight: 660;
+          color: #1d1d1f;
+          font-variant-numeric: tabular-nums;
+        }
+        /* A tap: a cyan ring opens from the point the guide touches. */
+        .ripple {
+          position: absolute;
+          left: -70px;
+          top: -70px;
+          width: 140px;
+          height: 140px;
+          border-radius: 50%;
+          border: 9px solid var(--color-accent, #22d3ee);
+          box-sizing: border-box;
+          opacity: 0;
+        }
+        /* The spotlight: everything but one real control steps back. */
+        #x-spot {
+          position: absolute;
+          border-radius: 26px;
+          border: 5px solid var(--color-accent, #22d3ee);
+          box-sizing: border-box;
+          box-shadow: 0 0 0 3000px rgba(16, 18, 22, 0.3);
+          opacity: 0;
+        }
+        #x-visa {
+          position: absolute;
+          left: 70px;
+          bottom: 70px;
+          display: grid;
+          gap: 2px;
+          padding: 26px 38px 30px;
+          border-radius: 30px;
+          background: #ffffff;
+          box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3);
+          opacity: 0;
+        }
+        #x-visa .line {
+          display: block;
+          font-size: 72px;
+          font-weight: 640;
+          line-height: 1.08;
+          letter-spacing: -0.03em;
+          white-space: nowrap;
+        }
+        #x-visa .hl {
+          display: inline-block;
+          padding: 0 14px 4px;
+          margin: 0 -4px;
+          border-radius: 14px;
+          background: var(--color-accent, #22d3ee);
+        }
+      </style>
+      <div id="root" data-composition-id="fx" data-width="1920" data-height="1080">
+        <div id="x-hud">
+          <div id="x-hud-kicker"><span id="x-hud-dot"></span><span>LIVE IN LONDON</span></div>
+          <div id="x-hud-big"><span id="x-hud-roles">1,674</span><span id="x-hud-unit">roles</span></div>
+          <div id="x-hud-sub">at <b id="x-hud-co">336</b> companies, posted in the last 21 days</div>
+        </div>
+        <div id="x-r1" class="ripple"></div>
+        <div id="x-r2" class="ripple"></div>
+        <div id="x-r3" class="ripple"></div>
+        <div id="x-r4" class="ripple"></div>
+        <div id="x-r5" class="ripple"></div>
+        <div id="x-r6" class="ripple"></div>
+        <div id="x-spot"></div>
+        <div id="x-visa">
+          <span class="line">Visa sponsors,</span>
+          <span class="line"><span class="hl">badged.</span></span>
+        </div>
+      </div>
+      <script>
+        // Marks from the recording (tools/place.mjs): authoring seconds, so film time is t / 1.2.
+        const M = /*MARKS*/{"dive.start":{"t":0},"dive.dive":{"t":3.79},"dive.arrive":{"t":8.323},"co-a.start":{"t":9.48},"co-a.closer":{"t":11.603},"co-a.group":{"t":11.604,"x":897,"y":498,"w":107,"h":99},"co-a.open-group":{"t":12.48,"x":897,"y":498,"w":107,"h":99},"co-b.open-group":{"t":12.48,"x":897,"y":498,"w":107,"h":99},"co-b.pin":{"t":13.587,"x":897,"y":385,"w":65,"h":65},"co-b.click":{"t":14.56,"x":897,"y":385,"w":65,"h":65},"co-c.click":{"t":14.56,"x":897,"y":385,"w":65,"h":65},"co-c.pin-after":{"t":17.743,"x":666,"y":253,"w":139,"h":139},"co-c.sheet":{"t":17.746,"x":1907,"y":573,"w":898,"h":1624},"co-c.orbit":{"t":17.747,"x":617,"y":560,"w":0,"h":0},"co-c.end":{"t":18.751},"pick.click":{"t":20.75,"x":1549,"y":572},"tracker.open":{"t":23.188,"x":1541,"y":54,"w":140,"h":50},"tracker.board":{"t":26.186},"tracker.card":{"t":26.188,"x":250,"y":689,"w":264,"h":310},"tracker.applied":{"t":26.188,"x":1200,"y":654,"w":300,"h":452},"tracker.grab":{"t":27.154,"x":294,"y":551},"tracker.drop":{"t":28.074,"x":1656,"y":671},"manchester.switch":{"t":35.333,"x":721,"y":204,"w":337,"h":80}}/*END*/;
+        const at = (key, fallback) => (M[key]?.t ?? fallback * 1.2) / 1.2;
+        const pos = (key, x, y) => ({ x: M[key]?.x ?? x, y: M[key]?.y ?? y });
+        const tl = gsap.timeline({ paused: true });
+
+        // 1. The live count rides the dive and lands as the pins appear.
+        const ROLES = 1674,
+          COMPANIES = 336; // the product's own header at recording time
+        const fmt = (n) => Math.round(n).toLocaleString("en-GB");
+        const count = { roles: 0, co: 0 };
+        const paint = () => {
+          document.querySelector("#x-hud-roles").textContent = fmt(count.roles);
+          document.querySelector("#x-hud-co").textContent = fmt(count.co);
+        };
+        tl.fromTo("#x-hud", { opacity: 0, y: 46, scale: 0.94, transformOrigin: "0% 100%" }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "expo.out" }, 3.75);
+        tl.fromTo(count, { roles: 0, co: 0 }, { roles: ROLES, co: COMPANIES, duration: 1.55, ease: "power2.out", onUpdate: paint }, 3.85);
+        tl.fromTo("#x-hud-dot", { scale: 1 }, { scale: 1.5, duration: 0.2, ease: "power2.out", yoyo: true, repeat: 5 }, 4.0);
+        tl.to("#x-hud-big", { scale: 1.05, transformOrigin: "0% 100%", duration: 0.1, ease: "power2.out" }, 5.4);
+        tl.to("#x-hud-big", { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 5.5);
+        tl.to("#x-hud", { opacity: 0, x: -70, filter: "blur(8px)", duration: 0.22, ease: "power2.in" }, 6.6);
+
+        // 2. Every tap the guide makes opens a ring on the real control.
+        const taps = [
+          ["#x-r1", at("co-a.open-group", 10.4), pos("co-a.open-group", 897, 498)],
+          ["#x-r2", at("co-b.click", 12.133), pos("co-b.click", 897, 385)],
+          ["#x-r3", at("pick.click", 17.292), pos("pick.click", 1549, 572)],
+          ["#x-r4", at("tracker.open", 19.324), pos("tracker.open", 1541, 54)],
+          ["#x-r5", at("manchester.switch", 29.444), pos("manchester.switch", 721, 204)],
+          ["#x-r6", at("tracker.drop", 23.395), pos("tracker.drop", 1656, 671)],
+        ];
+        for (const [id, t, p] of taps) {
+          tl.set(id, { x: p.x, y: p.y, opacity: 0 }, 0);
+          tl.fromTo(id, { scale: 0.25, opacity: 1, borderWidth: 12 }, { scale: 1.7, opacity: 0, borderWidth: 3, duration: 0.5, ease: "power2.out", immediateRender: false }, t + 0.02);
+        }
+
+        // 3. After the Top pick lands: the licence card on the real sheet, alone in the light.
+        const spot = { x: 1126, y: 12, w: 772, h: 256 };
+        tl.set("#x-spot", { x: spot.x, y: spot.y, width: spot.w, height: spot.h }, 0);
+        tl.fromTo("#x-spot", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "expo.out" }, 17.56);
+        tl.fromTo("#x-visa", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.3, ease: "expo.out" }, 17.58);
+        tl.to(["#x-spot", "#x-visa"], { opacity: 0, duration: 0.13, ease: "power2.in" }, 18.92);
+        window.__timelines["fx"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

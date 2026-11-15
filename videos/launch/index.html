@@ -45,22 +45,44 @@
   <body>
     <!-- EzJobs launch film, "Walk the map" (SPEC.md). The product clips are the real app, recorded by
          tools/capture.mjs and cut by tools/encode.mjs; scenes on top carry titles, the guide character,
-         early users' words and the end card. Music: Move Heaven and Earth (Soara), Epidemic Sound edit. -->
-    <div id="root" data-composition-id="main" data-start="0" data-duration="42" data-width="1920" data-height="1080">
-      <video id="v-dive" class="clip" src="assets/dive.mp4" data-start="0" data-duration="9.4667" data-track-index="1" muted playsinline></video>
-      <video id="v-co-a" class="clip" src="assets/co-a.mp4" data-start="9.4667" data-duration="3.0333" data-track-index="1" muted playsinline></video>
-      <video id="v-co-b" class="clip" src="assets/co-b.mp4" data-start="12.5" data-duration="2.0667" data-track-index="1" muted playsinline></video>
-      <video id="v-co-c" class="clip" src="assets/co-c.mp4" data-start="14.5667" data-duration="4.1333" data-track-index="1" muted playsinline></video>
-      <video id="v-pick" class="clip" src="assets/pick.mp4" data-start="18.7" data-duration="4.1667" data-track-index="1" muted playsinline></video>
-      <video id="v-tracker" class="clip" src="assets/tracker.mp4" data-start="22.8667" data-duration="6.1333" data-track-index="1" muted playsinline></video>
-      <video id="v-manchester" class="clip" src="assets/manchester.mp4" data-start="34.8" data-duration="3.2" data-track-index="1" muted playsinline></video>
+         early users' words and the end card. Music: Move Heaven and Earth (Soara), Epidemic Sound edit, played 1.2x faster (music-120.mp3).
+         Second cut (16 November 2026): the whole film runs 1.2x faster (35 s) and fx.html adds the live count,
+         tap rings and the visa sponsor spotlight. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="35" data-width="1920" data-height="1080">
+      <video id="v-dive" class="clip" src="assets/dive.mp4" data-start="0" data-duration="7.9" data-track-index="1" muted playsinline></video>
+      <video id="v-co-a" class="clip" src="assets/co-a.mp4" data-start="7.9" data-duration="2.5" data-track-index="1" muted playsinline></video>
+      <video id="v-co-b" class="clip" src="assets/co-b.mp4" data-start="10.4" data-duration="1.7333" data-track-index="1" muted playsinline></video>
+      <video id="v-co-c" class="clip" src="assets/co-c.mp4" data-start="12.1333" data-duration="3.4667" data-track-index="1" muted playsinline></video>
+      <video id="v-pick" class="clip" src="assets/pick.mp4" data-start="15.6" data-duration="3.4667" data-track-index="1" muted playsinline></video>
+      <video id="v-tracker" class="clip" src="assets/tracker.mp4" data-start="19.0667" data-duration="5.1" data-track-index="1" muted playsinline></video>
+      <video id="v-manchester" class="clip" src="assets/manchester.mp4" data-start="29.0" data-duration="2.6667" data-track-index="1" muted playsinline></video>
 
-      <div id="titles" data-composition-id="titles" data-composition-src="compositions/titles.html" data-start="0" data-duration="42" data-track-index="5" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 5"></div>
-      <div id="voices" data-composition-id="voices" data-composition-src="compositions/voices.html" data-start="28.4" data-duration="6.9" data-track-index="6" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 6"></div>
-      <div id="endcard" data-composition-id="endcard" data-composition-src="compositions/endcard.html" data-start="37.6" data-duration="4.4" data-track-index="7" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 7"></div>
-      <div id="guide" data-composition-id="guide" data-composition-src="compositions/guide.html" data-start="9.4" data-duration="28.6" data-track-index="8" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 8"></div>
+      <div id="titles" data-composition-id="titles" data-composition-src="compositions/titles.html" data-start="0" data-duration="35" data-track-index="5" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 5"></div>
+      <div id="fx" data-composition-id="fx" data-composition-src="compositions/fx.html" data-start="0" data-duration="35" data-track-index="4" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 5"></div>
+      <div id="voices" data-composition-id="voices" data-composition-src="compositions/voices.html" data-start="23.6667" data-duration="5.75" data-track-index="6" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 6"></div>
+      <div id="endcard" data-composition-id="endcard" data-composition-src="compositions/endcard.html" data-start="31.3333" data-duration="3.6667" data-track-index="7" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 7"></div>
+      <div id="guide" data-composition-id="guide" data-composition-src="compositions/guide.html" data-start="7.8333" data-duration="23.8333" data-track-index="8" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 8"></div>
 
-      <audio id="music" class="clip" src="assets/music.mp3" data-start="0" data-duration="42" data-track-index="9" data-volume="0.9" data-fade-in="0.15" data-fade-out="1.2"></audio>
+      <audio id="music" class="clip" src="assets/music-120.mp3" data-start="0" data-duration="35" data-track-index="9" data-volume="0.71" data-fade-in="0.15" data-fade-out="1"></audio>
+      <!-- Sound on visible actions (bundled Pixabay effects): each peak lands one frame after its picture. -->
+      <audio id="sfx-dive" class="clip" src="assets/sfx/whoosh-cinematic.mp3" data-start="1.883" data-duration="5.54" data-track-index="10" data-volume="0.37"></audio>
+      <audio id="sfx-count" class="clip" src="assets/sfx/pop.mp3" data-start="5.414" data-duration="0.72" data-track-index="11" data-volume="0.45"></audio>
+      <audio id="sfx-group" class="clip" src="assets/sfx/pop-b.mp3" data-start="10.327" data-duration="0.65" data-track-index="12" data-volume="0.53"></audio>
+      <audio id="sfx-wise" class="clip" src="assets/sfx/click.mp3" data-start="12.094" data-duration="0.37" data-track-index="10" data-volume="0.67"></audio>
+      <audio id="sfx-into" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="12.371" data-duration="0.57" data-track-index="11" data-volume="0.36"></audio>
+      <audio id="sfx-pick" class="clip" src="assets/sfx/pop-c.mp3" data-start="17.193" data-duration="0.8" data-track-index="12" data-volume="0.58"></audio>
+      <audio id="sfx-visa" class="clip" src="assets/sfx/click.mp3" data-start="17.541" data-duration="0.37" data-track-index="10" data-volume="0.45"></audio>
+      <audio id="sfx-nav" class="clip" src="assets/sfx/click.mp3" data-start="19.285" data-duration="0.37" data-track-index="11" data-volume="0.67"></audio>
+      <audio id="sfx-rise" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="19.491" data-duration="0.57" data-track-index="12" data-volume="0.3"></audio>
+      <audio id="sfx-drop" class="clip" src="assets/sfx/pop.mp3" data-start="23.309" data-duration="0.72" data-track-index="10" data-volume="0.58"></audio>
+      <audio id="sfx-b1" class="clip" src="assets/sfx/pop-b.mp3" data-start="24.385" data-duration="0.65" data-track-index="11" data-volume="0.45"></audio>
+      <audio id="sfx-b2" class="clip" src="assets/sfx/pop-c.mp3" data-start="25.318" data-duration="0.8" data-track-index="12" data-volume="0.45"></audio>
+      <audio id="sfx-b3" class="clip" src="assets/sfx/pop.mp3" data-start="26.289" data-duration="0.72" data-track-index="10" data-volume="0.45"></audio>
+      <audio id="sfx-b4" class="clip" src="assets/sfx/pop-b.mp3" data-start="27.26" data-duration="0.65" data-track-index="11" data-volume="0.45"></audio>
+      <audio id="sfx-whip" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="28.971" data-duration="0.57" data-track-index="12" data-volume="0.4"></audio>
+      <audio id="sfx-city" class="clip" src="assets/sfx/click.mp3" data-start="29.405" data-duration="0.37" data-track-index="10" data-volume="0.67"></audio>
+      <audio id="sfx-riser" class="clip" src="assets/sfx/riser-tail.mp3" data-start="29.467" data-duration="2.3" data-track-index="11" data-volume="0.27"></audio>
+      <audio id="sfx-hit" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="31.627" data-duration="2.12" data-track-index="12" data-volume="0.53"></audio>
     </div>
     <script>
       window.__timelines["main"] = gsap.timeline({ paused: true });

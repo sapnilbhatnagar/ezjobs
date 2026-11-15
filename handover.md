@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## Current: launch film, 16 November 2026
+
+`videos/launch` (HyperFrames, 35 s, 16:9) is the launch film's second cut; read its `SPEC.md` and `REVIEW.md` first. Rendered files, the product clips, the music and the sound effects are local only (`.gitignore`): back up `videos/launch/renders/ezjobs-launch-v2.mp4`. Rebuild: `node videos/launch/tools/encode.mjs`, `node videos/launch/tools/place.mjs`, then in `videos/launch` `PRODUCER_ENABLE_CHUNKED_ENCODE=true hyperframes render --output renders/ezjobs-launch-v2.mp4` (the shared CLI in `~/.local/share/media-tools/bin`). The numbers on screen are the product's at recording time (11 November 2026); re-record before reusing the film much later. Vertical or square cuts for social feeds were not made.
+
 ## Current: landing story and login, 10 November 2026 (later)
 
 `src/landing/story.ts` is scene-based (see its header); `StoryPins` takes `declutter` and `fromZoom` and marks several cities with `setCities`. Landing and login read live cities from `useLiveCities`. The four "How it works" reels and the film still show older UI and London only.

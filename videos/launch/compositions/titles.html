@@ -99,7 +99,8 @@
         </div>
       </div>
       <script>
-        const tl = gsap.timeline({ paused: true });
+        // Authored at the first cut's pace; the film plays it 1.2x faster.
+        const tl = gsap.timeline();
         const words = (id) => gsap.utils.toArray(`#${id} .w`);
         /** A plate lands with a long tail, its words blur in one by one, then it holds dead still. */
         function title(id, tIn, tOut, plate = true) {
@@ -115,10 +116,10 @@
         tl.to(words("t-hook"), { opacity: 0, filter: "blur(10px)", duration: 0.2, ease: "power2.in", stagger: 0.03 }, 3.3);
         title("t-city", 8.75, 11.3);
         title("t-company", 15.9, 18.55);
-        title("t-pick", 19.05, 22.6);
+        title("t-pick", 19.05, 20.85); // leaves early: the licence spotlight follows (fx.html)
         title("t-track", 23.75, 26.15);
         title("t-cities", 35.55, 37.55);
-        window.__timelines["titles"] = tl;
+        window.__timelines["titles"] = gsap.timeline({ paused: true }).add(tl.timeScale(1.2), 0);
       </script>
     </template>
   </body>

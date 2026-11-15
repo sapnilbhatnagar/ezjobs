@@ -144,7 +144,8 @@
         </div>
       </div>
       <script>
-        const tl = gsap.timeline({ paused: true });
+        // Authored at the first cut's pace; the film plays it 1.2x faster.
+        const tl = gsap.timeline();
         // The iris opens from the guide as it leaps to the centre (guide.html lands it at 960, 650).
         tl.fromTo("#e-world", { clipPath: "circle(0px at 960px 540px)" }, { clipPath: "circle(1250px at 960px 540px)", duration: 0.4, ease: "power2.in" }, 0.02);
         // At 38.0 (local 0.4) the guide's tile becomes this face: same place, same size, no legs.
@@ -168,7 +169,7 @@
         tl.fromTo("#e-word", { clipPath: "inset(-20px 100% -40px -10px)", x: -24 }, { clipPath: "inset(-20px -10px -40px -10px)", x: 0, duration: 0.5, ease: "power3.out" }, 0.82);
         tl.fromTo(gsap.utils.toArray("#e-line .w"), { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, ease: "power2.out", stagger: 0.07 }, 1.35);
         tl.fromTo("#e-cta", { opacity: 0, scale: 0.9, xPercent: -50 }, { opacity: 1, scale: 1, xPercent: -50, duration: 0.5, ease: "expo.out" }, 1.85);
-        window.__timelines["endcard"] = tl;
+        window.__timelines["endcard"] = gsap.timeline({ paused: true }).add(tl.timeScale(1.2), 0);
       </script>
     </template>
   </body>

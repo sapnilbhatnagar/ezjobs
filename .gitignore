@@ -17,4 +17,6 @@ videos/*/.thumbnails/
 videos/showreels/.raw/
 videos/launch/.raw/
 videos/launch/assets/*.mp4
-videos/launch/assets/music.mp3
+videos/launch/assets/music*.mp3
+# Bundled HyperFrames effects (Pixabay licence): copy from the media-use skill's audio/assets/sfx
+videos/launch/assets/sfx/

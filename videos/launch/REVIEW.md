@@ -43,3 +43,18 @@ From the repository root, with the dev server on 5199 (MAPBOX_TOKEN empty):
 `node --env-file=.env.local videos/launch/tools/capture.mjs` (records), `node videos/launch/tools/encode.mjs`
 (cuts), `node videos/launch/tools/place.mjs` (positions), then in videos/launch
 `PRODUCER_ENABLE_CHUNKED_ENCODE=true npx hyperframes@0.8.189 render --output renders/ezjobs-launch.mp4`.
+
+## Second cut, 16 November 2026 (35 s, `renders/ezjobs-launch-v2.mp4`)
+
+- Asked for: faster (1.2x), richer motion graphics and editing, no italics, the real product on screen.
+- Done: the film plays 1.2x faster end to end (clips re-cut from the same recording, music at 1.2x tempo,
+  scenes at `timeScale(1.2)`); the dive's empty stretch now carries the live count; every tap opens a ring
+  on the real control; the licence card on the company sheet gets a spotlight; sound on every visible action.
+- Measured and looked at: `hyperframes check` passes with no findings (after one fix: the spotlight line
+  was on screen 1.0 s, now 1.4 s with three words). 28 frames across the render were looked at; one fault
+  found and fixed before rendering (tap rings showing before their moment). Mix -14.4 LUFS, -1.9 dBTP.
+- Not heard: the mix and the 1.2x music were measured, not listened to. Listen once before publishing;
+  if the faster music sounds strained, the fix is a fresh edit of the track at the new length.
+- Weakest shot: the spotlight (17.6 to 19.0) is brief because the Top pick has to land first. The dive's
+  count is the product's header at recording time; re-record if the film is reused much later.
+- Sound effects: HyperFrames bundled library (Pixabay licence, no attribution required).

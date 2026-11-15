@@ -82,10 +82,11 @@
         </div>
       </div>
       <script>
-        const M = /*MARKS*/{"dive.start":{"t":0},"dive.dive":{"t":3.784},"dive.arrive":{"t":8.311},"co-a.start":{"t":9.467},"co-a.closer":{"t":11.614},"co-a.group":{"t":11.615,"x":897,"y":498,"w":107,"h":99},"co-a.open-group":{"t":12.5,"x":897,"y":498,"w":107,"h":99},"co-b.open-group":{"t":12.5,"x":897,"y":498,"w":107,"h":99},"co-b.pin":{"t":13.6,"x":897,"y":385,"w":65,"h":65},"co-b.click":{"t":14.567,"x":897,"y":385,"w":65,"h":65},"co-c.click":{"t":14.567,"x":897,"y":385,"w":65,"h":65},"co-c.pin-after":{"t":17.73,"x":666,"y":253,"w":139,"h":139},"co-c.sheet":{"t":17.733,"x":1907,"y":573,"w":898,"h":1624},"co-c.orbit":{"t":17.734,"x":617,"y":560,"w":0,"h":0},"co-c.end":{"t":18.732},"pick.click":{"t":20.734,"x":1549,"y":572},"tracker.open":{"t":23.176,"x":1541,"y":54,"w":140,"h":50},"tracker.board":{"t":26.18},"tracker.card":{"t":26.183,"x":250,"y":689,"w":264,"h":310},"tracker.applied":{"t":26.183,"x":1200,"y":654,"w":300,"h":452},"tracker.grab":{"t":27.15,"x":294,"y":551},"tracker.drop":{"t":28.072,"x":1656,"y":671},"manchester.switch":{"t":35.333,"x":721,"y":204,"w":337,"h":80}}/*END*/;
+        const M = /*MARKS*/{"dive.start":{"t":0},"dive.dive":{"t":3.79},"dive.arrive":{"t":8.323},"co-a.start":{"t":9.48},"co-a.closer":{"t":11.603},"co-a.group":{"t":11.604,"x":897,"y":498,"w":107,"h":99},"co-a.open-group":{"t":12.48,"x":897,"y":498,"w":107,"h":99},"co-b.open-group":{"t":12.48,"x":897,"y":498,"w":107,"h":99},"co-b.pin":{"t":13.587,"x":897,"y":385,"w":65,"h":65},"co-b.click":{"t":14.56,"x":897,"y":385,"w":65,"h":65},"co-c.click":{"t":14.56,"x":897,"y":385,"w":65,"h":65},"co-c.pin-after":{"t":17.743,"x":666,"y":253,"w":139,"h":139},"co-c.sheet":{"t":17.746,"x":1907,"y":573,"w":898,"h":1624},"co-c.orbit":{"t":17.747,"x":617,"y":560,"w":0,"h":0},"co-c.end":{"t":18.751},"pick.click":{"t":20.75,"x":1549,"y":572},"tracker.open":{"t":23.188,"x":1541,"y":54,"w":140,"h":50},"tracker.board":{"t":26.186},"tracker.card":{"t":26.188,"x":250,"y":689,"w":264,"h":310},"tracker.applied":{"t":26.188,"x":1200,"y":654,"w":300,"h":452},"tracker.grab":{"t":27.154,"x":294,"y":551},"tracker.drop":{"t":28.074,"x":1656,"y":671},"manchester.switch":{"t":35.333,"x":721,"y":204,"w":337,"h":80}}/*END*/;
         const HOST = 28.4;
         const L = (t) => +(t - HOST).toFixed(3);
-        const tl = gsap.timeline({ paused: true });
+        // Authored at the first cut's pace; the film plays it 1.2x faster.
+        const tl = gsap.timeline();
         // The card that landed in Applied grows to become this world (its rect at 1920 x 1080).
         const drop = M["tracker.drop"] ?? { x: 1656, y: 671 };
         const card = { left: drop.x - 190, top: drop.y - 165, right: drop.x + 190, bottom: drop.y + 280 };
@@ -106,7 +107,7 @@
         });
         // A whip to the next city: the world leaves fast to the left with a smear.
         tl.to("#v-world", { x: -1980, filter: "blur(14px)", duration: 0.26, ease: "power3.in" }, L(34.8));
-        window.__timelines["voices"] = tl;
+        window.__timelines["voices"] = gsap.timeline({ paused: true }).add(tl.timeScale(1.2), 0);
       </script>
     </template>
   </body>
