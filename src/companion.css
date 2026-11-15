@@ -544,9 +544,6 @@
   .app-shell.is-phone .company-sheet .cp-roles-head {
     display: none;
   }
-  .app-shell.is-phone .swipe-hint:has(+ .cp-role-list .swipe-coach) {
-    display: none;
-  }
   .app-shell.is-phone .company-sheet .cp-head :is(a, button) {
     touch-action: manipulation;
   }
@@ -577,25 +574,6 @@
   }
 
   /* ---- Swipe hint, coach and rows ---- */
-  .app-shell.is-phone .swipe-hint {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin: 2px 6px 10px;
-    font-size: 13px;
-    color: #6b6a70;
-  }
-  .app-shell.is-phone .swipe-hint button {
-    flex: none;
-    min-height: 32px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 16px;
-    background: var(--workspace-soft);
-    color: var(--workspace-deep);
-    font: 650 13px/1 var(--font-display);
-  }
   .swipe-coach {
     display: grid;
     gap: 10px;
@@ -829,12 +807,6 @@
     font-size: 12.5px;
     color: #6b6a70;
   }
-  .pr-top {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 10px;
-  }
   .pr-title {
     display: grid;
     gap: 4px;
@@ -946,34 +918,6 @@
   .pr-save.MuiIconButton-root:focus-visible {
     outline: 2px solid var(--workspace-ink);
     outline-offset: 2px;
-  }
-  @container (max-width: 330px) {
-    .pr-web span {
-      display: none;
-    }
-    .pr-web {
-      width: 40px;
-      padding: 0;
-    }
-  }
-  .pr-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 2px 0;
-    margin: 8px 0 0;
-    font-size: 14px;
-    line-height: 1.35;
-    color: #5f5e63;
-  }
-  .pr-meta > * + *::before {
-    content: "·";
-    margin: 0 7px;
-    color: #a3a2a6;
-  }
-  .pr-meta strong {
-    font-weight: 650;
-    color: #1d1d1f;
   }
   .pr-more {
     display: grid;

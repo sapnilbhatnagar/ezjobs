@@ -385,3 +385,12 @@ New mark, approved: a map scrap behind a white tile with two searching eyes, on 
 ## 10 November 2026: admin Activity and Cities
 
 Admin stays one column of white cards. Activity has two tabs (Members, Visitors), one status line for collection health (green dot when fresh, amber when collection is late or boards fail), four quiet figures, one single-series bar chart per tab in the workspace accent with a hover label per day and a screen-reader table, and a short feed or ranked lists. Cities is a list of rows (name, three counts, a Public/Hidden switch) and one small add form. In the workspace the city name keeps its room in the results heading; the live label gives way first.
+
+## Phone companion, second pass (16 November 2026)
+
+- Cards are white, 20 to 22px radius, a hairline and a soft shadow; pressing a card scales it to 0.985 and buttons to 0.94 with a spring back. Locked rows are flat on #fafafb.
+- Role card order: who (company with logo, or the team in small capitals) and Save; title 18px/650 on up to two lines; tags 13px on #f2f2f5, pay on the palette's soft tint; posting time 13px beside Later (outlined) and Apply on web (palette fill). Under about 352px of card width the time takes its own line and Apply fills the row.
+- Swipe tray: palette soft tint for Apply, neutral for Later; a 38px white disc holds the icon and grows with the drag; past the threshold the tray takes the palette fill (Apply) or charcoal (Later) and the label changes to say what a release does. The card leans up to about 1.4 degrees; no lean under reduced motion.
+- Peek shows the count, the live line and the free note only. Hints: one dark pill above the list on the first visit, gone after 8 seconds or any use of the sheet.
+- The cluster card on phones is a solid white card above the tab bar with 56px rows and two soft buttons.
+

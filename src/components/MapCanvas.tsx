@@ -1304,7 +1304,11 @@ export default function MapCanvas({
                           {isLocked(company) ? "Locked role" : job.title}
                         </strong>
                         <span>
-                          {isLocked(company) ? lockedName(company) : company.name} · {salaryLabel(job, company.city)}
+                          {isLocked(company) ? lockedName(company) : company.name} ·{" "}
+                          {/* Pay when the employer lists it; otherwise how recently it was posted. */}
+                          {job.live && job.salaryMin == null && job.salaryMax == null
+                            ? postedLabel(job).replace(/^Posted /, "")
+                            : salaryLabel(job, company.city)}
                         </span>
                       </span>
                     </button>

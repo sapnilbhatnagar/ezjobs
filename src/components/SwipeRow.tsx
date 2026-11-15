@@ -14,6 +14,8 @@ export default function SwipeRow({
   onLeft,
   rightLabel,
   leftLabel = "Later",
+  rightArmed,
+  leftArmed,
   onArm,
   className = "",
   style,
@@ -23,6 +25,9 @@ export default function SwipeRow({
   onLeft?: () => void;
   rightLabel: string;
   leftLabel?: string;
+  /** What the label says once the drag has crossed the threshold. */
+  rightArmed?: string;
+  leftArmed?: string;
   /** The drag crossed the threshold: release now commits. */
   onArm?: () => void;
   className?: string;
@@ -48,10 +53,13 @@ export default function SwipeRow({
     if (!card.current || !row.current) return;
     card.current.style.transform = x ? `translate3d(${x.toFixed(1)}px, 0, 0)` : "";
     row.current.style.setProperty("--swipe", String(Math.min(1.3, Math.abs(x) / threshold())));
+    // The card leans a little into the swipe (the CSS rotate property, so the spring keeps its transform).
+    row.current.style.setProperty("--tilt", (Math.max(-1.3, Math.min(1.3, x / threshold())) * 1.1).toFixed(2));
     row.current.dataset.side = x > 0 ? "right" : x < 0 ? "left" : "";
   };
   const slide = (from: number, to: number, velocity: number, done?: () => void) => {
     motion.current?.cancel();
+    row.current?.style.setProperty("--tilt", "0");
     if (!card.current || reducedMotion()) {
       place(to);
       done?.();
@@ -149,14 +157,20 @@ export default function SwipeRow({
         <>
           <div className="swipe-under swipe-under-right" aria-hidden="true">
             <span>
-              <Laptop size={17} />
-              {rightLabel}
+              <i>
+                <Laptop size={17} />
+              </i>
+              <b className="swipe-label">{rightLabel}</b>
+              <b className="swipe-label-armed">{rightArmed ?? rightLabel}</b>
             </span>
           </div>
           <div className="swipe-under swipe-under-left" aria-hidden="true">
             <span>
-              {leftLabel}
-              <Clock3 size={17} />
+              <b className="swipe-label">{leftLabel}</b>
+              <b className="swipe-label-armed">{leftArmed ?? leftLabel}</b>
+              <i>
+                <Clock3 size={17} />
+              </i>
             </span>
           </div>
         </>

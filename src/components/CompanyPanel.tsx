@@ -356,12 +356,6 @@ export default function CompanyPanel({
               <em>See plans</em>
             </button>
           )}
-          {phone && (
-            <p className="swipe-hint">
-              <span>Swipe right to apply on web, left for later.</span>
-              {onGuide && <button onClick={onGuide}>How it works</button>}
-            </p>
-          )}
           <div className="cp-role-list">
             {phone && coach && onCoachDone && onGuide && company.jobs.some(canOpen) && (
               <SwipeCoach onDone={onCoachDone} onGuide={onGuide} />

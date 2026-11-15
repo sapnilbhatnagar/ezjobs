@@ -152,6 +152,8 @@ export function useDetentSheet({
         if (Math.abs(dy) < 7 || Math.abs(dy) < Math.abs(dx) * 1.1) return;
         drag.moving = true;
         gesture.owner = "sheet";
+        // Styles can tell a sheet in the hand from one at rest (the peeking list shows its content).
+        element.dataset.dragging = "true";
         cancelAnimationFrame(frame.current);
         drag.from = y.current;
         drag.y = e.clientY;
@@ -174,6 +176,7 @@ export function useDetentSheet({
       if (!drag || e.pointerId !== drag.id) return;
       const finished = drag;
       drag = null;
+      delete element.dataset.dragging;
       if (gesture.owner === "sheet") gesture.owner = null;
       if (!finished.moving) return;
       // A drag is not a tap: keep the click from reaching whatever was under the finger.

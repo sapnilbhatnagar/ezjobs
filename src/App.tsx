@@ -134,8 +134,11 @@ import {
   type ResultsMode,
 } from "./lib/explorerState";
 import "./companion.css";
+import "./companion-fluid.css";
 import "./surfaces.css";
 import "./workspace-daylight.css";
+
+const PULL_TIP_KEY = "ezjobs.pull-tip.v1";
 import { installHoverGlow } from "./lib/hoverGlow";
 import { track, trackHub, trackRole } from "./lib/analytics";
 import { useAnalyticsConsent, useTrackSearch } from "./lib/useAnalytics";
@@ -1217,6 +1220,32 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       panel.removeEventListener("pointerup", up);
     };
   }, [phone, selected]);
+  // One hint, once: the list can be pulled up (phones only; gone after any use of the sheet or 8 s).
+  const [pullTip, setPullTip] = useState(() => {
+    try {
+      return localStorage.getItem(PULL_TIP_KEY) !== "seen";
+    } catch {
+      return false;
+    }
+  });
+  const pullTipOn = phone && pullTip && sheet === "peek" && !activeCompany && !savedOnly && overlayMode === "none";
+  useEffect(() => {
+    if (!phone || !pullTip) return;
+    const done = () => {
+      setPullTip(false);
+      try {
+        localStorage.setItem(PULL_TIP_KEY, "seen");
+      } catch {
+        /* Private mode: the hint simply shows again next time. */
+      }
+    };
+    if (sheet !== "peek" || activeCompany || savedOnly) {
+      done();
+      return;
+    }
+    const timer = setTimeout(done, 8000);
+    return () => clearTimeout(timer);
+  }, [phone, pullTip, sheet, activeCompany, savedOnly]);
   const tab = accountAnchor && phone ? "you" : savedOnly ? "saved" : "explore";
   const phonePriorityLabel = (value: Priority, label: string) =>
     phone && value === "top" ? "In tracker" : label;
@@ -1630,7 +1659,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                         : `${totalRoles.toLocaleString()} ${totalRoles === 1 ? "role" : "roles"}`}
                     </strong>{" "}
                     at <strong>{companyCount.toLocaleString()} {companyCount === 1 ? "company" : "companies"}</strong>{" "}
-                    <span>{mapCatalogue.viewportScoped ? "in view" : "to explore"}.</span>
+                    {mapCatalogue.viewportScoped && <span>in view</span>}
                   </>
                 )}
               </p>
@@ -2038,7 +2067,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                             <span className="sponsor-badge">Visa sponsor</span>
                           )}
                         </div>
-                        {!phone && c.jobs[0] && (
+                        {c.jobs[0] && (
                           <span className="company-card-role">
                             {access.canOpen(c.jobs[0]) ? (
                               c.jobs[0].title
@@ -2110,41 +2139,6 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                           </span>
                         </div>
                       </button>
-                      {phone && (
-                      <div className="featured-role">
-                        <BriefcaseBusiness size={12} />
-                        <button
-                          className={
-                            access.canOpen(c.jobs[0]) ? undefined : "locked-title"
-                          }
-                          onClick={() => openRole(c, c.jobs[0])}
-                        >
-                          {c.jobs[0].title}
-                        </button>
-                        <Tooltip
-                          title={
-                            saved.includes(c.jobs[0].id)
-                              ? "Unsave job"
-                              : "Save job"
-                          }
-                        >
-                          <IconButton
-                            size="small"
-                            aria-label={`${saved.includes(c.jobs[0].id) ? "Unsave" : "Save"} ${c.jobs[0].title} at ${c.name}`}
-                            onClick={() => toggleSave(c.jobs[0])}
-                          >
-                            <Bookmark
-                              size={15}
-                              fill={
-                                saved.includes(c.jobs[0].id)
-                                  ? "currentColor"
-                                  : "none"
-                              }
-                            />
-                          </IconButton>
-                        </Tooltip>
-                      </div>
-                      )}
                     </article>
                     );
                   })}
@@ -2424,6 +2418,12 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
             }}
             onClose={() => setTraverseOpen(false)}
           />
+          {pullTipOn && (
+            <p className="phone-tip" role="note">
+              <span aria-hidden="true" />
+              Pull up to browse every company
+            </p>
+          )}
           <nav className="mobile-nav glass" aria-label="Phone navigation">
             {phone ? (
               <>

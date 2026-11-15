@@ -1,5 +1,12 @@
 # EzJobs progress
 
+## 16 November 2026: phone companion, second pass
+
+- Asked for: a better phone version (role popups on the map, dimensions and spacing, the swipes, job cards, friendlier and more fluid, a few tips at most).
+- Company cards on the phone are compact (logo, name, place, newest role, freshness, role count). Role cards put the title across the full width, show team, workplace and pay as tags, and carry Later and Apply on web as buttons; locked roles are a single row. Swipes lean the card and the tray says what a release will do. The company sheet lost its permanent swipe hint, so roles show at half height. The peeking list no longer shows half a control under the tab bar. The cluster card on the map docks above the tab bar and lists pay or posting time. The account menu and Saved empty state are tidier. One first-visit hint above the list.
+- Files: `src/companion-fluid.css` (new), `PhoneRoleCard.tsx`, `SwipeRow.tsx`, `useDetentSheet.ts` (`data-dragging`), `CompanyPanel.tsx`, `MapCanvas.tsx` (cluster row text), `App.tsx` (card markup, the hint), `scripts/phone-shots.mjs` (review stills at any phone size).
+- Checked: `npm run test:companion` (all 14 checks, including no overflow at 320px and the web layout above 600px), `npm test` (215), `npm run build`, stills at 320, 360, 390 and 430 wide, and the desktop workspace by screenshot. `scripts/verify-workspace.mjs` fails on a hard-coded Monzo pin against the live Free catalogue; that script predates the live data and was not changed.
+
 ## 16 November 2026: launch film, second cut
 
 - `videos/launch` is now 35 s (was 42 s): the whole film plays 1.2x faster. The product clips are re-cut from the same recording (`tools/clips.json`), the music is the same edit at 1.2x tempo (`assets/music-120.mp3`), and each scene keeps its authored timing and is played at `timeScale(1.2)`; `tools/place.mjs` writes marks in authoring seconds (film seconds x 1.2).

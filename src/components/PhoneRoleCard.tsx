@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { IconButton } from "@mui/material";
-import { Bookmark, Laptop, Lock, MapPin } from "lucide-react";
+import { Bookmark, Clock3, Laptop, Lock } from "lucide-react";
 import { salaryLabel, workplaceLabel, type Company, type Job } from "../data/companies";
 import { isNew, postedLabel } from "../lib/freshness";
 import { useRoleDetail } from "../lib/useCatalogue";
@@ -10,10 +10,11 @@ import type { Priority } from "../lib/shortlist";
 import BrandMark from "./BrandMark";
 import SwipeRow from "./SwipeRow";
 
-/** One role on the phone (26 October 2026): the title on the left, Save and Apply on web on the
- *  right, pay, workplace and posting time underneath. Tapping opens it in place. Apply on web
- *  saves it and puts it in the tracker at Prioritised, never Applied; Later keeps it saved and
- *  leaves any application work untouched. */
+/** One role on the phone (26 October 2026, laid out again on 16 November 2026): who is hiring and
+ *  Save on the first line, the title across the full width, team, workplace and pay as quiet tags,
+ *  then the posting time with Later and Apply on web. Tapping the title opens it in place. Apply
+ *  on web saves it and puts it in the tracker at Prioritised, never Applied; Later keeps it saved
+ *  and leaves any application work untouched. Swipes do the same as the two buttons. */
 export default function PhoneRoleCard({
   company,
   job,
@@ -69,43 +70,35 @@ export default function PhoneRoleCard({
   const pay = job.live && job.salaryMin == null && job.salaryMax == null ? null : salaryLabel(job, company.city);
   const where = workplaceLabel(job, company.city);
   const posted = !job.live && job.posting ? "Employer snapshot" : postedLabel(job);
+  // "Posted 2 days ago" reads as "2 days ago" beside the buttons; "Spotted" keeps its word.
+  const when = posted.replace(/^Posted (.)/, (_, first: string) => first.toUpperCase());
+  const fresh = isNew(job);
   const order = { "--role-order": Math.min(index, 10) } as CSSProperties;
   const name = lockedCompany ?? company.name;
+  // The team sits in the first line when the company is not shown there.
+  const tags = [showCompany ? job.team : null, where].filter((tag): tag is string => !!tag);
 
-  if (locked)
+  if (locked) {
+    const about = [showCompany ? name : null, job.team ? `${job.team} role` : null, pay, when].filter(Boolean).join(" · ");
     return (
       <article className="pr-card is-locked" style={order} data-job={job.id}>
-        {showCompany && (
-          <div className="pr-company">
-            <span className="lock-tile small" aria-hidden="true">
-              <Lock size={13} />
-            </span>
-            <span>
-              <strong>{name}</strong>
-              <small>{company.area}</small>
-            </span>
-          </div>
-        )}
-        <div className="pr-top">
-          <button
-            className="pr-title"
-            onClick={onLocked}
-            aria-label={`Locked ${job.team || ""} role at ${name}. See plans to unlock`}
-          >
-            <span className="pr-team">{job.team}</span>
+        <button
+          className="pr-locked"
+          onClick={onLocked}
+          aria-label={`Locked ${job.team || ""} role at ${name}. See plans to unlock`}
+        >
+          <span className="lock-tile small" aria-hidden="true">
+            <Lock size={14} />
+          </span>
+          <span className="pr-locked-text">
             <strong className="locked-title">{lockedCompany ? "Locked role" : job.title}</strong>
-          </button>
-          <button className="pr-web is-unlock" onClick={onLocked}>
-            <Lock size={14} aria-hidden="true" />
-            Unlock
-          </button>
-        </div>
-        <p className="pr-meta">
-          {pay && <strong>{pay}</strong>}
-          <span>{posted}</span>
-        </p>
+            <small>{about}</small>
+          </span>
+          <span className="pr-unlock">Unlock</span>
+        </button>
       </article>
     );
+  }
 
   function keys(e: KeyboardEvent<HTMLButtonElement>) {
     if (e.key === "ArrowRight") {
@@ -123,7 +116,9 @@ export default function PhoneRoleCard({
       className={`pr-swipe ${open ? "is-open" : ""}`}
       style={order}
       rightLabel={inTracker ? "In tracker" : "Apply on web"}
+      rightArmed={inTracker ? "Already in tracker" : "Release to add"}
       leftLabel="Later"
+      leftArmed="Release for later"
       onRight={() => (inTracker ? onApplyWeb(null) : onApplyWeb(logo.current))}
       onLeft={onLater}
       onArm={onArm}
@@ -133,46 +128,61 @@ export default function PhoneRoleCard({
         data-job={job.id}
         data-company={company.id}
       >
-        {showCompany && (
-          <button className="pr-company" onClick={onCompany} aria-label={`Explore ${company.name}`}>
-            <span ref={logo} className="pr-logo">
-              <BrandMark company={company} small />
-            </span>
-            <span>
-              <strong>{company.name}</strong>
-              <small>
-                <MapPin size={10} aria-hidden="true" />
-                {company.area}
-              </small>
-            </span>
-          </button>
-        )}
-        <div className="pr-top">
-          <button
-            className="pr-title"
-            aria-expanded={open}
-            aria-controls={`${id}-more`}
-            aria-keyshortcuts="ArrowRight ArrowLeft"
-            aria-describedby={`${id}-hint`}
-            onClick={() => setOpen((v) => !v)}
-            onKeyDown={keys}
+        <div className="pr-head">
+          {showCompany ? (
+            <button className="pr-company" onClick={onCompany} aria-label={`Explore ${company.name}`}>
+              <span ref={logo} className="pr-logo">
+                <BrandMark company={company} small />
+              </span>
+              <span>
+                <strong>{company.name}</strong>
+                <small>{company.area}</small>
+              </span>
+            </button>
+          ) : (
+            <span className="pr-team">{job.team || "Role"}</span>
+          )}
+          <IconButton
+            className={`pr-save ${saved ? "is-saved" : ""}`}
+            aria-label={`${saved ? "Unsave" : "Save"} ${job.title} at ${company.name}`}
+            aria-pressed={saved}
+            onClick={onSave}
           >
-            <span className="pr-team">
-              {job.team}
-              {isNew(job) && <b className="fresh-badge">New</b>}
-              {later && <em className="pr-state">Later</em>}
-            </span>
-            <strong>{job.title}</strong>
-          </button>
+            <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
+          </IconButton>
+        </div>
+        <button
+          className="pr-title"
+          aria-expanded={open}
+          aria-controls={`${id}-more`}
+          aria-keyshortcuts="ArrowRight ArrowLeft"
+          aria-describedby={`${id}-hint`}
+          onClick={() => setOpen((v) => !v)}
+          onKeyDown={keys}
+        >
+          <strong>{job.title}</strong>
+        </button>
+        {(tags.length > 0 || pay || fresh) && (
+          <p className="pr-tags">
+            {fresh && <b className="fresh-badge">New</b>}
+            {tags.map((tag) => (
+              <span key={tag}>{tag}</span>
+            ))}
+            {pay && <strong>{pay}</strong>}
+          </p>
+        )}
+        <div className="pr-foot">
+          <span className="pr-when">{when}</span>
           <span className="pr-actions">
-            <IconButton
-              className={`pr-save ${saved ? "is-saved" : ""}`}
-              aria-label={`${saved ? "Unsave" : "Save"} ${job.title} at ${company.name}`}
-              aria-pressed={saved}
-              onClick={onSave}
+            <button
+              className={`pr-later ${later ? "is-on" : ""}`}
+              aria-pressed={later}
+              aria-label={later ? `${job.title} is kept for later` : `Keep ${job.title} at ${company.name} for later`}
+              onClick={onLater}
             >
-              <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
-            </IconButton>
+              <Clock3 size={15} aria-hidden="true" />
+              <span>Later</span>
+            </button>
             <button
               className={`pr-web ${inTracker ? "is-on" : ""}`}
               aria-pressed={inTracker}
@@ -185,15 +195,16 @@ export default function PhoneRoleCard({
               onClick={(e) => (inTracker ? onTracked(e.currentTarget) : onApplyWeb(logo.current))}
             >
               <Laptop size={15} aria-hidden="true" />
-              <span>{inTracker ? "In tracker" : "Apply on web"}</span>
+              {inTracker ? (
+                <span>In tracker</span>
+              ) : (
+                <span>
+                  Apply<i> on web</i>
+                </span>
+              )}
             </button>
           </span>
         </div>
-        <p className="pr-meta">
-          {pay && <strong>{pay}</strong>}
-          {where && <span>{where}</span>}
-          <span>{posted}</span>
-        </p>
         <span id={`${id}-hint`} className="sr-only">
           Right arrow applies on web. Left arrow keeps it for later.
         </span>
@@ -247,11 +258,6 @@ export default function PhoneRoleCard({
               <button className="pr-link" onClick={onOpenFull}>
                 Read full description
               </button>
-              {!later && (
-                <button className="pr-link" onClick={onLater}>
-                  Keep for later
-                </button>
-              )}
             </div>
           </div>
         </div>

@@ -1,0 +1,732 @@
+/* Phone companion, second pass (16 November 2026, founder review: role cards, swipes, map popups,
+   spacing and dimensions). Loaded right after companion.css and only ever changes the phone:
+   every rule sits under the 600px query. What changes: compact company cards, a role card with
+   the title across its full width and Later / Apply on web as real buttons, swipe feedback that
+   says what a release will do, a company sheet whose roles show at half height, the map's
+   cluster card docked above the tab bar, solid menus, and one first-visit hint. */
+@media (max-width: 600px) {
+  /* ---- Results sheet: the count, the live line and the free note ---- */
+  .app-shell.is-phone .results-intro {
+    padding: 0 18px 10px !important;
+  }
+  .app-shell.is-phone .results-intro > p {
+    font-size: 15px;
+    line-height: 1.3;
+    color: #6b6a70;
+  }
+  .app-shell.is-phone .results-intro > p strong {
+    font: 700 20px/1.25 var(--font-display);
+    letter-spacing: -0.015em;
+  }
+  .app-shell.is-phone .results-intro > p span {
+    display: inline;
+    font-size: 15px;
+  }
+  .app-shell.is-phone .feed-live {
+    margin-top: 4px;
+    font-size: 13px;
+    color: #6b6a70;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .app-shell.is-phone .feed-live > span:not(.feed-live-dot) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app-shell.is-phone .free-banner.slim {
+    width: 100%;
+    min-height: 40px;
+    margin-top: 10px;
+    padding: 0 6px 0 12px;
+    justify-content: flex-start;
+    border-radius: 14px;
+    font-size: 13.5px;
+  }
+  .app-shell.is-phone .free-banner.slim > span {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app-shell.is-phone .free-banner.slim em {
+    flex: none;
+    font-style: normal;
+  }
+  .app-shell.is-phone .results-heading {
+    margin: 2px 14px 8px;
+  }
+
+  /* Peeking, the list shows its summary only: nothing half hidden behind the tab bar. */
+  .app-shell.is-phone .results-panel :is(.results-heading, .shortlist-tools, .company-list, .catalogue-status) {
+    transition: opacity 0.2s ease;
+  }
+  .app-shell.is-phone .results-panel[data-detent="peek"]:not([data-dragging]) :is(.results-heading, .shortlist-tools, .company-list, .catalogue-status) {
+    opacity: 0;
+  }
+
+  /* ---- Company cards: logo, name, newest role, freshness and the count; nothing else ---- */
+  .app-shell.is-phone .company-list {
+    padding: 2px 12px 24px;
+  }
+  .app-shell.is-phone .company-card {
+    margin: 0 0 8px;
+    border: 1px solid #e5e5ea;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow:
+      0 1px 2px #1d1d1f0a,
+      0 6px 18px #1d1d1f0d;
+    transition:
+      transform 0.28s cubic-bezier(0.2, 1.4, 0.3, 1),
+      box-shadow 0.25s ease,
+      border-color 0.2s ease;
+  }
+  .app-shell.is-phone .company-card:active {
+    transform: scale(0.985);
+    box-shadow: 0 1px 2px #1d1d1f0f;
+  }
+  .app-shell.is-phone .company-card.selected {
+    border-color: var(--workspace-glow);
+    box-shadow: 0 0 0 1.5px var(--workspace-glow);
+  }
+  .app-shell.is-phone .company-card-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px 10px;
+    padding: 13px 14px;
+  }
+  .app-shell.is-phone .company-card-top {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    min-width: 0;
+  }
+  .app-shell.is-phone .company-card-top .brand-mark {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+    border-radius: 13px;
+  }
+  .app-shell.is-phone .company-card-title {
+    flex: 1;
+    min-width: 0;
+  }
+  .app-shell.is-phone .company-card-title h2 {
+    margin: 0;
+    font: 650 17px/1.2 var(--font-display);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app-shell.is-phone .company-card-title > span {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    color: #6b6a70;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app-shell.is-phone .company-card-top .sponsor-badge {
+    flex: none;
+    align-self: flex-start;
+    margin: 0;
+  }
+  .app-shell.is-phone .company-card-role {
+    grid-column: 1 / -1;
+    display: block;
+    min-width: 0;
+    font: 550 15px/1.35 var(--font-display);
+    color: #2b2b2e;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app-shell.is-phone .company-card-role svg {
+    margin: 0 6px -1px 0;
+    color: #8e8e93;
+  }
+  .app-shell.is-phone .company-card-hiring {
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    color: #6b6a70;
+    white-space: nowrap;
+  }
+  .app-shell.is-phone .company-card-main > p,
+  .app-shell.is-phone .company-card-facts,
+  .app-shell.is-phone .company-card-foot .workplace-label {
+    display: none;
+  }
+  .app-shell.is-phone .company-card-foot {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 13px;
+  }
+  .app-shell.is-phone .company-card-foot .roles-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--workspace-soft);
+    color: var(--workspace-deep);
+    font: 650 13px/1 var(--font-display);
+    white-space: nowrap;
+  }
+  .app-shell.is-phone .company-card-foot .distance-pill {
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  /* A company locked on Free: one quiet row. */
+  .app-shell.is-phone .company-card.locked-company {
+    background: #fafafb;
+    box-shadow: none;
+  }
+  .app-shell.is-phone .locked-company .company-card-main {
+    padding: 10px 12px 10px 14px;
+  }
+  .app-shell.is-phone .locked-company .company-card-top {
+    grid-column: 1;
+  }
+  .app-shell.is-phone .locked-company .company-card-foot {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .app-shell.is-phone .locked-company .lock-tile {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+    border-radius: 12px;
+  }
+  .app-shell.is-phone .locked-company .company-card-title h2 {
+    font-size: 15.5px;
+    color: #3a3a3c;
+  }
+  .app-shell.is-phone .locked-company .roles-pill {
+    background: #ebebef;
+    color: #3a3a3c;
+  }
+  .app-shell.is-phone .results-divider {
+    margin: 14px 4px 10px;
+  }
+
+  /* ---- Role card ---- */
+  .pr-card {
+    padding: 10px 12px 12px 16px;
+    border-radius: 22px;
+  }
+  .pr-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 40px;
+  }
+  .pr-head .pr-company {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+  .pr-company .brand-mark {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    border-radius: 11px;
+  }
+  .pr-company strong {
+    font-size: 15px;
+  }
+  .pr-head .pr-team {
+    min-width: 0;
+    font: 650 12.5px/1.2 var(--font-display);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #6b6a70;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pr-save.MuiIconButton-root {
+    flex: none;
+    border: 0;
+    background: #f2f2f5;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      transform 0.3s cubic-bezier(0.2, 1.8, 0.4, 1);
+  }
+  .pr-save.MuiIconButton-root:active {
+    transform: scale(0.88);
+  }
+  .pr-title {
+    display: block;
+    width: 100%;
+    margin: 4px 0 0;
+    padding: 0;
+  }
+  .pr-title strong {
+    -webkit-line-clamp: 2;
+    font: 650 18px/1.26 var(--font-display);
+    letter-spacing: -0.012em;
+  }
+  .pr-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 0 0;
+  }
+  .pr-tags > span,
+  .pr-tags > strong {
+    display: inline-block;
+    max-width: 100%;
+    padding: 5px 10px;
+    border-radius: 13px;
+    background: #f2f2f5;
+    color: #3a3a3c;
+    font: 550 13px/1.25 var(--font-display);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pr-tags > strong {
+    background: var(--workspace-soft);
+    color: var(--workspace-deep);
+    font-weight: 650;
+  }
+  .pr-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 12px 0 0;
+  }
+  .pr-when {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.25;
+    color: #6b6a70;
+  }
+  .pr-actions {
+    flex: none;
+    gap: 8px;
+  }
+  .pr-later {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 13px 0 11px;
+    border: 1px solid #e0e0e6;
+    border-radius: 20px;
+    background: #ffffff;
+    color: #2b2b2e;
+    font: 650 13.5px/1 var(--font-display);
+    white-space: nowrap;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.3s cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+  .pr-later.is-on {
+    border-color: #2b2b2e;
+    background: #2b2b2e;
+    color: #ffffff;
+  }
+  .pr-later:focus-visible {
+    outline: 2px solid var(--workspace-ink);
+    outline-offset: 2px;
+  }
+  .pr-web {
+    padding: 0 15px 0 13px;
+    transition:
+      background 0.25s ease,
+      color 0.25s ease,
+      box-shadow 0.25s ease,
+      transform 0.3s cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+  .pr-web i {
+    font-style: normal;
+  }
+  .pr-web:active,
+  .pr-later:active {
+    transform: scale(0.94);
+  }
+  /* Narrow phones: the time takes its own line so the two buttons keep their words. */
+  @container (max-width: 352px) {
+    .pr-foot {
+      flex-wrap: wrap;
+    }
+    .pr-when {
+      flex-basis: 100%;
+    }
+    .pr-actions {
+      flex: 1;
+    }
+    .pr-actions .pr-web {
+      flex: 1;
+    }
+  }
+  /* In the tracker: a short accent rule inside the card's edge. */
+  .pr-card.is-tracked::before {
+    left: 0;
+    top: 20px;
+    bottom: 20px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--workspace-fill);
+  }
+  /* A role locked on Free: one compact row that opens the plans. */
+  .pr-card.is-locked {
+    margin: 0 0 8px;
+    padding: 0;
+    background: #fafafb;
+    box-shadow: none;
+    animation: role-in 0.5s cubic-bezier(0.2, 1.2, 0.3, 1) backwards;
+    animation-delay: calc(var(--role-order, 0) * 40ms);
+  }
+  .pr-locked {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 60px;
+    padding: 9px 12px 9px 14px;
+    border: 0;
+    border-radius: 22px;
+    background: none;
+    color: inherit;
+    text-align: left;
+  }
+  .pr-locked:focus-visible {
+    outline: 2px solid var(--workspace-ink);
+    outline-offset: -2px;
+  }
+  .pr-locked-text {
+    flex: 1;
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+  .pr-locked-text strong {
+    justify-self: start;
+    max-width: 100%;
+    font: 600 15px/1.25 var(--font-display);
+    color: #3a3a3c;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pr-locked-text small {
+    font-size: 12.5px;
+    color: #6b6a70;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pr-unlock {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 16px;
+    background: #ebebef;
+    color: #2b2b2e;
+    font: 650 13px/1 var(--font-display);
+  }
+
+  /* ---- Swipes: the card leans, the tray says what a release will do ---- */
+  .swipe-row,
+  .swipe-under,
+  .swipe-card {
+    border-radius: 22px;
+  }
+  .swipe-under {
+    padding: 0 8px;
+    background: #ececf0;
+    color: #2b2b2e;
+  }
+  .swipe-under-right {
+    background: var(--workspace-soft);
+    color: var(--workspace-deep);
+  }
+  .swipe-under span {
+    flex-direction: column;
+    gap: 5px;
+    width: 94px;
+    text-align: center;
+    transform: none;
+  }
+  .swipe-under-left span {
+    flex-direction: column-reverse;
+  }
+  .swipe-under i {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #ffffffb8;
+    transform: scale(calc(0.72 + min(var(--swipe, 0), 1) * 0.28));
+    transition:
+      transform 0.22s cubic-bezier(0.2, 1.8, 0.4, 1),
+      background 0.2s ease,
+      color 0.2s ease;
+  }
+  .swipe-under b {
+    font: 650 12.5px/1.15 var(--font-display);
+  }
+  .swipe-label-armed,
+  .swipe-row[data-armed="right"] .swipe-under-right .swipe-label,
+  .swipe-row[data-armed="left"] .swipe-under-left .swipe-label {
+    display: none;
+  }
+  .swipe-row[data-armed="right"] .swipe-under-right .swipe-label-armed,
+  .swipe-row[data-armed="left"] .swipe-under-left .swipe-label-armed {
+    display: inline;
+  }
+  .swipe-row[data-armed] .swipe-under span {
+    transform: none;
+  }
+  .swipe-row[data-armed="right"] .swipe-under-right i,
+  .swipe-row[data-armed="left"] .swipe-under-left i {
+    background: #ffffff;
+    color: #1d1d1f;
+    transform: scale(1.14);
+  }
+  .swipe-card {
+    rotate: calc(var(--tilt, 0) * 1deg);
+    transform-origin: 50% 140%;
+    transition: rotate 0.34s cubic-bezier(0.2, 1.2, 0.3, 1);
+  }
+  .swipe-row[data-swiping] .swipe-card {
+    transition: none;
+  }
+  .swipe-row[data-swiping] .pr-card {
+    border-color: #d8d8de;
+    box-shadow: 0 16px 36px #1d1d1f2b;
+  }
+  .swipe-coach {
+    border-radius: 22px;
+  }
+
+  /* ---- Company sheet: a short header, so roles show at half height ---- */
+  .app-shell.is-phone .company-sheet .cp-head {
+    padding: 0 16px 10px;
+  }
+  .app-shell.is-phone .company-sheet .cp-stats {
+    gap: 2px 12px;
+    margin-top: 8px;
+    font-size: 13.5px;
+  }
+  .app-shell.is-phone .company-sheet .cp-live i {
+    margin-left: 2px;
+  }
+  .app-shell.is-phone .company-sheet .cp-actions {
+    gap: 8px;
+    margin: 10px 0 0;
+  }
+  .app-shell.is-phone .company-sheet .cp-chip {
+    flex: none;
+    height: 38px;
+    border-radius: 19px;
+  }
+  .app-shell.is-phone .company-sheet .cp-body {
+    padding: 10px 12px 24px;
+  }
+  .app-shell.is-phone .company-sheet .free-banner.compact {
+    margin: 0 0 10px;
+    padding: 8px 8px 8px 12px;
+    border-radius: 16px;
+    font-size: 13.5px;
+  }
+  .app-shell.is-phone .company-sheet .free-banner.compact em {
+    flex: none;
+    font-style: normal;
+  }
+
+  /* ---- Saved: one calm empty state ---- */
+  .app-shell.is-phone .results-panel.is-shortlist .catalogue-status,
+  .app-shell.is-phone .company-list:has(.empty-state) .results-end {
+    display: none;
+  }
+  .app-shell.is-phone .empty-state {
+    padding: 28px 20px 8px;
+  }
+
+  /* ---- First-visit hint above the peeking list ---- */
+  .app-shell.is-phone .phone-tip {
+    position: absolute;
+    left: 50%;
+    bottom: 226px;
+    z-index: 19;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    padding: 9px 15px 9px 12px;
+    border-radius: 19px;
+    background: #1f1f22;
+    color: #ffffff;
+    font: 600 13.5px/1.2 var(--font-display);
+    white-space: nowrap;
+    box-shadow: 0 10px 26px #1d1d1f38;
+    pointer-events: none;
+    translate: -50% 0;
+    animation:
+      tip-in 0.5s 1.6s cubic-bezier(0.2, 1.3, 0.3, 1) both,
+      tip-out 0.4s 7.4s ease forwards;
+  }
+  .app-shell.is-phone .phone-tip span {
+    width: 18px;
+    height: 5px;
+    border-radius: 3px;
+    background: #ffffff;
+    animation: tip-lift 1.5s 2.1s cubic-bezier(0.3, 0, 0.3, 1) 3;
+  }
+  @keyframes tip-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.94);
+    }
+  }
+  @keyframes tip-out {
+    to {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes tip-lift {
+    35% {
+      transform: translateY(-6px);
+    }
+    70% {
+      transform: none;
+    }
+  }
+
+  /* ---- The map's cluster card: docked above the tab bar, thumb sized ---- */
+  .cluster-card {
+    left: 10px !important;
+    right: 10px;
+    top: auto !important;
+    bottom: calc(max(10px, env(safe-area-inset-bottom, 0px)) + 74px);
+    width: auto;
+    max-height: min(48dvh, 400px);
+    border: 0;
+    border-radius: 26px;
+    background: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow:
+      0 0 0 1px #1d1d1f0f,
+      0 18px 50px #1d1d1f38;
+  }
+  .cluster-card header {
+    padding: 14px 10px 8px 18px;
+  }
+  .cluster-card header strong {
+    font: 700 18px/1.2 var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  .cluster-card header span {
+    font-size: 13px;
+  }
+  .cluster-card ul {
+    overscroll-behavior: contain;
+  }
+  .cluster-card li button {
+    min-height: 56px;
+    padding: 8px 16px;
+    gap: 12px;
+  }
+  .cluster-card li strong {
+    font-size: 15px;
+  }
+  .cluster-card li span span {
+    font-size: 13px;
+  }
+  .cluster-card footer {
+    gap: 8px;
+    padding: 8px 12px 12px;
+  }
+  .cluster-card footer .MuiButton-root {
+    flex: 1;
+    min-height: 42px;
+    border-radius: 21px;
+    background: var(--workspace-soft);
+    color: var(--workspace-deep);
+    font: 650 14px/1 var(--font-display);
+    text-transform: none;
+  }
+  /* While it is open the list steps away, so the two never stack. */
+  body:has(.cluster-card) .app-shell.is-phone .results-panel {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ---- Menus are solid on a phone: nothing shows through ---- */
+  .MuiPopover-paper.account-menu {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) {
+  .swipe-card {
+    rotate: none !important;
+    transition: none !important;
+  }
+  .app-shell.is-phone .results-panel :is(.results-heading, .shortlist-tools, .company-list, .catalogue-status) {
+    transition: none;
+  }
+  .pr-card.is-locked,
+  .app-shell.is-phone .phone-tip,
+  .app-shell.is-phone .phone-tip span {
+    animation: none !important;
+  }
+  .app-shell.is-phone .company-card,
+  .pr-web,
+  .pr-later,
+  .pr-save.MuiIconButton-root,
+  .swipe-under i {
+    transition: none !important;
+  }
+  .app-shell.is-phone .company-card:active,
+  .pr-web:active,
+  .pr-later:active,
+  .pr-save.MuiIconButton-root:active {
+    transform: none;
+  }
+}
+@media (max-width: 600px) and (prefers-contrast: more) {
+  .pr-later,
+  .app-shell.is-phone .company-card,
+  .pr-card.is-locked {
+    border-color: #6b6a66;
+  }
+}

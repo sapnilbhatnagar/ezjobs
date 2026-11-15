@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## Current: phone companion second pass, 16 November 2026
+
+Phone styles are two files: `src/companion.css` (structure, sheets, tab bar) and `src/companion-fluid.css` (cards, swipe feedback, compact sheets, the docked cluster card, the hint); both only act at 600px and below. Role card markup is `PhoneRoleCard.tsx`; the tests rely on `.pr-swipe`, `.pr-card`, `.pr-title` and `.pr-web`. Look at any phone state with `node scripts/phone-shots.mjs 390 844` against a dev server started with an empty `MAPBOX_TOKEN`. Open: on Free the Roles list is mostly locked rows (truthful, but worth a product decision: open roles first, or a filter); `scripts/verify-workspace.mjs` needs a company that is open on Free instead of Monzo; real-device checks on iOS Safari (safe areas, rubber-banding) are still to do.
+
 ## Current: launch film, 16 November 2026
 
 `videos/launch` (HyperFrames, 35 s, 16:9) is the launch film's second cut; read its `SPEC.md` and `REVIEW.md` first. Rendered files, the product clips, the music and the sound effects are local only (`.gitignore`): back up `videos/launch/renders/ezjobs-launch-v2.mp4`. Rebuild: `node videos/launch/tools/encode.mjs`, `node videos/launch/tools/place.mjs`, then in `videos/launch` `PRODUCER_ENABLE_CHUNKED_ENCODE=true hyperframes render --output renders/ezjobs-launch-v2.mp4` (the shared CLI in `~/.local/share/media-tools/bin`). The numbers on screen are the product's at recording time (11 November 2026); re-record before reusing the film much later. Vertical or square cuts for social feeds were not made.
