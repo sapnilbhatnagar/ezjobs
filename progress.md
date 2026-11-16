@@ -1,5 +1,13 @@
 # EzJobs progress
 
+## 16 November 2026: landing page additions
+
+- "Watch the film" now plays the 35 second launch film (was the 28 second hero film); the three old `public/media/landing-flow.*` files were removed.
+- New wide tile under the four moves, "Shortlist with a swipe.": the phone companion's real swipes in a phone body (`public/media/reels/phone.mp4`, 13.6 s, 1 MB, silent), sharing the reels' pause control and visibility rules.
+- Questions: a visa sponsor answer with the licence caution, and the app answer now says EzJobs already runs in the phone's browser.
+- Link previews use a real product frame (`public/og-image.jpg`) instead of a stock aerial photograph.
+- Checked: stills at 1440, 820 and 390 wide, the film sheet playing the new file, no horizontal overflow, no page errors, `npm test` and `npm run build`.
+
 ## 16 November 2026: five marketing reels
 
 - `videos/reels` (HyperFrames, 1080 x 1920): map, swipe, visa sponsors, fresh roles and plans, 14 to 18 s each, rendered beside the launch film as `videos/launch/renders/ezjobs-reel-<n>-<name>.mp4`. Suggested captions are in `videos/reels/POSTS.md`.

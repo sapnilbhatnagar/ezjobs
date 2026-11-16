@@ -1128,6 +1128,102 @@
   transform: translateX(120%);
 }
 
+/* ---------- In your pocket: the phone companion, one wide tile under the four moves ---------- */
+.dlx-pocket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 48px;
+  max-width: 1200px;
+  margin: 18px auto 0;
+  padding: 44px 72px 44px 56px;
+  border-radius: 30px;
+  background: var(--dl-canvas);
+}
+.dlx-pocket-copy {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  max-width: 520px;
+}
+.dlx-pocket-copy > .dl-label {
+  color: var(--dl-cyan-ink);
+}
+.dlx-pocket h3 {
+  font-size: clamp(30px, 3.6vw, 48px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+}
+.dlx-pocket p {
+  color: var(--dl-ink-2);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.dlx-pocket ul {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.dlx-pocket li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  color: var(--dl-ink);
+}
+.dlx-pocket li b {
+  flex: none;
+  min-width: 58px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--dl-hair);
+  font: 600 13px/1.2 var(--dl-display);
+  text-align: center;
+}
+.dlx-pocket small {
+  color: var(--dl-ink-2);
+  font-size: 13px;
+}
+/* A light phone body: the screen is the recording itself. */
+.dlx-pocket-phone {
+  width: 272px;
+  padding: 9px;
+  border-radius: 46px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px var(--dl-hair),
+    0 30px 70px rgba(0, 0, 0, 0.14);
+}
+.dlx-pocket .reel {
+  margin: 0;
+  aspect-ratio: 540 / 1168;
+  border-radius: 38px;
+  background: #f5f5f7;
+  box-shadow: inset 0 0 0 1px var(--dl-hair);
+  clip-path: inset(0 round 38px);
+  animation: none;
+}
+@media (max-width: 820px) {
+  .dlx-pocket {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 28px;
+    padding: 28px 24px 32px;
+  }
+  .dlx-pocket-copy {
+    justify-items: start;
+    max-width: none;
+    width: 100%;
+  }
+  .dlx-pocket-phone {
+    width: min(264px, 78%);
+  }
+}
+
 /* ---------- Voices: the real quotes, in the Daylight section style ---------- */
 .dlx-voices {
   padding: 100px 0 30px;

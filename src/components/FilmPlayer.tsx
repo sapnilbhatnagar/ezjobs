@@ -57,14 +57,14 @@ const FilmPlayer = forwardRef<
         loop
         playsInline
         preload={reduced ? "metadata" : "auto"}
-        poster="/media/landing-flow-poster.jpg?v=2026-11-11"
+        poster="/media/ezjobs-launch-poster.jpg?v=2026-11-16"
         aria-label={label}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => onTime?.(e.currentTarget.currentTime)}
       >
-        <source src="/media/landing-flow.webm?v=2026-11-11" type="video/webm" />
-        <source src="/media/landing-flow.mp4?v=2026-11-11" type="video/mp4" />
+        <source src="/media/ezjobs-launch.webm?v=2026-11-16" type="video/webm" />
+        <source src="/media/ezjobs-launch.mp4?v=2026-11-16" type="video/mp4" />
       </video>
       <button
         type="button"

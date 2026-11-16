@@ -44,7 +44,8 @@ const questionsFor = (where: string): [string, string][] => [
       ? `Current roles in ${where} from public employer hiring feeds, with more cities being added. Create an account to sync your shortlist, priorities and plans across browsers; guest discoveries stay in this browser. The film uses illustrative roles.`
       : "The London prototype with illustrative roles and dated posting snapshots. Guest discoveries stay in this browser.",
   ],
-  ["Will there be an iOS and Android app?", "That is the plan. The phone companion will focus on searching, filtering, saving and prioritising roles; the web keeps deeper research and application management. The website works on phones today."],
+  ["Does EzJobs show visa sponsors?", "Yes. Employers on the Home Office register of licensed sponsors carry a Visa sponsor badge, and a filter shows only those companies. A licence means the employer can sponsor visas, not that every role is sponsored, so check each advert."],
+  ["Will there be an iOS and Android app?", "That is the plan. Today EzJobs already runs in your phone’s browser, with nothing to install: search, filter, save and swipe roles into your shortlist. The web keeps deeper research and application management."],
 ];
 // Employers with live London roles, for the headline's turning company. (ElevenLabs is left out:
 // its two-bar mark reads as a pause button beside the motion control.)
@@ -372,7 +373,7 @@ export default function Landing() {
               <div className="dlx-actions">
                 <button type="button" className="dl-btn dl-btn-ghost dl-btn-sm" ref={filmButton} onClick={openFilm}>
                   <span className="dlx-play" aria-hidden="true" />
-                  Watch the film · 0:28
+                  Watch the film · 0:35
                 </button>
                 <button type="button" className="dl-btn dl-btn-ghost dl-btn-sm" aria-pressed={paused} onClick={togglePause}>
                   {paused ? "Play motion" : "Pause motion"}
@@ -475,6 +476,37 @@ export default function Landing() {
               </li>
             ))}
           </ol>
+          {/* The phone companion: the product's own swipes, recorded from the running app (16 November 2026). */}
+          <div className="dlx-pocket dlx-rv">
+            <div className="dlx-pocket-copy">
+              <span className="dl-label">On your phone</span>
+              <h3>Shortlist with a swipe.</h3>
+              <p>The same map in your phone’s browser. Swipe through roles on the go, then finish each application on the web.</p>
+              <ul>
+                <li>
+                  <b>Right</b>Adds the role to your tracker
+                </li>
+                <li>
+                  <b>Left</b>Keeps it for later
+                </li>
+                <li>
+                  <b>Tap</b>Opens the details in place
+                </li>
+              </ul>
+              <AppLink href="/map" className="dl-btn dl-btn-primary">
+                Open the map
+              </AppLink>
+              <small>Runs in your phone’s browser. Nothing to install.</small>
+            </div>
+            <div className="dlx-pocket-phone">
+              <Reel
+                name="phone"
+                label="EzJobs on a phone: the list pulled up, a company opened, one role swiped right into the tracker and another swiped left for later"
+                playing={reels && movesInView}
+                delay={300}
+              />
+            </div>
+          </div>
         </section>
 
         {testimonials.length > 0 && (
@@ -541,9 +573,9 @@ export default function Landing() {
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>
         </button>
-        <video controls playsInline preload="none" poster="/media/landing-flow-poster.jpg?v=2026-11-11" aria-label="The EzJobs product film">
-          <source src="/media/landing-flow.webm?v=2026-11-11" type="video/webm" />
-          <source src="/media/landing-flow.mp4?v=2026-11-11" type="video/mp4" />
+        <video controls playsInline preload="none" poster="/media/ezjobs-launch-poster.jpg?v=2026-11-16" aria-label="The EzJobs launch film">
+          <source src="/media/ezjobs-launch.webm?v=2026-11-16" type="video/webm" />
+          <source src="/media/ezjobs-launch.mp4?v=2026-11-16" type="video/mp4" />
         </video>
       </div>
       <div className="dlx-cover-sheet" ref={coverSheet} aria-hidden="true" hidden />

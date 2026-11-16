@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## Current: landing additions, 16 November 2026
+
+The landing's film sheet, the phone tile under the four moves and the share image all come from today's film and reel work (see AGENTS.md, "Landing additions"). To refresh the phone clip after UI changes: capture (`videos/reels/tools/capture.mjs`), then rebuild `public/media/reels/phone.mp4` from the shots (the frame order is in progress.md's reel notes: map, pull, list, company, role, swipe right, after, swipe left, after, saved). Open: the four "How it works" clips are still the 10 November recordings; social platforms cache link previews, so the new share image shows after their caches refresh.
+
 ## Current: marketing reels, 16 November 2026
 
 `videos/reels/README.md` says what each reel shows, where the numbers come from and how to rebuild. Edit copy and timing in `videos/reels/tools/build.mjs`, never in `reels/*.html` (generated). Rendered reels and the launch film are local only (`videos/launch/renders/`): back them up. Not made: square or 16:9 versions of the reels, a testimonial reel, a Manchester version. The visa reel must keep its licence caution.
