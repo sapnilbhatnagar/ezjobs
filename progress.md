@@ -1,5 +1,13 @@
 # EzJobs progress
 
+## 17 November 2026: the five reels, rebuilt as walkthroughs
+
+- The first five reels were rejected (no hook, no walkthrough, cropped screens) and are deleted. The new five each open on a pain question with the brand on screen, name the answer, walk through one capability inside the real product and close on one end card with the price. 32 to 43 s, no music (pops and clicks only).
+- New recording method: the app runs with its clock slowed eight times and every screenshot carries that clock (`videos/reels/tools/warp.mjs`), so taps, sheets, swipes, the tracker's board drag and the map's globe flight are the product's own motion at full resolution. Scenarios and captions live in `tools/record.mjs`; `tools/build.mjs` frames the whole device, then moves in on each step.
+- Recorded with every company open (what a pass gives) through a temporary local switch, reverted afterwards; nothing was written to the database.
+- `videos/launch/renders/` is now numbered: `00-launch-film.mp4`, `01-tracker.mp4` to `05-visa.mp4` with covers, and `archive/` for the film's first cut.
+- Found while recording, not fixed: on phones the Traverse player sits behind the results list, so its Back, Start and Next controls cannot be reached.
+
 ## 16 November 2026: landing page additions
 
 - "Watch the film" now plays the 35 second launch film (was the 28 second hero film); the three old `public/media/landing-flow.*` files were removed.

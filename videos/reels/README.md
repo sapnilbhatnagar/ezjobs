@@ -1,44 +1,63 @@
 # EzJobs marketing reels
 
-Five vertical clips (1080 x 1920, 30 fps, 14 to 18 s) for Instagram Reels, TikTok, YouTube Shorts,
-LinkedIn and X. Rendered files sit beside the launch film: `videos/launch/renders/ezjobs-reel-*.mp4`.
+Five vertical walkthroughs (1080 x 1920, 30 fps, 32 to 43 s) for Instagram Reels, TikTok,
+YouTube Shorts, LinkedIn and X. Each one is a hook, the answer, a walk through one capability of
+the real product, and the same end card. Pops and clicks only: no music (add it when posting).
+Rendered files sit in `videos/launch/renders/` as `01-tracker.mp4` to `05-visa.mp4`.
 
-| File | Says | Length |
-| --- | --- | --- |
-| `ezjobs-reel-1-map.mp4` | Stop scrolling job boards: see who is hiring on a map | 17.7 s |
-| `ezjobs-reel-2-swipe.mp4` | Swipe right to apply, left for later, all in one tracker | 14.3 s |
-| `ezjobs-reel-3-visa.mp4` | Licensed visa sponsors hiring now, from the Home Office register | 16.0 s |
-| `ezjobs-reel-4-fresh.mp4` | Only roles from the last 21 days, newest first | 14.3 s |
-| `ezjobs-reel-5-plans.mp4` | Free shows 1 in 4 companies; a pass opens all from £3.99 a week | 14.3 s |
+| Reel | Hook | Answer | Walkthrough |
+| --- | --- | --- | --- |
+| 01 Tracker (web) | Losing track of your job applications? | EzJobs keeps every one in a tracker. | Roles you pick land here; stages at a glance; move one to Applied; plan next step, follow-up and notes; drag across the board |
+| 02 Swipe (phone) | Too many roles. No shortlist? | On EzJobs, just swipe. | What a card shows; swipe right into the tracker; swipe left for later; the shortlist in priority order; manage it in the tracker |
+| 03 Fresh roles (phone) | Applying to jobs that are already filled? | EzJobs only shows fresh roles. | Live and checked through the day; newest first; Filters; the last 24 hours; nothing over 21 days |
+| 04 Map (web) | Want a role close to home? | EzJobs puts every role on a map. | Globe to city; every pin a company hiring; Traverse from a neighbourhood and a range; company to company; each stop's newest roles |
+| 05 Visa (phone) | Need a UK employer who can sponsor your visa? | EzJobs shows licensed sponsors. | Licensed visa sponsors only; the filtered map; Visa sponsor badges; the licence from the Home Office register; a licence means they can sponsor, check each advert |
 
-## What is on screen
+End card on all five: "Try it now on ezjobs.company", "From £3.99 a week", "Land your next role faster."
+£3.99 is the weekly pass, so the card says "a week". The visa reel states what the register
+shows (the licence, its rating and route) and never a likelihood of sponsorship: the product has
+no such figure.
 
-The real phone companion, captured as a guest on the Free plan on 16 November 2026
-(`tools/capture.mjs`): stills at three device pixels per CSS pixel, and drags recorded one frame
-per pointer position, so the pulled-up list and both swipes are the product's own motion. The
-globe-to-London flight in reel 1 is the launch film's recording. Nothing is redrawn.
+## How they are made
 
-Numbers are the product's at capture time: 1,643 roles at 328 companies; 618 roles at 116 licensed
-sponsors with the visa filter on (London, last 21 days); prices Weekly £3.99, Monthly £11.99,
-Quarterly £27.99. Capture again before reusing a reel much later, and after any price change.
-The visa reel keeps the sentence "A licence does not mean every role is sponsored." Do not cut it.
+1. `tools/record.mjs` drives the running app through each scenario and records it with the
+   product's clock slowed eight times (`tools/warp.mjs`), stamping every screenshot with that
+   clock. Taps, sheets, swipes and map flights are the product's own motion at full device
+   resolution (phone 390 x 844 at 3x, web 1240 x 800 at 2x). Nothing is redrawn. The scenario
+   also writes the reel's timeline: captions, where the camera looks, where the finger lands.
+2. `tools/assemble.mjs` turns each take into a 30 fps clip in `assets/takes/`.
+3. `tools/build.mjs` writes `reels/<nn>-<name>.html`: the whole device on screen for the hook,
+   then a close-up of each step and back out. Words stay where TikTok, Reels and Shorts keep
+   clear (x 120 to 888, y 288 to 1248); the end card's lockup sits above y 840.
 
-## Layout rules
+Edit hooks, captions and steps in `tools/record.mjs`. A caption or close-up can also be changed in
+`assets/takes/<name>.json` without recording again; then run `build.mjs`.
 
-Words sit where every platform keeps clear (x 120 to 888, y 288 to 1248 on 1080 x 1920; the
-checker's TikTok, Reels and Shorts bands). The end card's lockup sits above y 840. Product may run
-to the bottom edge, where apps draw their captions. No italics, no arrows, ticks or em dashes.
+## Recording with everything open
 
-## Rebuild
+The reels sell the pass, so they show the product with every company open. That needs two
+temporary, local-only edits which must never be committed (17 November 2026: applied, used, reverted):
 
-From the repository root, with the dev server on 5199 and an empty `MAPBOX_TOKEN`:
+- `api/catalogue.ts`: `const full = process.env.EZJOBS_FILM_FULL === "1" || (wantsFull && ...)`
+- `src/lib/Access.tsx`: `const full = state.active || !backendConfigured || (import.meta.env.DEV && localStorage.getItem("ezjobs.film-full") === "1")`
 
-1. `node videos/reels/tools/capture.mjs` (captures; needs the launch project's assets for sound)
-2. `cd videos/reels && sh tools/prepare.sh` (stills, drag clips, music cuts)
-3. `node videos/reels/tools/build.mjs` from the root (writes `reels/<name>.html`; edit copy and timing there)
-4. In `videos/reels`: `cp reels/map.html index.html`, `hyperframes check`, then
-   `PRODUCER_ENABLE_CHUNKED_ENCODE=true hyperframes render --output ../launch/renders/ezjobs-reel-1-map.mp4`
+Then, from the repository root:
 
-Cuts sit on the bars of the launch music (139 BPM, 1.724 s) and the mark lands on its final hit.
-Sound was measured, not listened to. Music: Move Heaven and Earth (Soara), Epidemic Sound; effects:
-HyperFrames bundled library (Pixabay licence). `assets/` and `index.html` stay out of git.
+```
+EZJOBS_FILM_FULL=1 MAPBOX_TOKEN= npx vite --host 127.0.0.1 --port 5199 --strictPort
+node videos/reels/tools/record.mjs            # or one name: tracker swipe fresh map visa
+git checkout api/catalogue.ts src/lib/Access.tsx
+node videos/reels/tools/assemble.mjs
+node videos/reels/tools/build.mjs
+cd videos/reels && cp reels/01-tracker.html index.html && hyperframes check
+PRODUCER_ENABLE_CHUNKED_ENCODE=true hyperframes render --output ../launch/renders/01-tracker.mp4
+```
+
+`assets/` needs `sfx/` (pop, pop-b, pop-c, click from the HyperFrames bundled library),
+`google-sans-flex-latin.woff2` and `ezjobs-mark.svg` (copy them from `videos/launch/assets`).
+Saves and applications made while recording stay in a throwaway browser; nothing is written to
+any account. Numbers on screen are the product's on the recording day; record again before
+reusing a reel much later or after a price change. `tools/capture.mjs` (16 November) still makes
+the stills behind the landing page's phone clip.
+
+`assets/`, `takes/` and `index.html` stay out of git.

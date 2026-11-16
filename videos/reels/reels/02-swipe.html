@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Google Sans Flex"; src: url("assets/google-sans-flex-latin.woff2") format("woff2"); font-weight: 100 1000; font-display: block; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #f5f5f7; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Google Sans Flex", sans-serif; color: #1d1d1f;
+        background: radial-gradient(1200px 900px at 50% 62%, #ffffff 0%, #f5f5f7 62%, #ececf0 100%); }
+      /* Words stay where every platform keeps clear: x 120 to 888, from y 288. */
+      #brand { position: absolute; left: 96px; top: 290px; display: flex; align-items: center; gap: 16px; z-index: 20; }
+      #brand img { width: 62px; height: 62px; border-radius: 16px; display: block; }
+      #brand span { font-size: 40px; font-weight: 660; letter-spacing: -0.03em; }
+      .cap { position: absolute; left: 92px; top: 376px; max-width: 744px; padding: 22px 30px 26px; border-radius: 34px; background: #ffffff; opacity: 0;
+        box-shadow: 0 0 0 1px rgba(29,29,31,.06), 0 22px 60px rgba(29,29,31,.18); transform-origin: 0% 50%; z-index: 20; }
+      .cap.open, .cap.open .w { opacity: 1; }
+      .line { display: block; font-weight: 680; line-height: 1.08; letter-spacing: -0.035em; white-space: nowrap; }
+      .flow { display: block; font-size: 56px; font-weight: 640; line-height: 1.14; letter-spacing: -0.028em; }
+      .w { display: inline-block; opacity: 0; }
+      .hl { display: inline-block; padding: 0 14px 5px; margin: 0 -5px; border-radius: 16px; background: #22d3ee; }
+      /* The stage fades in under the captions, so a close-up never ends on a hard edge. */
+      #stage { position: absolute; left: 0; top: 600px; width: 1080px; height: 1320px; overflow: hidden;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 64px); mask-image: linear-gradient(to bottom, transparent 0, #000 64px); }
+      #device { position: absolute; left: 0; top: -600px; width: 390px; height: 844px; transform-origin: 0 0; border-radius: 46px; background: #ffffff;
+        box-shadow: 0 0 0 7px #ffffff, 0 0 0 8px rgba(29,29,31,.12), 0 30px 70px rgba(29,29,31,.24); }
+      #device video { position: absolute; left: 0; top: 0; width: 390px; height: 844px; border-radius: 46px; display: block; }
+      .finger { position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; border-radius: 50%; box-sizing: border-box;
+        background: rgba(29,29,31,.26); border: 2px solid rgba(255,255,255,.95); box-shadow: 0 4px 14px rgba(29,29,31,.3); opacity: 0; }
+      .ring { position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; border-radius: 50%; box-sizing: border-box; border: 3px solid #22d3ee; opacity: 0; }
+      /* The end card sits inside the band every platform keeps clear: x 120 to 888, y 288 to 840. */
+      #end { position: absolute; inset: 0; background: #ffffff; z-index: 40; opacity: 0; }
+      #e-mark { position: absolute; left: 439px; top: 292px; width: 130px; height: 130px; opacity: 0; }
+      #e-try { position: absolute; left: 124px; width: 760px; top: 440px; text-align: center; font-size: 50px; font-weight: 560; letter-spacing: -0.02em; color: #48484d; opacity: 0; }
+      #e-url { position: absolute; left: 124px; width: 760px; top: 498px; text-align: center; font-size: 104px; font-weight: 720; letter-spacing: -0.05em; line-height: 1.1; }
+      #e-price { position: absolute; left: 204px; width: 600px; top: 646px; height: 108px; border-radius: 54px; background: #22d3ee; display: flex; align-items: center; justify-content: center;
+        font-size: 54px; font-weight: 700; letter-spacing: -0.03em; box-shadow: 0 16px 40px rgba(34,211,238,.42); opacity: 0; }
+      #e-line { position: absolute; left: 124px; width: 760px; top: 776px; text-align: center; font-size: 46px; font-weight: 640; letter-spacing: -0.025em; opacity: 0; }
+      #e-shot { position: absolute; left: 260px; top: 980px; width: 560px; border-radius: 62px 62px 0 0; overflow: hidden; opacity: 0;
+        box-shadow: 0 0 0 8px #ffffff, 0 0 0 9px rgba(29,29,31,.12), 0 30px 80px rgba(29,29,31,.22); }
+      #e-shot img { display: block; width: 560px; }
+    </style>
+  </head>
+  <body>
+    <!-- EzJobs reel 02 "swipe" (written by tools/build.mjs from the recorded walkthrough; edit the
+         scenario in tools/record.mjs). The product on screen is the real app, recorded on 17 November 2026. No music. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="31.85" data-width="1080" data-height="1920">
+      <div id="stage" data-layout-allow-overflow>
+        <div id="device" data-layout-allow-overflow>
+          <video id="walk" class="clip" src="assets/takes/swipe.mp4" data-start="0" data-duration="26.9" data-track-index="1" muted playsinline></video>
+          <i id="g0" class="ring"></i><i id="f0" class="finger"></i><i id="g1" class="ring"></i><i id="f1" class="finger"></i><i id="g2" class="ring"></i><i id="f2" class="finger"></i>
+        </div>
+      </div>
+      <div id="brand"><img src="assets/ezjobs-mark.svg" alt="" /><span>ezjobs.company</span></div>
+      <div id="c0" class="cap hook open"><span class="line" style="font-size:99px"><span class="w">Too</span> <span class="w">many</span> <span class="w">roles.</span></span><span class="line" style="font-size:99px"><span class="hl"><span class="w">No</span> <span class="w">shortlist?</span></span></span></div>
+      <div id="c1" class="cap answer"><span class="line" style="font-size:100px"><span class="w">On</span> <span class="w">EzJobs,</span></span><span class="line" style="font-size:100px"><span class="hl"><span class="w">just</span> <span class="w">swipe.</span></span></span></div>
+      <div id="c2" class="cap step"><span class="flow"><span class="w">Each</span> <span class="w">card</span> <span class="w">shows</span> <span class="w">the</span> <span class="w">title,</span> <span class="w">the</span> <span class="w">team</span> <span class="w">and</span> <span class="w">when</span> <span class="w">it</span> <span class="w">was</span> <span class="w">posted.</span></span></div>
+      <div id="c3" class="cap step"><span class="line" style="font-size:59px"><span class="w">Swipe</span> <span class="w">right.</span></span><span class="line" style="font-size:59px"><span class="w">It</span> <span class="w">goes</span> <span class="w">to</span> <span class="hl"><span class="w">your</span> <span class="w">tracker.</span></span></span></div>
+      <div id="c4" class="cap step"><span class="line" style="font-size:64px"><span class="w">Swipe</span> <span class="w">left.</span></span><span class="line" style="font-size:64px"><span class="w">It</span> <span class="w">is</span> <span class="hl"><span class="w">saved</span> <span class="w">for</span> <span class="w">later.</span></span></span></div>
+      <div id="c5" class="cap step"><span class="line" style="font-size:77px"><span class="w">Your</span> <span class="w">shortlist,</span></span><span class="line" style="font-size:77px"><span class="hl"><span class="w">in</span> <span class="w">priority</span> <span class="w">order.</span></span></span></div>
+      <div id="c6" class="cap step"><span class="flow"><span class="w">Then</span> <span class="w">manage</span> <span class="w">every</span> <span class="w">application</span> <span class="w">in</span> <span class="hl"><span class="w">your</span> <span class="w">tracker.</span></span></span></div>
+      <div id="end">
+        <img id="e-mark" src="assets/ezjobs-mark.svg" alt="" />
+        <div id="e-try">Try it now on</div>
+        <div id="e-url">ezjobs.company</div>
+        <div id="e-price">From £3.99 a week</div>
+        <div id="e-line">Land your next role faster.</div>
+        <div id="e-shot"><img id="e-first" class="clip" src="assets/takes/swipe-first.jpg" data-start="26.25" data-duration="5.6" data-track-index="2" alt="" /></div>
+      </div>
+      <audio id="s1" class="clip" src="assets/sfx/pop-b.mp3" data-start="3.327" data-duration="0.65" data-track-index="21" data-volume="0.6"></audio>
+      <audio id="s2" class="clip" src="assets/sfx/pop-c.mp3" data-start="5.701" data-duration="0.8" data-track-index="22" data-volume="0.6"></audio>
+      <audio id="s3" class="clip" src="assets/sfx/pop.mp3" data-start="8.914" data-duration="0.72" data-track-index="23" data-volume="0.6"></audio>
+      <audio id="s4" class="clip" src="assets/sfx/pop-b.mp3" data-start="13.127" data-duration="0.65" data-track-index="24" data-volume="0.6"></audio>
+      <audio id="s5" class="clip" src="assets/sfx/pop-c.mp3" data-start="18.101" data-duration="0.8" data-track-index="25" data-volume="0.6"></audio>
+      <audio id="s6" class="clip" src="assets/sfx/pop.mp3" data-start="22.914" data-duration="0.72" data-track-index="26" data-volume="0.6"></audio>
+      <audio id="s7" class="clip" src="assets/sfx/pop.mp3" data-start="9.844" data-duration="0.72" data-track-index="27" data-volume="1"></audio>
+      <audio id="s8" class="clip" src="assets/sfx/pop.mp3" data-start="14.744" data-duration="0.72" data-track-index="28" data-volume="1"></audio>
+      <audio id="s9" class="clip" src="assets/sfx/click.mp3" data-start="18.281" data-duration="0.37" data-track-index="29" data-volume="1.2"></audio>
+      <audio id="s10" class="clip" src="assets/sfx/pop-b.mp3" data-start="26.627" data-duration="0.65" data-track-index="30" data-volume="1"></audio>
+      <audio id="s11" class="clip" src="assets/sfx/pop.mp3" data-start="27.164" data-duration="0.72" data-track-index="31" data-volume="0.8"></audio>
+      <audio id="s12" class="clip" src="assets/sfx/pop-c.mp3" data-start="27.751" data-duration="0.8" data-track-index="32" data-volume="1"></audio>
+      <audio id="s13" class="clip" src="assets/sfx/pop-b.mp3" data-start="28.327" data-duration="0.65" data-track-index="33" data-volume="0.72"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      gsap.set("#device", { x: 253.35, y: 648, scale: 1.47 });
+      tl.to("#device", { x: 60.914, y: 267.664, scale: 2.457, duration: 0.7, ease: "power2.inOut" }, 5.7);
+      tl.to("#device", { x: 60.914, y: -210.923, scale: 2.457, duration: 0.7, ease: "power2.inOut" }, 13.1);
+      tl.to("#device", { x: 253.35, y: 648, scale: 1.47, duration: 0.7, ease: "power2.inOut" }, 17.6);
+      tl.to("#device", { x: 151.605, y: 96.807, scale: 1.992, duration: 0.7, ease: "power2.inOut" }, 20.7);
+      tl.to("#device", { x: 79.61, y: 540.63, scale: 2.361, duration: 0.7, ease: "power2.inOut" }, 22.9);
+      tl.to("#device", { x: 253.35, y: 648, scale: 1.47, duration: 0.7, ease: "power2.inOut" }, 25.9);
+      tl.to("#c0", { opacity: 0, filter: "blur(8px)", duration: 0.14, ease: "power2.in" }, 3.26);
+      tl.fromTo("#c1", { opacity: 0, scale: 0.94, y: 14 }, { opacity: 1, scale: 1, y: 0, duration: 0.38, ease: "expo.out", immediateRender: false }, 3.4);
+      tl.fromTo("#c1 .w", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, ease: "power2.out", stagger: 0.045, immediateRender: false }, 3.45);
+      tl.to("#c1", { opacity: 0, filter: "blur(8px)", duration: 0.14, ease: "power2.in" }, 5.66);
+      tl.fromTo("#c2", { opacity: 0, scale: 0.94, y: 14 }, { opacity: 1, scale: 1, y: 0, duration: 0.38, ease: "expo.out", immediateRender: false }, 5.8);
+      tl.fromTo("#c2 .w", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, ease: "power2.out", stagger: 0.045, immediateRender: false }, 5.85);
+      tl.to("#c2", { opacity: 0, filter: "blur(8px)", duration: 0.14, ease: "power2.in" }, 8.86);
+      tl.fromTo("#c3", { opacity: 0, scale: 0.94, y: 14 }, { opacity: 1, scale: 1, y: 0, duration: 0.38, ease: "expo.out", immediateRender: false }, 9);
+      tl.fromTo("#c3 .w", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, ease: "power2.out", stagger: 0.045, immediateRender: false }, 9.05);
+      tl.to("#c3", { opacity: 0, filter: "blur(8px)", duration: 0.14, ease: "power2.in" }, 13.06);
+      tl.fromTo("#c4", { opacity: 0, scale: 0.94, y: 14 }, { opacity: 1, scale: 1, y: 0, duration: 0.38, ease: "expo.out", immediateRender: false }, 13.2);
+      tl.fromTo("#c4 .w", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, ease: "power2.out", stagger: 0.045, immediateRender: false }, 13.25);
+      tl.to("#c4", { opacity: 0, filter: "blur(8px)", duration: 0.14, ease: "power2.in" }, 18.06);
+      tl.fromTo("#c5", { opacity: 0, scale: 0.94, y: 14 }, { opacity: 1, scale: 1, y: 0, duration: 0.38, ease: "expo.out", immediateRender: false }, 18.2);
+      tl.fromTo("#c5 .w", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, ease: "power2.out", stagger: 0.045, immediateRender: false }, 18.25);
+      tl.to("#c5", { opacity: 0, filter: "blur(8px)", duration: 0.14, ease: "power2.in" }, 22.86);
+      tl.fromTo("#c6", { opacity: 0, scale: 0.94, y: 14 }, { opacity: 1, scale: 1, y: 0, duration: 0.38, ease: "expo.out", immediateRender: false }, 23);
+      tl.fromTo("#c6 .w", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, ease: "power2.out", stagger: 0.045, immediateRender: false }, 23.05);
+      tl.to("#c6", { opacity: 0, filter: "blur(8px)", duration: 0.14, ease: "power2.in" }, 26.03);
+      gsap.set("#f0", { x: 143.76, y: 325.765, scale: 1.6 });
+      gsap.set("#g0", { x: 143.76, y: 325.765 });
+      tl.to("#f0", { opacity: 1, scale: 1, duration: 0.2, ease: "power2.out" }, 8.87);
+      tl.to("#f0", { x: 319.76, y: 325.765, duration: 0.62, ease: "power1.inOut" }, 9.15);
+      tl.to("#f0", { opacity: 0, scale: 1.4, duration: 0.2, ease: "power2.in" }, 9.91);
+      gsap.set("#f1", { x: 246.24, y: 520.974, scale: 1.6 });
+      gsap.set("#g1", { x: 246.24, y: 520.974 });
+      tl.to("#f1", { opacity: 1, scale: 1, duration: 0.2, ease: "power2.out" }, 13.77);
+      tl.to("#f1", { x: 70.24, y: 520.974, duration: 0.62, ease: "power1.inOut" }, 14.05);
+      tl.to("#f1", { opacity: 0, scale: 1.4, duration: 0.2, ease: "power2.in" }, 14.81);
+      gsap.set("#f2", { x: 194.992, y: 802, scale: 1.6 });
+      gsap.set("#g2", { x: 194.992, y: 802 });
+      tl.to("#f2", { opacity: 1, scale: 1, duration: 0.2, ease: "power2.out" }, 18.04);
+      tl.to("#f2", { scale: 0.8, duration: 0.08, ease: "power2.in" }, 18.28);
+      tl.to("#f2", { scale: 1, duration: 0.2, ease: "back.out(3)" }, 18.37);
+      tl.fromTo("#g2", { scale: 0.3, opacity: 1 }, { scale: 2.2, opacity: 0, duration: 0.5, ease: "power2.out", immediateRender: false }, 18.34);
+      tl.to("#f2", { opacity: 0, scale: 1.4, duration: 0.2, ease: "power2.in" }, 18.82);
+      tl.to("#brand", { opacity: 0, duration: 0.14, ease: "power2.in" }, 26.03);
+      tl.set("#end", { opacity: 1 }, 26.25);
+      tl.fromTo("#end", { clipPath: "circle(0px at 504px 560px)" }, { clipPath: "circle(2200px at 504px 560px)", duration: 0.45, ease: "power2.in", immediateRender: false }, 26.25);
+      tl.fromTo("#e-mark", { scale: 0.3, opacity: 0, rotation: -14 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.6, ease: "back.out(1.9)", immediateRender: false }, 26.7);
+      tl.fromTo("#e-try", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "expo.out", immediateRender: false }, 27.05);
+      tl.fromTo("#e-url", { clipPath: "inset(-10px 100% -20px -10px)", x: -24 }, { clipPath: "inset(-10px -10px -20px -10px)", x: 0, duration: 0.5, ease: "power3.out", immediateRender: false }, 27.25);
+      tl.fromTo("#e-price", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.7)", immediateRender: false }, 27.85);
+      tl.fromTo("#e-line", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out", immediateRender: false }, 28.4);
+      tl.fromTo("#e-shot", { opacity: 0, y: 380 }, { opacity: 1, y: 0, duration: 0.9, ease: "expo.out", immediateRender: false }, 27.15);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

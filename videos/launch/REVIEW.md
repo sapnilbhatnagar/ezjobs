@@ -44,7 +44,7 @@ From the repository root, with the dev server on 5199 (MAPBOX_TOKEN empty):
 (cuts), `node videos/launch/tools/place.mjs` (positions), then in videos/launch
 `PRODUCER_ENABLE_CHUNKED_ENCODE=true npx hyperframes@0.8.189 render --output renders/ezjobs-launch.mp4`.
 
-## Second cut, 16 November 2026 (35 s, `renders/ezjobs-launch-v2.mp4`)
+## Second cut, 16 November 2026 (35 s, `renders/00-launch-film.mp4`)
 
 - Asked for: faster (1.2x), richer motion graphics and editing, no italics, the real product on screen.
 - Done: the film plays 1.2x faster end to end (clips re-cut from the same recording, music at 1.2x tempo,

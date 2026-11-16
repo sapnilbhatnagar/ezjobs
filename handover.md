@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## Current: reels rebuilt, 17 November 2026
+
+Read `videos/reels/README.md` first: the scripts, how a take is recorded and the temporary switch that opens every company for recording (never commit it). Renders are numbered in `videos/launch/renders/`. Open: the phone Traverse player is hidden behind the results sheet (`.map-tour` at `bottom: 84px`, z-index 12, under `.results-panel`); it needs a place above the sheets and a compact layout. Not made: 16:9 or square versions, a Manchester version, a testimonial reel.
+
 ## Current: landing additions, 16 November 2026
 
 The landing's film sheet, the phone tile under the four moves and the share image all come from today's film and reel work (see AGENTS.md, "Landing additions"). To refresh the phone clip after UI changes: capture (`videos/reels/tools/capture.mjs`), then rebuild `public/media/reels/phone.mp4` from the shots (the frame order is in progress.md's reel notes: map, pull, list, company, role, swipe right, after, swipe left, after, saved). Open: the four "How it works" clips are still the 10 November recordings; social platforms cache link previews, so the new share image shows after their caches refresh.
@@ -14,7 +18,7 @@ Phone styles are two files: `src/companion.css` (structure, sheets, tab bar) and
 
 ## Current: launch film, 16 November 2026
 
-`videos/launch` (HyperFrames, 35 s, 16:9) is the launch film's second cut; read its `SPEC.md` and `REVIEW.md` first. Rendered files, the product clips, the music and the sound effects are local only (`.gitignore`): back up `videos/launch/renders/ezjobs-launch-v2.mp4`. Rebuild: `node videos/launch/tools/encode.mjs`, `node videos/launch/tools/place.mjs`, then in `videos/launch` `PRODUCER_ENABLE_CHUNKED_ENCODE=true hyperframes render --output renders/ezjobs-launch-v2.mp4` (the shared CLI in `~/.local/share/media-tools/bin`). The numbers on screen are the product's at recording time (11 November 2026); re-record before reusing the film much later. Vertical or square cuts for social feeds were not made.
+`videos/launch` (HyperFrames, 35 s, 16:9) is the launch film's second cut; read its `SPEC.md` and `REVIEW.md` first. Rendered files, the product clips, the music and the sound effects are local only (`.gitignore`): back up `videos/launch/renders/00-launch-film.mp4`. Rebuild: `node videos/launch/tools/encode.mjs`, `node videos/launch/tools/place.mjs`, then in `videos/launch` `PRODUCER_ENABLE_CHUNKED_ENCODE=true hyperframes render --output renders/00-launch-film.mp4` (the shared CLI in `~/.local/share/media-tools/bin`). The numbers on screen are the product's at recording time (11 November 2026); re-record before reusing the film much later. Vertical or square cuts for social feeds were not made.
 
 ## Current: landing story and login, 10 November 2026 (later)
 

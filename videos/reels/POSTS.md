@@ -1,40 +1,45 @@
 # Captions to post with the reels
 
 Edit freely. Every claim below is on screen in the reel or in the product; keep it that way.
+The reels have no music: add a track in the app when you post.
 Link in bio or first comment: https://www.ezjobs.company
 
-## 1. Map (`ezjobs-reel-1-map.mp4`)
+## 01 Tracker (`01-tracker.mp4`)
 
-Still scrolling job boards? See who is hiring on a map instead. Every company with live roles,
-pinned where it works. London and Manchester are live, more cities on the way. Explore free.
+Losing track of your job applications? EzJobs keeps every role you pick in one tracker: stages
+at a glance, a next step, a follow-up date and your notes on each. Try it now on ezjobs.company,
+from £3.99 a week, and land your next role faster.
 
-#jobsearch #londonjobs #techjobs #hiring #jobhunt #careers
+#jobsearch #jobapplication #jobtracker #careertips #londonjobs
 
-## 2. Swipe (`ezjobs-reel-2-swipe.mp4`)
+## 02 Swipe (`02-swipe.mp4`)
 
-Swipe right to shortlist a role and it lands in your tracker. Swipe left to keep it for later.
-Then finish the application on the web, with notes and follow-ups in one place.
+Too many roles and no shortlist? Swipe right and the role goes to your tracker. Swipe left and
+it is saved for later. Try it now on ezjobs.company, from £3.99 a week, and land your next
+role faster.
 
-#jobsearch #jobhunt #careertips #londonjobs #jobapplication
+#jobsearch #jobhunt #careertips #londonjobs #techjobs
 
-## 3. Visa sponsors (`ezjobs-reel-3-visa.mp4`)
+## 03 Fresh roles (`03-fresh.mp4`)
 
-Need a UK visa sponsor? EzJobs badges employers on the Home Office register of licensed sponsors
-and shows the ones hiring in the last 21 days. A licence does not mean every role is sponsored,
-so check each advert.
+Applying to jobs that are already filled? EzJobs only lists roles posted in the last 21 days,
+newest first, and you can narrow it to the last 24 hours. Try it now on ezjobs.company, from
+£3.99 a week, and land your next role faster.
 
-#visasponsorship #skilledworkervisa #ukjobs #londonjobs #internationalstudents #jobsearch
+#jobsearch #hiringnow #jobhunt #londonjobs #careers
 
-## 4. Fresh roles (`ezjobs-reel-4-fresh.mp4`)
+## 04 Map (`04-map.mp4`)
 
-Tired of applying to roles posted months ago? EzJobs only lists roles posted in the last 21 days,
-newest first, checked through the day.
+Want a role close to home? EzJobs pins every company that is hiring on a map. Pick a
+neighbourhood and a range, and Traverse walks you from company to company. Try it now on
+ezjobs.company, from £3.99 a week, and land your next role faster.
 
-#jobsearch #jobhunt #londonjobs #hiringnow #careers
+#jobsearch #londonjobs #jobsnearme #techjobs #careers
 
-## 5. Plans (`ezjobs-reel-5-plans.mp4`)
+## 05 Visa sponsors (`05-visa.mp4`)
 
-Free shows 1 in 4 companies on the map, for as long as you like. A pass opens every company,
-every role and every employer link, from £3.99 a week. Cancel any time.
+Need a UK employer who can sponsor your visa? EzJobs shows employers on the Home Office register
+of licensed sponsors that are hiring now. A licence means they can sponsor, not that every role
+is sponsored, so check each advert. Try it now on ezjobs.company, from £3.99 a week, and land your next role faster.
 
-#jobsearch #londonjobs #jobhunt #careers
+#visasponsorship #skilledworkervisa #ukjobs #londonjobs #internationalstudents
