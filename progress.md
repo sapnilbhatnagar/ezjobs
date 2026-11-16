@@ -1,5 +1,12 @@
 # EzJobs progress
 
+## 16 November 2026: five marketing reels
+
+- `videos/reels` (HyperFrames, 1080 x 1920): map, swipe, visa sponsors, fresh roles and plans, 14 to 18 s each, rendered beside the launch film as `videos/launch/renders/ezjobs-reel-<n>-<name>.mp4`. Suggested captions are in `videos/reels/POSTS.md`.
+- The product on screen is the real phone companion after today's second pass, captured as a guest on Free at three device pixels per CSS pixel; the pulled-up list and both swipes are recorded one frame per pointer position (`tools/capture.mjs`). Reel 1 reuses the launch film's globe-to-London recording.
+- One kit writes all five (`tools/build.mjs`): framed views with a camera, titles sized to fit, a finger, outlines, and an end card whose mark lands on the launch music's final hit. Words stay inside the area TikTok, Reels and Shorts all keep clear; `hyperframes check` passes for each.
+- Numbers and prices on screen are the product's at capture time (README). Sound measured, not listened to.
+
 ## 16 November 2026: phone companion, second pass
 
 - Asked for: a better phone version (role popups on the map, dimensions and spacing, the swipes, job cards, friendlier and more fluid, a few tips at most).

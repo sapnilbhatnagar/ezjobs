@@ -20,3 +20,7 @@ videos/launch/assets/*.mp4
 videos/launch/assets/music*.mp3
 # Bundled HyperFrames effects (Pixabay licence): copy from the media-use skill's audio/assets/sfx
 videos/launch/assets/sfx/
+
+# Marketing reels: captures, cut media and the working copy are regenerable (videos/reels/README.md)
+videos/reels/assets/
+videos/reels/index.html

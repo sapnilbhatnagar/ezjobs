@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Google Sans Flex"; src: url("assets/google-sans-flex-latin.woff2") format("woff2"); font-weight: 100 1000; font-display: block; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #f5f5f7; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #f5f5f7; font-family: "Google Sans Flex", sans-serif; color: #1d1d1f; }
+      .view { position: absolute; overflow: hidden; background: #ffffff; opacity: 0; }
+      .view.open, .title.open, .title.open .w { opacity: 1; }
+      .cam { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+      .cam > * { position: absolute; left: 0; top: 0; display: block; }
+      .title { position: absolute; left: 92px; opacity: 0; display: grid; gap: 2px; padding: 26px 34px 30px; border-radius: 36px; background: #ffffff; box-shadow: 0 0 0 1px rgba(29,29,31,.06), 0 22px 60px rgba(29,29,31,.2); transform-origin: 0% 50%; z-index: 20; }
+      .line { display: block; font-weight: 680; line-height: 1.08; letter-spacing: -0.035em; white-space: nowrap; }
+      .line.small { margin-top: 12px; font-size: 40px; font-weight: 540; letter-spacing: -0.015em; line-height: 1.22; color: #48484d; white-space: normal; max-width: 744px; }
+      .w { display: inline-block; opacity: 0; }
+      .hl { display: inline-block; padding: 0 16px 6px; margin: 0 -6px; border-radius: 18px; background: #22d3ee; }
+      .finger { position: absolute; left: -52px; top: -52px; width: 104px; height: 104px; border-radius: 50%; background: rgba(29,29,31,.2); border: 4px solid rgba(255,255,255,.92); box-shadow: 0 10px 30px rgba(29,29,31,.28); box-sizing: border-box; z-index: 30; opacity: 0; }
+      .outline { position: absolute; left: 0; top: 0; border: 7px solid #22d3ee; box-sizing: border-box; box-shadow: 0 0 0 10px rgba(34,211,238,.22); z-index: 25; opacity: 0; }
+      .ring { position: absolute; left: -80px; top: -80px; width: 160px; height: 160px; border-radius: 50%; border: 10px solid #22d3ee; box-sizing: border-box; z-index: 26; opacity: 0; }
+      /* The end card sits inside the band every platform keeps clear: x 120 to 888, y 288 to 840. */
+      #end { position: absolute; inset: 0; background: #ffffff; z-index: 40; opacity: 0; }
+      #e-mark { position: absolute; left: 404px; top: 296px; width: 200px; height: 200px; opacity: 0; }
+      #e-word { position: absolute; left: 200px; width: 608px; top: 498px; text-align: center; font-size: 150px; font-weight: 700; letter-spacing: -0.06em; line-height: 1; }
+      #e-word b { color: #22d3ee; font-weight: 700; }
+      #e-line { position: absolute; left: 124px; width: 760px; top: 664px; text-align: center; font-size: 38px; font-weight: 540; letter-spacing: -0.012em; line-height: 1.2; color: #48484d; opacity: 0; }
+      #e-cta { position: absolute; left: 144px; width: 720px; top: 728px; height: 104px; border-radius: 52px; background: #22d3ee; color: #1d1d1f; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 42px; font-weight: 600; letter-spacing: -0.02em; box-shadow: 0 16px 40px rgba(34,211,238,.4); opacity: 0; }
+      #e-cta b { font-weight: 720; }
+      #e-shot { position: absolute; left: 40px; top: 1000px; width: 1000px; height: 920px; border-radius: 56px 56px 0 0; overflow: hidden; box-shadow: 0 0 0 1px rgba(29,29,31,.08), 0 30px 80px rgba(29,29,31,.22); opacity: 0; }
+      #e-map { position: absolute; left: 0; top: -420px; width: 1000px; display: block; }
+    </style>
+  </head>
+  <body>
+    <!-- EzJobs reel "fresh" (written by tools/build.mjs; edit the spec there). The product on screen is the
+         real phone companion, captured by tools/capture.mjs on 16 November 2026. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14.28" data-width="1080" data-height="1920">
+      <div id="ph" class="view open" style="left:40px;top:640px;width:1000px;height:1280px;border-radius:56px 56px 0 0;box-shadow:0 0 0 1px rgba(29,29,31,.08),0 30px 80px rgba(29,29,31,.22)"><div id="ph-cam" class="cam"><img id="ph-m1" class="clip" src="assets/list.jpg" data-start="0" data-duration="11.18" data-track-index="1" style="width:1170px" alt="" /></div></div>
+      <div id="t1" class="title open" style="top:278px"><span class="line" style="font-size:90px"><span class="w">Jobs</span> <span class="w">posted</span></span><span class="line" style="font-size:90px"><span class="hl"><span class="w">months</span> <span class="w">ago?</span></span></span></div>
+      <div id="t2" class="title" style="top:278px"><span class="line" style="font-size:81px"><span class="w">EzJobs</span> <span class="w">lists</span> <span class="w">only</span></span><span class="line" style="font-size:81px"><span class="w">the</span> <span class="hl"><span class="w">last</span> <span class="w">21</span> <span class="w">days.</span></span></span></div>
+      <div id="o4" class="outline" style="border-radius:26px"></div>
+      <div id="t6" class="title" style="top:278px"><span class="line" style="font-size:86px"><span class="w">Newest</span> <span class="w">first.</span></span><span class="line" style="font-size:86px"><span class="hl"><span class="w">New</span> <span class="w">roles</span> <span class="w">daily.</span></span></span></div>
+      <div id="end"><img id="e-mark" src="assets/ezjobs-mark.svg" alt="" /><div id="e-word">ezjobs<b>.</b></div><div id="e-line">Fresh roles only. Free to explore.</div><div id="e-cta">Explore free at <b>ezjobs.company</b></div><div id="e-shot"><img id="e-map" class="clip" src="assets/map.jpg" data-start="10.56" data-duration="3.72" data-track-index="38" alt="" /></div></div>
+      <audio id="music" class="clip" src="assets/music-b.mp3" data-start="0" data-duration="14.28" data-track-index="39" data-volume="0.588" data-fade-in="0.08" data-fade-out="0.9"></audio>
+      <audio id="s3" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="3.369" data-duration="0.57" data-track-index="43" data-volume="0.252"></audio>
+      <audio id="s5" class="clip" src="assets/sfx/pop.mp3" data-start="4.112" data-duration="0.72" data-track-index="41" data-volume="0.378"></audio>
+      <audio id="s7" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="6.817" data-duration="0.57" data-track-index="43" data-volume="0.252"></audio>
+      <audio id="s8" class="clip" src="assets/sfx/pop-b.mp3" data-start="7.623" data-duration="0.65" data-track-index="40" data-volume="0.336"></audio>
+      <audio id="s9" class="clip" src="assets/sfx/riser-tail.mp3" data-start="8.813" data-duration="2.3" data-track-index="41" data-volume="0.218"></audio>
+      <audio id="s10" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="10.94" data-duration="2.12" data-track-index="42" data-volume="0.42"></audio>
+      <audio id="s11" class="clip" src="assets/sfx/pop.mp3" data-start="11.944" data-duration="0.72" data-track-index="43" data-volume="0.336"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      gsap.set("#ph-cam", { x: 0, y: 0, scale: 0.855 });
+      tl.to("#t1", { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in" }, 3.288);
+      tl.to("#ph-cam", { x: -10.9, y: -31.44, scale: 0.873, duration: 2.948, ease: "sine.inOut" }, 0.4);
+      tl.fromTo("#t2", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out", immediateRender: false }, 3.548);
+      tl.fromTo("#t2 .w", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, ease: "power2.out", stagger: 0.055, immediateRender: false }, 3.608);
+      tl.to("#t2", { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in" }, 6.736);
+      tl.to("#ph-cam", { x: -26.5, y: -80.2, scale: 0.9, duration: 0.6, ease: "power2.inOut" }, 3.448);
+      gsap.set("#o4", { x: 45.9, y: 872.6, width: 988.2, height: 76 });
+      tl.fromTo("#o4", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.32, ease: "expo.out", immediateRender: false }, 4.198);
+      tl.to("#o4", { opacity: 0, duration: 0.16, ease: "power2.in" }, 6.696);
+      tl.fromTo("#t6", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out", immediateRender: false }, 6.996);
+      tl.fromTo("#t6 .w", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, ease: "power2.out", stagger: 0.055, immediateRender: false }, 7.056);
+      tl.to("#t6", { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power2.in" }, 10.48);
+      tl.to("#ph-cam", { x: -26.5, y: -471, scale: 0.9, duration: 0.7, ease: "power2.inOut" }, 6.896);
+      tl.to("#ph-cam", { x: -26.5, y: -741, scale: 0.9, duration: 2.448, ease: "sine.inOut" }, 7.796);
+      tl.set("#end", { opacity: 1 }, 10.56);
+      tl.fromTo("#end", { clipPath: "circle(0px at 504px 560px)" }, { clipPath: "circle(2100px at 504px 560px)", duration: 0.42, ease: "power2.in", immediateRender: false }, 10.56);
+      tl.fromTo("#e-mark", { scale: 0.3, opacity: 0, rotation: -14 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.6, ease: "back.out(1.9)", immediateRender: false }, 10.98);
+      tl.fromTo("#e-word", { clipPath: "inset(-20px 100% -40px -10px)", x: -30 }, { clipPath: "inset(-20px -10px -40px -10px)", x: 0, duration: 0.5, ease: "power3.out", immediateRender: false }, 11.28);
+      tl.fromTo("#e-line", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out", immediateRender: false }, 11.7);
+      tl.fromTo("#e-shot", { opacity: 0, y: 360 }, { opacity: 1, y: 0, duration: 0.8, ease: "expo.out", immediateRender: false }, 11.43);
+      tl.fromTo("#e-cta", { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.6)", immediateRender: false }, 12.03);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

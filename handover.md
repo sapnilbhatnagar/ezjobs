@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## Current: marketing reels, 16 November 2026
+
+`videos/reels/README.md` says what each reel shows, where the numbers come from and how to rebuild. Edit copy and timing in `videos/reels/tools/build.mjs`, never in `reels/*.html` (generated). Rendered reels and the launch film are local only (`videos/launch/renders/`): back them up. Not made: square or 16:9 versions of the reels, a testimonial reel, a Manchester version. The visa reel must keep its licence caution.
+
 ## Current: phone companion second pass, 16 November 2026
 
 Phone styles are two files: `src/companion.css` (structure, sheets, tab bar) and `src/companion-fluid.css` (cards, swipe feedback, compact sheets, the docked cluster card, the hint); both only act at 600px and below. Role card markup is `PhoneRoleCard.tsx`; the tests rely on `.pr-swipe`, `.pr-card`, `.pr-title` and `.pr-web`. Look at any phone state with `node scripts/phone-shots.mjs 390 844` against a dev server started with an empty `MAPBOX_TOKEN`. Open: on Free the Roles list is mostly locked rows (truthful, but worth a product decision: open roles first, or a filter); `scripts/verify-workspace.mjs` needs a company that is open on Free instead of Monzo; real-device checks on iOS Safari (safe areas, rubber-banding) are still to do.

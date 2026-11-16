@@ -1,0 +1,9 @@
+{
+  "name": "reels",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "hyperframes check",
+    "render": "PRODUCER_ENABLE_CHUNKED_ENCODE=true hyperframes render"
+  }
+}
