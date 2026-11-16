@@ -3,6 +3,7 @@ import Brand from "../components/Brand";
 import SoundToggle from "../components/SoundToggle";
 import Testimonials from "../components/Testimonials";
 import { Reel, useInView } from "../components/LandingArt";
+import ProductOverview from "../landing/ProductOverview";
 import { testimonials } from "../data/testimonials";
 import CompanyShelf from "../landing/CompanyShelf";
 import PassPricing from "../landing/PassPricing";
@@ -508,6 +509,8 @@ export default function Landing() {
             </div>
           </div>
         </section>
+
+        <ProductOverview muted={!sound.enabled} />
 
         {testimonials.length > 0 && (
           <div className="dlx-voices">

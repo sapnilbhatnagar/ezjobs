@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 17 November 2026: product overview on the landing page
+
+- New section "See it for yourself." between the four moves and the testimonials: the five walkthroughs in one player with a list to pick from (`src/landing/ProductOverview.tsx`). Web copies in `public/media/overview/` are 1.6 to 3.5 MB each.
+- Nothing is fetched until the visitor presses play; one video at a time with native controls; it pauses off screen and is muted when interface sounds are muted. A line under the player says the recordings show the product with a pass.
+- Checked at 1440 and 390 wide: no video request before a click, the chosen walkthrough plays, pausing off screen, no overflow, no page errors; `npm test` and `npm run build`.
+
 ## 17 November 2026: the five reels, rebuilt as walkthroughs
 
 - The first five reels were rejected (no hook, no walkthrough, cropped screens) and are deleted. The new five each open on a pain question with the brand on screen, name the answer, walk through one capability inside the real product and close on one end card with the price. 32 to 43 s, no music (pops and clicks only).
