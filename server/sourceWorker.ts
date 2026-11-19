@@ -19,6 +19,8 @@ export interface Source {
   lease: string;
   /** Fingerprint of the last accepted snapshot; a matching read needs no rewrite. */
   feed_hash?: string | null;
+  /** The provider's version tag for that snapshot, as written by versionTag(). */
+  feed_etag?: string | null;
   locations: {
     office_id: string;
     city_id: string;
@@ -105,6 +107,19 @@ const NORMALISER = "2026-11-10.any-country";
 /** A board's fingerprint covers its feed and the rules that read it. */
 export const fingerprintFor = (feed: string) =>
   createHash("sha256").update(`${NORMALISER}:${feed}`).digest("hex");
+
+/** A provider's version tag is stored with the rules and the fingerprint it was accepted
+ *  under, so "nothing changed" (HTTP 304) is trusted only for the snapshot the database holds
+ *  and only while the rules that read it are the same. */
+export const versionTag = (fingerprint: string, etag: string) => `${NORMALISER}|${fingerprint}|${etag}`;
+export function heldVersion(source: Pick<Source, "feed_hash" | "feed_etag">) {
+  const stored = source.feed_etag ?? "";
+  const a = stored.indexOf("|"),
+    b = stored.indexOf("|", a + 1);
+  if (a < 0 || b < 0 || !source.feed_hash) return undefined;
+  if (stored.slice(0, a) !== NORMALISER || stored.slice(a + 1, b) !== source.feed_hash) return undefined;
+  return stored.slice(b + 1) || undefined;
+}
 
 // Words that only say where in a country work happens, without naming a place.
 const ANYWHERE =
@@ -286,21 +301,14 @@ export async function collectSources(
         const signal = AbortSignal.timeout(
             Math.max(1000, Math.min(20000, deadline - Date.now() - 3000)),
           ),
-          jobs = await fetchBoard(source.provider, source.slug, signal);
-        if (!jobs || !completeBoard(jobs)) throw Error("incomplete_feed");
-        // The fingerprint covers the feed and the rules that read it, so changing those rules
-        // makes every board count as changed once.
-        const feed = (jobs as BoardJobs).fingerprint;
-        const fingerprint = feed ? fingerprintFor(feed) : null;
-        // Most reads find a board exactly as it was. Confirm it without normalising or
-        // rewriting roles; if the database disagrees, fall through to a full snapshot.
-        if (fingerprint && fingerprint === source.feed_hash) {
-          const confirmed = await serviceRpc(
+          held = heldVersion(source);
+        const touch = (feedHash: string) =>
+          serviceRpc(
             "ezjobs_touch_source",
             {
               p_source_id: source.id,
               p_lease: source.lease,
-              p_feed_hash: fingerprint,
+              p_feed_hash: feedHash,
               p_started_at: seenAt,
               p_run: randomUUID(),
             },
@@ -309,7 +317,34 @@ export async function collectSources(
             () => true,
             () => false,
           );
-          if (confirmed) {
+        // Ask "changed since the snapshot we hold?" first: a 304 is confirmed with no download.
+        let jobs = await fetchBoard(source.provider, source.slug, signal, held);
+        if (jobs?.notModified) {
+          if (await touch(source.feed_hash!)) {
+            outcomes.push({ id: source.id, status: "unchanged" });
+            continue;
+          }
+          jobs = await fetchBoard(source.provider, source.slug, signal);
+        }
+        if (!jobs || !completeBoard(jobs)) throw Error("incomplete_feed");
+        // Keep the provider's version tag beside the snapshot it describes.
+        const remember = (fingerprint: string | null) =>
+          fingerprint && jobs!.etag && versionTag(fingerprint, jobs!.etag) !== source.feed_etag
+            ? serviceRpc(
+                "ezjobs_set_source_etag",
+                { p_source_id: source.id, p_lease: source.lease, p_feed_hash: fingerprint, p_etag: versionTag(fingerprint, jobs!.etag) },
+                3000,
+              ).catch(() => undefined)
+            : undefined;
+        // The fingerprint covers the feed and the rules that read it, so changing those rules
+        // makes every board count as changed once.
+        const feed = (jobs as BoardJobs).fingerprint;
+        const fingerprint = feed ? fingerprintFor(feed) : null;
+        // Most reads find a board exactly as it was. Confirm it without normalising or
+        // rewriting roles; if the database disagrees, fall through to a full snapshot.
+        if (fingerprint && fingerprint === source.feed_hash) {
+          if (await touch(fingerprint)) {
+            await remember(fingerprint);
             outcomes.push({ id: source.id, status: "unchanged" });
             continue;
           }
@@ -333,6 +368,7 @@ export async function collectSources(
           },
           Math.max(1000, Math.min(10000, deadline - Date.now() - 1000)),
         );
+        await remember(fingerprint);
         outcomes.push({
           id: source.id,
           status: "success",

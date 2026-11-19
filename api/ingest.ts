@@ -24,7 +24,13 @@ export default async function handler(
     // The same scheduler also loads the sponsor register weekly and looks for sponsors' boards.
     const task = new URL(req.url ?? "/", "https://www.ezjobs.company").searchParams.get("task");
     const report =
-      task === "sponsors" ? await refreshRegister() : task === "probe" ? await probeSponsors() : await collectSources();
+      task === "sponsors"
+        ? await refreshRegister()
+        : task === "probe"
+          ? await probeSponsors()
+          : // Every 10 minutes (pg_cron): up to 48 due boards, six at a time. Most answer "unchanged"
+            // to a conditional request, so a run spends little CPU (Vercel free tier, 20 November 2026).
+            await collectSources({ limit: 48, concurrency: 6 });
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify(report));
   } catch {

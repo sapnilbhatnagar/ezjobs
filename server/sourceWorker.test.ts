@@ -161,6 +161,54 @@ describe("collection cadence", () => {
   });
 });
 
+describe("conditional reads", () => {
+  it("confirms a 304 without reading, and stores a version tag only beside the snapshot it describes", async () => {
+    const { heldVersion, versionTag, fingerprintFor: fp } = await import("./sourceWorker");
+    const held = fp("a".repeat(64));
+    const tag = versionTag(held, 'W/"v1"');
+    expect(heldVersion({ feed_hash: held, feed_etag: tag })).toBe('W/"v1"');
+    // A tag for another snapshot, for older rules, or with no snapshot held is never used.
+    expect(heldVersion({ feed_hash: fp("b".repeat(64)), feed_etag: tag })).toBeUndefined();
+    expect(heldVersion({ feed_hash: held, feed_etag: tag.replace(/^[^|]+/, "2020-01-01.old") })).toBeUndefined();
+    expect(heldVersion({ feed_hash: null, feed_etag: tag })).toBeUndefined();
+
+    const calls: { name: string; args: Record<string, unknown> }[] = [];
+    const asked: (string | undefined)[] = [];
+    vi.resetModules();
+    vi.doMock("./serviceRpc.ts", () => ({
+      serviceRpc: vi.fn(async (name: string, args: Record<string, unknown>) => {
+        calls.push({ name, args });
+        if (name === "ezjobs_claim_sources")
+          return [
+            { ...source, id: "ashby:same", slug: "same", feed_hash: held, feed_etag: tag },
+            { ...source, id: "ashby:new", slug: "new", feed_hash: held, feed_etag: null },
+          ];
+        return { accepted: 1 };
+      }),
+    }));
+    vi.doMock("./atsAdapters.ts", async (actual) => ({
+      ...(await actual<typeof import("./atsAdapters")>()),
+      fetchBoard: vi.fn(async (_provider: string, slug: string, _signal: AbortSignal, ifNoneMatch?: string) => {
+        asked.push(ifNoneMatch);
+        if (slug === "same" && ifNoneMatch === 'W/"v1"') return Object.assign([], { notModified: true });
+        return Object.assign([role()], { fingerprint: "c".repeat(64), etag: 'W/"v2"' });
+      }),
+    }));
+    const { collectSources } = await import("./sourceWorker");
+    const report = await collectSources({ concurrency: 1 });
+    expect(asked).toEqual(['W/"v1"', undefined]);
+    expect(report.outcomes.map((o) => o.status)).toEqual(["unchanged", "success"]);
+    const names = calls.map((c) => c.name);
+    expect(names.filter((n) => n === "ezjobs_touch_source")).toHaveLength(1);
+    expect(calls.find((c) => c.name === "ezjobs_touch_source")!.args.p_feed_hash).toBe(held);
+    const stored = calls.find((c) => c.name === "ezjobs_set_source_etag")!;
+    expect(stored.args.p_feed_hash).toBe(fp("c".repeat(64)));
+    expect(stored.args.p_etag).toBe(versionTag(fp("c".repeat(64)), 'W/"v2"'));
+    vi.doUnmock("./serviceRpc.ts");
+    vi.doUnmock("./atsAdapters.ts");
+  });
+});
+
 describe("UK-wide roles", () => {
   it("accepts roles open to anyone in the UK and keeps other UK cities out", () => {
     for (const text of [

@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 20 November 2026: Vercel paused the site for CPU; collection made cheap
+
+- Cause: the free Vercel team ("Grapevine", slug sapnilbhatnagar-gmailcoms-projects) passed 4 hours of Fluid Active CPU on 18 November and every project was paused (the site answers 402). Storage (2.6 of 10 GB) was not the problem. The collector read about 5,400 boards a day, 162,000 a month, each download parsed in full although most had not changed.
+- Fix: conditional reads for Greenhouse, Ashby and Lever (about 430 of 491 live boards): the collector sends the version tag of the snapshot it holds, and a 304 is confirmed without reading. Measured on 52 live boards, 47 answered unchanged; CPU per read fell from about 26 ms to 8 ms (this Mac; Vercel's ratio should be similar). The collector now runs every 10 minutes with 48 boards a run (fewer cold starts, same per-board cadence) and the board finder every 30 minutes. Migration 041 applied to the live database.
+- The pause itself is not lifted by this: it ends on 18 December or on upgrading the team to Pro. The code reaches Vercel on the next deployment.
+
 ## 17 November 2026: product overview on the landing page
 
 - New section "See it for yourself." between the four moves and the testimonials: the five walkthroughs in one player with a list to pick from (`src/landing/ProductOverview.tsx`). Web copies in `public/media/overview/` are 1.6 to 3.5 MB each.

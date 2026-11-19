@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## Current: Vercel paused, 20 November 2026
+
+The site is down (HTTP 402) until 18 December or until the team is upgraded to Pro: the free team ran out of CPU time. The cause is fixed in code and in the database (see AGENTS.md, "Vercel CPU budget"); check Vercel Usage, Fluid Active CPU by function, a few days after the site is back. If CPU is still high, the next steps are reading busy boards every 2 hours instead of hourly (`ezjobs.poll_interval`) and caching the free catalogue response longer.
+
 ## Current: reels rebuilt, 17 November 2026
 
 Read `videos/reels/README.md` first: the scripts, how a take is recorded and the temporary switch that opens every company for recording (never commit it). Renders are numbered in `videos/launch/renders/`. Open: the phone Traverse player is hidden behind the results sheet (`.map-tour` at `bottom: 84px`, z-index 12, under `.results-panel`); it needs a place above the sheets and a compact layout. Not made: 16:9 or square versions, a Manchester version, a testimonial reel.

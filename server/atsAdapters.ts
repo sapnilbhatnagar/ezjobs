@@ -6,7 +6,21 @@ const requestScope = new AsyncLocalStorage<{
   signal: AbortSignal;
   digest: Hash;
   bodies: number;
+  /** Requests sent so far in this read. */
+  requests: number;
+  /** The version tag of the snapshot already held: the first request asks "changed since?". */
+  ifNoneMatch?: string;
+  /** The first response's version tag. */
+  etag?: string;
+  /** The provider answered 304: the feed is exactly as it was. */
+  notModified?: boolean;
 }>();
+/** Providers whose whole board is one request and whose API answers conditional requests
+ *  (checked 20 November 2026: Greenhouse, Ashby and Lever return 304 to If-None-Match). A 304
+ *  costs almost no CPU, where a full read parses every job; Vercel's free tier pauses the site
+ *  when collection uses more than its CPU allowance. Paged providers are left out: one
+ *  unchanged page says nothing about the others. */
+export const CONDITIONAL_PROVIDERS = new Set(["greenhouse", "ashby", "lever"]);
 // Public employer feeds. Keep requests bounded and respect provider failures.
 
 export interface SourcedJob {
@@ -33,6 +47,10 @@ export type BoardJobs = SourcedJob[] & {
   problem?: string;
   /** SHA-256 over every response body the read returned. Equal fingerprints mean nothing changed. */
   fingerprint?: string;
+  /** The provider's version tag for this snapshot, when it sends one (conditional providers). */
+  etag?: string;
+  /** Asked with a version tag and told nothing changed: no jobs were read. */
+  notModified?: boolean;
 };
 function partial(jobs: SourcedJob[], problem: string): BoardJobs {
   return Object.assign(jobs, { complete: false, problem });
@@ -154,6 +172,9 @@ async function getBody(
   url: string,
   init?: RequestInit,
 ): Promise<Buffer | null> {
+  const scope = requestScope.getStore();
+  const first = scope ? scope.requests++ === 0 : false;
+  const conditional = first && scope?.ifNoneMatch ? { "If-None-Match": scope.ifNoneMatch } : undefined;
   try {
     const r = await fetch(url, {
       ...init,
@@ -164,8 +185,14 @@ async function getBody(
         ...(init?.signal ? [init.signal] : []),
         ...(requestScope.getStore() ? [requestScope.getStore()!.signal] : []),
       ]),
-      headers: { ...UA, ...init?.headers },
+      headers: { ...UA, ...init?.headers, ...conditional },
     });
+    if (r.status === 304 && conditional && scope) {
+      await r.body?.cancel().catch(() => undefined);
+      scope.notModified = true;
+      return null;
+    }
+    if (first && scope && r.ok) scope.etag = r.headers.get("etag") ?? undefined;
     if (!r.ok) {
       console.error(`[sourcing] ${url} responded ${r.status} ${r.statusText}`);
       return null;
@@ -185,7 +212,6 @@ async function getBody(
       chunks.push(value);
     }
     const body = Buffer.concat(chunks);
-    const scope = requestScope.getStore();
     if (scope) {
       scope.digest.update(url).update(body);
       scope.bodies++;
@@ -757,13 +783,23 @@ export async function fetchBoard(
   provider: Provider,
   slug: string,
   signal: AbortSignal = AbortSignal.timeout(30000),
+  /** The version tag of the snapshot already held (conditional providers only). */
+  ifNoneMatch?: string,
 ): Promise<BoardJobs | null> {
   if (!ADAPTERS[provider] || !validBoardSlug(provider, slug)) return null;
-  const scope = { signal, digest: createHash("sha256"), bodies: 0 };
+  const scope: Parameters<typeof requestScope.run>[0] = {
+    signal,
+    digest: createHash("sha256"),
+    bodies: 0,
+    requests: 0,
+    ifNoneMatch: ifNoneMatch && CONDITIONAL_PROVIDERS.has(provider) ? ifNoneMatch : undefined,
+  };
   const jobs = (await requestScope.run(scope, () =>
     ADAPTERS[provider](slug),
   )) as BoardJobs | null;
+  if (scope.notModified) return Object.assign([] as SourcedJob[], { notModified: true });
   // Only a read that actually returned bodies can vouch for "unchanged".
   if (jobs && scope.bodies > 0) jobs.fingerprint = scope.digest.digest("hex");
+  if (jobs && scope.etag && CONDITIONAL_PROVIDERS.has(provider)) jobs.etag = scope.etag;
   return jobs;
 }
