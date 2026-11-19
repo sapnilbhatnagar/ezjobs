@@ -4,7 +4,7 @@
 
 - Cause: the free Vercel team ("Grapevine", slug sapnilbhatnagar-gmailcoms-projects) passed 4 hours of Fluid Active CPU on 18 November and every project was paused (the site answers 402). Storage (2.6 of 10 GB) was not the problem. The collector read about 5,400 boards a day, 162,000 a month, each download parsed in full although most had not changed.
 - Fix: conditional reads for Greenhouse, Ashby and Lever (about 430 of 491 live boards): the collector sends the version tag of the snapshot it holds, and a 304 is confirmed without reading. Measured on 52 live boards, 47 answered unchanged; CPU per read fell from about 26 ms to 8 ms (this Mac; Vercel's ratio should be similar). The collector now runs every 10 minutes with 48 boards a run (fewer cold starts, same per-board cadence) and the board finder every 30 minutes. Migration 041 applied to the live database.
-- The pause itself is not lifted by this: it ends on 18 December or on upgrading the team to Pro. The code reaches Vercel on the next deployment.
+- Unblocked the same day through Vercel's support assistant (a one-time grace: the limit is 3x for 30 days). The fix deployed; migration 042 corrected the tag function (reconcile and touch release the lease first). Checked in production: tags are stored, and 6 of 8 re-checked boards answered 304 and were confirmed without reading.
 
 ## 17 November 2026: product overview on the landing page
 
