@@ -15,6 +15,10 @@ function guideDocuments(req: IncomingMessage, res: ServerResponse, next: () => v
   }).catch(() => { res.statusCode = 404; res.end("Guide not found"); });
 }
 export default defineConfig(({ mode }) => ({
+  define: {
+    // The linked project has the Other preset in its dashboard settings.
+    "import.meta.env.VITE_VERCEL_ENV": JSON.stringify(process.env.VERCEL_ENV ?? process.env.VITE_VERCEL_ENV ?? ""),
+  },
   plugins: [
     react(),
     {
@@ -52,6 +56,7 @@ export default defineConfig(({ mode }) => ({
         manualChunks: {
           material: ["@mui/material", "@emotion/react", "@emotion/styled"],
           analytics: ["posthog-js/dist/module.slim"],
+          "analytics-vercel": ["@vercel/analytics"],
         },
       },
     },

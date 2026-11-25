@@ -5,6 +5,7 @@ import Testimonials from "../components/Testimonials";
 import { Reel, useInView } from "../components/LandingArt";
 import ProductOverview from "../landing/ProductOverview";
 import { testimonials } from "../data/testimonials";
+import { useAuth } from "../lib/Auth";
 import CompanyShelf from "../landing/CompanyShelf";
 import PassPricing from "../landing/PassPricing";
 import { startStory, type StoryElements, type StoryHandle } from "../landing/story";
@@ -95,6 +96,7 @@ function FlipCompany({ paused }: { paused: boolean }) {
 
 export default function Landing() {
   const sound = useInteractionSound();
+  const { user } = useAuth();
   // Every live city marks the globe; the story lands on the biggest and ends on the next.
   const cities = useLiveCities(true);
   const city = useLiveCity(true, cities[0]);
@@ -297,9 +299,11 @@ export default function Landing() {
         </nav>
         <div className="dlx-nav-end">
           <SoundToggle />
-          <AppLink href="/login" className="dlx-login">
-            Log in
-          </AppLink>
+          {!user && (
+            <AppLink href="/login" className="dlx-login dl-btn dl-btn-sm">
+              <span>Log in<span className="dlx-signup"> / Sign up</span></span>
+            </AppLink>
+          )}
           <AppLink href="/map" className="dl-btn dl-btn-primary dl-btn-sm">
             Explore jobs
           </AppLink>

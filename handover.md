@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 26 November 2026 · Vercel Web Analytics and phone sign-in
+
+Vercel Web Analytics collects opted-in page views from the app and guides. `src/lib/analytics.ts` sends one view per standardised route change using the shared cookie choice. Product events and the admin's visitor reports use PostHog. The landing navigation offers Log in / Sign up to guests at every width and opens the existing account screen. [Vercel Analytics dashboard](https://vercel.com/grapevine9/ezjobs/analytics?environment=all) · [Analytics operation](docs/analytics.md)
+
 ## Current: Vercel CPU, 20 November 2026
 
 The site is back: Vercel's support assistant granted a one-time grace (limit 3x for 30 days), so a second overrun would pause it again. The cause is fixed in code and in the database (see AGENTS.md, "Vercel CPU budget"); check Vercel Usage, Fluid Active CPU by function, a few days after the site is back. If CPU is still high, the next steps are reading busy boards every 2 hours instead of hourly (`ezjobs.poll_interval`) and caching the free catalogue response longer.

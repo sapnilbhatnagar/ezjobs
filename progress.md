@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 26 November 2026 · Vercel Web Analytics and phone sign-in
+
+- Enabled Web Analytics for the Vercel project and connected consented page views from app navigation and static guides. The app standardises page URLs and drops query strings and fragments. [Analytics operation](docs/analytics.md)
+- The landing header shows a visible Log in / Sign up action to guests on phones. It opens the account screen with both login and account creation.
+- All 217 tests and the production build pass. Chromium checks cover header widths from 320px to 1440px and the phone tap through to account creation. The consent-only analytics bundles fit their 55 KiB gzip budget. The application bundle measures 340,678 bytes gzip against a 339,968-byte budget. The previous commit measured 340,370 bytes against the same budget.
+
 ## 20 November 2026: Vercel paused the site for CPU; collection made cheap
 
 - Cause: the free Vercel team ("Grapevine", slug sapnilbhatnagar-gmailcoms-projects) passed 4 hours of Fluid Active CPU on 18 November and every project was paused (the site answers 402). Storage (2.6 of 10 GB) was not the problem. The collector read about 5,400 boards a day, 162,000 a month, each download parsed in full although most had not changed.

@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 26 November 2026 · Vercel Web Analytics and phone sign-in
+
+Collect consented page views on the app and static guides through Vercel Web Analytics. Use the same route allowlist and analytics choice as PostHog. Keep a visible Log in / Sign up action beside Explore jobs in the landing navigation for guests. Verify the account flow at phone widths and page-view delivery on the production domain.
+
 ## 8 November 2026: visitor analytics
 
 Add consent-gated PostHog on the free EU project, with exact product event names, a strict privacy allowlist, account ID linkage, verified Stripe conversion/cancellation events and `/privacy`. Preserve the current white, black and cyan design, prices and map behaviour. Include static guide visitors. Migration 038 and production environment configuration are applied; unit/database/SEO checks pass. All nine browser acceptance checks pass locally, and real EU ingestion and anonymous/account profile merging are confirmed in PostHog. Released to https://www.ezjobs.company and verified with all ten live browser checks, real EU ingestion, account linkage and consent rejection. The 16 production guide pages and links also pass. See [analytics operation](docs/analytics.md).

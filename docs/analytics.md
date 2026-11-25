@@ -1,5 +1,11 @@
 # Visitor analytics
 
+## Vercel Web Analytics
+
+Enabled on 26 November 2026 for the `grapevine9/ezjobs` project. The shared app and guide initialiser starts Vercel after the visitor accepts optional analytics. Page views use the existing route allowlist, with guides grouped under `/guides` and unknown routes grouped under `/other`. Filters, query-only navigation and fragments are excluded. Revoking consent stops subsequent page views in the current tab and other tabs using the shared browser preference. Vercel receives page views on Production and Preview builds through `/_vercel/insights/*`. Use the environment filter to select either deployment type. [Vercel Analytics dashboard](https://vercel.com/grapevine9/ezjobs/analytics?environment=all)
+
+## PostHog product analytics
+
 Added 8 November 2026. PostHog EU Cloud project [339484](https://eu.posthog.com/project/339484/activity/events), organization EzJobs. This is the free product analytics allowance (up to 1 million events per month), with no payment method or paid plan added. The original supplied token belongs to a separate US project; it is not used by this integration. Tokens belong only in ignored local environment files and Vercel environment variables.
 
 ## Configuration and consent

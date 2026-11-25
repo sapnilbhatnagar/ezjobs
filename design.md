@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 26 November 2026 · Phone access and analytics choices
+
+The landing header pairs an outlined Log in / Sign up button for guests with the primary Explore jobs action. Both actions have 44px tap targets on phones. At 440px and below, the brand uses its mark with the accessible home label. At 355px and below, the button label shortens to Log in and still opens both account options. The existing cookie banner and privacy settings apply to both analytics providers.
+
 ## 8 November 2026: analytics consent and privacy
 
 This addition preserves the live white `#ffffff`, black `#111113`, cyan `#22d3ee`, grey `#f5f5f7` and pale cyan `#ecfeff` direction. It adds no pink and does not restyle existing product surfaces, pricing or map interactions. The new non-modal cookie banner is a compact white card with neutral text, equal Reject/Accept choices, visible focus and a Privacy notice link. Its primary control uses the workspace token with a cyan fallback; it is still and opaque, including under reduced preferences. At phone widths its controls wrap without horizontal overflow. `/privacy` is a plain white reading page with the same controls and a visible current choice. Footer and account menu links keep opt-out discoverable. Analytics never captures input or replay text and is absent before acceptance. Desktop and 390px phone rendering were inspected, and production consent/opt-out checks pass. See [analytics operation](docs/analytics.md).

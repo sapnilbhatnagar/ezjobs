@@ -63,14 +63,12 @@
   gap: 26px;
   font: 560 14.5px var(--dl-display);
 }
-.dlx-nav nav a,
-.dlx-login {
+.dlx-nav nav a {
   color: rgba(255, 255, 255, 0.78);
   text-decoration: none;
   transition: color 0.2s;
 }
-.dlx-nav nav a:hover,
-.dlx-login:hover {
+.dlx-nav nav a:hover {
   color: #fff;
 }
 .dlx-nav-end {
@@ -90,7 +88,12 @@
   background: rgba(255, 255, 255, 0.1);
 }
 .dlx-login {
-  padding: 0 8px;
+  min-height: 44px;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+}
+.dlx-login:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 .dlx-nav :focus-visible {
   outline-color: var(--dl-cyan);
@@ -1946,8 +1949,7 @@
   }
 }
 @media (max-width: 960px) {
-  .dlx-nav nav,
-  .dlx-login {
+  .dlx-nav nav {
     display: none;
   }
   .dlx-faq {
@@ -2026,8 +2028,17 @@
 }
 @media (max-width: 560px) {
   .dlx-nav {
+    gap: 6px;
     height: 54px;
     padding-left: 10px;
+  }
+  .dlx-nav-end {
+    gap: 5px;
+  }
+  .dlx-nav-end .dl-btn {
+    min-height: 44px;
+    padding-inline: 10px;
+    font-size: 13px;
   }
   .dlx-nav .site-brand > span {
     font-size: 21px;
@@ -2086,6 +2097,16 @@
     width: calc(100vw - 24px);
   }
   .dlx-story-count {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  .dlx-nav .site-brand > span {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  .dlx-signup {
     display: none;
   }
 }

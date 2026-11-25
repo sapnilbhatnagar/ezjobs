@@ -16,7 +16,7 @@ export default function CookieConsent() {
   const consent = useAnalyticsConsent();
   if (consent !== "pending") return null;
   return <section className="cookie-banner" role="region" aria-label="Cookie choices">
-    <div><strong>Your cookie choice</strong><p>With your permission, we use PostHog to understand visits and improve EzJobs. Optional analytics stays off until you accept. <a href="/privacy">Privacy notice</a></p></div>
+    <div><strong>Your cookie choice</strong><p>With your permission, we use PostHog and Vercel to understand visits and improve EzJobs. Optional analytics stays off until you accept. <a href="/privacy">Privacy notice</a></p></div>
     <CookieChoices />
   </section>;
 }
