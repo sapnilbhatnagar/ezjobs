@@ -36,6 +36,15 @@ product: `/` jobs, `/map`, `/company`, `/job/<id>`, `/company/<id>`, `/salaries`
 The map is MapLibre on keyless OpenFreeMap tiles. It never calls Mapbox, so checks never spend the
 Mapbox budget.
 
+## Third revision: the RemJobs layout (6 December 2026)
+
+The founder asked for the view to follow remjobs.works, with Job List and Job Map in the top bar.
+
+- **Top bar**: mark, Job List / Job Map, Tracker, Salaries, Pricing, Unlock, Appearance, mute, Sign in. Job Map adds a city search (Cmd or Ctrl K).
+- **Job List** (`/`): Filters card (Search, Posted tray, sections opened by a plus with counts, checkbox lists inside), header card with the city and the count, Latest roles in two columns.
+- **Job Map** (`/map`): city sidebar with the companies in view, full map, one floating filter bar, company panel on the right. The sidebar is resizable by its handle.
+- Styles: `css/rj.css`, loaded after `v2.css`. Not copied: featured or paid slots, founder emails, blurred previews.
+
 ## Second revision (founder review, 6 December 2026)
 
 - **One line for the count** ("N open roles at N companies"), with Roles, Companies and Saved beside

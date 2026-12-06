@@ -53,6 +53,8 @@ let lastUrlKey = "";
 let settleCards = false; // the next list render settles its cards in (filters, tabs, cities)
 let popped = null; // the option just toggled, so its new checkbox can pop
 let shownCounts = { a: 0, b: 0 };
+// Filter sections that are open in the sidebar (after RemJobs: Posted always, Role type to start).
+const fxOpen = new Set(["fam"]);
 
 /* ---------- Boot ---------- */
 for (const el of $$("[data-icon]")) el.innerHTML = icon[el.dataset.icon]?.() ?? "";
@@ -163,7 +165,7 @@ function render() {
   // Redrawing the filters must not lose the reader's place: focus returns to the same option.
   const focused = document.activeElement;
   const keep = focused && (focused.closest("#rail") || focused.closest("#filters-body")) ? { host: focused.closest("#rail") ? "#rail" : "#filters-body", key: keyOf(focused), scroll: focused.closest("#rail, .dialog-body").scrollTop } : null;
-  renderFacets($("#rail"), c, "rail");
+  renderFacets($("#facets"), c, "rail");
   if ($("#filters-dialog").open) renderFacets($("#filters-body"), c, "dialog");
   if (keep?.key) {
     const host = $(keep.host);
@@ -176,12 +178,12 @@ function render() {
   }
   $("#filters-show").textContent = `Show ${plural(list.length, "role")}`;
   const active = chips(state, index).filter((ch) => ch.key !== "q").length;
-  $(".filters-count").hidden = !active;
-  $(".filters-count").textContent = active;
+  $("#rail-clear").hidden = !active;
   renderQuick(c);
   renderMapBar(c);
   renderHead(list);
   renderBar(active);
+  if (state.view === "map") renderMapSide(list);
   if (state.tab === "companies") renderCompanies(list);
   else if (state.tab === "saved") renderSaved();
   else renderRoles(list);
@@ -272,23 +274,28 @@ function groups(c) {
 }
 
 function renderFacets(host, c, where) {
-  const any = chips(state, index).some((ch) => ch.key !== "q");
+  const counts = { fam: familyOrder.length, lvl: index.levels.length + 1, wp: workplacesFor(index.cityInfo).length, more: isUK() ? 3 : 2 };
+  const chosen = { fam: state.fam.length, lvl: state.lvl.length, wp: state.wp.length, more: [state.pay, state.visa, state.open].filter(Boolean).length };
+  const labels = { fam: "Role type", lvl: "Level", wp: "Workplace", more: "More" };
   host.innerHTML = `
     <div class="facets" data-where="${where}">
-      ${
-        where === "rail"
-          ? `<div class="facet-top"><h2 class="label">Filters</h2>
-              ${any ? `<button type="button" class="link-btn" data-clear>Clear all</button>` : ""}
-              <button type="button" class="icon-btn rail-hide" data-rail-hide aria-label="Hide the filters" title="Hide the filters">${icon.panel(18)}</button></div>`
-          : ""
-      }
-      <section class="facet">
-        <h3 class="facet-h" id="${where}-posted">Posted within</h3>
+      <section class="fx-sec fx-posted">
+        <h3 class="fx-label" id="${where}-posted">Posted</h3>
         ${postedSwitch(c, where)}
         <p class="facet-note">Roles older than 21 days are left out.</p>
       </section>
       ${groups(c)
-        .map((g) => `<section class="facet"><h3 class="facet-h">${h(g.label)}</h3>${g.body}</section>`)
+        .map((g) => {
+          const open = where === "dialog" || fxOpen.has(g.key);
+          return `<section class="fx-sec">
+            <h3 class="fx-h"><button type="button" class="fx-toggle" data-fx="${g.key}" aria-expanded="${open}" aria-controls="${where}-fx-${g.key}" ${where === "dialog" ? "disabled" : ""}>
+              ${where === "dialog" ? "" : `<i class="fx-plus" aria-hidden="true">${icon.plus(12)}</i>`}
+              <span class="fx-label">${h(labels[g.key])}</span>
+              <span class="fx-n ${chosen[g.key] ? "is-chosen" : ""}">${chosen[g.key] ? `${chosen[g.key]} chosen` : n(counts[g.key])}</span>
+            </button></h3>
+            <div class="fx-body" id="${where}-fx-${g.key}" ${open ? "" : "hidden"}>${g.body}</div>
+          </section>`;
+        })
         .join("")}
     </div>`;
 }
@@ -345,26 +352,8 @@ function renderQuick(c) {
 /* ---------- One line for the count (founder: no write-up) ---------- */
 function renderHead(list) {
   const companies = companiesOf(list).length;
-  const saved = savedRoles().length;
-  const where = state.inview && mapBounds && isMapShown() ? " in view" : "";
-  const title =
-    state.tab === "saved"
-      ? `<b>${n(saved)}</b> saved ${saved === 1 ? "role" : "roles"}`
-      : state.tab === "companies"
-        ? `<b>${n(companies)}</b> ${companies === 1 ? "company" : "companies"} · <b>${n(list.length)}</b> open ${list.length === 1 ? "role" : "roles"}${where}`
-        : `<b data-count="a">${n(list.length)}</b> open ${list.length === 1 ? "role" : "roles"} at <b data-count="b">${n(companies)}</b> ${companies === 1 ? "company" : "companies"}${where}`;
-  const tabs = [
-    ["roles", "Roles", list.length],
-    ["companies", "Companies", companies],
-    ["saved", "Saved", saved],
-  ];
-  const i = Math.max(0, tabs.findIndex(([id]) => id === state.tab));
-  $("#res-head").innerHTML = `
-    <h1 class="res-title"><span class="live-dot" aria-hidden="true"></span><span>${title}<span class="sr-only"> in ${h(index.cityInfo.label)}</span></span></h1>
-    <div class="res-tabs seg seg-small" role="group" aria-label="Show" style="--n:3;--i:${i}"><span class="seg-thumb" aria-hidden="true"></span>
-      ${tabs.map(([id, label, count]) => `<button type="button" data-tab="${id}" aria-pressed="${state.tab === id}">${label} <span class="tab-n">${n(count)}</span></button>`).join("")}
-    </div>`;
-  if (state.tab === "roles") rollCounts({ a: list.length, b: companies });
+  $("#res-head").innerHTML = `<h1 class="res-title" id="hero-title"><b data-count="a">${n(list.length)}</b> open ${list.length === 1 ? "role" : "roles"} at <b data-count="b">${n(companies)}</b> ${companies === 1 ? "company" : "companies"}<span class="sr-only"> in ${h(index.cityInfo.label)}</span></h1>`;
+  rollCounts({ a: list.length, b: companies });
 }
 /** The count rolls from the last figure to the new one (a third of a second), never on reduced motion. */
 let rollFrame = 0;
@@ -388,22 +377,88 @@ function savedRoles() {
   return index.roles.filter((r) => guest.saved.has(r.id));
 }
 
-/* Chips, sort and alerts on one row; a Filters button appears when the column is hidden. */
-function renderBar(active) {
-  const list = state.tab === "saved" ? [] : chips(state, index);
-  const showFilters = railHidden() || state.view === "map";
+/* The results card's head, after RemJobs: the title (here a switch of Roles, Companies and Saved),
+   Job alert and Sort by. Applied filters sit beneath as chips. */
+function renderBar() {
+  const list = matching(index.roles, state, extra());
+  const filtered = chips(state, index).length > 0;
+  const tabs = [
+    ["roles", filtered ? "Matching roles" : "Latest roles", list.length],
+    ["companies", "Companies", companiesOf(list).length],
+    ["saved", "Saved", savedRoles().length],
+  ];
   $("#res-bar").innerHTML = `
-    ${showFilters && state.view !== "map" ? `<button type="button" class="chip chip-ghost" data-rail-show>${icon.filters(14)} Filters${active ? ` <b>${active}</b>` : ""}</button>` : ""}
-    ${list.map((ch) => `<button type="button" class="chip" data-chip="${h(ch.key)}" aria-label="Remove filter: ${h(ch.label)}">${h(ch.label)}${icon.close(14)}</button>`).join("")}
-    ${list.length > 1 ? `<button type="button" class="link-btn" data-clear>Clear all</button>` : ""}
+    <div class="rj-titles" role="group" aria-label="Show">
+      ${tabs.map(([id, label, count]) => `<button type="button" class="rj-title" data-tab="${id}" aria-pressed="${state.tab === id}">${label}<span class="tab-n">${n(count)}</span></button>`).join("")}
+    </div>
     <span class="spacer"></span>
     ${
       state.tab === "saved"
         ? ""
-        : `<label class="sort"><span class="sr-only">Sort</span>
-            <select id="sort">${SORTS.map((s) => `<option value="${s.id}" ${state.sort === s.id ? "selected" : ""}>${s.label}</option>`).join("")}</select></label>
-          <button type="button" class="icon-btn alert-btn" id="alert-btn" aria-label="Email me roles like these" title="Email me roles like these">${icon.bell(18)}</button>`
+        : `<button type="button" class="btn btn-ghost btn-sm rj-alert" id="alert-btn">${icon.bell(16)} Job alert</button>
+          <label class="sort"><span>Sort by</span>
+            <select id="sort">${SORTS.map((s) => `<option value="${s.id}" ${state.sort === s.id ? "selected" : ""}>${s.label}</option>`).join("")}</select></label>`
     }`;
+  const cs = state.tab === "saved" ? [] : chips(state, index);
+  $("#res-chips").innerHTML = cs.length
+    ? `${cs.map((ch) => `<button type="button" class="chip" data-chip="${h(ch.key)}" aria-label="Remove filter: ${h(ch.label)}">${h(ch.label)}${icon.close(14)}</button>`).join("")}${cs.length > 1 ? `<button type="button" class="link-btn" data-clear>Clear all</button>` : ""}`
+    : "";
+}
+
+/* ---------- Job Map sidebar, after RemJobs: the city you are exploring and who is on the map ---------- */
+function renderMapSide(list) {
+  const city = index.cityInfo;
+  const companies = companiesOf(list);
+  const day = list.filter((r) => r.ageH < 24).length;
+  const byId = new Map(companies.map((c) => [c.id, c]));
+  const seen = new Set();
+  const inViewIds = [];
+  for (const r of list) {
+    if (seen.has(r.company.id) || !r.office) continue;
+    if (mapBounds && !mapBounds.contains([r.office.lng, r.office.lat])) continue;
+    seen.add(r.company.id);
+    inViewIds.push(r.company.id);
+  }
+  const inView = inViewIds.map((id) => byId.get(id)).sort((a, b) => Number(a.locked) - Number(b.locked) || b.roles.length - a.roles.length);
+  const lockedAll = companies.filter((c) => c.locked).length;
+  const open = inView.filter((c) => !c.locked);
+  const locked = inView.filter((c) => c.locked);
+  // The map moves often; redraw only when what the sidebar says has changed, and keep focus.
+  const sig = `${city.id}|${list.length}|${companies.length}|${day}|${inView.map((c) => c.id).join(",")}`;
+  const host = $("#mapside");
+  if (host.dataset.sig === sig) return;
+  host.dataset.sig = sig;
+  const had = host.contains(document.activeElement) ? document.activeElement : null;
+  const hadKey = had?.dataset.companyOpen ? `[data-company-open="${CSS.escape(had.dataset.companyOpen)}"]` : had?.id ? `#${had.id}` : had?.hasAttribute("data-pass") ? ".ms-lock" : null;
+  const scroll = host.scrollTop;
+  host.innerHTML = `
+    <div class="ms-top">
+      <span class="fx-label">${icon.place(13)} Exploring</span>
+      <button type="button" class="ms-change" id="ms-change" aria-haspopup="dialog" aria-expanded="false">Change</button>
+    </div>
+    <h1 class="ms-city">${h(city.label)}</h1>
+    <p class="ms-stats"><b>${n(list.length)}</b> open roles <span aria-hidden="true">·</span> <b>${n(companies.length)}</b> companies${day ? ` <span aria-hidden="true">·</span> <span class="ms-live"><span class="live-dot" aria-hidden="true"></span>${n(day)} today</span>` : ""}</p>
+    ${
+      lockedAll
+        ? `<button type="button" class="ms-lock" data-pass><span><strong>${n(lockedAll)} more ${lockedAll === 1 ? "company" : "companies"} in ${h(city.short ?? city.label)}</strong><span>Open them, their roles and apply links with a pass</span></span><i>${icon.lock(16)}</i></button>`
+        : ""
+    }
+    <div class="ms-list-head"><span class="fx-label">On the map in view</span><span class="fx-label">${n(inView.length)}</span></div>
+    ${
+      inView.length
+        ? `<ul class="ms-list">
+          ${open
+            .slice(0, 80)
+            .map(
+              (c) => `<li><button type="button" class="ms-row" data-company-open="${h(c.id)}">${logoTile(c, 32)}<span class="ms-name"><strong>${h(c.name)}</strong><span>${plural(c.roles.length, "role")} · newest ${h(ago(c.newest.when) ?? "")}</span></span>${c.roles.some(isNew) ? `<span class="new">New</span>` : ""}</button></li>`,
+            )
+            .join("")}
+          ${locked.length ? `<li><button type="button" class="ms-row ms-row-locked" data-pass>${icon.lock(16)}<span class="ms-name"><strong>${plural(locked.length, "more company", "more companies")} here</strong><span>Open with a pass</span></span></button></li>` : ""}
+        </ul>`
+        : `<p class="ms-empty">No companies in this part of the map. Zoom out or move the map.</p>`
+    }`;
+  host.scrollTop = scroll;
+  if (had) (hadKey && host.querySelector(hadKey) ? host.querySelector(hadKey) : host.querySelector(".ms-change"))?.focus({ preventScroll: true });
 }
 
 /* ---------- Cards ---------- */
@@ -423,9 +478,8 @@ function card(r) {
   if (tier(r) === 2)
     return `<li class="card card-locked" data-id="${r.id}" data-company="${h(r.company.id)}">
       <button type="button" class="locked-row" data-pass="${r.id}" aria-label="${h(`${r.company.name}: a ${r.familyLabel} role, locked on Free. See passes`)}">
-        ${logoTile(r.company, 34)}
-        <span class="locked-main"><strong>${h(r.company.name)}</strong><span>${h(r.familyLabel)}${r.level >= 0 ? ` · ${h(lvlLabel(r.level))}` : ""} · ${h(placeWord(r))}</span></span>
-        <span class="locked-when">${h(when(r))}</span>
+        ${logoTile(r.company, 40)}
+        <span class="locked-main"><strong>A ${h(r.familyLabel)} role</strong><span>${h(r.company.name)} · ${h(placeWord(r))} · ${h(when(r))}</span></span>
         <span class="locked-cta">${icon.lock(14)} Open with a pass</span>
       </button></li>`;
   const saved = guest.saved.has(r.id);
@@ -434,21 +488,24 @@ function card(r) {
   return `<li class="card ${top ? "is-top" : ""}" data-id="${r.id}" data-company="${h(r.company.id)}">
     <article>
       <div class="card-top">
-        ${logoTile(r.company, 40)}
-        <div class="card-co"><button type="button" class="co-name" data-company-open="${h(r.company.id)}">${h(r.company.name)}</button><span class="co-place">${h(placeWord(r))}</span></div>
-        ${r.company.sponsor ? `<span class="tag-visa" title="On the Home Office register of licensed sponsors">Visa sponsor</span>` : ""}
+        ${logoTile(r.company, 44)}
+        <div class="card-head">
+          <h3 class="card-title"><button type="button" class="card-open" data-open="${r.id}" aria-haspopup="dialog">${h(r.title)}</button></h3>
+          <button type="button" class="co-name" data-company-open="${h(r.company.id)}">${h(r.company.name)}</button>
+        </div>
+        <div class="card-icons">
+          <button type="button" class="icon-btn save" data-save="${r.id}" aria-pressed="${saved}" aria-label="${saved ? "Saved" : "Save"}: ${h(label)}">${icon.save(18, saved)}</button>
+          <button type="button" class="icon-btn" data-menu="${r.id}" aria-haspopup="menu" aria-label="More for ${h(label)}">${icon.more(18)}</button>
+        </div>
       </div>
-      <h3 class="card-title"><button type="button" class="card-open" data-open="${r.id}" aria-haspopup="dialog">${h(r.title)}</button></h3>
       ${tags(r)}
       <div class="card-foot">
-        <span class="when">${h(when(r))}</span>${isNew(r) ? `<span class="new">New</span>` : ""}${top ? `<span class="top-tag">Top pick</span>` : ""}
+        <span class="when">${icon.place(14)}<span>${h(placeWord(r))} · ${h(when(r))}</span></span>${isNew(r) ? `<span class="new">New</span>` : ""}${top ? `<span class="top-tag">Top pick</span>` : ""}${r.company.sponsor ? `<span class="tag-visa" title="On the Home Office register of licensed sponsors">Visa sponsor</span>` : ""}
         <span class="spacer"></span>
-        <button type="button" class="icon-btn save" data-save="${r.id}" aria-pressed="${saved}" aria-label="${saved ? "Saved" : "Save"}: ${h(label)}">${icon.save(18, saved)}</button>
-        <button type="button" class="icon-btn" data-menu="${r.id}" aria-haspopup="menu" aria-label="More for ${h(label)}">${icon.more(18)}</button>
         ${
           r.locked
-            ? `<button type="button" class="btn btn-ghost btn-sm" data-pass="${r.id}">${icon.lock(14)} Open</button>`
-            : `<a class="btn btn-primary btn-sm" href="${h(r.url)}" target="_blank" rel="noopener" data-apply="${r.id}" aria-label="Apply for ${h(label)} on the company's own site (opens a new tab)">Apply</a>`
+            ? `<button type="button" class="rj-apply" data-pass="${r.id}">${icon.lock(13)} Open with a pass</button>`
+            : `<a class="rj-apply" href="${h(r.url)}" target="_blank" rel="noopener" data-apply="${r.id}" aria-label="Apply for ${h(label)} on the company's own site (opens a new tab)">Apply</a>`
         }
       </div>
     </article>
@@ -544,12 +601,12 @@ function renderSaved() {
 
 /* ---------- Switches ---------- */
 function paintSwitch() {
-  const i = state.view === "map" ? 1 : 0;
-  $(".view-switch").style.setProperty("--i", i);
-  for (const b of $$(".view-switch button")) b.setAttribute("aria-pressed", String(b.dataset.view === state.view));
-  $("#map-pill").textContent = state.view === "map" ? "List" : "Map";
+  for (const a of $$(".rj-tabs a")) {
+    if (a.dataset.view === state.view) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
+  $("#map-pill").textContent = state.view === "map" ? "Job List" : "Job Map";
   for (const b of $$(".tabbar button")) b.toggleAttribute("aria-current", b.dataset.tab === (state.tab === "saved" ? "saved" : "roles"));
-  $("#inview").setAttribute("aria-pressed", String(state.inview));
 }
 function paintSound() {
   const b = $("#sound-btn");
@@ -557,7 +614,7 @@ function paintSound() {
   b.setAttribute("aria-pressed", String(sound.on));
   b.setAttribute("aria-label", sound.on ? "Mute interface sounds" : "Turn interface sounds on");
 }
-const isMapShown = () => document.body.classList.contains("is-opening") || (phone.matches ? state.view === "map" : state.view === "map" || docked.matches);
+const isMapShown = () => document.body.classList.contains("is-opening") || state.view === "map";
 
 /* ---------- Map ---------- */
 let mapStarting = null;
@@ -577,7 +634,9 @@ async function ensureMap() {
       look: appearance.look,
       onMove: (map) => {
         mapBounds = map.getBounds();
-        if (state.inview && index) render();
+        if (!index) return;
+        if (state.inview) render();
+        else if (state.view === "map") renderMapSide(matching(index.roles, state));
       },
     });
     pins = new Pins(lmap, {
@@ -704,7 +763,9 @@ function showSheet(html, from) {
   $("#sheet-body").innerHTML = html;
   $("#sheet-body").scrollTop = 0;
   for (const el of $$("[data-close]", sheet)) el.innerHTML = icon.close(18);
-  const modal = !docked.matches;
+  // Over Job Map on a wide screen the sheet is a panel beside the map (RemJobs' company panel);
+  // over the list, or on smaller screens, it is a modal overlay.
+  const modal = !(state.view === "map" && matchMedia("(min-width: 1000px)").matches);
   sheet.setAttribute("aria-modal", String(modal));
   sheet.hidden = false;
   $("#scrim").hidden = !modal;
@@ -1177,7 +1238,7 @@ function hideCompany(r) {
 }
 async function showOnMap(r) {
   closeSheet();
-  if (!docked.matches) set((s) => (s.view = "map"));
+  set((s) => (s.view = "map"));
   await ensureMap();
   resizeMap();
   if (r.office) lmap.map.flyTo({ center: [r.office.lng, r.office.lat], zoom: 15.2, duration: reduced() ? 0 : 900 });
@@ -1278,9 +1339,17 @@ function wire() {
     set((s) => (s.q = $("#q").value.trim()));
     $("#results").focus({ preventScroll: false });
   });
-  $("#city-chip").addEventListener("click", (e) => openPop(e.currentTarget, "city", () => cityPicker($("#city-find")?.value ?? ""), { wide: true }));
+  const picker = (anchor) => openPop(anchor, "city", () => cityPicker($("#city-find")?.value ?? ""), { wide: true });
+  $("#city-search").addEventListener("click", (e) => picker(e.currentTarget));
+  $("#city-change").addEventListener("click", (e) => picker(e.currentTarget));
+  // Cmd or Ctrl K finds a city, as on RemJobs' map.
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      picker(state.view === "map" && $("#city-search").offsetParent ? $("#city-search") : $("#city-change").offsetParent ? $("#city-change") : $("#ms-change") ?? $("#city-search"));
+    }
+  });
   $("#appearance-btn").addEventListener("click", (e) => openPop(e.currentTarget, "appearance", appearanceHtml));
-  $("#filters-btn").addEventListener("click", (e) => openFilters(e.currentTarget));
   $("#account-btn").addEventListener("click", (e) => accountMenu(e.currentTarget));
   $("#opening-skip").addEventListener("click", () => skipOpening?.());
   // Starting to search ends the opening: the reader came to work.
@@ -1290,20 +1359,16 @@ function wire() {
     paintSound();
     sound.play("tap");
   });
-  for (const b of $$(".view-switch button"))
-    b.addEventListener("click", () => {
-      if (state.view === b.dataset.view) return;
+  for (const a of $$(".rj-tabs a"))
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (state.view === a.dataset.view) return;
       sound.play("tap");
-      glide(() => set((s) => (s.view = b.dataset.view)));
+      glide(() => set((s) => (s.view = a.dataset.view)));
     });
   $("#map-pill").addEventListener("click", () => {
     sound.play("tap");
     glide(() => set((s) => (s.view = s.view === "map" ? "list" : "map")));
-  });
-  $("#inview").addEventListener("click", () => {
-    sound.play("tap");
-    if (lmap) mapBounds = lmap.map.getBounds();
-    set((s) => (s.inview = !s.inview));
   });
   for (const b of $$(".tabbar button"))
     b.addEventListener("click", () => {
@@ -1383,6 +1448,16 @@ function wire() {
         $("[data-rail-hide]")?.focus();
       });
     }
+    if (t.id === "ms-change") return picker(t);
+    if (d.fx) {
+      fxOpen.has(d.fx) ? fxOpen.delete(d.fx) : fxOpen.add(d.fx);
+      const open = fxOpen.has(d.fx);
+      t.setAttribute("aria-expanded", String(open));
+      const body = document.getElementById(t.getAttribute("aria-controls"));
+      body.hidden = !open;
+      if (open && !reduced()) body.animate([{ opacity: 0, transform: "translateY(-4px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.16,1,.3,1)" });
+      return sound.play("tap");
+    }
     if (d.group) {
       sound.play("tap");
       const v = d.value;
@@ -1421,7 +1496,7 @@ function wire() {
       if (d.relax === "q") $("#q").value = "";
       return;
     }
-    if (d.tab && t.closest("#res-head")) {
+    if (d.tab && t.closest("#res-bar")) {
       if (state.tab === d.tab) return;
       sound.play("tap");
       return set((s) => (s.tab = d.tab));

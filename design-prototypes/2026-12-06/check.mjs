@@ -165,9 +165,12 @@ for (const [prefix, w, h] of SIZES) {
   const active = () => page.evaluate(() => ({ id: document.activeElement.id, cls: document.activeElement.className, text: document.activeElement.textContent.trim().slice(0, 40), pressed: document.activeElement.getAttribute("aria-pressed") }));
   await page.keyboard.press("Tab");
   if ((await active()).cls !== "skip-link") fail(name, "the skip link is not the first stop");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  if ((await active()).id !== "q") fail(name, "search is not the first stop after the mark");
+  // After RemJobs the top bar comes first (mark, Job List, Job Map, links), then the Filters card opens with search.
+  let stops = 0;
+  while ((await active()).id !== "q" && stops++ < 16) await page.keyboard.press("Tab");
+  if ((await active()).id !== "q") fail(name, "search is not reached straight after the top bar");
+  const firstCard = await page.evaluate(() => document.querySelector("#q").compareDocumentPosition(document.querySelector("#cards .card-open")) & Node.DOCUMENT_POSITION_FOLLOWING);
+  if (!firstCard) fail(name, "search does not come before the roles");
   await page.evaluate(() => document.activeElement.blur());
   await page.keyboard.press("/");
   if ((await active()).id !== "q") fail(name, "/ does not focus search");
@@ -235,41 +238,48 @@ for (const [prefix, w, h] of SIZES) {
 }
 {
   const name = "panes 1440";
-  const page = await open(name, "/", 1440, 900);
-  const width = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#mapcol")).width));
+  const page = await open(name, "/map", 1440, 900);
+  const width = () => page.evaluate(() => document.querySelector("#mapside").getBoundingClientRect().width);
   const before = await width();
-  await page.focus('[data-pane="map"]');
-  await page.keyboard.press("ArrowLeft");
-  await page.keyboard.press("ArrowLeft");
+  await page.focus('[data-pane="panel"]');
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
   await wait(300);
   const wider = await width();
-  if (!(wider > before + 20)) fail(name, `ArrowLeft on the map handle did not widen the map (${before} to ${wider})`);
+  if (!(wider > before + 20)) fail(name, `ArrowRight on the sidebar handle did not widen it (${before} to ${wider})`);
   await page.keyboard.press("Enter");
   await wait(300);
-  if (Math.abs((await width()) - before) > 2) fail(name, "Enter did not return the map to its default width");
-  const box = await page.$eval('[data-pane="rail"]', (el) => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + 200 }; });
-  const railBefore = await page.$eval("#rail", (el) => el.getBoundingClientRect().width);
+  if (Math.abs((await width()) - before) > 2) fail(name, "Enter did not return the sidebar to its default width");
+  const box = await page.$eval('[data-pane="panel"]', (el) => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + 300 }; });
   await page.mouse.move(box.x, box.y);
   await page.mouse.down();
   await page.mouse.move(box.x + 60, box.y, { steps: 6 });
   await page.mouse.up();
   await wait(300);
-  const railAfter = await page.$eval("#rail", (el) => el.getBoundingClientRect().width);
-  if (!(railAfter > railBefore + 30)) fail(name, `dragging did not widen the filters (${railBefore} to ${railAfter})`);
-  await page.click("[data-rail-hide]");
-  await wait(1200);
-  if (!(await page.evaluate(() => document.body.classList.contains("rail-hidden") && document.activeElement.matches("[data-rail-show]")))) fail(name, "hiding the filters did not move focus to Filters");
-  await still(page, "d-rail-hidden");
-  await page.click("[data-rail-show]");
-  await wait(900);
+  if (!((await width()) > before + 30)) fail(name, "dragging did not widen the sidebar");
   await page.evaluate(() => localStorage.removeItem("ezjobs.proto.panes"));
-  notes.push("Panels: arrow keys, Enter to reset, dragging and hiding the filters all work.");
+  await page.keyboard.press("Enter");
+  await page.evaluate(() => document.querySelector("#mapside .ms-row[data-company-open]").click());
+  await wait(1600);
+  if (!(await page.evaluate(() => !document.querySelector("#sheet").hidden && document.body.classList.contains("has-sheet")))) fail(name, "a company in the sidebar did not open its panel");
+  await audit(page, "map company 1440");
+  await still(page, "d-map-company");
+  // Filter sections open and close with the plus, and Job List / Job Map switch the page.
+  const list = await open("sections 1440", "/", 1440, 900);
+  await list.click('[data-fx="wp"]');
+  await wait(400);
+  if (!(await list.evaluate(() => document.querySelector('[data-fx="wp"]').getAttribute("aria-expanded") === "true" && !document.querySelector("#rail-fx-wp").hidden))) fail(name, "Workplace did not open");
+  await list.click('.rj-tabs a[data-view="map"]');
+  await wait(1500);
+  if (!(await list.evaluate(() => location.pathname === "/map" && document.querySelector('.rj-tabs a[aria-current="page"]')?.dataset.view === "map"))) fail(name, "Job Map did not open the map page");
+  await list.close();
+  notes.push("Panels: the map sidebar resizes by keys, Enter and drag; filter sections open with the plus; Job List and Job Map switch pages.");
   await page.close();
 }
 {
   const name = "cities 1440";
   const page = await open(name, "/", 1440, 900);
-  await page.click("#city-chip");
+  await page.click("#city-change");
   await wait(500);
   const groups = await page.$$eval("#pop .city-groups section", (l) => l.map((s) => s.querySelector("h3").textContent));
   if (groups.length < 4) fail(name, `the city picker shows ${groups.length} regions`);

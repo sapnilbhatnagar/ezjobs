@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="/css/map.css" />
     <link rel="stylesheet" href="/css/app.css" />
     <link rel="stylesheet" href="/css/v2.css" />
+    <link rel="stylesheet" href="/css/rj.css" />
     <script src="/vendor/maplibre-gl.js" defer></script>
     <script type="module" src="/js/app.js"></script>
   </head>
@@ -18,29 +19,25 @@
     <a class="skip-link" href="#results">Skip to roles</a>
     <header class="top">
       <a class="brand" href="/" aria-label="EzJobs, every role">
-        <img src="/brand/ezjobs-mark.svg" alt="" width="34" height="34" />
+        <img src="/brand/ezjobs-mark.svg" alt="" width="32" height="32" />
         <span class="brand-word">EzJobs</span>
       </a>
-      <form class="capsule glass lens" role="search" id="search-form">
-        <span class="capsule-icon" data-icon="search"></span>
-        <label class="sr-only" for="q">Search roles, companies or tools</label>
-        <input id="q" name="q" type="search" placeholder="Search roles, companies or tools" autocomplete="off" enterkeyhint="search" />
-        <button type="button" class="city-chip" id="city-chip" aria-haspopup="dialog" aria-expanded="false"><span data-icon="globe"></span><span id="city-name">London</span></button>
-        <button type="button" class="filters-btn" id="filters-btn" aria-haspopup="dialog">
-          <span data-icon="filters"></span><span class="filters-word">Filters</span><b class="filters-count" hidden></b>
-        </button>
-      </form>
-      <div class="view-switch seg seg-small glass lens" role="group" aria-label="View" style="--n: 2">
-        <span class="seg-thumb" aria-hidden="true"></span>
-        <button type="button" data-view="list" aria-pressed="true">List</button>
-        <button type="button" data-view="map" aria-pressed="false">Map</button>
-      </div>
+      <nav class="rj-tabs" aria-label="Views">
+        <a href="/" data-view="list" aria-current="page"><span data-icon="list"></span>Job List</a>
+        <a href="/map" data-view="map"><span data-icon="map"></span>Job Map</a>
+      </nav>
+      <button type="button" class="rj-citysearch" id="city-search" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="Meta+K Control+K">
+        <span data-icon="search"></span><span class="rj-citysearch-text">Search cities and countries</span><kbd aria-hidden="true">⌘K</kbd>
+      </button>
       <nav class="top-right" aria-label="Your workspace">
         <a class="top-link" href="/review#tracker">Tracker</a>
+        <a class="top-link" href="/salaries" data-city-link>Salaries</a>
+        <a class="top-link" href="/review#pricing">Pricing</a>
+        <button type="button" class="btn btn-primary btn-sm rj-unlock" data-pass>Unlock from £3.99 a week</button>
         <button type="button" class="icon-btn" id="appearance-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Appearance: colour, look, glass and map"></button>
         <button type="button" class="icon-btn sound-btn" id="sound-btn" aria-pressed="true" aria-label="Mute interface sounds"></button>
         <button type="button" class="account" id="account-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Not signed in. Free plan. Open your account">
-          <i class="account-face" aria-hidden="true">G</i><em>Free</em>
+          <i class="account-face" aria-hidden="true">G</i><em>Sign in</em>
         </button>
       </nav>
     </header>
@@ -48,13 +45,31 @@
     <div class="quick" id="quick" aria-label="Quick filters"></div>
 
     <div class="shell">
-      <aside class="rail" id="rail" aria-label="Filters"></aside>
-      <div class="pane-handle" data-pane="rail" role="separator" aria-orientation="vertical" aria-controls="rail" aria-label="Resize the filters" tabindex="0"></div>
+      <aside class="rail" id="rail" aria-label="Filters">
+        <div class="rail-head">
+          <h2 class="rail-title">Filters</h2>
+          <button type="button" class="link-btn" data-clear id="rail-clear" hidden>Clear filters</button>
+        </div>
+        <form class="rail-search" role="search" id="search-form">
+          <label class="fx-label" for="q">Search</label>
+          <span class="rail-field"><span data-icon="search"></span><input id="q" name="q" type="search" placeholder="Job title, company, tool" autocomplete="off" enterkeyhint="search" /></span>
+        </form>
+        <div id="facets"></div>
+      </aside>
       <main id="results" class="results" tabindex="-1">
-        <div class="res-head" id="res-head"></div>
-        <div class="res-bar" id="res-bar"></div>
-        <ol class="cards" id="cards" aria-label="Roles"></ol>
-        <div class="more" id="more"></div>
+        <section class="rj-hero" aria-labelledby="hero-title">
+          <div class="rj-hero-text">
+            <p class="rj-eyebrow"><span>Job list</span><span aria-hidden="true">·</span><button type="button" class="rj-city" id="city-change" aria-haspopup="dialog" aria-expanded="false"><span id="city-name">London</span><span class="rj-city-change">Change city</span></button></p>
+            <div class="res-head" id="res-head"></div>
+          </div>
+          <button type="button" class="btn btn-primary rj-hero-cta" data-pass>Open every company</button>
+        </section>
+        <section class="rj-results" aria-label="Roles">
+          <div class="res-bar" id="res-bar"></div>
+          <div class="res-chips" id="res-chips"></div>
+          <ol class="cards" id="cards" aria-label="Roles"></ol>
+          <div class="more" id="more"></div>
+        </section>
         <footer class="app-foot">
           <a href="/review#about">About EzJobs</a>
           <a href="/salaries" data-city-link>Salaries</a>
@@ -64,14 +79,11 @@
           <a href="/review">Review page</a>
         </footer>
       </main>
-      <div class="pane-handle pane-handle-map" data-pane="map" role="separator" aria-orientation="vertical" aria-controls="mapcol" aria-label="Resize the map" tabindex="0"></div>
-      <div class="pane-handle pane-handle-panel" data-pane="panel" role="separator" aria-orientation="vertical" aria-controls="results" aria-label="Resize the results" tabindex="0"></div>
+      <aside class="mapside" id="mapside" aria-label="Exploring"></aside>
+      <div class="pane-handle pane-handle-panel" data-pane="panel" role="separator" aria-orientation="vertical" aria-controls="mapside" aria-label="Resize the sidebar" tabindex="0"></div>
       <section class="mapcol" id="mapcol" aria-label="Map of these roles">
         <div id="map" class="map-host"></div>
         <div class="map-bar" id="map-bar" role="toolbar" aria-label="Filters on the map"></div>
-        <button type="button" class="inview glass lens" id="inview" aria-pressed="false">
-          <i class="inview-box" aria-hidden="true"></i><span>Only roles in view</span>
-        </button>
         <p class="map-loading" id="map-loading" role="status">Loading the map</p>
         <div class="opening" id="opening" hidden>
           <p class="opening-line glass-night" id="opening-line" role="status" aria-live="polite"></p>

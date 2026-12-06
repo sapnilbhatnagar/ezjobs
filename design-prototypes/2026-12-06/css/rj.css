@@ -1,0 +1,1014 @@
+/* The RemJobs layout, in EzJobs' own brand (founder request, 6 December 2026, third revision).
+   Structure follows remjobs.works: a white top bar with the view switch (Job List, Job Map), a city
+   search on the map, text links and one unlock button; on Job List a floating Filters card beside a
+   header card and a "Latest roles" card of two-column role cards; on Job Map a city sidebar, a filter
+   bar floating over the map and a company panel on the right. EzJobs keeps its mark, Cyan accent,
+   type, map pins and rules: no arrows or chevrons (plus and close instead), no ad slots, no blur. */
+
+body.app {
+  --top-h: 60px;
+  background: var(--canvas);
+}
+
+/* ---------- Top bar ---------- */
+body.app .top {
+  gap: 16px;
+  height: var(--top-h);
+  padding: 0 20px;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+}
+.brand {
+  font-size: 18px;
+}
+.rj-tabs {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.rj-tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 15px 0 12px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  font: 620 14px var(--font-display);
+  text-decoration: none;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    transform 0.45s var(--ease-spring);
+}
+.rj-tabs a svg {
+  width: 16px;
+  height: 16px;
+}
+.rj-tabs a:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+}
+.rj-tabs a:active {
+  transform: scale(0.96);
+}
+.rj-tabs a[aria-current="page"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.rj-citysearch {
+  display: none;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  max-width: 460px;
+  height: 40px;
+  margin: 0 auto;
+  padding: 0 8px 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  color: var(--ink-2);
+  font: 500 14.5px var(--font-text);
+  text-align: left;
+  cursor: pointer;
+}
+.rj-citysearch svg {
+  width: 17px;
+  height: 17px;
+}
+.rj-citysearch-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rj-citysearch kbd {
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+  color: var(--ink-2);
+  font: 600 11px var(--font-mono);
+}
+.rj-citysearch:hover {
+  box-shadow: inset 0 0 0 1px var(--ink-3);
+}
+body[data-view="map"] .rj-citysearch {
+  display: flex;
+}
+body.app .top-right {
+  gap: 4px;
+}
+.top-link {
+  padding: 8px 10px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.top-link:hover {
+  color: var(--ink);
+}
+.rj-unlock {
+  margin: 0 6px 0 4px;
+}
+.account em {
+  color: var(--ink);
+}
+
+/* ---------- Job List: Filters card beside the results ---------- */
+body.app .shell {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1400px;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 24px 24px 0;
+}
+body.app .rail {
+  position: sticky;
+  top: calc(var(--top-h) + 24px);
+  display: block;
+  height: auto;
+  max-height: calc(100vh - var(--top-h) - 48px);
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 26px;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 1px 2px rgba(0, 0, 0, 0.03);
+  overscroll-behavior: contain;
+}
+body.app .results {
+  padding: 0;
+}
+body.app .mapcol,
+body.app .mapside {
+  display: none;
+}
+.rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 22px 6px;
+}
+.rail-title {
+  margin: 0;
+  font: 620 26px/1.1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+.rail-search {
+  display: grid;
+  gap: 8px;
+  padding: 10px 22px 20px;
+}
+.rail-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+  color: var(--ink-2);
+  transition: box-shadow 0.2s;
+}
+.rail-field svg {
+  width: 17px;
+  height: 17px;
+}
+.rail-field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.rail-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 15px var(--font-text);
+}
+.rail-field input::placeholder {
+  color: var(--ink-3);
+}
+.fx-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink-2);
+  font: 600 11.5px/1.2 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+#facets .facets,
+#filters-body .facets {
+  display: block;
+}
+.fx-sec {
+  border-top: 1px solid var(--hair);
+}
+.fx-posted {
+  display: grid;
+  gap: 10px;
+  padding: 18px 22px 18px;
+}
+.fx-h {
+  margin: 0;
+}
+.fx-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 22px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.fx-toggle:hover {
+  background: color-mix(in srgb, var(--canvas) 60%, transparent);
+}
+.fx-toggle:disabled {
+  cursor: default;
+}
+.fx-toggle:disabled:hover {
+  background: none;
+}
+.fx-toggle .fx-label {
+  flex: 1;
+}
+.fx-toggle:hover .fx-label {
+  color: var(--ink);
+}
+.fx-n {
+  color: var(--ink-2);
+  font: 500 12px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.fx-n.is-chosen {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+}
+.fx-plus {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+  transition:
+    rotate 0.45s var(--ease-spring),
+    background-color 0.2s;
+}
+.fx-toggle[aria-expanded="true"] .fx-plus {
+  rotate: 45deg;
+  background: var(--canvas);
+}
+.fx-body {
+  padding: 0 14px 16px 16px;
+}
+.fx-body .facet-note {
+  margin: 6px 6px 0;
+}
+.fx-posted .facet-note {
+  margin: 0;
+}
+/* Posted, after RemJobs: a soft tray with the chosen option lifted out in white. */
+.fx-posted .posted {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--canvas);
+}
+.fx-posted .posted-opt {
+  align-items: center;
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-2);
+  text-align: center;
+  animation: none;
+}
+.fx-posted .posted-opt:first-child {
+  grid-column: span 2;
+}
+.fx-posted .posted-opt b {
+  color: var(--ink-2);
+}
+.fx-posted .posted-opt:hover {
+  color: var(--ink);
+}
+.fx-posted .posted-opt[aria-checked="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 4px 12px rgba(0, 0, 0, 0.06);
+}
+.fx-posted .posted-opt[aria-checked="true"] b {
+  color: var(--ink-2);
+}
+#filters-body .fx-toggle {
+  padding: 0 4px;
+}
+#filters-body .fx-posted {
+  padding: 16px 4px;
+}
+#filters-body .fx-body {
+  padding: 0 0 16px;
+}
+
+/* ---------- Header card ---------- */
+.rj-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 30px;
+  border-radius: 28px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--hair);
+}
+.rj-hero-text {
+  min-width: 0;
+}
+.rj-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--ink-2);
+  font: 600 11.5px/1.2 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.rj-city {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--canvas);
+  color: var(--ink);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.rj-city-change {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--accent-ink);
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font: 620 12px var(--font-display);
+}
+.rj-city:hover .rj-city-change {
+  box-shadow: inset 0 0 0 1px var(--ink-3);
+}
+body.app .res-head {
+  display: block;
+}
+body.app .res-title {
+  display: block;
+  margin: 0;
+  color: var(--ink-2);
+  font: 560 34px/1.12 var(--font-display);
+  letter-spacing: -0.035em;
+}
+body.app .res-title b {
+  color: var(--ink);
+  font-weight: 680;
+}
+.rj-hero-cta {
+  flex: none;
+  min-height: 48px;
+  padding: 0 24px;
+  font-size: 15.5px;
+}
+
+/* ---------- Results card ---------- */
+.rj-results {
+  margin-top: 20px;
+  padding: 22px 24px 28px;
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--paper) 55%, var(--canvas));
+  box-shadow: 0 0 0 1px var(--hair);
+}
+body.app .res-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  min-height: 0;
+  margin: 0 0 16px;
+}
+.rj-titles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+}
+.rj-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: 600 24px/1.2 var(--font-display);
+  letter-spacing: -0.03em;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.rj-title .tab-n {
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0;
+}
+.rj-title:hover {
+  color: var(--ink);
+}
+.rj-title[aria-pressed="true"] {
+  color: var(--ink);
+}
+.rj-title:not([aria-pressed="true"]) {
+  font-size: 17px;
+}
+.rj-alert svg {
+  width: 16px;
+  height: 16px;
+}
+body.app .sort {
+  gap: 10px;
+  color: var(--ink-2);
+  font: 520 13.5px var(--font-text);
+}
+body.app .sort span {
+  white-space: nowrap;
+}
+.res-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 16px;
+}
+.res-chips:empty {
+  display: none;
+}
+body.app .cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+body[data-tab="companies"].app .cards,
+body[data-tab="saved"].app .cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+body.app .divider,
+body.app .empty,
+body.app .hidden-list {
+  grid-column: 1 / -1;
+}
+
+/* Role cards, after RemJobs: logo, title and company, quiet icons, tags, place and time, Apply. */
+body.app .card article {
+  display: grid;
+  gap: 14px;
+  height: 100%;
+  padding: 18px 18px 16px;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 1px 2px rgba(0, 0, 0, 0.03);
+  align-content: start;
+}
+body.app .card article:hover {
+  box-shadow:
+    0 0 0 1px var(--hair-2),
+    0 10px 28px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
+body.app .card-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
+}
+body.app .card-top .logo-tile {
+  border-radius: 50%;
+}
+.card-head {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+body.app .card-title {
+  margin: 0;
+  font: 640 17px/1.3 var(--font-display);
+  letter-spacing: -0.015em;
+}
+body.app .card-title .card-open {
+  text-align: left;
+}
+body.app .co-name {
+  justify-self: start;
+  color: var(--ink);
+  font: 500 14.5px var(--font-text);
+}
+.card-icons {
+  display: flex;
+  gap: 0;
+  margin: -6px -8px 0 0;
+}
+.card-icons .icon-btn {
+  width: 34px;
+  height: 34px;
+  color: var(--ink-2);
+}
+.card-icons .icon-btn:hover {
+  color: var(--ink);
+}
+body.app .tags {
+  margin: 0;
+}
+body.app .card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+body.app .card-foot .when {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+body.app .card-foot .when svg {
+  flex: none;
+  color: var(--ink-3);
+}
+.rj-apply {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 640 15px var(--font-display);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+  transition: text-underline-offset 0.3s var(--ease-spring);
+}
+.rj-apply:hover {
+  text-underline-offset: 7px;
+}
+.rj-apply svg {
+  color: var(--ink-2);
+}
+body.app .locked-row {
+  height: 100%;
+  min-height: 92px;
+  padding: 16px 18px;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--hair);
+}
+body.app .locked-row .logo-tile {
+  border-radius: 50%;
+}
+body.app .company-row {
+  height: 100%;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--hair);
+}
+body.app .company-row .logo-tile {
+  border-radius: 50%;
+}
+body.app .app-foot {
+  margin-top: 28px;
+  padding-bottom: 32px;
+}
+
+/* ---------- Job Map: the city sidebar, the map, the floating filter bar ---------- */
+body.app[data-view="map"] .shell {
+  grid-template-columns: var(--panel-w, 360px) minmax(0, 1fr);
+  gap: 0;
+  max-width: none;
+  padding: 0;
+}
+body.app[data-view="map"] .rail,
+body.app[data-view="map"] .results {
+  display: none;
+}
+body.app[data-view="map"] .mapside {
+  position: sticky;
+  top: var(--top-h);
+  display: block;
+  height: calc(100vh - var(--top-h));
+  overflow: auto;
+  padding: 18px 18px 30px;
+  border-right: 1px solid var(--hair);
+  background: var(--paper);
+  overscroll-behavior: contain;
+}
+body.app[data-view="map"] .mapcol {
+  position: sticky;
+  top: var(--top-h);
+  display: block;
+  height: calc(100vh - var(--top-h));
+  border: 0;
+}
+.ms-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ms-change {
+  height: 30px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  color: var(--ink);
+  font: 620 12.5px var(--font-display);
+  cursor: pointer;
+}
+.ms-change:hover {
+  background: var(--accent-soft);
+}
+.ms-city {
+  margin: 14px 0 6px;
+  font: 600 36px/1.05 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.ms-stats {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.ms-stats b {
+  color: var(--ink);
+  font-weight: 650;
+}
+.ms-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ms-live .live-dot {
+  width: 7px;
+  height: 7px;
+}
+.ms-lock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.ms-lock > span {
+  display: grid;
+  gap: 2px;
+}
+.ms-lock strong {
+  font: 620 14.5px var(--font-display);
+}
+.ms-lock span span {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.ms-lock i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink-2);
+}
+.ms-lock:hover {
+  box-shadow: inset 0 0 0 1px var(--ink-3);
+}
+.ms-list-head {
+  display: flex;
+  justify-content: space-between;
+  margin: 26px 4px 8px;
+}
+.ms-list {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ms-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.ms-row:hover {
+  background: var(--canvas);
+}
+.ms-row .logo-tile {
+  border-radius: 50%;
+}
+.ms-name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.ms-name strong {
+  overflow: hidden;
+  font: 600 14.5px var(--font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ms-name span {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.ms-row-locked > svg {
+  width: 32px;
+  color: var(--ink-2);
+}
+.ms-empty {
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+/* One white bar of filters, centred over the map. */
+body[data-view="map"] .map-bar {
+  top: 14px;
+  right: auto;
+  left: 50%;
+  flex-wrap: nowrap;
+  gap: 2px;
+  max-width: calc(100% - 28px);
+  padding: 5px;
+  overflow-x: auto;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 10px 30px rgba(0, 0, 0, 0.12);
+  translate: -50% 0;
+  pointer-events: auto;
+  scrollbar-width: none;
+}
+body[data-view="map"] .map-bar .mb-pill {
+  flex: none;
+  height: 34px;
+  padding: 0 13px;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+body[data-view="map"] .map-bar .mb-pill:hover {
+  background: var(--canvas);
+}
+body[data-view="map"] .map-bar .mb-pill.is-on,
+body[data-view="map"] .map-bar .mb-pill[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+body[data-view="map"] .map-bar .mb-pill[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+@media (min-width: 1000px) {
+  /* With a company panel open on the right, the filter bar centres on the map that is left. */
+  body.app[data-view="map"].has-sheet .map-bar {
+    left: calc((100% - min(440px, 100vw - var(--panel-w, 360px) - 40px) - 16px) / 2);
+    max-width: calc(100% - min(440px, 100vw - var(--panel-w, 360px) - 40px) - 44px);
+  }
+  body.app[data-view="map"].has-sheet .sheet {
+    width: min(440px, calc(100vw - var(--panel-w, 360px) - 40px));
+  }
+}
+body.app .sheet {
+  width: min(600px, calc(100vw - 20px));
+}
+
+/* ---------- Narrower screens ---------- */
+@media (max-width: 1180px) {
+  .top-link {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  body.app .cards,
+  body[data-tab="companies"].app .cards,
+  body[data-tab="saved"].app .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rj-citysearch kbd {
+    display: none;
+  }
+}
+@media (max-width: 999px) {
+  body.app .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.app .rail {
+    display: none;
+  }
+  .rj-unlock {
+    display: none;
+  }
+  body.app[data-view="map"] .shell {
+    grid-template-columns: min(var(--panel-w, 320px), 44vw) minmax(0, 1fr);
+  }
+  .rj-hero {
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 600px) {
+  body.app {
+    --top-h: 58px;
+  }
+  body.app .top {
+    gap: 8px;
+    padding: 0 12px;
+  }
+  .rj-tabs,
+  .rj-citysearch,
+  body[data-view="map"] .rj-citysearch {
+    display: none;
+  }
+  body.app .top-right {
+    margin-left: auto;
+  }
+  .brand-word {
+    display: inline;
+  }
+  .account em {
+    display: none;
+  }
+  body.app .shell {
+    display: block;
+    padding: 8px 12px 0;
+  }
+  /* On a phone the Filters card shrinks to its search field; the rest is in the filter sheet. */
+  body.app .rail {
+    position: static;
+    display: block;
+    max-height: none;
+    margin-bottom: 12px;
+    border-radius: 999px;
+    box-shadow: none;
+    background: none;
+  }
+  body.app .rail-head,
+  body.app #facets,
+  body.app .rail-search .fx-label {
+    display: none;
+  }
+  body.app .rail-search {
+    padding: 0;
+  }
+  body.app .rail-field {
+    height: 46px;
+    background: var(--paper);
+  }
+  body.app .rail-field input {
+    font-size: 16px;
+  }
+  .rj-hero {
+    padding: 18px 18px;
+    border-radius: 22px;
+  }
+  body.app .res-title {
+    font-size: 25px;
+  }
+  .rj-hero-cta {
+    width: 100%;
+    min-height: 44px;
+  }
+  .rj-results {
+    margin-top: 12px;
+    padding: 14px 10px 18px;
+    border-radius: 22px;
+  }
+  .rj-title {
+    font-size: 20px;
+  }
+  .rj-title:not([aria-pressed="true"]) {
+    font-size: 15px;
+  }
+  body.app .sort span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  body.app .cards {
+    gap: 10px;
+  }
+  body.app .card article {
+    padding: 16px 14px 14px;
+  }
+  body.app[data-view="map"] .shell {
+    display: block;
+    padding: 0;
+  }
+  body.app[data-view="map"] .mapside {
+    display: none;
+  }
+  body.app[data-view="map"] .mapcol {
+    position: fixed;
+    top: var(--top-h);
+    right: 0;
+    bottom: 64px;
+    left: 0;
+    z-index: 10;
+    height: auto;
+  }
+  body.app .results {
+    padding-bottom: 150px;
+  }
+}
+
+/* ---------- Night ---------- */
+html[data-theme="night"] body.app .top {
+  background: rgba(17, 17, 19, 0.9);
+}
+html[data-theme="night"] body[data-view="map"] .map-bar {
+  background: rgba(28, 28, 31, 0.9);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body.app .top,
+  body[data-view="map"] .map-bar {
+    background: var(--paper) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.app .card article:hover {
+    transform: none;
+  }
+}
