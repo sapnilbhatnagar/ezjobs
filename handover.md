@@ -276,3 +276,13 @@ The map workspace and tracker now follow the approved `workspace.html` above 600
 Change the mark only in `scripts/brand/mark.mjs`, then run `node scripts/brand/icons.mjs` and bump the `eyes-1` cache version in `index.html`, `site.webmanifest`, `Brand.tsx`, `App.tsx` and `scripts/seo/build-guides.mjs`. The landing film and four reels still show the old mascot; re-record them to match.
 
 On hold (user, 4 November 2026): do not re-record the landing film or the four reels yet. The user is choosing a product mascot first; re-record once it is decided.
+
+## 6 December 2026: straight to roles (prototype, not yet in the product)
+
+The founder approved making `/` the product (D1). Before anything in `src/` changes, the founder reviews `design-prototypes/2026-12-06/`. Run it with `node design-prototypes/2026-12-06/server.mjs` and check it with `check.mjs`. The approved roadmap is in `plan.md`:
+- track B: enrichment in Postgres, never in the Vercel collector, because of the CPU budget;
+- track C: phases C1 to C5.
+
+The prototype's `js/enrich.js` and `js/facets.js` are the reference behaviour for the pay and skills readers and for the disjunctive counts. Port them to SQL, with tests, rather than shipping them to the browser.
+
+Keep the product's role families in `src/lib/queryIntent.ts` as the single source; the prototype parses them from that file.

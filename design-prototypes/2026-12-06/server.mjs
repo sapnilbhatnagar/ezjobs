@@ -1,0 +1,280 @@
+// EzJobs prototype, 6 December 2026: "straight to roles". A static server for the review pages
+// plus a read-only proxy to the live public catalogue (the redacted free view anyone gets), so
+// the prototype shows real roles without touching production code. Run from the repository root:
+//   node design-prototypes/2026-12-06/server.mjs   then open http://127.0.0.1:4322
+//
+// What it adds on top of the public API, for the prototype only:
+// - /proto/roles?city=  every fresh role in the city, each tagged with the product's own title
+//   families (src/lib/queryIntent.ts) and a level. Tags come from the same public title search
+//   the product runs (?roles=[...]), so locked roles are tagged without their titles ever being
+//   seen here. Cached for 10 minutes; a dated snapshot in data/ stands in when offline.
+// - /proto/detail?id=   one open role's detail (the product returns 402 for locked ones).
+// - /proto/details?city= every open role's detail, fetched two at a time and cached in .cache/,
+//   for the pay, skills and workplace read from posting text. Employer text is never committed.
+import http from "node:http";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repo = path.resolve(here, "../..");
+const PORT = Number(process.env.PORT ?? 4322);
+const LIVE = "https://www.ezjobs.company";
+const roots = {
+  "/vendor/": path.join(repo, "node_modules/maplibre-gl/dist"),
+  "/fonts/": path.join(repo, "public/fonts"),
+  "/media/": path.join(repo, "public/media"),
+  "/brand/": path.join(repo, "public"),
+  "/review/": path.join(repo, "docs/screenshots/remjobs"),
+};
+const mime = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".woff2": "font/woff2",
+  ".md": "text/plain; charset=utf-8",
+};
+const CITY = /^[a-z0-9-]{1,40}$/;
+const ID = /^[a-z0-9-]{1,180}$/;
+
+/* ---------- Upstream ---------- */
+async function upstream(pathAndQuery) {
+  const response = await fetch(LIVE + pathAndQuery, {
+    signal: AbortSignal.timeout(15000),
+    headers: { "User-Agent": "EzJobs design prototype (read only)" },
+  });
+  return response;
+}
+async function upstreamJson(pathAndQuery) {
+  const response = await upstream(pathAndQuery);
+  if (!response.ok) throw Object.assign(new Error(`upstream ${response.status}`), { status: response.status });
+  return response.json();
+}
+const qs = (o) => new URLSearchParams(Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined))).toString();
+
+/** Every page of a public search. */
+async function allPages(params) {
+  const items = [];
+  let cursor = null;
+  for (let i = 0; i < 40; i++) {
+    const page = await upstreamJson(`/api/catalogue?${qs({ ...params, limit: "100", cursor: cursor ? JSON.stringify(cursor) : undefined })}`);
+    items.push(...page.items);
+    cursor = page.next_cursor;
+    if (!cursor) break;
+  }
+  return items;
+}
+
+/* ---------- The product's own vocabularies, read from source so they stay in step ---------- */
+async function families() {
+  const source = await fs.readFile(path.join(repo, "src/lib/queryIntent.ts"), "utf8");
+  const block = source.slice(source.indexOf("const roles: Family[]"), source.indexOf("const sectors: Family[]"));
+  return [...block.matchAll(/\{\s*label:\s*"([^"]+)",\s*triggers:\s*\[[^\]]*\],\s*titles:\s*\[([^\]]*)\]\s*\}/g)].map((m) => ({
+    label: m[1],
+    titles: [...m[2].matchAll(/"([^"]+)"/g)].map((t) => t[1]),
+  }));
+}
+// Levels by title words, matched the way the product matches families (word-start prefixes).
+const LEVELS = [
+  { label: "Intern or graduate", titles: ["intern", "graduate", "apprentice", "trainee", "entry", "placement"] },
+  { label: "Junior", titles: ["junior", "jr", "associate"] },
+  { label: "Senior", titles: ["senior", "sr"] },
+  { label: "Lead or principal", titles: ["lead", "principal", "staff"] },
+  { label: "Head or director", titles: ["head", "director", "vp", "vice president", "chief"] },
+];
+
+/* ---------- City index ---------- */
+const cache = new Map();
+async function buildCity(city) {
+  const [all, fams, pulse] = await Promise.all([
+    allPages({ city }),
+    families(),
+    upstreamJson(`/api/catalogue?${qs({ pulse: "1", city })}`).catch(() => null),
+  ]);
+  const tag = async (groups) => {
+    const out = new Map();
+    // Two at a time: gentle on the live site, quick enough for a review.
+    let next = 0;
+    const worker = async () => {
+      while (next < groups.length) {
+        const index = next++;
+        const items = await allPages({ city, roles: JSON.stringify(groups[index].titles.slice(0, 16)) }).catch(() => []);
+        for (const item of items) out.set(item.id, [...(out.get(item.id) ?? []), index]);
+      }
+    };
+    await Promise.all([worker(), worker()]);
+    return out;
+  };
+  const familyTags = await tag(fams);
+  const levelTags = await tag(LEVELS);
+  const roles = all.map((r) => {
+    const office = r.offices?.find((o) => o.city_id === city) ?? r.offices?.[0] ?? null;
+    return {
+      id: r.id,
+      title: r.title,
+      locked: !!r.locked,
+      team: r.team,
+      workplace: r.workplace,
+      seniority: r.seniority,
+      scope: r.location_scope ?? "city",
+      where: r.location_label ?? "",
+      posted: r.posted_precision === "unknown" ? null : r.published_at,
+      seen: r.first_seen_at ?? null,
+      url: r.source_url || "",
+      payMin: r.salary_min,
+      payMax: r.salary_max,
+      currency: r.currency,
+      // The product orders families from specific to general, so the first tag is the best fit.
+      families: (familyTags.get(r.id) ?? []).sort((a, b) => a - b),
+      level: (levelTags.get(r.id) ?? []).sort((a, b) => b - a)[0] ?? -1,
+      company: {
+        id: r.company?.id,
+        name: r.company?.name,
+        website: r.company?.website ?? "",
+        careers: r.company?.careers_url ?? "",
+        sponsor: r.company?.sponsor?.name ? r.company.sponsor : null,
+        locked: String(r.company?.id ?? "").startsWith("lk-"),
+      },
+      office: office
+        ? { id: office.id, lat: office.lat, lng: office.lng, area: office.area, precision: office.location_precision }
+        : null,
+    };
+  });
+  return {
+    city,
+    builtAt: new Date().toISOString(),
+    live: true,
+    families: fams.map((f) => f.label),
+    levels: LEVELS.map((l) => l.label),
+    pulse,
+    roles,
+  };
+}
+async function city(id) {
+  const hit = cache.get(id);
+  if (hit && Date.now() - hit.at < 10 * 60e3) return hit.data;
+  try {
+    const data = await buildCity(id);
+    cache.set(id, { at: Date.now(), data });
+    // A dated public snapshot for offline review. Excerpts and descriptions are never in it.
+    await fs.writeFile(path.join(here, `data/snapshot-roles-${id}.json`), JSON.stringify({ ...data, live: false }));
+    return data;
+  } catch (error) {
+    console.warn(`Live catalogue unavailable for ${id} (${error.message}); using the snapshot.`);
+    const data = JSON.parse(await fs.readFile(path.join(here, `data/snapshot-roles-${id}.json`), "utf8"));
+    cache.set(id, { at: Date.now() - 9 * 60e3, data });
+    return data;
+  }
+}
+
+/* ---------- Open role details (never written into the repository) ---------- */
+const detailDir = path.join(here, ".cache/details");
+async function detail(id) {
+  const file = path.join(detailDir, `${id}.json`);
+  try {
+    return JSON.parse(await fs.readFile(file, "utf8"));
+  } catch {
+    /* Not cached yet. */
+  }
+  const response = await upstream(`/api/catalogue?${qs({ id })}`);
+  if (response.status === 402) return { locked: true };
+  if (!response.ok) throw Object.assign(new Error(`upstream ${response.status}`), { status: response.status });
+  const role = await response.json();
+  const kept = {
+    id: role.id,
+    description: role.description ?? null,
+    excerpt: role.excerpt ?? "",
+    salary_min: role.salary_min,
+    salary_max: role.salary_max,
+    currency: role.currency,
+    status: role.status,
+  };
+  await fs.mkdir(detailDir, { recursive: true });
+  await fs.writeFile(file, JSON.stringify(kept));
+  return kept;
+}
+const warming = new Map();
+async function details(id) {
+  const data = await city(id);
+  const open = data.roles.filter((r) => !r.locked).map((r) => r.id);
+  const out = {};
+  let next = 0;
+  const worker = async () => {
+    while (next < open.length) {
+      const rid = open[next++];
+      try {
+        out[rid] = await detail(rid);
+      } catch {
+        /* Skip a role that fails; the page says how many it read. */
+      }
+    }
+  };
+  await Promise.all([worker(), worker()]);
+  return out;
+}
+
+/* ---------- HTTP ---------- */
+function send(res, status, body, type = mime[".json"], cacheControl = "no-store") {
+  res.writeHead(status, { "Content-Type": type, "Cache-Control": cacheControl });
+  res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body));
+}
+
+http
+  .createServer(async (req, res) => {
+    try {
+      const url = new URL(req.url, "http://localhost");
+      if (req.method !== "GET") return send(res, 405, {});
+      // The public, read-only endpoints the free product already serves.
+      if (url.pathname === "/api/logo" || url.pathname === "/api/catalogue") {
+        const response = await upstream(url.pathname + url.search);
+        const body = Buffer.from(await response.arrayBuffer());
+        return send(res, response.status, body, response.headers.get("content-type") ?? "application/octet-stream", url.pathname === "/api/logo" ? "public, max-age=86400" : "no-store");
+      }
+      if (url.pathname === "/proto/roles") {
+        const id = url.searchParams.get("city") ?? "london";
+        if (!CITY.test(id)) return send(res, 400, { error: "city" });
+        return send(res, 200, await city(id));
+      }
+      if (url.pathname === "/proto/detail") {
+        const id = url.searchParams.get("id") ?? "";
+        if (!ID.test(id)) return send(res, 400, { error: "id" });
+        const role = await detail(id);
+        return send(res, role.locked ? 402 : 200, role);
+      }
+      if (url.pathname === "/proto/details") {
+        const id = url.searchParams.get("city") ?? "london";
+        if (!CITY.test(id)) return send(res, 400, { error: "city" });
+        if (!warming.has(id)) warming.set(id, details(id).finally(() => setTimeout(() => warming.delete(id), 60e3)));
+        return send(res, 200, await warming.get(id));
+      }
+      if (url.pathname === "/data/logo-domains.json") {
+        const source = await fs.readFile(path.join(repo, "src/data/logoDomains.ts"), "utf8");
+        const pairs = Object.fromEntries([...source.matchAll(/^\s*"([^"]+)":\s*"([^"]+)",?$/gm)].map((m) => [m[1], m[2]]));
+        return send(res, 200, pairs);
+      }
+      let route = decodeURIComponent(url.pathname);
+      let root = here;
+      for (const [prefix, dir] of Object.entries(roots))
+        if (route.startsWith(prefix)) {
+          root = dir;
+          route = route.slice(prefix.length - 1);
+          break;
+        }
+      if (route.startsWith("/.cache") || route.endsWith(".mjs")) return send(res, 404, "Not found", "text/plain");
+      const file = path.resolve(root, "." + (route === "/" ? "/index.html" : route));
+      if (!file.startsWith(root + path.sep) && file !== root) return send(res, 403, "Forbidden", "text/plain");
+      const data = await fs.readFile(file);
+      return send(res, 200, data, mime[path.extname(file)] ?? "application/octet-stream");
+    } catch (error) {
+      if (error.code === "ENOENT") return send(res, 404, "Not found", "text/plain");
+      console.warn(error.message);
+      return send(res, 502, { error: "The live catalogue could not be reached." });
+    }
+  })
+  .listen(PORT, "127.0.0.1", () => console.log(`EzJobs prototype (6 December 2026): http://127.0.0.1:${PORT}`));

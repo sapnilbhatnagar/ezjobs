@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Straight to roles: the prototype for review · EzJobs</title>
+    <meta name="description" content="The EzJobs redesign prototype of 6 December 2026: roles on the first screen, filters with counts, role and company pages, stated pay and the city's week." />
+    <link rel="icon" href="/brand/favicon-eyes.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+  </head>
+  <body class="app page-body review">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="top ptop">
+      <a class="brand" href="app.html" aria-label="EzJobs, every role">
+        <img src="/brand/ezjobs-mark.svg" alt="" width="34" height="34" />
+        <span class="brand-word">EzJobs</span>
+      </a>
+      <nav class="top-right page-nav" aria-label="Prototype">
+        <a class="top-link" href="#screens">Screens</a>
+        <a class="top-link" href="#decisions">Decisions</a>
+        <a class="btn btn-primary btn-sm" href="app.html">Open the new home</a>
+      </nav>
+    </header>
+    <main id="main" class="page" tabindex="-1">
+      <header class="page-head">
+        <p class="label">Prototype for review · 6 December 2026</p>
+        <h1>Straight to roles</h1>
+        <p class="lede">
+          The front door becomes the product. Anyone who opens EzJobs sees live roles first, with counts on every filter, the map beside the list, and a page of its own for every
+          open role and company. The story we tell today moves to /about. This prototype runs on the live public catalogue. Nothing is sent, nothing is stored outside your
+          browser, and no product code has changed.
+        </p>
+        <div class="co-actions">
+          <a class="btn btn-primary" href="app.html">Open the new home</a>
+          <a class="btn btn-ghost" href="#decisions">The four decisions</a>
+        </div>
+      </header>
+
+      <section class="card" id="screens" aria-labelledby="screens-h">
+        <h2 id="screens-h">The screens</h2>
+        <p class="muted">Every screen runs live. The stills are from the automated check (<code>check.mjs</code>) at 1440 × 900 and 390 × 844.</p>
+        <ul class="shots">
+          <li><a href="app.html"><img src="shots/d-list.jpg" alt="The new home: filters with counts on the left, role cards in the middle, the map on the right" loading="lazy" /><strong>The new home</strong><span>Roles first: live counts, filters with counts, the map beside the list</span></a></li>
+          <li><a href="app.html?family=software-engineer&amp;work=hybrid"><img src="shots/d-filtered.jpg" alt="Two filters applied, shown as chips that can be removed, with counts that update" loading="lazy" /><strong>Filters with counts</strong><span>Several choices in a group, chips to remove them, numbers that update</span></a></li>
+          <li><a href="app.html?view=map"><img src="shots/d-map.jpg" alt="The map view: results beside a large map with logo pins, stacks and count circles" loading="lazy" /><strong>The map, as an equal view</strong><span>Logo pins, stacks, count circles and quiet locked dots, unchanged</span></a></li>
+          <li><a href="app.html"><img src="shots/d-role-sheet.jpg" alt="A role opened beside the list with its facts, the skills named and pay context" loading="lazy" /><strong>A role, opened</strong><span>Facts from the posting, skills named, pay context with its count</span></a></li>
+          <li><a href="app.html"><img src="shots/d-company-sheet.jpg" alt="A company opened beside the list with its roles and the roles not listed on EzJobs" loading="lazy" /><strong>A company, opened</strong><span>What it hires for, Follow, and the roles EzJobs leaves out</span></a></li>
+          <li><a href="app.html?q=zzzz"><img src="shots/d-empty.jpg" alt="No roles match: one button removes the filter that brings back the most roles" loading="lazy" /><strong>When nothing matches</strong><span>The one filter whose removal brings back the most roles</span></a></li>
+          <li><a href="role.html?id=greenhouse-braze-com-1f68ce66dd826fc231dea5cd"><img src="shots/d-role-page.jpg" alt="A role's own page with its facts and the job posting markup preview" loading="lazy" /><strong>A role’s own page</strong><span>For search and sharing; job posting markup only for open facts</span></a></li>
+          <li><a href="company.html?id=keyrock"><img src="shots/d-company-page.jpg" alt="A company's own page with its roles and hiring by role type" loading="lazy" /><strong>A company’s own page</strong><span>Only for companies open on Free; locked ones get none</span></a></li>
+          <li><a href="salaries.html"><img src="shots/d-salaries.jpg" alt="Stated pay by role type, a dot for each posting, with a pay checker" loading="lazy" /><strong>Pay, as employers state it</strong><span>Every figure with its count; the gap shown honestly</span></a></li>
+          <li><a href="report.html"><img src="shots/d-report.jpg" alt="London this week: new roles by day and by role type, the busiest hirers and visa sponsors" loading="lazy" /><strong>London this week</strong><span>New roles by day and type, busiest open hirers, sponsors</span></a></li>
+        </ul>
+        <h3 class="shots-h">On a phone</h3>
+        <ul class="shots shots-phone">
+          <li><a href="app.html"><img src="shots/m-list.jpg" alt="Phone: search, quick filter chips and role cards" loading="lazy" /><strong>Roles</strong></a></li>
+          <li><a href="app.html"><img src="shots/m-filters.jpg" alt="Phone: the filter sheet ending in Show 1,418 roles" loading="lazy" /><strong>Filters</strong></a></li>
+          <li><a href="app.html"><img src="shots/m-role-sheet.jpg" alt="Phone: a role opened as a sheet" loading="lazy" /><strong>A role</strong></a></li>
+          <li><a href="app.html?view=map"><img src="shots/m-map.jpg" alt="Phone: the map with a List switch" loading="lazy" /><strong>Map</strong></a></li>
+          <li><a href="salaries.html"><img src="shots/m-salaries.jpg" alt="Phone: stated pay" loading="lazy" /><strong>Pay</strong></a></li>
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="data-h">
+        <h2 id="data-h">What the data can support today</h2>
+        <p class="muted">A profile of every public London role on 6 December 2026: 1,413 roles posted in the last 21 days at 317 companies. It decided what the prototype shows.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="data-h">
+          <table class="findings">
+            <thead>
+              <tr><th scope="col">Field</th><th scope="col">What the catalogue holds</th><th scope="col">So the prototype</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Team</th><td>Five values; “Operations” is 900 of 1,413, a catch-all</td><td>Filters by role type from the title instead: the 29 families search already understands tag 84% of roles</td></tr>
+              <tr><th scope="row">Pay</th><td>No role has figures; one board’s pay text is kept but never read</td><td>Reads pay from the text of open postings: 14 of 151 state it. Shown only as stated, with its count</td></tr>
+              <tr><th scope="row">Company stage</th><td>Empty for every role</td><td>Leaves the filter out (decision P3)</td></tr>
+              <tr><th scope="row">Seniority</th><td>Only “Senior” (629) or not stated (784)</td><td>Reads the level from title words: intern, junior, senior, lead, head</td></tr>
+              <tr><th scope="row">Workplace</th><td>780 of 1,413 not stated</td><td>Reads it from the posting text where the board is silent, and says so</td></tr>
+              <tr><th scope="row">Place</th><td>90% are city-wide positions</td><td>No area filter; “Only roles in view” follows the map instead</td></tr>
+              <tr><th scope="row">Volume</th><td>RemJobs lists 2,976 London roles posted in one week; EzJobs 1,413 in 21 days</td><td>Coverage is the biggest gap. The plan sets a target of 4,000 fresh London roles</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="report-grid">
+        <section class="card" aria-labelledby="changes-h">
+          <h2 id="changes-h">What changes</h2>
+          <ul class="points">
+            <li><strong>/ opens on roles</strong>, for guests and members, with no hero. The landing story moves to /about.</li>
+            <li><strong>Filters with counts</strong>: several choices per group, counts that show what each choice adds, chips to remove them.</li>
+            <li><strong>List and Map as equal views</strong>; the map docks beside the list on wide screens and can limit results to what is in view.</li>
+            <li><strong>Richer roles</strong>: level, workplace, pay, years and tools read from the posting, always labelled as read.</li>
+            <li><strong>Hide a role or a company</strong>, with Undo and a list to bring them back.</li>
+            <li><strong>Alerts and Follow</strong> for new roles like these (decision P2).</li>
+            <li><strong>Pages for search and sharing</strong>: each open role and company, stated pay and the city’s week.</li>
+          </ul>
+        </section>
+        <section class="card" aria-labelledby="stays-h">
+          <h2 id="stays-h">What stays</h2>
+          <ul class="points">
+            <li>Roles from the last 21 days only, newest first.</li>
+            <li>The map: logo pins, stacks, count circles and quiet locked dots.</li>
+            <li>The tracker, and Top pick creating one application that is never marked Applied.</li>
+            <li>The phone companion: right swipe for Top pick, left for later, the same on arrow keys.</li>
+            <li>Locked data masked on the server: no blurred text is ever sent.</li>
+            <li>Guest saves kept in the browser until sign-in.</li>
+            <li>“A licence means the employer can sponsor; it does not mean a role is sponsored.”</li>
+            <li>Gesture-only sounds with a visible mute; keyboard, focus, reduced motion and transparency.</li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="card" id="decisions" aria-labelledby="decisions-h">
+        <h2 id="decisions-h">Four decisions for you</h2>
+        <ol class="decisions">
+          <li>
+            <strong>P1. What / shows first</strong>
+            <p>Proposed: the list with the map docked beside it on wide screens; the map is one switch away and the choice is remembered. The alternative opens on the map with the results panel, as /map does today.</p>
+          </li>
+          <li>
+            <strong>P2. How alerts reach people</strong>
+            <p>Proposed: start with “New since your last visit” in the product (no email, nothing to run), then add email through Resend once people use it. Email brings people back sooner but needs a sender, unsubscribe and a daily job.</p>
+          </li>
+          <li>
+            <strong>P3. Company stage</strong>
+            <p>Proposed: hide the filter until the data exists. Every role has an empty stage today, so the filter can only return nothing.</p>
+          </li>
+          <li>
+            <strong>P4. When salaries go public</strong>
+            <p>Proposed: publish a city’s pay page once 30% of its roles state pay, read from every posting by the database (plan track B). London is at 9% of open postings today, so the page would wait.</p>
+          </li>
+        </ol>
+        <p class="muted">Reply in chat with your choices or changes. Nothing in the product is rebuilt until you approve this prototype.</p>
+      </section>
+
+      <section class="card" id="about" aria-labelledby="about-h">
+        <h2 id="about-h">Where the landing page goes: /about</h2>
+        <p>The current landing page (the film, the four moves, the walkthroughs, the testimonials and the questions) moves to /about unchanged. It stays one click away from:</p>
+        <ul class="points">
+          <li>“About EzJobs” and “How it works” in the footer of every page.</li>
+          <li>“How EzJobs works” in the account menu.</li>
+          <li>Links shared elsewhere, which keep working.</li>
+        </ul>
+      </section>
+      <div class="report-grid">
+        <section class="card" id="pricing" aria-labelledby="pricing-h">
+          <h2 id="pricing-h">Pricing stays at /pricing</h2>
+          <p>Weekly £3.99, Monthly £11.99, Quarterly £27.99, unchanged. Locked roles in the prototype open the same three passes; checkout is not connected here.</p>
+        </section>
+        <section class="card" id="privacy" aria-labelledby="privacy-h">
+          <h2 id="privacy-h">Privacy in the prototype</h2>
+          <p>Saves, Top picks, hidden roles and follows stay in this browser only. The alerts form sends and stores nothing.</p>
+        </section>
+      </div>
+      <section class="card" id="tracker" aria-labelledby="tracker-h">
+        <h2 id="tracker-h">The tracker is unchanged</h2>
+        <p>In the product, the tracker still rises over the map and sinks away on return. The prototype links here because it does not rebuild the tracker.</p>
+      </section>
+
+      <section class="card" aria-labelledby="run-h">
+        <h2 id="run-h">Run it yourself</h2>
+        <pre class="run" tabindex="0" aria-label="Command"><code>node design-prototypes/2026-12-06/server.mjs</code></pre>
+        <p class="muted">Then open http://127.0.0.1:4322. The server reads the public catalogue only and keeps a copy of the role index in <code>data/</code> so the prototype still opens offline.</p>
+      </section>
+    </main>
+    <footer class="app-foot page-foot">
+      <a href="app.html">The new home</a>
+      <a href="salaries.html">Salaries</a>
+      <a href="report.html">This week in London</a>
+    </footer>
+  </body>
+</html>

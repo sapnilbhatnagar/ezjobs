@@ -331,3 +331,23 @@ Status: delivered (see progress). Next, in order: 1. the landing and login rewor
 
 Status: shipped to main for production. Compact company and role cards, clearer swipes with Later and Apply on web as buttons, roles visible at half height in the company sheet, the cluster card docked above the tab bar, one first-visit hint. Next: real-device checks on iOS Safari and Android Chrome, and a decision on how locked roles should appear in the Free Roles list.
 
+
+## 6 December 2026: straight to roles (prototype awaiting review)
+
+Status: prototype ready for the founder (`design-prototypes/2026-12-06/`, run `node design-prototypes/2026-12-06/server.mjs`). The founder approved D1 from the RemJobs review: `/` opens the product on roles, and the landing page moves to `/about`. The full plan has three tracks:
+- A: the prototype, now done.
+- B: role enrichment in Postgres. Family, level, pay as stated, workplace, years and skills, filled by pg_cron rather than the Vercel collector, plus `pay_stats` and coverage toward 4,000 fresh London roles.
+- C: the rebuild in five phases.
+  - C1: straight to roles.
+  - C2: facets with counts and multi-select, from one SQL function.
+  - C3: role detail and Hide.
+  - C4: alerts, salaries and the weekly report.
+  - C5: prerendered role and company pages, markup, sitemaps, and gating in SQL.
+
+Next: the founder reviews the prototype and decides P1 to P4:
+- P1: List with a docked map, or Map, as the default.
+- P2: email alerts through Resend, or "New since your last visit" first.
+- P3: hide the empty Company stage filter.
+- P4: salaries only once 30% of a city's roles state pay.
+
+No product code changes until then.

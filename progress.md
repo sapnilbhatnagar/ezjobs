@@ -589,3 +589,29 @@ The approved map-and-eyes mark replaces the mascot in the product logo, workspac
 ## 8 November 2026: favicons and interface sounds
 
 Favicons and the touch icon have new filenames (`favicon-eyes.*`, `apple-touch-icon-eyes.png`, version `eyes-2`) so browsers that cache icons by path fetch the new mark. Sounds: clicking open map now plays one; hovering a pricing card no longer tries to (it could not start before a click and blocked the next sound); the engine holds its repeat guard only after a sound starts; FAQ questions sound when they open or close; and clicks that change page (Map to Tracker) were silent because React made the old page inert before the sound listener ran, so the inert check now happens when the click begins. A headless check counting the sounds each of 16 interactions plays on the landing page, map and tracker found sound on every one, and silence on pricing hover. The phone suite's swipe helper now scrolls the card into view first (live data put locked roles above the first open one; the product was fine).
+
+## 6 December 2026: RemJobs review and requirements
+
+Reviewed remjobs.works feature by feature in Chrome as a signed-out visitor (desktop and phone): job board home, facets, role and company pages, companies index, salaries and salary checker, map, tools, job alerts, MCP server, visa hub, weekly report, pricing, about, featured listings and sign-in. Findings, a comparison with EzJobs, requirements R1 to R17 with acceptance criteria, and five decisions for the founder are in `docs/remjobs-review.md`; 32 screenshots are in `docs/screenshots/remjobs/`. No product code changed. The main proposal (R1: `/` opens the workspace straight to roles) superseded the Daylight landing rules; the founder approved it the same day (D1), and `AGENTS.md` now records it.
+
+Round two, same day: rechecked round one and corrected three claims (multi-select and "Filtering by" chips do exist; the readability check is free and on the device). Read the public search API, robots.txt, `llms.txt` and the 131 sitemaps. Covered the empty state, new jobs page, London hub, localised pages, company and salaries tabs, the resume readability check (with a made-up resume for a fictional person), the skills-by-role pages, checkout's account step, map depth, feedback, contact, privacy, 404 and blog. Added 17 screenshots (33 to 49) and section 11 with requirements R18 to R21. Compared volume using our own pulse: London 1,413 fresh roles at 317 companies, against RemJobs' 2,976 London roles in 7 days, so coverage is the largest gap (R18). Not tested: free-account and paid flows (they need an account), and phone views of role pages in round two.
+
+Prototype, same day (`design-prototypes/2026-12-06/`, approved plan track A). It runs on the live public catalogue through a read-only local server on port 4322, with MapLibre only and no product code changes.
+
+`app.html` is the new `/`:
+- filters with disjunctive counts, using the product's 29 title families and a level read from titles;
+- a list beside a docked map, with "Only roles in view";
+- chips and the best-relaxation empty state;
+- role and company sheets with the facts read from postings;
+- Hide with Undo, and alerts marked as nothing sent;
+- the phone layout with swipes.
+
+It also adds role and company pages with markup previews, a stated-pay page with a checker and the n behind every figure, and the city's week.
+
+Reading the 151 open London postings found:
+- pay stated in 14;
+- a workplace in 64 of the 101 postings where the board says nothing;
+- years of experience in 39;
+- tools named in 74, after leaving out ambiguous names.
+
+`check.mjs` passes at 1440 and 390 on every page. It checks axe WCAG 2.1 AA, forbidden glyphs, overflow and page errors, makes sure there are no Mapbox requests, and checks the keyboard path, reduced motion and the reduced transparency rules. The review stills are in `shots/`. Waiting for the founder's review and decisions P1 to P4.
