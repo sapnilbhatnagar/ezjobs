@@ -615,3 +615,13 @@ Reading the 151 open London postings found:
 - tools named in 74, after leaving out ambiguous names.
 
 `check.mjs` passes at 1440 and 390 on every page. It checks axe WCAG 2.1 AA, forbidden glyphs, overflow and page errors, makes sure there are no Mapbox requests, and checks the keyboard path, reduced motion and the reduced transparency rules. The review stills are in `shots/`. Waiting for the founder's review and decisions P1 to P4.
+
+Second revision, same day, after the founder's review:
+- One line for the count ("1,417 open roles at 316 companies"); the live and 21 day lines and the free note are gone (the 21 day rule sits under Posted within).
+- Panels the reader can resize: handles between filters, roles and map (and the results panel in Map view), with drag, arrow keys, Enter to reset, kept in the browser; the filters column can be hidden.
+- The product opens on the turning satellite globe once a session and flies down to where the roles are; Skip, Escape or search end it, and reduced motion never plays it. Zoomed out, every city is a glass bubble.
+- Liquid glass for chrome and overlays, and an Appearance panel: seven palettes (Cyan default), Daylight or Night, Clear, Frosted or Solid glass, Light, Streets or Satellite maps.
+- Filters: the founder preferred the first revision's checkbox lists to RemJobs-style pills, so those stayed, with a spring on each choice, focus kept on the option, counts that roll and cards that settle in. In Map view the same filters float over the map as glass pills that open small panels. List and Map, tabs and hiding the filters glide as one View Transition.
+- Addresses after RemJobs: `/`, `/map`, `/company`, `/job/<id>`, `/company/<id>`, `/salaries`, `/report`, `/review`.
+- 26 more cities: `collect.mjs` read 397 reviewed public boards (34 did not answer) and kept 21 day roles naming a city, masked by the free plan rules. Nine in the US (San Francisco Bay Area 1,205 roles, New York 985), five in India (Bengaluru 299) and twelve in Europe (Dublin 176, Berlin 137, Amsterdam 135). Chennai and Zurich had under 25 roles and are left out. Posting text stays in the git-ignored `.cache/`. Pay uses each city's currency; visa and UK-wide only show for UK cities.
+- The server now answers UK cities from their dated snapshot at once and refreshes from the live catalogue in the background (a slow upstream held London for minutes).

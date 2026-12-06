@@ -21,9 +21,10 @@ export function quantile(sortedValues, q) {
   return sortedValues[lo] + (sortedValues[hi] - sortedValues[lo]) * (pos - lo);
 }
 
-/** Yearly pay in pounds stated by postings of one family in the city. */
+/** Yearly pay in the city's currency stated by postings of one family in the city. */
 export function statedPeers(index, family) {
-  return index.roles.filter((x) => x.read?.pay && x.read.pay.period === "year" && x.read.pay.currency === "GBP" && x.family === family);
+  const currency = index.cityInfo?.currency ?? "GBP";
+  return index.roles.filter((x) => x.read?.pay && x.read.pay.period === "year" && x.read.pay.currency === currency && x.family === family);
 }
 const mid = (p) => (p.min + p.max) / 2;
 
@@ -31,6 +32,7 @@ const mid = (p) => (p.min + p.max) / 2;
 export function payContext(r, index) {
   const peers = statedPeers(index, r.family);
   const city = index.cityInfo.label;
+  const cur = index.cityInfo?.currency ?? "GBP";
   if (peers.length < 5)
     return `<p class="muted">Too few ${h(city)} ${h(r.familyLabel)} postings state pay to compare: ${n(peers.length)} so far. EzJobs shows pay only as employers state it, never an estimate.</p>`;
   const values = peers.map((x) => mid(x.read.pay)).sort((a, b) => a - b);
@@ -38,12 +40,12 @@ export function payContext(r, index) {
     hi = values[values.length - 1];
   const pos = (v) => `${(((v - lo) / Math.max(1, hi - lo)) * 100).toFixed(1)}%`;
   const own = r.read?.pay && r.read.pay.period === "year" ? mid(r.read.pay) : null;
-  return `<div class="paybar" role="img" aria-label="${h(`Stated pay for ${r.familyLabel} roles in ${city}: from ${money(lo)} to ${money(hi)}, middle ${money(quantile(values, 0.5))}, from ${peers.length} postings${own ? `. This role: ${money(own)}` : ""}`)}">
+  return `<div class="paybar" role="img" aria-label="${h(`Stated pay for ${r.familyLabel} roles in ${city}: from ${money(lo, cur)} to ${money(hi, cur)}, middle ${money(quantile(values, 0.5), cur)}, from ${peers.length} postings${own ? `. This role: ${money(own, cur)}` : ""}`)}">
       <span class="paybar-track"></span>
       <span class="paybar-iqr" style="left:${pos(quantile(values, 0.25))};right:calc(100% - ${pos(quantile(values, 0.75))})"></span>
       ${own ? `<span class="paybar-own" style="left:${pos(own)}"></span>` : ""}
     </div>
-    <div class="paybar-scale"><span>${money(lo)}</span><span>Middle ${money(quantile(values, 0.5))}</span><span>${money(hi)}</span></div>
+    <div class="paybar-scale"><span>${money(lo, cur)}</span><span>Middle ${money(quantile(values, 0.5), cur)}</span><span>${money(hi, cur)}</span></div>
     <p class="muted">From ${n(peers.length)} ${h(city)} ${h(r.familyLabel)} postings that state yearly pay in pounds. The shaded band holds the middle half.</p>`;
 }
 

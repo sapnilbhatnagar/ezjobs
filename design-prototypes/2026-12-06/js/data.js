@@ -35,6 +35,8 @@ export function logoSrc(company) {
 const HOUR = 3600e3;
 const WORKPLACES = ["Remote", "Hybrid", "On-site", "UK-wide", "Not stated"];
 export { WORKPLACES };
+/** The workplace words that apply in a city: "UK-wide" only means something in the UK. */
+export const workplacesFor = (cityInfo) => (cityInfo?.country === "GB" ? WORKPLACES : WORKPLACES.filter((w) => w !== "UK-wide"));
 
 function placeOf(role) {
   if (role.scope === "country") return role.workplace === "Remote" ? "Remote (UK)" : "UK-wide";
@@ -49,7 +51,12 @@ export async function loadCity(city) {
   const size = data.families.map(() => 0);
   for (const r of data.roles) for (const f of r.families) size[f]++;
   const now = Date.now();
-  const roles = data.roles.map((r) => {
+  // Fresh roles only: a snapshot read later still shows nothing older than 21 days.
+  const fresh = (r) => {
+    const t = Date.parse(r.posted ?? r.seen ?? "");
+    return !Number.isFinite(t) || now - t <= 21 * 24 * HOUR;
+  };
+  const roles = data.roles.filter(fresh).map((r) => {
     const family = r.families.length ? [...r.families].sort((a, b) => size[a] - size[b] || a - b)[0] : -1;
     const when = r.posted ?? r.seen;
     const lockNo = r.company.locked ? Number(/^lk-(\d+)-/.exec(r.company.id)?.[1] ?? 0) : 0;
@@ -60,7 +67,7 @@ export async function loadCity(city) {
       family,
       familyLabel: family >= 0 ? data.families[family] : "Other roles",
       levelLabel: r.level >= 0 ? data.levels[r.level] : "Mid or not stated",
-      wp: r.scope === "country" ? "UK-wide" : WORKPLACES.includes(r.workplace) ? r.workplace : "Not stated",
+      wp: r.scope === "country" ? "UK-wide" : WORKPLACES.includes(r.workplace) && r.workplace !== "UK-wide" ? r.workplace : "Not stated",
       place: placeOf(r),
       ageH: when ? Math.max(0, (now - Date.parse(when)) / HOUR) : Infinity,
       when,
@@ -72,15 +79,15 @@ export async function loadCity(city) {
   return { ...data, roles };
 }
 
-/** The cities that are live, for the city chip. */
+/** Every city: London and Manchester live, then the US, Indian and European cities. */
+export const REGIONS = ["United Kingdom", "United States", "India", "Europe"];
 export async function loadCities() {
   try {
-    const list = await json("/api/catalogue?geographies=1");
-    return list.filter((c) => c.roles > 0).map((c) => ({ id: c.id, label: c.label, lat: c.lat, lng: c.lng, zoom: c.zoom, roles: c.roles, companies: c.companies, country: c.country_code ?? "GB" }));
+    return (await json("/proto/cities")).cities;
   } catch {
     return [
-      { id: "london", label: "London", lat: 51.518, lng: -0.111, zoom: 13.6, country: "GB" },
-      { id: "manchester", label: "Manchester", lat: 53.4808, lng: -2.2426, zoom: 13, country: "GB" },
+      { id: "london", label: "London", short: "London", region: "United Kingdom", currency: "GBP", lat: 51.518, lng: -0.111, zoom: 13.6, country: "GB", live: true },
+      { id: "manchester", label: "Manchester", short: "Manchester", region: "United Kingdom", currency: "GBP", lat: 53.4808, lng: -2.2426, zoom: 13, country: "GB", live: true },
     ];
   }
 }
@@ -138,9 +145,9 @@ export const when = (role) => (role.when ? `${role.spotted ? "Spotted" : "Posted
 export const isNew = (role) => role.ageH < 24;
 export const n = (v) => Number(v).toLocaleString("en-GB");
 export const plural = (count, one, many = `${one}s`) => `${n(count)} ${count === 1 ? one : many}`;
+const SYMBOL = { GBP: "£", USD: "$", EUR: "€", INR: "₹", CHF: "CHF ", SEK: "SEK ", DKK: "DKK ", PLN: "PLN " };
 export function money(value, currency = "GBP") {
-  const symbol = currency === "GBP" ? "£" : currency === "USD" ? "$" : currency === "EUR" ? "€" : "";
-  return `${symbol}${new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1, notation: value >= 10000 ? "compact" : "standard" }).format(value)}`;
+  return `${SYMBOL[currency] ?? ""}${new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1, notation: value >= 10000 ? "compact" : "standard" }).format(value)}`;
 }
 /** Pay as the employer stated it, or null. */
 export function payText(role) {
@@ -171,6 +178,11 @@ export const icon = {
   star: (s = 16, on = false) => svg(s, '<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>', on ? 'fill="currentColor"' : ""),
   eyeOff: (s = 16) => svg(s, '<path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 8.5 4.5 9.5 6-.4.6-1.2 1.7-2.4 2.8M6.6 6.7C4.6 8 3.2 9.9 2.5 12c1 1.5 4.5 6 9.5 6 1.6 0 3-.4 4.3-1.1"/>'),
   copy: (s = 16) => svg(s, '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
+  palette: (s = 18) => svg(s, '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1-.8-1.4-.8-2.4 0-1 .8-1.7 1.9-1.7h2.1a3.5 3.5 0 0 0 3.5-3.6C20.5 7 16.7 3.5 12 3.5z"/><circle cx="7.6" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.4" r="1.2" fill="currentColor"/><circle cx="15" cy="7.6" r="1.2" fill="currentColor"/>'),
+  globe: (s = 16) => svg(s, '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 3.6 5.4 3.6 8.5s-1 5.9-3.6 8.5c-2.6-2.6-3.6-5.4-3.6-8.5s1-5.9 3.6-8.5z"/>'),
+  panel: (s = 18) => svg(s, '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/>'),
+  pause: (s = 16) => svg(s, '<path d="M9 6v12M15 6v12"/>'),
+  play: (s = 16) => svg(s, '<path d="M8 5.5v13l10-6.5z" fill="currentColor"/>'),
 };
 
 /** A logo tile: the company's real icon over its initial; locked companies get a lock. */

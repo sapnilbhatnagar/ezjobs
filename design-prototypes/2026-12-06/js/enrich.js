@@ -3,10 +3,10 @@
 // years of experience, tools and skills named, languages asked for, and what it says about visas.
 // Anything implausible is dropped rather than shown (RemJobs showed "£312k" for part-time sales).
 
-const CURRENCY = { "£": "GBP", $: "USD", "€": "EUR" };
+const CURRENCY = { "£": "GBP", $: "USD", "€": "EUR", "₹": "INR" };
 const NUM = String.raw`(\d{1,3}(?:[,.]\d{3})+|\d+(?:\.\d+)?)`;
 const PAY = new RegExp(
-  String.raw`([£$€])\s?${NUM}\s?([kK])?(?:\s?(?:-|–|—|to)\s?([£$€])?\s?${NUM}\s?([kK])?)?`,
+  String.raw`([£$€₹])\s?${NUM}\s?([kK])?(?:\s?(?:-|–|—|to)\s?([£$€₹])?\s?${NUM}\s?([kK])?)?`,
   "g",
 );
 const PERIOD = [
@@ -42,7 +42,8 @@ export function findPay(text) {
     let period = PERIOD.find(([re]) => re.test(around))?.[1] ?? null;
     if (!period) period = lo >= 12000 ? "year" : null;
     if (!period) continue;
-    const [min, max] = RANGE[period];
+    // Rupee salaries are written in full and are larger numbers for the same work.
+    const [min, max] = m[1] === "₹" ? (period === "year" ? [150000, 40000000] : [Infinity, 0]) : RANGE[period];
     if (lo < min || hi > max || hi > lo * 3) continue;
     if (period === "year" && !PAY_WORDS.test(around) && !PAY_WORDS.test(before)) continue;
     return {

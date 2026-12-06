@@ -5,9 +5,13 @@ import { loadCity, loadCities, readPostings, roleText, companySummary, logoTile,
 import { readPosting } from "./enrich.js";
 import { sorted, companiesOf, workplaceOf, slug } from "./facets.js";
 import { factsList, namedList, payContext, postingHtml, placeWord, lvlLabel, quantile } from "./facts.js";
+import "./appearance.js"; // the reader's colour and look, as in the workspace
 
 const $ = (s, r = document) => r.querySelector(s);
 const params = new URLSearchParams(location.search);
+// Product paths: /job/<id> and /company/<id>; ?id= still works for old links.
+const pathId = decodeURIComponent(location.pathname.split("/")[2] ?? "");
+const idParam = () => params.get("id") ?? pathId;
 const page = document.body.dataset.page;
 const main = $("#main");
 const SITE = "https://www.ezjobs.company";
@@ -31,16 +35,20 @@ async function boot() {
   main.removeAttribute("aria-busy");
 }
 
-const cityQ = () => (index.cityInfo.id === "london" ? "" : `city=${index.cityInfo.id}&`);
+const cityQ = () => (index.cityInfo.id === "london" ? "" : `city=${index.cityInfo.id}`);
+const withCity = (path, extra = "") => {
+  const q = [cityQ(), extra].filter(Boolean).join("&");
+  return q ? `${path}?${q}` : path;
+};
 const tier = (r) => (!r.locked ? 0 : r.company.locked ? 2 : 1);
-const roleHref = (r) => `role.html?${cityQ()}id=${encodeURIComponent(r.id)}`;
-const companyHref = (c) => `company.html?${cityQ()}id=${encodeURIComponent(c.id)}`;
-const familyHref = (f) => `app.html?${cityQ()}family=${f === -1 ? "other" : slug(index.families[f])}`;
+const roleHref = (r) => withCity(`/job/${encodeURIComponent(r.id)}`);
+const companyHref = (c) => withCity(`/company/${encodeURIComponent(c.id)}`);
+const familyHref = (f) => withCity("/", `family=${f === -1 ? "other" : slug(index.families[f])}`);
 
 function roleRow(r) {
   const label = tier(r) === 2 ? `A ${r.familyLabel} role` : r.title;
   const inner = `${logoTile(r.company, 30)}<span class="mini-text"><strong>${h(label)}</strong><span>${h(r.company.name)} · ${h(when(r))}</span></span>${r.locked ? `<i class="mini-lock">${icon.lock(13)}<span class="sr-only">Locked on Free</span></i>` : ""}`;
-  return `<li>${tier(r) === 2 ? `<a class="mini" href="index.html#pricing">${inner}</a>` : `<a class="mini" href="${roleHref(r)}">${inner}</a>`}</li>`;
+  return `<li>${tier(r) === 2 ? `<a class="mini" href="/review#pricing">${inner}</a>` : `<a class="mini" href="${roleHref(r)}">${inner}</a>`}</li>`;
 }
 
 function setMeta(title, description, { noindex = false } = {}) {
@@ -71,13 +79,13 @@ function structured(data, note) {
 
 /* ---------- A role's own page ---------- */
 async function rolePage() {
-  const r = index.roles.find((x) => x.id === params.get("id")) ?? null;
+  const r = index.roles.find((x) => x.id === idParam()) ?? null;
   const city = index.cityInfo.label;
   if (!r) {
     setMeta("This role is no longer listed", "The role has closed or is older than 21 days.", { noindex: true });
     main.innerHTML = `<section class="gone"><h1>This role is no longer listed</h1>
       <p>It has closed, or it was posted more than 21 days ago. EzJobs lists only roles from the last 21 days.</p>
-      <a class="btn btn-primary" href="app.html" data-city-link>See every role in ${h(city)}</a></section>`;
+      <a class="btn btn-primary" href="/" data-city-link>See every role in ${h(city)}</a></section>`;
     return;
   }
   if (!r.locked && !r.read) {
@@ -122,7 +130,7 @@ async function rolePage() {
 
   main.innerHTML = `
     <nav class="trail" aria-label="Where this role sits">
-      <a href="app.html" data-city-link>Roles in ${h(city)}</a><span aria-hidden="true">·</span><a href="${familyHref(r.family)}">${h(r.familyLabel)}</a>
+      <a href="/" data-city-link>Roles in ${h(city)}</a><span aria-hidden="true">·</span><a href="${familyHref(r.family)}">${h(r.familyLabel)}</a>
     </nav>
     <div class="role-grid">
       <article class="role-main">
@@ -138,12 +146,12 @@ async function rolePage() {
         <p class="role-when">${h(when(r))}${isNew(r) ? ` <span class="new">New</span>` : ""}</p>
         ${factsList(r, index)}
         ${namedList(r) ? `<section class="sec"><h2>Named in this posting</h2>${namedList(r)}</section>` : ""}
-        <section class="sec"><h2>Pay for ${h(r.familyLabel)} roles in ${h(city)}</h2>${payContext(r, index)}<p class="muted"><a href="salaries.html" data-city-link>Every stated salary in ${h(city)}</a></p></section>
+        <section class="sec"><h2>Pay for ${h(r.familyLabel)} roles in ${h(city)}</h2>${payContext(r, index)}<p class="muted"><a href="/salaries" data-city-link>Every stated salary in ${h(city)}</a></p></section>
         ${
           r.locked
             ? `<section class="sec pass-box"><h2>${icon.lock(16)} The description and apply link open with a pass</h2>
                 <p>EzJobs never sends locked text to your browser, so nothing is hidden behind a blur. Passes start at £3.99 a week.</p>
-                <a class="btn btn-dark" href="index.html#pricing">See passes</a></section>`
+                <a class="btn btn-dark" href="/review#pricing">See passes</a></section>`
             : `<section class="sec"><h2>About the role</h2>${text ? `<div class="jd">${postingHtml(text)}</div>` : `<p class="muted">This board shares no text for the role. Read it on the employer’s site.</p>`}</section>`
         }
         ${like.length ? `<section class="sec"><h2>More ${h(r.familyLabel)} roles in ${h(city)}</h2><ul class="minis">${like.map(roleRow).join("")}</ul><a class="more-link" href="${familyHref(r.family)}">All ${n(familyCount)} ${h(r.familyLabel)} roles</a></section>` : ""}
@@ -153,7 +161,7 @@ async function rolePage() {
         <div class="side-card">
           ${
             r.locked
-              ? `<a class="btn btn-primary btn-block" href="index.html#pricing">${icon.lock(16)} Open with a pass</a>`
+              ? `<a class="btn btn-primary btn-block" href="/review#pricing">${icon.lock(16)} Open with a pass</a>`
               : `<a class="btn btn-primary btn-block" href="${h(r.url)}" target="_blank" rel="noopener">Apply on ${h(r.company.name)}’s site</a>`
           }
           <button type="button" class="btn btn-ghost btn-block" id="save" aria-pressed="${saved}">${icon.save(16, saved)} ${saved ? "Saved" : "Save"}</button>
@@ -183,7 +191,7 @@ async function rolePage() {
 
 /* ---------- A company's own page ---------- */
 async function companyPage() {
-  const id = params.get("id") ?? "";
+  const id = idParam();
   const roles = sorted(
     index.roles.filter((r) => r.company.id === id),
     "newest",
@@ -194,7 +202,7 @@ async function companyPage() {
     setMeta("No public page for this company", "Companies locked on Free have no public page.", { noindex: true });
     main.innerHTML = `<section class="gone"><h1>${roles.length ? "This company opens with a pass" : "This company has no roles listed"}</h1>
       <p>${roles.length ? "Companies locked on Free have no public page: their name, logo and roles open with a pass." : `It has no roles from the last 21 days in ${h(city)}.`}</p>
-      <a class="btn btn-primary" href="app.html" data-city-link>See every role in ${h(city)}</a></section>`;
+      <a class="btn btn-primary" href="/" data-city-link>See every role in ${h(city)}</a></section>`;
     return;
   }
   const c = roles[0].company;
@@ -212,7 +220,7 @@ async function companyPage() {
     ...(c.careers ? { sameAs: [c.careers] } : {}),
   };
   main.innerHTML = `
-    <nav class="trail" aria-label="Where this company sits"><a href="app.html" data-city-link>Roles in ${h(city)}</a><span aria-hidden="true">·</span><a href="app.html?${cityQ()}tab=companies">Companies</a></nav>
+    <nav class="trail" aria-label="Where this company sits"><a href="/" data-city-link>Roles in ${h(city)}</a><span aria-hidden="true">·</span><a href="${withCity("/company")}">Companies</a></nav>
     <header class="co-head">
       ${logoTile(c, 72)}
       <div class="co-head-text">
@@ -356,7 +364,7 @@ async function salariesPage() {
   setMeta(`Pay in ${city}, as employers state it`, `Stated pay from ${city} job postings in the last 21 days, with the number of postings behind every figure.`);
   const read = index.roles.filter((r) => r.read);
   const stated = read.filter((r) => r.read.pay);
-  const yearly = stated.filter((r) => r.read.pay.period === "year" && r.read.pay.currency === "GBP");
+  const yearly = stated.filter((r) => r.read.pay.period === "year" && r.read.pay.currency === (index.cityInfo.currency ?? "GBP"));
   const share = read.length ? Math.round((stated.length / read.length) * 100) : 0;
   const byFamily = new Map();
   for (const r of yearly) {
@@ -398,7 +406,7 @@ async function salariesPage() {
       <h2 id="dots-h">Stated yearly pay by role type</h2>
       <p class="muted">Each dot is one posting, at the middle of its stated range; the thin line spans the range. A shaded band (the middle half) appears only for role types with 10 postings or more.</p>
       <div class="dots" role="group" aria-label="Stated yearly pay by role type">
-        <div class="dots-axis" aria-hidden="true">${ticks.map((t) => `<span style="left:${x(t)}">${money(t)}</span>`).join("")}</div>
+        <div class="dots-axis" aria-hidden="true">${ticks.map((t) => `<span style="left:${x(t)}">${money(t, index.cityInfo.currency)}</span>`).join("")}</div>
         ${fams
           .map(([f, list]) => {
             const label = f === -1 ? "Other roles" : index.families[f];
@@ -427,7 +435,7 @@ async function salariesPage() {
   const form = $("#check");
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const value = Number(String(form.pay.value).replace(/[£,\s]/g, "").replace(/k$/i, "000"));
+    const value = Number(String(form.pay.value).replace(/[£$€₹,\s]/g, "").replace(/k$/i, "000"));
     const pool = form.family.value === "all" ? yearly : byFamily.get(Number(form.family.value)) ?? [];
     const out = $("#check-result");
     if (!Number.isFinite(value) || value < 10000) return (out.textContent = "Enter a yearly figure in pounds, such as 65,000.");
@@ -435,7 +443,7 @@ async function salariesPage() {
     if (pool.length < 5) return (out.textContent = `Too few ${city} ${label} state pay to compare: ${pool.length} so far. A comparison needs at least 5.`);
     const below = pool.filter((r) => r.read.pay.max < value).length;
     const above = pool.filter((r) => r.read.pay.min > value).length;
-    out.textContent = `${money(value)} is above the stated range of ${below} and below the stated range of ${above} of ${pool.length} ${city} ${label} that state yearly pay. ${pool.length - below - above} include it.`;
+    out.textContent = `${money(value, index.cityInfo.currency)} is above the stated range of ${below} and below the stated range of ${above} of ${pool.length} ${city} ${label} that state yearly pay. ${pool.length - below - above} include it.`;
   });
 }
 

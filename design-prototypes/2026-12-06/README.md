@@ -12,13 +12,19 @@ From the repository root:
 node design-prototypes/2026-12-06/server.mjs
 ```
 
-Open http://127.0.0.1:4322 for the review page, or http://127.0.0.1:4322/app.html for the new
-home. `PORT` changes the port. The server:
+Open http://127.0.0.1:4322 for the new home (it opens on the globe once a session) and
+http://127.0.0.1:4322/review for the review page. `PORT` changes the port. Addresses follow the
+product: `/` jobs, `/map`, `/company`, `/job/<id>`, `/company/<id>`, `/salaries`, `/report`,
+`/review`. Add `?noopening` to skip the globe. The server:
 
 - serves these pages, MapLibre from `node_modules`, and the product's font, mark and media from
   `public/`;
 - proxies two public endpoints read-only, GET only: `/api/catalogue` (the redacted free view anyone
   gets) and `/api/logo`;
+- answers each UK city from its dated snapshot at once and refreshes it from the live catalogue in
+  the background, so a slow upstream never holds the page;
+- lists every city for the picker (`/proto/cities`): London and Manchester live, then the world
+  cities written by `collect.mjs`;
 - builds a role index per city (`/proto/roles?city=`) by paging the public search, then tags each
   role with the title families from `src/lib/queryIntent.ts` through the same public search, and
   reads a level from title words. It is cached for 10 minutes and written to
@@ -30,11 +36,39 @@ home. `PORT` changes the port. The server:
 The map is MapLibre on keyless OpenFreeMap tiles. It never calls Mapbox, so checks never spend the
 Mapbox budget.
 
+## Second revision (founder review, 6 December 2026)
+
+- **One line for the count** ("N open roles at N companies"), with Roles, Companies and Saved beside
+  it and chips, sort and alerts below. The live and 21 day lines are gone; the 21 day rule sits under
+  Posted within.
+- **Resizable panels** (`js/panes.js`): separators between filters, roles and map (and the results
+  panel in Map view). Drag, arrow keys (Shift for bigger steps), Home and End, Enter or a double click
+  to reset. Widths and a hidden filters column are kept as `ezjobs.proto.panes`.
+- **The globe opening** (`js/map.js`, `js/app.js`): once per session (`ezjobs.proto.opened`) the
+  map opens as a satellite globe with stars and turns, then flies to where the roles are densest
+  while the imagery fades into the light map and the list slides in. Skip, Escape or focusing search
+  ends it; reduced motion never plays it. Below zoom 7.6 every city is a glass bubble that flies you
+  there.
+- **Themes** (`js/appearance.js`, `ezjobs.proto.appearance`): seven palettes from the product
+  (Cyan default), Daylight or Night, Clear, Frosted or Solid glass, Light, Streets or Satellite.
+  Reading surfaces stay solid; reduced transparency always wins.
+- **Filters**: the first revision's checkbox lists with counts (the founder preferred them to pills),
+  with a spring on each choice, focus kept on the option, counts that roll and cards that settle in.
+  In Map view the filters float over the map as glass pills that open small panels, after RemJobs.
+  List and Map, tabs and hiding the filters glide as one motion (View Transitions where supported).
+- **World cities** (`collect.mjs`): reads 397 reviewed public boards (Greenhouse, Ashby, Lever,
+  SmartRecruiters, Workable), keeps roles from the last 21 days whose location names a city, masks
+  them by the free plan rules and writes `data/snapshot-roles-<city>.json` and
+  `data/world-cities.json`. Posting text for open roles goes only to the git-ignored `.cache/world/`.
+  Nine US, five Indian and twelve European cities have 25 or more roles. Positions are city-wide
+  spreads around named districts, never invented addresses. Rerun with
+  `node design-prototypes/2026-12-06/collect.mjs`.
+
 ## Pages
 
-- `index.html`: the review page. It covers the proposal, the stills, the data findings, what changes
+- `index.html` (`/review`): the review page. It covers the proposal, the stills, the data findings, what changes
   and what stays, and decisions P1 to P4.
-- `app.html`: the new `/`.
+- `app.html` (`/`, `/map`, `/company`): the new home.
   - **Top bar:** one search capsule with the city chip. Filters live in the capsule on narrow widths.
     A List and Map switch, Tracker, the mute and the account pill.
   - **Filters rail:** Posted within, Role type (the product's 29 title families plus "Other roles"),
@@ -62,17 +96,17 @@ Mapbox budget.
     pill and the Explore, Saved and You tabs.
   - **The URL keeps the state:** `city`, `q`, `posted`, `family`, `level`, `work`, `pay`, `visa`,
     `open`, `sort`, `view=map`, `tab`, `inview`.
-- `role.html?id=`: a role's own page, for search and sharing. It includes a preview of the job posting
+- `role.html` (`/job/<id>`): a role's own page, for search and sharing. It includes a preview of the job posting
   markup, with only facts the page already shows. Roles locked on Free carry no markup, and roles at
   locked companies have no public page (noindex).
-- `company.html?id=`: a company's own page, only for companies open on Free. It shows organisation
+- `company.html` (`/company/<id>`): a company's own page, only for companies open on Free. It shows organisation
   markup.
-- `salaries.html`: pay as employers state it.
+- `salaries.html` (`/salaries`): pay as employers state it.
   - Each posting is a dot, and its stated range is a thin line.
   - A middle-half band appears only when a role type has 10 or more postings.
   - The "Is this offer in range?" checker needs 5 or more postings and always shows its n.
   - The table view lists every posting that states pay.
-- `report.html`: the city's week.
+- `report.html` (`/report`): the city's week.
   - New roles by day, and by role type.
   - The busiest hirers among companies open on Free. Locked companies are counted but never named.
   - The licensed visa sponsors hiring.

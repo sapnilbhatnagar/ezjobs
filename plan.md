@@ -351,3 +351,5 @@ Next: the founder reviews the prototype and decides P1 to P4:
 - P4: salaries only once 30% of a city's roles state pay.
 
 No product code changes until then.
+
+Second revision (same day, founder review): one-line count, resizable panels, the globe opening, glass and themes, the first revision's checkbox filters (kept by the founder's choice) with glass filter pills on the map, product addresses (`/`, `/map`, `/company`, `/job/<id>`), and 26 US, Indian and European cities from public boards. For C1, add: resizable panes with persisted widths, the session globe opening on `/` (today the workspace already has one on `/map`), and an Appearance panel extending the palette picker with a Night look and glass strength. World cities need board coverage in `server/countries.ts` and the cities table before they can go public; the prototype's `collect.mjs` is a measurement of what public boards hold, not a collector.

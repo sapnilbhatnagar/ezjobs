@@ -1,6 +1,8 @@
-// "Straight to roles": the prototype of the new `/` (6 December 2026).
-// The first screen is roles: live counts, filters with counts, applied chips, a role list beside a
-// docked map, and the map as an equal view. Built on the live public catalogue; nothing is sent.
+// "Straight to roles": the prototype of the new `/` (6 December 2026, second revision).
+// Founder review: one clean line for the count, panels the reader can broaden or compress, the
+// revolving globe when the product opens, liquid glass, overlays and themes, RemJobs-style
+// filters without its clutter, product paths (/, /map, /company, /job/<id>), and cities in the US,
+// India and Europe beside London and Manchester. Built on public data; nothing is sent.
 import {
   loadCity,
   loadCities,
@@ -16,15 +18,17 @@ import {
   isNew,
   ago,
   payText,
-  money,
   sound,
   guest,
-  WORKPLACES,
+  workplacesFor,
+  REGIONS,
 } from "./data.js";
 import { readPosting } from "./enrich.js";
-import { POSTED, SORTS, readState, writeState, matching, counts, chips, bestRelaxation, sorted, companiesOf, workplaceOf, clone, emptyState } from "./facets.js";
-import { createMap, Pins, placesOf, denseBounds } from "./map.js";
+import { POSTED, SORTS, readState, writeState, matching, counts, chips, bestRelaxation, sorted, companiesOf, workplaceOf, emptyState } from "./facets.js";
+import { createMap, Pins, placesOf, denseBounds, spin, globeZoom, CITY_ZOOM } from "./map.js";
 import { factsList, namedList, payContext, postingHtml, placeWord as placeIn, lvlLabel as levelIn } from "./facts.js";
+import { appearance, setAppearance, onAppearance, appearanceHtml } from "./appearance.js";
+import { wirePanes, applyPanes, setRailHidden, railHidden } from "./panes.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -32,6 +36,7 @@ const phone = matchMedia("(max-width: 600px)");
 const docked = matchMedia("(min-width: 1280px)");
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const PAGE = 40;
+const OPENED = "ezjobs.proto.opened";
 
 let index = null;
 let cities = [];
@@ -44,22 +49,36 @@ let mapBounds = null;
 let opener = null;
 let familyOrder = [];
 let sheetRole = null;
+let lastUrlKey = "";
+let settleCards = false; // the next list render settles its cards in (filters, tabs, cities)
+let popped = null; // the option just toggled, so its new checkbox can pop
+let shownCounts = { a: 0, b: 0 };
 
 /* ---------- Boot ---------- */
 for (const el of $$("[data-icon]")) el.innerHTML = icon[el.dataset.icon]?.() ?? "";
 for (const el of $$("[data-close]")) el.innerHTML = icon.close(18);
+$("#appearance-btn").innerHTML = icon.palette(18);
 paintSound();
+liquidLens();
 boot();
 
 async function boot() {
   const initial = new URLSearchParams(location.search).get("city") || "london";
   renderSkeleton();
-  [cities] = await Promise.all([loadCities()]);
-  await switchCity(initial, location.search);
+  cities = await loadCities();
+  const city = cities.find((c) => c.id === initial) ?? cities[0];
+  state.city = city.id;
+  $("#city-name").textContent = city.short ?? city.label;
+  const opening = shouldOpen();
+  if (opening) beginOpening(city);
+  const loaded = switchCity(city.id, location.search, { fit: !opening });
   wire();
+  wirePanes(() => resizeMap());
+  if (opening) runOpening(city, loaded);
 }
 
-async function switchCity(id, search = "") {
+/** `search` is the address to read the state from (the first load, history), or null to keep the view. */
+async function switchCity(id, search = null, { fit = true } = {}) {
   const city = cities.find((c) => c.id === id) ?? cities[0];
   index = await loadCity(city.id);
   index.cityInfo = city;
@@ -68,33 +87,63 @@ async function switchCity(id, search = "") {
   familyOrder = Object.keys(totals)
     .map(Number)
     .sort((a, b) => (a === -1) - (b === -1) || totals[b] - totals[a]);
-  state = search ? readState(search, index) : { ...emptyState(city.id), view: state.view };
+  const keep = { view: state.view, tab: state.tab };
+  state = search !== null ? routeState(search) : { ...emptyState(city.id), ...keep };
   state.city = city.id;
   $("#q").value = state.q;
-  $("#city-chip").textContent = city.label;
+  $("#city-name").textContent = city.short ?? city.label;
   limit = PAGE;
   render();
-  if (pins) {
-    pins.select(null);
-    fitToRoles(true);
-  }
+  pins?.setCities(cities, city.id);
+  if (pins) pins.select(null);
+  if (fit) fitToRoles(true);
   // The posting text of open roles: pay, workplace, years and tools, read once per city.
   readPostings(city.id, index.roles).then(() => {
+    if (index.cityInfo.id !== city.id) return;
     for (const r of index.roles) delete r._hay;
     render();
   });
+  return index;
 }
 
 function renderSkeleton() {
   $("#cards").innerHTML = Array.from({ length: 6 }, () => `<li class="card skeleton" aria-hidden="true"><article></article></li>`).join("");
-  $("#res-head").innerHTML = `<h1 class="res-title">Loading roles</h1>`;
+  $("#res-head").innerHTML = `<h1 class="res-title"><span>Loading roles</span></h1>`;
+}
+
+/* ---------- Addresses: /, /map, /company, as the product will use them ---------- */
+function routeState(search = location.search) {
+  const s = readState(search, index);
+  if (/^\/map\/?$/.test(location.pathname)) s.view = "map";
+  if (/^\/company\/?$/.test(location.pathname)) s.tab = "companies";
+  return s;
+}
+function urlFor(s) {
+  let q = writeState({ ...s, view: "list", tab: s.tab === "companies" ? "roles" : s.tab }, index);
+  if (s.view === "map" && s.tab === "companies") q += `${q ? "&" : "?"}tab=companies`;
+  const base = s.view === "map" ? "/map" : s.tab === "companies" ? "/company" : "/";
+  return base + q;
 }
 
 /* ---------- State ---------- */
 function set(change, { keepLimit = false } = {}) {
   change(state);
   if (!keepLimit) limit = PAGE;
+  settleCards = true;
   render();
+}
+/** A change of layout (List and Map, a tab, the filters column) as one gliding motion where the
+ *  browser can. The map is resized and redrawn inside the update so its new frame is not blank. */
+function glide(update) {
+  const run = () => {
+    update();
+    if (lmap) {
+      lmap.map.resize();
+      lmap.map.redraw?.();
+    }
+  };
+  if (!document.startViewTransition || reduced() || document.body.classList.contains("is-opening")) return run();
+  document.startViewTransition(run).finished.finally(resizeMap);
 }
 function inView(r) {
   if (!state.inview || !mapBounds || !r.office) return true;
@@ -107,29 +156,53 @@ function render() {
   if (!index) return;
   document.body.dataset.view = state.view;
   document.body.dataset.tab = state.tab;
+  document.body.dataset.country = index.cityInfo.country;
   const x = extra();
   const list = matching(index.roles, state, x);
   const c = counts(index.roles, state, x);
+  // Redrawing the filters must not lose the reader's place: focus returns to the same option.
+  const focused = document.activeElement;
+  const keep = focused && (focused.closest("#rail") || focused.closest("#filters-body")) ? { host: focused.closest("#rail") ? "#rail" : "#filters-body", key: keyOf(focused), scroll: focused.closest("#rail, .dialog-body").scrollTop } : null;
   renderFacets($("#rail"), c, "rail");
   if ($("#filters-dialog").open) renderFacets($("#filters-body"), c, "dialog");
+  if (keep?.key) {
+    const host = $(keep.host);
+    host.querySelector(keep.key)?.focus({ preventScroll: true });
+    (keep.host === "#rail" ? host : host.closest(".dialog-body") ?? host).scrollTop = keep.scroll;
+  }
+  if (popped) {
+    for (const el of $$(`[data-group="${popped.group}"][data-value="${CSS.escape(popped.value)}"] .box`)) el.classList.add("is-pop");
+    popped = null;
+  }
   $("#filters-show").textContent = `Show ${plural(list.length, "role")}`;
   const active = chips(state, index).filter((ch) => ch.key !== "q").length;
   $(".filters-count").hidden = !active;
   $(".filters-count").textContent = active;
   renderQuick(c);
+  renderMapBar(c);
   renderHead(list);
-  renderTabs(list);
-  renderChips();
-  renderTools();
-  renderNote();
+  renderBar(active);
   if (state.tab === "companies") renderCompanies(list);
   else if (state.tab === "saved") renderSaved();
   else renderRoles(list);
+  if (settleCards && !reduced()) {
+    const cards = $("#cards");
+    cards.classList.remove("is-settling");
+    void cards.offsetWidth;
+    cards.classList.add("is-settling");
+  }
+  settleCards = false;
   paintSwitch();
+  refreshPop();
   if (pins) pins.setPlaces(placesOf(matching(index.roles, state)));
-  history.replaceState(null, "", `app.html${writeState(state, index)}`);
-  document.title = `${n(list.length)} roles in ${index.cityInfo.label} · EzJobs prototype`;
-  announce(`${plural(list.length, "role")} at ${plural(companiesOf(list).length, "company", "companies")}`);
+  // A new view, tab or city is a new page in history; filter changes replace the address.
+  const url = urlFor(state);
+  const key = `${state.view}|${state.tab}|${state.city}`;
+  if (url !== location.pathname + location.search) history[lastUrlKey && key !== lastUrlKey ? "pushState" : "replaceState"](null, "", url);
+  lastUrlKey = key;
+  for (const a of $$("[data-city-link]")) a.href = `${a.getAttribute("href").split("?")[0]}${state.city === "london" ? "" : `?city=${state.city}`}`;
+  document.title = `${n(list.length)} jobs in ${index.cityInfo.label} · EzJobs prototype`;
+  announce(`${plural(list.length, "role")} at ${plural(companiesOf(list).length, "company", "companies")} in ${index.cityInfo.label}`);
   if (isMapShown()) ensureMap();
 }
 
@@ -149,58 +222,110 @@ function announce(text) {
   }, 600);
 }
 
-function famLabel(f) {
-  return f === -1 ? "Other roles" : index.families[f];
-}
+const famLabel = (f) => (f === -1 ? "Other roles" : index.families[f]);
 const lvlLabel = (l) => levelIn(index, l);
+const isUK = () => index.cityInfo.country === "GB";
 
-function opt(group, value, label, count, pressed, note = "") {
+/* ---------- Filters, after RemJobs: a posted switch, then groups that fold, with counts ---------- */
+/** One option: a checkbox square, its label and its live count (the first revision's style). */
+function opt(group, value, label, count, pressed) {
   const zero = !count && !pressed;
   return `<li><button type="button" class="opt ${zero ? "zero" : ""}" data-group="${group}" data-value="${h(value)}" aria-pressed="${pressed}" ${zero ? "disabled" : ""}>
-    <i class="box" aria-hidden="true"></i><span class="opt-label">${h(label)}${note ? ` <small>${h(note)}</small>` : ""}</span><span class="opt-count">${n(count ?? 0)}</span></button></li>`;
+    <i class="box" aria-hidden="true"></i><span class="opt-label">${h(label)}</span><span class="opt-count">${n(count ?? 0)}</span></button></li>`;
+}
+function postedSwitch(c, where) {
+  return `<div class="posted" role="radiogroup" aria-labelledby="${where}-posted">
+    ${POSTED.map(
+      (o) => `<button type="button" role="radio" class="posted-opt" data-posted="${o.days}" aria-checked="${state.posted === o.days}" tabindex="${state.posted === o.days ? 0 : -1}">
+        <span>${o.label}</span><b>${n(c.posted[o.days] ?? 0)}</b></button>`,
+    ).join("")}
+  </div>`;
+}
+function groups(c) {
+  const fams = famOpen ? familyOrder : familyOrder.filter((f, i) => i < 10 || state.fam.includes(f));
+  return [
+    {
+      key: "fam",
+      label: "Role type",
+      body: `<ul class="opts">${fams.map((f) => opt("fam", f, famLabel(f), c.fam[f], state.fam.includes(f))).join("")}</ul>
+        ${familyOrder.length > 10 ? `<button type="button" class="link-btn" data-more-fams aria-expanded="${famOpen}">${famOpen ? "Show fewer" : `Show all ${familyOrder.length} role types`}</button>` : ""}`,
+    },
+    {
+      key: "lvl",
+      label: "Level",
+      body: `<ul class="opts">${[...index.levels.map((_, i) => i), -1].map((l) => opt("lvl", l, lvlLabel(l), c.lvl[l], state.lvl.includes(l))).join("")}</ul>
+        <p class="facet-note">From words in the title.</p>`,
+    },
+    {
+      key: "wp",
+      label: "Workplace",
+      body: `<ul class="opts">${workplacesFor(index.cityInfo).map((w) => opt("wp", w, w, c.wp[w], state.wp.includes(w))).join("")}</ul>
+        <p class="facet-note">Where the job board says nothing, EzJobs reads the posting text.</p>`,
+    },
+    {
+      key: "more",
+      label: "More",
+      body: `<ul class="opts">${opt("pay", 1, "Pay stated", c.pay, state.pay)}${isUK() ? opt("visa", 1, "Licensed visa sponsors", c.visa, state.visa) : ""}${opt("open", 1, "Open on Free", c.open, state.open)}</ul>
+        ${isUK() ? `<p class="facet-note">A sponsor licence means the employer can sponsor; it does not mean a role is sponsored.</p>` : ""}`,
+    },
+  ];
 }
 
 function renderFacets(host, c, where) {
-  const anyChip = chips(state, index).some((ch) => ch.key !== "q");
-  const fams = famOpen ? familyOrder : familyOrder.filter((f, i) => i < 10 || state.fam.includes(f));
-  const read = index.roles.filter((r) => r.read).length;
+  const any = chips(state, index).some((ch) => ch.key !== "q");
   host.innerHTML = `
     <div class="facets" data-where="${where}">
-      ${where === "rail" ? `<div class="facet-top"><h2 class="label">Filters</h2>${anyChip ? `<button type="button" class="link-btn" data-clear>Clear all</button>` : ""}</div>` : ""}
+      ${
+        where === "rail"
+          ? `<div class="facet-top"><h2 class="label">Filters</h2>
+              ${any ? `<button type="button" class="link-btn" data-clear>Clear all</button>` : ""}
+              <button type="button" class="icon-btn rail-hide" data-rail-hide aria-label="Hide the filters" title="Hide the filters">${icon.panel(18)}</button></div>`
+          : ""
+      }
       <section class="facet">
         <h3 class="facet-h" id="${where}-posted">Posted within</h3>
-        <div class="posted" role="radiogroup" aria-labelledby="${where}-posted">
-          ${POSTED.map(
-            (o) => `<button type="button" role="radio" class="posted-opt" data-posted="${o.days}" aria-checked="${state.posted === o.days}">
-              <span>${o.label}</span><b>${n(c.posted[o.days] ?? 0)}</b></button>`,
-          ).join("")}
-        </div>
+        ${postedSwitch(c, where)}
+        <p class="facet-note">Roles older than 21 days are left out.</p>
       </section>
-      <section class="facet">
-        <h3 class="facet-h">Role type</h3>
-        <ul class="opts">${fams.map((f) => opt("fam", f, famLabel(f), c.fam[f], state.fam.includes(f))).join("")}</ul>
-        ${familyOrder.length > 10 ? `<button type="button" class="link-btn" data-more-fams aria-expanded="${famOpen}">${famOpen ? "Show fewer" : `Show all ${familyOrder.length} role types`}</button>` : ""}
-      </section>
-      <section class="facet">
-        <h3 class="facet-h">Level</h3>
-        <ul class="opts">${[...index.levels.map((_, i) => i), -1].map((l) => opt("lvl", l, lvlLabel(l), c.lvl[l], state.lvl.includes(l))).join("")}</ul>
-        <p class="facet-note">From words in the title.</p>
-      </section>
-      <section class="facet">
-        <h3 class="facet-h">Workplace</h3>
-        <ul class="opts">${WORKPLACES.map((w) => opt("wp", w, w, c.wp[w], state.wp.includes(w))).join("")}</ul>
-        <p class="facet-note">Where the job board says nothing, EzJobs reads the posting text.</p>
-      </section>
-      <section class="facet">
-        <h3 class="facet-h">More</h3>
-        <ul class="opts">
-          ${opt("pay", 1, "Pay stated", c.pay, state.pay)}
-          ${opt("visa", 1, "Licensed visa sponsors", c.visa, state.visa)}
-          ${opt("open", 1, "Open on Free", c.open, state.open)}
-        </ul>
-        <p class="facet-note">Pay is read from ${n(read)} open postings so far. A sponsor licence means the employer can sponsor; it does not mean a role is sponsored.</p>
-      </section>
+      ${groups(c)
+        .map((g) => `<section class="facet"><h3 class="facet-h">${h(g.label)}</h3>${g.body}</section>`)
+        .join("")}
     </div>`;
+}
+
+/* ---------- The map's own filter bar (Map view): pills that open small glass panels ---------- */
+const BAR = [
+  { key: "fam", label: "Role type" },
+  { key: "wp", label: "Workplace" },
+  { key: "lvl", label: "Level" },
+  { key: "posted", label: "Posted" },
+  { key: "more", label: "More" },
+];
+function barChosen(key) {
+  if (key === "posted") return state.posted ? 1 : 0;
+  if (key === "more") return [state.pay, state.visa, state.open].filter(Boolean).length;
+  return state[key].length;
+}
+function renderMapBar(c) {
+  $("#map-bar").innerHTML = `
+    <button type="button" class="mb-pill mb-live" data-posted="1" aria-pressed="${state.posted === 1}"><span class="live-dot" aria-hidden="true"></span>New today <b>${n(c.posted[1] ?? 0)}</b></button>
+    <span class="mb-sep" aria-hidden="true"></span>
+    ${BAR.map((b) => {
+      const k = barChosen(b.key);
+      const label = b.key === "posted" && state.posted ? `Last ${POSTED.find((o) => o.days === state.posted).label}` : b.label;
+      return `<button type="button" class="mb-pill ${k ? "is-on" : ""}" data-bar="${b.key}" aria-haspopup="dialog" aria-expanded="${popState?.kind === `bar:${b.key}`}">${h(label)}${k && b.key !== "posted" ? ` <b>${k}</b>` : ""}</button>`;
+    }).join("")}
+    ${chips(state, index).some((ch) => ch.key !== "q") ? `<button type="button" class="mb-pill mb-clear" data-clear>Clear</button>` : ""}`;
+}
+function barPop(key) {
+  const c = counts(index.roles, state, extra());
+  const list = matching(index.roles, state, extra());
+  const g = groups(c).find((x) => x.key === key);
+  const body = key === "posted" ? postedSwitch(c, "pop") : g.body;
+  const title = key === "posted" ? "Posted" : g.label;
+  return `<div class="pop-head"><h2 class="pop-title" id="pop-title">${h(title)}</h2><button type="button" class="icon-btn" data-pop-close aria-label="Close">${icon.close(16)}</button></div>
+    <div class="pop-body">${key === "posted" ? `<span class="sr-only" id="pop-posted">Posted</span>` : ""}${body}</div>
+    <div class="pop-foot">${barChosen(key) ? `<button type="button" class="btn btn-ghost btn-sm" data-bar-clear="${key}">Clear</button>` : "<span></span>"}<button type="button" class="btn btn-primary btn-sm" data-pop-close>Show ${plural(list.length, "role")}</button></div>`;
 }
 
 function renderQuick(c) {
@@ -212,72 +337,73 @@ function renderQuick(c) {
     <button type="button" class="qchip" data-posted="1" aria-pressed="${state.posted === 1}">24 hours <b>${n(c.posted[1] ?? 0)}</b></button>
     ${q("wp", "Remote", "Remote", c.wp.Remote, state.wp.includes("Remote"))}
     ${q("wp", "Hybrid", "Hybrid", c.wp.Hybrid, state.wp.includes("Hybrid"))}
-    ${q("visa", 1, "Visa sponsors", c.visa, state.visa)}
+    ${isUK() ? q("visa", 1, "Visa sponsors", c.visa, state.visa) : ""}
     ${q("open", 1, "Open on Free", c.open, state.open)}
     ${q("pay", 1, "Pay stated", c.pay, state.pay)}`;
 }
 
+/* ---------- One line for the count (founder: no write-up) ---------- */
 function renderHead(list) {
-  const city = index.cityInfo.label;
   const companies = companiesOf(list).length;
-  const day = index.roles.filter((r) => r.ageH < 24).length;
-  const checked = index.pulse?.checked_at ?? index.builtAt;
-  const saved = state.tab === "saved";
+  const saved = savedRoles().length;
+  const where = state.inview && mapBounds && isMapShown() ? " in view" : "";
+  const title =
+    state.tab === "saved"
+      ? `<b>${n(saved)}</b> saved ${saved === 1 ? "role" : "roles"}`
+      : state.tab === "companies"
+        ? `<b>${n(companies)}</b> ${companies === 1 ? "company" : "companies"} · <b>${n(list.length)}</b> open ${list.length === 1 ? "role" : "roles"}${where}`
+        : `<b data-count="a">${n(list.length)}</b> open ${list.length === 1 ? "role" : "roles"} at <b data-count="b">${n(companies)}</b> ${companies === 1 ? "company" : "companies"}${where}`;
+  const tabs = [
+    ["roles", "Roles", list.length],
+    ["companies", "Companies", companies],
+    ["saved", "Saved", saved],
+  ];
+  const i = Math.max(0, tabs.findIndex(([id]) => id === state.tab));
   $("#res-head").innerHTML = `
-    <h1 class="res-title">
-      ${
-        saved
-          ? `<span class="res-n">${n(savedRoles().length)}</span> saved ${savedRoles().length === 1 ? "role" : "roles"}`
-          : state.tab === "companies"
-            ? `<span class="res-n">${n(companies)}</span> ${companies === 1 ? "company" : "companies"} <span class="res-sub">hiring for ${plural(list.length, "role")} ${state.inview && mapBounds ? "in view" : `in ${h(city)}`}</span>`
-            : `<span class="res-n">${n(list.length)}</span> ${list.length === 1 ? "role" : "roles"} <span class="res-sub">at ${plural(companies, "company", "companies")} ${state.inview && mapBounds ? "in view" : `in ${h(city)}`}</span>`
-      }
-    </h1>
-    <p class="res-live"><span class="live-dot" aria-hidden="true"></span><span>Live · <strong>${n(day)}</strong> in the last 24 hours · checked ${h(ago(checked) ?? "recently")}${index.live === false ? " · offline snapshot" : ""}</span></p>
-    <p class="res-fresh">Roles posted in the last 21 days, newest first. Older roles are left out.</p>`;
+    <h1 class="res-title"><span class="live-dot" aria-hidden="true"></span><span>${title}<span class="sr-only"> in ${h(index.cityInfo.label)}</span></span></h1>
+    <div class="res-tabs seg seg-small" role="group" aria-label="Show" style="--n:3;--i:${i}"><span class="seg-thumb" aria-hidden="true"></span>
+      ${tabs.map(([id, label, count]) => `<button type="button" data-tab="${id}" aria-pressed="${state.tab === id}">${label} <span class="tab-n">${n(count)}</span></button>`).join("")}
+    </div>`;
+  if (state.tab === "roles") rollCounts({ a: list.length, b: companies });
+}
+/** The count rolls from the last figure to the new one (a third of a second), never on reduced motion. */
+let rollFrame = 0;
+function rollCounts(to) {
+  cancelAnimationFrame(rollFrame);
+  const from = { ...shownCounts };
+  shownCounts = to;
+  if (reduced() || (from.a === to.a && from.b === to.b) || (!from.a && !from.b)) return;
+  const els = { a: $('#res-head [data-count="a"]'), b: $('#res-head [data-count="b"]') };
+  const t0 = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / 360);
+    const e = 1 - (1 - k) ** 3;
+    for (const key of ["a", "b"]) if (els[key]) els[key].textContent = n(Math.round(from[key] + (to[key] - from[key]) * e));
+    if (k < 1) rollFrame = requestAnimationFrame(step);
+  };
+  rollFrame = requestAnimationFrame(step);
 }
 
 function savedRoles() {
   return index.roles.filter((r) => guest.saved.has(r.id));
 }
 
-function renderTabs(list) {
-  const tabs = [
-    ["roles", "Roles", list.length],
-    ["companies", "Companies", companiesOf(list).length],
-    ["saved", "Saved", savedRoles().length],
-  ];
-  const i = Math.max(0, tabs.findIndex(([id]) => id === state.tab));
-  $("#res-tabs").style.setProperty("--n", 3);
-  $("#res-tabs").style.setProperty("--i", i);
-  $("#res-tabs").innerHTML =
-    `<span class="seg-thumb" aria-hidden="true"></span>` +
-    tabs.map(([id, label, count]) => `<button type="button" data-tab="${id}" aria-pressed="${state.tab === id}">${label} <span class="tab-n">${n(count)}</span></button>`).join("");
-}
-
-function renderChips() {
+/* Chips, sort and alerts on one row; a Filters button appears when the column is hidden. */
+function renderBar(active) {
   const list = state.tab === "saved" ? [] : chips(state, index);
-  $("#res-chips").hidden = !list.length;
-  $("#res-chips").innerHTML =
-    list.map((ch) => `<button type="button" class="chip" data-chip="${h(ch.key)}" aria-label="Remove filter: ${h(ch.label)}">${h(ch.label)}${icon.close(14)}</button>`).join("") +
-    (list.length > 1 ? `<button type="button" class="link-btn" data-clear>Clear all</button>` : "");
-}
-
-function renderTools() {
-  if (state.tab === "saved") {
-    $("#res-tools").innerHTML = "";
-    return;
-  }
-  $("#res-tools").innerHTML = `
-    <label class="sort"><span class="sort-word">Sort</span>
-      <select id="sort">${SORTS.map((s) => `<option value="${s.id}" ${state.sort === s.id ? "selected" : ""}>${s.label}</option>`).join("")}</select>
-    </label>
-    <button type="button" class="btn btn-ghost btn-sm" id="alert-btn">${icon.bell(16)} Email me roles like these</button>`;
-}
-
-function renderNote() {
-  $("#free-note").hidden = state.tab === "saved";
-  $("#free-note").innerHTML = `On Free, 1 in 4 companies is open with half of its roles. Locked roles still show their type, level and place. <button type="button" class="link-btn" data-pass>See passes</button>`;
+  const showFilters = railHidden() || state.view === "map";
+  $("#res-bar").innerHTML = `
+    ${showFilters && state.view !== "map" ? `<button type="button" class="chip chip-ghost" data-rail-show>${icon.filters(14)} Filters${active ? ` <b>${active}</b>` : ""}</button>` : ""}
+    ${list.map((ch) => `<button type="button" class="chip" data-chip="${h(ch.key)}" aria-label="Remove filter: ${h(ch.label)}">${h(ch.label)}${icon.close(14)}</button>`).join("")}
+    ${list.length > 1 ? `<button type="button" class="link-btn" data-clear>Clear all</button>` : ""}
+    <span class="spacer"></span>
+    ${
+      state.tab === "saved"
+        ? ""
+        : `<label class="sort"><span class="sr-only">Sort</span>
+            <select id="sort">${SORTS.map((s) => `<option value="${s.id}" ${state.sort === s.id ? "selected" : ""}>${s.label}</option>`).join("")}</select></label>
+          <button type="button" class="icon-btn alert-btn" id="alert-btn" aria-label="Email me roles like these" title="Email me roles like these">${icon.bell(18)}</button>`
+    }`;
 }
 
 /* ---------- Cards ---------- */
@@ -291,7 +417,8 @@ function tags(r) {
   if (pay) out.push(`<li class="tag-pay">${h(pay)}${r.read.pay.ote ? " OTE" : ""}</li>`);
   return `<ul class="tags" aria-label="Facts">${out.join("")}</ul>`;
 }
-const placeWord = (r) => placeIn(r, index.cityInfo.label);
+const placeWord = (r) => placeIn(r, index.cityInfo.short ?? index.cityInfo.label);
+const roleHref = (r) => `/job/${encodeURIComponent(r.id)}${state.city === "london" ? "" : `?city=${state.city}`}`;
 function card(r) {
   if (tier(r) === 2)
     return `<li class="card card-locked" data-id="${r.id}" data-company="${h(r.company.id)}">
@@ -313,14 +440,14 @@ function card(r) {
       </div>
       <h3 class="card-title"><button type="button" class="card-open" data-open="${r.id}" aria-haspopup="dialog">${h(r.title)}</button></h3>
       ${tags(r)}
-      <p class="card-meta"><span class="when">${h(when(r))}</span>${isNew(r) ? `<span class="new">New</span>` : ""}${top ? `<span class="top-tag">Top pick</span>` : ""}</p>
       <div class="card-foot">
+        <span class="when">${h(when(r))}</span>${isNew(r) ? `<span class="new">New</span>` : ""}${top ? `<span class="top-tag">Top pick</span>` : ""}
+        <span class="spacer"></span>
         <button type="button" class="icon-btn save" data-save="${r.id}" aria-pressed="${saved}" aria-label="${saved ? "Saved" : "Save"}: ${h(label)}">${icon.save(18, saved)}</button>
         <button type="button" class="icon-btn" data-menu="${r.id}" aria-haspopup="menu" aria-label="More for ${h(label)}">${icon.more(18)}</button>
-        <span class="spacer"></span>
         ${
           r.locked
-            ? `<button type="button" class="btn btn-ghost btn-sm" data-pass="${r.id}">${icon.lock(14)} Open with a pass</button>`
+            ? `<button type="button" class="btn btn-ghost btn-sm" data-pass="${r.id}">${icon.lock(14)} Open</button>`
             : `<a class="btn btn-primary btn-sm" href="${h(r.url)}" target="_blank" rel="noopener" data-apply="${r.id}" aria-label="Apply for ${h(label)} on the company's own site (opens a new tab)">Apply</a>`
         }
       </div>
@@ -329,18 +456,17 @@ function card(r) {
   </li>`;
 }
 
+function divider(text) {
+  return `<li class="divider"><span>${h(text)}</span><button type="button" class="link-btn" data-pass>See passes</button></li>`;
+}
+
 function renderRoles(list) {
   const ordered = sorted(list, state.sort, new Map(companiesOf(list).map((c) => [c.id, c.roles.length])));
   if (!ordered.length) return renderEmpty();
   const shown = ordered.slice(0, limit);
   let html = "";
-  let dividers = 0;
   shown.forEach((r, i) => {
-    if (i > 0 && tier(r) > 0 && tier(shown[i - 1]) === 0) {
-      const locked = ordered.filter((x) => tier(x) > 0).length;
-      html += `<li class="divider"><span>Open with a pass · ${plural(locked, "role")}</span></li>`;
-      dividers++;
-    }
+    if (i > 0 && tier(r) > 0 && tier(shown[i - 1]) === 0) html += divider(`Open with a pass · ${plural(ordered.filter((x) => tier(x) > 0).length, "role")}`);
     html += card(r);
   });
   $("#cards").innerHTML = html;
@@ -351,7 +477,6 @@ function renderRoles(list) {
       : ordered.length > PAGE
         ? `<p>All ${n(ordered.length)} shown</p>`
         : "";
-  void dividers;
   if (phone.matches) wireSwipes();
 }
 
@@ -372,7 +497,7 @@ function renderCompanies(list) {
   if (!all.length) return renderEmpty();
   let html = "";
   all.slice(0, limit).forEach((c, i, arr) => {
-    if (i > 0 && c.locked && !arr[i - 1].locked) html += `<li class="divider"><span>Open with a pass · ${plural(all.filter((x) => x.locked).length, "company", "companies")}</span></li>`;
+    if (i > 0 && c.locked && !arr[i - 1].locked) html += divider(`Open with a pass · ${plural(all.filter((x) => x.locked).length, "company", "companies")}`);
     const families = [...new Set(c.roles.map((r) => r.familyLabel))].slice(0, 3).join(", ");
     html += `<li class="card card-company ${c.locked ? "card-locked" : ""}" data-company="${h(c.id)}">
       <button type="button" class="company-row" ${c.locked ? `data-pass="${h(c.newest.id)}"` : `data-company-open="${h(c.id)}"`}>
@@ -432,7 +557,7 @@ function paintSound() {
   b.setAttribute("aria-pressed", String(sound.on));
   b.setAttribute("aria-label", sound.on ? "Mute interface sounds" : "Turn interface sounds on");
 }
-const isMapShown = () => (phone.matches ? state.view === "map" : state.view === "map" || docked.matches);
+const isMapShown = () => document.body.classList.contains("is-opening") || (phone.matches ? state.view === "map" : state.view === "map" || docked.matches);
 
 /* ---------- Map ---------- */
 let mapStarting = null;
@@ -440,13 +565,19 @@ async function ensureMap() {
   if (lmap || mapStarting) return mapStarting;
   mapStarting = (async () => {
     while (!window.maplibregl) await new Promise((r) => setTimeout(r, 50));
-    const city = index.cityInfo;
-    lmap = await createMap($("#map"), {
-      center: [city.lng, city.lat],
-      zoom: city.zoom ?? 13,
+    const city = index?.cityInfo ?? cities.find((c) => c.id === state.city) ?? cities[0];
+    const host = $("#map");
+    const opening = document.body.classList.contains("is-opening");
+    const box = host.getBoundingClientRect();
+    lmap = await createMap(host, {
+      // The opening starts on the far side of the globe and turns towards the city.
+      center: opening ? [city.lng - 80, Math.max(-10, Math.min(35, city.lat * 0.5))] : [city.lng, city.lat],
+      zoom: opening ? globeZoom(box.width || innerWidth, box.height || innerHeight, phone.matches ? 0.42 : 0.34) : (city.zoom ?? 12),
+      basemap: appearance.basemap,
+      look: appearance.look,
       onMove: (map) => {
         mapBounds = map.getBounds();
-        if (state.inview) render();
+        if (state.inview && index) render();
       },
     });
     pins = new Pins(lmap, {
@@ -455,31 +586,121 @@ async function ensureMap() {
         if (place.locked) return openPass(place.newest, el);
         openCompany(place.id, el);
       },
+      onCity: (id) => {
+        sound.play("tap");
+        goCity(id);
+      },
     });
-    pins.setPlaces(placesOf(matching(index.roles, state)));
-    fitToRoles(false);
+    pins.setCities(cities, state.city);
+    if (index) pins.setPlaces(placesOf(matching(index.roles, state)));
+    if (!opening) fitToRoles(false);
     mapBounds = lmap.map.getBounds();
     $("#map-loading").hidden = true;
   })();
   return mapStarting;
 }
-function fitToRoles(animate) {
-  if (!lmap) return;
+/** Where the roles are densest, fitted to the map as it is laid out now. */
+function arrival() {
   const places = placesOf(matching(index.roles, state));
-  if (!places.length) return;
-  lmap.map.fitBounds(denseBounds(places), { padding: 40, maxZoom: 13.6, duration: animate && !reduced() ? 900 : 0 });
+  if (!places.length) return { center: [index.cityInfo.lng, index.cityInfo.lat], zoom: index.cityInfo.zoom ?? 12 };
+  const cam = lmap.map.cameraForBounds(denseBounds(places), { padding: 48, maxZoom: 13.6 });
+  return { center: cam.center, zoom: Math.min(13.6, cam.zoom) };
+}
+function fitToRoles(animate) {
+  if (!lmap || !index) return;
+  const cam = arrival();
+  lmap.map.easeTo({ ...cam, duration: animate && !reduced() ? 900 : 0 });
 }
 function resizeMap() {
   if (lmap) requestAnimationFrame(() => lmap.map.resize());
 }
 
-/* ---------- Sheet: a role or a company ---------- */
+/** Fly to another city: the camera rises over the globe and comes down where the roles are. */
+async function goCity(id) {
+  closeSheet();
+  closePop(false);
+  const target = cities.find((c) => c.id === id);
+  if (!target) return;
+  if (id === state.city) {
+    if (lmap) fitToRoles(true);
+    return;
+  }
+  let flight = null;
+  if (lmap && isMapShown() && !reduced()) {
+    flight = new Promise((resolve) => lmap.map.once("moveend", resolve));
+    lmap.map.flyTo({ center: [target.lng, target.lat], zoom: Math.max(9.5, (target.zoom ?? 12) - 1.2), duration: 3200, curve: 1.6, essential: true });
+  }
+  $("#city-name").textContent = target.short ?? target.label;
+  await switchCity(id, null, { fit: !flight });
+  if (flight) {
+    await flight;
+    fitToRoles(true);
+  }
+}
+
+/* ---------- The opening: the globe turns, then the camera comes down to the roles ---------- */
+function shouldOpen() {
+  if (reduced() || new URLSearchParams(location.search).has("noopening")) return false;
+  try {
+    return !sessionStorage.getItem(OPENED);
+  } catch {
+    return false;
+  }
+}
+let skipOpening = null;
+function beginOpening(city) {
+  document.body.classList.add("is-opening");
+  $("#opening").hidden = false;
+  $("#opening-line").textContent = `Finding roles in ${city.label}`;
+}
+async function runOpening(city, loaded) {
+  let skipped = false;
+  const skip = new Promise((resolve) => (skipOpening = () => ((skipped = true), resolve())));
+  await ensureMap();
+  const stop = spin(lmap.map, { secondsPerTurn: 70 });
+  await Promise.race([Promise.all([loaded, new Promise((r) => setTimeout(r, 1700))]), skip]);
+  stop();
+  if (!skipped) {
+    await loaded;
+    $("#opening-line").textContent = `${n(index.roles.length)} roles at ${n(companiesOf(index.roles).length)} companies in ${city.label}`;
+    const cam = arrival();
+    const landed = new Promise((resolve) => lmap.map.once("moveend", resolve));
+    lmap.map.flyTo({ ...cam, zoom: cam.zoom - 0.3, duration: 4200, curve: 1.42, essential: true });
+    await Promise.race([landed, skip]);
+  }
+  await loaded;
+  finishOpening();
+}
+function finishOpening() {
+  if (!document.body.classList.contains("is-opening")) return;
+  try {
+    sessionStorage.setItem(OPENED, "1");
+  } catch {
+    /* It plays again next time. */
+  }
+  lmap?.map.stop();
+  const settle = () => {
+    document.body.classList.remove("is-opening");
+    $("#opening").hidden = true;
+  };
+  // The map settles into its place beside the roles as one motion where the browser can.
+  if (document.startViewTransition && !reduced()) document.startViewTransition(settle);
+  else settle();
+  setTimeout(() => {
+    resizeMap();
+    render();
+    fitToRoles(true);
+  }, 60);
+}
+
+/* ---------- Sheet: a role or a company, as an overlay ---------- */
 // On wide screens the sheet sits over the map and the list stays usable beside it (not modal).
 // Below that it covers the page, so everything behind it is made inert until it closes.
 const BEHIND = ".top, .quick, .shell, .map-pill, .tabbar";
 function showSheet(html, from) {
   opener = from ?? document.activeElement;
   const sheet = $("#sheet");
+  const wasOpen = !sheet.hidden;
   $("#sheet-body").innerHTML = html;
   $("#sheet-body").scrollTop = 0;
   for (const el of $$("[data-close]", sheet)) el.innerHTML = icon.close(18);
@@ -489,7 +710,21 @@ function showSheet(html, from) {
   $("#scrim").hidden = !modal;
   for (const el of $$(BEHIND)) el.inert = modal;
   document.body.classList.add("has-sheet");
-  if (!reduced()) sheet.animate([{ transform: "translateY(18px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: "cubic-bezier(.16,1,.3,1)" });
+  // It grows out of what was tapped (a card, a pin or a row), then settles.
+  const src = from?.closest?.(".card, .pin, .mini, .company-row") ?? null;
+  if (!reduced() && !wasOpen) {
+    const b = sheet.getBoundingClientRect();
+    const a = src?.getBoundingClientRect();
+    if (a && a.width && !phone.matches) {
+      sheet.animate(
+        [
+          { transformOrigin: "0 0", transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${Math.max(0.08, a.height / b.height)})`, opacity: 0.2 },
+          { transformOrigin: "0 0", transform: "none", opacity: 1 },
+        ],
+        { duration: 480, easing: "cubic-bezier(.16,1,.3,1)" },
+      );
+    } else sheet.animate([{ transform: "translateY(24px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: "cubic-bezier(.16,1,.3,1)" });
+  }
   $("#sheet-title")?.focus({ preventScroll: true });
 }
 function closeSheet() {
@@ -523,21 +758,22 @@ function roleSheet(r) {
   ).slice(0, 4);
   const sameCompany = index.roles.filter((x) => x.company.id === r.company.id && x.id !== r.id);
   const familyCount = index.roles.filter((x) => x.family === r.family).length;
-  const sponsorFamily = index.roles.filter((x) => x.family === r.family && x.company.sponsor).length;
+  const sponsorFamily = isUK() ? index.roles.filter((x) => x.family === r.family && x.company.sponsor).length : 0;
   const saved = guest.saved.has(r.id);
   const top = guest.top.has(r.id);
   const lockedTitle = tier(r) === 2;
   const title = lockedTitle ? `${r.familyLabel} role at ${r.company.name}` : r.title;
   const text = read?.hasText ? read.text : null;
   return `
-    <div class="sheet-head">
-      ${logoTile(r.company, 44)}
+    <div class="sheet-head glass">
+      ${logoTile(r.company, 40)}
       <div class="sheet-co">
         ${r.company.locked ? `<strong>${h(r.company.name)}</strong>` : `<button type="button" class="co-name" data-company-open="${h(r.company.id)}">${h(r.company.name)}</button>`}
         <span>${h(placeWord(r))}</span>
       </div>
       <button type="button" class="icon-btn" data-close aria-label="Close"></button>
     </div>
+    <div class="sheet-inner">
     <h2 class="sheet-title" id="sheet-title" tabindex="-1">${h(title)}</h2>
     <p class="sheet-when">${h(when(r))}${isNew(r) ? ` · <span class="new">New</span>` : ""}${r.company.sponsor ? ` · <span class="tag-visa">Visa sponsor</span>` : ""}</p>
     <div class="sheet-actions">
@@ -568,7 +804,8 @@ function roleSheet(r) {
     <div class="cross">
       <button type="button" class="cross-link" data-cross-family="${r.family}">Every ${h(r.familyLabel)} role in ${h(city)} · ${n(familyCount)}</button>
       ${sponsorFamily ? `<button type="button" class="cross-link" data-cross-sponsor="${r.family}">${h(r.familyLabel)} roles at licensed sponsors · ${n(sponsorFamily)}</button>` : ""}
-      <a class="cross-link" href="role.html?city=${h(index.cityInfo.id)}&id=${h(r.id)}">The role’s own page, for sharing and search</a>
+      ${lockedTitle ? "" : `<a class="cross-link" href="${roleHref(r)}">The role’s own page, for sharing and search</a>`}
+    </div>
     </div>`;
 }
 
@@ -605,36 +842,127 @@ async function openCompany(id, from) {
   const following = guest.saved.has(`company:${id}`);
   const ordered = sorted(roles, "newest", new Map());
   const html = `
-    <div class="sheet-head">
-      ${logoTile(c, 52)}
+    <div class="sheet-head glass">
+      ${logoTile(c, 40)}
       <div class="sheet-co"><span>${h(placeWord(roles[0]))}</span></div>
       <button type="button" class="icon-btn" data-close aria-label="Close"></button>
     </div>
+    <div class="sheet-inner">
     <h2 class="sheet-title" id="sheet-title" tabindex="-1">${h(c.name)}</h2>
     <p class="sheet-when">${plural(roles.length, "role")} in ${h(index.cityInfo.label)} · newest ${h(ago(ordered[0].when) ?? "")}${c.sponsor ? ` · <span class="tag-visa">Visa sponsor</span>` : ""}</p>
     <div class="sheet-actions">
       <button type="button" class="btn btn-ghost" data-follow="${h(id)}" aria-pressed="${following}">${icon.bell(16)} ${following ? "Following" : "Follow company"}</button>
       ${c.careers ? `<a class="btn btn-ghost" href="${h(c.careers)}" target="_blank" rel="noopener">Job portal</a>` : ""}
+      <a class="btn btn-ghost" href="/company/${encodeURIComponent(id)}${state.city === "london" ? "" : `?city=${state.city}`}">Company page</a>
     </div>
     <section class="sheet-sec"><h3>Hiring for</h3><ul class="named">${families.map(([f, k]) => `<li>${h(f)} · ${n(k)}</li>`).join("")}</ul></section>
     ${pays.length ? `<section class="sheet-sec"><h3>Pay stated here</h3><p>${h(pays.map((r) => payText(r)).join(" · "))}</p><p class="muted">From ${plural(pays.length, "posting")} that state yearly pay.</p></section>` : ""}
     ${c.sponsor ? `<section class="sheet-sec"><h3>Visa sponsor licence</h3><p>${h(c.sponsor.name)}${c.sponsor.rating ? `, ${h(c.sponsor.rating)}` : ""}${c.sponsor.routes?.length ? `. Routes: ${h(c.sponsor.routes.join(", "))}` : ""}.</p><p class="muted">From the Home Office register of licensed sponsors. A licence means the employer can sponsor; it does not mean a role is sponsored.</p></section>` : ""}
     <section class="sheet-sec"><h3>Roles</h3><ul class="minis">${ordered.slice(0, 30).map(roleRow).join("")}</ul></section>
-    <section class="sheet-sec" id="not-listed"></section>`;
+    <section class="sheet-sec" id="not-listed"></section>
+    </div>`;
   showSheet(html, from);
+  if (index.world) return;
   const summary = await companySummary(index.cityInfo.id, id);
   if (summary && $("#not-listed")) {
     const older = Math.max(0, summary.open - summary.fresh);
     const elsewhere = summary.places?.filter((p) => !/london|manchester/i.test(p.place)) ?? [];
-    $("#not-listed").innerHTML = older || elsewhere.length || summary.board_total
-      ? `<div class="not-listed"><h3>Not listed on EzJobs</h3>
+    $("#not-listed").innerHTML =
+      older || elsewhere.length || summary.board_total
+        ? `<div class="not-listed"><h3>Not listed on EzJobs</h3>
           <p>${older ? `${plural(older, "older role")} in ${h(index.cityInfo.label)} (posted more than 21 days ago). ` : ""}${elsewhere.length ? `${plural(elsewhere.reduce((t, p) => t + p.count, 0), "role")} in other places. ` : ""}${summary.board_total ? `${plural(summary.board_total, "role")} on its board in all.` : ""}</p>
           ${c.careers ? `<a href="${h(c.careers)}" target="_blank" rel="noopener">See them on the job portal</a>` : ""}</div>`
-      : "";
+        : "";
   }
 }
 
-/* ---------- Menus and dialogs ---------- */
+/* ---------- Glass panels: filters on the map, the city picker, appearance ---------- */
+let popState = null;
+function openPop(anchor, kind, renderFn, { wide = false } = {}) {
+  if (popState?.kind === kind) return closePop();
+  closePop(false);
+  const pop = $("#pop");
+  popState = { kind, anchor, render: renderFn };
+  pop.className = `pop glass glass-dense ${wide ? "pop-wide" : ""}`;
+  pop.innerHTML = renderFn();
+  pop.hidden = false;
+  anchor.setAttribute("aria-expanded", "true");
+  placePop();
+  if (!reduced()) pop.animate([{ opacity: 0, transform: "translateY(-6px) scale(.98)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "cubic-bezier(.16,1,.3,1)" });
+  (pop.querySelector("[data-autofocus]") ?? pop.querySelector('[aria-checked="true"], [aria-current="true"], button, input'))?.focus();
+  document.addEventListener("pointerdown", popOutside, true);
+}
+function placePop() {
+  if (!popState) return;
+  const pop = $("#pop");
+  const r = popState.anchor.getBoundingClientRect();
+  const w = Math.min(pop.offsetWidth, innerWidth - 16);
+  pop.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+  pop.style.top = `${Math.min(r.bottom + 8, innerHeight - 120)}px`;
+  pop.style.maxHeight = `${innerHeight - Math.min(r.bottom + 8, innerHeight - 120) - 12}px`;
+}
+function refreshPop() {
+  if (!popState || !document.contains(popState.anchor)) {
+    // The anchor was redrawn (the map bar re-renders): find its new self.
+    if (popState) {
+      const sel = popState.kind.startsWith("bar:") ? `[data-bar="${popState.kind.slice(4)}"]` : null;
+      const next = sel && $(sel);
+      if (!next) return closePop(false);
+      popState.anchor = next;
+      next.setAttribute("aria-expanded", "true");
+    } else return;
+  }
+  const pop = $("#pop");
+  const focusKey = document.activeElement && pop.contains(document.activeElement) ? keyOf(document.activeElement) : null;
+  const scroll = pop.querySelector(".pop-body, .city-groups")?.scrollTop ?? 0;
+  pop.innerHTML = popState.render();
+  const body = pop.querySelector(".pop-body, .city-groups");
+  if (body) body.scrollTop = scroll;
+  if (focusKey) pop.querySelector(focusKey)?.focus();
+}
+const keyOf = (el) => {
+  for (const a of ["data-group", "data-posted", "data-ap", "data-go-city", "data-more-fams"]) if (el.hasAttribute(a)) return `[${a}="${CSS.escape(el.getAttribute(a))}"]${el.dataset.value != null ? `[data-value="${CSS.escape(el.dataset.value)}"]` : ""}`;
+  return el.id ? `#${CSS.escape(el.id)}` : null;
+};
+function closePop(focusBack = true) {
+  if (!popState) return;
+  const { anchor } = popState;
+  popState = null;
+  $("#pop").hidden = true;
+  anchor.setAttribute("aria-expanded", "false");
+  document.removeEventListener("pointerdown", popOutside, true);
+  if (focusBack && document.contains(anchor)) anchor.focus();
+}
+function popOutside(e) {
+  if (!popState) return;
+  if ($("#pop").contains(e.target) || popState.anchor.contains(e.target)) return;
+  closePop(false);
+}
+
+function cityPicker(filter = "") {
+  const f = filter.trim().toLowerCase();
+  const byRegion = REGIONS.map((region) => ({ region, list: cities.filter((c) => c.region === region && (!f || `${c.label} ${c.short} ${c.region}`.toLowerCase().includes(f))) })).filter((g) => g.list.length);
+  return `<div class="pop-head"><h2 class="pop-title" id="pop-title">Choose a city</h2><button type="button" class="icon-btn" data-pop-close aria-label="Close">${icon.close(16)}</button></div>
+    <label class="pop-search"><span class="sr-only">Find a city</span>${icon.search(16)}<input type="search" id="city-find" placeholder="Find a city" value="${h(filter)}" autocomplete="off" data-autofocus></label>
+    <div class="city-groups">
+      ${
+        byRegion.length
+          ? byRegion
+              .map(
+                (g) => `<section><h3 class="label">${h(g.region)}</h3><ul>${g.list
+                  .map(
+                    (c) => `<li><button type="button" class="city-opt" data-go-city="${h(c.id)}" ${c.id === state.city ? 'aria-current="true"' : ""}>
+                      <strong>${h(c.label)}</strong><span>${n(c.roles ?? 0)} roles · ${n(c.companies ?? 0)} companies</span></button></li>`,
+                  )
+                  .join("")}</ul></section>`,
+              )
+              .join("")
+          : `<p class="muted">No city matches “${h(filter)}”.</p>`
+      }
+    </div>
+    <p class="pop-note">UK cities are live from the EzJobs catalogue. US, Indian and European cities are read from employers’ own public job boards for this prototype.</p>`;
+}
+
 function openMenu(button, items) {
   const menu = $("#menu");
   menu.innerHTML = items.map((it, i) => `<button type="button" role="menuitem" data-i="${i}" tabindex="-1">${it.icon ?? ""}<span>${h(it.label)}</span></button>`).join("");
@@ -659,8 +987,8 @@ function openMenu(button, items) {
   menu.onkeydown = (e) => {
     const all = $$("button", menu);
     const at = all.indexOf(document.activeElement);
-    if (e.key === "ArrowDown") (all[(at + 1) % all.length]).focus();
-    else if (e.key === "ArrowUp") (all[(at - 1 + all.length) % all.length]).focus();
+    if (e.key === "ArrowDown") all[(at + 1) % all.length].focus();
+    else if (e.key === "ArrowUp") all[(at - 1 + all.length) % all.length].focus();
     else if (e.key === "Home") all[0].focus();
     else if (e.key === "End") all[all.length - 1].focus();
     else if (e.key === "Escape" || e.key === "Tab") {
@@ -687,7 +1015,7 @@ function roleMenu(r, button) {
     { label: "Hide this role", icon: icon.eyeOff(16), run: () => hideRole(r) },
     { label: `Hide every role at ${r.company.name}`, icon: icon.eyeOff(16), run: () => hideCompany(r) },
     { label: "Show on the map", icon: icon.pin(16), run: () => showOnMap(r) },
-    { label: "Open the role’s page", icon: icon.copy(16), run: () => (location.href = `role.html?city=${index.cityInfo.id}&id=${r.id}`) },
+    ...(tier(r) === 2 ? [] : [{ label: "Open the role’s page", icon: icon.copy(16), run: () => (location.href = roleHref(r)) }]),
     { label: "Copy link", icon: icon.copy(16), run: () => copyLink(r) },
   ]);
 }
@@ -754,8 +1082,7 @@ function openDialog(d, from) {
   if (!reduced()) d.animate([{ transform: "translateY(12px) scale(.98)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.16,1,.3,1)" });
 }
 function closeDialog(d) {
-  if (!d.open) return;
-  d.close();
+  if (d.open) d.close();
 }
 
 function openFilters(from) {
@@ -769,24 +1096,12 @@ function openFilters(from) {
 function accountMenu(button) {
   openMenu(button, [
     { label: "Log in or sign up", run: () => toast("Prototype: sign-in is unchanged from the product.") },
-    { label: "How EzJobs works (moves to /about)", run: () => (location.href = "index.html#about") },
-    { label: "Salaries", run: () => (location.href = "salaries.html") },
-    { label: "This week in London", run: () => (location.href = "report.html") },
+    { label: "Appearance", icon: icon.palette(16), run: () => openPop($("#appearance-btn").offsetParent ? $("#appearance-btn") : button, "appearance", appearanceHtml) },
+    { label: "How EzJobs works (moves to /about)", run: () => (location.href = "/review#about") },
+    { label: "Salaries", run: () => (location.href = `/salaries${state.city === "london" ? "" : `?city=${state.city}`}`) },
+    { label: `This week in ${index.cityInfo.label}`, run: () => (location.href = `/report${state.city === "london" ? "" : `?city=${state.city}`}`) },
     { label: "Pricing", run: () => openPass(null, button) },
   ]);
-}
-
-function cityMenu(button) {
-  openMenu(
-    button,
-    cities.map((c) => ({
-      label: `${c.label}${c.roles ? ` · ${n(c.roles)} roles` : ""}`,
-      run: () => {
-        closeSheet();
-        switchCity(c.id);
-      },
-    })),
-  );
 }
 
 /* ---------- Actions ---------- */
@@ -800,10 +1115,11 @@ function toast(message, action) {
   toastTimer = setTimeout(hide, 5200);
   t.onmouseenter = () => clearTimeout(toastTimer);
   t.onmouseleave = () => (toastTimer = setTimeout(hide, 2400));
-  if (action) $("[data-undo]", t).onclick = () => {
-    action.run();
-    hide();
-  };
+  if (action)
+    $("[data-undo]", t).onclick = () => {
+      action.run();
+      hide();
+    };
 }
 function persistAndRender() {
   guest.persist();
@@ -868,7 +1184,7 @@ async function showOnMap(r) {
   pins.select(r.company.id);
 }
 async function copyLink(r) {
-  const url = new URL(`role.html?city=${index.cityInfo.id}&id=${r.id}`, location.href).href;
+  const url = new URL(roleHref(r), location.href).href;
   try {
     await navigator.clipboard.writeText(url);
     toast("Link copied.");
@@ -932,6 +1248,24 @@ function wireSwipes() {
   }
 }
 
+/** Liquid refraction for .glass.lens, where the browser can bend what is behind it (Chromium). */
+function liquidLens() {
+  const chromium = !!window.chrome && !/Firefox/.test(navigator.userAgent);
+  if (!chromium || document.getElementById("lens")) return;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", "0");
+  svg.setAttribute("height", "0");
+  svg.setAttribute("aria-hidden", "true");
+  svg.style.position = "absolute";
+  svg.innerHTML = `<filter id="lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="2" seed="11" result="n"/>
+    <feGaussianBlur in="n" stdDeviation="2" result="s"/>
+    <feDisplacementMap in="SourceGraphic" in2="s" scale="26" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>`;
+  document.body.append(svg);
+  document.documentElement.classList.add("can-lens");
+}
+
 /* ---------- Wiring ---------- */
 function wire() {
   let typing = 0;
@@ -944,9 +1278,13 @@ function wire() {
     set((s) => (s.q = $("#q").value.trim()));
     $("#results").focus({ preventScroll: false });
   });
-  $("#city-chip").addEventListener("click", (e) => cityMenu(e.currentTarget));
+  $("#city-chip").addEventListener("click", (e) => openPop(e.currentTarget, "city", () => cityPicker($("#city-find")?.value ?? ""), { wide: true }));
+  $("#appearance-btn").addEventListener("click", (e) => openPop(e.currentTarget, "appearance", appearanceHtml));
   $("#filters-btn").addEventListener("click", (e) => openFilters(e.currentTarget));
   $("#account-btn").addEventListener("click", (e) => accountMenu(e.currentTarget));
+  $("#opening-skip").addEventListener("click", () => skipOpening?.());
+  // Starting to search ends the opening: the reader came to work.
+  $("#q").addEventListener("focus", () => document.body.classList.contains("is-opening") && skipOpening?.());
   $("#sound-btn").addEventListener("click", () => {
     sound.on = !sound.on;
     paintSound();
@@ -954,14 +1292,13 @@ function wire() {
   });
   for (const b of $$(".view-switch button"))
     b.addEventListener("click", () => {
+      if (state.view === b.dataset.view) return;
       sound.play("tap");
-      set((s) => (s.view = b.dataset.view));
-      resizeMap();
+      glide(() => set((s) => (s.view = b.dataset.view)));
     });
   $("#map-pill").addEventListener("click", () => {
     sound.play("tap");
-    set((s) => (s.view = s.view === "map" ? "list" : "map"));
-    resizeMap();
+    glide(() => set((s) => (s.view = s.view === "map" ? "list" : "map")));
   });
   $("#inview").addEventListener("click", () => {
     sound.play("tap");
@@ -985,6 +1322,18 @@ function wire() {
     d.addEventListener("close", () => {
       if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
     });
+  addEventListener("popstate", async () => {
+    const next = new URLSearchParams(location.search).get("city") || "london";
+    if (next !== state.city) await goCity(next);
+    state = routeState();
+    render();
+    resizeMap();
+  });
+  onAppearance((now, before) => {
+    if (lmap && (now.basemap !== before.basemap || now.look !== before.look)) lmap.setLook(now.basemap, now.look);
+    refreshPop();
+  });
+  addEventListener("resize", () => placePop());
 
   // One delegated handler for everything rendered.
   document.addEventListener("click", (e) => {
@@ -998,9 +1347,46 @@ function wire() {
     const d = t.dataset;
     if (t.closest("dialog") && "close" in d) return closeDialog(t.closest("dialog"));
     if ("close" in d) return closeSheet();
+    if ("popClose" in d) return closePop();
+    if (d.ap) {
+      sound.play("tap");
+      return setAppearance({ [d.ap]: d.value });
+    }
+    if (d.goCity) {
+      sound.play("tap");
+      return goCity(d.goCity);
+    }
+    if (d.bar) {
+      sound.play("tap");
+      return openPop(t, `bar:${d.bar}`, () => barPop(d.bar));
+    }
+    if (d.barClear) {
+      const k = d.barClear;
+      return set((s) => {
+        if (k === "posted") s.posted = 0;
+        else if (k === "more") Object.assign(s, { pay: false, visa: false, open: false });
+        else s[k] = [];
+      });
+    }
+    if ("railHide" in d) {
+      return glide(() => {
+        setRailHidden(true);
+        render();
+        $("[data-rail-show]")?.focus();
+      });
+    }
+    if ("railShow" in d) {
+      if (!matchMedia("(min-width: 1000px)").matches) return openFilters(t);
+      return glide(() => {
+        setRailHidden(false);
+        render();
+        $("[data-rail-hide]")?.focus();
+      });
+    }
     if (d.group) {
       sound.play("tap");
       const v = d.value;
+      popped = { group: d.group, value: v };
       return set((s) => {
         if (d.group === "fam" || d.group === "lvl") {
           const num = Number(v);
@@ -1013,7 +1399,7 @@ function wire() {
     if (d.posted !== undefined) {
       sound.play("tap");
       const days = Number(d.posted);
-      return set((s) => (s.posted = t.classList.contains("qchip") && s.posted === days ? 0 : days));
+      return set((s) => (s.posted = (t.classList.contains("qchip") || t.classList.contains("mb-pill")) && s.posted === days ? 0 : days));
     }
     if ("moreFams" in d) {
       famOpen = !famOpen;
@@ -1035,17 +1421,21 @@ function wire() {
       if (d.relax === "q") $("#q").value = "";
       return;
     }
-    if (d.tab && t.closest("#res-tabs")) {
+    if (d.tab && t.closest("#res-head")) {
+      if (state.tab === d.tab) return;
       sound.play("tap");
       return set((s) => (s.tab = d.tab));
     }
     if ("more" in d) {
       const y = scrollY;
+      const panel = $("#results").scrollTop;
       limit += PAGE;
       render();
       window.scrollTo(0, y);
+      $("#results").scrollTop = panel;
       return;
     }
+    if (t.id === "alert-btn") return openAlerts(t);
     if (d.open) return openRole(byId(d.open), t);
     if (d.companyOpen) return openCompany(d.companyOpen, t);
     if (d.save) {
@@ -1089,10 +1479,48 @@ function wire() {
   document.addEventListener("change", (e) => {
     if (e.target.id === "sort") set((s) => (s.sort = e.target.value));
   });
-  document.addEventListener("click", (e) => {
-    if (e.target.closest("#alert-btn")) openAlerts(e.target.closest("#alert-btn"));
+  document.addEventListener("input", (e) => {
+    if (e.target.id !== "city-find" || popState?.kind !== "city") return;
+    const v = e.target.value;
+    $("#pop .city-groups").outerHTML = new DOMParser().parseFromString(`<div>${cityPicker(v)}</div>`, "text/html").querySelector(".city-groups").outerHTML;
   });
-  // Hovering a role lifts its company's pin on the docked map.
+  // Arrow keys inside panels: radio groups move their choice; the city list moves focus.
+  $("#pop").addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      return closePop();
+    }
+    const nav = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (!nav) return;
+    const radio = e.target.closest('[role="radio"]');
+    if (radio) {
+      const group = [...radio.closest('[role="radiogroup"]').querySelectorAll('[role="radio"]')];
+      const next = group[(group.indexOf(radio) + nav + group.length) % group.length];
+      e.preventDefault();
+      next.click();
+      requestAnimationFrame(() => $("#pop").querySelector(keyOf(next))?.focus());
+      return;
+    }
+    if (e.target.matches(".city-opt, #city-find") && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      const all = $$("#pop .city-opt");
+      const at = all.indexOf(e.target);
+      e.preventDefault();
+      all[Math.max(0, Math.min(all.length - 1, at + nav))]?.focus();
+    }
+  });
+  // The posted switch in the rail is a radio group too.
+  $("#rail").addEventListener("keydown", (e) => {
+    const radio = e.target.closest(".posted-opt");
+    const nav = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (!radio || !nav) return;
+    const group = $$("#rail .posted-opt");
+    const next = group[(group.indexOf(radio) + nav + group.length) % group.length];
+    e.preventDefault();
+    next.click();
+    requestAnimationFrame(() => $(`#rail [data-posted="${next.dataset.posted}"]`)?.focus());
+  });
+  // Hovering a role lifts its company's pin on the map.
   $("#cards").addEventListener("pointerover", (e) => {
     const li = e.target.closest(".card[data-company]");
     pins?.highlight(li ? li.dataset.company : null);
@@ -1111,7 +1539,8 @@ function wire() {
   });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (!$("#menu").hidden) return;
+    if (document.body.classList.contains("is-opening")) return skipOpening?.();
+    if (!$("#menu").hidden || popState) return;
     if (!$("#sheet").hidden) {
       e.preventDefault();
       closeSheet();
@@ -1126,9 +1555,9 @@ function wire() {
   });
   for (const mq of [phone, docked])
     mq.addEventListener("change", () => {
+      applyPanes();
       render();
       resizeMap();
     });
-  void clone;
-  void money;
+  void CITY_ZOOM;
 }

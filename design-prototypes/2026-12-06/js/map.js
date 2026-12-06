@@ -1,27 +1,23 @@
-// The light map for "straight to roles" (6 December 2026). Keyless MapLibre on OpenFreeMap
-// Positron, recoloured light, flat (no globe opening: the person came for roles). Pins follow the
-// product: logo pins for open companies, fanned logo stacks, count circles for crowds, quiet dots
-// for companies locked on Free. Pins are DOM buttons, so they stay keyboard reachable.
-import { escapeHtml, logoTile, icon, plural } from "./data.js";
+// The map for "straight to roles" (6 December 2026, second revision). One keyless MapLibre globe:
+// from space it is satellite imagery with an atmosphere and stars, as the current product opens;
+// coming down, the imagery fades out (engine zoom 3.6 to 6.8) and the chosen basemap takes over
+// (Light by default, Streets, Satellite, or the Night look). Never Mapbox.
+// Pins follow the product: logo pins for open companies, fanned logo stacks, count circles for
+// crowds, quiet dots for companies locked on Free. From far out, every city with live roles is a
+// glass bubble that flies you there. Pins and bubbles are DOM buttons, so they stay keyboard reachable.
+import { escapeHtml, logoTile, icon, plural, n } from "./data.js";
 
 const POSITRON = "https://tiles.openfreemap.org/styles/positron";
-const P = {
-  background: "#f3f4f6",
-  residential: "#eef0f2",
-  park: "#dcecd5",
-  wood: "#d6e8cf",
-  water: "#c4e2ee",
-  waterway: "#b5d9e7",
-  building: "#e6e8ec",
-  road: "#ffffff",
-  casing: "#dfe1e6",
-  rail: "#d8dadf",
-  boundary: "#c6c8ce",
-  label: "#3f4045",
-  labelMinor: "#6b6c72",
-  waterLabel: "#3f7f97",
+const LIBERTY = "https://tiles.openfreemap.org/styles/liberty";
+const ESRI = "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+export const CITY_ZOOM = 7.6; // below this, city bubbles stand in for company pins
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const PALETTES = {
+  light: { background: "#f3f4f6", residential: "#eef0f2", park: "#dcecd5", wood: "#d6e8cf", water: "#c4e2ee", waterway: "#b5d9e7", building: "#e6e8ec", road: "#ffffff", casing: "#dfe1e6", rail: "#d8dadf", boundary: "#c6c8ce", label: "#3f4045", labelMinor: "#6b6c72", waterLabel: "#3f7f97", halo: "#ffffff" },
+  night: { background: "#15171c", residential: "#191b21", park: "#17241d", wood: "#16221b", water: "#0d2030", waterway: "#12293a", building: "#22252c", road: "#2c3038", casing: "#1c1f25", rail: "#2a2d34", boundary: "#3a3d45", label: "#e6e7ea", labelMinor: "#a3a6ad", waterLabel: "#7fb6cf", halo: "#111317" },
 };
-function recolour(layer) {
+function recolour(layer, P) {
   const id = layer.id;
   const paint = (layer.paint ??= {});
   if (layer.type === "background") paint["background-color"] = P.background;
@@ -39,24 +35,109 @@ function recolour(layer) {
     else if (id.includes("casing")) paint["line-color"] = P.casing;
     else if (id.includes("railway") && !id.includes("dash")) paint["line-color"] = P.rail;
     else if (id.startsWith("boundary")) paint["line-color"] = P.boundary;
-    else if (id === "highway_minor" || id === "highway_path" || id.includes("inner")) paint["line-color"] = P.road;
+    else if (id === "highway_minor" || id === "highway_path" || id.includes("inner") || id.startsWith("highway_major") || id.startsWith("highway_motorway")) paint["line-color"] = P.road;
   } else if (layer.type === "symbol") {
-    // No shields, no airport icons, no one-way arrows: no arrow-like road furniture.
-    if (/shield|airport|oneway|arrow/.test(id)) (layer.layout ??= {}).visibility = "none";
     paint["text-color"] = id.startsWith("water") ? P.waterLabel : /label_(city|country|state|town)/.test(id) ? P.label : P.labelMinor;
-    paint["text-halo-color"] = "#ffffff";
+    paint["text-halo-color"] = P.halo;
     paint["text-halo-width"] = 1.4;
   }
 }
-let styleCache = null;
-async function lightStyle() {
-  styleCache ??= fetch(POSITRON)
-    .then((r) => r.json())
-    .then((style) => {
-      for (const layer of style.layers) recolour(layer);
-      return style;
-    });
-  return structuredClone(await styleCache);
+/** No shields, no airport icons, no one-way arrows: no arrow-like road furniture anywhere. */
+function calm(layer) {
+  if (layer.type === "symbol" && /shield|airport|oneway|arrow|aerialway|poi_transit|road_.*_ref/.test(layer.id)) (layer.layout ??= {}).visibility = "none";
+}
+const cache = new Map();
+const fetchStyle = (url) => {
+  if (!cache.has(url)) cache.set(url, fetch(url).then((r) => r.json()));
+  return cache.get(url).then((s) => structuredClone(s));
+};
+
+/** A full style for a basemap: globe projection, atmosphere, and imagery that hands over to the map. */
+export async function styleFor(basemap = "light", look = "daylight") {
+  const night = look === "night";
+  const style = await fetchStyle(basemap === "streets" && !night ? LIBERTY : POSITRON);
+  for (const layer of style.layers) {
+    if (basemap !== "streets" || night) recolour(layer, night ? PALETTES.night : PALETTES.light);
+    calm(layer);
+    // The globe is imagery; labels wait for the map.
+    if (layer.type === "symbol") layer.minzoom = Math.max(layer.minzoom ?? 0, 5.2);
+  }
+  style.sources.satellite = { type: "raster", tiles: [ESRI], tileSize: 256, maxzoom: 18, attribution: "Imagery © Esri, Maxar, Earthstar Geographics" };
+  const firstSymbol = style.layers.findIndex((l) => l.type === "symbol");
+  const full = basemap === "satellite";
+  style.layers.splice(firstSymbol, 0, {
+    id: "satellite",
+    type: "raster",
+    source: "satellite",
+    ...(full ? {} : { maxzoom: 7.2 }),
+    paint: {
+      "raster-opacity": full ? 1 : ["interpolate", ["linear"], ["zoom"], 3.6, 1, 6.8, 0],
+      "raster-fade-duration": 0,
+      "raster-saturation": full ? 0 : 0.06,
+      "raster-contrast": 0.04,
+    },
+  });
+  if (full)
+    for (const layer of style.layers)
+      if (layer.type === "symbol") {
+        layer.paint["text-color"] = "#ffffff";
+        layer.paint["text-halo-color"] = "rgba(0,0,0,0.65)";
+      }
+  style.projection = { type: "globe" };
+  style.sky = {
+    "sky-color": "#000000",
+    "horizon-color": night ? "#2a4a66" : "#9fd6ff",
+    "fog-color": night ? "#15171c" : "#e9f2f8",
+    "sky-horizon-blend": 0.5,
+    "horizon-fog-blend": 0.6,
+    "fog-ground-blend": 0.9,
+    "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 4.5, 0.85, 7, 0],
+  };
+  return style;
+}
+
+/** Degrees between two points on the sphere. */
+export function arc(a, b) {
+  const r = Math.PI / 180;
+  const h = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lng - a.lng) * r) / 2) ** 2;
+  return (2 * Math.asin(Math.min(1, Math.sqrt(h)))) / r;
+}
+/** The zoom at which the globe's radius is `share` of the smaller side of a box. */
+export function globeZoom(width, height, share = 0.36) {
+  return Math.log2((2 * Math.PI * share * Math.min(width, height)) / 512);
+}
+
+function drawStars(canvas) {
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const w = canvas.clientWidth,
+    h = canvas.clientHeight;
+  if (!w || !h) return;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  ctx.fillStyle = "#03050a";
+  ctx.fillRect(0, 0, w, h);
+  const glow = ctx.createRadialGradient(w * 0.5, h * 0.55, 0, w * 0.5, h * 0.55, Math.max(w, h) * 0.7);
+  glow.addColorStop(0, "rgba(40,70,110,0.35)");
+  glow.addColorStop(1, "rgba(3,5,10,0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h);
+  let seed = 7;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const count = Math.round((w * h) / 2600);
+  for (let i = 0; i < count; i++) {
+    const x = rand() * w,
+      y = rand() * h,
+      big = rand() > 0.985,
+      r = big ? 1.1 + rand() * 0.9 : 0.25 + rand() * 0.75;
+    ctx.globalAlpha = big ? 0.95 : 0.25 + rand() * 0.6;
+    ctx.fillStyle = rand() > 0.85 ? "#cfe8ff" : "#ffffff";
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
 }
 
 /** Places on the map from a list of roles: one per company office. */
@@ -77,22 +158,25 @@ export function placesOf(roles) {
   return [...map.values()];
 }
 
-export async function createMap(host, { center, zoom, onMove } = {}) {
+export async function createMap(host, { center, zoom, basemap = "light", look = "daylight", onMove } = {}) {
   host.classList.add("lmap");
   host.innerHTML = `
+    <canvas class="lmap-stars" aria-hidden="true"></canvas>
     <div class="lmap-canvas"></div>
     <div class="lmap-overlay"></div>
-    <div class="lmap-zoom glass" role="group" aria-label="Zoom">
+    <div class="lmap-zoom glass lens" role="group" aria-label="Zoom">
       <button type="button" class="icon-btn" data-zoom="in" aria-label="Zoom in">${icon.plus(18)}</button>
       <button type="button" class="icon-btn" data-zoom="out" aria-label="Zoom out">${icon.minus(18)}</button>
     </div>
-    <p class="lmap-credit" aria-label="Map credits">OpenFreeMap © OpenMapTiles © OpenStreetMap</p>`;
+    <p class="lmap-credit" aria-label="Map credits"><span class="credit-sat">Imagery © Esri, Maxar, Earthstar Geographics · </span>OpenFreeMap © OpenMapTiles © OpenStreetMap</p>`;
+  const stars = host.querySelector(".lmap-stars");
+  new ResizeObserver(() => drawStars(stars)).observe(stars);
   const map = new maplibregl.Map({
     container: host.querySelector(".lmap-canvas"),
-    style: await lightStyle(),
+    style: await styleFor(basemap, look),
     center,
     zoom,
-    minZoom: 9,
+    minZoom: 0.8,
     maxZoom: 18,
     attributionControl: false,
     dragRotate: false,
@@ -103,9 +187,27 @@ export async function createMap(host, { center, zoom, onMove } = {}) {
   map.touchZoomRotate.disableRotation();
   host.querySelector('[data-zoom="in"]').addEventListener("click", () => map.zoomIn());
   host.querySelector('[data-zoom="out"]').addEventListener("click", () => map.zoomOut());
+  const space = () => {
+    const z = map.getZoom();
+    host.style.setProperty("--space", String(Math.max(0, Math.min(1, (6.2 - z) / 2.4))));
+    host.classList.toggle("is-space", z < 6.8);
+    host.classList.toggle("is-sat", basemapNow === "satellite");
+  };
+  let basemapNow = basemap;
+  map.on("move", space);
   if (onMove) map.on("moveend", () => onMove(map));
   await new Promise((resolve) => map.once("load", resolve));
-  return { map, host, overlay: host.querySelector(".lmap-overlay") };
+  space();
+  return {
+    map,
+    host,
+    overlay: host.querySelector(".lmap-overlay"),
+    async setLook(nextBasemap, nextLook) {
+      basemapNow = nextBasemap;
+      map.setStyle(await styleFor(nextBasemap, nextLook), { diff: false });
+      space();
+    },
+  };
 }
 
 function cluster(points, radius, alone) {
@@ -132,11 +234,15 @@ export class Pins {
     this.map = lmap.map;
     this.handlers = handlers;
     this.places = [];
+    this.cities = [];
+    this.cityId = null;
     this.selected = null;
     this.hot = null;
     this.layer = document.createElement("div");
     this.layer.className = "pin-layer";
-    lmap.overlay.append(this.layer);
+    this.bubbles = document.createElement("div");
+    this.bubbles.className = "city-layer";
+    lmap.overlay.append(this.bubbles, this.layer);
     this.groups = [];
     this.lastZoom = -1;
     this.map.on("move", () => this.position());
@@ -146,6 +252,20 @@ export class Pins {
   setPlaces(places) {
     this.places = [...places].sort((a, b) => b.roles - a.roles);
     this.rebuild();
+  }
+  /** Every city with live roles, as bubbles for the globe. */
+  setCities(cities, currentId) {
+    this.cities = cities;
+    this.cityId = currentId;
+    this.bubbles.innerHTML = cities
+      .map(
+        (c) => `<button type="button" class="city-bubble glass lens ${c.id === currentId ? "is-current" : ""}" data-city="${escapeHtml(c.id)}" tabindex="-1"
+          aria-label="${escapeHtml(`${c.label}: ${plural(c.roles ?? 0, "role")} at ${plural(c.companies ?? 0, "company", "companies")}. Go there`)}">
+          <span class="cb-dot" aria-hidden="true"></span><strong>${escapeHtml(c.short ?? c.label)}</strong><span>${n(c.roles ?? 0)} roles</span></button>`,
+      )
+      .join("");
+    for (const el of this.bubbles.children) el.addEventListener("click", (e) => (e.stopPropagation(), this.handlers.onCity?.(el.dataset.city)));
+    this.position();
   }
   select(id) {
     this.selected = id;
@@ -164,6 +284,13 @@ export class Pins {
     const map = this.map;
     const z = map.getZoom();
     this.lastZoom = z;
+    const far = z < CITY_ZOOM;
+    this.layer.hidden = far;
+    if (far) {
+      this.groups = [];
+      this.layer.innerHTML = "";
+      return this.position();
+    }
     const { width, height } = map.getContainer().getBoundingClientRect();
     const pts = [],
       dots = [];
@@ -224,7 +351,7 @@ export class Pins {
               [Math.min(...lngs), Math.min(...lats)],
               [Math.max(...lngs), Math.max(...lats)],
             ],
-            { padding: 80, maxZoom: Math.min(18, map.getZoom() + 2.2), duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700 },
+            { padding: 80, maxZoom: Math.min(18, map.getZoom() + 2.2), duration: reduced() ? 0 : 700 },
           );
         }
       });
@@ -232,14 +359,29 @@ export class Pins {
     this.position();
   }
   position() {
-    const z = this.map.getZoom();
-    if (Math.abs(z - this.lastZoom) > 0.45) return this.rebuild();
+    const map = this.map;
+    const z = map.getZoom();
+    if (Math.abs(z - this.lastZoom) > 0.45 || z >= CITY_ZOOM !== this.lastZoom >= CITY_ZOOM) return this.rebuild();
     const els = this.layer.children;
     for (let i = 0; i < els.length; i++) {
       const g = this.groups[Number(els[i].dataset.g)];
       if (!g) continue;
-      const p = this.map.project([g.lng, g.lat]);
+      const p = map.project([g.lng, g.lat]);
       els[i].style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
+    }
+    // City bubbles: from far out only, and only on the side of the globe that faces us.
+    const c = map.getCenter();
+    const far = z < CITY_ZOOM;
+    this.bubbles.hidden = !far;
+    if (!far) return;
+    for (const el of this.bubbles.children) {
+      const city = this.cities.find((x) => x.id === el.dataset.city);
+      const facing = city && arc({ lng: c.lng, lat: c.lat }, city) < 75;
+      el.hidden = !facing;
+      el.tabIndex = facing ? 0 : -1;
+      if (!facing) continue;
+      const p = map.project([city.lng, city.lat]);
+      el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
     }
   }
 }
@@ -258,4 +400,27 @@ export function denseBounds(places, spread = 0.1) {
     [q(lngs, spread), q(lats, spread)],
     [q(lngs, 1 - spread), q(lats, 1 - spread)],
   ];
+}
+
+/** A slow eastward turn of the globe while idle (opening only). Returns stop(). */
+export function spin(map, { secondsPerTurn = 90, isPaused = () => false } = {}) {
+  if (reduced()) return () => {};
+  let frame = 0,
+    last = performance.now(),
+    stopped = false;
+  const step = (t) => {
+    if (stopped) return;
+    const dt = Math.min(64, t - last);
+    last = t;
+    if (!isPaused() && !document.hidden && map.getZoom() < 4 && !map.isMoving()) {
+      const c = map.getCenter();
+      map.jumpTo({ center: [c.lng + (360 / secondsPerTurn) * (dt / 1000), c.lat] });
+    }
+    frame = requestAnimationFrame(step);
+  };
+  frame = requestAnimationFrame(step);
+  return () => {
+    stopped = true;
+    cancelAnimationFrame(frame);
+  };
 }

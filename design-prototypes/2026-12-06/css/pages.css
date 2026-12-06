@@ -9,7 +9,7 @@
 }
 .page-nav .top-link[aria-current="page"] {
   background: var(--ink);
-  color: #fff;
+  color: var(--paper);
 }
 .page {
   max-width: 1120px;
@@ -75,7 +75,7 @@
   min-width: 0;
   padding: 28px 32px 32px;
   border-radius: 28px;
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 0 0 1px var(--hair);
 }
 .role-head {
@@ -133,7 +133,7 @@
   gap: 10px;
   padding: 18px;
   border-radius: 24px;
-  background: #fff;
+  background: var(--paper);
   box-shadow:
     0 0 0 1px var(--hair),
     var(--shadow-1);
@@ -173,7 +173,7 @@
   gap: 12px;
   padding: 12px 14px;
   border-radius: 18px;
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 0 0 1px var(--hair);
   color: var(--ink);
   text-decoration: none;
@@ -192,11 +192,11 @@ a.mini {
   text-decoration: none;
 }
 .co-grid .mini {
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 0 0 1px var(--hair);
 }
 .co-grid .mini:hover {
-  background: #fff;
+  background: var(--paper);
   box-shadow:
     0 0 0 1px var(--hair-2),
     var(--shadow-1);
@@ -206,7 +206,7 @@ a.mini {
   margin: 60px auto;
   padding: 40px;
   border-radius: 28px;
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 0 0 1px var(--hair);
   text-align: center;
 }
@@ -223,7 +223,7 @@ a.mini {
 .table-view {
   margin-top: 28px;
   border-radius: 18px;
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 0 0 1px var(--hair);
 }
 .role-main .seo,
@@ -254,7 +254,7 @@ a.mini {
   content: "Show";
   padding: 4px 10px;
   border-radius: 999px;
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 0 0 1px var(--hair-2);
   color: var(--ink);
   font: 620 12.5px var(--font-display);
@@ -272,7 +272,7 @@ details[open] > summary .seo-toggle::after {
   padding: 14px;
   overflow: auto;
   border-radius: 12px;
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 0 0 1px var(--hair);
   font: 12.5px/1.55 var(--font-mono);
 }
@@ -280,7 +280,7 @@ details[open] > summary .seo-toggle::after {
   margin-top: 28px;
   padding: 14px 16px;
   border-radius: 16px;
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 0 0 1px var(--hair);
   color: var(--ink-2);
   font-size: 13.5px;
@@ -364,7 +364,7 @@ details[open] > summary .seo-toggle::after {
   gap: 4px;
   padding: 16px 18px;
   border-radius: 20px;
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 0 0 1px var(--hair);
 }
 .kpis span {
@@ -406,7 +406,7 @@ details[open] > summary .seo-toggle::after {
   margin-top: 16px;
   padding: 22px 24px;
   border-radius: 24px;
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 0 0 1px var(--hair);
 }
 .card h2 {
@@ -668,7 +668,7 @@ details[open] > summary .seo-toggle::after {
   max-width: 280px;
   padding: 8px 12px;
   border-radius: 12px;
-  background: #fff;
+  background: var(--paper);
   box-shadow:
     0 0 0 1px var(--hair-2),
     var(--shadow-2);
@@ -898,7 +898,7 @@ details[open] > summary .seo-toggle::after {
   padding: 14px 16px;
   border-radius: 12px;
   background: var(--ink);
-  color: #fff;
+  color: var(--paper);
   font: 13.5px var(--font-mono);
   overflow-x: auto;
 }

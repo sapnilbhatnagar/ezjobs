@@ -6,39 +6,40 @@
     <title>A company in London · EzJobs prototype</title>
     <meta name="description" content="A company in London" />
     <link rel="icon" href="/brand/favicon-eyes.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="css/tokens.css" />
-    <link rel="stylesheet" href="css/app.css" />
-    <link rel="stylesheet" href="css/pages.css" />
-    <script type="module" src="js/pages.js"></script>
+    <link rel="stylesheet" href="/css/tokens.css" />
+    <link rel="stylesheet" href="/css/app.css" />
+    <link rel="stylesheet" href="/css/pages.css" />
+    <link rel="stylesheet" href="/css/v2.css" />
+    <script type="module" src="/js/pages.js"></script>
   </head>
   <body class="app page-body" data-page="company">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="top ptop">
-      <a class="brand" href="app.html" data-city-link aria-label="EzJobs, every role">
+      <a class="brand" href="/" data-city-link aria-label="EzJobs, every role">
         <img src="/brand/ezjobs-mark.svg" alt="" width="34" height="34" />
         <span class="brand-word">EzJobs</span>
       </a>
-      <form class="capsule" role="search" action="app.html" method="get">
+      <form class="capsule" role="search" action="/" method="get">
         <span class="capsule-icon" data-icon="search"></span>
         <label class="sr-only" for="q">Search roles, companies or tools</label>
         <input id="q" name="q" type="search" placeholder="Search roles, companies or tools" autocomplete="off" enterkeyhint="search" />
       </form>
       <nav class="top-right page-nav" aria-label="Pages">
-        <a class="top-link" href="app.html" data-city-link>Roles</a>
-        <a class="top-link" href="salaries.html" data-city-link>Salaries</a>
-        <a class="top-link" href="report.html" data-city-link>This week</a>
+        <a class="top-link" href="/" data-city-link>Roles</a>
+        <a class="top-link" href="/salaries" data-city-link>Salaries</a>
+        <a class="top-link" href="/report" data-city-link>This week</a>
       </nav>
     </header>
     <main id="main" class="page" tabindex="-1" aria-busy="true">
       <p class="page-loading" role="status">Loading the company</p>
     </main>
     <footer class="app-foot page-foot">
-      <a href="index.html#about">About EzJobs</a>
-      <a href="index.html#about">How it works</a>
-      <a href="salaries.html" data-city-link>Salaries</a>
-      <a href="report.html" data-city-link>This week in <span data-city-name>London</span></a>
-      <a href="index.html#pricing">Pricing</a>
-      <a href="index.html#privacy">Privacy</a>
+      <a href="/review#about">About EzJobs</a>
+      <a href="/review#about">How it works</a>
+      <a href="/salaries" data-city-link>Salaries</a>
+      <a href="/report" data-city-link>This week in <span data-city-name>London</span></a>
+      <a href="/review#pricing">Pricing</a>
+      <a href="/review#privacy">Privacy</a>
     </footer>
   </body>
 </html>

@@ -11,6 +11,10 @@
 // - /proto/detail?id=   one open role's detail (the product returns 402 for locked ones).
 // - /proto/details?city= every open role's detail, fetched two at a time and cached in .cache/,
 //   for the pay, skills and workplace read from posting text. Employer text is never committed.
+// - /proto/cities        every city: London and Manchester live from the catalogue, then the US,
+//   Indian and European cities collected from public job boards by collect.mjs (data/world-*.json).
+// - Product paths, as RemJobs and the rebuilt product use them: / (roles), /map, /company (the
+//   companies), /company/<id>, /job/<id>, /salaries, /report. The review page is /review.
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -25,7 +29,7 @@ const roots = {
   "/fonts/": path.join(repo, "public/fonts"),
   "/media/": path.join(repo, "public/media"),
   "/brand/": path.join(repo, "public"),
-  "/review/": path.join(repo, "docs/screenshots/remjobs"),
+  "/remjobs/": path.join(repo, "docs/screenshots/remjobs"),
 };
 const mime = {
   ".html": "text/html; charset=utf-8",
@@ -88,6 +92,52 @@ const LEVELS = [
   { label: "Lead or principal", titles: ["lead", "principal", "staff"] },
   { label: "Head or director", titles: ["head", "director", "vp", "vice president", "chief"] },
 ];
+
+/* ---------- Cities collected from public job boards (collect.mjs) ---------- */
+let worldList = null;
+async function world() {
+  if (worldList) return worldList;
+  try {
+    worldList = JSON.parse(await fs.readFile(path.join(here, "data/world-cities.json"), "utf8"));
+  } catch {
+    worldList = { cities: [] };
+  }
+  const age = (Date.now() - Date.parse(worldList.builtAt ?? 0)) / 864e5;
+  if (age > 1) console.warn(`The US, Indian and European cities were collected ${Math.floor(age)} days ago. Run collect.mjs to refresh them.`);
+  return worldList;
+}
+const isWorld = async (id) => (await world()).cities.some((c) => c.id === id);
+let worldSources = null;
+async function worldSource(id) {
+  worldSources ??= JSON.parse(await fs.readFile(path.join(here, ".cache/world/sources.json"), "utf8").catch(() => "{}"));
+  return worldSources[id] ?? null;
+}
+const unescapeHtml = (s) => String(s ?? "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+/** An open role's text from its board: cached by collect.mjs, or read once and cached. */
+async function worldDetail(id) {
+  const src = await worldSource(id);
+  if (!src) return { locked: true };
+  const file = path.join(here, ".cache/world/text", `${id}.json`);
+  let text = null;
+  try {
+    text = JSON.parse(await fs.readFile(file, "utf8"));
+  } catch {
+    if (src.provider === "greenhouse") {
+      const r = await fetch(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(src.slug)}/jobs/${encodeURIComponent(src.jobId)}`, { signal: AbortSignal.timeout(15000) });
+      if (r.ok) text = { description: unescapeHtml((await r.json()).content), excerpt: "" };
+    } else if (src.provider === "smartrecruiters") {
+      const r = await fetch(`https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(src.slug)}/postings/${encodeURIComponent(src.jobId)}`, { signal: AbortSignal.timeout(15000) });
+      if (r.ok) {
+        const sections = (await r.json()).jobAd?.sections ?? {};
+        text = { description: ["jobDescription", "qualifications", "additionalInformation"].map((k) => sections[k]?.text ?? "").join("\n"), excerpt: "" };
+      }
+    }
+    text ??= { description: "", excerpt: "" };
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, JSON.stringify(text));
+  }
+  return { id, description: text.description ?? "", excerpt: text.excerpt ?? "", salary_min: text.salary_min ?? null, salary_max: text.salary_max ?? null, currency: text.currency ?? null, status: "open" };
+}
 
 /* ---------- City index ---------- */
 const cache = new Map();
@@ -156,26 +206,49 @@ async function buildCity(city) {
     roles,
   };
 }
+// Live UK cities: the dated snapshot answers at once and the live catalogue is read in the
+// background, so a slow upstream never holds the page (it once took minutes to time out).
+const building = new Map();
+function refresh(id) {
+  if (building.has(id)) return building.get(id);
+  const job = buildCity(id)
+    .then(async (data) => {
+      cache.set(id, { at: Date.now(), data });
+      // A dated public snapshot for offline review. Excerpts and descriptions are never in it.
+      await fs.writeFile(path.join(here, `data/snapshot-roles-${id}.json`), JSON.stringify({ ...data, live: false }));
+      return data;
+    })
+    .catch((error) => {
+      console.warn(`Live catalogue unavailable for ${id} (${error.message}); the snapshot stays.`);
+      return null;
+    })
+    .finally(() => building.delete(id));
+  building.set(id, job);
+  return job;
+}
 async function city(id) {
   const hit = cache.get(id);
   if (hit && Date.now() - hit.at < 10 * 60e3) return hit.data;
-  try {
-    const data = await buildCity(id);
-    cache.set(id, { at: Date.now(), data });
-    // A dated public snapshot for offline review. Excerpts and descriptions are never in it.
-    await fs.writeFile(path.join(here, `data/snapshot-roles-${id}.json`), JSON.stringify({ ...data, live: false }));
-    return data;
-  } catch (error) {
-    console.warn(`Live catalogue unavailable for ${id} (${error.message}); using the snapshot.`);
-    const data = JSON.parse(await fs.readFile(path.join(here, `data/snapshot-roles-${id}.json`), "utf8"));
-    cache.set(id, { at: Date.now() - 9 * 60e3, data });
-    return data;
+  const snapshot = await fs.readFile(path.join(here, `data/snapshot-roles-${id}.json`), "utf8").then(JSON.parse, () => null);
+  if (await isWorld(id)) {
+    if (!snapshot) throw new Error(`no snapshot for ${id}`);
+    cache.set(id, { at: Date.now(), data: snapshot });
+    return snapshot;
   }
+  if (snapshot) {
+    cache.set(id, { at: Date.now() - 9 * 60e3, data: hit?.data ?? snapshot });
+    refresh(id);
+    return hit?.data ?? snapshot;
+  }
+  const data = await refresh(id);
+  if (!data) throw new Error(`no data for ${id}`);
+  return data;
 }
 
 /* ---------- Open role details (never written into the repository) ---------- */
 const detailDir = path.join(here, ".cache/details");
 async function detail(id) {
+  if (id.startsWith("w-") || ((await worldSource(id)) && !id.startsWith("lk-"))) return worldDetail(id);
   const file = path.join(detailDir, `${id}.json`);
   try {
     return JSON.parse(await fs.readFile(file, "utf8"));
@@ -215,8 +288,20 @@ async function details(id) {
       }
     }
   };
-  await Promise.all([worker(), worker()]);
+  await Promise.all(data.world ? [worker(), worker(), worker(), worker()] : [worker(), worker()]);
   return out;
+}
+
+/** Every city, for the city picker and the globe. */
+async function cities() {
+  const live = await upstreamJson("/api/catalogue?geographies=1")
+    .then((list) => list.filter((c) => c.roles > 0).map((c) => ({ id: c.id, label: c.label, short: c.label, country: c.country_code ?? "GB", region: "United Kingdom", currency: "GBP", lat: c.lat, lng: c.lng, zoom: c.zoom, roles: c.roles, companies: c.companies, live: true })))
+    .catch(() => [
+      { id: "london", label: "London", short: "London", country: "GB", region: "United Kingdom", currency: "GBP", lat: 51.518, lng: -0.111, zoom: 13.6, live: true },
+      { id: "manchester", label: "Manchester", short: "Manchester", country: "GB", region: "United Kingdom", currency: "GBP", lat: 53.4808, lng: -2.2426, zoom: 13, live: true },
+    ]);
+  const w = await world();
+  return { builtAt: w.builtAt ?? null, cities: [...live, ...w.cities.map((c) => ({ ...c, live: false }))] };
 }
 
 /* ---------- HTTP ---------- */
@@ -236,6 +321,7 @@ http
         const body = Buffer.from(await response.arrayBuffer());
         return send(res, response.status, body, response.headers.get("content-type") ?? "application/octet-stream", url.pathname === "/api/logo" ? "public, max-age=86400" : "no-store");
       }
+      if (url.pathname === "/proto/cities") return send(res, 200, await cities());
       if (url.pathname === "/proto/roles") {
         const id = url.searchParams.get("city") ?? "london";
         if (!CITY.test(id)) return send(res, 400, { error: "city" });
@@ -258,7 +344,17 @@ http
         const pairs = Object.fromEntries([...source.matchAll(/^\s*"([^"]+)":\s*"([^"]+)",?$/gm)].map((m) => [m[1], m[2]]));
         return send(res, 200, pairs);
       }
-      let route = decodeURIComponent(url.pathname);
+      // Product paths: the page for each, with the id read from the path by the page itself.
+      const PATHS = [
+        [/^\/(?:map|company)?\/?$/, "/app.html"],
+        [/^\/company\/[a-z0-9-]{1,180}\/?$/, "/company.html"],
+        [/^\/job\/[a-z0-9-]{1,180}\/?$/, "/role.html"],
+        [/^\/salaries\/?$/, "/salaries.html"],
+        [/^\/report\/?$/, "/report.html"],
+        [/^\/review\/?$/, "/index.html"],
+      ];
+      const page = PATHS.find(([re]) => re.test(url.pathname));
+      let route = page ? page[1] : decodeURIComponent(url.pathname);
       let root = here;
       for (const [prefix, dir] of Object.entries(roots))
         if (route.startsWith(prefix)) {
@@ -267,7 +363,7 @@ http
           break;
         }
       if (route.startsWith("/.cache") || route.endsWith(".mjs")) return send(res, 404, "Not found", "text/plain");
-      const file = path.resolve(root, "." + (route === "/" ? "/index.html" : route));
+      const file = path.resolve(root, "." + route);
       if (!file.startsWith(root + path.sep) && file !== root) return send(res, 403, "Forbidden", "text/plain");
       const data = await fs.readFile(file);
       return send(res, 200, data, mime[path.extname(file)] ?? "application/octet-stream");

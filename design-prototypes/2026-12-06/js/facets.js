@@ -82,16 +82,17 @@ function haystack(r) {
     .join(" ")
     .toLowerCase());
 }
-const tokens = (q) =>
+// Words of the city being browsed ("new", "york") say nothing about a role, so they are dropped.
+const tokens = (q, city = "") =>
   q
     .toLowerCase()
     .replace(/[^a-z0-9+#&. ]/g, " ")
     .split(/\s+/)
-    .filter((t) => t.length > 1 && !["in", "at", "the", "and", "jobs", "job", "roles", "role", "london", "manchester"].includes(t));
+    .filter((t) => t.length > 1 && !["in", "at", "the", "and", "jobs", "job", "roles", "role", "london", "manchester", ...city.split("-")].includes(t));
 
 const GROUPS = {
   q: (r, s) => {
-    const t = tokens(s.q);
+    const t = tokens(s.q, s.city);
     if (!t.length) return true;
     const h = haystack(r);
     return t.every((w) => h.includes(w) || (w.endsWith("s") && h.includes(w.slice(0, -1))));

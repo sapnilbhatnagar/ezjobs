@@ -28,16 +28,20 @@ const index = await (await fetch(`${BASE}/proto/roles?city=london`)).json();
 const openRole = index.roles.find((r) => !r.locked && r.families.length) ?? index.roles[0];
 const lockedRole = index.roles.find((r) => r.locked && !r.company.locked);
 
+// Product addresses: / for jobs, /map, /company, /job/<id>, /company/<id> (after RemJobs).
 const PAGES = [
-  ["list", "app.html"],
-  ["filtered", "app.html?family=software-engineer&work=hybrid"],
-  ["map", "app.html?view=map"],
-  ["empty", "app.html?q=zzzz"],
-  ["role-page", `role.html?id=${openRole.id}`],
-  ["locked-role-page", `role.html?id=${lockedRole?.id ?? openRole.id}`],
-  ["company-page", `company.html?id=${openRole.company.id}`],
-  ["salaries", "salaries.html"],
-  ["report", "report.html"],
+  ["list", "/"],
+  ["filtered", "/?family=software-engineer&work=hybrid"],
+  ["map", "/map"],
+  ["companies", "/company"],
+  ["empty", "/?q=zzzz"],
+  ["world-list", "/?city=new-york"],
+  ["world-map", "/map?city=bengaluru"],
+  ["role-page", `/job/${openRole.id}`],
+  ["locked-role-page", `/job/${lockedRole?.id ?? openRole.id}`],
+  ["company-page", `/company/${openRole.company.id}`],
+  ["salaries", "/salaries"],
+  ["report", "/report"],
 ];
 const SIZES = [
   ["d", 1440, 900],
@@ -50,8 +54,10 @@ const EMPLOYER = ".jd, pre, .card-title, .role-title, .sheet-title, .mini strong
 
 const browser = await puppeteer.launch({ headless: true });
 
-async function open(name, url, w, h, { media = [] } = {}) {
+async function open(name, url, w, h, { media = [], opening = false } = {}) {
   const page = await browser.newPage();
+  // The globe opening plays once per session; every other check starts after it.
+  if (!opening) await page.evaluateOnNewDocument(() => sessionStorage.setItem("ezjobs.proto.opened", "1"));
   await page.setViewport({ width: w, height: h, deviceScaleFactor: w < 600 ? 2 : 1, isMobile: w < 600, hasTouch: w < 600 });
   if (media.length) await page.emulateMediaFeatures(media);
   page.on("pageerror", (e) => fail(name, `page error: ${e.message}`));
@@ -63,9 +69,11 @@ async function open(name, url, w, h, { media = [] } = {}) {
     fail(name, `console error: ${m.text()} ${at}`);
   });
   page.on("request", (r) => /mapbox/i.test(r.url()) && fail(name, `Mapbox request: ${r.url().slice(0, 80)}`));
-  await page.goto(`${BASE}/${url}`, { waitUntil: "networkidle2", timeout: 90000 });
-  await page.waitForFunction(() => !document.querySelector("#cards .skeleton, #main[aria-busy]"), { timeout: 90000 });
-  await wait(1600);
+  await page.goto(`${BASE}${url}`, { waitUntil: "networkidle2", timeout: 90000 });
+  if (!opening) {
+    await page.waitForFunction(() => !document.querySelector("#cards .skeleton, #main[aria-busy]"), { timeout: 90000 });
+    await wait(1600);
+  }
   return page;
 }
 
@@ -116,14 +124,14 @@ for (const [prefix, w, h] of SIZES) {
     const where = `${name} ${w}`;
     const page = await open(where, url, w, h);
     await audit(page, where);
-    if (!(prefix === "m" && ["filtered", "empty", "locked-role-page", "company-page", "review"].includes(name))) await still(page, `${prefix}-${name}`);
+    if (!(prefix === "m" && ["filtered", "empty", "companies", "world-map", "locked-role-page", "company-page", "review"].includes(name))) await still(page, `${prefix}-${name}`);
     await page.close();
   }
 }
 
 // 2. The role and company sheets, the filters sheet on a phone, and their audits.
 {
-  const page = await open("role sheet 1440", "app.html", 1440, 900);
+  const page = await open("role sheet 1440", "/", 1440, 900);
   await page.click("#cards .card-open");
   await wait(2200);
   await audit(page, "role sheet 1440");
@@ -136,7 +144,7 @@ for (const [prefix, w, h] of SIZES) {
   await page.close();
 }
 {
-  const page = await open("phone sheets 390", "app.html", 390, 844);
+  const page = await open("phone sheets 390", "/", 390, 844);
   await page.tap("#cards .card-open");
   await wait(2200);
   await audit(page, "role sheet 390");
@@ -150,18 +158,10 @@ for (const [prefix, w, h] of SIZES) {
   await page.close();
 }
 
-// The review page last, once every still it shows exists.
-for (const [prefix, w, h] of SIZES) {
-  const page = await open(`review ${w}`, "index.html", w, h);
-  await audit(page, `review ${w}`);
-  await still(page, `${prefix}-review`);
-  await page.close();
-}
-
 // 3. Keyboard.
 {
   const name = "keyboard 1440";
-  const page = await open(name, "app.html", 1440, 900);
+  const page = await open(name, "/", 1440, 900);
   const active = () => page.evaluate(() => ({ id: document.activeElement.id, cls: document.activeElement.className, text: document.activeElement.textContent.trim().slice(0, 40), pressed: document.activeElement.getAttribute("aria-pressed") }));
   await page.keyboard.press("Tab");
   if ((await active()).cls !== "skip-link") fail(name, "the skip link is not the first stop");
@@ -203,7 +203,7 @@ for (const [prefix, w, h] of SIZES) {
 }
 {
   const name = "phone keys 390";
-  const page = await open(name, "app.html", 390, 844);
+  const page = await open(name, "/", 390, 844);
   await page.evaluate(() => localStorage.clear());
   const id = await page.evaluate(() => document.querySelector("#cards .card-open").dataset.open);
   await page.focus("#cards .card-open");
@@ -216,10 +216,120 @@ for (const [prefix, w, h] of SIZES) {
   await page.close();
 }
 
+// 3b. The second revision: the opening, panel handles, the city picker, map filters, themes.
+{
+  const name = "opening 1440";
+  const page = await open(name, "/", 1440, 900, { opening: true });
+  await page.waitForSelector("body.is-opening", { timeout: 20000 }).catch(() => fail(name, "the globe opening did not start"));
+  await page.waitForFunction(() => document.querySelector(".lmap.is-space") && document.querySelector(".lmap-canvas canvas"), { timeout: 30000 }).catch(() => fail(name, "the globe did not draw"));
+  await wait(1800);
+  await audit(page, name);
+  await still(page, "d-opening");
+  if (!(await page.evaluate(() => !!document.querySelector("#opening-skip:not([hidden])") && !document.querySelector("#opening").hidden))) fail(name, "no visible Skip during the opening");
+  await page.click("#opening-skip");
+  await page.waitForFunction(() => !document.body.classList.contains("is-opening"), { timeout: 15000 }).catch(() => fail(name, "Skip did not end the opening"));
+  await wait(2500);
+  await still(page, "d-after-opening");
+  notes.push("Opening: the globe turns, Skip ends it, and it never plays under reduced motion.");
+  await page.close();
+}
+{
+  const name = "panes 1440";
+  const page = await open(name, "/", 1440, 900);
+  const width = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#mapcol")).width));
+  const before = await width();
+  await page.focus('[data-pane="map"]');
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await wait(300);
+  const wider = await width();
+  if (!(wider > before + 20)) fail(name, `ArrowLeft on the map handle did not widen the map (${before} to ${wider})`);
+  await page.keyboard.press("Enter");
+  await wait(300);
+  if (Math.abs((await width()) - before) > 2) fail(name, "Enter did not return the map to its default width");
+  const box = await page.$eval('[data-pane="rail"]', (el) => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + 200 }; });
+  const railBefore = await page.$eval("#rail", (el) => el.getBoundingClientRect().width);
+  await page.mouse.move(box.x, box.y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 60, box.y, { steps: 6 });
+  await page.mouse.up();
+  await wait(300);
+  const railAfter = await page.$eval("#rail", (el) => el.getBoundingClientRect().width);
+  if (!(railAfter > railBefore + 30)) fail(name, `dragging did not widen the filters (${railBefore} to ${railAfter})`);
+  await page.click("[data-rail-hide]");
+  await wait(1200);
+  if (!(await page.evaluate(() => document.body.classList.contains("rail-hidden") && document.activeElement.matches("[data-rail-show]")))) fail(name, "hiding the filters did not move focus to Filters");
+  await still(page, "d-rail-hidden");
+  await page.click("[data-rail-show]");
+  await wait(900);
+  await page.evaluate(() => localStorage.removeItem("ezjobs.proto.panes"));
+  notes.push("Panels: arrow keys, Enter to reset, dragging and hiding the filters all work.");
+  await page.close();
+}
+{
+  const name = "cities 1440";
+  const page = await open(name, "/", 1440, 900);
+  await page.click("#city-chip");
+  await wait(500);
+  const groups = await page.$$eval("#pop .city-groups section", (l) => l.map((s) => s.querySelector("h3").textContent));
+  if (groups.length < 4) fail(name, `the city picker shows ${groups.length} regions`);
+  await audit(page, "city picker 1440");
+  await still(page, "d-city-picker");
+  await page.click('#pop [data-go-city="berlin"]');
+  await page.waitForFunction(() => /city=berlin/.test(location.search) && /open roles/.test(document.querySelector("#res-head")?.textContent ?? ""), { timeout: 30000 }).catch(() => fail(name, "choosing Berlin did not load it"));
+  await wait(3500);
+  await audit(page, "berlin 1440");
+  await still(page, "d-berlin");
+  notes.push(`Cities: the picker groups ${groups.join(", ")}; choosing one flies there and loads its roles.`);
+  await page.close();
+}
+{
+  const name = "map filters 1440";
+  const page = await open(name, "/map", 1440, 900);
+  await page.click('[data-bar="fam"]');
+  await wait(500);
+  if (!(await page.evaluate(() => !document.querySelector("#pop").hidden && document.querySelectorAll("#pop .opt").length > 3))) fail(name, "the Role type panel did not open with its options");
+  await page.click("#pop .opt:not([disabled])");
+  await wait(500);
+  if (!(await page.evaluate(() => !!document.querySelector('[data-bar="fam"].is-on')))) fail(name, "choosing in the panel did not mark the Role type pill");
+  await audit(page, name);
+  await still(page, "d-map-filter");
+  await page.close();
+}
+{
+  const name = "night 1440";
+  const page = await open(name, "/", 1440, 900);
+  await page.click("#appearance-btn");
+  await wait(400);
+  await audit(page, "appearance 1440");
+  await still(page, "d-appearance");
+  await page.click('[data-ap="look"][data-value="night"]');
+  await wait(2500);
+  if ((await page.evaluate(() => document.documentElement.dataset.theme)) !== "night") fail(name, "Night did not apply");
+  await page.keyboard.press("Escape");
+  await wait(300);
+  await audit(page, name);
+  await still(page, "d-night");
+  await page.evaluate(() => localStorage.removeItem("ezjobs.proto.appearance"));
+  notes.push("Themes: the Appearance panel and the Night look pass the same checks.");
+  await page.close();
+}
+
+// The review page last, once every still it shows exists.
+for (const [prefix, w, h] of SIZES) {
+  const page = await open(`review ${w}`, "/review", w, h);
+  await audit(page, `review ${w}`);
+  await still(page, `${prefix}-review`);
+  await page.close();
+}
+
 // 4. Reduced motion and reduced transparency.
 {
   const name = "reduced motion";
-  const page = await open(name, "app.html", 1440, 900, { media: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  const page = await open(name, "/", 1440, 900, { media: [{ name: "prefers-reduced-motion", value: "reduce" }], opening: true });
+  await page.waitForFunction(() => !document.querySelector("#cards .skeleton"), { timeout: 90000 });
+  await wait(1200);
+  if (await page.evaluate(() => document.body.classList.contains("is-opening"))) fail(name, "the globe opening played under reduced motion");
   const endless = await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations === Infinity && a.playState === "running").map((a) => a.animationName ?? "animation"));
   if (endless.length) fail(name, `endless animations still running: ${endless.join(", ")}`);
   await page.close();
@@ -227,7 +337,7 @@ for (const [prefix, w, h] of SIZES) {
 {
   // Headless Chrome cannot emulate reduced transparency yet, so read the rules the stylesheets hold.
   const name = "reduced transparency";
-  const page = await open(name, "app.html", 1440, 900);
+  const page = await open(name, "/", 1440, 900);
   const covered = await page.evaluate(() => {
     const seen = new Set();
     for (const sheet of document.styleSheets)

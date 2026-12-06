@@ -94,7 +94,7 @@
   place-items: center;
   border-radius: 999px;
   background: var(--ink);
-  color: #fff;
+  color: var(--paper);
   font: 600 11px/1 var(--font-mono);
   box-shadow: 0 0 0 2px #fff;
 }
@@ -137,12 +137,12 @@
 .pin.is-selected {
   box-shadow:
     0 0 0 3px #fff,
-    0 0 0 6px var(--cyan),
+    0 0 0 6px var(--ws-fill, var(--cyan)),
     0 16px 34px rgba(0, 0, 0, 0.22);
 }
 .pin.is-selected .pin-name {
-  color: var(--on-cyan);
-  background: var(--cyan);
+  color: var(--ws-on, var(--on-cyan));
+  background: var(--ws-fill, var(--cyan));
 }
 .pin.is-locked {
   background: var(--canvas);
@@ -158,7 +158,7 @@
   padding: 4px 8px;
   border-radius: 999px;
   white-space: nowrap;
-  color: #fff;
+  color: var(--paper);
   background: var(--ink);
   font-size: 10px;
 }

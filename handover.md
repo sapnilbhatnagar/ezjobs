@@ -286,3 +286,5 @@ The founder approved making `/` the product (D1). Before anything in `src/` chan
 The prototype's `js/enrich.js` and `js/facets.js` are the reference behaviour for the pay and skills readers and for the disjunctive counts. Port them to SQL, with tests, rather than shipping them to the browser.
 
 Keep the product's role families in `src/lib/queryIntent.ts` as the single source; the prototype parses them from that file.
+
+Second revision (same day): the founder asked for one line for the count, resizable panels, the globe opening, liquid glass and themes, RemJobs' addresses and map filters, and cities beyond the UK, then preferred the first revision's checkbox filters to pills. All of it is in the prototype (`js/panes.js`, `js/appearance.js`, `js/map.js`, `css/v2.css`, `collect.mjs`). World city snapshots in `data/` hold only what the free plan shows; rerun `collect.mjs` before a review because they age (roles past 21 days are dropped at view time). Still awaiting review and P1 to P4.
