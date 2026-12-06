@@ -8,6 +8,8 @@
   --accent-ink: var(--ws-ink, var(--cyan-ink));
   --accent-soft: var(--ws-soft, var(--cyan-soft));
   --top-h: 68px;
+  /* The docked map takes the larger share; the role list stays one readable column beside it. */
+  --map-w: clamp(460px, 46vw, 900px);
 }
 body.app {
   background: var(--canvas);
@@ -176,7 +178,7 @@ body.app {
 /* ---------- Layout ---------- */
 .shell {
   display: grid;
-  grid-template-columns: 256px minmax(0, 1fr) clamp(400px, 35vw, 600px);
+  grid-template-columns: 256px minmax(0, 1fr) var(--map-w);
   min-height: calc(100vh - var(--top-h));
 }
 .rail {
@@ -823,7 +825,7 @@ body[data-tab="saved"] .cards {
 }
 @media (min-width: 1280px) {
   .sheet {
-    width: calc(clamp(400px, 35vw, 600px) - 20px);
+    width: calc(var(--map-w) - 20px);
   }
 }
 .sheet-scroll {
