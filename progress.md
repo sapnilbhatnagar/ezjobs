@@ -675,3 +675,5 @@ Board read complete (7 December):
 - 17 hidden cities meet the 30 roles and 10 companies bar, with New York and San Francisco largest. The table is in `docs/global-expansion-plan.md`.
 - None is public yet; that waits for the founder.
 - The prototype checks pass again.
+
+P1 decided (7 December 2026): `/` opens on Job List; Job Map stays at `/map`.

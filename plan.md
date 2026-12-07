@@ -375,3 +375,5 @@ Founder decisions (7 December 2026):
 - P1 is still open.
 
 Track C4 is now "New since your last visit" and Follow only. `/salaries` and the pay checker leave the roadmap until the founder asks again.
+
+P1 decided (7 December 2026): `/` opens on Job List; Job Map stays at `/map`.
