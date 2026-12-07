@@ -110,6 +110,31 @@ Applied with `supabase db push`. Nothing became public.
   - Roles older than 21 days are sent without their text (the costly conversion is skipped), and the database keeps any text already stored.
   - The collector now waits up to the database's own 25 seconds.
 - **Reading:** the boards are read from a local machine (`npm run ingest`), so the first heavy reads do not spend Vercel CPU.
+- **Country-wide roles now go to the busiest office.** "Remote, USA" roles had landed at whichever American office was listed first, which made Atlanta look busy. They now go to the employer's busiest office in that country, with ties broken by the country's main cities. UK roles still go to London.
+- **Result after every board was read (fresh roles in 21 days, companies).** 17 hidden cities meet the bar:
+
+| City | Roles | Companies |
+|---|---:|---:|
+| New York | 918 | 150 |
+| San Francisco Bay Area | 896 | 90 |
+| Bengaluru | 190 | 27 |
+| Dublin | 139 | 24 |
+| Chicago | 138 | 37 |
+| Berlin | 125 | 31 |
+| Amsterdam | 110 | 27 |
+| Boston | 97 | 23 |
+| Austin | 94 | 20 |
+| Barcelona | 93 | 12 |
+| Munich | 68 | 21 |
+| Seattle | 56 | 13 |
+| Atlanta | 47 | 11 |
+| Delhi NCR | 33 | 11 |
+| Lisbon | 33 | 10 |
+| Los Angeles | 32 | 13 |
+| Denver | 31 | 10 |
+
+- **Near misses:** Belfast (53 roles, 5 companies), Edinburgh (51, 4), Birmingham (43, 3), Madrid (41, 6), Phoenix (39, 4) and Raleigh (30, 5) have the roles but too few employers.
+- **Spot check:** location labels sampled in each of the 17 matched their city, including Bangalore in Bengaluru and Gurugram in Delhi NCR. Making them public is the founder's call.
 
 ### Stage 2. Read the boards we already hold, city by city
 

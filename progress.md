@@ -668,3 +668,10 @@ Boards for the new cities:
 - The database suite also needed fixture updates, because 043 now lists Bristol and Lisbon.
 - The database suite, `npm test` (224) and the build pass.
 - The boards are being read locally to spare Vercel CPU.
+
+Board read complete (7 December):
+- Country-wide roles now go to the employer's busiest office in that country.
+- Every board was read locally under the new rules: 450 reads, 2 failures.
+- 17 hidden cities meet the 30 roles and 10 companies bar, with New York and San Francisco largest. The table is in `docs/global-expansion-plan.md`.
+- None is public yet; that waits for the founder.
+- The prototype checks pass again.
