@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## Current: Job List at `/`, 7 December 2026
+
+`/` renders `src/pages/JobList.tsx` (lazy) and `/about` the former landing (`src/pages/Landing.tsx`). The list reads `/api/catalogue` through `useCatalogue` with `city=world`, `country:XX` or a city id, and a second one-row request with `since` for the "new since your last visit" count. Free-plan masking is the server's: a locked role arrives as "Company #N"; in development, where the catalogue is read without the proxy, the page masks by `companyOpen`. URL keys on `/`: `city`, `country`, `q`, `posted`, `role`, `work`, `visa`, `senior`, `sort=pay`. Migrations 045 (global launch, counts) and 046 (`since`) are applied to production.
+
 ## 26 November 2026 · Vercel Web Analytics and phone sign-in
 
 Vercel Web Analytics collects opted-in page views from the app and guides. `src/lib/analytics.ts` sends one view per standardised route change using the shared cookie choice. Product events and the admin's visitor reports use PostHog. The landing navigation offers Log in / Sign up to guests at every width and opens the existing account screen. [Vercel Analytics dashboard](https://vercel.com/grapevine9/ezjobs/analytics?environment=all) · [Analytics operation](docs/analytics.md)

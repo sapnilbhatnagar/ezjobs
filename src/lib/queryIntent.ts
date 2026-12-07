@@ -60,6 +60,9 @@ const roles: Family[] = [
   { label: "Executive assistant", triggers: ["executive assistant", "office manager", "ea", "pa", "personal assistant", "admin", "administrator"], titles: ["executive assistant", "office", "assistant", "administrat"] },
 ];
 
+/** Role types for the job list's filter: a label and the title prefixes it matches. */
+export const ROLE_TYPES = roles.map(({ label, titles }) => ({ label, titles }));
+
 const sectors: Family[] = [
   { label: "Banking and finance", triggers: ["banking", "bank", "banks", "fintech", "fintechs", "financial services", "payments", "lending", "insurtech", "insurance", "investment", "investing", "wealth", "hedge fund", "hedge funds", "neobank", "finance companies", "financial"], titles: ["finance"] },
   { label: "Health and life sciences", triggers: ["health", "healthcare", "healthtech", "medtech", "medical", "biotech", "pharma", "life sciences", "nhs", "clinical"], titles: ["health"] },

@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 7 December 2026: straight to roles, shipped (C1)
+
+Done: `/` is the Job List, `/about` the landing, `/map` and `/tracker` unchanged, 19 public cities. Next, in order: C2 facets with counts (`ezjobs_facets`, one invocation with the first page); C3 role detail facts and Hide; pay extraction in Postgres (B) before any pay filter or salaries page (P4 parked); Croatia and the near-miss cities (Belfast, Edinburgh, Birmingham, Madrid, Phoenix, Raleigh) when they reach 30 roles from 10 companies; rewrite `verify-journey.mjs` for the new routes. Check Vercel CPU after each wave of cities.
+
 ## 26 November 2026 · Vercel Web Analytics and phone sign-in
 
 Collect consented page views on the app and static guides through Vercel Web Analytics. Use the same route allowlist and analytics choice as PostHog. Keep a visible Log in / Sign up action beside Explore jobs in the landing navigation for guests. Verify the account flow at phone widths and page-view delivery on the production domain.

@@ -12,11 +12,22 @@ insert into ezjobs.jobs(id,company_id,title,team,workplace,salary_min,descriptio
 insert into ezjobs.job_offices(job_id,office_id) values('job-a','london-monzo'),('job-b','london-monzo'),('job-c','london-monzo'),('job-d','berlin-monzo');
 select extract(epoch from published_at) as job_a_score from ezjobs.jobs where id='job-a' \gset
 insert into auth.users(id,email) values('10000000-0000-4000-8000-000000000001','a@example.invalid'),('10000000-0000-4000-8000-000000000002','b@example.invalid');
+-- Berlin went public on 7 December 2026; the fixture hides it again to stand for a hidden city.
+update ezjobs.cities set enabled=false where id='berlin';
+update ezjobs.countries set enabled=false where code='DE';
 
 set role anon;
 select test_assert((ezjobs.search_jobs()->>'total')::int=2,'Only open London roles launch');
 select test_assert((ezjobs.search_jobs(p_city=>'berlin')->>'total')::int=0,'Disabled countries/cities do not launch');
 select test_assert(jsonb_array_length(ezjobs.search_jobs(p_limit=>1)->'items')=1,'Public result size is bounded');
+select test_assert((public.ezjobs_search('{"city":"world"}')->>'total')::int=2,'Everywhere lists every public city and no hidden one');
+select test_assert((public.ezjobs_search('{"city":"country:GB"}')->>'total')::int=2 and (public.ezjobs_search('{"city":"country:DE"}')->>'total')::int=0,'A country lists its public cities only');
+select test_assert((public.ezjobs_search('{"city":"world"}')->>'companies')::int=1 and (public.ezjobs_search('{"city":"world"}')->>'today')::int=0,'A search counts its companies, and only dated roles as posted today');
+do $$begin
+ begin perform public.ezjobs_search(jsonb_build_object('since',now()-interval '40 days'));raise exception 'Expected a since refusal';exception when sqlstate '22023' then null;end;
+ begin perform public.ezjobs_search('{"since":"soon"}');raise exception 'Expected a since refusal';exception when sqlstate '22023' then null;end;
+end $$;
+select test_assert((public.ezjobs_search(jsonb_build_object('since',now()-interval '1 day'))->>'total')::int=0,'Since counts only dated roles posted after the last visit');
 select test_assert(ezjobs.search_jobs(p_limit=>1)->'next_cursor'->>'id'='job-a','First cursor matches ordered role');
 select test_assert(ezjobs.search_jobs(p_before_score=>:job_a_score,p_after_id=>'job-a')->'items'->0->>'id'='job-b','Keyset cursor continues without duplicates');
 select test_assert((ezjobs.search_jobs(p_query=>'backend')->>'total')::int=1,'Full text search filters roles');
@@ -497,6 +508,8 @@ do $$begin
 end $$;
 reset role;
 select test_assert(not (select enabled from ezjobs.cities where id='tallinn') and not (select enabled from ezjobs.countries where code='EE'),'A new city and its country start hidden');
+-- Only London and Manchester stay public here, so London becomes the last public city below.
+update ezjobs.cities set enabled=false where id not in ('london','manchester');
 set role anon;
 select test_assert(exists(select 1 from jsonb_array_elements(public.ezjobs_geographies()) g where g->>'id'='manchester'),'A public city is listed for everyone');
 reset role;

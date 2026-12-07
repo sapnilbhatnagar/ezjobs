@@ -59,6 +59,10 @@ export interface CataloguePage {
   total: number;
   next_cursor: { score: number; id: string } | null;
   company_summary?: CompanySummary | null;
+  /** Companies the matching roles come from (migration 045). */
+  companies?: number;
+  /** Matching dated roles posted in the last 24 hours (migration 045). */
+  today?: number;
 }
 export function asCompanies(roles: CatalogueRole[], city?: string): Company[] {
   const groups = new Map<string, Company>();

@@ -101,7 +101,8 @@ export default function Landing() {
   const cities = useLiveCities(true);
   const city = useLiveCity(true, cities[0]);
   const nextCity = useLiveCity(cities.length > 1, cities[1]);
-  const where = cityNames(cities.length ? cities : [city]);
+  // Nineteen cities do not read as a list: past four, say how many (7 December 2026).
+  const where = cities.length > 4 ? `${cities.length} cities around the world` : cityNames(cities.length ? cities : [city]);
   const questions = questionsFor(where);
   const postedToday = (city.postedToday ?? 0) + (cities.length > 1 && nextCity.live && nextCity.id !== city.id ? (nextCity.postedToday ?? 0) : 0);
   const [paused, setPaused] = useState(() => reducedMotion());
@@ -304,8 +305,8 @@ export default function Landing() {
               <span>Log in<span className="dlx-signup"> / Sign up</span></span>
             </AppLink>
           )}
-          <AppLink href="/map" className="dl-btn dl-btn-primary dl-btn-sm">
-            Explore jobs
+          <AppLink href="/" className="dl-btn dl-btn-primary dl-btn-sm">
+            See the roles
           </AppLink>
         </div>
       </header>
@@ -340,8 +341,8 @@ export default function Landing() {
                 </span>
               </h1>
               <p className="dlx-sub">
-                Every company hiring, pinned where it works. Live in {where}
-                {cities.length > 1 ? ", with more cities on the way." : "."}
+                Startup and tech jobs around the world, straight from each company’s careers page. Only roles posted in
+                the last 21 days: no stale jobs. Live in {where}.
               </p>
               <form
                 className="dlx-search"
@@ -562,7 +563,8 @@ export default function Landing() {
           </AppLink>
         </div>
         <nav className="dlx-foot-links" aria-label="Footer navigation">
-          <AppLink href="/map">Explore jobs</AppLink>
+          <AppLink href="/">Job List</AppLink>
+          <AppLink href="/map">Job Map</AppLink>
           <AppLink href="/tracker">Application tracker</AppLink>
           <a href="/guides">Guides</a>
           <AppLink href="/pricing">Pricing</AppLink>

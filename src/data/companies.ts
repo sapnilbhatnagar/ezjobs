@@ -688,12 +688,19 @@ export const companies: Company[] = [
 ];
 /** UK-wide roles are listed at the London office; say so rather than imply a London desk. */
 const COUNTRY_SHORT: Record<string, string> = { "United Kingdom": "UK", "United States": "US" };
+// Live cities and their countries (7 December 2026: cities in nine countries), learnt from the
+// public city list, so a US-wide role is never called UK-wide because its city is new.
+const liveCities = new Map<string, { label: string; country: string }>();
+export function rememberCities(list: { id: string; label: string; country: string }[]) {
+  for (const c of list) liveCities.set(c.id, { label: c.label, country: c.country });
+}
+export const cityLabel = (cityId: CityId) => liveCities.get(cityId)?.label ?? cities.find((c) => c.id === cityId)?.label ?? cityId;
 /** Where a role is open. A role offered across the whole country says so, rather than the city. */
 export function workplaceLabel(job: Job, cityId: CityId): string | null {
   const where = job.posting?.location ?? "";
-  const country = cities.find((c) => c.id === cityId)?.country ?? "United Kingdom";
+  const country = liveCities.get(cityId)?.country ?? cities.find((c) => c.id === cityId)?.country ?? "United Kingdom";
   const short = COUNTRY_SHORT[country] ?? country;
-  const label = cities.find((c) => c.id === cityId)?.label ?? cityId;
+  const label = cityLabel(cityId);
   const countryWide =
     job.locationScope === "country" ||
     // Roles collected before the scope was stored: no mention of the city at all.

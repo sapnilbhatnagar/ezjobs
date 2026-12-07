@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 7 December 2026 · Job List
+
+White cards on the `#f5f5f7` canvas, charcoal text, accent from the workspace palette only (Unlock, New, filled divider action). Segmented controls (Job List and Job Map, Posted, Sort) use `#58585d` for unselected labels on their grey fill to keep AA contrast. Role cards: logo, title (the whole card opens the role; Save and Apply stay separate controls), company, quiet tags, place and posted time, New, Visa sponsor top right level with the title. Locked companies are compact dashed rows after an "Open with a pass" divider, three to a row on wide screens. Phones get a Filters drawer whose footer reads "Show N roles". No arrows, chevrons or ticks.
+
 ## 26 November 2026 · Phone access and analytics choices
 
 The landing header pairs an outlined Log in / Sign up button for guests with the primary Explore jobs action. Both actions have 44px tap targets on phones. At 440px and below, the brand uses its mark with the accessible home label. At 355px and below, the button label shortens to Log in and still opens both account options. The existing cookie banner and privacy settings apply to both analytics providers.

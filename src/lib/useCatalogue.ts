@@ -6,7 +6,7 @@ import {
   type CatalogueRole,
   type CompanySummary,
 } from "./catalogueTypes";
-import type { Company } from "../data/companies";
+import { rememberCities, type Company } from "../data/companies";
 export interface SearchOptions {
   city: string;
   query?: string;
@@ -18,6 +18,8 @@ export interface SearchOptions {
   senior_only?: boolean;
   /** Only employers confirmed on the Home Office register of licensed sponsors. */
   sponsor_only?: boolean;
+  /** Only dated roles posted after this hour (ISO, rounded down to the hour): new since the last visit. */
+  since?: string;
   /** Posted within 1, 3, 7 or 14 days; discovery never lists roles older than 21 days. */
   posted_days?: number;
   located_only?: boolean;
@@ -76,6 +78,7 @@ export function useCatalogue(options: SearchOptions, enabled = true) {
     [total, setTotal] = useState(0),
     [cursor, setCursor] = useState<CataloguePage["next_cursor"]>(null),
     [summary, setSummary] = useState<CompanySummary | null>(null),
+    [meta, setMeta] = useState<{ companies: number | null; today: number | null }>({ companies: null, today: null }),
     [loading, setLoading] = useState(backendConfigured && enabled),
     [error, setError] = useState(""),
     [retry, setRetry] = useState(0);
@@ -109,6 +112,7 @@ export function useCatalogue(options: SearchOptions, enabled = true) {
             setTotal(page.total);
             setCursor(page.next_cursor);
             setSummary(page.company_summary ?? null);
+            setMeta({ companies: page.companies ?? null, today: page.today ?? null });
           }
         })
         .catch(() => {
@@ -160,6 +164,8 @@ export function useCatalogue(options: SearchOptions, enabled = true) {
     items,
     total,
     summary,
+    /** Companies behind the matching roles, and roles posted in the last 24 hours. */
+    meta,
     hasMore: !!cursor,
     loading,
     error,
@@ -222,6 +228,7 @@ export function useGeographies() {
     let active = true;
     catalogue<Geography[]>({ geographies: 1 })
       .then((v) => {
+        rememberCities(v);
         if (active) setCities(v);
       })
       .catch(() => {

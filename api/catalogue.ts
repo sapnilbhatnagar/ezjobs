@@ -107,6 +107,13 @@ export default async function handler(
         if (![1, 3, 7, 14, 21].includes(days)) throw Error("invalid");
         options.posted_days = days;
       }
+      if (input.has("since")) {
+        // New since your last visit: an hour in the last 21 days (see migration 046).
+        const since = input.get("since")!;
+        const at = Date.parse(since);
+        if (!/^\d{4}-\d{2}-\d{2}T\d{2}:00:00(?:\.000)?Z$/.test(since) || !(at > Date.now() - 21 * 864e5) || at > Date.now()) throw Error("invalid");
+        options.since = since;
+      }
       if (input.has("cursor")) {
         const cursor = JSON.parse(input.get("cursor")!);
         if (

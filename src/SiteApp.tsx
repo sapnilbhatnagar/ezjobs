@@ -9,6 +9,7 @@ import { WorkspaceStageProvider } from "./lib/WorkspaceStage";
 import { WorkspaceProvider } from "./lib/Workspace";
 import { AppLink, navigate, useRoute } from "./lib/navigation";
 const Landing = lazy(() => import("./pages/Landing"));
+const JobList = lazy(() => import("./pages/JobList"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Login = lazy(() => import("./pages/Login"));
 const Discovery = lazy(() => import("./App"));
@@ -55,7 +56,9 @@ function Routes() {
   const legacy =
     route === "/" &&
     (new URLSearchParams(location.hash.slice(1)).has("shortlist") ||
-      ["q", "city", "view", "saved", "team", "work", "stage", "salary"].some(
+      // "/" is the job list (7 December 2026): search, city and workplace are understood there;
+      // old links with map-only settings still open the map.
+      ["view", "saved", "team", "stage", "salary", "company"].some(
         (key) => new URLSearchParams(location.search).has(key),
       ));
   useEffect(() => {
@@ -74,8 +77,10 @@ function Routes() {
                 : route === "/privacy"
                   ? "Privacy and cookies · EzJobs"
             : route === "/map"
-              ? "Global Jobs · EzJobs"
-              : "Global Jobs on a Map | EzJobs";
+              ? "Job Map: startup and tech jobs around the world · EzJobs"
+              : route === "/about"
+                ? "How EzJobs works · EzJobs"
+                : "Startup and tech jobs around the world | EzJobs";
     // The homepage owns the map-search metadata; keep SPA navigation canonical to its route.
     const canonical = new URL(route, "https://www.ezjobs.company").href;
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonical);
@@ -104,8 +109,10 @@ function Routes() {
         <Admin />
       ) : route === "/privacy" ? (
         <Privacy />
-      ) : route === "/" ? (
+      ) : route === "/about" ? (
         <Landing />
+      ) : route === "/" ? (
+        <JobList />
       ) : (
         <div className="not-found-page">
           <h1>Let’s find your way back.</h1>
