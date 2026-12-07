@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Jobs · EzJobs prototype</title>
+    <title>Fresh jobs worldwide · EzJobs prototype</title>
+    <meta name="description" content="Fresh jobs worldwide, straight from each company’s careers page: the UK, Ireland, Germany, the Netherlands, Spain, Portugal, Croatia, the United States and India. Every role posted in the last 21 days." />
     <meta name="description" content="Prototype of EzJobs opening straight to roles: live counts, filters, list and map, in cities across the UK, US, India and Europe." />
     <link rel="icon" href="/brand/favicon-eyes.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/vendor/maplibre-gl.css" />
@@ -12,6 +13,7 @@
     <link rel="stylesheet" href="/css/app.css" />
     <link rel="stylesheet" href="/css/v2.css" />
     <link rel="stylesheet" href="/css/rj.css" />
+    <link rel="stylesheet" href="/css/map-view.css" />
     <script src="/vendor/maplibre-gl.js" defer></script>
     <script type="module" src="/js/app.js"></script>
   </head>
@@ -26,6 +28,16 @@
         <a href="/" data-view="list" aria-current="page"><span data-icon="list"></span>Job List</a>
         <a href="/map" data-view="map"><span data-icon="map"></span>Job Map</a>
       </nav>
+      <!-- Job Map keeps the product's own chrome: one search capsule with the mark, the place and Filters. -->
+      <form class="mv-capsule" id="mv-search" role="search" aria-label="Search roles on the map">
+        <a class="mv-mark" href="/" aria-label="EzJobs, the job list"><img src="/brand/ezjobs-mark.svg" alt="" width="30" height="30" /></a>
+        <span class="mv-glass" data-icon="search"></span>
+        <label class="sr-only" for="mq">Search roles and companies</label>
+        <input id="mq" type="search" placeholder="Your next role, company or city" autocomplete="off" enterkeyhint="search" />
+        <span class="mv-slash" aria-hidden="true">/</span>
+        <button type="button" class="mv-city" id="mv-city" aria-haspopup="dialog" aria-expanded="false"><span id="mv-city-name">Everywhere</span><span data-icon="more"></span><span class="sr-only">, choose a city</span></button>
+        <button type="button" class="mv-filters" id="mv-filters" aria-haspopup="dialog"><span data-icon="filters"></span>Filters<b class="mv-filters-n" hidden></b></button>
+      </form>
       <button type="button" class="rj-citysearch" id="city-search" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="Meta+K Control+K">
         <span data-icon="search"></span><span class="rj-citysearch-text">Search cities and countries</span><kbd aria-hidden="true">⌘K</kbd>
       </button>
@@ -59,7 +71,7 @@
       <main id="results" class="results" tabindex="-1">
         <section class="rj-hero" aria-labelledby="hero-title">
           <div class="rj-hero-text">
-            <p class="rj-eyebrow"><span>Job list</span><span aria-hidden="true">·</span><button type="button" class="rj-city" id="city-change" aria-haspopup="dialog" aria-expanded="false"><span id="city-name">London</span><span class="rj-city-change">Change city</span></button></p>
+            <p class="rj-eyebrow"><span>Job board</span><span aria-hidden="true">·</span><button type="button" class="rj-city" id="city-change" aria-haspopup="dialog" aria-expanded="false"><span id="city-name">Everywhere</span><span class="rj-city-change">Change</span></button></p>
             <div class="res-head" id="res-head"></div>
           </div>
           <button type="button" class="btn btn-primary rj-hero-cta" data-pass>Open every company</button>
@@ -84,6 +96,15 @@
       <section class="mapcol" id="mapcol" aria-label="Map of these roles">
         <div id="map" class="map-host"></div>
         <div class="map-bar" id="map-bar" role="toolbar" aria-label="Filters on the map"></div>
+        <div class="mv-tools" role="toolbar" aria-label="Map tools" aria-orientation="vertical">
+          <button type="button" class="mv-tool" data-tool="layers" aria-haspopup="dialog" aria-label="Map style and colours"><span data-icon="layers"></span></button>
+          <span class="mv-tool-sep" aria-hidden="true"></span>
+          <button type="button" class="mv-tool" data-tool="in" aria-label="Zoom in"><span data-icon="plus"></span></button>
+          <button type="button" class="mv-tool" data-tool="out" aria-label="Zoom out"><span data-icon="minus"></span></button>
+          <span class="mv-tool-sep" aria-hidden="true"></span>
+          <button type="button" class="mv-tool" data-tool="globe" aria-label="Everywhere: see every city on the globe"><span data-icon="globe"></span></button>
+          <button type="button" class="mv-tool" data-tool="fit" aria-label="Frame the roles"><span data-icon="focus"></span></button>
+        </div>
         <p class="map-loading" id="map-loading" role="status">Loading the map</p>
         <div class="opening" id="opening" hidden>
           <p class="opening-line glass-night" id="opening-line" role="status" aria-live="polite"></p>

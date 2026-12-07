@@ -355,3 +355,15 @@ No product code changes until then.
 Second revision (same day, founder review): one-line count, resizable panels, the globe opening, glass and themes, the first revision's checkbox filters (kept by the founder's choice) with glass filter pills on the map, product addresses (`/`, `/map`, `/company`, `/job/<id>`), and 26 US, Indian and European cities from public boards. For C1, add: resizable panes with persisted widths, the session globe opening on `/` (today the workspace already has one on `/map`), and an Appearance panel extending the palette picker with a Night look and glass strength. World cities need board coverage in `server/countries.ts` and the cities table before they can go public; the prototype's `collect.mjs` is a measurement of what public boards hold, not a collector.
 
 Third revision (same day): the layout follows remjobs.works at the founder's request: a top bar with Job List and Job Map, a Filters card with sections opened by a plus, a header card, Latest roles in two columns, and a Job Map page with a city sidebar, a floating filter bar and a company panel on the right. For C1 this replaces the docked map and resizable three-pane list: `/` is Job List, `/map` is Job Map, and the existing map workspace gains the city sidebar. Keep the EzJobs mark, palette variables, checkbox filters, logo pins, stacks and count circles.
+
+## Global expansion (7 December 2026)
+
+EzJobs is a global job search. The first wave covers the founder's nine countries: the UK, Ireland, Germany, the Netherlands, Spain, Portugal, Croatia, the US and India. Full plan: `docs/global-expansion-plan.md`.
+
+Stages:
+1. Apply migration 043 (83 hidden cities, with aliases).
+2. Read each city's boards in Admin > Cities. A city goes public at 30 or more fresh roles from 10 or more companies, after a spot check.
+3. Board discovery per country; the finder is UK-register only today.
+4. A Vercel CPU gate before each wave.
+5. Positioning and the Everywhere scope in the product, with C1. Visa stays UK only, and pay is shown in the city's currency.
+6. `/jobs/{country}/{city}` pages, with C5.

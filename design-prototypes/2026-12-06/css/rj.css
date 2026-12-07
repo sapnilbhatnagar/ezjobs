@@ -399,13 +399,19 @@ body.app .res-head {
 body.app .res-title {
   display: block;
   margin: 0;
-  color: var(--ink-2);
-  font: 560 34px/1.12 var(--font-display);
+  color: var(--ink);
+  font: 620 36px/1.08 var(--font-display);
   letter-spacing: -0.035em;
 }
-body.app .res-title b {
+body.app .res-line {
+  margin: 10px 0 0;
+  color: var(--ink-2);
+  font: 450 17px/1.45 var(--font-text);
+}
+body.app .res-line b {
   color: var(--ink);
-  font-weight: 680;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
 .rj-hero-cta {
   flex: none;
@@ -627,226 +633,11 @@ body.app .app-foot {
   padding-bottom: 32px;
 }
 
-/* ---------- Job Map: the city sidebar, the map, the floating filter bar ---------- */
-body.app[data-view="map"] .shell {
-  grid-template-columns: var(--panel-w, 360px) minmax(0, 1fr);
-  gap: 0;
-  max-width: none;
-  padding: 0;
-}
-body.app[data-view="map"] .rail,
-body.app[data-view="map"] .results {
-  display: none;
-}
-body.app[data-view="map"] .mapside {
-  position: sticky;
-  top: var(--top-h);
-  display: block;
-  height: calc(100vh - var(--top-h));
-  overflow: auto;
-  padding: 18px 18px 30px;
-  border-right: 1px solid var(--hair);
-  background: var(--paper);
-  overscroll-behavior: contain;
-}
-body.app[data-view="map"] .mapcol {
-  position: sticky;
-  top: var(--top-h);
-  display: block;
-  height: calc(100vh - var(--top-h));
-  border: 0;
-}
-.ms-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.ms-change {
-  height: 30px;
-  padding: 0 13px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--paper);
-  box-shadow: inset 0 0 0 1.5px var(--accent);
-  color: var(--ink);
-  font: 620 12.5px var(--font-display);
-  cursor: pointer;
-}
-.ms-change:hover {
-  background: var(--accent-soft);
-}
-.ms-city {
-  margin: 14px 0 6px;
-  font: 600 36px/1.05 var(--font-display);
-  letter-spacing: -0.04em;
-}
-.ms-stats {
-  margin: 0;
-  color: var(--ink-2);
-  font-size: 14px;
-}
-.ms-stats b {
-  color: var(--ink);
-  font-weight: 650;
-}
-.ms-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.ms-live .live-dot {
-  width: 7px;
-  height: 7px;
-}
-.ms-lock {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  margin-top: 18px;
-  padding: 14px 16px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--canvas);
-  box-shadow: inset 0 0 0 1px var(--hair);
-  color: var(--ink);
-  text-align: left;
-  cursor: pointer;
-}
-.ms-lock > span {
-  display: grid;
-  gap: 2px;
-}
-.ms-lock strong {
-  font: 620 14.5px var(--font-display);
-}
-.ms-lock span span {
-  color: var(--ink-2);
-  font-size: 12.5px;
-}
-.ms-lock i {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink-2);
-}
-.ms-lock:hover {
-  box-shadow: inset 0 0 0 1px var(--ink-3);
-}
-.ms-list-head {
-  display: flex;
-  justify-content: space-between;
-  margin: 26px 4px 8px;
-}
-.ms-list {
-  display: grid;
-  gap: 1px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ms-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 8px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  color: var(--ink);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.15s;
-}
-.ms-row:hover {
-  background: var(--canvas);
-}
-.ms-row .logo-tile {
-  border-radius: 50%;
-}
-.ms-name {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-}
-.ms-name strong {
-  overflow: hidden;
-  font: 600 14.5px var(--font-display);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ms-name span {
-  color: var(--ink-2);
-  font-size: 12.5px;
-}
-.ms-row-locked > svg {
-  width: 32px;
-  color: var(--ink-2);
-}
-.ms-empty {
-  color: var(--ink-2);
-  font-size: 13.5px;
-}
-/* One white bar of filters, centred over the map. */
-body[data-view="map"] .map-bar {
-  top: 14px;
-  right: auto;
-  left: 50%;
-  flex-wrap: nowrap;
-  gap: 2px;
-  max-width: calc(100% - 28px);
-  padding: 5px;
-  overflow-x: auto;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--paper) 90%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(1.8);
-  backdrop-filter: blur(20px) saturate(1.8);
-  box-shadow:
-    0 0 0 1px var(--hair),
-    0 10px 30px rgba(0, 0, 0, 0.12);
-  translate: -50% 0;
-  pointer-events: auto;
-  scrollbar-width: none;
-}
-body[data-view="map"] .map-bar .mb-pill {
-  flex: none;
-  height: 34px;
-  padding: 0 13px;
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: none;
-}
-body[data-view="map"] .map-bar .mb-pill:hover {
-  background: var(--canvas);
-}
-body[data-view="map"] .map-bar .mb-pill.is-on,
-body[data-view="map"] .map-bar .mb-pill[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
-}
-body[data-view="map"] .map-bar .mb-pill[aria-expanded="true"] {
-  box-shadow: inset 0 0 0 2px var(--ink);
-}
-@media (min-width: 1000px) {
-  /* With a company panel open on the right, the filter bar centres on the map that is left. */
-  body.app[data-view="map"].has-sheet .map-bar {
-    left: calc((100% - min(440px, 100vw - var(--panel-w, 360px) - 40px) - 16px) / 2);
-    max-width: calc(100% - min(440px, 100vw - var(--panel-w, 360px) - 40px) - 44px);
-  }
-  body.app[data-view="map"].has-sheet .sheet {
-    width: min(440px, calc(100vw - var(--panel-w, 360px) - 40px));
-  }
-}
 body.app .sheet {
   width: min(600px, calc(100vw - 20px));
 }
+
+/* Job Map is styled in map-view.css: the product's own map workspace. */
 
 /* ---------- Narrower screens ---------- */
 @media (max-width: 1180px) {
@@ -874,9 +665,6 @@ body.app .sheet {
   .rj-unlock {
     display: none;
   }
-  body.app[data-view="map"] .shell {
-    grid-template-columns: min(var(--panel-w, 320px), 44vw) minmax(0, 1fr);
-  }
   .rj-hero {
     flex-wrap: wrap;
   }
@@ -892,8 +680,7 @@ body.app .sheet {
     padding: 0 12px;
   }
   .rj-tabs,
-  .rj-citysearch,
-  body[data-view="map"] .rj-citysearch {
+  .rj-citysearch {
     display: none;
   }
   body.app .top-right {
@@ -939,7 +726,10 @@ body.app .sheet {
     border-radius: 22px;
   }
   body.app .res-title {
-    font-size: 25px;
+    font-size: 26px;
+  }
+  body.app .res-line {
+    font-size: 15px;
   }
   .rj-hero-cta {
     width: 100%;
@@ -970,22 +760,6 @@ body.app .sheet {
   body.app .card article {
     padding: 16px 14px 14px;
   }
-  body.app[data-view="map"] .shell {
-    display: block;
-    padding: 0;
-  }
-  body.app[data-view="map"] .mapside {
-    display: none;
-  }
-  body.app[data-view="map"] .mapcol {
-    position: fixed;
-    top: var(--top-h);
-    right: 0;
-    bottom: 64px;
-    left: 0;
-    z-index: 10;
-    height: auto;
-  }
   body.app .results {
     padding-bottom: 150px;
   }
@@ -995,13 +769,9 @@ body.app .sheet {
 html[data-theme="night"] body.app .top {
   background: rgba(17, 17, 19, 0.9);
 }
-html[data-theme="night"] body[data-view="map"] .map-bar {
-  background: rgba(28, 28, 31, 0.9);
-}
 
 @media (prefers-reduced-transparency: reduce) {
-  body.app .top,
-  body[data-view="map"] .map-bar {
+  body.app .top {
     background: var(--paper) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;

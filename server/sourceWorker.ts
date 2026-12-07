@@ -2,6 +2,7 @@ import { serviceRpc } from "./serviceRpc.ts";
 export { serviceRpc } from "./serviceRpc.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { abroad, COUNTRIES } from "./countries.ts";
+import { cityNames, NEEDS_COUNTRY } from "./cityAliases.ts";
 import {
   fetchBoard,
   completeBoard,
@@ -62,19 +63,36 @@ export function inGreaterLondon(text: string) {
 
 const parts = (text: string) => text.split(/[;|\n/&]|\s+or\s+|\s+and\s+/i).map((p) => p.trim()).filter(Boolean);
 
+const namePattern = new Map<string, RegExp>();
+/** The city's own name or another name listings use for it ("Bangalore", "München"), whole words.
+ *  Accents are optional in the listing only where an alias says so. */
+function cityPattern(place: Source["locations"][number]) {
+  const key = `${place.city_id}|${place.name}`;
+  let re = namePattern.get(key);
+  if (!re) {
+    const names = cityNames(place.city_id, place.name).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${names.join("|")})(?![\\p{L}\\p{N}])`, "iu");
+    namePattern.set(key, re);
+  }
+  return re;
+}
+
 /** Whether a role's location names this office's city (London also by borough, district or
- *  postcode), in its own country. Each part of a multi-place listing is judged on its own. */
+ *  postcode; other cities also by the names in cityAliases.ts), in its own country. Each part of a
+ *  multi-place listing is judged on its own. */
 export function matchesLocation(
   text: string | null,
   place: Source["locations"][number],
 ) {
   if (!text) return false;
-  const escaped = place.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const named = new RegExp(`\\b${escaped}\\b`, "i");
+  const named = cityPattern(place);
+  const country = COUNTRIES[place.country_code]?.words;
   return parts(text).some((part) => {
     // New London (Connecticut) is a separate city.
     const candidate = place.city_id === "london" ? part.replace(/\bnew\s+london\b/gi, "") : part;
     const here = named.test(candidate) || (place.city_id === "london" && inGreaterLondon(candidate));
+    // A name that is also a word counts only beside its country ("Split, Croatia").
+    if (here && NEEDS_COUNTRY.has(place.city_id) && !(country && country.test(text))) return false;
     return here && !abroad(candidate, place.country_code);
   });
 }
@@ -103,7 +121,7 @@ function sourceUrl(
   return url.href;
 }
 /** Bump when the rules that turn a feed into rows change, so unchanged feeds are re-read. */
-const NORMALISER = "2026-11-10.any-country";
+const NORMALISER = "2026-12-07.city-aliases";
 /** A board's fingerprint covers its feed and the rules that read it. */
 export const fingerprintFor = (feed: string) =>
   createHash("sha256").update(`${NORMALISER}:${feed}`).digest("hex");

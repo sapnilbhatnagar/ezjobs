@@ -374,13 +374,45 @@ export class Pins {
     const far = z < CITY_ZOOM;
     this.bubbles.hidden = !far;
     if (!far) return;
-    for (const el of this.bubbles.children) {
+    // 56 cities in nine countries crowd each other far out: the bigger city keeps its label, a
+    // smaller neighbour shrinks to a dot (still a button), and a dot under a label steps away.
+    const kept = [];
+    const W = 58,
+      H = 18; // half the size of a labelled bubble
+    const order = [...this.bubbles.children].sort((a, b) => (this.cities.find((x) => x.id === b.dataset.city)?.roles ?? 0) - (this.cities.find((x) => x.id === a.dataset.city)?.roles ?? 0));
+    for (const el of order) {
       const city = this.cities.find((x) => x.id === el.dataset.city);
       const facing = city && arc({ lng: c.lng, lat: c.lat }, city) < 75;
-      el.hidden = !facing;
-      el.tabIndex = facing ? 0 : -1;
-      if (!facing) continue;
+      if (!facing) {
+        el.hidden = true;
+        el.tabIndex = -1;
+        continue;
+      }
       const p = map.project([city.lng, city.lat]);
+      // A label's real half size, measured once (labels differ with the city's name and count).
+      if (!el.dataset.hw) {
+        el.classList.remove("is-dot");
+        el.hidden = false;
+        el.dataset.hw = String(Math.ceil(el.offsetWidth / 2) + 4 || W);
+        el.dataset.hh = String(Math.ceil(el.offsetHeight / 2) + 2 || H);
+      }
+      const hw = Number(el.dataset.hw),
+        hh = Number(el.dataset.hh);
+      // Off the edge of the map: it neither shows nor crowds anyone out.
+      const box = map.getContainer();
+      if (p.x < -8 || p.y < -8 || p.x > box.clientWidth + 8 || p.y > box.clientHeight + 8) {
+        el.hidden = true;
+        el.tabIndex = -1;
+        continue;
+      }
+      const hit = (k, w, h) => Math.abs(k.x - p.x) < k.w + w && Math.abs(k.y - p.y) < k.h + h;
+      const asLabel = el.classList.contains("is-current") || !kept.some((k) => hit(k, hw, hh));
+      const asDot = !asLabel && !kept.some((k) => k.label && hit(k, 4, 4)) && !kept.some((k) => !k.label && hit(k, 5, 5));
+      el.hidden = !asLabel && !asDot;
+      el.tabIndex = el.hidden ? -1 : 0;
+      el.classList.toggle("is-dot", asDot);
+      if (el.hidden) continue;
+      kept.push({ x: p.x, y: p.y, w: asLabel ? hw : 7, h: asLabel ? hh : 7, label: asLabel });
       el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
     }
   }

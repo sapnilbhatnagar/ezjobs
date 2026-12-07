@@ -36,6 +36,21 @@ product: `/` jobs, `/map`, `/company`, `/job/<id>`, `/company/<id>`, `/salaries`
 The map is MapLibre on keyless OpenFreeMap tiles. It never calls Mapbox, so checks never spend the
 Mapbox budget.
 
+## Fourth revision: global, and our own Job Map (7 December 2026)
+
+The founder repositioned EzJobs as a global job search, after remjobs.works, limited to nine countries
+(UK, Ireland, Germany, Netherlands, Spain, Portugal, Croatia, US, India) with their cities.
+
+- **Everywhere** (`city=world`, the default; omitted from URLs) merges every city: "Fresh jobs worldwide",
+  "N open roles at N companies in N cities across 9 countries". The server's `everywhere()` lists a
+  posting once and records the other cities it names in `alsoIn`, so per-city counts match the globe.
+- **Cities**: `collect.mjs` reads 399 public boards and keeps cities with at least 5 fresh roles
+  (Croatia 1): 55 cities in `data/world-cities.json`, snapshots in `data/snapshot-roles-<id>.json`.
+- **Job Map** keeps the product's design (`css/map-view.css`): glass capsule with city chip and Filters,
+  curved results panel (Cities, Companies, Roles, Saved), tools column, company sheet as a right panel,
+  city bubbles on the globe below zoom 7.6 (smaller ones become dots when they overlap).
+- The plan for the product is `docs/global-expansion-plan.md`.
+
 ## Third revision: the RemJobs layout (6 December 2026)
 
 The founder asked for the view to follow remjobs.works, with Job List and Job Map in the top bar.

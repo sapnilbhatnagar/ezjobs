@@ -226,7 +226,38 @@ function refresh(id) {
   building.set(id, job);
   return job;
 }
+/** Everywhere: every city's roles in one list, each tagged with its city (7 December 2026: EzJobs
+ *  is a global job search). A company with roles in two cities appears once per city's source. */
+async function everywhere() {
+  const hit = cache.get("world");
+  if (hit && Date.now() - hit.at < 5 * 60e3) return hit.data;
+  const list = (await cities()).cities;
+  const parts = await Promise.all(list.map((c) => city(c.id).then((d) => [c, d], () => [c, null])));
+  const first = parts.find(([, d]) => d)?.[1];
+  const roles = [];
+  const seen = new Map();
+  for (const [c, d] of parts) {
+    if (!d) continue;
+    for (const r of d.roles) {
+      // A posting that names two cities is listed once, in the first, and still counts for
+      // every city it names (alsoIn), so a city's count matches its bubble on the globe.
+      const kept = seen.get(r.id);
+      if (kept) {
+        if (kept.cityId !== c.id && !kept.alsoIn.includes(c.id)) kept.alsoIn.push(c.id);
+        continue;
+      }
+      const row = { ...r, cityId: c.id, cityLabel: c.short ?? c.label, cityCountry: c.country, cityCurrency: c.currency, alsoIn: [] };
+      seen.set(r.id, row);
+      roles.push(row);
+    }
+  }
+  roles.sort((a, b) => Date.parse(b.posted ?? b.seen ?? 0) - Date.parse(a.posted ?? a.seen ?? 0));
+  const data = { city: "world", builtAt: new Date().toISOString(), live: false, world: true, families: first?.families ?? [], levels: first?.levels ?? [], pulse: null, roles };
+  cache.set("world", { at: Date.now(), data });
+  return data;
+}
 async function city(id) {
+  if (id === "world") return everywhere();
   const hit = cache.get(id);
   if (hit && Date.now() - hit.at < 10 * 60e3) return hit.data;
   const snapshot = await fs.readFile(path.join(here, `data/snapshot-roles-${id}.json`), "utf8").then(JSON.parse, () => null);
@@ -274,6 +305,13 @@ async function detail(id) {
 }
 const warming = new Map();
 async function details(id) {
+  if (id === "world") {
+    // Every city in turn, two at a time, so the live catalogue is not hammered.
+    const list = (await cities()).cities;
+    const out = {};
+    for (let i = 0; i < list.length; i += 2) for (const part of await Promise.all(list.slice(i, i + 2).map((c) => details(c.id).catch(() => ({}))))) Object.assign(out, part);
+    return out;
+  }
   const data = await city(id);
   const open = data.roles.filter((r) => !r.locked).map((r) => r.id);
   const out = {};

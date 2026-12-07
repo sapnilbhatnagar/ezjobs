@@ -290,3 +290,26 @@ Keep the product's role families in `src/lib/queryIntent.ts` as the single sourc
 Second revision (same day): the founder asked for one line for the count, resizable panels, the globe opening, liquid glass and themes, RemJobs' addresses and map filters, and cities beyond the UK, then preferred the first revision's checkbox filters to pills. All of it is in the prototype (`js/panes.js`, `js/appearance.js`, `js/map.js`, `css/v2.css`, `collect.mjs`). World city snapshots in `data/` hold only what the free plan shows; rerun `collect.mjs` before a review because they age (roles past 21 days are dropped at view time). Still awaiting review and P1 to P4.
 
 Third revision (same day): the founder asked for RemJobs' layout with Job List and Job Map in the top bar. `app.html` and `css/rj.css` (loaded last) hold it; `renderFacets`, `renderBar`, `card` and `renderMapSide` in `js/app.js` draw the Filters card, the Latest roles head, the cards and the Job Map sidebar. The sidebar redraws only when its signature (city, counts, companies in view) changes, so map moves do not steal focus. Still awaiting review and P1 to P4.
+
+## 7 December 2026: global positioning, nine countries and their cities
+
+The founder repositioned EzJobs as a global job search, after remjobs.works, and chose nine countries: the UK, Ireland, Germany, the Netherlands, Spain, Portugal, Croatia, the US and India, with their cities. The plan, with RemJobs' coverage and ours, is `docs/global-expansion-plan.md`.
+
+Product, nothing visible yet:
+- Croatia is in `server/countries.ts`.
+- `server/cityAliases.ts` lets the collector match other city names (Bangalore, München, Lisboa, NYC), still only in the city's own country. Split and Reading count only beside their country.
+- `NORMALISER` is `2026-12-07.city-aliases`.
+- Migration `202612070043_global_cities.sql` adds the countries, 83 hidden cities with their time zones and currencies, and `ezjobs.cities.aliases` (kept in step by `server/cityAliases.test.ts`). Admin > Cities candidates use the aliases too.
+
+Next:
+- Apply 043 with `supabase db push`.
+- Read each city's boards in Admin > Cities.
+- Make a city public only at 30 or more fresh roles from 10 or more companies, after a spot check.
+- Find boards per country.
+- Check Vercel CPU before each wave.
+
+Prototype fourth revision:
+- Everywhere is the default scope.
+- Job Map is back in the product's own design (`css/map-view.css`).
+- 55 cities come from `collect.mjs`.
+- Still awaiting review and P1 to P4.

@@ -21,18 +21,21 @@ export function quantile(sortedValues, q) {
   return sortedValues[lo] + (sortedValues[hi] - sortedValues[lo]) * (pos - lo);
 }
 
-/** Yearly pay in the city's currency stated by postings of one family in the city. */
-export function statedPeers(index, family) {
-  const currency = index.cityInfo?.currency ?? "GBP";
-  return index.roles.filter((x) => x.read?.pay && x.read.pay.period === "year" && x.read.pay.currency === currency && x.family === family);
+/** Yearly pay in the city's currency stated by postings of one family in the city. Everywhere,
+ *  a role is compared only with roles in its own city, in that city's currency. */
+export function statedPeers(index, family, role = null) {
+  const cityId = role?.cityId ?? null;
+  const currency = (cityId ? role.cityCurrency : index.cityInfo?.currency) ?? "GBP";
+  return index.roles.filter((x) => x.read?.pay && x.read.pay.period === "year" && x.read.pay.currency === currency && x.family === family && (!cityId || x.cityId === cityId));
 }
+const CURRENCY_WORD = { GBP: "pounds", EUR: "euros", USD: "dollars", INR: "rupees" };
 const mid = (p) => (p.min + p.max) / 2;
 
 /** Where this role's pay sits among stated pay for the same kind of role, with n. */
 export function payContext(r, index) {
-  const peers = statedPeers(index, r.family);
-  const city = index.cityInfo.label;
-  const cur = index.cityInfo?.currency ?? "GBP";
+  const peers = statedPeers(index, r.family, r);
+  const city = r.cityLabel ?? index.cityInfo.label;
+  const cur = (r.cityId ? r.cityCurrency : index.cityInfo?.currency) ?? "GBP";
   if (peers.length < 5)
     return `<p class="muted">Too few ${h(city)} ${h(r.familyLabel)} postings state pay to compare: ${n(peers.length)} so far. EzJobs shows pay only as employers state it, never an estimate.</p>`;
   const values = peers.map((x) => mid(x.read.pay)).sort((a, b) => a - b);
@@ -46,7 +49,7 @@ export function payContext(r, index) {
       ${own ? `<span class="paybar-own" style="left:${pos(own)}"></span>` : ""}
     </div>
     <div class="paybar-scale"><span>${money(lo, cur)}</span><span>Middle ${money(quantile(values, 0.5), cur)}</span><span>${money(hi, cur)}</span></div>
-    <p class="muted">From ${n(peers.length)} ${h(city)} ${h(r.familyLabel)} postings that state yearly pay in pounds. The shaded band holds the middle half.</p>`;
+    <p class="muted">From ${n(peers.length)} ${h(city)} ${h(r.familyLabel)} postings that state yearly pay in ${CURRENCY_WORD[cur] ?? cur}. The shaded band holds the middle half.</p>`;
 }
 
 /** The facts grid. */
@@ -54,7 +57,7 @@ export function factsList(r, index) {
   const read = r.read;
   const wp = workplaceOf(r);
   const pay = payText(r);
-  const city = index.cityInfo.label;
+  const city = r.cityLabel ?? index.cityInfo.label;
   return `<dl class="facts">
       ${fact("Role type", h(r.familyLabel))}
       ${fact("Level", h(lvlLabel(index, r.level)), r.level >= 0 ? "From the title" : "")}

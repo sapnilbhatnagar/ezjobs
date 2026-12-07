@@ -19,14 +19,14 @@ export const SORTS = [
 
 export const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export function emptyState(city = "london") {
+export function emptyState(city = "world") {
   return { city, q: "", posted: 0, fam: [], lvl: [], wp: [], pay: false, visa: false, open: false, sort: "newest", view: "list", tab: "roles", inview: false };
 }
 
 /** Read the state from the address, so every view can be shared. */
 export function readState(search, index) {
   const p = new URLSearchParams(search);
-  const s = emptyState(p.get("city") || "london");
+  const s = emptyState(p.get("city") || "world");
   s.q = (p.get("q") ?? "").slice(0, 120);
   const posted = Number(p.get("posted"));
   if (POSTED.some((o) => o.days === posted)) s.posted = posted;
@@ -50,7 +50,7 @@ export function readState(search, index) {
 
 export function writeState(s, index) {
   const p = new URLSearchParams();
-  if (s.city !== "london") p.set("city", s.city);
+  if (s.city !== "world") p.set("city", s.city);
   if (s.q) p.set("q", s.q);
   if (s.posted) p.set("posted", String(s.posted));
   if (s.fam.length) p.set("family", s.fam.map((f) => (f === -1 ? "other" : slug(index.families[f]))).join(","));

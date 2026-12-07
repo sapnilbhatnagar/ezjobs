@@ -632,3 +632,23 @@ Third revision, same day: the founder asked for the view to follow remjobs.works
 - Job Map: a city sidebar (Exploring, Change, counts, how many companies a pass opens, and the companies on the map in view, redrawn only when that set changes), the full map with one floating bar of filters, and a company panel on the right.
 - Left out on purpose: featured and paid slots, founder emails and blurred previews. The docked map beside the list and the hideable filters column are gone, since RemJobs keeps list and map as separate pages; P1 now reads as "Job List or Job Map at `/`".
 - `check.mjs` passes again at 1440 and 390 (new checks for the map sidebar handle, filter sections, the Job List / Job Map switch and the company panel on the map).
+
+## 7 December 2026: global job search, nine countries, cities
+
+The founder asked for global positioning like remjobs.works, then narrowed it to nine countries: the UK, Ireland, Germany, the Netherlands (Amsterdam), Spain, Portugal, Croatia, the US and India, and asked for cities in each. Job Map was to keep the product's own design.
+
+Prototype, fourth revision:
+- **Everywhere scope** is the default ("Fresh jobs worldwide": 5,186 open roles at 404 companies in 55 cities across 9 countries). The city picker goes Everywhere, then countries by roles.
+- **Job Map** in the product's design: glass search capsule, a curved results panel with Cities, Companies, Roles and Saved, a tools column, the company sheet on the right, and city bubbles on the globe.
+- **City counts:** postings naming two cities count for both, so list and globe agree.
+- **Phone:** the city search is hidden in map view, and overlapping city bubbles become dots.
+- **Checks:** `check.mjs` passes at 1440 and 390.
+
+Product, hidden until each city has been read:
+- Croatia added to `server/countries.ts`.
+- City aliases in the collector, with new tests.
+- Migration 043 adds 83 cities and 8 countries, hidden, with aliases. It was applied to a fresh local database: 85 cities, only London public.
+- `npm test` (223) and `npm run build` pass.
+- The FAQ no longer says "anyone in the UK".
+
+The plan is in `docs/global-expansion-plan.md`.

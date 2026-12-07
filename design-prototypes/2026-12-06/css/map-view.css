@@ -1,0 +1,702 @@
+/* Job Map in the product's own design (founder, 7 December 2026: "keep our job maps design there
+   with curved left box"). Above phone width: the map fills the window; one glass search capsule with
+   the mark, the place and Filters floats top left; Job List / Job Map, Appearance, mute and the
+   account float top right as glass; the results sit in a curved white panel on the left (product
+   measures: 16px from the edges, 88px from the top, radius 28px); the tools column floats on the
+   right; a company opens in a curved panel on the right. Pins, stacks and count circles unchanged. */
+
+.mv-capsule,
+.mv-tools {
+  display: none;
+}
+
+@media (min-width: 601px) {
+  body.app[data-view="map"] {
+    --mv-glass: rgba(255, 255, 255, 0.86);
+    --mv-shadow:
+      0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.05), 0 12px 34px rgba(0, 0, 0, 0.11),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    --mv-sheet-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.05), 0 24px 64px rgba(0, 0, 0, 0.14);
+    overflow: hidden;
+  }
+
+  /* ---------- The top: nothing but floating glass ---------- */
+  body.app[data-view="map"] .top {
+    position: fixed;
+    inset: 16px 16px auto;
+    z-index: 30;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    pointer-events: none;
+  }
+  body.app[data-view="map"] .top > * {
+    pointer-events: auto;
+  }
+  body.app[data-view="map"] .top .brand,
+  body.app[data-view="map"] .rj-citysearch,
+  body.app[data-view="map"] .top-link,
+  body.app[data-view="map"] .rj-unlock {
+    display: none;
+  }
+  .mv-capsule {
+    display: none;
+  }
+  body.app[data-view="map"] .mv-capsule {
+    display: flex;
+    flex: 0 1 640px;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    height: 56px;
+    padding: 0 6px 0 6px;
+    border-radius: 22px;
+    background: var(--mv-glass);
+    -webkit-backdrop-filter: blur(22px) saturate(1.8);
+    backdrop-filter: blur(22px) saturate(1.8);
+    box-shadow: var(--mv-shadow);
+    transition: box-shadow 0.25s;
+  }
+  body.app[data-view="map"] .mv-capsule:focus-within {
+    box-shadow:
+      0 0 0 2px var(--ink),
+      0 12px 34px rgba(0, 0, 0, 0.14);
+  }
+  .mv-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+  }
+  .mv-mark img {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .mv-glass {
+    display: inline-flex;
+    flex: none;
+    margin-left: 4px;
+    color: var(--ink-2);
+  }
+  .mv-glass svg {
+    width: 19px;
+    height: 19px;
+  }
+  #mq {
+    flex: 1;
+    min-width: 60px;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--ink);
+    font: 450 16.5px var(--font-text);
+  }
+  #mq::placeholder {
+    color: var(--ink-3);
+  }
+  .mv-slash {
+    color: var(--ink-3);
+    font: 500 14px var(--font-mono);
+  }
+  .mv-city {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    max-width: 180px;
+    height: 34px;
+    padding: 0 8px 0 10px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: 600 12px var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .mv-city > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mv-city svg {
+    width: 16px;
+    height: 16px;
+    color: var(--ink-2);
+  }
+  .mv-city:hover,
+  .mv-city[aria-expanded="true"] {
+    background: var(--canvas);
+  }
+  .mv-filters {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 16px 0 14px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--hair-2);
+    color: var(--ink);
+    font: 620 15px var(--font-display);
+    cursor: pointer;
+    transition:
+      box-shadow 0.2s,
+      transform 0.4s var(--ease-spring);
+  }
+  .mv-filters svg {
+    width: 17px;
+    height: 17px;
+  }
+  .mv-filters:hover {
+    box-shadow: inset 0 0 0 1px var(--ink-3);
+  }
+  .mv-filters:active {
+    transform: scale(0.96);
+  }
+  .mv-filters-n {
+    display: grid;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--ws-fill, var(--accent));
+    color: var(--ws-on, #1d1d1f);
+    font: 650 11px var(--font-mono);
+  }
+  .mv-filters-n[hidden] {
+    display: none;
+  }
+
+  /* Job List / Job Map and the round controls, top right, in glass. */
+  body.app[data-view="map"] .rj-tabs {
+    order: 2;
+    margin-left: auto;
+    padding: 5px;
+    background: var(--mv-glass);
+    -webkit-backdrop-filter: blur(22px) saturate(1.8);
+    backdrop-filter: blur(22px) saturate(1.8);
+    box-shadow: var(--mv-shadow);
+  }
+  body.app[data-view="map"] .rj-tabs a {
+    height: 40px;
+    padding: 0 18px 0 14px;
+  }
+  body.app[data-view="map"] .rj-tabs a[aria-current="page"] {
+    background: var(--ws-fill, var(--accent));
+    color: var(--ws-on, #1d1d1f);
+  }
+  body.app[data-view="map"] .top-right {
+    order: 3;
+    gap: 8px;
+    margin-left: 10px;
+  }
+  body.app[data-view="map"] .top-right .icon-btn,
+  body.app[data-view="map"] .top-right .account {
+    height: 48px;
+    background: var(--mv-glass);
+    -webkit-backdrop-filter: blur(22px) saturate(1.8);
+    backdrop-filter: blur(22px) saturate(1.8);
+    box-shadow: var(--mv-shadow);
+  }
+  body.app[data-view="map"] .top-right .icon-btn {
+    width: 48px;
+    border-radius: 50%;
+  }
+  body.app[data-view="map"] .top-right .account {
+    padding: 0 16px 0 5px;
+    border-radius: 999px;
+  }
+  body.app[data-view="map"] .top-right .account-face {
+    width: 38px;
+    height: 38px;
+    background: #1d1d1f;
+    color: #fff;
+  }
+
+  /* ---------- The map fills the window ---------- */
+  body.app[data-view="map"] .shell {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+  body.app[data-view="map"] .rail,
+  body.app[data-view="map"] .results,
+  body.app[data-view="map"] .map-bar,
+  body.app[data-view="map"] .map-pill,
+  body.app[data-view="map"] .lmap-zoom {
+    display: none;
+  }
+  body.app[data-view="map"] .mapcol {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    height: auto;
+    border: 0;
+  }
+
+  /* ---------- The curved results panel on the left ---------- */
+  body.app[data-view="map"] .mapside {
+    position: fixed;
+    top: 88px;
+    bottom: 16px;
+    left: 16px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    width: var(--panel-w, 400px);
+    max-width: calc(100vw - 32px);
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.96);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    backdrop-filter: blur(24px) saturate(1.6);
+    box-shadow: var(--mv-sheet-shadow);
+  }
+  body.app[data-view="map"] .pane-handle-panel {
+    top: 110px;
+    bottom: 38px;
+    left: calc(var(--panel-w, 400px) + 16px);
+  }
+  .mp-head {
+    padding: 22px 22px 12px;
+  }
+  .mp-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .mp-city {
+    min-width: 0;
+    margin: 0;
+    font: 600 34px/1.05 var(--font-display);
+    letter-spacing: -0.04em;
+  }
+  .mp-city-btn {
+    max-width: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    letter-spacing: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .mp-city-btn:hover {
+    color: var(--ink-2);
+  }
+  .mp-live {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-2);
+    font: 600 11px var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .mp-live .live-dot {
+    width: 7px;
+    height: 7px;
+  }
+  .mp-count {
+    margin: 8px 0 0;
+    color: var(--ink-2);
+    font: 500 16px var(--font-display);
+  }
+  .mp-count b {
+    color: var(--ink);
+    font-weight: 650;
+  }
+  .mp-meta {
+    margin: 4px 0 0;
+    color: var(--ink-2);
+    font: 500 11.5px var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .mp-free {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 2px 16px 0;
+    padding: 6px 6px 6px 14px;
+    border-radius: 999px;
+    background: var(--canvas);
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+  .mp-free > svg {
+    flex: none;
+  }
+  .mp-free span {
+    flex: 1;
+    min-width: 0;
+  }
+  .mp-free b {
+    color: var(--ink);
+    font-weight: 620;
+  }
+  .mp-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 16px 10px;
+  }
+  .mp-seg {
+    flex: 1;
+    min-width: 0;
+  }
+  .mp-sort select {
+    height: 40px;
+    padding: 0 30px 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--canvas);
+    color: var(--ink);
+    font: 620 14px var(--font-display);
+    cursor: pointer;
+  }
+  .mp-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 12px 12px;
+    overscroll-behavior: contain;
+  }
+  .mp-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mp-list.minis {
+    gap: 4px;
+  }
+  .mp-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    width: 100%;
+    padding: 16px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--paper);
+    box-shadow: 0 0 0 1px var(--hair);
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      box-shadow 0.2s,
+      transform 0.45s var(--ease-spring);
+  }
+  .mp-card:hover {
+    box-shadow:
+      0 0 0 1px var(--hair-2),
+      0 8px 22px rgba(0, 0, 0, 0.08);
+  }
+  .mp-card:active {
+    transform: scale(0.985);
+  }
+  .mp-card[aria-current="true"],
+  .mp-card.is-selected {
+    box-shadow:
+      0 0 0 2px var(--ws-fill, var(--accent)),
+      0 8px 22px rgba(0, 0, 0, 0.08);
+  }
+  .mp-card .logo-tile {
+    flex: none;
+    border-radius: 12px;
+  }
+  .mp-main {
+    display: grid;
+    flex: 1;
+    gap: 6px;
+    min-width: 0;
+  }
+  .mp-row1,
+  .mp-row2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .mp-row1 strong {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font: 620 17px/1.2 var(--font-display);
+    letter-spacing: -0.015em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mp-row1 .tag-visa {
+    flex: none;
+  }
+  .mp-newest {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ink-2);
+    font-size: 14.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mp-n {
+    flex: none;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: var(--canvas);
+    color: var(--ink);
+    font: 600 11.5px var(--font-mono);
+  }
+  .mp-row3 {
+    color: var(--ink-2);
+    font: 500 11.5px var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .mp-row3 .new {
+    margin-left: 6px;
+  }
+  .mp-card.is-locked .mp-row1 strong {
+    color: var(--ink-2);
+  }
+  .mp-flag {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--canvas);
+    color: var(--ink);
+    font: 650 12px var(--font-mono);
+    letter-spacing: 0.06em;
+  }
+  .mp-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 4px 2px;
+    color: var(--ink-2);
+    font: 600 11px var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .mp-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--hair);
+  }
+  .mp-empty {
+    padding: 24px 8px;
+    color: var(--ink-2);
+    text-align: center;
+  }
+  .mp-foot {
+    margin: 12px 6px 4px;
+    color: var(--ink-2);
+    font-size: 13px;
+  }
+
+  /* ---------- The tools column on the right ---------- */
+  body.app[data-view="map"] .mv-tools {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--mv-glass);
+    -webkit-backdrop-filter: blur(22px) saturate(1.8);
+    backdrop-filter: blur(22px) saturate(1.8);
+    box-shadow: var(--mv-shadow);
+    translate: 0 -50%;
+    transition: right 0.5s var(--ease-spring);
+  }
+  .mv-tool {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      transform 0.4s var(--ease-spring);
+  }
+  .mv-tool svg {
+    width: 19px;
+    height: 19px;
+  }
+  .mv-tool:hover {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
+  .mv-tool:active {
+    transform: scale(0.9);
+  }
+  .mv-tool-sep {
+    height: 1px;
+    margin: 3px 10px;
+    background: var(--hair-2);
+  }
+
+  /* ---------- A company: a curved panel on the right ---------- */
+  body.app[data-view="map"] .sheet {
+    top: 88px;
+    right: 16px;
+    bottom: 16px;
+    left: auto;
+    width: min(440px, calc(100vw - var(--panel-w, 400px) - 64px));
+    max-height: none;
+    border-radius: 28px;
+    box-shadow: var(--mv-sheet-shadow);
+  }
+  body.app[data-view="map"].has-sheet .mv-tools {
+    right: calc(min(440px, 100vw - var(--panel-w, 400px) - 64px) + 28px);
+  }
+  body.app[data-view="map"] .lmap-credit {
+    right: 16px;
+    bottom: 4px;
+  }
+
+}
+
+/* Far out, smaller cities beside a bigger one shrink to a dot; hover or focus names them. */
+.city-bubble.is-dot {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  justify-content: center;
+  gap: 0;
+}
+.city-bubble.is-dot strong,
+.city-bubble.is-dot > span:not(.cb-dot) {
+  display: none;
+}
+.city-bubble.is-dot .cb-dot {
+  width: 8px;
+  height: 8px;
+  box-shadow: none;
+}
+.city-bubble.is-dot:hover,
+.city-bubble.is-dot:focus-visible {
+  z-index: 3;
+  width: auto;
+  height: 34px;
+  padding: 0 13px 0 10px;
+  gap: 7px;
+}
+.city-bubble.is-dot:hover strong,
+.city-bubble.is-dot:focus-visible strong,
+.city-bubble.is-dot:hover > span:not(.cb-dot),
+.city-bubble.is-dot:focus-visible > span:not(.cb-dot) {
+  display: inline;
+}
+
+/* Narrower than a laptop, the capsule gives up the slash and the panel narrows. */
+@media (min-width: 601px) and (max-width: 1100px) {
+  body.app[data-view="map"] .mv-slash,
+  body.app[data-view="map"] .rj-tabs a span {
+    display: none;
+  }
+  body.app[data-view="map"] .mapside {
+    width: min(var(--panel-w, 400px), 44vw);
+  }
+  body.app[data-view="map"] .pane-handle-panel {
+    display: none;
+  }
+}
+
+/* Night: the same shapes in Apple's dark greys. */
+html[data-theme="night"] body.app[data-view="map"] {
+  --mv-glass: rgba(28, 28, 31, 0.86);
+  --mv-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 34px rgba(0, 0, 0, 0.5);
+  --mv-sheet-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 24px 64px rgba(0, 0, 0, 0.5);
+}
+html[data-theme="night"] body.app[data-view="map"] .mapside {
+  background: rgba(17, 17, 19, 0.96);
+}
+html[data-theme="night"] body.app[data-view="map"] .top-right .account-face {
+  background: #f5f5f7;
+  color: #1d1d1f;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body.app[data-view="map"] .mv-capsule,
+  body.app[data-view="map"] .rj-tabs,
+  body.app[data-view="map"] .top-right .icon-btn,
+  body.app[data-view="map"] .top-right .account,
+  body.app[data-view="map"] .mv-tools,
+  body.app[data-view="map"] .mapside {
+    background: var(--paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-card,
+  .mv-tool,
+  .mv-filters,
+  body.app[data-view="map"] .mv-tools {
+    transition: none;
+  }
+}
+
+/* Phones keep the companion layout: the map between the top bar and the tab bar. */
+@media (max-width: 600px) {
+  body.app[data-view="map"] .rj-citysearch {
+    display: none;
+  }
+  body.app[data-view="map"] .shell {
+    display: block;
+    padding: 0;
+  }
+  body.app[data-view="map"] .mapside,
+  body.app[data-view="map"] .pane-handle-panel {
+    display: none;
+  }
+  body.app[data-view="map"] .mapcol {
+    position: fixed;
+    top: var(--top-h);
+    right: 0;
+    bottom: 64px;
+    left: 0;
+    z-index: 10;
+    display: block;
+    height: auto;
+  }
+}

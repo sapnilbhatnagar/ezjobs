@@ -22,6 +22,7 @@ import {
   guest,
   workplacesFor,
   REGIONS,
+  EVERYWHERE,
 } from "./data.js";
 import { readPosting } from "./enrich.js";
 import { POSTED, SORTS, readState, writeState, matching, counts, chips, bestRelaxation, sorted, companiesOf, workplaceOf, emptyState } from "./facets.js";
@@ -53,6 +54,13 @@ let lastUrlKey = "";
 let settleCards = false; // the next list render settles its cards in (filters, tabs, cities)
 let popped = null; // the option just toggled, so its new checkbox can pop
 let shownCounts = { a: 0, b: 0 };
+// Job Map keeps the product's own results panel: Cities (everywhere), Companies, Roles or Saved.
+let mapTab = null;
+let mapLimit = PAGE;
+const isWorld = () => index?.cityInfo.id === "world";
+/** "worldwide" or "in Berlin": how a sentence names the place being browsed. */
+const inPlace = () => (isWorld() ? "worldwide" : `in ${index.cityInfo.label}`);
+const countryCount = () => new Set(cities.filter((c) => c.id !== "world").map((c) => c.country)).size;
 // Filter sections that are open in the sidebar (after RemJobs: Posted always, Role type to start).
 const fxOpen = new Set(["fam"]);
 
@@ -65,12 +73,14 @@ liquidLens();
 boot();
 
 async function boot() {
-  const initial = new URLSearchParams(location.search).get("city") || "london";
+  const initial = new URLSearchParams(location.search).get("city") || "world";
   renderSkeleton();
-  cities = await loadCities();
+  cities = [EVERYWHERE, ...(await loadCities())];
+  EVERYWHERE.roles = cities.reduce((t, c) => t + (c.roles ?? 0), 0);
+  EVERYWHERE.companies = cities.reduce((t, c) => t + (c.companies ?? 0), 0);
   const city = cities.find((c) => c.id === initial) ?? cities[0];
   state.city = city.id;
-  $("#city-name").textContent = city.short ?? city.label;
+  paintCity(city);
   const opening = shouldOpen();
   if (opening) beginOpening(city);
   const loaded = switchCity(city.id, location.search, { fit: !opening });
@@ -93,10 +103,13 @@ async function switchCity(id, search = null, { fit = true } = {}) {
   state = search !== null ? routeState(search) : { ...emptyState(city.id), ...keep };
   state.city = city.id;
   $("#q").value = state.q;
-  $("#city-name").textContent = city.short ?? city.label;
+  $("#mq").value = state.q;
+  paintCity(city);
   limit = PAGE;
+  mapLimit = PAGE;
+  mapTab = null;
   render();
-  pins?.setCities(cities, city.id);
+  pins?.setCities(bubbleCities(), city.id);
   if (pins) pins.select(null);
   if (fit) fitToRoles(true);
   // The posting text of open roles: pay, workplace, years and tools, read once per city.
@@ -107,6 +120,12 @@ async function switchCity(id, search = null, { fit = true } = {}) {
   });
   return index;
 }
+
+function paintCity(city) {
+  $("#city-name").textContent = city.short ?? city.label;
+  $("#mv-city-name").textContent = city.short ?? city.label;
+}
+const bubbleCities = () => cities.filter((c) => c.id !== "world");
 
 function renderSkeleton() {
   $("#cards").innerHTML = Array.from({ length: 6 }, () => `<li class="card skeleton" aria-hidden="true"><article></article></li>`).join("");
@@ -183,7 +202,7 @@ function render() {
   renderMapBar(c);
   renderHead(list);
   renderBar(active);
-  if (state.view === "map") renderMapSide(list);
+  if (state.view === "map") renderMapSide(list, true);
   if (state.tab === "companies") renderCompanies(list);
   else if (state.tab === "saved") renderSaved();
   else renderRoles(list);
@@ -202,10 +221,14 @@ function render() {
   const key = `${state.view}|${state.tab}|${state.city}`;
   if (url !== location.pathname + location.search) history[lastUrlKey && key !== lastUrlKey ? "pushState" : "replaceState"](null, "", url);
   lastUrlKey = key;
-  for (const a of $$("[data-city-link]")) a.href = `${a.getAttribute("href").split("?")[0]}${state.city === "london" ? "" : `?city=${state.city}`}`;
-  document.title = `${n(list.length)} jobs in ${index.cityInfo.label} · EzJobs prototype`;
-  announce(`${plural(list.length, "role")} at ${plural(companiesOf(list).length, "company", "companies")} in ${index.cityInfo.label}`);
+  for (const a of $$("[data-city-link]")) a.href = `${a.getAttribute("href").split("?")[0]}${state.city === "london" || state.city === "world" ? "" : `?city=${state.city}`}`;
+  document.title = `${isWorld() ? "Fresh jobs worldwide" : `Jobs in ${index.cityInfo.label}`}: ${n(list.length)} open roles · EzJobs prototype`;
+  announce(`${plural(list.length, "role")} at ${plural(companiesOf(list).length, "company", "companies")} ${inPlace()}`);
+  const activeN = chips(state, index).filter((ch) => ch.key !== "q").length;
+  $(".mv-filters-n").hidden = !activeN;
+  $(".mv-filters-n").textContent = activeN;
   if (isMapShown()) ensureMap();
+  syncPadding();
 }
 
 let announceTimer = 0;
@@ -226,7 +249,7 @@ function announce(text) {
 
 const famLabel = (f) => (f === -1 ? "Other roles" : index.families[f]);
 const lvlLabel = (l) => levelIn(index, l);
-const isUK = () => index.cityInfo.country === "GB";
+const isUK = () => index.cityInfo.country === "GB" || isWorld();
 
 /* ---------- Filters, after RemJobs: a posted switch, then groups that fold, with counts ---------- */
 /** One option: a checkbox square, its label and its live count (the first revision's style). */
@@ -352,7 +375,10 @@ function renderQuick(c) {
 /* ---------- One line for the count (founder: no write-up) ---------- */
 function renderHead(list) {
   const companies = companiesOf(list).length;
-  $("#res-head").innerHTML = `<h1 class="res-title" id="hero-title"><b data-count="a">${n(list.length)}</b> open ${list.length === 1 ? "role" : "roles"} at <b data-count="b">${n(companies)}</b> ${companies === 1 ? "company" : "companies"}<span class="sr-only"> in ${h(index.cityInfo.label)}</span></h1>`;
+  // Positioned as a global job search, after RemJobs: one heading, one line of counts.
+  const placeCount = isWorld() ? new Set(list.map((r) => r.cityId)).size : 0;
+  $("#res-head").innerHTML = `<h1 class="res-title" id="hero-title">${isWorld() ? "Fresh jobs worldwide" : `Fresh jobs in ${h(index.cityInfo.label)}`}</h1>
+    <p class="res-line"><b data-count="a">${n(list.length)}</b> open ${list.length === 1 ? "role" : "roles"} at <b data-count="b">${n(companies)}</b> ${companies === 1 ? "company" : "companies"}${isWorld() ? ` in <b>${n(placeCount)}</b> cities across ${n(countryCount())} countries` : ""}, straight from each company’s careers page.</p>`;
   rollCounts({ a: list.length, b: companies });
 }
 /** The count rolls from the last figure to the new one (a third of a second), never on reduced motion. */
@@ -405,60 +431,117 @@ function renderBar() {
     : "";
 }
 
-/* ---------- Job Map sidebar, after RemJobs: the city you are exploring and who is on the map ---------- */
-function renderMapSide(list) {
-  const city = index.cityInfo;
-  const companies = companiesOf(list);
-  const day = list.filter((r) => r.ageH < 24).length;
-  const byId = new Map(companies.map((c) => [c.id, c]));
-  const seen = new Set();
-  const inViewIds = [];
-  for (const r of list) {
-    if (seen.has(r.company.id) || !r.office) continue;
-    if (mapBounds && !mapBounds.contains([r.office.lng, r.office.lat])) continue;
-    seen.add(r.company.id);
-    inViewIds.push(r.company.id);
-  }
-  const inView = inViewIds.map((id) => byId.get(id)).sort((a, b) => Number(a.locked) - Number(b.locked) || b.roles.length - a.roles.length);
-  const lockedAll = companies.filter((c) => c.locked).length;
-  const open = inView.filter((c) => !c.locked);
-  const locked = inView.filter((c) => c.locked);
-  // The map moves often; redraw only when what the sidebar says has changed, and keep focus.
-  const sig = `${city.id}|${list.length}|${companies.length}|${day}|${inView.map((c) => c.id).join(",")}`;
+/* ---------- Job Map: the product's own results panel (founder, 7 December 2026: "keep our job
+   maps design there with curved left box"). A floating, rounded panel over the full map: the place,
+   the live count, the Free note, Cities / Companies / Roles / Saved, and compact company cards. ---------- */
+function mapTabs() {
+  return [...(isWorld() ? [["cities", "Cities"]] : []), ["companies", "Companies"], ["roles", "Roles"], ["saved", "Saved"]];
+}
+function companyCard(c) {
+  const newest = c.newest;
+  const sponsor = c.roles.some((r) => r.company.sponsor);
+  const fresh = c.roles.some(isNew);
+  const where = isWorld() ? `${h(newest.cityLabel)} · ` : "";
+  const attrs = c.locked ? `data-pass="${newest.id}" aria-label="${h(`${c.name}: ${plural(c.roles.length, "role")}, locked on Free. See passes`)}"` : `data-company-open="${h(c.id)}"`;
+  return `<li><button type="button" class="mp-card ${c.locked ? "is-locked" : ""}" data-company="${h(c.id)}" ${attrs}>
+    ${logoTile(c, 40)}
+    <span class="mp-main">
+      <span class="mp-row1"><strong>${h(c.name)}</strong>${sponsor ? `<span class="tag-visa">Visa sponsor</span>` : ""}</span>
+      <span class="mp-row2"><span class="mp-newest">${c.locked ? `${icon.lock(13)} ${h(newest.familyLabel)} role` : h(newest.title)}</span><span class="mp-n">${plural(c.roles.length, "role")}</span></span>
+      <span class="mp-row3">${where}Newest ${h(ago(newest.when) ?? "")}${fresh ? ` <span class="new">New</span>` : ""}</span>
+    </span>
+  </button></li>`;
+}
+function cityRows(list) {
+  const by = new Map();
+  for (const r of list)
+    for (const id of [r.cityId, ...(r.alsoIn ?? [])]) {
+      const e = by.get(id) ?? { roles: 0, companies: new Set(), today: 0 };
+      e.roles++;
+      e.companies.add(r.company.id);
+      if (isNew(r)) e.today++;
+      by.set(id, e);
+    }
+  return [...by.entries()]
+    .map(([id, e]) => ({ city: cities.find((c) => c.id === id), ...e }))
+    .filter((x) => x.city)
+    .sort((a, b) => b.roles - a.roles);
+}
+function renderMapSide(list, force = false) {
   const host = $("#mapside");
-  if (host.dataset.sig === sig) return;
+  const tabs = mapTabs();
+  if (!mapTab || !tabs.some(([id]) => id === mapTab)) mapTab = isWorld() ? "cities" : "companies";
+  const companies = companiesOf(list);
+  const day = list.filter(isNew).length;
+  const open = companies.filter((c) => !c.locked).length;
+  const sig = `${index.cityInfo.id}|${mapTab}|${mapLimit}|${state.sort}|${list.length}|${companies.length}|${savedRoles().length}`;
+  if (!force && host.dataset.sig === sig) return;
   host.dataset.sig = sig;
   const had = host.contains(document.activeElement) ? document.activeElement : null;
-  const hadKey = had?.dataset.companyOpen ? `[data-company-open="${CSS.escape(had.dataset.companyOpen)}"]` : had?.id ? `#${had.id}` : had?.hasAttribute("data-pass") ? ".ms-lock" : null;
-  const scroll = host.scrollTop;
+  const hadKey = had ? keyOf(had) || (had.dataset.mapTab ? `[data-map-tab="${had.dataset.mapTab}"]` : had.dataset.companyOpen ? `[data-company-open="${CSS.escape(had.dataset.companyOpen)}"]` : had.id ? `#${had.id}` : null) : null;
+  const scroll = $(".mp-scroll", host)?.scrollTop ?? 0;
+  const i = Math.max(0, tabs.findIndex(([id]) => id === mapTab));
+  let body = "";
+  let shown = 0,
+    total = 0,
+    noun = "";
+  if (mapTab === "cities") {
+    const rows = cityRows(list);
+    total = shown = rows.length;
+    noun = "cities";
+    body = rows
+      .map(
+        (x) => `<li><button type="button" class="mp-card mp-city" data-go-city="${h(x.city.id)}">
+          <span class="mp-flag" aria-hidden="true">${h(x.city.country)}</span>
+          <span class="mp-main"><span class="mp-row1"><strong>${h(x.city.label)}</strong></span>
+          <span class="mp-row2"><span class="mp-newest">${h(x.city.region)}</span><span class="mp-n">${plural(x.roles, "role")}</span></span>
+          <span class="mp-row3">${plural(x.companies.size, "company", "companies")}${x.today ? ` · ${n(x.today)} today` : ""}</span></span>
+        </button></li>`,
+      )
+      .join("");
+  } else if (mapTab === "companies") {
+    const order = (a, b) => (state.sort === "company" ? b.roles.length - a.roles.length : a.newest.ageH - b.newest.ageH);
+    const openCos = companies.filter((c) => !c.locked).sort(order);
+    const lockedCos = companies.filter((c) => c.locked).sort(order);
+    const all = [...openCos, ...lockedCos].slice(0, mapLimit);
+    total = companies.length;
+    shown = all.length;
+    noun = "companies";
+    body = all.map((c, k) => (k === openCos.length && lockedCos.length ? `<li class="mp-divider"><span>Open with a pass</span></li>` : "") + companyCard(c)).join("");
+  } else {
+    const rows = mapTab === "saved" ? savedRoles() : sorted(list, state.sort, new Map());
+    total = rows.length;
+    const cut = rows.slice(0, mapLimit);
+    shown = cut.length;
+    noun = mapTab === "saved" ? "saved roles" : "roles";
+    body = cut.length ? cut.map(roleRow).join("") : `<li class="mp-empty">${mapTab === "saved" ? "Nothing saved yet. Save a role and it waits here." : "No roles match. Try fewer filters."}</li>`;
+  }
   host.innerHTML = `
-    <div class="ms-top">
-      <span class="fx-label">${icon.place(13)} Exploring</span>
-      <button type="button" class="ms-change" id="ms-change" aria-haspopup="dialog" aria-expanded="false">Change</button>
+    <div class="mp-head">
+      <div class="mp-title">
+        <h1 class="mp-city"><button type="button" class="mp-city-btn" id="ms-change" aria-haspopup="dialog" aria-expanded="false">${h(index.cityInfo.label)}<span class="sr-only">, choose a city</span></button></h1>
+        <span class="mp-live"><span class="live-dot" aria-hidden="true"></span>Live</span>
+      </div>
+      <p class="mp-count"><b>${n(list.length)}</b> roles at <b>${n(companies.length)}</b> companies${isWorld() ? ` in <b>${n(new Set(list.map((r) => r.cityId)).size)}</b> cities` : ""}</p>
+      <p class="mp-meta">Last 21 days · ${n(day)} today</p>
     </div>
-    <h1 class="ms-city">${h(city.label)}</h1>
-    <p class="ms-stats"><b>${n(list.length)}</b> open roles <span aria-hidden="true">·</span> <b>${n(companies.length)}</b> companies${day ? ` <span aria-hidden="true">·</span> <span class="ms-live"><span class="live-dot" aria-hidden="true"></span>${n(day)} today</span>` : ""}</p>
     ${
-      lockedAll
-        ? `<button type="button" class="ms-lock" data-pass><span><strong>${n(lockedAll)} more ${lockedAll === 1 ? "company" : "companies"} in ${h(city.short ?? city.label)}</strong><span>Open them, their roles and apply links with a pass</span></span><i>${icon.lock(16)}</i></button>`
+      companies.length > open
+        ? `<div class="mp-free">${icon.lock(15)}<span><b>${n(open)} of ${n(companies.length)}</b> companies open on Free</span><button type="button" class="btn btn-primary btn-sm" data-pass>Unlock all</button></div>`
         : ""
     }
-    <div class="ms-list-head"><span class="fx-label">On the map in view</span><span class="fx-label">${n(inView.length)}</span></div>
-    ${
-      inView.length
-        ? `<ul class="ms-list">
-          ${open
-            .slice(0, 80)
-            .map(
-              (c) => `<li><button type="button" class="ms-row" data-company-open="${h(c.id)}">${logoTile(c, 32)}<span class="ms-name"><strong>${h(c.name)}</strong><span>${plural(c.roles.length, "role")} · newest ${h(ago(c.newest.when) ?? "")}</span></span>${c.roles.some(isNew) ? `<span class="new">New</span>` : ""}</button></li>`,
-            )
-            .join("")}
-          ${locked.length ? `<li><button type="button" class="ms-row ms-row-locked" data-pass>${icon.lock(16)}<span class="ms-name"><strong>${plural(locked.length, "more company", "more companies")} here</strong><span>Open with a pass</span></span></button></li>` : ""}
-        </ul>`
-        : `<p class="ms-empty">No companies in this part of the map. Zoom out or move the map.</p>`
-    }`;
-  host.scrollTop = scroll;
-  if (had) (hadKey && host.querySelector(hadKey) ? host.querySelector(hadKey) : host.querySelector(".ms-change"))?.focus({ preventScroll: true });
+    <div class="mp-bar">
+      <div class="seg seg-small mp-seg" role="group" aria-label="Show" style="--n:${tabs.length};--i:${i}"><span class="seg-thumb" aria-hidden="true"></span>
+        ${tabs.map(([id, label]) => `<button type="button" data-map-tab="${id}" aria-pressed="${mapTab === id}">${label}</button>`).join("")}
+      </div>
+      ${mapTab === "cities" || mapTab === "saved" ? "" : `<label class="mp-sort"><span class="sr-only">Sort</span><select id="mp-sort">${SORTS.filter((x) => mapTab === "roles" || x.id !== "pay").map((x) => `<option value="${x.id}" ${state.sort === x.id ? "selected" : ""}>${x.id === "newest" ? "Newest" : x.id === "company" ? "Most roles" : "Pay stated"}</option>`).join("")}</select></label>`}
+    </div>
+    <div class="mp-scroll">
+      <ul class="mp-list ${mapTab === "roles" || mapTab === "saved" ? "minis" : ""}">${body}</ul>
+      ${total ? `<p class="mp-foot">Showing ${n(shown)} of ${n(total)} ${noun}${shown < total ? ` <button type="button" class="link-btn" data-map-more>Show more</button>` : ""}</p>` : ""}
+    </div>`;
+  $(".mp-scroll", host).scrollTop = scroll;
+  if (had) (hadKey && host.querySelector(hadKey) ? host.querySelector(hadKey) : host.querySelector(".mp-city-btn"))?.focus({ preventScroll: true });
 }
 
 /* ---------- Cards ---------- */
@@ -472,8 +555,9 @@ function tags(r) {
   if (pay) out.push(`<li class="tag-pay">${h(pay)}${r.read.pay.ote ? " OTE" : ""}</li>`);
   return `<ul class="tags" aria-label="Facts">${out.join("")}</ul>`;
 }
-const placeWord = (r) => placeIn(r, index.cityInfo.short ?? index.cityInfo.label);
-const roleHref = (r) => `/job/${encodeURIComponent(r.id)}${state.city === "london" ? "" : `?city=${state.city}`}`;
+const placeWord = (r) => placeIn(r, r.cityLabel ?? index.cityInfo.short ?? index.cityInfo.label);
+const cityOf = (r) => r.cityId ?? state.city;
+const roleHref = (r) => `/job/${encodeURIComponent(r.id)}${cityOf(r) === "london" ? "" : `?city=${cityOf(r)}`}`;
 function card(r) {
   if (tier(r) === 2)
     return `<li class="card card-locked" data-id="${r.id}" data-company="${h(r.company.id)}">
@@ -636,7 +720,6 @@ async function ensureMap() {
         mapBounds = map.getBounds();
         if (!index) return;
         if (state.inview) render();
-        else if (state.view === "map") renderMapSide(matching(index.roles, state));
       },
     });
     pins = new Pins(lmap, {
@@ -650,7 +733,7 @@ async function ensureMap() {
         goCity(id);
       },
     });
-    pins.setCities(cities, state.city);
+    pins.setCities(bubbleCities(), state.city);
     if (index) pins.setPlaces(placesOf(matching(index.roles, state)));
     if (!opening) fitToRoles(false);
     mapBounds = lmap.map.getBounds();
@@ -659,7 +742,22 @@ async function ensureMap() {
   return mapStarting;
 }
 /** Where the roles are densest, fitted to the map as it is laid out now. */
+/** The map's free area: on Job Map the results panel covers the left and the tools the right, so
+ *  the camera centres what is left over (the globe, a city's roles) rather than the whole window. */
+function syncPadding() {
+  if (!lmap) return;
+  const wide = state.view === "map" && !phone.matches && !document.body.classList.contains("is-opening");
+  const side = $("#mapside").getBoundingClientRect();
+  lmap.map.setPadding(wide ? { left: Math.max(0, side.right), top: 72, right: 72, bottom: 0 } : { left: 0, top: 0, right: 0, bottom: 0 });
+}
+/** The globe, sized to the map as it is laid out now. */
+function worldZoom() {
+  const b = $("#map").getBoundingClientRect();
+  return globeZoom(b.width || innerWidth, b.height || innerHeight, 0.4);
+}
 function arrival() {
+  // Everywhere: the globe, turned to where most of the roles are (the Atlantic between them).
+  if (isWorld()) return { center: [EVERYWHERE.lng, EVERYWHERE.lat], zoom: worldZoom() };
   const places = placesOf(matching(index.roles, state));
   if (!places.length) return { center: [index.cityInfo.lng, index.cityInfo.lat], zoom: index.cityInfo.zoom ?? 12 };
   const cam = lmap.map.cameraForBounds(denseBounds(places), { padding: 48, maxZoom: 13.6 });
@@ -667,6 +765,7 @@ function arrival() {
 }
 function fitToRoles(animate) {
   if (!lmap || !index) return;
+  syncPadding();
   const cam = arrival();
   lmap.map.easeTo({ ...cam, duration: animate && !reduced() ? 900 : 0 });
 }
@@ -687,9 +786,9 @@ async function goCity(id) {
   let flight = null;
   if (lmap && isMapShown() && !reduced()) {
     flight = new Promise((resolve) => lmap.map.once("moveend", resolve));
-    lmap.map.flyTo({ center: [target.lng, target.lat], zoom: Math.max(9.5, (target.zoom ?? 12) - 1.2), duration: 3200, curve: 1.6, essential: true });
+    lmap.map.flyTo(id === "world" ? { center: [EVERYWHERE.lng, EVERYWHERE.lat], zoom: worldZoom(), duration: 2600, curve: 1.4, essential: true } : { center: [target.lng, target.lat], zoom: Math.max(9.5, (target.zoom ?? 12) - 1.2), duration: 3200, curve: 1.6, essential: true });
   }
-  $("#city-name").textContent = target.short ?? target.label;
+  paintCity(target);
   await switchCity(id, null, { fit: !flight });
   if (flight) {
     await flight;
@@ -811,7 +910,7 @@ function roleRow(r) {
 
 function roleSheet(r) {
   const read = r.read;
-  const city = index.cityInfo.label;
+  const city = r.cityLabel ?? index.cityInfo.label;
   const like = sorted(
     index.roles.filter((x) => x.family === r.family && x.id !== r.id && !guest.isHidden(x)),
     "newest",
@@ -910,11 +1009,11 @@ async function openCompany(id, from) {
     </div>
     <div class="sheet-inner">
     <h2 class="sheet-title" id="sheet-title" tabindex="-1">${h(c.name)}</h2>
-    <p class="sheet-when">${plural(roles.length, "role")} in ${h(index.cityInfo.label)} · newest ${h(ago(ordered[0].when) ?? "")}${c.sponsor ? ` · <span class="tag-visa">Visa sponsor</span>` : ""}</p>
+    <p class="sheet-when">${plural(roles.length, "role")} in ${h(roles[0].cityLabel ?? index.cityInfo.label)} · newest ${h(ago(ordered[0].when) ?? "")}${c.sponsor ? ` · <span class="tag-visa">Visa sponsor</span>` : ""}</p>
     <div class="sheet-actions">
       <button type="button" class="btn btn-ghost" data-follow="${h(id)}" aria-pressed="${following}">${icon.bell(16)} ${following ? "Following" : "Follow company"}</button>
       ${c.careers ? `<a class="btn btn-ghost" href="${h(c.careers)}" target="_blank" rel="noopener">Job portal</a>` : ""}
-      <a class="btn btn-ghost" href="/company/${encodeURIComponent(id)}${state.city === "london" ? "" : `?city=${state.city}`}">Company page</a>
+      <a class="btn btn-ghost" href="/company/${encodeURIComponent(id)}${cityOf(roles[0]) === "london" ? "" : `?city=${cityOf(roles[0])}`}">Company page</a>
     </div>
     <section class="sheet-sec"><h3>Hiring for</h3><ul class="named">${families.map(([f, k]) => `<li>${h(f)} · ${n(k)}</li>`).join("")}</ul></section>
     ${pays.length ? `<section class="sheet-sec"><h3>Pay stated here</h3><p>${h(pays.map((r) => payText(r)).join(" · "))}</p><p class="muted">From ${plural(pays.length, "posting")} that state yearly pay.</p></section>` : ""}
@@ -923,15 +1022,16 @@ async function openCompany(id, from) {
     <section class="sheet-sec" id="not-listed"></section>
     </div>`;
   showSheet(html, from);
-  if (index.world) return;
-  const summary = await companySummary(index.cityInfo.id, id);
+  const sumCity = cityOf(roles[0]);
+  if (!cities.find((x) => x.id === sumCity)?.live) return;
+  const summary = await companySummary(sumCity, id);
   if (summary && $("#not-listed")) {
     const older = Math.max(0, summary.open - summary.fresh);
     const elsewhere = summary.places?.filter((p) => !/london|manchester/i.test(p.place)) ?? [];
     $("#not-listed").innerHTML =
       older || elsewhere.length || summary.board_total
         ? `<div class="not-listed"><h3>Not listed on EzJobs</h3>
-          <p>${older ? `${plural(older, "older role")} in ${h(index.cityInfo.label)} (posted more than 21 days ago). ` : ""}${elsewhere.length ? `${plural(elsewhere.reduce((t, p) => t + p.count, 0), "role")} in other places. ` : ""}${summary.board_total ? `${plural(summary.board_total, "role")} on its board in all.` : ""}</p>
+          <p>${older ? `${plural(older, "older role")} in ${h(roles[0].cityLabel ?? index.cityInfo.label)} (posted more than 21 days ago). ` : ""}${elsewhere.length ? `${plural(elsewhere.reduce((t, p) => t + p.count, 0), "role")} in other places. ` : ""}${summary.board_total ? `${plural(summary.board_total, "role")} on its board in all.` : ""}</p>
           ${c.careers ? `<a href="${h(c.careers)}" target="_blank" rel="noopener">See them on the job portal</a>` : ""}</div>`
         : "";
   }
@@ -1002,10 +1102,16 @@ function popOutside(e) {
 
 function cityPicker(filter = "") {
   const f = filter.trim().toLowerCase();
-  const byRegion = REGIONS.map((region) => ({ region, list: cities.filter((c) => c.region === region && (!f || `${c.label} ${c.short} ${c.region}`.toLowerCase().includes(f))) })).filter((g) => g.list.length);
+  const byRegion = REGIONS.map((region) => ({ region, list: cities.filter((c) => c.region === region && (!f || `${c.label} ${c.short} ${c.region}`.toLowerCase().includes(f))).sort((a, b) => (b.roles ?? 0) - (a.roles ?? 0)) })).filter((g) => g.list.length);
+  const everywhere = !f || "everywhere worldwide all".includes(f);
   return `<div class="pop-head"><h2 class="pop-title" id="pop-title">Choose a city</h2><button type="button" class="icon-btn" data-pop-close aria-label="Close">${icon.close(16)}</button></div>
     <label class="pop-search"><span class="sr-only">Find a city</span>${icon.search(16)}<input type="search" id="city-find" placeholder="Find a city" value="${h(filter)}" autocomplete="off" data-autofocus></label>
     <div class="city-groups">
+      ${
+        everywhere
+          ? `<section class="city-all"><ul><li><button type="button" class="city-opt" data-go-city="world" ${state.city === "world" ? 'aria-current="true"' : ""}><strong>Everywhere</strong><span>${n(EVERYWHERE.roles)} roles in ${n(bubbleCities().length)} cities across ${n(countryCount())} countries</span></button></li></ul></section>`
+          : ""
+      }
       ${
         byRegion.length
           ? byRegion
@@ -1021,7 +1127,7 @@ function cityPicker(filter = "") {
           : `<p class="muted">No city matches “${h(filter)}”.</p>`
       }
     </div>
-    <p class="pop-note">UK cities are live from the EzJobs catalogue. US, Indian and European cities are read from employers’ own public job boards for this prototype.</p>`;
+    <p class="pop-note">London and Manchester are live from the EzJobs catalogue. Every other city is read from employers’ own public job boards for this prototype.</p>`;
 }
 
 function openMenu(button, items) {
@@ -1087,7 +1193,7 @@ function openPass(r, from) {
   d.innerHTML = `
     <div class="dialog-head"><h2 id="pass-title">Open every company and role</h2><button type="button" class="icon-btn" data-close aria-label="Close">${icon.close(18)}</button></div>
     <div class="dialog-body">
-      <p>${r ? `This ${h(r.familyLabel)} role${r.company.locked ? " and its company" : ""} open with a pass, with every description and apply link in ${h(index.cityInfo.label)}.` : "A pass opens every company, description and apply link."}</p>
+      <p>${r ? `This ${h(r.familyLabel)} role${r.company.locked ? " and its company" : ""} open with a pass, with every description and apply link ${h(inPlace())}.` : "A pass opens every company, description and apply link."}</p>
       <ul class="passes">
         <li><strong>Weekly</strong><span>£3.99 a week</span></li>
         <li><strong>Monthly</strong><span>£11.99 a month</span></li>
@@ -1106,7 +1212,7 @@ function openAlerts(from) {
     <form method="dialog" class="alerts-form">
       <div class="dialog-head"><h2 id="alerts-title">New roles like these</h2><button type="button" class="icon-btn" data-close aria-label="Close">${icon.close(18)}</button></div>
       <div class="dialog-body">
-        <p class="alert-summary"><strong>${h(summary.length ? summary.join(" · ") : "Every role")}</strong> in ${h(index.cityInfo.label)}</p>
+        <p class="alert-summary"><strong>${h(summary.length ? summary.join(" · ") : "Every role")}</strong> ${h(inPlace())}</p>
         <fieldset><legend>How should we tell you?</legend>
           <label class="radio"><input type="radio" name="how" value="email" checked><span><strong>Email me</strong><small>A short list of new roles, with one link to stop.</small></span></label>
           <label class="radio"><input type="radio" name="how" value="visit"><span><strong>Show me when I come back</strong><small>New roles since your last visit, marked New. No email.</small></span></label>
@@ -1160,7 +1266,7 @@ function accountMenu(button) {
     { label: "Appearance", icon: icon.palette(16), run: () => openPop($("#appearance-btn").offsetParent ? $("#appearance-btn") : button, "appearance", appearanceHtml) },
     { label: "How EzJobs works (moves to /about)", run: () => (location.href = "/review#about") },
     { label: "Salaries", run: () => (location.href = `/salaries${state.city === "london" ? "" : `?city=${state.city}`}`) },
-    { label: `This week in ${index.cityInfo.label}`, run: () => (location.href = `/report${state.city === "london" ? "" : `?city=${state.city}`}`) },
+    { label: `This week ${isWorld() ? "in London" : `in ${index.cityInfo.label}`}`, run: () => (location.href = `/report${isWorld() || state.city === "london" ? "" : `?city=${state.city}`}`) },
     { label: "Pricing", run: () => openPass(null, button) },
   ]);
 }
@@ -1328,32 +1434,55 @@ function liquidLens() {
 }
 
 /* ---------- Wiring ---------- */
+const picker = (anchor) => openPop(anchor, "city", () => cityPicker($("#city-find")?.value ?? ""), { wide: true });
 function wire() {
   let typing = 0;
   $("#q").addEventListener("input", (e) => {
     clearTimeout(typing);
     typing = setTimeout(() => set((s) => (s.q = e.target.value.trim())), 140);
   });
+  // The map's capsule search is the same search as the Filters card's.
+  $("#mq").addEventListener("input", (e) => {
+    clearTimeout(typing);
+    $("#q").value = e.target.value;
+    typing = setTimeout(() => set((s) => (s.q = e.target.value.trim())), 140);
+  });
+  $("#mv-search").addEventListener("submit", (e) => {
+    e.preventDefault();
+    set((s) => (s.q = $("#mq").value.trim()));
+  });
+  $("#mv-city").addEventListener("click", (e) => picker(e.currentTarget));
+  $("#mv-filters").addEventListener("click", (e) => openFilters(e.currentTarget));
+  for (const b of $$(".mv-tool"))
+    b.addEventListener("click", async () => {
+      sound.play("tap");
+      const tool = b.dataset.tool;
+      if (tool === "layers") return openPop(b, "appearance", appearanceHtml);
+      if (!lmap) await ensureMap();
+      if (tool === "in") lmap.map.zoomIn();
+      else if (tool === "out") lmap.map.zoomOut();
+      else if (tool === "globe") goCity("world");
+      else if (tool === "fit") fitToRoles(true);
+    });
   $("#search-form").addEventListener("submit", (e) => {
     e.preventDefault();
     set((s) => (s.q = $("#q").value.trim()));
     $("#results").focus({ preventScroll: false });
   });
-  const picker = (anchor) => openPop(anchor, "city", () => cityPicker($("#city-find")?.value ?? ""), { wide: true });
   $("#city-search").addEventListener("click", (e) => picker(e.currentTarget));
   $("#city-change").addEventListener("click", (e) => picker(e.currentTarget));
   // Cmd or Ctrl K finds a city, as on RemJobs' map.
   document.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
-      picker(state.view === "map" && $("#city-search").offsetParent ? $("#city-search") : $("#city-change").offsetParent ? $("#city-change") : $("#ms-change") ?? $("#city-search"));
+      picker(state.view === "map" ? $("#mv-city") : $("#city-change"));
     }
   });
   $("#appearance-btn").addEventListener("click", (e) => openPop(e.currentTarget, "appearance", appearanceHtml));
   $("#account-btn").addEventListener("click", (e) => accountMenu(e.currentTarget));
   $("#opening-skip").addEventListener("click", () => skipOpening?.());
   // Starting to search ends the opening: the reader came to work.
-  $("#q").addEventListener("focus", () => document.body.classList.contains("is-opening") && skipOpening?.());
+  for (const q of ["#q", "#mq"]) $(q).addEventListener("focus", () => document.body.classList.contains("is-opening") && skipOpening?.());
   $("#sound-btn").addEventListener("click", () => {
     sound.on = !sound.on;
     paintSound();
@@ -1449,6 +1578,16 @@ function wire() {
       });
     }
     if (t.id === "ms-change") return picker(t);
+    if (d.mapTab) {
+      sound.play("tap");
+      mapTab = d.mapTab;
+      mapLimit = PAGE;
+      return renderMapSide(matching(index.roles, state, extra()), true);
+    }
+    if (t.hasAttribute("data-map-more")) {
+      mapLimit += PAGE;
+      return renderMapSide(matching(index.roles, state, extra()), true);
+    }
     if (d.fx) {
       fxOpen.has(d.fx) ? fxOpen.delete(d.fx) : fxOpen.add(d.fx);
       const open = fxOpen.has(d.fx);
@@ -1552,7 +1691,7 @@ function wire() {
     }
   });
   document.addEventListener("change", (e) => {
-    if (e.target.id === "sort") set((s) => (s.sort = e.target.value));
+    if (e.target.id === "sort" || e.target.id === "mp-sort") set((s) => (s.sort = e.target.value));
   });
   document.addEventListener("input", (e) => {
     if (e.target.id !== "city-find" || popState?.kind !== "city") return;
@@ -1601,6 +1740,8 @@ function wire() {
     pins?.highlight(li ? li.dataset.company : null);
   });
   $("#cards").addEventListener("pointerleave", () => pins?.highlight(null));
+  $("#mapside").addEventListener("pointerover", (e) => pins?.highlight(e.target.closest("[data-company]")?.dataset.company ?? null));
+  $("#mapside").addEventListener("pointerleave", () => pins?.highlight(null));
   $("#cards").addEventListener("focusin", (e) => {
     const li = e.target.closest(".card[data-company]");
     pins?.highlight(li ? li.dataset.company : null);
@@ -1625,7 +1766,7 @@ function wire() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "/" && !e.target.closest("input, textarea, select, [contenteditable]")) {
       e.preventDefault();
-      $("#q").focus();
+      (state.view === "map" && !phone.matches ? $("#mq") : $("#q")).focus();
     }
   });
   for (const mq of [phone, docked])

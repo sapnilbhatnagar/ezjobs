@@ -36,7 +36,7 @@ const HOUR = 3600e3;
 const WORKPLACES = ["Remote", "Hybrid", "On-site", "UK-wide", "Not stated"];
 export { WORKPLACES };
 /** The workplace words that apply in a city: "UK-wide" only means something in the UK. */
-export const workplacesFor = (cityInfo) => (cityInfo?.country === "GB" ? WORKPLACES : WORKPLACES.filter((w) => w !== "UK-wide"));
+export const workplacesFor = (cityInfo) => (cityInfo?.country === "GB" || cityInfo?.id === "world" ? WORKPLACES : WORKPLACES.filter((w) => w !== "UK-wide"));
 
 function placeOf(role) {
   if (role.scope === "country") return role.workplace === "Remote" ? "Remote (UK)" : "UK-wide";
@@ -79,8 +79,10 @@ export async function loadCity(city) {
   return { ...data, roles };
 }
 
-/** Every city: London and Manchester live, then the US, Indian and European cities. */
-export const REGIONS = ["United Kingdom", "United States", "India", "Europe"];
+/** EzJobs is a global job search (7 December 2026). The founder's nine countries, in picker order. */
+export const REGIONS = ["United Kingdom", "Ireland", "Germany", "Netherlands", "Spain", "Portugal", "Croatia", "United States", "India"];
+/** Everywhere: every city at once. The default scope of the Job List and the globe of the Job Map. */
+export const EVERYWHERE = { id: "world", label: "Everywhere", short: "Everywhere", country: "WORLD", region: null, currency: null, lat: 34, lng: -30, zoom: 1.6 };
 export async function loadCities() {
   try {
     return (await json("/proto/cities")).cities;
@@ -181,6 +183,8 @@ export const icon = {
   palette: (s = 18) => svg(s, '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1-.8-1.4-.8-2.4 0-1 .8-1.7 1.9-1.7h2.1a3.5 3.5 0 0 0 3.5-3.6C20.5 7 16.7 3.5 12 3.5z"/><circle cx="7.6" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.4" r="1.2" fill="currentColor"/><circle cx="15" cy="7.6" r="1.2" fill="currentColor"/>'),
   globe: (s = 16) => svg(s, '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 3.6 5.4 3.6 8.5s-1 5.9-3.6 8.5c-2.6-2.6-3.6-5.4-3.6-8.5s1-5.9 3.6-8.5z"/>'),
   panel: (s = 18) => svg(s, '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/>'),
+  layers: (s = 18) => svg(s, '<path d="m12 3.5 8.5 4.7-8.5 4.7-8.5-4.7z"/><path d="m3.5 12.2 8.5 4.7 8.5-4.7"/><path d="m3.5 16 8.5 4.6 8.5-4.6"/>'),
+  focus: (s = 18) => svg(s, '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3"/>'),
   list: (s = 16) => svg(s, '<path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11"/><circle cx="4.5" cy="6.5" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="17.5" r="1" fill="currentColor"/>'),
   map: (s = 16) => svg(s, '<path d="M3.5 6.2 9 4l6 2.2 5.5-2.2v13.8L15 20l-6-2.2-5.5 2.2z"/><path d="M9 4v13.8M15 6.2V20"/>'),
   place: (s = 14) => svg(s, '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),

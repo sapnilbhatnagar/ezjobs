@@ -311,3 +311,36 @@ describe("any city", () => {
   });
 });
 
+
+describe("cities in the nine countries (7 December 2026)", () => {
+  const place = (city_id: string, name: string, country_code: string) => ({ office_id: `${city_id}-x`, city_id, name, country: "", country_code });
+  it("matches a city by the other names listings use", () => {
+    expect(matchesLocation("Bangalore, Karnataka, India", place("bengaluru", "Bengaluru", "IN"))).toBe(true);
+    expect(matchesLocation("Gurugram, Haryana", place("delhi-ncr", "Delhi NCR", "IN"))).toBe(true);
+    expect(matchesLocation("München, Deutschland", place("munich", "Munich", "DE"))).toBe(true);
+    expect(matchesLocation("Köln", place("cologne", "Cologne", "DE"))).toBe(true);
+    expect(matchesLocation("Düsseldorf, Germany", place("dusseldorf", "Düsseldorf", "DE"))).toBe(true);
+    expect(matchesLocation("Lisboa, Portugal", place("lisbon", "Lisbon", "PT"))).toBe(true);
+    expect(matchesLocation("NYC (Hybrid)", place("new-york", "New York", "US"))).toBe(true);
+    expect(matchesLocation("Den Haag", place("the-hague", "The Hague", "NL"))).toBe(true);
+    expect(matchesLocation("Zagreb, Croatia", place("zagreb", "Zagreb", "HR"))).toBe(true);
+  });
+  it("keeps other names in their own country", () => {
+    expect(matchesLocation("Bangalore, India; Berlin, Germany", place("munich", "Munich", "DE"))).toBe(false);
+    expect(matchesLocation("Washington, DC", place("washington-dc", "Washington, DC", "US"))).toBe(true);
+    expect(matchesLocation("Seattle, Washington", place("washington-dc", "Washington, DC", "US"))).toBe(false);
+    expect(matchesLocation("Lisbon, Portugal", place("munich", "Munich", "DE"))).toBe(false);
+    expect(matchesLocation("Zagreb, Croatia", place("london", "London", "GB"))).toBe(false);
+  });
+  it("counts a city whose name is a word only beside its country", () => {
+    const split = place("split", "Split", "HR");
+    expect(matchesLocation("Split, Croatia", split)).toBe(true);
+    expect(matchesLocation("Hybrid, split between Zagreb and home", split)).toBe(false);
+    expect(matchesLocation("Reading, United Kingdom", place("reading", "Reading", "GB"))).toBe(true);
+    expect(matchesLocation("Reading, PA", place("reading", "Reading", "GB"))).toBe(false);
+  });
+  it("reads Croatia as a country, never HR as Croatia", () => {
+    expect(countryWideRole("Remote, Croatia", "HR")).toBe(true);
+    expect(countryWideRole("HR", "HR")).toBe(false);
+  });
+});

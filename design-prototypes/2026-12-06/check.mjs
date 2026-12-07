@@ -33,6 +33,7 @@ const PAGES = [
   ["list", "/"],
   ["filtered", "/?family=software-engineer&work=hybrid"],
   ["map", "/map"],
+  ["map-city", "/map?city=london"],
   ["companies", "/company"],
   ["empty", "/?q=zzzz"],
   ["world-list", "/?city=new-york"],
@@ -94,9 +95,12 @@ async function audit(page, name) {
         if (node.parentElement?.closest(employer)) continue;
         if (re.test(node.textContent)) hits.push(node.textContent.trim().slice(0, 60));
       }
+      // A label may quote an employer's title as published ("Apply for <title>"): our words around it are checked.
+      const titles = [...document.querySelectorAll(employer)].map((el) => el.textContent.trim()).filter((t) => t.length > 3);
+      const ours = (text) => titles.reduce((t, title) => t.split(title).join(""), text);
       for (const el of document.querySelectorAll("[aria-label],[title],[placeholder],[alt]")) {
         if (el.closest(employer)) continue;
-        for (const a of ["aria-label", "title", "placeholder", "alt"]) if (re.test(el.getAttribute(a) ?? "")) hits.push(`${a}: ${el.getAttribute(a).slice(0, 60)}`);
+        for (const a of ["aria-label", "title", "placeholder", "alt"]) if (re.test(ours(el.getAttribute(a) ?? ""))) hits.push(`${a}: ${el.getAttribute(a).slice(0, 60)}`);
       }
       for (const el of document.querySelectorAll("body *")) {
         for (const pseudo of ["::before", "::after", "::marker"]) {
@@ -238,7 +242,7 @@ for (const [prefix, w, h] of SIZES) {
 }
 {
   const name = "panes 1440";
-  const page = await open(name, "/map", 1440, 900);
+  const page = await open(name, "/map?city=london", 1440, 900);
   const width = () => page.evaluate(() => document.querySelector("#mapside").getBoundingClientRect().width);
   const before = await width();
   await page.focus('[data-pane="panel"]');
@@ -259,7 +263,7 @@ for (const [prefix, w, h] of SIZES) {
   if (!((await width()) > before + 30)) fail(name, "dragging did not widen the sidebar");
   await page.evaluate(() => localStorage.removeItem("ezjobs.proto.panes"));
   await page.keyboard.press("Enter");
-  await page.evaluate(() => document.querySelector("#mapside .ms-row[data-company-open]").click());
+  await page.evaluate(() => document.querySelector("#mapside .mp-card[data-company-open]").click());
   await wait(1600);
   if (!(await page.evaluate(() => !document.querySelector("#sheet").hidden && document.body.classList.contains("has-sheet")))) fail(name, "a company in the sidebar did not open its panel");
   await audit(page, "map company 1440");
@@ -272,6 +276,11 @@ for (const [prefix, w, h] of SIZES) {
   await list.click('.rj-tabs a[data-view="map"]');
   await wait(1500);
   if (!(await list.evaluate(() => location.pathname === "/map" && document.querySelector('.rj-tabs a[aria-current="page"]')?.dataset.view === "map"))) fail(name, "Job Map did not open the map page");
+  // Everywhere on Job Map: the product's curved panel lists cities; one opens that city.
+  if (!(await list.evaluate(() => document.querySelector("#mapside [data-map-tab=cities]")?.getAttribute("aria-pressed") === "true" && document.querySelectorAll("#mapside .mp-city").length >= 20))) fail(name, "Everywhere did not list the cities in the panel");
+  if (!(await list.evaluate(() => getComputedStyle(document.querySelector(".mv-capsule")).display !== "none" && getComputedStyle(document.querySelector("#mapside")).borderRadius === "28px"))) fail(name, "Job Map does not use the product's capsule and curved panel");
+  await list.evaluate(() => document.querySelector('#mapside .mp-city[data-go-city="berlin"]').click());
+  await list.waitForFunction(() => /city=berlin/.test(location.search) && /Berlin/.test(document.querySelector(".mp-city-btn")?.textContent ?? ""), { timeout: 30000 }).catch(() => fail(name, "a city in the panel did not open"));
   await list.close();
   notes.push("Panels: the map sidebar resizes by keys, Enter and drag; filter sections open with the plus; Job List and Job Map switch pages.");
   await page.close();
@@ -281,8 +290,9 @@ for (const [prefix, w, h] of SIZES) {
   const page = await open(name, "/", 1440, 900);
   await page.click("#city-change");
   await wait(500);
-  const groups = await page.$$eval("#pop .city-groups section", (l) => l.map((s) => s.querySelector("h3").textContent));
-  if (groups.length < 4) fail(name, `the city picker shows ${groups.length} regions`);
+  const groups = await page.$$eval("#pop .city-groups section:not(.city-all)", (l) => l.map((s) => s.querySelector("h3").textContent));
+  if (!(await page.$("#pop [data-go-city=world]"))) fail(name, "the picker has no Everywhere");
+  if (groups.length < 9) fail(name, `the city picker shows ${groups.length} countries`);
   await audit(page, "city picker 1440");
   await still(page, "d-city-picker");
   await page.click('#pop [data-go-city="berlin"]');
@@ -294,16 +304,19 @@ for (const [prefix, w, h] of SIZES) {
   await page.close();
 }
 {
+  // Job Map keeps the product's Filters button in the search capsule (no pill row over the map).
   const name = "map filters 1440";
-  const page = await open(name, "/map", 1440, 900);
-  await page.click('[data-bar="fam"]');
+  const page = await open(name, "/map?city=london", 1440, 900);
+  await page.click("#mv-filters");
+  await wait(600);
+  if (!(await page.evaluate(() => document.querySelector("#filters-dialog").open && document.querySelectorAll("#filters-body .opt").length > 3))) fail(name, "Filters did not open with its options");
+  await page.click("#filters-body .opt:not([disabled])");
   await wait(500);
-  if (!(await page.evaluate(() => !document.querySelector("#pop").hidden && document.querySelectorAll("#pop .opt").length > 3))) fail(name, "the Role type panel did not open with its options");
-  await page.click("#pop .opt:not([disabled])");
-  await wait(500);
-  if (!(await page.evaluate(() => !!document.querySelector('[data-bar="fam"].is-on')))) fail(name, "choosing in the panel did not mark the Role type pill");
   await audit(page, name);
   await still(page, "d-map-filter");
+  await page.keyboard.press("Escape");
+  await wait(400);
+  if (!(await page.evaluate(() => !document.querySelector(".mv-filters-n").hidden))) fail(name, "the Filters button does not count the filter chosen");
   await page.close();
 }
 {

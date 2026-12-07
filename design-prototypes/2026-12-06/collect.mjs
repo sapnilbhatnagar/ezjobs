@@ -1,4 +1,6 @@
-// Cities beyond the UK for the "straight to roles" prototype (6 December 2026, second revision).
+// Cities beyond the UK for the "straight to roles" prototype (6 December 2026, second revision;
+// 7 December: the founder's nine countries: UK, Ireland, Germany, the Netherlands, Spain, Portugal,
+// Croatia, the United States and India).
 // The public catalogue serves London and Manchester. For US, Indian and European cities this
 // reads the same public job boards the product's collector reads (Greenhouse, Ashby, Lever,
 // SmartRecruiters, Workable), GET only, a few at a time:
@@ -24,7 +26,7 @@ const repo = path.resolve(here, "../..");
 const CACHE = path.join(here, ".cache/world");
 const DAY = 864e5;
 const FRESH_DAYS = 21;
-const MIN_ROLES = 25;
+const MIN_ROLES = 5; // 7 December: every city in the nine countries with at least five fresh roles
 const now = Date.now();
 
 /* ---------- Cities ---------- */
@@ -32,6 +34,71 @@ const now = Date.now();
 // city-wide pins gather. `after` guards rule out namesakes ("Dublin, OH", "Cambridge" in England).
 const notState = (...codes) => new RegExp(`^\\s*,?\\s*(?:${codes.join("|")})\\b`, "i");
 const needs = (re) => ({ need: re });
+const COUNTRY = { GB: ["United Kingdom", "GBP"], IE: ["Ireland", "EUR"], DE: ["Germany", "EUR"], NL: ["Netherlands", "EUR"], ES: ["Spain", "EUR"], PT: ["Portugal", "EUR"], HR: ["Croatia", "EUR"], US: ["United States", "USD"], IN: ["India", "INR"] };
+/** A one-district city: id, label, country, point, zoom, the words that find it, and optional guards. */
+const one = (id, label, country, at, re, { zoom = 12.6, after, short, min } = {}) => ({ id, label, short, country, region: COUNTRY[country][0], currency: COUNTRY[country][1], zoom, min, areas: [{ name: label, re, at, main: true, after }] });
+const not = (re) => ({ not: re });
+// More cities in each of the founder's nine countries (7 December 2026), after RemJobs' city lists.
+// London and Manchester come from the live catalogue, so they are not read here.
+const MORE = [
+  one("edinburgh", "Edinburgh", "GB", [55.953, -3.19], /\bedinburgh\b/i),
+  one("glasgow", "Glasgow", "GB", [55.861, -4.251], /\bglasgow\b/i, { after: not(notState("ky", "kentucky", "mt", "de")) }),
+  one("bristol", "Bristol", "GB", [51.455, -2.588], /\bbristol\b/i, { after: not(notState("ct", "tn", "va", "pa", "ri", "connecticut", "tennessee")) }),
+  one("birmingham", "Birmingham", "GB", [52.48, -1.9], /\bbirmingham\b/i, { after: not(notState("al", "alabama", "mi", "michigan")) }),
+  one("cambridge-uk", "Cambridge", "GB", [52.205, 0.12], /\bcambridge\b/i, { after: not(notState("ma", "massachusetts", "on", "ontario")) }),
+  one("oxford", "Oxford", "GB", [51.752, -1.258], /\boxford\b/i, { after: not(notState("ms", "oh", "ct", "al", "mississippi", "ohio")) }),
+  one("leeds", "Leeds", "GB", [53.797, -1.547], /\bleeds\b/i),
+  one("belfast", "Belfast", "GB", [54.597, -5.93], /\bbelfast\b/i, { after: not(notState("me", "maine")) }),
+  one("reading", "Reading", "GB", [51.455, -0.97], /\breading\b/i, { after: not(notState("pa", "pennsylvania", "ma")) }),
+  one("milton-keynes", "Milton Keynes", "GB", [52.04, -0.76], /\bmilton keynes\b/i),
+  one("brighton", "Brighton", "GB", [50.823, -0.137], /\bbrighton\b/i, { after: not(notState("ma", "mi", "co", "ny")) }),
+  one("liverpool", "Liverpool", "GB", [53.405, -2.98], /\bliverpool\b/i, { after: not(notState("ny", "nsw", "australia")) }),
+  one("sheffield", "Sheffield", "GB", [53.381, -1.47], /\bsheffield\b/i),
+  one("nottingham", "Nottingham", "GB", [52.954, -1.158], /\bnottingham\b/i),
+  one("cardiff", "Cardiff", "GB", [51.481, -3.18], /\bcardiff\b/i),
+  one("cork", "Cork", "IE", [51.898, -8.475], /\bcork\b/i),
+  one("galway", "Galway", "IE", [53.27, -9.057], /\bgalway\b/i),
+  one("limerick", "Limerick", "IE", [52.664, -8.623], /\blimerick\b/i),
+  one("frankfurt", "Frankfurt", "DE", [50.11, 8.68], /\bfrankfurt\b(?!\s*(?:an der|\(oder))/i),
+  one("cologne", "Cologne", "DE", [50.937, 6.96], /\b(?:cologne|köln|koeln)\b/i),
+  one("dusseldorf", "Düsseldorf", "DE", [51.227, 6.774], /\b(?:düsseldorf|dusseldorf|duesseldorf)\b/i),
+  one("stuttgart", "Stuttgart", "DE", [48.776, 9.18], /\bstuttgart\b/i),
+  one("leipzig", "Leipzig", "DE", [51.34, 12.375], /\bleipzig\b/i),
+  one("karlsruhe", "Karlsruhe", "DE", [49.007, 8.404], /\bkarlsruhe\b/i),
+  one("dresden", "Dresden", "DE", [51.05, 13.738], /\bdresden\b/i),
+  one("nuremberg", "Nuremberg", "DE", [49.452, 11.077], /\b(?:nuremberg|nürnberg|nuernberg)\b/i),
+  one("rotterdam", "Rotterdam", "NL", [51.922, 4.48], /\brotterdam\b/i),
+  one("utrecht", "Utrecht", "NL", [52.09, 5.12], /\butrecht\b/i),
+  one("eindhoven", "Eindhoven", "NL", [51.441, 5.478], /\beindhoven\b/i),
+  one("the-hague", "The Hague", "NL", [52.07, 4.3], /\b(?:the hague|den haag|'s-gravenhage)\b/i),
+  one("valencia", "Valencia", "ES", [39.47, -0.376], /\bvalencia\b/i, { after: not(notState("ca", "california", "venezuela", "carabobo")) }),
+  one("malaga", "Málaga", "ES", [36.72, -4.42], /\bm[aá]laga\b/i),
+  one("seville", "Seville", "ES", [37.389, -5.984], /\b(?:seville|sevilla)\b/i),
+  one("bilbao", "Bilbao", "ES", [43.263, -2.935], /\bbilbao\b/i),
+  one("braga", "Braga", "PT", [41.545, -8.426], /\bbraga\b/i),
+  one("coimbra", "Coimbra", "PT", [40.205, -8.42], /\bcoimbra\b/i),
+  one("rijeka", "Rijeka", "HR", [45.327, 14.442], /\brijeka\b/i, { min: 1 }),
+  one("osijek", "Osijek", "HR", [45.555, 18.695], /\bosijek\b/i, { min: 1 }),
+  one("atlanta", "Atlanta", "US", [33.763, -84.39], /\batlanta\b/i, { zoom: 12 }),
+  one("miami", "Miami", "US", [25.774, -80.19], /\b(?:miami|fort lauderdale)\b/i, { zoom: 12 }),
+  one("dallas", "Dallas", "US", [32.78, -96.8], /\b(?:dallas|plano|irving|fort worth|frisco)\b/i, { zoom: 11.4 }),
+  one("houston", "Houston", "US", [29.76, -95.37], /\bhouston\b/i, { zoom: 11.6 }),
+  one("philadelphia", "Philadelphia", "US", [39.952, -75.165], /\bphiladelphia\b/i),
+  one("san-diego", "San Diego", "US", [32.715, -117.16], /\bsan diego\b/i, { zoom: 12 }),
+  one("phoenix", "Phoenix", "US", [33.448, -112.074], /\b(?:phoenix|scottsdale|tempe|chandler)\b/i, { zoom: 11.4 }),
+  one("minneapolis", "Minneapolis", "US", [44.978, -93.265], /\b(?:minneapolis|st\.? paul)\b/i),
+  one("salt-lake-city", "Salt Lake City", "US", [40.76, -111.89], /\b(?:salt lake city|lehi)\b/i, { zoom: 11.4 }),
+  one("raleigh", "Raleigh-Durham", "US", [35.85, -78.75], /\b(?:raleigh|durham|research triangle)\b/i, { short: "Raleigh", zoom: 11, after: not(/^\s*,?\s*(?:uk|england|united kingdom)\b/i) }),
+  one("nashville", "Nashville", "US", [36.162, -86.781], /\bnashville\b/i),
+  one("pittsburgh", "Pittsburgh", "US", [40.44, -79.996], /\bpittsburgh\b/i),
+  one("portland", "Portland", "US", [45.52, -122.68], /\bportland\b/i, { after: not(notState("me", "maine")) }),
+  one("ahmedabad", "Ahmedabad", "IN", [23.022, 72.571], /\bahmedabad\b/i),
+  one("kolkata", "Kolkata", "IN", [22.572, 88.364], /\b(?:kolkata|calcutta)\b/i),
+  one("kochi", "Kochi", "IN", [9.98, 76.28], /\b(?:kochi|cochin)\b/i),
+  one("jaipur", "Jaipur", "IN", [26.912, 75.787], /\bjaipur\b/i),
+  one("chandigarh", "Chandigarh", "IN", [30.733, 76.779], /\b(?:chandigarh|mohali)\b/i),
+  one("coimbatore", "Coimbatore", "IN", [11.017, 76.956], /\bcoimbatore\b/i),
+];
 export const WORLD = [
   // United States
   { id: "new-york", label: "New York", country: "US", region: "United States", currency: "USD", zoom: 12.4, areas: [
@@ -95,19 +162,19 @@ export const WORLD = [
     { name: "Berlin", re: /\bberlin\b/i, at: [52.52, 13.405], main: true, after: { not: notState("nh", "ct", "md", "nj", "wi", "pa", "vt") } },
   ] },
   { id: "munich", label: "Munich", country: "DE", region: "Europe", currency: "EUR", zoom: 12.4, areas: [{ name: "Munich", re: /\b(?:munich|münchen|muenchen)\b/i, at: [48.14, 11.565], main: true }] },
-  { id: "paris", label: "Paris", country: "FR", region: "Europe", currency: "EUR", zoom: 12.4, areas: [
-    { name: "Paris", re: /\bparis\b/i, at: [48.87, 2.34], main: true, after: { not: notState("tx", "texas", "tn", "ky", "on", "ontario") } },
-  ] },
   { id: "amsterdam", label: "Amsterdam", country: "NL", region: "Europe", currency: "EUR", zoom: 12.6, areas: [{ name: "Amsterdam", re: /\bamsterdam\b/i, at: [52.36, 4.89], main: true }] },
   { id: "madrid", label: "Madrid", country: "ES", region: "Europe", currency: "EUR", zoom: 12.4, areas: [{ name: "Madrid", re: /\bmadrid\b/i, at: [40.43, -3.69], main: true }] },
   { id: "barcelona", label: "Barcelona", country: "ES", region: "Europe", currency: "EUR", zoom: 12.6, areas: [{ name: "Barcelona", re: /\bbarcelona\b/i, at: [41.397, 2.165], main: true }] },
+  { id: "hamburg", label: "Hamburg", country: "DE", region: "Europe", currency: "EUR", zoom: 12.4, areas: [{ name: "Hamburg", re: /\bhamburg\b/i, at: [53.552, 9.99], main: true }] },
+  { id: "porto", label: "Porto", country: "PT", region: "Europe", currency: "EUR", zoom: 12.8, areas: [{ name: "Porto", re: /\b(?:porto|oporto)\b/i, at: [41.155, -8.625], main: true, after: { not: /^\s*,?\s*(?:alegre|rico|velho|seguro)\b/i } }] },
+  // Croatia (the founder's list, 7 December 2026): shown whatever its size, so the count is honest.
+  { id: "zagreb", label: "Zagreb", country: "HR", region: "Europe", currency: "EUR", zoom: 12.6, min: 1, areas: [{ name: "Zagreb", re: /\bzagreb\b/i, at: [45.807, 15.975], main: true }] },
+  { id: "split", label: "Split", country: "HR", region: "Europe", currency: "EUR", zoom: 13, min: 1, areas: [{ name: "Split", re: /\bsplit\b(?=\s*(?:,\s*croatia|,\s*hr\b|$))/i, at: [43.509, 16.44], main: true }] },
   { id: "lisbon", label: "Lisbon", country: "PT", region: "Europe", currency: "EUR", zoom: 12.6, areas: [{ name: "Lisbon", re: /\b(?:lisbon|lisboa)\b/i, at: [38.725, -9.145], main: true }] },
-  { id: "stockholm", label: "Stockholm", country: "SE", region: "Europe", currency: "SEK", zoom: 12.6, areas: [{ name: "Stockholm", re: /\bstockholm\b/i, at: [59.336, 18.065], main: true }] },
-  { id: "copenhagen", label: "Copenhagen", country: "DK", region: "Europe", currency: "DKK", zoom: 12.6, areas: [{ name: "Copenhagen", re: /\b(?:copenhagen|københavn|kobenhavn)\b/i, at: [55.68, 12.58], main: true }] },
-  { id: "zurich", label: "Zurich", country: "CH", region: "Europe", currency: "CHF", zoom: 12.8, areas: [{ name: "Zurich", re: /\b(?:zurich|zürich|zuerich)\b/i, at: [47.375, 8.535], main: true }] },
-  { id: "warsaw", label: "Warsaw", country: "PL", region: "Europe", currency: "PLN", zoom: 12.4, areas: [{ name: "Warsaw", re: /\b(?:warsaw|warszawa)\b/i, at: [52.23, 21.01], main: true }] },
-  { id: "milan", label: "Milan", country: "IT", region: "Europe", currency: "EUR", zoom: 12.6, areas: [{ name: "Milan", re: /\b(?:milan|milano)\b/i, at: [45.475, 9.19], main: true }] },
+  ...MORE,
 ];
+// The city picker groups by country.
+for (const c of WORLD) c.region = COUNTRY[c.country][0];
 
 /** Every city (and district) a listed location names. */
 export function citiesIn(location) {
@@ -155,6 +222,16 @@ const EXTRA = [
   ["Groww", "groww.in", "greenhouse", "groww"],
   ["Chargebee", "chargebee.com", "lever", "chargebee"],
   ["Freshworks", "freshworks.com", "smartrecruiters", "Freshworks"],
+  // Croatia: employers with offices in Zagreb or Split; each is kept only if its board answers.
+  ["Infobip", "infobip.com", "greenhouse", "infobip"],
+  ["Microblink", "microblink.com", "greenhouse", "microblink"],
+  ["Memgraph", "memgraph.com", "ashby", "memgraph"],
+  ["Gideon", "gideon.ai", "lever", "gideonbrothers"],
+  ["Sofascore", "sofascore.com", "greenhouse", "sofascore"],
+  ["Rimac Technology", "rimac-technology.com", "smartrecruiters", "RimacTechnology"],
+  ["ReversingLabs", "reversinglabs.com", "greenhouse", "reversinglabs"],
+  ["Span", "span.eu", "greenhouse", "span"],
+  ["Orqa", "orqafpv.com", "lever", "orqa"],
   // Europe
   ["N26", "n26.com", "greenhouse", "n26"],
   ["Trade Republic", "traderepublic.com", "greenhouse", "traderepublic"],
@@ -458,7 +535,7 @@ async function main() {
     // One posting can name the same city twice ("San Francisco; Palo Alto"): keep the first.
     const unique = [...new Map(roles.map((r) => [r.id, r])).values()].sort((a, b) => Date.parse(b.posted) - Date.parse(a.posted));
     const companyCount = new Set(unique.map((r) => r.company.id)).size;
-    if (unique.length < MIN_ROLES) continue;
+    if (unique.length < (city.min ?? MIN_ROLES) || !unique.length) continue;
     const main = city.areas.find((a) => a.main);
     cities.push({ id: city.id, label: city.label, short: city.short ?? city.label, country: city.country, region: city.region, currency: city.currency, lat: main.at[0], lng: main.at[1], zoom: city.zoom, roles: unique.length, companies: companyCount });
     const data = { city: city.id, builtAt: new Date().toISOString(), live: false, world: true, families: fams.map((f) => f.label), levels: LEVELS.map((l) => l.label), pulse: null, roles: unique.map(({ source, ...r }) => r) };

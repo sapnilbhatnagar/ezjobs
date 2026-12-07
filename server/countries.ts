@@ -1,4 +1,4 @@
-// Countries EzJobs can read roles for (10 November 2026). A city can be added in any of these:
+// Countries EzJobs can read roles for (10 November 2026; Croatia added 7 December 2026). A city can be added in any of these:
 // the words decide when a listing names the country (so "Remote, Germany" is country-wide and
 // "Manchester, NH" is not Manchester), and the time zone and currency are a new city's defaults.
 // To cover another country, add it here; nothing else needs to change.
@@ -51,6 +51,8 @@ export const COUNTRIES: Record<string, Country> = {
   NO: { name: "Norway", words: /\b(?:norway|norge)\b/i, timezone: "Europe/Oslo", currency: "NOK" },
   FI: { name: "Finland", words: /\b(?:finland|suomi)\b/i, timezone: "Europe/Helsinki", currency: "EUR" },
   PL: { name: "Poland", words: /\b(?:poland|polska)\b/i, timezone: "Europe/Warsaw", currency: "PLN" },
+  // Never ", HR": in listings it means human resources far more often than Croatia.
+  HR: { name: "Croatia", words: /\b(?:croatia|hrvatska)\b/i, timezone: "Europe/Zagreb", currency: "EUR" },
   IT: { name: "Italy", words: /\b(?:italy|italia)\b/i, timezone: "Europe/Rome", currency: "EUR" },
   CH: { name: "Switzerland", words: /\b(?:switzerland|schweiz|suisse)\b/i, timezone: "Europe/Zurich", currency: "CHF" },
   AT: { name: "Austria", words: /\b(?:austria|österreich)\b/i, timezone: "Europe/Vienna", currency: "EUR" },
