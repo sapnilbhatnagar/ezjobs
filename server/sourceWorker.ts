@@ -2,7 +2,7 @@ import { serviceRpc } from "./serviceRpc.ts";
 export { serviceRpc } from "./serviceRpc.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { abroad, COUNTRIES } from "./countries.ts";
-import { cityNames, NEEDS_COUNTRY } from "./cityAliases.ts";
+import { cityNames, MAIN_CITIES, NEEDS_COUNTRY } from "./cityAliases.ts";
 import {
   fetchBoard,
   completeBoard,
@@ -123,7 +123,7 @@ function sourceUrl(
 /** Roles posted within this many days are listed (ezjobs._eligible); older ones are only counted. */
 export const LISTED_DAYS = 21;
 /** Bump when the rules that turn a feed into rows change, so unchanged feeds are re-read. */
-const NORMALISER = "2026-12-07.city-aliases";
+const NORMALISER = "2026-12-07.busiest-office";
 /** A board's fingerprint covers its feed and the rules that read it. */
 export const fingerprintFor = (feed: string) =>
   createHash("sha256").update(`${NORMALISER}:${feed}`).digest("hex");
@@ -186,6 +186,22 @@ export function normaliseSource(
 ) {
   const result = [],
     seen = new Set<string>();
+  // How many roles name each office's city: a country-wide role goes to the employer's busiest
+  // office in that country, not whichever office happens to be listed first.
+  const busy = new Map<string, number>();
+  if (new Set(source.locations.map((p) => p.country_code)).size < source.locations.length)
+    for (const job of jobs)
+      for (const place of source.locations)
+        if (matchesLocation(job.location, place)) busy.set(place.office_id, (busy.get(place.office_id) ?? 0) + 1);
+  const home = (country: string) => {
+    const there = source.locations.filter((p) => p.country_code === country);
+    // The UK's country-wide roles are listed at the London office (21 October 2026).
+    const london = there.find((p) => p.city_id === "london");
+    if (london) return london;
+    const main = MAIN_CITIES[country] ?? [];
+    const rank = (p: (typeof there)[number]) => (main.includes(p.city_id) ? main.indexOf(p.city_id) : main.length);
+    return [...there].sort((a, b) => (busy.get(b.office_id) ?? 0) - (busy.get(a.office_id) ?? 0) || rank(a) - rank(b))[0];
+  };
   for (const job of jobs) {
     if (!job.title?.trim() || !job.externalId?.trim())
       throw Error("incomplete_role_identity");
@@ -197,8 +213,7 @@ export function normaliseSource(
     if (!locations.length)
       for (const country of new Set(source.locations.map((p) => p.country_code))) {
         if (!countryWideRole(job.location, country)) continue;
-        const there = source.locations.filter((p) => p.country_code === country);
-        locations = [there.find((p) => p.city_id === "london") ?? there[0]];
+        locations = [home(country)];
         scope = "country";
         break;
       }

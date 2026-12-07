@@ -44,3 +44,17 @@ export const NEEDS_COUNTRY = new Set(["split", "reading"]);
 export function cityNames(cityId: string, name: string): string[] {
   return [name, ...(CITY_ALIASES[cityId] ?? [])];
 }
+
+/** A country's main hiring cities, biggest first: where a country-wide role ("Remote, USA",
+ *  "Germany") goes when an employer's offices there are equally busy. The UK keeps London first. */
+export const MAIN_CITIES: Record<string, readonly string[]> = {
+  GB: ["london", "manchester", "edinburgh"],
+  US: ["new-york", "san-francisco", "seattle", "chicago", "boston", "austin", "los-angeles"],
+  IN: ["bengaluru", "delhi-ncr", "hyderabad", "mumbai", "pune"],
+  DE: ["berlin", "munich", "hamburg"],
+  NL: ["amsterdam"],
+  ES: ["madrid", "barcelona"],
+  PT: ["lisbon", "porto"],
+  IE: ["dublin", "cork"],
+  HR: ["zagreb"],
+};

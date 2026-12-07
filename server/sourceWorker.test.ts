@@ -366,3 +366,21 @@ describe("older roles (7 December 2026)", () => {
     expect(reads).toBe(2);
   });
 });
+
+describe("country-wide roles with several offices (7 December 2026)", () => {
+  const at = (city_id: string, name: string) => ({ office_id: `${city_id}-x`, city_id, name, country: "United States", country_code: "US" });
+  const us = { ...source, locations: [at("atlanta", "Atlanta"), at("seattle", "Seattle"), at("new-york", "New York")] };
+  it("go to the employer's busiest office in that country", () => {
+    const rows = normaliseSource(us, [
+      role({ externalId: "ashby:1", location: "Seattle, WA" }),
+      role({ externalId: "ashby:2", location: "Seattle" }),
+      role({ externalId: "ashby:3", location: "New York, NY" }),
+      role({ externalId: "ashby:4", location: "Remote, USA" }),
+    ]);
+    expect(rows.find((r) => r.source_job_id === "4")?.office_ids).toEqual(["seattle-x"]);
+  });
+  it("go to the country's main city when offices are equally busy", () => {
+    const rows = normaliseSource(us, [role({ externalId: "ashby:9", location: "United States" })]);
+    expect(rows[0].office_ids).toEqual(["new-york-x"]);
+  });
+});
