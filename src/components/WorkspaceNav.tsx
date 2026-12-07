@@ -1,20 +1,35 @@
-import { Map, PanelsTopLeft } from "lucide-react";
+import { List, Map, PanelsTopLeft } from "lucide-react";
 import { AppLink } from "../lib/navigation";
 import { useWorkspace } from "../lib/Workspace";
+// One switch for the three product pages, in the same place on each (7 December 2026): Job List
+// at /, Job Map at /map and the Tracker. Moving between them never strands anyone on one page.
 export default function WorkspaceNav({
   current,
+  mapHref = "/map",
 }: {
-  current: "map" | "tracker";
+  current: "list" | "map" | "tracker";
+  mapHref?: string;
 }) {
   const { applications } = useWorkspace();
   return (
     <nav className="workspace-nav glass" aria-label="Product navigation">
       <AppLink
-        href="/map"
+        href="/"
+        onPointerEnter={() => void import("../pages/JobList")}
+        onFocus={() => void import("../pages/JobList")}
+        aria-current={current === "list" ? "page" : undefined}
+      >
+        <List size={15} />
+        Job List
+      </AppLink>
+      <AppLink
+        href={mapHref}
+        onPointerEnter={() => void import("../App")}
+        onFocus={() => void import("../App")}
         aria-current={current === "map" ? "page" : undefined}
       >
         <Map size={15} />
-        Map
+        Job Map
       </AppLink>
       <AppLink
         href="/tracker"

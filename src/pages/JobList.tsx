@@ -6,31 +6,25 @@
 import { Dialog, ThemeProvider, Drawer } from "@mui/material";
 import {
   Bookmark,
+  List,
+  Map as MapIcon,
   Lock,
   MapPin,
   Search,
   SlidersHorizontal,
-  Map as MapIcon,
-  List,
   X,
   Plus,
   Bell,
 } from "lucide-react";
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type FormEvent,
-} from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
 import JobDetail from "../components/JobDetail";
+import AccountPill from "../components/AccountPill";
+import WorkspaceNav from "../components/WorkspaceNav";
+import WorkspaceColourPicker from "../components/WorkspaceColourPicker";
 import SoundToggle from "../components/SoundToggle";
 import { useAccess } from "../lib/Access";
-import { useAuth } from "../lib/Auth";
 import { useWorkspace } from "../lib/Workspace";
 import {
   useCatalogue,
@@ -40,7 +34,7 @@ import {
 } from "../lib/useCatalogue";
 import { useWorkspaceAppearance } from "../lib/useWorkspaceAppearance";
 import { useInteractionSound } from "../lib/useInteractionSound";
-import { AppLink, navigate } from "../lib/navigation";
+import { AppLink } from "../lib/navigation";
 import { interpretQuery, ROLE_TYPES } from "../lib/queryIntent";
 import { postedLabel } from "../lib/freshness";
 import { lockNumber } from "../lib/accessRules";
@@ -54,8 +48,6 @@ import {
 } from "../data/companies";
 import type { CatalogueRole } from "../lib/catalogueTypes";
 import "../joblist.css";
-
-const AccountMenu = lazy(() => import("../components/AccountMenu"));
 
 /** The founder's first wave (7 December 2026). A country is live once one of its cities is. */
 export const SCOPE_COUNTRIES = [
@@ -155,9 +147,8 @@ function writeState(s: State) {
 }
 
 export default function JobList() {
-  const { theme, style } = useWorkspaceAppearance();
+  const { theme, style, paletteId, choosePalette } = useWorkspaceAppearance();
   const access = useAccess();
-  const auth = useAuth();
   const sound = useInteractionSound();
   const { saved, setSaved } = useWorkspace();
   const { cities } = useGeographies();
@@ -168,13 +159,8 @@ export default function JobList() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [allRoles, setAllRoles] = useState(false);
   const [open, setOpen] = useState<{ company: Company; job: Job } | null>(null);
-  const [accountAnchor, setAccountAnchor] = useState<HTMLElement | null>(null);
-  const [accountLoaded, setAccountLoaded] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
   useEffect(() => writeState(state), [state]);
-  useEffect(() => {
-    if (accountAnchor) setAccountLoaded(true);
-  }, [accountAnchor]);
   const set = (patch: Partial<State>) => {
     sound.play("select");
     setState((s) => ({ ...s, ...patch }));
@@ -458,44 +444,20 @@ export default function JobList() {
         </a>
         <header className="jl-top">
           <Brand />
-          <nav className="jl-switch" aria-label="View">
-            <AppLink href={`/${location.search}`} aria-current="page">
-              <List size={16} aria-hidden="true" /> Job List
-            </AppLink>
-            <AppLink
-              href={city ? `/map?city=${city.id}` : "/map"}
-              onPointerEnter={() => void import("../App")}
-            >
-              <MapIcon size={16} aria-hidden="true" /> Job Map
-            </AppLink>
-          </nav>
           <span className="jl-spacer" />
-          <nav className="jl-links" aria-label="Site">
-            <AppLink href="/tracker">Tracker</AppLink>
-            <AppLink href="/pricing">Pricing</AppLink>
-            <AppLink href="/about">About</AppLink>
-          </nav>
           {!access.active && !access.loading && (
             <AppLink className="jl-unlock" href="/pricing">
               Unlock from £3.99 a week
             </AppLink>
           )}
+          {/* The same switch and controls, in the same order, as the map and the tracker. */}
+          <WorkspaceNav
+            current="list"
+            mapHref={city ? `/map?city=${city.id}` : "/map"}
+          />
+          <WorkspaceColourPicker value={paletteId} onChange={choosePalette} />
           <SoundToggle />
-          <button
-            type="button"
-            className="jl-account"
-            onClick={(e) => setAccountAnchor(e.currentTarget)}
-            aria-haspopup="dialog"
-            aria-expanded={!!accountAnchor}
-            aria-label={`${auth.user ? `Signed in as ${auth.user.email}. ` : "Not signed in. "}Open your account`}
-          >
-            <i aria-hidden="true">
-              {auth.user?.email ? auth.user.email[0]!.toUpperCase() : "G"}
-            </i>
-            <span>
-              {auth.user ? (access.active ? "Pass" : "Free") : "Sign in"}
-            </span>
-          </button>
+          <AccountPill />
         </header>
 
         <div className="jl-body">
@@ -749,6 +711,37 @@ export default function JobList() {
           </main>
         </div>
 
+        {/* Phones: the same four tabs as the map (List, Map, Saved, Account). */}
+        <nav className="jl-tabs" aria-label="Phone navigation">
+          <AppLink
+            className="jl-tab"
+            data-tab="list"
+            href={`/${location.search}`}
+            aria-current="page"
+          >
+            <List size={20} aria-hidden="true" />
+            <span>List</span>
+          </AppLink>
+          <AppLink
+            className="jl-tab"
+            data-tab="explore"
+            href={city ? `/map?city=${city.id}` : "/map"}
+            onPointerDown={() => void import("../App")}
+          >
+            <MapIcon size={20} aria-hidden="true" />
+            <span>Map</span>
+          </AppLink>
+          <AppLink className="jl-tab" data-tab="saved" href="/map?saved=1">
+            <Bookmark size={20} aria-hidden="true" />
+            <span>Saved</span>
+            {saved.length > 0 && (
+              <em className="jl-tab-count">
+                {saved.length > 99 ? "99+" : saved.length}
+              </em>
+            )}
+          </AppLink>
+          <AccountPill tab />
+        </nav>
         <Drawer
           anchor="bottom"
           open={filtersOpen}
@@ -806,16 +799,6 @@ export default function JobList() {
               opener.current?.focus();
             }}
           />
-        )}
-        {accountLoaded && (
-          <Suspense fallback={null}>
-            <AccountMenu
-              anchor={accountAnchor}
-              onClose={() => setAccountAnchor(null)}
-              onShortcuts={() => navigate("/map")}
-              onAbout={() => navigate("/about")}
-            />
-          </Suspense>
         )}
       </div>
     </ThemeProvider>

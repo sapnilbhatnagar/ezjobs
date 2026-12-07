@@ -90,6 +90,7 @@ import { useWorkspaceAppearance } from "./lib/useWorkspaceAppearance";
 import JobResult from "./components/JobResult";
 import JobDetail from "./components/JobDetail";
 import WorkspaceNav from "./components/WorkspaceNav";
+import { AvatarFace, useAvatar } from "./lib/avatars";
 import { backendConfigured } from "./lib/backend";
 import {
   useCatalogue,
@@ -176,6 +177,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   const sound = useInteractionSound();
   const access = useAccess();
   const auth = useAuth();
+  const avatar = useAvatar();
   // Arriving from a confirmed email or a fresh sign-in: say so, then tidy the address bar.
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -1427,9 +1429,13 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 aria-expanded={!!accountAnchor}
                 aria-label={`${auth.user ? `Signed in as ${auth.user.email}. ` : "Not signed in. "}Open your account. ${access.active ? (access.plan ? `${access.plan} pass` : "Full access") : "Free plan"}`}
               >
-                <i className="avatar-face" aria-hidden="true">
-                  {auth.user?.email ? auth.user.email[0].toUpperCase() : <UserRound size={18} />}
-                </i>
+                {avatar.avatar ? (
+                  <AvatarFace avatar={avatar.avatar} size={42} className="avatar-face" />
+                ) : (
+                  <i className="avatar-face" aria-hidden="true">
+                    {auth.user?.email ? auth.user.email[0].toUpperCase() : <UserRound size={18} />}
+                  </i>
+                )}
                 {auth.user && <span />}
                 <em className={`avatar-plan ${access.active ? "paid" : ""}`}>
                   {access.active ? (access.plan ? "Pass" : "Admin") : "Free"}
@@ -2427,6 +2433,11 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
           <nav className="mobile-nav glass" aria-label="Phone navigation">
             {phone ? (
               <>
+                {/* The same four tabs as the job list on phones: List, Map, Saved, Account. */}
+                <AppLink data-tab="list" href="/" onPointerDown={() => void import("./pages/JobList")}>
+                  <List size={20} />
+                  <span>List</span>
+                </AppLink>
                 <button
                   data-tab="explore"
                   aria-current={tab === "explore" ? "page" : undefined}
@@ -2436,8 +2447,8 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                     setSheet((current) => (tab === "explore" && current !== "peek" ? "peek" : current === "full" ? "half" : current));
                   }}
                 >
-                  <Compass size={20} />
-                  <span>Explore</span>
+                  <MapIcon size={20} />
+                  <span>Map</span>
                 </button>
                 <button
                   data-tab="saved"

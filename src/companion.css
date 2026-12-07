@@ -1015,7 +1015,7 @@
     width: auto;
     height: 64px;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 4px;
     padding: 6px;
     transform: none;
@@ -1030,7 +1030,7 @@
       inset 0 1px 0 #ffffff;
     z-index: 50;
   }
-  .app-shell.is-phone .mobile-nav > button {
+  .app-shell.is-phone .mobile-nav > :is(button, a) {
     position: relative;
     min-height: 0;
     height: 100%;
@@ -1041,11 +1041,11 @@
     color: #5b5b60;
     font: 650 12px/1 var(--font-display);
   }
-  .app-shell.is-phone .mobile-nav > button[aria-current="page"] {
+  .app-shell.is-phone .mobile-nav > :is(button, a)[aria-current="page"] {
     background: var(--workspace-soft);
     color: var(--workspace-deep);
   }
-  .app-shell.is-phone .mobile-nav > button[aria-current="page"] svg {
+  .app-shell.is-phone .mobile-nav > :is(button, a)[aria-current="page"] svg {
     animation: tab-bounce 0.5s cubic-bezier(0.2, 1.8, 0.4, 1);
   }
   @keyframes tab-bounce {
@@ -1053,7 +1053,7 @@
       transform: translateY(-3px) scale(1.14);
     }
   }
-  .app-shell.is-phone .mobile-nav > button:focus-visible {
+  .app-shell.is-phone .mobile-nav > :is(button, a):focus-visible {
     outline: 2px solid var(--workspace-ink);
     outline-offset: -2px;
   }
@@ -1349,7 +1349,7 @@
   .pr-save.is-saved svg,
   .is-open .pr-more > div,
   .app-shell.is-phone .company-detail.company-sheet,
-  .app-shell.is-phone .mobile-nav > button[aria-current="page"] svg,
+  .app-shell.is-phone .mobile-nav > :is(button, a)[aria-current="page"] svg,
   .phone-toast .MuiSnackbarContent-root,
   .app-shell.is-phone .map-controls.tools-open .map-tool-group,
   .swipe-demo-under,

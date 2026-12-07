@@ -71,7 +71,9 @@ const report = {
     // 7 December 2026: global cities (Everywhere, country scopes) had already taken it past 332 KiB;
     // the job list at "/" adds a 6.8 KB lazy chunk: 351,038 bytes. First paint is 179,443 bytes,
     // inside its own budget.
-    allAppJsGzip: 345 * 1024,
+    // 7 December 2026 (later): profile avatars, the shared account pill and one product switch and
+    // phone tab bar across Job List, Job Map and Tracker: 355,784 bytes.
+    allAppJsGzip: 350 * 1024,
     mapEngineJsGzip: 290 * 1024,
     analyticsJsGzip: 55 * 1024,
     mapboxEngineJsGzip: 560 * 1024,

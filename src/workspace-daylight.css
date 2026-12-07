@@ -310,8 +310,9 @@ body .workspace-playful {
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    background: var(--dw-ink);
-    color: #ffffff;
+    /* The theme colour, not charcoal (founder, 7 December 2026); a chosen avatar paints its own. */
+    background: var(--dw-fill);
+    color: var(--dw-on);
     font: 650 16px/1 var(--dw-display);
     font-style: normal;
   }

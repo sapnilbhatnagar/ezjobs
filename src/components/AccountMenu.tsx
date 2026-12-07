@@ -19,6 +19,7 @@ import { deleteOwnAccount, downloadAccountData } from "../lib/accountData";
 import { navigate } from "../lib/navigation";
 import Spinner from "./Spinner";
 import "../account-menu.css";
+import { AVATARS, AvatarFace, useAvatar } from "../lib/avatars";
 
 const DAY = 24 * 3600 * 1000;
 const longDate = (iso: string) =>
@@ -47,7 +48,18 @@ export default function AccountMenu({
   const [previewBusy, setPreviewBusy] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [notice, setNotice] = useState("");
+  const [picking, setPicking] = useState(false);
+  const { avatar, choose } = useAvatar();
   const user = auth.user;
+  const initial = user?.email ? user.email[0]!.toUpperCase() : "G";
+  const pick = async (id: string | null) => {
+    try {
+      await choose(id);
+      setNotice(id ? `Avatar set to ${AVATARS.find((a) => a.id === id)!.label}.` : "Showing your initial.");
+    } catch {
+      setNotice("Your avatar could not be saved to your account. It is kept in this browser.");
+    }
+  };
 
   const go = (href: string) => {
     onClose();
@@ -161,9 +173,23 @@ export default function AccountMenu({
         slotProps={{ paper: { className: "account-menu", role: "dialog", "aria-label": "Your account" } as object }}
       >
         <header className="account-menu-head">
-          <span className="account-menu-avatar" aria-hidden="true">
-            {user?.email ? user.email[0].toUpperCase() : <UserRound size={22} />}
-          </span>
+          <button
+            type="button"
+            className="account-menu-avatar"
+            aria-expanded={picking}
+            aria-controls="account-avatars"
+            aria-label={avatar ? `Avatar: ${avatar.label}. Change avatar` : "Choose an avatar"}
+            onClick={() => setPicking((v) => !v)}
+          >
+            {avatar || user?.email ? (
+              <AvatarFace avatar={avatar} initial={initial} size={48} />
+            ) : (
+              <i className="avatar-tile is-initial" style={{ width: 48, height: 48 }}>
+                <UserRound size={22} />
+              </i>
+            )}
+            <em aria-hidden="true">Edit</em>
+          </button>
           <div>
             <strong>{user ? user.email : "Exploring as a guest"}</strong>
             <span>
@@ -173,6 +199,35 @@ export default function AccountMenu({
             </span>
           </div>
         </header>
+        {picking && (
+          <section id="account-avatars" className="account-avatars" aria-label="Choose an avatar">
+            <p>Pick an avatar for your job search{user ? ". It follows you to every device." : ". It stays in this browser."}</p>
+            <div role="radiogroup" aria-label="Avatars">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={!avatar}
+                aria-label="Your initial"
+                onClick={() => void pick(null)}
+              >
+                <AvatarFace avatar={null} initial={initial} size={40} />
+              </button>
+              {AVATARS.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={avatar?.id === a.id}
+                  aria-label={a.label}
+                  title={a.label}
+                  onClick={() => void pick(a.id)}
+                >
+                  <AvatarFace avatar={a} size={40} />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
         <section className="account-plan" aria-label="Your plan">
           {plan}
           {access.error && (

@@ -35,6 +35,7 @@ import SoundToggle from "../components/SoundToggle";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
 import WorkspaceNav from "../components/WorkspaceNav";
+import AccountPill from "../components/AccountPill";
 import { installHoverGlow } from "../lib/hoverGlow";
 import WorkspaceColourPicker from "../components/WorkspaceColourPicker";
 import Spinner from "../components/Spinner";
@@ -431,24 +432,12 @@ export default function Tracker({
               onChange={appearance.choosePalette}
             />
             <SoundToggle />
-            <Button
-              component={AppLink}
-              href="/map"
-              variant="outlined"
-              className="tracker-find-roles"
-            >
-              Find roles
-            </Button>
-            <span className="prototype-label">
-              {cloud
-                ? pending
-                  ? "Syncing changes..."
-                  : "Account workspace"
-                : "Guest · Browser-local"}
-            </span>
-            <AppLink href="/account" className="profile-link">
-              Account
-            </AppLink>
+            {cloud && pending && (
+              <span className="prototype-label" role="status">
+                Syncing changes...
+              </span>
+            )}
+            <AccountPill />
           </div>
         </header>
         {view === "map" ? (
