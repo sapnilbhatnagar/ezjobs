@@ -18,6 +18,7 @@ import { PRICING } from "../lib/accessRules";
 import { deleteOwnAccount, downloadAccountData } from "../lib/accountData";
 import { navigate } from "../lib/navigation";
 import Spinner from "./Spinner";
+import "../account-menu.css";
 
 const DAY = 24 * 3600 * 1000;
 const longDate = (iso: string) =>

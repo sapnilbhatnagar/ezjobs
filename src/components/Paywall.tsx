@@ -70,7 +70,7 @@ export default function Paywall({
         <span className="paywall-badge">
           <Lock size={18} />
         </span>
-        <h2 id="paywall-title">See every company on the map.</h2>
+        <h2 id="paywall-title">See every company and every role.</h2>
         <p>
           {reason
             ? `${reason} is waiting behind a pass. `

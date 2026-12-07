@@ -78,7 +78,7 @@ export default function PricingTiles({
           <span className="pricing-per">no card needed</span>
           <p className="pricing-day">1 in 4 companies open</p>
           {!compact && <span className="pricing-feels">Map, search, tour and tracker</span>}
-          <AppLink className="pricing-cta ghost" href="/map">
+          <AppLink className="pricing-cta ghost" href="/">
             Start exploring
           </AppLink>
         </article>

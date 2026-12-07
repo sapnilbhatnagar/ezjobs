@@ -7,6 +7,7 @@
 - `/` is now the Job List (`src/pages/JobList.tsx`, `src/joblist.css`); the landing page moved to `/about`. Messaging: "Startup and tech jobs around the world", the countries in scope, "Posted in the last 21 days. No stale jobs." in the page, the meta description, Open Graph and the landing subtitle.
 - Country-wide roles in new cities are labelled by their own country (`rememberCities`), so a US-wide role is never called UK-wide.
 - Checks: 226 unit tests, the SQL suite, build, performance budget (first paint 179,443 bytes; app budget raised to 345 KiB with a note), phone companion suite, axe WCAG 2.1 AA on `/` at 1440 and 390 with no violations, keyboard skip link, role detail with focus return, place picker, search.
+- Fix (founder recording, same day): the account menu opened unstyled from the Job List because its styles lived in `tour.css`, which only the map workspace loads. They are now `src/account-menu.css`, imported by `AccountMenu.tsx`. Paywall reasons from the list are noun phrases ("People Partner at Accurx is waiting behind a pass") and the headline no longer says "on the map". Pricing links lead to `/`. Checkout answers 401 signed out (keys present); administrators are refused checkout by design.
 - Known stale: `scripts/verify-journey.mjs` still looks for the November landing (`.landing-page`, `.atlas-company`); it failed before this change and needs rewriting for `/` and `/about`.
 
 ## 26 November 2026 · Vercel Web Analytics and phone sign-in

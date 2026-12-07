@@ -26,8 +26,8 @@ export default function Pricing() {
             <AppLink href="/login" className="lp-login">
               Your account
             </AppLink>
-            <Button component={AppLink} href="/map" variant="contained">
-              Open the map
+            <Button component={AppLink} href="/" variant="contained">
+              See the roles
             </Button>
           </div>
         </header>

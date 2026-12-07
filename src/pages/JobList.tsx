@@ -272,10 +272,11 @@ export default function JobList() {
       !access.canOpen(hit.job)
     ) {
       sound.play("click");
+      // The paywall reads "{reason} is waiting behind a pass": a noun phrase, as on the map.
       access.openPaywall(
-        role.locked
-          ? "Unlock every company and role"
-          : "Read every role in full",
+        hit && access.companyOpen(role.company.id) && !role.locked
+          ? `${hit.job.title} at ${hit.company.name}`
+          : `Every role at ${maskedName(role, access.companyOpen) ?? role.company.name}`,
       );
       return;
     }
@@ -298,9 +299,9 @@ export default function JobList() {
     }
     return { open, locked };
   }, [results.items, byRole, access]);
-  const unlock = () => {
+  const unlock = (reason?: string) => {
     sound.play("click");
-    access.openPaywall("Unlock every company and role");
+    access.openPaywall(reason);
   };
   const card = (role: Row) => (
     <li key={role.id}>
@@ -711,7 +712,7 @@ export default function JobList() {
                           {groups.locked.length === 1 ? "role" : "roles"} here
                           {results.hasMore ? " so far" : ""}
                         </small>
-                        <button type="button" onClick={unlock}>
+                        <button type="button" onClick={() => unlock()}>
                           See passes
                         </button>
                       </div>
@@ -835,6 +836,19 @@ function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
   );
 }
 
+/** "Company #N" for a company hidden on Free, or null when it is open. The catalogue proxy sends it
+ * already masked; a catalogue read without the proxy (development) is masked here by the same rule. */
+function maskedName(
+  role: CatalogueRole & { locked?: boolean },
+  companyOpen: (id: string) => boolean,
+) {
+  if (role.locked || (role.company as { locked?: boolean }).locked)
+    return role.company.name;
+  return companyOpen(role.company.id)
+    ? null
+    : `Company #${lockNumber(role.company.id)}`;
+}
+
 function RoleCard({
   role,
   hit,
@@ -854,7 +868,7 @@ function RoleCard({
   saved: boolean;
   onOpen: (from: HTMLElement) => void;
   onSave: () => void;
-  onUnlock: () => void;
+  onUnlock: (reason?: string) => void;
 }) {
   const office =
     role.offices.find((o) => o.city_id === scope) ?? role.offices[0];
@@ -864,16 +878,15 @@ function RoleCard({
   // company keeps its title, as on the map, with Unlock in place of Apply.
   // The catalogue proxy sends a locked company already masked as "Company #N"; a catalogue read
   // without the proxy (development) is masked here by the same rule.
-  const masked =
-    role.locked || (role.company as { locked?: boolean }).locked
-      ? role.company.name
-      : !companyOpen(role.company.id)
-        ? `Company #${lockNumber(role.company.id)}`
-        : null;
+  const masked = maskedName(role, companyOpen);
   if (masked || !hit) {
     const name = masked ?? role.company.name;
     return (
-      <button type="button" className="jl-card is-locked" onClick={onUnlock}>
+      <button
+        type="button"
+        className="jl-card is-locked"
+        onClick={() => onUnlock(`Every role at ${name}`)}
+      >
         <span className="jl-lock" aria-hidden="true">
           <Lock size={16} />
         </span>
@@ -929,7 +942,9 @@ function RoleCard({
                 ? `Remove ${job.title} from saved`
                 : `Save ${job.title}`
           }
-          onClick={open ? onSave : onUnlock}
+          onClick={
+            open ? onSave : () => onUnlock(`${job.title} at ${company.name}`)
+          }
         >
           <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
         </button>
@@ -956,7 +971,7 @@ function RoleCard({
           <button
             type="button"
             className="jl-apply jl-unlock-role"
-            onClick={onUnlock}
+            onClick={() => onUnlock(`${job.title} at ${company.name}`)}
           >
             <Lock size={14} aria-hidden="true" /> Unlock role
           </button>
