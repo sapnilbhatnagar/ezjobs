@@ -367,3 +367,11 @@ Stages:
 4. A Vercel CPU gate before each wave.
 5. Positioning and the Everywhere scope in the product, with C1. Visa stays UK only, and pay is shown in the city's currency.
 6. `/jobs/{country}/{city}` pages, with C5.
+
+Founder decisions (7 December 2026):
+- P2: "New since your last visit" in the product; no email alerts for now.
+- P3: hide Company stage until there is data.
+- P4: salaries are parked (not now).
+- P1 is still open.
+
+Track C4 is now "New since your last visit" and Follow only. `/salaries` and the pay checker leave the roadmap until the founder asks again.

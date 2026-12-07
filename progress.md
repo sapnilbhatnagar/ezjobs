@@ -652,3 +652,19 @@ Product, hidden until each city has been read:
 - The FAQ no longer says "anyone in the UK".
 
 The plan is in `docs/global-expansion-plan.md`.
+
+Later on 7 December:
+
+Founder decisions:
+- P2: "New since your last visit". The prototype now remembers the last visit in this browser and marks roles posted since then New; "N new since your last visit" beside Sort by narrows the list. The email alert dialog is gone.
+- P3: Company stage hidden (already absent from the prototype).
+- P4: salaries parked; Salaries left the prototype's navigation.
+
+Boards for the new cities:
+- Migration 043 applied to production.
+- 1,014 board and city links attached (330 boards, 65 hidden cities).
+- The first collection timed out on the big boards: Stripe now writes 494 roles, only 86 of them fresh, 2.5 MB with text.
+- Migration 044 and the collector now skip text for roles older than 21 days, keep stored text, and wait up to 25 s.
+- The database suite also needed fixture updates, because 043 now lists Bristol and Lisbon.
+- The database suite, `npm test` (224) and the build pass.
+- The boards are being read locally to spare Vercel CPU.

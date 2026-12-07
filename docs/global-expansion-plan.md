@@ -98,9 +98,18 @@ Further cities were probed and fell under five roles: Oxford, Reading, Milton Ke
 
 Each stage ships and is checked on its own. Stay inside the free Vercel and Supabase tiers, and watch Vercel's Usage page after every change that adds collection.
 
-### Stage 1. Apply migration 043 (next)
+### Stage 1. Apply migration 043 (done 7 December 2026)
 
-Run `supabase db push`. Nothing becomes public.
+Applied with `supabase db push`. Nothing became public.
+
+### Stage 2 so far (7 December 2026)
+
+- **Boards attached:** every listed board that names one of the new cities was attached to it, the same step as Admin > Cities: 1,014 links, 330 boards, 65 cities (the 18 other seeded cities had no board naming them yet). Offices are city-wide, at the same spread positions the admin portal gives.
+- **Big boards were too heavy to write.** Boards such as Stripe now match hundreds of roles across cities. Stripe matched 494 roles, but only 86 were posted in the last 21 days, and sending every posting's text made a 2.5 MB write that took longer than the collector's 10 seconds.
+- **Fix, migration 044:**
+  - Roles older than 21 days are sent without their text (the costly conversion is skipped), and the database keeps any text already stored.
+  - The collector now waits up to the database's own 25 seconds.
+- **Reading:** the boards are read from a local machine (`npm run ingest`), so the first heavy reads do not spend Vercel CPU.
 
 ### Stage 2. Read the boards we already hold, city by city
 

@@ -782,3 +782,18 @@ html[data-theme="night"] body.app .top {
     transform: none;
   }
 }
+
+/* New since your last visit (P2, 7 December 2026). */
+.rj-since-note {
+  color: var(--ink-2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+#since-btn[aria-pressed="true"] {
+  background: var(--cyan-soft);
+  border-color: var(--cyan-deep);
+  color: var(--ink);
+}
+@media (max-width: 600px) {
+  .rj-since-note { display: none; }
+}

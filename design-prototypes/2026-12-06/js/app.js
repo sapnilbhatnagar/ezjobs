@@ -16,6 +16,8 @@ import {
   plural,
   when,
   isNew,
+  isToday,
+  lastVisit,
   ago,
   payText,
   sound,
@@ -170,7 +172,14 @@ function inView(r) {
   if (!state.inview || !mapBounds || !r.office) return true;
   return mapBounds.contains([r.office.lng, r.office.lat]);
 }
-const extra = () => (state.inview && mapBounds && isMapShown() ? inView : null);
+const inViewOnly = () => (state.inview && mapBounds && isMapShown() ? inView : null);
+// "N new since your last visit" narrows the list to what is new to you (P2).
+let sinceOnly = false;
+const extra = () => {
+  const view = inViewOnly();
+  if (!sinceOnly || !lastVisit) return view;
+  return view ? (r) => isNew(r) && view(r) : isNew;
+};
 
 /* ---------- Render ---------- */
 function render() {
@@ -403,8 +412,19 @@ function savedRoles() {
   return index.roles.filter((r) => guest.saved.has(r.id));
 }
 
+/* What is new since your last visit (P2): a switch that narrows the list, or on a first visit a quiet
+   promise. Counted against every other filter, so the number is what pressing it shows. */
+function sinceButton() {
+  if (!lastVisit) return `<span class="rj-since-note">New roles are marked when you come back</span>`;
+  const prev = sinceOnly;
+  sinceOnly = true;
+  const count = matching(index.roles, state, extra()).length;
+  sinceOnly = prev;
+  return `<button type="button" class="btn btn-ghost btn-sm rj-alert" id="since-btn" aria-pressed="${sinceOnly}">${icon.bell(16)} ${n(count)} new since your last visit</button>`;
+}
+
 /* The results card's head, after RemJobs: the title (here a switch of Roles, Companies and Saved),
-   Job alert and Sort by. Applied filters sit beneath as chips. */
+   New since your last visit and Sort by. Applied filters sit beneath as chips. */
 function renderBar() {
   const list = matching(index.roles, state, extra());
   const filtered = chips(state, index).length > 0;
@@ -421,7 +441,7 @@ function renderBar() {
     ${
       state.tab === "saved"
         ? ""
-        : `<button type="button" class="btn btn-ghost btn-sm rj-alert" id="alert-btn">${icon.bell(16)} Job alert</button>
+        : `${sinceButton()}
           <label class="sort"><span>Sort by</span>
             <select id="sort">${SORTS.map((s) => `<option value="${s.id}" ${state.sort === s.id ? "selected" : ""}>${s.label}</option>`).join("")}</select></label>`
     }`;
@@ -459,7 +479,7 @@ function cityRows(list) {
       const e = by.get(id) ?? { roles: 0, companies: new Set(), today: 0 };
       e.roles++;
       e.companies.add(r.company.id);
-      if (isNew(r)) e.today++;
+      if (isToday(r)) e.today++;
       by.set(id, e);
     }
   return [...by.entries()]
@@ -472,7 +492,7 @@ function renderMapSide(list, force = false) {
   const tabs = mapTabs();
   if (!mapTab || !tabs.some(([id]) => id === mapTab)) mapTab = isWorld() ? "cities" : "companies";
   const companies = companiesOf(list);
-  const day = list.filter(isNew).length;
+  const day = list.filter(isToday).length;
   const open = companies.filter((c) => !c.locked).length;
   const sig = `${index.cityInfo.id}|${mapTab}|${mapLimit}|${state.sort}|${list.length}|${companies.length}|${savedRoles().length}`;
   if (!force && host.dataset.sig === sig) return;
@@ -1205,43 +1225,6 @@ function openPass(r, from) {
   openDialog(d, from);
 }
 
-function openAlerts(from) {
-  const d = $("#alerts-dialog");
-  const summary = chips(state, index).map((c) => c.label);
-  d.innerHTML = `
-    <form method="dialog" class="alerts-form">
-      <div class="dialog-head"><h2 id="alerts-title">New roles like these</h2><button type="button" class="icon-btn" data-close aria-label="Close">${icon.close(18)}</button></div>
-      <div class="dialog-body">
-        <p class="alert-summary"><strong>${h(summary.length ? summary.join(" · ") : "Every role")}</strong> ${h(inPlace())}</p>
-        <fieldset><legend>How should we tell you?</legend>
-          <label class="radio"><input type="radio" name="how" value="email" checked><span><strong>Email me</strong><small>A short list of new roles, with one link to stop.</small></span></label>
-          <label class="radio"><input type="radio" name="how" value="visit"><span><strong>Show me when I come back</strong><small>New roles since your last visit, marked New. No email.</small></span></label>
-        </fieldset>
-        <fieldset class="often"><legend>How often?</legend>
-          <label class="radio inline"><input type="radio" name="often" value="daily" checked><span>Daily</span></label>
-          <label class="radio inline"><input type="radio" name="often" value="weekly"><span>Weekly</span></label>
-        </fieldset>
-        <label class="field"><span>Email</span><input type="email" name="email" autocomplete="off" placeholder="you@example.com"></label>
-        <p class="proto-note">Prototype: nothing is sent and nothing is stored. Which of the two ways to start with is your decision (P2 on the review page).</p>
-      </div>
-      <div class="dialog-foot"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button type="submit" class="btn btn-primary">Save alert</button></div>
-    </form>`;
-  const form = $("form", d);
-  const sync = () => {
-    const email = form.how.value === "email";
-    $(".field", form).hidden = !email;
-    $(".often", form).hidden = !email;
-  };
-  form.addEventListener("change", sync);
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    closeDialog(d);
-    toast(form.how.value === "email" ? "Alert saved in this prototype only. Nothing will be sent." : "We’ll mark new roles like these when you come back.");
-  });
-  sync();
-  openDialog(d, from);
-}
-
 function openDialog(d, from) {
   opener = from ?? document.activeElement;
   for (const el of $$("[data-close]", d)) if (!el.innerHTML.trim()) el.innerHTML = icon.close(18);
@@ -1265,7 +1248,6 @@ function accountMenu(button) {
     { label: "Log in or sign up", run: () => toast("Prototype: sign-in is unchanged from the product.") },
     { label: "Appearance", icon: icon.palette(16), run: () => openPop($("#appearance-btn").offsetParent ? $("#appearance-btn") : button, "appearance", appearanceHtml) },
     { label: "How EzJobs works (moves to /about)", run: () => (location.href = "/review#about") },
-    { label: "Salaries", run: () => (location.href = `/salaries${state.city === "london" ? "" : `?city=${state.city}`}`) },
     { label: `This week ${isWorld() ? "in London" : `in ${index.cityInfo.label}`}`, run: () => (location.href = `/report${isWorld() || state.city === "london" ? "" : `?city=${state.city}`}`) },
     { label: "Pricing", run: () => openPass(null, button) },
   ]);
@@ -1649,7 +1631,11 @@ function wire() {
       $("#results").scrollTop = panel;
       return;
     }
-    if (t.id === "alert-btn") return openAlerts(t);
+    if (t.id === "since-btn") {
+      sinceOnly = !sinceOnly;
+      sound.play("tap");
+      return render();
+    }
     if (d.open) return openRole(byId(d.open), t);
     if (d.companyOpen) return openCompany(d.companyOpen, t);
     if (d.save) {

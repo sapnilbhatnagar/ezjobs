@@ -344,3 +344,25 @@ describe("cities in the nine countries (7 December 2026)", () => {
     expect(countryWideRole("HR", "HR")).toBe(false);
   });
 });
+
+describe("older roles (7 December 2026)", () => {
+  it("reads text only for roles EzJobs can list, and asks the database to keep stored text for the rest", () => {
+    let reads = 0;
+    const counted = (postedAt: string | null) => ({
+      ...role({ postedAt }),
+      get jdText() {
+        reads++;
+        return "Build reliable things";
+      },
+    });
+    const [fresh] = normaliseSource(source, [counted("2026-12-01T00:00:00Z")], "2026-12-07T12:00:00Z");
+    expect(fresh.description).toBe("Build reliable things");
+    expect(fresh.keep_text).toBe(false);
+    const [old] = normaliseSource(source, [counted("2026-11-01T00:00:00Z")], "2026-12-07T12:00:00Z");
+    expect(old.description).toBe("");
+    expect(old.keep_text).toBe(true);
+    const [undated] = normaliseSource(source, [counted(null)], "2026-12-07T12:00:00Z");
+    expect(undated.keep_text).toBe(false);
+    expect(reads).toBe(2);
+  });
+});

@@ -313,3 +313,9 @@ Prototype fourth revision:
 - Job Map is back in the product's own design (`css/map-view.css`).
 - 55 cities come from `collect.mjs`.
 - Still awaiting review and P1 to P4.
+
+Later on 7 December:
+- **Decisions:** P2 is New since your last visit; P3 hides Company stage; P4 parks salaries; P1 is still open.
+- **Migrations:** 043 and 044 are applied in production.
+- **Boards:** attached for 65 hidden cities. Read them locally with `npm run ingest` (`node --env-file=.env.local scripts/backend/collect.ts 40`). Then check each city's fresh roles and companies before making any public. The bar is 30 or more fresh roles from 10 or more companies, plus a spot check.
+- **Tests:** `supabase/tests/workspace.sql` fixtures now use Truro (unlisted) for filler sponsors and Tallinn, Estonia, for the new-city test.

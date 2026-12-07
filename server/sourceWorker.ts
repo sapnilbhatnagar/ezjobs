@@ -120,6 +120,8 @@ function sourceUrl(
     throw Error("invalid_role_url");
   return url.href;
 }
+/** Roles posted within this many days are listed (ezjobs._eligible); older ones are only counted. */
+export const LISTED_DAYS = 21;
 /** Bump when the rules that turn a feed into rows change, so unchanged feeds are re-read. */
 const NORMALISER = "2026-12-07.city-aliases";
 /** A board's fingerprint covers its feed and the rules that read it. */
@@ -224,6 +226,9 @@ export function normaliseSource(
       Date.parse(job.postedAt) <= Date.parse(now)
         ? new Date(job.postedAt).toISOString()
         : null;
+    // Older than the 21 days EzJobs lists: never shown, only counted, so its text is not read
+    // (converting it is the costly part) and the database keeps any text it already holds.
+    const older = published != null && Date.parse(now) - Date.parse(published) > LISTED_DAYS * 86400000;
     const workplaceText = `${job.workplace ?? ""} ${job.location ?? ""}`;
     const workplace = /\bhybrid\b/i.test(workplaceText)
       ? "Hybrid"
@@ -274,7 +279,8 @@ export function normaliseSource(
       currency: annual ? "GBP" : null,
       location_label: clean(job.location ?? "").slice(0, 500),
       office_ids: locations.map((p) => p.office_id),
-      description: clean(job.jdText ?? "").slice(0, 60000),
+      description: older ? "" : clean(job.jdText ?? "").slice(0, 60000),
+      keep_text: older,
       search_text: clean(
         `${source.company_name} ${title} ${job.location ?? ""}`,
       ).slice(0, 1000),
@@ -384,7 +390,8 @@ export async function collectSources(
             p_board_total: jobs.length,
             p_board_places: boardPlaces(jobs, listed),
           },
-          Math.max(1000, Math.min(10000, deadline - Date.now() - 1000)),
+          // The database allows a snapshot 25 seconds; the first write of a big board can need it.
+          Math.max(1000, Math.min(25000, deadline - Date.now() - 1000)),
         );
         await remember(fingerprint);
         outcomes.push({

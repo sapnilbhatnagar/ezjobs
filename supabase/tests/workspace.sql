@@ -186,6 +186,18 @@ do $$declare lease uuid; snapshot jsonb:='[{"id":"greenhouse-incremental-123","s
 end $$;
 \echo 'Incremental source content, current office assignment and apply URL checks passed'
 
+-- Older roles (7 December 2026): sent without text and marked keep_text, they keep what is stored.
+do $$declare lease uuid; snapshot jsonb:='[{"id":"greenhouse-incremental-123","source_job_id":"123","source_url":"https://careers.monzo.com/new-posting/123","title":"Engineer","team":"Engineering","department":"Technology","workplace":"Remote","seniority":"Senior","location_label":"London","description":"","keep_text":true,"search_text":"Monzo engineer London","published_at":"2026-10-18T00:00:00Z","posted_precision":"exact","office_ids":["london-monzo"]},{"id":"greenhouse-incremental-old","source_job_id":"old","source_url":"https://careers.monzo.com/old","title":"Analyst","team":"Operations","department":"","workplace":"Remote","seniority":"Not stated","location_label":"London","description":"","keep_text":true,"search_text":"Monzo analyst London","published_at":"2026-10-01T00:00:00Z","posted_precision":"exact","office_ids":["london-monzo"]}]';begin
+ snapshot:=jsonb_set(snapshot,'{0,published_at}',to_jsonb(now()-interval '1 day'));
+ update ezjobs.sources set next_poll_at=now() where id='test:incremental';lease:=(public.ezjobs_claim_sources(1)->0->>'lease')::uuid;
+ perform public.ezjobs_reconcile_source('test:incremental',lease,snapshot,2,now(),gen_random_uuid());
+ perform test_assert((select description='Unchanged employer content' from ezjobs.jobs where id='greenhouse-incremental-123'),'An older role keeps the text already stored');
+ perform test_assert((select description='' from ezjobs.jobs where id='greenhouse-incremental-old'),'A role first seen when already old is stored without text');
+ delete from ezjobs.job_offices where job_id='greenhouse-incremental-old';
+ delete from ezjobs.jobs where id='greenhouse-incremental-old';
+end $$;
+\echo 'Older roles keep stored text checks passed'
+
 insert into ezjobs.application_events(user_id,job_id,kind,description,request_id) select '10000000-0000-4000-8000-000000000001','job-a','stage','Export pagination fixture',gen_random_uuid() from generate_series(1,120);
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
 set role authenticated;
@@ -407,7 +419,7 @@ do $$declare g integer; filler jsonb; begin
  g:=public.ezjobs_sponsor_begin();
  perform public.ezjobs_sponsor_load(g,'[{"name":"Monzo Bank Ltd","norm":"monzo bank","key":"monzobank","trading":null,"town":"London","county":"","london":true,"rating":"A","routes":["Skilled Worker"]},
   {"name":"Acme Labs Ltd","norm":"acme labs","key":"acmelabs","trading":null,"town":"London","county":"","london":true,"rating":"A","routes":["Skilled Worker","Global Business Mobility: Senior or Specialist Worker"]}]');
- select jsonb_agg(jsonb_build_object('name','Filler '||i,'norm','filler '||i,'key','filler'||i,'town','Bristol','county','','london',false,'rating','A','routes',jsonb_build_array('Skilled Worker'))) into filler from generate_series(1,1000) i;
+ select jsonb_agg(jsonb_build_object('name','Filler '||i,'norm','filler '||i,'key','filler'||i,'town','Truro','county','','london',false,'rating','A','routes',jsonb_build_array('Skilled Worker'))) into filler from generate_series(1,1000) i;
  perform public.ezjobs_sponsor_load(g,filler);
  perform test_assert((public.ezjobs_sponsor_finish(g,'{"source_url":"https://assets.publishing.service.gov.uk/media/x/register.csv","organisations":1002}')->>'rows')::int=1002,'A register generation is loaded and swapped in');
  begin perform public.ezjobs_sponsor_finish(g+5,'{}');raise exception 'Expected a stale generation refusal';exception when sqlstate '22023' then null;end;
@@ -470,9 +482,9 @@ select test_assert((select (c->>'candidates')::int from jsonb_array_elements(pub
 select test_assert((public.ezjobs_admin_add_board_city('teamtailor:careers.tt-co.com','manchester',53.48,-2.24)->>'office_id') is not null,'A found board is read for the city');
 select test_assert(jsonb_array_length(public.ezjobs_admin_city_candidates('manchester'))=0,'A board read for the city is no longer a candidate');
 select test_assert((public.ezjobs_admin_set_city('manchester',true)->>'public')::boolean,'An administrator makes a city public');
-select test_assert((public.ezjobs_admin_add_city('{"name":"Lisbon","country_code":"PT","country":"Portugal","lat":38.72,"lng":-9.14,"timezone":"Europe/Lisbon","currency":"EUR"}')->>'id')='lisbon','A city in a new country is added hidden');
+select test_assert((public.ezjobs_admin_add_city('{"name":"Tallinn","country_code":"EE","country":"Estonia","lat":59.44,"lng":24.75,"timezone":"Europe/Tallinn","currency":"EUR"}')->>'id')='tallinn','A city in a new country is added hidden');
 do $$begin
- begin perform public.ezjobs_admin_add_city('{"name":"Lisbon","country_code":"PT","country":"Portugal","lat":38.72,"lng":-9.14,"timezone":"Europe/Lisbon","currency":"EUR"}');raise exception 'Expected a duplicate refusal';exception when sqlstate '23505' then null;end;
+ begin perform public.ezjobs_admin_add_city('{"name":"Tallinn","country_code":"EE","country":"Estonia","lat":59.44,"lng":24.75,"timezone":"Europe/Tallinn","currency":"EUR"}');raise exception 'Expected a duplicate refusal';exception when sqlstate '23505' then null;end;
  begin perform public.ezjobs_admin_add_city('{"name":"Nowhere","country_code":"GB","lat":52,"lng":0,"timezone":"Mars/Olympus","currency":"GBP"}');raise exception 'Expected a time zone refusal';exception when sqlstate '22023' then null;end;
  begin perform public.ezjobs_admin_add_city('{"name":"X","country_code":"GB","lat":52,"lng":0,"timezone":"Europe/London","currency":"GBP"}');raise exception 'Expected a name refusal';exception when sqlstate '22023' then null;end;
  begin perform public.ezjobs_admin_set_city('atlantis',true);raise exception 'Expected an unknown city refusal';exception when sqlstate 'P0002' then null;end;
@@ -484,7 +496,7 @@ do $$begin
  begin perform public.ezjobs_admin_activity(400);raise exception 'Expected a range refusal';exception when sqlstate '22023' then null;end;
 end $$;
 reset role;
-select test_assert(not (select enabled from ezjobs.cities where id='lisbon') and not (select enabled from ezjobs.countries where code='PT'),'A new city and its country start hidden');
+select test_assert(not (select enabled from ezjobs.cities where id='tallinn') and not (select enabled from ezjobs.countries where code='EE'),'A new city and its country start hidden');
 set role anon;
 select test_assert(exists(select 1 from jsonb_array_elements(public.ezjobs_geographies()) g where g->>'id'='manchester'),'A public city is listed for everyone');
 reset role;

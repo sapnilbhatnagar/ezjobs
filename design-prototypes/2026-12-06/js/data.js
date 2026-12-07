@@ -144,7 +144,26 @@ export function ago(iso, now = Date.now()) {
   return d === 1 ? "yesterday" : `${d} days ago`;
 }
 export const when = (role) => (role.when ? `${role.spotted ? "Spotted" : "Posted"} ${ago(role.when)}` : "");
-export const isNew = (role) => role.ageH < 24;
+// "New since your last visit" (founder decision P2, 7 December 2026): no email to start with. This
+// browser keeps when you last came (one visit per browser session); roles posted since then are
+// marked New. On a first visit New means the last 24 hours.
+const VISIT = "ezjobs.proto.last-visit";
+export const lastVisit = (() => {
+  try {
+    const held = sessionStorage.getItem(VISIT);
+    if (held) return held === "first" ? null : Number(held);
+    const prev = Number(localStorage.getItem(VISIT)) || null;
+    sessionStorage.setItem(VISIT, prev ? String(prev) : "first");
+    localStorage.setItem(VISIT, String(Date.now()));
+    return prev;
+  } catch {
+    return null;
+  }
+})();
+/** Posted in the last 24 hours: the "today" counts. */
+export const isToday = (role) => role.ageH < 24;
+/** Marked New: posted since your last visit, or in the last 24 hours on a first visit. */
+export const isNew = (role) => (lastVisit ? Date.now() - role.ageH * 3600e3 > lastVisit : role.ageH < 24);
 export const n = (v) => Number(v).toLocaleString("en-GB");
 export const plural = (count, one, many = `${one}s`) => `${n(count)} ${count === 1 ? one : many}`;
 const SYMBOL = { GBP: "£", USD: "$", EUR: "€", INR: "₹", CHF: "CHF ", SEK: "SEK ", DKK: "DKK ", PLN: "PLN " };
