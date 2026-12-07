@@ -694,6 +694,8 @@ const liveCities = new Map<string, { label: string; country: string }>();
 export function rememberCities(list: { id: string; label: string; country: string }[]) {
   for (const c of list) liveCities.set(c.id, { label: c.label, country: c.country });
 }
+/** The country a city is in, from the live city list or the bundled one. */
+export const cityCountry = (cityId: CityId) => liveCities.get(cityId)?.country ?? cities.find((c) => c.id === cityId)?.country;
 export const cityLabel = (cityId: CityId) => liveCities.get(cityId)?.label ?? cities.find((c) => c.id === cityId)?.label ?? cityId;
 /** Where a role is open. A role offered across the whole country says so, rather than the city. */
 export function workplaceLabel(job: Job, cityId: CityId): string | null {

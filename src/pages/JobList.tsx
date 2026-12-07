@@ -45,6 +45,7 @@ import { interpretQuery, ROLE_TYPES } from "../lib/queryIntent";
 import { postedLabel } from "../lib/freshness";
 import { lockNumber } from "../lib/accessRules";
 import {
+  cityCountry,
   cityLabel,
   salaryLabel,
   workplaceLabel,
@@ -908,7 +909,8 @@ function RoleCard({
           </h3>
           <p>{company.name}</p>
         </div>
-        {company.sponsor && (
+        {/* A UK sponsor licence says nothing about roles abroad: UK roles only. */}
+        {company.sponsor && cityCountry(cityId) === "United Kingdom" && (
           <span
             className="jl-visa"
             title="On the Home Office register of licensed sponsors. A licence does not mean this role is sponsored."
