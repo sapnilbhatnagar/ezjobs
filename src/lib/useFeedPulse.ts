@@ -33,7 +33,9 @@ async function readPulse(city: string, signal: AbortSignal): Promise<Pulse> {
  *  check, which looks every 12 hours; this one looks every two minutes because the pulse is a
  *  small cached answer). `arrived` counts roles first seen since the view was last refreshed;
  *  `refreshKey` changes only when the person (or a return from another tab) accepts them. */
-export function useFeedPulse(city: string, enabled = true) {
+/** `quietly` says whether a change can be applied without disturbing the reader (near the top of
+ *  the list, nothing open). Then the view refreshes by itself; otherwise it offers "N new roles". */
+export function useFeedPulse(city: string, enabled = true, quietly?: () => boolean) {
   const [pulse, setPulse] = useState<Pulse | null>(null);
   const [baseline, setBaseline] = useState<{ version: number; at: number } | null>(null);
   const [refreshKey, setRefreshKey] = useState<number | undefined>(undefined);
@@ -42,6 +44,8 @@ export function useFeedPulse(city: string, enabled = true) {
   latest.current = pulse;
   const settled = useRef(baseline);
   settled.current = baseline;
+  const quiet = useRef(quietly);
+  quiet.current = quietly;
 
   const accept = useCallback(() => {
     const current = latest.current;
@@ -71,7 +75,8 @@ export function useFeedPulse(city: string, enabled = true) {
           mark = { version: next.version, at: Date.parse(next.checked_at) / 1000 };
         if (!current) setBaseline(mark);
         // Back from another tab after a while: bring the view up to date quietly.
-        else if (returning && current.version !== next.version) {
+        // Founder, 9 December 2026: roles must refresh without a click when that disturbs no one.
+        else if ((returning || quiet.current?.()) && current.version !== next.version) {
           setBaseline(mark);
           setRefreshKey(next.version);
         }

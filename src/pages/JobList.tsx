@@ -21,9 +21,7 @@ import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
 import JobDetail from "../components/JobDetail";
 import AccountPill from "../components/AccountPill";
-import WorkspaceNav from "../components/WorkspaceNav";
-import WorkspaceColourPicker from "../components/WorkspaceColourPicker";
-import SoundToggle from "../components/SoundToggle";
+import ProductControls from "../components/ProductControls";
 import { useAccess } from "../lib/Access";
 import { useWorkspace } from "../lib/Workspace";
 import {
@@ -33,10 +31,11 @@ import {
   type SearchOptions,
 } from "../lib/useCatalogue";
 import { useWorkspaceAppearance } from "../lib/useWorkspaceAppearance";
+import { useFeedPulse } from "../lib/useFeedPulse";
 import { useInteractionSound } from "../lib/useInteractionSound";
 import { AppLink } from "../lib/navigation";
 import { interpretQuery, ROLE_TYPES } from "../lib/queryIntent";
-import { postedLabel } from "../lib/freshness";
+import { ago, postedLabel } from "../lib/freshness";
 import { lockNumber } from "../lib/accessRules";
 import {
   cityCountry,
@@ -185,6 +184,16 @@ export default function JobList() {
     sort: state.sort,
     access: access.active ? "full" : undefined,
   };
+  // New roles: the list checks the catalogue's pulse every two minutes and refreshes by itself
+  // while the reader is near the top with nothing open; further down, it offers the new roles.
+  const openRef = useRef(false);
+  openRef.current = !!open;
+  const feed = useFeedPulse(
+    state.scope,
+    true,
+    () => window.scrollY < 480 && !openRef.current,
+  );
+  options.v = feed.refreshKey;
   const results = useCatalogue({
     ...options,
     since: sinceOnly ? since : undefined,
@@ -443,21 +452,17 @@ export default function JobList() {
           Skip to roles
         </a>
         <header className="jl-top">
-          <Brand />
+          <div className="product-brand">
+            <Brand />
+          </div>
           <span className="jl-spacer" />
-          {!access.active && !access.loading && (
-            <AppLink className="jl-unlock" href="/pricing">
-              Unlock from £3.99 a week
-            </AppLink>
-          )}
-          {/* The same switch and controls, in the same order, as the map and the tracker. */}
-          <WorkspaceNav
+          {/* The same controls, order and sizes as the Job Map and the Tracker. */}
+          <ProductControls
             current="list"
             mapHref={city ? `/map?city=${city.id}` : "/map"}
+            palette={paletteId}
+            onPalette={choosePalette}
           />
-          <WorkspaceColourPicker value={paletteId} onChange={choosePalette} />
-          <SoundToggle />
-          <AccountPill />
         </header>
 
         <div className="jl-body">
@@ -513,6 +518,12 @@ export default function JobList() {
                 {results.meta.today != null && !sinceOnly && (
                   <> {n(results.meta.today)} posted in the last 24 hours.</>
                 )}
+                {feed.pulse?.collected_at && (
+                  <span className="jl-live">
+                    <i aria-hidden="true" /> Live, checked{" "}
+                    {ago(feed.pulse.collected_at)}
+                  </span>
+                )}
               </p>
               {!city && !country && liveCountries.length > 0 && (
                 <div className="jl-countries">
@@ -539,6 +550,22 @@ export default function JobList() {
             </section>
 
             <section className="jl-results" aria-labelledby="jl-latest">
+              {feed.changed && (
+                <button
+                  type="button"
+                  className="jl-new-roles"
+                  onClick={() => {
+                    sound.play("expand");
+                    feed.accept();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                >
+                  {feed.arrived
+                    ? `${feed.arrived > 99 ? "99+" : feed.arrived} new ${feed.arrived === 1 ? "role" : "roles"}`
+                    : "Roles updated"}
+                  <em>Show</em>
+                </button>
+              )}
               <div className="jl-bar">
                 <h2 id="jl-latest">
                   {filtered || sinceOnly ? "Matching roles" : "Latest roles"}{" "}

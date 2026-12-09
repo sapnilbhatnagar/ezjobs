@@ -1,0 +1,207 @@
+/* The top-right product controls (9 December 2026): one size and one look on Job List, Job Map and
+   Tracker. The page stylesheets used to set these separately (48, 50 and 52px switches; 44, 47 and
+   48px buttons). The doubled class outranks them on purpose. Accent colour comes only from the
+   workspace palette. */
+:root .product-controls.product-controls {
+  --pc-fill: var(--workspace-fill, #22d3ee);
+  --pc-on: var(--workspace-on, #1d1d1f);
+  --pc-ink: var(--workspace-ink, #0e7490);
+  --pc-surface: rgba(255, 255, 255, 0.96);
+  --pc-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+:root body .product-controls.product-controls.product-controls .map-workspace-nav {
+  position: static;
+  order: 0;
+  margin: 0;
+}
+:root .product-controls.product-controls .workspace-nav {
+  display: inline-flex;
+  gap: 2px;
+  height: 52px;
+  padding: 5px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pc-surface);
+  -webkit-backdrop-filter: blur(22px) saturate(1.9);
+  backdrop-filter: blur(22px) saturate(1.9);
+  box-shadow: var(--pc-shadow);
+}
+:root .product-controls.product-controls .workspace-nav > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: #58585d;
+  font: 620 15px/1 var(--font-display, "Google Sans Flex"), -apple-system, sans-serif;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: background-color 0.3s, color 0.2s, transform 0.3s;
+}
+:root .product-controls.product-controls .workspace-nav > a:hover {
+  color: #1d1d1f;
+}
+:root .product-controls.product-controls .workspace-nav > a:active {
+  transform: scale(0.95);
+}
+:root .product-controls.product-controls .workspace-nav > a[aria-current="page"] {
+  background: var(--pc-fill);
+  color: var(--pc-on);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 14px color-mix(in srgb, var(--pc-fill) 38%, transparent);
+}
+:root .product-controls.product-controls .workspace-nav > a:focus-visible {
+  outline: 3px solid var(--pc-ink);
+  outline-offset: 2px;
+}
+:root .product-controls.product-controls .workspace-nav > a > svg {
+  display: none;
+}
+:root .product-controls.product-controls .workspace-nav > a > span {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #ededf0;
+  color: inherit;
+  font: 600 10.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+:root .product-controls.product-controls .workspace-nav > a[aria-current="page"] > span {
+  background: rgba(255, 255, 255, 0.4);
+}
+:root .product-controls.product-controls > :is(.palette-toggle, .sound-toggle) {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pc-surface);
+  background-image: none;
+  box-shadow: var(--pc-shadow);
+  color: #1d1d1f;
+  transition: transform 0.3s, background-color 0.2s;
+}
+:root .product-controls.product-controls > :is(.palette-toggle, .sound-toggle) svg {
+  width: 20px;
+  height: 20px;
+}
+:root .product-controls.product-controls > :is(.palette-toggle, .sound-toggle):hover {
+  background: #fff;
+}
+:root .product-controls.product-controls > :is(.palette-toggle, .sound-toggle):active {
+  transform: scale(0.92);
+}
+:root .product-controls.product-controls > .account-pill {
+  height: 52px;
+  padding: 0 14px 0 5px;
+  gap: 9px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pc-surface);
+  box-shadow: var(--pc-shadow);
+  color: #1d1d1f;
+  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .product-controls.product-controls :is(a, button) {
+    transition: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root .product-controls.product-controls {
+    --pc-surface: #fff;
+  }
+  :root .product-controls.product-controls .workspace-nav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* The phone map keeps only the mute, inside its search capsule; the tab bar does the rest. */
+:root .app-shell.is-phone .product-controls.product-controls {
+  gap: 0;
+}
+:root .app-shell.is-phone .product-controls.product-controls > :is(.account-pill, .palette-toggle),
+:root .app-shell.is-phone .product-controls.product-controls .map-workspace-nav {
+  display: none;
+}
+:root .app-shell.is-phone .product-controls.product-controls > .sound-toggle {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  background: transparent;
+  box-shadow: none;
+  color: #3a3a3c;
+}
+
+/* The logo on Job List and Tracker: a pill as tall as the map's search capsule (58px), 16px from
+   the top and left, so the three headers line up: controls sit 19px from the top on every page. */
+:root .product-brand.product-brand {
+  display: inline-flex;
+  align-items: center;
+  height: 58px;
+  padding: 0 18px 0 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  -webkit-backdrop-filter: blur(22px) saturate(1.9);
+  backdrop-filter: blur(22px) saturate(1.9);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+:root .product-brand.product-brand .site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #1d1d1f;
+  text-decoration: none;
+}
+:root .product-brand.product-brand .site-brand > img {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+:root .product-brand.product-brand .site-brand > span {
+  font: 700 24px/1 var(--font-display, "Google Sans Flex"), sans-serif;
+  letter-spacing: -0.03em;
+}
+@media (min-width: 601px) {
+  :root body .tracker-page.workspace-playful .product-page-header {
+    max-width: none;
+    margin: 0;
+    padding: 16px;
+    gap: 12px;
+  }
+  :root body .tracker-page.workspace-playful .product-page-header > .product-header-end {
+    margin-left: auto;
+    gap: 12px;
+  }
+}
+/* Job List on phones: the tab bar (List, Map, Saved, Account) replaces the switch and the pill,
+   as on the phone map; the mute stays at the top right. */
+@media (max-width: 640px) {
+  :root .jl .product-controls.product-controls :is(.workspace-nav, .palette-toggle),
+  :root .jl .product-controls.product-controls > .account-pill {
+    display: none;
+  }
+  :root .jl .product-brand.product-brand {
+    height: 48px;
+    padding: 0 7px;
+  }
+  :root .jl .product-brand.product-brand .site-brand > span {
+    display: none;
+  }
+  :root .jl .product-controls.product-controls > .sound-toggle {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+  }
+}
+:root .product-brand.product-brand .site-brand > span > span {
+  color: var(--workspace-fill, #22d3ee);
+}

@@ -19,13 +19,10 @@ import {
   BriefcaseBusiness,
   Map as MapIcon,
   List,
-  CircleHelp,
   Info,
   Ellipsis,
   Star,
   Laptop,
-  Volume2,
-  VolumeX,
   Lock,
   Keyboard,
   Target,
@@ -89,8 +86,7 @@ import WorkspaceColourPicker from "./components/WorkspaceColourPicker";
 import { useWorkspaceAppearance } from "./lib/useWorkspaceAppearance";
 import JobResult from "./components/JobResult";
 import JobDetail from "./components/JobDetail";
-import WorkspaceNav from "./components/WorkspaceNav";
-import { AvatarFace, useAvatar } from "./lib/avatars";
+import ProductControls from "./components/ProductControls";
 import { backendConfigured } from "./lib/backend";
 import {
   useCatalogue,
@@ -177,7 +173,6 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   const sound = useInteractionSound();
   const access = useAccess();
   const auth = useAuth();
-  const avatar = useAvatar();
   // Arriving from a confirmed email or a fresh sign-in: say so, then tidy the address bar.
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -429,7 +424,11 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   }, []);
   const [sort, setSort] = useState<ResultSort>(initialState.sort);
   // Live feed: new roles are offered as they arrive, never pushed under the reader.
-  const feed = useFeedPulse(city.id, backendConfigured && !savedOnly);
+  // Founder, 9 December 2026: roles refresh by themselves when nothing is open; while someone reads
+  // a company or a role, the change waits behind "N new roles · Show".
+  const quietRef = useRef<() => boolean>(() => true);
+  const feed = useFeedPulse(city.id, backendConfigured && !savedOnly, () => quietRef.current());
+  quietRef.current = () => !selected && !previewJob;
   const listRef = useRef<HTMLDivElement>(null);
   // Searches are understood before they run: role, sector, work mode, seniority and pay.
   const intent = useMemo(() => interpretQuery(query), [query]);
@@ -1385,62 +1384,16 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               )}
             </section>
             <div className="header-right">
-              {/* Map and Tracker sit with the other controls at the top right (Daylight). */}
-              <div className="map-workspace-nav">
-                <WorkspaceNav current="map" />
-              </div>
-              <WorkspaceColourPicker
-                value={paletteId}
-                onChange={choosePalette}
+              {/* The same controls, order and sizes as the Job List and the Tracker. */}
+              <ProductControls
+                current="map"
+                palette={paletteId}
+                onPalette={choosePalette}
                 clusterStyle={clusterStyle}
-                onClusterStyleChange={chooseClusterStyle}
+                onClusterStyle={chooseClusterStyle}
+                onShortcuts={() => setShortcutsOpen(true)}
+                onAbout={() => setAboutOpen(true)}
               />
-              <Tooltip title={sound.enabled ? "Sound on" : "Sound off"}>
-                <IconButton
-                  className="sound-toggle glass"
-                  aria-label={
-                    sound.enabled
-                      ? "Mute interface sounds"
-                      : "Enable interface sounds"
-                  }
-                  aria-pressed={sound.enabled}
-                  onClick={sound.toggle}
-                >
-                  {sound.enabled ? (
-                    <Volume2 size={20} />
-                  ) : (
-                    <VolumeX size={20} />
-                  )}
-                </IconButton>
-              </Tooltip>
-              <Tooltip title="About this prototype">
-                <IconButton
-                  className="glass help-button"
-                  aria-label="About this prototype"
-                  onClick={() => setAboutOpen(true)}
-                >
-                  <CircleHelp size={20} />
-                </IconButton>
-              </Tooltip>
-              <button
-                className="avatar glass"
-                onClick={(e) => setAccountAnchor(e.currentTarget)}
-                aria-haspopup="dialog"
-                aria-expanded={!!accountAnchor}
-                aria-label={`${auth.user ? `Signed in as ${auth.user.email}. ` : "Not signed in. "}Open your account. ${access.active ? (access.plan ? `${access.plan} pass` : "Full access") : "Free plan"}`}
-              >
-                {avatar.avatar ? (
-                  <AvatarFace avatar={avatar.avatar} size={42} className="avatar-face" />
-                ) : (
-                  <i className="avatar-face" aria-hidden="true">
-                    {auth.user?.email ? auth.user.email[0].toUpperCase() : <UserRound size={18} />}
-                  </i>
-                )}
-                {auth.user && <span />}
-                <em className={`avatar-plan ${access.active ? "paid" : ""}`}>
-                  {access.active ? (access.plan ? "Pass" : "Admin") : "Free"}
-                </em>
-              </button>
             </div>
           </header>
           <section className="filter-toolbar" aria-label="Job filters">
@@ -1468,7 +1421,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 {filters.workplace || "Workplace"}
                 <Ellipsis size={13} />
               </button>
-              <button
+              {/* Company stage stays hidden until stage data exists (founder decision P3, 7 December 2026);
+                  a stage already in the address still shows so it can be cleared. */}
+              {filters.stage && <button
                 className={`filter-chip glass ${filters.stage ? "selected" : ""}`}
                 aria-haspopup="menu"
                 aria-expanded={filterMenu?.type === "stage"}
@@ -1478,7 +1433,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               >
                 {filters.stage || "Company stage"}
                 <Ellipsis size={13} />
-              </button>
+              </button>}
               <button
                 className={`filter-chip more-filters glass ${filterCount ? "selected" : ""}`}
                 onClick={() => {
@@ -2734,6 +2689,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   ))}
                 </Select>
               </label>
+              {draft.stage && (
               <label>
                 <span id="filter-stage-label">Company stage</span>
                 <Select
@@ -2752,6 +2708,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   ))}
                 </Select>
               </label>
+              )}
               <label>
                 Minimum annual salary{" "}
                 <strong>

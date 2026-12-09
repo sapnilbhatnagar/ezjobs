@@ -17,7 +17,7 @@ export default function SoundToggle() {
         aria-pressed={sound.enabled}
         onClick={sound.toggle}
       >
-        {sound.enabled ? <Volume2 size={19} /> : <VolumeX size={19} />}
+        {sound.enabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
       </IconButton>
     </Tooltip>
   );

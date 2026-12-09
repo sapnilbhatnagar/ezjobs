@@ -1,5 +1,12 @@
 # EzJobs progress
 
+## 9 December 2026: one header, live refresh, admin sample data
+
+- Job List, Job Map and Tracker share one header cluster (`ProductControls`), measured identical at 1440px: switch 52px at 19px from the top, buttons 48px with 20px icons, account pill 52px. Phones share the List, Map, Saved, Account tab bar.
+- Roles refresh by themselves on the list and the map when nothing is open (pulse every 2 minutes); otherwise "N new roles · Show". Country scopes work in the pulse. Production collection checked healthy (263 boards read in the hour before).
+- Admin portal: Sample data switch (70 sample members, £547.70 lifetime revenue), browser only and labelled. Tests: `src/lib/adminSample.test.ts`.
+- Apply buttons in the theme colour; Company stage hidden on the map.
+
 ## 7 December 2026: Job List is the home page, 19 cities live
 
 - Migration 045 made 17 cities public (19 in eight countries: London, Manchester, New York, San Francisco, Chicago, Boston, Austin, Seattle, Atlanta, Los Angeles, Denver, Bengaluru, Delhi NCR, Dublin, Berlin, Munich, Amsterdam, Barcelona, Lisbon). Croatia is next (Zagreb had 6 fresh roles). Search accepts `world` and `country:XX` and reports companies and roles posted in the last 24 hours.

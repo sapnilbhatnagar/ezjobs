@@ -47,19 +47,17 @@
 }
 
 /* Top bar */
+/* Floating like the map's header (9 December 2026): the logo pill left, the shared product
+   controls right, 16px insets; the canvas fades in behind them as the list scrolls. */
 .jl-top {
   position: sticky;
   top: 0;
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 14px;
-  height: 64px;
-  padding: 0 24px;
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: saturate(160%) blur(18px);
-  -webkit-backdrop-filter: saturate(160%) blur(18px);
-  border-bottom: 1px solid var(--jl-hair);
+  gap: 12px;
+  padding: 16px;
+  background: linear-gradient(var(--surface-canvas, #f5f5f7) 72%, rgba(245, 245, 247, 0));
 }
 /* The product switch (Job List, Job Map, Tracker) and round controls, as on the map. */
 .jl .workspace-nav {
@@ -152,9 +150,9 @@
 }
 .jl-filters {
   position: sticky;
-  top: 88px;
+  top: 100px;
   align-self: start;
-  max-height: calc(100vh - 112px);
+  max-height: calc(100vh - 124px);
   overflow: auto;
   padding: 22px 22px 18px;
 }
@@ -629,8 +627,8 @@
 .jl-apply {
   padding: 7px 16px;
   border-radius: 999px;
-  background: var(--jl-t1);
-  color: #fff;
+  background: var(--jl-fill);
+  color: var(--jl-on);
   font-weight: 650;
   font-size: 14px;
   text-decoration: none;
@@ -751,8 +749,8 @@
   padding: 9px 18px;
   border: 0;
   border-radius: 999px;
-  background: var(--jl-t1);
-  color: #fff;
+  background: var(--jl-fill);
+  color: var(--jl-on);
   font-weight: 650;
   cursor: pointer;
 }
@@ -905,7 +903,7 @@
 @media (max-width: 640px) {
   .jl-top {
     gap: 8px;
-    padding: 0 12px;
+    padding: 10px 12px;
   }
   .jl-top .site-brand span,
   .jl-top .palette-toggle,
@@ -1029,4 +1027,45 @@
     color: #4a4a4f;
     font-size: 10px;
   }
+}
+
+/* Live feed (9 December 2026): when the list cannot refresh quietly, new roles wait here. */
+.jl-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+  color: var(--jl-t2);
+}
+.jl-live i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--jl-fill);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--jl-fill) 30%, transparent);
+}
+.jl-new-roles {
+  position: sticky;
+  top: 100px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 auto 14px;
+  padding: 9px 10px 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--jl-fill);
+  color: var(--jl-on);
+  font-weight: 650;
+  font-size: 14px;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--jl-fill) 40%, transparent);
+  cursor: pointer;
+}
+.jl-new-roles em {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--jl-t1);
+  font-style: normal;
 }

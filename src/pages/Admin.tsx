@@ -21,6 +21,7 @@ import { tealTheme, tealVars } from "../lib/marketingTheme";
 import "../landing-v2.css";
 import "../pricing.css";
 import "../admin.css";
+import { sampleMembers, SAMPLE_MEMBERS } from "../lib/adminSample";
 
 interface Row {
   id: string;
@@ -100,7 +101,9 @@ export default function Admin() {
   const [theme] = useState(() => tealTheme(parent));
   const { user, loading: authLoading } = useAuth();
   const access = useAccess();
-  const [overview, setOverview] = useState<Overview | null>(null),
+  const [live, setOverview] = useState<Overview | null>(null),
+    // Sample data: shown only in this browser, labelled, never saved (see lib/adminSample.ts).
+    [sample, setSample] = useState(false),
     [query, setQuery] = useState(""),
     [filter, setFilter] = useState<"all" | "paying" | "free">("all"),
     [error, setError] = useState(""),
@@ -118,6 +121,23 @@ export default function Admin() {
       expires: "",
     });
 
+  const overview = useMemo<Overview | null>(() => {
+    if (!live || !sample) return live;
+    const extra = sampleMembers(live.totals.revenue);
+    const q = query.trim().toLowerCase();
+    const by_plan = { ...live.totals.by_plan };
+    for (const r of extra) if (r.active && r.plan) by_plan[r.plan] = (by_plan[r.plan] ?? 0) + 1;
+    return {
+      rows: [...live.rows, ...extra.filter((r) => !q || r.email.includes(q))],
+      totals: {
+        ...live.totals,
+        users: live.totals.users + SAMPLE_MEMBERS,
+        active: live.totals.active + extra.filter((r) => r.active).length,
+        revenue: live.totals.revenue + extra.reduce((t, r) => t + r.paid_total, 0),
+        by_plan,
+      },
+    };
+  }, [live, sample, query]);
   useEffect(() => {
     if (!access.admin) return;
     const timer = setTimeout(() => {
@@ -258,11 +278,31 @@ export default function Admin() {
                   ))}
                 </div>
               </section>
-              <section className="admin-stats" aria-label="Totals">
+              <section className={`admin-sample${sample ? " is-on" : ""}`} aria-labelledby="sample-title">
+                <div>
+                  <h2 id="sample-title">{sample ? "Showing sample data" : "Live data"}</h2>
+                  <p>
+                    {sample
+                      ? `${SAMPLE_MEMBERS} sample members (example.com addresses) and their passes are added to the totals and the members list, bringing lifetime revenue to £547.70. Only this page in this browser shows them; nothing is saved and real members, payments and Stripe are untouched.`
+                      : "Preview how the portal looks with more members. Sample data stays in this browser and is never saved."}
+                  </p>
+                </div>
+                <div className="admin-segment large" role="radiogroup" aria-label="Data shown">
+                  {([
+                    [false, "Live data"],
+                    [true, "Sample data"],
+                  ] as const).map(([on, label]) => (
+                    <button key={label} role="radio" aria-checked={sample === on} onClick={() => setSample(on)}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </section>
+              <section className="admin-stats" aria-label={sample ? "Totals, including sample data" : "Totals"}>
                 <article style={{ "--tile-order": 0 } as React.CSSProperties}>
                   <Users size={18} />
                   <strong>{overview?.totals.users ?? "..."}</strong>
-                  <span>Registered</span>
+                  <span>Registered{sample ? " · includes sample" : ""}</span>
                 </article>
                 <article style={{ "--tile-order": 1 } as React.CSSProperties}>
                   <BadgePercent size={18} />
@@ -282,7 +322,7 @@ export default function Admin() {
                     {overview ? money(overview.totals.revenue) : "..."}
                   </strong>
                   <span>
-                    Lifetime revenue
+                    Lifetime revenue{sample ? " · includes sample" : ""}
                     {overview?.totals.test_revenue
                       ? ` · ${money(overview.totals.test_revenue)} in test mode`
                       : ""}

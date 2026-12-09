@@ -35,7 +35,8 @@ export default async function handler(
       // The feed pulse: counts and timestamps only, the same for every viewer.
       name = "ezjobs_pulse";
       const city = input.get("city") ?? "london";
-      if (!/^[a-z0-9-]{1,80}$/.test(city)) throw Error("invalid");
+      // A city id, "world" or a country scope such as "country:US" (the job list's scopes).
+      if (!/^(?:[a-z0-9-]{1,80}|country:[A-Z]{2})$/.test(city)) throw Error("invalid");
       args = { p_city: city };
     }
     else if (input.has("ids")) {

@@ -224,3 +224,9 @@
   .cities-list li, .cities-add { grid-template-columns: 1fr; }
   .cities-actions { justify-content: flex-start; }
 }
+/* Sample data switch (9 December 2026): a preview that is never saved, marked while it is on. */
+.admin-sample { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; margin-bottom: 18px; border-radius: 22px; background: #f5f5f7; border: 2px solid transparent; }
+.admin-sample h2 { margin: 0 0 4px; font: 700 17px/1.2 var(--font-display, sans-serif); }
+.admin-sample p { margin: 0; max-width: 620px; font-size: 13.5px; color: #3a3a3c; }
+.admin-sample.is-on { background: #fff8e6; border-color: #f5c451; }
+.admin-sample.is-on h2::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: #d99a00; vertical-align: 2px; }

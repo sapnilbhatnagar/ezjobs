@@ -31,13 +31,10 @@ import {
 import { priorityFor, priorityLabel, priorityRank } from "../lib/shortlist";
 import { useSavedCatalogue, mergeCompanies } from "../lib/useCatalogue";
 import { useInteractionSound } from "../lib/useInteractionSound";
-import SoundToggle from "../components/SoundToggle";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
-import WorkspaceNav from "../components/WorkspaceNav";
-import AccountPill from "../components/AccountPill";
+import ProductControls from "../components/ProductControls";
 import { installHoverGlow } from "../lib/hoverGlow";
-import WorkspaceColourPicker from "../components/WorkspaceColourPicker";
 import Spinner from "../components/Spinner";
 import { useWorkspaceAppearance } from "../lib/useWorkspaceAppearance";
 import JobDetail from "../components/JobDetail";
@@ -424,20 +421,21 @@ export default function Tracker({
         style={appearance.style}
       >
         <header className="product-page-header">
-          <Brand />
-          <WorkspaceNav current="tracker" />
+          <div className="product-brand">
+            <Brand />
+          </div>
           <div className="product-header-end">
-            <WorkspaceColourPicker
-              value={appearance.paletteId}
-              onChange={appearance.choosePalette}
-            />
-            <SoundToggle />
             {cloud && pending && (
               <span className="prototype-label" role="status">
                 Syncing changes...
               </span>
             )}
-            <AccountPill />
+            {/* The same controls, order and sizes as the Job List and the Job Map. */}
+            <ProductControls
+              current="tracker"
+              palette={appearance.paletteId}
+              onPalette={appearance.choosePalette}
+            />
           </div>
         </header>
         {view === "map" ? (

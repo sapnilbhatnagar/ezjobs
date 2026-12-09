@@ -10,7 +10,16 @@ import { navigate } from "../lib/navigation";
 
 const AccountMenu = lazy(() => import("./AccountMenu"));
 
-export default function AccountPill({ tab = false }: { tab?: boolean }) {
+export default function AccountPill({
+  tab = false,
+  onShortcuts,
+  onAbout,
+}: {
+  tab?: boolean;
+  /** The map opens its own shortcuts sheet and About dialog; other pages go to them. */
+  onShortcuts?: () => void;
+  onAbout?: () => void;
+}) {
   const auth = useAuth();
   const access = useAccess();
   const { avatar } = useAvatar();
@@ -35,9 +44,9 @@ export default function AccountPill({ tab = false }: { tab?: boolean }) {
         {tab && !avatar ? (
           <UserRound size={20} aria-hidden="true" />
         ) : avatar || auth.user?.email ? (
-          <AvatarFace avatar={avatar} initial={auth.user?.email?.[0]?.toUpperCase()} size={tab ? 22 : 34} />
+          <AvatarFace avatar={avatar} initial={auth.user?.email?.[0]?.toUpperCase()} size={tab ? 22 : 42} />
         ) : (
-          <i className="avatar-tile is-initial" style={{ width: 34, height: 34 }} aria-hidden="true">
+          <i className="avatar-tile is-initial" style={{ width: 42, height: 42 }} aria-hidden="true">
             <UserRound size={18} />
           </i>
         )}
@@ -49,8 +58,8 @@ export default function AccountPill({ tab = false }: { tab?: boolean }) {
           <AccountMenu
             anchor={anchor}
             onClose={() => setAnchor(null)}
-            onShortcuts={() => navigate("/map")}
-            onAbout={() => navigate("/about")}
+            onShortcuts={onShortcuts ?? (() => navigate("/map"))}
+            onAbout={onAbout ?? (() => navigate("/about"))}
           />
         </Suspense>
       )}
