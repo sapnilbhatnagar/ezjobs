@@ -278,15 +278,7 @@ export default function Admin() {
                   ))}
                 </div>
               </section>
-              <section className={`admin-sample${sample ? " is-on" : ""}`} aria-labelledby="sample-title">
-                <div>
-                  <h2 id="sample-title">{sample ? "Showing sample data" : "Live data"}</h2>
-                  <p>
-                    {sample
-                      ? `${SAMPLE_MEMBERS} sample members (example.com addresses) and their passes are added to the totals and the members list, bringing lifetime revenue to £547.70. Only this page in this browser shows them; nothing is saved and real members, payments and Stripe are untouched.`
-                      : "Preview how the portal looks with more members. Sample data stays in this browser and is never saved."}
-                  </p>
-                </div>
+              <section className="admin-sample" aria-label="Data shown">
                 <div className="admin-segment large" role="radiogroup" aria-label="Data shown">
                   {([
                     [false, "Live data"],
@@ -298,11 +290,11 @@ export default function Admin() {
                   ))}
                 </div>
               </section>
-              <section className="admin-stats" aria-label={sample ? "Totals, including sample data" : "Totals"}>
+              <section className="admin-stats" aria-label="Totals">
                 <article style={{ "--tile-order": 0 } as React.CSSProperties}>
                   <Users size={18} />
                   <strong>{overview?.totals.users ?? "..."}</strong>
-                  <span>Registered{sample ? " · includes sample" : ""}</span>
+                  <span>Registered</span>
                 </article>
                 <article style={{ "--tile-order": 1 } as React.CSSProperties}>
                   <BadgePercent size={18} />
@@ -322,7 +314,7 @@ export default function Admin() {
                     {overview ? money(overview.totals.revenue) : "..."}
                   </strong>
                   <span>
-                    Lifetime revenue{sample ? " · includes sample" : ""}
+                    Lifetime revenue
                     {overview?.totals.test_revenue
                       ? ` · ${money(overview.totals.test_revenue)} in test mode`
                       : ""}
