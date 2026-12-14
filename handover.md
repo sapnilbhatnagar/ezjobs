@@ -325,3 +325,7 @@ Later on 7 December:
 - **Tests:** `supabase/tests/workspace.sql` fixtures now use Truro (unlisted) for filler sponsors and Tallinn, Estonia, for the new-city test.
 
 P1 decided (7 December 2026): `/` opens on Job List; Job Map stays at `/map`.
+
+## 2026-12-14 Fabric merchant rollout
+
+The Fabric selector routes new purchases to the central merchant. Keep the original key and webhook secret and the legacy customer setting until the remaining renewal has migrated. Confirm both portals before removing the exception. The router signs events per app. All 234 tests passed.

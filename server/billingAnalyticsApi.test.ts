@@ -50,3 +50,24 @@ describe("billing analytics trust boundaries", () => {
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({ event: "subscription_cancelled", properties: { distinct_id: owner, plan: "week" } });
   });
 });
+
+it.each([
+  ["whsec_synthetic", "sk_test_synthetic"],
+  ["router", "rk_live_synthetic"],
+])("chooses the merchant from the authenticated signature %s", async (secret, expected) => {
+  vi.stubEnv("STRIPE_MERCHANT", "fabric");
+  vi.stubEnv("STRIPE_FABRIC_SECRET_KEY", "rk_live_synthetic");
+  vi.stubEnv("STRIPE_FABRIC_WEBHOOK_SECRET", "router");
+  vi.stubEnv("STRIPE_LEGACY_CUSTOMER", sub.customer);
+  vi.mocked(stripe).mockResolvedValue(sub);
+  const payload = JSON.stringify({ type: "customer.subscription.created", data: { object: sub } });
+  const now = Math.floor(Date.now() / 1000);
+  const signature = createHmac("sha256", secret).update(`${now}.${payload}`).digest("hex");
+  const res = response();
+  await webhook({
+    method: "POST", headers: { "stripe-signature": `t=${now},v1=${signature}` },
+    async *[Symbol.asyncIterator]() { yield Buffer.from(payload); }
+  } as unknown as IncomingMessage, res as unknown as ServerResponse);
+  expect(res.statusCode).toBe(200);
+  expect(stripe).toHaveBeenCalledWith("GET", "subscriptions/sub_synthetic", {}, expected);
+});

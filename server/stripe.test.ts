@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
-import { describe, expect, it } from "vitest";
-import { form, paymentRecord, planFromLookupKey, subscriptionRecord, verifySignature } from "./stripe";
+import { describe, expect, it, vi } from "vitest";
+import { stripeKey, form, paymentRecord, planFromLookupKey, subscriptionRecord, verifySignature } from "./stripe";
 
 const sign = (payload: string, secret: string, t: number) =>
   `t=${t},v1=${createHmac("sha256", secret).update(`${t}.${payload}`).digest("hex")}`;
@@ -28,6 +28,8 @@ describe("Stripe records", () => {
   it("reads the plan and the item-level period end", () => {
     expect(planFromLookupKey("ezjobs_quarterly")).toBe("quarterly");
     expect(planFromLookupKey("other")).toBeNull();
+    expect(planFromLookupKey("monthly")).toBeNull();
+    expect(planFromLookupKey("ezpost_pro_monthly")).toBeNull();
     const record = subscriptionRecord({
       id: "sub_1", customer: "cus_1", status: "active", livemode: false, metadata: { user_id: "u" },
       items: { data: [{ current_period_end: 123, price: { lookup_key: "ezjobs_weekly", unit_amount: 399, currency: "gbp" } }] },
@@ -43,4 +45,19 @@ describe("Stripe records", () => {
       }),
     ).toMatchObject({ amount_paid: 959, discount: 240, subscription: "sub_1", user_id: "u", paid_at: 9 });
   });
+});
+
+it("only uses a verified single or identically repeated key in Fabric mode", () => {
+  try {
+    vi.stubEnv("STRIPE_MERCHANT", "fabric");
+    const sample = "rk_live_synthetic";
+    for (const value of [sample, sample + sample]) {
+      vi.stubEnv("STRIPE_FABRIC_SECRET_KEY", value);
+      expect(stripeKey()).toBe(sample);
+    }
+    vi.stubEnv("STRIPE_FABRIC_SECRET_KEY", sample + sample + "other");
+    expect(() => stripeKey()).toThrow("stripe_not_configured");
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });

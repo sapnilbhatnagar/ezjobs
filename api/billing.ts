@@ -21,6 +21,16 @@ import {
   type PlanId,
 } from "../server/stripe.ts";
 
+async function billingPortal(customer: string, origin: string) {
+  const legacy = customer === process.env.STRIPE_LEGACY_CUSTOMER;
+  const fabric = process.env.STRIPE_MERCHANT === "fabric" && !legacy;
+  const configuration = fabric ? process.env.STRIPE_EZJOBS_PORTAL_CONFIGURATION : undefined;
+  if (fabric && !configuration) throw Error("missing_portal");
+  return stripe("POST", "billing_portal/sessions", {
+    customer, return_url: `${origin}/account`, configuration,
+  }, legacy ? process.env.STRIPE_SECRET_KEY : stripeKey());
+}
+
 const prices = new Map<string, string>();
 async function priceFor(plan: PlanId) {
   const key = lookupKey(plan);
@@ -96,12 +106,9 @@ export default async function handler(
         return;
       }
       const customer = await customerFor(user);
-      if (current.active && current.plan) {
+      if ((current.active && current.plan) || customer === process.env.STRIPE_LEGACY_CUSTOMER) {
         // Already paying: plan changes and cancellations happen in the billing portal.
-        const portal = await stripe("POST", "billing_portal/sessions", {
-          customer,
-          return_url: `${origin}/account`,
-        });
+        const portal = await billingPortal(customer, origin);
         json(res, 200, { url: portal.url, portal: true });
         return;
       }
@@ -131,10 +138,7 @@ export default async function handler(
         json(res, 404, { error: "You have no billing history yet." });
         return;
       }
-      const portal = await stripe("POST", "billing_portal/sessions", {
-        customer,
-        return_url: `${origin}/account`,
-      });
+      const portal = await billingPortal(customer, origin);
       json(res, 200, { url: portal.url });
       return;
     }

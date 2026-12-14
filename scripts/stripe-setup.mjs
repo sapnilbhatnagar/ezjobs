@@ -32,6 +32,11 @@ async function stripe(method, path, params = {}) {
 }
 
 const live = /^(sk|rk)_live_/.test(key);
+const expectedAccount = process.env.STRIPE_EXPECTED_ACCOUNT_ID;
+if (expectedAccount) {
+  const account = await stripe("GET", "account");
+  if (account.id !== expectedAccount) throw Error("Stripe key belongs to a different merchant account");
+}
 const existing = await stripe("GET", "prices", { lookup_keys: plans.map((p) => `ezjobs_${p.id}`), limit: 10, expand: ["data.product"] });
 let product = existing.data[0]?.product;
 if (!product) {
@@ -74,7 +79,8 @@ const portal = {
   metadata: { app: "ezjobs" },
 };
 const configs = await stripe("GET", "billing_portal/configurations", { limit: 20 });
-const mine = configs.data.find((c) => c.is_default) ?? configs.data.find((c) => c.metadata?.app === "ezjobs");
+// The merchant can host other products. Update only the EzJobs portal.
+const mine = configs.data.find((c) => c.metadata?.app === "ezjobs");
 const config = mine ? await stripe("POST", `billing_portal/configurations/${mine.id}`, portal) : await stripe("POST", "billing_portal/configurations", portal);
 console.log("Portal configuration", config.id, config.is_default ? "(default)" : "");
 

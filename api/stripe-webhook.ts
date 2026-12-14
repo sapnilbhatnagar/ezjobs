@@ -6,6 +6,7 @@ import {
   paymentRecord,
   rawBody,
   stripe,
+  stripeKey,
   subscriptionRecord,
   verifySignature,
 } from "../server/stripe.ts";
@@ -36,19 +37,24 @@ export default async function handler(
     return;
   }
   const signature = req.headers["stripe-signature"];
-  if (
-    !verifySignature(
-      payload,
-      Array.isArray(signature) ? signature[0] : signature,
-      secrets,
-    )
-  ) {
+  const header = Array.isArray(signature) ? signature[0] : signature;
+  const fabricSecret = process.env.STRIPE_FABRIC_WEBHOOK_SECRET;
+  const fabric = process.env.STRIPE_MERCHANT === "fabric" && !!fabricSecret &&
+    verifySignature(payload, header, [fabricSecret]);
+  if (!fabric && !verifySignature(payload, header, secrets)) {
     json(res, 400, { error: "Invalid signature." });
     return;
   }
   try {
+    const key = fabric ? stripeKey() : process.env.STRIPE_SECRET_KEY;
+    if (!key) throw Error("missing_merchant");
     const event = JSON.parse(payload);
     const object = event.data?.object ?? {};
+    if (!fabric && process.env.STRIPE_MERCHANT === "fabric" &&
+        (!object.customer || object.customer !== process.env.STRIPE_LEGACY_CUSTOMER)) {
+      json(res, 200, { received: true });
+      return;
+    }
     switch (event.type) {
       case "checkout.session.completed":
       case "checkout.session.async_payment_succeeded": {
@@ -57,7 +63,7 @@ export default async function handler(
           break;
         const sub = await stripe(
           "GET",
-          `subscriptions/${object.subscription}`,
+          `subscriptions/${object.subscription}`, {}, key,
         );
         const record = subscriptionRecord(sub);
         if (record)
@@ -75,7 +81,7 @@ export default async function handler(
       case "customer.subscription.paused":
       case "customer.subscription.resumed": {
         // Events can arrive out of order, so mirror the current state rather than the payload.
-        const subscription = await stripe("GET", `subscriptions/${object.id}`);
+        const subscription = await stripe("GET", `subscriptions/${object.id}`, {}, key);
         const record = subscriptionRecord(subscription);
         if (record)
           await serviceRpc("ezjobs_billing_sync_subscription", { p: record });
@@ -83,9 +89,14 @@ export default async function handler(
         break;
       }
       case "invoice.paid": {
-        if (object.amount_paid > 0 || object.parent?.subscription_details)
+        // Stripe sends invoice events for every product on a shared merchant account.
+        const payment = paymentRecord(object);
+        if (!payment.subscription) break;
+        const subscription = await stripe("GET", `subscriptions/${payment.subscription}`, {}, key);
+        const record = subscriptionRecord(subscription);
+        if (record && record.customer === payment.customer)
           await serviceRpc("ezjobs_billing_record_payment", {
-            p: paymentRecord(object),
+            p: { ...payment, user_id: record.user_id || payment.user_id },
           });
         break;
       }

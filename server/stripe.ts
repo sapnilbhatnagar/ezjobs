@@ -15,11 +15,20 @@ export const isPlan = (value: unknown): value is PlanId =>
   typeof value === "string" && Object.hasOwn(PLANS, value);
 export const lookupKey = (plan: PlanId) => `ezjobs_${plan}`;
 export const planFromLookupKey = (key: unknown): PlanId | null => {
-  const plan = typeof key === "string" ? key.replace(/^ezjobs_/, "") : "";
+  if (typeof key !== "string" || !key.startsWith("ezjobs_")) return null;
+  const plan = key.slice("ezjobs_".length);
   return isPlan(plan) ? plan : null;
 };
 
 export function stripeKey() {
+  if (process.env.STRIPE_MERCHANT === "fabric") {
+    const raw = process.env.STRIPE_FABRIC_SECRET_KEY?.trim() ?? "";
+    // The staged secret was pasted twice. Accept only identical full copies.
+    const key = raw.slice(0, raw.length / 2);
+    if (/^rk_live_[a-zA-Z0-9]+$/.test(raw)) return raw;
+    if (raw === key + key && /^rk_live_[a-zA-Z0-9]+$/.test(key)) return key;
+    throw Error("stripe_not_configured");
+  }
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) throw Error("stripe_not_configured");
   return key;
