@@ -22,13 +22,22 @@ import {
 } from "../server/stripe.ts";
 
 async function billingPortal(customer: string, origin: string) {
-  const legacy = customer === process.env.STRIPE_LEGACY_CUSTOMER;
-  const fabric = process.env.STRIPE_MERCHANT === "fabric" && !legacy;
+  const fabric = process.env.STRIPE_MERCHANT === "fabric";
   const configuration = fabric ? process.env.STRIPE_EZJOBS_PORTAL_CONFIGURATION : undefined;
   if (fabric && !configuration) throw Error("missing_portal");
   return stripe("POST", "billing_portal/sessions", {
     customer, return_url: `${origin}/account`, configuration,
-  }, legacy ? process.env.STRIPE_SECRET_KEY : stripeKey());
+  });
+}
+
+// Scheduled subscriptions can precede their first entitlement webhook.
+async function hasMigration(customer: string) {
+  if (process.env.STRIPE_MERCHANT !== "fabric" ||
+      customer !== process.env.STRIPE_LEGACY_CUSTOMER) return false;
+  const schedules = await stripe("GET", "subscription_schedules", { customer, limit: 100 });
+  return schedules.has_more || schedules.data.some(
+    (schedule: { status: string }) => ["not_started", "active"].includes(schedule.status),
+  );
 }
 
 const prices = new Map<string, string>();
@@ -106,7 +115,7 @@ export default async function handler(
         return;
       }
       const customer = await customerFor(user);
-      if ((current.active && current.plan) || customer === process.env.STRIPE_LEGACY_CUSTOMER) {
+      if ((current.active && current.plan) || await hasMigration(customer)) {
         // Already paying: plan changes and cancellations happen in the billing portal.
         const portal = await billingPortal(customer, origin);
         json(res, 200, { url: portal.url, portal: true });

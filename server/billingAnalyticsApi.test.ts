@@ -71,3 +71,17 @@ it.each([
   expect(res.statusCode).toBe(200);
   expect(stripe).toHaveBeenCalledWith("GET", "subscriptions/sub_synthetic", {}, expected);
 });
+
+it("opens the Fabric portal for the migrated customer", async () => {
+  vi.stubEnv("STRIPE_FABRIC_SECRET_KEY", "rk_live_synthetic");
+  vi.stubEnv("STRIPE_MERCHANT", "fabric");
+  vi.stubEnv("STRIPE_LEGACY_CUSTOMER", sub.customer);
+  vi.stubEnv("STRIPE_EZJOBS_PORTAL_CONFIGURATION", "bpc_fabric");
+  vi.mocked(serviceRpc).mockResolvedValue(sub.customer);
+  vi.mocked(stripe).mockResolvedValue({ url: "https://billing.stripe.com/test" });
+  const res = response();
+  await billing({ method: "POST", headers: { "content-type": "application/json" }, body: { action: "portal" } } as unknown as IncomingMessage, res as unknown as ServerResponse);
+  expect(res.statusCode).toBe(200);
+  expect(stripe).toHaveBeenCalledWith("POST", "billing_portal/sessions",
+    expect.objectContaining({ customer: sub.customer, configuration: "bpc_fabric" }));
+});
