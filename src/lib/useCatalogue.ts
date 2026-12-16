@@ -10,6 +10,7 @@ import { rememberCities, type Company } from "../data/companies";
 export interface SearchOptions {
   city: string;
   query?: string;
+  facets?: boolean;
   team?: string;
   workplace?: string;
   stage?: string;
@@ -69,6 +70,7 @@ async function catalogue<T>(
     if (token) headers.Authorization = `Bearer ${token}`;
   }
   const response = await fetch(`/api/catalogue?${query}`, { signal, headers });
+  if (response.status === 402) throw Error("locked");
   if (!response.ok)
     throw Error("The catalogue could not be loaded. Please retry.");
   return response.json() as Promise<T>;
@@ -78,7 +80,7 @@ export function useCatalogue(options: SearchOptions, enabled = true) {
     [total, setTotal] = useState(0),
     [cursor, setCursor] = useState<CataloguePage["next_cursor"]>(null),
     [summary, setSummary] = useState<CompanySummary | null>(null),
-    [meta, setMeta] = useState<{ companies: number | null; today: number | null }>({ companies: null, today: null }),
+    [meta, setMeta] = useState<{ companies: number | null; today: number | null; facets?: CataloguePage["facets"] }>({ companies: null, today: null }),
     [loading, setLoading] = useState(backendConfigured && enabled),
     [error, setError] = useState(""),
     [retry, setRetry] = useState(0);
@@ -112,7 +114,7 @@ export function useCatalogue(options: SearchOptions, enabled = true) {
             setTotal(page.total);
             setCursor(page.next_cursor);
             setSummary(page.company_summary ?? null);
-            setMeta({ companies: page.companies ?? null, today: page.today ?? null });
+            setMeta({ companies: page.companies ?? null, today: page.today ?? null, facets: page.facets });
           }
         })
         .catch(() => {

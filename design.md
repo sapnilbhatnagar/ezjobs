@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 16 December 2026 · Global Job List
+
+Use warm paper behind white cards, Georgia for the list and filter headings and italic location text in the headline. Keep the system body, Google Sans Flex controls, workspace accent and shared navigation. The five leading cities show unfiltered counts. All locations searches active cities, countries and country codes. The drawer and sidebar share expandable sections with plus and minus controls. Phones have search in the header. Display the matching city and country on cards, or just the country for national roles. Copy link in the job sheet shares a canonical EzJobs link without search or account data.
+
 ## 7 December 2026 · Job List
 
 White cards on the `#f5f5f7` canvas, charcoal text, accent from the workspace palette only (Unlock, New, filled divider action). Segmented controls (Job List and Job Map, Posted, Sort) use `#58585d` for unselected labels on their grey fill to keep AA contrast. Role cards: logo, title (the whole card opens the role; Save and Apply stay separate controls), company, quiet tags, place and posted time, New, Visa sponsor top right level with the title. Locked companies are compact dashed rows after an "Open with a pass" divider, three to a row on wide screens. Phones get a Filters drawer whose footer reads "Show N roles". No arrows, chevrons or ticks.

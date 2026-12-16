@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 16 December 2026 · Second global wave
+
+- Reused enabled feeds for Toronto, Paris, Singapore, Tokyo and Sydney. All five passed spot checks and the publication threshold. Worldwide results changed from 3,716 to 4,183 at activation. City totals overlap.
+- Migrations 047 to 050 clean abandoned sponsor staging generations, attach boards, add counts and scope UK sponsor searches, and publish qualified cities. Compacting the register reduced database size from 625 MB to 406 MB before ingestion.
+- Production build, 235 tests, performance budget, phone companion and discovery smoke tests passed locally. Job List was 8.34 kB JavaScript and 4.69 kB CSS compressed. Warm local catalogue handler samples used about 5 to 7 ms CPU. These timings do not measure deployment capacity.
+
 ## 9 December 2026: one header, live refresh, admin sample data
 
 - Job List, Job Map and Tracker share one header cluster (`ProductControls`), measured identical at 1440px: switch 52px at 19px from the top, buttons 48px with 20px icons, account pill 52px. Phones share the List, Map, Saved, Account tab bar.

@@ -12,6 +12,7 @@ import {
   BriefcaseBusiness,
   Globe,
   MapPin,
+  Link2,
   Star,
   X,
 } from "lucide-react";
@@ -63,11 +64,14 @@ export default function JobDetail({
   // Paid members read every description; without the flag the proxy refuses locked roles.
   const detail = useRoleDetail(
     job.id,
-    !!job.live && open,
+    !!job.live && open && !job.posting?.fullDescription,
     backendConfigured && access.active ? "full" : undefined,
   );
   const full = detail.company?.jobs.find((j) => j.id === job.id);
   const posting = full?.posting ?? initialPosting;
+  const [copy, setCopy] = useState("Copy link");
+  useEffect(() => setCopy("Copy link"), [job.id, open]);
+  const link = "https://www.ezjobs.company/?job=" + encodeURIComponent(job.id);
   const [added, setAdded] = useState(false);
   return (
     <Dialog
@@ -79,11 +83,19 @@ export default function JobDetail({
     >
       <DialogTitle className="dialog-title">
         {workspace ? "Your application workspace" : "Job description"}
+        {job.live && !workspace && (
+          <Button size="small" sx={{marginLeft:"auto", color:"inherit", textTransform:"none"}}
+            startIcon={<Link2 size={16}/>} onClick={async () => {
+              try { await navigator.clipboard.writeText(link); setCopy("Copied"); }
+              catch { setCopy("Select link"); }
+            }}><span aria-live="polite">{copy}</span></Button>
+        )}
         <IconButton aria-label="Close job details" onClick={onClose}>
           <X size={20} />
         </IconButton>
       </DialogTitle>
       <DialogContent>
+        {copy === "Select link" && <input aria-label="Role link" style={{width:"100%"}} readOnly value={link} onFocus={e => e.target.select()}/>}
         <div className="jd-workspace">
           <article className="jd-reading">
             <div className="job-preview-company">

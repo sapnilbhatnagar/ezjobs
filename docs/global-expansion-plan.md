@@ -1,5 +1,9 @@
 # EzJobs goes global: the expansion plan (7 December 2026)
 
+## 16 December 2026 · Second wave
+
+Migrations 048 and 050 add five public cities using existing boards. At launch Toronto had 120 roles, Singapore 123, Sydney 74, Tokyo 96 and Paris 71. These are city counts, including country-wide roles, and must not be added to count distinct roles. Each city has a generated pricing plan. The following first-wave notes are historical.
+
 The founder repositioned EzJobs as a global job search, after remjobs.works ("Startup and remote jobs
 worldwide"). The founder limited the first wave to nine countries:
 

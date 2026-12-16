@@ -14,9 +14,12 @@ import {
   SlidersHorizontal,
   X,
   Plus,
+  Minus,
+  Globe2,
   Bell,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import Spinner from "../components/Spinner";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
 import JobDetail from "../components/JobDetail";
@@ -26,6 +29,7 @@ import { useAccess } from "../lib/Access";
 import { useWorkspace } from "../lib/Workspace";
 import {
   useCatalogue,
+  fetchRole,
   useGeographies,
   type Geography,
   type SearchOptions,
@@ -45,21 +49,8 @@ import {
   type Company,
   type Job,
 } from "../data/companies";
-import type { CatalogueRole } from "../lib/catalogueTypes";
+import { asCompanies, type CatalogueRole } from "../lib/catalogueTypes";
 import "../joblist.css";
-
-/** The founder's first wave (7 December 2026). A country is live once one of its cities is. */
-export const SCOPE_COUNTRIES = [
-  { code: "GB", name: "United Kingdom" },
-  { code: "US", name: "United States" },
-  { code: "IN", name: "India" },
-  { code: "IE", name: "Ireland" },
-  { code: "DE", name: "Germany" },
-  { code: "NL", name: "Netherlands" },
-  { code: "ES", name: "Spain" },
-  { code: "PT", name: "Portugal" },
-  { code: "HR", name: "Croatia" },
-] as const;
 
 const POSTED = [
   { days: 21, label: "21 days" },
@@ -129,8 +120,9 @@ function readState(): State {
     sort: p.get("sort") === "pay" ? "salary" : "recent",
   };
 }
-function writeState(s: State) {
+function writeState(s: State, job?: string) {
   const p = new URLSearchParams();
+  if (job) p.set("job", job);
   if (s.scope.startsWith("country:")) p.set("country", s.scope.slice(8));
   else if (s.scope !== "world") p.set("city", s.scope);
   if (s.q) p.set("q", s.q);
@@ -150,16 +142,63 @@ export default function JobList() {
   const access = useAccess();
   const sound = useInteractionSound();
   const { saved, setSaved } = useWorkspace();
-  const { cities } = useGeographies();
+  const { cities, loaded, error: geoError } = useGeographies();
   const [state, setState] = useState<State>(readState);
   const [draft, setDraft] = useState(state.q);
+  useEffect(() => {
+    if (draft.trim() === state.q) return;
+    const id = window.setTimeout(
+      () => setState((s) => ({ ...s, q: draft.trim() })),
+      350,
+    );
+    return () => window.clearTimeout(id);
+  }, [draft, state.q]);
   const [sinceOnly, setSinceOnly] = useState(false);
   const [placeOpen, setPlaceOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [allRoles, setAllRoles] = useState(false);
   const [open, setOpen] = useState<{ company: Company; job: Job } | null>(null);
   const opener = useRef<HTMLElement | null>(null);
-  useEffect(() => writeState(state), [state]);
+  const [shared, setShared] = useState(
+    () => new URLSearchParams(location.search).get("job") || "",
+  );
+  const [problem, setProblem] = useState("");
+  useEffect(
+    () => writeState(state, open?.job.id || shared),
+    [state, open, shared],
+  );
+  useEffect(() => {
+    if (!shared || access.loading) return;
+    let cancelled = false;
+    async function load() {
+      try {
+        const company = /^[a-z0-9-]{1,180}$/.test(shared)
+          ? await fetchRole(shared, access.active ? "full" : undefined)
+          : null;
+        if (cancelled) return;
+        const job = company?.jobs.find((j) => j.id === shared);
+        if (!job || !company)
+          setProblem(
+            "This role is no longer available. Browse current roles below.",
+          );
+        else if (!access.canOpen(job)) access.openPaywall("This shared role");
+        else setOpen({ company, job });
+      } catch (error) {
+        if (cancelled) return;
+        if (error instanceof Error && error.message === "locked")
+          access.openPaywall("This shared role");
+        else
+          setProblem(
+            "We couldn’t load this shared role. Try opening the link again.",
+          );
+      }
+      if (!cancelled) setShared("");
+    }
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [shared, access.loading, access.active]);
   const set = (patch: Partial<State>) => {
     sound.play("select");
     setState((s) => ({ ...s, ...patch }));
@@ -196,6 +235,7 @@ export default function JobList() {
   options.v = feed.refreshKey;
   const results = useCatalogue({
     ...options,
+    facets: true,
     since: sinceOnly ? since : undefined,
   });
   const fresh = useCatalogue(
@@ -206,22 +246,32 @@ export default function JobList() {
 
   // The place: every public city, a country, or one city.
   const live = cities.filter((c) => (c.roles ?? 0) > 0);
-  const liveCountries = SCOPE_COUNTRIES.filter((c) =>
-    live.some((g) => g.country_code === c.code),
-  );
-  const nextCountries = SCOPE_COUNTRIES.filter(
-    (c) => !liveCountries.includes(c),
-  );
+  const liveCountries = Array.from(
+    new Map(live.map((c) => [c.country_code, c.country])),
+    ([code, name]) => ({ code, name }),
+  ).sort((a, b) => a.name.localeCompare(b.name));
+  const counts =
+    (results.loading && !results.items.length) || results.error
+      ? null
+      : results.meta.facets;
   const city = cities.find((c) => c.id === state.scope);
   const country = state.scope.startsWith("country:")
-    ? SCOPE_COUNTRIES.find((c) => c.code === state.scope.slice(8))
+    ? liveCountries.find((c) => c.code === state.scope.slice(8))
     : undefined;
-  const placeName = city ? city.label : country ? country.name : "Everywhere";
+  const placeName =
+    city?.label ??
+    country?.name ??
+    (state.scope === "world"
+      ? "Everywhere"
+      : loaded
+        ? "Choose a location"
+        : "Loading");
+  const unknownPlace = loaded && !city && !country && state.scope !== "world";
   const inPlace = city
     ? `in ${city.label}`
     : country
-      ? `in ${country.name}`
-      : "around the world";
+      ? `in ${["US", "GB", "NL", "AE"].includes(country.code) ? "the " : ""}${country.name}`
+      : "worldwide";
   const ukScope =
     state.scope === "world" ||
     state.scope === "country:GB" ||
@@ -246,15 +296,39 @@ export default function JobList() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     set({ q: draft.trim() });
+    if (window.innerWidth <= 980) {
+      setFiltersOpen(false);
+      window.scrollTo(0, 0);
+    }
   };
 
+  // An employer can list several offices for one posting. Keep the selected country
+  // (and UK licence scope) consistent between the card, its pay and the detail sheet.
+  const rows = useMemo(() => {
+    const code = state.visa ? "GB" : country?.code;
+    const allowed = new Set(
+      cities.filter((c) => !code || c.country_code === code).map((c) => c.id),
+    );
+    return results.items.map((role) => {
+      const offices = role.offices.filter((o) => allowed.has(o.city_id));
+      return offices.length ? { ...role, offices } : role;
+    });
+  }, [results.items, cities, state.visa, country?.code]);
   // Roles become the companies and jobs the role detail understands.
+  const pickPlace = (scope: string) => {
+    setPlaceOpen(false);
+    const uk =
+      scope === "world" ||
+      scope === "country:GB" ||
+      cities.some((c) => c.id === scope && c.country_code === "GB");
+    set({ scope, visa: uk && state.visa });
+  };
   const byRole = useMemo(() => {
     const map = new Map<string, { company: Company; job: Job }>();
-    for (const c of results.companies)
+    for (const c of asCompanies(rows, state.scope))
       for (const j of c.jobs) map.set(j.id, { company: c, job: j });
     return map;
-  }, [results.companies]);
+  }, [rows, state.scope]);
   const openRole = (
     role: CatalogueRole & { locked?: boolean },
     from: HTMLElement,
@@ -277,23 +351,27 @@ export default function JobList() {
     }
     opener.current = from;
     sound.play("expand");
+    setShared("");
+    setProblem("");
     setOpen(hit);
   };
-  // On Free, roles a visitor can open come first and the rest follow an "Open with a pass" divider,
+  // On Free, companies a visitor can see come first and the rest follow an "Open with a pass" divider,
   // as in the map's results panel; with a pass nothing is locked and the order is the server's.
   type Row = CatalogueRole & { locked?: boolean };
   const groups = useMemo(() => {
     const open: Row[] = [],
       locked: Row[] = [];
-    for (const role of results.items as Row[]) {
+    for (const role of rows as Row[]) {
       const hit = byRole.get(role.id);
-      (role.locked || !hit || !access.companyOpen(role.company.id)
+      (role.company.id.startsWith("lk-") ||
+      !hit ||
+      !access.companyOpen(role.company.id)
         ? locked
         : open
       ).push(role);
     }
     return { open, locked };
-  }, [results.items, byRole, access]);
+  }, [rows, byRole, access]);
   const unlock = (reason?: string) => {
     sound.play("click");
     access.openPaywall(reason);
@@ -321,17 +399,20 @@ export default function JobList() {
   const filters = (
     <div className="jl-filters-body">
       <form className="jl-search" role="search" onSubmit={submit}>
-        <label htmlFor="jl-q" className="jl-label">
+        <label
+          htmlFor={filtersOpen ? "jl-drawer-q" : "jl-q"}
+          className="jl-label"
+        >
           Search
         </label>
         <div className="jl-field">
           <Search size={17} aria-hidden="true" />
           <input
-            id="jl-q"
+            id={filtersOpen ? "jl-drawer-q" : "jl-q"}
+            maxLength={160}
             type="search"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            onBlur={() => draft.trim() !== state.q && set({ q: draft.trim() })}
             placeholder="Job title, company or skill"
             autoComplete="off"
           />
@@ -348,15 +429,33 @@ export default function JobList() {
               onClick={() => set({ posted: o.days })}
             >
               {o.label}
+              <small>{counts ? n(counts.posted[o.days]) : "…"}</small>
             </button>
           ))}
         </div>
-        <p className="jl-note">
-          Only roles posted in the last 21 days. No stale jobs.
-        </p>
       </fieldset>
-      <fieldset className="jl-group">
-        <legend className="jl-label">Role type</legend>
+      <FilterSection label="Workplace" value={state.work}>
+        <ul className="jl-options">
+          {["", ...WORKPLACES].map((w) => (
+            <li key={w || "any"}>
+              <label className="jl-option">
+                <input
+                  type="radio"
+                  name="jl-work"
+                  checked={state.work === w}
+                  disabled={!!w && counts?.work[w] === 0 && state.work !== w}
+                  onChange={() => set({ work: w })}
+                />
+                <span>{w || "Any workplace"}</span>
+                {!intent.workplace && counts && (
+                  <small>{n(counts.work[w])}</small>
+                )}
+              </label>
+            </li>
+          ))}
+        </ul>
+      </FilterSection>
+      <FilterSection label="Role type" value={state.role}>
         <ul className="jl-options">
           <li>
             <label className="jl-option">
@@ -391,27 +490,13 @@ export default function JobList() {
         >
           {allRoles ? "Show fewer" : `Show all ${ROLE_TYPES.length}`}
         </button>
-      </fieldset>
-      <fieldset className="jl-group">
-        <legend className="jl-label">Workplace</legend>
-        <ul className="jl-options">
-          {["", ...WORKPLACES].map((w) => (
-            <li key={w || "any"}>
-              <label className="jl-option">
-                <input
-                  type="radio"
-                  name="jl-work"
-                  checked={state.work === w}
-                  onChange={() => set({ work: w })}
-                />
-                <span>{w || "Any workplace"}</span>
-              </label>
-            </li>
-          ))}
-        </ul>
-      </fieldset>
-      <fieldset className="jl-group">
-        <legend className="jl-label">More</legend>
+      </FilterSection>
+      <FilterSection
+        label={ukScope ? "Level and visa" : "Level"}
+        value={[state.senior && "Senior", state.visa && "UK licence"]
+          .filter(Boolean)
+          .join(", ")}
+      >
         <label className="jl-option">
           <input
             type="checkbox"
@@ -436,7 +521,7 @@ export default function JobList() {
             </span>
           </label>
         )}
-      </fieldset>
+      </FilterSection>
       {filtered && (
         <button type="button" className="jl-clear" onClick={clear}>
           Clear all filters
@@ -455,6 +540,17 @@ export default function JobList() {
           <div className="product-brand">
             <Brand />
           </div>
+          <form role="search" className="jl-quick jl-field" onSubmit={submit}>
+            <Search size={17} aria-hidden="true" />
+            <input
+              type="search"
+              maxLength={160}
+              aria-label="Search jobs"
+              placeholder="Job title, company or skill"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+            />
+          </form>
           <span className="jl-spacer" />
           {/* The same controls, order and sizes as the Job Map and the Tracker. */}
           <ProductControls
@@ -468,27 +564,38 @@ export default function JobList() {
         <div className="jl-body">
           <aside className="jl-filters" aria-label="Filters">
             <h2>Filters</h2>
-            {filters}
+            {!filtersOpen && filters}
           </aside>
 
           <main id="jl-main" className="jl-main" tabIndex={-1}>
             <section className="jl-head" aria-labelledby="jl-title">
-              <p className="jl-eyebrow">
-                <span>Job board</span>
-                <button
-                  type="button"
-                  className="jl-place"
-                  onClick={() => setPlaceOpen(true)}
-                  aria-haspopup="dialog"
-                >
-                  <MapPin size={14} aria-hidden="true" /> {placeName}{" "}
-                  <em>Change</em>
-                </button>
-              </p>
-              <h1 id="jl-title">Startup and tech jobs {inPlace}</h1>
+              <div className="jl-eyebrow">
+                <Globe2 size={15} aria-hidden="true" /> Job board
+                {feed.pulse?.collected_at && (
+                  <span className="jl-live">
+                    <i aria-hidden="true" /> Live, checked{" "}
+                    {ago(feed.pulse.collected_at)}
+                  </span>
+                )}
+              </div>
+              <h1 id="jl-title">
+                Startup and tech jobs <em>{inPlace}</em>
+              </h1>
+              <button
+                className="jl-place"
+                type="button"
+                onClick={() => setPlaceOpen(true)}
+                aria-haspopup="dialog"
+              >
+                <MapPin size={17} aria-hidden="true" />
+                {placeName}
+                <em>Change</em>
+              </button>
               <p className="jl-count" aria-live="polite">
                 {results.loading && !results.items.length ? (
                   "Counting fresh roles"
+                ) : results.error ? (
+                  "Roles unavailable"
                 ) : (
                   <>
                     <strong>{n(results.total)}</strong> open{" "}
@@ -500,7 +607,7 @@ export default function JobList() {
                         {results.meta.companies === 1 ? "company" : "companies"}
                       </>
                     )}
-                    {!city && placeCities > 1 && (
+                    {!filtered && !sinceOnly && !city && placeCities > 1 && (
                       <>
                         {" "}
                         in <strong>{placeCities}</strong> cities
@@ -508,47 +615,46 @@ export default function JobList() {
                           <> across {liveCountries.length} countries</>
                         )}
                       </>
-                    )}
-                    , straight from each company’s careers page.
+                    )}{" "}
+                    · Last{" "}
+                    {state.posted === 1 ? "24 hours" : state.posted + " days"}
                   </>
                 )}
               </p>
-              <p className="jl-fresh">
-                Posted in the last 21 days, newest first. No stale jobs.
-                {results.meta.today != null && !sinceOnly && (
-                  <> {n(results.meta.today)} posted in the last 24 hours.</>
-                )}
-                {feed.pulse?.collected_at && (
-                  <span className="jl-live">
-                    <i aria-hidden="true" /> Live, checked{" "}
-                    {ago(feed.pulse.collected_at)}
-                  </span>
-                )}
-              </p>
-              {!city && !country && liveCountries.length > 0 && (
-                <div className="jl-countries">
-                  <span className="jl-label">Countries</span>
-                  <ul>
-                    {liveCountries.map((c) => (
-                      <li key={c.code}>
-                        <button
-                          type="button"
-                          onClick={() => set({ scope: `country:${c.code}` })}
-                        >
-                          {c.name}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                  {nextCountries.length > 0 && (
-                    <span className="jl-next">
-                      Next: {nextCountries.map((c) => c.name).join(", ")}
-                    </span>
-                  )}
-                </div>
-              )}
             </section>
-
+            <nav className="jl-locations" aria-label="Browse jobs by location">
+              {state.scope !== "world" && (
+                <button onClick={() => pickPlace("world")}>Everywhere</button>
+              )}
+              {(country
+                ? live.filter((c) => c.country_code === country.code)
+                : live
+              )
+                .slice(0, 5)
+                .map((c) => (
+                  <button
+                    key={c.id}
+                    aria-pressed={state.scope === c.id}
+                    onClick={() => pickPlace(c.id)}
+                  >
+                    {c.label} <span>{n(c.roles ?? 0)}</span>
+                  </button>
+                ))}
+              <button onClick={() => setPlaceOpen(true)}>
+                <Plus size={14} aria-hidden="true" /> All locations
+              </button>
+            </nav>
+            {geoError && (
+              <p role="alert">
+                Locations could not be loaded. Refresh to try again.
+              </p>
+            )}
+            {unknownPlace && !geoError && (
+              <p role="status">
+                That location isn’t available. Choose another location above.
+              </p>
+            )}
+            {problem && <p role="alert">{problem}</p>}
             <section className="jl-results" aria-labelledby="jl-latest">
               {feed.changed && (
                 <button
@@ -569,9 +675,13 @@ export default function JobList() {
               <div className="jl-bar">
                 <h2 id="jl-latest">
                   {filtered || sinceOnly ? "Matching roles" : "Latest roles"}{" "}
-                  <span>{n(results.total)}</span>
+                  <span>
+                    {results.loading && !results.items.length
+                      ? "…"
+                      : n(results.total)}
+                  </span>
                 </h2>
-                <AppLink className="jl-saved" href="/tracker">
+                <AppLink className="jl-saved" href="/map?saved=1">
                   Saved <span>{n(saved.length)}</span>
                 </AppLink>
                 <span className="jl-spacer" />
@@ -595,11 +705,7 @@ export default function JobList() {
                     <Bell size={15} aria-hidden="true" /> {n(newCount)} new
                     since your last visit
                   </button>
-                ) : (
-                  <span className="jl-since-note">
-                    New roles are marked when you come back
-                  </span>
-                )}
+                ) : null}
                 <div className="jl-sort" role="group" aria-label="Sort by">
                   <button
                     type="button"
@@ -661,7 +767,11 @@ export default function JobList() {
                 </div>
               )}
 
-              {results.error ? (
+              {results.loading && !results.items.length ? (
+                <div className="jl-empty">
+                  <Spinner size={28} label="Finding roles" />
+                </div>
+              ) : results.error ? (
                 <div className="jl-empty" role="alert">
                   <p>{results.error}</p>
                   <button type="button" onClick={results.retry}>
@@ -791,28 +901,20 @@ export default function JobList() {
             className="jl-drawer-done"
             onClick={() => setFiltersOpen(false)}
           >
-            Show {n(results.total)} roles
+            {results.loading
+              ? "Finding roles"
+              : `Show ${n(results.total)} roles`}
           </button>
         </Drawer>
 
         <PlacePicker
+          loading={!loaded}
           open={placeOpen}
           onClose={() => setPlaceOpen(false)}
           cities={live}
           countries={liveCountries}
           scope={state.scope}
-          onPick={(scope) => {
-            setPlaceOpen(false);
-            set({
-              scope,
-              visa:
-                scope === "world" ||
-                scope === "country:GB" ||
-                cities.find((c) => c.id === scope)?.country_code === "GB"
-                  ? state.visa
-                  : false,
-            });
-          }}
+          onPick={pickPlace}
         />
 
         {open && (
@@ -852,8 +954,7 @@ function maskedName(
   role: CatalogueRole & { locked?: boolean },
   companyOpen: (id: string) => boolean,
 ) {
-  if (role.locked || (role.company as { locked?: boolean }).locked)
-    return role.company.name;
+  if ((role.company as { locked?: boolean }).locked) return role.company.name;
   return companyOpen(role.company.id)
     ? null
     : `Company #${lockNumber(role.company.id)}`;
@@ -883,7 +984,13 @@ function RoleCard({
   const office =
     role.offices.find((o) => o.city_id === scope) ?? role.offices[0];
   const cityId = office?.city_id ?? "london";
-  const place = cityLabel(cityId);
+  const country = cityCountry(cityId);
+  const place =
+    role.location_scope === "country"
+      ? country || cityLabel(cityId)
+      : [cityLabel(cityId), country]
+          .filter((v, i, list) => v && list.indexOf(v) === i)
+          .join(", ");
   // A company hidden on Free is one compact row with no name. A role a pass opens inside an open
   // company keeps its title, as on the map, with Unlock in place of Apply.
   // The catalogue proxy sends a locked company already masked as "Company #N"; a catalogue read
@@ -960,6 +1067,7 @@ function RoleCard({
         </button>
       </div>
       <ul className="jl-tags">
+        {isNew && <li className="jl-new">New</li>}
         {job.team && <li>{job.team}</li>}
         {job.seniority === "Senior" && <li>Senior</li>}
         {work && <li>{work}</li>}
@@ -968,14 +1076,12 @@ function RoleCard({
       <div className="jl-card-foot">
         <span className="jl-where">
           <MapPin size={14} aria-hidden="true" />
-          {place}
-          {office?.location_precision === "city" &&
-          job.locationScope !== "country"
-            ? ", city-wide"
-            : ""}{" "}
-          · {postedLabel(job)}
+          <span>
+            {place}
+            <small>{postedLabel(job)}</small>
+          </span>
         </span>
-        {isNew && <span className="jl-new">New</span>}
+
         <span className="jl-spacer" />
         {!open ? (
           <button
@@ -1002,6 +1108,7 @@ function RoleCard({
 }
 
 function PlacePicker({
+  loading,
   open,
   onClose,
   cities,
@@ -1011,12 +1118,18 @@ function PlacePicker({
 }: {
   open: boolean;
   onClose: () => void;
+  loading: boolean;
   cities: Geography[];
   countries: readonly { code: string; name: string }[];
   scope: string;
   onPick: (scope: string) => void;
 }) {
-  const total = cities.reduce((t, c) => t + (c.roles ?? 0), 0);
+  const [filter, setFilter] = useState("");
+  useEffect(() => {
+    if (!open) setFilter("");
+  }, [open]);
+  const match = (name: string) =>
+    name.toLowerCase().includes(filter.trim().toLowerCase());
   const groups = countries
     .map((c) => ({
       ...c,
@@ -1027,7 +1140,11 @@ function PlacePicker({
     .map((g) => ({
       ...g,
       roles: g.cities.reduce((t, c) => t + (c.roles ?? 0), 0),
+      cities: g.cities.filter(
+        (c) => match(c.label) || match(g.name) || match(g.code),
+      ),
     }))
+    .filter((g) => g.cities.length)
     .sort((a, b) => b.roles - a.roles);
   return (
     <Dialog
@@ -1045,6 +1162,20 @@ function PlacePicker({
         </button>
       </div>
       <div className="jl-picker-body">
+        <input
+          className="jl-find-place"
+          type="search"
+          value={filter}
+          aria-label="Find a city or country"
+          placeholder="Find a city or country"
+          onChange={(e) => setFilter(e.target.value)}
+        />
+        {loading && <Spinner label="Loading locations" />}
+        {!loading && !groups.length && (
+          <p role="status">
+            No matching locations. Try a different city or country.
+          </p>
+        )}
         <button
           type="button"
           className="jl-pick jl-pick-all"
@@ -1053,14 +1184,14 @@ function PlacePicker({
         >
           <strong>Everywhere</strong>
           <small>
-            {n(total)} roles in {cities.length} cities
+            {cities.length} cities across {countries.length} countries
           </small>
         </button>
         {groups.map((g) => (
           <section key={g.code} aria-labelledby={`jl-c-${g.code}`}>
             <h3 id={`jl-c-${g.code}`}>{g.name}</h3>
             <ul>
-              {g.cities.length > 1 && (
+              {(match(g.name) || match(g.code)) && (
                 <li>
                   <button
                     type="button"
@@ -1068,8 +1199,11 @@ function PlacePicker({
                     aria-pressed={scope === `country:${g.code}`}
                     onClick={() => onPick(`country:${g.code}`)}
                   >
-                    <strong>All of {g.name}</strong>
-                    <small>{n(g.roles)} roles</small>
+                    <strong>{g.name}</strong>
+                    <small>
+                      {g.cities.length}{" "}
+                      {g.cities.length === 1 ? "city" : "cities"}
+                    </small>
                   </button>
                 </li>
               )}
@@ -1090,11 +1224,37 @@ function PlacePicker({
           </section>
         ))}
         <p className="jl-picker-note">
-          <Plus size={14} aria-hidden="true" /> More cities are added as
-          employers’ own job boards fill up. Every role was posted in the last
-          21 days.
+          Counts include all roles from the last 21 days before filters. A role
+          can appear in several cities. Remote roles may require living in the
+          country shown.
         </p>
       </div>
     </Dialog>
+  );
+}
+
+function FilterSection({
+  label,
+  value,
+  children,
+}: {
+  label: string;
+  value: string;
+  children: React.ReactNode;
+}) {
+  const [expanded, setExpanded] = useState(!!value);
+  return (
+    <section className="jl-section">
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((v) => !v)}
+      >
+        {expanded ? <Minus size={15} /> : <Plus size={15} />}
+        {label}
+        {value && <span>{value}</span>}
+      </button>
+      <div hidden={!expanded}>{children}</div>
+    </section>
   );
 }

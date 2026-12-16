@@ -16,7 +16,9 @@
   --jl-t2: var(--text-2, #6e6e73);
   /* Secondary text on the grey segmented fills: #6e6e73 is 4.3:1 there, this is 5.4:1. */
   --jl-t2-on-fill: #58585d;
-  --jl-display: var(--font-display, "Google Sans Flex"), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --jl-display:
+    var(--font-display, "Google Sans Flex"), -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
   min-height: 100vh;
   background: var(--surface-canvas, #f5f5f7);
   color: var(--jl-t1);
@@ -57,7 +59,10 @@
   align-items: center;
   gap: 12px;
   padding: 16px;
-  background: linear-gradient(var(--surface-canvas, #f5f5f7) 72%, rgba(245, 245, 247, 0));
+  background: linear-gradient(
+    var(--surface-canvas, #f5f5f7) 72%,
+    rgba(245, 245, 247, 0)
+  );
 }
 /* The product switch (Job List, Job Map, Tracker) and round controls, as on the map. */
 .jl .workspace-nav {
@@ -67,7 +72,9 @@
   padding: 4px;
   border-radius: 999px;
   background: #fff;
-  box-shadow: 0 0 0 1px var(--jl-hair), 0 4px 16px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 0 0 1px var(--jl-hair),
+    0 4px 16px rgba(0, 0, 0, 0.06);
 }
 .jl .workspace-nav > a {
   display: inline-flex;
@@ -82,7 +89,10 @@
   font-size: 15px;
   letter-spacing: -0.01em;
   text-decoration: none;
-  transition: background-color 0.3s, color 0.2s, transform 0.3s;
+  transition:
+    background-color 0.3s,
+    color 0.2s,
+    transform 0.3s;
 }
 .jl .workspace-nav > a:hover {
   color: var(--jl-t1);
@@ -93,7 +103,9 @@
 .jl .workspace-nav > a[aria-current="page"] {
   background: var(--jl-fill);
   color: var(--jl-on);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 14px color-mix(in srgb, var(--jl-fill) 38%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 4px 14px color-mix(in srgb, var(--jl-fill) 38%, transparent);
 }
 .jl .workspace-nav > a > svg {
   display: none;
@@ -102,7 +114,11 @@
   padding: 2px 6px;
   border-radius: 999px;
   background: var(--surface-fill, #ededf0);
-  font: 600 10.5px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font:
+    600 10.5px/1.2 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
 }
 .jl .workspace-nav > a[aria-current="page"] > span {
   background: rgba(255, 255, 255, 0.35);
@@ -112,7 +128,9 @@
   height: 44px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 0 1px var(--jl-hair), 0 4px 16px rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 0 0 1px var(--jl-hair),
+    0 4px 16px rgba(0, 0, 0, 0.06);
   color: var(--jl-t1);
 }
 .jl-unlock {
@@ -332,50 +350,6 @@
   font-size: 17px;
   color: var(--jl-t1);
 }
-.jl-fresh {
-  margin: 6px 0 0;
-  color: var(--jl-t2);
-  font-size: 15px;
-}
-.jl-countries {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--jl-hair);
-}
-.jl-countries .jl-label {
-  margin: 0;
-}
-.jl-countries ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.jl-countries button {
-  padding: 6px 12px;
-  border: 1px solid var(--jl-line);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--jl-t1);
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-}
-.jl-countries button:hover {
-  background: var(--jl-soft);
-  border-color: var(--jl-ink);
-}
-.jl-next {
-  color: var(--jl-t2);
-  font-size: 14px;
-}
-
 /* Results */
 .jl-results {
   margin-top: 20px;
@@ -500,7 +474,10 @@
   border-radius: 20px;
   background: #fff;
   text-align: left;
-  transition: box-shadow 0.18s, border-color 0.18s, transform 0.18s;
+  transition:
+    box-shadow 0.18s,
+    border-color 0.18s,
+    transform 0.18s;
 }
 .jl-card:hover {
   border-color: #b9b9be;
@@ -973,7 +950,10 @@
     background: rgba(255, 255, 255, 0.9);
     backdrop-filter: blur(24px) saturate(1.8);
     -webkit-backdrop-filter: blur(24px) saturate(1.8);
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07), 0 12px 32px #1d1d1f29, inset 0 1px 0 #fff;
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.07),
+      0 12px 32px #1d1d1f29,
+      inset 0 1px 0 #fff;
   }
   .jl-tab {
     position: relative;
@@ -1069,3 +1049,370 @@
   color: var(--jl-t1);
   font-style: normal;
 }
+
+/* Global discovery. Warm paper, white reading surfaces and serif section headings. */
+.jl,
+.jl-drawer {
+  --jl-paper: #f7f5f0;
+  --jl-hair: #24231f15;
+  --jl-t2: #605f5b;
+  --jl-line: #deddd9;
+  --jl-ink: var(--workspace-ink, #0e7490);
+  --jl-soft: var(--workspace-soft, #e6fbff);
+  --jl-serif: Georgia, "Times New Roman", serif;
+  background: var(--jl-paper);
+}
+.jl-drawer {
+  --jl-t1: var(--text-1, #1d1d1f);
+  --jl-t2-on-fill: #58585d;
+  background: transparent;
+}
+.jl-top {
+  background: #fff;
+  border-bottom: 1px solid var(--jl-hair);
+}
+.jl-body {
+  max-width: 1380px;
+  gap: 22px;
+}
+.jl-head,
+.jl-results,
+.jl-filters,
+.jl-card {
+  border-color: var(--jl-hair);
+  box-shadow:
+    0 2px 3px #26211503,
+    0 9px 22px #34271108;
+}
+.jl-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 14px;
+}
+.jl-head h1,
+.jl-filters h2,
+.jl-bar h2,
+.jl-drawer-head h2,
+.jl-picker-head h2 {
+  font-family: var(--jl-serif);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+.jl-filters h2,
+.jl-bar h2 {
+  font-size: 28px;
+}
+.jl-eyebrow,
+.jl-count,
+.jl-head h1 {
+  grid-column: 1;
+}
+.jl-eyebrow {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.jl-live {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  font-size: 13px;
+  margin-left: 12px;
+}
+.jl-head h1 {
+  font-size: clamp(32px, 3.15vw, 46px);
+}
+.jl-head h1 em {
+  font-weight: 400;
+}
+.jl-count {
+  font-size: 15px;
+  color: var(--jl-t2);
+}
+.jl-count strong {
+  color: var(--jl-t1);
+}
+.jl-place {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  padding: 13px 17px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 15px;
+  border: none;
+  background: var(--jl-fill);
+  color: var(--jl-on);
+}
+.jl-place em {
+  background: transparent;
+  padding: 0;
+  font-size: 0;
+}
+.jl-place em::after {
+  content: "+";
+  font-size: 17px;
+}
+.jl-locations {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+.jl-locations button,
+.jl-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border-radius: 30px;
+  padding: 9px 13px;
+  font-size: 14px;
+  color: var(--jl-t1);
+  font-weight: 550;
+  border: 1px solid var(--jl-hair);
+  cursor: pointer;
+}
+.jl-locations span {
+  font-size: 13px;
+  color: var(--jl-t2);
+  font-variant-numeric: tabular-nums;
+}
+.jl-locations button:hover,
+.jl-locations [aria-pressed="true"],
+.jl-saved:hover {
+  background: var(--jl-soft);
+}
+.jl-results {
+  margin-top: 0;
+  background: #ffffffaa;
+  padding: 18px;
+}
+.jl-card {
+  gap: 14px;
+  border-radius: 18px;
+}
+.jl-card h3,
+.jl-where {
+  overflow-wrap: anywhere;
+}
+.jl-card-foot {
+  flex-wrap: wrap;
+}
+.jl-where {
+  flex: 1 1 150px;
+}
+.jl-where svg {
+  flex: none;
+}
+.jl-card-foot .jl-spacer {
+  display: none;
+}
+.jl-card-title p {
+  color: var(--jl-t1);
+  font-size: 14px;
+}
+.jl-tags li {
+  background: #f4f2ee;
+}
+.jl-tags .jl-new {
+  background: var(--jl-soft);
+  color: var(--jl-t1);
+  font-weight: 650;
+}
+.jl-field {
+  border-radius: 24px;
+}
+.jl-posted {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.jl-posted button {
+  grid-column: span 2;
+}
+.jl-posted button:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+.jl-posted small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+.jl-option > small {
+  margin-left: auto;
+}
+.jl-option:has(:disabled) {
+  color: var(--jl-t2);
+  cursor: default;
+}
+.jl-group {
+  padding: 5px 0 18px;
+  border: 0;
+}
+.jl-section {
+  border-top: 1px solid var(--jl-hair);
+}
+.jl-section > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 55px;
+  padding: 8px 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--jl-t2);
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}
+.jl-section > button span {
+  margin-left: auto;
+  max-width: 50%;
+  text-align: right;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.jl-section > button:hover,
+.jl-section > button[aria-expanded="true"] {
+  color: var(--jl-t1);
+}
+.jl-section > div {
+  padding-bottom: 14px;
+}
+.jl-find-place {
+  width: 100%;
+  border: 1px solid #dadad8;
+  color: inherit;
+  background: white;
+  border-radius: 20px;
+  padding: 12px 16px;
+  font-size: 16px;
+}
+.jl-apply:hover,
+.jl-place:hover,
+.jl-posted button:hover {
+  box-shadow: inset 0 0 0 2px #0002;
+}
+@media (min-width: 981px) and (max-width: 1150px) {
+  .jl-body {
+    grid-template-columns: 266px minmax(0, 1fr);
+    padding: 16px;
+    gap: 16px;
+  }
+  .jl-cards:not(.jl-cards-locked) {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .jl-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 16px;
+  }
+  .jl-eyebrow {
+    margin: 0;
+    font-size: 11px;
+  }
+  .jl-live {
+    display: none;
+  }
+  .jl-place {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+  .jl-head h1,
+  .jl-count {
+    order: 1;
+    width: 100%;
+    margin: 0;
+  }
+  .jl-locations {
+    flex-wrap: nowrap;
+    overflow: auto;
+    margin: 10px -12px;
+    padding: 2px 12px;
+  }
+  .jl-locations button {
+    flex: none;
+  }
+  .jl-locations button:last-child {
+    order: -1;
+  }
+  .jl-results {
+    padding: 12px 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  .jl-bar {
+    gap: 8px;
+  }
+  .jl-bar h2 {
+    font-size: 24px;
+  }
+  .jl-saved {
+    display: none;
+  }
+  .jl-cards {
+    margin-top: 12px;
+  }
+  .jl-card {
+    padding: 15px;
+  }
+  .jl-since {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .jl-results {
+    background: #fff;
+  }
+}
+
+.jl-quick {
+  display: none;
+}
+.jl-find-place:focus-visible {
+  outline: 3px solid var(--workspace-ink);
+}
+.jl-section button:hover {
+  background: var(--surface-canvas, #f7f5f0);
+  border-radius: 12px;
+}
+.jl-section button svg {
+  flex: none;
+}
+@media (max-width: 640px) {
+  .jl-quick {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    padding: 0 10px;
+  }
+  .jl-quick input {
+    font-size: 16px;
+  }
+  .jl-quick + .jl-spacer {
+    display: none;
+  }
+  .jl-top {
+    gap: 8px;
+  }
+  .jl-card-top {
+    gap: 8px;
+  }
+  .jl-card .jl-visa {
+    max-width: 68px;
+    text-align: center;
+  }
+}
+
+.jl-where small { display: block; margin-top: 2px; font-size: 13px; }
+.jl-where { align-items: flex-start; color: var(--jl-t2); }
+.jl-where svg { margin-top: 2px; }

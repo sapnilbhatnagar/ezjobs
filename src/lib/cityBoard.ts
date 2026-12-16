@@ -22,6 +22,11 @@ export type Board = { west: number; east: number; south: number; north: number; 
  *  `node scripts/landing/city-board.mjs <city>`; its bounds must match the script's. */
 export const PLANS: Record<string, Board> = {
   london: BOARD,
+  paris: { west: 2.27720, east: 2.42720, south: 48.821626, north: 48.891574, width: 1600, height: 1134 },
+  toronto: { west: -79.45820, east: -79.30820, south: 43.614740, north: 43.691660, width: 1600, height: 1134 },
+  singapore: { west: 103.77500, east: 103.92500, south: 1.240857, north: 1.347143, width: 1600, height: 1134 },
+  tokyo: { west: 139.69210, east: 139.84210, south: 35.638023, north: 35.724377, width: 1600, height: 1134 },
+  sydney: { west: 151.13200, east: 151.28200, south: -33.917134, north: -33.828866, width: 1600, height: 1134 },
   manchester: { west: -2.32, east: -2.17, south: 53.4485, north: 53.5131, width: 1600, height: 1158 },
 };
 /** The board for a city: its drawn plan, or a plain board of the same shape around its centre

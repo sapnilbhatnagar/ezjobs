@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 16 December 2026 · Global search and role sharing
+
+Migrations 047 through 050 applied. The homepage reads live countries from geographies. Use `?facets=true` on page one for counts. Each set ignores its own selection. The UK licence filter also requires a UK office. `/?job=<id>` uses the normal plan-checked job endpoint. Test with `PREVIEW_URL=https://www.ezjobs.company node scripts/verify-discovery.mjs`.
+
+The local collection returned 176 successful, 17 unchanged and 9 failed boards. Review Cursor, OpenAI, Thoughtworks, xAI and Kpler for incomplete feeds, Celonis for timeout, BeyondTrust for a snapshot conflict and Euromonitor and Treatwell for duplicate identities in Admin. Existing polling continues with no new providers or schedule changes. There were 6,658 ingestion runs in the preceding 24 hours including the local wave. The Vercel Hobby CLI did not expose team CPU usage. Verify billing headroom in the dashboard before further growth. Monitor the weekly register import separately. The cleanup keeps the published and latest staging generations and does not establish that weekly publication is succeeding.
+
 ## Current: Job List at `/`, 7 December 2026
 
 `/` renders `src/pages/JobList.tsx` (lazy) and `/about` the former landing (`src/pages/Landing.tsx`). The list reads `/api/catalogue` through `useCatalogue` with `city=world`, `country:XX` or a city id, and a second one-row request with `since` for the "new since your last visit" count. Free-plan masking is the server's: a locked role arrives as "Company #N"; in development, where the catalogue is read without the proxy, the page masks by `companyOpen`. URL keys on `/`: `city`, `country`, `q`, `posted`, `role`, `work`, `visa`, `senior`, `sort=pay`. Migrations 045 (global launch, counts) and 046 (`since`) are applied to production.

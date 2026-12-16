@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 16 December 2026 · Global discovery
+
+The second wave brings the catalogue to 24 cities in 13 countries. Search now returns posted and workplace counts. Next, extend counts to title families, verify international annual salary extraction before comparing pay across currencies, and add indexable location pages. Keep the 21-day limit, licence wording, free access rules and 30-role, 10-employer city gate. Check the team CPU allowance and database headroom before another expansion.
+
 ## 7 December 2026: straight to roles, shipped (C1)
 
 Done: `/` is the Job List, `/about` the landing, `/map` and `/tracker` unchanged, 19 public cities. Next, in order: C2 facets with counts (`ezjobs_facets`, one invocation with the first page); C3 role detail facts and Hide; pay extraction in Postgres (B) before any pay filter or salaries page (P4 parked); Croatia and the near-miss cities (Belfast, Edinburgh, Birmingham, Madrid, Phoenix, Raleigh) when they reach 30 roles from 10 companies; rewrite `verify-journey.mjs` for the new routes. Check Vercel CPU after each wave of cities.
