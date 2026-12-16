@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 16 December 2026 · Cyan identity, navigation and latency
+
+Migrations 056 to 058 add a service-only job page read, reuse candidate metadata for totals and isolate full-text matching from geographic joins. Keep the independent keyword subquery in 058 when editing eligibility. Match the same freshness rules in 054 and 056. Test with npm test, npm run build, npm run check:performance, scripts/verify-navigation.mjs and scripts/verify-discovery.mjs using PREVIEW_URL, plus scripts/seo/verify-directory.mjs using SEO_ORIGIN. Never preload an authenticated response. App mark cache version is signal-e-1.
+
 ## 16 December 2026 · Employer imports and public previews
 
 Migration 052 adds 90 employer boards. The [CC0 directory](https://kalebconfer-sys.github.io/job-board-directory/) supplied leads only. The production adapters read official feeds. The 48 reads every ten minutes ceiling stays. Target intervals are 90 minutes for active feeds, three hours for recently active, six hours for quiet and four hours for large boards, plus jitter. Check stale boards and resource use before expanding again.

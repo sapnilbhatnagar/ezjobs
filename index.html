@@ -3,6 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <script>
+      // Start only the public, unfiltered first view while the app downloads.
+      // The browser reuses these exact GETs. Private calls always use a separate URL.
+      if (["/", "/map"].includes(location.pathname) && !location.search && !location.hash) {
+        const preload = (query) => {
+          const link = document.createElement("link");
+          link.rel = "preload";
+          link.as = "fetch";
+          link.crossOrigin = "anonymous";
+          link.href = "/api/catalogue?" + query;
+          document.head.appendChild(link);
+        };
+        preload("geographies=1");
+        if (location.pathname === "/") preload("city=world&sort=recent&facets=true&limit=40");
+        else {
+          preload("city=london&sort=recent&map=1");
+          preload("city=london&sort=recent&limit=40");
+        }
+      }
+    </script>
     <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
@@ -24,25 +44,25 @@
     <meta name="twitter:image" content="https://www.ezjobs.company/og-image.jpg?v=2026-11-16" />
     <meta name="twitter:image:alt" content="EzJobs: startup and tech jobs around the world, on a list and a map" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.ezjobs.company/#organization","name":"EzJobs","url":"https://www.ezjobs.company/","address":{"@type":"PostalAddress","addressLocality":"London","addressCountry":"GB"}}</script>
-    <link rel="shortcut icon" href="/favicon.ico?v=ribbon-1" />
+    <link rel="shortcut icon" href="/favicon.ico?v=signal-e-1" />
     <link
       rel="icon"
       type="image/png"
       sizes="32x32"
-      href="/favicon-32.png?v=ribbon-1"
+      href="/favicon-32.png?v=signal-e-1"
     />
     <link
       rel="icon"
       type="image/svg+xml"
       sizes="any"
-      href="/favicon.svg?v=ribbon-1"
+      href="/favicon.svg?v=signal-e-1"
     />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
-      href="/apple-touch-icon.png?v=ribbon-1"
+      href="/apple-touch-icon.png?v=signal-e-1"
     />
-    <link rel="manifest" href="/site.webmanifest?v=ribbon-1" />
+    <link rel="manifest" href="/site.webmanifest?v=signal-e-1" />
   </head>
   <body>
     <div id="root"><a href="/jobs">Browse jobs by city, country and team</a></div>

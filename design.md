@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 16 December 2026 · Cyan identity, navigation and latency
+
+Cyan remains the default. The mark is a charcoal E drawn with round strokes and dots, plus a raised cyan dot. The white app tile, transparent wordmark and favicons use the same geometry. Jobs, Map, Tracker and Pricing share the header. At 1120px or below, the menu exposes secondary links. Below 986px it also carries the primary destinations. Keep the phone map search and companion tabs clear. The About header uses white for mark contrast.
+
 ## 16 December 2026 · Shared header, previews and Sunset
 
 Jobs, Map and Tracker use the shared 56px desktop bar, 38px navigation with 32px charcoal selection, Instrument Sans 13px labels and 36px circular controls. The account panel uses the same type with Instrument Serif for the plan headline. Mobile keeps search and the companion tabs. A coral to orange ribbon forms the EzJobs e. The Sunset palette is available via ?theme=sunset for review without changing the saved preference. Cyan remains the default. All employers and role titles are visible. Only selected full descriptions and apply links are free.

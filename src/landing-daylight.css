@@ -2254,3 +2254,15 @@
   outline: 2px solid var(--dl-cyan-ink);
   outline-offset: 2px;
 }
+
+/* Keep the charcoal mark and the in-page navigation readable above the story. */
+.dlx-nav {background:white;color:#10131a;border:1px solid #e7e8ed;box-shadow:0 5px 18px #10131a12}
+.dlx-nav .site-brand, .dlx-nav .shared-sound-toggle.MuiIconButton-root, .dlx-nav .dlx-login {color:#10131a}
+.dlx-nav .site-brand > img {width:22px;height:22px;border-radius:0}
+.dlx-nav .site-brand > span {font:650 15px/1.5 "Instrument Sans",sans-serif}
+.dlx-nav nav,.dlx-nav-end .dl-btn {font:500 13px/1.5 "Instrument Sans",sans-serif}
+.dlx-nav nav a {color:#444a56}
+.dlx-nav nav a:hover {color:#10131a;text-decoration:underline;text-underline-offset:4px}
+.dlx-nav .dlx-login,.dlx-nav .shared-sound-toggle.MuiIconButton-root {border:1px solid #e7e8ed}
+.dlx-nav .dlx-login:hover,.dlx-nav .shared-sound-toggle.MuiIconButton-root:hover {background:#f7f7f8}
+.dlx-nav :focus-visible {outline-color:#10131a}

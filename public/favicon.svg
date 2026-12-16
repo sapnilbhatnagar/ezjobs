@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EzJobs">
- <defs><linearGradient id="ribbon" x1="5" y1="47" x2="59" y2="19" gradientUnits="userSpaceOnUse">
-  <stop stop-color="#f54653"/><stop offset=".52" stop-color="#ff6032"/><stop offset="1" stop-color="#ff9629"/>
- </linearGradient></defs>
- <path d="M46 45C38 55 20 55 13 44C6 33 11 18 22 14C33 10 44 17 43 25C42 32 30 36 13 39L56 26" fill="none" stroke="url(#ribbon)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
- <circle cx="55" cy="12" r="5.5" fill="#ff902b"/>
+  <g fill="#12151c">
+    <rect x="4" y="6" width="34" height="14" rx="7"/>
+    <circle cx="11" cy="33" r="7"/>
+    <rect x="24" y="26" width="30" height="14" rx="7"/>
+    <rect x="4" y="46" width="34" height="14" rx="7"/>
+    <circle cx="52" cy="53" r="7"/>
+  </g>
+  <circle cx="52" cy="12" r="10" fill="#22d3ee"/>
 </svg>

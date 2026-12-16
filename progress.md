@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 16 December 2026 · Cyan identity, navigation and latency
+
+Removed the fixed 180 ms list and map request delay for unfiltered entry. Public homepage and default map queries can begin before React mounts. A direct job page now reads one job with up to 24 brief related entries. Sample payloads were 19,375 bytes for one job view and 2,021,796 for the previous directory read. Five database comparisons returned identical JSON. A US Engineer search measured 8,467 ms before and 334 ms after, a single paired observation. The production build stayed under existing size budgets. Initial JavaScript was 179,772 gzip bytes, all application JavaScript 358,101. Removed obsolete hidden-company grouping and repeated canvas work for the identical free and paid pin sets.
+
 ## 16 December 2026 · Employer and preview rollout
 
 All 90 reviewed employer boards completed initial collection. At the first count they contributed 1,886 current roles. Worldwide totals reached 6,071 roles from 466 hiring employers in 24 cities and 13 countries. Database size measured 439 MB. The local directory smoke test counted 5,738 individual URLs and 108 collections. Counts change continuously. Checked the desktop header, mobile search, filter counts, role links and account panel in Chromium.

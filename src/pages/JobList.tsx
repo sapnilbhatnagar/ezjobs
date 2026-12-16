@@ -40,7 +40,6 @@ import { useInteractionSound } from "../lib/useInteractionSound";
 import { AppLink } from "../lib/navigation";
 import { interpretQuery, ROLE_TYPES } from "../lib/queryIntent";
 import { ago, postedLabel } from "../lib/freshness";
-import { lockNumber } from "../lib/accessRules";
 import {
   cityCountry,
   cityLabel,
@@ -151,7 +150,7 @@ export default function JobList() {
     if (draft.trim() === state.q) return;
     const id = window.setTimeout(
       () => setState((s) => ({ ...s, q: draft.trim() })),
-      350,
+      210,
     );
     return () => window.clearTimeout(id);
   }, [draft, state.q]);
@@ -331,65 +330,26 @@ export default function JobList() {
       for (const j of c.jobs) map.set(j.id, { company: c, job: j });
     return map;
   }, [rows, state.scope]);
-  const openRole = (
-    role: CatalogueRole & { locked?: boolean },
-    from: HTMLElement,
-  ) => {
+  const openRole = (role: CatalogueRole, from: HTMLElement) => {
     const hit = byRole.get(role.id);
-    if (hit && !access.canOpen(hit.job) && !role.company.id.startsWith("lk-")) {
-      window.location.assign("/job/" + encodeURIComponent(role.id));
-      return;
-    }
-    if (
-      !hit ||
-      role.locked ||
-      !access.companyOpen(role.company.id) ||
-      !access.canOpen(hit.job)
-    ) {
-      sound.play("click");
-      // The paywall reads "{reason} is waiting behind a pass": a noun phrase, as on the map.
-      access.openPaywall(
-        hit && access.companyOpen(role.company.id) && !role.locked
-          ? `${hit.job.title} at ${hit.company.name}`
-          : `Every role at ${maskedName(role, access.companyOpen) ?? role.company.name}`,
-      );
-      return;
-    }
+    if (!hit || !access.canOpen(hit.job)) return;
     opener.current = from;
     sound.play("expand");
     setShared("");
     setProblem("");
     setOpen(hit);
   };
-  // On Free, companies a visitor can see come first and the rest follow an "Open with a pass" divider,
-  // as in the map's results panel; with a pass nothing is locked and the order is the server's.
-  type Row = CatalogueRole & { locked?: boolean };
-  const groups = useMemo(() => {
-    const open: Row[] = [],
-      locked: Row[] = [];
-    for (const role of rows as Row[]) {
-      const hit = byRole.get(role.id);
-      (role.company.id.startsWith("lk-") ||
-      !hit ||
-      !access.companyOpen(role.company.id)
-        ? locked
-        : open
-      ).push(role);
-    }
-    return { open, locked };
-  }, [rows, byRole, access]);
   const unlock = (reason?: string) => {
     sound.play("click");
     access.openPaywall(reason);
   };
-  const card = (role: Row) => (
+  const card = (role: CatalogueRole) => (
     <li key={role.id}>
       <RoleCard
         role={role}
         hit={byRole.get(role.id)}
         scope={state.scope}
         canOpen={(hit) => access.canOpen(hit.job)}
-        companyOpen={access.companyOpen}
         saved={saved.includes(role.id)}
         onOpen={(el) => openRole(role, el)}
         onSave={() => toggleSave(role.id)}
@@ -806,29 +766,7 @@ export default function JobList() {
                   )}
                 </div>
               ) : (
-                <>
-                  {groups.open.length > 0 && (
-                    <ul className="jl-cards">{groups.open.map(card)}</ul>
-                  )}
-                  {groups.locked.length > 0 && (
-                    <>
-                      <div className="jl-divider">
-                        <span>Open with a pass</span>
-                        <small>
-                          {n(groups.locked.length)} more{" "}
-                          {groups.locked.length === 1 ? "role" : "roles"} here
-                          {results.hasMore ? " so far" : ""}
-                        </small>
-                        <button type="button" onClick={() => unlock()}>
-                          See passes
-                        </button>
-                      </div>
-                      <ul className="jl-cards jl-cards-locked">
-                        {groups.locked.map(card)}
-                      </ul>
-                    </>
-                  )}
-                </>
+                <ul className="jl-cards">{rows.map(card)}</ul>
               )}
               {results.hasMore && (
                 <button
@@ -957,24 +895,11 @@ function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
   );
 }
 
-/** "Company #N" for a company hidden on Free, or null when it is open. The catalogue proxy sends it
- * already masked; a catalogue read without the proxy (development) is masked here by the same rule. */
-function maskedName(
-  role: CatalogueRole & { locked?: boolean },
-  companyOpen: (id: string) => boolean,
-) {
-  if ((role.company as { locked?: boolean }).locked) return role.company.name;
-  return companyOpen(role.company.id)
-    ? null
-    : `Company #${lockNumber(role.company.id)}`;
-}
-
 function RoleCard({
   role,
   hit,
   scope,
   canOpen,
-  companyOpen,
   saved,
   onOpen,
   onSave,
@@ -984,7 +909,6 @@ function RoleCard({
   hit?: { company: Company; job: Job };
   scope: string;
   canOpen: (hit: { company: Company; job: Job }) => boolean;
-  companyOpen: (id: string) => boolean;
   saved: boolean;
   onOpen: (from: HTMLElement) => void;
   onSave: () => void;
@@ -1000,30 +924,9 @@ function RoleCard({
       : [cityLabel(cityId), country]
           .filter((v, i, list) => v && list.indexOf(v) === i)
           .join(", ");
-  // A cached response from before public previews can still have masked IDs.
-  const masked = maskedName(role, companyOpen);
-  if (masked || !hit) {
-    const name = masked ?? role.company.name;
-    return (
-      <button
-        type="button"
-        className="jl-card is-locked"
-        onClick={() => onUnlock(`Every role at ${name}`)}
-      >
-        <span className="jl-lock" aria-hidden="true">
-          <Lock size={16} />
-        </span>
-        <span className="jl-locked-text">
-          <strong>
-            {role.team ? `${role.team} role` : "A role"} at {name}
-          </strong>
-          <small>{place} · Open with a pass</small>
-        </span>
-      </button>
-    );
-  }
+  if (!hit) return null;
   const { company, job } = hit;
-  const open = canOpen(hit);
+  const open = !role.locked && canOpen(hit);
   const work = workplaceLabel(job, cityId);
   // Pay only when the employer states it; "Not listed" on most cards would be noise.
   const stated = job.live ? salaryLabel(job, cityId) : null;

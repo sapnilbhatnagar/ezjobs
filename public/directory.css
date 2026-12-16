@@ -150,4 +150,4 @@ footer {
 }
 nav a:first-child {letter-spacing:-.035em;gap:8px}
 nav a:not(:first-child) {font-weight:500;color:#444a56}
-@media(max-width:390px) { nav a[href="/tracker"] {display:none} }
+@media(max-width:430px){nav {flex-wrap:nowrap;gap:7px;font-size:12px} nav a:first-child{font-size:0;gap:0}}

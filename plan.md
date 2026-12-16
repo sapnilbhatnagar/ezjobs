@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 16 December 2026 · Cyan identity, navigation and latency
+
+Recheck real user page and search latency at the 75th and 95th percentiles as volume grows. Track first and repeat visits separately. The next capacity decision remains the 10,000 fresh job milestone.
+
 ## 16 December 2026 · Growth and freshness
 
 Keep the 21-day catalogue. The next milestone is 10,000 fresh roles. Before further employer batches measure database space, egress, collection latency and Vercel CPU. Before 12,000 roles, partition directory reads and sitemaps, page the search index, move ingestion to a dedicated worker queue and load test. Track seven-day volume, stale links, search impressions and application clicks separately. Preserve the 100,000-user capacity target as a test goal.

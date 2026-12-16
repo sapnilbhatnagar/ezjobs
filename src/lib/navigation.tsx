@@ -5,6 +5,16 @@ import {
   type MouseEvent,
 } from "react";
 function go(path: string, replace: boolean) {
+  // Reselecting the current workspace tab must not erase its filters or
+  // append duplicate entries to browser history.
+  if (
+    !replace &&
+    ((["/", "/map", "/tracker"].includes(path) && path === location.pathname) ||
+      path === location.pathname + location.search + location.hash)
+  ) {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    return;
+  }
   history[replace ? "replaceState" : "pushState"](null, "", path);
   window.dispatchEvent(new PopStateEvent("popstate"));
   window.scrollTo({ top: 0, behavior: "instant" });

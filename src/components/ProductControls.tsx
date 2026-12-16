@@ -1,7 +1,7 @@
 // The top-right controls, identical on Job List, Job Map and Tracker (founder, 9 December 2026:
 // "the top nav is different in each view"): the product switch, colour, sound and the account,
 // in one order, at one size, with one stylesheet.
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Popover } from "@mui/material";
 import { Menu } from "lucide-react";
 import { AppLink } from "../lib/navigation";
@@ -25,7 +25,7 @@ export default function ProductControls({
   onShortcuts,
   onAbout,
 }: {
-  current: "list" | "map" | "tracker";
+  current: "list" | "map" | "tracker" | "pricing";
   mapHref?: string;
   palette: WorkspacePalette;
   onPalette: (id: WorkspacePalette) => void;
@@ -38,11 +38,27 @@ export default function ProductControls({
   const { user } = useAuth();
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
 
+  useEffect(() => {
+    if (!anchor) return;
+    const close = () => setAnchor(null);
+    window.addEventListener("popstate", close);
+    const wide = matchMedia("(min-width: 1121px)");
+    wide.addEventListener("change", close);
+    return () => {
+      window.removeEventListener("popstate", close);
+      wide.removeEventListener("change", close);
+    };
+  }, [anchor]);
   const links = (
     <>
       <a href="/guides">Guides</a>
       <AppLink href="/about">About</AppLink>
-      <AppLink href="/pricing">Pricing</AppLink>
+      <AppLink
+        href="/pricing"
+        aria-current={current === "pricing" ? "page" : undefined}
+      >
+        Pricing
+      </AppLink>
       {!access.active && !access.loading && !access.admin && (
         <button
           type="button"
@@ -87,6 +103,13 @@ export default function ProductControls({
         <Menu size={16} />
       </button>
       <Popover
+        slotProps={{
+          paper: {
+            role: "dialog",
+            "aria-label": "Navigation",
+            className: "pc-menu-paper",
+          },
+        }}
         anchorEl={anchor}
         open={!!anchor}
         onClose={() => setAnchor(null)}

@@ -162,9 +162,9 @@ function frame(
   return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  ${index ? "" : '<meta name="robots" content="noindex">'}<title>${esc(title)} | EzJobs</title><meta name="description" content="${esc(summary)}"><link rel="canonical" href="${origin + path}">
  <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:url" content="${origin + path}">
- <link rel="icon" href="/favicon.svg?v=ribbon-1"><link rel="stylesheet" href="/directory.css"><script type="module" src="/directory-analytics.js"></script>
+ <link rel="icon" href="/favicon.svg?v=signal-e-1"><link rel="stylesheet" href="/directory.css"><script type="module" src="/directory-analytics.js"></script>
  <script type="application/ld+json">${json}</script></head><body>
- <header><nav><a href="/"><img alt="" src="/ezjobs-mark.svg" width="22" height="22">EzJobs</a><a href="/jobs">Directory</a><a href="/map">Map</a><a href="/tracker">Tracker</a><a href="/pricing">Pricing</a></nav></header>
+ <header><nav><a href="/"><img alt="" src="/ezjobs-mark.svg" width="22" height="22">EzJobs</a><a href="/">Jobs</a><a href="/jobs">Directory</a><a href="/map">Map</a><a href="/tracker">Tracker</a><a href="/pricing">Pricing</a></nav></header>
  <main>${body}</main><footer><a href="/">Search all roles</a> <a href="/guides">Guides</a> <a href="/privacy">Privacy</a></footer></body></html>`;
 }
 function location(d: Directory, j: Entry) {
@@ -366,7 +366,7 @@ export function detail(d: Directory, j: Entry, r: CatalogueRole) {
           name: title,
           url: origin + path,
         };
-  const pool = d.pages.get("/jobs/team/" + slug(j.team))?.jobs ?? [];
+  const pool = [...d.roles.values()].filter(a=>a.team === j.team);
   const similar: Entry[] = [];
   const seen = new Set([j.company_id]);
   for (const local of [true, false]) {
@@ -396,7 +396,7 @@ export function detail(d: Directory, j: Entry, r: CatalogueRole) {
  <div class="links"><a class="action" href="/?job=${r.id}">Unlock with a pass</a><a href="/pricing">From £3.99 a week</a></div>`
  }</section>
  ${description ? `<article><h2>${free ? "Job description" : "Job preview"}</h2>${description}</article>` : ""}
- ${similar.length ? "<h2>More roles in " + esc(j.team) + "</h2>" + cards(d, similar) : ""}${links(d, path, j)}`,
+ ${similar.length ? "<h2>More roles in " + esc(j.team) + "</h2>" + cards(d, similar) : ""}<section><h2>Keep searching</h2><div class="links">${j.cities.map(id => anchor("/?city=" + id, d.places.get(id)!.label)).join(" ")} ${anchor("/?q=" + encodeURIComponent(j.name), "Jobs at " + clean(j.name))}</div></section>`,
     schema,
     j.substantive !== false && (free || !!text),
   );

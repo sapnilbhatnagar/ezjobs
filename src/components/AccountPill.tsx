@@ -58,7 +58,7 @@ export default function AccountPill({
           <AccountMenu
             anchor={anchor}
             onClose={() => setAnchor(null)}
-            onShortcuts={onShortcuts ?? (() => navigate("/map"))}
+            onShortcuts={onShortcuts ?? (() => navigate("/map?shortcuts=1"))}
             onAbout={onAbout ?? (() => navigate("/about"))}
           />
         </Suspense>

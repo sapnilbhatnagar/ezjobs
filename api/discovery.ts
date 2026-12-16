@@ -48,6 +48,27 @@ export default async function handler(
   )
     return missing();
   try {
+    // A direct link must not wait for the entire worldwide directory.
+    if (path.startsWith("/job/")) {
+      const id = path.slice(5);
+      const data = await serviceRpc<{
+        role: CatalogueRole;
+        rows: Entry[];
+        cities: City[];
+      } | null>("ezjobs_job_page", { p_id: id }, 6000);
+      if (!data?.role) return missing();
+      const d = directory(data.rows, data.cities);
+      const job = d.roles.get(id);
+      if (!job) return missing();
+      const html = detail(d, job, data.role);
+      if (!html) return missing();
+      res.setHeader(
+        "Cache-Control",
+        "public, max-age=0, s-maxage=180, stale-while-revalidate=30",
+      );
+      res.end(req.method === "HEAD" ? undefined : html);
+      return;
+    }
     if (!pending || Date.now() > until) {
       until = Date.now() + 120000;
       pending = snapshot().catch((e) => {
@@ -60,14 +81,6 @@ export default async function handler(
     if (path === "/jobs-sitemap.xml") {
       res.setHeader("Content-Type", "application/xml; charset=utf-8");
       html = sitemap(d);
-    } else if (path.startsWith("/job/")) {
-      const j = d.roles.get(path.slice(5));
-      if (!j) return missing();
-      html = detail(
-        d,
-        j,
-        await serviceRpc<CatalogueRole>("ezjobs_job", { p_id: j.id }, 5000),
-      );
     } else html = collection(d, path);
     if (!html) return missing();
     res.setHeader(

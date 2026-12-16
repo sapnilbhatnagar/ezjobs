@@ -111,7 +111,7 @@ export function useCatalogue(options: SearchOptions, enabled = true) {
           if (version.current === generation && !controller.signal.aborted)
             setLoading(false);
         });
-    }, 180);
+    }, options.query ? 150 : 0);
     return () => {
       clearTimeout(timer);
       controller.abort();
@@ -362,7 +362,7 @@ export function useMapCatalogue(
         .finally(() => {
           if (active) setLoading(false);
         });
-    }, 180);
+    }, bounded || options.query ? 150 : 0);
     return () => {
       active = false;
       clearTimeout(timer);

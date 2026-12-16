@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Button, ThemeProvider, useTheme } from "@mui/material";
+import { ThemeProvider, useTheme } from "@mui/material";
 import { Lock, MapPin, Shield, Sparkles } from "lucide-react";
 import Brand from "../components/Brand";
 import PricingTiles from "../components/PricingTiles";
-import SoundToggle from "../components/SoundToggle";
+import ProductControls from "../components/ProductControls";
 import { useAccess } from "../lib/Access";
-import { AppLink } from "../lib/navigation";
+import { useWorkspaceAppearance } from "../lib/useWorkspaceAppearance";
 import { tealTheme, tealVars } from "../lib/marketingTheme";
 import "../landing-v2.css";
 import "../surfaces.css";
@@ -14,22 +14,21 @@ export default function Pricing() {
   const parent = useTheme();
   const [theme] = useState(() => tealTheme(parent));
   const access = useAccess();
+  const appearance = useWorkspaceAppearance();
   const cancelled =
     new URLSearchParams(location.search).get("checkout") === "cancelled";
   return (
     <ThemeProvider theme={theme}>
       <div className="lp pricing-page" data-palette="cyan" style={tealVars}>
-        <header className="lp-nav">
-          <Brand />
-          <div className="lp-nav-end">
-            <SoundToggle />
-            <AppLink href="/login" className="lp-login">
-              Your account
-            </AppLink>
-            <Button component={AppLink} href="/" variant="contained">
-              See the roles
-            </Button>
+        <header className="pricing-header" style={appearance.style}>
+          <div className="product-brand">
+            <Brand />
           </div>
+          <ProductControls
+            current="pricing"
+            palette={appearance.paletteId}
+            onPalette={appearance.choosePalette}
+          />
         </header>
         <main className="pricing-main">
           <section className="lp-pricing" aria-labelledby="pricing-title">
@@ -37,7 +36,8 @@ export default function Pricing() {
               <span className="lp-eyebrow">Friendly pricing</span>
               <h1 id="pricing-title">Every role, for pennies a day.</h1>
               <p>
-                Preview every role for free. A pass unlocks every full description and apply link. Cancel any time.
+                Preview every role for free. A pass unlocks every full
+                description and apply link. Cancel any time.
               </p>
             </div>
             {cancelled && (
@@ -66,8 +66,7 @@ export default function Pricing() {
                 <Sparkles size={18} /> Map tour, tracker and sync included
               </li>
               <li>
-                <Shield size={18} /> Secure checkout by Stripe, coupons
-                welcome
+                <Shield size={18} /> Secure checkout by Stripe, coupons welcome
               </li>
               <li>
                 <Lock size={18} /> Cancel any time from your account

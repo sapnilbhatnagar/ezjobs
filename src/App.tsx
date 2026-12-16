@@ -1,5 +1,4 @@
 import {
-  Fragment,
   lazy,
   Suspense,
   useCallback,
@@ -222,7 +221,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   };
   const [maxKm, setMaxKm] = useState<number | null>(null);
   const [nearest, setNearest] = useState(false);
-  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(() => !overlaid && new URLSearchParams(location.search).get("shortcuts") === "1");
   const distanceTo = (c: LngLat) => (home ? distanceKm(home, c) : 0);
   const withinHome = (c: LngLat) => !home || !maxKm || distanceTo(c) <= maxKm;
 
@@ -590,11 +589,8 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     home && nearest
       ? [...list].sort((a, b) => distanceTo(a) - distanceTo(b))
       : list;
-  // On Free the open companies lead the list; locked ones follow as numbered teasers.
-  const openFirst = <T extends Company>(list: T[]) =>
-    access.active ? list : [...list].sort((a, b) => Number(companyLocked(a)) - Number(companyLocked(b)));
-  const directoryNear = openFirst(nearFirst(byNewest(directory.filter(withinHome))));
-  const resultsNear = openFirst(nearFirst(byNewest(results.filter(withinHome))));
+  const directoryNear = nearFirst(byNewest(directory.filter(withinHome)));
+  const resultsNear = nearFirst(byNewest(results.filter(withinHome)));
   const companyResults = completeDirectory
     ? directoryNear.slice(0, companyLimit)
     : resultsNear;
@@ -798,6 +794,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       const from = lastPath;
       lastPath = location.pathname;
       if (!mapIsPage()) return;
+      if (new URLSearchParams(location.search).get("shortcuts") === "1") setShortcutsOpen(true);
       // Back from the tracker: the map never left, so keep its search and restore the URL.
       if (from === "/tracker") {
         history.replaceState(
@@ -1317,7 +1314,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
           </section>
           <header className="app-header">
             <a className="wordmark" href="/" aria-label="EzJobs home">
-              <img src="/ezjobs-mark.svg?v=ribbon-1" alt="" />
+              <img src="/ezjobs-mark.svg?v=signal-e-1" alt="" />
               <span>
                 EzJobs
               </span>
@@ -1953,49 +1950,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                       }
                     />
                   ))
-                : companyResults.map((c, i) => {
-                    if (companyLocked(c))
-                      return (
-                        <Fragment key={c.id}>
-                        {!access.active && (i === 0 || !companyLocked(companyResults[i - 1]!)) && (
-                          <p className="results-divider">
-                            <span>Open with a pass</span>
-                          </p>
-                        )}
-                        <article
-                          className={`company-card locked-company ${hovered === c.id ? "hovered" : ""}`}
-                          data-company={c.id}
-                          onMouseEnter={() => setHovered(c.id)}
-                          onMouseLeave={() => setHovered(null)}
-                        >
-                          <button
-                            className="company-card-main"
-                            onClick={() => offerUnlock(c)}
-                            aria-label={`${lockedLabel(c)}, locked on Free. See plans to unlock`}
-                          >
-                            <div className="company-card-top">
-                              <span className="lock-tile" aria-hidden="true">
-                                <Lock size={18} />
-                              </span>
-                              <div className="company-card-title">
-                                <h2>{lockedLabel(c)}</h2>
-                                <span>Hidden on Free · {c.area}</span>
-                              </div>
-                            </div>
-                            <div className="company-card-foot">
-                              <span className="workplace-label">
-                                <span />
-                                Unlock to see who is hiring here
-                              </span>
-                              <span className="roles-pill">
-                                {c.roleCount ?? c.jobs.length}{" "}
-                                {(c.roleCount ?? c.jobs.length) === 1 ? "role" : "roles"}
-                              </span>
-                            </div>
-                          </button>
-                        </article>
-                        </Fragment>
-                      );
+                : companyResults.map((c) => {
                     const insight = companyInsights(c);
                     return (
                     <article

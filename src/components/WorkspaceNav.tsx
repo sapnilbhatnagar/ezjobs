@@ -7,7 +7,7 @@ export default function WorkspaceNav({
   current,
   mapHref = "/map",
 }: {
-  current: "list" | "map" | "tracker";
+  current: "list" | "map" | "tracker" | "pricing";
   mapHref?: string;
 }) {
   const { applications } = useWorkspace();

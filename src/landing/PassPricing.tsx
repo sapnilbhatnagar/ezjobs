@@ -3,8 +3,7 @@ import { useAccess } from "../lib/Access";
 import { PRICING, perDay, savingVsMonthly, type PlanId } from "../lib/accessRules";
 import { boardFor } from "../lib/cityBoard";
 import { rolesBounds } from "../lib/geo/daylight";
-import { lockSvg, logoTileHtml } from "../lib/geo/storyMap";
-import { reducedMotion } from "../lib/daylightMotion";
+import { logoTileHtml } from "../lib/geo/storyMap";
 import { cityNames, type LiveCity, type LiveGeo, type LivePlace } from "../lib/livePlaces";
 import { AppLink } from "../lib/navigation";
 import { useInteractionSound } from "../lib/useInteractionSound";
@@ -56,61 +55,17 @@ function Odometer({ value }: { value: string }) {
 
 type Mode = "free" | "pass";
 /** London's live companies on its street plan: lit if they are open to you. */
-function PassLens({ city, shown, onShow, others, mode, onMode }: { city: LiveCity; shown: LiveCity[]; onShow: (id: string) => void; others: LiveGeo[]; mode: Mode; onMode: (m: Mode, by: "user" | "auto") => void }) {
+function PassLens({ city, shown, onShow, others, mode, onMode }: { city: LiveCity; shown: LiveCity[]; onShow: (id: string) => void; others: LiveGeo[]; mode: Mode; onMode: (m: Mode, by: "user") => void }) {
   const board = useMemo(() => boardFor(city), [city.id, city.lat, city.lng]);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const marks = useRef<HTMLDivElement>(null);
   const plan = useRef<HTMLImageElement>(null);
-  const state = useRef({ mode, changed: -1e9, levels: new Float32Array(0), from: new Float32Array(0) });
-  const geo = useRef({ W: 0, H: 0, pts: [] as { x: number; y: number; r: number; open: boolean; delay: number }[] });
-  const frame = useRef(0);
   const places = city.places;
   const counts = useMemo(() => {
     const all = new Set(places.map((p) => p.id)).size;
     return { all };
   }, [places]);
-
-  /** Paint the points; keeps painting while any of them is still changing. */
-  const draw = useRef((now: number) => {
-    const cv = canvas.current;
-    const ctx = cv?.getContext("2d");
-    if (!ctx) return;
-    const { W, H, pts } = geo.current;
-    const st = state.current;
-    const elapsed = now - st.changed;
-    let busy = false;
-    ctx.clearRect(0, 0, W, H);
-    for (let i = 0; i < pts.length; i++) {
-      const p = pts[i]!;
-      const target = st.mode === "pass" || p.open ? 1 : 0;
-      const k = reducedMotion() ? 1 : Math.min(1, Math.max(0, (elapsed - p.delay) / 420));
-      if (k < 1) busy = true;
-      const from = st.from[i] ?? target;
-      const level = from + (target - from) * (1 - (1 - k) ** 3);
-      st.levels[i] = level;
-      const pop = from !== target && k > 0 && k < 1 ? 1 + 0.9 * Math.sin(Math.PI * k) : 1;
-      const r = p.r * (0.8 + 0.2 * level) * pop;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-      if (level < 0.5) {
-        ctx.fillStyle = `rgba(110, 111, 118, ${0.5 + 0.2 * level})`;
-        ctx.fill();
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
-        ctx.stroke();
-      } else {
-        ctx.globalAlpha = 0.55 + 0.45 * level;
-        ctx.fillStyle = "#22d3ee";
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = "rgba(14, 116, 144, 0.75)";
-        ctx.stroke();
-      }
-    }
-    if (busy) frame.current = requestAnimationFrame((t) => draw.current(t));
-  });
 
   // Lay out the street plan, the points and the marks once per size.
   useEffect(() => {
@@ -156,19 +111,26 @@ function PassLens({ city, shown, onShow, others, mode, onMode }: { city: LiveCit
         .map((p) => {
           const x = toX(p.lng),
             y = toY(p.lat);
-          return { x, y, r: 2 + Math.min(3.4, Math.sqrt(p.roles) * 0.55), open: !p.locked, delay: delayAt(x, y) };
+          return { x, y, r: 2 + Math.min(3.4, Math.sqrt(p.roles) * 0.55) };
         })
         .filter((p) => p.x > -10 && p.y > -10 && p.x < W + 10 && p.y < H + 10);
-      geo.current = { W, H, pts };
       const dpr = Math.min(2, devicePixelRatio || 1);
       cv!.width = Math.round(W * dpr);
       cv!.height = Math.round(H * dpr);
       cv!.getContext("2d")?.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const st = state.current;
-      st.levels = new Float32Array(pts.length).map((_, i) => (st.mode === "pass" || pts[i]!.open ? 1 : 0));
-      st.from = st.levels.slice();
-      st.changed = -1e9;
-      // The biggest open companies carry their logos; the biggest locked ones carry a lock.
+      // Company visibility is identical on both plans. Only repaint on resize or new data.
+      const ctx = cv!.getContext("2d");
+      if (ctx) {
+        ctx.fillStyle = "#22d3ee";
+        ctx.strokeStyle = "rgba(14,116,144,.75)";
+        for (const p of pts) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+      // The largest employers carry their own logos.
       const mark = (p: LivePlace, html: string, cls: string, i: number) => {
         const x = toX(p.lng),
           y = toY(p.lat);
@@ -177,59 +139,19 @@ function PassLens({ city, shown, onShow, others, mode, onMode }: { city: LiveCit
         return `<span class="${cls}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--delay:${delayAt(x, y).toFixed(0)}ms;--i:${i}">${html}</span>`;
       };
       const openTop = places.filter((p) => !p.locked).sort((a, b) => b.roles - a.roles);
-      const lockedTop = places.filter((p) => p.locked).sort((a, b) => b.roles - a.roles);
       layer!.innerHTML =
         openTop
           .slice(0, 7)
           .map((p, i) => mark(p, logoTileHtml(p, 30), "dlx-lens-logo", i))
-          .join("") +
-        lockedTop
-          .slice(0, 6)
-          .map((p, i) => mark(p, lockSvg(14), "dlx-lens-lock", i))
           .join("");
-      cancelAnimationFrame(frame.current);
-      draw.current(performance.now());
     }
     const ro = new ResizeObserver(layout);
     ro.observe(host);
     layout();
     return () => {
       ro.disconnect();
-      cancelAnimationFrame(frame.current);
     };
   }, [places, board]);
-
-  // A change of mode spreads the light out from the middle (or gathers it back in).
-  useEffect(() => {
-    const st = state.current;
-    if (st.mode === mode) return;
-    st.from = st.levels.slice();
-    st.mode = mode;
-    st.changed = performance.now();
-    cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame((t) => draw.current(t));
-  }, [mode]);
-
-  // The first time the lens is well on screen, the light spreads once on its own.
-  useEffect(() => {
-    const host = box.current;
-    if (!host || reducedMotion() || !city.live) return;
-    let timer = 0;
-    const io = new IntersectionObserver(
-      ([en]) => {
-        if (!en?.isIntersecting) return;
-        io.disconnect();
-        timer = window.setTimeout(() => onMode("pass", "auto"), 1100);
-      },
-      { threshold: 0.6 },
-    );
-    io.observe(host);
-    return () => {
-      io.disconnect();
-      clearTimeout(timer);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [city.live]);
 
   const choose = (m: Mode) => onMode(m, "user");
   const onKey = (e: KeyboardEvent) => {
@@ -309,21 +231,11 @@ export default function PassPricing({ city: primary, more = [], cities = [] }: {
   const [pricingRef, pricingVisible] = useInView<HTMLElement>();
   useTrackPassView(pricingVisible, [chosen], "landing");
   const [mode, setMode] = useState<Mode>("free");
-  const userMoved = useRef(false);
   const segRef = useRef<HTMLDivElement>(null);
   const p = plan(chosen);
   const save = savingVsMonthly(p);
-  const lens = (m: Mode, by: "user" | "auto" | "hover") => {
-    if (by === "auto" && userMoved.current) return;
-    if (by === "hover") {
-      userMoved.current = true;
-      setMode(m);
-      return;
-    }
-    if (by === "user") {
-      userMoved.current = true;
-      if (m !== mode) sound.play("toggle");
-    }
+  const lens = (m: Mode, by: "user" | "hover") => {
+    if (by === "user" && m !== mode) sound.play("toggle");
     setMode(m);
   };
   const pick = (id: PlanId, focus = false) => {
