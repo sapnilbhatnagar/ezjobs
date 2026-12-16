@@ -40,7 +40,7 @@ import { useInteractionSound } from "../lib/useInteractionSound";
 import { AppLink } from "../lib/navigation";
 import { interpretQuery, ROLE_TYPES } from "../lib/queryIntent";
 import { ago, postedLabel } from "../lib/freshness";
-import { PRICING, lockNumber } from "../lib/accessRules";
+import { lockNumber } from "../lib/accessRules";
 import {
   cityCountry,
   cityLabel,
@@ -122,6 +122,8 @@ function readState(): State {
 }
 function writeState(s: State, job?: string) {
   const p = new URLSearchParams();
+  if (new URLSearchParams(location.search).get("theme") === "sunset")
+    p.set("theme", "sunset");
   if (job) p.set("job", job);
   if (s.scope.startsWith("country:")) p.set("country", s.scope.slice(8));
   else if (s.scope !== "world") p.set("city", s.scope);
@@ -334,6 +336,10 @@ export default function JobList() {
     from: HTMLElement,
   ) => {
     const hit = byRole.get(role.id);
+    if (hit && !access.canOpen(hit.job) && !role.company.id.startsWith("lk-")) {
+      window.location.assign("/job/" + encodeURIComponent(role.id));
+      return;
+    }
     if (
       !hit ||
       role.locked ||
@@ -540,19 +546,6 @@ export default function JobList() {
           <div className="product-brand">
             <Brand />
           </div>
-          <form role="search" className="jl-quick jl-field" onSubmit={submit}>
-            <Search size={17} aria-hidden="true" />
-            <input
-              type="search"
-              maxLength={160}
-              aria-label="Search jobs"
-              placeholder="Job title, company or skill"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-            />
-          </form>
-          <span className="jl-spacer" />
-          {/* The same controls, order and sizes as the Job Map and the Tracker. */}
           <ProductControls
             current="list"
             mapHref={city ? `/map?city=${city.id}` : "/map"}
@@ -560,6 +553,17 @@ export default function JobList() {
             onPalette={choosePalette}
           />
         </header>
+        <form role="search" className="jl-quick jl-field" onSubmit={submit}>
+          <Search size={17} aria-hidden="true" />
+          <input
+            type="search"
+            maxLength={160}
+            aria-label="Search jobs"
+            placeholder="Job title, company or skill"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+        </form>
 
         <div className="jl-body">
           <aside className="jl-filters" aria-label="Filters">
@@ -584,7 +588,7 @@ export default function JobList() {
                   className="jl-weekly"
                   onClick={() => unlock()}
                 >
-                  Unlock all jobs for £{PRICING[0].price.toFixed(2)} a week
+                  Unlock apply links
                 </button>
               )}
               <h1 id="jl-title">Startup and tech jobs {inPlace}</h1>
@@ -612,8 +616,8 @@ export default function JobList() {
                           <> across {liveCountries.length} countries</>
                         )}
                       </>
-                    )}{" "}
-                    · Last{" "}
+                    )}
+                    {" · Last "}
                     {state.posted === 1 ? "24 hours" : state.posted + " days"}
                   </>
                 )}
@@ -996,10 +1000,7 @@ function RoleCard({
       : [cityLabel(cityId), country]
           .filter((v, i, list) => v && list.indexOf(v) === i)
           .join(", ");
-  // A company hidden on Free is one compact row with no name. A role a pass opens inside an open
-  // company keeps its title, as on the map, with Unlock in place of Apply.
-  // The catalogue proxy sends a locked company already masked as "Company #N"; a catalogue read
-  // without the proxy (development) is masked here by the same rule.
+  // A cached response from before public previews can still have masked IDs.
   const masked = maskedName(role, companyOpen);
   if (masked || !hit) {
     const name = masked ?? role.company.name;
@@ -1038,9 +1039,13 @@ function RoleCard({
         <BrandMark company={company} small />
         <div className="jl-card-title">
           <h3>
-            <button type="button" onClick={(e) => onOpen(e.currentTarget)}>
-              {job.title}
-            </button>
+            {!open ? (
+              <a href={`/job/${job.id}`}>{job.title}</a>
+            ) : (
+              <button type="button" onClick={(e) => onOpen(e.currentTarget)}>
+                {job.title}
+              </button>
+            )}
           </h3>
           <p>{company.name}</p>
         </div>
@@ -1094,7 +1099,7 @@ function RoleCard({
             className="jl-apply jl-unlock-role"
             onClick={() => onUnlock(`${job.title} at ${company.name}`)}
           >
-            <Lock size={14} aria-hidden="true" /> Unlock role
+            <Lock size={14} aria-hidden="true" /> Unlock link
           </button>
         ) : (
           <a

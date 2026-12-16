@@ -34,7 +34,7 @@ async function request(path, key, body, token, method = "POST") {
 }
 const rpc = (name, args = {}, token) =>
   request("/rest/v1/rpc/" + name, pub, args, token);
-const catalogue = await rpc("ezjobs_search", {
+const catalogue = await request("/rest/v1/rpc/ezjobs_search", secret, {
   p_options: { city: "london", limit: 2 },
 });
 assert.equal(catalogue.status, 200);

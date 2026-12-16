@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
 import type { Company } from "../data/companies";
 import { cityFallbackTotals } from "../data/cityFallback";
-import { redactPage, redactRole } from "./accessRules";
-import { backendConfigured, rpc } from "./backend";
+import { backendConfigured } from "./backend";
 import { asCompanies, type CatalogueRole } from "./catalogueTypes";
 import { interpretQuery } from "./queryIntent";
 
 // Live places for the landing page and login (4 November 2026): every place on the public London
-// map with its position, as a free viewer receives it. Locked companies are "Company #N" with no
-// name, logo or links; development applies the same masking the production proxy does.
+// map with its position and the same application access as the list.
 
 export interface LiveRole {
   id: string;
@@ -67,7 +65,7 @@ type MapPage = { items: MapItem[]; roles: number; companies: number };
 export function toLiveRole(r: CatalogueRole & { locked?: boolean }): LiveRole {
   return {
     id: r.id,
-    title: r.locked ? "Locked role" : r.title,
+    title: r.title,
     team: r.team,
     workplace: r.workplace,
     locked: !!r.locked,
@@ -114,7 +112,7 @@ const titled = (id: string) => id.split("-").map((w) => (w ? w[0]!.toUpperCase()
 /** Every public city, biggest first. Empty when the list cannot be read (the page keeps London). */
 export async function loadGeographies(signal?: AbortSignal): Promise<LiveGeo[]> {
   if (!backendConfigured) return [];
-  const rows = import.meta.env.DEV ? await rpc<LiveGeo[]>("ezjobs_geographies") : await readJson<LiveGeo[]>("/api/catalogue?geographies=1", signal);
+  const rows = await readJson<LiveGeo[]>("/api/catalogue?geographies=1", signal);
   return (rows ?? [])
     .filter((c) => /^[a-z0-9-]{1,80}$/.test(c.id) && Number.isFinite(c.lat) && Number.isFinite(c.lng))
     .map((c) => ({ id: c.id, label: c.label, lat: c.lat, lng: c.lng, roles: Number(c.roles) || 0, companies: Number(c.companies) || 0 }));
@@ -134,24 +132,10 @@ async function readJson<T>(url: string, signal?: AbortSignal): Promise<T> {
 
 export async function loadLiveCity(signal?: AbortSignal, cityId = "london", geo?: LiveGeo): Promise<LiveCity> {
   if (!backendConfigured) return fallbackLiveCity;
-  let page: MapPage,
-    pulse: { posted_today?: number } | null;
-  if (import.meta.env.DEV) {
-    [page, pulse] = await Promise.all([
-      rpc<MapPage>("ezjobs_map", { p_options: { city: cityId } }),
-      rpc<{ posted_today?: number }>("ezjobs_pulse", { p_city: cityId }).catch(() => null),
-    ]);
-    // Keep the office the map grouped by before masking, as the production proxy's ids would match.
-    page.items = page.items.map((item) => ({
-      ...item,
-      job: redactRole({ ...item.job, offices: item.job.offices.filter((o) => o.id === item.office_id) } as never) as never,
-    }));
-  } else {
-    [page, pulse] = await Promise.all([
-      readJson<MapPage>(`/api/catalogue?map=1&city=${cityId}`, signal),
-      readJson<{ posted_today?: number }>(`/api/catalogue?pulse=1&city=${cityId}`, signal).catch(() => null),
-    ]);
-  }
+  const [page, pulse] = await Promise.all([
+    readJson<MapPage>(`/api/catalogue?map=1&city=${cityId}`, signal),
+    readJson<{ posted_today?: number }>(`/api/catalogue?pulse=1&city=${cityId}`, signal).catch(() => null),
+  ]);
   const places = placesFromMap(page);
   // The city's centre: from the city list, else the middle of its places.
   const mid = (pick: (p: LivePlace) => number, fallback: number) => (places.length ? places.reduce((t, p) => t + pick(p), 0) / places.length : fallback);
@@ -171,13 +155,7 @@ export async function loadLiveCity(signal?: AbortSignal, cityId = "london", geo?
 /** One company's roles as a free viewer sees them (open roles have titles and links). */
 export async function loadCompanyRoles(companyId: string, signal?: AbortSignal, cityId = "london"): Promise<LiveRole[]> {
   if (!backendConfigured) return [];
-  let items: CatalogueRole[];
-  if (import.meta.env.DEV) {
-    const page = await rpc<{ items: CatalogueRole[] }>("ezjobs_search", { p_options: { city: cityId, company: companyId, limit: 40 } });
-    items = (JSON.parse(redactPage(JSON.stringify(page))) as { items: CatalogueRole[] }).items;
-  } else {
-    items = (await readJson<{ items: CatalogueRole[] }>(`/api/catalogue?city=${cityId}&company=${encodeURIComponent(companyId)}&limit=40`, signal)).items;
-  }
+  const items = (await readJson<{ items: CatalogueRole[] }>(`/api/catalogue?city=${cityId}&company=${encodeURIComponent(companyId)}&limit=40`, signal)).items;
   return items.map(toLiveRole);
 }
 
@@ -186,9 +164,7 @@ export async function loadMatches(query: string, signal?: AbortSignal, cityId = 
   const intent = interpretQuery(query);
   const label = intent.roleLabel ?? query;
   if (!backendConfigured || !intent.roles.length) return { query, label, keys: [] as string[], roles: 0, companies: 0 };
-  const page = import.meta.env.DEV
-    ? await rpc<MapPage>("ezjobs_map", { p_options: { city: cityId, roles: intent.roles } })
-    : await readJson<MapPage>(`/api/catalogue?map=1&city=${cityId}&roles=${encodeURIComponent(JSON.stringify(intent.roles))}`, signal);
+  const page = await readJson<MapPage>(`/api/catalogue?map=1&city=${cityId}&roles=${encodeURIComponent(JSON.stringify(intent.roles))}`, signal);
   const keys = (page.items ?? []).map((item) => item.office_id || item.job?.offices?.[0]?.id).filter((k): k is string => !!k);
   return { query, label, keys, roles: page.roles, companies: page.companies };
 }

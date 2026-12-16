@@ -47,8 +47,7 @@ describe("the 3D city board", () => {
     expect(centre.y).toBeLessThan(0.65);
   });
 
-  it("only names companies the free map leaves open", () => {
-    // Find one open and one locked company under the free plan's stable hash.
+  it("names all companies and keeps full roles gated", () => {
     const ids = Array.from({ length: 40 }, (_, i) => `company-${i}`);
     const redacted = ids.map((id, i) => redactRole(role(`r-${i}`, id, `Name ${i}`, 51.51, -0.12) as never) as never);
     const page: MapPage = {
@@ -63,7 +62,7 @@ describe("the 3D city board", () => {
     const named = city.places.filter((p) => p.company);
     const hidden = city.places.filter((p) => !p.company);
     expect(named.length).toBeGreaterThan(0);
-    expect(hidden.length).toBeGreaterThan(0);
+    expect(hidden).toHaveLength(0);
     for (const place of hidden) expect(JSON.stringify(place)).not.toMatch(/Name \d/);
     for (const place of named) expect(place.company!.name).toMatch(/^Name \d+$/);
     expect(city.places[0]!.hours).toBeCloseTo(2, 5);

@@ -1216,8 +1216,8 @@ export default function MapCanvas({
                   key={job.id}
                   className={`role-chip ${open ? "" : "locked"} ${isNew(job) ? "is-new" : ""}`}
                   style={style}
-                  onClick={() => focusRoles.onOpen(job)}
-                  aria-label={open ? `View ${job.title} at ${company.name}` : `Locked role at ${company.name}. See plans to unlock`}
+                  onClick={() => open ? focusRoles.onOpen(job) : window.location.assign("/job/" + encodeURIComponent(job.id))}
+                  aria-label={open ? `View ${job.title} at ${company.name}` : `Preview ${job.title} at ${company.name}`}
                 >
                   <span className="role-chip-top">
                     <strong className={open ? undefined : "locked-title"}>{job.title}</strong>

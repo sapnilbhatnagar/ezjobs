@@ -14,7 +14,7 @@ export default async function handler(
     return;
   }
   const url = process.env.SUPABASE_URL,
-    key = process.env.SUPABASE_PUBLISHABLE_KEY;
+    key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) {
     res.statusCode = 503;
     res.setHeader("Cache-Control", "no-store");
@@ -172,7 +172,7 @@ export default async function handler(
       if (!full && role && !isOpenRole(String(role.id), String(role.company?.id ?? ""))) {
         res.statusCode = 402;
         res.setHeader("Cache-Control", "no-store");
-        res.end(JSON.stringify({ error: "Unlock every company and role with an EzJobs pass.", locked: true }));
+        res.end(JSON.stringify({ error: "Unlock all descriptions and apply links with an EzJobs pass.", locked: true }));
         return;
       }
       res.end(JSON.stringify(await hydrateRoleDetail(role)));

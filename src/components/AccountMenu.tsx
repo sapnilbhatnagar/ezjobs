@@ -143,12 +143,9 @@ export default function AccountMenu({
     <>
       <div className="account-plan-head">
         <span className="plan-chip">Free</span>
-        <strong>1 in 4 companies open</strong>
+        <strong>Preview every job</strong>
       </div>
-      <div className="account-plan-meter" aria-hidden="true">
-        <span style={{ width: "25%" }} />
-      </div>
-      <p>Half the roles inside open companies, free for ever. A pass opens every company from £3.99 a week.</p>
+      <p>Apply to selected roles for free. A pass opens every description and apply link from £3.99 a week.</p>
       <Button
         variant={user ? "contained" : "outlined"}
         startIcon={<Sparkles size={16} />}

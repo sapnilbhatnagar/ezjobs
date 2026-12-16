@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PRICING, isOpenCompany, isOpenRole, lockNumber, perDay, redactPage, savingVsMonthly } from "./accessRules";
+import { PRICING, isOpenCompany, isOpenRole, perDay, redactPage, savingVsMonthly } from "./accessRules";
 import { tourRoute } from "./useExplored";
 
 describe("free access", () => {
@@ -15,7 +15,7 @@ describe("free access", () => {
     expect(isOpenRole(roles[0], companies.find((c) => !isOpenCompany(c))!)).toBe(false);
     expect(companies.filter(isOpenCompany)).toEqual(open);
   });
-  it("masks a locked company completely and a locked role partly", () => {
+  it("shows names and titles but protects descriptions and apply links", () => {
     const shut = companies.find((c) => !isOpenCompany(c))!;
     const open = companies.find(isOpenCompany)!;
     const openRole = Array.from({ length: 50 }, (_, i) => `${open}-r${i}`).find((r) => isOpenRole(r, open))!;
@@ -31,24 +31,20 @@ describe("free access", () => {
         }),
       ),
     );
-    const masked = page.items[0].job;
-    expect(JSON.stringify(page.items[0])).not.toContain("Secret");
-    expect(JSON.stringify(page.items[0])).not.toContain(shut);
-    expect(JSON.stringify(page.items[0])).not.toContain("jobs.ashbyhq.com");
-    expect(masked).toMatchObject({ title: "Locked role", source_url: "", locked: true, company: { name: `Company #${lockNumber(shut)}`, website: "" } });
-    expect(masked.offices[0]).toMatchObject({ lat: 51.5, lng: -0.1 });
-    expect(page.items[0].office_id).toBe(masked.offices[0].id);
-    expect(isOpenCompany(masked.company.id)).toBe(false);
-    expect(lockNumber(masked.company.id)).toBe(lockNumber(shut));
+    expect(page.items[0].job).toMatchObject({
+      title: "Staff Engineer", source_url: "", locked: true,
+      description: null, company: { name: "Secret Ltd", id: shut },
+    });
+    expect(page.items[0].office_id).toBe(page.items[0].job.offices[0].id);
     expect(page.items[1]).toMatchObject({ title: "Designer", source_url: "b" });
     expect(page.items[2]).toMatchObject({ title: "Analyst", source_url: "", locked: true });
   });
-  it("keeps a locked company's board summary private and an open one's visible", () => {
+  it("shows board counts for every employer", () => {
     const shut = companies.find((c) => !isOpenCompany(c))!;
     const open = companies.find(isOpenCompany)!;
     const summary = (id: string) =>
       JSON.parse(redactPage(JSON.stringify({ items: [], total: 0, company_summary: { company_id: id, open: 3, places: [{ place: "New York", count: 2 }] } }))).company_summary;
-    expect(summary(shut)).toBeNull();
+    expect(summary(shut)).toMatchObject({ open: 3 });
     expect(summary(open)).toMatchObject({ open: 3 });
   });
   it("describes prices in friendly daily terms", () => {

@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Company, Job } from "../data/companies";
 import { cityFallback, cityFallbackTotals } from "../data/cityFallback";
-import { redactRole } from "./accessRules";
-import { backendConfigured, rpc } from "./backend";
+import { backendConfigured } from "./backend";
 import { asCompanies, type CatalogueRole } from "./catalogueTypes";
 
 // The landing and login pages' 3D city (2 November 2026): London's street plan as a board, with a
@@ -127,18 +126,6 @@ async function readJson<T>(url: string, signal?: AbortSignal): Promise<T> {
 /** The live London map and pulse, as a free viewer receives them. */
 export async function loadCity(signal?: AbortSignal): Promise<CityData> {
   if (!backendConfigured) return fallbackCity;
-  if (import.meta.env.DEV) {
-    // Development reads the database directly, so apply the proxy's free-plan masking here too.
-    const [page, pulse] = await Promise.all([
-      rpc<MapPage>("ezjobs_map", { p_options: { city: "london" } }),
-      rpc<{ posted_today?: number }>("ezjobs_pulse", { p_city: "london" }).catch(() => null),
-    ]);
-    page.items = page.items.map((item) => ({
-      ...item,
-      job: redactRole(item.job as unknown as Parameters<typeof redactRole>[0]) as unknown as MapItem["job"],
-    }));
-    return cityFromMap(page, pulse?.posted_today ?? null);
-  }
   const [page, pulse] = await Promise.all([
     readJson<MapPage>("/api/catalogue?map=1&city=london", signal),
     readJson<{ posted_today?: number }>("/api/catalogue?pulse=1&city=london", signal).catch(() => null),

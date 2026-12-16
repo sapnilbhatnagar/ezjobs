@@ -1,8 +1,12 @@
 # EzJobs implementation plan
 
+## 16 December 2026 · Growth and freshness
+
+Keep the 21-day catalogue. The next milestone is 10,000 fresh roles. Before further employer batches measure database space, egress, collection latency and Vercel CPU. Before 12,000 roles, partition directory reads and sitemaps, page the search index, move ingestion to a dedicated worker queue and load test. Track seven-day volume, stale links, search impressions and application clicks separately. Preserve the 100,000-user capacity target as a test goal.
+
 ## 16 December 2026 · Search discovery
 
-Public job and collection pages use one server renderer. Keep the rollout measurable. Compare Search Console and Bing Webmaster Tools coverage, visits and weekly pass starts weekly against the first 28 days. Split consented PostHog page views by source and by directory, detail or app. Keep crawler requests, referrals and payments separate. Check Supabase egress and Vercel CPU before expanding the 5,000-job directory limit. Shard the feed before raising it.
+Public job and collection pages use one server renderer. Keep the rollout measurable. Compare Search Console and Bing Webmaster Tools coverage, visits and weekly pass starts weekly against the first 28 days. Split consented PostHog page views by source and by directory, detail or app. Keep crawler requests, referrals and payments separate. Check Supabase egress and Vercel CPU before expanding the 12,000-job directory limit. Shard the feed before raising it.
 
 ## 16 December 2026 · Global discovery
 

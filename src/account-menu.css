@@ -83,3 +83,29 @@ button.account-menu-avatar:focus-visible { outline: 3px solid var(--workspace-in
 .account-data-body input { padding: 10px 12px; border-radius: 12px; border: 1px solid #dcdbd6; font: inherit; }
 .account-data-body input:focus-visible { outline: 2px solid var(--workspace-ink, #62458b); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) { .account-plan-meter span, .account-menu-list button { transition: none; } }
+
+/* One profile panel shared by Jobs, Map and Tracker, including the phone account tab. */
+body .account-menu.MuiPaper-root {
+  --font-display:"Instrument Sans", sans-serif;
+  font:400 14px/1.5 var(--font-display);
+  width:326px;
+  max-height:calc(100dvh - 88px);
+  margin-top:8px;
+  border:1px solid #e7e8ed;
+  padding:16px;
+  border-radius:20px !important;
+  background:#fff !important;
+  box-shadow:0 12px 36px #1411131a,0 2px 6px #14111308 !important;
+  outline:none;
+}
+body .account-menu .account-menu-head strong {font:600 15px/1.4 var(--font-display)}
+body .account-menu .account-plan {padding:14px;margin:16px 0 10px;border:1px solid #e7e8ed;border-radius:16px;background:#faf9f7}
+body .account-menu .account-plan-head strong {font:400 23px/1.15 "Instrument Serif",serif;letter-spacing:-.015em}
+body .account-menu .account-plan p {font:400 13px/1.5 var(--font-display);color:#53545b}
+body .account-menu :is(.account-menu-list button,.MuiButton-root) {font:500 13px/1.5 var(--font-display);min-height:38px;box-shadow:none}
+body .account-menu .account-menu-list button {padding:9px 10px}
+body .account-menu .account-menu-list button svg {width:16px;height:16px}
+body .account-menu .account-menu-list button:hover {background:#f5f5f7}
+body .account-menu .account-auth {display:grid;grid-template-columns:1fr auto;gap:8px}
+body .account-menu .MuiButton-root {border-radius:999px}
+body .account-menu button:focus-visible {outline:2px solid var(--workspace-ink);outline-offset:2px}

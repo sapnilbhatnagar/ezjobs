@@ -37,8 +37,7 @@ export default function Pricing() {
               <span className="lp-eyebrow">Friendly pricing</span>
               <h1 id="pricing-title">Every role, for pennies a day.</h1>
               <p>
-                Start free with 1 in 4 companies open. Pick a pass when you are
-                ready to see them all. Cancel any time.
+                Preview every role for free. A pass unlocks every full description and apply link. Cancel any time.
               </p>
             </div>
             {cancelled && (

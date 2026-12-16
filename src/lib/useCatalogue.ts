@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { backendConfigured, getBackend, rpc } from "./backend";
+import { backendConfigured, getBackend } from "./backend";
 import {
   asCompanies,
   type CataloguePage,
@@ -42,20 +42,6 @@ async function catalogue<T>(
   params: Record<string, unknown>,
   signal?: AbortSignal,
 ): Promise<T> {
-  // Vite development calls the same bounded RPC. Production uses the public-only
-  // cached proxy; it never forwards an account JWT or private workspace data.
-  if (import.meta.env.DEV) {
-    const { access: _access, v: _v, ...rest } = params;
-    params = rest;
-    if (params.ids) return rpc<T>("ezjobs_roles", { p_ids: params.ids });
-    if (params.id) return rpc<T>("ezjobs_job", { p_id: params.id });
-    if (params.map) {
-      const { map: _, ...options } = params;
-      return rpc<T>("ezjobs_map", { p_options: options });
-    }
-    if (params.geographies) return rpc<T>("ezjobs_geographies");
-    return rpc<T>("ezjobs_search", { p_options: params });
-  }
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params))
     if (value !== undefined && value !== "" && value !== null)

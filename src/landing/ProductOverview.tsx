@@ -102,7 +102,7 @@ export default function ProductOverview({ muted }: { muted: boolean }) {
           )}
         </div>
       </div>
-      <p className="dlx-overview-note">Recorded with a pass, so every company is open. Free shows 1 in 4 companies.</p>
+      <p className="dlx-overview-note">Recorded with a pass. Free includes all previews and selected application links.</p>
     </section>
   );
 }

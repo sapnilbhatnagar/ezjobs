@@ -26,10 +26,8 @@ const rows: Entry[] = Array.from({ length: 120 }, (_, i) => ({
 }));
 describe("Public discovery", () => {
   const d = directory(rows, cities);
-  it("lists only the open subset and omits expired or hidden locations", () => {
-    expect(d.roles.size).toBeGreaterThan(1);
-    for (const row of rows)
-      expect(d.roles.has(row.id)).toBe(isOpenRole(row.id, row.company_id));
+  it("includes every preview and omits expired or hidden locations", () => {
+    expect(d.roles.size).toBe(rows.length);
     expect(directory(rows, []).roles.size).toBe(0);
     expect(
       directory(
@@ -37,7 +35,7 @@ describe("Public discovery", () => {
         cities,
       ).roles.size,
     ).toBe(0);
-    expect(sitemap(d)).not.toContain(
+    expect(sitemap(d)).toContain(
       "/job/" + rows.find((row) => !isOpenCompany(row.company_id))!.id + "<",
     );
   });
@@ -49,8 +47,31 @@ describe("Public discovery", () => {
     expect(html).not.toContain("JobPosting");
     expect(collection(d, "/jobs/empty")).toBeNull();
   });
+  it("publishes useful previews without paid links, complete text or job markup", () => {
+    const j = rows.find((a) => !isOpenRole(a.id, a.company_id))!;
+    const r = {
+      ...j,
+      company: { id: j.company_id, name: j.name },
+      status: "open",
+      source_url: "https://example.org/apply",
+      description:
+        "Build the app. https://example.org/apply " +
+        "Details ".repeat(120) +
+        "PRIVATE END",
+      location_label: "Berlin",
+      fetched_at: now,
+    } as unknown as CatalogueRole;
+    const html = detail(d, j, r)!;
+    expect(html).toContain("Build the app");
+    expect(html).not.toMatch(/PRIVATE END|example.org|JobPosting/);
+    expect(html).toContain("Unlock with a pass");
+    expect(detail(d, j, { ...r, fetched_at: "2001-01-01" })).toBeNull();
+    expect(
+      sitemap(directory([{ ...j, substantive: false }], cities)),
+    ).not.toContain("/job/");
+  });
   it("does not mark remote or unknown dates as local postings or show closed jobs", () => {
-    const j = [...d.roles.values()][0];
+    const j = rows.find((a) => isOpenRole(a.id, a.company_id))!;
     const r = {
       ...j,
       company: { id: j.company_id, name: j.name },

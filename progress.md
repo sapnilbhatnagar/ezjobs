@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 16 December 2026 · Employer and preview rollout
+
+All 90 reviewed employer boards completed initial collection. At the first count they contributed 1,886 current roles. Worldwide totals reached 6,071 roles from 466 hiring employers in 24 cities and 13 countries. Database size measured 439 MB. The local directory smoke test counted 5,738 individual URLs and 108 collections. Counts change continuously. Checked the desktop header, mobile search, filter counts, role links and account panel in Chromium.
+
 ## 16 December 2026 · Crawlable job pages and weekly offer
 
 Measured RemJobs on desktop and phone, then checked the corresponding EzJobs header and type values in Chromium. Verified the weekly CTA through plan selection to guest sign-up. No purchase. Migration 051 applied. The initial live-data test found 578 free jobs and 43 collections. All returned role ids passed the application access check. The sitemap changes as roles age out. Tests covered HTML without JavaScript, pagination, invalid pages, escaping and structured data. Added two self-hosted fonts totalling 51,124 bytes in addition to the existing display font. The app performance budget and 238 tests passed.

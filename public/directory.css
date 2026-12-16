@@ -148,3 +148,6 @@ footer {
     gap: 8px;
   }
 }
+nav a:first-child {letter-spacing:-.035em;gap:8px}
+nav a:not(:first-child) {font-weight:500;color:#444a56}
+@media(max-width:390px) { nav a[href="/tracker"] {display:none} }

@@ -84,8 +84,8 @@ export default function PhoneRoleCard({
       <article className="pr-card is-locked" style={order} data-job={job.id}>
         <button
           className="pr-locked"
-          onClick={onLocked}
-          aria-label={`Locked ${job.team || ""} role at ${name}. See plans to unlock`}
+          onClick={lockedCompany ? onLocked : () => window.location.assign("/job/" + encodeURIComponent(job.id))}
+          aria-label={lockedCompany ? "See plans" : `Preview ${job.title} at ${name}`}
         >
           <span className="lock-tile small" aria-hidden="true">
             <Lock size={14} />
@@ -94,7 +94,7 @@ export default function PhoneRoleCard({
             <strong className="locked-title">{lockedCompany ? "Locked role" : job.title}</strong>
             <small>{about}</small>
           </span>
-          <span className="pr-unlock">Unlock</span>
+          <span className="pr-unlock">{lockedCompany ? "Unlock" : "Preview"}</span>
         </button>
       </article>
     );

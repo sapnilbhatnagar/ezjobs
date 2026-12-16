@@ -48,7 +48,7 @@ export default defineConfig(({ mode }) => ({
         Object.assign(process.env, loadEnv(mode, process.cwd(), ""), {
           NODE_ENV: "development",
         });
-        for (const name of ["billing", "admin", "stripe-webhook", "map-config", "sources"])
+        for (const name of ["catalogue", "billing", "admin", "stripe-webhook", "map-config", "sources"])
           server.middlewares.use(`/api/${name}`, (req, res) => {
             void import(`./api/${name}.ts`).then((m) => m.default(req, res));
           });

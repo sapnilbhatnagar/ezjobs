@@ -420,7 +420,7 @@ export async function startStory(
     const card = (r: LiveRole, i: number, left: string, y: number, fx: string) => {
       const line = [r.team, rolePay(r) ?? roleWorkplace(r), ago(r.posted ?? r.seen)].filter(Boolean).join(" · ");
       return `<a class="dl-card" href="/map?company=${encodeURIComponent(featured!.id)}" tabindex="-1" style="left:${left};top:${y}px;--i:${i};--fx:${fx};--fy:${-y}px">
-            <strong class="${r.locked ? "dl-blurred" : ""}">${esc(r.locked ? "Role open with a pass" : r.title)}</strong><span>${esc(line)}</span></a>`;
+            <strong>${esc(r.title)}</strong><span>${esc(line)}</span></a>`;
     };
     orbit.innerHTML = w
       ? `<svg width="1" height="1" aria-hidden="true">${roles

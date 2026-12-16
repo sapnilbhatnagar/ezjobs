@@ -393,8 +393,8 @@ export default function CompanyPanel({
                     </div>
                     <button
                       className="cp-role-title locked-title"
-                      aria-label={`Locked ${job.team || ""} role at ${company.name}. See plans to unlock`}
-                      onClick={() => onLocked?.(job)}
+                      aria-label={`Preview ${job.title} at ${company.name}`}
+                      onClick={() => window.location.assign("/job/" + encodeURIComponent(job.id))}
                     >
                       {job.title}
                     </button>

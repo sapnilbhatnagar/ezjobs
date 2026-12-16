@@ -21,7 +21,7 @@ function response() {
 }
 async function call(url: string) {
   vi.stubEnv("SUPABASE_URL", "https://project.supabase.co");
-  vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "public-key");
+  vi.stubEnv("SUPABASE_SECRET_KEY", "test-service-key");
   const res = response();
   await handler(
     {
@@ -37,7 +37,7 @@ async function call(url: string) {
   return res;
 }
 describe("public-only catalogue cache boundary", () => {
-  it("forwards only the public key and never private cookies or sessions", async () => {
+  it("uses only its own service credential and never private cookies or sessions", async () => {
     const fetch = vi
       .fn()
       .mockResolvedValue(
@@ -50,7 +50,7 @@ describe("public-only catalogue cache boundary", () => {
     expect(res.statusCode).toBe(200);
     expect(res.headers.get("Cache-Control")).toContain("s-maxage=60");
     expect(fetch.mock.calls[0][1].headers).toEqual({
-      apikey: "public-key",
+      apikey: "test-service-key",
       "Content-Type": "application/json",
     });
   });

@@ -160,7 +160,7 @@ if (process.argv.includes("--delete-second-fixture")) {
     a,
   );
   assert.ok(survivor.body.items.length > 0);
-  assert.equal((await rpc("ezjobs_job", { p_id: fixture.role })).status, 200);
+  assert.ok([401, 403, 404].includes((await rpc("ezjobs_job", { p_id: fixture.role })).status));
   checks.push(
     "Password-confirmed deletion removes its private rows and login while preserving another account and the shared role",
   );

@@ -45,6 +45,18 @@ const seeds = [
     deepHex: "#232326",
   },
   {
+    id: "sunset",
+    name: "Sunset",
+    description: "Coral orange with warm peach selections",
+    hue: 42,
+    chroma: 0.17,
+    style: "light",
+    fillHex: "#ff702f",
+    onHex: "#211710",
+    inkHex: "#33271f",
+    deepHex: "#2a211d",
+  },
+  {
     // Lagoon (user choice, 26 October 2026): the product's default theme, beside the e mark's
     // amber point. White labels on the fill measure 5.5:1.
     id: "lagoon",

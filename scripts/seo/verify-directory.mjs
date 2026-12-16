@@ -22,7 +22,10 @@ async function read(path) {
     );
     assert.ok(schema?.url === origin + path);
     if (path.startsWith("/job/"))
-      assert.ok(text.includes("Apply on employer site"));
+      if (text.includes("Unlock with a pass")) {
+        assert.equal(schema["@type"], "WebPage");
+        assert.ok(!text.includes("Apply on employer site"));
+      } else assert.ok(text.includes("Apply on employer site"));
     else assert.equal(schema["@type"], "CollectionPage");
   }
   return text;
@@ -35,7 +38,7 @@ assert.equal(pages.length, new Set(pages).size);
 const jobs = pages.filter((p) => p.startsWith("/job/"));
 assert.ok(jobs.length > 0);
 const hub = await read("/jobs");
-assert.ok(hub.includes('href="' + jobs[0] + '"'));
+assert.ok(hub.includes('href="/job/'));
 const paths = [
   "/jobs/remote",
   "/jobs/page/2",
@@ -47,6 +50,6 @@ for (const path of paths.filter(Boolean)) await read(path);
 assert.equal((await fetch(host + "/job/unpublished-test-id")).status, 404);
 console.log({
   collections: pages.length - jobs.length,
-  freeJobs: jobs.length,
+  indexableJobs: jobs.length,
   checks: paths,
 });

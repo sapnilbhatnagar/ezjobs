@@ -12,7 +12,7 @@ import { useInView } from "../components/LandingArt";
 import { useTrackPassView } from "../lib/useAnalytics";
 
 // Pricing on the landing page (4 November 2026). It shows what a pass opens before asking for
-// anything: London's live companies as points on its street plan, 1 in 4 lit on Free, and every
+// anything: London's live companies as points on its street plan, all visible on Free, and every
 // one lit with a pass, the light spreading out from the middle. Then Free beside one pass card
 // whose length you choose; the price rolls to the new figure. Checkout is the product's own
 // (Stripe, through useAccess). Prices, per-day costs and savings come from PRICING, so they are
@@ -68,8 +68,7 @@ function PassLens({ city, shown, onShow, others, mode, onMode }: { city: LiveCit
   const places = city.places;
   const counts = useMemo(() => {
     const all = new Set(places.map((p) => p.id)).size;
-    const openN = new Set(places.filter((p) => !p.locked).map((p) => p.id)).size;
-    return { all, open: openN };
+    return { all };
   }, [places]);
 
   /** Paint the points; keeps painting while any of them is still changing. */
@@ -261,12 +260,12 @@ function PassLens({ city, shown, onShow, others, mode, onMode }: { city: LiveCit
         <p className="dlx-lens-count" aria-live="polite">
           {city.live ? (
             <>
-              <strong>{mode === "pass" ? `All ${counts.all.toLocaleString("en-GB")}` : `${counts.open.toLocaleString("en-GB")} of ${counts.all.toLocaleString("en-GB")}`}</strong>
-              <span>companies hiring in {city.label}, open to you</span>
+              <strong>All {counts.all.toLocaleString("en-GB")}</strong>
+              <span>companies hiring in {city.label}</span>
             </>
           ) : (
             <>
-              <strong>{mode === "pass" ? "Every company" : "1 in 4 companies"}</strong>
+              <strong>Every company</strong>
               <span>hiring in {city.label}, open to you</span>
             </>
           )}
@@ -282,20 +281,14 @@ function PassLens({ city, shown, onShow, others, mode, onMode }: { city: LiveCit
         )}
         {others.length > 0 && (
           <p className="dlx-lens-more">
-            The same goes for {others.map((c) => `${c.companies.toLocaleString("en-GB")} in ${c.label}`).join(", ")}. One pass opens every city.
+            The same goes for {others.map((c) => `${c.companies.toLocaleString("en-GB")} in ${c.label}`).join(", ")}. Every city is free to explore.
           </p>
         )}
         <p className="dlx-lens-key">
           <span>
             <i className="on" aria-hidden="true" />
-            {mode === "pass" ? "Every role and employer link" : "Open on Free, half of their roles"}
+            {mode === "pass" ? "Every role and employer link" : "Every preview and selected apply links"}
           </span>
-          {mode === "free" && (
-            <span>
-              <i aria-hidden="true" />
-              Locked on Free
-            </span>
-          )}
         </p>
       </figcaption>
     </figure>
@@ -366,7 +359,7 @@ export default function PassPricing({ city: primary, more = [], cities = [] }: {
         <h2 id="pricing-title" className="dlx-rv">
           Every role, for about a coffee a week.
         </h2>
-        <p className="dlx-rv">Explore free with 1 in 4 companies open. Take a pass for as long as your search lasts.</p>
+        <p className="dlx-rv">Preview every role for free. Take a pass for as long as your search lasts.</p>
       </div>
 
       <PassLens shown={shown} onShow={setShownId} others={others.filter((c) => c.id !== lensCity.id).concat(lensCity.id !== primary.id ? [{ id: primary.id, label: primary.label, lat: primary.lat, lng: primary.lng, roles: primary.roles, companies: primary.companies }] : [])} city={lensCity} mode={mode} onMode={lens} />
@@ -386,7 +379,7 @@ export default function PassPricing({ city: primary, more = [], cities = [] }: {
           <p className="dlx-per-day">Try the whole map first</p>
           <ul className="dlx-incl">
             <li>The whole map, search and the map tour</li>
-            <li>1 in 4 companies open, half of their roles</li>
+            <li>Every preview and selected free apply links</li>
             <li>Save roles and track applications</li>
           </ul>
           <AppLink href="/map" className="dl-btn dl-btn-ghost dl-btn-lg">

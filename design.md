@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 16 December 2026 · Shared header, previews and Sunset
+
+Jobs, Map and Tracker use the shared 56px desktop bar, 38px navigation with 32px charcoal selection, Instrument Sans 13px labels and 36px circular controls. The account panel uses the same type with Instrument Serif for the plan headline. Mobile keeps search and the companion tabs. A coral to orange ribbon forms the EzJobs e. The Sunset palette is available via ?theme=sunset for review without changing the saved preference. Cyan remains the default. All employers and role titles are visible. Only selected full descriptions and apply links are free.
+
 ## 16 December 2026 · Compact navigation and job board type
 
 Job List uses a 56px header, 32px navigation segments, Instrument Sans 13/19.5 at 500 for navigation and 16/22 at 600 for role titles. Instrument Serif 400 sets the heading at 40/42 on desktop and 30/31.5 on phones, with 24/24 section headings. The two Latin fonts are self-hosted under OFL. The date control has one reset spanning both columns above four periods with matching counts. Keep prices static, full and explicit about weekly renewal. Map and Tracker share the smaller navigation controls. The EzJobs palette still controls selection and action colours.

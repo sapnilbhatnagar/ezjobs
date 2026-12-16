@@ -18,7 +18,7 @@ import {
 export function useWorkspaceAppearance() {
   const parentTheme = useTheme();
   const [paletteId, setPaletteId] =
-    useState<WorkspacePalette>(readWorkspacePalette);
+    useState<WorkspacePalette>(() => new URLSearchParams(location.search).get("theme") === "sunset" ? "sunset" : readWorkspacePalette());
   const [clusterStyle, setClusterStyle] =
     useState<ClusterStyle>(readClusterStyle);
   useEffect(() => {
@@ -57,6 +57,11 @@ export function useWorkspaceAppearance() {
     [parentTheme, palette],
   );
   const choosePalette = useCallback((id: WorkspacePalette) => {
+    const url = new URL(location.href);
+    if (url.searchParams.has("theme")) {
+      url.searchParams.delete("theme");
+      history.replaceState(history.state, "", url);
+    }
     setPaletteId(id);
     try {
       localStorage.setItem(PALETTE_KEY, id);

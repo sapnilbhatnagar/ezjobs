@@ -1,4 +1,4 @@
-import { List, Map, PanelsTopLeft } from "lucide-react";
+import { BriefcaseBusiness, Library, Map, PanelsTopLeft } from "lucide-react";
 import { AppLink } from "../lib/navigation";
 import { useWorkspace } from "../lib/Workspace";
 // One switch for the three product pages, in the same place on each (7 December 2026): Job List
@@ -19,17 +19,21 @@ export default function WorkspaceNav({
         onFocus={() => void import("../pages/JobList")}
         aria-current={current === "list" ? "page" : undefined}
       >
-        <List size={15} />
-        Job List
+        <BriefcaseBusiness size={14} />
+        Jobs
       </AppLink>
+      <a href="/jobs">
+        <Library size={14} />
+        Directory
+      </a>
       <AppLink
         href={mapHref}
         onPointerEnter={() => void import("../App")}
         onFocus={() => void import("../App")}
         aria-current={current === "map" ? "page" : undefined}
       >
-        <Map size={15} />
-        Job Map
+        <Map size={14} />
+        Map
       </AppLink>
       <AppLink
         href="/tracker"
@@ -37,7 +41,7 @@ export default function WorkspaceNav({
         onFocus={() => void import("../pages/Tracker")}
         aria-current={current === "tracker" ? "page" : undefined}
       >
-        <PanelsTopLeft size={15} />
+        <PanelsTopLeft size={14} />
         Tracker
         {applications.length > 0 && (
           <span title={`${applications.length} applications`}>

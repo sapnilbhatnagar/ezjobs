@@ -188,7 +188,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     setToastVersion((v) => v + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auth.user?.id]);
-  // Paid accounts ask the catalogue for everything; Free shows 1 in 4 companies and half their roles.
+  // Paid accounts ask the catalogue for everything; Free includes previews of all jobs.
   const accessParam =
     backendConfigured && access.active ? ("full" as const) : undefined;
   const explored = useExplored();
@@ -198,7 +198,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   const [tourIndex, setTourIndex] = useState(-1);
   const [picking, setPicking] = useState(false);
   const [picked, setPicked] = useState<LngLat | null>(null);
-  // On Free three companies in four are numbered locks: opening one offers a pass instead.
+  // Handle older cached map responses with masked company ids.
   const companyLocked = (c: Company) => !access.companyOpen(c.canonicalId);
   const lockedLabel = (c: Company) => `Company #${lockNumber(c.canonicalId ?? c.id)}`;
   // Beneath the tracker the map is either a still backdrop (list and board) or, in the tracker's
@@ -1317,9 +1317,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
           </section>
           <header className="app-header">
             <a className="wordmark" href="/" aria-label="EzJobs home">
-              <img src="/ezjobs-mark-animated.svg?v=eyes-1" alt="" />
+              <img src="/ezjobs-mark.svg?v=ribbon-1" alt="" />
               <span>
-                ezjobs<span className="wordmark-dot">.</span>
+                EzJobs
               </span>
               <span className="brand-caption">
                 A different way to discover.
@@ -1332,7 +1332,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   ref={searchInput}
                   aria-label="Search roles, companies or keywords"
                   maxLength={250}
-                  placeholder={phone ? "Search roles, companies, places" : "Your next role, company or neighbourhood"}
+                  placeholder={phone ? "Search roles, companies, places" : "Job title, company or area"}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   enterKeyHint="search"
@@ -1664,11 +1664,11 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 <button
                   className="free-banner slim"
                   onClick={() => access.openPaywall()}
-                  aria-label="Free shows 1 in 4 companies and half their roles. See plans to unlock everything from £3.99"
+                  aria-label="Free includes previews of all jobs. See plans to unlock everything from £3.99"
                 >
                   <Lock size={13} aria-hidden="true" />
                   <span>
-                    <strong>1 in 4 companies open</strong> on Free
+                    <strong>Preview every job</strong> on Free
                   </span>
                   <em>Unlock all</em>
                 </button>

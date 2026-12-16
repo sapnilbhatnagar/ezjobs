@@ -1,6 +1,13 @@
 // The top-right controls, identical on Job List, Job Map and Tracker (founder, 9 December 2026:
 // "the top nav is different in each view"): the product switch, colour, sound and the account,
 // in one order, at one size, with one stylesheet.
+import { useState } from "react";
+import { Popover } from "@mui/material";
+import { Menu } from "lucide-react";
+import { AppLink } from "../lib/navigation";
+import { useAuth } from "../lib/Auth";
+import { useAccess } from "../lib/Access";
+import { PRICING } from "../lib/accessRules";
 import WorkspaceNav from "./WorkspaceNav";
 import WorkspaceColourPicker from "./WorkspaceColourPicker";
 import SoundToggle from "./SoundToggle";
@@ -27,11 +34,35 @@ export default function ProductControls({
   onShortcuts?: () => void;
   onAbout?: () => void;
 }) {
+  const access = useAccess();
+  const { user } = useAuth();
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+
+  const links = (
+    <>
+      <a href="/guides">Guides</a>
+      <AppLink href="/about">About</AppLink>
+      <AppLink href="/pricing">Pricing</AppLink>
+      {!access.active && !access.loading && !access.admin && (
+        <button
+          type="button"
+          className="pc-upgrade"
+          onClick={() => {
+            setAnchor(null);
+            access.openPaywall();
+          }}
+        >
+          Unlock for £{PRICING[0].price.toFixed(2)}/week
+        </button>
+      )}
+    </>
+  );
   return (
     <div className="product-controls">
       <div className={current === "map" ? "map-workspace-nav" : undefined}>
         <WorkspaceNav current={current} mapHref={mapHref} />
       </div>
+      <div className="pc-links">{links}</div>
       <WorkspaceColourPicker
         value={palette}
         onChange={onPalette}
@@ -39,7 +70,41 @@ export default function ProductControls({
         onClusterStyleChange={onClusterStyle}
       />
       <SoundToggle />
+      {!user && (
+        <AppLink className="pc-sign" href="/login">
+          Sign in
+        </AppLink>
+      )}
       <AccountPill onShortcuts={onShortcuts} onAbout={onAbout} />
+
+      <button
+        className="pc-menu"
+        aria-label="More navigation"
+        aria-haspopup="dialog"
+        aria-expanded={!!anchor}
+        onClick={(e) => setAnchor(e.currentTarget)}
+      >
+        <Menu size={16} />
+      </button>
+      <Popover
+        anchorEl={anchor}
+        open={!!anchor}
+        onClose={() => setAnchor(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "top", horizontal: "right" }}
+      >
+        <nav
+          className="pc-dropdown"
+          aria-label="More pages"
+          onClick={() => setAnchor(null)}
+        >
+          <AppLink href="/">Jobs</AppLink>
+          <a href="/jobs">Job directory</a>
+          <AppLink href={mapHref ?? "/map"}>Map</AppLink>
+          <AppLink href="/tracker">Tracker</AppLink>
+          {links}
+        </nav>
+      </Popover>
     </div>
   );
 }

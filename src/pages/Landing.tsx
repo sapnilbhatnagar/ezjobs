@@ -39,7 +39,7 @@ const questionsFor = (where: string): [string, string][] => [
   ["How does EzJobs work?", "Explore companies and roles on the map, save what interests you and choose your Top picks. They land in your tracker, where you open the employer’s posting and manage each next step."],
   ["Can I apply directly from EzJobs?", "Apply opens the employer’s own posting in a new tab. After you apply there, mark the role as applied in your tracker. Visiting a posting never changes your status by itself."],
   ["How fresh are the roles?", `EzJobs lists only roles posted in the last 21 days, newest first, across ${where}, including roles open to anyone in that country. Older roles are left out, even when they are still on an employer’s own job portal. Busy employer boards are checked every hour.`],
-  ["What does free include, and what does a pass add?", "Free gives you the whole map, search, saving, the tracker and the map tour, with 1 in 4 companies open and half of their roles ready to read and apply. A weekly (£3.99), monthly (£11.99) or quarterly (£27.99) pass opens every company, role and employer link. Passes renew until you cancel, any time, from your account."],
+  ["What does free include, and what does a pass add?", "Free gives you the whole map, search, saving, the tracker and the map tour, with previews for every job and free apply links on selected roles. A weekly (£3.99), monthly (£11.99) or quarterly (£27.99) pass opens every full description and application link. Passes renew until you cancel, any time, from your account."],
   [
     "What can I explore today?",
     backendConfigured

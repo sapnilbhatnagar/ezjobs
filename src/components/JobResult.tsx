@@ -75,9 +75,9 @@ export default function JobResult({
       </div>
       <button
         className="job-result-main"
-        onClick={onOpen}
+        onClick={locked && !lockedCompany ? () => window.location.assign("/job/" + encodeURIComponent(job.id)) : onOpen}
         aria-label={
-          locked
+          locked && !lockedCompany ? `Preview ${job.title} at ${company.name}` : locked
             ? `Locked role at ${lockedCompany ?? company.name}. See plans to unlock`
             : `View ${job.title} at ${company.name}`
         }
@@ -97,7 +97,7 @@ export default function JobResult({
           </span>
         </div>
         <span className="job-result-action">
-          {locked ? "Unlock role" : "View role"}
+          {lockedCompany ? "Unlock role" : locked ? "Preview role" : "View role"}
         </span>
       </button>
       {!locked && job.posting?.url && job.status !== "closed" && (

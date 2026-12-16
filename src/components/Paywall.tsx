@@ -70,12 +70,12 @@ export default function Paywall({
         <span className="paywall-badge">
           <Lock size={18} />
         </span>
-        <h2 id="paywall-title">See every company and every role.</h2>
+        <h2 id="paywall-title">Unlock all apply links.</h2>
         <p>
           {reason
             ? `${reason} is waiting behind a pass. `
-            : "Free shows 1 in 4 companies and half of their roles. "}
-          A pass opens every company, every role and every employer link. The £3.99 weekly pass renews every week until you cancel.
+            : "Preview every job for free. "}
+          A pass opens every full description and employer apply link. The £3.99 weekly pass renews every week until you cancel.
         </p>
         <PricingTiles compact />
         {access.error && (

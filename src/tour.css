@@ -14,8 +14,6 @@
 .free-banner em { font-style: normal; font: 650 12.5px/1 var(--font-display, sans-serif); padding: 8px 11px; border-radius: 12px; color: var(--workspace-on, #fff); background: var(--workspace-fill, #62458b); white-space: nowrap; }
 .free-banner-icon { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; flex: none; color: var(--workspace-ink, #62458b); background: var(--workspace-soft, #f1ebf8); }
 .free-banner.compact { margin: 0 0 12px; }
-.locked-title { filter: blur(5px); user-select: none; opacity: 0.8; transition: filter 0.25s; }
-.is-locked:hover .locked-title { filter: blur(4px); }
 .job-result.is-locked .job-result-action { color: var(--workspace-deep, #3d2a5c); }
 
 /* Avatar plan badge. */

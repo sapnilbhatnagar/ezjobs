@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useAuth } from "./Auth";
 import { backendConfigured, getBackend, rpc } from "./backend";
-import { isOpenCompany, isOpenRole, type PlanId } from "./accessRules";
+import { isMaskedId, isOpenRole, type PlanId } from "./accessRules";
 import { navigate } from "./navigation";
 import { track, trackCheckoutCompleted } from "./analytics";
 import { analyticsPlan } from "../../shared/analytics";
@@ -234,7 +234,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
         loading,
         // Illustrative example roles carry no company id and stay open.
         canOpen: (job) => full || !job.companyId || isOpenRole(job.id, job.companyId),
-        companyOpen: (companyId) => full || !companyId || isOpenCompany(companyId),
+        companyOpen: (companyId) => full || !companyId || !isMaskedId(companyId),
         openPaywall: (reason) => setPaywall({ open: true, reason }),
         checkout,
         manageBilling,

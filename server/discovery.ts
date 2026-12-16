@@ -19,6 +19,7 @@ export interface Entry {
   published_at: string;
   posted_precision: string;
   location_scope: string;
+  substantive?: boolean;
 }
 type Listing = { title: string; jobs: Entry[]; link: string; kind: string };
 const slug = (value: string) =>
@@ -66,7 +67,9 @@ export function directory(rows: Entry[], cities: City[]) {
   for (const row of rows) {
     if (
       !/^[a-z0-9-]{1,180}$/.test(row.id) ||
-      !isOpenRole(row.id, row.company_id) ||
+      !row.company_id ||
+      !row.name.trim() ||
+      !row.title.trim() ||
       !fresh(row.published_at) ||
       roles.has(row.id)
     )
@@ -136,7 +139,12 @@ type Directory = ReturnType<typeof directory>;
 export function sitemap(d: Directory) {
   return (
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    [...d.pages.keys(), ...Array.from(d.roles.values(), jobUrl)]
+    [
+      ...d.pages.keys(),
+      ...Array.from(d.roles.values())
+        .filter((j) => j.substantive !== false)
+        .map(jobUrl),
+    ]
       .map((path) => `<url><loc>${origin + path}</loc></url>`)
       .join("\n") +
     "</urlset>"
@@ -147,15 +155,16 @@ function frame(
   title: string,
   summary: string,
   body: string,
-  schema?: object,
+  schema: object,
+  index = true,
 ) {
   const json = JSON.stringify(schema).replaceAll("<", "\\u003c");
   return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
- <title>${esc(title)} | EzJobs</title><meta name="description" content="${esc(summary)}"><link rel="canonical" href="${origin + path}">
+ ${index ? "" : '<meta name="robots" content="noindex">'}<title>${esc(title)} | EzJobs</title><meta name="description" content="${esc(summary)}"><link rel="canonical" href="${origin + path}">
  <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:url" content="${origin + path}">
- <link rel="icon" href="/favicon-eyes.svg"><link rel="stylesheet" href="/directory.css"><script type="module" src="/directory-analytics.js"></script>
+ <link rel="icon" href="/favicon.svg?v=ribbon-1"><link rel="stylesheet" href="/directory.css"><script type="module" src="/directory-analytics.js"></script>
  <script type="application/ld+json">${json}</script></head><body>
- <header><nav><a href="/"><img alt="" src="/ezjobs-mark.svg" width="26" height="26">ezjobs.</a><a href="/jobs">Browse jobs</a><a href="/map">Job Map</a><a href="/pricing">Pricing</a></nav></header>
+ <header><nav><a href="/"><img alt="" src="/ezjobs-mark.svg" width="22" height="22">EzJobs</a><a href="/jobs">Directory</a><a href="/map">Map</a><a href="/tracker">Tracker</a><a href="/pricing">Pricing</a></nav></header>
  <main>${body}</main><footer><a href="/">Search all roles</a> <a href="/guides">Guides</a> <a href="/privacy">Privacy</a></footer></body></html>`;
 }
 function location(d: Directory, j: Entry) {
@@ -174,7 +183,7 @@ function cards(d: Directory, jobs: Entry[]) {
   return `<ul class="cards">${jobs
     .map(
       (j) => `<li><a href="${jobUrl(j)}"><strong>${esc(clean(j.title))}</strong>
- <span>${esc(clean(j.name))}</span><small>${esc(location(d, j))} · ${j.posted_precision === "unknown" ? "Spotted" : "Posted"} ${date(j.published_at)}</small></a></li>`,
+ <span>${esc(clean(j.name))}</span><small>${isOpenRole(j.id, j.company_id) ? "Free to apply" : "Preview"} · ${esc(location(d, j))} · ${j.posted_precision === "unknown" ? "Spotted" : "Posted"} ${date(j.published_at)}</small></a></li>`,
     )
     .join("")}</ul>`;
 }
@@ -243,7 +252,7 @@ export function collection(d: Directory, path: string) {
       : "";
   const pagination =
     earlier || more ? '<div class="links">' + earlier + more + "</div>" : "";
-  const summary = `${title} at ${new Set(p.jobs.map((j) => j.company_id)).size} companies. These roles are open on the free plan and come directly from employer job boards. EzJobs lists the last 21 days.`;
+  const summary = `${title} at ${new Set(p.jobs.map((j) => j.company_id)).size} companies. Browse the last 21 days of employer postings. Preview every role for free. Selected jobs include a free application link.`;
   const schema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -258,16 +267,35 @@ export function collection(d: Directory, path: string) {
     `<section><a href="/jobs">Job directory</a><h1>${esc(title)}</h1><p>${esc(summary)}</p>
  ${p.kind === "remote" ? "<p>Remote jobs can have residency or time zone requirements. Check the employer’s description before applying.</p>" : ""}
  <a class="action" href="${esc(p.link)}">Search the full catalogue</a></section>
- ${path === "/jobs" ? links(d, path) : ""}<h2>Latest roles</h2>${cards(d, stream)}${pagination}${base === "/jobs" ? "" : links(d, base)}`,
+ <h2>Latest roles</h2>${cards(d, stream)}${pagination}${parts ? "" : links(d, base)}`,
     schema,
   );
+}
+// Keep the rest of the description, embedded links and contact details out of previews.
+// Never include a short description in its entirety.
+export function previewText(full: string) {
+  const plain = full
+    .replace(/(?:https?:\/\/|www\.)\S+|\S+@\S+|\b[\w.-]+\.[a-z]{2,}\/\S+/gi, "")
+    .trim();
+  // Prefer role-specific sections to repeated employer introductions.
+  const heading = plain.search(
+    /(?:^|\n) *(?:about (?:the|this) (?:role|position|job)|the role|what you(?:’|')ll do|your (?:role|responsibilities)|responsibilities|job description)\b/i,
+  );
+  const start = heading > 0 && plain.length - heading >= 450 ? heading : 0;
+  const cut = plain
+    .slice(start, start + Math.min(850, Math.floor(plain.length * 0.32)))
+    .trim();
+  if (cut.length < 50) return "";
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf(".\n"));
+  return end > cut.length * 0.6
+    ? cut.slice(0, end + 1)
+    : cut.replace(/\s+\S*$/, "") + "…";
 }
 export function detail(d: Directory, j: Entry, r: CatalogueRole) {
   if (
     !r ||
     r.id !== j.id ||
     r.company.id !== j.company_id ||
-    !isOpenRole(r.id, r.company.id) ||
     r.status !== "open" ||
     !fresh(r.published_at) ||
     !(Date.parse(r.fetched_at) >= Date.now() - 3 * 86400000) ||
@@ -283,7 +311,19 @@ export function detail(d: Directory, j: Entry, r: CatalogueRole) {
     " · " +
     (r.posted_precision === "unknown" ? "Spotted " : "Posted ") +
     date(r.published_at);
-  const text = clean(r.description ?? "").trim();
+  const free = isOpenRole(r.id, r.company.id);
+  const full = clean(r.description ?? "").trim();
+  const text = free ? full : previewText(full);
+  const facts = [r.team, r.workplace, r.seniority].filter(
+    (v) => v && v !== "Not stated",
+  );
+  if (r.salary_min && r.currency === "GBP")
+    facts.push(
+      "£" +
+        r.salary_min.toLocaleString("en-GB") +
+        (r.salary_max ? " to £" + r.salary_max.toLocaleString("en-GB") : "+") +
+        " a year",
+    );
   const description = text
     .split(/\n+/)
     .map((line) => "<p>" + esc(line) + "</p>")
@@ -293,6 +333,7 @@ export function detail(d: Directory, j: Entry, r: CatalogueRole) {
   // JobPosting applies only to complete, freely readable individual postings. Never infer
   // remote eligibility, an employer deadline, or an exact address from a map marker.
   const schema =
+    free &&
     r.posted_precision === "exact" &&
     text.length >= 300 &&
     r.workplace !== "Remote" &&
@@ -325,19 +366,38 @@ export function detail(d: Directory, j: Entry, r: CatalogueRole) {
           name: title,
           url: origin + path,
         };
-  const similar = Array.from(d.roles.values())
-    .filter((a) => a.id !== j.id && a.team === j.team)
-    .slice(0, 6);
+  const pool = d.pages.get("/jobs/team/" + slug(j.team))?.jobs ?? [];
+  const similar: Entry[] = [];
+  const seen = new Set([j.company_id]);
+  for (const local of [true, false]) {
+    for (const a of pool) {
+      if (similar.length >= 6) break;
+      if (
+        seen.has(a.company_id) ||
+        (local && !a.cities.some((id) => j.cities.includes(id)))
+      )
+        continue;
+      seen.add(a.company_id);
+      similar.push(a);
+    }
+  }
   return frame(
     path,
     title,
     summary,
     `<section><a href="/jobs">Job directory</a><h1>${esc(clean(r.title))}</h1>
  <strong>${esc(clean(r.company.name))}</strong><p>${esc(place)} · ${r.posted_precision === "unknown" ? "Spotted" : "Posted"} ${date(r.published_at)}</p>
- <div class="links"><a class="action" href="${esc(r.source_url)}" rel="noopener noreferrer" target="_blank">Apply on employer site</a>
- <a href="/?job=${r.id}">Save or prioritise</a></div></section>
- <article>${description || "<p>Read the full description on the employer’s careers page.</p>"}</article>
+ <p>${esc(facts.join(" · "))}</p>
+ ${
+   free
+     ? `<div class="links"><a class="action" href="${esc(r.source_url)}" rel="noopener noreferrer" target="_blank">Apply on employer site</a>
+ <a href="/?job=${r.id}">Save or prioritise</a></div>`
+     : `<p>Free preview · A pass includes the full description and apply link.</p>
+ <div class="links"><a class="action" href="/?job=${r.id}">Unlock with a pass</a><a href="/pricing">From £3.99 a week</a></div>`
+ }</section>
+ ${description ? `<article><h2>${free ? "Job description" : "Job preview"}</h2>${description}</article>` : ""}
  ${similar.length ? "<h2>More roles in " + esc(j.team) + "</h2>" + cards(d, similar) : ""}${links(d, path, j)}`,
     schema,
+    j.substantive !== false && (free || !!text),
   );
 }
