@@ -33,6 +33,16 @@ export default defineConfig(({ mode }) => ({
         server.middlewares.use("/api/logo", (req, res) => {
           void import("./api/logo.ts").then((m) => m.default(req, res));
         });
+        server.middlewares.use((req,res,next) => {
+          const route = new URL(req.url ?? "/", "http://localhost").pathname;
+          if (route === "/directory-analytics.js") {
+            res.setHeader("Content-Type", "text/javascript");
+            return res.end('import "/src/guideAnalytics.tsx"');
+          }
+          if (!/^\/(?:jobs(?:\/|$)|job\/|jobs-sitemap\.xml$)/.test(route)) return next();
+          req.url = "/api/discovery?page=" + encodeURIComponent(route);
+          void import("./api/discovery.ts").then(m => m.default(req,res)).catch(next);
+        });
         // Billing and admin functions run locally against server-only variables
         // from .env.local (use test-mode Stripe keys there, never live ones).
         Object.assign(process.env, loadEnv(mode, process.cwd(), ""), {

@@ -40,7 +40,7 @@ import { useInteractionSound } from "../lib/useInteractionSound";
 import { AppLink } from "../lib/navigation";
 import { interpretQuery, ROLE_TYPES } from "../lib/queryIntent";
 import { ago, postedLabel } from "../lib/freshness";
-import { lockNumber } from "../lib/accessRules";
+import { PRICING, lockNumber } from "../lib/accessRules";
 import {
   cityCountry,
   cityLabel,
@@ -53,11 +53,11 @@ import { asCompanies, type CatalogueRole } from "../lib/catalogueTypes";
 import "../joblist.css";
 
 const POSTED = [
-  { days: 21, label: "21 days" },
-  { days: 14, label: "14 days" },
-  { days: 7, label: "7 days" },
-  { days: 3, label: "3 days" },
-  { days: 1, label: "24 hours" },
+  { days: 21, label: "All fresh jobs" },
+  { days: 14, label: "Last 14 days" },
+  { days: 7, label: "Last 7 days" },
+  { days: 3, label: "Last 3 days" },
+  { days: 1, label: "Last 24 hours" },
 ] as const;
 const WORKPLACES = ["Remote", "Hybrid", "On-site"] as const;
 const n = (v: number) => v.toLocaleString("en-GB");
@@ -419,7 +419,7 @@ export default function JobList() {
         </div>
       </form>
       <fieldset className="jl-group">
-        <legend className="jl-label">Posted</legend>
+        <legend className="jl-label">Date posted</legend>
         <div className="jl-posted">
           {POSTED.map((o) => (
             <button
@@ -578,19 +578,16 @@ export default function JobList() {
                   </span>
                 )}
               </div>
-              <h1 id="jl-title">
-                Startup and tech jobs <em>{inPlace}</em>
-              </h1>
-              <button
-                className="jl-place"
-                type="button"
-                onClick={() => setPlaceOpen(true)}
-                aria-haspopup="dialog"
-              >
-                <MapPin size={17} aria-hidden="true" />
-                {placeName}
-                <em>Change</em>
-              </button>
+              {!access.active && !access.loading && !access.admin && (
+                <button
+                  type="button"
+                  className="jl-weekly"
+                  onClick={() => unlock()}
+                >
+                  Unlock all jobs for £{PRICING[0].price.toFixed(2)} a week
+                </button>
+              )}
+              <h1 id="jl-title">Startup and tech jobs {inPlace}</h1>
               <p className="jl-count" aria-live="polite">
                 {results.loading && !results.items.length ? (
                   "Counting fresh roles"
@@ -623,6 +620,16 @@ export default function JobList() {
               </p>
             </section>
             <nav className="jl-locations" aria-label="Browse jobs by location">
+              <button
+                className="jl-place"
+                type="button"
+                onClick={() => setPlaceOpen(true)}
+                aria-haspopup="dialog"
+              >
+                <MapPin size={15} aria-hidden="true" />
+                {placeName}
+                <em>Change</em>
+              </button>
               {state.scope !== "world" && (
                 <button onClick={() => pickPlace("world")}>Everywhere</button>
               )}
@@ -640,9 +647,6 @@ export default function JobList() {
                     {c.label} <span>{n(c.roles ?? 0)}</span>
                   </button>
                 ))}
-              <button onClick={() => setPlaceOpen(true)}>
-                <Plus size={14} aria-hidden="true" /> All locations
-              </button>
             </nav>
             {geoError && (
               <p role="alert">
@@ -748,7 +752,7 @@ export default function JobList() {
                   )}
                   {state.posted !== 21 && (
                     <Chip
-                      label={`Posted in ${POSTED.find((o) => o.days === state.posted)!.label}`}
+                      label={`Posted · ${POSTED.find((o) => o.days === state.posted)!.label}`}
                       onRemove={() => set({ posted: 21 })}
                     />
                   )}
@@ -840,6 +844,7 @@ export default function JobList() {
               )}
             </section>
             <footer className="jl-foot">
+              <a href="/jobs">Browse jobs by location and team</a>
               <AppLink href="/about">How EzJobs works</AppLink>
               <AppLink href="/pricing">Pricing</AppLink>
               <AppLink href="/privacy">Privacy</AppLink>

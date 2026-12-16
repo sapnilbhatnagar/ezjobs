@@ -46,7 +46,7 @@ export default function Paywall({
           <p>
             {access.active
               ? "Thanks for backing EzJobs. The whole map is yours, with every role and employer link."
-              : "Your payment is being confirmed. Roles unlock the moment Stripe tells us, usually within seconds."}
+              : "We’re confirming your payment. Your roles should open in a few seconds."}
           </p>
           <button className="pricing-cta wide" onClick={onClose}>
             Start exploring
@@ -75,7 +75,7 @@ export default function Paywall({
           {reason
             ? `${reason} is waiting behind a pass. `
             : "Free shows 1 in 4 companies and half of their roles. "}
-          A pass opens every company, every role and every employer link. Less than a coffee a week, cancel any time.
+          A pass opens every company, every role and every employer link. The £3.99 weekly pass renews every week until you cancel.
         </p>
         <PricingTiles compact />
         {access.error && (

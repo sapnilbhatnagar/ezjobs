@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 16 December 2026 · Crawlable job pages and weekly offer
+
+Measured RemJobs on desktop and phone, then checked the corresponding EzJobs header and type values in Chromium. Verified the weekly CTA through plan selection to guest sign-up. No purchase. Migration 051 applied. The initial live-data test found 578 free jobs and 43 collections. All returned role ids passed the application access check. The sitemap changes as roles age out. Tests covered HTML without JavaScript, pagination, invalid pages, escaping and structured data. Added two self-hosted fonts totalling 51,124 bytes in addition to the existing display font. The app performance budget and 238 tests passed.
+
 ## 16 December 2026 · Second global wave
 
 - Reused enabled feeds for Toronto, Paris, Singapore, Tokyo and Sydney. All five passed spot checks and the publication threshold. Worldwide results changed from 3,716 to 4,183 at activation. City totals overlap.

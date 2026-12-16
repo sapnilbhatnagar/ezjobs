@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 16 December 2026 · Search operations
+
+The directory at `/jobs` links to public country, city, team and remote searches, and to free `/job/<id>` pages. Existing app sharing at `/?job=<id>` remains available. The same HTML is served to people and crawlers. Never put paid roles into search feeds. Migration 051 mirrors the low bits of the current FNV access rules. Keep it aligned with `accessRules.ts` if plans change. The renderer checks access again. It caches a 5,000-row maximum directory for two minutes per warm process and uses five minutes of CDN caching. Each page lists up to 60 jobs. Detail requests recheck status and dates. JobPosting is limited to dated, single-city public roles with substantial description and a named matching location. No guessed closing dates or remote eligibility.
+
+Run `node scripts/seo/verify-directory.mjs` against production. Robots advertises both `/sitemap.xml` and `/jobs-sitemap.xml`. Run `node scripts/seo/indexnow.mjs` to preview additions and removals, then add `--submit` to notify IndexNow. The last accepted URL list lives in ignored test-results/seo/indexnow.json. This is a manual delta tool. Submission does not establish indexing. Use Search Console and Bing Webmaster Tools to check actual coverage. PostHog labels known search and AI referral sources only after analytics consent. Existing campaign tags take precedence. No raw referrer is stored by this logic.
+
 ## 16 December 2026 · Global search and role sharing
 
 Migrations 047 through 050 applied. The homepage reads live countries from geographies. Use `?facets=true` on page one for counts. Each set ignores its own selection. The UK licence filter also requires a UK office. `/?job=<id>` uses the normal plan-checked job endpoint. Test with `PREVIEW_URL=https://www.ezjobs.company node scripts/verify-discovery.mjs`.

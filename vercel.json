@@ -4,7 +4,23 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!_vercel/|assets/|api/|guide-assets/|guides(?:/|\\.html$|$)|sitemap\\.xml$|robots\\.txt$).*)",
+      "source": "/jobs",
+      "destination": "/api/discovery?page=/jobs"
+    },
+    {
+      "source": "/jobs/:path*",
+      "destination": "/api/discovery?page=/jobs/:path*"
+    },
+    {
+      "source": "/job/:id",
+      "destination": "/api/discovery?page=/job/:id"
+    },
+    {
+      "source": "/jobs-sitemap.xml",
+      "destination": "/api/discovery?page=/jobs-sitemap.xml"
+    },
+    {
+      "source": "/((?!_vercel/|assets/|fonts/|directory[.](?:css)$|directory-analytics[.]js$|481407189f7e4325845d303a1b2652a0[.]txt$|llms[.]txt$|jobs(?:/|$)|job/|jobs-sitemap[.]xml$|api/|guide-assets/|guides(?:/|\\.html$|$)|sitemap\\.xml$|robots\\.txt$).*)",
       "destination": "/index"
     }
   ],
@@ -44,6 +60,9 @@
     },
     "api/map-config.ts": {
       "maxDuration": 10
+    },
+    "api/discovery.ts": {
+      "maxDuration": 20
     }
   },
   "regions": [

@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 16 December 2026 · Compact navigation and job board type
+
+Job List uses a 56px header, 32px navigation segments, Instrument Sans 13/19.5 at 500 for navigation and 16/22 at 600 for role titles. Instrument Serif 400 sets the heading at 40/42 on desktop and 30/31.5 on phones, with 24/24 section headings. The two Latin fonts are self-hosted under OFL. The date control has one reset spanning both columns above four periods with matching counts. Keep prices static, full and explicit about weekly renewal. Map and Tracker share the smaller navigation controls. The EzJobs palette still controls selection and action colours.
+
 ## 16 December 2026 · Global Job List
 
 Use warm paper behind white cards, Georgia for the list and filter headings and italic location text in the headline. Keep the system body, Google Sans Flex controls, workspace accent and shared navigation. The five leading cities show unfiltered counts. All locations searches active cities, countries and country codes. The drawer and sidebar share expandable sections with plus and minus controls. Phones have search in the header. Display the matching city and country on cards, or just the country for national roles. Copy link in the job sheet shares a canonical EzJobs link without search or account data.

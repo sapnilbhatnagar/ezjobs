@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 16 December 2026 · Search discovery
+
+Public job and collection pages use one server renderer. Keep the rollout measurable. Compare Search Console and Bing Webmaster Tools coverage, visits and weekly pass starts weekly against the first 28 days. Split consented PostHog page views by source and by directory, detail or app. Keep crawler requests, referrals and payments separate. Check Supabase egress and Vercel CPU before expanding the 5,000-job directory limit. Shard the feed before raising it.
+
 ## 16 December 2026 · Global discovery
 
 The second wave brings the catalogue to 24 cities in 13 countries. Search now returns posted and workplace counts. Next, extend counts to title families, verify international annual salary extraction before comparing pay across currencies, and add indexable location pages. Keep the 21-day limit, licence wording, free access rules and 30-role, 10-employer city gate. Check the team CPU allowance and database headroom before another expansion.

@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { type CSSProperties } from "react";
 import { PRICING, perDay, savingVsMonthly, type PlanId } from "../lib/accessRules";
 import { useAccess } from "../lib/Access";
 import { AppLink } from "../lib/navigation";
@@ -15,30 +15,8 @@ const feels = {
   quarterly: "About £2.15 a week",
 } as const;
 
-/** Counts up to the price once on screen; still and exact under reduced motion. */
-function useCountUp(target: number, run: boolean) {
-  const reduced =
-    typeof matchMedia === "function" &&
-    matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const [value, setValue] = useState(reduced ? target : 0);
-  useEffect(() => {
-    if (!run || reduced) return;
-    let frame = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / 900);
-      setValue(target * (1 - Math.pow(1 - t, 3)));
-      if (t < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [run, target]);
-  return value;
-}
-
-function Price({ price, run, label }: { price: number; run: boolean; label: string }) {
-  const shown = useCountUp(price, run);
-  const [pounds, pence] = shown.toFixed(2).split(".");
+function Price({ price, label }: { price: number; label: string }) {
+  const [pounds, pence] = price.toFixed(2).split(".");
   return (
     <strong className="pricing-value" aria-label={label}>
       <small>£</small>
@@ -59,10 +37,6 @@ export default function PricingTiles({
   const access = useAccess();
   const [ref, inView] = useInView<HTMLDivElement>();
   useTrackPassView(inView, PRICING.map((p) => p.id), compact ? "paywall" : "pricing");
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    if (inView) setSeen(true);
-  }, [inView]);
   return (
     <div
       ref={ref}
@@ -74,7 +48,7 @@ export default function PricingTiles({
           <span className="pricing-flag free-flag">Free forever</span>
           {!compact && <PlanArt plan="free" />}
           <span className="pricing-name">Free</span>
-          <Price price={0} run={seen} label="£0" />
+          <Price price={0} label="£0" />
           <span className="pricing-per">no card needed</span>
           <p className="pricing-day">1 in 4 companies open</p>
           {!compact && <span className="pricing-feels">Map, search, tour and tracker</span>}
@@ -99,7 +73,6 @@ export default function PricingTiles({
             <span className="pricing-name">{plan.label}</span>
             <Price
               price={plan.price}
-              run={seen}
               label={`£${plan.price} per ${per[plan.id]}`}
             />
             <span className="pricing-per">per {per[plan.id]}</span>

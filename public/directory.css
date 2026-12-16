@@ -1,0 +1,150 @@
+@font-face {
+  font-family: "Instrument Sans";
+  src: url(/fonts/instrument-sans.woff2);
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url(/fonts/instrument-serif.woff2);
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f7f5f0;
+  color: #212124;
+  font:
+    16px/1.55 "Instrument Sans",
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+header,
+article,
+section,
+li {
+  background: white;
+}
+header {
+  border-bottom: 1px solid #0001;
+}
+nav,
+footer,
+main {
+  width: min(100% - 32px, 1000px);
+  margin: auto;
+}
+nav,
+footer,
+.links,
+nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+nav {
+  min-height: 56px;
+  font-size: 13px;
+  font-weight: 500;
+}
+nav a:first-child {
+  margin-right: auto;
+  font-size: 15px;
+  font-weight: 600;
+  gap: 6px;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:focus-visible {
+  outline: 3px solid var(--workspace-ink, #62458b);
+  outline-offset: 3px;
+}
+main {
+  padding: 20px 0;
+}
+article,
+section,
+li {
+  border-radius: 20px;
+  box-shadow: 0 4px 15px #352a1408;
+  border: 1px solid #0001;
+}
+article,
+section {
+  margin-bottom: 16px;
+  padding: clamp(16px, 3vw, 32px);
+}
+article {
+  max-width: 78ch;
+  margin-inline: auto;
+}
+h1,
+h2 {
+  font:
+    400 40px/1.05 "Instrument Serif",
+    serif;
+  letter-spacing: -0.015em;
+  margin: 10px 0;
+}
+h2 {
+  font-size: 28px;
+}
+.links a,
+.action,
+section > a {
+  display: inline-flex;
+  border: 1px solid #ddd;
+  border-radius: 30px;
+  padding: 9px 15px;
+  font:
+    500 14px/1.5 "Instrument Sans",
+    sans-serif;
+}
+.links .action,
+.action {
+  background: var(--workspace-fill, #62458b);
+  color: var(--workspace-on, white);
+  border: none;
+}
+.cards {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0;
+  gap: 12px;
+}
+li a {
+  display: grid;
+  gap: 4px;
+  padding: 18px;
+}
+li span {
+  font-size: 14px;
+}
+small {
+  font-size: 13px;
+  color: #555;
+}
+a:hover {
+  box-shadow: 0 0 0 2px #0002;
+  border-radius: 12px;
+}
+footer {
+  padding: 24px 0 120px;
+}
+@media (max-width: 680px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  h1 {
+    font-size: 30px;
+  }
+  nav {
+    gap: 8px;
+  }
+}

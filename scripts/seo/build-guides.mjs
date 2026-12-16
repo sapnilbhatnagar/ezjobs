@@ -18,6 +18,8 @@ if (!process.argv.includes('--dev')) try {
     const styles = new Set();
     const visit = (chunk) => { for (const css of chunk.css ?? []) styles.add(css); for (const name of chunk.imports ?? []) visit(build[name]); };
     visit(entry);
+    await fs.appendFile(path.join(output,'directory.css'),`\n:root{--workspace-fill:${brand.fill};--workspace-on:${brand.on};--workspace-ink:${brand.ink}}\n`);
+    await fs.writeFile(path.join(output,'directory-analytics.js'),[...styles].map(file => `document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:'/${file}'}));`).join('\n') + `\nimport('/${entry.file}');`);
     analyticsAssets = [...styles].map(file => `<link rel="stylesheet" href="/${file}">`).join('') + `<script type="module" src="/${entry.file}"></script>`;
   }
 } catch {}
@@ -58,7 +60,7 @@ for (const g of guides) {
 const indexDescription=`Explore London by area, startup hub, career stage, visa sponsorship and founder outreach with ${guides.length} practical EzJobs guides.`;
 const indexSchema={'@context':'https://schema.org','@graph':[organization,breadcrumbSchema([['Home','/'],['Guides','/guides']]),{'@type':'CollectionPage',name:'London job guides',url:origin+'/guides',description:indexDescription,hasPart:guides.map(g=>({'@type':'Article',headline:g.title,url:absolute(g.route)}))}]};
 await fs.writeFile(path.join(output,'guides.html'),`<!doctype html><html lang="en-GB"><head>${head({title:'London Job Guides | EzJobs',description:indexDescription,route:'/guides',image:guides[0].image})}<script type="application/ld+json">${jsonLd(indexSchema)}</script></head><body>${navigation()}<main id="main" class="guide-page">${breadcrumbs([['Home','/'],['Guides',null]])}<header class="guide-index-hero"><p class="guide-eyebrow">A closer look at London</p><h1>London job guides</h1><p>${escape(indexDescription)}</p></header><section class="guide-card-grid" aria-label="All ${guides.length} guides">${guides.map((g,i)=>card(g,i===0)).join('')}</section></main>${footer()}</body></html>`);
-const urls=['/','/map','/about','/pricing','/guides',...guides.map(g=>g.route)];
-await fs.writeFile(path.join(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(route=>`  <url><loc>${absolute(route)}</loc><lastmod>${manifest.modified}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-await fs.writeFile(path.join(output,'robots.txt'),`User-agent: *\nAllow: /\nAllow: /guides\nAllow: /guides/\n\nSitemap: ${origin}/sitemap.xml\n`);
+const urls=['/','/map','/about','/pricing','/jobs','/guides',...guides.map(g=>g.route)];
+await fs.writeFile(path.join(output,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(route=>`  <url><loc>${absolute(route)}</loc>${route.startsWith('/guides')?'<lastmod>'+manifest.modified+'</lastmod>':''}</url>`).join('\n')}\n</urlset>\n`);
+await fs.writeFile(path.join(output,'robots.txt'),`User-agent: *\nAllow: /\nAllow: /guides\nAllow: /guides/\nDisallow: /api/\nDisallow: /admin\nDisallow: /account\nDisallow: /tracker\nDisallow: /?*city=\nDisallow: /?*country=\nDisallow: /?*job=\nDisallow: /?*q=\n\nSitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/jobs-sitemap.xml\n`);
 console.log(`Built /guides, ${guides.length} static guide pages, sitemap.xml and robots.txt.`);

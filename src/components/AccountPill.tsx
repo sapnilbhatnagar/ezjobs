@@ -44,9 +44,9 @@ export default function AccountPill({
         {tab && !avatar ? (
           <UserRound size={20} aria-hidden="true" />
         ) : avatar || auth.user?.email ? (
-          <AvatarFace avatar={avatar} initial={auth.user?.email?.[0]?.toUpperCase()} size={tab ? 22 : 42} />
+          <AvatarFace avatar={avatar} initial={auth.user?.email?.[0]?.toUpperCase()} size={tab ? 22 : 32} />
         ) : (
-          <i className="avatar-tile is-initial" style={{ width: 42, height: 42 }} aria-hidden="true">
+          <i className="avatar-tile is-initial" style={{ width: 32, height: 32 }} aria-hidden="true">
             <UserRound size={18} />
           </i>
         )}

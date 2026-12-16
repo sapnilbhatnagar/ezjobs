@@ -1341,9 +1341,7 @@
   .jl-locations button {
     flex: none;
   }
-  .jl-locations button:last-child {
-    order: -1;
-  }
+
   .jl-results {
     padding: 12px 0;
     background: transparent;
@@ -1413,6 +1411,185 @@
   }
 }
 
-.jl-where small { display: block; margin-top: 2px; font-size: 13px; }
-.jl-where { align-items: flex-start; color: var(--jl-t2); }
-.jl-where svg { margin-top: 2px; }
+.jl-where small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+}
+.jl-where {
+  align-items: flex-start;
+  color: var(--jl-t2);
+}
+.jl-where svg {
+  margin-top: 2px;
+}
+
+/* Instrument type scale for the job board and its drawers. */
+.jl,
+.jl-picker .MuiDialog-paper,
+.jl-drawer .MuiDrawer-paper {
+  --jl-display: "Instrument Sans", sans-serif;
+  --jl-serif: "Instrument Serif", Georgia, serif;
+  font: 400 16px/1.5 var(--jl-display);
+}
+.jl :is(button, input),
+.jl-drawer :is(button, input),
+.jl-picker :is(button, input) {
+  font-family: "Instrument Sans", sans-serif;
+}
+.jl-top {
+  height: 56px;
+  padding: 0 20px;
+}
+.jl-filters {
+  top: 76px;
+  max-height: calc(100dvh - 92px);
+}
+.jl-head h1 {
+  font: 400 40px/1.05 var(--jl-serif);
+  letter-spacing: -0.015em;
+}
+.jl-count,
+.jl-count strong {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+}
+.jl-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+.jl-bar h2,
+.jl-filters h2,
+.jl-drawer-head h2 {
+  font: 400 24px/1 var(--jl-serif);
+  letter-spacing: -0.015em;
+}
+.jl-card h3,
+.jl-card h3 button {
+  font: 600 16px/22px var(--jl-display);
+  letter-spacing: -0.01em;
+}
+.jl-card-title p {
+  font-size: 14px;
+  line-height: 21px;
+}
+.jl-tags li {
+  font: 400 12px/1 var(--jl-display);
+  padding: 4px 9px;
+}
+.jl-tags .jl-pay {
+  font-weight: 500;
+}
+.jl-where,
+.jl-where small,
+.jl-apply,
+.jl-saved,
+.jl-sort button,
+.jl-locations button,
+.jl-option {
+  font:
+    500 13px/1.5 "Instrument Sans",
+    sans-serif;
+}
+.jl-where,
+.jl-where small {
+  font-weight: 400;
+}
+.jl-label,
+.jl-section > button {
+  font:
+    600 11px/1.5 "Instrument Sans",
+    sans-serif;
+  letter-spacing: 0.12em;
+}
+.jl-field {
+  height: 40px;
+}
+.jl-field input {
+  font-size: 14px;
+}
+.jl-posted {
+  grid-template-columns: 1fr 1fr;
+}
+.jl-posted button:nth-child(n) {
+  grid-column: span 1;
+  font:
+    500 13px/1.25 "Instrument Sans",
+    sans-serif;
+}
+.jl-posted button:first-child {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.jl-posted small {
+  font:
+    400 12px/1.25 "Instrument Sans",
+    sans-serif;
+  margin: 0;
+}
+.jl-weekly {
+  grid-column: 2;
+  grid-row: 1/4;
+  min-height: 48px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 999px;
+  background: var(--jl-fill);
+  color: var(--jl-on);
+  font: 500 15px/1.5 var(--jl-display);
+  cursor: pointer;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--jl-fill) 24%, transparent);
+}
+.jl-weekly:hover {
+  filter: brightness(0.96);
+}
+.jl-weekly:active {
+  transform: scale(0.98);
+}
+.jl-locations .jl-place {
+  background: var(--jl-soft);
+  color: var(--jl-t1);
+  order: -2;
+}
+.jl-filters .jl-options {
+  max-height: 310px;
+  overflow: auto;
+}
+@media (max-width: 1150px) {
+  .jl-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .jl-weekly {
+    order: 3;
+    margin-top: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .jl-head {
+    gap: 7px;
+  }
+  .jl-head h1 {
+    font-size: 30px;
+    line-height: 1.05;
+  }
+  .jl-eyebrow {
+    margin: 0;
+  }
+  .jl-weekly {
+    margin-top: 4px;
+    min-height: 44px;
+  }
+  .jl-top {
+    padding: 0 12px;
+  }
+  .jl-field input {
+    font-size: 16px;
+  }
+}

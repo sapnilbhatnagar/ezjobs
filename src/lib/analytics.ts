@@ -66,6 +66,12 @@ function updateCampaign() {
   else if (!Object.keys(campaign).length) {
     try { campaign = analyticsProperties(JSON.parse(sessionStorage.getItem(CAMPAIGN_KEY) ?? "{}")); } catch {}
     if (!Object.keys(campaign).length) campaign = entryCampaign;
+    // Consent is required before updateCampaign. Only retain a known channel label.
+    if (!Object.keys(campaign).length && document.referrer) {
+      const sources:Record<string,string> = {"chatgpt.com":"chatgpt","chat.openai.com":"chatgpt","perplexity.ai":"perplexity","claude.ai":"claude","gemini.google.com":"gemini","copilot.microsoft.com":"copilot","bing.com":"bing","google.com":"google","google.co.uk":"google"};
+      const source=sources[new URL(document.referrer).hostname.replace(/^www\./,"")];
+      if(source) campaign={utm_source:source,utm_medium:["google","bing"].includes(source)?"organic":"ai_referral"};
+    }
   }
   try { sessionStorage.setItem(CAMPAIGN_KEY, JSON.stringify(campaign)); } catch {}
 }
