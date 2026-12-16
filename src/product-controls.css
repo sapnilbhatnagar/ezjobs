@@ -705,3 +705,22 @@
     display: inline-flex;
   }
 }
+
+/* The companion has its own account tab and a search field inside the top capsule. */
+@media (max-width:600px) {
+  :root body .app-shell.is-phone .app-header :is(.pc-menu,.pc-links,.pc-sign) {display:none}
+  :root body .tracker-page.workspace-playful .product-page-header {
+    display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;
+    margin:0;padding:0 12px;height:56px;min-height:56px;gap:8px;background:white;
+  }
+  :root body .tracker-page.workspace-playful .product-brand {box-shadow:none;padding:0;background:transparent}
+  :root body .tracker-page.workspace-playful .product-header-end {width:auto;margin:0;flex:1;min-width:0}
+  :root body .tracker-page.workspace-playful .product-controls {width:100%;display:flex;gap:6px;justify-content:flex-end}
+  :root body .tracker-page.workspace-playful .product-controls .pc-sign {display:none}
+  :root body .tracker-page.workspace-playful .product-controls .workspace-nav {display:none !important}
+}
+@media (min-width:601px) and (max-width:985px) {
+  :root body .workspace-playful .product-controls .workspace-nav {display:none !important}
+  :root body .workspace-playful .product-controls .pc-menu {display:inline-flex}
+  :root body .workspace-playful .product-controls .pc-links {margin-left:auto}
+}
