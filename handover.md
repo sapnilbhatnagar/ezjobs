@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 17 December 2026 · Growth execution
+
+Migrations 059 through 063 applied together before changing the API. Use 062 as the final directory definition, 8,000 candidates per cursor, whole snapshot still in memory, fail closed above 60,000 candidates. Reload 052 poll_interval only if rolling back schedule changes. Boards with 400+ jobs remain four-hourly. Other boards use 90 minutes, three hours, five hours or eight hours based on latest posting within one day, three days, 21 days or older. Run scripts/ops/growth-baseline.sql and paid-baseline.sql individually with supabase db query --linked -f. Review the 13 remaining failures. The submitted sitemap switches to 16 hash partitions above 8,000 URLs. IndexNow remains manual with a 20% removal guard.
+
 ## 17 December 2026 · Growth planning
 
 Use the [growth plan](docs/growth-plan.md) for the acquisition and retention sequence. Start with the live funnel and polling capacity audit. Keep existing eligibility, prices and free allocation in place. No alert deliveries or paid services were enabled.

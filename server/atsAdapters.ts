@@ -376,12 +376,28 @@ async function ashby(slug: string): Promise<SourcedJob[] | null> {
 }
 
 // --- Workable ---------------------------------------------------------------------
+// The Workable widget repeats a shortcode once per location. Only merge
+// otherwise identical postings. Conflicting identities must fail closed.
+export function mergeWorkableLocations(jobs: SourcedJob[]) {
+  const unique = new Map<string, SourcedJob>();
+  for (const job of jobs) {
+    if(!/^workable:[a-zA-Z0-9_-]+$/.test(job.externalId) || /:(undefined|null)$/.test(job.externalId)) throw Error("incomplete_role_identity");
+    const first = unique.get(job.externalId);
+    if (!first) { unique.set(job.externalId,job); continue; }
+    if ((Object.keys(job) as (keyof SourcedJob)[]).some(key=>key!=="location" && first[key]!==job[key]))
+      throw Error("duplicate_role_identity");
+    const locations = new Set([...(first.location?.split("; ") ?? []), job.location].filter(Boolean));
+    unique.set(job.externalId,{...first,location:[...locations].join("; ") || null});
+  }
+  return [...unique.values()];
+}
+
 async function workable(slug: string): Promise<SourcedJob[] | null> {
   const data = (await getJson(PROVIDER_ENDPOINTS.workable(slug))) as {
     jobs?: Array<Record<string, unknown>>;
   } | null;
   if (!data?.jobs) return null;
-  return data.jobs.map((j) => ({
+  return mergeWorkableLocations(data.jobs.map((j): SourcedJob => ({
     externalId: `workable:${j.shortcode ?? j.id}`,
     title: String(j.title ?? ""),
     location:
@@ -403,7 +419,7 @@ async function workable(slug: string): Promise<SourcedJob[] | null> {
       : j.published_on
         ? "exact"
         : "unknown",
-  }));
+  })));
 }
 
 // --- SmartRecruiters ---------------------------------------------------------------

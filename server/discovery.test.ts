@@ -92,3 +92,19 @@ describe("Public discovery", () => {
     expect(detail(d, j, { ...r, source_url: "javascript:void(0)" })).toBeNull();
   });
 });
+
+it("partitions 50,000 roles with no missing or repeated URLs", () => {
+  const d = directory(Array.from({length:50000},(_,i)=>({
+    ...rows[i%rows.length], id:"role-"+i,
+  })),cities);
+  const root = sitemap(d);
+  const ids = [...root.matchAll(/\/jobs\/sitemap\/(\d+)<\/loc>/g)].map(m=>Number(m[1]));
+  expect(ids).toHaveLength(16);
+  const urls = ids.flatMap(id=>{
+    const entries=[...sitemap(d,id).matchAll(/<loc>https:\/\/www.ezjobs.company([^<]+)<\/loc>/g)].map(m=>m[1]);
+    expect(entries.length).toBeLessThan(5000);
+    return entries;
+  });
+  expect(urls.length).toBe(50000+d.pages.size);
+  expect(new Set(urls)).toEqual(new Set([...d.pages.keys(), ...[...d.roles.keys()].map(id=>"/job/"+id)]));
+});

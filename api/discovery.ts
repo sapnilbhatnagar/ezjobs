@@ -15,7 +15,7 @@ import type { CatalogueRole } from "../src/lib/catalogueTypes.ts";
 // In particular a cold database can cancel a query at its 6s statement limit.
 async function read<T>(
   name: string,
-  args: Record<string, string>,
+  args: Record<string, string | null>,
   timeout: number,
 ) {
   try {
@@ -32,9 +32,27 @@ async function read<T>(
   }
 }
 
+// Migration 059 pages by the exact database timestamp and id. Never round
+// the boundary to JS milliseconds or publish a truncated snapshot.
+async function directoryRows() {
+  const rows: Entry[] = [];
+  const p_asof = new Date().toISOString();
+  let cursor: Entry | undefined;
+  for (;;) {
+    const batch: Entry[] = await read<Entry[]>("ezjobs_directory_batch", {
+      p_asof, p_before: cursor?.published_at ?? null, p_after: cursor?.id ?? null
+    }, 8000);
+    if (batch.length && cursor?.id === batch.at(-1)?.id) throw Error("Repeated directory cursor");
+    rows.push(...batch);
+    if (rows.length > 60000) throw Error("Directory exceeds snapshot budget");
+    if (batch.length < 8000) return rows;
+    cursor = batch.at(-1);
+  }
+}
+
 async function snapshot() {
   const [rows, cities] = await Promise.all([
-    read<Entry[]>("ezjobs_public_directory", {}, 8000),
+    directoryRows(),
     read<City[]>("ezjobs_geographies", {}, 8000),
   ]);
   if (!rows.length || !cities.length) throw Error("No catalogue");
@@ -101,9 +119,10 @@ export default async function handler(
     }
     const d = await pending;
     let html: string | null;
-    if (path === "/jobs-sitemap.xml") {
+    const shard = path.match(/^\/jobs\/sitemap\/([0-9]|1[0-5])$/);
+    if (path === "/jobs-sitemap.xml" || shard) {
       res.setHeader("Content-Type", "application/xml; charset=utf-8");
-      html = sitemap(d);
+      html = sitemap(d, shard ? Number(shard[1]) : undefined);
     } else html = collection(d, path);
     if (!html) return missing();
     res.setHeader(

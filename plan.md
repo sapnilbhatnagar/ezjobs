@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 17 December 2026 · Growth execution
+
+[Accelerated plan](docs/growth-plan.md). The 15–29 hour estimate covers active engineering. Run the checkout audit and saved-search preview while the first 15 new boards complete their observation period. Hold further imports until freshness and capacity checks pass.
+
 ## 17 December 2026 · Growth planning
 
 The [growth plan](docs/growth-plan.md) sequences the first six weeks, with later expansion gated on freshness, demand and capacity. Planning only.

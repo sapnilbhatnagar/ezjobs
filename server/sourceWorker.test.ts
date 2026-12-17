@@ -9,7 +9,7 @@ import {
   countryWideRole,
   type Source,
 } from "./sourceWorker";
-import type { SourcedJob } from "./atsAdapters";
+import { mergeWorkableLocations, type SourcedJob } from "./atsAdapters";
 const source: Source = {
   id: "ashby:example",
   provider: "ashby",
@@ -383,4 +383,15 @@ describe("country-wide roles with several offices (7 December 2026)", () => {
     const rows = normaliseSource(us, [role({ externalId: "ashby:9", location: "United States" })]);
     expect(rows[0].office_ids).toEqual(["new-york-x"]);
   });
+});
+
+it("merges exact and multi-location Workable repeats without hiding conflicts",()=>{
+  const a=role({externalId:"workable:ABC",location:"Paris, France"});
+  const b={...a,location:"London, United Kingdom"};
+  const merged=mergeWorkableLocations([a,b,a]);
+  expect(merged).toHaveLength(1);
+  expect(merged[0].location).toBe("Paris, France; London, United Kingdom");
+  expect(merged[0].location && matchesLocation(merged[0].location,source.locations[0])).toBe(true);
+  expect(()=>mergeWorkableLocations([a,{...b,title:"Different"}])).toThrow("duplicate_role_identity");
+  expect(()=>mergeWorkableLocations([{...a,externalId:"workable:undefined"}])).toThrow("incomplete_role_identity");
 });

@@ -1,3 +1,4 @@
+import { readDirectoryUrls } from "./directory-urls.mjs";
 import assert from "node:assert/strict";
 const host = process.env.SEO_ORIGIN || "https://www.ezjobs.company";
 const origin = "https://www.ezjobs.company";
@@ -7,7 +8,7 @@ async function read(path) {
   const text = await r.text();
   if (
     path.startsWith("/job/") ||
-    path.startsWith("/jobs/") ||
+    (path.startsWith("/jobs/") && !path.startsWith("/jobs/sitemap/")) ||
     path === "/jobs"
   ) {
     assert.ok(
@@ -30,10 +31,7 @@ async function read(path) {
   }
   return text;
 }
-const xml = await read("/jobs-sitemap.xml");
-const pages = [
-  ...xml.matchAll(/<loc>https:\/\/www\.ezjobs\.company([^<]+)<\/loc>/g),
-].map((m) => m[1]);
+const pages = (await readDirectoryUrls(read)).map(url=>new URL(url).pathname);
 assert.equal(pages.length, new Set(pages).size);
 const jobs = pages.filter((p) => p.startsWith("/job/"));
 assert.ok(jobs.length > 0);

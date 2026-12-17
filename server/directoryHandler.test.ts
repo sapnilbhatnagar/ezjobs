@@ -72,3 +72,20 @@ it("does not retry expired listings or present them as live jobs", async () => {
   expect(result.body).not.toContain("JobPosting");
   expect(result.body).toContain('href="/jobs">Browse current roles');
 });
+
+it("continues beyond the old ceiling with exact timestamp and id cursors",async()=>{
+  const requests:Record<string,unknown>[]=[];
+  rpc.mockImplementation(async(name,args)=>{
+    if(name==="ezjobs_geographies") return [{id:"berlin",label:"Berlin",country:"Germany",country_code:"DE"}];
+    const offset=requests.length*8000;
+    requests.push(args);
+    return Array.from({length:offset?4100:8000},(_,i)=>({
+      id:"r-"+(offset+i),company_id:"c-"+i,title:"Developer",team:"Engineering",workplace:"Hybrid",name:"Example",cities:["berlin"],
+      published_at:new Date(Date.now()-60000).toISOString().replace(/\.\d+Z$/,".123456Z"),posted_precision:"exact",location_scope:"city",
+    }));
+  });
+  const response=await request("/jobs/page/202");
+  expect(response.status).toBe(200);
+  expect(response.body).toContain("/job/r-12099");
+  expect(requests[1]).toMatchObject({p_after:"r-7999",p_asof:requests[0].p_asof,p_before:expect.stringContaining(".123456Z")});
+});

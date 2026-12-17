@@ -1,6 +1,6 @@
 # EzJobs growth plan | 17 December 2026
 
-**Decision for review.** Spend the first six weeks proving that job seekers find enough relevant, current roles to buy and renew a pass. Start measuring purchases immediately. Expand towards 50,000 fresh roles and 100 active paying customers in stages. Neither outcome has a promised date. This document proposes work only.
+**Execution started.** Target ten independent paying customers alongside 10,000 fresh jobs, then 50,000 roles and 100 active customers. Use 15–29 active engineering hours as an initial estimate for the first implementation pass. Re-estimate after each release. This is not a deadline for user adoption, indexing, renewals or production scale.
 
 ## Starting point
 
@@ -15,20 +15,26 @@
 
 The current [RemJobs offer](https://www.remjobs.works/pricing) includes free daily matching emails. Treat that as a hypothesis worth testing. Keep the current EzJobs weekly £3.99, monthly £11.99 and quarterly £27.99 subscriptions, public previews, existing free application allocation and 21-day window. Do not add older jobs to hit a target. Show first-seen dates as Spotted and report their share separately.
 
-## Sequence and ownership
+## Accelerated execution order
 
-Week numbers are planning estimates from kickoff for one primary engineering stream. Review outcomes weekly. Run content quality and acquisition reviews alongside engineering. The founder owns pricing, new spend and employer approval decisions. Engineering owns implementation, monitoring and rollback. A gate can delay a release without delaying independent measurement work.
+Move to the next independent task as soon as its inputs are ready. Only the affected rollout waits on observation. Engineering owns testing, deployments and rollback. Founder decisions cover pricing, new spend and employer approval policy.
 
-| Window | Engineering deliverable | Founder or product review | Exit test |
-|---|---|---|---|
-| Days 1–3 | Establish the funnel, first search-console readings, Stripe reconciliation, source capacity and latency baseline | Select two candidate job markets using the scorecard below | A test journey is traceable, duplicate payment events count once and the real paying baseline is recorded |
-| Days 4–7 | Fix the largest observed checkout or search obstacle. Profile collector lag and test the first 25 candidate boards without publishing | Inspect ten real searches per candidate market and five prospective users' feedback if available | Approve only boards that fit measured capacity. Record first price and value objections |
-| Week 2 | Improve queue reliability, add source review metrics, start a small approved wave and implement automatic sitemap change notifications in dry-run mode | Review the first 100 sampled roles and missed employers | Two successful refresh cycles, 48 hours of quality checks and no freshness regression |
-| Week 3 | Deliver saved searches and a daily digest preview. Build consent, suppression and unsubscribe paths. Begin paginated directory work | Approve a real digest preview and sender identity | No sends to non-subscribers. Test retries, expiry, duplicate suppression and account deletion |
-| Week 4 | Pilot one free daily alert per opted-in account. Ship the first useful search hubs. Test partitioned sitemaps against the current set | Review search relevance, landing pages and paid offer | Confirm all eligible URLs survive partitioning. Review at least one week of digest delivery before broad rollout |
-| Weeks 5–6 | Test one contextual upgrade offer, run capacity tests and expand approved sources towards 10,000 roles | Review first payments, renewals and cancellation reasons by plan | Decide whether the limiting factor is supply, discovery, checkout or retention. Expand only when operational gates pass |
-| Weeks 7–12, conditional | Expand towards 25,000 roles. Add a provider only if existing sources cannot meet measured demand | Select the next market from evidence. Review spend before exceeding free tiers | Stable week at 25,000 simulated roles before equivalent production volume. A repeatable acquisition channel with paid conversions |
-| Later, conditional | Test 50,000 roles, then expand in waves towards that count and 100 active paying customers | Review contribution margin and actual demand before 100,000 roles | Two stable weekly reviews, demonstrated renewal behaviour and funded capacity before another expansion |
+| Workstream | Active effort estimate | Deliverables and acceptance |
+|---|---:|---|
+| Capacity and data | 2–4 h | Measure queue demand, check paid baseline and remove silent directory truncation. Compare all live IDs and permissions. Profile cold reads before a larger wave. |
+| Employer acquisition | 4–8 h | Audit 25 candidates, publish a bounded verified pilot, repair failing feeds and rank next sources by incremental yield. Require two successful cycles and 48 hours of observation before promoting the next wave. |
+| Search distribution | 2–4 h | Partition sitemaps, validate completeness, test notification deltas and stage durable scheduling with a removal guard. Pilot useful hubs only where inventory supports them. |
+| Personalised alerts | 3–5 h | Start saved-search persistence and an opt-in digest preview without waiting for indexing. Test deduplication, suppression, deletion and unsubscribe. Live delivery depends on sender readiness and consent. |
+| Paid conversion | 2–4 h | Audit live versus sample billing, exercise checkout recovery and test one contextual offer with existing pricing. Never run a real charge as a test. |
+| Integrated validation | 2–4 h | Exercise guest, free and paid journeys, search, sitemap parity, mobile navigation, ingestion under load and rollback. Test each change as it lands. |
+
+### First execution checkpoint
+
+- Production had 581 enabled boards, 15 reporting errors and nominal demand of 6,502 reads/day. Migrations 059–063 add service-only cursor reads, stagger quieter sources and add 15 boards after a 25-board pilot. Two ambiguous employers stayed out. Workable repeats merge only if all fields except location agree.
+- After import, 596 boards, 13 reporting errors, projected 4,995 reads/day (72.3% of nominal maximum). The new boards contributed 119 fresh roles. The two Workable repairs also succeeded. Compare scripts/ops/growth-baseline.sql after 48 hours against actual missed deadlines. Nominal headroom does not prove sustainable throughput.
+- Final same-data checks matched all 6,282 public directory roles without duplicates. The revised database read took roughly three seconds locally against production, so the cold-read performance goal remains open. A synthetic 50k sitemap test verifies partition membership only.
+- Reconcile the private aggregate in scripts/ops/paid-baseline.sql with Stripe before reporting revenue. Check the funnel and cancellation experience before acquiring more traffic.
+- In parallel, observe engine coverage after 24–48 hours, compare complete seven-day cohorts, and wait for each plan's actual renewal cycle. Review the first 100 roles and 20 representative searches before the next source wave. No upgrade or email campaign has been launched.
 
 ## 1. Measure demand and sales first
 
@@ -57,12 +63,12 @@ Current api/ingest.ts claims 48 boards every ten minutes with six concurrent rea
 
 **Proposed quality gates.** Review 100 roles per wave or all if fewer. At least 98% should lead to the correct live posting in an authorised check, at most 2% should be duplicates, and at least 95% should have accurate geography and workplace labels. No future dates, expired roles, access leaks or unsupported sponsor claims. At least 95% of scheduled confirmations should finish within twice the target interval. Pause a failing wave, isolate the offending feed, restore the previous source configuration and recheck before resuming.
 
-At the current average of about 13.3 fresh jobs per hiring employer, 10,000 roles would require roughly 750 active employers, 25,000 about 1,880 and 50,000 about 3,760. Recalculate using actual incremental yield after every wave. These are estimates, not onboarding quotas.
+At the initial average of about 13.3 fresh jobs per hiring employer, 10,000 roles would require roughly 750 active employers, 25,000 about 1,880 and 50,000 about 3,760. Recalculate using actual incremental yield after every wave. These are estimates, not onboarding quotas.
 
 ## 3. Scale search discovery
 
-- Start before 10,000 roles. Migration 054 caps the directory read at 12,000 candidates before location filtering. Replace the full snapshot dependency with indexed, bounded reads, stable cursor pagination and precomputed collection counts. Keep the compact detail lookup from 056. Preserve 055 service-only access and parity across search, public HTML and sitemaps.
-- Build versioned sitemap partitions of up to 5,000 URLs each and a stable index at the existing jobs sitemap URL. Generate from one consistent snapshot and switch only after validating all partitions. Compare counts, eligibility, canonical URLs and duplicates. Retain the prior version for rollback. Use genuine material changes for modification dates.
+- Start before 10,000 roles. The old migration 054 caps the directory read at 12,000 candidates before location filtering. Replace the full snapshot dependency with indexed, bounded reads, stable cursor pagination and precomputed collection counts. Keep the compact detail lookup from 056. Preserve 055 service-only access and parity across search, public HTML and sitemaps.
+- The first release uses 16 stable hash buckets above 8,000 URLs. Build versioned sitemap partitions of up to 5,000 URLs each and a stable index at the existing jobs sitemap URL. Generate from one consistent snapshot and switch only after validating all partitions. Compare counts, eligibility, canonical URLs and duplicates. Retain the prior version for rollback. Use genuine material changes for modification dates.
 - Turn scripts/seo/indexnow.mjs into a durable change queue for additions, updates and removals. Coalesce by canonical URL, retry transient failures, checkpoint accepted batches, protect against mass removals and show failures in admin. Compare dry-run output to the live sitemap before enabling delivery. Acknowledgements do not measure rankings.
 - Pilot ten employer, city/role and remote-region pages where demand and content justify them. Reuse existing routes. Require distinct local inventory, useful details, internal links, unique titles and self-canonicals. Keep sparse combinations out of the index. Avoid duplicate filter permutations. Keep expired detail URLs unavailable without deleting saved application records.
 - Of 24 sampled detail URLs, all returned 200 and matched their canonical URL. Only two used JobPosting. Audit why each free role fails eligibility. Improve location precision and description quality from employer evidence. Keep paid previews as ordinary pages. Preserve direct application access and valid markup on qualifying free roles. [Google job posting guidance](https://developers.google.com/search/docs/appearance/structured-data/job-posting)

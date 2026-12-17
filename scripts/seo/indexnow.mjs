@@ -1,3 +1,4 @@
+import { readDirectoryUrls } from "./directory-urls.mjs";
 // Submit only new/removed URLs since the last accepted batch. Use --submit to send.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 const host = "www.ezjobs.company",
@@ -11,8 +12,7 @@ const read = async (path) => {
 };
 if ((await read("/" + key + ".txt")).trim() !== key)
   throw Error("Ownership file unavailable");
-const sitemap = await read("/jobs-sitemap.xml");
-const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+const urls = await readDirectoryUrls(read);
 if (
   !urls.includes(origin + "/jobs") ||
   !urls.some((u) => u.startsWith(origin + "/job/"))
@@ -39,6 +39,8 @@ if (
   throw Error("Invalid URL batch");
 console.log(current.size, "current URLs,", urlList.length, "new or removed");
 if (urlList.length && process.argv.includes("--submit")) {
+  if (previous.size && old.filter(u=>!current.has(u)).length > previous.size * 0.2)
+    throw Error("More than 20% removed. Inspect sitemap health before submission.");
   const response = await fetch("https://api.indexnow.org/indexnow", {
     method: "POST",
     headers: { "Content-Type": "application/json; charset=utf-8" },

@@ -377,7 +377,9 @@ export async function collectSources(
             : undefined;
         // The fingerprint covers the feed and the rules that read it, so changing those rules
         // makes every board count as changed once.
-        const feed = (jobs as BoardJobs).fingerprint;
+        const rawFeed = (jobs as BoardJobs).fingerprint;
+        // Only Workable needs a new normalisation pass for multi-place rows.
+        const feed = rawFeed && source.provider === "workable" ? "locations-v2:" + rawFeed : rawFeed;
         const fingerprint = feed ? fingerprintFor(feed) : null;
         // Most reads find a board exactly as it was. Confirm it without normalising or
         // rewriting roles; if the database disagrees, fall through to a full snapshot.

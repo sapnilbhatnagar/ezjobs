@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 17 December 2026 · Growth execution
+
+Tested 25 boards and added 15 with 119 fresh roles. Restored two Workable feeds. Estimated polling demand changed from 94.1% to 72.3% of nominal capacity including the pilot. Compared 6,282 public roles and tested sitemap partitioning with 50,000 synthetic roles. The earlier intermediate query included six stale roles in testing. Migration 062 restored the three-day confirmation filter before the application switch.
+
 ## 17 December 2026 · Growth planning
 
 Prepared the [growth plan](docs/growth-plan.md). The first milestones are measured demand, ten paying customers and 10,000 fresh jobs. These are targets. No production change.

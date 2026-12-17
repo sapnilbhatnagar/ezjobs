@@ -1,4 +1,4 @@
-import { isOpenRole } from "../src/lib/accessRules.ts";
+import { fnv1a, isOpenRole } from "../src/lib/accessRules.ts";
 import type { CatalogueRole } from "../src/lib/catalogueTypes.ts";
 
 export const origin = "https://www.ezjobs.company";
@@ -136,19 +136,24 @@ export function directory(rows: Entry[], cities: City[]) {
   return { places, pages, roles };
 }
 type Directory = ReturnType<typeof directory>;
-export function sitemap(d: Directory) {
-  return (
-    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    [
-      ...d.pages.keys(),
-      ...Array.from(d.roles.values())
-        .filter((j) => j.substantive !== false)
-        .map(jobUrl),
-    ]
-      .map((path) => `<url><loc>${origin + path}</loc></url>`)
-      .join("\n") +
-    "</urlset>"
-  );
+// Keep the submitted URL stable. Hashing by canonical path avoids moving
+// thousands of URLs between files whenever a new role reaches the front.
+export function sitemap(d: Directory, shard?: number) {
+  const paths = [
+    ...d.pages.keys(),
+    ...Array.from(d.roles.values()).filter(j=>j.substantive!==false).map(jobUrl),
+  ];
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+  const ns = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
+  const bucket = (path:string) => fnv1a(path) >>> 28;
+  if (shard === undefined && paths.length > 8000) {
+    const ids = [...new Set(paths.map(bucket))].sort((a,b)=>a-b);
+    return xml + `<sitemapindex ${ns}>` + ids.map(id=>
+      `<sitemap><loc>${origin}/jobs/sitemap/${id}</loc></sitemap>`).join("\n") + "</sitemapindex>";
+  }
+  const selected = shard === undefined ? paths : paths.filter(path=>bucket(path)===shard);
+  return xml + `<urlset ${ns}>` + selected.map(path=>
+    `<url><loc>${origin + path}</loc></url>`).join("\n") + "</urlset>";
 }
 function frame(
   path: string,
@@ -207,6 +212,7 @@ function cards(d: Directory, jobs: Entry[]) {
 }
 function links(d: Directory, path: string, job?: Entry) {
   const groups = new Map<string, string[]>();
+  const members = new Set(d.pages.get(path)?.jobs);
   for (const [url, p] of d.pages) {
     if (url === path || url === "/jobs" || (job && !p.jobs.includes(job)))
       continue;
@@ -214,7 +220,7 @@ function links(d: Directory, path: string, job?: Entry) {
       !job &&
       path !== "/jobs" &&
       !url.startsWith(path + "/") &&
-      !p.jobs.some((j) => d.pages.get(path)?.jobs.includes(j))
+      !p.jobs.some((j) => members.has(j))
     )
       continue;
     const label = (
