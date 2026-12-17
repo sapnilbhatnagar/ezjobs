@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 17 December 2026 · Search pilot and maintenance
+
+Compare the five canonical search collections at 14 and 28 days. Follow up the paid-through baseline using Stripe directly when live read access is available. Keep source growth on hold during recovery.
+
 ## 17 December 2026 · Recovery and laptop navigation
 
 Monitor overdue sources and updates that avoid index writes after 064. Hold the next board wave pending storage headroom, backlog recovery and the observation window.

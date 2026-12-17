@@ -64,7 +64,7 @@ describe("consent-gated analytics", () => {
     a.initialiseAnalytics(); a.initialiseAnalytics(); a.setAnalyticsConsent("accepted");
     await settle();
     expect(client.init).toHaveBeenCalledTimes(1);
-    expect(client.capture).toHaveBeenCalledWith("page_view", { page: "/", utm_source: "instagram", utm_medium: "social", utm_campaign: "london_launch" });
+    expect(client.capture).toHaveBeenCalledWith("page_view", { page: "/", landing_page: "/", utm_source: "instagram", utm_medium: "social", utm_campaign: "london_launch" });
     location.pathname = "/map"; location.search = "?q=private@example.com&lat=51.51";
     window.dispatchEvent(new Event("popstate")); window.dispatchEvent(new Event("popstate"));
     a.trackHub("london"); a.trackHub("london");
@@ -120,4 +120,29 @@ describe("analytics property contract", () => {
     expect(campaignProperties("?utm_source=private%40example.com&utm_medium=%2B44-7911-123456&utm_campaign=good-campaign&access_token=secret")).toEqual({ utm_campaign: "good-campaign" });
     expect(analyticsPage("/person/private@example.com")).toBe("/other");
   });
+});
+
+it.each([
+  ["?utm_source=chatgpt.com", "", "chatgpt"],
+  ["", "https://chatgpt.com/c/private", "chatgpt"],
+  ["", "https://www.google.co.uk/search?q=private", "google"],
+  ["", "https://bing.com/search?q=private", "bing"],
+  ["", "https://chatgpt.com.example.org/private", "unknown"],
+])("keeps consented attribution for %s %s without raw paths", async (query, referrer, source) => {
+  location.pathname = "/jobs/united-kingdom/london/design";
+  location.search = query;
+  vi.stubGlobal("document", { referrer });
+  const a = await import("./analytics");
+  a.initialiseAnalytics();
+  location.pathname = "/job/private";
+  location.search = "";
+  expect(sessionStorage.getItem("ezjobs.analytics-campaign.v1")).toBeNull();
+  a.setAnalyticsConsent("accepted");
+  await settle();
+  a.track("role_saved");
+  expect(client.capture).toHaveBeenCalledWith("role_saved", expect.objectContaining({
+    page: "/job", landing_page: "/jobs/united-kingdom/london/design", utm_source: source,
+  }));
+  expect(JSON.stringify(client.capture.mock.calls)).not.toContain("private");
+  expect(analyticsProperties({landing_page:"/jobs/private"})).toEqual({landing_page:"/jobs"});
 });

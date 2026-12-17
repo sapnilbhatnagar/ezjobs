@@ -2,7 +2,13 @@
 
 **Execution started.** Target ten independent paying customers alongside 10,000 fresh jobs, then 50,000 roles and 100 active customers. Use 15–29 active engineering hours as an initial estimate for the first implementation pass. Re-estimate after each release. This is not a deadline for user adoption, indexing, renewals or production scale.
 
-## Next release | ChatGPT search pilot
+## Search pilot status | 17 December 2026
+
+Five existing pages qualify in shared/searchPilot.ts. Compare London Design and Engineering, New York Product and Engineering, and San Francisco Marketing with unchanged local collections. First crawl after recovery reached 6,144 sitemap URLs, including all pilot pages, with maximum link depth 11. Repeat at 14 and 28 days. Consented landing_page is allowlisted. Separate tagged and referred traffic from unknown attribution. Directory previews and employer link clicks do not confirm submissions. Verified crawler counts and paid lift remain unknown.
+
+A 22:10 UTC ingestion cycle completed 47 successful board confirmations. A read during collection timed out. Migration 066 then reduced historical updates and bounded scheduler checks. Hold bulk growth until the backlog and database size permit it. The service-only paid baseline reported one non-admin monthly account paid through, none set to renew. Direct Stripe reconciliation remains outstanding.
+
+## ChatGPT search pilot
 
 The [RemJobs founder](https://x.com/punyakrit_22/status/2133641069476917752) reports 140,900 visitors from ChatGPT over 30 days. Treat the attribution and crawler observations as self-reported. Test the approach against EzJobs data before expanding. Run this alongside feed repair, before bulk page generation.
 

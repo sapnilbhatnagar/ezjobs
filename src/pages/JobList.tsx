@@ -34,6 +34,8 @@ import {
 import { useWorkspaceAppearance } from "../lib/useWorkspaceAppearance";
 import { useFeedPulse } from "../lib/useFeedPulse";
 import { useInteractionSound } from "../lib/useInteractionSound";
+import { track, trackRole } from "../lib/analytics";
+import { useTrackSearch } from "../lib/useAnalytics";
 import { AppLink } from "../lib/navigation";
 import { interpretQuery, ROLE_TYPES } from "../lib/queryIntent";
 import { ago, postedLabel } from "../lib/freshness";
@@ -246,6 +248,7 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
 
   // A search is understood as on the map: a role type, a sector, work mode and leftover words.
   const intent = useMemo(() => interpretQuery(state.q), [state.q]);
+  useTrackSearch(state.q, state.scope, intent, true);
   const roleType = ROLE_TYPES.find((r) => r.label === state.role);
   const options: SearchOptions = {
     city: state.scope,
@@ -399,6 +402,8 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
     </li>
   );
   const toggleSave = (id: string) => {
+    const hit = byRole.get(id);
+    if (hit && !saved.includes(id)) trackRole("role_saved", hit.job, hit.company);
     sound.play(saved.includes(id) ? "remove" : "save");
     setSaved((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   };
@@ -968,6 +973,7 @@ function RoleCard({
           <a
             className="jl-apply"
             href={role.source_url}
+            onClick={() => track("employer_visit", { surface: "list" })}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Apply for ${job.title} at ${company.name} on the company’s site (opens in a new tab)`}

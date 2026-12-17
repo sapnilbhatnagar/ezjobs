@@ -1,6 +1,6 @@
 import type { PostHog, CaptureResult } from "posthog-js/dist/module.slim";
 import type { Company, Job } from "../data/companies";
-import { analyticsEvents, analyticsPage, analyticsProperties, analyticsUuid, campaignProperties, consentVersion, type AnalyticsEvent, type AnalyticsProperties } from "../../shared/analytics";
+import { analyticsEvents, analyticsPage, analyticsProperties, analyticsUuid, landingPage, referral, consentVersion, type AnalyticsEvent, type AnalyticsProperties } from "../../shared/analytics";
 
 export type Consent = "accepted" | "declined" | "pending";
 export const CONSENT_KEY = "ezjobs.analytics-consent.v1";
@@ -10,7 +10,7 @@ let consent = readConsent(), started = false, sdk: PostHog | undefined;
 let loading: Promise<void> | undefined, userId: string | null = null, identified: string | null = null;
 let identityReady = false;
 let campaign: AnalyticsProperties = {}, entryCampaign: AnalyticsProperties = {};
-let page = "", hub: string | undefined;
+let entryPage = "", page = "", hub: string | undefined;
 let vercelStarted = false;
 let vercelClient: Promise<typeof import("@vercel/analytics")> | undefined;
 let consentRevision = 0;
@@ -61,17 +61,17 @@ export function setAnalyticsUser(id: string | null) {
   identify();
 }
 function updateCampaign() {
-  const current = campaignProperties(location.search);
-  if (Object.keys(current).length) campaign = current;
-  else if (!Object.keys(campaign).length) {
-    try { campaign = analyticsProperties(JSON.parse(sessionStorage.getItem(CAMPAIGN_KEY) ?? "{}")); } catch {}
-    if (!Object.keys(campaign).length) campaign = entryCampaign;
-    // Consent is required before updateCampaign. Only retain a known channel label.
-    if (!Object.keys(campaign).length && document.referrer) {
-      const sources:Record<string,string> = {"chatgpt.com":"chatgpt","chat.openai.com":"chatgpt","perplexity.ai":"perplexity","claude.ai":"claude","gemini.google.com":"gemini","copilot.microsoft.com":"copilot","bing.com":"bing","google.com":"google","google.co.uk":"google"};
-      const source=sources[new URL(document.referrer).hostname.replace(/^www\./,"")];
-      if(source) campaign={utm_source:source,utm_medium:["google","bing"].includes(source)?"organic":"ai_referral"};
-    }
+  if (campaign.landing_page) return;
+  const source = referral("", typeof document === "undefined" ? "" : document.referrer);
+  const tags = entryCampaign.utm_source ? {} : source;
+  if (!entryCampaign.utm_source && !source.utm_source) {
+    try {
+      const previous = analyticsProperties(JSON.parse(sessionStorage.getItem(CAMPAIGN_KEY) ?? "{}"));
+      if (previous.landing_page) campaign = previous;
+    } catch { /* Storage may be unavailable. */ }
+  }
+  if (!campaign.landing_page) {
+    campaign = { utm_source: "unknown", ...tags, ...entryCampaign, landing_page: entryPage || landingPage(location.pathname) };
   }
   try { sessionStorage.setItem(CAMPAIGN_KEY, JSON.stringify(campaign)); } catch {}
 }
@@ -168,8 +168,10 @@ export function trackRole(event: "role_opened" | "role_saved" | "locked_role_cli
 function recordPage() {
   if (consent !== "accepted") return;
   const path = analyticsPage(location.pathname);
-  if (path !== page) {
-    page = path;
+  // Compare the actual route locally, including navigation between two
+  // previews. Never send arbitrary path segments, query strings or hashes.
+  if (location.pathname !== page) {
+    page = location.pathname;
     void recordVercelPage(path);
     track("page_view", { page: path });
   }
@@ -206,7 +208,8 @@ export function trackHub(id: string) {
 export function initialiseAnalytics() {
   if (started) return;
   started = true;
-  entryCampaign = campaignProperties(location.search);
+  entryPage = landingPage(location.pathname);
+  entryCampaign = referral(location.search, "");
   // Listen only to navigation. Map pan, filters and history.replaceState remain untouched.
   window.addEventListener("popstate", () => { recordPage(); if (location.pathname !== "/map") hub = undefined; });
   window.addEventListener("storage", (event) => {

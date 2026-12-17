@@ -2,6 +2,7 @@
 // exact public document without replacing the app or its account controls.
 import { useLayoutEffect, useRef, useState } from "react";
 import { directoryPage } from "../lib/directoryPage";
+import { track, subscribeAnalyticsConsent, getAnalyticsConsent } from "../lib/analytics";
 import { navigate } from "../lib/navigation";
 
 const metadata =
@@ -18,8 +19,19 @@ export default function DirectoryContent({ path }: { path: string }) {
     const controller = new AbortController();
     const saved = [...document.head.querySelectorAll(metadata)];
     let inserted: Element[] = [];
+    let unsubscribe: (() => void) | undefined;
     function show(content: HTMLElement) {
       host.replaceChildren(content);
+      if (path.startsWith("/job/") && content.querySelector(".action")) {
+        let recorded = false;
+        const preview = () => {
+          if (recorded || controller.signal.aborted || getAnalyticsConsent() !== "accepted") return;
+          recorded = true;
+          track("directory_preview", { locked: !!content.querySelector('a.action[href^="/?job="]') });
+        };
+        unsubscribe = subscribeAnalyticsConsent(preview);
+        queueMicrotask(preview);
+      }
       host.removeAttribute("aria-busy");
       if (!original) host.focus({ preventScroll: true });
     }
@@ -42,6 +54,7 @@ export default function DirectoryContent({ path }: { path: string }) {
     else void load();
     return () => {
       controller.abort();
+      unsubscribe?.();
       if (original) {
         // Keep the server markup available across StrictMode's setup replay.
         document.body.append(original);
@@ -83,6 +96,10 @@ export default function DirectoryContent({ path }: { path: string }) {
           className="directory-view"
           onClick={(e) => {
             const link = (e.target as Element).closest("a");
+            if (link?.matches("a.action") && path.startsWith("/job/")) {
+              if (link.target === "_blank") track("employer_visit", { surface: "directory" });
+              else if (link.search.startsWith("?job=")) track("locked_role_clicked", { surface: "directory" });
+            }
             if (
               !link ||
               link.origin !== location.origin ||

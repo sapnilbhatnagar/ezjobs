@@ -25,7 +25,7 @@ import { useRoleDetail } from "../lib/useCatalogue";
 import ApplicationPlan from "./ApplicationPlan";
 import { useAccess } from "../lib/Access";
 import { backendConfigured } from "../lib/backend";
-import { trackRole } from "../lib/analytics";
+import { track, trackRole } from "../lib/analytics";
 /** "Shoreditch, London", or just "Manchester" for a city-wide employer. */
 function placeLine(company: { area: string; city: string }) {
   const city = company.city.split("-").map((w) => (w ? w[0]!.toUpperCase() + w.slice(1) : w)).join(" ");
@@ -296,6 +296,7 @@ export default function JobDetail({
           <Button
             component="a"
             className="employer-apply-action"
+            onClick={() => track("employer_visit", { surface: "detail" })}
             href={posting.url}
             target="_blank"
             rel="noopener noreferrer"

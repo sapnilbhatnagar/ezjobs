@@ -38,6 +38,8 @@ const shortDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateStrin
 const KIND: Record<string, string> = { saved: "saved", top_pick: "made a Top pick of", unsaved: "removed", stage: "moved", plan: "planned" };
 const EVENT: Record<string, string> = {
   page_view: "Page views",
+  directory_preview: "Directory previews",
+  employer_visit: "Employer link clicks",
   hub_viewed: "City opened",
   company_opened: "Company opened",
   role_opened: "Role opened",

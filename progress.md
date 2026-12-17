@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 17 December 2026 · Search pilot and maintenance
+
+Migration 065 exposes disclosed annual salary metadata. Migration 066 bounds historical confirmation writes and scheduler reads after a 90-second job auto-analyze. Four services and both scheduled jobs recovered. The local HTML crawl of 6,361 roles and 615 collection and pagination pages found zero unreachable sitemap URLs or broken collection links. Maximum link depth fell from 105 to 11 in the initial comparison. Five city and team pages now use snapshot dates and distinct counts. Added consented referral, preview and employer click attribution.
+
 ## 17 December 2026 · Recovery and laptop navigation
 
 Restart restored all four Supabase services. Public catalogue, Auth settings, Auth database read, Directory and both sitemaps returned 200. A bounded batch completed 48 attempts, with 47 confirmed boards. Migration 064 reduced the board index from 7,824 to 3,024 kB and corrected fresh role health counts. The isolated database tests now cover current catalogue permissions and seeded boards. Guest navigation checks passed at 1024, 1120 and 1360px. Initial JS/CSS gzip changed from 177947/21037 to 177954/20896 bytes.

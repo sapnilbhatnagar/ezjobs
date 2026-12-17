@@ -372,9 +372,13 @@ do $$declare claimed jsonb; lease uuid; fingerprint text:=repeat('b',64); snapsh
  begin perform public.ezjobs_touch_source('test:incremental',lease,repeat('c',64),now(),gen_random_uuid());raise exception 'Expected a changed board to need a full snapshot';exception when sqlstate 'PT409' then null;end;
  perform test_assert((public.ezjobs_touch_source('test:incremental',lease,fingerprint,now(),gen_random_uuid())->>'unchanged')::boolean,'An unchanged board is confirmed without a snapshot');
  perform test_assert((select lease_token is null and next_poll_at>now() from ezjobs.sources where id='test:incremental'),'Confirming releases the lease and schedules the next read');
+ update ezjobs.jobs set published_at=now()-interval '30 days', fetched_at=date_trunc('day',now(),'UTC')
+   where source_board='test-incremental' and status='open';
  update ezjobs.sources set status='retry',next_poll_at=now() where id='test:incremental';
  claimed:=public.ezjobs_claim_sources(1);lease:=(claimed->0->>'lease')::uuid;
  perform public.ezjobs_touch_source('test:incremental',lease,fingerprint,now(),gen_random_uuid());
+ perform test_assert((select bool_and(fetched_at=date_trunc('day',now(),'UTC')) from ezjobs.jobs
+   where source_board='test-incremental' and status='open'),'Historical confirmations skip same-day rewrites');
  perform test_assert((select status='live' from ezjobs.sources where id='test:incremental'),'A confirmed board is no longer failing');
  delete from ezjobs.source_offices where source_id='test:incremental' and office_id='london-monzo';
  insert into ezjobs.source_offices(source_id,office_id) values('test:incremental','london-monzo');

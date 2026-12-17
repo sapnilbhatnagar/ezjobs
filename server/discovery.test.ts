@@ -108,3 +108,28 @@ it("partitions 50,000 roles with no missing or repeated URLs", () => {
   expect(urls.length).toBe(50000+d.pages.size);
   expect(new Set(urls)).toEqual(new Set([...d.pages.keys(), ...[...d.roles.keys()].map(id=>"/job/"+id)]));
 });
+
+it("dates pilot titles from the snapshot, counts distinct roles and skips thin markets", () => {
+  const at = new Date("2026-12-31T23:59:59Z");
+  const places = [...cities, {id:"london",country:"United Kingdom",country_code:"GB",label:"London"}];
+  const roles = rows.map((row,i) => ({...row, published_at: at.toISOString(),
+    cities: ["london"], team: i % 2 ? "Design" : "Engineering",
+    salary_min: 45000, salary_max: 50000, currency: "GBP", posted_precision: "unknown"}));
+  const path = "/jobs/united-kingdom/london/design";
+  const d = directory([...roles, roles[1]], places, at);
+  const html = collection(d,path)!;
+  expect(html).toContain("<title>60 Design jobs in London | December 2026 | EzJobs</title>");
+  expect(html).toContain("£45,000 to £50,000 a year");
+  expect(html).toContain("Spotted 31 Dec 2026");
+  expect(html).toContain("60 companies");
+  expect(collection(d,"/jobs")).toContain('href="'+path+'"');
+  const thin = roles.map((row,i)=>({...row,company_id:String(i%3===0)}));
+  expect(collection(directory(thin, places, at),path)).not.toContain("| December 2026");
+});
+
+it("links deep results from the hub with ordinary pagination anchors", () => {
+  const d = directory(Array.from({length:605}, (_,i)=>({...rows[i%120],id:"job-"+i})),cities);
+  expect(collection(d,"/jobs")).toContain('href="/jobs/page/10"');
+  expect(collection(d,"/jobs/page/10")).toContain('href="/jobs/page/11"');
+  expect(collection(d,"/jobs/page/12")).toBeNull();
+});

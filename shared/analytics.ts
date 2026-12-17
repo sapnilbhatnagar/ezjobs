@@ -1,6 +1,7 @@
+import { pilotPaths } from "./searchPilot.ts";
 /** The complete product analytics contract. Never pass arbitrary application objects. */
 export const analyticsEvents = [
-  "page_view", "hub_viewed", "company_opened", "role_opened", "role_saved",
+  "directory_preview", "employer_visit", "page_view", "hub_viewed", "company_opened", "role_opened", "role_saved",
   "locked_role_clicked", "pass_viewed", "pass_clicked", "checkout_started",
   "checkout_completed", "subscription_cancelled", "search_performed",
 ] as const;
@@ -22,6 +23,32 @@ export function analyticsPage(path: string) {
   if(path==="/job"||path.startsWith("/job/")) return "/job";
   if(path==="/jobs"||path.startsWith("/jobs/"))return "/jobs";
   return path === "/guides" || path.startsWith("/guides/") ? "/guides" : "/other";
+}
+
+export function landingPage(path: string) {
+  return pilotPaths.includes(path) ? path : analyticsPage(path);
+}
+
+const sources = new Map(Object.entries({
+  "chatgpt.com": "chatgpt", "chat.openai.com": "chatgpt", "perplexity.ai": "perplexity",
+  "claude.ai": "claude", "gemini.google.com": "gemini", "copilot.microsoft.com": "copilot",
+  "bing.com": "bing", "google.com": "google", "google.co.uk": "google",
+}));
+
+export function referral(search: string, referrer: string) {
+  const tags = campaignProperties(search);
+  if (typeof tags.utm_source === "string") {
+    const tag = tags.utm_source.toLowerCase().replace(/^www\./, "");
+    tags.utm_source = sources.get(tag) ?? (["chatgpt", "google", "bing"].includes(tag) ? tag : tags.utm_source);
+    return tags;
+  }
+  if (referrer) {
+    try {
+      const source = sources.get(new URL(referrer).hostname.replace(/^www\./, ""));
+      if (source) return { utm_source: source, utm_medium: ["google", "bing"].includes(source) ? "organic" : "ai_referral", ...tags };
+    } catch { /* Invalid referrers are unknown. */ }
+  }
+  return tags;
 }
 
 function publicText(value: unknown, max = 160): string | undefined {
@@ -48,6 +75,7 @@ export function analyticsProperties(input: Record<string, unknown>): AnalyticsPr
     if (value) out[key] = value;
   }
   if (typeof input.hub === "string" && /^[a-z][a-z-]{0,59}$/.test(input.hub)) out.hub = input.hub;
+  if (typeof input.landing_page === "string") out.landing_page = landingPage(input.landing_page);
   if (typeof input.page === "string") out.page = analyticsPage(input.page);
   for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
     const value = publicText(input[key], 100);

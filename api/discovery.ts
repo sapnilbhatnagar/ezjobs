@@ -35,9 +35,9 @@ async function read<T>(
 
 // Migration 059 pages by the exact database timestamp and id. Never round
 // the boundary to JS milliseconds or publish a truncated snapshot.
-async function directoryRows() {
+export async function directoryRows(at = new Date()) {
   const rows: Entry[] = [];
-  const p_asof = new Date().toISOString();
+  const p_asof = at.toISOString();
   let cursor: Entry | undefined;
   for (;;) {
     const batch: Entry[] = await read<Entry[]>("ezjobs_directory_batch", {
@@ -52,12 +52,13 @@ async function directoryRows() {
 }
 
 async function snapshot() {
+  const at = new Date();
   const [rows, cities] = await Promise.all([
-    directoryRows(),
+    directoryRows(at),
     read<City[]>("ezjobs_geographies", {}, 8000),
   ]);
   if (!rows.length || !cities.length) throw Error("No catalogue");
-  return directory(rows, cities);
+  return directory(rows, cities, at);
 }
 let pending: ReturnType<typeof snapshot> | undefined;
 let until = 0;

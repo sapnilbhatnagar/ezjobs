@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 17 December 2026 · Search pilot and maintenance
+
+Five existing city and occupation collections show the inventory month, companies and free application links from the same snapshot. Long results add ordinary page shortcuts every ten pages. Raw URLs remain out of analytics except for the five explicitly allowed public collection paths.
+
 ## 17 December 2026 · Recovery and laptop navigation
 
 Keep the Tracker map mounted and populate tracked pins from saved and application data. Defer public map and list searches behind Tracker. Keep rows visible during pulse refreshes, clear them on filter or entitlement changes and debounce typing once. The same desktop cookie banner is used everywhere.

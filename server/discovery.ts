@@ -1,3 +1,4 @@
+import { pilotPaths } from "../shared/searchPilot.ts";
 import { fnv1a, isOpenRole } from "../src/lib/accessRules.ts";
 import type { CatalogueRole } from "../src/lib/catalogueTypes.ts";
 
@@ -20,6 +21,9 @@ export interface Entry {
   posted_precision: string;
   location_scope: string;
   substantive?: boolean;
+  salary_min?: number | null;
+  salary_max?: number | null;
+  currency?: string | null;
 }
 type Listing = { title: string; jobs: Entry[]; link: string; kind: string };
 const slug = (value: string) =>
@@ -27,9 +31,8 @@ const slug = (value: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-const fresh = (time: string) =>
-  Date.parse(time) >= Date.now() - 21 * 86400000 &&
-  Date.parse(time) <= Date.now();
+const fresh = (time: string, at = Date.now()) =>
+  Date.parse(time) >= at - 21 * 86400000 && Date.parse(time) <= at;
 const esc = (value: string) =>
   value
     .replaceAll("&", "&amp;")
@@ -50,7 +53,7 @@ const date = (iso: string) =>
   });
 const jobUrl = (job: Entry) => "/job/" + job.id;
 
-export function directory(rows: Entry[], cities: City[]) {
+export function directory(rows: Entry[], cities: City[], at = new Date()) {
   const places = new Map(cities.map((c) => [c.id, c]));
   const roles = new Map<string, Entry>();
   const pages = new Map<string, Listing>();
@@ -70,7 +73,7 @@ export function directory(rows: Entry[], cities: City[]) {
       !row.company_id ||
       !row.name.trim() ||
       !row.title.trim() ||
-      !fresh(row.published_at) ||
+      !fresh(row.published_at, at.getTime()) ||
       roles.has(row.id)
     )
       continue;
@@ -133,7 +136,7 @@ export function directory(rows: Entry[], cities: City[]) {
     )
       pages.delete(path);
   }
-  return { places, pages, roles };
+  return { places, pages, roles, at };
 }
 type Directory = ReturnType<typeof directory>;
 // Keep the submitted URL stable. Hashing by canonical path avoids moving
@@ -202,11 +205,17 @@ function location(d: Directory, j: Entry) {
     ),
   ].join(" · ");
 }
+const pounds = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
+function salary(j: Entry) {
+  if (j.currency !== "GBP" || !j.salary_min) return "";
+  const high = j.salary_max && j.salary_max > j.salary_min ? " to " + pounds.format(j.salary_max) : "";
+  return " · " + pounds.format(j.salary_min) + high + " a year";
+}
 function cards(d: Directory, jobs: Entry[]) {
   return `<ul class="cards">${jobs
     .map(
       (j) => `<li><a href="${jobUrl(j)}"><strong>${esc(clean(j.title))}</strong>
- <span>${esc(clean(j.name))}</span><small>${isOpenRole(j.id, j.company_id) ? "Free to apply" : "Preview"} · ${esc(location(d, j))} · ${j.posted_precision === "unknown" ? "Spotted" : "Posted"} ${date(j.published_at)}</small></a></li>`,
+ <span>${esc(clean(j.name))}</span><small>${isOpenRole(j.id, j.company_id) ? "Free to apply" : "Preview"} · ${esc(location(d, j))}${j.workplace && j.workplace !== "Not stated" ? " · " + esc(j.workplace) : ""}${salary(j)} · ${j.posted_precision === "unknown" ? "Spotted" : "Posted"} ${date(j.published_at)}</small></a></li>`,
     )
     .join("")}</ul>`;
 }
@@ -260,8 +269,11 @@ export function collection(d: Directory, path: string) {
   const p = d.pages.get(base);
   if (!p || (parts && page === 1) || (page - 1) * size >= p.jobs.length)
     return null;
-  const title =
-    p.jobs.length + " " + p.title + (parts ? " · Page " + page : "");
+  const employers = new Set(p.jobs.map(j => j.company_id)).size;
+  const pilot = !parts && pilotPaths.includes(base) && p.jobs.length >= 10 && employers >= 3;
+  const month = pilot ? d.at.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }) : "";
+  const title = p.jobs.length + " " + p.title +
+    (pilot ? " | " + month : parts ? " · Page " + page : "");
   const stream = p.jobs.slice((page - 1) * size, page * size);
   const more =
     page * size < p.jobs.length
@@ -274,9 +286,20 @@ export function collection(d: Directory, path: string) {
           "Previous page",
         )
       : "";
-  const pagination =
-    earlier || more ? '<div class="links">' + earlier + more + "</div>" : "";
-  const summary = `${title} at ${new Set(p.jobs.map((j) => j.company_id)).size} companies. Browse the last 21 days of employer postings. Preview every role for free. Selected jobs include a free application link.`;
+  // Jump to each group of ten pages from the first page. Keep the direct
+  // previous/next anchors and avoid an ever-growing run of numbered links.
+  const jumps: string[] = [];
+  if (page === 1) {
+    const pages = Math.ceil(p.jobs.length / size);
+    for (let n = 10; n <= pages; n += 10)
+      jumps.push(anchor(base + "/page/" + n, "Page " + n));
+  }
+  const pagination = earlier || more
+    ? '<nav class="links" aria-label="Results pages">' + earlier + more + jumps.join(" ") + "</nav>" : "";
+  const free = pilot ? p.jobs.filter(j => isOpenRole(j.id, j.company_id)).length : 0;
+  const summary = pilot
+    ? `${employers} companies have listed ${p.jobs.length} roles in the last 21 days. ${free} include a free application link. Preview every role and check the location and work arrangements before applying.`
+    : `${title} at ${employers} companies. Browse the last 21 days of employer postings. Preview every role for free. Selected roles include a free application link.`;
   const schema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",

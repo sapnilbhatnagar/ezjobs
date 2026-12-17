@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 17 December 2026 · Search pilot and maintenance
+
+Run node --env-file=.env.local scripts/seo/audit-reachability.mjs for same-snapshot link coverage. It checks role membership without calling every detail route. Live samples use scripts/seo/verify-directory.mjs. Migrations through 066 applied. Monitor analyze duration and keyword latency after the next cycle. The role timestamp on historical open records now advances on the first confirmed read each UTC day. Keep service keys out of logs.
+
 ## 17 December 2026 · Recovery and laptop navigation
 
 Migration 064 applied. The board index now uses published_at so confirmations can use heap-only updates. Check pg_stat_user_tables after scheduled imports. Reverting application code does not require rolling back this index. Run scripts/verify-laptop.mjs against local Vite on 5197. The standalone Auth database check did not sign into a customer account.
