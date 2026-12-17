@@ -392,7 +392,10 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   // Founder, 9 December 2026: roles refresh by themselves when nothing is open; while someone reads
   // a company or a role, the change waits behind "N new roles · Show".
   const quietRef = useRef<() => boolean>(() => true);
-  const feed = useFeedPulse(city.id, backendConfigured && !savedOnly, () => quietRef.current());
+  // Tracker pins come from saved and tracked roles. Leave discovery idle
+  // until the map itself is visible.
+  const exploring = !overlaid && !savedOnly;
+  const feed = useFeedPulse(city.id, backendConfigured && exploring, () => quietRef.current());
   quietRef.current = () => !selected && !previewJob;
   const listRef = useRef<HTMLDivElement>(null);
   // Searches are understood before they run: role, sector, work mode, seniority and pay.
@@ -420,7 +423,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       v: feed.refreshKey,
       ...(searchBounds ? { ...searchBounds, located_only: true } : {}),
     },
-    !savedOnly,
+    exploring,
   );
   const mapCatalogue = useMapCatalogue(
     {
@@ -442,7 +445,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       v: feed.refreshKey,
       ...(searchBounds ? { ...searchBounds, located_only: true } : {}),
     },
-    !savedOnly,
+    exploring,
     bounds ?? undefined,
   );
   const savedCatalogue = useSavedCatalogue(
@@ -464,7 +467,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       access: accessParam,
       v: feed.refreshKey,
     },
-    !!selected,
+    !!selected && !overlaid,
   );
   const catalogue = backendConfigured
     ? mergeCompanies(

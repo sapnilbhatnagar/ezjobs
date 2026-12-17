@@ -273,14 +273,16 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
     () => window.scrollY < 480 && !openRef.current,
   );
   options.v = feed.refreshKey;
+  // The search field already waits for typing to settle.
   const results = useCatalogue({
     ...options,
     facets: true,
     since: sinceOnly ? since : undefined,
-  });
+  }, true, 0);
   const fresh = useCatalogue(
     { ...options, since, limit: 1 },
     !!since && !sinceOnly,
+    0,
   );
   const newCount = sinceOnly ? results.total : fresh.total;
 

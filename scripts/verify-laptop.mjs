@@ -1,0 +1,49 @@
+// Read-only guest journey. Exercise live filters without saving or visiting an employer.
+import assert from "node:assert/strict";
+import puppeteer from "puppeteer";
+const origin = process.env.PREVIEW_URL || "http://127.0.0.1:5197";
+const browser = await puppeteer.launch();
+try {
+  const page = await browser.newPage();
+  const errors = [], reads = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("request", request => {
+    const url = new URL(request.url());
+    if (url.pathname === "/api/catalogue") reads.push(url.search);
+  });
+  await page.setViewport({ width: 1120, height: 768 });
+  await page.goto(origin);
+  await page.evaluate(() => [...document.querySelectorAll("button")]
+    .find(b => b.textContent.includes("Reject optional"))?.click());
+  const card = ".jl-card-title h3 button";
+  await page.waitForSelector(card);
+  await page.click(card);
+  await page.waitForSelector('[role="dialog"]', { visible: true });
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('[role="dialog"]', { hidden: true });
+  await page.waitForFunction(selector => document.activeElement.matches(selector), {}, card);
+
+  for (const section of await page.$$(".jl-section")) {
+    await (await section.$("button")).click();
+    await (await section.$("input:not(:checked):not(:disabled)")).click();
+  }
+  await page.click(".jl-posted button");
+  await page.type(".jl-search input", "design");
+  await page.waitForFunction(() => location.search.includes("design"));
+  await page.click(".jl-clear");
+  await page.waitForSelector(card);
+  await page.click('.workspace-nav a[href="/tracker"]');
+  await page.waitForSelector(".product-page-header");
+  // Allow the map's debounced fetch to fire if it was accidentally enabled.
+  const count = reads.length;
+  await new Promise(resolve => setTimeout(resolve, 800));
+  assert.equal(reads.length, count, "Tracker started hidden discovery requests");
+  const pins = page.waitForResponse(r => r.url().includes("map=1") && r.ok());
+  await page.click('.workspace-nav a[href="/map"]');
+  await page.waitForSelector(".app-header");
+  await pins;
+  assert.deepEqual(errors, []);
+  console.log("Guest detail, keyboard focus, filters, Tracker and Map passed");
+} finally {
+  await browser.close();
+}

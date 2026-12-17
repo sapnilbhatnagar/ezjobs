@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 17 December 2026 · Recovery and laptop navigation
+
+Migration 064 applied. The board index now uses published_at so confirmations can use heap-only updates. Check pg_stat_user_tables after scheduled imports. Reverting application code does not require rolling back this index. Run scripts/verify-laptop.mjs against local Vite on 5197. The standalone Auth database check did not sign into a customer account.
+
 ## 17 December 2026 · Database outage
 
 Check individual Supabase services even when overall status looks healthy. Check scheduled source runs after recovery. Directory retries a transient read only if it failed in under two seconds. Preserve uncached 503 and genuine 404 responses.

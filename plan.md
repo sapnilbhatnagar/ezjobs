@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 17 December 2026 · Recovery and laptop navigation
+
+Monitor overdue sources and updates that avoid index writes after 064. Hold the next board wave pending storage headroom, backlog recovery and the observation window.
+
 ## 17 December 2026 · Database outage
 
 Verify recovery across public reads, Auth and scheduled imports. Profile heavy reads and writes before adding sources.

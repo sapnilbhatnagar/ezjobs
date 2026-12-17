@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 17 December 2026 · Recovery and laptop navigation
+
+Restart restored all four Supabase services. Public catalogue, Auth settings, Auth database read, Directory and both sitemaps returned 200. A bounded batch completed 48 attempts, with 47 confirmed boards. Migration 064 reduced the board index from 7,824 to 3,024 kB and corrected fresh role health counts. The isolated database tests now cover current catalogue permissions and seeded boards. Guest navigation checks passed at 1024, 1120 and 1360px. Initial JS/CSS gzip changed from 177947/21037 to 177954/20896 bytes.
+
 ## 17 December 2026 · Database outage
 
 Worldwide search and both public Directory routes returned 503. Database, Auth, REST and Realtime failed project health checks. Postgres recorded 189 statement cancellations and 23 scheduler startup timeouts in three hours. Initiated a project restart. Directory now retries only fast transient errors and logs failure category without request data.

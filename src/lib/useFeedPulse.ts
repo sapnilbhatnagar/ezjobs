@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { backendConfigured, rpc } from "./backend";
+import { backendConfigured } from "./backend";
 
 /** The catalogue's pulse: counts and timestamps only, identical for every viewer. */
 export interface Pulse {
@@ -20,7 +20,6 @@ const EVERY_MS = 2 * 60_000,
   AWAY_MS = 3 * 60_000;
 
 async function readPulse(city: string, signal: AbortSignal): Promise<Pulse> {
-  if (import.meta.env.DEV) return rpc<Pulse>("ezjobs_pulse", { p_city: city });
   const response = await fetch(
     `/api/catalogue?pulse=1&city=${encodeURIComponent(city)}`,
     { signal },

@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 17 December 2026 · Recovery and laptop navigation
+
+Keep the Tracker map mounted and populate tracked pins from saved and application data. Defer public map and list searches behind Tracker. Keep rows visible during pulse refreshes, clear them on filter or entitlement changes and debounce typing once. The same desktop cookie banner is used everywhere.
+
 ## 17 December 2026 · Search and page loading
 
 Laptop-first release. Use one desktop product layout with a 1280px viewport on narrow devices and allow browser zoom. Dedicated mobile tabs, swipe gestures, bottom sheets and mobile marketing are retired pending a later redesign. Keep the shared desktop toolbar and account controls.

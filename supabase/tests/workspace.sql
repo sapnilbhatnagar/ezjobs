@@ -16,10 +16,19 @@ insert into auth.users(id,email) values('10000000-0000-4000-8000-000000000001','
 update ezjobs.cities set enabled=false where id='berlin';
 update ezjobs.countries set enabled=false where code='DE';
 
+-- Keep migration-seeded boards out of the fixture lease queue.
+update ezjobs.sources set next_poll_at=now()+interval '1 day';
+
 set role anon;
+select test_assert(not exists (
+ select from (values ('anon'),('authenticated')) roles(r),
+ (values ('public.ezjobs_job(text)'),('public.ezjobs_roles(text[])'),('public.ezjobs_search(jsonb)'),('public.ezjobs_map(jsonb)')) functions(f)
+ where has_function_privilege(r,f,'EXECUTE')
+),'Only the server can request unredacted catalogue data');
 select test_assert((ezjobs.search_jobs()->>'total')::int=2,'Only open London roles launch');
 select test_assert((ezjobs.search_jobs(p_city=>'berlin')->>'total')::int=0,'Disabled countries/cities do not launch');
 select test_assert(jsonb_array_length(ezjobs.search_jobs(p_limit=>1)->'items')=1,'Public result size is bounded');
+set role service_role;
 select test_assert((public.ezjobs_search('{"city":"world"}')->>'total')::int=2,'Everywhere lists every public city and no hidden one');
 select test_assert((public.ezjobs_search('{"city":"country:GB"}')->>'total')::int=2 and (public.ezjobs_search('{"city":"country:DE"}')->>'total')::int=0,'A country lists its public cities only');
 select test_assert((public.ezjobs_search('{"city":"world"}')->>'companies')::int=1 and (public.ezjobs_search('{"city":"world"}')->>'today')::int=0,'A search counts its companies, and only dated roles as posted today');
@@ -28,6 +37,7 @@ do $$begin
  begin perform public.ezjobs_search('{"since":"soon"}');raise exception 'Expected a since refusal';exception when sqlstate '22023' then null;end;
 end $$;
 select test_assert((public.ezjobs_search(jsonb_build_object('since',now()-interval '1 day'))->>'total')::int=0,'Since counts only dated roles posted after the last visit');
+set role anon;
 select test_assert(ezjobs.search_jobs(p_limit=>1)->'next_cursor'->>'id'='job-a','First cursor matches ordered role');
 select test_assert(ezjobs.search_jobs(p_before_score=>:job_a_score,p_after_id=>'job-a')->'items'->0->>'id'='job-b','Keyset cursor continues without duplicates');
 select test_assert((ezjobs.search_jobs(p_query=>'backend')->>'total')::int=1,'Full text search filters roles');
@@ -93,6 +103,7 @@ set role authenticated;
 select test_assert((public.ezjobs_workspace()->>'total')::integer=1,'Workspace snapshot is account scoped');
 select test_assert(public.ezjobs_workspace()->'items'->0->'application'->>'notes'='My private plan','Snapshot returns own notes');
 select test_assert(jsonb_array_length(public.ezjobs_workspace(p_limit=>1)->'items')=1,'Workspace snapshot is bounded');
+set role service_role;
 select test_assert(public.ezjobs_job('job-a')->>'description'='Public source description','Full JD lookup returns source text');
 select test_assert(jsonb_array_length(public.ezjobs_roles(array['job-a','job-c','job-d']))=2,'Saved role lookup retains closed roles but excludes disabled geographies');
 select test_assert((public.ezjobs_search('{"query":"designer"}')->>'total')::integer=1,'Public wrapper preserves full text search');
@@ -102,17 +113,18 @@ select test_assert((public.ezjobs_search('{"query":"public"}')->>'total')::integ
 select test_assert((public.ezjobs_search('{"roles":["engineer"],"query":"public"}')->>'total')::integer=0,'With an intent, keywords match titles, companies and places only');
 reset role;
 insert into ezjobs.company_sectors(company_id,sector,score) values('monzo','finance',9);
-set role authenticated;
+set role service_role;
 select test_assert((public.ezjobs_search('{"sector":"finance"}')->>'total')::integer=2,'Sector intent uses company sector tags');
 select test_assert((public.ezjobs_search('{"sector":"health"}')->>'total')::integer=0,'Untagged sectors return nothing');
 reset role;
 select test_assert(ezjobs.refresh_company_sectors()>=0,'Sector tags refresh');
 insert into ezjobs.company_sectors(company_id,sector,score) values('monzo','finance',9) on conflict do nothing;
-set role authenticated;
+set role service_role;
 do $$begin
  begin perform public.ezjobs_search('{"roles":["c++"]}');raise exception 'Expected role validation';exception when sqlstate '22023' then null;end;
  begin perform public.ezjobs_search('{"sector":"unknown"}');raise exception 'Expected sector validation';exception when sqlstate '22023' then null;end;
 end $$;
+set role authenticated;
 select test_assert((public.ezjobs_import_guest('[{"id":"job-b","priority":"top","application":{"stage":"Preparing","notes":"Imported plan"}},{"id":"missing","priority":"top"}]','30000000-0000-4000-8000-000000000001')->>'imported')::integer=1,'Explicit import accepts live roles and skips unknown ones');
 select test_assert((public.ezjobs_import_guest('[{"id":"job-b","priority":"top","application":{"stage":"Preparing","notes":"Imported plan"}},{"id":"missing","priority":"top"}]','30000000-0000-4000-8000-000000000001')->>'imported')::integer=1,'Guest import retry is idempotent');
 select test_assert((select notes='Imported plan' and stage='Preparing' from ezjobs.applications where job_id='job-b'),'Guest import preserves the explicit plan');
@@ -328,7 +340,7 @@ insert into ezjobs.jobs(id,company_id,title,team,workplace,description,search_te
  ('job-week','monzo','Weekly Analyst','Operations','Remote','Recent role','monzo weekly analyst london','greenhouse','monzo','week','https://job-boards.greenhouse.io/monzo/jobs/week',now()-interval '5 days','exact','open');
 insert into ezjobs.job_offices(job_id,office_id) values('job-old','london-monzo'),('job-week','london-monzo');
 select test_assert(ezjobs._job('job-a')->'company'->>'careers_url' like 'https://job-boards.greenhouse.io/%','Role payloads carry the employer job portal');
-set role anon;
+set role service_role;
 select test_assert((public.ezjobs_search('{"query":"veteran"}')->>'total')::integer=0,'Roles posted more than 21 days ago are not shown in discovery');
 select test_assert((public.ezjobs_search('{"query":"weekly"}')->>'total')::integer=1,'Roles from the last three weeks are shown');
 select test_assert((public.ezjobs_search('{"query":"veteran","include_older":true}')->>'total')::integer=0,'Older roles never reach discovery without a company');
@@ -342,6 +354,7 @@ select test_assert((public.ezjobs_search('{"query":"weekly","posted_days":14}')-
 do $$begin
  begin perform public.ezjobs_search('{"posted_days":30}');raise exception 'Expected posting window validation';exception when sqlstate '22023' then null;end;
 end $$;
+set role anon;
 select test_assert((public.ezjobs_pulse('london')->>'fresh_roles')::integer>=2 and jsonb_typeof(public.ezjobs_pulse('london')->'recent')='array' and (public.ezjobs_pulse('london')->>'version')::bigint>0,'The feed pulse counts fresh roles, versions changes and lists recent arrivals');
 reset role;
 set role service_role;
@@ -368,7 +381,7 @@ do $$declare claimed jsonb; lease uuid; fingerprint text:=repeat('b',64); snapsh
  perform test_assert((select feed_hash is null from ezjobs.sources where id='test:incremental'),'Changing a board''s offices forgets its fingerprint');
 end $$;
 reset role;
-set role anon;
+set role service_role;
 select test_assert((public.ezjobs_search('{"company":"monzo","include_older":true}')->'company_summary'->'places'->0->>'place')='New York' and (public.ezjobs_search('{"company":"monzo","include_older":true}')->'company_summary'->>'board_total')::integer>=4,'The company summary lists the board total and where else it hires');
 reset role;
 \o
@@ -461,7 +474,7 @@ do $$begin
 end $$;
 select test_assert((select count(*) from ezjobs._eligible('{"sponsor_only":true}'))<=(select count(*) from ezjobs._eligible('{}')),'The visa sponsor filter narrows discovery');
 select test_assert(not exists(select 1 from ezjobs._eligible('{"sponsor_only":true}') e join ezjobs.jobs j on j.id=e.id where j.company_id<>'monzo'),'Only confirmed sponsors pass the filter');
-set role anon;
+set role service_role;
 select test_assert(public.ezjobs_search('{"sponsor_only":true}') is not null,'Visitors can filter by visa sponsor');
 reset role;
 \o

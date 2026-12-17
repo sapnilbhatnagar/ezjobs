@@ -10,7 +10,7 @@ try {
     if (e.type() === "error" && !e.text().includes("Failed to load resource"))
       console.log(e.text().slice(0, 180));
   });
-  for (const width of [1360, 1120]) {
+  for (const width of [1360, 1120, 1024]) {
     await page.setViewport({ width, height: 800 });
     await page.goto(base + "/?posted=7", { waitUntil: "domcontentloaded" });
     await page.waitForSelector(".jl-top .pc-menu");

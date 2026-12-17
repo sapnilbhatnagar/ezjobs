@@ -61,7 +61,7 @@ async function catalogue<T>(
     throw Error("The catalogue could not be loaded. Please retry.");
   return response.json() as Promise<T>;
 }
-export function useCatalogue(options: SearchOptions, enabled = true) {
+export function useCatalogue(options: SearchOptions, enabled = true, debounceMs = 150) {
   const [items, setItems] = useState<CatalogueRole[]>([]),
     [total, setTotal] = useState(0),
     [cursor, setCursor] = useState<CataloguePage["next_cursor"]>(null),
@@ -76,6 +76,8 @@ export function useCatalogue(options: SearchOptions, enabled = true) {
     loadingMore = useRef(false);
   opts.current = options;
   const key = JSON.stringify(options);
+  const filters = JSON.stringify({ ...options, v: undefined });
+  const displayed = useRef("");
   useEffect(() => {
     if (!backendConfigured || !enabled) return;
     const generation = ++version.current;
@@ -85,10 +87,14 @@ export function useCatalogue(options: SearchOptions, enabled = true) {
     loadingMore.current = false;
     setLoading(true);
     setError("");
-    setItems([]);
-    setTotal(0);
-    setCursor(null);
-    setSummary(null);
+    // A feed refresh keeps the current rows in place. A changed query or
+    // entitlement must clear them before accepting the new page.
+    if (displayed.current !== filters) {
+      setItems([]);
+      setTotal(0);
+      setCursor(null);
+      setSummary(null);
+    }
     const timer = setTimeout(() => {
       void catalogue<CataloguePage>(
         { ...options, limit: options.limit ?? 40 },
@@ -96,6 +102,7 @@ export function useCatalogue(options: SearchOptions, enabled = true) {
       )
         .then((page) => {
           if (version.current === generation && !controller.signal.aborted) {
+            displayed.current = filters;
             setItems(page.items);
             setTotal(page.total);
             setCursor(page.next_cursor);
@@ -111,12 +118,12 @@ export function useCatalogue(options: SearchOptions, enabled = true) {
           if (version.current === generation && !controller.signal.aborted)
             setLoading(false);
         });
-    }, options.query ? 150 : 0);
+    }, options.query ? debounceMs : 0);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [key, retry, enabled]);
+  }, [key, retry, enabled, debounceMs]);
   const loadMore = useCallback(async () => {
     if (!cursor || loadingMore.current || loading) return;
     const generation = version.current;
@@ -207,16 +214,30 @@ export interface Geography {
   roles?: number;
   companies?: number;
 }
+// Public locations only. Share one request across route transitions and
+// respect the catalogue's 15 second browser freshness window.
+let locations: { cities: Geography[]; until: number } | undefined;
+let loadingLocations: Promise<Geography[]> | undefined;
+function loadLocations() {
+  if (locations && locations.until > Date.now()) return Promise.resolve(locations.cities);
+  return loadingLocations ??= catalogue<Geography[]>({ geographies: 1 })
+    .then((cities) => {
+      rememberCities(cities);
+      locations = { cities, until: Date.now() + 15000 };
+      return cities;
+    })
+    .finally(() => { loadingLocations = undefined; });
+}
 export function useGeographies() {
-  const [cities, setCities] = useState<Geography[]>([]),
+  const initial = locations && locations.until > Date.now() ? locations.cities : undefined;
+  const [cities, setCities] = useState<Geography[]>(initial ?? []),
     [error, setError] = useState(""),
-    [loaded, setLoaded] = useState(!backendConfigured);
+    [loaded, setLoaded] = useState(!backendConfigured || !!initial);
   useEffect(() => {
     if (!backendConfigured) return;
     let active = true;
-    catalogue<Geography[]>({ geographies: 1 })
+    loadLocations()
       .then((v) => {
-        rememberCities(v);
         if (active) setCities(v);
       })
       .catch(() => {
