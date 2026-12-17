@@ -138,8 +138,97 @@ function writeState(s: State, job?: string) {
     history.replaceState(history.state, "", next);
 }
 
-export default function JobList() {
-  const { theme, style, paletteId, choosePalette } = useWorkspaceAppearance();
+function PhoneTabs({
+  city,
+  directory,
+}: {
+  city?: string;
+  directory?: boolean;
+}) {
+  const { saved } = useWorkspace();
+  return (
+    <nav className="jl-tabs" aria-label="Phone navigation">
+      <AppLink
+        className="jl-tab"
+        data-tab="list"
+        href={`/${location.search}`}
+        aria-current={directory ? undefined : "page"}
+      >
+        <List size={20} aria-hidden="true" />
+        <span>List</span>
+      </AppLink>
+      <AppLink
+        className="jl-tab"
+        data-tab="explore"
+        href={city ? `/map?city=${city}` : "/map"}
+        onPointerDown={() => void import("../App")}
+      >
+        <MapIcon size={20} aria-hidden="true" />
+        <span>Map</span>
+      </AppLink>
+      <AppLink className="jl-tab" data-tab="saved" href="/map?saved=1">
+        <Bookmark size={20} aria-hidden="true" />
+        <span>Saved</span>
+        {saved.length > 0 && (
+          <em className="jl-tab-count">
+            {saved.length > 99 ? "99+" : saved.length}
+          </em>
+        )}
+      </AppLink>
+      <AccountPill tab />
+    </nav>
+  );
+}
+
+function ListHeader({
+  appearance,
+  city,
+  directory,
+}: {
+  appearance: ReturnType<typeof useWorkspaceAppearance>;
+  city?: string;
+  directory?: boolean;
+}) {
+  const { paletteId, choosePalette } = appearance;
+  return (
+    <header className="jl-top">
+      <div className="product-brand">
+        <Brand />
+      </div>
+      <ProductControls
+        current={directory ? "directory" : "list"}
+        mapHref={city ? `/map?city=${city}` : "/map"}
+        palette={paletteId}
+        onPalette={choosePalette}
+      />
+    </header>
+  );
+}
+
+export default function JobList({
+  directory = false,
+}: {
+  directory?: boolean;
+}) {
+  const appearance = useWorkspaceAppearance();
+  if (directory)
+    return (
+      <ThemeProvider theme={appearance.theme}>
+        <div className="jl" style={appearance.style}>
+          <ListHeader appearance={appearance} directory />
+          <PhoneTabs directory />
+        </div>
+      </ThemeProvider>
+    );
+  return <Board appearance={appearance} />;
+}
+
+function Board({
+  appearance,
+}: {
+  appearance: ReturnType<typeof useWorkspaceAppearance>;
+}) {
+  const { theme, style } = appearance;
   const access = useAccess();
   const sound = useInteractionSound();
   const { saved, setSaved } = useWorkspace();
@@ -502,17 +591,7 @@ export default function JobList() {
         <a className="skip-link" href="#jl-main">
           Skip to roles
         </a>
-        <header className="jl-top">
-          <div className="product-brand">
-            <Brand />
-          </div>
-          <ProductControls
-            current="list"
-            mapHref={city ? `/map?city=${city.id}` : "/map"}
-            palette={paletteId}
-            onPalette={choosePalette}
-          />
-        </header>
+        <ListHeader appearance={appearance} city={city?.id} />
         <form role="search" className="jl-quick jl-field" onSubmit={submit}>
           <Search size={17} aria-hidden="true" />
           <input
@@ -796,36 +875,7 @@ export default function JobList() {
         </div>
 
         {/* Phones: the same four tabs as the map (List, Map, Saved, Account). */}
-        <nav className="jl-tabs" aria-label="Phone navigation">
-          <AppLink
-            className="jl-tab"
-            data-tab="list"
-            href={`/${location.search}`}
-            aria-current="page"
-          >
-            <List size={20} aria-hidden="true" />
-            <span>List</span>
-          </AppLink>
-          <AppLink
-            className="jl-tab"
-            data-tab="explore"
-            href={city ? `/map?city=${city.id}` : "/map"}
-            onPointerDown={() => void import("../App")}
-          >
-            <MapIcon size={20} aria-hidden="true" />
-            <span>Map</span>
-          </AppLink>
-          <AppLink className="jl-tab" data-tab="saved" href="/map?saved=1">
-            <Bookmark size={20} aria-hidden="true" />
-            <span>Saved</span>
-            {saved.length > 0 && (
-              <em className="jl-tab-count">
-                {saved.length > 99 ? "99+" : saved.length}
-              </em>
-            )}
-          </AppLink>
-          <AccountPill tab />
-        </nav>
+        <PhoneTabs city={city?.id} />
         <Drawer
           anchor="bottom"
           open={filtersOpen}

@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 17 December 2026 · Directory navigation and favicon
+
+Use the Jobs header on Directory, collection and role pages. Keep the public HTML readable before JavaScript loads. Check desktop, phone and keyboard navigation plus SVG, PNG and ICO delivery.
+
 ## 16 December 2026 · Cyan identity, navigation and latency
 
 Recheck real user page and search latency at the 75th and 95th percentiles as volume grows. Track first and repeat visits separately. The next capacity decision remains the 10,000 fresh job milestone.

@@ -7,7 +7,7 @@ export default function WorkspaceNav({
   current,
   mapHref = "/map",
 }: {
-  current: "list" | "map" | "tracker" | "pricing";
+  current: "list" | "directory" | "map" | "tracker" | "pricing";
   mapHref?: string;
 }) {
   const { applications } = useWorkspace();
@@ -22,7 +22,10 @@ export default function WorkspaceNav({
         <BriefcaseBusiness size={14} />
         Jobs
       </AppLink>
-      <a href="/jobs">
+      <a
+        href="/jobs"
+        aria-current={current === "directory" ? "page" : undefined}
+      >
         <Library size={14} />
         Directory
       </a>

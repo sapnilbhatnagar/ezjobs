@@ -14,140 +14,192 @@
 }
 body {
   margin: 0;
+}
+body #root,
+.directory-fallback {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+#root > .jl {
+  min-height: 0;
+}
+#root:not(:empty) + .directory-fallback {
+  display: none;
+}
+.directory-fallback nav {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  background: white;
+  border-bottom: 1px solid #e6e7ec;
+  font:
+    500 13px "Instrument Sans",
+    sans-serif;
+}
+.directory-fallback a {
+  color: #444a56;
+  text-decoration: none;
+}
+.directory-fallback a:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  color: #10131a;
+}
+.directory-fallback a[href="/jobs"] {
+  background: #10131a;
+  color: white;
+  border-radius: 24px;
+  padding: 8px 12px;
+}
+@media (max-width: 500px) {
+  .directory-fallback nav {
+    gap: 8px;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  .directory-fallback a:first-child {
+    font-size: 0;
+    gap: 0;
+  }
+}
+#directory-content {
+  min-height: calc(100dvh - 56px);
   background: #f7f5f0;
   color: #212124;
   font:
     16px/1.55 "Instrument Sans",
     sans-serif;
   overflow-wrap: anywhere;
-}
-header,
-article,
-section,
-li {
-  background: white;
-}
-header {
-  border-bottom: 1px solid #0001;
-}
-nav,
-footer,
-main {
-  width: min(100% - 32px, 1000px);
-  margin: auto;
-}
-nav,
-footer,
-.links,
-nav a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-nav {
-  min-height: 56px;
-  font-size: 13px;
-  font-weight: 500;
-}
-nav a:first-child {
-  margin-right: auto;
-  font-size: 15px;
-  font-weight: 600;
-  gap: 6px;
-}
-a {
-  color: inherit;
-  text-decoration: none;
-}
-a:focus-visible {
-  outline: 3px solid var(--workspace-ink, #62458b);
-  outline-offset: 3px;
-}
-main {
-  padding: 20px 0;
-}
-article,
-section,
-li {
-  border-radius: 20px;
-  box-shadow: 0 4px 15px #352a1408;
-  border: 1px solid #0001;
-}
-article,
-section {
-  margin-bottom: 16px;
-  padding: clamp(16px, 3vw, 32px);
-}
-article {
-  max-width: 78ch;
-  margin-inline: auto;
-}
-h1,
-h2 {
-  font:
-    400 40px/1.05 "Instrument Serif",
-    serif;
-  letter-spacing: -0.015em;
-  margin: 10px 0;
-}
-h2 {
-  font-size: 28px;
-}
-.links a,
-.action,
-section > a {
-  display: inline-flex;
-  border: 1px solid #ddd;
-  border-radius: 30px;
-  padding: 9px 15px;
-  font:
-    500 14px/1.5 "Instrument Sans",
-    sans-serif;
-}
-.links .action,
-.action {
-  background: var(--workspace-fill, #62458b);
-  color: var(--workspace-on, white);
-  border: none;
-}
-.cards {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding: 0;
-  gap: 12px;
-}
-li a {
-  display: grid;
-  gap: 4px;
-  padding: 18px;
-}
-li span {
-  font-size: 14px;
-}
-small {
-  font-size: 13px;
-  color: #555;
-}
-a:hover {
-  box-shadow: 0 0 0 2px #0002;
-  border-radius: 12px;
-}
-footer {
-  padding: 24px 0 120px;
-}
-@media (max-width: 680px) {
+
+  article,
+  section,
+  li {
+    background: white;
+  }
+
+  footer,
+  main {
+    width: min(100% - 32px, 1000px);
+    margin: auto;
+  }
+  footer,
+  .links {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  a:focus-visible {
+    outline: 3px solid var(--workspace-ink, #62458b);
+    outline-offset: 3px;
+  }
+  main {
+    padding: 20px 0;
+  }
+  article,
+  section,
+  li {
+    border-radius: 20px;
+    box-shadow: 0 4px 15px #352a1408;
+    border: 1px solid #0001;
+  }
+  article,
+  section {
+    margin-bottom: 16px;
+    padding: clamp(16px, 3vw, 32px);
+  }
+  article {
+    max-width: 78ch;
+    margin-inline: auto;
+  }
+  h1,
+  h2 {
+    font:
+      400 40px/1.05 "Instrument Serif",
+      serif;
+    letter-spacing: -0.015em;
+    margin: 10px 0;
+  }
+  h2 {
+    font-size: 28px;
+  }
+  .links a,
+  .action,
+  section > a {
+    display: inline-flex;
+    border: 1px solid #ddd;
+    border-radius: 30px;
+    padding: 9px 15px;
+    font:
+      500 14px/1.5 "Instrument Sans",
+      sans-serif;
+  }
+  .links .action,
+  .action {
+    background: var(--workspace-fill, #62458b);
+    color: var(--workspace-on, white);
+    border: none;
+  }
   .cards {
-    grid-template-columns: 1fr;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0;
+    gap: 12px;
   }
-  h1 {
-    font-size: 30px;
+  li a {
+    display: grid;
+    gap: 4px;
+    padding: 18px;
   }
-  nav {
-    gap: 8px;
+  li span {
+    font-size: 14px;
+  }
+  small {
+    font-size: 13px;
+    color: #555;
+  }
+  a:hover {
+    box-shadow: 0 0 0 2px #0002;
+    border-radius: 12px;
+  }
+  footer {
+    padding: 24px 0 120px;
+  }
+  @media (max-width: 680px) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+    h1 {
+      font-size: 30px;
+    }
   }
 }
-nav a:first-child {letter-spacing:-.035em;gap:8px}
-nav a:not(:first-child) {font-weight:500;color:#444a56}
-@media(max-width:430px){nav {flex-wrap:nowrap;gap:7px;font-size:12px} nav a:first-child{font-size:0;gap:0}}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  .directory-fallback {
+    view-transition-name: jobs-toolbar;
+  }
+  /* Keep the outgoing toolbar until the document crossfade completes. */
+  ::view-transition-old(jobs-toolbar) {
+    animation: none;
+  }
+  ::view-transition-new(jobs-toolbar) {
+    opacity: 0;
+    animation: none;
+  }
+}

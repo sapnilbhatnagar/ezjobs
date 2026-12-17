@@ -15,6 +15,10 @@ function go(path: string, replace: boolean) {
     window.scrollTo({ top: 0, behavior: "instant" });
     return;
   }
+  if (document.getElementById("directory-content")) {
+    location[replace ? "replace" : "assign"](path);
+    return;
+  }
   history[replace ? "replaceState" : "pushState"](null, "", path);
   window.dispatchEvent(new PopStateEvent("popstate"));
   window.scrollTo({ top: 0, behavior: "instant" });

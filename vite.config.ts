@@ -35,9 +35,9 @@ export default defineConfig(({ mode }) => ({
         });
         server.middlewares.use((req,res,next) => {
           const route = new URL(req.url ?? "/", "http://localhost").pathname;
-          if (route === "/directory-analytics.js") {
+          if (route === "/directory-app.js") {
             res.setHeader("Content-Type", "text/javascript");
-            return res.end('import RefreshRuntime from "/@react-refresh"; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$=()=>{}; window.$RefreshSig$=()=>type=>type; window.__vite_plugin_react_preamble_installed__=true; import("/src/guideAnalytics.tsx");');
+            return res.end('import RefreshRuntime from "/@react-refresh"; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$=()=>{}; window.$RefreshSig$=()=>type=>type; window.__vite_plugin_react_preamble_installed__=true; import("/src/main.tsx");');
           }
           if (!/^\/(?:jobs(?:\/|$)|job\/|jobs-sitemap\.xml$)/.test(route)) return next();
           req.url = "/api/discovery?page=" + encodeURIComponent(route);

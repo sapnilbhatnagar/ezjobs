@@ -25,7 +25,7 @@ export default function ProductControls({
   onShortcuts,
   onAbout,
 }: {
-  current: "list" | "map" | "tracker" | "pricing";
+  current: "list" | "directory" | "map" | "tracker" | "pricing";
   mapHref?: string;
   palette: WorkspacePalette;
   onPalette: (id: WorkspacePalette) => void;
@@ -122,7 +122,12 @@ export default function ProductControls({
           onClick={() => setAnchor(null)}
         >
           <AppLink href="/">Jobs</AppLink>
-          <a href="/jobs">Job directory</a>
+          <a
+            href="/jobs"
+            aria-current={current === "directory" ? "page" : undefined}
+          >
+            Job directory
+          </a>
           <AppLink href={mapHref ?? "/map"}>Map</AppLink>
           <AppLink href="/tracker">Tracker</AppLink>
           {links}

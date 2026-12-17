@@ -11,18 +11,34 @@ const brandStyle = `<style>:root{--workspace-fill:${brand.fill};--workspace-soft
 const manifest = JSON.parse(await fs.readFile(path.join(source, 'manifest.json'), 'utf8'));
 const guides = manifest.guides;
 let analyticsAssets = '<script type="module" src="/src/guideAnalytics.tsx"></script>';
-if (!process.argv.includes('--dev')) try {
+if (!process.argv.includes('--dev')) {
   const build = JSON.parse(await fs.readFile(path.join(output, '.vite/manifest.json'), 'utf8'));
   const entry = build['src/guideAnalytics.tsx'];
-  if (entry) {
-    const styles = new Set();
-    const visit = (chunk) => { for (const css of chunk.css ?? []) styles.add(css); for (const name of chunk.imports ?? []) visit(build[name]); };
-    visit(entry);
-    await fs.appendFile(path.join(output,'directory.css'),`\n:root{--workspace-fill:${brand.fill};--workspace-on:${brand.on};--workspace-ink:${brand.ink}}\n`);
-    await fs.writeFile(path.join(output,'directory-analytics.js'),[...styles].map(file => `document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:'/${file}'}));`).join('\n') + `\nimport('/${entry.file}');`);
-    analyticsAssets = [...styles].map(file => `<link rel="stylesheet" href="/${file}">`).join('') + `<script type="module" src="/${entry.file}"></script>`;
+  if (!entry) throw new Error('Missing guide analytics entry');
+  const styles = new Set();
+  const modules = new Set();
+  function visit(chunk) {
+    if (modules.has(chunk.file)) return;
+    modules.add(chunk.file);
+    for (const name of chunk.imports ?? []) visit(build[name]);
+    for (const css of chunk.css ?? []) styles.add(css);
   }
-} catch {}
+  // Start the shared header and its styles together on server-rendered job pages.
+  const app = build['index.html'];
+  visit(app);
+  const initialStyles = new Set(styles);
+  visit(build['src/pages/JobList.tsx']);
+  await fs.appendFile(path.join(output,'directory.css'),`\n:root{--workspace-fill:${brand.fill};--workspace-on:${brand.on};--workspace-ink:${brand.ink}}\n`);
+  const links = (files,rel) => [...files].map(file =>
+    `document.head.append(Object.assign(document.createElement('link'),{rel:'${rel}',href:'/${file}'}));`
+  ).join('\n');
+  await fs.writeFile(path.join(output,'directory-app.js'),
+    [links(initialStyles,'stylesheet'),links(modules,'modulepreload'),`import('/${app.file}');`].join('\n'));
+  styles.clear();
+  modules.clear();
+  visit(entry);
+  analyticsAssets = [...styles].map(file => `<link rel="stylesheet" href="/${file}">`).join('') + `<script type="module" src="/${entry.file}"></script>`;
+}
 const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 const absolute = (route) => new URL(route, origin).href;
@@ -33,7 +49,7 @@ function head({title, description, route, image}) {
 <meta name="description" content="${escape(description)}"><link rel="canonical" href="${absolute(route)}">
 <meta property="og:type" content="${route === '/guides' ? 'website' : 'article'}"><meta property="og:site_name" content="EzJobs"><meta property="og:locale" content="en_GB"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${absolute(route)}"><meta property="og:image" content="${imageUrl}"><meta property="og:image:alt" content="${escape(image.alt)}"><meta property="og:image:width" content="${image.width}"><meta property="og:image:height" content="${image.height}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}"><meta name="twitter:image" content="${imageUrl}"><meta name="twitter:image:alt" content="${escape(image.alt)}">
-<link rel="icon" href="/favicon.svg?v=signal-e-1" type="image/svg+xml"><link rel="preload" href="/fonts/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin>${brandStyle}<link rel="stylesheet" href="/guide-assets/guides.css?v=cyan-1">${analyticsAssets}`;
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-signal-32.png"><link rel="icon" sizes="any" href="/favicon-signal.svg" type="image/svg+xml"><link rel="preload" href="/fonts/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin>${brandStyle}<link rel="stylesheet" href="/guide-assets/guides.css?v=cyan-1">${analyticsAssets}`;
 }
 function navigation() { return `<a class="guide-skip" href="#main">Skip to content</a><header class="guide-nav"><div class="guide-nav-inner"><a class="guide-brand" href="/" aria-label="EzJobs home"><img src="/ezjobs-mark.svg?v=signal-e-1" width="30" height="30" alt="" style="display:inline-block;vertical-align:-8px;margin-right:9px;border-radius:8px">ezjobs<span aria-hidden="true">.</span></a><nav aria-label="Main navigation"><a href="/guides" aria-current="page">Guides</a><a class="guide-button guide-button-small" href="/map">Explore jobs</a></nav></div></header>`; }
 function footer() { return `<footer class="guide-footer"><a class="guide-brand" href="/" aria-label="EzJobs home"><img src="/ezjobs-mark.svg?v=signal-e-1" width="30" height="30" alt="" style="display:inline-block;vertical-align:-8px;margin-right:9px;border-radius:8px">ezjobs<span aria-hidden="true">.</span></a><nav aria-label="Footer navigation"><a href="/guides">All guides</a><a href="/">Job List</a><a href="/map">Job Map</a><a href="/pricing">Pricing</a><a href="/login">Your account</a><a href="/privacy">Privacy and cookies</a></nav></footer>`; }

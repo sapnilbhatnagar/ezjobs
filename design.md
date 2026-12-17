@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 17 December 2026 · Directory navigation and favicon
+
+Jobs and Directory share a 56px toolbar, responsive menu and phone tabs. Directory gets the active pill throughout its collections and job details. The dotted E keeps its cyan dot and sits on a white rounded tile in browser tabs for contrast.
+
 ## 16 December 2026 · Cyan identity, navigation and latency
 
 Cyan remains the default. The mark is a charcoal E drawn with round strokes and dots, plus a raised cyan dot. The white app tile, transparent wordmark and favicons use the same geometry. Jobs, Map, Tracker and Pricing share the header. At 1120px or below, the menu exposes secondary links. Below 986px it also carries the primary destinations. Keep the phone map search and companion tabs clear. The About header uses white for mark contrast.

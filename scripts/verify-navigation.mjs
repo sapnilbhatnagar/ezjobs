@@ -10,6 +10,7 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   for (const [path, root] of [
     ["/?posted=7", ".jl-top"],
+    ["/jobs", ".jl-top"],
     ["/pricing", ".pricing-header"],
     ["/tracker", ".product-page-header"],
     ["/map", ".app-header"],
@@ -26,6 +27,24 @@ try {
       await page.click(root + ' .workspace-nav [aria-current="page"]');
       assert.equal(new URL(page.url()).searchParams.get("posted"), "7");
     }
+    if (path === "/jobs") {
+      assert.equal(
+        await page.$eval(".workspace-nav [aria-current]", (el) => el.pathname),
+        path,
+      );
+      assert.ok(await page.$("#directory-content main"));
+      assert.equal(
+        await page.$eval(
+          'link[rel="canonical"]',
+          (el) => new URL(el.href).pathname,
+        ),
+        path,
+      );
+    }
+    assert.equal(
+      await page.$eval('link[sizes="any"]', (el) => new URL(el.href).pathname),
+      "/favicon-signal.svg",
+    );
     await page.click(root + " .account-pill");
     await page.waitForSelector(".account-menu", { visible: true });
     await page.waitForFunction(() =>

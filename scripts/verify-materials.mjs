@@ -59,13 +59,13 @@ try {
   );
   assert.ok(
     await page.$eval('link[type="image/svg+xml"]', (el) =>
-      el.href.includes("/favicon-eyes.svg"),
+      el.href.includes("/favicon-signal.svg"),
     ),
   );
   check("Returning users receive reference Iris actions and matching favicon");
-  const mascotIcon = await page.evaluate(async () => {
+  const brandIcon = await page.evaluate(async () => {
     const icon = new Image();
-    icon.src = "/favicon-eyes-32.png?v=eyes-2";
+    icon.src = "/favicon-signal-32.png";
     await icon.decode();
     const canvas = document.createElement("canvas");
     canvas.width = 32;
@@ -80,9 +80,9 @@ try {
       if (data[i] < 100 && data[i + 1] > 150 && data[i + 2] > 180) cyan++;
       if (data[i] < 60 && data[i + 1] < 60 && data[i + 2] < 65) charcoal++;
     }
-    return cyan > 100 && charcoal > 100;
+    return cyan > 35 && charcoal > 100;
   });
-  assert.ok(mascotIcon, "Raster favicon is the map-and-eyes mark on cyan");
+  assert.ok(brandIcon, "Raster favicon is the dotted E with cyan dot");
   check("Raster favicon shows the EzJobs mark");
 
   const width = await page.$eval(".sound-toggle", (el) => el.offsetWidth);

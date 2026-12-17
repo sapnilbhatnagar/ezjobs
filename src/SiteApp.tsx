@@ -130,7 +130,9 @@ export default function SiteApp() {
         <AccessProvider>
           <WorkspaceProvider>
             <PressFeedback />
-            <Routes />
+            {document.getElementById("directory-content") ? (
+              <Suspense fallback={null}><JobList directory /></Suspense>
+            ) : <Routes />}
           </WorkspaceProvider>
           <CookieConsent />
         </AccessProvider>
