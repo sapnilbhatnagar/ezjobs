@@ -168,6 +168,23 @@ function frame(
  <header class="directory-fallback"><nav><a href="/"><img alt="" src="/ezjobs-mark.svg?v=signal-e-1" width="22" height="22">EzJobs</a><a href="/">Jobs</a><a href="/jobs">Directory</a><a href="/map">Map</a><a href="/tracker">Tracker</a><a href="/pricing">Pricing</a></nav></header>
  <div id="directory-content"><main>${body}</main><footer><a href="/">Search all roles</a> <a href="/guides">Guides</a> <a href="/privacy">Privacy</a></footer></div></body></html>`;
 }
+// Keep the real navigation available even when the catalogue cannot answer.
+export function directoryNotice(path: string, temporary: boolean) {
+  const title = temporary ? "Jobs are taking longer to load" : "Listing unavailable";
+  const summary = temporary
+    ? "We couldn’t load the latest jobs. Please try again in a minute."
+    : "This listing is no longer available. Browse current roles in the directory.";
+  const link = temporary
+    ? `<a class="action" href="${esc(path)}">Try again</a>`
+    : '<a class="action" href="/jobs">Browse current roles</a>';
+  return frame(
+    path, title, summary,
+    `<article><h1>${title}</h1><p>${summary}</p><div class="links">${link}<a href="/">Search jobs</a></div></article>`,
+    { "@context": "https://schema.org", "@type": "WebPage", name: title },
+    false,
+  );
+}
+
 function location(d: Directory, j: Entry) {
   return [
     ...new Set(

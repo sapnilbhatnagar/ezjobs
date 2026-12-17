@@ -4,6 +4,8 @@
 
 The directory response keeps its own title, canonical URL, schema and main content. The generated directory-app.js loads the application in header-only mode. Keep its Vercel rewrite exclusion and the standalone links for browsers without JavaScript. Test with scripts/verify-navigation.mjs and scripts/seo/verify-directory.mjs.
 
+The public directory retries a temporary read failure once within its 20 second limit. A 503 response must remain uncached. Retain 404 and noindex for unavailable listings.
+
 ## 16 December 2026 · Cyan identity, navigation and latency
 
 Migrations 056 to 058 add a service-only job page read, reuse candidate metadata for totals and isolate full-text matching from geographic joins. Keep the independent keyword subquery in 058 when editing eligibility. Match the same freshness rules in 054 and 056. Test with npm test, npm run build, npm run check:performance, scripts/verify-navigation.mjs and scripts/verify-discovery.mjs using PREVIEW_URL, plus scripts/seo/verify-directory.mjs using SEO_ORIGIN. Never preload an authenticated response. App mark cache version is signal-e-1.
