@@ -191,14 +191,17 @@ body #root,
   @view-transition {
     navigation: auto;
   }
-  .directory-fallback {
+  .jl-top :is(.site-brand, .workspace-nav > a[aria-current]) {
+    view-transition-name: none;
+  }
+  .jl-top, .directory-fallback {
     view-transition-name: jobs-toolbar;
   }
   /* Keep the outgoing toolbar until the document crossfade completes. */
   ::view-transition-old(jobs-toolbar) {
     animation: none;
   }
-  ::view-transition-new(jobs-toolbar) {
+  ::view-transition-new(jobs-toolbar):not(:only-child) {
     opacity: 0;
     animation: none;
   }

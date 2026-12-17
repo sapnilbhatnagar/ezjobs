@@ -1612,16 +1612,3 @@
     background: white;
   }
 }
-
-/* Keep the outgoing toolbar visible while a server document mounts its controls. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  .jl-top { view-transition-name: jobs-toolbar; }
-  ::view-transition-old(jobs-toolbar) {
-    animation-delay: 180ms;
-    animation-duration: 100ms;
-    animation-fill-mode: both;
-    mix-blend-mode: normal;
-    z-index: 1;
-  }
-}
