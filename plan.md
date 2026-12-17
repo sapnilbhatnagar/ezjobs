@@ -2,6 +2,8 @@
 
 ## 17 December 2026 · Growth execution
 
+Verify multi-country role coverage during the normal refresh cycle. Continue tracking one worldwide job per source identity.
+
 [Accelerated plan](docs/growth-plan.md). The 15–29 hour estimate covers active engineering. Run the checkout audit and saved-search preview while the first 15 new boards complete their observation period. Hold further imports until freshness and capacity checks pass.
 
 ## 17 December 2026 · Growth planning

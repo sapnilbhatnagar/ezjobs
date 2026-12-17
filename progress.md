@@ -2,6 +2,8 @@
 
 ## 17 December 2026 · Growth execution
 
+Rechecked the 119 pilot roles against the feeds. Four GitLab country assignments varied by input order. After correction, 53 fresh GitLab roles remained unique and nine covered multiple supported countries. All 247 tests passed.
+
 Tested 25 boards and added 15 with 119 fresh roles. Restored two Workable feeds. Estimated polling demand changed from 94.1% to 72.3% of nominal capacity including the pilot. Compared 6,282 public roles and tested sitemap partitioning with 50,000 synthetic roles. The earlier intermediate query included six stale roles in testing. Migration 062 restored the three-day confirmation filter before the application switch.
 
 ## 17 December 2026 · Growth planning

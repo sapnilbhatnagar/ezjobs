@@ -123,7 +123,7 @@ function sourceUrl(
 /** Roles posted within this many days are listed (ezjobs._eligible); older ones are only counted. */
 export const LISTED_DAYS = 21;
 /** Bump when the rules that turn a feed into rows change, so unchanged feeds are re-read. */
-const NORMALISER = "2026-12-07.busiest-office";
+const NORMALISER = "2026-12-17.multi-country";
 /** A board's fingerprint covers its feed and the rules that read it. */
 export const fingerprintFor = (feed: string) =>
   createHash("sha256").update(`${NORMALISER}:${feed}`).digest("hex");
@@ -205,17 +205,16 @@ export function normaliseSource(
   for (const job of jobs) {
     if (!job.title?.trim() || !job.externalId?.trim())
       throw Error("incomplete_role_identity");
-    let locations = source.locations.filter((place) =>
+    const locations = source.locations.filter((place) =>
       matchesLocation(job.location, place),
     );
-    // A country-wide role belongs at the employer's office in that country (London first).
+    // Use one representative office per eligible country, regardless of feed order.
     let scope: "city" | "country" = "city";
     if (!locations.length)
       for (const country of new Set(source.locations.map((p) => p.country_code))) {
         if (!countryWideRole(job.location, country)) continue;
-        locations = [home(country)];
+        locations.push(home(country));
         scope = "country";
-        break;
       }
     if (!locations.length) continue;
     if (seen.has(job.externalId)) throw Error("duplicate_role_identity");
@@ -377,9 +376,7 @@ export async function collectSources(
             : undefined;
         // The fingerprint covers the feed and the rules that read it, so changing those rules
         // makes every board count as changed once.
-        const rawFeed = (jobs as BoardJobs).fingerprint;
-        // Only Workable needs a new normalisation pass for multi-place rows.
-        const feed = rawFeed && source.provider === "workable" ? "locations-v2:" + rawFeed : rawFeed;
+        const feed = (jobs as BoardJobs).fingerprint;
         const fingerprint = feed ? fingerprintFor(feed) : null;
         // Most reads find a board exactly as it was. Confirm it without normalising or
         // rewriting roles; if the database disagrees, fall through to a full snapshot.

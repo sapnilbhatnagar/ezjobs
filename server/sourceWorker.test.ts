@@ -302,6 +302,17 @@ describe("any city", () => {
     expect(countryWideRole("Remote, Germany", "GB")).toBe(false);
     expect(countryWideRole("Remote", "ZZ")).toBe(false);
   });
+  it("keeps a single job across explicitly listed countries in either office order", () => {
+    const offices = [manchester, dublin, source.locations[0]];
+    for (const locations of [offices, [...offices].reverse()]) {
+      const rows = normaliseSource({ ...source, locations }, [
+        role({ location: "Remote Ireland; Remote, Netherlands; Remote, United Kingdom" }),
+      ]);
+      expect(rows).toHaveLength(1);
+      expect(rows[0].location_scope).toBe("country");
+      expect(rows[0].office_ids.sort()).toEqual([dublin.office_id, "london-example-com"].sort());
+    }
+  });
   it("lists a country-wide role at the London office first and marks its scope", () => {
     const multi = { ...source, locations: [manchester, source.locations[0]] };
     const row = normaliseSource(multi, [role({ location: "Remote, United Kingdom" })])[0];

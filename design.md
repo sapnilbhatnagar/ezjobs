@@ -2,6 +2,8 @@
 
 ## 17 December 2026 · Growth execution
 
+Country-wide job eligibility can include multiple countries. A representative city pin is not evidence of an office or an on-site requirement.
+
 The first growth release preserves public preview cards, pricing, the 21-day filter and the existing toolbar. A Workable posting repeated across cities keeps one identity. Map positions for the pilot are city approximations.
 
 ## 17 December 2026 · Growth planning
