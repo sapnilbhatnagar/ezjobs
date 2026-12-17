@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 17 December 2026 · Search verification
+
+Search verification tags live in the homepage head and have no visible interface.
+
 ## 17 December 2026 · Persistent navigation
 
 The active pill changes within a stationary toolbar. Only the reading area arrives with a small 180ms movement. Reduced motion removes the animation. Short requests skip the visible loading message.

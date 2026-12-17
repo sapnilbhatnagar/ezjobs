@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 17 December 2026 · Search verification
+
+Verify the www URL prefix in both search consoles and check both sitemaps.
+
 ## 17 December 2026 · Persistent navigation
 
 Keep the same toolbar mounted between Jobs, Directory, collection and job detail views, including Back. Preserve server HTML for external links and search crawlers.

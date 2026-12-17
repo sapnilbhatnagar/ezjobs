@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 17 December 2026 · Search verification
+
+Retain both public verification meta tags in index.html. The Google property uses the https://www.ezjobs.company/ URL prefix. The domain property requires separate verification.
+
 ## 17 December 2026 · Persistent navigation
 
 DirectoryContent takes the initial HTML on direct visits and reads the same public documents during navigation. The server remains responsible for visibility rules. Only /jobs is warmed on hover or focus and reused for up to 30 seconds. Run scripts/verify-directory-navigation.mjs with PREVIEW_URL to verify continuity. Check Google and Bing with verified property reports before claiming search impressions or clicks.

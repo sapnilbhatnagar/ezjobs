@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 17 December 2026 · Search verification
+
+Added public Google and Bing verification tags to the homepage for the signed-in search console accounts.
+
 ## 17 December 2026 · Persistent navigation
 
 Replaced the cross-document animation with in-place navigation. Browser tests check that the actual header element survives on desktop and mobile, including Back. All 243 tests and bundle budgets passed. A public sample of 24 sitemap roles returned 24 successful pages with canonical links and two JobPosting records. This measures markup, not traffic.
