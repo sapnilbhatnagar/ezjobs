@@ -11,20 +11,21 @@ import {
 } from "../server/discovery.ts";
 import type { CatalogueRole } from "../src/lib/catalogueTypes.ts";
 
-// Only public, idempotent reads. Keep two attempts inside the 20s function limit.
-// In particular a cold database can cancel a query at its 6s statement limit.
+// Retry a fast transient failure once. A timed-out request may still be
+// running upstream. Repeating it doubles pressure during a database outage.
 async function read<T>(
   name: string,
   args: Record<string, string | null>,
   timeout: number,
 ) {
+  const started = Date.now();
   try {
     return await serviceRpc<T>(name, args, timeout);
   } catch (error) {
     const transient =
       error instanceof Error &&
-      (error.name === "TimeoutError" ||
-        error.message === "fetch failed" ||
+      Date.now() - started < 2000 &&
+      (error.message === "fetch failed" ||
         /_(?:57014|5[0-9]{2}|PGRST003)$/.test(error.message));
     if (!transient) throw error;
     await new Promise((resolve) => setTimeout(resolve, 150));
@@ -130,7 +131,13 @@ export default async function handler(
       "public, max-age=0, s-maxage=300, stale-while-revalidate=60",
     );
     res.end(req.method === "HEAD" ? undefined : html);
-  } catch {
+  } catch (error) {
+    const code = error instanceof Error && error.name === "TimeoutError"
+      ? "timeout"
+      : error instanceof Error && /^source_rpc_ezjobs_\w+_[A-Z0-9]{3,12}$/.test(error.message)
+        ? error.message : "unavailable";
+    console.warn(JSON.stringify({ event: "directory_failure", code,
+      surface: path.startsWith("/job/") ? "detail" : path.includes("sitemap") ? "sitemap" : "collection" }));
     res.statusCode = 503;
     res.setHeader("Retry-After", "60");
     res.setHeader("Cache-Control", "no-store");

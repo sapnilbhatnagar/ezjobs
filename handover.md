@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 17 December 2026 · Database outage
+
+Check individual Supabase services even when overall status looks healthy. Check scheduled source runs after recovery. Directory retries a transient read only if it failed in under two seconds. Preserve uncached 503 and genuine 404 responses.
+
 ## 17 December 2026 · Search and page loading
 
 Laptop only for now. Keep the desktop layout on narrow devices. Check navigation at 1024, 1120 and 1360px. Job List starts alongside authentication in SiteApp.tsx. Next, follow the ChatGPT search pilot in docs/growth-plan.md. Check raw HTML reachability and referral attribution first.

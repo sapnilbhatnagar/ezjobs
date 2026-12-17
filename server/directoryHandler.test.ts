@@ -89,3 +89,13 @@ it("continues beyond the old ceiling with exact timestamp and id cursors",async(
   expect(response.body).toContain("/job/r-12099");
   expect(requests[1]).toMatchObject({p_after:"r-7999",p_asof:requests[0].p_asof,p_before:expect.stringContaining(".123456Z")});
 });
+
+it("does not repeat a timed-out read or cache the failure", async () => {
+  rpc.mockRejectedValueOnce(new DOMException("aborted", "TimeoutError"))
+    .mockResolvedValueOnce(null);
+  const failed = await request("/job/one");
+  expect(failed.status).toBe(503);
+  expect(failed.headers).toHaveBeenCalledWith("Cache-Control", "no-store");
+  expect(rpc).toHaveBeenCalledTimes(1);
+  expect((await request("/job/one")).status).toBe(404);
+});

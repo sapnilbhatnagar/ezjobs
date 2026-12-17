@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 17 December 2026 · Database outage
+
+Worldwide search and both public Directory routes returned 503. Database, Auth, REST and Realtime failed project health checks. Postgres recorded 189 statement cancellations and 23 scheduler startup timeouts in three hours. Initiated a project restart. Directory now retries only fast transient errors and logs failure category without request data.
+
 ## 17 December 2026 · Search and page loading
 
 Retired the phone companion and mobile demos. Removed unused landing and login modules and global styles. Job List loads alongside authentication. In a simulated Chromium test with 80 ms per asset request and no API responses, median time to insert the header fell from 538 ms to 240 ms. This measures the shell only. Initial CSS fell from 31,596 to 21,037 bytes gzip. App JavaScript fell from 357,141 to 345,921 bytes gzip, excluding separately budgeted engines and analytics.
