@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 17 December 2026 · Growth planning
+
+The [growth plan](docs/growth-plan.md) sequences the first six weeks, with later expansion gated on freshness, demand and capacity. Planning only.
+
 ## 17 December 2026 · Search verification
 
 Verify the www URL prefix in both search consoles and check both sitemaps.

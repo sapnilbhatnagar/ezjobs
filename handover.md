@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 17 December 2026 · Growth planning
+
+Use the [growth plan](docs/growth-plan.md) for the acquisition and retention sequence. Start with the live funnel and polling capacity audit. Keep existing eligibility, prices and free allocation in place. No alert deliveries or paid services were enabled.
+
 ## 17 December 2026 · Search verification
 
 Retain both public verification meta tags in index.html. The Google property uses the https://www.ezjobs.company/ URL prefix. The domain property requires separate verification.

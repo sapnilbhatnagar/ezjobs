@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 17 December 2026 · Growth planning
+
+Prepared the [growth plan](docs/growth-plan.md). The first milestones are measured demand, ten paying customers and 10,000 fresh jobs. These are targets. No production change.
+
 ## 17 December 2026 · Search verification
 
 Added public Google and Bing verification tags to the homepage for the signed-in search console accounts.

@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 17 December 2026 · Growth planning
+
+The proposed [growth plan](docs/growth-plan.md) keeps browsing open and previews the saved search before opt-in. Price, billing frequency and cancellation stay visible. No UI change in this revision.
+
 ## 17 December 2026 · Search verification
 
 Search verification tags live in the homepage head and have no visible interface.
