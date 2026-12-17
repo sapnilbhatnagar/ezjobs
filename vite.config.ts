@@ -59,7 +59,11 @@ export default defineConfig(({ mode }) => ({
     manifest: true,
     target: "es2022",
     minify: "terser",
-    terserOptions: { compress: { passes: 2 } },
+    // Ship Lucide's full ISC/MIT notice once with the app, instead of the
+    // same short license pointer in every icon chunk.
+    terserOptions: { compress: { passes: 2 }, format: {
+      comments: /^(?![\s\S]*@license lucide-react)(?:!|[\s\S]*@(?:license|preserve|cc_on)\b)/i,
+    } },
     rollupOptions: {
       input: { main: fileURLToPath(new URL("./index.html", import.meta.url)), guideAnalytics: fileURLToPath(new URL("./src/guideAnalytics.tsx", import.meta.url)) },
       output: {

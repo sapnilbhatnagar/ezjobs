@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 17 December 2026 · Persistent navigation
+
+DirectoryContent takes the initial HTML on direct visits and reads the same public documents during navigation. The server remains responsible for visibility rules. Only /jobs is warmed on hover or focus and reused for up to 30 seconds. Run scripts/verify-directory-navigation.mjs with PREVIEW_URL to verify continuity. Check Google and Bing with verified property reports before claiming search impressions or clicks.
+
 ## 17 December 2026 · Directory navigation and favicon
 
 The directory response keeps its own title, canonical URL, schema and main content. The generated directory-app.js loads the application in header-only mode. Keep its Vercel rewrite exclusion and the standalone links for browsers without JavaScript. Test with scripts/verify-navigation.mjs and scripts/seo/verify-directory.mjs.

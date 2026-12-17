@@ -53,6 +53,7 @@ function Workspace({ tracker }: { tracker: boolean }) {
 }
 function Routes() {
   const route = useRoute();
+  const directory = /^\/jobs(?:\/|$)|^\/job\//.test(route);
   const legacy =
     route === "/" &&
     (new URLSearchParams(location.hash.slice(1)).has("shortlist") ||
@@ -62,6 +63,7 @@ function Routes() {
         (key) => new URLSearchParams(location.search).has(key),
       ));
   useEffect(() => {
+    if (directory) return;
     if (legacy) navigate("/map" + location.search + location.hash, true);
     document.title =
       route === "/tracker"
@@ -87,10 +89,10 @@ function Routes() {
     document.querySelector('meta[property="og:url"]')?.setAttribute("content", canonical);
     document.querySelector('meta[property="og:title"]')?.setAttribute("content", document.title);
     document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", document.title);
-  }, [route, legacy]);
+  }, [route, legacy, directory]);
   return (
     <Suspense
-      fallback={
+      fallback={directory ? null :
         <div className="route-loading" role="status">
           <Spinner size={30} />
           <span>Opening your next possibility</span>
@@ -111,8 +113,8 @@ function Routes() {
         <Privacy />
       ) : route === "/about" ? (
         <Landing />
-      ) : route === "/" ? (
-        <JobList />
+      ) : route === "/" || directory ? (
+        <JobList directory={directory ? route : undefined} />
       ) : (
         <div className="not-found-page">
           <h1>Let’s find your way back.</h1>
@@ -130,9 +132,7 @@ export default function SiteApp() {
         <AccessProvider>
           <WorkspaceProvider>
             <PressFeedback />
-            {document.getElementById("directory-content") ? (
-              <Suspense fallback={null}><JobList directory /></Suspense>
-            ) : <Routes />}
+            <Routes />
           </WorkspaceProvider>
           <CookieConsent />
         </AccessProvider>

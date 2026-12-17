@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Spinner from "../components/Spinner";
+import DirectoryContent from "./DirectoryContent";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
 import JobDetail from "../components/JobDetail";
@@ -205,35 +206,32 @@ function ListHeader({
   );
 }
 
-export default function JobList({
-  directory = false,
-}: {
-  directory?: boolean;
-}) {
+export default function JobList({ directory }: { directory?: string }) {
   const appearance = useWorkspaceAppearance();
-  if (directory)
-    return (
-      <ThemeProvider theme={appearance.theme}>
-        <div className="jl" style={appearance.style}>
-          <ListHeader appearance={appearance} directory />
-          <PhoneTabs directory />
-        </div>
-      </ThemeProvider>
-    );
-  return <Board appearance={appearance} />;
+  const [selectedCity, setCity] = useState<string>();
+  const city = directory ? undefined : selectedCity;
+  return (
+    <ThemeProvider theme={appearance.theme}>
+      <div className="jl" style={appearance.style}>
+        <a className="skip-link" href={directory ? "#directory-content" : "#jl-main"}>Skip to roles</a>
+        <ListHeader appearance={appearance} city={city} directory={!!directory} />
+        {directory ? (
+          <DirectoryContent key={directory} path={directory} />
+        ) : (
+          <Board setCity={setCity} />
+        )}
+        <PhoneTabs city={city} directory={!!directory} />
+      </div>
+    </ThemeProvider>
+  );
 }
 
-function Board({
-  appearance,
-}: {
-  appearance: ReturnType<typeof useWorkspaceAppearance>;
-}) {
-  const { theme, style } = appearance;
+function Board({ setCity }: { setCity: (city?: string) => void }) {
+  const [state, setState] = useState<State>(readState);
   const access = useAccess();
   const sound = useInteractionSound();
   const { saved, setSaved } = useWorkspace();
   const { cities, loaded, error: geoError } = useGeographies();
-  const [state, setState] = useState<State>(readState);
   const [draft, setDraft] = useState(state.q);
   useEffect(() => {
     if (draft.trim() === state.q) return;
@@ -345,6 +343,7 @@ function Board({
       ? null
       : results.meta.facets;
   const city = cities.find((c) => c.id === state.scope);
+  useEffect(() => setCity(city?.id), [setCity, city?.id]);
   const country = state.scope.startsWith("country:")
     ? liveCountries.find((c) => c.code === state.scope.slice(8))
     : undefined;
@@ -586,12 +585,7 @@ function Board({
   );
 
   return (
-    <ThemeProvider theme={theme}>
-      <div className="jl" style={style}>
-        <a className="skip-link" href="#jl-main">
-          Skip to roles
-        </a>
-        <ListHeader appearance={appearance} city={city?.id} />
+    <>
         <form role="search" className="jl-quick jl-field" onSubmit={submit}>
           <Search size={17} aria-hidden="true" />
           <input
@@ -875,7 +869,6 @@ function Board({
         </div>
 
         {/* Phones: the same four tabs as the map (List, Map, Saved, Account). */}
-        <PhoneTabs city={city?.id} />
         <Drawer
           anchor="bottom"
           open={filtersOpen}
@@ -926,8 +919,7 @@ function Board({
             }}
           />
         )}
-      </div>
-    </ThemeProvider>
+    </>
   );
 }
 

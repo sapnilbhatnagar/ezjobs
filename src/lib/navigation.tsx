@@ -1,4 +1,5 @@
 import {
+  startTransition,
   useEffect,
   useState,
   type AnchorHTMLAttributes,
@@ -13,10 +14,6 @@ function go(path: string, replace: boolean) {
       path === location.pathname + location.search + location.hash)
   ) {
     window.scrollTo({ top: 0, behavior: "instant" });
-    return;
-  }
-  if (document.getElementById("directory-content")) {
-    location[replace ? "replace" : "assign"](path);
     return;
   }
   history[replace ? "replaceState" : "pushState"](null, "", path);
@@ -59,7 +56,7 @@ export function AppLink({
 export function useRoute() {
   const [route, setRoute] = useState(location.pathname);
   useEffect(() => {
-    const read = () => setRoute(location.pathname);
+    const read = () => startTransition(() => setRoute(location.pathname));
     window.addEventListener("popstate", read);
     // A child's mount effect can navigate before this listener exists (signing in remounts
     // the workspace tree), so catch up once on attach.

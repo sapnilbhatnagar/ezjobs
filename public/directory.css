@@ -15,14 +15,10 @@
 body {
   margin: 0;
 }
-body #root,
 .directory-fallback {
   position: sticky;
   top: 0;
   z-index: 20;
-}
-#root > .jl {
-  min-height: 0;
 }
 #root:not(:empty) + .directory-fallback {
   display: none;
@@ -185,24 +181,5 @@ body #root,
     h1 {
       font-size: 30px;
     }
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-  .jl-top :is(.site-brand, .workspace-nav > a[aria-current]) {
-    view-transition-name: none;
-  }
-  .jl-top, .directory-fallback {
-    view-transition-name: jobs-toolbar;
-  }
-  /* Keep the outgoing toolbar until the document crossfade completes. */
-  ::view-transition-old(jobs-toolbar) {
-    animation: none;
-  }
-  ::view-transition-new(jobs-toolbar):not(:only-child) {
-    opacity: 0;
-    animation: none;
   }
 }

@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 17 December 2026 · Persistent navigation
+
+Keep the same toolbar mounted between Jobs, Directory, collection and job detail views, including Back. Preserve server HTML for external links and search crawlers.
+
 ## 17 December 2026 · Directory navigation and favicon
 
 Use the Jobs header on Directory, collection and role pages. Keep the public HTML readable before JavaScript loads. Check desktop, phone and keyboard navigation plus SVG, PNG and ICO delivery.

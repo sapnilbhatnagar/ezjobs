@@ -1,16 +1,9 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <link rel="license" href="/lucide-license.txt" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-    <style media="(prefers-reduced-motion: no-preference)">
-      /* Opt in before the first paint, while the Jobs bundle is loading. */
-      @view-transition { navigation: auto; }
-      .jl-top { view-transition-name: jobs-toolbar; }
-      .jl-top :is(.site-brand,.workspace-nav > a[aria-current]) { view-transition-name: none; }
-      ::view-transition-old(jobs-toolbar) { animation: none; }
-      ::view-transition-new(jobs-toolbar):not(:only-child) { animation: none; opacity: 0; }
-    </style>
     <script>
       // Start only the public, unfiltered first view while the app downloads.
       // The browser reuses these exact GETs. Private calls always use a separate URL.

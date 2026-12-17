@@ -122,12 +122,12 @@ export default function ProductControls({
           onClick={() => setAnchor(null)}
         >
           <AppLink href="/">Jobs</AppLink>
-          <a
+          <AppLink
             href="/jobs"
             aria-current={current === "directory" ? "page" : undefined}
           >
             Job directory
-          </a>
+          </AppLink>
           <AppLink href={mapHref ?? "/map"}>Map</AppLink>
           <AppLink href="/tracker">Tracker</AppLink>
           {links}

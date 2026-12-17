@@ -1612,3 +1612,25 @@
     background: white;
   }
 }
+
+.directory-view:focus {outline:none}
+.directory-view > [role="status"], .jl > p[role="alert"] {
+  max-width: 1000px;
+  margin: auto;
+  padding: 52px 32px;
+  font: 500 15px "Instrument Sans", sans-serif;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .directory-view #directory-content > main, .jl-body {
+    animation: jobs-arrive 180ms ease-out;
+  }
+  @keyframes jobs-arrive {
+    from {opacity:.55;transform:translateY(3px)}
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .directory-view[aria-busy] > [role="status"] {
+    animation: loader-appear .15s .2s backwards;
+  }
+  @keyframes loader-appear { from {opacity:0} }
+}

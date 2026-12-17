@@ -1,5 +1,6 @@
 import { BriefcaseBusiness, Library, Map, PanelsTopLeft } from "lucide-react";
 import { AppLink } from "../lib/navigation";
+import { warmDirectory } from "../lib/directoryPage";
 import { useWorkspace } from "../lib/Workspace";
 // One switch for the three product pages, in the same place on each (7 December 2026): Job List
 // at /, Job Map at /map and the Tracker. Moving between them never strands anyone on one page.
@@ -22,13 +23,15 @@ export default function WorkspaceNav({
         <BriefcaseBusiness size={14} />
         Jobs
       </AppLink>
-      <a
+      <AppLink
         href="/jobs"
+        onPointerEnter={warmDirectory}
+        onFocus={warmDirectory}
         aria-current={current === "directory" ? "page" : undefined}
       >
         <Library size={14} />
         Directory
-      </a>
+      </AppLink>
       <AppLink
         href={mapHref}
         onPointerEnter={() => void import("../App")}

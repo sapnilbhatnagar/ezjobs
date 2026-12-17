@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 17 December 2026 · Persistent navigation
+
+The active pill changes within a stationary toolbar. Only the reading area arrives with a small 180ms movement. Reduced motion removes the animation. Short requests skip the visible loading message.
+
 ## 17 December 2026 · Directory navigation and favicon
 
 Jobs and Directory share a 56px toolbar, responsive menu and phone tabs. Directory gets the active pill throughout its collections and job details. The dotted E keeps its cyan dot and sits on a white rounded tile in browser tabs for contrast.

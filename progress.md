@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 17 December 2026 · Persistent navigation
+
+Replaced the cross-document animation with in-place navigation. Browser tests check that the actual header element survives on desktop and mobile, including Back. All 243 tests and bundle budgets passed. A public sample of 24 sitemap roles returned 24 successful pages with canonical links and two JobPosting records. This measures markup, not traffic.
+
 ## 17 December 2026 · Directory navigation and favicon
 
 Mounted the shared Jobs controls above server-rendered directory content. Scoped page styles, retained canonical metadata and added Directory to the ten-width navigation test. Updated favicon filenames across the app, guides and job pages. Local navigation checks and 240 tests passed.
