@@ -1,10 +1,9 @@
 import { Dialog, IconButton } from "@mui/material";
 import { Lock, Sparkles, X } from "lucide-react";
-import { useEffect } from "react";
+import { PRICING } from "../lib/accessRules";
 import { useAccess } from "../lib/Access";
 import { useAuth } from "../lib/Auth";
 import { tealVars } from "../lib/marketingTheme";
-import { useInteractionSound } from "../lib/useInteractionSound";
 import PricingTiles from "./PricingTiles";
 
 export default function Paywall({
@@ -20,10 +19,6 @@ export default function Paywall({
 }) {
   const access = useAccess();
   const { user } = useAuth();
-  const sound = useInteractionSound();
-  useEffect(() => {
-    if (celebrate) sound.play("priority");
-  }, [celebrate]);
   if (celebrate)
     return (
       <Dialog
@@ -42,14 +37,14 @@ export default function Paywall({
           <span className="paywall-badge">
             <Sparkles size={20} />
           </span>
-          <h2 id="paywall-title">Every company and role is open.</h2>
+          <h2 id="paywall-title">{access.active ? "Your pass is active." : "Confirming your payment"}</h2>
           <p>
             {access.active
-              ? "Thanks for backing EzJobs. The whole map is yours, with every role and employer link."
+              ? "You can now read every full description and open each employer’s application page."
               : "We’re confirming your payment. Your roles should open in a few seconds."}
           </p>
           <button className="pricing-cta wide" onClick={onClose}>
-            Start exploring
+            Continue
           </button>
         </div>
       </Dialog>
@@ -73,9 +68,9 @@ export default function Paywall({
         <h2 id="paywall-title">Unlock all apply links.</h2>
         <p>
           {reason
-            ? `${reason} is waiting behind a pass. `
+            ? `Unlock ${reason}. `
             : "Preview every job for free. "}
-          A pass opens every full description and employer apply link. The £3.99 weekly pass renews every week until you cancel.
+          The weekly pass opens every full description and employer link for £{PRICING[0].price} a week. It renews until you cancel through your account.
         </p>
         <PricingTiles compact />
         {access.error && (
@@ -86,7 +81,7 @@ export default function Paywall({
         <p className="paywall-fine">
           {user
             ? "Secure checkout by Stripe. Apple Pay, Google Pay and cards. Have a coupon? Add it at checkout."
-            : "Create a free account first, then checkout takes under a minute. Have a coupon? Add it at checkout."}
+            : "Create a free account first. You can enter a coupon at checkout."}
         </p>
       </div>
     </Dialog>

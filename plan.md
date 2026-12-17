@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 17 December 2026 · Source repairs and checkout return
+
+Recheck cold reads under the ordinary cron schedule, investigate remaining 404 providers and review fresh employer candidates as capacity permits. Verify the conversion cohort over genuine billing cycles.
+
 ## 17 December 2026 · Search pilot and maintenance
 
 Compare the five canonical search collections at 14 and 28 days. Follow up the paid-through baseline using Stripe directly when live read access is available. Keep source growth on hold during recovery.

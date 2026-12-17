@@ -131,8 +131,10 @@ export const PROVIDER_ENDPOINTS: Record<Provider, (slug: string) => string> = {
   greenhouse: (s) =>
     `https://boards-api.greenhouse.io/v1/boards/${s}/jobs?content=true`,
   lever: (s) => `https://api.lever.co/v0/postings/${s}?mode=json`,
+  // The OpenAI board exceeds the response budget with optional compensation
+  // tiers. The adapter never imports those tiers as verified annual ranges.
   ashby: (s) =>
-    `https://api.ashbyhq.com/posting-api/job-board/${s}?includeCompensation=true`,
+    `https://api.ashbyhq.com/posting-api/job-board/${s}${s === "openai" ? "" : "?includeCompensation=true"}`,
   workable: (s) =>
     `https://apply.workable.com/api/v1/widget/accounts/${s}?details=true`,
   smartrecruiters: (s) =>

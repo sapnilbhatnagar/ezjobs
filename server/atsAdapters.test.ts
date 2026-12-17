@@ -127,3 +127,9 @@ describe("bamboohr", () => {
     expect(bamboohrLocation({})).toBeNull();
   });
 });
+
+it("omits optional tiers only for the oversized Ashby feed", async () => {
+  const { PROVIDER_ENDPOINTS } = await import("./atsAdapters");
+  expect(PROVIDER_ENDPOINTS.ashby("openai")).toBe("https://api.ashbyhq.com/posting-api/job-board/openai");
+  expect(PROVIDER_ENDPOINTS.ashby("other")).toContain("?includeCompensation=true");
+});

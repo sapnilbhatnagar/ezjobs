@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { json, readObject } from "../server/http.ts";
 import { serviceRpc } from "../server/serviceRpc.ts";
-import { checkoutAnalytics } from "../server/analytics.ts";
+import { analyticsReceipt, checkoutAnalytics } from "../server/analytics.ts";
 import {
   sameOrigin,
   sessionUser,
@@ -135,7 +135,7 @@ export default async function handler(
         cancel_url: `${origin}/pricing?checkout=cancelled`,
         integration_identifier: integrationIdentifier(),
       });
-      json(res, 200, { url: session.url });
+      json(res, 200, { url: session.url, return_key: analyticsReceipt("return", session.id) });
       return;
     }
     if (body.action === "portal") {
@@ -180,6 +180,7 @@ export default async function handler(
         });
       json(res, 200, {
         status: session.status,
+        return_key: analyticsReceipt("return", session.id),
         payment_status: session.payment_status,
         analytics: checkoutAnalytics(session, record?.plan),
       });

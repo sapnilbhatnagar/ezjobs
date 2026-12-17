@@ -223,12 +223,12 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
           setProblem(
             "This role is no longer available. Browse current roles below.",
           );
-        else if (!access.canOpen(job)) access.openPaywall("This shared role");
+        else if (!access.canOpen(job)) access.openPaywall("This shared role", shared);
         else setOpen({ company, job });
       } catch (error) {
         if (cancelled) return;
         if (error instanceof Error && error.message === "locked")
-          access.openPaywall("This shared role");
+          access.openPaywall("This shared role", shared);
         else
           setProblem(
             "We couldn’t load this shared role. Try opening the link again.",
@@ -383,9 +383,10 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
     setProblem("");
     setOpen(hit);
   };
-  const unlock = (reason?: string) => {
+  const unlock = (reason?: string, id?: string) => {
     sound.play("click");
-    access.openPaywall(reason);
+    if (id) track("locked_role_clicked", { surface: "list" });
+    access.openPaywall(reason, id);
   };
   const card = (role: CatalogueRole) => (
     <li key={role.id}>
@@ -397,7 +398,10 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
         saved={saved.includes(role.id)}
         onOpen={(el) => openRole(role, el)}
         onSave={() => toggleSave(role.id)}
-        onUnlock={unlock}
+        onUnlock={(reason) => {
+          const extra = results.items.filter(item => "locked" in item && item.locked).length;
+          unlock(extra > 1 ? `${reason} and ${extra - 1} other ${extra === 2 ? "role" : "roles"} in these results` : reason, role.id);
+        }}
       />
     </li>
   );

@@ -10,9 +10,9 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 describe("verified billing analytics", () => {
   it("requires a completed paid GBP checkout, returns the discounted total and no Stripe/contact details", () => {
-    const session = { id: "cs_test_synthetic", status: "complete", payment_status: "paid", currency: "gbp", amount_total: 959, customer_details: { email: "private@example.com", name: "Private Person" } };
+    const session = { id: "cs_live_synthetic", livemode: true, status: "complete", payment_status: "paid", currency: "gbp", amount_total: 959, customer_details: { email: "private@example.com", name: "Private Person" } };
     expect(checkoutAnalytics(session, "monthly")).toMatchObject({ plan: "month", price: 9.59, currency: "GBP", receipt: expect.stringMatching(/^[a-f0-9]{64}$/) });
-    for (const change of [{ status: "open" }, { payment_status: "unpaid" }, { currency: "usd" }, { amount_total: -1 }, { amount_total: undefined }]) expect(checkoutAnalytics({ ...session, ...change }, "monthly")).toBeNull();
+    for (const change of [{ livemode: false }, { amount_total: 0 }, { payment_status: "no_payment_required" }, { status: "open" }, { payment_status: "unpaid" }, { currency: "usd" }, { amount_total: -1 }, { amount_total: undefined }]) expect(checkoutAnalytics({ ...session, ...change }, "monthly")).toBeNull();
     expect(checkoutAnalytics(session, "unknown")).toBeNull();
     expect(JSON.stringify(checkoutAnalytics(session, "monthly"))).not.toMatch(/private|cs_test|customer/);
   });

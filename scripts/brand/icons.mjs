@@ -23,11 +23,9 @@ async function png(svg, size, transparent = true) {
 const fav = mark({ favicon: true });
 const full = mark({ rounded: false });
 const png16 = await png(fav, 16), png32 = await png(fav, 32), png48 = await png(fav, 48);
-writeFileSync("public/favicon-mascot-32.png", png32);
 writeFileSync("public/favicon-eyes-32.png", png32);
 const touch = await png(full, 180, false);
 writeFileSync("public/apple-touch-icon.png", touch);
-writeFileSync("public/apple-touch-icon-eyes.png", touch);
 writeFileSync("public/icon-192.png", await png(full, 192, false));
 writeFileSync("public/icon-512.png", await png(full, 512, false));
 // An ICO holding PNG images (valid since Windows Vista and in every current browser).
@@ -45,8 +43,6 @@ function ico(images) {
   return Buffer.concat([header, ...images.map(([, d]) => d)]);
 }
 const icoFile = ico([[16, png16], [32, png32], [48, png48]]);
-writeFileSync("public/favicon-mascot.ico", icoFile);
-writeFileSync("public/favicon-eyes.ico", icoFile);
 writeFileSync("public/favicon.ico", icoFile);
 await browser.close();
 console.log("Wrote the mark, favicons and app icons.");

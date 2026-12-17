@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 17 December 2026 · Source repairs and checkout return
+
+The paid prompt names the selected role and counts other locked roles in the loaded results. It explains weekly renewal and account cancellation. Show confirmed access before opening the requested role again. Removed unsupported popularity labels.
+
 ## 17 December 2026 · Search pilot and maintenance
 
 Five existing city and occupation collections show the inventory month, companies and free application links from the same snapshot. Long results add ordinary page shortcuts every ten pages. Raw URLs remain out of analytics except for the five explicitly allowed public collection paths.

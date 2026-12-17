@@ -305,8 +305,8 @@ export default function PassPricing({ city: primary, more = [], cities = [] }: {
             <span className="dl-label" id="pass-title">
               EzJobs pass
             </span>
-            {chosen !== "weekly" && (
-              <span className={`dlx-pill dlx-pill-cyan ${chosen === "quarterly" ? "is-save" : ""}`}>{chosen === "monthly" ? "Most chosen" : `Save ${save}%`}</span>
+            {save > 0 && (
+              <span className="dlx-pill dlx-pill-cyan is-save">Save {save}%</span>
             )}
           </header>
           <div

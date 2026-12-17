@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 17 December 2026 · Source repairs and checkout return
+
+OpenAI now omits unused optional compensation tiers to fit the unchanged 15 MB ceiling. OpenAI and Temporal refreshed through the normal lease path, with 169 and 24 fresh roles respectively. Ten other boards returned 404. The locked-role offer counts additional links among loaded results. A mock owner-confirmed checkout restored the original role. Paid browser events exclude test and zero-value sessions. Removed 33,821 bytes of unreferenced icon files and reduced non-dev lockfile entries from 154 to 140. Initial gzip JS 178388 bytes and CSS 20896.
+
 ## 17 December 2026 · Search pilot and maintenance
 
 Migration 065 exposes disclosed annual salary metadata. Migration 066 bounds historical confirmation writes and scheduler reads after a 90-second job auto-analyze. Four services and both scheduled jobs recovered. The local HTML crawl of 6,361 roles and 615 collection and pagination pages found zero unreachable sitemap URLs or broken collection links. Maximum link depth fell from 105 to 11 in the initial comparison. Five city and team pages now use snapshot dates and distinct counts. Added consented referral, preview and employer click attribution.

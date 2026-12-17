@@ -29,11 +29,12 @@ describe("billing analytics trust boundaries", () => {
     expect(serviceRpc).not.toHaveBeenCalled();
   });
   it("returns only verified plan, discounted GBP total and an opaque receipt, without customer/card data", async () => {
-    vi.mocked(stripe).mockResolvedValue({ id: "cs_test_0123456789", client_reference_id: owner, status: "complete", payment_status: "paid", currency: "gbp", amount_total: 299, subscription: sub, customer_details: { email: "private@example.invalid", name: "Private Person" }, payment_method: { card: { last4: "4242" } } });
+    vi.mocked(stripe).mockResolvedValue({ id: "cs_test_0123456789", livemode: true, client_reference_id: owner, status: "complete", payment_status: "paid", currency: "gbp", amount_total: 299, subscription: sub, customer_details: { email: "private@example.invalid", name: "Private Person" }, payment_method: { card: { last4: "4242" } } });
     const res = response();
     await billing({ method: "POST", headers: { "content-type": "application/json" }, body: { action: "sync", session_id: "cs_test_0123456789" } } as unknown as IncomingMessage, res as unknown as ServerResponse);
     expect(res.statusCode).toBe(200);
     expect(JSON.parse(res.body).analytics).toMatchObject({ plan: "week", price: 2.99, currency: "GBP", occurred_at: "2026-11-06T21:20:00.000Z", receipt: expect.stringMatching(/^[a-f0-9]{64}$/) });
+    expect(JSON.parse(res.body).return_key).toMatch(/^[a-f0-9]{64}$/);
     expect(res.body).not.toMatch(/private|Private|4242|cus_synthetic/);
   });
   it("requires a valid Stripe signature before cancellation analytics can be sent", async () => {

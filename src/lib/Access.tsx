@@ -33,7 +33,7 @@ interface AccessState extends Entitlement {
   canOpen: (job: { id: string; companyId?: string }) => boolean;
   /** Whether a company's name, logo and roles are shown on the current plan. */
   companyOpen: (companyId?: string) => boolean;
-  openPaywall: (reason?: string) => void;
+  openPaywall: (reason?: string, roleId?: string) => void;
   checkout: (plan: PlanId) => Promise<void>;
   manageBilling: () => Promise<void>;
   /** Administrators only: switch between the Free and full product. */
@@ -61,7 +61,7 @@ const Context = createContext<AccessState | null>(null);
 // reloads, and resumes checkout as soon as there is a session.
 const PENDING = "ezjobs.pending-plan";
 const PENDING_MS = 24 * 3600 * 1000;
-export function pendingPlan(): PlanId | null {
+function pendingCheckout(): {plan: PlanId; roleId?: string} | null {
   try {
     const value = JSON.parse(localStorage.getItem(PENDING) ?? "null");
     if (
@@ -69,13 +69,16 @@ export function pendingPlan(): PlanId | null {
       ["weekly", "monthly", "quarterly"].includes(value.plan) &&
       Date.now() - value.at < PENDING_MS
     )
-      return value.plan;
+      return value;
   } catch {}
   return null;
 }
-function setPending(plan: PlanId | null) {
+export function pendingPlan(): PlanId | null {
+  return pendingCheckout()?.plan ?? null;
+}
+function setPending(plan: PlanId | null, roleId?: string) {
   try {
-    if (plan) localStorage.setItem(PENDING, JSON.stringify({ plan, at: Date.now() }));
+    if (plan) localStorage.setItem(PENDING, JSON.stringify({ plan, roleId, at: Date.now() }));
     else localStorage.removeItem(PENDING);
   } catch {}
 }
@@ -97,18 +100,19 @@ export async function billingRequest(body: Record<string, unknown>) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok)
     throw Error(data.error ?? "Payments could not be reached. Please retry.");
-  return data as { url?: string; portal?: boolean; status?: string; payment_status?: string; analytics?: { plan: string; price: number; currency: string; receipt: string; occurred_at?: string } | null };
+  return data as { url?: string; return_key?: string; portal?: boolean; status?: string; payment_status?: string; analytics?: { plan: string; price: number; currency: string; receipt: string; occurred_at?: string } | null };
 }
 
 export function AccessProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
   const [state, setState] = useState<Entitlement>(free),
     [loading, setLoading] = useState(backendConfigured),
-    [paywall, setPaywall] = useState<{ open: boolean; reason?: string }>({
+    [paywall, setPaywall] = useState<{ open: boolean; reason?: string; roleId?: string }>({
       open: false,
     }),
     [busy, setBusy] = useState<AccessState["busy"]>(null),
     [error, setError] = useState(""),
+    [returnRole, setReturnRole] = useState(""),
     [celebrate, setCelebrate] = useState(false);
 
   const refresh = useCallback(async () => {
@@ -151,18 +155,34 @@ export function AccessProvider({ children }: { children: ReactNode }) {
           trackCheckoutCompleted(properties, receipt, occurred_at);
         }
         await refresh();
-        if (result.status === "complete") setCelebrate(true);
+        if (result.status === "complete") {
+          try {
+            const key = "ezjobs.return." + result.return_key;
+            const id = sessionStorage.getItem(key);
+            sessionStorage.removeItem(key);
+            if (result.return_key && id && /^[a-z0-9-]{1,180}$/.test(id)) setReturnRole(id);
+          } catch { /* Optional navigation state. */ }
+          setCelebrate(true);
+        }
       })
       .catch(() => { void refresh(); });
   }, [authLoading, user?.id]);
 
+  // Restore only the matching owner-verified checkout. The catalogue still
+  // rechecks the entitlement and the role before displaying any full detail.
+  useEffect(() => {
+    if (!returnRole || !state.active || celebrate) return;
+    setReturnRole("");
+    navigate("/?job=" + returnRole, true);
+  }, [returnRole, state.active, celebrate]);
+
   const checkout = useCallback(
-    async (plan: PlanId, resumed = false) => {
+    async (plan: PlanId, resumed = false, roleId = paywall.roleId) => {
       if (!resumed) track("pass_clicked", { plan: analyticsPlan(plan), currency: "GBP" });
       setError("");
       if (!user) {
         // Close the plans sheet first, so the sign-in page is never hidden behind it.
-        setPending(plan);
+        setPending(plan, roleId);
         setPaywall({ open: false });
         navigate(`/login?mode=signup&plan=${plan}`);
         return;
@@ -176,9 +196,12 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       }
       setBusy(plan);
       try {
-        const { url, portal } = await billingRequest({ action: "checkout", plan });
+        const { url, portal, return_key } = await billingRequest({ action: "checkout", plan });
         if (url) {
           if (!portal) track("checkout_started", { plan: analyticsPlan(plan), currency: "GBP" });
+          if (!portal && return_key && roleId) {
+            try { sessionStorage.setItem("ezjobs.return." + return_key, roleId); } catch {}
+          }
           location.assign(url);
         }
       } catch (e) {
@@ -186,17 +209,17 @@ export function AccessProvider({ children }: { children: ReactNode }) {
         setBusy(null);
       }
     },
-    [user?.id, state.admin],
+    [user?.id, state.admin, paywall.roleId],
   );
   // Signed in with a plan still waiting: carry straight on to checkout.
   useEffect(() => {
     if (authLoading || !user || loading) return;
-    const plan = pendingPlan();
-    if (!plan) return;
+    const pending = pendingCheckout();
+    if (!pending) return;
     setPending(null);
     if (state.active) return;
     setPaywall({ open: false });
-    void checkout(plan, true);
+    void checkout(pending.plan, true, pending.roleId);
   }, [authLoading, user?.id, loading, checkout]);
 
   // Any route change closes the sheet; returning from Stripe with Back clears a stuck spinner.
@@ -235,7 +258,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
         // Illustrative example roles carry no company id and stay open.
         canOpen: (job) => full || !job.companyId || isOpenRole(job.id, job.companyId),
         companyOpen: (companyId) => full || !companyId || !isMaskedId(companyId),
-        openPaywall: (reason) => setPaywall({ open: true, reason }),
+        openPaywall: (reason, roleId) => setPaywall({ open: true, reason, roleId }),
         checkout,
         manageBilling,
         setPreview: async (free) => {

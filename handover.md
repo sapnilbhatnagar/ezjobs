@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 17 December 2026 · Source repairs and checkout return
+
+Run scripts/verify-checkout-return.mjs with the local Vite preview on 5198. The browser uses a synthetic session with intercepted network traffic. Never trigger a real payment test. Role restoration uses the matching checkout key in the same tab and requires active access. Confirm the remaining 404 boards against official careers sites before approving replacements. Keep the 15 MB response ceiling and existing leases.
+
 ## 17 December 2026 · Search pilot and maintenance
 
 Run node --env-file=.env.local scripts/seo/audit-reachability.mjs for same-snapshot link coverage. It checks role membership without calling every detail route. Live samples use scripts/seo/verify-directory.mjs. Migrations through 066 applied. Monitor analyze duration and keyword latency after the next cycle. The role timestamp on historical open records now advances on the first confirmed read each UTC day. Keep service keys out of logs.

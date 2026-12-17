@@ -67,7 +67,6 @@ export default function PricingTiles({
             className={`pricing-tile plan-${plan.id} ${popular ? "popular" : ""} ${current ? "current" : ""}`}
             style={{ "--tile-order": i + 1 } as CSSProperties}
           >
-            {popular && <span className="pricing-flag">Most chosen</span>}
             {saving > 0 && <span className="pricing-flag save">Save {saving}%</span>}
             {!compact && <PlanArt plan={plan.id} />}
             <span className="pricing-name">{plan.label}</span>

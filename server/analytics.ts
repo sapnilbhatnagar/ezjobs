@@ -7,7 +7,7 @@ export const analyticsReceipt = (kind: string, id: string) => createHash("sha256
 
 /** Stripe verifies both the owner and amount before this is returned to the browser. */
 export function checkoutAnalytics(session: Record<string, any>, plan: unknown) {
-  if (session.status !== "complete" || !["paid", "no_payment_required"].includes(session.payment_status) || session.currency !== "gbp" || !isPlan(plan) || !Number.isSafeInteger(session.amount_total) || session.amount_total < 0) return null;
+  if (session.livemode !== true || session.status !== "complete" || session.payment_status !== "paid" || session.currency !== "gbp" || !isPlan(plan) || !Number.isSafeInteger(session.amount_total) || session.amount_total <= 0) return null;
   const occurred = session.subscription?.created ?? session.created;
   return { plan: analyticsPlan(plan), price: session.amount_total / 100, currency: "GBP", receipt: analyticsReceipt("checkout_completed", session.id), ...(Number.isFinite(occurred) ? { occurred_at: new Date(occurred * 1000).toISOString() } : {}) };
 }
