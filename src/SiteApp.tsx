@@ -9,7 +9,16 @@ import { WorkspaceStageProvider } from "./lib/WorkspaceStage";
 import { WorkspaceProvider } from "./lib/Workspace";
 import { AppLink, navigate, useRoute } from "./lib/navigation";
 const Landing = lazy(() => import("./pages/Landing"));
-const JobList = lazy(() => import("./pages/JobList"));
+// Resolve the home screen while WorkspaceProvider checks the session. If it
+// is ready at first render, skip a second loading screen and Suspense delay.
+const loadJobList = () => import("./pages/JobList");
+const LazyJobList = lazy(loadJobList);
+let readyJobList: typeof import("./pages/JobList").default | undefined;
+if (location.pathname === "/") {
+  void loadJobList().then(module => { readyJobList = module.default; }, () => {
+    // The lazy route will retry if the speculative request failed.
+  });
+}
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Login = lazy(() => import("./pages/Login"));
 const Discovery = lazy(() => import("./App"));
@@ -52,6 +61,7 @@ function Workspace({ tracker }: { tracker: boolean }) {
   );
 }
 function Routes() {
+  const [JobList] = useState(() => readyJobList ?? LazyJobList);
   const route = useRoute();
   const directory = /^\/jobs(?:\/|$)|^\/job\//.test(route);
   const legacy =

@@ -145,7 +145,7 @@ export class StoryPins {
   highlight: Set<string> | null = null;
   pulse = true;
   constructor(
-    private story: StoryMap,
+    story: StoryMap,
     private handlers: {
       onPlace?: (p: LivePlace) => void;
       /** Keep pins out of the tab order (a story map). */

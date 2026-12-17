@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 17 December 2026 · Search and page loading
+
+Retired the phone companion and mobile demos. Removed unused landing and login modules and global styles. Job List loads alongside authentication. In a simulated Chromium test with 80 ms per asset request and no API responses, median time to insert the header fell from 538 ms to 240 ms. This measures the shell only. Initial CSS fell from 31,596 to 21,037 bytes gzip. App JavaScript fell from 357,141 to 345,921 bytes gzip, excluding separately budgeted engines and analytics.
+
 ## 17 December 2026 · Growth execution
 
 Rechecked the 119 pilot roles against the feeds. Four GitLab country assignments varied by input order. After correction, 53 fresh GitLab roles remained unique and nine covered multiple supported countries. All 247 tests passed.

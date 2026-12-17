@@ -84,7 +84,7 @@ button.account-menu-avatar:focus-visible { outline: 3px solid var(--workspace-in
 .account-data-body input:focus-visible { outline: 2px solid var(--workspace-ink, #62458b); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) { .account-plan-meter span, .account-menu-list button { transition: none; } }
 
-/* One profile panel shared by Jobs, Map and Tracker, including the phone account tab. */
+/* One profile panel shared by Jobs, Map and Tracker. */
 body .account-menu.MuiPaper-root {
   --font-display:"Instrument Sans", sans-serif;
   font:400 14px/1.5 var(--font-display);

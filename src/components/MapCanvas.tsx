@@ -15,7 +15,6 @@ import {
   Radio,
   Star,
   X,
-  Ellipsis,
 } from "lucide-react";
 import type { Map as EngineMap } from "maplibre-gl";
 import {
@@ -185,8 +184,6 @@ export default function MapCanvas({
   const [dragging, setDragging] = useState(false);
   const [basemap, setBasemap] = useState<BasemapId>(readBasemap);
   const [layerAnchor, setLayerAnchor] = useState<HTMLElement | null>(null);
-  // Phones show layers and this toggle; the other tools wait behind it (26 October 2026).
-  const [toolsOpen, setToolsOpen] = useState(false);
   const [coincident, setCoincident] = useState<Company[]>([]);
   const [clusterQuery, setClusterQuery] = useState("");
   const [clusterLimit, setClusterLimit] = useState(40);
@@ -607,7 +604,7 @@ export default function MapCanvas({
   const controlsLeft = useRef(Infinity);
   useLayoutEffect(() => {
     controlsLeft.current = controlsBox.current?.offsetLeft || Infinity;
-  }, [selected, size.width, size.height, toolsOpen]);
+  }, [selected, size.width, size.height]);
   /** The open map between the results list and the tools, for a chosen company's role cards. */
   const openSpan = () =>
     focusRoles
@@ -1360,7 +1357,7 @@ export default function MapCanvas({
           </button>
         </div>
       )}
-      <div ref={controlsBox} className={`map-controls ${toolsOpen ? "tools-open" : ""}`}>
+      <div ref={controlsBox} className="map-controls">
         <Tooltip title="Map layers" placement="left">
           <IconButton
             aria-label="Map layers"
@@ -1369,14 +1366,6 @@ export default function MapCanvas({
             <Layers size={19} />
           </IconButton>
         </Tooltip>
-        <IconButton
-          className="map-tools-toggle"
-          aria-label={toolsOpen ? "Hide map tools" : "More map tools"}
-          aria-expanded={toolsOpen}
-          onClick={() => setToolsOpen((v) => !v)}
-        >
-          {toolsOpen ? <X size={19} /> : <Ellipsis size={19} />}
-        </IconButton>
         <div className="zoom-buttons">
           <IconButton
             aria-label="Zoom in"

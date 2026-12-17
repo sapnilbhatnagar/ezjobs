@@ -11,11 +11,9 @@ import { navigate } from "../lib/navigation";
 const AccountMenu = lazy(() => import("./AccountMenu"));
 
 export default function AccountPill({
-  tab = false,
   onShortcuts,
   onAbout,
 }: {
-  tab?: boolean;
   /** The map opens its own shortcuts sheet and About dialog; other pages go to them. */
   onShortcuts?: () => void;
   onAbout?: () => void;
@@ -33,25 +31,21 @@ export default function AccountPill({
     <>
       <button
         type="button"
-        className={tab ? "jl-tab" : "account-pill"}
-        data-tab={tab ? "you" : undefined}
+        className="account-pill"
         onClick={(e) => setAnchor(e.currentTarget)}
         onPointerEnter={() => void import("./AccountMenu")}
         aria-haspopup="dialog"
         aria-expanded={!!anchor}
         aria-label={`${auth.user ? `Signed in as ${auth.user.email}. ` : "Not signed in. "}Open your account. ${plan === "Free" ? "Free plan" : plan === "Pass" ? `${access.plan} pass` : "Full access"}`}
       >
-        {tab && !avatar ? (
-          <UserRound size={20} aria-hidden="true" />
-        ) : avatar || auth.user?.email ? (
-          <AvatarFace avatar={avatar} initial={auth.user?.email?.[0]?.toUpperCase()} size={tab ? 22 : 32} />
+        {avatar || auth.user?.email ? (
+          <AvatarFace avatar={avatar} initial={auth.user?.email?.[0]?.toUpperCase()} size={32} />
         ) : (
           <i className="avatar-tile is-initial" style={{ width: 32, height: 32 }} aria-hidden="true">
             <UserRound size={18} />
           </i>
         )}
-        <span>{tab ? (auth.user ? "You" : "Account") : plan}</span>
-        {tab && plan === "Free" && <i className="jl-tab-plan">Free</i>}
+        <span>{plan}</span>
       </button>
       {loaded && (
         <Suspense fallback={null}>

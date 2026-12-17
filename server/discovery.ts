@@ -164,7 +164,7 @@ function frame(
   index = true,
 ) {
   const json = JSON.stringify(schema).replaceAll("<", "\\u003c");
-  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=1280">
  ${index ? "" : '<meta name="robots" content="noindex">'}<title>${esc(title)} | EzJobs</title><meta name="description" content="${esc(summary)}"><link rel="canonical" href="${origin + path}">
  <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:url" content="${origin + path}">
  <link rel="license" href="/lucide-license.txt"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-signal-32.png"><link rel="icon" sizes="any" type="image/svg+xml" href="/favicon-signal.svg"><link rel="stylesheet" href="/directory.css"><script type="module" src="/directory-app.js"></script>

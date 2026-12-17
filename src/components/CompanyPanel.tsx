@@ -30,8 +30,6 @@ import { companyInsights } from "../lib/companyInsights";
 import { ago, FRESH_DAYS, isNew, postedLabel } from "../lib/freshness";
 import { priorityFor, type Priority } from "../lib/shortlist";
 import BrandMark from "./BrandMark";
-import PhoneRoleCard from "./PhoneRoleCard";
-import { SwipeCoach } from "./SwipeGuide";
 import "../company-panel.css";
 
 // A job board address is the employer's portal, not its website.
@@ -84,28 +82,7 @@ export default function CompanyPanel({
   onLoadMore,
   loadError = "",
   summary = null,
-  phone = false,
-  tracked = [],
-  onApplyWeb,
-  onTracked,
-  onLater,
-  onGuide,
-  onArm,
-  coach = false,
-  onCoachDone,
 }: {
-  /** The phone companion: swipeable role cards with Save and Apply on web. */
-  phone?: boolean;
-  /** Roles that already have an application in the tracker. */
-  tracked?: string[];
-  onApplyWeb?: (job: Job, origin: HTMLElement | null) => void;
-  onTracked?: (job: Job, anchor: HTMLElement) => void;
-  onLater?: (job: Job) => void;
-  onGuide?: () => void;
-  onArm?: () => void;
-  /** Show the one-time swipe tip above the first role. */
-  coach?: boolean;
-  onCoachDone?: () => void;
   /** The whole employer: what EzJobs lists, what it leaves out and what its own board lists. */
   summary?: CompanySummary | null;
   hasMore?: boolean;
@@ -179,14 +156,13 @@ export default function CompanyPanel({
     roles = useRef<HTMLElement>(null);
   const [compact, setCompact] = useState(false);
   const [section, setSection] = useState<"about" | "roles">(
-    phone || !(companyInsights(company).description || company.sponsor) ? "roles" : "about",
+    !(companyInsights(company).description || company.sponsor) ? "roles" : "about",
   );
   const [expanded, setExpanded] = useState(false);
   // About appears only when there is something to read: the employer's description or a sponsor
   // licence (4 November 2026, user request: no filler). Otherwise the roles lead, with no tabs.
   const hasAbout = !!insight.description || !!company.sponsor;
-  // On the phone the roles come first and About follows; the tabs follow the reading order.
-  const order: ("about" | "roles")[] = !hasAbout ? ["roles"] : phone ? ["roles", "about"] : ["about", "roles"];
+  const order: ("about" | "roles")[] = !hasAbout ? ["roles"] : ["about", "roles"];
   function onScroll() {
     const el = body.current;
     if (!el) return;
@@ -213,7 +189,6 @@ export default function CompanyPanel({
       aria-label={`${company.name} company details`}
       style={{ "--brand": company.color } as CSSProperties}
     >
-      {phone && <div className="sheet-grabber" aria-hidden="true" />}
       <header className="cp-head">
         <div className="cp-identity">
           <span className="cp-logo">
@@ -357,30 +332,7 @@ export default function CompanyPanel({
             </button>
           )}
           <div className="cp-role-list">
-            {phone && coach && onCoachDone && onGuide && company.jobs.some(canOpen) && (
-              <SwipeCoach onDone={onCoachDone} onGuide={onGuide} />
-            )}
             {company.jobs.map((job, index) => {
-              if (phone && onApplyWeb && onLater && onTracked)
-                return (
-                  <PhoneRoleCard
-                    key={job.id}
-                    company={company}
-                    job={job}
-                    index={index}
-                    saved={saved.includes(job.id)}
-                    priority={saved.includes(job.id) ? priorityFor(job.id, priorities) : null}
-                    tracked={tracked.includes(job.id)}
-                    locked={!canOpen(job)}
-                    onSave={() => onSave(job)}
-                    onApplyWeb={(origin) => onApplyWeb(job, origin)}
-                    onTracked={(anchor) => onTracked(job, anchor)}
-                    onLater={() => onLater(job)}
-                    onOpenFull={() => onOpen(job)}
-                    onLocked={() => onLocked?.(job)}
-                    onArm={onArm}
-                  />
-                );
               const locked = !canOpen(job),
                 fresh = isNew(job),
                 order = { "--role-order": Math.min(index, 12) } as CSSProperties;

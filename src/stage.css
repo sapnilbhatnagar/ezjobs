@@ -22,14 +22,7 @@ body [data-stage] .stage-dot, body .tracker-stage-overview > button[data-stage] 
 
 /* The map beneath: its own chrome steps aside, the map itself is untouched. */
 .app-shell.under-tracker { position: fixed; inset: 0; z-index: 0; }
-.app-shell.under-tracker :is(.map-workspace-nav, .app-header, .filter-toolbar, .results-panel, .reopen-results, .company-detail, .map-hint, .map-tour, .mobile-nav, .map-legend, .search-area) {
-  opacity: 0; transform: scale(0.98); pointer-events: none; visibility: hidden;
-  transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.2, 1, 0.3, 1), visibility 0s 0.3s;
-}
 .app-shell.under-tracker:not(.tracker-map-mode) .map-controls { opacity: 0; pointer-events: none; visibility: hidden; }
-.app-shell :is(.map-workspace-nav, .app-header, .filter-toolbar, .results-panel, .map-hint, .mobile-nav, .map-controls, .map-legend) {
-  transition: opacity 0.3s 0.08s ease, transform 0.45s 0.05s cubic-bezier(0.2, 1.2, 0.3, 1), visibility 0s;
-}
 .app-shell.tracker-map-mode .map-controls { top: 96px; }
 
 /* The tracker layer. */

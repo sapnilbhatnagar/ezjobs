@@ -52,7 +52,7 @@ try {
     );
     await page.keyboard.press("Escape");
     await page.waitForSelector(".account-menu", { hidden: true });
-    for (const width of [1360, 1121, 1100, 986, 985, 768, 641, 601, 390, 320]) {
+    for (const width of [1360, 1121, 1100, 1024]) {
       await page.setViewport({ width, height: 850 });
       await page.evaluate(
         () =>

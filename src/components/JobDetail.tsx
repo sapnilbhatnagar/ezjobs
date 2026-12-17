@@ -37,14 +37,12 @@ export default function JobDetail({
   job,
   open,
   onClose,
-  onTransfer,
   workspace = false,
 }: {
   company: Company;
   job: Job;
   open: boolean;
   onClose: () => void;
-  onTransfer?: () => void;
   workspace?: boolean;
 }) {
   const { saved, setSaved, priorities, prioritise: savePriority, applications } =
@@ -243,12 +241,6 @@ export default function JobDetail({
                 </div>
               </div>
             </div>
-            {onTransfer && (
-              <p className="phone-role-note">
-                Keep your top picks here. Continue on the web for the full job
-                description and your application workspace.
-              </p>
-            )}
             {added && (
               <p role="status" className="jd-added">
                 Added to your tracker. Your next step is ready when you are.
@@ -312,11 +304,6 @@ export default function JobDetail({
             {job.status === "closed"
               ? "View employer posting"
               : "Apply on employer portal"}
-          </Button>
-        )}
-        {onTransfer && (
-          <Button className="phone-handoff-action" onClick={onTransfer}>
-            Continue on web
           </Button>
         )}
       </DialogActions>

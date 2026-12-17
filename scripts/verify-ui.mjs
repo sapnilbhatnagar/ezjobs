@@ -453,69 +453,6 @@ try {
     await page.screenshot({ path: `${out}/explore-${width}.png` });
   }
   checks.push("Desktop layouts fit 1024, 1280 and 1440 widths");
-  await page.setViewport({ width: 390, height: 844 });
-  await page.goto(url, { waitUntil: "networkidle2" });
-  await audit("phone companies");
-  await page.screenshot({ path: `${out}/explore-mobile.png` });
-  await page.click(".results-mode button:nth-child(2)");
-  await waitCount(".job-result", 54);
-  await audit("phone jobs");
-  await page.screenshot({ path: `${out}/jobs-mobile.png` });
-  await page.click(".job-company-link");
-  await page.waitForSelector(".show-mobile-map .company-detail");
-  await settle();
-  await audit("phone inspector");
-  await page.screenshot({ path: `${out}/company-detail-mobile.png` });
-  assert.equal(
-    await page.$eval(".app-header", (node) => node.getBoundingClientRect().top),
-    16,
-  );
-  await page.click('button[aria-label="Close company details"]');
-  await audit("phone map");
-  await page.screenshot({ path: `${out}/map-mobile.png` });
-  await page.click('button[aria-label="Browse jobs on phone"]');
-  await page.waitForFunction(
-    () =>
-      getComputedStyle(document.querySelector(".results-panel")).opacity ===
-      "1",
-  );
-  checks.push("Phone roles, inspector and map/list navigation");
-  await page.click(".job-result-main");
-  await page.waitForSelector('[role="dialog"]');
-  assert.equal(
-    await page.$eval(
-      ".employer-apply-action",
-      (node) => getComputedStyle(node).display,
-    ),
-    "none",
-  );
-  await clickText(".preview-priorities button", "Top pick");
-  await page.click(".phone-handoff-action");
-  await page.waitForSelector(".handoff-link input");
-  await audit("phone companion handoff");
-  await page.screenshot({ path: `${out}/handoff-mobile.png` });
-  await page.keyboard.press("Escape");
-  await page.waitForFunction(() => !document.querySelector(".transfer-dialog"));
-  await page.keyboard.press("Escape");
-  await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
-  await page.keyboard.press("Escape");
-  await page.click('button[aria-label="Open shortlist on phone"]');
-  await waitCount(".job-result", 1);
-  await audit("phone priority shortlist");
-  assert.equal(
-    await page.$eval(
-      ".priority-control",
-      (node) =>
-        node.getBoundingClientRect().bottom <=
-        node.closest(".company-list").getBoundingClientRect().bottom,
-    ),
-    true,
-    "The first saved role's priority control is visible on phone",
-  );
-  await page.screenshot({ path: `${out}/shortlist-mobile.png` });
-  checks.push(
-    "Phone companion prioritises roles and hands research off to the web",
-  );
   const cdp = await page.createCDPSession();
   await cdp.send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
@@ -526,13 +463,6 @@ try {
       (node) => getComputedStyle(node).backdropFilter,
     ),
     "none",
-  );
-  assert.equal(
-    await page.$eval(
-      '.mobile-nav button[aria-pressed="true"]',
-      (node) => getComputedStyle(node).color,
-    ),
-    "rgb(255, 255, 255)",
   );
   await cdp.send("Emulation.setEmulatedMedia", { features: [] });
   checks.push("Reduced transparency retains readable controls");

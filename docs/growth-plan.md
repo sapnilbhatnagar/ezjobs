@@ -2,6 +2,16 @@
 
 **Execution started.** Target ten independent paying customers alongside 10,000 fresh jobs, then 50,000 roles and 100 active customers. Use 15–29 active engineering hours as an initial estimate for the first implementation pass. Re-estimate after each release. This is not a deadline for user adoption, indexing, renewals or production scale.
 
+## Next release | ChatGPT search pilot
+
+The [RemJobs founder](https://x.com/punyakrit_22/status/2133641069476917752) reports 140,900 visitors from ChatGPT over 30 days. Treat the attribution and crawler observations as self-reported. Test the approach against EzJobs data before expanding. Run this alongside feed repair, before bulk page generation.
+
+1. **Establish a baseline.** Record referrals from chatgpt.com and tagged ChatGPT visits by landing page using existing consent-aware analytics. Separate human visits, saves, checkout starts and confirmed paid conversions from crawler hits. Record unknowns when attribution is unavailable. Compare with Google and Bing separately.
+2. **Check access and reliability.** The live wildcard robots rule already permits public job pages. Check [OAI-SearchBot](https://developers.openai.com/api/docs/bots) separately from GPTBot. Keep private routes blocked. Inspect existing edge logs for verified crawler traffic, challenges, 429s and 5xx. A spoofed user agent only tests routing. Sample cold and cached response times and p95 by page type. Fix slow responses and stale internal links first. Preserve legitimate expired-job 404s.
+3. **Make every public listing reachable.** Crawl raw HTML from /jobs using bounded requests. Compare canonical links with the same sitemap snapshot. Report unreachable collections and jobs, broken links, loops and depth. Use ordinary anchors for country, occupation, pagination and related roles. Keep sitemaps and IndexNow. Require zero orphan pilot pages and no broken pilot links.
+4. **Answer specific job searches.** Select up to five distinct occupation and location combinations with at least ten fresh matching roles from three employers each. Reuse existing canonical pages. For remote eligibility require explicit employer evidence that a candidate can work from that country. Never infer it from an office pin. Skip weak combinations. Render a useful answer, locations, salary where disclosed, posting dates and links without JavaScript.
+5. **Test titles.** Use the distinct live count and month of the inventory snapshot on pilot pages, for example “{count} remote design jobs open to UK applicants | {month year}”. Keep counts, title and visible results consistent across caching and month boundaries. Never reset posting dates. Compare against similar unchanged pages over 14 and 28 days. Record qualified visits and paid outcomes alongside inventory changes. Expand only with evidence of useful traffic and stable latency. Revert misleading titles or thin pages immediately.
+
 ## Starting point
 
 | Metric | Observed on 17 December | How to interpret it |

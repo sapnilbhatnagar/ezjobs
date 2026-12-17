@@ -8,8 +8,7 @@
    - a role sheet in the same language; one glass column of map tools; a Traverse pill.
    Map pins, logo stacks, count circles, role cards beside a pin and the quiet locked dots are
    untouched. Accent colour always comes from the workspace palette (Cyan by default), never a
-   hard-coded hex, so the colour picker keeps working. Phones keep their own approved companion
-   layout (companion.css): everything here is scoped above 600px. */
+   hard-coded hex, so the colour picker keeps working. */
 
 /* ---------- Space, quiet locked dots, live line (all widths) ---------- */
 .map-space {
@@ -835,9 +834,6 @@ body .workspace-playful {
     width: 18px;
     height: 18px;
   }
-  body .app-shell.workspace-playful .map-controls .map-tools-toggle {
-    display: none;
-  }
 
   /* ---------- Traverse: a small pill ---------- */
   body .app-shell.workspace-playful .traverse-dock {
@@ -1047,7 +1043,7 @@ body .workspace-playful {
 
 /* ---------- Tracker: the same switch, buttons and surfaces ---------- */
 @media (min-width: 601px) {
-  /* Map and Tracker sit at the top right in both views; phones keep their own full-width row. */
+  /* Map and Tracker sit at the top right in both views. */
   body .tracker-page.workspace-playful .product-page-header > .workspace-nav {
     margin-left: auto;
   }

@@ -3,15 +3,12 @@
 // Filters on the left, a header card with the place and the counts, then the latest roles in two
 // columns. Only roles posted in the last 21 days are ever listed. Job Map is /map, one click away.
 // "New since your last visit" (P2) replaces email alerts; Company stage stays hidden (P3).
-import { Dialog, ThemeProvider, Drawer } from "@mui/material";
+import { Dialog, ThemeProvider } from "@mui/material";
 import {
   Bookmark,
-  List,
-  Map as MapIcon,
   Lock,
   MapPin,
   Search,
-  SlidersHorizontal,
   X,
   Plus,
   Minus,
@@ -24,7 +21,6 @@ import DirectoryContent from "./DirectoryContent";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
 import JobDetail from "../components/JobDetail";
-import AccountPill from "../components/AccountPill";
 import ProductControls from "../components/ProductControls";
 import { useAccess } from "../lib/Access";
 import { useWorkspace } from "../lib/Workspace";
@@ -139,48 +135,6 @@ function writeState(s: State, job?: string) {
     history.replaceState(history.state, "", next);
 }
 
-function PhoneTabs({
-  city,
-  directory,
-}: {
-  city?: string;
-  directory?: boolean;
-}) {
-  const { saved } = useWorkspace();
-  return (
-    <nav className="jl-tabs" aria-label="Phone navigation">
-      <AppLink
-        className="jl-tab"
-        data-tab="list"
-        href={`/${location.search}`}
-        aria-current={directory ? undefined : "page"}
-      >
-        <List size={20} aria-hidden="true" />
-        <span>List</span>
-      </AppLink>
-      <AppLink
-        className="jl-tab"
-        data-tab="explore"
-        href={city ? `/map?city=${city}` : "/map"}
-        onPointerDown={() => void import("../App")}
-      >
-        <MapIcon size={20} aria-hidden="true" />
-        <span>Map</span>
-      </AppLink>
-      <AppLink className="jl-tab" data-tab="saved" href="/map?saved=1">
-        <Bookmark size={20} aria-hidden="true" />
-        <span>Saved</span>
-        {saved.length > 0 && (
-          <em className="jl-tab-count">
-            {saved.length > 99 ? "99+" : saved.length}
-          </em>
-        )}
-      </AppLink>
-      <AccountPill tab />
-    </nav>
-  );
-}
-
 function ListHeader({
   appearance,
   city,
@@ -220,7 +174,6 @@ export default function JobList({ directory }: { directory?: string }) {
         ) : (
           <Board setCity={setCity} />
         )}
-        <PhoneTabs city={city} directory={!!directory} />
       </div>
     </ThemeProvider>
   );
@@ -243,7 +196,6 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
   }, [draft, state.q]);
   const [sinceOnly, setSinceOnly] = useState(false);
   const [placeOpen, setPlaceOpen] = useState(false);
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [allRoles, setAllRoles] = useState(false);
   const [open, setOpen] = useState<{ company: Company; job: Job } | null>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -386,7 +338,6 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
     e.preventDefault();
     set({ q: draft.trim() });
     if (window.innerWidth <= 980) {
-      setFiltersOpen(false);
       window.scrollTo(0, 0);
     }
   };
@@ -454,7 +405,7 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
     <div className="jl-filters-body">
       <form className="jl-search" role="search" onSubmit={submit}>
         <label
-          htmlFor={filtersOpen ? "jl-drawer-q" : "jl-q"}
+          htmlFor="jl-q"
           className="jl-label"
         >
           Search
@@ -462,7 +413,7 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
         <div className="jl-field">
           <Search size={17} aria-hidden="true" />
           <input
-            id={filtersOpen ? "jl-drawer-q" : "jl-q"}
+            id="jl-q"
             maxLength={160}
             type="search"
             value={draft}
@@ -601,7 +552,7 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
         <div className="jl-body">
           <aside className="jl-filters" aria-label="Filters">
             <h2>Filters</h2>
-            {!filtersOpen && filters}
+            {filters}
           </aside>
 
           <main id="jl-main" className="jl-main" tabIndex={-1}>
@@ -726,13 +677,6 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
                   Saved <span>{n(saved.length)}</span>
                 </AppLink>
                 <span className="jl-spacer" />
-                <button
-                  type="button"
-                  className="jl-mobile-filters"
-                  onClick={() => setFiltersOpen(true)}
-                >
-                  <SlidersHorizontal size={16} aria-hidden="true" /> Filters
-                </button>
                 {since ? (
                   <button
                     type="button"
@@ -868,34 +812,6 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
           </main>
         </div>
 
-        {/* Phones: the same four tabs as the map (List, Map, Saved, Account). */}
-        <Drawer
-          anchor="bottom"
-          open={filtersOpen}
-          onClose={() => setFiltersOpen(false)}
-          className="jl-drawer"
-        >
-          <div className="jl-drawer-head">
-            <h2>Filters</h2>
-            <button
-              type="button"
-              aria-label="Close filters"
-              onClick={() => setFiltersOpen(false)}
-            >
-              <X size={20} />
-            </button>
-          </div>
-          {filters}
-          <button
-            type="button"
-            className="jl-drawer-done"
-            onClick={() => setFiltersOpen(false)}
-          >
-            {results.loading
-              ? "Finding roles"
-              : `Show ${n(results.total)} roles`}
-          </button>
-        </Drawer>
 
         <PlacePicker
           loading={!loaded}

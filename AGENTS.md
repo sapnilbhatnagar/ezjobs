@@ -11,7 +11,7 @@
 
 ## Product
 
-- Job List at / defaults to worldwide. Keep shared ProductControls navigation stable across Directory, Map, Tracker and account surfaces. Preserve mobile layouts, keyboard focus and reduced motion and transparency.
+- Job List at / defaults to worldwide. Keep shared ProductControls navigation stable across Directory, Map, Tracker and account surfaces. Focus on laptops. Use one desktop layout and defer phone-specific UI. Preserve keyboard focus and reduced motion and transparency.
 - Keep the cyan brand, matching app icons, white reading surfaces and neutral text. Use shared theme tokens and typography. No generic blue controls, red text, arrows, chevrons, checkmarks or em dashes in product UI or copy. Use initials for arrow logos. Keep a visible mute control and trigger sounds only on user actions. Give looping motion a pause control.
 - Show fresh roles from the last 21 days, newest first. Prefer original posting dates and label first-seen dates as Spotted. Preserve saved and tracked history. Avoid disrupting open details during refresh.
 - Preview every eligible role publicly. Preserve existing free applications and paid access checks. The £3.99 weekly pass renews until cancelled. Use src/lib/accessRules.ts for pricing and eligibility. Stripe webhooks govern billing. Keep sample data out of production records and metrics.

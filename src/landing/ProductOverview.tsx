@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
 import { useInView } from "../components/LandingArt";
 
-/* Product overview (17 November 2026, founder request): the five walkthroughs made for social
+/* Product overview (17 November 2026, founder request): the walkthroughs made for social
    feeds, playable on the page. Each is the real product, recorded from the running app
    (videos/reels). Nothing loads or plays until the visitor asks; one plays at a time, with the
    browser's own controls, and it stops when the section leaves the screen. */
@@ -16,32 +16,11 @@ const WALKS = [
     label: "Walkthrough of the tracker: roles in a list, the stage overview, moving a role to Applied, setting a follow-up and dragging a card across the board",
   },
   {
-    file: "02-swipe",
-    title: "Shortlist with a swipe",
-    text: "Right for your tracker, left for later.",
-    length: "0:32",
-    label: "Walkthrough on a phone: a role card, a swipe right into the tracker, a swipe left for later and the saved shortlist",
-  },
-  {
-    file: "03-fresh",
-    title: "Only fresh roles",
-    text: "Nothing older than 21 days, newest first.",
-    length: "0:37",
-    label: "Walkthrough on a phone: the live count, newest companies first, and the Posted within filter set to 24 hours",
-  },
-  {
     file: "04-map",
     title: "Roles near you, on a map",
     text: "Traverse walks you from company to company.",
     length: "0:43",
     label: "Walkthrough of the map: the globe flying down to London, company pins, and Traverse visiting companies near Shoreditch",
-  },
-  {
-    file: "05-visa",
-    title: "Licensed visa sponsors",
-    text: "Badged from the Home Office register.",
-    length: "0:39",
-    label: "Walkthrough on a phone: the Licensed visa sponsors only filter, Visa sponsor badges and one company's licence from the Home Office register",
   },
 ];
 const media = (file: string, ext: "mp4" | "jpg") => `/media/overview/${file}.${ext}?v=${VERSION}`;
@@ -76,7 +55,7 @@ export default function ProductOverview({ muted }: { muted: boolean }) {
         <h2 id="overview-title" className="dlx-rv">
           See it for yourself.
         </h2>
-        <p className="dlx-overview-sub dlx-rv">Five short walkthroughs, recorded from the live product.</p>
+        <p className="dlx-overview-sub dlx-rv">Two short walkthroughs, recorded from the live product.</p>
       </div>
       <div className="dlx-overview-body dlx-rv">
         <ol className="dlx-walks">

@@ -10,7 +10,7 @@ try {
     if (e.type() === "error" && !e.text().includes("Failed to load resource"))
       console.log(e.text().slice(0, 180));
   });
-  for (const width of [1360, 390]) {
+  for (const width of [1360, 1120]) {
     await page.setViewport({ width, height: 800 });
     await page.goto(base + "/?posted=7", { waitUntil: "domcontentloaded" });
     await page.waitForSelector(".jl-top .pc-menu");
@@ -41,14 +41,7 @@ try {
         new URL(page.url()).pathname,
       );
     };
-    const go = async (path) => {
-      if (width < 985) {
-        await page.click(".pc-menu");
-        await page.waitForSelector(".pc-dropdown", { visible: true });
-        await page.click('.pc-dropdown a[href="' + path + '"]');
-        await page.waitForSelector(".pc-dropdown", { hidden: true });
-      } else await page.click('.workspace-nav a[href="' + path + '"]');
-    };
+    const go = (path) => page.click('.workspace-nav a[href="' + path + '"]');
     await go("/jobs");
     await verify("#directory-content main");
     await page.click('main a[href^="/jobs/"]');
@@ -68,11 +61,19 @@ try {
   }
   await page.goto(base + "/jobs", { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".directory-view #directory-content");
-  await page.click('.jl-tabs a[href="/"]');
+  await page.click('.workspace-nav a[href="/"]');
   await page.waitForSelector("#jl-main");
   assert.equal(await page.$("#directory-content"), null);
   assert.deepEqual(errors, []);
   console.log("Direct entry passed");
+  await page.setViewport({ width: 390, height: 840, isMobile: true, hasTouch: true });
+  for (const path of ["/", "/jobs"]) {
+    await page.goto(base + path, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector(".jl-top .workspace-nav", { visible: true });
+    assert.equal(await page.evaluate(() => innerWidth >= 1280 && !document.querySelector(".jl-tabs, .mobile-nav")), true);
+  }
+  assert.deepEqual(errors, []);
+  console.log("Desktop layout on narrow devices passed");
 } finally {
   await browser.close();
 }

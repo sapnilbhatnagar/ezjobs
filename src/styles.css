@@ -1265,16 +1265,6 @@ body
     transform: translateY(8px) scale(0.98);
   }
 }
-@media (max-width: 640px) {
-  .cluster-card {
-    left: 12px !important;
-    right: 12px;
-    top: auto !important;
-    bottom: 12px;
-    width: auto;
-    max-height: 45%;
-  }
-}
 .map-controls {
   position: absolute;
   right: 26px;
@@ -1640,9 +1630,6 @@ body
 }
 .location-disclosure > svg {
   margin-top: 2px;
-}
-.mobile-view-toggle {
-  display: none;
 }
 /* Material UI's interaction model, themed with the same materials. */
 .dialog-title.MuiDialogTitle-root {
@@ -2235,341 +2222,6 @@ body
     left: calc(50% + 100px);
   }
 }
-@media (max-width: 600px) {
-  .app-shell,
-  .discovery-layout {
-    min-height: 500px;
-  }
-  .app-header {
-    height: 48px;
-    top: 16px;
-    left: 16px;
-    right: 16px;
-    gap: 10px;
-    flex-wrap: wrap;
-    align-content: flex-start;
-  }
-  .wordmark {
-    height: 42px;
-    min-width: 0;
-    gap: 8px;
-    margin-right: auto;
-  }
-  .wordmark img {
-    width: 33px;
-    height: 33px;
-  }
-  .wordmark > span:not(.brand-caption) {
-    font-size: 28px;
-  }
-  .header-right {
-    margin-left: auto;
-    order: 2;
-    height: 42px;
-  }
-  .prototype-pill {
-    display: flex;
-    font-size: 10px;
-    padding: 7px 9px;
-    border-radius: 12px;
-  }
-  .help-button.MuiIconButton-root {
-    display: none;
-  }
-  .avatar {
-    width: 34px;
-    height: 34px;
-    font-size: 12px;
-  }
-  .search-toolbar {
-    position: absolute;
-    top: 59px;
-    left: 0;
-    right: 0;
-    height: 54px;
-    min-width: 0;
-    max-width: none;
-    border-radius: 20px;
-    padding-left: 15px;
-    order: 3;
-  }
-  .search-field input {
-    font-size: 12px;
-  }
-  .location-select {
-    max-width: 119px;
-    min-width: 100px;
-    font-size: 11px;
-    padding-left: 10px;
-    height: 27px;
-  }
-  .location-select > svg:first-child {
-    width: 14px;
-  }
-  .location-select > svg:last-child {
-    width: 11px;
-    margin-left: 0;
-  }
-  .filter-toolbar {
-    left: 16px;
-    right: 0;
-    top: 140px;
-    overflow: auto;
-    scrollbar-width: none;
-    padding: 0 16px 9px 0;
-    gap: 0;
-  }
-  .filter-options {
-    gap: 6px;
-  }
-  .filter-chip {
-    height: 34px;
-    font-size: 11px;
-    padding: 0 10px;
-    gap: 6px;
-    border-radius: 13px;
-  }
-  .filter-chip > svg {
-    width: 13px;
-  }
-  .filter-chip.more-filters {
-    font-size: 11px;
-  }
-  .map-location-badge {
-    display: none;
-  }
-  .results-panel {
-    left: 12px;
-    right: 12px;
-    top: 191px;
-    bottom: 63px;
-    width: auto;
-    border-radius: 25px;
-    transform: none;
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .results-collapsed .results-panel {
-    transform: none;
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .nav-rail {
-    padding: 7px;
-  }
-  .nav-rail > button:not(.MuiIconButton-root) {
-    min-width: 126px;
-    height: 36px;
-    font-size: 12px;
-  }
-  .nav-rail > .MuiIconButton-root {
-    display: none;
-  }
-  .results-intro {
-    padding: 20px 20px 18px;
-  }
-  .results-intro h1 {
-    font-size: 31px;
-  }
-  .results-intro p {
-    font-size: 12px;
-  }
-  .results-heading {
-    margin: 0 20px;
-    font-size: 11px;
-  }
-  .company-list {
-    padding: 11px;
-  }
-  .company-card-main {
-    padding: 15px 14px 11px;
-  }
-  .company-card-title h2 {
-    font-size: 15px;
-  }
-  .company-card-title > span {
-    font-size: 11px;
-  }
-  .company-card-main > p {
-    font-size: 12px;
-  }
-  .company-card-foot,
-  .roles-pill {
-    font-size: 11px;
-  }
-  .featured-role {
-    height: 34px;
-  }
-  .featured-role > button:not(.MuiIconButton-root) {
-    font-size: 11px;
-  }
-  .results-panel-footer {
-    font-size: 9px;
-    height: 30px;
-    min-height: 30px;
-  }
-  .show-mobile-map .results-panel {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(30px);
-  }
-  .map-hint {
-    left: 50%;
-    bottom: 106px;
-    width: 310px;
-    gap: 10px;
-    padding: 14px;
-    display: none;
-  }
-  .map-hint strong {
-    font-size: 11px;
-  }
-  .map-hint p {
-    font-size: 9px;
-  }
-  .show-mobile-map .map-hint {
-    display: flex;
-  }
-  .hint-icon {
-    height: 32px;
-    width: 32px;
-  }
-  .mobile-view-toggle {
-    position: absolute;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    bottom: 57px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 35;
-    height: 44px;
-    border-radius: 19px;
-    padding: 0 18px;
-    white-space: nowrap;
-    font-size: 12px;
-    font-weight: 600;
-    color: #fff;
-    background: linear-gradient(135deg, #414141e6, #2c2c2ce6);
-    border-color: #ffffff85;
-    box-shadow:
-      0 4px 18px #39393922,
-      inset 0 1px 0 #ffffff52;
-  }
-  .show-mobile-map .mobile-view-toggle {
-    bottom: 40px;
-  }
-  .company-detail {
-    left: 12px;
-    right: 12px;
-    top: 191px;
-    bottom: 99px;
-    width: auto;
-    z-index: 30;
-    border-radius: 25px;
-  }
-  .has-selection .results-panel {
-    opacity: 0;
-    pointer-events: none;
-  }
-  .has-selection .map-controls {
-    right: 17px;
-    bottom: 146px;
-    display: none;
-  }
-  .detail-cover {
-    height: 82px;
-  }
-
-  .detail-identity {
-    padding-top: 13px;
-    margin-bottom: 15px;
-  }
-  .detail-identity > .brand-mark {
-    height: 48px;
-    width: 48px;
-    flex-basis: 48px;
-    border-radius: 15px;
-  }
-
-  .detail-role-heading {
-    margin-top: 22px;
-  }
-  .job-title {
-    font-size: 13px;
-  }
-  .job-row p {
-    font-size: 11px;
-  }
-  .map-controls {
-    bottom: 213px;
-    right: 17px;
-    display: none;
-  }
-  .show-mobile-map .map-controls {
-    display: flex;
-  }
-  .map-attribution {
-    bottom: 9px;
-    left: 16px;
-    right: auto;
-    font-size: 7px;
-    max-width: calc(100% - 32px);
-  }
-  .app-footer {
-    left: 16px;
-    bottom: 25px;
-  }
-  .app-footer button {
-    font-size: 8px;
-    padding: 4px 6px;
-  }
-  .search-area {
-    top: 196px;
-    left: 50%;
-    padding: 10px 14px;
-    border-radius: 15px;
-    font-size: 11px;
-  }
-  .reopen-results {
-    display: none;
-  }
-  .tile-error {
-    left: 16px;
-    right: 16px;
-    top: 198px;
-    font-size: 11px;
-  }
-  .preview-title {
-    font-size: 25px;
-  }
-  .dialog-title.MuiDialogTitle-root {
-    font-size: 18px;
-  }
-  .MuiDialog-paper {
-    margin: 16px !important;
-    width: calc(100% - 32px) !important;
-    border-radius: 24px !important;
-  }
-  .job-preview-company {
-    font-size: 13px;
-  }
-  .sample-job-chip {
-    font-size: 9px;
-  }
-  .preview-meta {
-    gap: 12px;
-    font-size: 11px;
-  }
-  .job-dialog-actions.MuiDialogActions-root .MuiButton-root,
-  .filter-dialog-actions.MuiDialogActions-root .MuiButton-root {
-    font-size: 12px;
-  }
-  .MuiDialogContent-root > p {
-    font-size: 13px;
-  }
-}
 @media (prefers-reduced-transparency: reduce) {
   .glass,
   .material,
@@ -2582,9 +2234,6 @@ body
     background: #f9f9f9 !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-  }
-  .mobile-view-toggle {
-    background: #3b3b3b !important;
   }
   .nav-rail > button.active {
     background: #3b3b3b !important;
@@ -2776,27 +2425,12 @@ body
     visibility: hidden;
   }
 }
-@media (max-width: 600px) {
-  .results-collapsed .results-panel {
-    visibility: visible;
-  }
-  .show-mobile-map .results-panel,
-  .has-selection .results-panel {
-    visibility: hidden;
-  }
-  .show-mobile-map.has-selection .map-controls {
-    display: none;
-  }
-}
 @media (prefers-reduced-transparency: reduce) {
   .discovery-layout .glass,
   .discovery-layout .material {
     background: #f9f9f9 !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-  }
-  .discovery-layout .mobile-view-toggle {
-    background: #3b3b3b !important;
   }
 }
 @media (prefers-contrast: more) {
@@ -2806,13 +2440,7 @@ body
     border-color: #7a7a7a;
   }
 }
-.mobile-view-toggle.glass {
-  color: #3c3c3c;
-}
 @media (prefers-reduced-transparency: reduce) {
-  .discovery-layout .mobile-view-toggle {
-    color: #fff;
-  }
 }
 @supports not (
   (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
@@ -3076,54 +2704,6 @@ body
   .active-filter-list {
     margin-left: 17px;
     margin-right: 17px;
-  }
-}
-@media (max-width: 600px) {
-  .results-mode button {
-    height: 31px;
-    font-size: 12px;
-    padding: 0 10px;
-  }
-  .results-mode button > span {
-    font-size: 10px;
-  }
-  .results-heading {
-    min-height: 47px;
-  }
-  .sort-control .MuiSelect-select {
-    font-size: 11px;
-  }
-  .sort-control.MuiInputBase-root {
-    min-width: 95px;
-    max-width: 113px;
-  }
-  .job-result-main h2 {
-    font-size: 16px;
-  }
-  .job-result-meta {
-    font-size: 11px;
-  }
-  .job-result-meta strong {
-    font-size: 13px;
-  }
-  .job-company-link strong {
-    font-size: 13px;
-  }
-  .job-company-link span {
-    font-size: 11px;
-  }
-  .job-result-main {
-    padding-bottom: 15px;
-  }
-  .job-result-action {
-    font-size: 12px;
-  }
-  .active-filter-list > button {
-    font-size: 11px;
-    padding: 6px 8px;
-  }
-  .active-filter-list {
-    max-height: 74px;
   }
 }
 
@@ -3431,10 +3011,6 @@ body
 .transfer-actions .MuiButton-root {
   width: 100%;
 }
-.mobile-nav,
-.phone-handoff-action.MuiButton-root {
-  display: none;
-}
 @keyframes pin-arrive {
   from {
     opacity: 0;
@@ -3466,132 +3042,10 @@ body
     transform: scale(1);
   }
 }
-@media (max-width: 600px) {
-  .mobile-view-toggle {
-    display: none !important;
-  }
-  .mobile-nav {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: max(20px, calc(env(safe-area-inset-bottom) + 10px));
-    width: min(340px, calc(100% - 36px));
-    padding: 6px;
-    border-radius: 24px;
-    z-index: 40;
-  }
-  .mobile-nav > :is(button, a) {
-    flex: 1;
-    min-height: 48px;
-    text-decoration: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    border-radius: 18px;
-    color: #575757;
-    font-size: 11px;
-    font-weight: 600;
-    transition:
-      background 0.2s,
-      box-shadow 0.2s;
-  }
-  .mobile-nav > button[aria-pressed="true"] {
-    background: var(--accent);
-    color: #fff;
-    box-shadow:
-      0 3px 12px #30363429,
-      inset 0 1px 0 #ffffff66;
-  }
-  .nav-rail {
-    display: none;
-  }
-  .results-panel {
-    bottom: 102px;
-  }
-  .results-intro {
-    padding-top: 24px;
-    padding-bottom: 20px;
-  }
-  .results-intro:has(.shortlist-guidance) {
-    padding-top: 18px;
-    padding-bottom: 12px;
-  }
-  .results-intro h1 {
-    font-size: 29px;
-  }
-  .shortlist-guidance {
-    max-width: 100%;
-  }
-  .show-mobile-map .results-panel,
-  .has-selection .results-panel {
-    visibility: hidden;
-  }
-  .company-detail {
-    bottom: 102px;
-  }
-  .priority-filters button {
-    min-height: 38px;
-    font-size: 12px;
-    padding: 5px 10px;
-  }
-  .priority-control {
-    min-height: 42px;
-  }
-  .job-result:has(.priority-control) .job-result-action {
-    display: none;
-  }
-  .job-result:has(.priority-control) .job-result-main {
-    padding-bottom: 10px;
-  }
-  .handoff-button {
-    min-height: 44px;
-  }
-  .job-result .MuiIconButton-root {
-    min-height: 44px;
-    min-width: 44px;
-  }
-  .desktop-job-reading,
-.web-research-action.MuiButton-root {
-    display: none;
-  }
-  .phone-handoff-action.MuiButton-root {
-    display: inline-flex;
-  }
-  .job-dialog-actions {
-    flex-wrap: wrap;
-    gap: 7px;
-  }
-  .job-dialog-actions > .MuiButton-root {
-    flex: 1;
-    margin-left: 0 !important;
-  }
-  .show-mobile-map .map-hint {
-    bottom: 100px;
-  }
-  .MuiSnackbar-root {
-    bottom: 96px !important;
-  }
-  .transfer-dialog .MuiDialog-paper {
-    margin: 16px;
-    width: calc(100% - 32px);
-    border-radius: 26px;
-  }
-  .preview-priorities button {
-    min-height: 44px;
-  }
-}
 @media (prefers-reduced-transparency: reduce) {
   .MuiDialog-root .MuiBackdrop-root {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-  }
-  .mobile-nav.glass {
-    background: #fafafa;
   }
 }
 @media (prefers-contrast: more) {

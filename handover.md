@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 17 December 2026 · Search and page loading
+
+Laptop only for now. Keep the desktop layout on narrow devices. Check navigation at 1024, 1120 and 1360px. Job List starts alongside authentication in SiteApp.tsx. Next, follow the ChatGPT search pilot in docs/growth-plan.md. Check raw HTML reachability and referral attribution first.
+
 ## 17 December 2026 · Growth execution
 
 The multi-country normaliser invalidates fingerprints at the next scheduled check. No mass refresh. One office per supported eligible country is attached only when no explicit city matched.

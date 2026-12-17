@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 17 December 2026 · Search and page loading
+
+Laptop-first release. Use one desktop product layout with a 1280px viewport on narrow devices and allow browser zoom. Dedicated mobile tabs, swipe gestures, bottom sheets and mobile marketing are retired pending a later redesign. Keep the shared desktop toolbar and account controls.
+
 ## 17 December 2026 · Growth execution
 
 Country-wide job eligibility can include multiple countries. A representative city pin is not evidence of an office or an on-site requirement.

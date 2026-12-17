@@ -169,29 +169,6 @@
     backdrop-filter: none;
   }
 }
-/* The phone map keeps only the mute, inside its search capsule; the tab bar does the rest. */
-:root .app-shell.is-phone .product-controls.product-controls {
-  gap: 0;
-}
-:root
-  .app-shell.is-phone
-  .product-controls.product-controls
-  > :is(.account-pill, .palette-toggle),
-:root
-  .app-shell.is-phone
-  .product-controls.product-controls
-  .map-workspace-nav {
-  display: none;
-}
-:root .app-shell.is-phone .product-controls.product-controls > .sound-toggle {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  background: transparent;
-  box-shadow: none;
-  color: #3a3a3c;
-}
-
 :root .product-brand.product-brand {
   display: inline-flex;
   align-items: center;
@@ -237,29 +214,6 @@
     > .product-header-end {
     margin-left: auto;
     gap: 12px;
-  }
-}
-/* Job List on phones: the tab bar (List, Map, Saved, Account) replaces the switch and the pill,
-   as on the phone map; the mute stays at the top right. */
-@media (max-width: 640px) {
-  :root
-    .jl
-    .product-controls.product-controls
-    :is(.workspace-nav, .palette-toggle),
-  :root .jl .product-controls.product-controls > .account-pill {
-    display: none;
-  }
-  :root .jl .product-brand.product-brand {
-    height: 38px;
-    padding: 0 7px;
-  }
-  :root .jl .product-brand.product-brand .site-brand > span {
-    display: none;
-  }
-  :root .jl .product-controls.product-controls > .sound-toggle {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
   }
 }
 :root .product-brand.product-brand .site-brand > span > span {
@@ -467,14 +421,6 @@
     background: white;
   }
 }
-@media (max-width: 360px) {
-  :root body .product-controls.product-controls.product-controls {
-    gap: 4px;
-  }
-  .jl .pc-sign {
-    padding: 0 3px;
-  }
-}
 
 :root body .product-controls.product-controls > .account-pill {
   width: 36px;
@@ -517,11 +463,6 @@
 }
 @media (max-width: 985px) {
   :root body .product-controls.product-controls .workspace-nav {
-    display: none;
-  }
-}
-@media (max-width: 640px) {
-  :root body .jl .product-controls.product-controls > .account-pill {
     display: none;
   }
 }
@@ -679,19 +620,6 @@
     color: inherit;
   }
 }
-/* The companion has its own account tab and a search field inside the top capsule. */
-@media (max-width:600px) {
-  :root body .app-shell.is-phone .app-header :is(.pc-menu,.pc-links,.pc-sign) {display:none}
-  :root body .tracker-page.workspace-playful .product-page-header {
-    display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;
-    margin:0;padding:0 12px;height:56px;min-height:56px;gap:8px;background:white;
-  }
-  :root body .tracker-page.workspace-playful .product-brand {box-shadow:none;padding:0;background:transparent}
-  :root body .tracker-page.workspace-playful .product-header-end {width:auto;margin:0;flex:1;min-width:0}
-  :root body .tracker-page.workspace-playful .product-controls {width:100%;display:flex;gap:6px;justify-content:flex-end}
-  :root body .tracker-page.workspace-playful .product-controls .pc-sign {display:none}
-  :root body .tracker-page.workspace-playful .product-controls .workspace-nav {display:none !important}
-}
 @media (min-width:601px) and (max-width:985px) {
   :root body .workspace-playful .product-controls .workspace-nav {display:none !important}
   :root body .workspace-playful .product-controls .pc-menu {display:inline-flex}
@@ -707,7 +635,6 @@
 .pc-dropdown a {display:flex;align-items:center;min-height:40px;border-radius:10px}
 .pc-dropdown a:hover,.pc-dropdown a[aria-current="page"] {background:#f5f5f7;text-decoration:none}
 .pc-links a[aria-current="page"] {font-weight:650;color:#10131a}
-@media(max-width:640px){.pricing-header .pc-sign {display:none}.pricing-header{padding-inline:10px;gap:6px}}
 @media(min-width:986px) and (max-width:1120px){
   :root body .product-controls.product-controls .pc-links .pc-upgrade {display:inline-flex}
 }

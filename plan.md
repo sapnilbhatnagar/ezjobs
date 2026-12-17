@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 17 December 2026 · Search and page loading
+
+Finish laptop usability and performance before any mobile redesign. Run the bounded ChatGPT search pilot in [the growth plan](docs/growth-plan.md) before scaling collection pages.
+
 ## 17 December 2026 · Growth execution
 
 Verify multi-country role coverage during the normal refresh cycle. Continue tracking one worldwide job per source identity.

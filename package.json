@@ -16,7 +16,6 @@
     "test:feedback": "node scripts/verify-feedback.mjs",
     "test:materials": "node scripts/verify-materials.mjs",
     "test:ui": "node scripts/verify-ui.mjs && node scripts/verify-journey.mjs && node scripts/verify-workspace.mjs",
-    "test:companion": "node scripts/verify-companion.mjs",
     "build:guides": "node scripts/seo/build-guides.mjs",
     "verify:seo": "node scripts/seo/verify-guides.mjs",
     "verify:schemas": "node scripts/seo/validate-schema.mjs"

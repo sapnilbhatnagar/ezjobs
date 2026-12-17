@@ -47,7 +47,7 @@ const questionsFor = (where: string): [string, string][] => [
       : "The London prototype with illustrative roles and dated posting snapshots. Guest discoveries stay in this browser.",
   ],
   ["Does EzJobs show visa sponsors?", "Yes. Employers on the Home Office register of licensed sponsors carry a Visa sponsor badge, and a filter shows only those companies. A licence means the employer can sponsor visas, not that every role is sponsored, so check each advert."],
-  ["Will there be an iOS and Android app?", "That is the plan. Today EzJobs already runs in your phone’s browser, with nothing to install: search, filter, save and swipe roles into your shortlist. The web keeps deeper research and application management."],
+  ["Will there be an iOS and Android app?", "EzJobs is currently designed for laptops and desktops. Mobile development is planned for a later release."],
 ];
 // Employers with live London roles, for the headline's turning company. (ElevenLabs is left out:
 // its two-bar mark reads as a pause button beside the motion control.)
@@ -482,37 +482,6 @@ export default function Landing() {
               </li>
             ))}
           </ol>
-          {/* The phone companion: the product's own swipes, recorded from the running app (16 November 2026). */}
-          <div className="dlx-pocket dlx-rv">
-            <div className="dlx-pocket-copy">
-              <span className="dl-label">On your phone</span>
-              <h3>Shortlist with a swipe.</h3>
-              <p>The same map in your phone’s browser. Swipe through roles on the go, then finish each application on the web.</p>
-              <ul>
-                <li>
-                  <b>Right</b>Adds the role to your tracker
-                </li>
-                <li>
-                  <b>Left</b>Keeps it for later
-                </li>
-                <li>
-                  <b>Tap</b>Opens the details in place
-                </li>
-              </ul>
-              <AppLink href="/map" className="dl-btn dl-btn-primary">
-                Open the map
-              </AppLink>
-              <small>Runs in your phone’s browser. Nothing to install.</small>
-            </div>
-            <div className="dlx-pocket-phone">
-              <Reel
-                name="phone"
-                label="EzJobs on a phone: the list pulled up, a company opened, one role swiped right into the tracker and another swiped left for later"
-                playing={reels && movesInView}
-                delay={300}
-              />
-            </div>
-          </div>
         </section>
 
         <ProductOverview muted={!sound.enabled} />
