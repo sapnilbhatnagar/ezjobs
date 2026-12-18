@@ -15,17 +15,19 @@ Use the [JobSearchHacks resource form](https://jobsearchhacks.com/submit/), link
 
 [Community](https://www.reddit.com/r/SideProject/). The public page describes project sharing. Check the posting screen for current link and flair rules before publishing. The copy below uses a dated sample. Refresh it with scripts/ops/reddit-uk-snapshot.sql if publishing later.
 
-**I built a job board. My remote filter hid 370 UK jobs I couldn’t classify.**
+**I checked 586 UK job listings and found a bug in my hybrid filter**
 
 I’m building EzJobs. I wanted to know what people miss when they tick “Remote”, so I checked 586 UK roles from 215 employers in our seven-day results on 18 December.
 
-Our feed data let us label 54 remote, 139 hybrid and 23 on-site. For the other 370, I couldn’t tell from the work arrangement and location fields. Some employers put office requirements in the description, so I can’t say how many of those jobs are actually remote.
+EzJobs showed 54 remote, 139 hybrid and 23 on-site. That left 370 with no clear label. How many of those blanks were down to my code?
+
+Then I checked one of the feeds. I’d wired up the remote flag and missed a separate hybrid flag. On a test run against ASOS’s full feed, the fix picked up 43 hybrid labels across 57 postings. That’s a separate sample covering all posting dates. I’m checking how much it changes the UK figures as the boards refresh.
 
 If you’re hunting, try a second search without the remote filter. Search the description for “days a week”, “commutable” and “based in” before spending time on the application.
 
 Here’s the [live UK search](https://www.ezjobs.company/?country=GB&posted=7&utm_source=reddit&utm_medium=social&utm_campaign=sideproject_uk_workplace). It changes as jobs arrive and expire. Previews are public. Some application links require a paid pass.
 
-Would you use a separate “work arrangement unclear” filter, or do you prefer to see only confirmed remote jobs?
+When a listing doesn’t say, would you want an “unclear” filter so you can check those jobs separately?
 
 ## Where to participate
 

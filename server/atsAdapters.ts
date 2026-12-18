@@ -445,13 +445,14 @@ async function smartrecruiters(slug: string): Promise<BoardJobs | null> {
           city?: string;
           country?: string;
           remote?: boolean;
+          hybrid?: boolean;
         }) ?? {};
       return {
         externalId: `smartrecruiters:${j.id}`,
         title: String(j.name ?? ""),
         location: [loc.city, loc.country].filter(Boolean).join(", ") || null,
-        workplace: loc.remote ? "remote" : null,
-        remote: loc.remote ?? null,
+        workplace: loc.hybrid === true ? "hybrid" : loc.remote === true ? "remote" : null,
+        remote: loc.hybrid === true ? false : loc.remote ?? null,
         salaryText: null,
         salaryMin: null,
         salaryMax: null,
@@ -812,6 +813,8 @@ export async function fetchBoard(
     requests: 0,
     ifNoneMatch: ifNoneMatch && CONDITIONAL_PROVIDERS.has(provider) ? ifNoneMatch : undefined,
   };
+  // Refresh only these boards on their next poll, even if the feed bytes match.
+  if (provider === "smartrecruiters") scope.digest.update("hybrid-v1:");
   const jobs = (await requestScope.run(scope, () =>
     ADAPTERS[provider](slug),
   )) as BoardJobs | null;

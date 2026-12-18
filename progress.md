@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 18 December 2026 · Hybrid job classification
+
+Verified 279d21a on production with analytics requests intercepted. Tagged Reddit UK landing showed 586 matches. Matching ChatGPT and Reddit sources persisted across Directory navigation. SmartRecruiters hybrid field now maps explicitly, with 43 of 57 postings in an ASOS feed check. Build and 264 tests passed.
+
 ## 18 December 2026 · Reddit discovery pilot
 
 Release 1539b6b returned three initial catalogue requests for a returning visitor, down from four. The production laptop journey passed. Prepared the Reddit pilot and measured 586 seven-day UK roles across 215 employers at 14:39 UTC. 370 lacked classified workplace metadata.

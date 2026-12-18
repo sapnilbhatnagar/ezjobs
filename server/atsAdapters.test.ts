@@ -1,6 +1,24 @@
 // Provider-shape regressions adapted from NextMove.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { fetchBoard } from "./atsAdapters";
 import { ashbyLocations, ashbyWorkplace, bamboohrLocation, stripHtml, teamtailorHost, teamtailorJobs, validBoardSlug } from "./atsAdapters";
+
+it("keeps explicit SmartRecruiters hybrid roles out of fully remote results", async () => {
+  const content = [
+    { hybrid: true, remote: false }, { hybrid: true, remote: true },
+    { hybrid: false, remote: true }, { hybrid: false, remote: false }, {},
+  ].map((location, id) => ({ id, location, name: "Engineer" }));
+  const request = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ content }));
+  try {
+    const jobs = await fetchBoard("smartrecruiters", "example");
+    expect(jobs?.map(j => [j.workplace, j.remote])).toEqual([
+      ["hybrid", false], ["hybrid", false], ["remote", true], [null, false], [null, null],
+    ]);
+    expect(request).toHaveBeenCalledTimes(1);
+  } finally {
+    request.mockRestore();
+  }
+});
 
 describe("stripHtml", () => {
   it("strips plain HTML tags", () => {

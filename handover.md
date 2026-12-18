@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 18 December 2026 · Hybrid job classification
+
+Only SmartRecruiters feed fingerprints changed. Each of the 26 enabled boards will reprocess at the next normal check. Keep missing work arrangements unclassified. ASOS was due at 14:56 UTC. Recheck the UK sample before publishing the draft.
+
 ## 18 December 2026 · Reddit discovery pilot
 
 Read docs/reddit-launch.md for the drafts and channel rules. No submission or post has been sent. Use scripts/ops/reddit-uk-snapshot.sql to refresh the dated example. Confirm tag and referrer attribution with analytics traffic intercepted.
