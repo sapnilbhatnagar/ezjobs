@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 18 December 2026 · Growth monitor
+
+The Growth monitor now checks the five search pages and reads consented Reddit and ChatGPT traffic. Continue source repairs, capacity checks, search indexing reviews and paid reconciliation. Update the campaign record after any approved external publication.
+
 ## 18 December 2026 · Directory and catalogue query plans
 
 Keep collecting cold samples across ingestion cycles before declaring p95 under two seconds. Continue the source observation period and verify remaining public board options.

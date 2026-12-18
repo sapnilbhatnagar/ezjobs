@@ -11,6 +11,7 @@ import Brand from "../components/Brand";
 import Spinner from "../components/Spinner";
 import AdminSources from "../components/AdminSources";
 import AdminActivity, { useActivity } from "../components/AdminActivity";
+import AdminGrowth from "../components/AdminGrowth";
 import AdminCities from "../components/AdminCities";
 import { ago } from "../lib/freshness";
 import { useAccess } from "../lib/Access";
@@ -241,6 +242,7 @@ export default function Admin() {
             <>
               <h1 className="admin-title">Members, money and jobs.</h1>
               <nav className="admin-jump" aria-label="Admin sections">
+                <a href="#growth">Growth</a>
                 <a href="#activity">Activity</a>
                 <a href="#members">Members</a>
                 <a href="#coupons">Coupons</a>
@@ -322,6 +324,7 @@ export default function Admin() {
                 </article>
               </section>
 
+              <AdminGrowth />
               <AdminActivity activity={activity} error={activityError} />
 
               <section className="admin-card" id="members" aria-labelledby="members-title">

@@ -5,7 +5,7 @@
 const PROJECT = process.env.POSTHOG_PROJECT_ID ?? "339484";
 const APP = (process.env.POSTHOG_APP_HOST ?? "https://eu.posthog.com").replace(/\/$/, "");
 
-async function hogql<T extends unknown[]>(query: string): Promise<T[]> {
+export async function hogql<T extends unknown[]>(query: string): Promise<T[]> {
   const response = await fetch(`${APP}/api/projects/${PROJECT}/query/`, {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.POSTHOG_PERSONAL_API_KEY}`, "Content-Type": "application/json" },
@@ -13,7 +13,9 @@ async function hogql<T extends unknown[]>(query: string): Promise<T[]> {
     signal: AbortSignal.timeout(9000),
   });
   if (!response.ok) throw Error(`posthog_${response.status}`);
-  return ((await response.json()) as { results: T[] }).results ?? [];
+  const { results } = await response.json() as { results?: T[] };
+  if (!Array.isArray(results)) throw Error("posthog_missing_results");
+  return results;
 }
 
 const text = (v: unknown) => (typeof v === "string" && v ? v.slice(0, 120) : "(none)");

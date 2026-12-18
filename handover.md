@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 18 December 2026 · Growth monitor
+
+Open /admin#growth as an administrator. GET /api/admin?view=growth requires the existing server admin check. The two PostHog queries need POSTHOG_PERSONAL_API_KEY with query read access. The Vercel variable exists but local CLI access returned an empty value. Confirm the signed-in result. Keep dated work notes current on releases. No Reddit post has been published.
+
 ## 18 December 2026 · Hybrid job classification
 
 Only SmartRecruiters feed fingerprints changed. Each of the 26 enabled boards will reprocess at the next normal check. Keep missing work arrangements unclassified. ASOS was due at 14:56 UTC. Recheck the UK sample before publishing the draft.

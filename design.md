@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 18 December 2026 · Growth monitor
+
+Admin > Growth shows two channel cards on one desktop layout, a shared 14-day scale for daily views, dated work history and five linked search checks. Missing analytics must remain distinct from zero traffic. Refresh when visible and offer a manual retry.
+
 ## 17 December 2026 · Source repairs and checkout return
 
 The paid prompt names the selected role and counts other locked roles in the loaded results. It explains weekly renewal and account cancellation. Show confirmed access before opening the requested role again. Removed unsupported popularity labels.

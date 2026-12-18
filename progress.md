@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 18 December 2026 · Growth monitor
+
+Built Admin > Growth. Five public pilot URLs returned 200 with matching canonicals, titles and job links. 267 tests, build and performance budgets passed. An isolated browser session tested both channels and a refresh failure without writing sample data.
+
 ## 18 December 2026 · Hybrid job classification
 
 Verified 279d21a on production with analytics requests intercepted. Tagged Reddit UK landing showed 586 matches. Matching ChatGPT and Reddit sources persisted across Directory navigation. SmartRecruiters hybrid field now maps explicitly, with 43 of 57 postings in an ASOS feed check. Build and 264 tests passed.
