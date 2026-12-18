@@ -37,6 +37,15 @@ do $$begin
  begin perform public.ezjobs_search('{"since":"soon"}');raise exception 'Expected a since refusal';exception when sqlstate '22023' then null;end;
 end $$;
 select test_assert((public.ezjobs_search(jsonb_build_object('since',now()-interval '1 day'))->>'total')::int=0,'Since counts only dated roles posted after the last visit');
+select test_assert(public.ezjobs_search('{"facets":true}')#>'{facets,hours}'='{}'::jsonb,'Spotted jobs are absent from hourly counts');
+reset role;
+update ezjobs.jobs set posted_precision='exact' where id='job-a';
+set role service_role;
+select test_assert(public.ezjobs_search('{"facets":true,"workplace":"Remote"}')#>'{facets,hours}'
+ = jsonb_build_object(floor(:job_a_score/3600)::bigint,1),'New roles use the publication hour with active filters');
+select test_assert(public.ezjobs_search('{"facets":true,"workplace":"Hybrid"}')#>'{facets,hours}'='{}'::jsonb,'Excluded roles do not contribute to new counts');
+reset role;
+update ezjobs.jobs set posted_precision='unknown' where id='job-a';
 set role anon;
 select test_assert(ezjobs.search_jobs(p_limit=>1)->'next_cursor'->>'id'='job-a','First cursor matches ordered role');
 select test_assert(ezjobs.search_jobs(p_before_score=>:job_a_score,p_after_id=>'job-a')->'items'->0->>'id'='job-b','Keyset cursor continues without duplicates');

@@ -12,11 +12,17 @@ try {
     if (url.pathname === "/api/catalogue") reads.push(url.search);
   });
   await page.setViewport({ width: 1120, height: 768 });
+  await page.evaluateOnNewDocument(() => {
+    sessionStorage.setItem("ezjobs.last-visit", String(Date.now() - 48 * 3600000));
+  });
   await page.goto(origin);
   await page.evaluate(() => [...document.querySelectorAll("button")]
     .find(b => b.textContent.includes("Reject optional"))?.click());
   const card = ".jl-card-title h3 button";
   await page.waitForSelector(card);
+  await page.waitForFunction(() => /\d/.test(document.querySelector(".jl-since")?.textContent ?? ""));
+  assert.equal(reads.some(query => new URLSearchParams(query).has("since")), false,
+    "Returning visitor started a separate count search");
   await page.click(card);
   await page.waitForSelector('[role="dialog"]', { visible: true });
   await page.keyboard.press("Escape");

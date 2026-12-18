@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 18 December 2026 · Returning visitor requests
+
+Migration 075 exposes dated posting counts grouped by UTC hour in first-page facets. Keep the hour boundary in sync with the since filter. scripts/verify-laptop.mjs checks returning visitors do not make a separate count request.
+
 ## 18 December 2026 · Directory and catalogue query plans
 
 Migrations 073 and 074 applied. Check generic query plans when literal EXPLAIN timings diverge from RPCs. City statistics estimated two enabled cities before ANALYZE, compared with 24 in production. Watch cold worldwide search during the next ingestion.

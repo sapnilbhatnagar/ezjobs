@@ -282,12 +282,6 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
     facets: true,
     since: sinceOnly ? since : undefined,
   }, true, 0);
-  const fresh = useCatalogue(
-    { ...options, since, limit: 1 },
-    !!since && !sinceOnly,
-    0,
-  );
-  const newCount = sinceOnly ? results.total : fresh.total;
 
   // The place: every public city, a country, or one city.
   const live = cities.filter((c) => (c.roles ?? 0) > 0);
@@ -299,6 +293,15 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
     (results.loading && !results.items.length) || results.error
       ? null
       : results.meta.facets;
+  const newCount = useMemo(() => {
+    if (!since || !counts) return null;
+    if (sinceOnly) return results.total;
+    if (!counts.hours) return null;
+    const from = Date.parse(since) / HOUR;
+    return Object.entries(counts.hours).reduce(
+      (sum, [hour, qty]) => Number(hour) >= from ? sum + qty : sum, 0,
+    );
+  }, [counts, sinceOnly, results.total]);
   const city = cities.find((c) => c.id === state.scope);
   useEffect(() => setCity(city?.id), [setCity, city?.id]);
   const country = state.scope.startsWith("country:")
@@ -698,8 +701,8 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
                       setSinceOnly((v) => !v);
                     }}
                   >
-                    <Bell size={15} aria-hidden="true" /> {n(newCount)} new
-                    since your last visit
+                    <Bell size={15} aria-hidden="true" />
+                    {newCount === null ? "New since your last visit" : `${n(newCount)} new since your last visit`}
                   </button>
                 ) : null}
                 <div className="jl-sort" role="group" aria-label="Sort by">

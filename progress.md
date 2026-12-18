@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 18 December 2026 · Returning visitor requests
+
+Removed the second search for returning visitors. For a 48-hour visit fixture the hourly sum and filtered worldwide result both showed 1,036. Local laptop, database, build and performance checks passed. Initial gzip JS 178,389 bytes and CSS 20,896.
+
 ## 18 December 2026 · Directory and catalogue query plans
 
 Migration 073 replaced a nested loop across location groups with indexed lookups. Identical production JSON. Cold handler time fell from 5,121 to 636 ms. At the 14:30 collection three cold checks took 817, 961 and 729 ms. The public Directory returned 200 in 968 ms. After refreshing stale city statistics the worldwide search with facets touched 48,659 buffers instead of 206,804. Database checks and 257 tests passed.
