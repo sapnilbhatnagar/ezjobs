@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Activity, MessageCircle, RefreshCw, Search } from "lucide-react";
 import { getBackend } from "../lib/backend";
+import { pilotPaths } from "../../shared/searchPilot";
+import { checkPage } from "../lib/checkPilot";
 import type { Growth } from "../../server/growth";
 
 const number = (n: number) => n.toLocaleString("en-GB");
@@ -39,6 +41,7 @@ function Traffic({ data, max }: { data: Channel; max: number }) {
 export default function AdminGrowth() {
   const panel = useRef<HTMLElement>(null);
   const [data,setData] = useState<Growth>();
+  const [pages,setPages] = useState<Awaited<ReturnType<typeof checkPage>>[]>();
   const [loading,setLoading] = useState(false);
   const [error,setError] = useState(false);
   const [revision,setRevision] = useState(0);
@@ -53,6 +56,9 @@ export default function AdminGrowth() {
       last = Date.now();
       setLoading(true);
       setError(false);
+      const checks = Promise.all(pilotPaths.map(path => checkPage(path, signal))).then(results => {
+        if (!signal.aborted) setPages(results);
+      });
       try {
         const {auth} = await getBackend();
         const token = (await auth.getSession()).data.session?.access_token;
@@ -64,6 +70,7 @@ export default function AdminGrowth() {
       } catch {
         if (!signal.aborted) setError(true);
       } finally {
+        await checks;
         if (!signal.aborted) setLoading(false);
       }
     }
@@ -82,7 +89,7 @@ export default function AdminGrowth() {
   const analytics = data?.analytics;
   const channels = analytics?.status === "connected" ? analytics.channels : [];
   const max = Math.max(1,...channels.flatMap(c => c.daily.map(d => d.views)));
-  const passed = data?.pages.filter(p => p.roles !== null).length;
+  const passed = pages?.filter(p => p.roles !== null).length;
   return <section ref={panel} className="admin-card growth" id="growth" aria-labelledby="growth-heading">
     <div className="admin-card-head">
       <div><h2 id="growth-heading"><Activity size={21}/> Reddit &amp; ChatGPT</h2>
@@ -104,7 +111,7 @@ export default function AdminGrowth() {
         return <article key={source}>
           <div className="growth-channel">
             <h3>{reddit ? <MessageCircle size={19}/> : <Search size={19}/>}{reddit ? "Reddit" : "ChatGPT Search"}</h3>
-            <span>{reddit ? "Drafts prepared" : !data ? "Pilot pages" : passed + " of " + data.pages.length + " pages ready"}</span>
+            <span>{reddit ? "Drafts prepared" : !pages ? "Pilot pages" : passed + " of " + pages.length + " pages ready"}</span>
           </div>
           {channel && <Traffic data={channel} max={max}/>}
           {reddit ? <>
@@ -120,7 +127,7 @@ export default function AdminGrowth() {
     <p>Consented traffic only. Visitors count distinct IDs. Other figures count events. Paid returns count verified payments when the buyer returns to EzJobs. Buyers who close checkout after paying may be missing.</p>
     <div className="growth-pair growth-bottom">
       <div id="growth-pages"><h3>Search page checks</h3>
-        {data ? data.pages.map(p=>{
+        {pages ? pages.map(p=>{
           const [, , , city, team] = p.path.split("/");
           return <a key={p.path} className="growth-page" href={p.path} target="_blank" rel="noreferrer">
             <span>{labels[city]} · {team[0].toUpperCase()+team.slice(1)}</span>

@@ -1,4 +1,3 @@
-import { pilotPaths } from "../shared/searchPilot.ts";
 import { hogql } from "./posthogRead.ts";
 
 const sources = ["reddit", "chatgpt"] as const;
@@ -36,29 +35,10 @@ async function referrals(at: number) {
   return { status: "connected" as const, channels };
 }
 
-// Only check the fixed public pilot. Do not forward cookies or admin credentials.
-async function checkPage(path: string) {
-  const url = "https://www.ezjobs.company" + path;
-  try {
-    const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(7500) });
-    const html = await response.text();
-    const title = html.match(/<title>([^<]+)<\/title>/i)?.[1] ?? "";
-    const count = title.match(/^(\d+) /);
-    const ok = response.ok && html.includes(`rel="canonical" href="${url}"`) &&
-      !!count && html.includes('href="/job/') && !/name="robots" content="noindex/.test(html);
-    return { path, status: response.status, roles: ok ? Number(count![1]) : null };
-  } catch {
-    return { path, status: null, roles: null };
-  }
-}
-
 export async function growthSummary() {
   const at = Date.now();
-  const [analytics, pages] = await Promise.all([
-    referrals(at).catch(() => ({ status: "unavailable" as const })),
-    Promise.all(pilotPaths.map(checkPage)),
-  ]);
-  return { checkedAt: new Date(at).toISOString(), analytics, pages };
+  const analytics = await referrals(at).catch(() => ({ status: "unavailable" as const }));
+  return { checkedAt: new Date(at).toISOString(), analytics };
 }
 
 export type Growth = Awaited<ReturnType<typeof growthSummary>>;

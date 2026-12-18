@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import handler from "../api/admin";
+import { checkPage } from "../src/lib/checkPilot";
 import { growthSummary } from "./growth";
 import { userRpc } from "./session";
 
@@ -22,7 +23,7 @@ it("blocks growth queries before any external read for non-admins", async () => 
   expect(get).not.toHaveBeenCalled();
 });
 
-it("separates referrals, fills quiet days and checks only canonical pages",async () => {
+it("separates referrals and fills quiet days",async () => {
   vi.stubEnv("POSTHOG_PERSONAL_API_KEY","synthetic");
   const today = new Date().toISOString().slice(0,10);
   vi.stubGlobal("fetch",vi.fn(async (url:string, init: RequestInit) => {
@@ -31,13 +32,9 @@ it("separates referrals, fills quiet days and checks only canonical pages",async
       return Response.json({results:query.includes("uniqExactIf") ?
         [["reddit",3,4,2,1,1,0,3,1]] : [["reddit",today,4]]});
     }
-    if (init.headers) throw Error();
-    if (url.endsWith("/design")) return new Response("missing",{status:404});
-    return new Response(`<title>37 jobs</title><link rel="canonical" href="${url}"><a href="/job/real">`);
+    throw Error();
   }));
-  const {analytics,pages}=await growthSummary();
-  expect(pages.filter(p=>p.roles===37)).toHaveLength(4);
-  expect(pages[0].roles).toBeNull();
+  const {analytics}=await growthSummary();
   if(analytics.status!=="connected") throw Error();
   expect(analytics.channels[0]).toMatchObject({source:"reddit",visitors:3,payments:1});
   expect(analytics.channels[0].daily).toHaveLength(14);
@@ -51,4 +48,16 @@ it("distinguishes missing credentials and query errors from zero visits", async 
   expect((await growthSummary()).analytics.status).toBe("disconnected");
   vi.stubEnv("POSTHOG_PERSONAL_API_KEY","synthetic");
   expect((await growthSummary()).analytics.status).toBe("unavailable");
+});
+
+it("checks the public page without cookies and rejects incorrect canonicals", async () => {
+  const path = "/jobs/united-kingdom/london/design";
+  const read = vi.fn().mockResolvedValueOnce(new Response(
+    `<title>37 jobs</title><link rel="canonical" href="https://www.ezjobs.company${path}"><a href="/job/real">`
+  )).mockResolvedValueOnce(new Response('<title>37 jobs</title><a href="/job/real">'));
+  vi.stubGlobal("fetch",read);
+  const signal=new AbortController().signal;
+  expect((await checkPage(path,signal)).roles).toBe(37);
+  expect(read).toHaveBeenCalledWith(path,expect.objectContaining({credentials:"omit"}));
+  expect((await checkPage(path,signal)).roles).toBeNull();
 });

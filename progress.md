@@ -2,7 +2,7 @@
 
 ## 18 December 2026 · Growth monitor
 
-Built Admin > Growth. Five public pilot URLs returned 200 with matching canonicals, titles and job links. 267 tests, build and performance budgets passed. An isolated browser session tested both channels and a refresh failure without writing sample data.
+Built Admin > Growth. Five public pilot URLs returned 200 with matching canonicals, titles and job links. 267 tests, build and performance budgets passed. An isolated browser session tested both channels and a refresh failure without writing sample data. Safari confirmed PostHog access. Moved page checks into the browser after server self-requests timed out. 268 tests passed.
 
 ## 18 December 2026 · Hybrid job classification
 
