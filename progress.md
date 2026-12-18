@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 18 December 2026 · Directory and catalogue query plans
+
+Migration 073 replaced a nested loop across location groups with indexed lookups. Identical production JSON. Cold handler time fell from 5,121 to 636 ms. At the 14:30 collection three cold checks took 817, 961 and 729 ms. The public Directory returned 200 in 968 ms. After refreshing stale city statistics the worldwide search with facets touched 48,659 buffers instead of 206,804. Database checks and 257 tests passed.
+
 ## 18 December 2026 · Directory payload and board confirmations
 
 At 14:10 UTC, 303 of 305 current jobs across 35 confirmed boards retained earlier confirmation timestamps. Catalogue 758 ms and health 478 ms during collection. The compact Directory query matched all 7,017 rows and reduced serialized JSON from 2,687,574 to 1,543,803 characters. One local comparison measured 3,649 ms then 2,350 ms. The crawl reached 6,505 URLs across 646 listing pages with zero missing or broken links.

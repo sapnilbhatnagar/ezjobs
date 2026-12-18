@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 18 December 2026 · Directory and catalogue query plans
+
+Keep collecting cold samples across ingestion cycles before declaring p95 under two seconds. Continue the source observation period and verify remaining public board options.
+
 ## 18 December 2026 · Directory payload and board confirmations
 
 Check cold Directory p95 with the smaller response. Continue checking the three unavailable providers without changing freshness or bypassing access controls.

@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 18 December 2026 · Directory and catalogue query plans
+
+Migrations 073 and 074 applied. Check generic query plans when literal EXPLAIN timings diverge from RPCs. City statistics estimated two enabled cities before ANALYZE, compared with 24 in production. Watch cold worldwide search during the next ingestion.
+
 ## 18 December 2026 · Directory payload and board confirmations
 
 Migrations 071 and 072 are applied. Thoughtworks and Cribl confirmed. Cursor and xAI lack verified replacement feeds. Choco links to HiBob, which returned 401 for a direct read. Directory uses ezjobs_directory_rows, with tuple order checked against the previous function in database tests. Keep the original RPC available for rollback.
