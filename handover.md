@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 18 December 2026 · Fresh feed repairs
+
+Migration 067 moved the existing TrueLayer and Apollo source records to Ashby while preserving IDs and offices. Both confirmed on 18 December. Read `docs/growth-plan.md` for source checks. Eight failing boards remain, including Thoughtworks, xAI, Cursor, GetYourGuide, Choco, Cribl, Lendable and Speechmatics. Do not replace them until official source identity and data quality are checked. The service paid baseline is one active monthly account with renewal off. Stripe direct reconciliation remains unavailable from this workspace.
+
 ## 17 December 2026 · Source repairs and checkout return
 
 Run scripts/verify-checkout-return.mjs with the local Vite preview on 5198. The browser uses a synthetic session with intercepted network traffic. Never trigger a real payment test. Role restoration uses the matching checkout key in the same tab and requires active access. Confirm the remaining 404 boards against official careers sites before approving replacements. Keep the 15 MB response ceiling and existing leases.

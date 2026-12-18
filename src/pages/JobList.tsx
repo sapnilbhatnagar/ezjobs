@@ -400,7 +400,7 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
         onSave={() => toggleSave(role.id)}
         onUnlock={(reason) => {
           const extra = results.items.filter(item => "locked" in item && item.locked).length;
-          unlock(extra > 1 ? `${reason} and ${extra - 1} other ${extra === 2 ? "role" : "roles"} in these results` : reason, role.id);
+          unlock(extra > 1 ? `${reason} and ${extra - 1} other ${extra === 2 ? "role" : "roles"} shown with these results` : reason, role.id);
         }}
       />
     </li>

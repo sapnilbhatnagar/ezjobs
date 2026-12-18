@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 18 December 2026 · Recovery checkpoint
+
+Production search, Auth, Directory and sitemaps returned 200. Run the next scheduled confirmations and record the 48-hour observation. Repair the eight failing feeds only after matching their public careers pages to a complete provider response. Cold Directory and catalogue latency should stay below two seconds under ordinary ingestion. The five existing search pages pass the current sitemap and crawl checks. Review them at 14 and 28 days.
+
 ## 17 December 2026 · Source repairs and checkout return
 
 Recheck cold reads under the ordinary cron schedule, investigate remaining 404 providers and review fresh employer candidates as capacity permits. Verify the conversion cohort over genuine billing cycles.

@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 18 December 2026 · Recovery and verified feeds
+
+Production health is green. Worldwide catalogue has 6,667 roles from 477 employers. Two formerly failing sources now point to the Ashby boards linked by TrueLayer and Apollo careers pages. Both confirmed through the leased ingestion path. The crawl found 6,444 sitemap URLs across 639 listing and pagination pages, with zero missing or broken links and maximum link depth 9. OAI-SearchBot received a current page title, canonical and live results. Supabase paid-through aggregate still shows one monthly account, renewal off. Eight repeated feed failures remain.
+
 ## 17 December 2026 · Source repairs and checkout return
 
 OpenAI now omits unused optional compensation tiers to fit the unchanged 15 MB ceiling. OpenAI and Temporal refreshed through the normal lease path, with 169 and 24 fresh roles respectively. Ten other boards returned 404. The locked-role offer counts additional links among loaded results. A mock owner-confirmed checkout restored the original role. Paid browser events exclude test and zero-value sessions. Removed 33,821 bytes of unreferenced icon files and reduced non-dev lockfile entries from 154 to 140. Initial gzip JS 178388 bytes and CSS 20896.
