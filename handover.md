@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 18 December 2026 · Directory payload and board confirmations
+
+Migrations 071 and 072 are applied. Thoughtworks and Cribl confirmed. Cursor and xAI lack verified replacement feeds. Choco links to HiBob, which returned 401 for a direct read. Directory uses ezjobs_directory_rows, with tuple order checked against the previous function in database tests. Keep the original RPC available for rollback.
+
 ## 18 December 2026 · City reads and feed recovery
 
 Migrations 069 and 070 are applied. Zable retains Lendable IDs. GetYourGuide has five additional city-only mappings. Speechmatics now uses its verified Ashby board. Remaining failures are Thoughtworks, xAI, Cursor, Choco and Cribl. Check official careers links before changing boards. Directory reads labels via ezjobs_directory_cities and the app still receives full counts.

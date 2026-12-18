@@ -3,6 +3,11 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { serviceRpc } from "./serviceRpc";
 
 vi.mock("./serviceRpc", () => ({ serviceRpc: vi.fn() }));
+function pack(r: import("./discovery").Entry) {
+  return [r.id, r.title, r.company_id, r.name, r.team, r.workplace, r.published_at,
+    r.posted_precision, r.location_scope, null, null, null, true, r.cities];
+}
+
 const rpc = vi.mocked(serviceRpc);
 beforeEach(() => {
   vi.resetModules();
@@ -44,7 +49,7 @@ it("shares a single retry for simultaneous cold directory requests", async () =>
   rpc
     .mockRejectedValueOnce(Error("source_rpc_ezjobs_public_directory_57014"))
     .mockResolvedValueOnce(cities)
-    .mockResolvedValueOnce(rows);
+    .mockResolvedValueOnce(rows.map(pack));
   const results = await Promise.all([request(), request()]);
   for (const result of results) {
     expect(result.status).toBe(200);
@@ -82,7 +87,7 @@ it("continues beyond the old ceiling with exact timestamp and id cursors",async(
     return Array.from({length:offset?4100:8000},(_,i)=>({
       id:"r-"+(offset+i),company_id:"c-"+i,title:"Developer",team:"Engineering",workplace:"Hybrid",name:"Example",cities:["berlin"],
       published_at:new Date(Date.now()-60000).toISOString().replace(/\.\d+Z$/,".123456Z"),posted_precision:"exact",location_scope:"city",
-    }));
+    })).map(pack);
   });
   const response=await request("/jobs/page/202");
   expect(response.status).toBe(200);
@@ -109,7 +114,7 @@ it("briefly serves a complete snapshot on timeout without extending expired role
     rpc.mockResolvedValueOnce([
       { ...role, id: "current", published_at: new Date(start).toISOString() },
       { ...role, id: "expiring", published_at: new Date(start - 21 * 86400000 + 60000).toISOString() },
-    ]).mockResolvedValueOnce([{ id: "berlin", label: "Berlin", country: "Germany", country_code: "DE" }]);
+    ].map(pack)).mockResolvedValueOnce([{ id: "berlin", label: "Berlin", country: "Germany", country_code: "DE" }]);
     expect((await request()).body).toContain("/job/expiring");
     vi.setSystemTime(start + 121000);
     rpc.mockRejectedValue(new DOMException("aborted", "TimeoutError"));

@@ -507,6 +507,14 @@ end $$;
 select test_assert(not exists(select 1 from jsonb_array_elements(public.ezjobs_geographies()) g where g->>'id'='manchester'),'A collected city stays out of the public list');
 select test_assert(not has_function_privilege('anon','public.ezjobs_directory_cities()','execute'),'Directory metadata is service only');
 reset role; set role service_role;
+with original as (
+ select jsonb_agg(jsonb_build_array(j->'id',j->'title',j->'company_id',j->'name',
+   j->'team',j->'workplace',j->'published_at',j->'posted_precision',j->'location_scope',
+   j->'salary_min',j->'salary_max',j->'currency',j->'substantive',j->'cities') order by n) rows
+ from jsonb_array_elements(public.ezjobs_directory_batch(now(),null,null)) with ordinality t(j,n)
+)
+select test_assert(coalesce(rows=public.ezjobs_directory_rows(now(),null,null)::jsonb,false),
+ 'Compact Directory rows preserve every field and cursor order') from original;
 select test_assert((select jsonb_agg(g order by g->>'id') from jsonb_array_elements(public.ezjobs_directory_cities()) g)
  = (select jsonb_agg(jsonb_build_object('id',g->>'id','label',g->>'label','country',g->>'country','country_code',g->>'country_code') order by g->>'id')
  from jsonb_array_elements(public.ezjobs_geographies()) g),'Directory matches public geography labels and visibility');

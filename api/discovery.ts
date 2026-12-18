@@ -33,6 +33,23 @@ async function read<T>(
   }
 }
 
+// Keep aligned with migration 072. Avoid serializing the same field names
+// thousands of times on every cold Directory read.
+type DirectoryRow = [
+  id: string, title: string, company_id: string, name: string, team: string,
+  workplace: string, published_at: string, posted_precision: string,
+  location_scope: string, salary_min: number | null, salary_max: number | null,
+  currency: string | null, substantive: boolean, cities: string[],
+];
+
+function unpack(row: DirectoryRow): Entry {
+  if (row.length !== 14 || !Array.isArray(row[13])) throw Error("Invalid Directory row");
+  const [id, title, company_id, name, team, workplace, published_at, posted_precision,
+    location_scope, salary_min, salary_max, currency, substantive, cities] = row;
+  return { id, title, company_id, name, team, workplace, published_at, posted_precision,
+    location_scope, salary_min, salary_max, currency, substantive, cities };
+}
+
 // Migration 059 pages by the exact database timestamp and id. Never round
 // the boundary to JS milliseconds or publish a truncated snapshot.
 export async function directoryRows(at = new Date()) {
@@ -40,9 +57,10 @@ export async function directoryRows(at = new Date()) {
   const p_asof = at.toISOString();
   let cursor: Entry | undefined;
   for (;;) {
-    const batch: Entry[] = await read<Entry[]>("ezjobs_directory_batch", {
+    const data = await read<DirectoryRow[]>("ezjobs_directory_rows", {
       p_asof, p_before: cursor?.published_at ?? null, p_after: cursor?.id ?? null
     }, 8000);
+    const batch = data.map(unpack);
     if (batch.length && cursor?.id === batch.at(-1)?.id) throw Error("Repeated directory cursor");
     rows.push(...batch);
     if (rows.length > 60000) throw Error("Directory exceeds snapshot budget");

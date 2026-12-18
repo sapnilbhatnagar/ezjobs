@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 18 December 2026 · Directory payload and board confirmations
+
+Check cold Directory p95 with the smaller response. Continue checking the three unavailable providers without changing freshness or bypassing access controls.
+
 ## 18 December 2026 · City reads and feed recovery
 
 Follow the next scheduled confirmations for Zable, Speechmatics and GetYourGuide. Five boards remain under review. Measure the remaining cold Directory cost in the timestamped job batch.
