@@ -30,6 +30,8 @@ export function landingPage(path: string) {
 }
 
 const sources = new Map(Object.entries({
+  "reddit.com": "reddit", "old.reddit.com": "reddit", "new.reddit.com": "reddit",
+  "m.reddit.com": "reddit", "out.reddit.com": "reddit", "redd.it": "reddit",
   "chatgpt.com": "chatgpt", "chat.openai.com": "chatgpt", "perplexity.ai": "perplexity",
   "claude.ai": "claude", "gemini.google.com": "gemini", "copilot.microsoft.com": "copilot",
   "bing.com": "bing", "google.com": "google", "google.co.uk": "google",
@@ -39,13 +41,16 @@ export function referral(search: string, referrer: string) {
   const tags = campaignProperties(search);
   if (typeof tags.utm_source === "string") {
     const tag = tags.utm_source.toLowerCase().replace(/^www\./, "");
-    tags.utm_source = sources.get(tag) ?? (["chatgpt", "google", "bing"].includes(tag) ? tag : tags.utm_source);
+    tags.utm_source = sources.get(tag) ?? (["chatgpt", "google", "bing", "reddit"].includes(tag) ? tag : tags.utm_source);
     return tags;
   }
   if (referrer) {
     try {
       const source = sources.get(new URL(referrer).hostname.replace(/^www\./, ""));
-      if (source) return { utm_source: source, utm_medium: ["google", "bing"].includes(source) ? "organic" : "ai_referral", ...tags };
+      if (source) {
+        const medium = source === "reddit" ? "social" : ["google", "bing"].includes(source) ? "organic" : "ai_referral";
+        return { utm_source: source, utm_medium: medium, ...tags };
+      }
     } catch { /* Invalid referrers are unknown. */ }
   }
   return tags;
@@ -76,6 +81,8 @@ export function analyticsProperties(input: Record<string, unknown>): AnalyticsPr
   }
   if (typeof input.hub === "string" && /^[a-z][a-z-]{0,59}$/.test(input.hub)) out.hub = input.hub;
   if (typeof input.landing_page === "string") out.landing_page = landingPage(input.landing_page);
+  if (typeof input.source_evidence === "string" && ["tag", "referrer", "both", "unknown"].includes(input.source_evidence))
+    out.source_evidence = input.source_evidence;
   if (typeof input.page === "string") out.page = analyticsPage(input.page);
   for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
     const value = publicText(input[key], 100);

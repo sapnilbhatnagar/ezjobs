@@ -71,7 +71,11 @@ function updateCampaign() {
     } catch { /* Storage may be unavailable. */ }
   }
   if (!campaign.landing_page) {
-    campaign = { utm_source: "unknown", ...tags, ...entryCampaign, landing_page: entryPage || landingPage(location.pathname) };
+    const evidence = entryCampaign.utm_source
+      ? entryCampaign.utm_source === source.utm_source ? "both" : "tag"
+      : source.utm_source ? "referrer" : "unknown";
+    campaign = { utm_source: "unknown", ...tags, ...entryCampaign, source_evidence: evidence,
+      landing_page: entryPage || landingPage(location.pathname) };
   }
   try { sessionStorage.setItem(CAMPAIGN_KEY, JSON.stringify(campaign)); } catch {}
 }

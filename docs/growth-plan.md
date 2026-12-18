@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 18 December 2026 · Reddit discovery pilot
+
+See [the Reddit pilot](reddit-launch.md) for the UK sample, directory submission and founder draft. Separate Reddit social referrals from AI visits. Compare source_evidence values tag, referrer, both and unknown. The 14:30 ingestion cycle returned three cold Directory reads below one second after migration 073. Longer-window p95 remains open.
+
 ## 18 December 2026 · Directory payload and board confirmations
 
 Thoughtworks and Cribl passed ingestion with 39 and 4 supported roles, including 23 and 0 fresh respectively. Three repeat failures remain. At 14:10 UTC the live inventory was 6,731 across 482 employers. The new response preserves all fields and the 21-day policy.

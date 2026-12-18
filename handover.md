@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 18 December 2026 · Reddit discovery pilot
+
+Read docs/reddit-launch.md for the drafts and channel rules. No submission or post has been sent. Use scripts/ops/reddit-uk-snapshot.sql to refresh the dated example. Confirm tag and referrer attribution with analytics traffic intercepted.
+
 ## 18 December 2026 · Returning visitor requests
 
 Migration 075 exposes dated posting counts grouped by UTC hour in first-page facets. Keep the hour boundary in sync with the since filter. scripts/verify-laptop.mjs checks returning visitors do not make a separate count request.

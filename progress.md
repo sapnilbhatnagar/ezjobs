@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 18 December 2026 · Reddit discovery pilot
+
+Release 1539b6b returned three initial catalogue requests for a returning visitor, down from four. The production laptop journey passed. Prepared the Reddit pilot and measured 586 seven-day UK roles across 215 employers at 14:39 UTC. 370 lacked classified workplace metadata.
+
 ## 18 December 2026 · Returning visitor requests
 
 Removed the second search for returning visitors. For a 48-hour visit fixture the hourly sum and filtered worldwide result both showed 1,036. Local laptop, database, build and performance checks passed. Initial gzip JS 178,389 bytes and CSS 20,896.

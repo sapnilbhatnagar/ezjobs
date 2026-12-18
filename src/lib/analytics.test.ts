@@ -64,7 +64,7 @@ describe("consent-gated analytics", () => {
     a.initialiseAnalytics(); a.initialiseAnalytics(); a.setAnalyticsConsent("accepted");
     await settle();
     expect(client.init).toHaveBeenCalledTimes(1);
-    expect(client.capture).toHaveBeenCalledWith("page_view", { page: "/", landing_page: "/", utm_source: "instagram", utm_medium: "social", utm_campaign: "london_launch" });
+    expect(client.capture).toHaveBeenCalledWith("page_view", { page: "/", landing_page: "/", source_evidence: "tag", utm_source: "instagram", utm_medium: "social", utm_campaign: "london_launch" });
     location.pathname = "/map"; location.search = "?q=private@example.com&lat=51.51";
     window.dispatchEvent(new Event("popstate")); window.dispatchEvent(new Event("popstate"));
     a.trackHub("london"); a.trackHub("london");
@@ -123,12 +123,18 @@ describe("analytics property contract", () => {
 });
 
 it.each([
-  ["?utm_source=chatgpt.com", "", "chatgpt"],
-  ["", "https://chatgpt.com/c/private", "chatgpt"],
-  ["", "https://www.google.co.uk/search?q=private", "google"],
-  ["", "https://bing.com/search?q=private", "bing"],
-  ["", "https://chatgpt.com.example.org/private", "unknown"],
-])("keeps consented attribution for %s %s without raw paths", async (query, referrer, source) => {
+  ["", "https://www.reddit.com/r/private", "reddit", "referrer"],
+  ["", "https://out.reddit.com/private", "reddit", "referrer"],
+  ["?utm_source=Reddit&utm_medium=social", "https://old.reddit.com/r/private", "reddit", "both"],
+  ["", "https://reddit.com.example.org/private", "unknown", "unknown"],
+  ["?utm_source=chatgpt.com", "", "chatgpt", "tag"],
+  ["?utm_source=chatgpt", "https://chatgpt.com/c/private", "chatgpt", "both"],
+  ["?utm_source=chatgpt", "https://bing.com/search?q=private", "chatgpt", "tag"],
+  ["", "https://chatgpt.com/c/private", "chatgpt", "referrer"],
+  ["", "https://www.google.co.uk/search?q=private", "google", "referrer"],
+  ["", "https://bing.com/search?q=private", "bing", "referrer"],
+  ["", "https://chatgpt.com.example.org/private", "unknown", "unknown"],
+])("keeps consented attribution for %s %s without raw paths", async (query, referrer, source, evidence) => {
   location.pathname = "/jobs/united-kingdom/london/design";
   location.search = query;
   vi.stubGlobal("document", { referrer });
@@ -141,8 +147,11 @@ it.each([
   await settle();
   a.track("role_saved");
   expect(client.capture).toHaveBeenCalledWith("role_saved", expect.objectContaining({
-    page: "/job", landing_page: "/jobs/united-kingdom/london/design", utm_source: source,
+    page: "/job", landing_page: "/jobs/united-kingdom/london/design", utm_source: source, source_evidence: evidence,
   }));
   expect(JSON.stringify(client.capture.mock.calls)).not.toContain("private");
+  if (source === "reddit") expect(client.capture).toHaveBeenCalledWith("role_saved",
+    expect.objectContaining({ utm_medium: "social" }));
   expect(analyticsProperties({landing_page:"/jobs/private"})).toEqual({landing_page:"/jobs"});
+  expect(analyticsProperties({source_evidence:referrer})).toEqual({});
 });
