@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 18 December 2026 · Monitor request load
+
+Migration 076 supersedes 073. Growth checks public pages sequentially and stops on server or network failure. Unchecked pages have no recorded result. Check cold performance during ingestion before accepting p95.
+
 ## 18 December 2026 · Growth monitor
 
 Open /admin#growth as an administrator. GET /api/admin?view=growth requires the existing server admin check. The two PostHog queries need POSTHOG_PERSONAL_API_KEY with query read access. Safari confirmed a successful signed-in query on 18 December, with zero attributed visitors reported for either channel. The browser checks the public pilot URLs directly because server self-requests timed out. Keep dated work notes current on releases. No Reddit post has been published.

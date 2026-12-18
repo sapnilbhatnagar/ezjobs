@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 18 December 2026 · Monitor request load
+
+Safari exposed a shared cold timeout during Admin page checks. Migration 076 groups locations once and discourages nested loops inside this function. First production plan took 362 ms and touched 4,540 buffers compared with the previous average of 127,971. Database suite, build and 268 tests passed.
+
 ## 18 December 2026 · Growth monitor
 
 Built Admin > Growth. Five public pilot URLs returned 200 with matching canonicals, titles and job links. 267 tests, build and performance budgets passed. An isolated browser session tested both channels and a refresh failure without writing sample data. Safari confirmed PostHog access. Moved page checks into the browser after server self-requests timed out. 268 tests passed.

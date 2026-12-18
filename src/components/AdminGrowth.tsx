@@ -56,9 +56,17 @@ export default function AdminGrowth() {
       last = Date.now();
       setLoading(true);
       setError(false);
-      const checks = Promise.all(pilotPaths.map(path => checkPage(path, signal))).then(results => {
+      // Let one cold page populate the shared snapshot before reading more.
+      const checks = (async () => {
+        const results = [];
+        for (const path of pilotPaths) {
+          if (signal.aborted) return;
+          const page = await checkPage(path, signal);
+          results.push(page);
+          if (page.status === null || page.status >= 500) break;
+        }
         if (!signal.aborted) setPages(results);
-      });
+      })();
       try {
         const {auth} = await getBackend();
         const token = (await auth.getSession()).data.session?.access_token;
@@ -111,7 +119,7 @@ export default function AdminGrowth() {
         return <article key={source}>
           <div className="growth-channel">
             <h3>{reddit ? <MessageCircle size={19}/> : <Search size={19}/>}{reddit ? "Reddit" : "ChatGPT Search"}</h3>
-            <span>{reddit ? "Drafts prepared" : !pages ? "Pilot pages" : passed + " of " + pages.length + " pages ready"}</span>
+            <span>{reddit ? "Drafts prepared" : !pages ? "Pilot pages" : passed + " of " + pilotPaths.length + " pages ready"}</span>
           </div>
           {channel && <Traffic data={channel} max={max}/>}
           {reddit ? <>
@@ -134,6 +142,7 @@ export default function AdminGrowth() {
             <b>{p.roles !== null ? number(p.roles)+" jobs" : !p.status ? "No response" : p.status===200 ? "Check content" : "HTTP "+p.status}</b>
           </a>;
         }) : <p>Page checks pending</p>}
+        {pages && pages.length < pilotPaths.length && <p>Paused after a failed request. {pilotPaths.length - pages.length} pages unchecked.</p>}
       </div>
       <div><h3>Work log · 18 Dec 2026</h3>
         <ol className="growth-log">
