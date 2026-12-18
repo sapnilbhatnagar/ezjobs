@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 18 December 2026 · Ingestion and Directory reliability
+
+Watch directory_fallback and directory_failure events and compare scheduled ingestion with job update counts. An unchanged current job records its first confirmation each UTC day and refreshes after six hours. During a prolonged outage it can leave the three-day confirmation window up to six hours early. Source last_ok_at advances on every success.
+
 ## 18 December 2026 · Fresh feed repairs
 
 Migration 067 moved the existing TrueLayer and Apollo source records to Ashby while preserving IDs and offices. Both confirmed on 18 December. Read `docs/growth-plan.md` for source checks. Eight failing boards remain, including Thoughtworks, xAI, Cursor, GetYourGuide, Choco, Cribl, Lendable and Speechmatics. Do not replace them until official source identity and data quality are checked. The service paid baseline is one active monthly account with renewal off. Stripe direct reconciliation remains unavailable from this workspace.

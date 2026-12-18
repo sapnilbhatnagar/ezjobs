@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 18 December 2026 · Ingestion and Directory reliability
+
+Migration 068 reduces repeated job writes while keeping source confirmations, changed content and closures immediate. The Directory can reuse a complete snapshot for up to five minutes from capture during transient failures. It reapplies the 21-day cutoff and disables caching of fallback responses. Database checks, 257 tests and the build passed.
+
 ## 18 December 2026 · Recovery and verified feeds
 
 Production health is green. Worldwide catalogue has 6,667 roles from 477 employers. Two formerly failing sources now point to the Ashby boards linked by TrueLayer and Apollo careers pages. Both confirmed through the leased ingestion path. The crawl found 6,444 sitemap URLs across 639 listing and pagination pages, with zero missing or broken links and maximum link depth 9. OAI-SearchBot received a current page title, canonical and live results. Supabase paid-through aggregate still shows one monthly account, renewal off. Eight repeated feed failures remain.

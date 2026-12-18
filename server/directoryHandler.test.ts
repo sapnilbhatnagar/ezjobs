@@ -99,3 +99,31 @@ it("does not repeat a timed-out read or cache the failure", async () => {
   expect(rpc).toHaveBeenCalledTimes(1);
   expect((await request("/job/one")).status).toBe(404);
 });
+
+it("briefly serves a complete snapshot on timeout without extending expired roles or caching misses", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  try {
+    const start = Date.now();
+    const role = { company_id: "c", title: "Developer", team: "Engineering", workplace: "Hybrid",
+      name: "Example", cities: ["berlin"], posted_precision: "exact", location_scope: "city" };
+    rpc.mockResolvedValueOnce([
+      { ...role, id: "current", published_at: new Date(start).toISOString() },
+      { ...role, id: "expiring", published_at: new Date(start - 21 * 86400000 + 60000).toISOString() },
+    ]).mockResolvedValueOnce([{ id: "berlin", label: "Berlin", country: "Germany", country_code: "DE" }]);
+    expect((await request()).body).toContain("/job/expiring");
+    vi.setSystemTime(start + 121000);
+    rpc.mockRejectedValue(new DOMException("aborted", "TimeoutError"));
+    const result = await request("/jobs-sitemap.xml");
+    expect(result.status).toBe(200);
+    expect(result.body).toContain("/job/current");
+    expect(result.body).not.toContain("/job/expiring");
+    expect(result.headers).toHaveBeenCalledWith("Cache-Control", "no-store");
+    expect((await request("/jobs/unknown")).status).toBe(503);
+    expect((await request()).status).toBe(200);
+    expect(rpc).toHaveBeenCalledTimes(4);
+    vi.setSystemTime(start + 301000);
+    expect((await request()).status).toBe(503);
+  } finally {
+    vi.useRealTimers();
+  }
+});

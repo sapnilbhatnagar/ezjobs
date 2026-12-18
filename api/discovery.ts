@@ -11,6 +11,11 @@ import {
 } from "../server/discovery.ts";
 import type { CatalogueRole } from "../src/lib/catalogueTypes.ts";
 
+function transient(error: unknown) {
+  return error instanceof Error && (error.message === "fetch failed" ||
+    /_(?:57014|5[0-9]{2}|PGRST003)$/.test(error.message));
+}
+
 // Retry a fast transient failure once. A timed-out request may still be
 // running upstream. Repeating it doubles pressure during a database outage.
 async function read<T>(
@@ -22,12 +27,7 @@ async function read<T>(
   try {
     return await serviceRpc<T>(name, args, timeout);
   } catch (error) {
-    const transient =
-      error instanceof Error &&
-      Date.now() - started < 2000 &&
-      (error.message === "fetch failed" ||
-        /_(?:57014|5[0-9]{2}|PGRST003)$/.test(error.message));
-    if (!transient) throw error;
+    if (Date.now() - started >= 2000 || !transient(error)) throw error;
     await new Promise((resolve) => setTimeout(resolve, 150));
     return serviceRpc<T>(name, args, timeout);
   }
@@ -61,6 +61,7 @@ async function snapshot() {
   return directory(rows, cities, at);
 }
 let pending: ReturnType<typeof snapshot> | undefined;
+let lastGood: ReturnType<typeof directory> | undefined;
 let until = 0;
 export default async function handler(
   req: IncomingMessage,
@@ -112,10 +113,23 @@ export default async function handler(
       res.end(req.method === "HEAD" ? undefined : html);
       return;
     }
-    if (!pending || Date.now() > until) {
+    if (!pending || Date.now() >= until) {
       until = Date.now() + 120000;
-      pending = snapshot().catch((e) => {
+      pending = snapshot().then(d => {
+        lastGood = d;
+        return d;
+      }).catch((e) => {
+        const now = new Date();
+        if (lastGood && now.getTime() - lastGood.at.getTime() < 300000 &&
+            (transient(e) || (e instanceof Error && e.name === "TimeoutError"))) {
+          // Recheck the 21-day cutoff and back off briefly during an outage.
+          until = Math.min(now.getTime() + 15000, lastGood.at.getTime() + 300000);
+          console.warn(JSON.stringify({ event: "directory_fallback" }));
+          const fallback = directory([...lastGood.roles.values()], [...lastGood.places.values()], now);
+          if (fallback.roles.size) return fallback;
+        }
         pending = undefined;
+        lastGood = undefined;
         throw e;
       });
     }
@@ -126,10 +140,11 @@ export default async function handler(
       res.setHeader("Content-Type", "application/xml; charset=utf-8");
       html = sitemap(d, shard ? Number(shard[1]) : undefined);
     } else html = collection(d, path);
+    if (!html && d !== lastGood) throw Error("Unconfirmed directory path");
     if (!html) return missing();
     res.setHeader(
       "Cache-Control",
-      "public, max-age=0, s-maxage=300, stale-while-revalidate=60",
+      d === lastGood ? "public, max-age=0, s-maxage=300, stale-while-revalidate=60" : "no-store",
     );
     res.end(req.method === "HEAD" ? undefined : html);
   } catch (error) {
