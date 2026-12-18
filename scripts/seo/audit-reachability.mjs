@@ -7,7 +7,7 @@ import { serviceRpc } from "../../server/serviceRpc.ts";
 import { readDirectoryUrls } from "./directory-urls.mjs";
 
 const at = new Date();
-const d = directory(await directoryRows(at), await serviceRpc("ezjobs_geographies", {}), at);
+const d = directory(await directoryRows(at), await serviceRpc("ezjobs_directory_cities", {}), at);
 const listed = await readDirectoryUrls(async path =>
   sitemap(d, path.endsWith(".xml") ? undefined : Number(path.split("/").pop())));
 assert.equal(new Set(listed).size, listed.length);

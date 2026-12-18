@@ -76,7 +76,7 @@ it("does not retry expired listings or present them as live jobs", async () => {
 it("continues beyond the old ceiling with exact timestamp and id cursors",async()=>{
   const requests:Record<string,unknown>[]=[];
   rpc.mockImplementation(async(name,args)=>{
-    if(name==="ezjobs_geographies") return [{id:"berlin",label:"Berlin",country:"Germany",country_code:"DE"}];
+    if(name==="ezjobs_directory_cities") return [{id:"berlin",label:"Berlin",country:"Germany",country_code:"DE"}];
     const offset=requests.length*8000;
     requests.push(args);
     return Array.from({length:offset?4100:8000},(_,i)=>({

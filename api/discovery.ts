@@ -55,7 +55,7 @@ async function snapshot() {
   const at = new Date();
   const [rows, cities] = await Promise.all([
     directoryRows(at),
-    read<City[]>("ezjobs_geographies", {}, 8000),
+    read<City[]>("ezjobs_directory_cities", {}, 8000),
   ]);
   if (!rows.length || !cities.length) throw Error("No catalogue");
   return directory(rows, cities, at);

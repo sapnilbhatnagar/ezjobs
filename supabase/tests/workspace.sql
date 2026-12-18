@@ -505,6 +505,12 @@ do $$begin
  begin perform public.ezjobs_admin_activity();raise exception 'Expected anonymous refusal';exception when sqlstate '42501' then null;end;
 end $$;
 select test_assert(not exists(select 1 from jsonb_array_elements(public.ezjobs_geographies()) g where g->>'id'='manchester'),'A collected city stays out of the public list');
+select test_assert(not has_function_privilege('anon','public.ezjobs_directory_cities()','execute'),'Directory metadata is service only');
+reset role; set role service_role;
+select test_assert((select jsonb_agg(g order by g->>'id') from jsonb_array_elements(public.ezjobs_directory_cities()) g)
+ = (select jsonb_agg(jsonb_build_object('id',g->>'id','label',g->>'label','country',g->>'country','country_code',g->>'country_code') order by g->>'id')
+ from jsonb_array_elements(public.ezjobs_geographies()) g),'Directory matches public geography labels and visibility');
+reset role; set role anon;
 select test_assert((select (g->>'roles') is not null and (g->>'companies') is not null from jsonb_array_elements(public.ezjobs_geographies()) g where g->>'id'='london'),'Public cities say how much they hold');
 reset role;
 update ezjobs.sources set board_places='[{"place":"Manchester","count":4},{"place":"Leeds","count":1}]' where id='teamtailor:careers.tt-co.com';

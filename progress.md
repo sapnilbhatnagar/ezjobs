@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 18 December 2026 · City reads and feed recovery
+
+Three more repaired boards confirmed 113 supported postings with 38 fresh roles. The new crawl reached 6,481 sitemap URLs across 644 pages with no broken or missing links and maximum depth 10. The grouped geography response matched the previous production JSON. Directory city metadata took 5 ms and full totals took 279 ms in separate spot checks. The earlier 3,440 ms totals query ran concurrently with a large read, so these timings do not establish p95.
+
 ## 18 December 2026 · Ingestion and Directory reliability
 
 Migration 068 reduces repeated job writes while keeping source confirmations, changed content and closures immediate. The Directory can reuse a complete snapshot for up to five minutes from capture during transient failures. It reapplies the 21-day cutoff and disables caching of fallback responses. Database checks, 257 tests and the build passed.

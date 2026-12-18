@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 18 December 2026 · City reads and feed recovery
+
+Migrations 069 and 070 are applied. Zable retains Lendable IDs. GetYourGuide has five additional city-only mappings. Speechmatics now uses its verified Ashby board. Remaining failures are Thoughtworks, xAI, Cursor, Choco and Cribl. Check official careers links before changing boards. Directory reads labels via ezjobs_directory_cities and the app still receives full counts.
+
 ## 18 December 2026 · Ingestion and Directory reliability
 
 Watch directory_fallback and directory_failure events and compare scheduled ingestion with job update counts. An unchanged current job records its first confirmation each UTC day and refreshes after six hours. During a prolonged outage it can leave the three-day confirmation window up to six hours early. Source last_ok_at advances on every success.

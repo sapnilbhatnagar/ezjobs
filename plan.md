@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 18 December 2026 · City reads and feed recovery
+
+Follow the next scheduled confirmations for Zable, Speechmatics and GetYourGuide. Five boards remain under review. Measure the remaining cold Directory cost in the timestamped job batch.
+
 ## 18 December 2026 · Ingestion and Directory reliability
 
 Measure scheduled write reduction after migration 068 and check cold Directory latency during ingestion. Track fallback frequency separately from successful fresh reads.

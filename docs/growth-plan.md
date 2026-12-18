@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 18 December 2026 · City reads and feed recovery
+
+The existing Zable, Speechmatics and GetYourGuide sources confirmed 14, 1 and 23 fresh roles respectively. Five boards remain in retry. Database size reached 473 MB. Hold new employer waves while checking headroom. The repeat crawl had 6,481 URLs and maximum depth 10, with no missing or broken links.
+
 **Execution started.** Target ten independent paying customers alongside 10,000 fresh jobs, then 50,000 roles and 100 active customers. Use 15–29 active engineering hours as an initial estimate for the first implementation pass. Re-estimate after each release. This is not a deadline for user adoption, indexing, renewals or production scale.
 
 ## Search pilot status | 18 December 2026
