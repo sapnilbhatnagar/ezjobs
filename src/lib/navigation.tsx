@@ -21,8 +21,6 @@ function go(path: string, replace: boolean) {
   window.dispatchEvent(new PopStateEvent("popstate"));
   window.scrollTo({ top: 0, behavior: "instant" });
 }
-// Map and tracker are one mounted space (20 October 2026): the tracker overlay animates itself,
-// so every route change is a plain history update.
 export function navigate(path: string, replace = false) {
   go(path, replace);
 }

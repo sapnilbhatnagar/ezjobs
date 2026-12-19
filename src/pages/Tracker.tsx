@@ -1,3 +1,4 @@
+import "../joblist.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, MenuItem, Select, ThemeProvider } from "@mui/material";
 import {
@@ -62,13 +63,7 @@ function download(name: string, type: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function Tracker({
-  overlay = false,
-  leaving = false,
-}: {
-  overlay?: boolean;
-  leaving?: boolean;
-}) {
+export default function Tracker() {
   useEffect(installHoverGlow, []);
   const appearance = useWorkspaceAppearance();
   const sound = useInteractionSound();
@@ -103,8 +98,7 @@ export default function Tracker({
     [stage, setStage] = useState<ApplicationStage | "all">("all"),
     [attention, setAttention] = useState(false),
     [sort, setSort] = useState<Sort>("order");
-  // The view is shared with the map beneath, which becomes interactive in Map view.
-  const view: TrackerView = overlay ? stageBridge.trackerView : stageBridge.trackerView === "map" ? "list" : stageBridge.trackerView;
+  const view = stageBridge.trackerView;
   const setView = (next: TrackerView) => {
     sound.play("toggle");
     stageBridge.setTrackerView(next);
@@ -403,9 +397,7 @@ export default function Tracker({
   }));
   const viewSwitch = (
     <div className="tracker-view-buttons" role="group" aria-label="Tracker view">
-      {views
-        .filter(([mode]) => overlay || mode !== "map")
-        .map(([mode, label, Icon]) => (
+      {views.map(([mode, label, Icon]) => (
           <button key={mode} aria-pressed={view === mode} onClick={() => setView(mode)}>
             <Icon size={15} /> {label}
           </button>
@@ -415,28 +407,14 @@ export default function Tracker({
   return (
     <ThemeProvider theme={appearance.theme}>
       <div
-        className={`tracker-page workspace-playful ${overlay ? "tracker-overlay" : ""} ${view === "map" ? "tracker-view-map" : ""}`}
-        data-leaving={leaving || undefined}
+        className={`jl tracker-page workspace-playful ${view === "map" ? "tracker-overlay tracker-view-map" : ""}`}
         data-palette={appearance.paletteId}
         style={appearance.style}
       >
-        <header className="product-page-header">
-          <div className="product-brand">
-            <Brand />
-          </div>
-          <div className="product-header-end">
-            {cloud && pending && (
-              <span className="prototype-label" role="status">
-                Syncing changes...
-              </span>
-            )}
-            {/* The same controls, order and sizes as the Job List and the Job Map. */}
-            <ProductControls
-              current="tracker"
-              palette={appearance.paletteId}
-              onPalette={appearance.choosePalette}
-            />
-          </div>
+        <header className="jl-top">
+          <div className="product-brand"><Brand /></div>
+          {cloud && pending && <span className="sr-only" role="status">Syncing changes...</span>}
+          <ProductControls current="tracker" palette={appearance.paletteId} onPalette={appearance.choosePalette} />
         </header>
         {view === "map" ? (
           <main className="tracker-map-main">

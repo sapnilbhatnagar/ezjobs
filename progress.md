@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Standalone Tracker and admin filters
+
+316 tests, database suite and build passed. Combined app JS gzip fell from 358,126 to 357,976 bytes. Removed the map mount, glass overlay and exit timer from the ordinary Tracker views.
+
 ## 19 December 2026 · Admin report loading and catalogue checks
 
 Fixed an indefinite first-load spinner when a newly opened admin tab reports hidden. Regression test failed before the fix and passed afterwards. Scheduled updates still wait for visibility. The growth request times out after 20 seconds and the existing Retry action remains available. 316 tests passed. Production build and performance budget passed at 358,126 bytes combined app JS gzip, up 80 bytes.

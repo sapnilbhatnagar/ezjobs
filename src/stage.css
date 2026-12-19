@@ -1,7 +1,4 @@
-/* ---- Map and tracker as one stage (20 October 2026, revised) ----
-   The map stays crisp beneath the tracker: no wash, no blur, no zoom. The tracker's controls
-   float over it as separate glass buttons, and its panels are solid white for reading. */
-
+/* Application stages and optional tracker map. */
 :root {
   --stage-prioritised: var(--workspace-ink, #62458b);
   --stage-preparing: #8a6d1f;
@@ -25,43 +22,24 @@ body [data-stage] .stage-dot, body .tracker-stage-overview > button[data-stage] 
 .app-shell.under-tracker:not(.tracker-map-mode) .map-controls { opacity: 0; pointer-events: none; visibility: hidden; }
 .app-shell.tracker-map-mode .map-controls { top: 96px; }
 
-/* The tracker layer. */
-body .workspace-playful.tracker-page.tracker-overlay { position: relative; z-index: 5; background: transparent; min-height: 100dvh; }
-.tracker-overlay .tracker-main > *, .tracker-overlay .tracker-map-panel { animation: tracker-rise 0.5s cubic-bezier(0.2, 1.15, 0.3, 1) both; }
-.tracker-overlay .tracker-main > :nth-child(3) { animation-delay: 0.04s; }
-.tracker-overlay .tracker-main > :nth-child(4) { animation-delay: 0.08s; }
-.tracker-overlay .tracker-main > :nth-child(5) { animation-delay: 0.12s; }
-.tracker-overlay[data-leaving] { pointer-events: none; }
-.tracker-overlay[data-leaving] :is(.tracker-main, .tracker-map-panel, .product-page-header) { animation: tracker-sink 0.26s cubic-bezier(0.4, 0, 1, 1) forwards; }
-@keyframes tracker-rise { from { opacity: 0; transform: translateY(26px) scale(0.985); } }
-@keyframes tracker-sink { to { opacity: 0; transform: translateY(20px) scale(0.985); } }
-
-/* Floating header: separate glass buttons over the map, no bar behind them. */
-body .tracker-overlay .product-page-header {
-  position: sticky; top: 0; z-index: 30; background: transparent; box-shadow: none; pointer-events: none;
-  padding: 20px 26px; max-width: none; gap: 14px;
+body .jl.workspace-playful.tracker-page {
+  min-height: 100dvh;
+  background: var(--surface-canvas);
 }
-body .tracker-overlay .product-page-header > *, body .tracker-overlay .product-header-end > * { pointer-events: auto; }
-body .tracker-overlay .product-header-end { gap: 10px; }
-body .tracker-overlay .product-page-header .brand,
-body .tracker-overlay .product-page-header > a:first-child,
-body .tracker-overlay .prototype-label,
-body .tracker-overlay .profile-link {
-  background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(18px) saturate(1.7); -webkit-backdrop-filter: blur(18px) saturate(1.7);
-  border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 8px 24px rgba(24, 24, 22, 0.12), inset 0 1px 0 #fff;
-  border-radius: 999px;
+body .jl.workspace-playful.tracker-view-map {
+  position: relative;
+  z-index: 5;
+  background: transparent;
 }
-body .tracker-overlay .product-page-header > a:first-child { padding: 7px 14px 7px 8px; }
-body .tracker-overlay .prototype-label { padding: 9px 14px; font-size: 12px; }
-body .tracker-overlay .profile-link { padding: 9px 16px; font-weight: 600; }
-body .tracker-overlay .tracker-find-roles { background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 8px 24px rgba(24, 24, 22, 0.12); }
-body .tracker-overlay :is(.palette-toggle, .sound-toggle) { box-shadow: 0 8px 24px rgba(24, 24, 22, 0.12); }
+body .jl.tracker-page .tracker-main { padding-top: 20px; }
+body .jl.tracker-page .tracker-workbench,
+body .jl.tracker-page .tracker-stage-overview > button {
+  background: var(--surface-panel);
+  border: 1px solid var(--surface-hairline);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 4%);
+}
+@keyframes tracker-rise { from { opacity: 0; transform: translateY(8px); } }
 
-/* Solid reading panels: legible on any part of the map, nothing behind them is blurred. */
-body .tracker-overlay .tracker-main { padding-top: 0; }
-body .tracker-overlay .tracker-workbench { background: #fff; box-shadow: 0 24px 70px rgba(24, 24, 22, 0.18); }
-body .tracker-overlay .tracker-stage-overview > button { background: #fff; box-shadow: 0 10px 26px rgba(24, 24, 22, 0.12); }
-body .tracker-overlay .tracker-prototype-note { display: inline-block; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.9); }
 
 /* Stage overview as a pipeline: each tile carries its share of the whole. */
 .tracker-stage-overview > button { position: relative; overflow: hidden; }
@@ -115,7 +93,7 @@ body .tracker-overlay .tracker-prototype-note { display: inline-block; padding: 
 
 /* Tracker Map view: a side list over a live map of your applications. */
 .tracker-view-map.tracker-overlay { pointer-events: none; }
-.tracker-view-map .product-page-header, .tracker-view-map .tracker-map-panel { pointer-events: auto; }
+.tracker-view-map .jl-top, .tracker-view-map .tracker-map-panel { pointer-events: auto; }
 .tracker-map-main { position: relative; }
 .tracker-map-panel {
   position: fixed; left: 24px; top: 92px; bottom: 24px; width: 430px; z-index: 20;

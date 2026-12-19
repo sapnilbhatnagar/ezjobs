@@ -160,7 +160,7 @@ export default function AdminSources({ failing = false }: { failing?: boolean })
     listTop = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    rpc<Country[]>("ezjobs_admin_geographies")
+    rpc<Country[]>("ezjobs_admin_source_filters")
       .then(setGeo)
       .catch((e) => setError((e as Error).message));
   }, []);

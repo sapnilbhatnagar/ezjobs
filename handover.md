@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Standalone Tracker and admin filters
+
+093 applied. Job Sources stays lazy and paginated. Its new admin-only geography query avoids scanning jobs and matching board locations to populate a dropdown. Tracker List and Board no longer load Discovery. Map is an explicit Tracker action only, never a remembered default.
+
 ## 19 December 2026 · Admin report loading and catalogue checks
 
 The signed-in Safari overview had previously loaded but a subsequent reload stalled at Checking data. A regression test reproduced zero initial reads when visibility was hidden. Admin reports now request one initial read on open, retain the 15-minute visible-tab schedule and bound the growth HTTP request to 20 seconds. Automated checks pass. Check a foreground Safari session after deployment. The Mac window service timed out during checks. No authentication or billing changes.

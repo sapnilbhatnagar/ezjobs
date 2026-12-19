@@ -430,6 +430,7 @@ set role authenticated;
 do $$begin
  begin perform public.ezjobs_admin_companies();raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
  begin perform public.ezjobs_admin_geographies();raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
+ begin perform public.ezjobs_admin_source_filters();raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
  begin perform public.ezjobs_admin_queue_sources(null);raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
  begin perform public.ezjobs_admin_add_employer('{}');raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
 end $$;
@@ -442,6 +443,7 @@ select test_assert((public.ezjobs_admin_companies('{"q":"monz"}')->>'total')::in
 select test_assert(jsonb_array_length(public.ezjobs_admin_companies('{"size":1}')->'rows')=1,'Companies come in pages');
 select test_assert((public.ezjobs_admin_companies('{"country":"GB","city":"london"}')->'rows'->0->'boards') is not null,'A company row carries its boards');
 select test_assert(exists(select 1 from jsonb_array_elements(public.ezjobs_admin_geographies()) g where g->>'code'='GB'),'Countries and cities are listed for filters');
+select test_assert(exists(select 1 from jsonb_array_elements(public.ezjobs_admin_source_filters()) g where g->>'code'='GB'),'Source countries and cities are listed for filters');
 select test_assert(public.ezjobs_admin_queue_sources(array['test:incremental'])=1,'A board can be queued for a read');
 select test_assert(not (public.ezjobs_admin_set_source('test:incremental',false)->>'enabled')::boolean,'A board can be switched off');
 select test_assert((public.ezjobs_admin_companies('{"q":"monzo","status":"all"}')->'rows'->0->>'name')='Monzo','Switched off boards stay listed');

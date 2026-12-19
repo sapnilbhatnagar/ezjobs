@@ -5,7 +5,7 @@ import { AuthProvider } from "./lib/Auth";
 import { AccessProvider } from "./lib/Access";
 import Spinner from "./components/Spinner";
 import CookieConsent from "./components/CookieConsent";
-import { WorkspaceStageProvider } from "./lib/WorkspaceStage";
+import { WorkspaceStageProvider, useWorkspaceStage } from "./lib/WorkspaceStage";
 import { WorkspaceProvider } from "./lib/Workspace";
 import { AppLink, navigate, useRoute } from "./lib/navigation";
 const WorldMap = lazy(() => import("./pages/WorldMap"));
@@ -27,38 +27,15 @@ const Tracker = lazy(() => import("./pages/Tracker"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 const Admin = lazy(() => import("./pages/Admin"));
 const Privacy = lazy(() => import("./pages/Privacy"));
-// Map and tracker are one space (20 October 2026): the map stays mounted and the tracker
-// rises over it as a glass layer, then settles away again. Nothing reloads in between.
-function Workspace({ tracker }: { tracker: boolean }) {
-  const [shown, setShown] = useState(tracker);
-  const [leaving, setLeaving] = useState(false);
-  useEffect(() => {
-    if (tracker) {
-      setShown(true);
-      setLeaving(false);
-      return;
-    }
-    if (!shown) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setShown(false);
-      return;
-    }
-    setLeaving(true);
-    const timer = setTimeout(() => {
-      setShown(false);
-      setLeaving(false);
-    }, 280);
-    return () => clearTimeout(timer);
-  }, [tracker]);
+// Only mount the map when the user explicitly asks to see one.
+function Workspace() {
+  const { trackerOpen, trackerView } = useWorkspaceStage();
+  if (!trackerOpen) return <Discovery />;
   return (
-    <WorkspaceStageProvider trackerOpen={tracker}>
-      <Discovery overlaid={tracker} />
-      {shown && (
-        <Suspense fallback={null}>
-          <Tracker overlay leaving={leaving} />
-        </Suspense>
-      )}
-    </WorkspaceStageProvider>
+    <>
+      {trackerView === "map" && <Suspense fallback={null}><Discovery overlaid /></Suspense>}
+      <Tracker />
+    </>
   );
 }
 function Routes() {
@@ -111,7 +88,9 @@ function Routes() {
       }
     >
       {world ? <WorldMap /> : route === "/map" || route === "/tracker" || legacy ? (
-        <Workspace tracker={route === "/tracker"} />
+        <WorkspaceStageProvider trackerOpen={route === "/tracker"}>
+          <Workspace />
+        </WorkspaceStageProvider>
       ) : route === "/account/reset" ? (
         <ResetPassword />
       ) : route === "/login" || route === "/account" ? (

@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 19 December 2026 · Standalone Tracker and admin filters
+
+Job List, Job Maps and Job Tracker use the same jl-top header, Brand and ProductControls. Tracker has a neutral canvas and solid working panels. The application map appears only on explicit selection.
+
 ## 19 December 2026 · Admin report loading and catalogue checks
 
 The selected admin report loads once on opening. Background refreshes run only while visible, at most once per 15 minutes per report. A timed-out growth request offers Retry. Keep recent successful data visible on refresh failure.

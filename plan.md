@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Standalone Tracker and admin filters
+
+Keep List and Board independent of any map request. Check desktop navigation and the Job Sources dropdown on production.
+
 ## 19 December 2026 · Admin report loading and catalogue checks
 
 Check foreground Safari after rollout. Validate cold Directory latency over multiple scheduled batches. Continue the quality and capacity checks below before increasing public volume.

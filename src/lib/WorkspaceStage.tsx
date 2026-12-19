@@ -9,9 +9,7 @@ import {
   type ReactNode,
 } from "react";
 
-// Map and tracker share one stage (20 October 2026). The map stays mounted beneath the tracker;
-// this context is how the two talk: which tracker view is showing, which company the map should
-// fly to, and which role a pin on the map should open in the tracker.
+// Application pins and the tracker panel share focus in explicit Map view.
 export type TrackerView = "list" | "board" | "map";
 
 interface Stage {
@@ -31,7 +29,7 @@ const KEY = "ezjobs.tracker-view";
 function readView(): TrackerView {
   try {
     const value = localStorage.getItem(KEY);
-    return value === "board" || value === "map" ? value : "list";
+    return value === "board" ? value : "list";
   } catch {
     return "list";
   }
@@ -50,7 +48,7 @@ export function WorkspaceStageProvider({
   const setTrackerView = useCallback((view: TrackerView) => {
     setView(view);
     try {
-      localStorage.setItem(KEY, view);
+      if (view !== "map") localStorage.setItem(KEY, view);
     } catch {
       /* The view lasts for this visit. */
     }
