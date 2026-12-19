@@ -38,3 +38,18 @@ it("preserves older scans and rotates with a separate limit per provider", () =>
     planScan("", "", { lever: ["one"] }, [], [key("lever:one")]).todo.length,
   ).toBe(1);
 });
+it("only accepts Teamtailor tenants and deduplicates provider roots across directories", () => {
+  const scan = planScan(
+    "",
+    "",
+    { breezy: ["studio"], teamtailor: ["team", "example.com", "https://bad"] },
+    [],
+    [],
+    {
+      breezy: ["Studio"],
+      teamtailor: ["other", "127.0.0.1", "internal", "user@bad"],
+    },
+  );
+  expect(scan.available).toBe(3);
+  expect(scan.todo.map((x) => x.slug)).toEqual(["Studio", "other", "team"]);
+});

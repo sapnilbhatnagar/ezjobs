@@ -5,7 +5,7 @@ import { completeBoard, fetchBoard } from "../../server/atsAdapters.ts";
 import { digest, worldRole, type WorldBoard } from "../../server/worldIndex.ts";
 import { registry } from "../../server/worldStorage.ts";
 import { request, workflow } from "./worldRequest.ts";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 async function directory(url: string) {
   const source = await fetch(url, {
@@ -46,6 +46,7 @@ const { available, recent, todo } = planScan(
   JSON.parse(feeds),
   boards,
   previous?.last ?? [],
+  process.argv[2] ? JSON.parse(readFileSync(process.argv[2], "utf8")) : {},
 );
 const attempted: string[] = [];
 const limited: string[] = [];

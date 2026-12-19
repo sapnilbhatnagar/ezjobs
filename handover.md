@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Seven-provider discovery rotation
+
+The expanded queue merged 63,913 candidate addresses locally across seven ATS providers. These are possible boards, not distinct employers or public jobs. The scheduled workflow uses pinned offline directory inputs, then only the existing public ATS adapters. No arbitrary host discovery. Inspect the latest world-index.yml run and Admin Growth for the current observed results. Only the discovery task uses the larger queue. The Cloudflare release dadda02 is live. A standard non-truncating vacuum cleared 6,562 dead job rows and 14,289 dead TOAST rows for internal space reuse. DB size still measured 459.04 MB, no records removed. Keep registrations paused above 450 MB and check CPU, saved history and live role counts before further expansion.
+
 ## 19 December 2026 · Cloudflare public reads and feed CPU
 
 Production Worker ezjobs-public is deployed on the free Workers subdomain. Config and tests are under cloudflare/. Deploy with Wrangler using --keep-vars. Only SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are set on the Worker. Never send a service key or browser credentials. The map and guest first page retain origin redaction and use edge caching. City list and worldwide pulse use the existing anonymous RPCs directly. Remove the client publicRead calls to revert. DNS, Stripe, auth, private APIs, SEO and ingestion have not moved. The site is still on Vercel Hobby, which has commercial-use restrictions. Budget remains tight. At 23:25 UTC the team was at 94.97% rolling CPU, EzJobs 3h24m. At 23:26 DB size was 459.04 MB, over the 450 MB expansion pause point. Do not activate more boards until storage and CPU headroom recover.

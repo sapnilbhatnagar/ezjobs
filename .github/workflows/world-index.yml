@@ -31,4 +31,7 @@ jobs:
       - if: inputs.task == 'index' || github.event.schedule == '23 4,16 * * *'
         run: node scripts/backend/read-world.ts
       - if: inputs.task == 'discovery' || github.event.schedule == '23 1,7,13,19 * * *'
-        run: node scripts/backend/discover-world.ts
+        run: |
+          python3 scripts/backend/test-directories.py
+          bash scripts/backend/directory-inputs.sh "$RUNNER_TEMP/roots.json"
+          node scripts/backend/discover-world.ts "$RUNNER_TEMP/roots.json"

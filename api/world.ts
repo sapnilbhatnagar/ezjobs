@@ -63,7 +63,7 @@ export default async function handler(
         });
       }
       if (req.method === "POST") {
-        await saveDiscovery((await readObject(req, 1200000)) as Discovery);
+        await saveDiscovery((await readObject(req, 1800000)) as Discovery);
         return json(res, 200, { ok: true });
       }
       return json(res, 405, { error: "Invalid method" });

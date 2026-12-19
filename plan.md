@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Seven-provider discovery rotation
+
+Check recent discovery outcomes and source freshness, then investigate the most promising supported boards. Keep the seven-provider limit and review requirement. Resolve capacity before public expansion.
+
 ## 19 December 2026 · Cloudflare public reads and feed CPU
 
 Watch the Cloudflare Worker and origin fallback, measure actual team CPU over a comparable window and restore storage headroom. Review the 119 shortlisted boards before any registration. Filtered and paid calls must stay off the shared cache.

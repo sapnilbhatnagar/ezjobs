@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 19 December 2026 · Seven-provider discovery rotation
+
+Inputs now include [Stapply ATS companies](https://github.com/kalil0321/ats-scrapers/tree/083a74c910fa3fc1a28cf94702293afe56724cb3/ats-companies) ([attribution and upstream sources](https://github.com/kalil0321/ats-scrapers/blob/083a74c910fa3fc1a28cf94702293afe56724cb3/ats-companies/SOURCES.md)), [Latmay ATS career page URLs](https://huggingface.co/datasets/latmay/ats-career-page-urls) and [StoreSignal ATS job boards](https://huggingface.co/datasets/storesignalhq/ats-job-boards). The latter two use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The script extracts provider IDs, omits tracking links and custom hosts, filters and deduplicates. Data is processed in the runner outside Supabase. No imported job descriptions, employer names or provider-supplied job totals are shown. Run bash scripts/backend/directory-inputs.sh test-results/roots.json, then node --env-file=.env.local scripts/backend/discover-world.ts test-results/roots.json for a private dry run. Do not run concurrently with the hosted scan. Discovery can select 100 tokens per provider including Breezy and Teamtailor. Persist only checked results and hashed rotation state. Review matches manually before enabling.
+
 ## 19 December 2026 · Cloudflare public reads and feed CPU
 
 The first [five-provider run](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/50553066390) shortlisted 119 boards from 441 complete reads, 500 selected, 30,881 candidates in rotation. The public count was 8,529. Do not add shortlists to this number. Pause registration while Supabase exceeds 450 MB and Vercel CPU is close to the team limit. Cloudflare now handles public catalogue caching and anonymous city and pulse requests. Paid and filtered queries still use the original server.

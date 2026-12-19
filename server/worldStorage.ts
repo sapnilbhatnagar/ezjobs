@@ -87,22 +87,28 @@ export async function saveDiscovery(data: Discovery) {
       (!Array.isArray(data.limited) ||
         data.limited.some(
           (p) =>
-            !["greenhouse", "ashby", "lever", "workable", "recruitee"].includes(
-              p,
-            ),
+            ![
+              "greenhouse",
+              "ashby",
+              "lever",
+              "workable",
+              "recruitee",
+              "breezy",
+              "teamtailor",
+            ].includes(p),
         ))) ||
     !Array.isArray(data.matches) ||
     !Array.isArray(data.last) ||
-    data.last.length > 50000 ||
+    data.last.length > 90000 ||
     data.last.some(
       (id) => typeof id !== "string" || !/^[a-f0-9]{12}$/.test(id),
     ) ||
     !Number.isSafeInteger(data.checked) ||
     data.checked < 1 ||
-    data.checked > 500 ||
+    data.checked > 700 ||
     data.checked > data.scheduled ||
     !Number.isSafeInteger(data.scheduled) ||
-    data.scheduled > 500 ||
+    data.scheduled > 700 ||
     !Number.isSafeInteger(data.available) ||
     data.available < data.checked ||
     data.matches.length > data.checked ||
@@ -122,7 +128,7 @@ export async function saveDiscovery(data: Discovery) {
   const archive = Buffer.from(
     JSON.stringify({ created, matches: data.matches }),
   );
-  if (archive.length > 200000) throw Error("Oversized discovery report");
+  if (archive.length > 320000) throw Error("Oversized discovery report");
   await storage("POST", "reviews/" + slot + ".json", archive, true);
   await storage(
     "POST",

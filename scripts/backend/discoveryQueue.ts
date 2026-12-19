@@ -10,6 +10,8 @@ export const providers = [
   "lever",
   "workable",
   "recruitee",
+  "breezy",
+  "teamtailor",
 ] as const;
 type Lead = { provider: (typeof providers)[number]; slug: string };
 export const key = (board: string) => digest(board.toLowerCase()).slice(0, 12);
@@ -20,12 +22,14 @@ export function planScan(
   feeds: Record<string, unknown>,
   registered: { slug: string }[],
   previous: string[],
+  roots: Record<string, unknown> = {},
 ) {
   const blocked = new Set(registered.map((b) => b.slug.toLowerCase()));
   const pool = new Map<string, Lead>();
   function add(provider: Lead["provider"], slug: unknown) {
     if (
       typeof slug !== "string" ||
+      (provider === "teamtailor" && !/^[a-z0-9][a-z0-9-]{0,62}$/.test(slug)) ||
       !validBoardSlug(provider, slug) ||
       heldBoard(provider, slug) ||
       blocked.has(slug.toLowerCase())
@@ -44,10 +48,12 @@ export function planScan(
     if (m) add(m[1] as Lead["provider"], m[2]);
   }
   for (const provider of providers) {
-    const rows = feeds[provider];
-    if (Array.isArray(rows)) for (const slug of rows) add(provider, slug);
+    for (const source of [roots, feeds]) {
+      const rows = source[provider];
+      if (Array.isArray(rows)) for (const slug of rows) add(provider, slug);
+    }
   }
-  if (!pool.size || pool.size > 50000)
+  if (!pool.size || pool.size > 90000)
     throw Error("Unexpected discovery pool size");
   const recent = new Set(
     previous

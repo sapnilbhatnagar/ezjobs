@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Seven-provider discovery rotation
+
+Offline source check found 352,079 distinct HTTPS strings across Stapply, Latmay and StoreSignal, including application paths and overlapping sources. Extracted board roots and merged with prior data, excluding known slugs, resulting in 63,913 possible provider addresses. Added Breezy and Teamtailor with strict subdomain-only rules. Batches can select up to 700 addresses per scan, stopping a provider when throttled. 323 Vitest tests, two offline Python tests, build and budget checks passed.
+
 ## 19 December 2026 · Cloudflare public reads and feed CPU
 
 Cloudflare production checks returned HTTP 200 for all four public routes. Warm hits took 28 to 87 ms in one local sample. A paid query was rejected and previews retained redaction. 322 tests and the production performance checks passed at 358,338 bytes combined app JS gzip. Source CPU sample used 15,709 cached roles on 657 feeds. Median of five warm runs dropped from 474 to 413 ms. Reusing compiled selectors for 207 real descriptions reduced the warm median from 91 to 51 ms. Both output digests were unchanged. These are local benchmarks, not team CPU savings.
