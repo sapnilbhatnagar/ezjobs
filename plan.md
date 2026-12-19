@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Five-provider employer discovery
+
+Monitor the four daily discovery runs, review shortlisted boards in private storage and measure per-provider outcomes before increasing concurrency. Keep discovery, verified boards and public roles distinct.
+
 ## 19 December 2026 · Standalone Tracker and admin filters
 
 Keep List and Board independent of any map request. Check desktop navigation and the Job Sources dropdown on production.

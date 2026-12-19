@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Five-provider employer discovery
+
+Merged three directory inputs and added Workable and Recruitee to the existing provider lanes. 318 tests and build passed. Discovery pool in a local read went from 3,818 to 30,881. The 500 addresses per run are a limit, not a guaranteed successful read count.
+
 ## 19 December 2026 · Standalone Tracker and admin filters
 
 316 tests, database suite and build passed. Combined app JS gzip fell from 358,126 to 357,976 bytes. Removed the map mount, glass overlay and exit timer from the ordinary Tracker views.

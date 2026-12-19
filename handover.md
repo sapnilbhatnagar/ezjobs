@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Five-provider employer discovery
+
+Safari verified the new List and Board and the source picker returned 20 of 666 employers with no timeout. The new offline queue had 30,881 candidate provider addresses, excluding current board slugs. This is not a verified employer count. The private workflow rotates up to 100 per provider four times per day and keeps 84 six-hour review slots. A rate-limited provider stops immediately. Failed boards advance only if attempted. Recheck hosted discovery in Actions and the private report after release. No automatic promotion.
+
 ## 19 December 2026 · Standalone Tracker and admin filters
 
 093 applied. Job Sources stays lazy and paginated. Its new admin-only geography query avoids scanning jobs and matching board locations to populate a dropdown. Tracker List and Board no longer load Discovery. Map is an explicit Tracker action only, never a remembered default.

@@ -147,11 +147,11 @@ it("keeps employer leads separate from the public index and refuses malformed in
     scheduled: 100,
     checked: 89,
     matches: [{ board: "ashby:example", count: 5, sample: "Product Designer" }],
-    last: ["ashby:example"],
+    last: ["ca12e65f1234"],
   };
   vi.stubEnv("SUPABASE_URL", "https://example.test");
   vi.stubEnv("SUPABASE_SECRET_KEY", "synthetic");
-  const send = vi.fn().mockResolvedValue(new Response("{}"));
+  const send = vi.fn(async (_url: string) => new Response("{}"));
   vi.stubGlobal("fetch", send);
   await expect(saveDiscovery({ ...report, checked: 0 })).rejects.toThrow();
   await expect(saveDiscovery({ ...report, checked: 181 })).rejects.toThrow();
@@ -160,8 +160,9 @@ it("keeps employer leads separate from the public index and refuses malformed in
   ).rejects.toThrow();
   expect(send).not.toHaveBeenCalled();
   await saveDiscovery(report);
-  expect(send).toHaveBeenCalledTimes(1);
-  expect(send.mock.calls[0][0]).toBe(
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(send.mock.calls[0][0]).toContain("/reviews/");
+  expect(send.mock.calls[1][0]).toBe(
     "https://example.test/storage/v1/object/world-index-private/discovery.json",
   );
 });

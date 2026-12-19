@@ -86,14 +86,23 @@ export async function saveDiscovery(data: Discovery) {
     (data.limited !== undefined &&
       (!Array.isArray(data.limited) ||
         data.limited.some(
-          (p) => !["greenhouse", "ashby", "lever"].includes(p),
+          (p) =>
+            !["greenhouse", "ashby", "lever", "workable", "recruitee"].includes(
+              p,
+            ),
         ))) ||
     !Array.isArray(data.matches) ||
     !Array.isArray(data.last) ||
-    data.last.length > 20000 ||
+    data.last.length > 50000 ||
+    data.last.some(
+      (id) => typeof id !== "string" || !/^[a-f0-9]{12}$/.test(id),
+    ) ||
     !Number.isSafeInteger(data.checked) ||
     data.checked < 1 ||
-    data.checked > 180 ||
+    data.checked > 500 ||
+    data.checked > data.scheduled ||
+    !Number.isSafeInteger(data.scheduled) ||
+    data.scheduled > 500 ||
     !Number.isSafeInteger(data.available) ||
     data.available < data.checked ||
     data.matches.length > data.checked ||
@@ -106,6 +115,15 @@ export async function saveDiscovery(data: Discovery) {
     )
   )
     throw Error("Invalid discovery report");
+  // Keep three weeks of shortlists across four daily slots. Never include
+  // skipped boards or the large rotation history in these review files.
+  const created = Date.now();
+  const slot = Math.floor(created / (6 * 3600000)) % 84;
+  const archive = Buffer.from(
+    JSON.stringify({ created, matches: data.matches }),
+  );
+  if (archive.length > 200000) throw Error("Oversized discovery report");
+  await storage("POST", "reviews/" + slot + ".json", archive, true);
   await storage(
     "POST",
     "discovery.json",

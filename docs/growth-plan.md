@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 19 December 2026 · Five-provider employer discovery
+
+Discovery now combines the [Job Board Directory](https://kalebconfer-sys.github.io/job-board-directory/), [Open ATS Feed](https://github.com/veresk06/open-ats-feed) (MIT, copyright 2026 open-ats-feed contributors), and [LastRound AI, ATS Company Directory, August 2026](https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory) (copyright 2026 LastRound AI, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The latter two inputs are pinned. We extract provider tokens only, deduplicate, filter held or registered addresses, and recheck the original employer feed. No supplier job counts or names are published. First local queue size was 30,881. The schedule is 01:23, 07:23, 13:23 and 19:23 UTC, up to 100 each from Greenhouse, Lever, Ashby, Workable and Recruitee. Do not count private results as jobs. Review slots rotate in world-index-private/reviews. A partial run may contain few results.
+
 ## 19 December 2026 · Frontline title variants
 
 After testing additional title variants, 8,527 jobs remain public and 13,015 candidates remain in the private index. Of the 5,216 URLs absent from public jobs, 3,959 have country evidence. Check actual vacancy, location and duplication before further promotion.

@@ -1,40 +1,52 @@
 // Independent lead queue. No registration, posting, employer or member writes.
 import { setTimeout as delay } from "node:timers/promises";
-import { directoryLeads, type Board } from "./bulkFeeds.ts";
+import { key, planScan, providers } from "./discoveryQueue.ts";
 import { completeBoard, fetchBoard } from "../../server/atsAdapters.ts";
 import { digest, worldRole, type WorldBoard } from "../../server/worldIndex.ts";
 import { registry } from "../../server/worldStorage.ts";
 import { request, workflow } from "./worldRequest.ts";
 import { writeFileSync } from "node:fs";
 
-const addresses =
-  "https://kalebconfer-sys.github.io/job-board-directory/job-board-directory.csv";
-const source = await fetch(addresses, {
-  redirect: "error",
-  signal: AbortSignal.timeout(20000),
-});
-if (!source.ok || Number(source.headers.get("content-length")) > 5000000)
-  throw Error("Board list unavailable");
-const text = await source.text();
-if (text.length > 5000000 || !text.startsWith("platform,token,"))
-  throw Error("Unrecognised board list");
+async function directory(url: string) {
+  const source = await fetch(url, {
+    redirect: "error",
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!source.ok || Number(source.headers.get("content-length")) > 5000000)
+    throw Error("Board list unavailable");
+  const text = await source.text();
+  if (text.length > 5000000) throw Error("Oversized directory");
+  return text;
+}
+const [text, lastRound, feeds] = await Promise.all([
+  directory(
+    "https://kalebconfer-sys.github.io/job-board-directory/job-board-directory.csv",
+  ),
+  directory(
+    "https://raw.githubusercontent.com/fyrosofttech/lastroundai-hiring-data/2816bfadd65b7bbec23701dd036bcc7496c729db/ats-directory/lastroundai-ats-company-directory-2026-08.csv",
+  ),
+  directory(
+    "https://raw.githubusercontent.com/veresk06/open-ats-feed/01b3908c8a8fe13bb4117cd2b2f7e2c7d489a108/data/tokens.json",
+  ),
+]);
+if (
+  !text.startsWith("platform,token,") ||
+  !lastRound.startsWith("ats_vendor,company_name,board_slug,")
+)
+  throw Error("Unrecognised directory");
 const {
   boards,
   previous,
 }: { boards: WorldBoard[]; previous: { last: string[] } | null } = workflow
   ? await request("?discovery=1")
   : { boards: await registry(), previous: null };
-const blocked = new Set(boards.map((b) => b.slug.toLowerCase()));
-// Only provider tokens are accepted. Rotate by the last scan, even when the directory changes.
-const leads = directoryLeads(text).filter(
-  (b) => b.volume >= 5 && b.volume < 800 && !blocked.has(b.slug.toLowerCase()),
+const { available, recent, todo } = planScan(
+  text,
+  lastRound,
+  JSON.parse(feeds),
+  boards,
+  previous?.last ?? [],
 );
-if (!leads.length) throw Error("No board addresses");
-const recent = new Set(previous?.last ?? []);
-if (leads.every((b) => recent.has(b.provider + ":" + b.slug))) recent.clear();
-const todo = leads
-  .filter((b) => !recent.has(b.provider + ":" + b.slug))
-  .slice(0, 180);
 const attempted: string[] = [];
 const limited: string[] = [];
 const checked: string[] = [];
@@ -44,7 +56,7 @@ const ranked: {
   sample: string;
   tokens: string[];
 }[] = [];
-async function lane(provider: Board["provider"]) {
+async function lane(provider: (typeof providers)[number]) {
   let failures = 0;
   for (const b of todo.filter((x) => x.provider === provider)) {
     const jobs = await fetchBoard(
@@ -91,8 +103,8 @@ async function lane(provider: Board["provider"]) {
     await delay(1000 * 2 ** failures);
   }
 }
-await Promise.all((["ashby", "greenhouse", "lever"] as const).map(lane));
-if (!checked.length || checked.length < attempted.length * 0.7)
+await Promise.all(providers.map(lane));
+if (!checked.length || checked.length < Math.min(40, attempted.length * 0.7))
   throw Error("Directory scan incomplete");
 const matches = ranked
   .filter(
@@ -108,15 +120,15 @@ const matches = ranked
   .map(({ board, count, sample }) => ({ board, count, sample }));
 const report = {
   created: Date.now(),
-  available: leads.length,
+  available,
   scheduled: todo.length,
   limited,
   checked: checked.length,
   matches,
-  last: [...recent, ...attempted],
+  last: [...recent, ...attempted.map(key)],
 };
 console.log({
-  available: leads.length,
+  available,
   limited,
   checked: checked.length,
   shortlisted: matches.length,

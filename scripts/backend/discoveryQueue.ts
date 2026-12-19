@@ -1,0 +1,69 @@
+// Inputs are board identifiers only. Network destinations always come from
+// EzJobs' own provider adapters. See docs/growth-plan.md for attribution.
+import { validBoardSlug } from "../../server/atsAdapters.ts";
+import { digest } from "../../server/worldIndex.ts";
+import { directoryLeads, heldBoard } from "./bulkFeeds.ts";
+
+export const providers = [
+  "ashby",
+  "greenhouse",
+  "lever",
+  "workable",
+  "recruitee",
+] as const;
+type Lead = { provider: (typeof providers)[number]; slug: string };
+export const key = (board: string) => digest(board.toLowerCase()).slice(0, 12);
+
+export function planScan(
+  csv: string,
+  lastRound: string,
+  feeds: Record<string, unknown>,
+  registered: { slug: string }[],
+  previous: string[],
+) {
+  const blocked = new Set(registered.map((b) => b.slug.toLowerCase()));
+  const pool = new Map<string, Lead>();
+  function add(provider: Lead["provider"], slug: unknown) {
+    if (
+      typeof slug !== "string" ||
+      !validBoardSlug(provider, slug) ||
+      heldBoard(provider, slug) ||
+      blocked.has(slug.toLowerCase())
+    )
+      return;
+    const id = key(provider + ":" + slug);
+    if (!pool.has(id)) pool.set(id, { provider, slug });
+  }
+  for (const b of directoryLeads(csv))
+    if (b.volume > 0 && b.volume < 800) add(b.provider, b.slug);
+  for (const line of lastRound.split(/\r?\n/)) {
+    // Company names can contain commas. Only consume the vendor and final fields.
+    const m = line.match(
+      /^(ashby|greenhouse|lever),.*?,([^,]+),\d{4}-\d{2}-\d{2}$/,
+    );
+    if (m) add(m[1] as Lead["provider"], m[2]);
+  }
+  for (const provider of providers) {
+    const rows = feeds[provider];
+    if (Array.isArray(rows)) for (const slug of rows) add(provider, slug);
+  }
+  if (!pool.size || pool.size > 50000)
+    throw Error("Unexpected discovery pool size");
+  const recent = new Set(
+    previous
+      .map((id) => (id.includes(":") ? key(id) : id))
+      .filter((id) => pool.has(id)),
+  );
+  if (recent.size === pool.size) recent.clear();
+  const todo: Lead[] = [];
+  // Every provider gets a turn, even when an earlier provider is rate limited.
+  for (const provider of providers) {
+    let count = 0;
+    for (const [id, b] of pool) {
+      if (b.provider !== provider || recent.has(id)) continue;
+      todo.push(b);
+      if (++count === 100) break;
+    }
+  }
+  return { available: pool.size, recent, todo };
+}
