@@ -1,3 +1,4 @@
+import { jobDepartment } from "../shared/jobTeams.ts";
 import { pilotPaths } from "../shared/searchPilot.ts";
 import { fnv1a, isOpenRole } from "../src/lib/accessRules.ts";
 import type { CatalogueRole } from "../src/lib/catalogueTypes.ts";
@@ -77,15 +78,20 @@ export function directory(rows: Entry[], cities: City[], at = new Date()) {
       roles.has(row.id)
     )
       continue;
-    const job = { ...row, cities: row.cities.filter((id) => places.has(id)) };
+    const job = { ...row, cities: [...new Set(row.cities.filter((id) => places.has(id)))] };
     if (!job.cities.length) continue;
     roles.set(job.id, job);
     add("/jobs", "startup and tech jobs", job, "all");
     const team = slug(job.team);
-    if (team) add("/jobs/team/" + team, job.team + " jobs", job, "team");
+    const department = jobDepartment(job.team);
+    if (team) add("/jobs/team/" + team, job.team + " jobs", job, "team",
+      department ? "/?department=" + department : "/");
     const countries = new Set<string>();
-    if (job.workplace === "Remote")
+    if (job.workplace === "Remote") {
       add("/jobs/remote", "remote jobs", job, "remote", "/?work=Remote");
+      if (department) add("/jobs/remote/" + team, "remote " + team + " jobs", job,
+        "remoteTeam", "/?work=Remote&department=" + department);
+    }
     for (const id of job.cities) {
       const c = places.get(id)!;
       const country = "/jobs/" + slug(c.country);
@@ -108,13 +114,15 @@ export function directory(rows: Entry[], cities: City[], at = new Date()) {
       if (job.location_scope === "country" || slug(c.country) === id) continue;
       const path = country + "/" + id;
       add(path, "jobs in " + c.label, job, "city", "/?city=" + id);
+      if (job.workplace === "Hybrid")
+        add(path + "/hybrid", "hybrid jobs in " + c.label, job, "hybrid", "/?city=" + id + "&work=Hybrid");
       if (team)
         add(
           path + "/" + team,
           job.team + " jobs in " + c.label,
           job,
           "local",
-          "/?city=" + id,
+          "/?city=" + id + (department ? "&department=" + department : ""),
         );
     }
   }
@@ -122,14 +130,18 @@ export function directory(rows: Entry[], cities: City[], at = new Date()) {
   for (const [path, page] of pages) {
     const min =
       (
-        { country: 3, city: 3, remote: 5, team: 10, local: 15 } as Record<
+        { country: 3, city: 3, remote: 5, team: 10, local: 15, remoteTeam: 15, hybrid: 25 } as Record<
           string,
           number
         >
       )[page.kind] ?? 1;
     const parent = pages.get(path.slice(0, path.lastIndexOf("/")));
+    const focused = page.kind === "hybrid" || page.kind === "remoteTeam";
     if (
       page.jobs.length < min ||
+      (focused && (new Set(page.jobs.map(j => j.company_id)).size < 5 ||
+        page.jobs.filter(j => j.substantive !== false).length < 10 ||
+        (parent && page.jobs.length >= parent.jobs.length * 0.9))) ||
       (page.kind !== "all" &&
         new Set(page.jobs.map((j) => j.company_id)).size < 2) ||
       (parent && page.jobs.length === parent.jobs.length)
@@ -239,6 +251,8 @@ function links(d: Directory, path: string, job?: Entry) {
         local: "Teams by city",
         team: "By team",
         remote: "Remote work",
+        remoteTeam: "Remote jobs by team",
+        hybrid: "Hybrid jobs by city",
       } as Record<string, string>
     )[p.kind];
     if (!groups.has(label)) groups.set(label, []);
@@ -286,18 +300,26 @@ export function collection(d: Directory, path: string) {
           "Previous page",
         )
       : "";
-  // Jump to each group of ten pages from the first page. Keep the direct
-  // previous/next anchors and avoid an ever-growing run of numbered links.
+  // The hub reaches each block of ten. Each block links its remaining
+  // pages directly, without duplicating the adjacent Previous/Next links.
   const jumps: string[] = [];
+  const pages = Math.ceil(p.jobs.length / size);
+  if (page === 1 || page % 10 === 0) {
+    const end = Math.min(pages, page === 1 ? 9 : page + 9);
+    for (let n = page + 2; n <= end; n++)
+      jumps.push(anchor(base + "/page/" + n, "Page " + n));
+  }
   if (page === 1) {
-    const pages = Math.ceil(p.jobs.length / size);
     for (let n = 10; n <= pages; n += 10)
       jumps.push(anchor(base + "/page/" + n, "Page " + n));
   }
   const pagination = earlier || more
     ? '<nav class="links" aria-label="Results pages">' + earlier + more + jumps.join(" ") + "</nav>" : "";
-  const free = pilot ? p.jobs.filter(j => isOpenRole(j.id, j.company_id)).length : 0;
-  const summary = pilot
+  const focused = p.kind === "hybrid" || p.kind === "remoteTeam";
+  const free = pilot || focused ? p.jobs.filter(j => isOpenRole(j.id, j.company_id)).length : 0;
+  const summary = focused
+    ? `${title} from ${employers} companies in the last 21 days. Preview every role. ${free} include a free application link.`
+    : pilot
     ? `${employers} companies have listed ${p.jobs.length} roles in the last 21 days. ${free} include a free application link. Preview every role and check the location and work arrangements before applying.`
     : `${title} at ${employers} companies. Browse the last 21 days of employer postings. Preview every role for free. Selected roles include a free application link.`;
   const schema = {
@@ -312,8 +334,9 @@ export function collection(d: Directory, path: string) {
     title,
     summary,
     `<section><a href="/jobs">Job directory</a><h1>${esc(title)}</h1><p>${esc(summary)}</p>
- ${p.kind === "remote" ? "<p>Remote jobs can have residency or time zone requirements. Check the employer’s description before applying.</p>" : ""}
- <a class="action" href="${esc(p.link)}">Search the full catalogue</a></section>
+ ${p.kind === "hybrid" ? "<p>Hybrid schedules vary. Check the office address and number of days on site before applying.</p>" : ""}
+ ${p.kind === "remote" || p.kind === "remoteTeam" ? "<p>Remote jobs can have residency or time zone requirements. Check the employer’s description before applying.</p>" : ""}
+ <a class="action" href="${esc(p.link)}">${p.link === "/" ? "Search the full catalogue" : "Filter these jobs"}</a></section>
  <h2>Latest roles</h2>${cards(d, stream)}${pagination}${parts ? "" : links(d, base)}`,
     schema,
   );

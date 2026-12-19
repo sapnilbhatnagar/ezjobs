@@ -1,8 +1,8 @@
+import { jobDepartment } from "../../shared/jobTeams";
 import {
   cities,
   companies,
   type CityId,
-  type Team,
   type Workplace,
 } from "../data/companies";
 import { emptyFilters, type Filters, type ResultSort } from "./discovery";
@@ -30,13 +30,6 @@ const ownedKeys = [
   "saved",
   "sort",
 ];
-const teams = new Set([
-  "Engineering",
-  "Design",
-  "Product",
-  "Marketing",
-  "Operations",
-]);
 const workplaces = new Set(["Hybrid", "On-site", "Remote"]);
 const stages = new Set(companies.map((c) => c.stage));
 export function readExplorerState(search: string): ExplorerState {
@@ -64,9 +57,7 @@ export function readExplorerState(search: string): ExplorerState {
               : "newest",
     filters: {
       ...emptyFilters,
-      team: teams.has(params.get("team") || "")
-        ? (params.get("team") as Team)
-        : "",
+      team: jobDepartment(params.get("team")),
       workplace: workplaces.has(params.get("work") || "")
         ? (params.get("work") as Workplace)
         : "",

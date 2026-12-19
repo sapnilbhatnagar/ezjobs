@@ -1,3 +1,4 @@
+import { jobDepartment } from "../../shared/jobTeams";
 // The home page (founder approval 7 December 2026, after the RemJobs review and the prototype in
 // design-prototypes/2026-12-06): startup and tech jobs around the world, straight to roles.
 // Filters on the left, a header card with the place and the counts, then the latest roles in two
@@ -88,6 +89,7 @@ interface State {
   scope: string; // "world", "country:DE" or a city id
   q: string;
   posted: number;
+  department: string;
   role: string;
   work: string;
   visa: boolean;
@@ -107,6 +109,7 @@ function readState(): State {
           : "world",
     q: (p.get("q") ?? "").slice(0, 160),
     posted: POSTED.some((o) => o.days === posted) ? posted : 21,
+    department: jobDepartment(p.get("department")),
     role: ROLE_TYPES.some((r) => r.label === p.get("role"))
       ? p.get("role")!
       : "",
@@ -127,6 +130,7 @@ function writeState(s: State, job?: string) {
   else if (s.scope !== "world") p.set("city", s.scope);
   if (s.q) p.set("q", s.q);
   if (s.posted !== 21) p.set("posted", String(s.posted));
+  if (s.department) p.set("department", s.department);
   if (s.role) p.set("role", s.role);
   if (s.work) p.set("work", s.work);
   if (s.visa) p.set("visa", "1");
@@ -253,6 +257,7 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
   const options: SearchOptions = {
     city: state.scope,
     query: intent.keywords,
+    team: state.department || undefined,
     roles: roleType
       ? roleType.titles
       : intent.roles.length
@@ -332,6 +337,7 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
 
   const filtered = !!(
     state.q ||
+    state.department ||
     state.role ||
     state.work ||
     state.visa ||
@@ -340,7 +346,7 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
   );
   const clear = () => {
     setDraft("");
-    set({ q: "", role: "", work: "", visa: false, senior: false, posted: 21 });
+    set({ q: "", department: "", role: "", work: "", visa: false, senior: false, posted: 21 });
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -732,6 +738,9 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
                         set({ q: "" });
                       }}
                     />
+                  )}
+                  {state.department && (
+                    <Chip label={state.department + " team"} onRemove={() => set({ department: "" })} />
                   )}
                   {state.role && (
                     <Chip

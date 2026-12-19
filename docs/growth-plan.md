@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 19 December 2026 · Remote teams and hybrid cities
+
+The snapshot contained 6,961 fresh roles. The new five remote team and eleven hybrid city pages covered 2,231 distinct existing jobs. Publish only with 5 employers, 10 substantive previews, at least 15 remote or 25 hybrid roles and under 90% overlap with the parent by size. Collection pages remain CollectionPage. Department links preserve the selected team through Job List, while Map retains legacy URLs. Measure the two new pilot pages separately. Recrawl and ranking are unconfirmed.
+
 ## 19 December 2026 · Cold reads and source review
 
 At 15:33 UTC the database was 482,875,059 bytes. This exceeds the internal 90% pause threshold against the [Supabase Free database allowance](https://supabase.com/pricing). No imports enabled. [Cursor](https://cursor.com/careers) rendered no open positions on the public page. [Choco](https://choco.com/us/careers) points to a HiBob board. Their historical Ashby endpoints and the xAI Greenhouse slug returned 404.

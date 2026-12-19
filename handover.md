@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Remote teams and hybrid cities
+
+Admin 835185f deployed through migration 080. The custom-domain stylesheet and logo returned correctly and an unsigned invoice request returned 403. Search pilot now includes remote engineering and London hybrid. Verify indexing in Search Console after recrawl. Additional boards remain paused for storage. No hidden city met the 30 job and 10 employer gates.
+
 ## 19 December 2026 · Admin reporting and visual refresh
 
 Migration 080 adds a confirmed-admin-only aggregate for positive GBP receipts. Admin > Payments filters by month, links to coupons and retains the explicit Stripe comparison. The prototype’s portraits and hero are excluded. No public brand change. Keep production data separate from private review files.

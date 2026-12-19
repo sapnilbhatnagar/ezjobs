@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 19 December 2026 · Remote teams and hybrid cities
+
+Discovery links pass a removable department chip to Job List. Keep the legacy team parameter for Map. Remote pages remind readers to verify geographic restrictions. Hybrid pages require an explicit hybrid classification and city scope.
+
 ## 19 December 2026 · Admin reporting and visual refresh
 
 Admin uses the compact 42px glass header, shared ProductControls, 24px Newsreader wordmark and a gold compass. Use dark panels, optional parchment across every section, 28px headings and the subdued town skyline. No character artwork. The public product retains its cyan identity.

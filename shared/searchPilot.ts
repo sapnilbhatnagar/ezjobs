@@ -6,4 +6,6 @@ export const pilotPaths = [
   "/jobs/united-states/new-york/product",
   "/jobs/united-states/new-york/engineering",
   "/jobs/united-states/san-francisco/marketing",
+  "/jobs/remote/engineering",
+  "/jobs/united-kingdom/london/hybrid",
 ];

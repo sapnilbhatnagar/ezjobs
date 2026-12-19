@@ -131,5 +131,32 @@ it("links deep results from the hub with ordinary pagination anchors", () => {
   const d = directory(Array.from({length:605}, (_,i)=>({...rows[i%120],id:"job-"+i})),cities);
   expect(collection(d,"/jobs")).toContain('href="/jobs/page/10"');
   expect(collection(d,"/jobs/page/10")).toContain('href="/jobs/page/11"');
+  expect(collection(d,"/jobs")).toContain('href="/jobs/page/9"');
   expect(collection(d,"/jobs/page/12")).toBeNull();
+  const longer = directory(Array.from({length:1200},(_,i)=>({...rows[i%120],id:"job-"+i})),cities);
+  const block = collection(longer,"/jobs/page/10")!;
+  expect(block).toContain('href="/jobs/page/19"');
+  expect(block.match(/href="\/jobs\/page\/11"/g)).toHaveLength(1);
+});
+
+it("publishes distinct remote teams and hybrid cities with matching job list filters", () => {
+  const list = rows.map((r, i) => ({...r, cities:["berlin","berlin"],
+    team:i%2 ? "Engineering":"Design", workplace:i<60 ? "Remote":"Hybrid"}));
+  const d = directory(list,cities);
+  const remote = "/jobs/remote/engineering", hybrid = "/jobs/germany/berlin/hybrid";
+  expect(d.pages.get(remote)?.jobs).toHaveLength(30);
+  expect(d.pages.get(hybrid)?.jobs).toHaveLength(60);
+  expect(collection(d,remote)).toContain('/?work=Remote&amp;department=Engineering');
+  expect(collection(d,hybrid)).toContain('/?city=berlin&amp;work=Hybrid');
+  expect(collection(d,"/jobs/germany/berlin/engineering")).toContain('/?city=berlin&amp;department=Engineering');
+  expect(collection(d,"/jobs/team/design")).toContain('/?department=Design');
+  for (const path of [remote,hybrid]) {
+    expect(collection(d,"/jobs")).toContain('href="'+path+'"');
+    expect(sitemap(d)).toContain(path+"</loc>");
+    expect(collection(d,path)).not.toContain("JobPosting");
+    expect(collection(directory(list.map(r=>({...r,substantive:false})),cities),path)).toBeNull();
+    expect(collection(directory(list.map((r,i)=>({...r,company_id:String(i%4)})),cities),path)).toBeNull();
+  }
+  expect(collection(directory(list.map(r=>({...r,location_scope:"country"})),cities),hybrid)).toBeNull();
+  expect(collection(directory(list.map(r=>({...r,team:"Design"})),cities),"/jobs/remote/design")).toBeNull();
 });

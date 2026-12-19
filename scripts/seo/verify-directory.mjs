@@ -39,6 +39,8 @@ const hub = await read("/jobs");
 assert.ok(hub.includes('href="/job/'));
 const paths = [
   "/jobs/remote",
+  pages.find(p => p.startsWith("/jobs/remote/")),
+  pages.find(p => p.endsWith("/hybrid")),
   "/jobs/page/2",
   pages.find((p) => p.startsWith("/jobs/") && p.split("/").length === 5),
   jobs[0],

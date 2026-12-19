@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Remote teams and hybrid cities
+
+Expanded eligible collections from 110 to 126 in the 17:20 UTC snapshot. A local crawl of 711 rendered pages found no missing sitemap links or broken job links. Maximum distance was three clicks, down from eleven. 287 tests passed. The production search endpoint returned 268 remote engineering results and 513 hybrid London results in a subsequent read.
+
 ## 19 December 2026 · Admin reporting and visual refresh
 
 The admin build and 286 tests passed. Checked a rendered 1100px coupon page and fixed a navigation gap. Anonymous execute is denied and an unconfirmed call raised 42501. Aggregate check found two payments, one account, £23.98 gross and no invoice discounts.
