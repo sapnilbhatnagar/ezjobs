@@ -1,157 +1,600 @@
-import { useEffect, useRef, useState } from "react";
-import { Activity, MessageCircle, RefreshCw, Search } from "lucide-react";
-import { getBackend } from "../lib/backend";
+import { useEffect, useState } from "react";
+import {
+  Activity,
+  Bot,
+  BriefcaseBusiness,
+  Building2,
+  CalendarDays,
+  CircleDollarSign,
+  Database,
+  Globe,
+  MapPinned,
+  MessageCircleMore,
+  RefreshCw,
+  Search,
+  Users,
+} from "lucide-react";
+import { getBackend, rpc } from "../lib/backend";
 import { pilotPaths } from "../../shared/searchPilot";
 import { checkPage } from "../lib/checkPilot";
+import { ago } from "../lib/freshness";
 import type { Growth } from "../../server/growth";
+import Spinner from "./Spinner";
 
-const number = (n: number) => n.toLocaleString("en-GB");
-const draft = "https://github.com/sapnilbhatnagar/ezjobs/blob/main/docs/reddit-launch.md";
-const labels: Record<string,string> = {
-  "london": "London", "new-york": "New York", "san-francisco": "San Francisco",
+type Channel = Extract<Growth["analytics"], { status: "connected" }>["channels"][number];
+export const channels = {
+  reddit: {
+    name: "Reddit",
+    icon: MessageCircleMore,
+    link: "https://github.com/sapnilbhatnagar/ezjobs/blob/main/docs/reddit-launch.md",
+    action: "Review founder drafts",
+  },
+  chatgpt: { name: "ChatGPT", icon: Bot, link: "#growth-pages", action: "Inspect search pages" },
+  google: {
+    name: "Google",
+    icon: Search,
+    link: "https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F",
+    action: "Open Search Console",
+  },
+  bing: {
+    name: "Bing",
+    icon: Globe,
+    link: "https://www.bing.com/webmasters/?siteUrl=https%3A%2F%2Fwww.ezjobs.company%2F",
+    action: "Open Webmaster Tools",
+  },
+} satisfies Record<Channel["source"], unknown>;
+type Monitor = {
+  checked_at: string;
+  status: "ok" | "degraded";
+  catalogue: { fresh_roles: number; employers: number };
+  sources: { due: number; overdue_24h: number; retry: number; last_success: string | null };
+  days: { date: string; posted: number; spotted: number }[];
+  boards: number;
+  stale: number;
+  map_loads: number;
+  database_bytes: number;
+  registered: number;
+  joined: number;
+  paid: number;
+  renewing: number;
+  retries: {
+    name: string;
+    provider: string;
+    fail_streak: number;
+    last_ok_at: string | null;
+    next_poll_at: string | null;
+  }[];
+  scheduler_runs: { jobname: string; status: string; start_time: string; end_time: string | null }[];
+  scheduled_http: { created: string; status_code: number | null; timed_out: boolean }[];
 };
-type Channel = Extract<Growth["analytics"], {status:"connected"}>["channels"][number];
+const n = (value: number) => value.toLocaleString("en-GB");
+const date = (value: string | null, time = true) =>
+  value
+    ? new Date(value).toLocaleString("en-GB", {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+        ...(time ? { hour: "2-digit", minute: "2-digit" } : {}),
+      })
+    : "Unavailable";
+const views = (data: Channel) => data.daily.reduce((sum, d) => sum + d.views, 0);
 
-function Traffic({ data, max }: { data: Channel; max: number }) {
-  const views = data.daily.reduce((n,d) => n + d.views, 0);
-  const unknown = views - data.tags - data.referrers - data.both;
-  return <>
-    <div className="growth-traffic">
-      <div><strong>{number(data.visitors)}</strong> visitors<br/>{number(views)} page views</div>
-      <div className="growth-chart">
-        <div className="growth-bars" role="img" aria-label={data.daily.map(d => d.date + " " + d.views + " views").join(", ")}>
-          {data.daily.map(d => <span key={d.date} title={d.date + " · " + number(d.views) + " views"}>
-            <i style={{ height: (100*d.views/max) + "%" }} />
-          </span>)}
-        </div>
-        <div><span>{new Date(data.daily[0].date).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"})}</span><span>Today</span></div>
-      </div>
-    </div>
-    <dl className="growth-metrics">
-      {([["Previews",data.previews],["Saves",data.saves],["Checkouts",data.checkouts],["Paid returns",data.payments]] as const)
-        .map(([key,n]) => <div key={key}><dt>{key}</dt><dd>{number(n)}</dd></div>)}
-    </dl>
-    <details><summary>How visits were attributed</summary>
-      <p>Page views by evidence · Tag only {data.tags} · Referrer only {data.referrers} · Both {data.both} · Unknown {unknown}</p>
-      <ul className="growth-days">{data.daily.map(d => <li key={d.date}>{d.date} · {number(d.views)}</li>)}</ul>
-    </details>
-  </>;
+async function referrals(signal: AbortSignal): Promise<Growth> {
+  const { auth } = await getBackend();
+  const token = (await auth.getSession()).data.session?.access_token;
+  if (!token) throw Error();
+  const res = await fetch("/api/admin?view=growth", { signal, headers: { Authorization: "Bearer " + token } });
+  if (!res.ok) throw Error();
+  return res.json();
+}
+const monitor = () => rpc<Monitor>("ezjobs_admin_monitor");
+async function pages(signal: AbortSignal) {
+  const results = [];
+  for (const path of pilotPaths) {
+    if (signal.aborted) break;
+    const start = performance.now();
+    const page = await checkPage(path, signal);
+    results.push({ ...page, ms: Math.round(performance.now() - start) });
+    if (page.status === null || page.status >= 500) break;
+  }
+  return results;
 }
 
-export default function AdminGrowth() {
-  const panel = useRef<HTMLElement>(null);
-  const [data,setData] = useState<Growth>();
-  const [pages,setPages] = useState<Awaited<ReturnType<typeof checkPage>>[]>();
-  const [loading,setLoading] = useState(false);
-  const [error,setError] = useState(false);
-  const [revision,setRevision] = useState(0);
+// Share a successful read across related views. No background traffic in hidden tabs.
+function useReport<T>(enabled: boolean, read: (signal: AbortSignal) => Promise<T>, revision: number) {
+  const [report, setReport] = useState<{ data?: T; at?: number; revision?: number; failed?: boolean }>({});
   useEffect(() => {
-    const element = panel.current!;
-    if (revision === 0 && location.hash === "#growth") element.scrollIntoView({behavior:"instant"});
-    let visible = false, last = 0;
+    if (!enabled) return;
     const controller = new AbortController();
     const { signal } = controller;
-    async function load() {
-      if (!visible || document.hidden || Date.now()-last < 900000) return;
-      last = Date.now();
-      setLoading(true);
-      setError(false);
-      // Let one cold page populate the shared snapshot before reading more.
-      const checks = (async () => {
-        const results = [];
-        for (const path of pilotPaths) {
-          if (signal.aborted) return;
-          const page = await checkPage(path, signal);
-          results.push(page);
-          if (page.status === null || page.status >= 500) break;
-        }
-        if (!signal.aborted) setPages(results);
-      })();
+    let last = report.revision === revision ? (report.at ?? 0) : 0;
+    let running = false;
+    async function refresh() {
+      if (document.hidden || running || Date.now() - last < 900000) return;
+      running = true;
+      setReport((old) => ({ ...old, failed: false, revision: undefined }));
       try {
-        const {auth} = await getBackend();
-        const token = (await auth.getSession()).data.session?.access_token;
-        if (!token) throw Error();
-        const res = await fetch("/api/admin?view=growth", { signal, headers: { Authorization: "Bearer " + token } });
-        if (!res.ok) throw Error();
-        const next = await res.json();
-        if (!signal.aborted) setData(next);
+        const data = await read(signal);
+        if (!signal.aborted) setReport({ data, at: Date.now(), revision });
       } catch {
-        if (!signal.aborted) setError(true);
+        if (!signal.aborted) setReport((old) => ({ ...old, failed: true, revision }));
       } finally {
-        await checks;
-        if (!signal.aborted) setLoading(false);
+        last = Date.now();
+        running = false;
       }
     }
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; void load(); });
-    observer.observe(element);
-    document.addEventListener("visibilitychange", load);
-    const timer = setInterval(load,60000);
+    void refresh();
+    const timer = setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange", refresh);
     return () => {
       controller.abort();
       clearInterval(timer);
-      observer.disconnect();
-      document.removeEventListener("visibilitychange",load);
+      document.removeEventListener("visibilitychange", refresh);
     };
-  },[revision]);
+  }, [enabled, read, revision]);
+  return { ...report, enabled, loading: enabled && report.revision !== revision };
+}
 
-  const analytics = data?.analytics;
-  const channels = analytics?.status === "connected" ? analytics.channels : [];
-  const max = Math.max(1,...channels.flatMap(c => c.daily.map(d => d.views)));
-  const passed = pages?.filter(p => p.roles !== null).length;
-  return <section ref={panel} className="admin-card growth" id="growth" aria-labelledby="growth-heading">
-    <div className="admin-card-head">
-      <div><h2 id="growth-heading"><Activity size={21}/> Reddit &amp; ChatGPT</h2>
-        <p>Last 14 days including today · UTC · Refreshes every 15 minutes while visible</p>
-      </div>
-      <div className="growth-controls">
-        <span aria-live="polite">{loading ? "Checking" : data ? "Updated " + new Date(data.checkedAt).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"UTC"}) : ""}</span>
-        <button disabled={loading} onClick={() => setRevision(n=>n+1)}><RefreshCw size={14}/> Refresh</button>
-      </div>
-    </div>
-    {error && <p role="alert">Refresh failed. {data ? "Showing the last successful check." : "Check your admin session and retry."}</p>}
-    {analytics && analytics.status !== "connected" && <p className="growth-note" role="status">
-      {analytics.status === "disconnected" ? "PostHog read access is not connected." : "PostHog could not return traffic data."} Visitor and checkout counts are unavailable.
-    </p>}
-    <div className="growth-pair">
-      {(["reddit","chatgpt"] as const).map(source => {
-        const reddit = source === "reddit";
-        const channel = channels.find(c=>c.source===source);
-        return <article key={source}>
-          <div className="growth-channel">
-            <h3>{reddit ? <MessageCircle size={19}/> : <Search size={19}/>}{reddit ? "Reddit" : "ChatGPT Search"}</h3>
-            <span>{reddit ? "Drafts prepared" : !pages ? "Pilot pages" : passed + " of " + pilotPaths.length + " pages ready"}</span>
+function Trend({
+  items,
+  jobs = false,
+}: {
+  items: { date: string; value: number; extra?: number }[];
+  jobs?: boolean;
+}) {
+  const peak = Math.max(1, ...items.map((d) => d.value + (d.extra ?? 0)));
+  return (
+    <div className="admin-trend">
+      {items.map(({ date: day, value, extra = 0 }, i) => {
+        const label = date(day, false);
+        const tip = jobs
+          ? label + " · " + n(value) + " posted · " + n(extra) + " spotted"
+          : label + " · " + n(value) + " views";
+        return (
+          <div key={day} title={tip} aria-label={tip} role="img">
+            <div className="trend-stack">
+              <b>{n(value + extra)}</b>
+              <i style={{ height: (75 * extra) / peak + "%" }} />
+              <i style={{ height: (75 * value) / peak + "%" }} />
+            </div>
+            <span>{i === items.length - 1 ? "Today" : day.slice(8)}</span>
           </div>
-          {channel && <Traffic data={channel} max={max}/>}
-          {reddit ? <>
-            <p>r/SideProject post and JobSearchHacks submission await approval. No automated posting or messaging.</p>
-            <a href={draft} target="_blank" rel="noreferrer">Review Reddit drafts</a>
-          </> : <>
-            <p>Checks public pages for a title count, canonical URL and job links. ChatGPT citations and crawler visits are unverified.</p>
-            <a href="#growth-pages">Inspect search pages</a>
-          </>}
-        </article>;
+        );
       })}
     </div>
-    <p>Consented traffic only. Visitors count distinct IDs. Other figures count events. Paid returns count verified payments when the buyer returns to EzJobs. Buyers who close checkout after paying may be missing.</p>
-    <div className="growth-pair growth-bottom">
-      <div id="growth-pages"><h3>Search page checks</h3>
-        {pages ? pages.map(p=>{
-          const [, , , city, team] = p.path.split("/");
-          return <a key={p.path} className="growth-page" href={p.path} target="_blank" rel="noreferrer">
-            <span>{labels[city]} · {team[0].toUpperCase()+team.slice(1)}</span>
-            <b>{p.roles !== null ? number(p.roles)+" jobs" : !p.status ? "No response" : p.status===200 ? "Check content" : "HTTP "+p.status}</b>
-          </a>;
-        }) : <p>Page checks pending</p>}
-        {pages && pages.length < pilotPaths.length && <p>Paused after a failed request. {pilotPaths.length - pages.length} pages unchecked.</p>}
+  );
+}
+
+function Overview({ data: d }: { data: Monitor }) {
+  const attention = d.status !== "ok" || d.sources.retry > 0 || d.stale > 0;
+  return (
+    <>
+      <div className="admin-kpis">
+        {(
+          [
+            [
+              BriefcaseBusiness,
+              "Fresh jobs",
+              d.catalogue.fresh_roles,
+              "21 days · " + n(Math.round(d.catalogue.fresh_roles / 100)) + "% of 10,000",
+              "#job-sources",
+            ],
+            [
+              Building2,
+              "Hiring employers",
+              d.catalogue.employers,
+              n(d.boards) + " enabled boards",
+              "#job-sources",
+            ],
+            [Users, "Members", d.registered, n(d.joined) + " joined in 7 days", "#members"],
+            [
+              CircleDollarSign,
+              "Paid accounts",
+              d.paid,
+              n(d.renewing) + " renewing · excludes staff",
+              "#members",
+            ],
+          ] as const
+        ).map(([Icon, label, value, detail, href]) => (
+          <a key={label} href={href} className="admin-card">
+            <span>
+              <Icon size={17} />
+              {label}
+            </span>
+            <strong>{n(value)}</strong>
+            <small>{detail}</small>
+          </a>
+        ))}
       </div>
-      <div><h3>Work log · 18 Dec 2026</h3>
-        <ol className="growth-log">
-          <li><b>Reddit</b> Reviewed six communities and prepared two drafts using 586 UK listings.</li>
-          <li><b>Attribution</b> Tested campaign tags and browser referrals through to job previews.</li>
-          <li><b>Search</b> Published five pilot pages. The crawl reached 6,500 sitemap URLs with no missing links.</li>
-        </ol>
-        <p>Release notes are updated with deployments. External post status is recorded manually.</p>
+      <div className="monitor-grid">
+        <section className="admin-card">
+          <div className="panel-title">
+            <h2>Open jobs by date</h2>
+            <span className="trend-key">
+              Posted <i /> Spotted
+            </span>
+          </div>
+          <p>{date(d.days[0].date, false)} to today · UTC · Spotted uses the first sighting</p>
+          <Trend jobs items={d.days.map((day) => ({ ...day, value: day.posted, extra: day.spotted }))} />
+        </section>
+        <section className="admin-card">
+          <div className="panel-title">
+            <h2>Operations</h2>
+            <span className={attention ? "state warn" : "state"}>{attention ? "Review" : "Healthy"}</span>
+          </div>
+          <dl className="monitor-list">
+            <div>
+              <dt>Last collection</dt>
+              <dd>{ago(d.sources.last_success) ?? "Unavailable"}</dd>
+            </div>
+            <div>
+              <dt>Due now</dt>
+              <dd>{n(d.sources.due)}</dd>
+            </div>
+            <div>
+              <dt>Failing boards</dt>
+              <dd>{n(d.sources.retry)}</dd>
+            </div>
+            <div>
+              <dt>No success in 12h</dt>
+              <dd>{n(d.stale)}</dd>
+            </div>
+          </dl>
+          <a href="#operations" className="admin-action">
+            View operations
+          </a>
+        </section>
       </div>
-    </div>
-  </section>;
+    </>
+  );
+}
+
+function Operations({ data: d }: { data: Monitor }) {
+  return (
+    <>
+      <div className="admin-kpis">
+        {(
+          [
+            [Activity, "Collection", ago(d.sources.last_success) ?? "Unknown", n(d.sources.due) + " due now"],
+            [Building2, "Enabled boards", n(d.boards), n(d.stale) + " without success in 12h"],
+            [Database, "Database", n(Math.round(d.database_bytes / 1048576)) + " MiB", "PostgreSQL storage"],
+            [MapPinned, "Mapbox loads", n(d.map_loads), "This month · 45,000 cap"],
+          ] as const
+        ).map(([Icon, label, value, detail]) => (
+          <article key={label} className="admin-card">
+            <span>
+              <Icon size={17} />
+              {label}
+            </span>
+            <strong>{value}</strong>
+            <small>{detail}</small>
+          </article>
+        ))}
+      </div>
+      <section className="admin-card">
+        <div className="panel-title">
+          <h2>Board failures · {d.sources.retry}</h2>
+          <a className="admin-action" href="#failing">
+            Review boards
+          </a>
+        </div>
+        <p>
+          {d.sources.overdue_24h} overdue by 24 hours · Showing up to 10 boards with the most consecutive
+          failures
+        </p>
+        {d.retries.length > 0 && (
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Employer</th>
+                  <th>Provider</th>
+                  <th>Failures</th>
+                  <th>Last success · UTC</th>
+                  <th>Next poll · UTC</th>
+                </tr>
+              </thead>
+              <tbody>
+                {d.retries.map((r, i) => (
+                  <tr key={i}>
+                    <td>
+                      <strong>{r.name}</strong>
+                    </td>
+                    <td>{r.provider}</td>
+                    <td>{r.fail_streak}</td>
+                    <td>{date(r.last_ok_at)}</td>
+                    <td>{date(r.next_poll_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+      <div className="monitor-grid">
+        <section className="admin-card">
+          <div className="panel-title">
+            <h2>Scheduler</h2>
+            <span className={d.status === "ok" ? "state" : "state warn"}>Health · {d.status}</span>
+          </div>
+          <p>Latest run per task · UTC</p>
+          <dl className="monitor-list">
+            {d.scheduler_runs.map((r) => (
+              <div key={r.jobname}>
+                <dt>
+                  {r.jobname === "ezjobs-sources" ? "Board collection" : "Private maintenance"}
+                  <small>{date(r.start_time)}</small>
+                </dt>
+                <dd>{r.status}</dd>
+              </div>
+            ))}
+          </dl>
+          {!d.scheduler_runs.length && <p>No scheduler results available.</p>}
+          <p>Scheduler success confirms dispatch. Board results can differ.</p>
+        </section>
+        <section className="admin-card">
+          <h2>Scheduled requests</h2>
+          <dl className="monitor-list">
+            {d.scheduled_http.map((r, i) => (
+              <div key={i}>
+                <dt>{date(r.created)} UTC</dt>
+                <dd
+                  className={
+                    r.timed_out || Math.floor((r.status_code ?? 0) / 100) !== 2 ? "state warn" : "state"
+                  }
+                >
+                  {r.timed_out ? "Timed out" : r.status_code ? "HTTP " + r.status_code : "No response"}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {!d.scheduled_http.length && <p>No request results available.</p>}
+        </section>
+      </div>
+    </>
+  );
+}
+
+function Traffic({ data, source }: { data: Channel[]; source?: Channel["source"] }) {
+  const channel = data.find((c) => c.source === source);
+  return (
+    <>
+      {channel ? (
+        <>
+          <div className="admin-kpis">
+            {(
+              [
+                ["Visitors", channel.visitors, "Distinct IDs"],
+                ["Page views", views(channel), "Consented events"],
+                ["Previews", channel.previews, "Job opens"],
+                ["Saves", channel.saves, "Roles saved"],
+              ] as const
+            ).map(([label, value, note]) => (
+              <article className="admin-card" key={label}>
+                <span>{label}</span>
+                <strong>{n(value)}</strong>
+                <small>{note}</small>
+              </article>
+            ))}
+          </div>
+          <div className="monitor-grid">
+            <section className="admin-card">
+              <div className="panel-title">
+                <h2>Daily page views</h2>
+                <span>
+                  <CalendarDays size={15} /> {date(channel.daily[0].date, false)} to today
+                </span>
+              </div>
+              <Trend items={channel.daily.map((d) => ({ ...d, value: d.views }))} />
+            </section>
+            <section className="admin-card">
+              <h2>Attribution</h2>
+              <dl className="monitor-list">
+                <div>
+                  <dt>Campaign tag only</dt>
+                  <dd>{channel.tags}</dd>
+                </div>
+                <div>
+                  <dt>Referrer only</dt>
+                  <dd>{channel.referrers}</dd>
+                </div>
+                <div>
+                  <dt>Both</dt>
+                  <dd>{channel.both}</dd>
+                </div>
+                <div>
+                  <dt>Unknown</dt>
+                  <dd>{views(channel) - channel.tags - channel.referrers - channel.both}</dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+        </>
+      ) : null}
+      <section className="admin-card">
+        <div className="panel-title">
+          <h2>{channel ? "Checkout activity" : "Acquisition channels"}</h2>
+          <span>PostHog · 14 days · UTC</span>
+        </div>
+        {channel ? (
+          <div className="channel-outcomes">
+            <span>
+              <b>{n(channel.checkouts)}</b> Checkout starts
+            </span>
+            <span>
+              <b>{n(channel.payments)}</b> Paid returns
+            </span>
+            <a
+              className="admin-action"
+              href={channels[channel.source].link}
+              {...(channel.source === "chatgpt" ? {} : { target: "_blank", rel: "noreferrer" })}
+            >
+              {channels[channel.source].action}
+            </a>
+          </div>
+        ) : (
+          <div className="admin-table-wrap">
+            <table className="admin-table channel-table">
+              <thead>
+                <tr>
+                  <th>Channel</th>
+                  <th>Visitors</th>
+                  <th>Views</th>
+                  <th>Previews</th>
+                  <th>Saves</th>
+                  <th>Checkouts</th>
+                  <th>Paid returns</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.map((c) => {
+                  const { name, icon: Icon } = channels[c.source];
+                  return (
+                    <tr key={c.source}>
+                      <td>
+                        <a href={"#" + c.source}>
+                          <Icon size={17} />
+                          {name}
+                        </a>
+                      </td>
+                      {[c.visitors, views(c), c.previews, c.saves, c.checkouts, c.payments].map((v, i) => (
+                        <td key={i}>{n(v)}</td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p>
+          Consented traffic only. Visitors count distinct IDs. Other columns count events. Paid returns require
+          a verified payment and a return to EzJobs.
+        </p>
+        {channel && (
+          <p>
+            {channel.source === "reddit"
+              ? "Founder drafts are for review only. Publishing requires approval."
+              : "Referrals do not establish indexing, citations or crawler activity."}
+          </p>
+        )}
+      </section>
+    </>
+  );
+}
+
+function PageChecks({ results }: { results: Awaited<ReturnType<typeof pages>> }) {
+  const ready = results.filter((r) => r.roles !== null).length;
+  return (
+    <section className="admin-card">
+      <div className="panel-title">
+        <h2>Public search collections</h2>
+        <span className={ready === pilotPaths.length ? "state" : "state warn"}>
+          {ready} of {pilotPaths.length} ready
+        </span>
+      </div>
+      <p>
+        Checks the title count, canonical URL, job links and indexing permission. Timings include browser and
+        cache effects.
+      </p>
+      <div className="admin-table-wrap">
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Collection</th>
+              <th>Jobs</th>
+              <th>Response</th>
+              <th>Elapsed</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pilotPaths.map((path, i) => {
+              const p = results[i];
+              const ok = p?.roles != null;
+              return (
+                <tr key={path}>
+                  <td>
+                    <a className="admin-action" target="_blank" rel="noreferrer" href={path}>
+                      {path
+                        .split("/")
+                        .slice(-2)
+                        .join(" · ")
+                        .replaceAll("-", " ")
+                        .replace(/\b\w/g, (x) => x.toUpperCase())}
+                    </a>
+                  </td>
+                  <td>{ok ? n(p.roles!) : "Unknown"}</td>
+                  <td>{p?.status ?? (p ? "No response" : "Unchecked")}</td>
+                  <td>{p ? n(p.ms) + " ms" : "Unknown"}</td>
+                  <td>
+                    <span className={ok ? "state" : "state warn"}>
+                      {ok ? "Ready" : p ? "Review" : "Paused"}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {results.length < pilotPaths.length && <p>Checks paused after a failed request. Refresh to retry.</p>}
+    </section>
+  );
+}
+
+export default function AdminGrowth({ view }: { view: string }) {
+  const [revision, refresh] = useState(0);
+  const overview = view === "growth";
+  const health = useReport(overview || view === "operations", monitor, revision);
+  const traffic = useReport(overview || Object.hasOwn(channels, view), referrals, revision);
+  const checks = useReport(view === "growth-pages", pages, revision);
+  const reports = [health, traffic, checks].filter((report) => report.enabled);
+  const loading = reports.some((r) => r.loading);
+  const at = reports.every((r) => r.at) ? Math.min(...reports.map((r) => r.at!)) : null;
+  const analytics = traffic.data?.analytics;
+  return (
+    <>
+      <div className="monitor-controls">
+        <span aria-live="polite">
+          {loading
+            ? "Checking data"
+            : at
+              ? "As of " + date(new Date(at).toISOString()) + " UTC"
+              : "Update unavailable"}{" "}
+          · Refreshes every 15 min while visible
+        </span>
+        <button disabled={loading} onClick={() => refresh((r) => r + 1)}>
+          <RefreshCw size={15} />
+          Refresh
+        </button>
+      </div>
+      {reports.some((r) => r.failed) && (
+        <p role="alert">
+          Refresh failed. Any figures shown are from the last successful read. Retry or check your admin
+          session.
+        </p>
+      )}
+      {loading && !reports.some((r) => r.data) && (
+        <div className="admin-empty small">
+          <Spinner size={24} label="Loading report" />
+        </div>
+      )}
+      {overview && health.data && <Overview data={health.data} />}
+      {view === "operations" && health.data && <Operations data={health.data} />}
+      {view === "growth-pages" && checks.data && <PageChecks results={checks.data} />}
+      {traffic.enabled &&
+        analytics &&
+        (analytics.status === "connected" ? (
+          <Traffic data={analytics.channels} source={overview ? undefined : (view as Channel["source"])} />
+        ) : (
+          <p role="status" className="admin-card">
+            Channel metrics unavailable.{" "}
+            {analytics.status === "disconnected"
+              ? "PostHog read access is disconnected."
+              : "PostHog could not return traffic data."}
+          </p>
+        ))}
+    </>
+  );
 }

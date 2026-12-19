@@ -30,7 +30,7 @@ it("separates referrals and fills quiet days",async () => {
     if (url.includes("posthog.com")) {
       const query = JSON.parse(String(init.body)).query.query;
       return Response.json({results:query.includes("uniqExactIf") ?
-        [["reddit",3,4,2,1,1,0,3,1]] : [["reddit",today,4]]});
+        [["reddit",3,4,2,1,1,0,3,1],["bing",2,1,0,0,0,0,2,0]] : [["reddit",today,4],["bing",today,2]]});
     }
     throw Error();
   }));
@@ -40,6 +40,13 @@ it("separates referrals and fills quiet days",async () => {
   expect(analytics.channels[0].daily).toHaveLength(14);
   expect(analytics.channels[0].daily.at(-1)?.views).toBe(4);
   expect(analytics.channels[1].visitors).toBe(0);
+  expect(analytics.channels[2]).toMatchObject({source:"google",visitors:0});
+  expect(analytics.channels[3]).toMatchObject({source:"bing",visitors:2});
+  expect(analytics.channels[3].daily.at(-1)?.views).toBe(2);
+  const queries=vi.mocked(fetch).mock.calls.map(([,init])=>JSON.parse(String(init?.body)).query.query);
+  expect(queries).toHaveLength(2);
+  for (const q of queries) expect(q).toContain("in ('reddit','chatgpt','google','bing')");
+  expect(queries[1]).toContain("limit 56");
 });
 
 it("distinguishes missing credentials and query errors from zero visits", async () => {

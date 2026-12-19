@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Admin workspace
+
+Migration 077 applied and grants checked. /admin and #growth show the live overview. #operations shows collection, scheduler, retry and storage data. #failing opens the employer filter. #growth-pages runs the five sequential checks on demand. #reddit, #chatgpt, #google and #bing share the same two PostHog queries. #activity opens Visitors and #members owns aggregate engagement. No personal timeline, manually entered work log or sample mode. No posts or submissions sent. Before deployment Supabase reported 6,963 fresh jobs, 480 employers, 460 MiB and four retries, including a first failure for Zoox. One non-admin paid-through account, zero renewing, based on stored webhooks. Check Stripe separately.
+
 ## 18 December 2026 · Monitor request load
 
 Migration 076 supersedes 073. Growth checks public pages sequentially and stops on server or network failure. Unchecked pages have no recorded result. Check cold performance during ingestion before accepting p95.

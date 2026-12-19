@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 19 December 2026 · Admin workspace
+
+Admin uses a sticky, independently scrollable left rail with labelled icons, a cyan current section, keyboard focus on the new heading, and one laptop layout. Group Workspace, Acquisition and Operations separately. Time-stamp reports, distinguish unavailable data from zero, separate paid-through and renewing accounts, and keep scheduler dispatch distinct from successful board reads. Show aggregate engagement only. Keep individual account details in Members. No simulated figures or task timeline.
+
 ## 18 December 2026 · Growth monitor
 
 Admin > Growth shows two channel cards on one desktop layout, a shared 14-day scale for daily views, dated work history and five linked search checks. Missing analytics must remain distinct from zero traffic. Refresh when visible and offer a manual retry.

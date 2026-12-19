@@ -322,6 +322,7 @@ select test_assert((public.ezjobs_entitlement()->>'active')::boolean and public.
 select test_assert((public.ezjobs_entitlement()->>'cancel_at_period_end')::boolean,'Cancellation at period end is reported');
 do $$begin
  begin perform public.ezjobs_admin_set_preview(true);raise exception 'Expected preview refusal';exception when sqlstate '42501' then null;end;
+ begin perform public.ezjobs_admin_monitor();raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
  begin perform public.ezjobs_admin_overview();raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
  begin perform public.ezjobs_billing_sync_subscription('{}'::jsonb);raise exception 'Expected service-only refusal';exception when insufficient_privilege then null;end;
 end $$;
@@ -336,13 +337,13 @@ reset role;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',false);
 set role authenticated;
 select test_assert((public.ezjobs_entitlement()->>'admin')::boolean and (public.ezjobs_entitlement()->>'active')::boolean,'The administrator has full access');
-select test_assert((public.ezjobs_admin_overview()->'totals'->>'active')::int=1,'Admin overview counts paying members');
+select test_assert((public.ezjobs_admin_overview()->'totals'->>'active')::int=0,'Admin overview excludes test subscriptions');
 select test_assert((public.ezjobs_admin_set_preview(true)->>'preview_free')::boolean,'An administrator can switch to the Free view');
 select test_assert(not (public.ezjobs_entitlement()->>'active')::boolean and (public.ezjobs_entitlement()->>'admin')::boolean,'Free view keeps the admin portal but removes full access');
 select public.ezjobs_admin_set_preview(false);
 select test_assert((public.ezjobs_entitlement()->>'active')::boolean,'Full access returns when the preview is switched off');
 select test_assert((public.ezjobs_admin_overview()->'totals'->>'test_revenue')::int=959,'Admin overview separates test revenue');
-select test_assert((select r->>'plan' from jsonb_array_elements(public.ezjobs_admin_overview('a@example')->'rows') r)='monthly','Admin search finds a member with their plan');
+select test_assert((select r->>'plan' is null and r->>'payments'='0' from jsonb_array_elements(public.ezjobs_admin_overview('a@example')->'rows') r),'Member search excludes test invoices and plans');
 reset role;
 \echo 'Billing, admin and explored checks passed'
 
@@ -545,6 +546,10 @@ do $$begin
  begin perform public.ezjobs_admin_add_city('{"name":"X","country_code":"GB","lat":52,"lng":0,"timezone":"Europe/London","currency":"GBP"}');raise exception 'Expected a name refusal';exception when sqlstate '22023' then null;end;
  begin perform public.ezjobs_admin_set_city('atlantis',true);raise exception 'Expected an unknown city refusal';exception when sqlstate 'P0002' then null;end;
 end $$;
+select test_assert(not has_function_privilege('anon','public.ezjobs_admin_monitor()','execute'),'Anonymous monitor access denied');
+select test_assert(public.ezjobs_admin_activity()->'recent'='[]'::jsonb,'No individual event feed');
+select test_assert((select jsonb_array_length(m->'days')=14 and m->>'paid'='0' and m->>'renewing'='0'
+ and m->'catalogue' ? 'fresh_roles' and jsonb_array_length(m->'retries')<=10 from public.ezjobs_admin_monitor() m),'Admin monitor covers two weeks and excludes test payments');
 select test_assert((public.ezjobs_admin_activity(14)->'health'->>'boards')::int>0,'Activity reports the state of collection');
 select test_assert(jsonb_array_length(public.ezjobs_admin_activity(14)->'days')=14,'Activity covers each day asked for');
 select test_assert((public.ezjobs_admin_activity(14)->'members') ? '10000000-0000-4000-8000-000000000001','Activity lists what each member keeps');

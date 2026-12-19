@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Admin workspace
+
+Use live overview and per-channel views for acquisition monitoring. Keep manual history in these documents. Recheck board retries and database headroom before expansion. Collect cold Directory observations across ingestion, confirm console coverage, and reconcile live invoice data against Stripe. The Reddit drafts remain pending approval.
+
 ## 18 December 2026 · Growth monitor
 
 The Growth monitor now checks the five search pages and reads consented Reddit and ChatGPT traffic. Continue source repairs, capacity checks, search indexing reviews and paid reconciliation. Update the campaign record after any approved external publication.

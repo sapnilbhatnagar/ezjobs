@@ -1,9 +1,9 @@
 import { hogql } from "./posthogRead.ts";
 
-const sources = ["reddit", "chatgpt"] as const;
+const sources = ["reddit", "chatgpt", "google", "bing"] as const;
 const dayMs = 86400000;
 const scope = `from events where timestamp >= toStartOfDay(now(), 'UTC') - interval 13 day
-  and timestamp <= now() and properties.utm_source in ('reddit','chatgpt')
+  and timestamp <= now() and properties.utm_source in (${sources.map(s => `'${s}'`).join(',')})
   and coalesce(properties.utm_campaign, '') != 'consent_verification'`;
 
 async function referrals(at: number) {
@@ -18,10 +18,10 @@ async function referrals(at: number) {
         countIf(event='page_view' and properties.source_evidence='tag'),
         countIf(event='page_view' and properties.source_evidence='referrer'),
         countIf(event='page_view' and properties.source_evidence='both')
-      ${scope} group by 1 limit 2`),
+      ${scope} group by 1 limit ${sources.length}`),
     hogql<[string,string,number]>(`
       select properties.utm_source, toDate(timestamp,'UTC'), count()
-      ${scope} and event='page_view' group by 1,2 order by 2 limit 28`),
+      ${scope} and event='page_view' group by 1,2 order by 2 limit ${sources.length * 14}`),
   ]);
   const channels = sources.map(source => {
     const [, visitors, previews, saves, checkouts, payments, tags, referrers, both] =

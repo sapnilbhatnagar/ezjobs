@@ -1,11 +1,6 @@
 import { useEffect, useState } from "react";
 import { getBackend, rpc } from "../lib/backend";
-import { ago } from "../lib/freshness";
 import Spinner from "./Spinner";
-
-// Activity for administrators (10 November 2026): how members use EzJobs, from the work they keep
-// in their accounts (no new tracking), the state of collection, and, when PostHog read access is
-// set up, consented visitor analytics. One card, two tabs, nothing else.
 
 export interface Activity {
   days: { day: string; signups: number; active: number }[];
@@ -16,9 +11,10 @@ export interface Activity {
   top_picks: number;
   applications: number;
   applied: number;
-  members: Record<string, { saved: number; top_picks: number; applications: number; explored: number; last_active: string | null }>;
-  recent: { at: string; email: string; kind: string; title: string | null; company: string | null }[];
-  health: { collected_at: string | null; boards: number; failing: number; stale: number; posted_today: number; map_loads: number };
+  members: Record<
+    string,
+    { saved: number; top_picks: number; applications: number; explored: number; last_active: string | null }
+  >;
 }
 type Ranked = { label: string; count: number }[];
 type Visitors =
@@ -34,8 +30,8 @@ type Visitors =
     };
 
 const n = (v: number) => v.toLocaleString("en-GB");
-const shortDay = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-const KIND: Record<string, string> = { saved: "saved", top_pick: "made a Top pick of", unsaved: "removed", stage: "moved", plan: "planned" };
+const shortDay = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const EVENT: Record<string, string> = {
   page_view: "Page views",
   directory_preview: "Directory previews",
@@ -60,7 +56,12 @@ function DailyBars({ label, data }: { label: string; data: { day: string; value:
   return (
     <figure className="activity-chart">
       <figcaption>{label}</figcaption>
-      <svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label={`${label}, last ${data.length} days`}>
+      <svg
+        viewBox="0 0 100 40"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label={`${label}, last ${data.length} days`}
+      >
         <line x1="0" x2="100" y1="39.75" y2="39.75" className="activity-base" />
         {data.map((d, i) => {
           const h = (d.value / max) * 36;
@@ -69,7 +70,13 @@ function DailyBars({ label, data }: { label: string; data: { day: string; value:
               <rect x={i * W} y="0" width={W} height="40" className="activity-hit">
                 <title>{`${shortDay(d.day)}: ${n(d.value)}${d.note ? `, ${d.note}` : ""}`}</title>
               </rect>
-              <rect x={i * W + W * 0.18} y={40 - Math.max(h, d.value ? 1.2 : 0)} width={W * 0.64} height={Math.max(h, d.value ? 1.2 : 0)} rx="0.8" />
+              <rect
+                x={i * W + W * 0.18}
+                y={40 - Math.max(h, d.value ? 1.2 : 0)}
+                width={W * 0.64}
+                height={Math.max(h, d.value ? 1.2 : 0)}
+                rx="0.8"
+              />
             </g>
           );
         })}
@@ -124,116 +131,77 @@ async function visitorsFetch(): Promise<Visitors> {
   return data;
 }
 
-export function useActivity(enabled: boolean) {
+export function useActivity() {
   const [activity, setActivity] = useState<Activity | null>(null),
     [error, setError] = useState("");
   useEffect(() => {
-    if (!enabled) return;
     rpc<Activity>("ezjobs_admin_activity", { p_days: 14 })
       .then(setActivity)
       .catch((e) => setError((e as Error).message));
-  }, [enabled]);
+  }, []);
   return { activity, error };
 }
 
-export default function AdminActivity({ activity, error }: { activity: Activity | null; error: string }) {
-  const [tab, setTab] = useState<"members" | "visitors">("members");
+export function MemberActivity({ activity }: { activity: Activity }) {
+  return (
+    <section className="admin-card">
+      <div className="panel-title">
+        <h2>Member engagement</h2>
+        <span>All registered accounts · UTC</span>
+      </div>
+      <div className="activity-figures">
+        {(
+          [
+            [activity.active_today, "Active in 24 hours", "Includes sign-ins"],
+            [activity.active_week, "Active in 7 days", n(activity.new_week) + " joined"],
+            [activity.saved, "Roles saved", n(activity.top_picks) + " Top picks"],
+            [activity.applications, "Applications tracked", n(activity.applied) + " marked applied"],
+          ] as const
+        ).map(([value, label, note]) => (
+          <article key={label}>
+            <strong>{n(value)}</strong>
+            <span>{label}</span>
+            <small>{note}</small>
+          </article>
+        ))}
+      </div>
+      <div className="activity-split">
+        <DailyBars
+          label="Active members per day"
+          data={activity.days.map((d) => ({ day: d.day, value: d.active }))}
+        />
+        <DailyBars
+          label="New accounts per day"
+          data={activity.days.map((d) => ({ day: d.day, value: d.signups }))}
+        />
+      </div>
+    </section>
+  );
+}
+
+export default function AdminVisitors() {
   const [visitors, setVisitors] = useState<Visitors | null>(null),
-    [visitorError, setVisitorError] = useState("");
+    [visitorError, setVisitorError] = useState(""),
+    [revision, retry] = useState(0);
   useEffect(() => {
-    if (tab !== "visitors" || visitors) return;
+    setVisitorError("");
     visitorsFetch()
       .then(setVisitors)
       .catch((e) => setVisitorError((e as Error).message));
-  }, [tab, visitors]);
-
-  const h = activity?.health;
-  const stale = h?.collected_at ? Date.now() - Date.parse(h.collected_at) > 2 * 3600_000 : true;
+  }, [revision]);
   return (
-    <section className="admin-card admin-activity" id="activity" aria-labelledby="activity-title">
-      <div className="admin-card-head">
-        <h2 id="activity-title">Activity</h2>
-        <div className="admin-segment" role="group" aria-label="Show activity for">
-          {(
-            [
-              ["members", "Members"],
-              ["visitors", "Visitors"],
-            ] as const
-          ).map(([value, label]) => (
-            <button key={value} aria-pressed={tab === value} onClick={() => setTab(value)}>
-              {label}
-            </button>
-          ))}
-        </div>
+    <section className="admin-card admin-activity">
+      <div className="panel-title">
+        <h2>Visitor behaviour</h2>
+        <span>PostHog</span>
       </div>
-      {h && (
-        <p className={`activity-health ${stale || h.failing ? "warn" : ""}`} role="status">
-          <i aria-hidden="true" />
-          Last collection {h.collected_at ? ago(h.collected_at) : "never"} · {n(h.boards)} boards
-          {h.failing ? ` · ${n(h.failing)} failing` : ""}
-          {h.stale ? ` · ${n(h.stale)} not read in 12 hours` : ""} · {n(h.posted_today)} roles posted today · {n(h.map_loads)} Mapbox loads this month
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="paywall-error">
-          {error}
-        </p>
-      )}
-      {tab === "members" ? (
-        !activity ? (
-          !error && (
-            <div className="admin-empty small">
-              <Spinner size={24} label="Loading activity" />
-            </div>
-          )
-        ) : (
-          <>
-            <div className="activity-figures">
-              {(
-                [
-                  [activity.active_today, "Active today", "members who saved, planned or signed in"],
-                  [activity.active_week, "Active this week", `${n(activity.new_week)} joined this week`],
-                  [activity.saved, "Roles saved", `${n(activity.top_picks)} Top picks`],
-                  [activity.applications, "Applications tracked", `${n(activity.applied)} marked applied`],
-                ] as const
-              ).map(([value, label, note]) => (
-                <article key={label}>
-                  <strong>{n(value)}</strong>
-                  <span>{label}</span>
-                  <small>{note}</small>
-                </article>
-              ))}
-            </div>
-            <div className="activity-split">
-              <DailyBars
-                label="Active members per day"
-                data={activity.days.map((d) => ({ day: d.day, value: d.active, note: `${d.signups} joined` }))}
-              />
-              <div className="activity-feed">
-                <h3>Latest</h3>
-                {activity.recent.length ? (
-                  <ol>
-                    {activity.recent.slice(0, 8).map((r, i) => (
-                      <li key={`${r.at}-${i}`}>
-                        <span>
-                          <strong>{r.email}</strong> {KIND[r.kind] ?? r.kind} {r.title ?? "a role"}
-                          {r.company ? ` at ${r.company}` : ""}
-                        </span>
-                        <time dateTime={r.at}>{ago(r.at)}</time>
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <p>Nothing saved or planned yet.</p>
-                )}
-              </div>
-            </div>
-          </>
-        )
-      ) : !visitors ? (
+      {!visitors ? (
         visitorError ? (
-          <p role="alert" className="paywall-error">
-            {visitorError}
+          <p role="alert">
+            {visitorError}{" "}
+            <button className="admin-action" onClick={() => retry((n) => n + 1)}>
+              Retry
+            </button>
           </p>
         ) : (
           <div className="admin-empty small">
@@ -243,19 +211,36 @@ export default function AdminActivity({ activity, error }: { activity: Activity 
       ) : !visitors.configured ? (
         <div className="activity-setup">
           <p>
-            Visitor analytics needs read access to PostHog. In PostHog, create a personal API key with only the <strong>Query: read</strong> scope
-            for project {visitors.project}, then add it to Vercel as <code>POSTHOG_PERSONAL_API_KEY</code> (Production) and redeploy.
+            Visitor analytics needs read access to PostHog. In PostHog, create a personal API key with only the{" "}
+            <strong>Query: read</strong> scope for project {visitors.project}, then add it to Vercel as{" "}
+            <code>POSTHOG_PERSONAL_API_KEY</code> (Production) and redeploy.
           </p>
-          <a className="activity-link" href={`https://eu.posthog.com/project/${visitors.project}/activity/explore`} target="_blank" rel="noopener noreferrer">
+          <a
+            className="activity-link"
+            href={`https://eu.posthog.com/project/${visitors.project}/activity/explore`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Open PostHog
           </a>
         </div>
       ) : (
         <>
-          <p className="activity-note">Only visitors who accepted analytics are counted. Last 7 days unless shown otherwise.</p>
+          <p className="activity-note">
+            Only visitors who accepted analytics are counted. Last 7 days unless shown otherwise.
+          </p>
           <div className="activity-figures">
             {visitors.events
-              .filter((e) => ["page_view", "search_performed", "company_opened", "role_saved", "pass_clicked", "checkout_completed"].includes(e.event))
+              .filter((e) =>
+                [
+                  "page_view",
+                  "search_performed",
+                  "company_opened",
+                  "role_saved",
+                  "pass_clicked",
+                  "checkout_completed",
+                ].includes(e.event),
+              )
               .map((e) => (
                 <article key={e.event}>
                   <strong>{n(e.count)}</strong>
@@ -265,14 +250,30 @@ export default function AdminActivity({ activity, error }: { activity: Activity 
               ))}
           </div>
           <div className="activity-split">
-            <DailyBars label="Visitors per day, last 14 days" data={visitors.days.map((d) => ({ day: d.day, value: d.visitors, note: `${d.views} page views` }))} />
+            <DailyBars
+              label="Visitors per day, last 14 days"
+              data={visitors.days.map((d) => ({
+                day: d.day,
+                value: d.visitors,
+                note: `${d.views} page views`,
+              }))}
+            />
             <RankedList title="Where visitors come from" rows={visitors.sources} empty="No visits yet." />
           </div>
           <div className="activity-split">
             <RankedList title="Pages" rows={visitors.pages} empty="No page views yet." />
-            <RankedList title="Companies opened most" rows={visitors.companies} empty="No companies opened yet." />
+            <RankedList
+              title="Companies opened most"
+              rows={visitors.companies}
+              empty="No companies opened yet."
+            />
           </div>
-          <a className="activity-link" href={`https://eu.posthog.com/project/${visitors.project}/activity/explore`} target="_blank" rel="noopener noreferrer">
+          <a
+            className="activity-link"
+            href={`https://eu.posthog.com/project/${visitors.project}/activity/explore`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Open PostHog for more
           </a>
         </>

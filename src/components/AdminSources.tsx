@@ -139,11 +139,11 @@ function pages(current: number, last: number) {
   return list.flatMap((n, i) => (i && n - list[i - 1] > 1 ? ["gap" as const, n] : [n]));
 }
 
-export default function AdminSources() {
+export default function AdminSources({ failing = false }: { failing?: boolean }) {
   const [geo, setGeo] = useState<Country[]>([]),
     [country, setCountry] = useState(""),
     [city, setCity] = useState(""),
-    [status, setStatus] = useState<(typeof STATUSES)[number][0]>("all"),
+    [status, setStatus] = useState<(typeof STATUSES)[number][0]>(failing ? "failing" : "all"),
     [sort, setSort] = useState<(typeof SORTS)[number][0]>("name"),
     [query, setQuery] = useState(""),
     [page, setPage] = useState(1),
@@ -185,6 +185,8 @@ export default function AdminSources() {
   }, [load]);
   // A new filter starts at the first page.
   useEffect(() => setPage(1), [country, city, status, sort, query]);
+
+  useEffect(() => () => { stop.current = true; }, []);
 
   const note = (id: string, text: string) => setNotes((n) => ({ ...n, [id]: text }));
   async function refresh(ids: string[], key: string) {
@@ -246,7 +248,7 @@ export default function AdminSources() {
   };
 
   return (
-    <section className="admin-card admin-sources" id="job-sources" aria-labelledby="sources-title">
+    <section className="admin-card admin-sources" aria-labelledby="sources-title">
       <div className="admin-card-head">
         <div>
           <h2 id="sources-title">

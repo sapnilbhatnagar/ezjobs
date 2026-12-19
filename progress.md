@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Admin workspace
+
+Replaced the long admin page with 12 linked sections and removed sample generation and personal events. Added live operational and acquisition reports. Migration 077 passed the isolated database suite, then applied to production. Anonymous execution is denied. All 274 tests, build and performance checks passed. Initial Admin JS fell from 65,792 to about 35,150 bytes before compression by deferring source and city tools. Admin CSS grew from 20,747 to about 22,600 bytes.
+
 ## 18 December 2026 · Monitor request load
 
 Safari exposed a shared cold timeout during Admin page checks. Migration 076 groups locations once and discourages nested loops inside this function. First production plan took 362 ms and touched 4,540 buffers compared with the previous average of 127,971. Database suite, build and 268 tests passed.

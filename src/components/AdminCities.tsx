@@ -94,7 +94,7 @@ export default function AdminCities() {
   const cities = (geo ?? []).flatMap((c) => c.cities.map((city) => ({ ...city, country: c.name })));
   cities.sort((a, b) => Number(b.public) - Number(a.public) || b.fresh - a.fresh || a.name.localeCompare(b.name));
   return (
-    <section className="admin-card admin-cities" id="cities" aria-labelledby="cities-title">
+    <section className="admin-card admin-cities" aria-labelledby="cities-title">
       <div className="admin-card-head">
         <h2 id="cities-title">Cities</h2>
         <p className="sources-lead">
