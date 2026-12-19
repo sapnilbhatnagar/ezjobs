@@ -63,6 +63,8 @@ try {
   await page.waitForSelector(".atlas-filters");
   await page.select(".atlas-filters select:nth-of-type(1)", "Engineering");
   await page.waitForFunction(() => document.querySelector(".atlas-tools button:last-child").textContent.includes("1"));
+  await page.click(".atlas-filters button:nth-last-child(2)");
+  assert.equal(new URL(page.url()).searchParams.get("focus"), "london");
   await page.click(".atlas-filters button:last-child");
   await page.click(".atlas-tools button:first-child");
   await page.waitForSelector(".atlas-list",{hidden:true});

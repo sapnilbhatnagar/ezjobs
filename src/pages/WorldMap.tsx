@@ -63,9 +63,11 @@ function Details({
       <h2>{firm.name}</h2>
       <small>
         {city?.label || filters.country || "Worldwide"} ·{" "}
-        {roles.loading && !roles.items.length
-          ? "Loading jobs"
-          : format(roles.total) + " jobs"}
+        {roles.error && !roles.items.length
+          ? "Jobs unavailable"
+          : roles.loading && !roles.items.length
+            ? "Loading jobs"
+            : format(roles.total) + " jobs"}
       </small>
       {roles.items.map((j) => (
         <AppLink
@@ -79,7 +81,7 @@ function Details({
               {j.workplace} ·{" "}
               {j.location_scope === "country"
                 ? "Country-wide"
-                : j.location_label || j.team}
+                : city?.label || j.location_label || j.team}
             </small>
           </span>
         </AppLink>
@@ -192,11 +194,7 @@ export default function WorldMap() {
     setFilters({ ...filters, ...patch });
     setLimit(25);
     setQuery("");
-    if (
-      city &&
-      patch.country !== undefined &&
-      patch.country !== city.country_code
-    )
+    if (city && patch.country && patch.country !== city.country_code)
       navigate("/map?world=1");
   }
   function choose(id: string) {

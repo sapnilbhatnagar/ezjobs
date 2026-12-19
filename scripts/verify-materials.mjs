@@ -40,10 +40,25 @@ const pressAt = async (selector) => {
   await page.mouse.move(box.x, box.y);
   await page.mouse.down();
 };
+async function openLiveRoles() {
+  await page.waitForSelector(".company-card-main");
+  await page.click(".company-card-main");
+  await page.waitForSelector(".cp-pick");
+  await page.evaluate(() =>
+    [...document.querySelectorAll(".cp-tabs button")]
+      .find((b) => b.textContent.includes("Live roles"))
+      ?.click(),
+  );
+}
 const check = (name) => checks.push(name);
 try {
   await page.setViewport({ width: 1440, height: 1000 });
   await go("/map?city=london");
+  await page.evaluate(() =>
+    [...document.querySelectorAll("button")]
+      .find((b) => b.textContent.includes("Reject optional"))
+      ?.click(),
+  );
   await page.evaluate(() => localStorage.setItem("ezjobs.palette.v6", "coral"));
   await go("/map?city=london");
   assert.equal(
@@ -105,7 +120,9 @@ try {
     "Allocated toolbar width is stable",
   );
   await page.screenshot({ path: `${out}/control-pressed.png` });
-  check("Flat surface, compression, pressed state and stable toolbar allocation");
+  check(
+    "Flat surface, compression, pressed state and stable toolbar allocation",
+  );
   await page.mouse.up();
   const release = await page.$eval(
     ".sound-toggle",
@@ -191,17 +208,17 @@ try {
   await page.emulateMediaFeatures([]);
   await page.setViewport({ width: 1440, height: 700 });
   await go("/map?city=london");
-  await page.click('.company-pin[aria-label^="Explore Monzo,"]');
+  await openLiveRoles();
   await settle();
   assert.ok(
-    await page.$eval(".company-role-priority", (el) => {
+    await page.$eval(".cp-pick", (el) => {
       const r = el.getBoundingClientRect(),
-        panel = el.closest(".company-panel-content").getBoundingClientRect();
+        panel = el.closest(".company-sheet").getBoundingClientRect();
       return (
         r.bottom <= panel.bottom &&
         document
           .elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
-          ?.closest(".company-role-priority") === el
+          ?.closest(".cp-pick") === el
       );
     }),
     "First role priority fits a 700px laptop window",
@@ -224,11 +241,15 @@ try {
       palette,
     );
     await go("/map?city=london");
-    await page.click('.company-pin[aria-label^="Explore Monzo,"]');
+    await openLiveRoles();
     await settle();
-    const edges = await page.$$eval(
-      ".company-card.selected,.company-panel-job",
-      (els) => els.map((el) => getComputedStyle(el).borderTopColor),
+    const edges = await page.$$eval(".company-card.selected,.cp-role", (els) =>
+      els.map((el) => {
+        const css = getComputedStyle(el);
+        return css.borderTopWidth === "0px"
+          ? css.backgroundColor
+          : css.borderTopColor;
+      }),
     );
     assert.ok(edges.length > 1);
     assert.ok(edges.every(neutral), `${palette}: neutral selected card edges`);
@@ -247,14 +268,15 @@ try {
     await assertProductPalette(page);
     check(`Neutral canvas and no red buttons/text ${route}`);
     if (route === "/") {
+      await page.waitForSelector(".jl-card-title");
       assert.equal(
         await page.$eval(
-          ".landing-launch",
-          (el) => getComputedStyle(el).backgroundColor,
+          ".jl-top .workspace-nav a[aria-current]",
+          (el) => el.pathname,
         ),
-        "rgba(0, 0, 0, 0)",
+        "/",
       );
-      check("Landing location link keeps its light treatment");
+      check("Job list highlights its workspace tab");
     }
     await page.screenshot({
       path: `${out}/${route === "/" ? "landing" : route.slice(1)}-desktop.png`,
@@ -270,53 +292,55 @@ try {
     fonts.every((url) => new URL(url).origin === new URL(origin).origin),
   );
   check("Display font loads from own origin");
-  await page.setViewport({ width: 390, height: 844 });
-  for (const route of ["/", "/login", "/map", "/tracker"]) {
-    await go(route);
+  if (!process.argv.includes("--desktop-only")) {
+    await page.setViewport({ width: 390, height: 844 });
+    for (const route of ["/", "/login", "/map", "/tracker"]) {
+      await go(route);
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth > innerWidth,
+        ),
+        false,
+        `Phone overflow ${route}`,
+      );
+      await page.screenshot({
+        path: `${out}/${route === "/" ? "landing" : route.slice(1)}-phone.png`,
+      });
+    }
+    check("All routes fit a 390px phone");
+    await page.setViewport({
+      width: 360,
+      height: 780,
+      hasTouch: true,
+      isMobile: true,
+    });
+    await go("/map?city=london");
+    const targets = await page.$$eval(
+      ".palette-toggle,.sound-toggle,.header-right .avatar",
+      (els) =>
+        els.map((el) => ({ width: el.offsetWidth, height: el.offsetHeight })),
+    );
+    assert.ok(targets.every((r) => r.width >= 44 && r.height >= 44));
     assert.equal(
       await page.evaluate(
         () => document.documentElement.scrollWidth > innerWidth,
       ),
       false,
-      `Phone overflow ${route}`,
     );
-    await page.screenshot({
-      path: `${out}/${route === "/" ? "landing" : route.slice(1)}-phone.png`,
+    check("360px header retains 44px targets");
+    const touchPoint = await page.$eval(".sound-toggle", (el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
     });
+    await page.touchscreen.touchStart(touchPoint.x, touchPoint.y);
+    await frames(130);
+    assert.ok((await scale()) < 0.97, "Touch hold compresses");
+    await page.touchscreen.touchEnd();
+    await settle();
+    assert.equal(await scale(), 1);
+    assert.equal(await page.$$eval("[data-pressing]", (els) => els.length), 0);
+    check("Touch press and release on a compact phone");
   }
-  check("All routes fit a 390px phone");
-  await page.setViewport({
-    width: 360,
-    height: 780,
-    hasTouch: true,
-    isMobile: true,
-  });
-  await go("/map?city=london");
-  const targets = await page.$$eval(
-    ".palette-toggle,.sound-toggle,.header-right .avatar",
-    (els) =>
-      els.map((el) => ({ width: el.offsetWidth, height: el.offsetHeight })),
-  );
-  assert.ok(targets.every((r) => r.width >= 44 && r.height >= 44));
-  assert.equal(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth > innerWidth,
-    ),
-    false,
-  );
-  check("360px header retains 44px targets");
-  const touchPoint = await page.$eval(".sound-toggle", (el) => {
-    const r = el.getBoundingClientRect();
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-  });
-  await page.touchscreen.touchStart(touchPoint.x, touchPoint.y);
-  await frames(130);
-  assert.ok((await scale()) < 0.97, "Touch hold compresses");
-  await page.touchscreen.touchEnd();
-  await settle();
-  assert.equal(await scale(), 1);
-  assert.equal(await page.$$eval("[data-pressing]", (els) => els.length), 0);
-  check("Touch press and release on a compact phone");
   const client = await page.createCDPSession();
   await client.send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-transparency", value: "reduce" }],

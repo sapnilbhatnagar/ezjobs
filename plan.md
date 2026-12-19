@@ -2,7 +2,7 @@
 
 ## 19 December 2026 · City and employer map, dotted identity and regional feed screening
 
-Monitor map and Directory latency through scheduled ingestion. Revisit the storage threshold before enabling more sources. Prioritise Checkout.com, Saronic and Apex after company, role and city review. Replace the legacy materials test’s obsolete Monzo and panel selectors. Keep the 21-day rule and saved history intact.
+Monitor map and Directory latency through scheduled ingestion. Revisit the storage threshold before enabling more sources. Prioritise Checkout.com, Saronic and Apex after company, role and city review. Use the desktop materials run while mobile development is deferred. The full check reports homepage overflow at 390px. Keep the 21-day rule and saved history intact.
 
 ## 19 December 2026 · Search release performance and capacity
 

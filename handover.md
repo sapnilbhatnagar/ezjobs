@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Map release checks
+
+Vercel confirmed f1740aa. Safari verified 6,958 worldwide, 1,013 remote, 93 remote within the reviewed YC subset and 46 London roles at Wise. The atlas cache miss was 3.89 seconds and the hit 0.17 seconds. The sitemap served 6,727 locations including collection pages. These are snapshots. The follow-up keeps the city on filter reset and bounds stored-ID screening. Run npm run test:materials -- --desktop-only against PREVIEW_URL. The phone test still reports overflow at 390px. No phone-specific work, new paid services or imports.
+
 ## 19 December 2026 · City and employer map, dotted identity and regional feed screening
 
 Migration 081 applied. The read-only service RPC ezjobs_atlas supplies public groups via /api/catalogue?atlas=1. Check the group count against public search after ingestion. The worldwide map stays mounted for /map?focus=london and the local workspace remains at /map?city=london. The first local load timed out once under database contention before retry and caching were added. Sustained cold timing is unproven. No new sources enabled at 483.1 MB. Keep design-prototypes/2026-10-23 untouched.

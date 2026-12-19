@@ -18,13 +18,17 @@ select pg_database_size(current_database()) bytes,
 array(select lower(slug) from ezjobs.sources) boards,
 (select json_agg(json_build_object('office_id',c.id,'city_id',c.id,'name',c.name,'country',k.name,'country_code',c.country_code))
  from ezjobs.cities c join ezjobs.countries k on k.code=c.country_code where c.enabled and k.enabled) cities,
-array(select distinct source_provider||':'||source_job_id from ezjobs.jobs) stored`,
+array(select distinct source_provider||':'||source_job_id from ezjobs.jobs limit 60001) stored`,
       "-o",
       "json",
     ],
     { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 },
   ),
 ).rows[0];
+if (baseline.stored.length > 60000)
+  throw Error(
+    "Stored ID limit reached. Partition screening before proceeding.",
+  );
 const known = new Set(baseline.stored);
 const now = Date.now();
 const seenUrls = new Set<string>();
