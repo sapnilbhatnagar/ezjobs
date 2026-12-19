@@ -71,7 +71,7 @@ try {
     for (const route of ["/", "/login", "/map", "/tracker", "/account/reset"]) {
       await page.goto(origin + route, { waitUntil: "networkidle2" });
       if (route === "/map")
-        await page.waitForSelector(".company-pin", { timeout: 20000 });
+        await page.waitForSelector(".atlas-list a", { timeout: 20000 });
       await audit(
         (route === "/" ? "landing" : route.replaceAll("/", "")) + "-" + width,
       );

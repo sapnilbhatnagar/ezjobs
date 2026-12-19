@@ -8,6 +8,7 @@ import CookieConsent from "./components/CookieConsent";
 import { WorkspaceStageProvider } from "./lib/WorkspaceStage";
 import { WorkspaceProvider } from "./lib/Workspace";
 import { AppLink, navigate, useRoute } from "./lib/navigation";
+const WorldMap = lazy(() => import("./pages/WorldMap"));
 const Landing = lazy(() => import("./pages/Landing"));
 // Resolve the home screen while WorkspaceProvider checks the session. If it
 // is ready at first render, skip a second loading screen and Suspense delay.
@@ -62,7 +63,7 @@ function Workspace({ tracker }: { tracker: boolean }) {
 }
 function Routes() {
   const [JobList] = useState(() => readyJobList ?? LazyJobList);
-  const route = useRoute();
+  const { route, world } = useRoute();
   const directory = /^\/jobs(?:\/|$)|^\/job\//.test(route);
   const legacy =
     route === "/" &&
@@ -109,7 +110,7 @@ function Routes() {
         </div>
       }
     >
-      {route === "/map" || route === "/tracker" || legacy ? (
+      {world ? <WorldMap /> : route === "/map" || route === "/tracker" || legacy ? (
         <Workspace tracker={route === "/tracker"} />
       ) : route === "/account/reset" ? (
         <ResetPassword />

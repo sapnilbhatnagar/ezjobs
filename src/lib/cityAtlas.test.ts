@@ -1,0 +1,68 @@
+import { describe, it, expect } from "vitest";
+import { isWorldMap, pinLayout, visibleCities } from "./cityAtlas";
+import type { Geography } from "./useCatalogue";
+
+describe("Worldwide job map", () => {
+  it("opens the atlas only for a general map visit", () => {
+    expect(isWorldMap("/map", "", "")).toBe(true);
+    expect(isWorldMap("/map", "?world=1&theme=sunset", "")).toBe(true);
+    for (const search of [
+      "?saved=1",
+      "?city=london",
+      "?q=design",
+      "?company=abc",
+      "?team=Design",
+    ])
+      expect(isWorldMap("/map", search, "")).toBe(false);
+    expect(isWorldMap("/map", "", "#shortlist")).toBe(false);
+    expect(isWorldMap("/tracker", "", "")).toBe(false);
+  });
+  it("filters active cities by country and accent-insensitive search without reordering the cache", () => {
+    const cities = [
+      {
+        label: "São Paulo",
+        country: "Brazil",
+        country_code: "BR",
+        roles: 10,
+        companies: 9,
+      },
+      {
+        label: "London",
+        country: "United Kingdom",
+        country_code: "GB",
+        roles: 14,
+        companies: 4,
+      },
+      {
+        label: "Manchester",
+        country: "United Kingdom",
+        country_code: "GB",
+        roles: 0,
+        companies: 0,
+      },
+    ] as Geography[];
+    expect(visibleCities(cities, "", "", "roles")).toEqual([
+      cities[1],
+      cities[0],
+    ]);
+    expect(visibleCities(cities, "", "", "companies")).toEqual(
+      cities.slice(0, 2),
+    );
+    expect(visibleCities(cities, "sao br", "", "roles")).toEqual([cities[0]]);
+    expect(visibleCities(cities, "united", "BR", "roles")).toEqual([]);
+  });
+  it("keeps labels inside the viewport and prevents overlap", () => {
+    expect(
+      pinLayout(
+        [
+          { x: 100, y: 80 },
+          { x: 190, y: 80 },
+          { x: 190, y: 85 },
+          { x: -1, y: 88 },
+        ],
+        400,
+        200,
+      ),
+    ).toEqual(["label", "dot", "hidden", "hidden"]);
+  });
+});

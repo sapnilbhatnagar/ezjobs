@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Worldwide map and job search
+
+Jobs now pairs search and location above the results, remembers grid or compact rows and accepts team, employer and mapped-office filters together. Safari showed 147 mapped roles at 27 employers. A minimum salary filter was withheld after it returned zero fresh roles. The worldwide map lists 24 active cities across 13 countries. Local map coverage tests now specify London explicitly.
+
 ## 19 December 2026 · Live search and supply verification
 
 Verified both deployments on www.ezjobs.company. Remote engineering and London hybrid returned 200 with self-canonicals and matching filters. Safari confirmed Payments, Coupons, Members, channel views and Overview. Both sitemaps succeeded. The search performance chart covers only 16 to 17 December, before this release.

@@ -46,6 +46,9 @@ try {
   assert.equal(reads.length, count, "Tracker started hidden discovery requests");
   const pins = page.waitForResponse(r => r.url().includes("map=1") && r.ok());
   await page.click('.workspace-nav a[href="/map"]');
+  const city = '.atlas-list a[href="/map?city=london"]';
+  await page.waitForSelector(city);
+  await page.click(city);
   await page.waitForSelector(".app-header");
   await pins;
   assert.deepEqual(errors, []);

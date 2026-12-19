@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Worldwide map and job search
+
+The default /map shows city counts via the existing geographies request and OpenFreeMap. Use /map?city=london for the local map. Saved roles, city links and Tracker still use the office workspace. Safari exercised city search, London pin, Back, grid/list switching and a 268-role Remote Engineering search narrowed to 5 Motive jobs. Storage remains above the import threshold. Review the new coverage report before considering office changes.
+
 ## 19 December 2026 · Live search and supply verification
 
 Production ff7b18d verified after 835185f. Safari loaded the authorised admin workspace, all seven monitored pages were Ready and both recent non-staff invoices matched Stripe. No evidence yet of independent customer count. Search Console still processing page indexing. Recheck after recrawl. See growth plan for city screening. Keep imports paused until measured storage recovers below 90% with room for scheduled ingestion.

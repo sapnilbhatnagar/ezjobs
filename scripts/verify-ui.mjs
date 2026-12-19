@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import puppeteer from "puppeteer";
 const require = createRequire(import.meta.url),
-  url = new URL("/map", process.env.PREVIEW_URL || "http://localhost:5173")
+  url = new URL("/map?city=london", process.env.PREVIEW_URL || "http://localhost:5173")
     .href,
   out = process.env.SCREENSHOT_DIR || "test-results";
 await fs.mkdir(out, { recursive: true });

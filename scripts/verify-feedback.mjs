@@ -46,6 +46,8 @@ try {
   assert.equal(await page.evaluate(() => window.__audioContexts), 0);
   checks.push("No startup audio graph or playback");
   await page.click('.landing-nav a[href="/map"]');
+  await page.waitForSelector('.atlas-list a[href="/map?city=london"]');
+  await page.click('.atlas-list a[href="/map?city=london"]');
   await page.waitForSelector(".company-pin");
   await pause(160);
   assert.ok((await count()) > 0);

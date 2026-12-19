@@ -1,4 +1,4 @@
-import { jobDepartment } from "../../shared/jobTeams";
+import { jobDepartment, jobTeams } from "../../shared/jobTeams";
 // The home page (founder approval 7 December 2026, after the RemJobs review and the prototype in
 // design-prototypes/2026-12-06): startup and tech jobs around the world, straight to roles.
 // Filters on the left, a header card with the place and the counts, then the latest roles in two
@@ -7,6 +7,8 @@ import { jobDepartment } from "../../shared/jobTeams";
 import { Dialog, ThemeProvider } from "@mui/material";
 import {
   Bookmark,
+  LayoutGrid,
+  List,
   Lock,
   MapPin,
   Search,
@@ -94,6 +96,8 @@ interface State {
   work: string;
   visa: boolean;
   senior: boolean;
+  employer: string;
+  located: boolean;
   sort: "recent" | "salary";
 }
 function readState(): State {
@@ -117,6 +121,8 @@ function readState(): State {
       ? p.get("work")!
       : "",
     visa: p.get("visa") === "1",
+    employer: (p.get("employer") ?? "").slice(0, 100),
+    located: p.get("located") === "1",
     senior: p.get("senior") === "1",
     sort: p.get("sort") === "pay" ? "salary" : "recent",
   };
@@ -134,6 +140,8 @@ function writeState(s: State, job?: string) {
   if (s.role) p.set("role", s.role);
   if (s.work) p.set("work", s.work);
   if (s.visa) p.set("visa", "1");
+  if (s.employer) p.set("employer", s.employer);
+  if (s.located) p.set("located", "1");
   if (s.senior) p.set("senior", "1");
   if (s.sort === "salary") p.set("sort", "pay");
   const next = `/${p.size ? `?${p}` : ""}`;
@@ -202,6 +210,15 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
   }, [draft, state.q]);
   const [sinceOnly, setSinceOnly] = useState(false);
   const [placeOpen, setPlaceOpen] = useState(false);
+  const [compact, setCompact] = useState(() => {
+    try { return localStorage.getItem("ezjobs.layout") === "list"; }
+    catch { return false; }
+  });
+  const chooseLayout = (list: boolean) => {
+    setCompact(list);
+    try { localStorage.setItem("ezjobs.layout", list ? "list" : "grid"); }
+    catch { /* Private browsing can disable storage. */ }
+  };
   const [allRoles, setAllRoles] = useState(false);
   const [open, setOpen] = useState<{ company: Company; job: Job } | null>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -265,6 +282,8 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
         : undefined,
     sector: intent.sector,
     workplace: state.work || intent.workplace,
+    company: state.employer || undefined,
+    located_only: state.located || undefined,
     senior_only: state.senior || intent.senior || undefined,
     sponsor_only: state.visa || undefined,
     posted_days: state.posted === 21 ? undefined : state.posted,
@@ -341,19 +360,21 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
     state.role ||
     state.work ||
     state.visa ||
+    state.employer ||
+    state.located ||
+    sinceOnly ||
     state.senior ||
     state.posted !== 21
   );
   const clear = () => {
     setDraft("");
-    set({ q: "", department: "", role: "", work: "", visa: false, senior: false, posted: 21 });
+    setSinceOnly(false);
+    set({ q: "", employer: "", located: false, department: "", role: "", work: "", visa: false, senior: false, posted: 21 });
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
     set({ q: draft.trim() });
-    if (window.innerWidth <= 980) {
-      window.scrollTo(0, 0);
-    }
+    document.getElementById("jl-latest")?.focus();
   };
 
   // An employer can list several offices for one posting. Keep the selected country
@@ -406,6 +427,10 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
         canOpen={(hit) => access.canOpen(hit.job)}
         saved={saved.includes(role.id)}
         onOpen={(el) => openRole(role, el)}
+        onEmployer={state.employer ? undefined : () => {
+          set({ employer: role.company.id });
+          document.getElementById("jl-latest")?.focus();
+        }}
         onSave={() => toggleSave(role.id)}
         onUnlock={(reason) => {
           const extra = results.items.filter(item => "locked" in item && item.locked).length;
@@ -423,26 +448,6 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
 
   const filters = (
     <div className="jl-filters-body">
-      <form className="jl-search" role="search" onSubmit={submit}>
-        <label
-          htmlFor="jl-q"
-          className="jl-label"
-        >
-          Search
-        </label>
-        <div className="jl-field">
-          <Search size={17} aria-hidden="true" />
-          <input
-            id="jl-q"
-            maxLength={160}
-            type="search"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="Job title, company or skill"
-            autoComplete="off"
-          />
-        </div>
-      </form>
       <fieldset className="jl-group">
         <legend className="jl-label">Date posted</legend>
         <div className="jl-posted">
@@ -479,6 +484,25 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
             </li>
           ))}
         </ul>
+      </FilterSection>
+      <FilterSection label="Team" value={state.department}>
+        <ul className="jl-options">
+          {["", ...jobTeams].map(team => (
+            <li key={team}>
+              <label className="jl-option">
+                <input type="radio" name="department" checked={state.department === team}
+                  onChange={() => set({ department: team })} />
+                <span>{team || "All teams"}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </FilterSection>
+      <FilterSection label="Office location" value={state.located ? "Mapped" : ""}>
+        <label className="jl-option">
+          <input type="checkbox" checked={state.located} onChange={e => set({located:e.target.checked})}/>
+          <span>Mapped office<small>Exclude city-only locations</small></span>
+        </label>
       </FilterSection>
       <FilterSection label="Role type" value={state.role}>
         <ul className="jl-options">
@@ -557,18 +581,6 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
 
   return (
     <>
-        <form role="search" className="jl-quick jl-field" onSubmit={submit}>
-          <Search size={17} aria-hidden="true" />
-          <input
-            type="search"
-            maxLength={160}
-            aria-label="Search jobs"
-            placeholder="Job title, company or skill"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-          />
-        </form>
-
         <div className="jl-body">
           <aside className="jl-filters" aria-label="Filters">
             <h2>Filters</h2>
@@ -627,17 +639,21 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
                 )}
               </p>
             </section>
-            <nav className="jl-locations" aria-label="Browse jobs by location">
-              <button
-                className="jl-place"
-                type="button"
-                onClick={() => setPlaceOpen(true)}
-                aria-haspopup="dialog"
-              >
-                <MapPin size={15} aria-hidden="true" />
+            <form className="jl-search" role="search" onSubmit={submit}>
+              <div className="jl-field">
+                <Search size={18} aria-hidden="true" />
+                <input type="search" id="jl-q" maxLength={160} aria-label="Search jobs"
+                  placeholder="Job title, company or skill" autoComplete="off"
+                  value={draft} onChange={e => setDraft(e.target.value)} />
+              </div>
+              <button className="jl-place" type="button" onClick={() => setPlaceOpen(true)}
+                aria-haspopup="dialog" aria-label={`Change location, ${placeName}`}>
+                <MapPin size={16} aria-hidden="true" />
                 {placeName}
-                <em>Change</em>
               </button>
+              <button className="jl-find" type="submit">Search jobs</button>
+            </form>
+            <nav className="jl-locations" aria-label="Browse jobs by location">
               {state.scope !== "world" && (
                 <button onClick={() => pickPlace("world")}>Everywhere</button>
               )}
@@ -652,7 +668,7 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
                     aria-pressed={state.scope === c.id}
                     onClick={() => pickPlace(c.id)}
                   >
-                    {c.label} <span>{n(c.roles ?? 0)}</span>
+                    {c.label} {!filtered && <span>{n(c.roles ?? 0)}</span>}
                   </button>
                 ))}
             </nav>
@@ -685,7 +701,7 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
                 </button>
               )}
               <div className="jl-bar">
-                <h2 id="jl-latest">
+                <h2 id="jl-latest" tabIndex={-1}>
                   {filtered || sinceOnly ? "Matching roles" : "Latest roles"}{" "}
                   <span>
                     {results.loading && !results.items.length
@@ -727,6 +743,10 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
                     Highest pay
                   </button>
                 </div>
+                <div className="jl-sort jl-layout" role="group" aria-label="Job layout">
+                  <button type="button" title="Grid view" aria-label="Grid view" aria-pressed={!compact} onClick={()=>chooseLayout(false)}><LayoutGrid size={16}/></button>
+                  <button type="button" title="List view" aria-label="List view" aria-pressed={compact} onClick={()=>chooseLayout(true)}><List size={17}/></button>
+                </div>
               </div>
               {filtered && (
                 <div className="jl-chips" aria-label="Applied filters">
@@ -739,6 +759,11 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
                       }}
                     />
                   )}
+                  {state.employer && <Chip
+                    label={results.items.find(r => r.company.id === state.employer)?.company.name || state.employer}
+                    onRemove={() => set({ employer: "" })} />}
+                  {state.located && <Chip label="Mapped office" onRemove={() => set({located:false})}/>}
+                  {sinceOnly && <Chip label="Since last visit" onRemove={() => setSinceOnly(false)}/>}
                   {state.department && (
                     <Chip label={state.department + " team"} onRemove={() => set({ department: "" })} />
                   )}
@@ -796,17 +821,14 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
                   {(filtered || sinceOnly) && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setSinceOnly(false);
-                        clear();
-                      }}
+                      onClick={clear}
                     >
                       Show every role
                     </button>
                   )}
                 </div>
               ) : (
-                <ul className="jl-cards">{rows.map(card)}</ul>
+                <ul className={compact ? "jl-cards jl-rows" : "jl-cards"}>{rows.map(card)}</ul>
               )}
               {results.hasMore && (
                 <button
@@ -884,6 +906,7 @@ function RoleCard({
   saved,
   onOpen,
   onSave,
+  onEmployer,
   onUnlock,
 }: {
   role: CatalogueRole & { locked?: boolean };
@@ -892,6 +915,7 @@ function RoleCard({
   canOpen: (hit: { company: Company; job: Job }) => boolean;
   saved: boolean;
   onOpen: (from: HTMLElement) => void;
+  onEmployer?: () => void;
   onSave: () => void;
   onUnlock: (reason?: string) => void;
 }) {
@@ -931,7 +955,10 @@ function RoleCard({
               </button>
             )}
           </h3>
-          <p>{company.name}</p>
+          <p>{onEmployer && role.company.id ? (
+            <button className="jl-employer" type="button" onClick={onEmployer}
+              title={`Filter by ${company.name}`}>{company.name}</button>
+          ) : company.name}</p>
         </div>
         {/* A UK sponsor licence says nothing about roles abroad: UK roles only. */}
         {company.sponsor && cityCountry(cityId) === "United Kingdom" && (

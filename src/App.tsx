@@ -104,6 +104,7 @@ import "./tour.css";
 import "./stage.css";
 import "./freshness.css";
 import "./map-focus.css";
+import { isWorldMap } from "./lib/cityAtlas";
 import { AppLink } from "./lib/navigation";
 import ShortlistTransfer from "./components/ShortlistTransfer";
 import {
@@ -749,12 +750,15 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       { city: cityId, query, filters, mode: resultsMode, sort, savedOnly },
       location.search,
     );
-    explorerSearch.current = search;
-    if (mapIsPage() && search !== location.search)
+    // A bare /map now opens the atlas. Preserve London on refresh and Back.
+    explorerSearch.current = isWorldMap("/map", search, "")
+      ? search + (search ? "&" : "?") + "city=london"
+      : search;
+    if (mapIsPage() && explorerSearch.current !== location.search)
       history.replaceState(
         null,
         "",
-        `${location.pathname}${search}${location.hash}`,
+        `${location.pathname}${explorerSearch.current}${location.hash}`,
       );
   }, [cityId, query, filters, resultsMode, sort, savedOnly]);
   useEffect(() => {
@@ -762,7 +766,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     const restore = () => {
       const from = lastPath;
       lastPath = location.pathname;
-      if (!mapIsPage()) return;
+      if (!mapIsPage() || isWorldMap(location.pathname, location.search, location.hash)) return;
       if (new URLSearchParams(location.search).get("shortcuts") === "1") setShortcutsOpen(true);
       // Back from the tracker: the map never left, so keep its search and restore the URL.
       if (from === "/tracker") {
@@ -2063,6 +2067,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
           open={!!locationAnchor}
           onClose={() => setLocationAnchor(null)}
         >
+          <MenuItem component={AppLink} href="/map?world=1">Worldwide map</MenuItem>
           {cities.map((c) => (
             <MenuItem
               key={c.id}

@@ -83,6 +83,8 @@ try {
   assert.equal(first.properties.page, "/"); check("Accepted homepage page_view includes UTM source, medium and campaign");
   const anonymous = first.properties.distinct_id;
   await page.click('a[href="/map"]');
+  await page.waitForSelector('.atlas-list a[href="/map?city=london"]');
+  await page.click('.atlas-list a[href="/map?city=london"]');
   await page.waitForSelector(".company-card:not(.locked-company) .company-card-main", { timeout: 30000 });
   await until(() => events.some((e) => e.event === "hub_viewed" && e.properties.hub === "london"), "hub_viewed");
   await page.click(".company-card:not(.locked-company) .company-card-main");
@@ -134,12 +136,12 @@ try {
   await page.click('.privacy-choice .cookie-button:not(.cookie-accept)');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("ezjobs.analytics-consent.v1")).choice), "declined");
   const beforeOptOut = requests.filter((r) => r.group === "accepted").length;
-  await page.goto(origin + "/map", { waitUntil: "networkidle2" }); await pause(3500);
+  await page.goto(origin + "/map?city=london", { waitUntil: "networkidle2" }); await pause(3500);
   assert.equal(requests.filter((r) => r.group === "accepted").length, beforeOptOut); check("Withdrawing consent stops requests through navigation and reload");
   const rejectedContext = await browser.createBrowserContext(); const rejected = await rejectedContext.newPage(); await setup(rejected, "declined");
   await rejected.goto(origin + "/", { waitUntil: "networkidle2" });
   await rejected.click('.cookie-banner .cookie-button:not(.cookie-accept)');
-  await rejected.goto(origin + "/map", { waitUntil: "networkidle2" });
+  await rejected.goto(origin + "/map?city=london", { waitUntil: "networkidle2" });
   await rejected.waitForSelector(".company-card:not(.locked-company) .company-card-main", { timeout: 30000 }); await rejected.click(".company-card:not(.locked-company) .company-card-main");
   await rejected.waitForSelector(".cp-role:not(.is-locked) .cp-save", { timeout: 30000 }); await rejected.click(".cp-role:not(.is-locked) .cp-save"); await pause(3500);
   assert.equal(requests.filter((r) => r.group === "declined").length, 0); check("Declining consent sends zero analytics requests through map, company and save interactions");

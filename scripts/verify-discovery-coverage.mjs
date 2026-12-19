@@ -90,7 +90,7 @@ try {
   const firstMap = page.waitForResponse(
     (response) => mapOptions(response.request()) && response.ok(),
   );
-  await page.goto(origin + "/map", { waitUntil: "networkidle2" });
+  await page.goto(origin + "/map?city=london", { waitUntil: "networkidle2" });
   await page.waitForSelector(".company-card");
   await settled();
   const map = await (await firstMap).json();
@@ -206,7 +206,7 @@ try {
   console.log("Coverage, paging and city-cache checks passed");
   for (const width of [1440, 360]) {
     await page.setViewport({ width, height: width === 360 ? 800 : 1000 });
-    await page.goto(origin + "/map", { waitUntil: "networkidle2" });
+    await page.goto(origin + "/map?city=london", { waitUntil: "networkidle2" });
     await settled();
     if (width === 360) {
       await clickLabel("Explore map on phone");
@@ -244,7 +244,7 @@ try {
     await clickLabel("Rose workspace");
     await audit(`tracker-colour-${width}`);
     await clickLabel("Close workspace colours");
-    await page.goto(origin + "/map", { waitUntil: "networkidle2" });
+    await page.goto(origin + "/map?city=london", { waitUntil: "networkidle2" });
     assert.equal(
       await page.$eval(".app-shell", (e) => e.dataset.palette),
       "rose",
@@ -263,7 +263,7 @@ try {
   await otherTab.close();
   checks.push("Colour preference updates other open workspace tabs");
   await page.setViewport({ width: 1440, height: 1000 });
-  await page.goto(origin + "/map", { waitUntil: "networkidle2" });
+  await page.goto(origin + "/map?city=london", { waitUntil: "networkidle2" });
   await page.focus(".map-canvas");
   await page.keyboard.press("ArrowRight");
   const areaResponse = page.waitForResponse((response) => {
@@ -306,7 +306,7 @@ try {
       }),
     });
   });
-  await page.goto(origin + "/map", { waitUntil: "networkidle2" });
+  await page.goto(origin + "/map?city=london", { waitUntil: "networkidle2" });
   await settled();
   assert.ok(mockedRequests.length >= 2);
   assert.equal(mockedRequests[0].west, undefined);

@@ -5,6 +5,7 @@ import {
   type AnchorHTMLAttributes,
   type MouseEvent,
 } from "react";
+import { isWorldMap } from "./cityAtlas";
 function go(path: string, replace: boolean) {
   // Reselecting the current workspace tab must not erase its filters or
   // append duplicate entries to browser history.
@@ -54,9 +55,10 @@ export function AppLink({
   );
 }
 export function useRoute() {
-  const [route, setRoute] = useState(location.pathname);
+  const current = () => ({ route: location.pathname, world: isWorldMap(location.pathname, location.search, location.hash) });
+  const [route, setRoute] = useState(current);
   useEffect(() => {
-    const read = () => startTransition(() => setRoute(location.pathname));
+    const read = () => startTransition(() => setRoute(current()));
     window.addEventListener("popstate", read);
     // A child's mount effect can navigate before this listener exists (signing in remounts
     // the workspace tree), so catch up once on attach.

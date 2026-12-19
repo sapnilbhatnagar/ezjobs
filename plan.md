@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Worldwide map and job search
+
+Review screened board locations against public employer postings after storage headroom recovers. Require city and country evidence and deduplicate cross-postings before linking sources. Measure worldwide city selection and employer filtering. Check reliable annual pay coverage before offering a minimum salary filter.
+
 ## 19 December 2026 · Remote teams and hybrid cities
 
 Review 7 pilot pages for impressions, clicks, previews and checkout outcomes after indexing. Keep the public city threshold at 30 qualifying jobs, 10 employers and a 20-role location review. Capacity work must preserve history and account data.

@@ -415,11 +415,6 @@
     .palette-toggle {
     display: flex;
   }
-  .jl .jl-quick {
-    margin: 14px 16px 0;
-    width: calc(100% - 32px);
-    background: white;
-  }
 }
 
 :root body .product-controls.product-controls > .account-pill {

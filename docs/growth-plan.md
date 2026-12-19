@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 19 December 2026 · Worldwide map and job search
+
+[Remjobs](https://www.remjobs.works/about) describes direct employer boards and closure on removal. Safari showed 1,490,182 open jobs worldwide and 145,766 from the preceding week. These self-reported windows differ from our 21 days. No private collection method is established.
+
+Run `node scripts/backend/screen-coverage.ts 15` with the linked Supabase CLI. This read-only report ranks missing source and city links from stored labels, then checks official Greenhouse, Ashby and Lever feeds within the 21-day window. The December 19 screen found 246 distinct provider IDs across 15 reads without failures at 483,030,707 database bytes. It includes secondary locations and excludes IDs already stored on the same board. The earlier 87 are a different sample and cannot be added. City counts overlap, text matches can be ambiguous and posts can be duplicated across providers. No imports.
+
 ## 19 December 2026 · Live search and supply verification
 
 Search Console showed 2 clicks from 19 impressions on 16 to 17 December. Successful sitemap reads discovered 22 URLs in sitemap.xml and 6,720 in jobs-sitemap.xml. Indexing totals still processing. Bing reported zero clicks and impressions through 18 December. Consented analytics for 6 to 19 December showed one Google visitor, five page views, no previews or saves and zero visitors attributed to Bing, ChatGPT or Reddit. Keep these windows and definitions separate.

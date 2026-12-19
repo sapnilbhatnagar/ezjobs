@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 19 December 2026 · Worldwide map and job search
+
+The shared product header now sits above a ranked city sidebar and worldwide map. Labels collapse to dots when crowded. The list remains keyboard accessible and usable if WebGL fails. City links lead to the local workplace view. Job List combines search and location, keeps facets on the left and reuses the same role preview and actions at both densities. Hide unfiltered city totals while refining results.
+
 ## 19 December 2026 · Remote teams and hybrid cities
 
 Discovery links pass a removable department chip to Job List. Keep the legacy team parameter for Map. Remote pages remind readers to verify geographic restrictions. Hybrid pages require an explicit hybrid classification and city scope.

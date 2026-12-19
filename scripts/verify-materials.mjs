@@ -43,9 +43,9 @@ const pressAt = async (selector) => {
 const check = (name) => checks.push(name);
 try {
   await page.setViewport({ width: 1440, height: 1000 });
-  await go("/map");
+  await go("/map?city=london");
   await page.evaluate(() => localStorage.setItem("ezjobs.palette.v2", "coral"));
-  await go("/map");
+  await go("/map?city=london");
   assert.equal(
     await page.$eval(".workspace-playful", (el) => el.dataset.palette),
     "ruby-light",
@@ -190,7 +190,7 @@ try {
   );
   await page.emulateMediaFeatures([]);
   await page.setViewport({ width: 1440, height: 700 });
-  await go("/map");
+  await go("/map?city=london");
   await page.click('.company-pin[aria-label^="Explore Monzo,"]');
   await settle();
   assert.ok(
@@ -223,7 +223,7 @@ try {
       (value) => localStorage.setItem("ezjobs.palette.v2", value),
       palette,
     );
-    await go("/map");
+    await go("/map?city=london");
     await page.click('.company-pin[aria-label^="Explore Monzo,"]');
     await settle();
     const edges = await page.$$eval(
@@ -291,7 +291,7 @@ try {
     hasTouch: true,
     isMobile: true,
   });
-  await go("/map");
+  await go("/map?city=london");
   const targets = await page.$$eval(
     ".palette-toggle,.sound-toggle,.header-right .avatar",
     (els) =>
@@ -321,7 +321,7 @@ try {
   await client.send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
   });
-  await go("/map");
+  await go("/map?city=london");
   assert.equal(
     await page.$eval(
       ".search-toolbar",

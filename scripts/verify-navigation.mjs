@@ -13,7 +13,8 @@ try {
     ["/jobs", ".jl-top"],
     ["/pricing", ".pricing-header"],
     ["/tracker", ".product-page-header"],
-    ["/map", ".app-header"],
+    ["/map", ".atlas .jl-top"],
+    ["/map?city=london", ".app-header"],
   ]) {
     await page.setViewport({ width: 1360, height: 850 });
     await page.goto(origin + path, { waitUntil: "domcontentloaded" });

@@ -60,9 +60,9 @@ const selectMonzo = async () => {
 };
 try {
   await page.setViewport({ width: 1440, height: 1000 });
-  await go("/map");
+  await go("/map?city=london");
   await page.evaluate(() => localStorage.clear());
-  await go("/map");
+  await go("/map?city=london");
   assert.equal(
     await page.evaluate(() => window.__soundStarts),
     0,
@@ -215,7 +215,7 @@ try {
   await audit("tracker-jade");
   for (const width of [360, 390, 768, 1024, 1280]) {
     await page.setViewport({ width, height: 900 });
-    await go("/map");
+    await go("/map?city=london");
     if (width <= 1100) {
       await page.click('button[aria-label="Explore Monzo"]');
       await page.waitForSelector(".company-role-panel");
@@ -238,7 +238,7 @@ try {
     await audit(`role-description-${width}`);
   }
   await page.setViewport({ width: 1440, height: 1000 });
-  await go("/map");
+  await go("/map?city=london");
   const cdp = await page.createCDPSession();
   await cdp.send("Emulation.setEmulatedMedia", {
     features: [
