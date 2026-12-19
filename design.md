@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 19 December 2026 · Directory follows Job Tracker
+
+Use Job List, Job Maps, Job Tracker, Directory in this order across workspace tabs, the overflow menu, server-rendered Directory navigation and guide footer. Preserve tracker count, active route, focus prefetch and keyboard operation. Directory stays public at `/jobs`.
+
 ## 19 December 2026 · Free storage recovery and six verified boards
 
 Overview and Operations display the PostgreSQL footprint in decimal MB against the 500 MB plan. The remaining amount refers to the internal 450 MB threshold for pausing expansion. At or above that threshold the overview flags attention. The monitor uses its existing authorised health response.

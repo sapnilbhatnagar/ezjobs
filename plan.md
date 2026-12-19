@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Directory follows Job Tracker
+
+Keep the Directory link fourth. Retain the crawlable market and role hierarchy, canonical paths, public previews and sitemaps. Monitor search visibility separately from link checks.
+
 ## 19 December 2026 · Free storage recovery and six verified boards
 
 Measure actual database growth after 24 and 48 hours. Monitor the six 084 feeds and indexed coverage, check cold exact phrases and Directory reads under scheduled ingestion. Keep a reserve for refreshes and index maintenance. Re-evaluate at 450 MB. Plan a new partial-index floor before it becomes expensive to build both indexes together. Do not replace the current access or billing database to save on a single index.

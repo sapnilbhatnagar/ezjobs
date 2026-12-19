@@ -2,8 +2,6 @@ import { BriefcaseBusiness, Library, Map, PanelsTopLeft } from "lucide-react";
 import { AppLink } from "../lib/navigation";
 import { warmDirectory } from "../lib/directoryPage";
 import { useWorkspace } from "../lib/Workspace";
-// One switch for the three product pages, in the same place on each (7 December 2026): Job List
-// at /, Job Map at /map and the Tracker. Moving between them never strands anyone on one page.
 export default function WorkspaceNav({
   current,
   mapHref = "/map",
@@ -21,7 +19,30 @@ export default function WorkspaceNav({
         aria-current={current === "list" ? "page" : undefined}
       >
         <BriefcaseBusiness size={14} />
-        Jobs
+        Job List
+      </AppLink>
+      <AppLink
+        href={mapHref}
+        onPointerEnter={() => void import("../App")}
+        onFocus={() => void import("../App")}
+        aria-current={current === "map" ? "page" : undefined}
+      >
+        <Map size={14} />
+        Job Maps
+      </AppLink>
+      <AppLink
+        href="/tracker"
+        onPointerEnter={() => void import("../pages/Tracker")}
+        onFocus={() => void import("../pages/Tracker")}
+        aria-current={current === "tracker" ? "page" : undefined}
+      >
+        <PanelsTopLeft size={14} />
+        Job Tracker
+        {applications.length > 0 && (
+          <span title={`${applications.length} applications`}>
+            {applications.length > 99 ? "99+" : applications.length}
+          </span>
+        )}
       </AppLink>
       <AppLink
         href="/jobs"
@@ -31,29 +52,6 @@ export default function WorkspaceNav({
       >
         <Library size={14} />
         Directory
-      </AppLink>
-      <AppLink
-        href={mapHref}
-        onPointerEnter={() => void import("../App")}
-        onFocus={() => void import("../App")}
-        aria-current={current === "map" ? "page" : undefined}
-      >
-        <Map size={14} />
-        Map
-      </AppLink>
-      <AppLink
-        href="/tracker"
-        onPointerEnter={() => void import("../pages/Tracker")}
-        onFocus={() => void import("../pages/Tracker")}
-        aria-current={current === "tracker" ? "page" : undefined}
-      >
-        <PanelsTopLeft size={14} />
-        Tracker
-        {applications.length > 0 && (
-          <span title={`${applications.length} applications`}>
-            {applications.length > 99 ? "99+" : applications.length}
-          </span>
-        )}
       </AppLink>
     </nav>
   );

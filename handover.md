@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Directory follows Job Tracker
+
+The founder confirmed Directory should remain public after Job Tracker. Header labels now read Job List, Job Maps, Job Tracker, Directory. `scripts/verify-navigation.mjs` checks the order. No routes, robots or canonical rules changed.
+
 ## 19 December 2026 · Free storage recovery and six verified boards
 
 Applied 082–084 on linked production. Stay on Supabase Free. Online index maintenance and a narrower keyword index cut measured usage from 483,137,203 to 411,293,363 bytes before new supply. No job records removed. The six boards added 185 distinct fresh roles. After the run 416,552,627 bytes, 37,368 stored jobs, 7,141 fresh, 486 hiring employers, 602 enabled boards. Only 33.4 MB to the 450 MB import pause. Watch re-growth, especially jobs_search_recent and ingestion_latest. Do not assume the fixed index floor moves automatically. Recheck the backlog, free-tier usage and confirmation results before another wave. See docs/growth-plan.md for the safe sequence. The dashboard warns at the threshold. This is advisory, the collector continues checking existing sources.

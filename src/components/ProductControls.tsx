@@ -129,15 +129,15 @@ export default function ProductControls({
           aria-label="More pages"
           onClick={() => setAnchor(null)}
         >
-          <AppLink href="/">Jobs</AppLink>
+          <AppLink href="/">Job List</AppLink>
+          <AppLink href={mapHref ?? "/map"}>Job Maps</AppLink>
+          <AppLink href="/tracker">Job Tracker</AppLink>
           <AppLink
             href="/jobs"
             aria-current={current === "directory" ? "page" : undefined}
           >
-            Job directory
+            Directory
           </AppLink>
-          <AppLink href={mapHref ?? "/map"}>Map</AppLink>
-          <AppLink href="/tracker">Tracker</AppLink>
           {links}
         </nav>
       </Popover>

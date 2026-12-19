@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Directory follows Job Tracker
+
+Reordered navigation without moving any pages. Six header contexts passed at 1024, 1100, 1121 and 1360 px. All 295 tests passed. Build and local SEO checks passed with zero broken links. Total app JS gzip changed from 357,715 to 357,707 bytes.
+
 ## 19 December 2026 · Free storage recovery and six verified boards
 
 Rebuilt seven ordinary indexes concurrently with unchanged definitions. The 61,947,904-byte full keyword GIN was replaced with an 11,427,840-byte partial index before expansion. An isolated 17,000-row comparison across 24 scopes matched 68,923 result rows including scores. The six-scope live baseline timed out. Narrowed live comparisons for worldwide Kubernetes and London Figma had identical ordered ID and score digests before and after retirement. Four HTTP searches during the 19:40 scheduler window returned 200 in 0.18–0.73s. A separate quoted phrase took 5.17s. Under-two-second performance is unproven. The atlas now shares one concurrent read per instance and retries on the next request after failure. 295 Vitest tests, local database suites, build and unchanged performance budgets passed. Initial application JS measured 178,816 compressed bytes and total app JS 357,715.

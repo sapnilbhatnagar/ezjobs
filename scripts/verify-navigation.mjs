@@ -24,6 +24,9 @@ try {
         .find((b) => b.textContent.includes("Reject optional"))
         ?.click(),
     );
+    assert.deepEqual(await page.$$eval(root + " .workspace-nav > a", links =>
+      links.map(link => link.textContent.trim().replace(/\d+\+?$/, "").trim())),
+      ["Job List", "Job Maps", "Job Tracker", "Directory"]);
     if (path.startsWith("/?")) {
       await page.click(root + ' .workspace-nav [aria-current="page"]');
       assert.equal(new URL(page.url()).searchParams.get("posted"), "7");
