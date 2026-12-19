@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Frontline title variants
+
+The current public count is 8,527, leaving 1,473 to 10,000. Review the revised set of 3,959 unmatched candidate URLs with country evidence, including title and location checks. These are not necessarily unique jobs.
+
 ## 19 December 2026 · Verified professional index and CPU reserve
 
 Review the 94 shortlisted boards and audit the 3,995 country-matched candidate URLs absent from public records. Check role scope, duplicates, location precision, current opening status and employer identity. Measure actual CPU and poll delays after 091 before increasing public load. The 8,528 public jobs leave a gap of 1,472 to the first milestone.

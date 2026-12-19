@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Frontline title variants
+
+Audited the private index for variants of security, driver, warehouse and hospitality roles. Added matched SQL and TypeScript tests, including retained engineering, security, marketing and management titles. Applied 092 and repacked the verified private receipts without changing their original read times. Zero database flag differences on open recent records. 315 tests, database tests, build and performance checks passed. Public Job List, atlas and Directory agreed at 8,527.
+
 ## 19 December 2026 · Verified professional index and CPU reserve
 
 Rechecked production on 19 December at 20:44 UTC. Job List and atlas agreed on 8,528 jobs. Directory also showed 8,528. Both sitemap roots are in robots.txt. Across 16 job sitemap files, 8,171 job links and 133 collections were unique, including all 1,444 additions still public. 357 short listings stayed outside the sitemap. This verifies URLs, not search engine indexing.

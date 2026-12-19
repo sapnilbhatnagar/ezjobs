@@ -5,7 +5,7 @@ import { professionalRole, roleExclusions } from "../shared/jobScope.ts";
 it("mirrors the database title rules used by the public catalogue", () => {
   const migration = readFileSync(
     new URL(
-      "../supabase/migrations/202612190090_professional_roles.sql",
+      "../supabase/migrations/202612190092_frontline_variants.sql",
       import.meta.url,
     ),
     "utf8",
@@ -18,6 +18,20 @@ it("mirrors the database title rules used by the public catalogue", () => {
 it("filters frontline work by title across industries", () => {
   for (const title of [
     "Security Guard",
+    "Evergreen - Security Officer – Miami Downtown, FL",
+    "Gate Security Officer",
+    "Lobby / Mobile Security Officer",
+    "Security Officer Road Supervisor",
+    "Unarmed Security Rover Guard",
+    "Regional CDL Delivery Driver",
+    "District Heavy Equipment CDL Driver",
+    "Non-CDL Delivery Driver",
+    "Reach Truck Driver",
+    "Porter, Part-Time",
+    "Temporary Porter",
+    "Sous Chef",
+    "Breakfast Chef",
+    "Night Shift Warehouse Returns Associate (Temp to perm)",
     "Part -time Security officer- Buckhead",
     "Loss Prevention Agent",
     "Maintenance Technician",
@@ -35,6 +49,12 @@ it("filters frontline work by title across industries", () => {
 it("retains professional and commercial jobs at those same employers", () => {
   for (const title of [
     "Marketing Manager",
+    "Regional Driver Software Engineer",
+    "Chef de projet marketing",
+    "Warehouse Team Manager",
+    "Facility Security Officer (FSO)",
+    "Mobile Security Engineer",
+    "Evergreen - AI Engineer",
     "Senior Financial Analyst",
     "Sales Executive",
     "Account Manager: Retail Security",

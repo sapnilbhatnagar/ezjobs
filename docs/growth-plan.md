@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 19 December 2026 · Frontline title variants
+
+After testing additional title variants, 8,527 jobs remain public and 13,015 candidates remain in the private index. Of the 5,216 URLs absent from public jobs, 3,959 have country evidence. Check actual vacancy, location and duplication before further promotion.
+
 ## 19 December 2026 · Verified professional index and CPU reserve
 
 The index now has 13,056 professional candidates, overlapping 8,528 public roles. A URL comparison identified 5,256 absent URLs, 3,995 with country evidence. These require review. Separate discovery shortlisted 94 of 171 checked boards from 3,818 possible sources. No throttling was reported on the corrected run. With team Fluid Active CPU at 94.7%, 091 reduced projected public board reads by about 24%. Measure actual usage before adding sources. Keep private leads out of the public count and sitemap.

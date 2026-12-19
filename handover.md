@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Frontline title variants
+
+Latest verified counts after applying 092 and rechecking all eight private index files are 8,527 public jobs at 548 employers and 13,015 private candidates. The latter overlap the public set. Of 5,216 candidate URLs absent from public jobs, 3,959 have a country match. 3,207 candidates have no resolved country. This supersedes the preceding 091 snapshot. The new variants removed 41 private candidates and one additional public listing (Breakfast Chef). Public exclusions total 84 of the 8,611 otherwise eligible records. Net change since 7,141 is +1,386. Next check the offset runs, review those URLs and the shortlisted boards within the CPU reserve described below. Use the current manifest for later counts.
+
 ## 19 December 2026 · Verified professional index and CPU reserve
 
 Safari access recovered. Signed-in Admin Growth showed 8,528 public jobs, 13,056 private candidates and 3,211 without resolved countries. After the professional rule, the private index had successful reads for 658 of 661 sources, including six restored receipts. Of 61,201 records, 15,711 were dated within 21 days. The index omitted 796 possible repeats. Of 5,256 candidate URLs missing from the public set, 3,995 had a country match. These are review counts, never extra public jobs. The [hosted discovery retry](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/50537068815) finished at 20:42 UTC with 171 boards checked, 94 shortlisted and no rate-limited provider reported. Review employers before enabling any.

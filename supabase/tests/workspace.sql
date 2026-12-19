@@ -644,11 +644,18 @@ select test_assert(not exists(select from jsonb_array_elements(public.ezjobs_wor
 
 select test_assert(not exists(select 1 from unnest(array[
  'Unarmed Security Officer (Night)','Security Guard','Part -time Security officer- Buckhead','Last Mile Driver (Austin)',
+ 'Evergreen - Security Officer – Miami Downtown, FL','Gate Security Officer','Lobby / Mobile Security Officer',
+ 'Security Officer Road Supervisor','Unarmed Security Rover Guard','Regional CDL Delivery Driver',
+ 'District Heavy Equipment CDL Driver','Non-CDL Delivery Driver','Reach Truck Driver',
+ 'Porter, Part-Time','Temporary Porter','Sous Chef',
+ 'Breakfast Chef','Night Shift Warehouse Returns Associate (Temp to perm)',
  'Truck Driver','CDL Driver','Cleaner','Office Cleaner','Warehouse Associate','Barista | London','Cashier',
  'Heavy Equipment Mechanic','Maintenance Technician','Open Application','Retail Security Guard']) t where ezjobs.professional_role(t)),
  'Frontline, manual and speculative roles excluded');
 select test_assert(not exists(select 1 from unnest(array[
  'Account Manager: Retail Security','Security Engineer','Chief Information Security Officer','Security Officer - Classified Information',
+ 'Regional Driver Software Engineer','Chef de projet marketing','Warehouse Team Manager',
+ 'Facility Security Officer (FSO)','Mobile Security Engineer','Evergreen - AI Engineer',
  'Driver Software Engineer','Vehicle Driver Experience Product Manager','Growth Marketing Lead','Sales Executive','Financial Analyst',
  'Data Warehouse Engineer','Delivery Manager','Accountant','Marketing Manager, Retail','Senior Mechanical Engineer','Cleaner Energy Analyst']) t
  where not ezjobs.professional_role(t)),'Professional roles across industries');
