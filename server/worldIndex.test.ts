@@ -3,7 +3,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { worldRole, summarise, digest, type WorldFeed } from "./worldIndex.ts";
 import { pack, unpack, validateSnapshot, commitIndex } from "./worldStorage.ts";
 import type { SourcedJob } from "./atsAdapters.ts";
-import handler from "../api/world.ts";
+import handler, { workflowVersion } from "../api/world.ts";
 const now = Date.parse("2026-12-19T15:00:00Z");
 const post = {
   externalId: "ashby:1",
@@ -108,4 +108,25 @@ it("refuses unsigned registry reads and writes before contacting storage", async
     expect(res.statusCode).toBe(401);
   }
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it("binds worker access to the immutable main branch identity", () => {
+  const claims = {
+    repository_id: "1423663525",
+    repository: "sapnilbhatnagar/ezjobs",
+    ref: "refs/heads/main",
+    workflow_ref: "sapnilbhatnagar/ezjobs/.github/workflows/world-index.yml@refs/heads/main",
+    sub: "repo:sapnilbhatnagar@197299592/ezjobs@1423663525:ref:refs/heads/main",
+    event_name: "workflow_dispatch",
+    run_id: "1",
+    run_attempt: "2",
+  };
+  expect(workflowVersion(claims)).toBe("1-2");
+  for (const patch of [
+    {sub: "repo:sapnilbhatnagar/ezjobs:ref:refs/heads/main"},
+    {event_name: "pull_request"},
+    {repository_id: "9"},
+    {workflow_ref: "another-workflow"},
+    {ref: "refs/heads/dev"},
+  ]) expect(() => workflowVersion({...claims, ...patch})).toThrow();
 });

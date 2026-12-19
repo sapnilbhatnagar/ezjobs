@@ -21,13 +21,16 @@ async function authority(token: string) {
     algorithms: ["RS256"],
     maxTokenAge: "5m",
   });
+  return workflowVersion(p);
+}
+export function workflowVersion(p: Record<string, unknown>) {
   if (
     p.repository_id !== "1423663525" ||
     p.repository !== repo ||
     p.ref !== "refs/heads/main" ||
     p.workflow_ref !==
       repo + "/.github/workflows/world-index.yml@refs/heads/main" ||
-    p.sub !== "repo:" + repo + ":ref:refs/heads/main" ||
+    p.sub !== "repo:sapnilbhatnagar@197299592/ezjobs@1423663525:ref:refs/heads/main" ||
     (p.event_name !== "schedule" && p.event_name !== "workflow_dispatch") ||
     !/^\d+$/.test(String(p.run_id)) ||
     !/^\d+$/.test(String(p.run_attempt))
