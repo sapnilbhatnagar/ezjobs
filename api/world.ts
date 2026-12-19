@@ -1,0 +1,89 @@
+// Only the scheduled workflow on main may stage an index. Never issue database
+// or storage credentials to a runner, client, preview or pull request.
+import { createRemoteJWKSet, jwtVerify } from "jose";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { json, readObject } from "../server/http.ts";
+import {
+  commitIndex,
+  latest,
+  partitions,
+  readPart,
+  registry,
+  stage,
+} from "../server/worldStorage.ts";
+const issuer = "https://token.actions.githubusercontent.com";
+const keys = createRemoteJWKSet(new URL(issuer + "/.well-known/jwks"));
+const repo = "sapnilbhatnagar/ezjobs";
+async function authority(token: string) {
+  const { payload: p } = await jwtVerify(token, keys, {
+    issuer,
+    audience: "https://www.ezjobs.company/api/world",
+    algorithms: ["RS256"],
+    maxTokenAge: "5m",
+  });
+  if (
+    p.repository_id !== "1423663525" ||
+    p.repository !== repo ||
+    p.ref !== "refs/heads/main" ||
+    p.workflow_ref !==
+      repo + "/.github/workflows/world-index.yml@refs/heads/main" ||
+    p.sub !== "repo:" + repo + ":ref:refs/heads/main" ||
+    (p.event_name !== "schedule" && p.event_name !== "workflow_dispatch") ||
+    !/^\d+$/.test(String(p.run_id)) ||
+    !/^\d+$/.test(String(p.run_attempt))
+  )
+    throw Error("Unexpected workflow");
+  return String(p.run_id) + "-" + String(p.run_attempt);
+}
+export default async function handler(
+  req: IncomingMessage,
+  res: ServerResponse,
+) {
+  const match = req.headers.authorization?.match(/^Bearer ([\w.-]+)$/);
+  if (!match || process.env.VERCEL_ENV !== "production")
+    return json(res, 401, { error: "Not authorised" });
+  const version = await authority(match[1]).catch(() => null);
+  if (!version) return json(res, 401, { error: "Not authorised" });
+  try {
+    const part = new URL(
+      req.url ?? "/",
+      "https://www.ezjobs.company",
+    ).searchParams.get("part");
+    if (part !== null && (!/^\d$/.test(part) || Number(part) >= partitions))
+      return json(res, 400, { error: "Invalid partition" });
+    if (req.method === "GET") {
+      const index = await latest();
+      if (part === null)
+        return json(res, 200, { boards: await registry(), index });
+      if (!index) return json(res, 404, { error: "No snapshot" });
+      return json(res, 200, {
+        data: (await readPart(index, Number(part))).toString("base64"),
+        version: index.version,
+      });
+    }
+    if (req.method !== "POST")
+      return json(res, 405, { error: "Invalid method" });
+    const data = await readObject(req, part === null ? 2048 : 4100000);
+    if (part !== null && typeof data.data === "string")
+      return json(res, 200, {
+        hash: await stage(
+          version,
+          Number(part),
+          Buffer.from(data.data, "base64"),
+        ),
+      });
+    if (
+      part === null &&
+      Array.isArray(data.parts) &&
+      (typeof data.base === "string" || data.base === null)
+    )
+      return json(res, 200, await commitIndex(version, data.parts, data.base));
+    return json(res, 400, { error: "Invalid request" });
+  } catch (err) {
+    console.warn(
+      "World index operation failed",
+      err instanceof Error ? err.message.slice(0, 90) : "error",
+    );
+    return json(res, 503, { error: "Index unavailable" });
+  }
+}

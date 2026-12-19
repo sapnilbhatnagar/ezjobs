@@ -626,3 +626,8 @@ begin
    raise exception 'Invalid region accepted';
  exception when others then if sqlerrm not like 'Invalid board%' then raise; end if; end;
 end $$;
+
+select test_assert(not has_function_privilege('anon','public.ezjobs_world_registry()','execute')
+ and not has_function_privilege('authenticated','public.ezjobs_world_registry()','execute')
+ and has_function_privilege('service_role','public.ezjobs_world_registry()','execute'),'Private worldwide registry');
+select test_assert(not exists(select from jsonb_array_elements(public.ezjobs_world_registry()) b where b->>'id'='ashby:trial.jobs'),'Disabled feeds are excluded from the index registry');

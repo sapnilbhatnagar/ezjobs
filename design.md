@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 19 December 2026 · Worldwide index and quality correction
+
+Admin Growth distinguishes the private worldwide collection snapshot from public fresh roles. The snapshot shows source coverage, raw postings, possible repeats, candidate count, unresolved country count and its own timestamp. The absence of a country match never creates a fabricated pin or worldwide remote eligibility.
+
 ## 19 December 2026 · Reviewed board expansion and sitemap verification
 
 Job List, Job Maps and Directory share eligibility. Count a provider job once across city links. A map pin from a board location is approximate. Exclude Manhattan Beach, Brooklyn Park and Brooklyn Center from New York borough matches. Manhattan Beach belongs to the Los Angeles area. Source screening totals never enter customer-facing counts. The public Directory stays fourth after Job Tracker.

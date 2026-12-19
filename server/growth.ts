@@ -1,4 +1,5 @@
 import { hogql } from "./posthogRead.ts";
+import { latest } from "./worldStorage.ts";
 
 const sources = ["reddit", "chatgpt", "google", "bing"] as const;
 const dayMs = 86400000;
@@ -37,8 +38,12 @@ async function referrals(at: number) {
 
 export async function growthSummary() {
   const at = Date.now();
-  const analytics = await referrals(at).catch(() => ({ status: "unavailable" as const }));
-  return { checkedAt: new Date(at).toISOString(), analytics };
+  const [analytics,index] = await Promise.all([
+    referrals(at).catch(() => ({ status: "unavailable" as const })),
+    latest().catch(() => null),
+  ]);
+  const world=index ? {created:new Date(index.created).toISOString(), ...index.stats}:null;
+  return { checkedAt: new Date(at).toISOString(), analytics, world };
 }
 
 export type Growth = Awaited<ReturnType<typeof growthSummary>>;

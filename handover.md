@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 19 December 2026 · Worldwide index and quality correction
+
+Migration 089 applied. After the founder raised relevance concerns, paused six newly added sources (marksman, cortland, barnes, lusternational, sothebys and ivcevidensia). No signed-in saves or applications were linked to those 95 jobs. Data retained. Public result after the change was 8,516 jobs across 543 employers. Do not count the worldwide index as a public increase.
+
+The private index covers enabled boards without the office constraint. First private version read 651 of 655 feeds, 59,883 raw postings, 15,262 source dated in 21 days, 13,298 candidates, 750 possible repeats held out, 3,813 countries unresolved, 5,494 URLs outside the comparison catalogue. See docs/growth-plan.md. Admin Growth reports the current manifest via confirmed admin check. Private record counts overlap public jobs. Never reveal private shard contents, raw links or runner credentials. Continue with location precision, employer fit and deduplicated country coverage. Vercel CPU metrics via CLI required a paid add-on. A single cold atlas request took 5.43s. Do not claim sustained sub-two-second performance.
+
 ## 19 December 2026 · Reviewed board expansion and sitemap verification
 
 Production has migrations 085–088. The 20:07 UTC snapshot had 8,611 eligible jobs, 549 hiring employers and 661 enabled feeds. This expansion started at 7,141 across 486 employers. There were 1,471 additions and one departure. The IDs and application URLs were distinct and the 21-day cut-off passed. Roles, employers and storage vary over time. Recheck before further activation.

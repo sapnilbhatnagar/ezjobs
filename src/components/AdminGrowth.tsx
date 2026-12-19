@@ -589,6 +589,7 @@ export default function AdminGrowth({ view }: { view: string }) {
   const checked = reports.filter((r) => r.at && !r.failed);
   const at = checked.length ? Math.min(...checked.map((r) => r.at!)) : null;
   const analytics = traffic.data?.analytics;
+  const world = traffic.data?.world;
   return (
     <>
       <div className="monitor-controls">
@@ -627,6 +628,21 @@ export default function AdminGrowth({ view }: { view: string }) {
         </div>
       )}
       {overview && health.data && <Overview data={health.data} />}
+      {overview && traffic.data && (
+        <section className="admin-card">
+          <div className="panel-title">
+            <h2>Worldwide collection</h2>
+            <span className="state">{world ? date(world.created) + " UTC" : "Unavailable"}</span>
+          </div>
+          {world && <dl className="monitor-list">
+            <div><dt>Feeds checked successfully</dt><dd>{n(world.successful)} of {n(world.enabled)}</dd></div>
+            <div><dt>Raw postings</dt><dd>{n(world.raw)}</dd></div>
+            <div><dt>Possible repeats set aside</dt><dd>{n(world.repeats)}</dd></div>
+            <div><dt>Private candidates<small>Includes live listings. Review required before publication.</small></dt><dd>{n(world.candidates)}</dd></div>
+            <div><dt>Country unresolved</dt><dd>{n(world.unresolved)}</dd></div>
+          </dl>}
+        </section>
+      )}
       {view === "operations" && health.data && <Operations data={health.data} />}
       {view === "growth-pages" && checks.data && <PageChecks results={checks.data} />}
       {traffic.loading && !traffic.data && (

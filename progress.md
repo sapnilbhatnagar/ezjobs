@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Worldwide index and quality correction
+
+6 broad employer feeds paused after the relevance review. Existing public surfaces agreed at 8,516 fresh roles, 543 employers. Built a separate scheduled worldwide reader for all enabled sources and stored a verified first snapshot in eight private, versioned shards totalling 929,314 bytes. 308 tests, database tests, build and performance budgets passed. App JS gzip 357,914 bytes. An unauthorised request is rejected before accessing storage. Incomplete refresh, altered registry and corrupt readback tests leave the last good snapshot intact.
+
 ## 19 December 2026 · Reviewed board expansion and sitemap verification
 
 Screened 603 boards, including existing employers with uncovered cities. 587 complete responses yielded 76,017 raw entries and 16 checks failed. Reviewed and queued 55 existing and 59 new boards with 364 city links. The normal collector completed all 114. Job count changed from 7,141 to 8,611 and hiring employers from 486 to 549. Of 1,471 added IDs, 885 belonged to the new boards. One previous job left the eligible set. All public application URLs and provider IDs were distinct at verification. Kept two cross-posting boards out. Corrected two Manhattan Beach locations in production.

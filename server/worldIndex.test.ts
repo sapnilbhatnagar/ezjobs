@@ -1,0 +1,111 @@
+import { afterEach, expect, it, vi } from "vitest";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { worldRole, summarise, digest, type WorldFeed } from "./worldIndex.ts";
+import { pack, unpack, validateSnapshot, commitIndex } from "./worldStorage.ts";
+import type { SourcedJob } from "./atsAdapters.ts";
+import handler from "../api/world.ts";
+const now = Date.parse("2026-12-19T15:00:00Z");
+const post = {
+  externalId: "ashby:1",
+  postedAt: new Date(now).toISOString(),
+  title: "Software engineer",
+  location: "Warsaw, Poland",
+  url: "https://example.org/role",
+  jdText: "Role details ".repeat(20),
+} as SourcedJob;
+const board: WorldFeed = {
+  id: "a",
+  slug: "a",
+  company: "a",
+  provider: "ashby",
+  name: "Company",
+  at: now,
+  roles: [worldRole(post, now)!],
+  total: 1,
+  dated: 1,
+};
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+it("retains a dated opportunity outside enabled cities without inferring global eligibility", () => {
+  expect(board.roles[0]).toMatchObject({
+    team: "Engineering",
+    countries: ["PL"],
+    remote: false,
+  });
+  expect(
+    worldRole({ ...post, location: "Remote", remote: true }, now),
+  ).toMatchObject({ remote: true, countries: [] });
+  expect(
+    worldRole({ ...post, location: "Austin, TX" }, now)?.countries,
+  ).toEqual(["US"]);
+});
+it("rejects noise, abbreviated descriptions, unsafe URLs and unknown or aged dates", () => {
+  for (const patch of [
+    { postedAt: null },
+    { postedPrecision: "unknown" as const },
+    { title: "Join our talent pool" },
+    { url: "https://invalid.local/foo" },
+    { jdText: "Short" },
+    { location: null },
+  ])
+    expect(worldRole({ ...post, ...patch }, now)).toBeNull();
+  expect(worldRole(post, now + 21 * 86400000 + 1)).toBeNull();
+});
+it("keeps one candidate across repeated location postings and expires stale feeds", () => {
+  const r = board.roles[0];
+  expect(
+    summarise(
+      [
+        {
+          ...board,
+          roles: [
+            r,
+            { ...r, id: "ashby:2", url: r.url + "?utm_medium=job" },
+            { ...r, id: "ashby:3", url: r.url + "2", location: "Paris" },
+          ],
+        },
+      ],
+      now,
+    ).stats,
+  ).toMatchObject({ repeats: 2, candidates: 1 });
+  expect(summarise([board], now + 4 * 86400000).stats.candidates).toBe(0);
+});
+it("distributes and restores a single copy and rejects a partial refresh", () => {
+  const parts = pack([board]);
+  expect(parts.flatMap(unpack)).toEqual([board]);
+  expect(() =>
+    validateSnapshot([board, { ...board, id: "b" }], [board], null, now),
+  ).toThrow();
+  expect(() => validateSnapshot([board], [board, board], null, now)).toThrow();
+  expect(() =>
+    validateSnapshot([board], [{ ...board, company: "other" }], null, now),
+  ).toThrow();
+});
+it("retains the pointer on corrupt readback", async () => {
+  vi.stubEnv("SUPABASE_URL", "https://example.test");
+  vi.stubEnv("SUPABASE_SECRET_KEY", "synthetic");
+  const get = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ version: "old" }))
+    .mockResolvedValueOnce(new Response("corrupt"));
+  vi.stubGlobal("fetch", get);
+  await expect(
+    commitIndex("new", pack([board]).map(digest), "old"),
+  ).rejects.toThrow("Unverified shard");
+  expect(get.mock.calls.every(([, opts]) => opts.method === "GET")).toBe(true);
+});
+it("refuses unsigned registry reads and writes before contacting storage", async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  for (const method of ["GET", "POST"]) {
+    const res = { statusCode: 0, setHeader: vi.fn(), end: vi.fn() };
+    await handler(
+      { headers: {}, url: "/api/world", method } as IncomingMessage,
+      res as unknown as ServerResponse,
+    );
+    expect(res.statusCode).toBe(401);
+  }
+  expect(fetch).not.toHaveBeenCalled();
+});

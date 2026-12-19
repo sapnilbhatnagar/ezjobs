@@ -1,5 +1,13 @@
 # EzJobs growth plan | 17 December 2026
 
+## 19 December 2026 · Worldwide index and quality correction
+
+The founder's [current case study](https://punyakrit.dev/pow/remjobs) describes per-provider reads in a scheduled container, classification, versioned KV shards, a final pointer change and a warm search index. Older search snippets describe a different implementation. [RemJobs](https://www.remjobs.works/about) states a worldwide open-job scope including established employers. Do not present their all-open count as a 21-day benchmark. Neither the exact lead-discovery mechanism nor data vendor is established.
+
+EzJobs uses [standard public GitHub runners](https://docs.github.com/en/billing/concepts/product-billing/github-actions) for separate twice-daily worldwide screening at 04:23 and 16:23 UTC. [Cloudflare Containers](https://developers.cloudflare.com/containers/pricing/) require paid capacity. Existing public collection still controls public eligibility. Scheduled scans read the enabled source registry through 089. Keep employer approval in place. The additional index ignores the city restriction, retains original labels, uses source dates, flags potential repeats and filters thin descriptions and speculative applications. No dated record is guaranteed a position in live results.
+
+The world-index workflow on main exchanges a short-lived [GitHub identity](https://docs.github.com/en/actions/reference/security/oidc) at /api/world. The service key stays on Vercel. Eight compressed, immutable files live in the private Supabase Storage bucket world-index-private with no browser policy. The service reads each file back and checks its digest before switching current.json. Retain three previous successful cache generations. Inspect failed run objects for orphaned files. Per-run compressed limit 12 MB, per-shard 3 MB, free storage [allowance](https://supabase.com/pricing) 1 GB shared. Check egress and object usage before increasing frequency. No automatic public intake. Verify with the Worldwide job index action and Admin Growth. If a workflow fails, keep the last good manifest. Use a fresh successful full run to recover. Locally node --env-file=.env.local scripts/backend/read-world.ts performs a dry run. User records, entitlements, webhooks and public routes are independent of this private index.
+
 ## 19 December 2026 · Reviewed board expansion and sitemap verification
 
 ### Bulk collection procedure

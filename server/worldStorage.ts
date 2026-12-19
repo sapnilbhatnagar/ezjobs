@@ -1,0 +1,188 @@
+// Private, replaceable search cache. No product or account writes.
+import { gzipSync, gunzipSync } from "node:zlib";
+import { serviceRpc } from "./serviceRpc.ts";
+import {
+  digest,
+  summarise,
+  type WorldFeed,
+  type WorldBoard,
+} from "./worldIndex.ts";
+
+export const partitions = 8;
+export const registry = () =>
+  serviceRpc<WorldBoard[]>("ezjobs_world_registry", {});
+export type Manifest = {
+  version: string;
+  previous?: string[];
+  created: number;
+  parts: string[];
+  stats: ReturnType<typeof summarise>["stats"] & {
+    enabled: number;
+    successful: number;
+    bytes: number;
+  };
+};
+const bucket = "world-index-private";
+const path = (version: string, part: number) => `v1/${version}/${part}.gz`;
+async function storage(
+  method: string,
+  key: string,
+  data?: Buffer,
+  upsert = false,
+) {
+  const secret = process.env.SUPABASE_SECRET_KEY,
+    base = process.env.SUPABASE_URL;
+  if (!secret || !base) throw Error("Missing store");
+  const endpoint =
+    base +
+    "/storage/v1/object/" +
+    (method === "GET" ? "authenticated/" : "") +
+    bucket;
+  const res = await fetch(endpoint + (key ? "/" + key : ""), {
+    method,
+    headers: {
+      authorization: "Bearer " + secret,
+      apikey: secret,
+      "content-type": key.endsWith(".gz")
+        ? "application/gzip"
+        : "application/json",
+      "cache-control": "no-store",
+      ...(upsert ? { "x-upsert": "true" } : {}),
+    },
+    body: data ? new Uint8Array(data) : undefined,
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!res.ok) {
+    const answer = await res.json().catch(() => ({}));
+    if (
+      method === "GET" &&
+      key === "current.json" &&
+      (answer.statusCode === "404" || answer.error === "not_found")
+    )
+      return null;
+    throw Error("Index storage failed " + res.status);
+  }
+  return Buffer.from(await res.arrayBuffer());
+}
+export async function latest(): Promise<Manifest | null> {
+  const b = await storage("GET", "current.json");
+  return b ? JSON.parse(b.toString()) : null;
+}
+export async function readPart(m: Manifest, i: number) {
+  const b = await storage("GET", path(m.version, i));
+  if (!b || digest(b) !== m.parts[i]) throw Error("Broken shard");
+  return b;
+}
+export function unpack(b: Buffer): WorldFeed[] {
+  if (!b.length || b.length > 3000000) throw Error("Invalid shard size");
+  const feeds = JSON.parse(
+    gunzipSync(b, { maxOutputLength: 24000000 }).toString(),
+  );
+  if (!Array.isArray(feeds)) throw Error("Invalid feeds");
+  return feeds;
+}
+export function pack(feeds: WorldFeed[]) {
+  const parts = Array.from({ length: partitions }, () => [] as WorldFeed[]);
+  for (const f of feeds)
+    parts[parseInt(digest(f.id).slice(0, 2), 16) % partitions].push(f);
+  return parts.map((group) => gzipSync(JSON.stringify(group), { level: 3 }));
+}
+export function validateSnapshot(
+  boards: WorldBoard[],
+  feeds: WorldFeed[],
+  previous: Manifest | null,
+  now: number,
+) {
+  const sources = new Map(boards.map((b) => [b.id, b]));
+  const seen = new Set<string>();
+  let successful = 0;
+  for (const f of feeds) {
+    const b = sources.get(f.id);
+    if (
+      !b ||
+      b.slug !== f.slug ||
+      b.provider !== f.provider ||
+      b.company !== f.company ||
+      !Number.isFinite(f.at) ||
+      f.at > now + 60000 ||
+      seen.has(f.id)
+    )
+      throw Error("Registry changed or repeated feed");
+    seen.add(f.id);
+    if (now - f.at < 2 * 3600000) successful++;
+  }
+  const { stats } = summarise(feeds, now);
+  if (
+    !boards.length ||
+    successful < boards.length * 0.95 ||
+    !stats.candidates ||
+    (previous && stats.candidates < previous.stats.candidates * 0.8)
+  )
+    throw Error("Incomplete snapshot");
+  return { ...stats, enabled: boards.length, successful };
+}
+export async function stage(version: string, i: number, data: Buffer) {
+  unpack(data);
+  await storage("POST", path(version, i), data);
+  return digest(data);
+}
+// Read back every immutable object before the single pointer switch.
+export async function commitIndex(
+  version: string,
+  parts: string[],
+  base: string | null,
+) {
+  if (
+    parts.length !== partitions ||
+    parts.some((k) => !/^[a-f0-9]{64}$/.test(k))
+  )
+    throw Error("Missing shards");
+  const before = await latest();
+  if ((before?.version ?? null) !== base) throw Error("Stale run");
+  const feeds: WorldFeed[] = [];
+  let bytes = 0;
+  for (let i = 0; i < partitions; i++) {
+    const b = await storage("GET", path(version, i));
+    if (!b || digest(b) !== parts[i]) throw Error("Unverified shard");
+    bytes += b.length;
+    feeds.push(...unpack(b));
+  }
+  if (bytes > 12000000) throw Error("Storage budget");
+  const created = Date.now();
+  const stats = validateSnapshot(await registry(), feeds, before, created);
+  const history = before ? [before.version, ...(before.previous ?? [])] : [];
+  const manifest: Manifest = {
+    version,
+    created,
+    parts,
+    previous: history.slice(0, 3),
+    stats: { ...stats, bytes },
+  };
+  if ((await latest())?.version !== before?.version)
+    throw Error("Concurrent publish");
+  await storage(
+    "POST",
+    "current.json",
+    Buffer.from(JSON.stringify(manifest)),
+    true,
+  );
+  // Only expire generated index files, keeping three prior versions. Never
+  // remove the last good version or touch a production application record.
+  const expired = history[3];
+  if (
+    expired &&
+    /^(?:bootstrap-\d+|\d+-\d+)$/.test(expired) &&
+    expired !== version &&
+    !history.slice(0, 3).includes(expired)
+  ) {
+    const prefixes = Array.from({ length: partitions }, (_, i) =>
+      path(expired, i),
+    );
+    await storage(
+      "DELETE",
+      "",
+      Buffer.from(JSON.stringify({ prefixes })),
+    ).catch(() => console.warn("Index cache expiry failed"));
+  }
+  return manifest;
+}

@@ -24,9 +24,13 @@ it("blocks growth queries before any external read for non-admins", async () => 
 });
 
 it("separates referrals and fills quiet days",async () => {
+  vi.stubEnv("SUPABASE_URL","https://example.test");
+  vi.stubEnv("SUPABASE_SECRET_KEY","synthetic");
   vi.stubEnv("POSTHOG_PERSONAL_API_KEY","synthetic");
   const today = new Date().toISOString().slice(0,10);
   vi.stubGlobal("fetch",vi.fn(async (url:string, init: RequestInit) => {
+    if (url.endsWith("/world-index-private/current.json"))
+      return Response.json({created:Date.now(),stats:{candidates:17,enabled:8,successful:7}});
     if (url.includes("posthog.com")) {
       const query = JSON.parse(String(init.body)).query.query;
       return Response.json({results:query.includes("uniqExactIf") ?
@@ -34,7 +38,8 @@ it("separates referrals and fills quiet days",async () => {
     }
     throw Error();
   }));
-  const {analytics}=await growthSummary();
+  const {analytics,world}=await growthSummary();
+  expect(world).toMatchObject({candidates:17,enabled:8,successful:7});
   if(analytics.status!=="connected") throw Error();
   expect(analytics.channels[0]).toMatchObject({source:"reddit",visitors:3,payments:1});
   expect(analytics.channels[0].daily).toHaveLength(14);
@@ -43,7 +48,7 @@ it("separates referrals and fills quiet days",async () => {
   expect(analytics.channels[2]).toMatchObject({source:"google",visitors:0});
   expect(analytics.channels[3]).toMatchObject({source:"bing",visitors:2});
   expect(analytics.channels[3].daily.at(-1)?.views).toBe(2);
-  const queries=vi.mocked(fetch).mock.calls.map(([,init])=>JSON.parse(String(init?.body)).query.query);
+  const queries=vi.mocked(fetch).mock.calls.filter(([url])=>String(url).includes("posthog.com")).map(([,init])=>JSON.parse(String(init?.body)).query.query);
   expect(queries).toHaveLength(2);
   for (const q of queries) expect(q).toContain("in ('reddit','chatgpt','google','bing')");
   expect(queries[1]).toContain("limit 56");
