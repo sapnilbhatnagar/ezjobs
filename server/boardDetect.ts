@@ -13,6 +13,7 @@ const PATTERNS: [Provider, RegExp, (m: RegExpExecArray) => string][] = [
   ["greenhouse", /boards-api\.greenhouse\.io\/v1\/boards\/([A-Za-z0-9_-]+)/g, (m) => m[1]],
   ["greenhouse", /(?:job-)?boards(?:\.eu)?\.greenhouse\.io\/embed\/job_board(?:\/js)?\?for=([A-Za-z0-9_-]+)/g, (m) => m[1]],
   ["greenhouse", /(?:job-)?boards(?:\.eu)?\.greenhouse\.io\/(?!embed\b)([A-Za-z0-9_-]+)/g, (m) => m[1]],
+  ["lever", /jobs\.eu\.lever\.co\/([A-Za-z0-9_-]+)/g, (m) => "eu/" + m[1]],
   ["lever", /jobs\.lever\.co\/([A-Za-z0-9_-]+)/g, (m) => m[1]],
   ["ashby", /api\.ashbyhq\.com\/posting-api\/job-board\/([A-Za-z0-9_.-]+)/g, (m) => m[1]],
   ["ashby", /jobs\.ashbyhq\.com\/([A-Za-z0-9_.-]+)/g, (m) => m[1]],
@@ -44,7 +45,7 @@ export function candidatesFromText(text: string): Candidate[] {
     pattern.lastIndex = 0;
     for (let m = pattern.exec(text); m; m = pattern.exec(text)) {
       const value = slug(m);
-      const first = value.split("/")[0];
+      const first = provider === "lever" ? value.replace(/^eu\//, "") : value.split("/")[0];
       if (!value || NOT_A_BOARD.test(first) || (provider === "workday" && NOT_A_BOARD.test(value.split("/")[1] ?? "")))
         continue;
       const key = `${provider}:${value.toLowerCase()}`;

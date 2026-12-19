@@ -76,11 +76,11 @@ export default function BrandMark({
   company,
   small = false,
 }: {
-  company: Company;
+  company: Pick<Company, "name" | "website" | "color" | "ink" | "mark">;
   small?: boolean;
 }) {
   const name = company.name.toLowerCase();
-  const host = available.has(name) ? null : logoSource(company.website ?? "", company.name);
+  const host = name === "wise" || available.has(name) ? null : logoSource(company.website ?? "", company.name);
   const [state, setState] = useState<"loading" | "ready" | "failed">(
     host && failedLogos.has(host) ? "failed" : "loading",
   );

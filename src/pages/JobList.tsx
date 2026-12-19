@@ -166,7 +166,7 @@ function ListHeader({
       </div>
       <ProductControls
         current={directory ? "directory" : "list"}
-        mapHref={city ? `/map?city=${city}` : "/map"}
+        mapHref={city ? `/map?focus=${city}` : "/map"}
         palette={paletteId}
         onPalette={choosePalette}
       />

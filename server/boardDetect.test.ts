@@ -6,6 +6,7 @@ describe("finding a job board", () => {
     expect(candidatesFromText("https://job-boards.greenhouse.io/wise")).toEqual([{ provider: "greenhouse", slug: "wise" }]);
     expect(candidatesFromText("https://jobs.ashbyhq.com/wayve/123")).toEqual([{ provider: "ashby", slug: "wayve" }]);
     expect(candidatesFromText("https://jobs.lever.co/spotify")).toEqual([{ provider: "lever", slug: "spotify" }]);
+    expect(candidatesFromText("https://jobs.eu.lever.co/prima")).toEqual([{ provider: "lever", slug: "eu/prima" }]);
     expect(candidatesFromText("https://careers.smartrecruiters.com/Wise1")).toEqual([{ provider: "smartrecruiters", slug: "Wise1" }]);
     expect(candidatesFromText("https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite")).toEqual([
       { provider: "workday", slug: "nvidia/NVIDIAExternalCareerSite/wd5" },

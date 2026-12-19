@@ -11,7 +11,8 @@ writeFileSync("public/ezjobs-mark-animated.svg", mark({ animated: true }));
 writeFileSync("public/favicon-mascot.svg", mark({ favicon: true }));
 // New names as well, so browsers that cache favicons by path (Safari) fetch the new mark.
 writeFileSync("public/favicon-eyes.svg", mark({ favicon: true }));
-writeFileSync("public/favicon.svg", mark({ favicon: true }));
+writeFileSync("public/favicon.svg", mark());
+writeFileSync("public/favicon-signal.svg", mark());
 
 const browser = await puppeteer.launch({ headless: true });
 const page = await browser.newPage();
@@ -24,6 +25,8 @@ const fav = mark({ favicon: true });
 const full = mark({ rounded: false });
 const png16 = await png(fav, 16), png32 = await png(fav, 32), png48 = await png(fav, 48);
 writeFileSync("public/favicon-eyes-32.png", png32);
+writeFileSync("public/favicon-signal-32.png", png32);
+writeFileSync("public/favicon-32.png", png32);
 const touch = await png(full, 180, false);
 writeFileSync("public/apple-touch-icon.png", touch);
 writeFileSync("public/icon-192.png", await png(full, 192, false));

@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 19 December 2026 · City and employer map, dotted identity and regional feed screening
+
+The shared mark is a 3 by 3 grid on midnight with a rising cyan diagonal. Regenerate from scripts/brand/icons.mjs. The world map uses a light basemap, compact search and filters, city photographs, employer clusters and a white role panel. Country-wide roles stay in counts and lists without street pins. YC uses a reviewed subset. The local workspace remains available separately. City photography sources are listed in docs/market-photos.md.
+
 ## 19 December 2026 · Worldwide map and job search
 
 The shared product header now sits above a ranked city sidebar and worldwide map. Labels collapse to dots when crowded. The list remains keyboard accessible and usable if WebGL fails. City links lead to the local workplace view. Job List combines search and location, keeps facets on the left and reuses the same role preview and actions at both densities. Hide unfiltered city totals while refining results.

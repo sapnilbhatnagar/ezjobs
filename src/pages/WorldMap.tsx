@@ -1,125 +1,234 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ThemeProvider } from "@mui/material";
-import { Globe2, PanelLeft, Search } from "lucide-react";
-import { LngLatBounds, Map as Atlas, NavigationControl } from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
+import { Globe2, PanelLeft, Search, SlidersHorizontal, X } from "lucide-react";
 import Brand from "../components/Brand";
+import BrandMark from "../components/BrandMark";
 import ProductControls from "../components/ProductControls";
-import { AppLink } from "../lib/navigation";
+import { AppLink, navigate } from "../lib/navigation";
 import { useWorkspaceAppearance } from "../lib/useWorkspaceAppearance";
-import { useGeographies } from "../lib/useCatalogue";
-import { POSITRON_STYLE } from "../lib/geo/daylight";
-import { visibleCities, pinLayout } from "../lib/cityAtlas";
+import { useCatalogue } from "../lib/useCatalogue";
+import {
+  aggregate,
+  emptyFilters,
+  type AtlasData,
+  type City,
+  type Filters,
+  type Firm,
+} from "../lib/atlasData";
+import { visibleCities } from "../lib/cityAtlas";
+import MarketCanvas, { flag } from "./MarketCanvas";
 import "../joblist.css";
 import "./worldMap.css";
 
-const format = (value = 0) => value.toLocaleString("en-GB");
-const illustrations = new Set([
-  "london",
-  "manchester",
-  "paris",
-  "singapore",
-  "tokyo",
-  "sydney",
-]);
+const format = (n: number) => n.toLocaleString("en-GB");
+const blank: AtlasData = { cities: [], firms: [], points: [], groups: [] };
+const photos =
+  "berlin london new-york paris san-francisco singapore sydney tokyo toronto".split(
+    " ",
+  );
+function photo(id: string) {
+  return photos.includes(id)
+    ? { backgroundImage: "url(/markets/" + id + ".webp)" }
+    : {};
+}
+function Details({
+  firm,
+  scope,
+  filters,
+  close,
+  city,
+}: {
+  firm: Firm;
+  scope: string;
+  filters: Filters;
+  close: () => void;
+  city?: City;
+}) {
+  const { team, workplace } = filters;
+  const roles = useCatalogue(
+    { company: firm.id, city: scope, team, workplace, limit: 20 },
+    true,
+    0,
+  );
+  return (
+    <section className="atlas-card atlas-detail" aria-label={firm.name}>
+      <button
+        className="atlas-close"
+        aria-label="Close employer"
+        onClick={close}
+      >
+        <X size={16} />
+      </button>
+      <BrandMark company={firm} />
+      <h2>{firm.name}</h2>
+      <small>
+        {city?.label || filters.country || "Worldwide"} ·{" "}
+        {roles.loading && !roles.items.length
+          ? "Loading jobs"
+          : format(roles.total) + " jobs"}
+      </small>
+      {roles.items.map((j) => (
+        <AppLink
+          className="atlas-row"
+          key={j.id}
+          href={"/job/" + encodeURIComponent(j.id)}
+        >
+          <span>
+            {j.title}
+            <small>
+              {j.workplace} ·{" "}
+              {j.location_scope === "country"
+                ? "Country-wide"
+                : j.location_label || j.team}
+            </small>
+          </span>
+        </AppLink>
+      ))}
+      {roles.error ? (
+        <button onClick={roles.retry}>Retry jobs</button>
+      ) : (
+        roles.hasMore && (
+          <button disabled={roles.loading} onClick={roles.loadMore}>
+            More jobs
+          </button>
+        )
+      )}
+    </section>
+  );
+}
 export default function WorldMap() {
   const appearance = useWorkspaceAppearance();
-  const { cities, loaded, error } = useGeographies();
-  const [resetKey, setResetKey] = useState(0);
-  const [query, setQuery] = useState("");
-  const [country, setCountry] = useState("");
+  const [data, setData] = useState(blank),
+    [error, setError] = useState(false),
+    [retry, setRetry] = useState(0);
+  const [filters, setFilters] = useState(emptyFilters),
+    [panel, setPanel] = useState(false),
+    [hiring, setHiring] = useState(false),
+    [collapsed, setCollapsed] = useState(false);
+  const [query, setQuery] = useState(""),
+    [hover, setHover] = useState(""),
+    [selected, setSelected] = useState(""),
+    [limit, setLimit] = useState(25),
+    [reset, setReset] = useState(0);
   const [order, setOrder] = useState<"roles" | "companies">("roles");
-  const [collapsed, setCollapsed] = useState(false);
-  const [focus, setFocus] = useState("");
-  const [failed, setFailed] = useState(false);
-  const [map, setMap] = useState<Atlas>();
-  const host = useRef<HTMLDivElement>(null);
-  const pins = useRef<HTMLDivElement>(null);
-  const matches = useMemo(
-    () => visibleCities(cities, query, country, order),
-    [cities, query, country, order],
-  );
-  const countryCount = new Set(matches.map((c) => c.country_code)).size;
-  const countries = [
-    ...new Map(
-      cities.filter((c) => c.roles).map((c) => [c.country_code, c.country]),
-    ),
-  ].sort((a, b) => a[1].localeCompare(b[1]));
+  const focus = new URLSearchParams(location.search).get("focus");
+  const city = data.cities.find((c) => c.id === focus);
   useEffect(() => {
-    let atlas: Atlas;
-    try {
-      atlas = new Atlas({
-        container: host.current!,
-        style: POSITRON_STYLE,
-        center: [10, 27],
-        zoom: 1,
-        renderWorldCopies: false,
-        maxZoom: 9,
-        dragRotate: false,
-        pitchWithRotate: false,
-        maxPitch: 0,
+    const ac = new AbortController();
+    setError(false);
+    const read = () =>
+      fetch("/api/catalogue?atlas=1", { signal: ac.signal })
+        .then((r) => r.json())
+        .then((a) => {
+          if (!a?.groups?.length || !a.firms || !a.cities) throw Error();
+          setData({ ...a, points: a.points ?? [] });
+        });
+    read()
+      .catch(() => (ac.signal.aborted ? undefined : read()))
+      .catch(() => {
+        if (!ac.signal.aborted) setError(true);
       });
-    } catch {
-      setFailed(true);
-      return;
-    }
-    atlas.addControl(
-      new NavigationControl({ showCompass: false }),
-      "bottom-right",
-    );
-    const timer = window.setTimeout(() => {
-      if (!atlas.isStyleLoaded()) setFailed(true);
-    }, 12000);
-    atlas.once("load", () => {
-      clearTimeout(timer);
-      setFailed(false);
-    });
-    const resize = new ResizeObserver(() => atlas.resize());
-    resize.observe(host.current!);
-    setMap(atlas);
-    return () => {
-      clearTimeout(timer);
-      resize.disconnect();
-      atlas.remove();
-    };
-  }, []);
+    return () => ac.abort();
+  }, [retry]);
   useEffect(() => {
-    if (!map || !matches.length) return;
-    const bounds = new LngLatBounds();
-    matches.forEach((c) => bounds.extend([c.lng, c.lat]));
-    map.fitBounds(bounds, {
-      padding: { top: 95, bottom: 65, left: 82, right: 82 },
-      maxZoom: 6,
-      duration: 0,
-    });
-    const draw = () => {
-      if (!pins.current) return;
-      const points = matches.map((c) => map.project([c.lng, c.lat]));
-      const kinds = pinLayout(
-        points,
-        map.getContainer().clientWidth,
-        map.getContainer().clientHeight,
-      );
-      Array.from(pins.current.children).forEach((item, i) => {
-        const el = item as HTMLElement;
-        const point = points[i];
-        if (!point) return;
-        el.dataset.kind = kinds[i];
-        el.style.transform = `translate(${Math.round(point.x)}px,${Math.round(point.y)}px) translate(-50%,-50%)`;
-      });
-    };
-    draw();
-    map.on("move", draw);
-    return () => {
-      map.off("move", draw);
-    };
-  }, [map, matches, resetKey]);
-  const reset = () => {
+    setSelected("");
+    setPanel(false);
     setQuery("");
-    setCountry("");
+    setHover("");
+    setHiring(false);
+    setLimit(25);
     setCollapsed(false);
-    setResetKey((v) => v + 1);
-  };
+    if (city)
+      setFilters((f) =>
+        f.country && f.country !== city.country_code
+          ? { ...f, country: "" }
+          : f,
+      );
+  }, [city]);
+  useEffect(() => {
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelected("");
+        setPanel(false);
+      }
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, []);
+  const { markets, employers, points, total, broadCount } = useMemo(
+    () => aggregate(data, filters, city?.id || ""),
+    [data, filters, city],
+  );
+  const countries = new Map(
+    data.cities.map((c) => [c.country_code, c.country]),
+  );
+  const matches = useMemo(
+    () =>
+      visibleCities(
+        markets.map((c) => ({ ...c, companies: c.companies.size })),
+        query,
+        "",
+        order,
+      ),
+    [markets, query, order],
+  );
+  const firms = employers.filter((f) =>
+    f.name.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  const pins = useMemo(
+    () =>
+      points.filter((p) =>
+        p.label.toLowerCase().includes(query.trim().toLowerCase()),
+      ),
+    [points, query],
+  );
+  const current = employers.find((f) => f.id === selected);
+  const showFirms = !!city || hiring;
+  const active = Object.values(filters).filter(Boolean).length;
+  const scope =
+    city?.id || (filters.country ? "country:" + filters.country : "world");
+  function change(patch: Partial<Filters>) {
+    setSelected("");
+    setFilters({ ...filters, ...patch });
+    setLimit(25);
+    setQuery("");
+    if (
+      city &&
+      patch.country !== undefined &&
+      patch.country !== city.country_code
+    )
+      navigate("/map?world=1");
+  }
+  function choose(id: string) {
+    setSelected(id);
+    setPanel(false);
+  }
+  function selector(
+    key: "team" | "workplace" | "industry" | "country",
+    label: string,
+    values: string[],
+  ) {
+    return (
+      <label>
+        {label}
+        <select
+          value={filters[key]}
+          onChange={(e) => change({ [key]: e.target.value })}
+        >
+          <option value="">All</option>
+          {[...new Set(values)].sort().map((v) => (
+            <option key={v} value={v}>
+              {key === "country"
+                ? countries.get(v)
+                : v === "ai"
+                  ? "AI"
+                  : v[0].toUpperCase() + v.slice(1)}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+  }
   return (
     <ThemeProvider theme={appearance.theme}>
       <div className="jl atlas" style={appearance.style}>
@@ -134,124 +243,263 @@ export default function WorldMap() {
           />
         </header>
         <main className="atlas-layout">
-          <aside hidden={collapsed} aria-label="Cities">
-            <div className="atlas-intro">
-              <h1>
-                Job <em>map</em>
-              </h1>
-              <p aria-live="polite">
-                {!loaded
-                  ? "Loading cities…"
-                  : error ||
-                    `${matches.length} ${matches.length === 1 ? "city" : "cities"} · ${countryCount} ${countryCount === 1 ? "country" : "countries"}`}
-              </p>
-              <label>
-                <Search size={17} />
-                <input
-                  type="search"
-                  aria-label="Search cities and countries"
-                  placeholder="City or country"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </label>
-              <div className="atlas-selects">
-                <select
-                  aria-label="Country"
-                  value={country}
-                  onChange={(e) => setCountry(e.target.value)}
-                >
-                  <option value="">Worldwide</option>
-                  {countries.map(([id, name]) => (
-                    <option key={id} value={id}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label="Order cities by"
-                  value={order}
-                  onChange={(e) =>
-                    setOrder(e.target.value === "roles" ? "roles" : "companies")
-                  }
-                >
-                  <option value="roles">Most jobs</option>
-                  <option value="companies">Most employers</option>
-                </select>
-              </div>
-            </div>
-            <div className="atlas-list" key={query + country + order}>
-              {matches.map((c) => (
-                <AppLink
-                  href={`/map?city=${c.id}`}
-                  key={c.id}
-                  data-active={focus === c.id}
-                  onMouseEnter={() => setFocus(c.id)}
-                  onMouseLeave={() => setFocus("")}
-                  onFocus={() => setFocus(c.id)}
-                  onBlur={() => setFocus("")}
-                >
-                  {illustrations.has(c.id) ? (
-                    <img src={`/media/${c.id}-day.svg`} alt="" />
-                  ) : (
-                    <b aria-hidden="true">{c.country_code}</b>
-                  )}
-                  <span>
-                    <small>{c.country}</small>
-                    <strong>{c.label}</strong>
-                    {format(c.roles)} jobs · {format(c.companies)} employers
-                  </span>
-                </AppLink>
-              ))}
-              {loaded &&
-                !matches.length &&
-                (error ? (
-                  <AppLink href="/map?city=london">Open London map</AppLink>
+          {!collapsed && (
+            <aside aria-label="Explore jobs">
+              <div className="atlas-intro">
+                {city ? (
+                  <>
+                    <AppLink href="/map?world=1">
+                      <Globe2 size={15} /> All cities
+                    </AppLink>
+                    <div style={photo(city.id)} className="atlas-cover">
+                      <h1>{city.label}</h1>
+                      <span>
+                        {format(total)} jobs · {employers.length} employers
+                      </span>
+                    </div>
+                    <small>
+                      Approximate pins · {format(broadCount)} country-wide jobs
+                      without pins
+                    </small>
+                    <AppLink
+                      className="atlas-local"
+                      href={"/map?city=" + city.id}
+                    >
+                      Open local workspace
+                    </AppLink>
+                  </>
                 ) : (
-                  <button onClick={reset}>
-                    No cities found. Reset filters
+                  <>
+                    <h1>
+                      Job <em>map</em>
+                    </h1>
+                    <div className="atlas-numbers" hidden={data === blank}>
+                      {format(total)} jobs · {employers.length} employers ·{" "}
+                      {new Set(markets.map((c) => c.country_code)).size}{" "}
+                      countries
+                    </div>
+                    <div className="atlas-tabs">
+                      {["Cities", "Hiring now"].map((label, i) => (
+                        <button
+                          key={label}
+                          aria-pressed={hiring === !!i}
+                          onClick={() => {
+                            setHiring(!!i);
+                            setQuery("");
+                            choose("");
+                          }}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {data !== blank && (
+                  <div className="atlas-sort">
+                    <b>
+                      {showFirms
+                        ? firms.length + " employers"
+                        : matches.length + " cities"}
+                    </b>
+                    {!showFirms && (
+                      <select
+                        aria-label="Rank cities"
+                        value={order}
+                        onChange={(e) =>
+                          setOrder(e.target.value as typeof order)
+                        }
+                      >
+                        <option value="roles">Most jobs</option>
+                        <option value="companies">Most employers</option>
+                      </select>
+                    )}
+                  </div>
+                )}
+              </div>
+              <div
+                className="atlas-list"
+                key={scope + query + JSON.stringify(filters) + hiring}
+              >
+                {error ? (
+                  <button onClick={() => setRetry(retry + 1)}>
+                    Retry loading jobs
                   </button>
-                ))}
-            </div>
-          </aside>
-          <section className="atlas-view" aria-label="Worldwide job map">
-            <div ref={host} className="atlas-host" />
-            <div className="atlas-pins" ref={pins}>
-              {matches.map((c) => (
-                <AppLink
-                  key={c.id}
-                  href={`/map?city=${c.id}`}
-                  tabIndex={collapsed ? 0 : -1}
-                  data-active={focus === c.id}
-                  onMouseEnter={() => setFocus(c.id)}
-                  onMouseLeave={() => setFocus("")}
-                  onFocus={() => setFocus(c.id)}
-                  onBlur={() => setFocus("")}
-                  aria-label={`${c.label}, ${format(c.roles)} jobs`}
-                >
-                  <strong>{c.label}</strong>
-                  <span>
-                    {order === "roles"
-                      ? format(c.roles) + " jobs"
-                      : format(c.companies) + " employers"}
-                  </span>
-                </AppLink>
-              ))}
-            </div>
-            <div className="atlas-tools">
+                ) : data === blank ? (
+                  <p>Loading markets…</p>
+                ) : !(showFirms ? firms : matches).length ? (
+                  <p>No matches. Try another search or clear filters.</p>
+                ) : showFirms ? (
+                  <>
+                    {firms.slice(0, limit).map((f) => (
+                      <button
+                        key={f.id}
+                        className="atlas-row"
+                        aria-pressed={selected === f.id}
+                        onMouseEnter={() => setHover(f.id)}
+                        onMouseLeave={() => setHover("")}
+                        onClick={() => choose(f.id)}
+                      >
+                        <BrandMark company={f} small />
+                        <span>
+                          {f.name}
+                          <small>
+                            {city && f.roles === f.broad
+                              ? "Country-wide"
+                              : f.sectors.join(" · ") || "Hiring now"}
+                          </small>
+                        </span>
+                        <b>{f.roles}</b>
+                      </button>
+                    ))}
+                    {limit < firms.length && (
+                      <button onClick={() => setLimit(limit + 25)}>
+                        More employers
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  matches.map((c, i) => (
+                    <AppLink
+                      className={i ? "atlas-row" : "atlas-cover"}
+                      style={i ? {} : photo(c.id)}
+                      href={"/map?focus=" + c.id}
+                      key={c.id}
+                      onMouseEnter={() => setHover(c.id)}
+                      onMouseLeave={() => setHover("")}
+                    >
+                      {i > 0 && (
+                        <i style={photo(c.id)}>
+                          {!photos.includes(c.id) && flag(c.country_code)}
+                        </i>
+                      )}
+                      <span>
+                        {c.label}
+                        <small>
+                          {format(c.roles)} jobs · {c.companies} employers
+                        </small>
+                      </span>
+                    </AppLink>
+                  ))
+                )}
+              </div>
+            </aside>
+          )}
+          <section className="atlas-view" aria-label="Job map">
+            <MarketCanvas
+              {...{ city, selected, choose, hover, reset }}
+              markets={showFirms ? markets : matches}
+              points={pins}
+            />
+            <div className="atlas-tools" hidden={data === blank}>
               <button
-                aria-label={collapsed ? "Show cities" : "Hide cities"}
+                aria-label="Toggle list"
                 aria-expanded={!collapsed}
                 onClick={() => setCollapsed(!collapsed)}
               >
-                <PanelLeft size={18} />
+                <PanelLeft size={17} />
               </button>
-              <button onClick={reset}>
-                <Globe2 size={17} /> Worldwide
+              <label>
+                <Search size={16} />
+                <input
+                  type="search"
+                  aria-label={
+                    showFirms
+                      ? "Search employers"
+                      : "Search cities and countries"
+                  }
+                  placeholder={
+                    showFirms
+                      ? "Search employers"
+                      : "Search cities or countries"
+                  }
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setSelected("");
+                    setCollapsed(false);
+                  }}
+                />
+              </label>
+              <button
+                className="atlas-globe"
+                onClick={() => {
+                  setFilters(emptyFilters);
+                  setQuery("");
+                  setHiring(false);
+                  choose("");
+                  setReset(reset + 1);
+                  if (city) navigate("/map?world=1");
+                }}
+              >
+                <Globe2 size={16} /> Worldwide
+              </button>
+              <button
+                aria-pressed={filters.workplace === "Remote"}
+                onClick={() =>
+                  change({
+                    workplace: filters.workplace === "Remote" ? "" : "Remote",
+                  })
+                }
+              >
+                Remote
+              </button>
+              <button
+                aria-expanded={panel}
+                onClick={() => {
+                  setPanel(!panel);
+                  setSelected("");
+                }}
+              >
+                <SlidersHorizontal size={16} /> Filters {active || ""}
               </button>
             </div>
-            {failed && (
-              <p role="status">Map unavailable. Choose a city from the list.</p>
+            {panel && (
+              <section
+                className="atlas-card atlas-filters"
+                aria-label="Map filters"
+              >
+                <h2>Filters</h2>
+                {selector(
+                  "team",
+                  "Role",
+                  data.groups.map((g) => g[1]),
+                )}
+                {selector("country", "Country", [...countries.keys()])}
+                {selector(
+                  "workplace",
+                  "Work type",
+                  data.groups.map((g) => g[2]),
+                )}
+                {selector(
+                  "industry",
+                  "Industry",
+                  data.firms.flatMap((f) => f.sectors),
+                )}
+                <button
+                  aria-pressed={filters.yc}
+                  onClick={() => change({ yc: !filters.yc })}
+                >
+                  Y Combinator · verified subset
+                </button>
+                <small>
+                  {format(total)} jobs at {employers.length} employers
+                </small>
+                <button onClick={() => change(emptyFilters)}>
+                  Clear filters
+                </button>
+                <button onClick={() => setPanel(false)}>View results</button>
+              </section>
+            )}
+            {current && (
+              <Details
+                key={current.id + scope + JSON.stringify(filters)}
+                firm={current}
+                scope={scope}
+                filters={filters}
+                city={city}
+                close={() => choose("")}
+              />
             )}
           </section>
         </main>

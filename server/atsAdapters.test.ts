@@ -151,3 +151,14 @@ it("omits optional tiers only for the oversized Ashby feed", async () => {
   expect(PROVIDER_ENDPOINTS.ashby("openai")).toBe("https://api.ashbyhq.com/posting-api/job-board/openai");
   expect(PROVIDER_ENDPOINTS.ashby("other")).toContain("?includeCompensation=true");
 });
+
+it("keeps regional Lever feeds separate and permits dotted Ashby board names only", async () => {
+ const {PROVIDER_ENDPOINTS}=await import("./atsAdapters");
+ expect(validBoardSlug("lever","eu/quantinuum")).toBe(true);
+ expect(PROVIDER_ENDPOINTS.lever("eu/quantinuum")).toBe("https://api.eu.lever.co/v0/postings/quantinuum?mode=json");
+ expect(PROVIDER_ENDPOINTS.lever("spotify")).toBe("https://api.lever.co/v0/postings/spotify?mode=json");
+ expect(validBoardSlug("lever","eu/../x")).toBe(false);
+ expect(validBoardSlug("ashby","checkout.com")).toBe(true);
+ expect(validBoardSlug("ashby","ab..cd")).toBe(false);
+ expect(validBoardSlug("greenhouse","checkout.com")).toBe(false);
+});

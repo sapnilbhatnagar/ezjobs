@@ -185,7 +185,7 @@ function frame(
  <link rel="license" href="/lucide-license.txt"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-signal-32.png"><link rel="icon" sizes="any" type="image/svg+xml" href="/favicon-signal.svg"><link rel="stylesheet" href="/directory.css"><script type="module" src="/directory-app.js"></script>
  <script type="application/ld+json">${json}</script></head><body>
  <div id="root"></div>
- <header class="directory-fallback"><nav><a href="/"><img alt="" src="/ezjobs-mark.svg?v=signal-e-1" width="22" height="22">EzJobs</a><a href="/">Jobs</a><a href="/jobs">Directory</a><a href="/map">Map</a><a href="/tracker">Tracker</a><a href="/pricing">Pricing</a></nav></header>
+ <header class="directory-fallback"><nav><a href="/"><img alt="" src="/ezjobs-mark.svg?v=dots-1" width="22" height="22">EzJobs</a><a href="/">Jobs</a><a href="/jobs">Directory</a><a href="/map">Map</a><a href="/tracker">Tracker</a><a href="/pricing">Pricing</a></nav></header>
  <div id="directory-content"><main>${body}</main><footer><a href="/">Search all roles</a> <a href="/guides">Guides</a> <a href="/privacy">Privacy</a></footer></div></body></html>`;
 }
 // Keep the real navigation available even when the catalogue cannot answer.

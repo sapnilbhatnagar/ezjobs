@@ -1,29 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="EzJobs">
-<title>EzJobs</title><style>
-  .ezm-look{animation:ezm-look 4.2s cubic-bezier(.45,0,.2,1) 0.6s 3 both}
-  .ezm-lid{transform-box:fill-box;transform-origin:center;animation:ezm-blink 4.2s 0.6s 3 both}
-  .ezm-pan{animation:ezm-pan 6.3s ease-in-out 0.6s 2 alternate both}
-  @keyframes ezm-look{0%,10%{transform:translate(0,0)}22%,38%{transform:translate(-5px,1px)}50%,64%{transform:translate(4px,3px)}76%,88%{transform:translate(1px,-3px)}100%{transform:translate(0,0)}}
-  @keyframes ezm-blink{0%,54%,60%,100%{transform:scaleY(1)}57%{transform:scaleY(.08)}}
-  @keyframes ezm-pan{from{transform:translate(0,0)}to{transform:translate(-9px,-5px)}}
-  @media (prefers-reduced-motion:reduce){.ezm-look,.ezm-lid,.ezm-pan{animation:none}}
-</style>
-<defs>
-  <linearGradient id="ezm-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
-  <linearGradient id="ezm-sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <linearGradient id="ezm-face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef6f8"/></linearGradient>
-  <clipPath id="ezm-map"><rect x="20" y="42" width="50" height="50" rx="15"/></clipPath>
-  <filter id="ezm-lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#04131a" flood-opacity=".32"/></filter>
-</defs>
-<rect width="120" height="120" rx="30" fill="url(#ezm-bg)"/>
-<rect width="120" height="120" rx="30" fill="url(#ezm-sheen)"/>
-<g transform="rotate(-10 45 67)">
-  <rect x="20" y="42" width="50" height="50" rx="15" fill="#0b0b0d"/>
-  <g clip-path="url(#ezm-map)" fill="none" stroke-linecap="round"><g class="ezm-pan"><path d="M6 64h76M30 30l8 76M54 30l-6 76M6 84h76" stroke="#2e2f35" stroke-width="3"/><path d="M2 76c12-10 22 6 34-2s18-14 30-6 14 2 22-2" stroke="#22d3ee" stroke-width="6"/><circle cx="38" cy="56" r="2.8" fill="#22d3ee" stroke="none"/><circle cx="58" cy="88" r="2.8" fill="#22d3ee" stroke="none"/></g></g>
-</g>
-<g filter="url(#ezm-lift)"><rect x="48" y="28" width="50" height="50" rx="15" fill="url(#ezm-face)" transform="rotate(8 73 53)"/></g>
-<g transform="rotate(8 73 53)">
-  <g class="ezm-lid"><ellipse cx="62" cy="54" rx="9" ry="11" fill="#0b0b0d"/><ellipse cx="84" cy="54" rx="9" ry="11" fill="#0b0b0d"/></g>
-  <g class="ezm-look"><circle cx="64.5" cy="57.5" r="3.8" fill="#ffffff"/><circle cx="86.5" cy="57.5" r="3.8" fill="#ffffff"/><circle cx="60" cy="50.5" r="1.7" fill="#22d3ee"/><circle cx="82" cy="50.5" r="1.7" fill="#22d3ee"/></g>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EzJobs">
+  <rect width="64" height="64" rx="15" fill="#10191f"/>
+  <circle cx="15" cy="15" r="4.6" fill="#f6fafb"/>
+  <circle cx="32" cy="15" r="4.6" fill="#f6fafb"/>
+  <circle cx="49" cy="15" r="7" fill="#22d3ee"/>
+  <circle cx="15" cy="32" r="4.6" fill="#f6fafb"/>
+  <circle cx="32" cy="32" r="6" fill="#22d3ee"/>
+  <circle cx="49" cy="32" r="4.6" fill="#f6fafb"/>
+  <circle cx="15" cy="49" r="5" fill="#22d3ee"/>
+  <circle cx="32" cy="49" r="4.6" fill="#f6fafb"/>
+  <circle cx="49" cy="49" r="4.6" fill="#f6fafb"/>
 </svg>

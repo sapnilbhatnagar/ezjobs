@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 19 December 2026 · City and employer map, dotted identity and regional feed screening
+
+Run node scripts/backend/screen-boards.ts with up to 30 reviewed provider:slug leads, including lever:eu/quantinuum and ashby:checkout.com. [Board directory](https://kalebconfer-sys.github.io/job-board-directory/job-board-directory.csv) entries are leads only. The 19 December run read 26 of 27 public boards. Lucid Motors failed. Of 5,817 raw entries, 946 had distinct IDs and URLs with provider timestamps within 21 days after excluding stored IDs. Of those, 290 matched city rules including aliases. Verify duplicates, regional eligibility, employer ownership and publication dates before importing. No public increase claimed. See local Downloads/EzJobs-board-review-2026-12-19.html. Database 483,137,203 bytes above the 90% pause threshold. Atlas measured 6,958 distinct jobs from 480 employers before the next refresh.
+
 ## 19 December 2026 · Search release performance and capacity
 
 The 596 enabled boards reported 52,836 raw entries across seven providers. Board totals can include stale, duplicate or out-of-scope roles. At 483 MB, jobs occupied 326 MB, ingestion history 57 MB and sponsor data 44 MB. Of 36,596 stored jobs, 22,482 were open and older than 21 days and 6,851 were closed. Older records include tracked items. No retention-eligible runs older than 30 days. Stored full-text vectors used about 106 MB by column size in addition to the GIN index. These are diagnostic estimates and do not predict recoverable disk space.

@@ -1,4 +1,4 @@
-import { bamboohrLocation, teamtailorJobs } from "./atsAdapters.ts";
+import { PROVIDER_ENDPOINTS, bamboohrLocation, teamtailorJobs } from "./atsAdapters.ts";
 import { countryWideRole, matchesLocation } from "./sourceWorker.ts";
 import { serviceRpc } from "./serviceRpc.ts";
 import { BRAND_WORDS, sponsorNorm, splitTrading } from "./sponsorRegister.ts";
@@ -76,7 +76,7 @@ export const PROBES: Record<Probeable, (slug: string, signal: AbortSignal) => Pr
       : null;
   },
   lever: async (s, signal) => {
-    const d = await json(`https://api.lever.co/v0/postings/${s}?mode=json`, signal);
+    const d = await json(PROVIDER_ENDPOINTS.lever(s), signal);
     return Array.isArray(d)
       ? d.map((j: Record<string, any>) => ({
           title: String(j.text ?? ""),

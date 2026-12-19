@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · City and employer map, dotted identity and regional feed screening
+
+Built the city drill-down, employer drawer, nine-dot icons and regional board support. Safari verified 1,486 London roles, 329 employers and 46 Wise previews. The 155 country-wide roles have no city pin. 295 tests passed. The production build measured 178,813 initial and 357,587 aggregate gzip JS bytes under unchanged budgets, up from 355,833 aggregate. The older materials check passed the icon and press checks but stopped on its hardcoded Monzo selector.
+
 ## 19 December 2026 · Map canvas sizing and ingestion check
 
 Added map label visibility and canvas height assertions to the laptop smoke script. Compiled preview verified in Safari with sidebar expanded and collapsed. Compressed application JS 355,833 bytes, within the existing budget.

@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · City and employer map, dotted identity and regional feed screening
+
+Monitor map and Directory latency through scheduled ingestion. Revisit the storage threshold before enabling more sources. Prioritise Checkout.com, Saronic and Apex after company, role and city review. Replace the legacy materials test’s obsolete Monzo and panel selectors. Keep the 21-day rule and saved history intact.
+
 ## 19 December 2026 · Search release performance and capacity
 
 Assess equivalent full-text search on an isolated database with an expression index in place of duplicate stored vectors. Measure query plans, latency, write cost, migration space and recovery before deciding. Preserve historical jobs, applications and saves.

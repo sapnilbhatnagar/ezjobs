@@ -2,6 +2,7 @@ import { hydrateRoleDetail } from "../server/roleDetail.ts";
 import { hasFullAccess } from "../server/session.ts";
 import { isOpenRole, redactPage } from "../src/lib/accessRules.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
+let atlasCache: { body: string; until: number } | undefined;
 export default async function handler(
   req: IncomingMessage,
   res: ServerResponse,
@@ -30,7 +31,8 @@ export default async function handler(
     // separate, uncached response; everyone else shares the cached free view.
     const wantsFull = input.get("access") === "full";
     const full = wantsFull && (await hasFullAccess(req.headers.authorization));
-    if (input.get("geographies") === "1") name = "ezjobs_geographies";
+    if (input.get("atlas") === "1") name = "ezjobs_atlas";
+    else if (input.get("geographies") === "1") name = "ezjobs_geographies";
     else if (input.get("pulse") === "1") {
       // The feed pulse: counts and timestamps only, the same for every viewer.
       name = "ezjobs_pulse";
@@ -129,6 +131,13 @@ export default async function handler(
       if (input.get("map") === "1") name = "ezjobs_map";
       args = { p_options: options };
     }
+    const atlas = name === "ezjobs_atlas";
+    const cachePolicy = "public, max-age=30, s-maxage=120, stale-while-revalidate=180";
+    if (atlas && atlasCache && atlasCache.until > Date.now()) {
+      res.setHeader("Cache-Control", cachePolicy);
+      res.end(atlasCache.body);
+      return;
+    }
     const response = await fetch(`${url}/rest/v1/rpc/${name}`, {
       method: "POST",
       headers: { apikey: key, "Content-Type": "application/json" },
@@ -156,6 +165,14 @@ export default async function handler(
           error: "The catalogue could not be loaded. Please retry.",
         }),
       );
+      return;
+    }
+    if (atlas) {
+      const body = await response.text();
+      if (!body || body.trim() === "null") throw Error("unavailable");
+      atlasCache = {body, until: Date.now() + 60_000};
+      res.setHeader("Cache-Control", cachePolicy);
+      res.end(body);
       return;
     }
     res.setHeader(

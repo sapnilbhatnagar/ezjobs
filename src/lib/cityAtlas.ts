@@ -4,16 +4,17 @@ export function isWorldMap(path: string, search: string, hash: string) {
   if (path !== "/map" || hash) return false;
   const params = new URLSearchParams(search);
   return [...params.keys()].every(
-    (k) => ["world", "theme", "ref"].includes(k) || k.startsWith("utm_"),
+    (k) =>
+      ["world", "focus", "theme", "ref"].includes(k) || k.startsWith("utm_"),
   );
 }
 
-export function visibleCities(
-  cities: Geography[],
-  query: string,
-  country: string,
-  order: "roles" | "companies",
-) {
+export function visibleCities<
+  T extends Pick<
+    Geography,
+    "label" | "country" | "country_code" | "roles" | "companies"
+  >,
+>(cities: T[], query: string, country: string, order: "roles" | "companies") {
   const normalize = (s: string) =>
     s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   const terms = normalize(query.trim()).split(/\s+/);

@@ -1,21 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="EzJobs">
-<title>EzJobs</title>
-<defs>
-  <linearGradient id="ezm-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
-  <linearGradient id="ezm-sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <linearGradient id="ezm-face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef6f8"/></linearGradient>
-  <clipPath id="ezm-map"><rect x="20" y="42" width="50" height="50" rx="15"/></clipPath>
-  <filter id="ezm-lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#04131a" flood-opacity=".32"/></filter>
-</defs>
-<rect width="120" height="120" rx="30" fill="url(#ezm-bg)"/>
-<rect width="120" height="120" rx="30" fill="url(#ezm-sheen)"/>
-<g transform="rotate(-10 45 67)">
-  <rect x="20" y="42" width="50" height="50" rx="15" fill="#0b0b0d"/>
-  <g clip-path="url(#ezm-map)" fill="none" stroke-linecap="round"><g class="ezm-pan"><path d="M6 66h76M44 30l-6 76" stroke="#2e2f35" stroke-width="5"/><path d="M2 76c12-10 22 6 34-2s18-14 30-6 14 2 22-2" stroke="#22d3ee" stroke-width="9"/></g></g>
-</g>
-<g filter="url(#ezm-lift)"><rect x="48" y="28" width="50" height="50" rx="15" fill="url(#ezm-face)" transform="rotate(8 73 53)"/></g>
-<g transform="rotate(8 73 53)">
-  <g class="ezm-lid"><ellipse cx="62" cy="54" rx="10" ry="12" fill="#0b0b0d"/><ellipse cx="84" cy="54" rx="10" ry="12" fill="#0b0b0d"/></g>
-  <g class="ezm-look"><circle cx="64.5" cy="57.5" r="4.6" fill="#ffffff"/><circle cx="86.5" cy="57.5" r="4.6" fill="#ffffff"/></g>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EzJobs">
+  <rect width="64" height="64" rx="15" fill="#10191f"/>
+  <circle cx="15" cy="15" r="4.6" fill="#f6fafb"/>
+  <circle cx="32" cy="15" r="4.6" fill="#f6fafb"/>
+  <circle cx="49" cy="15" r="7" fill="#22d3ee"/>
+  <circle cx="15" cy="32" r="4.6" fill="#f6fafb"/>
+  <circle cx="32" cy="32" r="6" fill="#22d3ee"/>
+  <circle cx="49" cy="32" r="4.6" fill="#f6fafb"/>
+  <circle cx="15" cy="49" r="5" fill="#22d3ee"/>
+  <circle cx="32" cy="49" r="4.6" fill="#f6fafb"/>
+  <circle cx="49" cy="49" r="4.6" fill="#f6fafb"/>
 </svg>

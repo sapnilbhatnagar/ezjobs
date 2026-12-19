@@ -44,7 +44,7 @@ const check = (name) => checks.push(name);
 try {
   await page.setViewport({ width: 1440, height: 1000 });
   await go("/map?city=london");
-  await page.evaluate(() => localStorage.setItem("ezjobs.palette.v2", "coral"));
+  await page.evaluate(() => localStorage.setItem("ezjobs.palette.v6", "coral"));
   await go("/map?city=london");
   assert.equal(
     await page.$eval(".workspace-playful", (el) => el.dataset.palette),
@@ -55,14 +55,14 @@ try {
       '.workspace-nav a[aria-current="page"]',
       (el) => getComputedStyle(el).backgroundColor,
     ),
-    "rgb(255, 195, 192)",
+    "rgb(16, 19, 26)",
   );
   assert.ok(
     await page.$eval('link[type="image/svg+xml"]', (el) =>
       el.href.includes("/favicon-signal.svg"),
     ),
   );
-  check("Returning users receive reference Iris actions and matching favicon");
+  check("Returning users receive their selected palette and matching favicon");
   const brandIcon = await page.evaluate(async () => {
     const icon = new Image();
     icon.src = "/favicon-signal-32.png";
@@ -82,7 +82,7 @@ try {
     }
     return cyan > 35 && charcoal > 100;
   });
-  assert.ok(brandIcon, "Raster favicon is the dotted E with cyan dot");
+  assert.ok(brandIcon, "Raster favicon is the nine dots with a cyan diagonal");
   check("Raster favicon shows the EzJobs mark");
 
   const width = await page.$eval(".sound-toggle", (el) => el.offsetWidth);
@@ -97,7 +97,7 @@ try {
       ".sound-toggle",
       (el) => getComputedStyle(el).backgroundImage,
     ),
-    /gradient/,
+    /^none$/,
   );
   assert.equal(
     await page.$eval(".sound-toggle", (el) => el.offsetWidth),
@@ -105,7 +105,7 @@ try {
     "Allocated toolbar width is stable",
   );
   await page.screenshot({ path: `${out}/control-pressed.png` });
-  check("Gloss, compression, pressed state and stable toolbar allocation");
+  check("Flat surface, compression, pressed state and stable toolbar allocation");
   await page.mouse.up();
   const release = await page.$eval(
     ".sound-toggle",
@@ -220,7 +220,7 @@ try {
   };
   for (const palette of ["teal", "iris", "ruby-light"]) {
     await page.evaluate(
-      (value) => localStorage.setItem("ezjobs.palette.v2", value),
+      (value) => localStorage.setItem("ezjobs.palette.v6", value),
       palette,
     );
     await go("/map?city=london");
@@ -236,7 +236,7 @@ try {
     check(`Neutral selected tiles and no red buttons/text in ${palette}`);
     await page.screenshot({ path: `${out}/roles-${palette}.png` });
   }
-  await page.evaluate(() => localStorage.setItem("ezjobs.palette.v2", "iris"));
+  await page.evaluate(() => localStorage.setItem("ezjobs.palette.v6", "iris"));
   for (const route of ["/", "/login", "/tracker"]) {
     await go(route);
     assert.ok(

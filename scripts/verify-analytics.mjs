@@ -83,8 +83,10 @@ try {
   assert.equal(first.properties.page, "/"); check("Accepted homepage page_view includes UTM source, medium and campaign");
   const anonymous = first.properties.distinct_id;
   await page.click('a[href="/map"]');
-  await page.waitForSelector('.atlas-list a[href="/map?city=london"]');
-  await page.click('.atlas-list a[href="/map?city=london"]');
+  await page.waitForSelector('.atlas-list a[href="/map?focus=london"]');
+  await page.click('.atlas-list a[href="/map?focus=london"]');
+  await page.waitForSelector('.atlas-local[href="/map?city=london"]');
+  await page.click('.atlas-local');
   await page.waitForSelector(".company-card:not(.locked-company) .company-card-main", { timeout: 30000 });
   await until(() => events.some((e) => e.event === "hub_viewed" && e.properties.hub === "london"), "hub_viewed");
   await page.click(".company-card:not(.locked-company) .company-card-main");

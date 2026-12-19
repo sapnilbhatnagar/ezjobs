@@ -1,10 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EzJobs">
-  <g fill="#12151c">
-    <rect x="4" y="6" width="34" height="14" rx="7"/>
-    <circle cx="11" cy="33" r="7"/>
-    <rect x="24" y="26" width="30" height="14" rx="7"/>
-    <rect x="4" y="46" width="34" height="14" rx="7"/>
-    <circle cx="52" cy="53" r="7"/>
-  </g>
-  <circle cx="52" cy="12" r="10" fill="#22d3ee"/>
+  <rect width="64" height="64" rx="15" fill="#10191f"/>
+  <circle cx="15" cy="15" r="4.6" fill="#f6fafb"/>
+  <circle cx="32" cy="15" r="4.6" fill="#f6fafb"/>
+  <circle cx="49" cy="15" r="7" fill="#22d3ee"/>
+  <circle cx="15" cy="32" r="4.6" fill="#f6fafb"/>
+  <circle cx="32" cy="32" r="6" fill="#22d3ee"/>
+  <circle cx="49" cy="32" r="4.6" fill="#f6fafb"/>
+  <circle cx="15" cy="49" r="5" fill="#22d3ee"/>
+  <circle cx="32" cy="49" r="4.6" fill="#f6fafb"/>
+  <circle cx="49" cy="49" r="4.6" fill="#f6fafb"/>
 </svg>

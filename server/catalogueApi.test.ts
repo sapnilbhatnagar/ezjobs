@@ -89,3 +89,17 @@ describe("public-only catalogue cache boundary", () => {
     expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
 });
+
+it("caches only atlas aggregates and keeps job lookups on the normal route", async () => {
+  const fetch = vi.fn().mockResolvedValueOnce(Response.json({groups:[]}))
+    .mockResolvedValueOnce(Response.json({items:[],total:0}));
+  vi.stubGlobal("fetch", fetch);
+  const first=await call("/api/catalogue?atlas=1");
+  expect(first.headers.get("Cache-Control")).toContain("s-maxage=120");
+  expect(fetch.mock.calls[0][0]).toMatch(/rpc\/ezjobs_atlas$/);
+  expect(fetch.mock.calls[0][1].body).toBe("{}");
+  expect((await call("/api/catalogue?atlas=1")).body).toBe(first.body);
+  await call("/api/catalogue?city=world");
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(fetch.mock.calls[1][0]).toMatch(/rpc\/ezjobs_search$/);
+});

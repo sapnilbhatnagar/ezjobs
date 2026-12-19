@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · City and employer map, dotted identity and regional feed screening
+
+Migration 081 applied. The read-only service RPC ezjobs_atlas supplies public groups via /api/catalogue?atlas=1. Check the group count against public search after ingestion. The worldwide map stays mounted for /map?focus=london and the local workspace remains at /map?city=london. The first local load timed out once under database contention before retry and caching were added. Sustained cold timing is unproven. No new sources enabled at 483.1 MB. Keep design-prototypes/2026-10-23 untouched.
+
 ## 19 December 2026 · Map canvas sizing and ingestion check
 
 Production 7be4fa1 loaded the city list but MapLibre CSS could collapse the map host. Explicit host dimensions restored interactive labels in Safari against the built preview. Verify the city pins after deployment. The 17:50 UTC collection covered 31 boards. Five samples from 17:49:46 to 17:50:11 were 200 in 0.04 to 1.86 seconds. A later worldwide catalogue request hit the eight-second upstream timeout and recovered to 6,958 roles at 480 employers. Do not claim sustained latency.

@@ -59,6 +59,8 @@ export function completeBoard(jobs: SourcedJob[]): boolean {
   return (jobs as BoardJobs).complete !== false;
 }
 export function validBoardSlug(provider: Provider, slug: string): boolean {
+  if (provider === "lever" && slug.startsWith("eu/")) slug = slug.slice(3);
+  if (provider === "ashby") return /^(?=.{1,120}$)[a-zA-Z0-9][a-zA-Z0-9_-]*(?:\.[a-zA-Z0-9_-]+)*$/.test(slug);
   if (provider === "workday") return workdayParts(slug) !== null;
   // A Teamtailor careers site is either its teamtailor.com subdomain or the employer's own host.
   if (provider === "teamtailor") return teamtailorHost(slug) !== null;
@@ -130,7 +132,9 @@ export function workdayParts(
 export const PROVIDER_ENDPOINTS: Record<Provider, (slug: string) => string> = {
   greenhouse: (s) =>
     `https://boards-api.greenhouse.io/v1/boards/${s}/jobs?content=true`,
-  lever: (s) => `https://api.lever.co/v0/postings/${s}?mode=json`,
+  lever: (s) => s.startsWith("eu/")
+    ? `https://api.eu.lever.co/v0/postings/${s.slice(3)}?mode=json`
+    : `https://api.lever.co/v0/postings/${s}?mode=json`,
   // The OpenAI board exceeds the response budget with optional compensation
   // tiers. The adapter never imports those tiers as verified annual ranges.
   ashby: (s) =>

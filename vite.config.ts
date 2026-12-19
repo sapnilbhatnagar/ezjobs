@@ -67,6 +67,7 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       input: { main: fileURLToPath(new URL("./index.html", import.meta.url)), guideAnalytics: fileURLToPath(new URL("./src/guideAnalytics.tsx", import.meta.url)) },
       output: {
+        experimentalMinChunkSize: 1400,
         manualChunks: {
           icons: ["lucide-react"],
           material: ["@mui/material", "@emotion/react", "@emotion/styled"],
