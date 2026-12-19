@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Live search and supply verification
+
+Verified both deployments on www.ezjobs.company. Remote engineering and London hybrid returned 200 with self-canonicals and matching filters. Safari confirmed Payments, Coupons, Members, channel views and Overview. Both sitemaps succeeded. The search performance chart covers only 16 to 17 December, before this release.
+
 ## 19 December 2026 · Remote teams and hybrid cities
 
 Expanded eligible collections from 110 to 126 in the 17:20 UTC snapshot. A local crawl of 711 rendered pages found no missing sitemap links or broken job links. Maximum distance was three clicks, down from eleven. 287 tests passed. The production search endpoint returned 268 remote engineering results and 513 hybrid London results in a subsequent read.

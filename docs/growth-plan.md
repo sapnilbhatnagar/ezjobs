@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 19 December 2026 · Live search and supply verification
+
+Search Console showed 2 clicks from 19 impressions on 16 to 17 December. Successful sitemap reads discovered 22 URLs in sitemap.xml and 6,720 in jobs-sitemap.xml. Indexing totals still processing. Bing reported zero clicks and impressions through 18 December. Consented analytics for 6 to 19 December showed one Google visitor, five page views, no previews or saves and zero visitors attributed to Bing, ChatGPT or Reddit. Keep these windows and definitions separate.
+
+Read-only screen of 12 exact location labels on nine existing Ashby and Greenhouse boards found 88 listed positions with URLs and original timestamps inside 21 days. After excluding stored source job IDs, 87 remained. Airwallex had 27 in Singapore, 14 in San Francisco and 3 in New York. Plaid had 12 in New York and 6 in San Francisco. Capco had 11 in Toronto. San Francisco also had 7 at Socure and 3 at Vercel. Snowflake had 4 in New York. Recheck dates, cross-posts, eligibility and office mappings before enabling. No imports. At 483 MB the database exceeds the 90% pause threshold.
+
 ## 19 December 2026 · Remote teams and hybrid cities
 
 The snapshot contained 6,961 fresh roles. The new five remote team and eleven hybrid city pages covered 2,231 distinct existing jobs. Publish only with 5 employers, 10 substantive previews, at least 15 remote or 25 hybrid roles and under 90% overlap with the parent by size. Collection pages remain CollectionPage. Department links preserve the selected team through Job List, while Map retains legacy URLs. Measure the two new pilot pages separately. Recrawl and ranking are unconfirmed.

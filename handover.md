@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Live search and supply verification
+
+Production ff7b18d verified after 835185f. Safari loaded the authorised admin workspace, all seven monitored pages were Ready and both recent non-staff invoices matched Stripe. No evidence yet of independent customer count. Search Console still processing page indexing. Recheck after recrawl. See growth plan for city screening. Keep imports paused until measured storage recovers below 90% with room for scheduled ingestion.
+
 ## 19 December 2026 · Remote teams and hybrid cities
 
 Admin 835185f deployed through migration 080. The custom-domain stylesheet and logo returned correctly and an unsigned invoice request returned 403. Search pilot now includes remote engineering and London hybrid. Verify indexing in Search Console after recrawl. Additional boards remain paused for storage. No hidden city met the 30 job and 10 employer gates.
