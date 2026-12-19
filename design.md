@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 19 December 2026 · Professional roles across all industries
+
+Public eligibility applies the same professional role flag to list, map, geographic counts and Directory. Saved and tracked roles retain their history. The employer discovery section uses qualifying titles across industries and reports provider throttling. Public job counts stay separate from private review data.
+
 ## 19 December 2026 · Rotating technical employer discovery
 
 The worldwide collection card shows the latest completed employer discovery sample separately from enabled source refresh. Each example names a board token, a sample role and distinct qualifying technical titles. Use the discovery timestamp separately from the index timestamp.

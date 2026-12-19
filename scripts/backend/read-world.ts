@@ -1,3 +1,4 @@
+import { professionalRole } from "../../shared/jobScope.ts";
 // Run locally for a dry run, or use the authenticated workflow for publication.
 import { setTimeout as wait } from "node:timers/promises";
 import {
@@ -58,6 +59,9 @@ async function lane(provider: Provider) {
             board.slug,
             AbortSignal.timeout(30000),
             held?.etag,
+            () => {
+              failures = 4;
+            },
           ).catch(() => null)
         : null;
     const at = Date.now();
@@ -74,7 +78,7 @@ async function lane(provider: Provider) {
           ...board,
           at,
           roles: held.roles
-            .filter((j) => validDate(j.posted, at))
+            .filter((j) => validDate(j.posted, at) && professionalRole(j.title))
             .map((j) => ({ ...j, countries: worldCountries(j.location) })),
         });
       } else if (jobs.length === 0 && held?.total && !held.empty) {

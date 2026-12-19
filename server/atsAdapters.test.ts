@@ -162,3 +162,17 @@ it("keeps regional Lever feeds separate and permits dotted Ashby board names onl
  expect(validBoardSlug("ashby","ab..cd")).toBe(false);
  expect(validBoardSlug("greenhouse","checkout.com")).toBe(false);
 });
+
+it("signals provider rate limits without returning an empty successful board", async () => {
+  const blocked=vi.fn();
+  const read=vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("rate limited",{status:429}));
+  const error=vi.spyOn(console,"error").mockImplementation(()=>{});
+  try {
+    expect(await fetchBoard("greenhouse","example",AbortSignal.timeout(2000),undefined,blocked)).toBeNull();
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(blocked).toHaveBeenCalledTimes(1);
+  } finally {
+    read.mockRestore();
+    error.mockRestore();
+  }
+});

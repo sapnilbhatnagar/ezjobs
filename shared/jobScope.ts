@@ -1,0 +1,17 @@
+// Match the function of a role. Company sector, location and working hours do
+// not determine eligibility. Keep ambiguous titles for review. Migration 090
+// stores the same decision on write to avoid regex scans in public searches.
+export const roleExclusions = [
+  /\b(?:general application|open application|join our talent|talent (?:pool|community|network)|expression of interest|future opportunities|register your interest|speculative application)\b/i,
+  /\b(?:security guards?|security supervisors?|retail guards?|retail security officers?|unarmed security officers?|armed security officers?|loss prevention (?:agents?|officers?)|asset protection (?:and safety )?specialists?)\b/i,
+  /^(?:(?:full|part)\s*[- ]\s*time |senior |night )?(?:security (?:officers?|agents?)|guards?)(?:$|\s*[(,|]|\s*-(?!\s*classified information))/i,
+  /^(?:(?:senior|lead|head|night|office|commercial|residential|industrial|part[ -]?time|full[ -]?time) )*(?:cleaners?(?!\s+energy)|janitors?|custodians?|housekeepers?|housekeeping attendants?|dishwashers?|dish porters?|kitchen porters?|room attendants?|parking attendants?|valets?)\b/i,
+  /^(?:(?:last[ -]mile|van|bus|taxi|truck|shuttle|tractor|forklift|delivery|heavy equipment|company|local|route|cdl|class [ab]|part[ -]?time|full[ -]?time|hgv) )*(?:drivers?|couriers?)(?:$|\s*[(,|/-]|\s+(?:needed|wanted|cdl|class [ab]))/i,
+  /\b(?:baristas?|cashiers?|bartenders?|waiters?|waitresses|kitchen assistants?|line cooks?|prep cooks?|fast food crew|front desk (?:associates?|agents?|attendants?)|receptionists?)\b/i,
+  /^(?:assistant |senior |retail |liquor )?(?:store (?:manager|associate|assistant|cashier|supervisor)|shift lead|shift supervisor|caf[eé] manager|retail sales associate|shop assistant|shop floor assistant|sales associate \((?:full|part)[ -]time)\b/i,
+  /\b(?:warehouse (?:associates?|operatives?|workers?|pickers?|packers?)|order pickers?|material handlers?|forklift operators?|stock associates?|shelf stackers?|delivery helpers?)\b/i,
+  /\b(?:mechanic|machinists?|welders?|plumbers?|electricians?|carpenters?|construction (?:labou?rers?|workers?)|assembly line workers?|assemblers?|equipment operators?|(?:telematics|solar|cable|hvac) installers?|(?:waste|maintenance|shop|yard|field service|heavy equipment field|diesel fleet|production|assembly|installation|low voltage|service) technicians?)\b/i,
+];
+export function professionalRole(title: string) {
+  return !roleExclusions.some((pattern) => pattern.test(title.trim()));
+}

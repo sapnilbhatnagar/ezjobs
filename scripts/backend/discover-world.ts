@@ -35,7 +35,8 @@ if (leads.every((b) => recent.has(b.provider + ":" + b.slug))) recent.clear();
 const todo = leads
   .filter((b) => !recent.has(b.provider + ":" + b.slug))
   .slice(0, 180);
-const last = todo.map((b) => b.provider + ":" + b.slug);
+const attempted: string[] = [];
+const limited: string[] = [];
 const checked: string[] = [];
 const ranked: {
   board: string;
@@ -50,8 +51,12 @@ async function lane(provider: Board["provider"]) {
       provider,
       b.slug,
       AbortSignal.timeout(16000),
+      undefined,
+      () => limited.push(provider),
     ).catch(() => null);
+    if (limited.includes(provider)) break;
     const board = provider + ":" + b.slug;
+    attempted.push(board);
     if (!jobs || !completeBoard(jobs)) {
       if (++failures === 4) break;
     } else {
@@ -67,7 +72,7 @@ async function lane(provider: Board["provider"]) {
         links.add(role.url);
         current++;
         if (
-          !/\b(software|developer|backend|frontend|full[ -]?stack|data scientist|cloud|product manager|product designer|ux design|machine learning|devops|site reliability|platform engineer|cybersecurity|data engineer|web engineer|mobile engineer|ai engineer|security engineer)\b/i.test(
+          !/\b(software|developer|backend|frontend|full[ -]?stack|data scientist|cloud|product manager|product designer|ux design|machine learning|devops|site reliability|platform engineer|cybersecurity|data engineer|web engineer|mobile engineer|ai engineer|security engineer|sales|marketing|finance|financial|accountant|accounting|legal|counsel|product|brand manager|strategy|hr|payroll|operations manager|analyst|human resources|recruiter|account executive|customer success|account manager)\b/i.test(
             role.title,
           )
         )
@@ -87,7 +92,7 @@ async function lane(provider: Board["provider"]) {
   }
 }
 await Promise.all((["ashby", "greenhouse", "lever"] as const).map(lane));
-if (checked.length < todo.length * 0.7)
+if (!checked.length || checked.length < attempted.length * 0.7)
   throw Error("Directory scan incomplete");
 const matches = ranked
   .filter(
@@ -104,13 +109,15 @@ const matches = ranked
 const report = {
   created: Date.now(),
   available: leads.length,
-  scheduled: last.length,
+  scheduled: todo.length,
+  limited,
   checked: checked.length,
   matches,
-  last: todo.length < 180 ? [] : [...recent, ...last],
+  last: [...recent, ...attempted],
 };
 console.log({
   available: leads.length,
+  limited,
   checked: checked.length,
   shortlisted: matches.length,
 });

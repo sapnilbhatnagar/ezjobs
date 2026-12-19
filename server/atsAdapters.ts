@@ -8,6 +8,8 @@ const requestScope = new AsyncLocalStorage<{
   bodies: number;
   /** Requests sent so far in this read. */
   requests: number;
+  onRateLimit?: () => void;
+  throttled?: boolean;
   /** The version tag of the snapshot already held: the first request asks "changed since?". */
   ifNoneMatch?: string;
   /** The first response's version tag. */
@@ -179,6 +181,7 @@ async function getBody(
   init?: RequestInit,
 ): Promise<Buffer | null> {
   const scope = requestScope.getStore();
+  if (scope?.throttled) return null;
   const first = scope ? scope.requests++ === 0 : false;
   const conditional = first && scope?.ifNoneMatch ? { "If-None-Match": scope.ifNoneMatch } : undefined;
   try {
@@ -200,6 +203,11 @@ async function getBody(
     }
     if (first && scope && r.ok) scope.etag = r.headers.get("etag") ?? undefined;
     if (!r.ok) {
+      if (r.status === 429 && scope) {
+        scope.throttled = true;
+        scope.onRateLimit?.();
+      }
+      await r.body?.cancel().catch(() => undefined);
       console.error(`[sourcing] ${url} responded ${r.status} ${r.statusText}`);
       return null;
     }
@@ -808,6 +816,7 @@ export async function fetchBoard(
   signal: AbortSignal = AbortSignal.timeout(30000),
   /** The version tag of the snapshot already held (conditional providers only). */
   ifNoneMatch?: string,
+  onRateLimit?: () => void,
 ): Promise<BoardJobs | null> {
   if (!ADAPTERS[provider] || !validBoardSlug(provider, slug)) return null;
   const scope: Parameters<typeof requestScope.run>[0] = {
@@ -815,6 +824,7 @@ export async function fetchBoard(
     digest: createHash("sha256"),
     bodies: 0,
     requests: 0,
+    onRateLimit,
     ifNoneMatch: ifNoneMatch && CONDITIONAL_PROVIDERS.has(provider) ? ifNoneMatch : undefined,
   };
   // Refresh only these boards on their next poll, even if the feed bytes match.
@@ -822,6 +832,7 @@ export async function fetchBoard(
   const jobs = (await requestScope.run(scope, () =>
     ADAPTERS[provider](slug),
   )) as BoardJobs | null;
+  if (scope.throttled) return null;
   if (scope.notModified) return Object.assign([] as SourcedJob[], { notModified: true });
   // Only a read that actually returned bodies can vouch for "unchanged".
   if (jobs && scope.bodies > 0) jobs.fingerprint = scope.digest.digest("hex");

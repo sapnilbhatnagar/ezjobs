@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 19 December 2026 · Professional roles across all industries
+
+This supersedes the employer-level pause. The founder wants professional work across industries, including tech, sales, marketing, finance and other teams. Skip frontline and manual roles such as guards, drivers and cleaners by default. All six paused boards are enabled again. Migration 090 is applied. Scope is independent of employer sector. shared/jobScope.ts and PostgreSQL filter known titles. New patterns require a matching migration and a backfill. Keep uncertain titles available. Saved and tracked records are unchanged.
+
+The public list, atlas and Directory showed 8,528 jobs and 548 hiring employers at 20:37 UTC. Net gain from 7,141 was 1,387. There were 73 restored roles from the six feeds. Compared the stored eligibility of 8,611 titles with the classifier, zero differences. The hosted worldwide job finished successfully (Actions run 50535771713). Its 13,300 private candidates predate the new rule. Use the current manifest to confirm newer runs. The initial separate hosted discovery attempt hit Greenhouse HTTP 429. Discovery and enabled-source schedules are now six hours apart. Rate limited providers stop immediately and deferred boards stay in rotation. Existing history and checkout rules are unchanged. Safari verified signed-in nav before losing window access. Later access attempts returned cgWindowNotFound. CLI CPU metrics were unavailable without a paid add-on.
+
 ## 19 December 2026 · Rotating technical employer discovery
 
 World index access uses the immutable repository identity confirmed through GitHub's OIDC settings. 91d3171 corrected the first workflow's authentication failure. The workflow reads the enabled registry, plus a separate rotating group of up to 180 unapproved board addresses. No discovered feed can activate itself. Use the discovery input for a standalone employer scan. Authenticated Admin Growth reads the most recent private report. The initial independent local scan completed 173 of 180 and retained 27 after screening. Check the current GH run and manifest before inferring recency. Public catalogue recheck at 20:28 UTC showed 8,516 roles on 543 employers, net +1,375 from 7,141. All 1,376 surviving additions appeared in the sitemap. No further public wave in this release.

@@ -72,6 +72,7 @@ export type Discovery = {
   created: number;
   available: number;
   scheduled: number;
+  limited?: string[];
   checked: number;
   matches: { board: string; count: number; sample: string }[];
   last: string[];
@@ -82,6 +83,11 @@ export async function discovery(): Promise<Discovery | null> {
 }
 export async function saveDiscovery(data: Discovery) {
   if (
+    (data.limited !== undefined &&
+      (!Array.isArray(data.limited) ||
+        data.limited.some(
+          (p) => !["greenhouse", "ashby", "lever"].includes(p),
+        ))) ||
     !Array.isArray(data.matches) ||
     !Array.isArray(data.last) ||
     data.last.length > 20000 ||

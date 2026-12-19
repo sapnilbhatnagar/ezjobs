@@ -643,7 +643,8 @@ export default function AdminGrowth({ view }: { view: string }) {
             <div><dt>Country unresolved</dt><dd>{n(world.unresolved)}</dd></div>
             {leads && <>
               <div><dt>Employer discovery<small>{date(leads.created)} UTC · {n(leads.checked)} checked from {n(leads.available)} leads</small></dt><dd>{n(leads.shortlisted)} for review</dd></div>
-              {leads.top.map(l=><div key={l.board}><dt>{l.board}<small>{l.sample}</small></dt><dd>{n(l.count)} technical titles</dd></div>)}
+              {leads.limited && <div><dt>Provider rate limit</dt><dd>{leads.limited}</dd></div>}
+              {leads.top.map(l=><div key={l.board}><dt>{l.board}<small>{l.sample}</small></dt><dd>{n(l.count)} qualifying titles</dd></div>)}
             </>}
           </dl>}
         </section>

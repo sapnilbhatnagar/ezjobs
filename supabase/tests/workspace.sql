@@ -16,6 +16,16 @@ insert into auth.users(id,email) values('10000000-0000-4000-8000-000000000001','
 update ezjobs.cities set enabled=false where id='berlin';
 update ezjobs.countries set enabled=false where code='DE';
 
+-- Visibility can change with the role without disabling an employer or erasing a saved ID.
+begin;
+update ezjobs.jobs set title='Retail Security Guard' where id='job-a';
+select test_assert((select not professional_role and status='open' from ezjobs.jobs where id='job-a'),'Hidden job retains source status');
+select test_assert((public.ezjobs_search('{"city":"world"}')->>'total')::int=1,'Other professional roles at this employer remain discoverable');
+select test_assert(public.ezjobs_atlas()::text not like '%job-a%' and public.ezjobs_directory_rows(now(),null,null)::text not like '%job-a%','Hidden title stays out of discovery');
+select test_assert(jsonb_array_length(public.ezjobs_roles(array['job-a']))=1,'Direct role history is retained');
+update ezjobs.jobs set title='Sales Manager' where id='job-a';
+select test_assert((public.ezjobs_search('{"city":"world"}')->>'total')::int=2,'Restored professional title returns to search');
+rollback;
 -- Keep migration-seeded boards out of the fixture lease queue.
 update ezjobs.sources set next_poll_at=now()+interval '1 day';
 
@@ -631,3 +641,14 @@ select test_assert(not has_function_privilege('anon','public.ezjobs_world_regist
  and not has_function_privilege('authenticated','public.ezjobs_world_registry()','execute')
  and has_function_privilege('service_role','public.ezjobs_world_registry()','execute'),'Private worldwide registry');
 select test_assert(not exists(select from jsonb_array_elements(public.ezjobs_world_registry()) b where b->>'id'='ashby:trial.jobs'),'Disabled feeds are excluded from the index registry');
+
+select test_assert(not exists(select 1 from unnest(array[
+ 'Unarmed Security Officer (Night)','Security Guard','Part -time Security officer- Buckhead','Last Mile Driver (Austin)',
+ 'Truck Driver','CDL Driver','Cleaner','Office Cleaner','Warehouse Associate','Barista | London','Cashier',
+ 'Heavy Equipment Mechanic','Maintenance Technician','Open Application','Retail Security Guard']) t where ezjobs.professional_role(t)),
+ 'Frontline, manual and speculative roles excluded');
+select test_assert(not exists(select 1 from unnest(array[
+ 'Account Manager: Retail Security','Security Engineer','Chief Information Security Officer','Security Officer - Classified Information',
+ 'Driver Software Engineer','Vehicle Driver Experience Product Manager','Growth Marketing Lead','Sales Executive','Financial Analyst',
+ 'Data Warehouse Engineer','Delivery Manager','Accountant','Marketing Manager, Retail','Senior Mechanical Engineer','Cleaner Energy Analyst']) t
+ where not ezjobs.professional_role(t)),'Professional roles across industries');

@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Professional roles across all industries
+
+The default is professional roles in any industry. Retain non-engineering teams. Exclude known manual and frontline work by title without disabling an employer to filter one role. Review ambiguous titles and geographic evidence before expansion. Monitor the two offset workflows separately, verify partial runs and continue towards 10,000 genuinely eligible jobs.
+
 ## 19 December 2026 · Rotating technical employer discovery
 
 Prioritise role fit over raw board size. Review the new discovery shortlist for employer identity, posting quality and location evidence before onboarding. Measure 7-day roles separately from all open listings. Resolve the remaining country gaps conservatively and do not label private candidates as live.

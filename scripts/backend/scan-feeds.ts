@@ -102,6 +102,10 @@ await Promise.all(
         b.provider,
         b.slug,
         AbortSignal.timeout(15000),
+        undefined,
+        () => {
+          failures = 4;
+        },
       ).catch(() => null);
       const checked = Date.now();
       const info = {

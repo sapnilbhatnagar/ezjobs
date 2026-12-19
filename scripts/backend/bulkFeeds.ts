@@ -1,3 +1,4 @@
+import { professionalRole } from "../../shared/jobScope.ts";
 import { validBoardSlug, type SourcedJob } from "../../server/atsAdapters.ts";
 import {
   LISTED_DAYS,
@@ -81,6 +82,7 @@ export function screen(
       !currentPosting(job.postedAt, now) ||
       job.postedPrecision === "unknown" ||
       !job.title.trim() ||
+      !professionalRole(job.title) ||
       !job.url?.startsWith("https://") ||
       /:(undefined|null)?$/.test(job.externalId) ||
       seen.has(job.externalId)

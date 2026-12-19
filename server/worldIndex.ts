@@ -1,3 +1,4 @@
+import { professionalRole } from "../shared/jobScope.ts";
 import { createHash } from "node:crypto";
 import { COUNTRIES, US_STATE } from "./countries.ts";
 import { LISTED_DAYS } from "./sourceWorker.ts";
@@ -100,8 +101,6 @@ export function worldCountries(location: string) {
   }
   return [...matches];
 }
-const ignore =
-  /\b(?:general application|open application|join our talent|talent (?:pool|community|network)|expression of interest|future opportunities|register your interest|speculative application)\b/i;
 export function worldRole(j: SourcedJob, now: number): WorldRole | null {
   const posted = Date.parse(j.postedAt ?? ""),
     title = j.title.trim(),
@@ -116,7 +115,7 @@ export function worldRole(j: SourcedJob, now: number): WorldRole | null {
     location.length > 500 ||
     !body ||
     body.length < 200 ||
-    ignore.test(title) ||
+    !professionalRole(title) ||
     !j.url ||
     !j.externalId ||
     /:(?:null|undefined)?$/.test(j.externalId)
@@ -172,7 +171,7 @@ export function summarise(feeds: WorldFeed[], now: number) {
     raw += f.total;
     dated += f.dated;
     for (const j of f.roles) {
-      if (!validDate(j.posted, now)) continue;
+      if (!validDate(j.posted, now) || !professionalRole(j.title)) continue;
       const link = new URL(j.url);
       for (const key of [...link.searchParams.keys()])
         if (/^utm_|^gh_src$|^ref$/i.test(key)) link.searchParams.delete(key);

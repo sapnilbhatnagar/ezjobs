@@ -44,7 +44,7 @@ export async function growthSummary() {
     discovery().catch(() => null),
   ]);
   const world=index ? {created:new Date(index.created).toISOString(), ...index.stats}:null;
-  const leads=report ? {created:new Date(report.created).toISOString(),checked:report.checked,available:report.available,shortlisted:report.matches.length,top:report.matches.slice(0,3)}:null;
+  const leads=report ? {created:new Date(report.created).toISOString(),checked:report.checked,limited:report.limited?.join(', '),available:report.available,shortlisted:report.matches.length,top:report.matches.slice(0,3)}:null;
   return { checkedAt: new Date(at).toISOString(), analytics, world, leads };
 }
 

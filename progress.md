@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Professional roles across all industries
+
+Applied 090 and restored six feeds. Of 8,611 previous eligible jobs, 83 failed the professional role or speculative listing check. Remaining 8,528 were identical by ID in the database and local classifier. 548 employers. No saved job records removed. 315 tests, database suite and build passed. Combined app JS gzip 358,046 bytes. Hosted index refresh succeeded. The independent employer discovery attempt was rate limited and protected the previous report. Offset schedules and stop a provider on its first 429.
+
 ## 19 December 2026 · Rotating technical employer discovery
 
 The original workflow rejected the legacy subject format. Corrected it to the immutable GitHub owner and repository identifiers and verified signed access. First rotating scan of 180 addresses completed 173 and shortlisted 27 after excluding a mixed-employer recruiter. A replay against the same private snapshot reduced unknown countries by 599 with explicit international country names and prefixes. The public result remained separate. 311 tests passed, including identity, international country labels and private report validation. Database tests and build passed. Total app JS gzip was 358,022 bytes.
