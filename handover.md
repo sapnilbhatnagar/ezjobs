@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Map canvas sizing and ingestion check
+
+Production 7be4fa1 loaded the city list but MapLibre CSS could collapse the map host. Explicit host dimensions restored interactive labels in Safari against the built preview. Verify the city pins after deployment. The 17:50 UTC collection covered 31 boards. Five samples from 17:49:46 to 17:50:11 were 200 in 0.04 to 1.86 seconds. A later worldwide catalogue request hit the eight-second upstream timeout and recovered to 6,958 roles at 480 employers. Do not claim sustained latency.
+
 ## 19 December 2026 · Search release performance and capacity
 
 ae215a0 deployed. The first post-release size check exceeded the existing app JS budget by 1,435 bytes. Group Lucide icons on demand and keep the three-dot MUI indicator inline. An isolated PostgreSQL 17 test on 5,000 synthetic rows compared stored vectors plus GIN with the equivalent expression GIN. Total table sizes were 26,943,488 and 10,977,280 bytes. All vectors matched and a selective query used both indexes. Test representative data and plan migration headroom before any production change. This is not a production savings estimate.

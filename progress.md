@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Map canvas sizing and ingestion check
+
+Added map label visibility and canvas height assertions to the laptop smoke script. Compiled preview verified in Safari with sidebar expanded and collapsed. Compressed application JS 355,833 bytes, within the existing budget.
+
 ## 19 December 2026 · Search release performance and capacity
 
 Shared icon bundling and inline select dots reduced compressed application JS from 359,835 to 355,815 bytes. Initial compressed JavaScript measured 178,492 bytes. No budget change.

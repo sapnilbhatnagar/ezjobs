@@ -48,6 +48,9 @@ try {
   await page.click('.workspace-nav a[href="/map"]');
   const city = '.atlas-list a[href="/map?city=london"]';
   await page.waitForSelector(city);
+  await page.waitForSelector('.atlas-pins a[data-kind="label"]', { visible: true });
+  assert.ok(await page.$eval(".atlas-host canvas", canvas => canvas.clientHeight > 300),
+    "MapLibre canvas must fill the map pane in the production build");
   await page.click(city);
   await page.waitForSelector(".app-header");
   await pins;
