@@ -652,3 +652,9 @@ select test_assert(not exists(select 1 from unnest(array[
  'Driver Software Engineer','Vehicle Driver Experience Product Manager','Growth Marketing Lead','Sales Executive','Financial Analyst',
  'Data Warehouse Engineer','Delivery Manager','Accountant','Marketing Manager, Retail','Senior Mechanical Engineer','Cleaner Energy Analyst']) t
  where not ezjobs.professional_role(t)),'Professional roles across industries');
+
+select test_assert(ezjobs.poll_interval('ashby','unused-no-activity') between interval '12 hours' and interval '12 hours 8 minutes','Quiet sources stay within the budget and three-day cutoff');
+begin;
+update ezjobs.sources set board_total=500 where id='ashby:trial.jobs';
+select test_assert(ezjobs.poll_interval('ashby','trial.jobs') between interval '6 hours' and interval '6 hours 8 minutes','Large board has a bounded read schedule');
+rollback;

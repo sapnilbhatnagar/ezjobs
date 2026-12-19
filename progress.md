@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 19 December 2026 · Verified professional index and CPU reserve
+
+Rechecked production on 19 December at 20:44 UTC. Job List and atlas agreed on 8,528 jobs. Directory also showed 8,528. Both sitemap roots are in robots.txt. Across 16 job sitemap files, 8,171 job links and 133 collections were unique, including all 1,444 additions still public. 357 short listings stayed outside the sitemap. This verifies URLs, not search engine indexing.
+
+The private index now reflects professional eligibility. Separate discovery checked 171 boards, shortlisted 94 and reported no throttling. Applied migration 091 after Safari showed 94.7% team CPU use. Database tests passed with interval checks. The forecast is about 24% fewer board reads. Actual CPU savings still require a comparable measurement window.
+
 ## 19 December 2026 · Professional roles across all industries
 
 Applied 090 and restored six feeds. Of 8,611 previous eligible jobs, 83 failed the professional role or speculative listing check. Remaining 8,528 were identical by ID in the database and local classifier. 548 employers. No saved job records removed. 315 tests, database suite and build passed. Combined app JS gzip 358,046 bytes. Hosted index refresh succeeded. The independent employer discovery attempt was rate limited and protected the previous report. Offset schedules and stop a provider on its first 429.

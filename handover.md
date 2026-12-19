@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 19 December 2026 · Verified professional index and CPU reserve
+
+Safari access recovered. Signed-in Admin Growth showed 8,528 public jobs, 13,056 private candidates and 3,211 without resolved countries. After the professional rule, the private index had successful reads for 658 of 661 sources, including six restored receipts. Of 61,201 records, 15,711 were dated within 21 days. The index omitted 796 possible repeats. Of 5,256 candidate URLs missing from the public set, 3,995 had a country match. These are review counts, never extra public jobs. The [hosted discovery retry](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/50537068815) finished at 20:42 UTC with 171 boards checked, 94 shortlisted and no rate-limited provider reported. Review employers before enabling any.
+
+Safari showed 94.7% rolling team Fluid Active CPU usage. Migration 091 is applied. Large boards now poll at 6h, others at 2h, 4h, 6h or 12h based on recent professional posts, plus existing jitter. Leases and pending polls remain unchanged. The same-minute forecast dropped from about 4,580 to 3,471 reads per day. Check actual usage, delays, storage and the next scheduled runs before any more enables. Database size was 434.86 MB, close to the project pause point of 450 MB. Revisit 060 intervals only after capacity recovers.
+
 ## 19 December 2026 · Professional roles across all industries
 
 This supersedes the employer-level pause. The founder wants professional work across industries, including tech, sales, marketing, finance and other teams. Skip frontline and manual roles such as guards, drivers and cleaners by default. All six paused boards are enabled again. Migration 090 is applied. Scope is independent of employer sector. shared/jobScope.ts and PostgreSQL filter known titles. New patterns require a matching migration and a backfill. Keep uncertain titles available. Saved and tracked records are unchanged.
