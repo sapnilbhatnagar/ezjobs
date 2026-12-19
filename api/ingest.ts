@@ -28,9 +28,9 @@ export default async function handler(
         ? await refreshRegister()
         : task === "probe"
           ? await probeSponsors()
-          : // Every 10 minutes (pg_cron): up to 48 due boards, six at a time. Most answer "unchanged"
+          : // Every 10 minutes (pg_cron): up to 48 due boards, four at a time. Most answer "unchanged"
             // to a conditional request, so a run spends little CPU (Vercel free tier, 20 November 2026).
-            await collectSources({ limit: 48, concurrency: 6 });
+            await collectSources({ limit: 48, concurrency: 4 });
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify(report));
   } catch {

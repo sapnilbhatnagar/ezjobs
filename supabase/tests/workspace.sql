@@ -667,3 +667,11 @@ begin;
 update ezjobs.sources set board_total=500 where id='ashby:trial.jobs';
 select test_assert(ezjobs.poll_interval('ashby','trial.jobs') between interval '6 hours' and interval '6 hours 8 minutes','Large board has a bounded read schedule');
 rollback;
+
+select test_assert((select schedule='7 */2 * * *' from cron.job where jobname='ezjobs-board-finder'),
+ 'Sponsor discovery has its own CPU reserve');
+select test_assert((select schedule='*/10 * * * *' from cron.job where jobname='ezjobs-sources'),
+ 'Registered employer schedule is preserved');
+select test_assert(strpos(pg_get_functiondef('public.ezjobs_directory_rows(timestamptz,timestamptz,text)'::regprocedure),'limit 12000')>0
+ and not has_function_privilege('anon','public.ezjobs_directory_rows(timestamptz,timestamptz,text)','execute'),
+ 'Larger directory page stays server-only');

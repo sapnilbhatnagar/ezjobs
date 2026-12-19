@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Directory batch and ingestion headroom
+
+Verify p95 and failures of cold directory pages and detail pages across multiple ingestion windows. Keep the 12,000-row cursor test, 60,000 snapshot bound, pressure checks and public role scope.
+
 ## 19 December 2026 · Seven-provider discovery rotation
 
 Check recent discovery outcomes and source freshness, then investigate the most promising supported boards. Keep the seven-provider limit and review requirement. Resolve capacity before public expansion.

@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 19 December 2026 · Directory batch and ingestion headroom
+
+094 applied. Registered feed claims continue every ten minutes, up to 48 at four concurrent reads. The supplemental sponsor lookup now runs at 07 minutes past even hours UTC, 12 runs per day. The private seven-provider discovery schedule is independent. Current pressure is summarized below. Watch CPU usage, scheduled runs and overdue boards before considering a higher cadence.
+
+Directory RPC page size is 12,000. Restore the client page size before reverting SQL. The first production comparison returned the same 8,832 raw directory tuples in one request instead of two. This count includes roles without an enabled city. Use the atlas and public Job List for public counts. 503s occurred on a collection at 23:20 UTC and one job detail at 23:31 UTC before 094. A cold 2.29s sample means sustained sub-two-second response is still unproven. Do not weaken eligibility to serve stale jobs.
+
 ## 19 December 2026 · Seven-provider discovery rotation
 
 The expanded queue merged 63,913 candidate addresses locally across seven ATS providers. These are possible boards, not distinct employers or public jobs. The scheduled workflow uses pinned offline directory inputs, then only the existing public ATS adapters. No arbitrary host discovery. Inspect the latest world-index.yml run and Admin Growth for the current observed results. Only the discovery task uses the larger queue. The Cloudflare release dadda02 is live. A standard non-truncating vacuum cleared 6,562 dead job rows and 14,289 dead TOAST rows for internal space reuse. DB size still measured 459.04 MB, no records removed. Keep registrations paused above 450 MB and check CPU, saved history and live role counts before further expansion.

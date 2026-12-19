@@ -64,7 +64,7 @@ export async function directoryRows(at = new Date()) {
     if (batch.length && cursor?.id === batch.at(-1)?.id) throw Error("Repeated directory cursor");
     rows.push(...batch);
     if (rows.length > 60000) throw Error("Directory exceeds snapshot budget");
-    if (batch.length < 8000) return rows;
+    if (batch.length < 12000) return rows;
     cursor = batch.at(-1);
   }
 }

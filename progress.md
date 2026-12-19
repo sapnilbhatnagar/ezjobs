@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Directory batch and ingestion headroom
+
+Observed the admin source filter call at 36 ms in pg_stat_statements. Measured 8,832 directory tuples at 1,941,113 bytes with identical output digest. Before 094 the two reads took a combined 1.43s. After 094 two independent one-call timings were 2.29s and 0.68s. The schedule change removes 36 sponsor lookup invocations per day while leaving register refreshes unchanged. 323 automated tests, database checks, production build and performance checks passed.
+
 ## 19 December 2026 · Seven-provider discovery rotation
 
 Offline source check found 352,079 distinct HTTPS strings across Stapply, Latmay and StoreSignal, including application paths and overlapping sources. Extracted board roots and merged with prior data, excluding known slugs, resulting in 63,913 possible provider addresses. Added Breezy and Teamtailor with strict subdomain-only rules. Batches can select up to 700 addresses per scan, stopping a provider when throttled. 323 Vitest tests, two offline Python tests, build and budget checks passed.
