@@ -265,6 +265,10 @@ do $$begin
 end $$;
 reset role;
 set role service_role;
+select test_assert((select jsonb_array_length(h->'days')=14 and
+ (h->'days'->13->>'date')::date=(now() at time zone 'utc')::date and
+ (select sum((d->>'posted')::int+(d->>'spotted')::int) from jsonb_array_elements(h->'days') d)
+   <= (h->'catalogue'->>'fresh_roles')::int from public.ezjobs_health() h),'Health chart covers 14 UTC dates within the eligible catalogue');
 select test_assert(public.ezjobs_health()->'catalogue'->>'fresh_roles' is not null,'Operator health works without hosted cron extensions');
 reset role;
 \echo 'Owner export pagination/isolation and service-only health checks passed'
@@ -315,6 +319,7 @@ select test_assert((public.ezjobs_billing_sync_subscription(jsonb_build_object('
 select public.ezjobs_billing_link_customer('10000000-0000-4000-8000-000000000001','cus_test1',false);
 select test_assert((public.ezjobs_billing_record_payment(jsonb_build_object('id','in_test1','customer','cus_test1','subscription','sub_test1','amount_paid',959,'discount',240,'currency','gbp','paid_at',extract(epoch from now()),'livemode',false))->>'recorded')::boolean,'Payments resolve the member from the Stripe customer');
 select public.ezjobs_billing_record_payment(jsonb_build_object('id','in_test1','customer','cus_test1','amount_paid',959,'currency','gbp','paid_at',extract(epoch from now()),'livemode',false));
+select test_assert(public.ezjobs_invoice_checks()='[]'::jsonb,'Test mode invoices never enter live checks');
 select test_assert((select count(*) from ezjobs.payments)=1,'Replayed invoice events are not double counted');
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
 set role authenticated;
@@ -546,6 +551,9 @@ do $$begin
  begin perform public.ezjobs_admin_add_city('{"name":"X","country_code":"GB","lat":52,"lng":0,"timezone":"Europe/London","currency":"GBP"}');raise exception 'Expected a name refusal';exception when sqlstate '22023' then null;end;
  begin perform public.ezjobs_admin_set_city('atlantis',true);raise exception 'Expected an unknown city refusal';exception when sqlstate 'P0002' then null;end;
 end $$;
+select test_assert(not has_function_privilege('anon','public.ezjobs_invoice_checks()','execute') and
+ not has_function_privilege('authenticated','public.ezjobs_invoice_checks()','execute') and
+ has_function_privilege('service_role','public.ezjobs_invoice_checks()','execute'),'Invoice identifiers are service only');
 select test_assert(not has_function_privilege('anon','public.ezjobs_admin_monitor()','execute'),'Anonymous monitor access denied');
 select test_assert(public.ezjobs_admin_activity()->'recent'='[]'::jsonb,'No individual event feed');
 select test_assert((select jsonb_array_length(m->'days')=14 and m->>'paid'='0' and m->>'renewing'='0'

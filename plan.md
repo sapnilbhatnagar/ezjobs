@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Report reliability and invoice checks
+
+Track partial report failures separately from zero traffic. Compare the latest recorded payments with Stripe on demand. Continue monitoring Directory reads during ingestion. The 15:20 sample passed but the 15:10 London Design 503 prevents claiming sustained latency. Google coverage remains processing. Recheck search console results at the 14 and 28 day checkpoints.
+
 ## 19 December 2026 · Admin workspace
 
 Use live overview and per-channel views for acquisition monitoring. Keep manual history in these documents. Recheck board retries and database headroom before expansion. Collect cold Directory observations across ingestion, confirm console coverage, and reconcile live invoice data against Stripe. The Reddit drafts remain pending approval.

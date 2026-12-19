@@ -101,7 +101,8 @@ async function pages(signal: AbortSignal) {
 }
 
 // Share a successful read across related views. No background traffic in hidden tabs.
-function useReport<T>(enabled: boolean, read: (signal: AbortSignal) => Promise<T>, revision: number) {
+function useReport<T>(label: string, enabled: boolean, read: (signal: AbortSignal) => Promise<T>) {
+  const [revision, update] = useState(0);
   const [report, setReport] = useState<{ data?: T; at?: number; revision?: number; failed?: boolean }>({});
   useEffect(() => {
     if (!enabled) return;
@@ -132,7 +133,13 @@ function useReport<T>(enabled: boolean, read: (signal: AbortSignal) => Promise<T
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [enabled, read, revision]);
-  return { ...report, enabled, loading: enabled && report.revision !== revision };
+  return {
+    ...report,
+    label,
+    enabled,
+    refresh: () => update((n) => n + 1),
+    loading: enabled && report.revision !== revision,
+  };
 }
 
 function Trend({
@@ -544,14 +551,15 @@ function PageChecks({ results }: { results: Awaited<ReturnType<typeof pages>> })
 }
 
 export default function AdminGrowth({ view }: { view: string }) {
-  const [revision, refresh] = useState(0);
   const overview = view === "growth";
-  const health = useReport(overview || view === "operations", monitor, revision);
-  const traffic = useReport(overview || Object.hasOwn(channels, view), referrals, revision);
-  const checks = useReport(view === "growth-pages", pages, revision);
+  const health = useReport("System health", overview || view === "operations", monitor);
+  const traffic = useReport("Channel traffic", overview || Object.hasOwn(channels, view), referrals);
+  const checks = useReport("Search pages", view === "growth-pages", pages);
   const reports = [health, traffic, checks].filter((report) => report.enabled);
   const loading = reports.some((r) => r.loading);
-  const at = reports.every((r) => r.at) ? Math.min(...reports.map((r) => r.at!)) : null;
+  const failed = reports.filter((r) => r.failed);
+  const checked = reports.filter((r) => r.at && !r.failed);
+  const at = checked.length ? Math.min(...checked.map((r) => r.at!)) : null;
   const analytics = traffic.data?.analytics;
   return (
     <>
@@ -564,25 +572,40 @@ export default function AdminGrowth({ view }: { view: string }) {
               : "Update unavailable"}{" "}
           · Refreshes every 15 min while visible
         </span>
-        <button disabled={loading} onClick={() => refresh((r) => r + 1)}>
+        <button
+          disabled={loading}
+          onClick={() => (failed.length ? failed : reports).forEach((r) => r.refresh())}
+        >
           <RefreshCw size={15} />
-          Refresh
+          {failed.length ? "Retry" : "Refresh"}
         </button>
       </div>
-      {reports.some((r) => r.failed) && (
-        <p role="alert">
-          Refresh failed. Any figures shown are from the last successful read. Retry or check your admin
-          session.
+      {failed.map((r) => (
+        <p role="alert" key={r.label}>
+          {r.label} unavailable.{" "}
+          {r.at
+            ? "Showing the last successful read from " + date(new Date(r.at).toISOString()) + " UTC."
+            : "Retry or check your admin session."}
         </p>
-      )}
-      {loading && !reports.some((r) => r.data) && (
+      ))}
+      {health.loading && !health.data && (
         <div className="admin-empty small">
-          <Spinner size={24} label="Loading report" />
+          <Spinner size={24} label="Loading system health" />
+        </div>
+      )}
+      {checks.loading && !checks.data && (
+        <div className="admin-empty small">
+          <Spinner size={24} label="Checking public pages" />
         </div>
       )}
       {overview && health.data && <Overview data={health.data} />}
       {view === "operations" && health.data && <Operations data={health.data} />}
       {view === "growth-pages" && checks.data && <PageChecks results={checks.data} />}
+      {traffic.loading && !traffic.data && (
+        <div className="admin-empty small">
+          <Spinner size={24} label="Loading channel traffic" />
+        </div>
+      )}
       {traffic.enabled &&
         analytics &&
         (analytics.status === "connected" ? (

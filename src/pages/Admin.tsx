@@ -13,6 +13,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import type { invoiceCheck } from "../../server/invoiceCheck";
 import Brand from "../components/Brand";
 import SoundToggle from "../components/SoundToggle";
 import Spinner from "../components/Spinner";
@@ -94,6 +95,7 @@ function Workspace() {
   const [previewBusy, setPreviewBusy] = useState(false);
   const [view, setView] = useState(currentView);
   const heading = useRef<HTMLHeadingElement>(null);
+  const previous = useRef(view);
   const active = view === "failing" ? "job-sources" : view;
   const [, title, Icon] = links.find(([id]) => id === active)!;
   useEffect(() => {
@@ -103,6 +105,8 @@ function Workspace() {
   }, []);
   useEffect(() => {
     document.title = title + " · EzJobs Admin";
+    if (previous.current === view) return;
+    previous.current = view;
     window.scrollTo({ top: 0, behavior: "instant" });
     heading.current?.focus({ preventScroll: true });
   }, [view, title]);
@@ -244,10 +248,10 @@ const day = (iso: string | null) =>
     : "None";
 const daysLeft = (iso: string | null) => (iso ? Math.ceil((Date.parse(iso) - Date.now()) / 86400000) : null);
 
-async function adminFetch(method: "GET" | "POST", body?: unknown) {
+async function adminFetch(method: "GET" | "POST", body?: unknown, view?: "invoices") {
   const { auth } = await getBackend();
   const token = (await auth.getSession()).data.session?.access_token;
-  const response = await fetch("/api/admin", {
+  const response = await fetch(view ? "/api/admin?view=" + view : "/api/admin", {
     method,
     headers: {
       Authorization: `Bearer ${token}`,
@@ -256,7 +260,7 @@ async function adminFetch(method: "GET" | "POST", body?: unknown) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw Error(data.error ?? "Coupons could not be reached.");
+  if (!response.ok) throw Error(data.error ?? "Admin services could not be reached.");
   return data;
 }
 
@@ -426,6 +430,49 @@ function Coupons() {
   );
 }
 
+function InvoiceCheck() {
+  const [report, setReport] = useState<Awaited<ReturnType<typeof invoiceCheck>>>();
+  const [checking, setChecking] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function check() {
+    setChecking(true);
+    setFailed(false);
+    try {
+      setReport(await adminFetch("GET", undefined, "invoices"));
+    } catch {
+      setFailed(true);
+    } finally {
+      setChecking(false);
+    }
+  }
+  return (
+    <section className="admin-card">
+      <div className="panel-title">
+        <h2>Stripe invoice check</h2>
+        <Button variant="outlined" size="small" disabled={checking} onClick={check}>
+          {checking ? "Checking invoices" : "Check Stripe"}
+        </Button>
+      </div>
+      <p>
+        Compare the last five non-staff payments with live Stripe invoices. This checks gross payments only.
+        Refunds and future renewals are excluded.
+      </p>
+      {failed && <p role="alert">Stripe check failed. Retry or check your admin session.</p>}
+      {report && (
+        <p role="status">
+          <strong>
+            {report.total
+              ? report.matched + " of " + report.total + " invoices matched"
+              : "No eligible payments"}
+          </strong>
+          {" · " + report.different + " discrepancies · " + report.unavailable + " unavailable · "}
+          {new Date(report.checkedAt).toLocaleString("en-GB", { timeZone: "UTC" })} UTC
+        </p>
+      )}
+    </section>
+  );
+}
+
 function Members() {
   const [overview, setOverview] = useState<Overview | null>(null);
   const [query, setQuery] = useState("");
@@ -492,6 +539,7 @@ function Members() {
           </article>
         </div>
       )}
+      <InvoiceCheck />
       {activityError && <p role="alert">{activityError}</p>}
       {activity && <MemberActivity activity={activity} />}
       <section className="admin-card" aria-labelledby="members-title">

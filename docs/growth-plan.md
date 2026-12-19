@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 19 December 2026 · Search console baseline
+
+Search Console showed 19 impressions, two clicks, 10.5% CTR and average position 7.2 for 16–17 December. The homepage had 15 impressions and both clicks. Four job details had one impression each. No collections or guides were listed. Page indexing still processing. Both Google sitemaps succeeded with 6,720 jobs/collection URLs and 22 main URLs discovered. Bing reported both sitemaps successful (5.9k and 22), eight indexed URLs, zero errors, one warning, one exclusion and zero clicks or impressions through 18 December. PostHog showed one consented Google visitor and five page views, with zero attributed Reddit, ChatGPT or Bing visitors in the 14-day window. These sources cover different periods and populations. Reddit drafts remain unpublished. No verified crawler counts.
+
 ## 18 December 2026 · Reddit discovery pilot
 
 See [the Reddit pilot](reddit-launch.md) for the UK sample, directory submission and founder draft. Separate Reddit social referrals from AI visits. Compare source_evidence values tag, referrer, both and unknown. The 14:30 ingestion cycle returned three cold Directory reads below one second after migration 073. Longer-window p95 remains open.

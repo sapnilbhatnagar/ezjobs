@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Report reliability and invoice checks
+
+Migrations 078 and 079 applied. The monitor reuses a single health scan for the chart and counts. Members has an explicit read-only Stripe check for the five latest non-staff, positive live invoices. The server uses the original merchant for the legacy customer. A scheduled pass on the new merchant is separate from renewal on the existing subscription. Verify the result in Safari. The local Vercel executable needs node /opt/homebrew/bin/vercel here. Check the 15:10 UTC London Design timeout before accepting the cold p95. Zoox returned 272 jobs on an isolated provider read. Wait for a normal confirmation. Cursor, xAI and Choco returned 404. See docs/growth-plan.md for fresh console data.
+
 ## 19 December 2026 · Admin workspace
 
 Migration 077 applied and grants checked. /admin and #growth show the live overview. #operations shows collection, scheduler, retry and storage data. #failing opens the employer filter. #growth-pages runs the five sequential checks on demand. #reddit, #chatgpt, #google and #bing share the same two PostHog queries. #activity opens Visitors and #members owns aggregate engagement. No personal timeline, manually entered work log or sample mode. No posts or submissions sent. Before deployment Supabase reported 6,963 fresh jobs, 480 employers, 460 MiB and four retries, including a first failure for Zoox. One non-admin paid-through account, zero renewing, based on stored webhooks. Check Stripe separately.

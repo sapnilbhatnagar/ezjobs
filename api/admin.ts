@@ -3,6 +3,7 @@ import { json, readObject } from "../server/http.ts";
 import { sameOrigin, sessionUser, userRpc } from "../server/session.ts";
 import { stripe, StripeError } from "../server/stripe.ts";
 import { visitorSummary } from "../server/posthogRead.ts";
+import { invoiceCheck } from "../server/invoiceCheck.ts";
 import { growthSummary } from "../server/growth.ts";
 
 // Administrator coupon management. The user list itself is read straight from
@@ -51,18 +52,19 @@ export default async function handler(
     json(res, 405, { error: "Use GET or POST." });
     return;
   }
-  // Visitors (PostHog, consented visits only): needs no payment keys.
+  // All read-only reports require the same confirmed administrator session.
   const view = new URL(req.url ?? "/", "https://x.invalid").searchParams.get("view");
-  if (req.method === "GET" && (view === "visitors" || view === "growth")) {
+  if (req.method === "GET" && (view === "visitors" || view === "growth" || view === "invoices")) {
     if (!sameOrigin(req)) return json(res, 403, { error: "Open EzJobs to continue." });
     try {
       const user = await sessionUser(req);
       if (!user || !(await userRpc<boolean>(user.authorization, "ezjobs_is_admin")))
         return json(res, 403, { error: "Administrator access only." });
-      json(res, 200, view === "growth" ? await growthSummary() : await visitorSummary());
-    } catch (error) {
-      console.warn(JSON.stringify({ event: "visitors_failure", kind: (error as Error).message.slice(0, 80) }));
-      json(res, 503, { error: "Visitor analytics could not be reached. Please retry." });
+      const report = view === "growth" ? growthSummary : view === "invoices" ? invoiceCheck : visitorSummary;
+      json(res, 200, await report());
+    } catch {
+      console.warn(JSON.stringify({ event: "admin_report_failure", view }));
+      json(res, 503, { error: "The report could not be reached. Please retry." });
     }
     return;
   }

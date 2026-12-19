@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Report reliability and invoice checks
+
+Safari verified all 12 admin sections, the four-employer failure filter, five passing search pages and PostHog reads. One overview read failed and recovered on refresh. A plan showed 40,743 shared hits including two catalogue scans. A single aggregate with hash joins needed 3,296 hits in isolation. Changed health to supply both counts and dates and scoped retry to failed reports. The invoice reader is service-only and returns two eligible rows to the server. The browser gets counts only. 277 tests, database tests, build and performance checks passed.
+
 ## 19 December 2026 · Admin workspace
 
 Replaced the long admin page with 12 linked sections and removed sample generation and personal events. Added live operational and acquisition reports. Migration 077 passed the isolated database suite, then applied to production. Anonymous execution is denied. All 274 tests, build and performance checks passed. Initial Admin JS fell from 65,792 to about 35,150 bytes before compression by deferring source and city tools. Admin CSS grew from 20,747 to about 22,600 bytes.

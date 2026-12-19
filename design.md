@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 19 December 2026 · Report reliability and invoice checks
+
+The health and acquisition panels expose independent loading and retry states. Preserve the last successful read with its timestamp. On Members, the Stripe action reports matches, discrepancies and unavailable reads. Keep live gross invoice verification separate from refunds, scheduled passes and future renewals.
+
 ## 19 December 2026 · Admin workspace
 
 Admin uses a sticky, independently scrollable left rail with labelled icons, a cyan current section, keyboard focus on the new heading, and one laptop layout. Group Workspace, Acquisition and Operations separately. Time-stamp reports, distinguish unavailable data from zero, separate paid-through and renewing accounts, and keep scheduler dispatch distinct from successful board reads. Show aggregate engagement only. Keep individual account details in Members. No simulated figures or task timeline.
