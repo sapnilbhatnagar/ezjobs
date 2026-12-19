@@ -191,11 +191,18 @@ export function normaliseSource(
     seen = new Set<string>();
   // How many roles name each office's city: a country-wide role goes to the employer's busiest
   // office in that country, not whichever office happens to be listed first.
+  // A board often repeats the same locations hundreds of times. Match each
+  // distinct string once per board, but preserve its full weight when ranking offices.
+  const countries = new Set(source.locations.map(p => p.country_code));
+  const counts = new Map<string | null, number>();
+  for (const job of jobs) counts.set(job.location, (counts.get(job.location) ?? 0) + 1);
   const busy = new Map<string, number>();
-  if (new Set(source.locations.map((p) => p.country_code)).size < source.locations.length)
-    for (const job of jobs)
-      for (const place of source.locations)
-        if (matchesLocation(job.location, place)) busy.set(place.office_id, (busy.get(place.office_id) ?? 0) + 1);
+  const places = new Map<string | null, { locations: Source["locations"]; scope: "city" | "country" }>();
+  for (const [text, count] of counts) {
+    const locations = source.locations.filter(place => matchesLocation(text, place));
+    for (const place of locations) busy.set(place.office_id, (busy.get(place.office_id) ?? 0) + count);
+    places.set(text, { locations, scope: "city" });
+  }
   const home = (country: string) => {
     const there = source.locations.filter((p) => p.country_code === country);
     // The UK's country-wide roles are listed at the London office (21 October 2026).
@@ -205,20 +212,20 @@ export function normaliseSource(
     const rank = (p: (typeof there)[number]) => (main.includes(p.city_id) ? main.indexOf(p.city_id) : main.length);
     return [...there].sort((a, b) => (busy.get(b.office_id) ?? 0) - (busy.get(a.office_id) ?? 0) || rank(a) - rank(b))[0];
   };
+  const homes = new Map<string, Source["locations"][number]>();
+  for (const [text, entry] of places) {
+    if (entry.locations.length) continue;
+    for (const country of countries) {
+      if (!countryWideRole(text, country)) continue;
+      if (!homes.has(country)) homes.set(country, home(country));
+      entry.locations.push(homes.get(country)!);
+      entry.scope = "country";
+    }
+  }
   for (const job of jobs) {
     if (!job.title?.trim() || !job.externalId?.trim())
       throw Error("incomplete_role_identity");
-    const locations = source.locations.filter((place) =>
-      matchesLocation(job.location, place),
-    );
-    // Use one representative office per eligible country, regardless of feed order.
-    let scope: "city" | "country" = "city";
-    if (!locations.length)
-      for (const country of new Set(source.locations.map((p) => p.country_code))) {
-        if (!countryWideRole(job.location, country)) continue;
-        locations.push(home(country));
-        scope = "country";
-      }
+    const { locations, scope } = places.get(job.location)!;
     if (!locations.length) continue;
     if (seen.has(job.externalId)) throw Error("duplicate_role_identity");
     seen.add(job.externalId);

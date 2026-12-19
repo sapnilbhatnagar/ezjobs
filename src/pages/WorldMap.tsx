@@ -1,3 +1,4 @@
+import { publicRead } from "../lib/publicRead";
 import { useEffect, useMemo, useState } from "react";
 import { ThemeProvider } from "@mui/material";
 import { Globe2, PanelLeft, Search, SlidersHorizontal, X } from "lucide-react";
@@ -119,7 +120,7 @@ export default function WorldMap() {
     const ac = new AbortController();
     setError(false);
     const read = () =>
-      fetch("/api/catalogue?atlas=1", { signal: ac.signal })
+      publicRead("atlas=1", ac.signal)
         .then((r) => r.json())
         .then((a) => {
           if (!a?.groups?.length || !a.firms || !a.cities) throw Error();

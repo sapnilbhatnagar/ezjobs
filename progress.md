@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Cloudflare public reads and feed CPU
+
+Cloudflare production checks returned HTTP 200 for all four public routes. Warm hits took 28 to 87 ms in one local sample. A paid query was rejected and previews retained redaction. 322 tests and the production performance checks passed at 358,338 bytes combined app JS gzip. Source CPU sample used 15,709 cached roles on 657 feeds. Median of five warm runs dropped from 474 to 413 ms. Reusing compiled selectors for 207 real descriptions reduced the warm median from 91 to 51 ms. Both output digests were unchanged. These are local benchmarks, not team CPU savings.
+
 ## 19 December 2026 · Five-provider employer discovery
 
 Merged three directory inputs and added Workable and Recruitee to the existing provider lanes. 318 tests and build passed. Discovery pool in a local read went from 3,818 to 30,881. The 500 addresses per run are a limit, not a guaranteed successful read count.

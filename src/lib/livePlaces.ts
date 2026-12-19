@@ -1,3 +1,4 @@
+import { publicRead } from "./publicRead";
 import { useEffect, useState } from "react";
 import type { Company } from "../data/companies";
 import { cityFallbackTotals } from "../data/cityFallback";
@@ -112,7 +113,10 @@ const titled = (id: string) => id.split("-").map((w) => (w ? w[0]!.toUpperCase()
 /** Every public city, biggest first. Empty when the list cannot be read (the page keeps London). */
 export async function loadGeographies(signal?: AbortSignal): Promise<LiveGeo[]> {
   if (!backendConfigured) return [];
-  const rows = await readJson<LiveGeo[]>("/api/catalogue?geographies=1", signal);
+  const rows = await publicRead("geographies=1", signal).then(async r => {
+    if (!r.ok) throw Error(String(r.status));
+    return r.json() as Promise<LiveGeo[]>;
+  });
   return (rows ?? [])
     .filter((c) => /^[a-z0-9-]{1,80}$/.test(c.id) && Number.isFinite(c.lat) && Number.isFinite(c.lng))
     .map((c) => ({ id: c.id, label: c.label, lat: c.lat, lng: c.lng, roles: Number(c.roles) || 0, companies: Number(c.companies) || 0 }));

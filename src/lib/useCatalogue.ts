@@ -1,3 +1,4 @@
+import { publicRead } from "./publicRead";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { backendConfigured, getBackend } from "./backend";
 import {
@@ -55,7 +56,7 @@ async function catalogue<T>(
     const token = (await auth.getSession()).data.session?.access_token;
     if (token) headers.Authorization = `Bearer ${token}`;
   }
-  const response = await fetch(`/api/catalogue?${query}`, { signal, headers });
+  const response = await publicRead(query.toString(), signal, headers);
   if (response.status === 402) throw Error("locked");
   if (!response.ok)
     throw Error("The catalogue could not be loaded. Please retry.");

@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 19 December 2026 · Cloudflare public reads and feed CPU
+
+Production Worker ezjobs-public is deployed on the free Workers subdomain. Config and tests are under cloudflare/. Deploy with Wrangler using --keep-vars. Only SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are set on the Worker. Never send a service key or browser credentials. The map and guest first page retain origin redaction and use edge caching. City list and worldwide pulse use the existing anonymous RPCs directly. Remove the client publicRead calls to revert. DNS, Stripe, auth, private APIs, SEO and ingestion have not moved. The site is still on Vercel Hobby, which has commercial-use restrictions. Budget remains tight. At 23:25 UTC the team was at 94.97% rolling CPU, EzJobs 3h24m. At 23:26 DB size was 459.04 MB, over the 450 MB expansion pause point. Do not activate more boards until storage and CPU headroom recover.
+
+The first five-provider run 50553066390 checked 441 of 500 selected from 30,881, with 119 shortlisted and no reported rate limit. Safari signed-in overview worked. Public count was 8,529. No 100x gain has been demonstrated.
+
 ## 19 December 2026 · Five-provider employer discovery
 
 Safari verified the new List and Board and the source picker returned 20 of 666 employers with no timeout. The new offline queue had 30,881 candidate provider addresses, excluding current board slugs. This is not a verified employer count. The private workflow rotates up to 100 per provider four times per day and keeps 84 six-hour review slots. A rate-limited provider stops immediately. Failed boards advance only if attempted. Recheck hosted discovery in Actions and the private report after release. No automatic promotion.

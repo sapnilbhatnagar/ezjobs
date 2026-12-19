@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Cloudflare public reads and feed CPU
+
+Watch the Cloudflare Worker and origin fallback, measure actual team CPU over a comparable window and restore storage headroom. Review the 119 shortlisted boards before any registration. Filtered and paid calls must stay off the shared cache.
+
 ## 19 December 2026 · Five-provider employer discovery
 
 Monitor the four daily discovery runs, review shortlisted boards in private storage and measure per-provider outcomes before increasing concurrency. Keep discovery, verified boards and public roles distinct.

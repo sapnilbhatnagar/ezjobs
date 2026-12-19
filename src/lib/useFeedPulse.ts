@@ -1,3 +1,4 @@
+import { publicRead } from "./publicRead";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { backendConfigured } from "./backend";
 
@@ -20,10 +21,7 @@ const EVERY_MS = 2 * 60_000,
   AWAY_MS = 3 * 60_000;
 
 async function readPulse(city: string, signal: AbortSignal): Promise<Pulse> {
-  const response = await fetch(
-    `/api/catalogue?pulse=1&city=${encodeURIComponent(city)}`,
-    { signal },
-  );
+  const response = await publicRead(`pulse=1&city=${encodeURIComponent(city)}`, signal);
   if (!response.ok) throw Error("pulse");
   return response.json() as Promise<Pulse>;
 }

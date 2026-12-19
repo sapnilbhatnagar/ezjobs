@@ -1,7 +1,7 @@
 // Adapted from NextMove public ATS adapters after the authorised source review.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, type Hash } from "node:crypto";
-import { convert } from "html-to-text";
+import { compile } from "html-to-text";
 const requestScope = new AsyncLocalStorage<{
   signal: AbortSignal;
   digest: Hash;
@@ -237,17 +237,19 @@ async function getBody(
   }
 }
 
+// Compile selectors once per worker, lazily so unchanged feeds pay nothing.
+let convertDescription: ReturnType<typeof compile> | undefined;
 export function stripHtml(html: string | null | undefined): string | null {
   if (!html) return null;
-  const options = {
-    wordwrap: false as const,
+  const convert = convertDescription ??= compile({
+    wordwrap: false,
     selectors: [
       { selector: "a", options: { ignoreHref: true } },
       { selector: "img", format: "skip" },
     ],
-  };
-  let text = convert(html, options);
-  if (/<\/?[a-z][^>]*>/i.test(text)) text = convert(text, options);
+  });
+  let text = convert(html);
+  if (/<\/?[a-z][^>]*>/i.test(text)) text = convert(text);
   return text.replace(/\u00a0/g, " ").trim() || null;
 }
 

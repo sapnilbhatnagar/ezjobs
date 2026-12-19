@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 19 December 2026 · Cloudflare public reads and feed CPU
+
+The first [five-provider run](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/50553066390) shortlisted 119 boards from 441 complete reads, 500 selected, 30,881 candidates in rotation. The public count was 8,529. Do not add shortlists to this number. Pause registration while Supabase exceeds 450 MB and Vercel CPU is close to the team limit. Cloudflare now handles public catalogue caching and anonymous city and pulse requests. Paid and filtered queries still use the original server.
+
 ## 19 December 2026 · Five-provider employer discovery
 
 Discovery now combines the [Job Board Directory](https://kalebconfer-sys.github.io/job-board-directory/), [Open ATS Feed](https://github.com/veresk06/open-ats-feed) (MIT, copyright 2026 open-ats-feed contributors), and [LastRound AI, ATS Company Directory, August 2026](https://github.com/fyrosofttech/lastroundai-hiring-data/tree/main/ats-directory) (copyright 2026 LastRound AI, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The latter two inputs are pinned. We extract provider tokens only, deduplicate, filter held or registered addresses, and recheck the original employer feed. No supplier job counts or names are published. First local queue size was 30,881. The schedule is 01:23, 07:23, 13:23 and 19:23 UTC, up to 100 each from Greenhouse, Lever, Ashby, Workable and Recruitee. Do not count private results as jobs. Review slots rotate in world-index-private/reviews. A partial run may contain few results.
