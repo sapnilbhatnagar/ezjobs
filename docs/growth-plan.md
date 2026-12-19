@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 19 December 2026 · Rotating technical employer discovery
+
+The scheduled workflow runs employer discovery separately from the enabled-source index. Each rotation selects up to 180 unreviewed addresses from the [public board directory](https://kalebconfer-sys.github.io/job-board-directory/). Only eligible provider tokens are passed to official adapters. A candidate requires at least three distinct matching technical titles representing at least a tenth of qualifying postings. Title counts are a screening signal. The private discovery.json file records the most recent scan and rotation progress. Consult the report via the server-side discovery helper. Check the employer, duplicate identities and role scope before registering anything. Initial evidence contained 27 possible employers after exclusions. No such board has been added automatically. The 311 tests and the 20:28 sitemap check covered 8,159 job URLs and 133 collection pages with no duplicate URLs. 357 short descriptions remain outside the sitemap. Keep both the 21-day filter and public access controls.
+
 ## 19 December 2026 · Worldwide index and quality correction
 
 The founder's [current case study](https://punyakrit.dev/pow/remjobs) describes per-provider reads in a scheduled container, classification, versioned KV shards, a final pointer change and a warm search index. Older search snippets describe a different implementation. [RemJobs](https://www.remjobs.works/about) states a worldwide open-job scope including established employers. Do not present their all-open count as a 21-day benchmark. Neither the exact lead-discovery mechanism nor data vendor is established.

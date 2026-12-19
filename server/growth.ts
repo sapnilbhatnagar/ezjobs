@@ -1,5 +1,5 @@
 import { hogql } from "./posthogRead.ts";
-import { latest } from "./worldStorage.ts";
+import { discovery, latest } from "./worldStorage.ts";
 
 const sources = ["reddit", "chatgpt", "google", "bing"] as const;
 const dayMs = 86400000;
@@ -38,12 +38,14 @@ async function referrals(at: number) {
 
 export async function growthSummary() {
   const at = Date.now();
-  const [analytics,index] = await Promise.all([
+  const [analytics,index,report] = await Promise.all([
     referrals(at).catch(() => ({ status: "unavailable" as const })),
     latest().catch(() => null),
+    discovery().catch(() => null),
   ]);
   const world=index ? {created:new Date(index.created).toISOString(), ...index.stats}:null;
-  return { checkedAt: new Date(at).toISOString(), analytics, world };
+  const leads=report ? {created:new Date(report.created).toISOString(),checked:report.checked,available:report.available,shortlisted:report.matches.length,top:report.matches.slice(0,3)}:null;
+  return { checkedAt: new Date(at).toISOString(), analytics, world, leads };
 }
 
 export type Growth = Awaited<ReturnType<typeof growthSummary>>;

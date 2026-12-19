@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 19 December 2026 · Rotating technical employer discovery
+
+The worldwide collection card shows the latest completed employer discovery sample separately from enabled source refresh. Each example names a board token, a sample role and distinct qualifying technical titles. Use the discovery timestamp separately from the index timestamp.
+
 ## 19 December 2026 · Worldwide index and quality correction
 
 Admin Growth distinguishes the private worldwide collection snapshot from public fresh roles. The snapshot shows source coverage, raw postings, possible repeats, candidate count, unresolved country count and its own timestamp. The absence of a country match never creates a fabricated pin or worldwide remote eligibility.

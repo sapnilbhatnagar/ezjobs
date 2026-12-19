@@ -6,6 +6,7 @@ import { placeInCity } from "../../server/cityMapLayout.ts";
 import { validBoardSlug } from "../../server/atsAdapters.ts";
 import {
   currentPosting,
+  heldBoard,
   latestEvidence,
   overlappingBoards,
   type Board,
@@ -55,7 +56,7 @@ const plans = approvals.map(
       !["greenhouse", "ashby", "lever"].includes(provider) ||
       !slug ||
       !validBoardSlug(provider as Board["provider"], slug) ||
-      /internal|sandbox|testboard|demo|nhs|talentpool/i.test(slug)
+      heldBoard(provider, slug)
     )
       throw Error("Missing, stale or invalid board " + board);
     if (!e.company && overlaps.has(board))

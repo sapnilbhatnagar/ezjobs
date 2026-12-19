@@ -11,6 +11,18 @@ export type Board = {
   slug: string;
   volume: number;
 };
+// Reviewed 19 December. Mixed-employer and syndicated boards are discovery
+// leads only. A manual review must resolve the source before reconsideration.
+export function heldBoard(provider: string, slug: string) {
+  return (
+    /internal|sandbox|testboard|demo|nhs|talentpool/i.test(slug) ||
+    [
+      "ashby:clera",
+      "greenhouse:cfoinsights",
+      "greenhouse:unitedmedia",
+    ].includes(provider + ":" + slug.toLowerCase())
+  );
+}
 export function directoryLeads(csv: string) {
   const leads = new Map<string, Board>();
   // Only fixed provider IDs, tokens and trailing volume/region fields. Never
@@ -31,7 +43,7 @@ export function directoryLeads(csv: string) {
       !end ||
       token.includes("/") ||
       !validBoardSlug(provider, token) ||
-      /internal|sandbox|testboard|demo|nhs|talentpool/i.test(token)
+      heldBoard(provider, token)
     )
       continue;
     const slug =

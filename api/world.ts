@@ -5,6 +5,9 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { json, readObject } from "../server/http.ts";
 import {
   commitIndex,
+  discovery,
+  saveDiscovery,
+  type Discovery,
   latest,
   partitions,
   readPart,
@@ -30,7 +33,8 @@ export function workflowVersion(p: Record<string, unknown>) {
     p.ref !== "refs/heads/main" ||
     p.workflow_ref !==
       repo + "/.github/workflows/world-index.yml@refs/heads/main" ||
-    p.sub !== "repo:sapnilbhatnagar@197299592/ezjobs@1423663525:ref:refs/heads/main" ||
+    p.sub !==
+      "repo:sapnilbhatnagar@197299592/ezjobs@1423663525:ref:refs/heads/main" ||
     (p.event_name !== "schedule" && p.event_name !== "workflow_dispatch") ||
     !/^\d+$/.test(String(p.run_id)) ||
     !/^\d+$/.test(String(p.run_attempt))
@@ -48,10 +52,23 @@ export default async function handler(
   const version = await authority(match[1]).catch(() => null);
   if (!version) return json(res, 401, { error: "Not authorised" });
   try {
-    const part = new URL(
-      req.url ?? "/",
-      "https://www.ezjobs.company",
-    ).searchParams.get("part");
+    const query = new URL(req.url ?? "/", "https://www.ezjobs.company")
+      .searchParams;
+    if (query.get("discovery") === "1") {
+      if (req.method === "GET") {
+        const report = await discovery();
+        return json(res, 200, {
+          boards: await registry(),
+          previous: { last: report?.last ?? [] },
+        });
+      }
+      if (req.method === "POST") {
+        await saveDiscovery((await readObject(req, 600000)) as Discovery);
+        return json(res, 200, { ok: true });
+      }
+      return json(res, 405, { error: "Invalid method" });
+    }
+    const part = query.get("part");
     if (part !== null && (!/^\d$/.test(part) || Number(part) >= partitions))
       return json(res, 400, { error: "Invalid partition" });
     if (req.method === "GET") {

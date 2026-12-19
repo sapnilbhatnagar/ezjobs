@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Rotating technical employer discovery
+
+Prioritise role fit over raw board size. Review the new discovery shortlist for employer identity, posting quality and location evidence before onboarding. Measure 7-day roles separately from all open listings. Resolve the remaining country gaps conservatively and do not label private candidates as live.
+
 ## 19 December 2026 · Worldwide index and quality correction
 
 Pause indiscriminate feed onboarding. Use the worldwide index to measure true gaps after source-date, role relevance and identity checks. Keep the existing 21-day public eligibility, application entitlements and excluded markets intact while reviewing coverage. Address ambiguous locations and syndication before publishing new regions. No payment method or infrastructure upgrade.

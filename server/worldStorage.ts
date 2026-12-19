@@ -56,7 +56,7 @@ async function storage(
     const answer = await res.json().catch(() => ({}));
     if (
       method === "GET" &&
-      key === "current.json" &&
+      (key === "current.json" || key === "discovery.json") &&
       (answer.statusCode === "404" || answer.error === "not_found")
     )
       return null;
@@ -67,6 +67,45 @@ async function storage(
 export async function latest(): Promise<Manifest | null> {
   const b = await storage("GET", "current.json");
   return b ? JSON.parse(b.toString()) : null;
+}
+export type Discovery = {
+  created: number;
+  available: number;
+  scheduled: number;
+  checked: number;
+  matches: { board: string; count: number; sample: string }[];
+  last: string[];
+};
+export async function discovery(): Promise<Discovery | null> {
+  const bytes = await storage("GET", "discovery.json");
+  return bytes ? JSON.parse(bytes.toString()) : null;
+}
+export async function saveDiscovery(data: Discovery) {
+  if (
+    !Array.isArray(data.matches) ||
+    !Array.isArray(data.last) ||
+    data.last.length > 20000 ||
+    !Number.isSafeInteger(data.checked) ||
+    data.checked < 1 ||
+    data.checked > 180 ||
+    !Number.isSafeInteger(data.available) ||
+    data.available < data.checked ||
+    data.matches.length > data.checked ||
+    data.matches.some(
+      (m) =>
+        typeof m.board !== "string" ||
+        !Number.isSafeInteger(m.count) ||
+        m.count < 3 ||
+        typeof m.sample !== "string",
+    )
+  )
+    throw Error("Invalid discovery report");
+  await storage(
+    "POST",
+    "discovery.json",
+    Buffer.from(JSON.stringify({ ...data, created: Date.now() })),
+    true,
+  );
 }
 export async function readPart(m: Manifest, i: number) {
   const b = await storage("GET", path(m.version, i));

@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Rotating technical employer discovery
+
+The original workflow rejected the legacy subject format. Corrected it to the immutable GitHub owner and repository identifiers and verified signed access. First rotating scan of 180 addresses completed 173 and shortlisted 27 after excluding a mixed-employer recruiter. A replay against the same private snapshot reduced unknown countries by 599 with explicit international country names and prefixes. The public result remained separate. 311 tests passed, including identity, international country labels and private report validation. Database tests and build passed. Total app JS gzip was 358,022 bytes.
+
 ## 19 December 2026 · Worldwide index and quality correction
 
 6 broad employer feeds paused after the relevance review. Existing public surfaces agreed at 8,516 fresh roles, 543 employers. Built a separate scheduled worldwide reader for all enabled sources and stored a verified first snapshot in eight private, versioned shards totalling 929,314 bytes. 308 tests, database tests, build and performance budgets passed. App JS gzip 357,914 bytes. An unauthorised request is rejected before accessing storage. Incomplete refresh, altered registry and corrupt readback tests leave the last good snapshot intact.

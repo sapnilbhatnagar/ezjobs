@@ -54,6 +54,52 @@ const teams: [string, RegExp][] = [
   ["Operations", /operations|supply chain|procurement/i],
 ];
 const countryPatterns = Object.entries(COUNTRIES);
+// Exact country fields can cover countries outside the public city registry.
+// Do not infer a country simply from a bare city, currency or time zone.
+const labels = new Intl.DisplayNames("en", {
+  type: "region",
+  fallback: "none",
+});
+const fieldNames = new Map<string, string>();
+for (const a of "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+  for (const b of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+    const code = a + b,
+      name = labels.of(code);
+    if (
+      name &&
+      !["GE", "EU", "UN", "ZZ", "XA", "XB", "QO", "EZ"].includes(code)
+    )
+      fieldNames.set(name.toLowerCase(), code);
+  }
+fieldNames.set("czech republic", "CZ");
+fieldNames.set("hong kong", "HK");
+export function worldCountries(location: string) {
+  const countries = countryPatterns
+    .filter(
+      ([code, c]) =>
+        c.words.test(location) &&
+        !(code === "IE" && /northern ireland/i.test(location)),
+    )
+    .map(([code]) => code);
+  if (
+    !countries.length &&
+    US_STATE.test(location) &&
+    !/,\s*(?:DE|IN|IL|CA)\b.*(?:Germany|India|Israel|Canada)/i.test(location) &&
+    !/Berlin,\s*DE\b/i.test(location)
+  )
+    countries.push("US");
+
+  const matches = new Set(countries);
+  for (const part of location.split(/[,;|/]/)) {
+    const field = part.trim();
+    const code = fieldNames.get(field.toLowerCase());
+    if (code) matches.add(code);
+    const prefix = field.match(/^(CAN|NZ|AU|UK|US|GB|DE|FR|IN):\s/)?.[1];
+    if (prefix)
+      matches.add(prefix === "CAN" ? "CA" : prefix === "UK" ? "GB" : prefix);
+  }
+  return [...matches];
+}
 const ignore =
   /\b(?:general application|open application|join our talent|talent (?:pool|community|network)|expression of interest|future opportunities|register your interest|speculative application)\b/i;
 export function worldRole(j: SourcedJob, now: number): WorldRole | null {
@@ -93,20 +139,7 @@ export function worldRole(j: SourcedJob, now: number): WorldRole | null {
     return null;
   // Keep the employer's wording even if the location cannot safely be resolved.
   // A remote label never implies worldwide eligibility.
-  const countries = countryPatterns
-    .filter(
-      ([code, c]) =>
-        c.words.test(location) &&
-        !(code === "IE" && /northern ireland/i.test(location)),
-    )
-    .map(([code]) => code);
-  if (
-    !countries.length &&
-    US_STATE.test(location) &&
-    !/,\s*(?:DE|IN|IL|CA)\b.*(?:Germany|India|Israel|Canada)/i.test(location) &&
-    !/Berlin,\s*DE\b/i.test(location)
-  )
-    countries.push("US");
+  const countries = worldCountries(location);
   return {
     id: j.externalId,
     title,

@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Rotating technical employer discovery
+
+World index access uses the immutable repository identity confirmed through GitHub's OIDC settings. 91d3171 corrected the first workflow's authentication failure. The workflow reads the enabled registry, plus a separate rotating group of up to 180 unapproved board addresses. No discovered feed can activate itself. Use the discovery input for a standalone employer scan. Authenticated Admin Growth reads the most recent private report. The initial independent local scan completed 173 of 180 and retained 27 after screening. Check the current GH run and manifest before inferring recency. Public catalogue recheck at 20:28 UTC showed 8,516 roles on 543 employers, net +1,375 from 7,141. All 1,376 surviving additions appeared in the sitemap. No further public wave in this release.
+
 ## 19 December 2026 · Worldwide index and quality correction
 
 Migration 089 applied. After the founder raised relevance concerns, paused six newly added sources (marksman, cortland, barnes, lusternational, sothebys and ivcevidensia). No signed-in saves or applications were linked to those 95 jobs. Data retained. Public result after the change was 8,516 jobs across 543 employers. Do not count the worldwide index as a public increase.

@@ -1,6 +1,12 @@
 import { afterEach, expect, it, vi } from "vitest";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { worldRole, summarise, digest, type WorldFeed } from "./worldIndex.ts";
+import {
+  worldCountries,
+  worldRole,
+  summarise,
+  digest,
+  type WorldFeed,
+} from "./worldIndex.ts";
 import { pack, unpack, validateSnapshot, commitIndex } from "./worldStorage.ts";
 import type { SourcedJob } from "./atsAdapters.ts";
 import handler, { workflowVersion } from "../api/world.ts";
@@ -115,7 +121,8 @@ it("binds worker access to the immutable main branch identity", () => {
     repository_id: "1423663525",
     repository: "sapnilbhatnagar/ezjobs",
     ref: "refs/heads/main",
-    workflow_ref: "sapnilbhatnagar/ezjobs/.github/workflows/world-index.yml@refs/heads/main",
+    workflow_ref:
+      "sapnilbhatnagar/ezjobs/.github/workflows/world-index.yml@refs/heads/main",
     sub: "repo:sapnilbhatnagar@197299592/ezjobs@1423663525:ref:refs/heads/main",
     event_name: "workflow_dispatch",
     run_id: "1",
@@ -123,10 +130,49 @@ it("binds worker access to the immutable main branch identity", () => {
   };
   expect(workflowVersion(claims)).toBe("1-2");
   for (const patch of [
-    {sub: "repo:sapnilbhatnagar/ezjobs:ref:refs/heads/main"},
-    {event_name: "pull_request"},
-    {repository_id: "9"},
-    {workflow_ref: "another-workflow"},
-    {ref: "refs/heads/dev"},
-  ]) expect(() => workflowVersion({...claims, ...patch})).toThrow();
+    { sub: "repo:sapnilbhatnagar/ezjobs:ref:refs/heads/main" },
+    { event_name: "pull_request" },
+    { repository_id: "9" },
+    { workflow_ref: "another-workflow" },
+    { ref: "refs/heads/dev" },
+  ])
+    expect(() => workflowVersion({ ...claims, ...patch })).toThrow();
+});
+
+it("keeps employer leads separate from the public index and refuses malformed input", async () => {
+  const { saveDiscovery } = await import("./worldStorage.ts");
+  const report = {
+    created: now,
+    available: 212,
+    scheduled: 100,
+    checked: 89,
+    matches: [{ board: "ashby:example", count: 5, sample: "Product Designer" }],
+    last: ["ashby:example"],
+  };
+  vi.stubEnv("SUPABASE_URL", "https://example.test");
+  vi.stubEnv("SUPABASE_SECRET_KEY", "synthetic");
+  const send = vi.fn().mockResolvedValue(new Response("{}"));
+  vi.stubGlobal("fetch", send);
+  await expect(saveDiscovery({ ...report, checked: 0 })).rejects.toThrow();
+  await expect(saveDiscovery({ ...report, checked: 181 })).rejects.toThrow();
+  await expect(
+    saveDiscovery({ ...report, matches: [{ ...report.matches[0], count: 1 }] }),
+  ).rejects.toThrow();
+  expect(send).not.toHaveBeenCalled();
+  await saveDiscovery(report);
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(send.mock.calls[0][0]).toBe(
+    "https://example.test/storage/v1/object/world-index-private/discovery.json",
+  );
+});
+
+it("reads explicit international regions without turning remote labels into countries", () => {
+  expect(worldCountries("Seoul, South Korea")).toEqual(["KR"]);
+  expect(worldCountries("Prague, Czech Republic")).toEqual(["CZ"]);
+  expect(worldCountries("CAN: Vancouver; NZ: Wellington")).toEqual([
+    "CA",
+    "NZ",
+  ]);
+  expect(worldCountries("EU / Remote")).toEqual([]);
+  expect(worldCountries("Northern Ireland")).toEqual(["GB"]);
 });

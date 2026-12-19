@@ -590,6 +590,7 @@ export default function AdminGrowth({ view }: { view: string }) {
   const at = checked.length ? Math.min(...checked.map((r) => r.at!)) : null;
   const analytics = traffic.data?.analytics;
   const world = traffic.data?.world;
+  const leads = traffic.data?.leads;
   return (
     <>
       <div className="monitor-controls">
@@ -640,6 +641,10 @@ export default function AdminGrowth({ view }: { view: string }) {
             <div><dt>Possible repeats set aside</dt><dd>{n(world.repeats)}</dd></div>
             <div><dt>Private candidates<small>Includes live listings. Review required before publication.</small></dt><dd>{n(world.candidates)}</dd></div>
             <div><dt>Country unresolved</dt><dd>{n(world.unresolved)}</dd></div>
+            {leads && <>
+              <div><dt>Employer discovery<small>{date(leads.created)} UTC · {n(leads.checked)} checked from {n(leads.available)} leads</small></dt><dd>{n(leads.shortlisted)} for review</dd></div>
+              {leads.top.map(l=><div key={l.board}><dt>{l.board}<small>{l.sample}</small></dt><dd>{n(l.count)} technical titles</dd></div>)}
+            </>}
           </dl>}
         </section>
       )}
