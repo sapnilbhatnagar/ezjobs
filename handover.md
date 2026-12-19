@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Free storage recovery and six verified boards
+
+Applied 082–084 on linked production. Stay on Supabase Free. Online index maintenance and a narrower keyword index cut measured usage from 483,137,203 to 411,293,363 bytes before new supply. No job records removed. The six boards added 185 distinct fresh roles. After the run 416,552,627 bytes, 37,368 stored jobs, 7,141 fresh, 486 hiring employers, 602 enabled boards. Only 33.4 MB to the 450 MB import pause. Watch re-growth, especially jobs_search_recent and ingestion_latest. Do not assume the fixed index floor moves automatically. Recheck the backlog, free-tier usage and confirmation results before another wave. See docs/growth-plan.md for the safe sequence. The dashboard warns at the threshold. This is advisory, the collector continues checking existing sources.
+
 ## 19 December 2026 · Map release checks
 
 Vercel confirmed f1740aa. Safari verified 6,958 worldwide, 1,013 remote, 93 remote within the reviewed YC subset and 46 London roles at Wise. The atlas cache miss was 3.89 seconds and the hit 0.17 seconds. The sitemap served 6,727 locations including collection pages. These are snapshots. The follow-up keeps the city on filter reset and bounds stored-ID screening. Run npm run test:materials -- --desktop-only against PREVIEW_URL. The phone test still reports overflow at 390px. No phone-specific work, new paid services or imports.

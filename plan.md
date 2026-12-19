@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Free storage recovery and six verified boards
+
+Measure actual database growth after 24 and 48 hours. Monitor the six 084 feeds and indexed coverage, check cold exact phrases and Directory reads under scheduled ingestion. Keep a reserve for refreshes and index maintenance. Re-evaluate at 450 MB. Plan a new partial-index floor before it becomes expensive to build both indexes together. Do not replace the current access or billing database to save on a single index.
+
 ## 19 December 2026 · City and employer map, dotted identity and regional feed screening
 
 Monitor map and Directory latency through scheduled ingestion. Revisit the storage threshold before enabling more sources. Prioritise Checkout.com, Saronic and Apex after company, role and city review. Use the desktop materials run while mobile development is deferred. The full check reports homepage overflow at 390px. Keep the 21-day rule and saved history intact.

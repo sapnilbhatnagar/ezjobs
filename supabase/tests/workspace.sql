@@ -363,6 +363,7 @@ select test_assert(ezjobs._job('job-a')->'company'->>'careers_url' like 'https:/
 set role service_role;
 select test_assert((public.ezjobs_search('{"query":"veteran"}')->>'total')::integer=0,'Roles posted more than 21 days ago are not shown in discovery');
 select test_assert((public.ezjobs_search('{"query":"weekly"}')->>'total')::integer=1,'Roles from the last three weeks are shown');
+select test_assert((public.ezjobs_search('{"company":"monzo","query":"veteran","include_older":true}')->>'total')::integer=1,'Company keyword searches still include historical roles when requested');
 select test_assert((public.ezjobs_search('{"query":"veteran","include_older":true}')->>'total')::integer=0,'Older roles never reach discovery without a company');
 select test_assert((public.ezjobs_search('{"company":"monzo","include_older":true}')->>'total')::integer=(public.ezjobs_search('{"company":"monzo"}')->>'total')::integer+1,'A company sheet asks for every open role, older ones included');
 select test_assert((public.ezjobs_search('{"company":"monzo","include_older":true}')->'company_summary'->>'open')::integer=(public.ezjobs_search('{"company":"monzo","include_older":true}')->>'total')::integer,'The company summary counts every open role');

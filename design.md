@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 19 December 2026 · Free storage recovery and six verified boards
+
+Overview and Operations display the PostgreSQL footprint in decimal MB against the 500 MB plan. The remaining amount refers to the internal 450 MB threshold for pausing expansion. At or above that threshold the overview flags attention. The monitor uses its existing authorised health response.
+
 ## 19 December 2026 · City and employer map, dotted identity and regional feed screening
 
 The shared mark is a 3 by 3 grid on midnight with a rising cyan diagonal. Regenerate from scripts/brand/icons.mjs. The world map uses a light basemap, compact search and filters, city photographs, employer clusters and a white role panel. Country-wide roles stay in counts and lists without street pins. YC uses a reviewed subset. The local workspace remains available separately. City photography sources are listed in docs/market-photos.md.

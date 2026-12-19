@@ -3,6 +3,22 @@ import { hasFullAccess } from "../server/session.ts";
 import { isOpenRole, redactPage } from "../src/lib/accessRules.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 let atlasCache: { body: string; until: number } | undefined;
+let pendingAtlas: Promise<string> | undefined;
+
+// Only this argument-free, public aggregate may be shared across viewers.
+// One cold request per instance, including when several map tabs open at once.
+async function atlasSnapshot(read: () => Promise<Response>) {
+  if (atlasCache && atlasCache.until > Date.now()) return atlasCache.body;
+  pendingAtlas ??= read().then(async (response) => {
+    if (!response.ok) throw Error("atlas unavailable");
+    const body = await response.text();
+    if (!body || body.trim() === "null") throw Error("atlas unavailable");
+    atlasCache = { body, until: Date.now() + 60_000 };
+    return body;
+  }).finally(() => { pendingAtlas = undefined; });
+  return pendingAtlas;
+}
+
 export default async function handler(
   req: IncomingMessage,
   res: ServerResponse,
@@ -131,19 +147,19 @@ export default async function handler(
       if (input.get("map") === "1") name = "ezjobs_map";
       args = { p_options: options };
     }
-    const atlas = name === "ezjobs_atlas";
-    const cachePolicy = "public, max-age=30, s-maxage=120, stale-while-revalidate=180";
-    if (atlas && atlasCache && atlasCache.until > Date.now()) {
-      res.setHeader("Cache-Control", cachePolicy);
-      res.end(atlasCache.body);
-      return;
-    }
-    const response = await fetch(`${url}/rest/v1/rpc/${name}`, {
+    const read = () => fetch(`${url}/rest/v1/rpc/${name}`, {
       method: "POST",
       headers: { apikey: key, "Content-Type": "application/json" },
       body: JSON.stringify(args),
       signal: AbortSignal.timeout(8000),
     });
+    if (name === "ezjobs_atlas") {
+      const body = await atlasSnapshot(read);
+      res.setHeader("Cache-Control", "public, max-age=30, s-maxage=120, stale-while-revalidate=180");
+      res.end(body);
+      return;
+    }
+    const response = await read();
     if (!response.ok) {
       const failure = await response.json().catch(() => null);
       console.warn(
@@ -165,14 +181,6 @@ export default async function handler(
           error: "The catalogue could not be loaded. Please retry.",
         }),
       );
-      return;
-    }
-    if (atlas) {
-      const body = await response.text();
-      if (!body || body.trim() === "null") throw Error("unavailable");
-      atlasCache = {body, until: Date.now() + 60_000};
-      res.setHeader("Cache-Control", cachePolicy);
-      res.end(body);
       return;
     }
     res.setHeader(

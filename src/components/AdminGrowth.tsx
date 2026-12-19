@@ -172,8 +172,20 @@ function Trend({
   );
 }
 
+// Use decimal MB consistently with the internal 90% import gate.
+function capacity(bytes: number) {
+  const used = bytes / 1_000_000;
+  return {
+    used: used.toFixed(1) + " MB",
+    paused: used >= 450,
+    detail: used >= 450 ? "Pause expansion · 450 MB threshold" :
+      (Math.floor((450 - used) * 10) / 10).toFixed(1) + " MB before import pause",
+  };
+}
+
 function Overview({ data: d }: { data: Monitor }) {
-  const attention = d.status !== "ok" || d.sources.retry > 0 || d.stale > 0;
+  const storage = capacity(d.database_bytes);
+  const attention = storage.paused || d.status !== "ok" || d.sources.retry > 0 || d.stale > 0;
   return (
     <>
       <div className="admin-kpis">
@@ -246,6 +258,10 @@ function Overview({ data: d }: { data: Monitor }) {
               <dt>No success in 12h</dt>
               <dd>{n(d.stale)}</dd>
             </div>
+            <div>
+              <dt>Database<small>{storage.detail}</small></dt>
+              <dd>{storage.used}</dd>
+            </div>
           </dl>
           <a href="#operations" className="admin-action">
             View operations
@@ -257,6 +273,7 @@ function Overview({ data: d }: { data: Monitor }) {
 }
 
 function Operations({ data: d }: { data: Monitor }) {
+  const storage = capacity(d.database_bytes);
   return (
     <>
       <div className="admin-kpis">
@@ -264,7 +281,7 @@ function Operations({ data: d }: { data: Monitor }) {
           [
             [Activity, "Collection", ago(d.sources.last_success) ?? "Unknown", n(d.sources.due) + " due now"],
             [Building2, "Enabled boards", n(d.boards), n(d.stale) + " without success in 12h"],
-            [Database, "Database", n(Math.round(d.database_bytes / 1048576)) + " MiB", "PostgreSQL storage"],
+            [Database, "Database · 500 MB plan", storage.used, storage.detail],
             [MapPinned, "Mapbox loads", n(d.map_loads), "This month · 45,000 cap"],
           ] as const
         ).map(([Icon, label, value, detail]) => (

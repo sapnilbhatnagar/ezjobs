@@ -90,16 +90,24 @@ describe("public-only catalogue cache boundary", () => {
   });
 });
 
-it("caches only atlas aggregates and keeps job lookups on the normal route", async () => {
-  const fetch = vi.fn().mockResolvedValueOnce(Response.json({groups:[]}))
-    .mockResolvedValueOnce(Response.json({items:[],total:0}));
+it("shares only concurrent public atlas reads and recovers after a failed refresh", async () => {
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(Response.json({ groups: [] }))
+    .mockResolvedValueOnce(Response.json({ items: [], total: 0 }));
   vi.stubGlobal("fetch", fetch);
-  const first=await call("/api/catalogue?atlas=1");
+  const map = () => call("/api/catalogue?atlas=1");
+  const failure = await map();
+  expect(failure.statusCode).toBe(503);
+  expect(failure.headers.get("Cache-Control")).toBe("no-store");
+  const [first, second] = await Promise.all([map(), map()]);
   expect(first.headers.get("Cache-Control")).toContain("s-maxage=120");
-  expect(fetch.mock.calls[0][0]).toMatch(/rpc\/ezjobs_atlas$/);
-  expect(fetch.mock.calls[0][1].body).toBe("{}");
-  expect((await call("/api/catalogue?atlas=1")).body).toBe(first.body);
+  expect(fetch.mock.calls[1][0]).toMatch(/rpc\/ezjobs_atlas$/);
+  expect(fetch.mock.calls[1][1].body).toBe("{}");
+  expect(first.body).toEqual(JSON.stringify({ groups: [] }));
+  expect(second.body).toBe(first.body);
+  expect((await map()).body).toBe(first.body);
   await call("/api/catalogue?city=world");
-  expect(fetch).toHaveBeenCalledTimes(2);
-  expect(fetch.mock.calls[1][0]).toMatch(/rpc\/ezjobs_search$/);
+  expect(fetch).toHaveBeenCalledTimes(3);
+  expect(fetch.mock.calls[2][0]).toMatch(/rpc\/ezjobs_search$/);
 });
