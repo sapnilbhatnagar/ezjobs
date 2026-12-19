@@ -92,6 +92,7 @@ export default async function handler(
     res.end();
     return;
   }
+  const started = Date.now();
   const params = new URL(req.url ?? "/", "https://www.ezjobs.company")
     .searchParams;
   const path = params.get("page") || "";
@@ -131,7 +132,12 @@ export default async function handler(
       res.end(req.method === "HEAD" ? undefined : html);
       return;
     }
+    // An edge MISS can still reuse a warm function snapshot. Give the
+    // browser enough information to distinguish these from a new read.
+    const previous = lastGood;
+    let delivery = "warm";
     if (!pending || Date.now() >= until) {
+      delivery = "cold";
       until = Date.now() + 120000;
       pending = snapshot().then(d => {
         lastGood = d;
@@ -152,6 +158,10 @@ export default async function handler(
       });
     }
     const d = await pending;
+    if (d !== lastGood) delivery = "fallback";
+    else if (delivery === "warm" && previous !== d) delivery = "shared";
+    res.setHeader("X-EzJobs-Snapshot", delivery);
+    res.setHeader("Server-Timing", "snapshot;dur=" + (Date.now() - started));
     let html: string | null;
     const shard = path.match(/^\/jobs\/sitemap\/([0-9]|1[0-5])$/);
     if (path === "/jobs-sitemap.xml" || shard) {
@@ -170,7 +180,7 @@ export default async function handler(
       ? "timeout"
       : error instanceof Error && /^source_rpc_ezjobs_\w+_[A-Z0-9]{3,12}$/.test(error.message)
         ? error.message : "unavailable";
-    console.warn(JSON.stringify({ event: "directory_failure", code,
+    console.warn(JSON.stringify({ event: "directory_failure", code, elapsed_ms: Date.now() - started,
       surface: path.startsWith("/job/") ? "detail" : path.includes("sitemap") ? "sitemap" : "collection" }));
     res.statusCode = 503;
     res.setHeader("Retry-After", "60");

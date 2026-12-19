@@ -68,3 +68,16 @@ it("checks the public page without cookies and rejects incorrect canonicals", as
   expect(read).toHaveBeenCalledWith(path,expect.objectContaining({credentials:"omit"}));
   expect((await checkPage(path,signal)).roles).toBeNull();
 });
+
+it.each([
+  ["MISS", "cold", "Cold read"],
+  ["MISS", "warm", "Warm snapshot"],
+  ["BYPASS", "fallback", "Fallback"],
+  ["HIT", "cold", "Edge cache"],
+  ["STALE", "cold", "Stale edge"],
+  ["", "cold", "Unknown"],
+])("identifies %s and %s delivery without counting cached timings as cold",async (edge,source,label)=>{
+  const headers = { "x-vercel-cache":edge, "x-ezjobs-snapshot":source };
+  vi.stubGlobal("fetch",vi.fn().mockResolvedValue(new Response("",{headers})));
+  expect((await checkPage("/jobs",new AbortController().signal)).delivery).toBe(label);
+});

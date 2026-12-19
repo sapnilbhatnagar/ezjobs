@@ -165,6 +165,7 @@ function Workspace() {
           </AppLink>
         </header>
         <div className="admin-content">
+          <AdminGrowth view={view} />
           <Suspense
             fallback={
               <div className="admin-empty">
@@ -182,9 +183,7 @@ function Workspace() {
               <AdminCities />
             ) : active === "job-sources" ? (
               <AdminSources key={view} failing={view === "failing"} />
-            ) : (
-              <AdminGrowth view={view} />
-            )}
+            ) : null}
           </Suspense>
         </div>
       </main>

@@ -491,7 +491,12 @@ function Traffic({ data, source }: { data: Channel[]; source?: Channel["source"]
 }
 
 function PageChecks({ results }: { results: Awaited<ReturnType<typeof pages>> }) {
-  const ready = results.filter((r) => r.roles !== null).length;
+  const status = (p: (typeof results)[number] | undefined) => {
+    if (!p) return "Paused";
+    if (p.roles === null || p.delivery === "Fallback") return "Review";
+    return p.delivery === "Cold read" && p.ms >= 2000 ? "Slow" : "Ready";
+  };
+  const ready = results.filter((r) => status(r) === "Ready").length;
   return (
     <section className="admin-card">
       <div className="panel-title">
@@ -501,8 +506,8 @@ function PageChecks({ results }: { results: Awaited<ReturnType<typeof pages>> })
         </span>
       </div>
       <p>
-        Checks the title count, canonical URL, job links and indexing permission. Timings include browser and
-        cache effects.
+        Checks the title count, canonical URL, job links and indexing permission. Elapsed time includes the network.
+        Cold reads target under two seconds.
       </p>
       <div className="admin-table-wrap">
         <table className="admin-table">
@@ -511,6 +516,7 @@ function PageChecks({ results }: { results: Awaited<ReturnType<typeof pages>> })
               <th>Collection</th>
               <th>Jobs</th>
               <th>Response</th>
+              <th>Delivery</th>
               <th>Elapsed</th>
               <th>Result</th>
             </tr>
@@ -519,6 +525,7 @@ function PageChecks({ results }: { results: Awaited<ReturnType<typeof pages>> })
             {pilotPaths.map((path, i) => {
               const p = results[i];
               const ok = p?.roles != null;
+              const result = status(p);
               return (
                 <tr key={path}>
                   <td>
@@ -533,10 +540,11 @@ function PageChecks({ results }: { results: Awaited<ReturnType<typeof pages>> })
                   </td>
                   <td>{ok ? n(p.roles!) : "Unknown"}</td>
                   <td>{p?.status ?? (p ? "No response" : "Unchecked")}</td>
+                  <td>{p?.delivery ?? "Unchecked"}</td>
                   <td>{p ? n(p.ms) + " ms" : "Unknown"}</td>
                   <td>
-                    <span className={ok ? "state" : "state warn"}>
-                      {ok ? "Ready" : p ? "Review" : "Paused"}
+                    <span className={result === "Ready" ? "state" : "state warn"}>
+                      {result}
                     </span>
                   </td>
                 </tr>
@@ -556,6 +564,9 @@ export default function AdminGrowth({ view }: { view: string }) {
   const traffic = useReport("Channel traffic", overview || Object.hasOwn(channels, view), referrals);
   const checks = useReport("Search pages", view === "growth-pages", pages);
   const reports = [health, traffic, checks].filter((report) => report.enabled);
+  // Keep the most recent reports in this signed-in workspace only. Links to
+  // Members and source tools must not trigger extra queries on return.
+  if (!reports.length) return null;
   const loading = reports.some((r) => r.loading);
   const failed = reports.filter((r) => r.failed);
   const checked = reports.filter((r) => r.at && !r.failed);

@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 19 December 2026 · Directory diagnostics and verified receipts
+
+Search pages identifies delivery separately from browser elapsed time. Mark a cold read of two seconds or more as Slow and a fallback as Review. Scope the latest admin report to the mounted account workspace, reuse it across sidebar navigation for up to 15 minutes and pause background reads when hidden.
+
 ## 19 December 2026 · Report reliability and invoice checks
 
 The health and acquisition panels expose independent loading and retry states. Preserve the last successful read with its timestamp. On Members, the Stripe action reports matches, discrepancies and unavailable reads. Keep live gross invoice verification separate from refunds, scheduled passes and future renewals.

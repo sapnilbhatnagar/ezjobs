@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Directory diagnostics and verified receipts
+
+Collect more cold Directory observations with the new delivery labels. Guard against counting edge hits or shared function snapshots as cold. Two ingestion windows passed on mixed requests with a 1.20 s maximum. Two invoices matched live Stripe, next check the scheduled migration and future renewal separately. Monitor the three remaining feed failures without accepting incomplete responses.
+
 ## 19 December 2026 · Report reliability and invoice checks
 
 Track partial report failures separately from zero traffic. Compare the latest recorded payments with Stripe on demand. Continue monitoring Directory reads during ingestion. The 15:20 sample passed but the 15:10 London Design 503 prevents claiming sustained latency. Google coverage remains processing. Recheck search console results at the 14 and 28 day checkpoints.

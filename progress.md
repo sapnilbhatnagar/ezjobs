@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Directory diagnostics and verified receipts
+
+Production d29ed7d verified in Safari. The Stripe check matched 2/2 invoices with no discrepancies or unavailable reads. The public Directory verifier counted 6,606 indexable jobs and 110 collections and validated canonical, schema, application and missing-page behaviour on its sample. The OAI-SearchBot routing check returned 200. Five pilot pages passed. Fixed repeated admin reads when returning from Members and added explicit snapshot and edge delivery diagnostics. 283 tests, build and performance budgets passed. Initial Admin JS now 37.3 KB uncompressed compared with 65.8 KB at be712fd.
+
 ## 19 December 2026 · Report reliability and invoice checks
 
 Safari verified all 12 admin sections, the four-employer failure filter, five passing search pages and PostHog reads. One overview read failed and recovered on refresh. A plan showed 40,743 shared hits including two catalogue scans. A single aggregate with hash joins needed 3,296 hits in isolation. Changed health to supply both counts and dates and scoped retry to failed reports. The invoice reader is service-only and returns two eligible rows to the server. The browser gets counts only. 277 tests, database tests, build and performance checks passed.

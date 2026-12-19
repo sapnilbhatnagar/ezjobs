@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Directory diagnostics and verified receipts
+
+Production through migration 079. Safari confirmed both stored non-staff invoices match Stripe (two gross monthly payments, £23.98 total, one account). No refund, future payment or independent identity conclusions. Zoox confirmed at 15:30 UTC. Cursor, xAI and Choco remain. The ten /jobs and collection samples at 15:20 and 15:30 were all 200 in 47–1,200 ms, a mix of hits and misses. One earlier 15:10 London Design 503. Admin > Search pages now distinguishes cold, warm, shared, edge cache, stale edge, fallback and unknown. Use X-EzJobs-Snapshot only with X-Vercel-Cache MISS or BYPASS. Server-Timing snapshot includes the wait for the snapshot. Edge headers may replay earlier timings. Check the cold distribution over more collection cycles. No Reddit publication. Keep design-prototypes untouched.
+
 ## 19 December 2026 · Report reliability and invoice checks
 
 Migrations 078 and 079 applied. The monitor reuses a single health scan for the chart and counts. Members has an explicit read-only Stripe check for the five latest non-staff, positive live invoices. The server uses the original merchant for the legacy customer. A scheduled pass on the new merchant is separate from renewal on the existing subscription. Verify the result in Safari. The local Vercel executable needs node /opt/homebrew/bin/vercel here. Check the 15:10 UTC London Design timeout before accepting the cold p95. Zoox returned 272 jobs on an isolated provider read. Wait for a normal confirmation. Cursor, xAI and Choco returned 404. See docs/growth-plan.md for fresh console data.

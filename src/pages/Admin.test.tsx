@@ -32,6 +32,8 @@ it.each(["growth", "reddit", "chatgpt", "google", "bing", "growth-pages", "opera
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
     expect(html.includes("Search members by email")).toBe(id === "members");
     expect(html.includes("Create coupon")).toBe(id === "coupons");
+    expect(html.includes("Check Stripe")).toBe(id === "members");
+    expect(html.includes("Refreshes every 15 min")).toBe(!["coupons","members","activity"].includes(id));
     expect(html).not.toMatch(/Work log|Sample data|activity-feed/);
   },
 );

@@ -55,6 +55,9 @@ it("shares a single retry for simultaneous cold directory requests", async () =>
     expect(result.status).toBe(200);
     expect(result.body).toContain("/job/role-1");
   }
+  expect(results[0].headers).toHaveBeenCalledWith("X-EzJobs-Snapshot","cold");
+  expect(results[1].headers).toHaveBeenCalledWith("X-EzJobs-Snapshot","shared");
+  expect((await request()).headers).toHaveBeenCalledWith("X-EzJobs-Snapshot","warm");
   expect(rpc).toHaveBeenCalledTimes(3);
 });
 
@@ -122,6 +125,7 @@ it("briefly serves a complete snapshot on timeout without extending expired role
     expect(result.status).toBe(200);
     expect(result.body).toContain("/job/current");
     expect(result.body).not.toContain("/job/expiring");
+    expect(result.headers).toHaveBeenCalledWith("X-EzJobs-Snapshot","fallback");
     expect(result.headers).toHaveBeenCalledWith("Cache-Control", "no-store");
     expect((await request("/jobs/unknown")).status).toBe(503);
     expect((await request()).status).toBe(200);
