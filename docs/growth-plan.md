@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 19 December 2026 · Search release performance and capacity
+
+The 596 enabled boards reported 52,836 raw entries across seven providers. Board totals can include stale, duplicate or out-of-scope roles. At 483 MB, jobs occupied 326 MB, ingestion history 57 MB and sponsor data 44 MB. Of 36,596 stored jobs, 22,482 were open and older than 21 days and 6,851 were closed. Older records include tracked items. No retention-eligible runs older than 30 days. Stored full-text vectors used about 106 MB by column size in addition to the GIN index. These are diagnostic estimates and do not predict recoverable disk space.
+
 ## 19 December 2026 · Worldwide map and job search
 
 [Remjobs](https://www.remjobs.works/about) describes direct employer boards and closure on removal. Safari showed 1,490,182 open jobs worldwide and 145,766 from the preceding week. These self-reported windows differ from our 21 days. No private collection method is established.

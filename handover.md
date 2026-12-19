@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Search release performance and capacity
+
+ae215a0 deployed. The first post-release size check exceeded the existing app JS budget by 1,435 bytes. Group Lucide icons on demand and keep the three-dot MUI indicator inline. An isolated PostgreSQL 17 test on 5,000 synthetic rows compared stored vectors plus GIN with the equivalent expression GIN. Total table sizes were 26,943,488 and 10,977,280 bytes. All vectors matched and a selective query used both indexes. Test representative data and plan migration headroom before any production change. This is not a production savings estimate.
+
 ## 19 December 2026 · Worldwide map and job search
 
 The default /map shows city counts via the existing geographies request and OpenFreeMap. Use /map?city=london for the local map. Saved roles, city links and Tracker still use the office workspace. Safari exercised city search, London pin, Back, grid/list switching and a 268-role Remote Engineering search narrowed to 5 Motive jobs. Storage remains above the import threshold. Review the new coverage report before considering office changes.

@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Search release performance and capacity
+
+Shared icon bundling and inline select dots reduced compressed application JS from 359,835 to 355,815 bytes. Initial compressed JavaScript measured 178,492 bytes. No budget change.
+
 ## 19 December 2026 · Worldwide map and job search
 
 Jobs now pairs search and location above the results, remembers grid or compact rows and accepts team, employer and mapped-office filters together. Safari showed 147 mapped roles at 27 employers. A minimum salary filter was withheld after it returned zero fresh roles. The worldwide map lists 24 active cities across 13 countries. Local map coverage tests now specify London explicitly.

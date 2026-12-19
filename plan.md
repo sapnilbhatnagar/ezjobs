@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Search release performance and capacity
+
+Assess equivalent full-text search on an isolated database with an expression index in place of duplicate stored vectors. Measure query plans, latency, write cost, migration space and recovery before deciding. Preserve historical jobs, applications and saves.
+
 ## 19 December 2026 · Worldwide map and job search
 
 Review screened board locations against public employer postings after storage headroom recovers. Require city and country evidence and deduplicate cross-postings before linking sources. Measure worldwide city selection and employer filtering. Check reliable annual pay coverage before offering a minimum salary filter.

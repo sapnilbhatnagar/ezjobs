@@ -1,5 +1,4 @@
 import React from "react";
-import { Ellipsis } from "lucide-react";
 import ReactDOM from "react-dom/client";
 import {
   CssBaseline,
@@ -22,6 +21,17 @@ import "./workspace.css";
 import "./materials.css";
 import "./billing.css";
 initialiseAnalytics();
+// Keep the select indicator in the shell so page icons can load with their routes.
+function SelectDots({ className }: { className?: string }) {
+  return (
+    <svg className={className} aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+      <circle cx="5" cy="12" r="2" />
+      <circle cx="12" cy="12" r="2" />
+      <circle cx="19" cy="12" r="2" />
+    </svg>
+  );
+}
+
 const theme = createTheme({
   palette: {
     primary: {
@@ -40,7 +50,7 @@ const theme = createTheme({
   },
   shape: { borderRadius: 18 },
   components: {
-    MuiSelect: { defaultProps: { IconComponent: Ellipsis } },
+    MuiSelect: { defaultProps: { IconComponent: SelectDots } },
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: { root: { borderRadius: 20, minHeight: 42 } },

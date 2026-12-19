@@ -68,6 +68,7 @@ export default defineConfig(({ mode }) => ({
       input: { main: fileURLToPath(new URL("./index.html", import.meta.url)), guideAnalytics: fileURLToPath(new URL("./src/guideAnalytics.tsx", import.meta.url)) },
       output: {
         manualChunks: {
+          icons: ["lucide-react"],
           material: ["@mui/material", "@emotion/react", "@emotion/styled"],
           analytics: ["posthog-js/dist/module.slim"],
           "analytics-vercel": ["@vercel/analytics"],
