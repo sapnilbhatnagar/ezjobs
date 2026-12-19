@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Cold reads and source review
+
+The deployed admin release is b824863, with migrations through 079. Safari showed all five pages ready, one edge hit and four warm snapshots. Cold requests after deployment took 5.60 s on /jobs and 3.01 s on /jobs/page/4. For page 4, snapshot wait was 2,791 ms and pg_stat_statements showed one new ezjobs_directory_rows call taking 2,037 ms, 4,644 shared hits and zero disk block reads. Continue profiling at a safe rate. Do not claim the two-second goal. The database was 482,875,059 bytes, above the 90% planning threshold for the free allowance. See docs/growth-plan.md before preparing a scoped SpaceXSI repair. Updated the founder draft with a second UK observation and sent nothing.
+
 ## 19 December 2026 · Directory diagnostics and verified receipts
 
 Production through migration 079. Safari confirmed both stored non-staff invoices match Stripe (two gross monthly payments, £23.98 total, one account). No refund, future payment or independent identity conclusions. Zoox confirmed at 15:30 UTC. Cursor, xAI and Choco remain. The ten /jobs and collection samples at 15:20 and 15:30 were all 200 in 47–1,200 ms, a mix of hits and misses. One earlier 15:10 London Design 503. Admin > Search pages now distinguishes cold, warm, shared, edge cache, stale edge, fallback and unknown. Use X-EzJobs-Snapshot only with X-Vercel-Cache MISS or BYPASS. Server-Timing snapshot includes the wait for the snapshot. Edge headers may replay earlier timings. Check the cold distribution over more collection cycles. No Reddit publication. Keep design-prototypes untouched.

@@ -15,13 +15,13 @@ Use the [JobSearchHacks resource form](https://jobsearchhacks.com/submit/), link
 
 [Community](https://www.reddit.com/r/SideProject/). The public page describes project sharing. Check the posting screen for current link and flair rules before publishing. The copy below uses a dated sample. Refresh it with scripts/ops/reddit-uk-snapshot.sql if publishing later.
 
-**I checked 586 UK job listings and found a bug in my hybrid filter**
+**My job board missed a hybrid flag. Nearly half the UK listings still have no work pattern.**
 
-I’m building EzJobs. I wanted to know what people miss when they tick “Remote”, so I checked 586 UK roles from 215 employers in our seven-day results on 18 December.
+I’m the founder of EzJobs. I wanted to know what people miss when they tick “Remote”, so I checked our seven-day UK results twice.
 
-EzJobs showed 54 remote, 139 hybrid and 23 on-site. That left 370 with no clear label. How many of those blanks were down to my code?
+On 18 December, 370 of the 586 listings had no work pattern. I found one reason in my code. I’d read a job feed’s remote flag and missed its separate hybrid flag. A test against the full ASOS feed picked up 43 hybrid labels across 57 postings, covering all posting dates.
 
-Then I checked one of the feeds. I’d wired up the remote flag and missed a separate hybrid flag. On a test run against ASOS’s full feed, the fix picked up 43 hybrid labels across 57 postings. That’s a separate sample covering all posting dates. I’m checking how much it changes the UK figures as the boards refresh.
+After the fix, I ran the UK search again on 19 December. Across 645 roles from 215 employers, I counted 59 remote, 245 hybrid and 29 on-site. That still left 312 without a clear label. Jobs came and went between the two searches, so I can’t tell how much of the difference came from the fix.
 
 If you’re hunting, try a second search without the remote filter. Search the description for “days a week”, “commutable” and “based in” before spending time on the application.
 

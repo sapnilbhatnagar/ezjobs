@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Cold reads and source review
+
+Hold new imports at current database usage. Profile the cost of the timestamped Directory batch under CPU contention. Compare cold results with the same snapshot and check all eligibility, ordering and pagination invariants before changing the query. SpaceXSI requires program-specific ingestion and employer identity review. Never import the entire SpaceX feed as xAI.
+
 ## 19 December 2026 · Directory diagnostics and verified receipts
 
 Collect more cold Directory observations with the new delivery labels. Guard against counting edge hits or shared function snapshots as cold. Two ingestion windows passed on mixed requests with a 1.20 s maximum. Two invoices matched live Stripe, next check the scheduled migration and future renewal separately. Monitor the three remaining feed failures without accepting incomplete responses.

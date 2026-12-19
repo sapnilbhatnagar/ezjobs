@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 19 December 2026 · Cold reads and source review
+
+At 15:33 UTC the database was 482,875,059 bytes. This exceeds the internal 90% pause threshold against the [Supabase Free database allowance](https://supabase.com/pricing). No imports enabled. [Cursor](https://cursor.com/careers) rendered no open positions on the public page. [Choco](https://choco.com/us/careers) points to a HiBob board. Their historical Ashby endpoints and the xAI Greenhouse slug returned 404.
+
+The [xAI careers link](https://x.ai/careers) led to [SpaceX Super Intelligence](https://spacexsi.com/careers) and [SpaceX’s filtered careers page](https://www.spacex.com/careers/jobs?programs=SpaceXSI). The [public Greenhouse feed](https://boards-api.greenhouse.io/v1/boards/spacex/jobs) contained 3,584 jobs. Exactly 405 carried SpaceXSI in the Program metadata array, consistent with the public careers page. Only 39 titles contained the name. Of the 405, 388 first-published dates were inside 21 days. 154 also matched one enabled city label exactly (New York City 58, San Francisco 42, Austin 36, Seattle 10, Los Angeles 6 and Atlanta 2). This is a screening count. Check original dates across the rebrand, deduplication, read size, employer attribution, source and location mappings and capacity before any import. Do not reassign the entire board to the previous employer.
+
 ## 19 December 2026 · Search console baseline
 
 Search Console showed 19 impressions, two clicks, 10.5% CTR and average position 7.2 for 16–17 December. The homepage had 15 impressions and both clicks. Four job details had one impression each. No collections or guides were listed. Page indexing still processing. Both Google sitemaps succeeded with 6,720 jobs/collection URLs and 22 main URLs discovered. Bing reported both sitemaps successful (5.9k and 22), eight indexed URLs, zero errors, one warning, one exclusion and zero clicks or impressions through 18 December. PostHog showed one consented Google visitor and five page views, with zero attributed Reddit, ChatGPT or Bing visitors in the 14-day window. These sources cover different periods and populations. Reddit drafts remain unpublished. No verified crawler counts.

@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Cold reads and source review
+
+Verified production b824863 in Safari. The new delivery labels separated edge and warm responses from genuine cold reads. Both sampled cold builds exceeded two seconds. The 19 December UK snapshot returned 645 listings from 215 employers, with 59 remote, 245 hybrid, 29 on-site and 312 unclassified. The comparison in docs/reddit-launch.md explicitly accounts for the moving window. No external submission.
+
 ## 19 December 2026 · Directory diagnostics and verified receipts
 
 Production d29ed7d verified in Safari. The Stripe check matched 2/2 invoices with no discrepancies or unavailable reads. The public Directory verifier counted 6,606 indexable jobs and 110 collections and validated canonical, schema, application and missing-page behaviour on its sample. The OAI-SearchBot routing check returned 200. Five pilot pages passed. Fixed repeated admin reads when returning from Members and added explicit snapshot and edge delivery diagnostics. 283 tests, build and performance budgets passed. Initial Admin JS now 37.3 KB uncompressed compared with 65.8 KB at be712fd.
