@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 19 December 2026 · Reviewed board expansion and sitemap verification
+
+Job List, Job Maps and Directory share eligibility. Count a provider job once across city links. A map pin from a board location is approximate. Exclude Manhattan Beach, Brooklyn Park and Brooklyn Center from New York borough matches. Manhattan Beach belongs to the Los Angeles area. Source screening totals never enter customer-facing counts. The public Directory stays fourth after Job Tracker.
+
 ## 19 December 2026 · Directory follows Job Tracker
 
 Use Job List, Job Maps, Job Tracker, Directory in this order across workspace tabs, the overflow menu, server-rendered Directory navigation and guide footer. Preserve tracker count, active route, focus prefetch and keyboard operation. Directory stays public at `/jobs`.

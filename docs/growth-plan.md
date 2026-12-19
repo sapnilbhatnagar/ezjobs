@@ -1,5 +1,28 @@
 # EzJobs growth plan | 17 December 2026
 
+## 19 December 2026 · Reviewed board expansion and sitemap verification
+
+### Bulk collection procedure
+
+Use the [public board directory](https://kalebconfer-sys.github.io/job-board-directory/job-board-directory.csv) for provider tokens only. The operator scanner reads current Greenhouse, Ashby and Lever feeds from fixed provider hosts. A directory count is only a prioritisation hint. Keep checkpoint files under ignored test-results. The linked CLI needs authorized database access. Nothing in a CSV can register a source.
+
+```sh
+mkdir -p test-results/coverage
+dir=test-results/coverage
+curl -fsS https://kalebconfer-sys.github.io/job-board-directory/job-board-directory.csv -o "$dir/boards.csv"
+node scripts/backend/scan-feeds.ts "$dir/boards.csv" "$dir/bulk.jsonl" 100
+node scripts/backend/report-feeds.ts "$dir/bulk.jsonl"
+node scripts/backend/queue-feeds.ts "$dir/bulk.jsonl" "$dir/reviewed.json"
+```
+
+Scan 1 to 500 boards at a time. Additional invocations resume from the checkpoint. A successful result is reusable for 24 hours, a failed attempt cools down for 6 hours. One paced reader per provider stops after four consecutive failures. Existing employer gaps are prioritised. New leads are limited to reported board sizes from 5 to 799. Historical identities are read in pages. Inspect the latest evidence. Pass any previously applied manifest paths after the checkpoint to omit them from the report. A match means a dated posting for an enabled market. Verify employer identity, current job pages, locations, duplicate syndication, legitimate requisitions and company aliases. Shared inventory of five or more distinct title and location combinations covering at least half the smaller set puts new boards on hold.
+
+Create a local JSON array of 1 to 50 reviewed objects. Each has a board string such as `ashby:xero` and a cities array of verified market IDs. For a new board include a unique lowercase company ID in `company` and the verified employer name in `name`. Existing identities come from the database. For Lever EU use `lever:eu/tenant`. Only set `reviewedConflicts` to true after checking the conflicting requisitions or excluding the affected cities. Repeated source IDs and URLs within an approval batch always fail.
+
+The last command above is a dry run. Check storage and available processing capacity first. Append `--apply` only for the reviewed manifest. Estimated growth allows 24 kB per candidate and 50 kB per board. Country-wide matches and concurrent writes can change actual usage. Pause if projected usage reaches 450 MB. Private SQL rechecks current usage, active leases, enabled markets, existing identities and an estimated 5,529 daily read ceiling for expansion. Confirm changes through the normal leased collector. Inspect rejected boards, eligible IDs before and after, fresh employer totals, approximate map placements, free-tier usage and all sitemap shards. A queue count is not a published job count. Disable incorrect new feeds through existing operator controls and review incorrect mappings before re-polling. Do not delete saved, tracked or historical rows.
+
+085 filters unseen expired postings after validating the full feed. 086 implements operator registration. 087 restricts tenant syntax and supports the EU Lever portal. 088 aligns the Los Angeles alias. The 19 December run screened 603 boards and expanded verified coverage by 1,470 net eligible jobs. No new polling schedule, external database or paid service. The 20:07 UTC database reading was 433.1 MB. Recheck capacity and free CPU before the next wave.
+
 ## 19 December 2026 · Free storage recovery and six verified boards
 
 [Supabase Free](https://supabase.com/pricing) lists 500 MB database capacity. [D1 Free](https://developers.cloudflare.com/d1/platform/limits/) also caps one database at 500 MB, with 5 GB across the account and [metered row limits](https://developers.cloudflare.com/d1/platform/pricing/). Retained PostgreSQL, RLS, history, access and billing at no new cost. No Cloudflare changes.

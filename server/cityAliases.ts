@@ -12,7 +12,7 @@ export const CITY_ALIASES: Record<string, readonly string[]> = {
   "new-york": ["New York City", "NYC", "Manhattan", "Brooklyn"],
   "san-francisco": ["Bay Area", "SF Bay Area", "Palo Alto", "Menlo Park", "Mountain View", "Sunnyvale", "San Mateo", "Redwood City", "Oakland"],
   "washington-dc": ["Washington DC", "Washington D.C.", "District of Columbia"],
-  "los-angeles": ["Santa Monica", "Culver City"],
+  "los-angeles": ["Santa Monica", "Culver City", "Manhattan Beach"],
   dallas: ["Fort Worth", "Plano"],
   phoenix: ["Scottsdale", "Tempe"],
   minneapolis: ["St. Paul", "Saint Paul"],

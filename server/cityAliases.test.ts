@@ -10,6 +10,10 @@ const seeded = new Map(
   [...migration.matchAll(/^ \('([a-z0-9-]+)','[A-Z]{2}','[^']*(?:''[^']*)*',.*array\[(.*)\]::text\[\]\)/gm)].map((m) => [m[1], [...m[2].matchAll(/'([^']*)'/g)].map((x) => x[1])]),
 );
 
+const extension = readFileSync(new URL("../supabase/migrations/202612190088_los_angeles_alias.sql", import.meta.url), "utf8");
+const addition = extension.match(/array_append\(aliases,'([^']+)'\)\s+where id='([^']+)'/)!;
+seeded.get(addition[2])!.push(addition[1]);
+
 describe("city aliases", () => {
   it("seeds every city of the nine countries", () => {
     expect(seeded.size).toBeGreaterThanOrEqual(80);

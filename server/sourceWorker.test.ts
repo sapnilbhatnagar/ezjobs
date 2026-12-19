@@ -288,6 +288,14 @@ describe("any city", () => {
     expect(countryWideRole("Remote - US", "GB")).toBe(false);
     expect(countryWideRole("UK & Ireland (Remote)", "IE")).toBe(true);
   });
+  it("distinguishes New York boroughs from names in California and Minnesota", () => {
+    const ny = place("new-york", "New York", "US");
+    for (const label of ["US Brooklyn Park, MN", "Brooklyn Center, MN", "Manhattan Beach, CA"])
+      expect(matchesLocation(label, ny)).toBe(false);
+    expect(matchesLocation("Manhattan Beach, CA", place("los-angeles", "Los Angeles", "US"))).toBe(true);
+    expect(matchesLocation("Brooklyn, NY", ny)).toBe(true);
+    expect(matchesLocation("Manhattan Beach, CA; Manhattan, NY", ny)).toBe(true);
+  });
   it("reads cities in any listed country, where a country code is not a US state", () => {
     const berlin = place("berlin", "Berlin", "DE"), toronto = place("toronto", "Toronto", "CA"), bengaluru = place("bengaluru", "Bengaluru", "IN");
     expect(matchesLocation("Berlin, Germany", berlin)).toBe(true);

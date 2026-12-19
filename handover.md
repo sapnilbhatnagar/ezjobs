@@ -1,5 +1,13 @@
 # EzJobs handover
 
+## 19 December 2026 · Reviewed board expansion and sitemap verification
+
+Production has migrations 085–088. The 20:07 UTC snapshot had 8,611 eligible jobs, 549 hiring employers and 661 enabled feeds. This expansion started at 7,141 across 486 employers. There were 1,471 additions and one departure. The IDs and application URLs were distinct and the 21-day cut-off passed. Roles, employers and storage vary over time. Recheck before further activation.
+
+Read the 19 December bulk collection instructions in docs/growth-plan.md. Five reviewed batches used the normal lease worker. Local evidence lives under ignored test-results/coverage, with bulk.jsonl and approved-*.json from this workstation. Never replay the approvals blindly. No scheduled discovery or automated onboarding was enabled. Fresh jobs on approved boards refresh automatically. Resume screening from the checkpoint or a fresh directory export. Verify the employer, application target and city for each new source. At the last capacity check, 433.1 MB was in use against the 450 MB expansion stop. The scheduler estimate was 4,655 reads/day, 0 over ten minutes late, with Cursor, xAI and Choco still in retry. Vercel CLI cost and CPU queries returned 404 and Observability Plus required respectively. Keep free infrastructure and recheck usage before adding more feeds.
+
+Directory navigation shipped in c3b3084 and passed signed-in Safari checks. The live jobs sitemap is now an index. Follow all 16 children, verify the union and check 357 short descriptions before interpreting any gap. Production matches can change between requests. Do not infer search engine indexing or sustained cold latency from these checks.
+
 ## 19 December 2026 · Directory follows Job Tracker
 
 The founder confirmed Directory should remain public after Job Tracker. Header labels now read Job List, Job Maps, Job Tracker, Directory. `scripts/verify-navigation.mjs` checks the order. No routes, robots or canonical rules changed.

@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 19 December 2026 · Reviewed board expansion and sitemap verification
+
+Screened 603 boards, including existing employers with uncovered cities. 587 complete responses yielded 76,017 raw entries and 16 checks failed. Reviewed and queued 55 existing and 59 new boards with 364 city links. The normal collector completed all 114. Job count changed from 7,141 to 8,611 and hiring employers from 486 to 549. Of 1,471 added IDs, 885 belonged to the new boards. One previous job left the eligible set. All public application URLs and provider IDs were distinct at verification. Kept two cross-posting boards out. Corrected two Manhattan Beach locations in production.
+
+Checked 16 live sitemap files. 8,254 job URLs plus 133 collections, 0 duplicates, all 1,471 additions present. 357 short listings remain available in the app but below the existing sitemap threshold. Signed-in Safari and deployed navigation checks passed. All 302 tests, database tests, production build and performance budgets passed. Total app JS gzip remained 357,707 bytes after collector work. No scheduled frequency changes or paid infrastructure.
+
 ## 19 December 2026 · Directory follows Job Tracker
 
 Reordered navigation without moving any pages. Six header contexts passed at 1024, 1100, 1121 and 1360 px. All 295 tests passed. Build and local SEO checks passed with zero broken links. Total app JS gzip changed from 357,715 to 357,707 bytes.

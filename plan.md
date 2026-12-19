@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Reviewed board expansion and sitemap verification
+
+Bulk collector and shared navigation are live. Continue towards 10,000 eligible roles and 10 independent paying customers. Re-measure database headroom, free CPU and scheduler lag before another wave. Prioritise verified employer inventory and previously missed regions. Keep 30 fresh roles from at least 10 employers for new market publication. Preserve the review gate and 21-day limits. Continue checking all sitemap shards and cold Directory latency through scheduled ingestion.
+
 ## 19 December 2026 · Directory follows Job Tracker
 
 Keep the Directory link fourth. Retain the crawlable market and role hierarchy, canonical paths, public previews and sitemaps. Monitor search visibility separately from link checks.

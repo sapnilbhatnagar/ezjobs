@@ -225,13 +225,14 @@ end $$;
 
 -- Older roles (7 December 2026): sent without text and marked keep_text, they keep what is stored.
 do $$declare lease uuid; snapshot jsonb:='[{"id":"greenhouse-incremental-123","source_job_id":"123","source_url":"https://careers.monzo.com/new-posting/123","title":"Engineer","team":"Engineering","department":"Technology","workplace":"Remote","seniority":"Senior","location_label":"London","description":"","keep_text":true,"search_text":"Monzo engineer London","published_at":"2026-10-18T00:00:00Z","posted_precision":"exact","office_ids":["london-monzo"]},{"id":"greenhouse-incremental-old","source_job_id":"old","source_url":"https://careers.monzo.com/old","title":"Analyst","team":"Operations","department":"","workplace":"Remote","seniority":"Not stated","location_label":"London","description":"","keep_text":true,"search_text":"Monzo analyst London","published_at":"2026-10-01T00:00:00Z","posted_precision":"exact","office_ids":["london-monzo"]}]';begin
- snapshot:=jsonb_set(snapshot,'{0,published_at}',to_jsonb(now()-interval '1 day'));
+ snapshot:=jsonb_set(snapshot,'{0,published_at}',to_jsonb(now()-interval '30 days'));
+ snapshot:=jsonb_set(snapshot,'{1,published_at}',to_jsonb(now()-interval '22 days'));
  update ezjobs.sources set next_poll_at=now() where id='test:incremental';lease:=(public.ezjobs_claim_sources(1)->0->>'lease')::uuid;
  perform public.ezjobs_reconcile_source('test:incremental',lease,snapshot,2,now(),gen_random_uuid());
- perform test_assert((select description='Unchanged employer content' from ezjobs.jobs where id='greenhouse-incremental-123'),'An older role keeps the text already stored');
- perform test_assert((select description='' from ezjobs.jobs where id='greenhouse-incremental-old'),'A role first seen when already old is stored without text');
- delete from ezjobs.job_offices where job_id='greenhouse-incremental-old';
- delete from ezjobs.jobs where id='greenhouse-incremental-old';
+ perform test_assert((select description='Unchanged employer content' and status='open' from ezjobs.jobs where id='greenhouse-incremental-123'),'An older role retains identity and stored text');
+ perform test_assert(not exists(select from ezjobs.jobs where id='greenhouse-incremental-old'),'Unseen expired roles allocate no storage');
+ perform test_assert((select open_count=1 from ezjobs.sources where id='test:incremental'),'Stored counts exclude unseen expired jobs');
+ update ezjobs.jobs set published_at=now()-interval '1 day' where id='greenhouse-incremental-123';
 end $$;
 \echo 'Older roles keep stored text checks passed'
 
@@ -591,3 +592,37 @@ select test_assert((public.ezjobs_admin_suggestions('{"city":"manchester"}')->>'
 reset role;
 \o
 \echo 'City, multi-city sponsor and administrator activity checks passed'
+
+-- Exercise operator registration without exposing an ingestion RPC to users.
+do $$
+declare
+ b jsonb:='[{"provider":"ashby","slug":"trial.jobs","company":"trial-jobs","name":"Trial Jobs","create_board":true,"locations":[{"city":"london","lat":51.50,"lng":-0.12}]}]';
+begin
+ perform test_assert(not has_function_privilege('authenticated','ezjobs.queue_reviewed_coverage(jsonb)','execute')
+   and not has_function_privilege('anon','ezjobs.queue_reviewed_coverage(jsonb)','execute'),'Bulk registration stays private');
+ perform test_assert(ezjobs.queue_reviewed_coverage(b)=array['ashby:trial.jobs'],'One board queued');
+ perform test_assert(ezjobs.queue_reviewed_coverage(b)='{}'::text[],'Replay is a no-op');
+ perform test_assert((select location_precision='city' from ezjobs.offices where id='london-trial-jobs'),'No inferred exact address');
+ perform test_assert(not exists(select from ezjobs.jobs where company_id='trial-jobs'),'Registration does not publish roles');
+ begin
+  perform ezjobs.queue_reviewed_coverage(jsonb_set(b,'{0,locations,0,city}','"unknown"'));
+  raise exception 'Unverified market accepted';
+ exception when others then if sqlerrm not like 'Unsupported location%' then raise; end if; end;
+ update ezjobs.sources set enabled=false where id='ashby:trial.jobs';
+ begin
+  perform ezjobs.queue_reviewed_coverage(b);
+  raise exception 'Disabled board accepted';
+ exception when others then if sqlerrm not like 'Disabled, changed or busy%' then raise; end if; end;
+end $$;
+
+do $$
+declare b jsonb:='[{"provider":"lever","slug":"eu/sample","company":"trial-eu","name":"Trial EU","create_board":true,"locations":[{"city":"london","lat":51.51,"lng":-0.12}]}]';
+begin
+ perform test_assert(ezjobs.queue_reviewed_coverage(b)=array['lever:eu/sample'],'Regional board registered');
+ perform test_assert((select careers_url='https://jobs.eu.lever.co/sample' from ezjobs.companies where id='trial-eu'),'Correct EU board URL');
+ perform test_assert(ezjobs.board_url('lever','sample')='https://jobs.lever.co/sample','Default Lever host unchanged');
+ begin
+   perform ezjobs.queue_reviewed_coverage(jsonb_set(b,'{0,slug}','"eu/../sample"'));
+   raise exception 'Invalid region accepted';
+ exception when others then if sqlerrm not like 'Invalid board%' then raise; end if; end;
+end $$;

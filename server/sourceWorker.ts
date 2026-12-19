@@ -88,8 +88,11 @@ export function matchesLocation(
   const named = cityPattern(place);
   const country = COUNTRIES[place.country_code]?.words;
   return parts(text).some((part) => {
-    // New London (Connecticut) is a separate city.
-    const candidate = place.city_id === "london" ? part.replace(/\bnew\s+london\b/gi, "") : part;
+    // Do not infer a borough from a different city with the same first word.
+    let candidate = part;
+    if (place.city_id === "london") candidate = part.replace(/\bnew\s+london\b/gi, "");
+    if (place.city_id === "new-york")
+      candidate = part.replace(/\b(?:brooklyn\s+(?:park|center)|manhattan\s+beach)\b/gi, "");
     const here = named.test(candidate) || (place.city_id === "london" && inGreaterLondon(candidate));
     // A name that is also a word counts only beside its country ("Split, Croatia").
     if (here && NEEDS_COUNTRY.has(place.city_id) && !(country && country.test(text))) return false;
