@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Admin reporting and visual refresh
+
+Verify the release in Safari. Keep inflows distinct from net revenue and independent customer count. Capacity at the pre-release reading was 482,981,555 bytes. Check storage before adding sources and focus on discovery for existing eligible jobs.
+
 ## 19 December 2026 · Cold reads and source review
 
 Hold new imports at current database usage. Profile the cost of the timestamped Directory batch under CPU contention. Compare cold results with the same snapshot and check all eligibility, ordering and pagination invariants before changing the query. SpaceXSI requires program-specific ingestion and employer identity review. Never import the entire SpaceX feed as xAI.

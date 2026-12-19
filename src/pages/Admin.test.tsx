@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import Admin from "./Admin";
 
 const session = vi.hoisted(() => ({ admin: true, loading: false }));
+vi.mock("../lib/Workspace", () => ({ useWorkspace: () => ({ applications: [] }) }));
 vi.mock("../lib/Auth", () => ({ useAuth: () => ({ user: { id: "fixture" }, loading: false }) }));
 vi.mock("../lib/Access", () => ({ useAccess: () => session }));
 vi.mock("../lib/useInteractionSound", () => ({ useInteractionSound: () => ({ enabled: false }) }));
@@ -23,17 +24,20 @@ it("gates the workspace during verification and after a denial", () => {
   expect(html).not.toContain("Admin sections");
 });
 
-it.each(["growth", "reddit", "chatgpt", "google", "bing", "growth-pages", "operations", "activity", "members", "coupons"])(
+it.each(["growth", "reddit", "chatgpt", "google", "bing", "growth-pages", "operations", "activity", "members", "payments", "coupons", "cities", "job-sources"])(
   "opens only the requested section for #%s",
   (id) => {
     vi.stubGlobal("location", { hash: "#" + id });
     const html = renderToStaticMarkup(<Admin />);
     expect(html).toContain('href="#' + id + '" aria-current="page"');
+    expect(html).toContain("admin-mark.svg");
+    expect(html).toContain("Product navigation");
+    expect(html).toContain('data-paper="false"');
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
     expect(html.includes("Search members by email")).toBe(id === "members");
     expect(html.includes("Create coupon")).toBe(id === "coupons");
-    expect(html.includes("Check Stripe")).toBe(id === "members");
-    expect(html.includes("Refreshes every 15 min")).toBe(!["coupons","members","activity"].includes(id));
+    expect(html.includes("Check Stripe")).toBe(["members","payments"].includes(id));
+    expect(html.includes("Refreshes every 15 min")).toBe(!["coupons","members","activity","payments","cities","job-sources"].includes(id));
     expect(html).not.toMatch(/Work log|Sample data|activity-feed/);
   },
 );

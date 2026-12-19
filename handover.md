@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 19 December 2026 · Admin reporting and visual refresh
+
+Migration 080 adds a confirmed-admin-only aggregate for positive GBP receipts. Admin > Payments filters by month, links to coupons and retains the explicit Stripe comparison. The prototype’s portraits and hero are excluded. No public brand change. Keep production data separate from private review files.
+
 ## 19 December 2026 · Cold reads and source review
 
 The deployed admin release is b824863, with migrations through 079. Safari showed all five pages ready, one edge hit and four warm snapshots. Cold requests after deployment took 5.60 s on /jobs and 3.01 s on /jobs/page/4. For page 4, snapshot wait was 2,791 ms and pg_stat_statements showed one new ezjobs_directory_rows call taking 2,037 ms, 4,644 shared hits and zero disk block reads. Continue profiling at a safe rate. Do not claim the two-second goal. The database was 482,875,059 bytes, above the 90% planning threshold for the free allowance. See docs/growth-plan.md before preparing a scoped SpaceXSI repair. Updated the founder draft with a second UK observation and sent nothing.

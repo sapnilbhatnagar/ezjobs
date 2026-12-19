@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 19 December 2026 · Admin reporting and visual refresh
+
+Admin uses the compact 42px glass header, shared ProductControls, 24px Newsreader wordmark and a gold compass. Use dark panels, optional parchment across every section, 28px headings and the subdued town skyline. No character artwork. The public product retains its cyan identity.
+
 ## 19 December 2026 · Directory diagnostics and verified receipts
 
 Search pages identifies delivery separately from browser elapsed time. Mark a cold read of two seconds or more as Slow and a fallback as Review. Scope the latest admin report to the mounted account workspace, reuse it across sidebar navigation for up to 15 minutes and pause background reads when hidden.

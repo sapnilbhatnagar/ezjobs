@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Admin reporting and visual refresh
+
+The admin build and 286 tests passed. Checked a rendered 1100px coupon page and fixed a navigation gap. Anonymous execute is denied and an unconfirmed call raised 42501. Aggregate check found two payments, one account, £23.98 gross and no invoice discounts.
+
 ## 19 December 2026 · Cold reads and source review
 
 Verified production b824863 in Safari. The new delivery labels separated edge and warm responses from genuine cold reads. Both sampled cold builds exceeded two seconds. The 19 December UK snapshot returned 645 listings from 215 employers, with 59 remote, 245 hybrid, 29 on-site and 312 unclassified. The comparison in docs/reddit-launch.md explicitly accounts for the moving window. No external submission.

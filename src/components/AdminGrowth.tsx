@@ -199,7 +199,7 @@ function Overview({ data: d }: { data: Monitor }) {
               "Paid accounts",
               d.paid,
               n(d.renewing) + " renewing · excludes staff",
-              "#members",
+              "#payments",
             ],
           ] as const
         ).map(([Icon, label, value, detail, href]) => (

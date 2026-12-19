@@ -1,11 +1,13 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Button, MenuItem, TextField, ThemeProvider, useTheme } from "@mui/material";
+import { Button, MenuItem, TextField, ThemeProvider, createTheme } from "@mui/material";
 import {
   Activity,
   BriefcaseBusiness,
   ChartNoAxesColumn,
   LayoutDashboard,
-  Map,
+  Coins,
+  Sun,
+  Moon,
   MapPin,
   PanelsTopLeft,
   Search,
@@ -15,7 +17,8 @@ import {
 } from "lucide-react";
 import type { invoiceCheck } from "../../server/invoiceCheck";
 import Brand from "../components/Brand";
-import SoundToggle from "../components/SoundToggle";
+import ProductControls from "../components/ProductControls";
+import AdminPayments from "../components/AdminPayments";
 import Spinner from "../components/Spinner";
 import AdminVisitors, { MemberActivity, useActivity } from "../components/AdminActivity";
 import AdminGrowth, { channels } from "../components/AdminGrowth";
@@ -24,7 +27,7 @@ import { useAccess } from "../lib/Access";
 import { useAuth } from "../lib/Auth";
 import { getBackend, rpc } from "../lib/backend";
 import { AppLink } from "../lib/navigation";
-import { tealTheme, tealVars } from "../lib/marketingTheme";
+
 import "../admin.css";
 
 const AdminSources = lazy(() => import("../components/AdminSources"));
@@ -35,6 +38,7 @@ const menu: { group: string; items: [string, string, LucideIcon][] }[] = [
     items: [
       ["growth", "Overview", LayoutDashboard],
       ["members", "Members", Users],
+      ["payments", "Payments", Coins],
       ["activity", "Visitors", ChartNoAxesColumn],
       ["coupons", "Coupons", Ticket],
     ],
@@ -62,19 +66,26 @@ function currentView() {
 }
 
 export default function Admin() {
-  const parent = useTheme();
-  const [theme] = useState(() => tealTheme(parent));
+  const [light, setLight] = useState(false);
+  const theme = useMemo(() => createTheme({
+    palette: {
+      mode: light ? "light" : "dark",
+      primary: { main: light ? "#74572c" : "#dfc599" },
+      background: { paper: light ? "#f6efe4" : "#23221f" },
+    },
+    typography: { fontFamily: "AdminSans, sans-serif", button: { textTransform: "none" } },
+  }), [light]);
   const { user, loading } = useAuth();
   const access = useAccess();
   return (
     <ThemeProvider theme={theme}>
-      <div className="admin-page" style={tealVars}>
+      <div className="admin-page" data-paper={light}>
         {loading || access.loading ? (
           <div className="admin-empty">
             <Spinner size={30} label="Checking administrator access" />
           </div>
         ) : user && access.admin ? (
-          <Workspace key={user.id} />
+          <Workspace key={user.id} light={light} toggle={() => setLight(!light)} />
         ) : (
           <main className="admin-empty">
             <Brand />
@@ -90,14 +101,14 @@ export default function Admin() {
   );
 }
 
-function Workspace() {
+function Workspace({ light, toggle }: { light: boolean; toggle: () => void }) {
   const access = useAccess();
   const [previewBusy, setPreviewBusy] = useState(false);
   const [view, setView] = useState(currentView);
   const heading = useRef<HTMLHeadingElement>(null);
   const previous = useRef(view);
   const active = view === "failing" ? "job-sources" : view;
-  const [, title, Icon] = links.find(([id]) => id === active)!;
+  const [, title] = links.find(([id]) => id === active)!;
   useEffect(() => {
     const change = () => setView(currentView());
     window.addEventListener("hashchange", change);
@@ -112,11 +123,17 @@ function Workspace() {
   }, [view, title]);
   return (
     <div className="admin-shell">
+      <header className="admin-glass">
+        <AppLink className="admin-logo" href="/" aria-label="EzJobs home">
+          <img width="22" height="22" src="/admin-mark.svg" alt="" />EzJobs
+        </AppLink>
+        <ProductControls current="admin" appearance={
+          <button className="admin-appearance" onClick={toggle} aria-label={light ? "Use night theme" : "Use parchment theme"}>
+            {light ? <Moon size={16} /> : <Sun size={16} />}
+          </button>
+        } />
+      </header>
       <aside className="admin-rail">
-        <div className="admin-brand">
-          <Brand />
-          <span>Admin</span>
-        </div>
         <nav aria-label="Admin sections">
           {menu.map(({ group, items }) => (
             <div key={group} className="admin-group">
@@ -154,15 +171,8 @@ function Workspace() {
       </aside>
       <main className="admin-main">
         <header className="admin-top">
-          <h1 tabIndex={-1} ref={heading}>
-            <Icon size={22} aria-hidden="true" />
-            {title}
-          </h1>
-          <SoundToggle />
-          <AppLink href="/map">
-            <Map size={16} />
-            Open map
-          </AppLink>
+          <span>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</span>
+          <h1 tabIndex={-1} ref={heading}>{title}</h1>
         </header>
         <div className="admin-content">
           <AdminGrowth view={view} />
@@ -175,6 +185,8 @@ function Workspace() {
           >
             {active === "members" ? (
               <Members />
+            ) : active === "payments" ? (
+              <><AdminPayments /><InvoiceCheck /></>
             ) : active === "coupons" ? (
               <Coupons />
             ) : active === "activity" ? (

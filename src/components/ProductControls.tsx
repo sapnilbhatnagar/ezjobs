@@ -17,6 +17,7 @@ import "../product-controls.css";
 
 export default function ProductControls({
   current,
+  appearance,
   mapHref,
   palette,
   onPalette,
@@ -24,11 +25,18 @@ export default function ProductControls({
   onClusterStyle,
   onShortcuts,
   onAbout,
-}: {
+}: ({
+  current: "admin";
+  appearance: React.ReactNode;
+  palette?: never;
+  onPalette?: never;
+} | {
+  appearance?: never;
   current: "list" | "directory" | "map" | "tracker" | "pricing";
-  mapHref?: string;
   palette: WorkspacePalette;
   onPalette: (id: WorkspacePalette) => void;
+}) & {
+  mapHref?: string;
   clusterStyle?: ClusterStyle;
   onClusterStyle?: (id: ClusterStyle) => void;
   onShortcuts?: () => void;
@@ -79,12 +87,12 @@ export default function ProductControls({
         <WorkspaceNav current={current} mapHref={mapHref} />
       </div>
       <div className="pc-links">{links}</div>
-      <WorkspaceColourPicker
+      {current === "admin" ? appearance : <WorkspaceColourPicker
         value={palette}
         onChange={onPalette}
         clusterStyle={clusterStyle}
         onClusterStyleChange={onClusterStyle}
-      />
+      />}
       <SoundToggle />
       {!user && (
         <AppLink className="pc-sign" href="/login">
