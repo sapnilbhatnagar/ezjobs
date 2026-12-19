@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 19 December 2026 · Admin report loading and catalogue checks
+
+The selected admin report loads once on opening. Background refreshes run only while visible, at most once per 15 minutes per report. A timed-out growth request offers Retry. Keep recent successful data visible on refresh failure.
+
 ## 19 December 2026 · Professional roles across all industries
 
 Public eligibility applies the same professional role flag to list, map, geographic counts and Directory. Saved and tracked roles retain their history. The employer discovery section uses qualifying titles across industries and reports provider throttling. Public job counts stay separate from private review data.

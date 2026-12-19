@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 19 December 2026 · Admin report loading and catalogue checks
+
+The signed-in Safari overview had previously loaded but a subsequent reload stalled at Checking data. A regression test reproduced zero initial reads when visibility was hidden. Admin reports now request one initial read on open, retain the 15-minute visible-tab schedule and bound the growth HTTP request to 20 seconds. Automated checks pass. Check a foreground Safari session after deployment. The Mac window service timed out during checks. No authentication or billing changes.
+
+On release d3be50a, 8,611 title flags matched the application classifier with zero differences. Four cached Directory reads around 20:50 UTC ingestion were 47 to 220 ms and a cold read after deployment returned 200 in 1.30 s. One cold sample is insufficient to establish sustained performance. Verified 16 sitemaps with 8,170 jobs and 133 collection URLs, no duplicates. Latest counts and capacity follow below.
+
 ## 19 December 2026 · Frontline title variants
 
 Latest verified counts after applying 092 and rechecking all eight private index files are 8,527 public jobs at 548 employers and 13,015 private candidates. The latter overlap the public set. Of 5,216 candidate URLs absent from public jobs, 3,959 have a country match. 3,207 candidates have no resolved country. This supersedes the preceding 091 snapshot. The new variants removed 41 private candidates and one additional public listing (Breakfast Chef). Public exclusions total 84 of the 8,611 otherwise eligible records. Net change since 7,141 is +1,386. Next check the offset runs, review those URLs and the shortlisted boards within the CPU reserve described below. Use the current manifest for later counts.

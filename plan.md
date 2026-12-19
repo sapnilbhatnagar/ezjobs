@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 19 December 2026 · Admin report loading and catalogue checks
+
+Check foreground Safari after rollout. Validate cold Directory latency over multiple scheduled batches. Continue the quality and capacity checks below before increasing public volume.
+
 ## 19 December 2026 · Frontline title variants
 
 The current public count is 8,527, leaving 1,473 to 10,000. Review the revised set of 3,959 unmatched candidate URLs with country evidence, including title and location checks. These are not necessarily unique jobs.

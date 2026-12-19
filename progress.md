@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 19 December 2026 · Admin report loading and catalogue checks
+
+Fixed an indefinite first-load spinner when a newly opened admin tab reports hidden. Regression test failed before the fix and passed afterwards. Scheduled updates still wait for visibility. The growth request times out after 20 seconds and the existing Retry action remains available. 316 tests passed. Production build and performance budget passed at 358,126 bytes combined app JS gzip, up 80 bytes.
+
 ## 19 December 2026 · Frontline title variants
 
 Audited the private index for variants of security, driver, warehouse and hospitality roles. Added matched SQL and TypeScript tests, including retained engineering, security, marketing and management titles. Applied 092 and repacked the verified private receipts without changing their original read times. Zero database flag differences on open recent records. 315 tests, database tests, build and performance checks passed. Public Job List, atlas and Directory agreed at 8,527.

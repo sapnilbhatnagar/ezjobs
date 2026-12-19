@@ -83,7 +83,10 @@ async function referrals(signal: AbortSignal): Promise<Growth> {
   const { auth } = await getBackend();
   const token = (await auth.getSession()).data.session?.access_token;
   if (!token) throw Error();
-  const res = await fetch("/api/admin?view=growth", { signal, headers: { Authorization: "Bearer " + token } });
+  const res = await fetch("/api/admin?view=growth", {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
+    headers: { Authorization: "Bearer " + token },
+  });
   if (!res.ok) throw Error();
   return res.json();
 }
@@ -100,7 +103,8 @@ async function pages(signal: AbortSignal) {
   return results;
 }
 
-// Share a successful read across related views. No background traffic in hidden tabs.
+// Open the requested report once even if Safari hasn't reported visibility yet.
+// Share recent results across views and pause scheduled updates in hidden tabs.
 function useReport<T>(label: string, enabled: boolean, read: (signal: AbortSignal) => Promise<T>) {
   const [revision, update] = useState(0);
   const [report, setReport] = useState<{ data?: T; at?: number; revision?: number; failed?: boolean }>({});
@@ -111,7 +115,7 @@ function useReport<T>(label: string, enabled: boolean, read: (signal: AbortSigna
     let last = report.revision === revision ? (report.at ?? 0) : 0;
     let running = false;
     async function refresh() {
-      if (document.hidden || running || Date.now() - last < 900000) return;
+      if (running || (last > 0 && (document.hidden || Date.now() - last < 900000))) return;
       running = true;
       setReport((old) => ({ ...old, failed: false, revision: undefined }));
       try {
