@@ -1,5 +1,13 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · Search storage and public reads
+
+Migration 096 keeps current English phrase positions for the GIN index. A 23-day search cache provides two days of slack around the 21-day eligibility rule. Writes that close, reopen, edit, age or republish a job update the cache. An older company search uses the same English expression when a vector is absent. Keep GIN rather than replacing every phrase recheck with a fresh parse. Never discard old source text or tracked history.
+
+Operator maintenance has already completed. Inspect pg_database_size, TOAST size, recent search coverage, pending polls, locks, available IO and running vacuums first. scripts/backend/search-space.sql defaults to inspection. On PostgreSQL 17 use one transaction with SET LOCAL ezjobs.search_step='retire' followed by that file to release up to 100 large redundant historical vectors. Stop at zero. Run ordinary VACUUM (TRUNCATE FALSE) ezjobs.jobs separately. To reclaim allocated space only after confirming fragmentation and headroom, the 'pack' step re-stores identical text for up to 80 rows in the last 1,280 TOAST pages, checking all non-cache fields in the transaction. It only reads TOAST metadata. Once a pass returns zero, run VACUUM (TRUNCATE TRUE) ezjobs.jobs separately. Stop on contention, no measurable benefit or a capacity alarm. Avoid a table rewrite and preserve internal headroom. Verify IDs, scores and current search coverage. See [PostgreSQL vacuum](https://www.postgresql.org/docs/17/sql-vacuum.html).
+
+BrandMark sends only a company host or the supported board root to Cloudflare. Anonymous requests omit the referrer. The same-origin fallback remains available. Test a logo twice and check X-EzJobs-Cache, image type and byte limit. The admin route monitor reports send attempts, not job or employer numbers.
+
 ## 20 December 2026 · Offload scheduled board parsing
 
 [Cloudflare Workers Free](https://developers.cloudflare.com/workers/platform/limits/) has a 10 ms CPU budget. Retain its public cache. [Supabase Edge Functions](https://supabase.com/docs/guides/functions/limits) allow two CPU seconds per worker. The existing scheduler now sends at most 288 Edge batches per day or 8,928 in a 31-day month, before fallback or manual calls. Check [invocation usage](https://supabase.com/docs/guides/platform/manage-your-usage/edge-function-invocations) and egress separately. Normal batches claim 24 due feeds with three readers. The same shared ATS adapters, lease validation, full snapshot guard, conditional requests and eligibility apply. The original Vercel route handles a missed batch or operator rollback. Keep production and local Supabase targets separate.

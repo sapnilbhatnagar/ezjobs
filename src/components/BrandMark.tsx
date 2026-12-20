@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Company } from "../data/companies";
 import { logoDomains } from "../data/logoDomains";
+import { publicEdge } from "../lib/publicRead";
 const available = new Set([
   "monzo",
   "notion",
@@ -39,7 +40,8 @@ const BOARD = /^https:\/\/(jobs\.ashbyhq\.com|jobs\.(eu\.)?lever\.co|(job-)?boar
 export function logoSource(website: string, name = ""): string | null {
   const reviewed = logoDomains[name];
   if (reviewed) return `/api/logo?domain=${encodeURIComponent(reviewed)}`;
-  if (BOARD.test(website)) return `/api/logo?board=${encodeURIComponent(website)}`;
+  const board = BOARD.exec(website)?.[0];
+  if (board) return `/api/logo?board=${encodeURIComponent(board)}`;
   if (/(greenhouse\.io|ashbyhq\.com|lever\.co|smartrecruiters\.com|workable\.com|recruitee\.com|teamtailor\.com|personio\.[a-z]+|bamboohr\.com|myworkdayjobs\.com)/i.test(website)) return null;
   const host = logoHost(website);
   return host ? `/api/logo?domain=${encodeURIComponent(host)}` : null;
@@ -106,7 +108,9 @@ export default function BrandMark({
           {showLogo && (
             <img
               className="brand-logo"
-              src={host}
+              crossOrigin="anonymous"
+              referrerPolicy="no-referrer"
+              src={publicEdge + host}
               alt=""
               loading="lazy"
               decoding="async"
@@ -123,7 +127,11 @@ export default function BrandMark({
                   setState("ready");
                 }
               }}
-              onError={() => {
+              onError={({ currentTarget }) => {
+                if (currentTarget.src.startsWith(publicEdge)) {
+                  currentTarget.src = host;
+                  return;
+                }
                 failedLogos.add(host);
                 setState("failed");
               }}

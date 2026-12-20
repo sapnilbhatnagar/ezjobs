@@ -1,5 +1,4 @@
-import { companies } from "../data/companies";
-import { priorityFor, type Priorities } from "./shortlist";
+import { isJobId, priorityFor, type Priorities } from "./shortlist";
 export const stages = [
   "Prioritised",
   "Preparing",
@@ -22,7 +21,6 @@ export interface ApplicationRecord {
   notes: string;
   events: { at: string; text: string }[];
 }
-const validIds = new Set(companies.flatMap((c) => c.jobs.map((j) => j.id)));
 export const stageHints: Record<ApplicationStage, string> = {
   Prioritised: "Read the posting and plan your application",
   Preparing: "Prepare your CV and application answers",
@@ -41,10 +39,7 @@ export function ensureApplications(
   const known = new Set(records.map((record) => record.jobId));
   const added = [...new Set(saved)].filter(
     (id) =>
-      (validIds.has(id) ||
-        /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy|teamtailor|bamboohr)-[a-z0-9_-]{1,160}$/.test(
-          id,
-        )) &&
+      isJobId(id) &&
       priorityFor(id, priorities) === "top" &&
       !known.has(id),
   );
@@ -135,11 +130,7 @@ export function readApplications(): ApplicationRecord[] {
       .filter(
         (r) =>
           r &&
-          (validIds.has(r.jobId) ||
-            (typeof r.jobId === "string" &&
-              /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy|teamtailor|bamboohr)-[a-z0-9_-]{1,160}$/.test(
-                r.jobId,
-              ))) &&
+          isJobId(r.jobId) &&
           stages.includes(r.stage) &&
           !seen.has(r.jobId) &&
           seen.add(r.jobId),

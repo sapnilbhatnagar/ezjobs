@@ -70,8 +70,7 @@ const imageAllowed = (src: string) => {
 };
 const textOf = async (url: string) => {
   const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
-  if (!res.ok) throw Error("board_unavailable");
-  return (await res.text()).slice(0, 2_000_000);
+  return new TextDecoder().decode(await readBytes(res, 2_000_000));
 };
 
 /** A board's logo image URL (on an allowed image host), or the company's own domain. */
@@ -97,8 +96,8 @@ export async function resolveBoard(board: Board): Promise<{ image?: string; doma
     if (image && imageAllowed(image)) return { image };
     // The board has no logo: the company's own site, from where its jobs live, or links in its description.
     const urls: string[] = [];
-    const jobs = await fetch(`https://boards-api.greenhouse.io/v1/boards/${token}/jobs`, { signal: AbortSignal.timeout(4000) })
-      .then((r) => (r.ok ? (r.json() as Promise<{ jobs?: { absolute_url?: string }[] }>) : { jobs: [] }))
+    const jobs = await textOf(`https://boards-api.greenhouse.io/v1/boards/${token}/jobs`)
+      .then((text) => JSON.parse(text) as { jobs?: { absolute_url?: string }[] })
       .catch(() => ({ jobs: [] as { absolute_url?: string }[] }));
     for (const job of jobs.jobs ?? []) if (job.absolute_url) urls.push(job.absolute_url);
     if (!urls.some((u) => !NOT_A_COMPANY_SITE.test(logoDomain(u) ?? "greenhouse.io"))) {
@@ -116,3 +115,71 @@ export async function resolveBoard(board: Board): Promise<{ image?: string; doma
     return {};
   }
 }
+
+function imageType(bytes: Uint8Array) {
+  if (bytes.length < 12) return null;
+  const head = String.fromCharCode(...bytes.subarray(0, 12));
+  if (head.startsWith("\x89PNG\r\n\x1a\n")) return "image/png";
+  if (head.startsWith("\xff\xd8\xff")) return "image/jpeg";
+  if (/^GIF8[79]a/.test(head)) return "image/gif";
+  if (head.startsWith("RIFF") && head.endsWith("WEBP")) return "image/webp";
+  if (head.startsWith("\0\0\x01\0")) return "image/x-icon";
+  return null;
+}
+
+async function readBytes(response: Response, limit: number) {
+  if (!response.ok || !response.body || Number(response.headers.get("content-length")) > limit) {
+    await response.body?.cancel();
+    throw Error("unavailable_asset");
+  }
+  const reader = response.body.getReader();
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > limit) {
+      await reader.cancel();
+      throw Error("oversize_asset");
+    }
+    parts.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const part of parts) {
+    bytes.set(part, offset);
+    offset += part.length;
+  }
+  return bytes;
+}
+
+// Shared by the Worker and origin fallback. Never trust a content-type or
+// return SVG/HTML, and don't read an unlimited response into either runtime.
+export async function getLogo(query: URLSearchParams) {
+  const boardParam = query.get("board");
+  const input = query.get("domain") ?? "";
+  let sources: string[];
+  if (boardParam !== null) {
+    const board = boardParam.length <= 300 && parseBoard(boardParam);
+    if (!board) return null;
+    const found = await resolveBoard(board);
+    sources = found.image ? [found.image] : found.domain ? logoSources(found.domain) : [];
+  } else {
+    const domain = input.length <= 253 && logoDomain(input);
+    if (!domain) return null;
+    sources = logoSources(domain);
+  }
+  for (const source of sources) {
+    try {
+      const upstream = await fetch(source, { signal: AbortSignal.timeout(4000), redirect: "follow" });
+      const bytes = await readBytes(upstream, LOGO_MAX_BYTES);
+      const type = imageType(bytes);
+      if (type) return { bytes, type };
+    } catch {
+      // Try the remaining approved icon service.
+    }
+  }
+  return false;
+}
+export const logoCache = "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000";

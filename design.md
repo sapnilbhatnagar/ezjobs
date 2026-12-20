@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 20 December 2026 · Scheduled feeds and employer icons
+
+Admin Operations shows the primary collector, dispatch totals and last checked Edge delivery in the existing Scheduler card. Board failures stay separate. Job cards load employer icons anonymously from the public cache, then try the original endpoint if needed. The initial, dark-logo backing and layout dimensions are unchanged.
+
 ## 19 December 2026 · Standalone Tracker and admin filters
 
 Job List, Job Maps and Job Tracker use the same jl-top header, Brand and ProductControls. Tracker has a neutral canvas and solid working panels. The application map appears only on explicit selection.

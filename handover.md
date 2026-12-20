@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 20 December 2026 · Database recovery and Cloudflare logos
+
+096 and 097 applied. At 00:43 UTC database usage fell to 392,345,267 bytes from 466,622,131. No roles or saved history removed. The operator-only compaction in docs/growth-plan.md has finished. Do not replay it as routine maintenance. Check the latest storage and CPU before another intake. Admin Operations now reads dispatch totals via the existing confirmed-admin monitor. Cloudflare serves employer icons for BrandMark with a same-origin fallback. Use wrangler deploy --config cloudflare/wrangler.jsonc --keep-vars after changes to the Worker or server/logo.ts. The large-input guard is shared. Production checks should include the default guest list, Tracker, Job Maps, directory and a signed-in operations view.
+
 ## 20 December 2026 · Feed processing moved to Supabase Edge
 
 095 applied. The existing ezjobs-sources job runs ezjobs.dispatch_feeds() every five minutes. Check ezjobs.feed_route and the pending ID in net._http_response for live delivery. Never print the request headers. Edge Function collect-feeds takes 24 due boards, three concurrent. The next batch falls back to Vercel once on missing, timed-out or non-200 delivery. Operator rollback is select ezjobs.route_feeds(null) for Vercel every ten minutes. The daily Vercel cron and specialist tasks are still present. See docs/growth-plan.md before redeploying or rotating credentials. Database above 450 MB, intake on hold.

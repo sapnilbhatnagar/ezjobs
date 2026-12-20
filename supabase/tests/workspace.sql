@@ -572,6 +572,8 @@ select test_assert(not has_function_privilege('anon','public.ezjobs_admin_monito
 select test_assert(public.ezjobs_admin_activity()->'recent'='[]'::jsonb,'No individual event feed');
 select test_assert((select jsonb_array_length(m->'days')=14 and m->>'paid'='0' and m->>'renewing'='0'
  and m->'catalogue' ? 'fresh_roles' and jsonb_array_length(m->'retries')<=10 from public.ezjobs_admin_monitor() m),'Admin monitor covers two weeks and excludes test payments');
+select test_assert((select m->'collector'='{"edge":false,"dispatches":0,"vercel":0,"checked":null,"last_vercel":null}'::jsonb
+ from public.ezjobs_admin_monitor() m),'Admin receives only aggregate collector counters');
 select test_assert((public.ezjobs_admin_activity(14)->'health'->>'boards')::int>0,'Activity reports the state of collection');
 select test_assert(jsonb_array_length(public.ezjobs_admin_activity(14)->'days')=14,'Activity covers each day asked for');
 select test_assert((public.ezjobs_admin_activity(14)->'members') ? '10000000-0000-4000-8000-000000000001','Activity lists what each member keeps');
@@ -675,3 +677,22 @@ select test_assert((select schedule='*/10 * * * *' from cron.job where jobname='
 select test_assert(strpos(pg_get_functiondef('public.ezjobs_directory_rows(timestamptz,timestamptz,text)'::regprocedure),'limit 12000')>0
  and not has_function_privilege('anon','public.ezjobs_directory_rows(timestamptz,timestamptz,text)','execute'),
  'Larger directory page stays server-only');
+
+-- Search cache storage is independent of historical role details.
+begin;
+insert into ezjobs.jobs(id,company_id,title,team,workplace,description,search_text,source_provider,source_board,source_job_id,source_url,published_at,status)
+ values ('vector-proof','monzo','Market analyst','Operations','Remote','Experience in quantum optics','monzo market analyst london','greenhouse','monzo','vector-proof','https://example.org/vector-proof',now()-interval '30 days','open');
+insert into ezjobs.job_offices(job_id,office_id) values('vector-proof','london-monzo');
+select test_assert((select search_document is null from ezjobs.jobs where id='vector-proof')
+ and exists(select from ezjobs._eligible('{"query":"optics","company":"monzo","include_older":true}') where id='vector-proof')
+ and not exists(select from ezjobs._eligible('{"query":"optics"}') where id='vector-proof'),'Old company search reconstructs words without leaking expired roles');
+update ezjobs.jobs set published_at=now() where id='vector-proof';
+select test_assert(exists(select from ezjobs._eligible(jsonb_build_object('query','"quantum optics"')) where id='vector-proof'),'Phrase positions survive fresh publication');
+update ezjobs.jobs set description='Software for hospital administration' where id='vector-proof';
+select test_assert(exists(select from ezjobs._eligible('{"query":"hospital"}') where id='vector-proof')
+ and not exists(select from ezjobs._eligible('{"query":"optics"}') where id='vector-proof'),'A description edit refreshes search terms');
+update ezjobs.jobs set status='closed' where id='vector-proof';
+select test_assert((select search_document is null and description='Software for hospital administration' from ezjobs.jobs where id='vector-proof'),'Closure releases only the cache');
+update ezjobs.jobs set status='open' where id='vector-proof';
+select test_assert((select search_document=to_tsvector('english'::regconfig,search_text||' '||description) from ezjobs.jobs where id='vector-proof'),'Reopening restores search terms');
+rollback;

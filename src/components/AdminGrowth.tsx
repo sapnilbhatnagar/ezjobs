@@ -50,6 +50,13 @@ type Monitor = {
   sources: { due: number; overdue_24h: number; retry: number; last_success: string | null };
   days: { date: string; posted: number; spotted: number }[];
   boards: number;
+  collector?: {
+    edge: boolean;
+    dispatches: number;
+    vercel: number;
+    checked: number | null;
+    last_vercel: string | null;
+  };
   stale: number;
   map_loads: number;
   database_bytes: number;
@@ -358,7 +365,31 @@ function Operations({ data: d }: { data: Monitor }) {
             ))}
           </dl>
           {!d.scheduler_runs.length && <p>No scheduler results available.</p>}
-          <p>Scheduler success confirms dispatch. Board results can differ.</p>
+          {d.collector && (
+            <>
+              <h3>Scheduled feed batches</h3>
+              <dl className="monitor-list">
+                <div>
+                  <dt>Primary collector</dt>
+                  <dd>{d.collector.edge ? "Supabase Edge" : "Vercel"}</dd>
+                </div>
+                <div>
+                  <dt>Edge dispatches
+                    <small>Last checked delivery · {d.collector.checked == null
+                      ? "Pending" : d.collector.checked ? "HTTP " + d.collector.checked : "No response"}</small>
+                  </dt>
+                  <dd>{n(d.collector.dispatches)}</dd>
+                </div>
+                <div>
+                  <dt>Vercel dispatches
+                    {d.collector.last_vercel && <small>Last sent · {date(d.collector.last_vercel)}</small>}
+                  </dt>
+                  <dd>{n(d.collector.vercel)}</dd>
+                </div>
+              </dl>
+            </>
+          )}
+          <p>Dispatch totals count scheduled requests. Check board failures for individual outcomes.</p>
         </section>
         <section className="admin-card">
           <h2>Scheduled requests</h2>

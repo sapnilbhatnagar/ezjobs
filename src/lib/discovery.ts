@@ -6,6 +6,7 @@ import {
   type Workplace,
 } from "../data/companies";
 import { withinBounds, type Bounds } from "./geo/mercator";
+import { isJobId } from "./shortlist";
 import { postedAge } from "./freshness";
 export interface Filters {
   team: Team | "";
@@ -79,17 +80,7 @@ export function discover({
 export function readSaved(): string[] {
   try {
     const stored = JSON.parse(localStorage.getItem("ezjobs.saved") || "[]");
-    const valid = new Set(companies.flatMap((c) => c.jobs.map((j) => j.id)));
-    return Array.isArray(stored)
-      ? stored.filter(
-          (id): id is string =>
-            typeof id === "string" &&
-            (valid.has(id) ||
-              /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy|teamtailor|bamboohr)-[a-z0-9_-]{1,160}$/.test(
-                id,
-              )),
-        )
-      : [];
+    return Array.isArray(stored) ? stored.filter(isJobId) : [];
   } catch {
     return [];
   }

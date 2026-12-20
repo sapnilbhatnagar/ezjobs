@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 20 December 2026 · Recover database space and reduce public response work
+
+The first expression-only search trial took 932 ms for a quoted query versus 29 ms with cached positions. Rejected. The recent-vector implementation matched all 19,478 results across 33 searches and all non-cache fields for 38,630 local rows. Three production probes before and after matched IDs and scores for 1,081 quoted, 504 Kubernetes and 48 company data matches. 096 dropped only the generation expression and now populates the vector on writes for recent open roles. A maintenance query timed out during autovacuum and rolled back. Resumed at 100 cached vectors and 80 re-packed jobs per transaction. Six passes reclaimed 62.9 MB of TOAST pages, and REINDEX INDEX CONCURRENTLY reduced jobs_search_recent from 27,467,776 to 13,631,488 bytes. End reading 392,345,267 bytes, all current open roles indexed.
+
+A shared UTC date formatter reduced median local CPU over 30 collection pages from 53 to 11 ms. HTML and sitemap digest unchanged on 8,611 cached fixture rows. Public logos now use the same bounded bitmap reader on Cloudflare and Vercel. Live logo probes verified a repeated cache hit. Shared guest ID validation replaces duplicate tracker and shortlist logic. 097 adds only aggregate route counters to the admin report. 330 tests, database suite, production build and bundle checks passed. Application gzip fell from 358,338 to 356,816 bytes. Initial JavaScript rose by 670 bytes to 179,407 within 184,320.
+
 ## 20 December 2026 · Edge feed processing
 
 Vercel showed 95.05% team rolling Fluid Active CPU and EzJobs used 68 minutes over seven days. Unsigned Edge poll returned 401. First signed poll processed nine due feeds without failures in 1.725s. The first pg_net test processed one due feed in 816ms, HTTP 200. The local Deno read of Adyen returned 207 jobs and the conditional read returned 304. All 326 unit tests, the database suite including timeout and fallback cases, production build and performance checks passed. Measure actual CPU after rollout.

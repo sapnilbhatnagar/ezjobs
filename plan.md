@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · After storage recovery
+
+Keep the recent job vector index and the historical company search fallback. Preserve the 21-day window. Track size after regular polling and only admit reviewed supply within the CPU and database reserve. Monitor the scheduled collector in Admin Operations, including the next changed-board run. Recheck Directory tail latency during collection.
+
 ## 20 December 2026 · Collection follow-up
 
 Watch the five-minute Edge route, missing responses, fallback counts, successful changed boards and late polls. Keep 24 boards per Edge run, with a 48-board rollback every ten minutes. Recheck CPU, database and egress before opening intake. Inspect search storage without dropping job details or changing search matches.

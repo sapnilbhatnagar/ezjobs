@@ -63,3 +63,46 @@ it("uses anonymous RPCs and caches only successful public responses", async () =
   expect((await read("/recent")).status).toBe(503);
   expect(store.size).toBe(0);
 });
+
+it("fetches a verified image from fixed logo services and caches it anonymously", async () => {
+  const store = new Map();
+  const fetch = vi.fn(async () => new Response(new Uint8Array([
+    137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13,
+  ])));
+  vi.stubGlobal("fetch", fetch);
+  vi.stubGlobal("caches", { default: {
+    match: (key) => store.get(key.url),
+    put: (key, response) => store.set(key.url, response),
+  } });
+  for (const state of ["MISS", "HIT"]) {
+    const response = await read("/api/logo?domain=example.com");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("image/png");
+    expect(response.headers.get("x-ezjobs-cache")).toBe(state);
+    expect(response.headers.get("access-control-allow-origin")).toBe("https://www.ezjobs.company");
+  }
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch.mock.calls[0][0]).toBe("https://www.google.com/s2/favicons?domain=example.com&sz=128");
+});
+
+it("rejects nested URLs, extra options, mixed requests and private headers", async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  for (const tail of [
+    "domain=127.0.0.1", "domain=https://example.org/site", "domain=example.com&access=full",
+    "board=https://jobs.ashbyhq.com/company%3Fuser%3Dvisitor", "board=https://example.com/company",
+    "domain=one.com&domain=two.com", "board=https://jobs.lever.co/example/123",
+  ]) expect((await read("/api/logo?" + tail)).status).toBe(400);
+  expect((await read("/api/logo?domain=example.org", { headers: {cookie: "private"} })).status).toBe(400);
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it("ignores HTML, SVG and oversized logo responses even with an image content type", async () => {
+  const put = vi.fn();
+  vi.stubGlobal("caches", { default: { match: vi.fn(), put } });
+  for (const value of ["<svg/>", "<!doctype html>", new Uint8Array(1_500_001)]) {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(value, { headers: {"content-type":"image/png"} })));
+    expect((await read("/api/logo?domain=example.org")).status).toBe(404);
+  }
+  expect(put).not.toHaveBeenCalled();
+});

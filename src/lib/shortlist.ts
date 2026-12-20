@@ -19,6 +19,12 @@ export const priorityLabel = (priority: Priority) =>
 const validIds = new Set(
   companies.flatMap((company) => company.jobs.map((job) => job.id)),
 );
+// Guest storage, handoff links and the tracker accept the same catalogue IDs.
+// This is a format check. The API still decides job visibility and access.
+export const isJobId = (id: unknown): id is string =>
+  typeof id === "string" &&
+  (validIds.has(id) ||
+    /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy|teamtailor|bamboohr)-[a-z0-9_-]{1,160}$/.test(id));
 const isPriority = (value: unknown): value is Priority =>
   value === "top" || value === "interested" || value === "later";
 
@@ -31,12 +37,7 @@ export function readPriorities(): Priorities {
       return {};
     return Object.fromEntries(
       Object.entries(parsed).filter(
-        ([id, value]) =>
-          (validIds.has(id) ||
-            /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy|teamtailor|bamboohr)-[a-z0-9_-]{1,160}$/.test(
-              id,
-            )) &&
-          isPriority(value),
+        ([id, value]) => isJobId(id) && isPriority(value),
       ),
     ) as Priorities;
   } catch {
@@ -58,13 +59,7 @@ export function createShortlistLink(
 ): string {
   const url = new URL(base);
   url.search = "";
-  const ids = [...new Set(saved)].filter(
-    (id) =>
-      validIds.has(id) ||
-      /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy|teamtailor|bamboohr)-[a-z0-9_-]{1,160}$/.test(
-        id,
-      ),
-  );
+  const ids = [...new Set(saved)].filter(isJobId);
   if (!ids.length)
     throw new Error("Save a role before creating a shortlist link");
   url.hash = new URLSearchParams({
@@ -83,17 +78,7 @@ export function readShortlistLink(hash: string): ShortlistSnapshot | null {
   const priorities: Priorities = {};
   for (const entry of entries) {
     const [id, priority, extra] = entry.split(":");
-    if (
-      extra !== undefined ||
-      !(
-        validIds.has(id) ||
-        /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy|teamtailor|bamboohr)-[a-z0-9_-]{1,160}$/.test(
-          id,
-        )
-      ) ||
-      !isPriority(priority)
-    )
-      return null;
+    if (extra !== undefined || !isJobId(id) || !isPriority(priority)) return null;
     priorities[id] = priority;
   }
   return { saved: Object.keys(priorities), priorities };

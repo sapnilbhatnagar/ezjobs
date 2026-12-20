@@ -1,3 +1,5 @@
+export const publicEdge = "https://ezjobs-public.sapnilbhatnagar07.workers.dev";
+
 // Only these exact, non-personalized reads can leave the origin. Never retry
 // a signed-in request, a custom search, or a versioned refresh at the edge.
 const routes = new Map([
@@ -16,7 +18,7 @@ export async function publicRead(
     try {
       const timeout = AbortSignal.timeout(2000);
       const response = await fetch(
-        "https://ezjobs-public.sapnilbhatnagar07.workers.dev/" + path,
+        publicEdge + "/" + path,
         {
           credentials: "omit",
           referrerPolicy: "no-referrer",

@@ -45,13 +45,13 @@ const clean = (value: string) =>
   value.replace(/[\u2190-\u21ff✓✔✅]/g, "").replaceAll("—", ", ");
 const anchor = (url: string, label: string) =>
   `<a href="${esc(url)}">${esc(label)}</a>`;
-const date = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+const postedDate = new Intl.DateTimeFormat("en-GB", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const date = (iso: string) => postedDate.format(new Date(iso));
 const jobUrl = (job: Entry) => "/job/" + job.id;
 
 export function directory(rows: Entry[], cities: City[], at = new Date()) {

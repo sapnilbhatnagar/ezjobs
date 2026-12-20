@@ -1,3 +1,5 @@
+import { getLogo, logoCache, logoDomain, parseBoard } from "../server/logo.ts";
+
 // Fixed public reads. Never forward browser cookies, bearer headers, query
 // parameters or arbitrary URLs. The origin still enforces preview redaction.
 const site = "https://www.ezjobs.company";
@@ -21,18 +23,25 @@ const failure = (status, reason = "invalid") =>
 
 export default {
   async fetch(req, env, ctx) {
-    const { pathname, search } = new URL(req.url);
+    const { pathname, search, searchParams } = new URL(req.url);
+    const logo = pathname === "/api/logo";
     const route = routes.get(pathname);
     if (
       req.method !== "GET" ||
-      search ||
-      !route ||
+      (!logo && (search || !route)) ||
       req.headers.has("authorization") ||
       req.headers.has("cookie") ||
       req.headers.has("range")
     )
       return failure(400);
-    const [source, ttl] = route;
+    if (logo) {
+      const domain = searchParams.get("domain");
+      const board = searchParams.get("board");
+      if (searchParams.size !== 1 ||
+          !(domain && logoDomain(domain) === domain ||
+            board && board.length <= 180 && parseBoard(board) &&
+            /^https:\/\/[a-z.-]+\/[a-zA-Z0-9._-]+$/.test(board))) return failure(400);
+    }
     const key = new Request(req.url);
     try {
       const saved = await caches.default.match(key);
@@ -41,6 +50,21 @@ export default {
         response.headers.set("X-EzJobs-Cache", "HIT");
         return response;
       }
+      if (logo) {
+        const asset = await getLogo(searchParams);
+        if (!asset) return failure(404, "missing");
+        const response = new Response(asset.bytes, {
+          headers: {
+            ...cors,
+            "Content-Type": asset.type,
+            "Cache-Control": logoCache,
+            "X-EzJobs-Cache": "MISS",
+          },
+        });
+        ctx.waitUntil(caches.default.put(key, response.clone()));
+        return response;
+      }
+      const [source, ttl] = route;
       const options = { signal: AbortSignal.timeout(4500), redirect: "manual" };
       const upstream = source.startsWith("ezjobs_")
         ? await fetch(env.SUPABASE_URL + "/rest/v1/rpc/" + source, {
