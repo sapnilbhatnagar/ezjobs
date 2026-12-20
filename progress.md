@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 20 December 2026 · Agent37 trial and London coverage
+
+Rechecked 37 boards with 2,658 entries and 720 preliminary city matches. Reviewed London listings and verified production catalogue results for iwoca (13), Payhawk (4) and The Economist Group (9). Post-collection snapshot of 12,897 searchable roles with distinct application URLs across 602 employers included 10,282 fresh roles. 445 tests and server typecheck passed.
+
 ## 20 December 2026 · Date filter verification
 
 Verified the public List, map aggregates, London pins, 30-day and hour queries, a rejected 90-day query, Directory and the older job preview on b199dd0. The first sampled edge responses were 2.36 s for recent and 0.92 s for map. Hits were 151 and 108 ms, with a compressed map response around 119 kB. These are data requests from one connection. Corrected guide modification dates and content digests after the production audit, with 16 guides and 95 images passing local verification.

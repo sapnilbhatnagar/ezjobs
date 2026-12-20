@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · Agent37 trial and London coverage
+
+Continue reviewing the remaining 34 boards against official careers pages. Measure unique eligible roles and incremental storage before enabling more feeds. Compare sustained conditional reads and failures with Edge before moving any scheduled work to Agent37.
+
 ## 20 December 2026 · Extended search
 
 Measure previews, application link visits, dead links and checkout starts by age and market before widening beyond 45 days. Compare 21-day inventory separately. Keep paid hosting and any Agent37 trial pending explicit approval.

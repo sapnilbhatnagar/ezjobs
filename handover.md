@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 20 December 2026 · Agent37 trial and London coverage
+
+The temporary Agent37 instance was removed after the six-board read test. The dashboard still displayed $5.00. No secrets or production writes on that host. Supabase Edge still schedules collection. Three reviewed London feeds are already live via the existing collector. Do not replay the import. Recheck remaining leads before activation. See growth plan for the read-only benchmark.
+
 ## 20 December 2026 · Date filter verification
 
 b199dd0 verified Ready at www.ezjobs.company. Cloudflare recent and map returned the same counts for all eight windows. A 30-day-old Adyen preview returned 200 with noindex. The guide manifest follow-up updates timestamps and text digests for the 11 revised guides. Both the 21-day Spotted limit and the 45-day default are required in public route checks.

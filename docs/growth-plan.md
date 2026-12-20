@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · Agent37 trial and London coverage
+
+The temporary Agent37 EU instance read six Greenhouse metadata feeds and repeated conditional requests in 1.16 seconds. All six returned 304 on repeat. URL fingerprints matched local adapters across 2,434 raw entries. This measures a small public read workload only. Repeat locally with Node 24 and installed dependencies using `node scripts/backend/trial-feeds.ts greenhouse:axon ashby:iwoca.co.uk`. No credentials required. Counts are for review only.
+
 ## 20 December 2026 · Distinguish fresh supply from extended search
 
 Compare 7 and 21 day counts for intake. Public List and Maps now retain eligible exact-date positions through day 45. These require a recently successful enabled employer feed with no pending empty snapshot, a recent row confirmation, an HTTPS application URL and at least 200 stored description bytes. Keep 21 days for Spotted and Directory. Do not extrapolate older feed availability to working application pages without separate checks. No speculative expansion of intake.

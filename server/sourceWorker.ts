@@ -127,7 +127,7 @@ function sourceUrl(
     throw Error("invalid_role_url");
   return url.href;
 }
-/** Roles posted within this many days are listed (ezjobs._eligible); older ones are only counted. */
+/** New intake and fresh metrics. Extended search can retain reconfirmed exact dates for 45 days. */
 export const LISTED_DAYS = 21;
 /** Bump when the rules that turn a feed into rows change, so unchanged feeds are re-read. */
 const NORMALISER = "2026-12-17.multi-country";
