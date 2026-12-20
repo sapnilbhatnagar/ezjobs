@@ -1,5 +1,13 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · Public cache fills and Directory latency
+
+The Cloudflare worker serves /recent and /map from public-browse on Supabase Edge. The latter executes only the fixed 40-role worldwide request or aggregate atlas and redacts previews via src/lib/accessRules.ts. Requests with private headers and query strings never qualify for these paths. The client can fall back to /api/catalogue. Cities and pulse remain anonymous RPCs. Vercel still serves the website, SEO, user-specific APIs and paid reads. No change to DNS or paid infrastructure.
+
+To rotate after a collection secret change, check the linked project and Worker account first. Run node --env-file=.env.local scripts/backend/configure-edge.ts --preview separately from the collector key command. The only Worker credentials are SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and EZJOBS_PREVIEW_KEY. This purpose-specific key authorises two already public responses. Never put the collection or service credential there. Deploy the affected Supabase functions with --use-api, verify an unsigned POST is refused and a signed request matches the original API, then deploy cloudflare/wrangler.jsonc with --keep-vars. [Wrangler secret put](https://developers.cloudflare.com/workers/configuration/secrets/) creates a Worker version as part of this operation. Check X-EzJobs-Source and X-EzJobs-Cache on both public paths. Count Supabase transfer and function usage as well as Cloudflare requests.
+
+099 uses a local 4 MB work_mem setting only in the service-only Directory function, plus text arrays for location aggregation. In a paired read results were equivalent for 8,902 tuples, including entries without public offices. Timings were 221 and 172 ms. The earlier 2.58 s sample was under different load. Continue measuring cold HTML on scheduled ingestion boundaries.
+
 ## 20 December 2026 · Expand coverage on existing boards
 
 Review the employer, title, application link and location on the original board. Check for duplicated descriptions and different offices on a single application. Use recent full-board evidence with company and name from the existing registry. The queue-feeds manifest can set stage to true on reviewed existing boards only. It supports unpublished cities in already active countries. Run the dry run, check database size, lease demand and edge status, then apply a bounded batch. Keep the 450 MB operator reserve. Do not attribute a new role to every city link.

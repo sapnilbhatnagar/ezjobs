@@ -1,5 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { Buffer } from "node:buffer";
+import { signed } from "../_shared/signed.ts";
 import type { collectSources } from "../../../server/sourceWorker.ts";
 
 type Batch = Awaited<ReturnType<typeof collectSources>>;
@@ -11,18 +10,7 @@ export async function handlePoll(
 ) {
   const response = (status: number, body: object = {}) =>
     Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
-  const time = request.headers.get("x-ezjobs-time") ?? "";
-  const signature = request.headers.get("x-ezjobs-signature") ?? "";
-  if (
-    request.method !== "POST" ||
-    !key || !/^[a-f0-9]{64}$/.test(key) ||
-    !/^\d{10}$/.test(time) || Math.abs(Date.now() / 1000 - Number(time)) > 60 ||
-    !/^[a-f0-9]{64}$/.test(signature) ||
-    !timingSafeEqual(
-      Buffer.from(signature, "hex"),
-      createHmac("sha256", key).update(time).digest(),
-    )
-  ) return response(401);
+  if (!signed(request, key)) return response(401);
 
   // Only due, leased boards. No caller-controlled IDs, limits or RPC names.
   try {

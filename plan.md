@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · After direct public reads
+
+Verify the new Directory execution plan during scheduled ingestion and check cache misses against the original signed-in flow. Continue expanding vetted city matches in the US and UK, review high-yield employer leads and monitor free plan usage. The rolling Vercel CPU reading remains near 95%.
+
 ## 20 December 2026 · Measured expansion
 
 Check Directory under ingestion. Prioritise reviewed locations on boards already in rotation and keep unsupported or thin markets private. Monitor 21-day turnover, duplicates, Edge consumption and DB storage between batches. Use the live catalogue for public counts.

@@ -397,6 +397,10 @@ deno_version = 2
 [functions.collect-feeds]
 verify_jwt = false
 
+# Only the two signed anonymous views requested by the Cloudflare Worker.
+[functions.public-browse]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

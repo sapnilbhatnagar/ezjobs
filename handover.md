@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 20 December 2026 · Public Cloudflare views and Indian coverage
+
+099 applied. public-browse and collect-feeds deployed, with separate keys. Cloudflare now fills the anonymous first page and map directly from public-browse. See the growth plan for deployment and rotation. No DNS change or privileged Cloudflare access. Check unsigned failure, cache source and actual content after deploy. Confirm Edge poll success especially after new location invalidations. Madrid, Pune, Hyderabad and Mumbai are public. At 01:14 UTC 8,778 distinct roles were visible. Check current storage, egress, scheduler and team CPU before further onboarding.
+
 ## 20 December 2026 · Reviewed city rollout
 
 098 applied and collect-feeds redeployed. Madrid enabled after 27 existing board confirmations. At 01:01 UTC the worldwide snapshot contained 8,649 unique listings from 548 employers. Read docs/growth-plan.md for the staged-office and publication checks. No registration wave or new billing plan. Watch the delivery status of Edge batches with changed feeds. Preserve unrelated design-prototypes.

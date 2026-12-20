@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 20 December 2026 · India, public browsing and Directory
+
+Pune, Hyderabad and Mumbai passed the 30-role, 10-employer threshold after 25 reviewed refreshes. 65, 48 and 42 city-specific roles respectively. The combined inventory, including three national roles, had 146 distinct application URLs, 129 new worldwide. The 01:14 UTC snapshot held 8,778 fresh listings from 549 employers across 28 cities. No prior IDs were lost in this batch. Storage measured 398,382,771 bytes. Nominal reads remain 3,110 per day.
+
+Verified the public-browse function rejected unsigned requests. Worker cold and cached responses matched the original API including the free and locked split. One comparison had different rolling time counts across caches, then matched after refresh. Map payload in characters went from 534,369 to 505,256. Tests passed for the database, 333 automated cases, build and performance. At 01:07 UTC Vercel showed 95.039% over 30 days.
+
 ## 20 December 2026 · Madrid and market checks
 
 Reviewed 147 existing boards, of which 145 returned complete reads. All 27 Madrid refreshes succeeded. At 01:01 UTC Madrid had 126 source-dated city roles from 31 employers plus four Spain-wide roles. The worldwide snapshot changed from 8,530 to 8,649 distinct URLs. There were 120 additions and one confirmed closure at a different employer. These are inventory snapshots, not attributed growth. Local database tests, 331 automated tests, production build and performance budget passed.

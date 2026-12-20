@@ -1,8 +1,11 @@
 import { afterEach, expect, it, vi } from "vitest";
 import worker from "./public.mjs";
+import { handleBrowse } from "../supabase/functions/public-browse/handler.ts";
+import { isOpenRole, redactPage } from "../src/lib/accessRules.ts";
 const env = {
   SUPABASE_URL: "https://test.invalid",
   SUPABASE_PUBLISHABLE_KEY: "public",
+  EZJOBS_PREVIEW_KEY: "a".repeat(64),
 };
 const base = "https://worker.invalid";
 const read = (path, init) =>
@@ -24,16 +27,17 @@ it("never forwards secrets, filters or arbitrary paths", async () => {
 });
 it("uses anonymous RPCs and caches only successful public responses", async () => {
   const store = new Map();
-  const fetch = vi.fn(async (url) =>
-    Response.json(
-      { ok: true },
-      {
-        headers: url.includes("test.invalid")
-          ? { "Set-Cookie": "discard=true" }
-          : {},
-      },
-    ),
-  );
+  const page = { total: 40, items: Array.from({ length: 40 }, (_, n) => ({
+    id: "job-" + n, title: "Developer", company: { id: "firm-" + Math.floor(n / 3) },
+    excerpt: "Detail", description: null, source_url: "https://example.com/" + n,
+  })) };
+  const rpc = vi.fn(async (name) => name === "ezjobs_atlas"
+    ? { cities: [], firms: [], groups: [], points: [] }
+    : structuredClone(page));
+  const fetch = vi.fn(async (url, options) =>
+    url.endsWith("/public-browse")
+      ? handleBrowse(new Request(url, options), env.EZJOBS_PREVIEW_KEY, rpc)
+      : Response.json({ ok: true }, { headers: { "Set-Cookie": "discard=true" } }));
   vi.stubGlobal("fetch", fetch);
   vi.stubGlobal("caches", {
     default: {
@@ -45,21 +49,34 @@ it("uses anonymous RPCs and caches only successful public responses", async () =
     const res = await read(path);
     expect(res.status).toBe(200);
     expect(res.headers.has("set-cookie")).toBe(false);
-    expect((await read(path)).headers.get("x-ezjobs-cache")).toBe("HIT");
+    const cached = await read(path);
+    expect(cached.headers.get("x-ezjobs-cache")).toBe("HIT");
+    if (path === "/recent") {
+      expect(page.items.some((j) => isOpenRole(j.id, j.company.id))).toBe(true);
+      const expected = redactPage(JSON.stringify(page));
+      expect(expected).toContain('"locked":true');
+      expect(await res.text()).toBe(expected);
+      expect(await cached.text()).toBe(expected);
+    }
   }
   expect(fetch).toHaveBeenCalledTimes(4);
   expect(fetch.mock.calls[0][1].body).toBe('{"p_city":"world"}');
   expect(fetch.mock.calls[1][1].headers.apikey).toBe("public");
-  expect(fetch.mock.calls[2][0]).toBe(
-    "https://www.ezjobs.company/api/catalogue?atlas=1",
-  );
-  expect(fetch.mock.calls[3][0]).toBe(
-    "https://www.ezjobs.company/api/catalogue?city=world&sort=recent&facets=true&limit=40",
-  );
+  for (const [url, options] of fetch.mock.calls.slice(2)) {
+    expect(url).toBe("https://test.invalid/functions/v1/public-browse");
+    expect(JSON.stringify(options)).not.toContain(env.EZJOBS_PREVIEW_KEY);
+    expect(options.headers.Authorization).toBeUndefined();
+  }
+  expect(rpc.mock.calls).toEqual([
+    ["ezjobs_atlas", {}],
+    ["ezjobs_search", { p_options: { city: "world", query: "", sort: "recent", limit: 40, facets: true } }],
+  ]);
   store.clear();
   fetch.mockResolvedValueOnce(
-    Response.json({}, { headers: { "Cache-Control": "private" } }),
+    Response.json({}, { headers: { "X-EzJobs-View": "recent", "Cache-Control": "private" } }),
   );
+  expect((await read("/recent")).status).toBe(503);
+  fetch.mockResolvedValueOnce(Response.json({}, { headers: { "X-EzJobs-View": "map" } }));
   expect((await read("/recent")).status).toBe(503);
   expect(store.size).toBe(0);
 });

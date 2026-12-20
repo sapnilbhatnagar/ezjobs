@@ -1,13 +1,14 @@
 import { getLogo, logoCache, logoDomain, parseBoard } from "../server/logo.ts";
 
 // Fixed public reads. Never forward browser cookies, bearer headers, query
-// parameters or arbitrary URLs. The origin still enforces preview redaction.
+// parameters or arbitrary URLs. The public-browse function redacts previews
+// before they reach this cache.
 const site = "https://www.ezjobs.company";
 const routes = new Map([
   ["/cities", ["ezjobs_geographies", 60]],
   ["/pulse", ["ezjobs_pulse", 30]],
-  ["/map", ["atlas=1", 60]],
-  ["/recent", ["city=world&sort=recent&facets=true&limit=40", 30]],
+  ["/map", ["map", 60]],
+  ["/recent", ["recent", 30]],
 ]);
 const cors = {
   "Access-Control-Allow-Origin": site,
@@ -20,6 +21,25 @@ const failure = (status, reason = "invalid") =>
     status,
     headers: { ...cors, "X-EzJobs-Error": reason, "Cache-Control": "no-store" },
   });
+
+async function browse(env, view, options) {
+  if (!/^[a-f0-9]{64}$/.test(env.EZJOBS_PREVIEW_KEY ?? "")) throw Error("unconfigured");
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", encoder.encode(env.EZJOBS_PREVIEW_KEY),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const time = String(Math.floor(Date.now() / 1000));
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(view + ":" + time));
+  return fetch(env.SUPABASE_URL + "/functions/v1/public-browse", {
+    ...options,
+    method: "POST",
+    headers: {
+      "x-ezjobs-view": view,
+      "x-ezjobs-time": time,
+      "x-ezjobs-signature": Array.from(new Uint8Array(signature),
+        (byte) => byte.toString(16).padStart(2, "0")).join(""),
+    },
+  });
+}
 
 export default {
   async fetch(req, env, ctx) {
@@ -76,11 +96,11 @@ export default {
             },
             body: pathname === "/pulse" ? '{"p_city":"world"}' : "{}",
           })
-        : await fetch(site + "/api/catalogue?" + source, options);
+        : await browse(env, source, options);
       if (
         upstream.status !== 200 ||
         !upstream.headers.get("content-type")?.includes("application/json") ||
-        (!source.startsWith("ezjobs_") && upstream.headers.has("set-cookie")) ||
+        (!source.startsWith("ezjobs_") && upstream.headers.get("x-ezjobs-view") !== source) ||
         /private|no-store/i.test(upstream.headers.get("cache-control") ?? "")
       )
         return failure(503, "upstream-" + upstream.status);
@@ -88,6 +108,7 @@ export default {
         headers: {
           ...cors,
           "Content-Type": "application/json",
+          "X-EzJobs-Source": source.startsWith("ezjobs_") ? "rpc" : "public-browse",
           "X-EzJobs-Cache": "MISS",
           "Cache-Control": "public, max-age=0, s-maxage=" + ttl,
         },
