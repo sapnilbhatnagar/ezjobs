@@ -3,6 +3,7 @@ import { json } from "../server/http.ts";
 import { serviceRpc } from "../server/serviceRpc.ts";
 import { captureSubscriptionCancelled } from "../server/analytics.ts";
 import {
+  isPlan,
   paymentRecord,
   rawBody,
   stripe,
@@ -38,9 +39,10 @@ export default async function handler(
   }
   const signature = req.headers["stripe-signature"];
   const header = Array.isArray(signature) ? signature[0] : signature;
-  const fabricSecret = process.env.STRIPE_FABRIC_WEBHOOK_SECRET;
-  const fabric = process.env.STRIPE_MERCHANT === "fabric" && !!fabricSecret &&
-    verifySignature(payload, header, [fabricSecret]);
+  const fabricSecrets = [process.env.STRIPE_DIRECT_WEBHOOK_SECRET, process.env.STRIPE_FABRIC_WEBHOOK_SECRET]
+    .filter((s): s is string => !!s);
+  const fabric = process.env.STRIPE_MERCHANT === "fabric" &&
+    verifySignature(payload, header, fabricSecrets);
   if (!fabric && !verifySignature(payload, header, secrets)) {
     json(res, 400, { error: "Invalid signature." });
     return;
@@ -50,6 +52,11 @@ export default async function handler(
     if (!key) throw Error("missing_merchant");
     const event = JSON.parse(payload);
     const object = event.data?.object ?? {};
+    // The shared account also sends events for other products.
+    if (fabric && (event.livemode !== true || event.account)) {
+      json(res, 400, { error: "Unexpected event source." });
+      return;
+    }
     if (!fabric && process.env.STRIPE_MERCHANT === "fabric" &&
         (!object.customer || object.customer !== process.env.STRIPE_LEGACY_CUSTOMER)) {
       json(res, 200, { received: true });
@@ -58,6 +65,9 @@ export default async function handler(
     switch (event.type) {
       case "checkout.session.completed":
       case "checkout.session.async_payment_succeeded": {
+        if (fabric && (!object.metadata?.user_id ||
+            object.metadata.user_id !== object.client_reference_id ||
+            !isPlan(object.metadata.plan) || object.metadata.ezpost_lookup_key)) break;
         if (object.mode !== "subscription" || !object.subscription) break;
         if (object.payment_status !== "paid" && object.payment_status !== "no_payment_required")
           break;
@@ -80,16 +90,20 @@ export default async function handler(
       case "customer.subscription.deleted":
       case "customer.subscription.paused":
       case "customer.subscription.resumed": {
+        if (fabric && (object.items?.has_more || object.items?.data?.length !== 1 ||
+            !subscriptionRecord(object))) break;
         // Events can arrive out of order, so mirror the current state rather than the payload.
         const subscription = await stripe("GET", `subscriptions/${object.id}`, {}, key);
         const record = subscriptionRecord(subscription);
-        if (record)
-          await serviceRpc("ezjobs_billing_sync_subscription", { p: record });
+        if (!record) break;
+        await serviceRpc("ezjobs_billing_sync_subscription", { p: record });
         await captureSubscriptionCancelled(subscription, event);
         break;
       }
       case "invoice.paid": {
         // Stripe sends invoice events for every product on a shared merchant account.
+        const metadata = object.parent?.subscription_details?.metadata;
+        if (fabric && (!metadata?.user_id || metadata.workspace_id || !isPlan(metadata.plan))) break;
         const payment = paymentRecord(object);
         if (!payment.subscription) break;
         const subscription = await stripe("GET", `subscriptions/${payment.subscription}`, {}, key);

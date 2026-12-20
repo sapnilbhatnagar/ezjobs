@@ -55,13 +55,15 @@ describe("billing analytics trust boundaries", () => {
 it.each([
   ["whsec_synthetic", "sk_test_synthetic"],
   ["router", "rk_live_synthetic"],
+  ["direct", "rk_live_synthetic"],
 ])("chooses the merchant from the authenticated signature %s", async (secret, expected) => {
   vi.stubEnv("STRIPE_MERCHANT", "fabric");
   vi.stubEnv("STRIPE_FABRIC_SECRET_KEY", "rk_live_synthetic");
   vi.stubEnv("STRIPE_FABRIC_WEBHOOK_SECRET", "router");
+  vi.stubEnv("STRIPE_DIRECT_WEBHOOK_SECRET", "direct");
   vi.stubEnv("STRIPE_LEGACY_CUSTOMER", sub.customer);
   vi.mocked(stripe).mockResolvedValue(sub);
-  const payload = JSON.stringify({ type: "customer.subscription.created", data: { object: sub } });
+  const payload = JSON.stringify({ livemode: true, type: "customer.subscription.created", data: { object: sub } });
   const now = Math.floor(Date.now() / 1000);
   const signature = createHmac("sha256", secret).update(`${now}.${payload}`).digest("hex");
   const res = response();
@@ -85,4 +87,25 @@ it("opens the Fabric portal for the migrated customer", async () => {
   expect(res.statusCode).toBe(200);
   expect(stripe).toHaveBeenCalledWith("POST", "billing_portal/sessions",
     expect.objectContaining({ customer: sub.customer, configuration: "bpc_fabric" }));
+});
+
+it.each([
+  ["customer.subscription.updated", { ...sub, items: { data: [{ price: { lookup_key: "ezpost_pro_monthly" } }] } }],
+  ["checkout.session.completed", { mode: "subscription", payment_status: "paid", subscription: sub.id, metadata: { workspace_id: "other" } }],
+  ["invoice.paid", { parent: { subscription_details: { subscription: sub.id, metadata: { workspace_id: "other" } } } }],
+])("ignores unrelated direct %s events before fetching customer data", async (type, object) => {
+  vi.stubEnv("STRIPE_MERCHANT", "fabric");
+  vi.stubEnv("STRIPE_FABRIC_SECRET_KEY", "rk_live_synthetic");
+  vi.stubEnv("STRIPE_DIRECT_WEBHOOK_SECRET", "direct");
+  const payload = JSON.stringify({ livemode: true, type, data: { object } });
+  const now = Math.floor(Date.now() / 1000);
+  const signature = createHmac("sha256", "direct").update(now + "." + payload).digest("hex");
+  const res = response();
+  await webhook({
+    method: "POST", headers: { "stripe-signature": "t=" + now + ",v1=" + signature },
+    async *[Symbol.asyncIterator]() { yield Buffer.from(payload); },
+  } as unknown as IncomingMessage, res as unknown as ServerResponse);
+  expect(res.statusCode).toBe(200);
+  expect(stripe).not.toHaveBeenCalled();
+  expect(serviceRpc).not.toHaveBeenCalled();
 });
