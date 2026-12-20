@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Tooltip } from "@mui/material";
+import Tooltip from "./Tooltip";
 import { Pause, Play, Route, X } from "lucide-react";
 import type { Company } from "../data/companies";
 import { distanceKm, distanceLabel, type LngLat } from "../lib/geo/mercator";

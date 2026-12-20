@@ -17,6 +17,7 @@
       const reads = atlas ? ["map"] : route === "/" && !location.hash && !location.search
         ? ["recent", "cities"] : [];
       if (reads.length && typeof AbortSignal.timeout === "function") {
+        window.ezJobsStarted = typeof performance === "undefined" ? 0 : performance.now();
         const first = window.ezJobsFirst = new Map();
         for (const name of reads) {
           first.set(name, fetch("https://ezjobs-public.sapnilbhatnagar07.workers.dev/" + name, {
@@ -26,7 +27,7 @@
             if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) return null;
             // Finish reading now, while the network timeout applies. A slow
             // application start can consume this independent body afterwards.
-            return new Response(await response.arrayBuffer(), { headers: { "content-type": "application/json" } });
+            return Response.json(await response.json());
           }).catch(() => null));
         }
         setTimeout(() => first.clear(), 15000);

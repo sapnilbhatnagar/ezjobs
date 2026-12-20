@@ -21,12 +21,12 @@ import {
   IconButton,
   Menu,
   MenuItem,
-  Tooltip,
   Dialog,
   DialogTitle,
   DialogContent,
   Button,
 } from "@mui/material";
+import Tooltip from "./Tooltip";
 import {
   project,
   fromScreen,
@@ -65,7 +65,7 @@ import {
   labelTemplate,
   type BasemapId,
 } from "../lib/geo/basemaps";
-import { addDaylightBuildings, addImageryFade, applyDaylight, arrivalCamera, daylightSky, globeZoom as globeZoomFor, POSITRON_STYLE } from "../lib/geo/daylight";
+import { addDaylightBuildings, addImageryFade, applyDaylight, daylightSky, fitCamera, POSITRON_STYLE } from "../lib/geo/daylight";
 import { takeHandoff } from "../lib/geo/handoff";
 import { salaryLabel, workplaceLabel, type Company, type Job } from "../data/companies";
 import { isNew, postedLabel } from "../lib/freshness";
@@ -74,6 +74,19 @@ import BrandMark from "./BrandMark";
 export interface MapView {
   center: LngLat;
   zoom: number;
+}
+// Explicit destinations take priority over an unrelated saved camera. Seed both
+// renderers identically so a slow WebGL startup cannot move the raster map.
+export function openingMapView(search: string, tracker: boolean): MapView | null {
+  if (tracker) return null;
+  const params = new URLSearchParams(search);
+  const handoff = takeHandoff();
+  if (params.has("city") || params.has("company")) return null;
+  if (handoff) {
+    const [lng, lat] = handoff.center;
+    return { center: { lng, lat }, zoom: fromEngineZoom(handoff.zoom) };
+  }
+  return readSavedView();
 }
 interface Props {
   companies: Company[];
@@ -220,6 +233,7 @@ export default function MapCanvas({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bloom?.key]);
   const [failed, setFailed] = useState(false);
+  const [tiled, setTiled] = useState(false);
   const [tileAttempt, setTileAttempt] = useState(0);
   const drag = useRef<{ x: number; y: number; center: LngLat } | null>(null);
   const moved = useRef(false);
@@ -244,7 +258,6 @@ export default function MapCanvas({
   const [engineReady, setEngineReady] = useState(false);
   const [, setFrame] = useState(0);
   const emitted = useRef<MapView | null>(null);
-  const intro = useRef(false);
   const reducedMotion = useRef(
     typeof matchMedia === "function" &&
       matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -339,10 +352,7 @@ export default function MapCanvas({
     if (!el) return;
     let cancelled = false,
       map: EngineMap | null = null;
-    const interrupt = () => {
-      intro.current = false;
-      setSpinning(false);
-    };
+    const interrupt = () => setSpinning(false);
     async function chooseEngine(): Promise<{ engine: string; token?: string }> {
       try {
         const response = await fetch("/api/map-config", { signal: AbortSignal.timeout(2500) });
@@ -353,6 +363,7 @@ export default function MapCanvas({
       return { engine: "maplibre" };
     }
     async function boot(kind: "mapbox" | "maplibre", token?: string) {
+      if (cancelled) return;
       const [lib] =
         kind === "mapbox"
           ? await Promise.all([import("mapbox-gl"), import("mapbox-gl/dist/mapbox-gl.css")])
@@ -360,27 +371,15 @@ export default function MapCanvas({
       if (cancelled) return;
       const gl = (lib as { default?: unknown }).default ?? lib;
       if (kind === "mapbox") (gl as { accessToken: string }).accessToken = token!;
-      // Arriving from the landing page or login: carry on from the camera they handed over.
-      const handoff = takeHandoff();
-      let first = false;
-      try {
-        first = !handoff && !sessionStorage.getItem("ezjobs.globe-intro") && !reducedMotion.current;
-        if (handoff) sessionStorage.setItem("ezjobs.globe-intro", "1");
-      } catch {
-        first = false;
-      }
       const target = latest.current.view;
-      const box = { w: el!.clientWidth || innerWidth, h: el!.clientHeight || innerHeight };
-      // The opening globe fills most of the screen (Daylight): satellite, in space, with stars.
-      const globeStart = Math.max(toEngineZoom(MIN_ZOOM), globeZoomFor(box.w, box.h, box.w > 900 ? 0.42 : 0.36));
       engineKind.current = kind;
       styled.current = latest.current.basemap;
       try {
         map = new (gl as { Map: new (o: Record<string, unknown>) => EngineMap }).Map({
           container: el,
           style: styleFor(kind, latest.current.basemap),
-          center: handoff ? handoff.center : first ? [target.center.lng - 42, 28] : [target.center.lng, target.center.lat],
-          zoom: handoff ? handoff.zoom : first ? globeStart : toEngineZoom(target.zoom),
+          center: [target.center.lng, target.center.lat],
+          zoom: toEngineZoom(target.zoom),
           minZoom: toEngineZoom(MIN_ZOOM),
           maxZoom: toEngineZoom(MAX_ZOOM),
           attributionControl: false,
@@ -396,14 +395,6 @@ export default function MapCanvas({
       }
       const m = map!;
       m.touchZoomRotate.disableRotation();
-      engine.current = m;
-      // The engine may measure before layout settles; keep it sized to its own container.
-      const fit = new ResizeObserver(() => {
-        if (engine.current === m) m.resize();
-      });
-      fit.observe(el!);
-      m.once("remove", () => fit.disconnect());
-      setTimeout(() => engine.current === m && m.resize(), 300);
       setEngineName(kind);
       if (import.meta.env.DEV) (window as unknown as { __ezjobsMap?: EngineMap }).__ezjobsMap = m;
       if (kind === "mapbox")
@@ -412,10 +403,11 @@ export default function MapCanvas({
           const status = event.error?.status;
           if (cancelled || engineKind.current !== "mapbox" || !(status === 401 || status === 403 || status === 429)) return;
           engineKind.current = "maplibre";
+          map = null;
           m.remove();
           engine.current = null;
           setEngineReady(false);
-          void boot("maplibre");
+          void boot("maplibre").catch(() => { /* Keep the raster map. */ });
         });
       m.on("style.load", () => dress(m));
       // A click on open map zooms in there (Daylight, 4 November 2026, user request); the ring
@@ -425,7 +417,6 @@ export default function MapCanvas({
       m.on("click", (e) => {
         const { picking, onPick } = latest.current;
         if (picking && onPick) return onPick({ lat: e.lngLat.lat, lng: e.lngLat.lng });
-        if (intro.current) return;
         setSpinning(false);
         const now = fromEngineZoom(m.getZoom());
         const to = now < 11 ? 13.2 : Math.min(16.8, now + 1.4);
@@ -442,45 +433,22 @@ export default function MapCanvas({
         latest.current.playSound?.("expand");
         m.easeTo({ center: [e.lngLat.lng, e.lngLat.lat], zoom: toEngineZoom(to), duration: reducedMotion.current ? 0 : 720, essential: true });
       });
-      m.on("move", () => setFrame((n) => (n + 1) % 1e6));
-      m.on("moveend", () => {
-        if (!intro.current && !spinningRef.current) emitCamera();
-      });
-      el!.addEventListener("pointerdown", interrupt);
-      el!.addEventListener("wheel", interrupt, { passive: true });
       m.once("load", () => {
-        if (cancelled) return;
+        if (cancelled || map !== m) return;
+        // Until load, the raster renderer owns pan, zoom and pin selection.
+        // Hand over its latest camera, including any city change during boot.
         m.resize();
-        setEngineReady(true);
-        if (!first) return emitCamera();
-        // The opening: a moment of the big globe turning in space, then down to where the roles
-        // are densest (or to the person's saved start), turning light on the way.
-        intro.current = true;
-        try {
-          sessionStorage.setItem("ezjobs.globe-intro", "1");
-        } catch {
-          /* The intro may play again next visit. */
-        }
-        const arrival = () => {
-          const saved = readSavedView();
-          if (saved) return { center: [saved.center.lng, saved.center.lat] as [number, number], zoom: toEngineZoom(saved.zoom) };
-          const places = latest.current.companies
-            .filter((c) => Number.isFinite(c.lat) && Number.isFinite(c.lng))
-            .map((c) => ({ lat: c.lat, lng: c.lng, roles: c.roleCount ?? c.jobs.length }));
-          if (places.length >= 5) return arrivalCamera(places, el!.clientWidth || innerWidth, el!.clientHeight || innerHeight);
-          const v = latest.current.view;
-          return { center: [v.center.lng, v.center.lat] as [number, number], zoom: toEngineZoom(v.zoom) };
-        };
-        m.easeTo({ center: [target.center.lng - 24, 32], duration: 1800, easing: (t) => t });
-        m.once("moveend", () => {
-          if (!intro.current) return emitCamera();
-          const to = arrival();
-          m.flyTo({ center: to.center, zoom: to.zoom, duration: 4200, curve: 1.42, essential: true });
-          m.once("moveend", () => {
-            intro.current = false;
-            emitCamera();
-          });
+        const v = latest.current.view;
+        m.jumpTo({ center: [v.center.lng, v.center.lat], zoom: toEngineZoom(v.zoom) });
+        engine.current = m;
+        m.on("move", () => setFrame((n) => (n + 1) % 1e6));
+        m.on("moveend", () => {
+          if (!spinningRef.current) emitCamera();
         });
+        el!.addEventListener("pointerdown", interrupt);
+        el!.addEventListener("wheel", interrupt, { passive: true });
+        setEngineReady(true);
+        emitCamera();
       });
     }
     void chooseEngine()
@@ -503,7 +471,7 @@ export default function MapCanvas({
   // A view chosen elsewhere (search, a selected company, reset) moves the camera smoothly.
   useEffect(() => {
     const m = engine.current;
-    if (!m || !engineReady || intro.current) return;
+    if (!m || !engineReady) return;
     if (sameView(emitted.current, view) || sameView(camera(), view)) return;
     setSpinning(false);
     m.easeTo({
@@ -537,8 +505,7 @@ export default function MapCanvas({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spinning]);
-  // Ground and tilt react to the person's choices only, never to the engine becoming ready,
-  // so the opening flight is not interrupted.
+  // Ground and tilt react to the person's choices only.
   const styled = useRef<BasemapId>("clean"),
     tiltApplied = useRef(false);
   useEffect(() => {
@@ -572,31 +539,26 @@ export default function MapCanvas({
     if (!fit || !fit.points.length || !size.width) return;
     const m = engine.current;
     const pad = fit.padding ?? { top: 120, right: 120, bottom: 120, left: 120 };
+    const lngs = fit.points.map((p) => p.lng), lats = fit.points.map((p) => p.lat);
+    const bounds: [[number, number], [number, number]] = [
+      [Math.min(...lngs), Math.min(...lats)],
+      [Math.max(...lngs), Math.max(...lats)],
+    ];
+    const padding = {
+      top: Math.min(pad.top, size.height / 3),
+      bottom: Math.min(pad.bottom, size.height / 3),
+      left: Math.min(pad.left, size.width * 0.6),
+      right: Math.min(pad.right, size.width / 4),
+    };
+    const maxZoom = toEngineZoom(fit.maxZoom ?? 15);
     if (m && engineReady) {
-      if (intro.current) return;
       setSpinning(false);
-      const lngs = fit.points.map((p) => p.lng),
-        lats = fit.points.map((p) => p.lat);
-      const safe = {
-        top: Math.min(pad.top, size.height / 3),
-        bottom: Math.min(pad.bottom, size.height / 3),
-        left: Math.min(pad.left, size.width * 0.6),
-        right: Math.min(pad.right, size.width / 4),
-      };
-      m.fitBounds(
-        [
-          [Math.min(...lngs), Math.min(...lats)],
-          [Math.max(...lngs), Math.max(...lats)],
-        ],
-        { padding: safe, maxZoom: toEngineZoom(fit.maxZoom ?? 15), duration: reducedMotion.current ? 0 : 1200 },
-      );
+      m.fitBounds(bounds, { padding, maxZoom, duration: reducedMotion.current ? 0 : 450 });
       return;
     }
-    const mean = {
-      lat: fit.points.reduce((t, p) => t + p.lat, 0) / fit.points.length,
-      lng: fit.points.reduce((t, p) => t + p.lng, 0) / fit.points.length,
-    };
-    onViewChange({ center: mean, zoom: fit.points.length > 1 ? 12.5 : Math.min(15, fit.maxZoom ?? 15) });
+    // A fixed close zoom on the midpoint can hide every tracked city.
+    const { center: [lng, lat], zoom } = fitCamera(bounds, size.width, size.height, padding, maxZoom);
+    onViewChange({ center: { lat, lng }, zoom: Math.max(MIN_ZOOM, fromEngineZoom(zoom)) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fit?.key, engineReady, size.width > 0]);
   // The map tools column narrows the open map on the right; its edge bounds the role cards.
@@ -631,7 +593,6 @@ export default function MapCanvas({
       offset[0] = x - size.width / 2;
     }
     if (m && engineReady) {
-      intro.current = false;
       setSpinning(false);
       const current = fromEngineZoom(m.getZoom());
       const zoom = Math.min(17.4, Math.max(current, focus.zoom));
@@ -659,7 +620,7 @@ export default function MapCanvas({
       ),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focus?.key, engineReady]);
+  }, [focus?.key, engineReady, size.width > 0]);
   // Closing the company lays the map flat again, unless 3D buildings are on.
   useEffect(() => {
     const m = engine.current;
@@ -700,14 +661,14 @@ export default function MapCanvas({
   const savedHere = sameView(savedView, currentView);
   useEffect(() => {
     if (size.width && !engine.current) onBounds(viewportBounds({ ...view, ...size }));
-  }, [view, size, onBounds]);
+  }, [view.center.lng, view.center.lat, view.zoom, size, onBounds]);
   function changeView(v: MapView) {
     onViewChange({
       center: {
         lat: clampLatitude(v.center.lat),
         lng: ((((v.center.lng + 180) % 360) + 360) % 360) - 180,
       },
-      zoom: Math.max(engine.current ? MIN_ZOOM : 9, Math.min(18, v.zoom)),
+      zoom: Math.max(MIN_ZOOM, Math.min(18, v.zoom)),
     });
   }
   function zoomAround(z: number, x = size.width / 2, y = size.height / 2) {
@@ -744,8 +705,8 @@ export default function MapCanvas({
   const z = Math.min(base.maxZoom, Math.round(view.zoom)),
     scale = 2 ** (view.zoom - z),
     center = project(view.center, z);
-  const tiles: { x: number; y: number; left: number; top: number }[] = [];
-  if (size.width && size.height)
+  const tiles: { column: number; x: number; y: number; left: number; top: number }[] = [];
+  if (!engineOn && size.width && size.height)
     for (
       let y = Math.floor((center.y - size.height / 2 / scale) / 256);
       y <= Math.floor((center.y + size.height / 2 / scale) / 256);
@@ -758,31 +719,30 @@ export default function MapCanvas({
       )
         if (y >= 0 && y < 2 ** z)
           tiles.push({
+            column: x,
             x: ((x % 2 ** z) + 2 ** z) % 2 ** z,
             y,
             left: x * 256 - center.x + size.width / 2,
             top: y * 256 - center.y + size.height / 2,
           });
-  const ordered = [...companies].sort(
-    (a, b) => Number(b.id === selected) - Number(a.id === selected),
-  );
   // Pins closer than about a pin's width group together: as a fanned stack of logos for up to
   // nine companies, as a count circle beyond that. Stacks keep the city legible without hiding
   // who is there behind a number.
   // The selected company always stands on its own, so a traverse stop or a chosen pin is never
   // hidden inside a group.
-  const chosen = ordered.find((c) => c.id === selected && facesViewer(c, cam.center, cam.zoom));
+  const faces = (c: Company) => !engineOn || facesViewer(c, cam.center, cam.zoom);
+  const chosen = selected && companies.find((c) => c.id === selected && faces(c));
   // Daylight (4 November 2026, from the approved prototype): across the city, companies locked on
   // Free are quiet dots, so open companies' logos are what you see; closer in they are lock tiles
   // again. A dot still opens the plans.
   const quietLocked = engineOn && cam.zoom >= GLOBE_ZOOM && cam.zoom < 16 && !trail;
   const lockedDots = quietLocked
-    ? ordered.filter((c) => c !== chosen && isLocked(c) && !badges?.[c.id] && facesViewer(c, cam.center, cam.zoom))
+    ? companies.filter((c) => c !== chosen && isLocked(c) && !badges?.[c.id] && faces(c))
     : [];
   const clusters = [
     ...clusterByPixel(
-      ordered
-        .filter((item) => item !== chosen && facesViewer(item, cam.center, cam.zoom) && !(quietLocked && isLocked(item) && !badges?.[item.id]))
+      companies
+        .filter((item) => item !== chosen && faces(item) && !(quietLocked && isLocked(item) && !badges?.[item.id]))
         .map((item) => ({ item, ...point(item) })),
       cam.zoom >= 17.5 ? 0 : cam.zoom >= 14 ? 44 : 56,
     ),
@@ -874,10 +834,13 @@ export default function MapCanvas({
         setDragging(false);
       }}
     >
-      <div className="map-space" aria-hidden="true" />
+      {engineOn ? <div className="map-space" aria-hidden="true" /> : (
+        <div className="route-loading" role="status">{!tiled && !failed && "Loading map tiles"}</div>
+      )}
       <div
         className={`map-engine ${engineOn ? "ready" : ""} ${basemap}`}
         ref={engineHost}
+        style={{ pointerEvents: engineOn ? "auto" : "none", transition: "none" }}
         aria-hidden="true"
       />
       {!engineOn && (
@@ -892,10 +855,11 @@ export default function MapCanvas({
         {tiles.map((t) => (
           <img
             className="map-tile"
-            key={`${tileAttempt}/${basemap}/${z}/${t.x}/${t.y}`}
+            key={`${tileAttempt}/${basemap}/${z}/${t.column}/${t.y}`}
             src={tileTemplate(base, z, t.x, t.y)}
             alt=""
             draggable={false}
+            onLoad={tiled ? undefined : () => setTiled(true)}
             onError={() => setFailed(true)}
             style={{ left: t.left, top: t.top }}
           />
@@ -905,8 +869,9 @@ export default function MapCanvas({
           return url ? (
             <img
               className="map-tile labels"
-              key={`label/${z}/${t.x}/${t.y}`}
+              key={`label/${z}/${t.column}/${t.y}`}
               src={url}
+              fetchPriority="low"
               alt=""
               draggable={false}
               style={{ left: t.left, top: t.top }}
@@ -1343,14 +1308,13 @@ export default function MapCanvas({
           </>
         );
       })()}
-      {failed && (
+      {failed && !engineOn && (
         <div className="tile-error" role="status">
           Some map tiles could not load.{" "}
           <button
             onClick={() => {
               setFailed(false);
               setTileAttempt((n) => n + 1);
-              onReset();
             }}
           >
             Try again

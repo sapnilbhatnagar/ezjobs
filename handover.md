@@ -1,5 +1,10 @@
 # EzJobs handover
 
+## 20 December 2026 · Long-distance load recovery and guide routes
+
+Resume from the commit titled Keep public search and the atlas usable on slow networks. Safari's local harness in test-results/latency replays public listings with a six second edge stall and unavailable map styles. This is a controlled failure case. Direct India network timings are unverified. Keep the allowlist anonymous and the application and billing paths separate. Check the Vercel fallback rate against CPU before changing the one second head start. About is next, using the current product for its video tours.
+
+
 ## 20 December 2026 · Admin city report and keyboard follow-up
 
 Resume from the commit titled Speed up the protected city report and unify keyboard location search. Supabase migration 113 is applied. The only database change is a replacement for public.ezjobs_admin_geographies(), retaining the confirmed admin guard, existing privileges, empty search path and eight-second timeout. No data, collection, billing or access changes. Recheck the live alias and scope parity against origin/main. Leave design-prototypes/2026-10-23 alone. Previous deployed release 2e6caec was Ready with 10,263 live jobs and distinct URLs, 561 employers and 35 mapped cities across a product covering 19 countries. Keep the focus on desktop until the founder resumes scaling.

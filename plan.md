@@ -1,5 +1,10 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · Network resilience and public discovery
+
+Check real regional timing samples when available. Preserve the city list, world outline and role links under external outages. Track fallback frequency and Vercel consumption before changing timings again. Keep the 16 static guide URLs and hub while organic contribution is unproven. Compare guide-level queries and job discovery before pruning. Prioritise the About walkthroughs before further scaling. Phone UI stays deferred.
+
+
 ## 20 December 2026 · Verify the protected report in the browser
 
 After the database comparison and migration 113, recheck Cities through the confirmed administrator session. Keep the report read-only during checks. Check keyboard selection and live deployment parity on the production alias. The next bundle work should recover headroom in the combined JavaScript budget. Avoid periodic full-report reads and keep the existing collection cadence.

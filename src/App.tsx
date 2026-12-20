@@ -37,9 +37,9 @@ import {
   MenuItem,
   Select,
   Snackbar,
-  Tooltip,
   ThemeProvider,
 } from "@mui/material";
+import Tooltip from "./components/Tooltip";
 import {
   cities as exampleCities,
   companies as exampleCatalogue,
@@ -67,7 +67,7 @@ import {
 } from "./lib/geo/mercator";
 import { useWorkspaceStage } from "./lib/WorkspaceStage";
 import { stages as applicationStages } from "./lib/tracker";
-import MapCanvas, { type FocusRoles, type MapFocus, type MapView } from "./components/MapCanvas";
+import MapCanvas, { openingMapView, type FocusRoles, type MapFocus } from "./components/MapCanvas";
 import { readSavedView } from "./lib/geo/globe";
 import { companyInsights, newestLabel } from "./lib/companyInsights";
 import { useFeedPulse } from "./lib/useFeedPulse";
@@ -261,37 +261,21 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   const geographies = useGeographies();
-  const cities = backendConfigured
-    ? geographies.cities.length
-      ? geographies.cities.map((c) => ({
-          ...c,
-          currency:
-            (
-              { GBP: "£", USD: "$", EUR: "€", INR: "₹" } as Record<
-                string,
-                string
-              >
-            )[c.currency] ?? c.currency,
-        }))
-      : exampleCities.slice(0, 1)
-    : exampleCities;
+  const cities = useMemo(() => backendConfigured
+    ? geographies.cities.map((c) => ({
+        ...c,
+        currency: ({ GBP: "£", USD: "$", EUR: "€", INR: "₹" } as Record<string, string>)[c.currency] ?? c.currency,
+      }))
+    : exampleCities, [geographies.cities]);
   const [cityId, setCityId] = useState<CityId>(initialState.city);
-  // Until the city list arrives, a linked city (?city=manchester) is asked for by its id, so its
-  // roles load straight away; the map moves to it when its position is known.
-  const city =
-    cities.find((c) => c.id === cityId) ??
-    (!geographies.loaded && /^[a-z0-9-]{1,80}$/.test(cityId)
-      ? {
-          ...cities[0],
-          id: cityId,
-          label: cityId.split("-").map((w) => w[0]!.toUpperCase() + w.slice(1)).join(" "),
-        }
-      : cities[0]);
-  useEffect(() => {
-    // Fall back only once the real list is known, never while it is loading.
-    if (geographies.loaded && !cities.some((c) => c.id === cityId))
-      setCityId(cities[0].id);
-  }, [cityId, geographies.loaded, cities.map((c) => c.id).join(",")]);
+  const market = cities.find(c => c.id === cityId);
+  // Query the requested market immediately. A slow city list must never redirect the
+  // search, seed a different city's camera or fetch tiles for a guessed location.
+  const city = market ?? {
+    id: cityId,
+    label: cityId.replaceAll("-", " ").replace(/\b[a-z]/g, c => c.toUpperCase()),
+    currency: "",
+  };
   const [query, setQuery] = useState(initialState.query);
   const [filters, setFilters] = useState<Filters>(initialState.filters);
   const {
@@ -324,22 +308,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   );
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
-  // A start view the person saved on the map wins over the city default.
-  const [view, setView] = useState<MapView>(
-    () =>
-      readSavedView() ?? {
-        center: { ...city, lng: city.lng - 0.024 },
-        zoom: city.zoom,
-      },
-  );
-  // When the city resolves or changes, frame it (a saved start view belongs to its own city).
-  const framed = useRef(`${city.id}:${city.lat}:${city.lng}`);
-  useEffect(() => {
-    const key = `${city.id}:${city.lat}:${city.lng}`;
-    if (framed.current === key) return;
-    framed.current = key;
-    setView({ center: { ...city, lng: city.lng - 0.024 }, zoom: city.zoom });
-  }, [city.id, city.lat, city.lng]);
+  const [camera, setView] = useState(() => openingMapView(location.search, overlaid));
   const [bounds, setBounds] = useState<Bounds | null>(null);
   const [searchBounds, setSearchBounds] = useState<Bounds | null>(null);
   const [locationAnchor, setLocationAnchor] = useState<HTMLElement | null>(
@@ -673,17 +642,13 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
         };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [overlayMode, trackedKey, stage.focus?.at]);
-  // Leaving the tracker returns the map to where the person left it.
-  const viewBeforeTracker = useRef<MapView | null>(null);
-  useEffect(() => {
-    if (overlayMode !== "none" && !viewBeforeTracker.current)
-      viewBeforeTracker.current = view;
-    if (overlayMode === "none" && viewBeforeTracker.current) {
-      setView(viewBeforeTracker.current);
-      viewBeforeTracker.current = null;
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [overlayMode]);
+  // A returned office can locate the map even when city metadata is unavailable.
+  const anchor = overlaid ? mapFit?.points[0] : market ?? mapResults.find(c =>
+    c.city === cityId && c.jobs.some(job => canMapJob(c, job)));
+  const view = camera ?? (anchor && {
+    center: { lat: anchor.lat, lng: anchor.lng - 0.024 },
+    zoom: !overlaid && market ? market.zoom : 12,
+  });
   const traverseCandidates = (savedOnly || !directory.length ? mapResults : directory).filter(
     (c) => !companyLocked(c),
   );
@@ -783,8 +748,8 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       setSavedOnly(state.savedOnly);
       setSelected(null);
       setSearchBounds(null);
-      const next = cities.find((c) => c.id === state.city) ?? cities[0];
-      setView({ center: { ...next, lng: next.lng - 0.024 }, zoom: next.zoom });
+      setView(null);
+      setBounds(null);
     };
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
@@ -910,22 +875,15 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     setCityId(id);
     if (next.currency !== city.currency)
       setFilters((current) => ({ ...current, salary: 0 }));
-    setView({ center: { ...next, lng: next.lng - 0.024 }, zoom: next.zoom });
+    setView(null);
+    setBounds(null);
     setSearchBounds(null);
     setSelected(null);
     setLocationAnchor(null);
   }
   function resetView() {
-    setView(
-      readSavedView() ?? {
-        center: { ...city, lng: city.lng - 0.024 },
-        zoom: city.zoom,
-      },
-    );
+    setView(readSavedView());
     setSearchBounds(null);
-  }
-  function changeView(next: MapView) {
-    setView(next);
   }
   const updateBounds = useCallback((next: Bounds) => setBounds(next), []);
   function offerUnlock(c: Company) {
@@ -1085,7 +1043,15 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
             className="map-panel"
             aria-label="Explore opportunities on the map"
           >
-            <MapCanvas
+            {!view ? (
+              <div className="route-loading" role="status">
+                <MapPin size={24} />
+                {overlaid
+                  ? workspaceLoading || savedCatalogue.loading ? "Locating your applications" : "No tracked roles with map pins"
+                  : !geographies.loaded || mapCatalogue.loading ? `Locating ${city.label}`
+                  : <>{city.label} map unavailable <Button onClick={() => location.reload()}>Retry</Button></>}
+              </div>
+            ) : <MapCanvas
               companies={
                 overlayMode !== "none"
                   ? tracked.map((t) => t.company)
@@ -1113,12 +1079,12 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               }}
               topPicks={topPickCompanies}
               explored={explored.explored}
-              focus={focusTarget}
+              focus={selected ? focusTarget : null}
               focusRoles={focusRoles}
               selected={selected}
               hovered={hovered}
               view={view}
-              onViewChange={changeView}
+              onViewChange={setView}
               onSelect={(company) =>
                 overlayMode === "map"
                   ? stage.openCompany.current?.(company.id)
@@ -1127,7 +1093,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               onHover={setHovered}
               onBounds={updateBounds}
               onReset={resetView}
-            />
+            />}
           </section>
           <header className="app-header">
             <a className="wordmark" href="/" aria-label="EzJobs home">
@@ -1959,7 +1925,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               <button onClick={() => { setPicking(false); setTraverseOpen(true); }}>Cancel</button>
             </div>
           )}
-          <TraverseSetup
+          {view && <TraverseSetup
             open={traverseOpen}
             city={city.id}
             centre={view.center}
@@ -1982,11 +1948,11 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               setTourIndex(-1);
               setTraverseOpen(false);
               setSelected(null);
-              setView((v) => ({ center: plan.start, zoom: Math.max(v.zoom, 13.6) }));
+              setView({ center: plan.start, zoom: Math.max(view.zoom, 13.6) });
               sound.play("expand");
             }}
             onClose={() => setTraverseOpen(false)}
-          />
+          />}
           <div className="app-footer">
             <button onClick={() => setAboutOpen(true)}>
               <span className="status-dot" />

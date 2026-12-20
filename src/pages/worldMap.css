@@ -434,3 +434,19 @@ body .jl.atlas {background:var(--folio-bg);height:100dvh}
 @media (prefers-reduced-transparency:reduce) {
   .atlas-view :is(.atlas-tools>*,.atlas-layers>div,.atlas-insight,.atlas-unmapped) {backdrop-filter:none;-webkit-backdrop-filter:none}
 }
+
+/* The first map needs neither a WebGL context nor a third-party tile. */
+.atlas-preview {
+  position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);
+  width:min(99%,150vh);aspect-ratio:1;
+}
+.atlas-preview img {display:block;width:100%;height:100%;opacity:.18}
+.atlas-preview a {
+  position:absolute;transform:translate(-50%,-50%);width:10px;height:10px;
+  border-radius:50%;background:#e9bf7e;box-shadow:0 0 0 1px #382b18,0 0 0 4px #e4b46733;
+}
+.atlas-preview a:is(:hover,:focus-visible) {z-index:1;outline:3px solid white}
+.atlas-host[data-ready=false] {visibility:hidden}
+.atlas-view:has(.atlas-host[data-ready=true]) .atlas-preview {display:none}
+.atlas-view p.atlas-delay {bottom:68px;color:var(--folio-ink);box-shadow:var(--folio-shadow)}
+.atlas-delay a {color:var(--folio-gold);text-decoration:underline}

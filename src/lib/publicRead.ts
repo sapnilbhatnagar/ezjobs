@@ -2,6 +2,7 @@ export const publicEdge = "https://ezjobs-public.sapnilbhatnagar07.workers.dev";
 
 declare global {
   interface Window {
+    ezJobsStarted?: number;
     ezJobsFirst?: Map<string, Promise<Response | null>>;
   }
 }
@@ -14,43 +15,80 @@ const routes = new Map([
   ["atlas=1", "map"],
   ["city=world&sort=recent&facets=true&limit=40", "recent"],
 ]);
-async function readEdge(path: string, signal?: AbortSignal) {
-  const timeout = AbortSignal.timeout(2000);
-  const response = await fetch(publicEdge + "/" + path, {
+
+// A slow public edge must not hold up the whole screen. Give it a head start,
+// then use the first complete JSON body. A normal hit never wakes Vercel.
+const headStart = 1000;
+const deadline = 5500;
+
+async function publicJSON(url: string, signal: AbortSignal) {
+  const response = await fetch(url, {
     credentials: "omit",
     referrerPolicy: "no-referrer",
     redirect: "error",
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    signal,
   });
   if (
     !response.ok ||
     !response.headers.get("content-type")?.includes("application/json")
   )
-    return null;
-  // A deadline can expire after headers arrive. Keep body failures inside
-  // the fallback path. Only the four small public reads use this helper.
-  return new Response(await response.arrayBuffer(), {
-    headers: { "content-type": "application/json" },
-  });
+    throw Error("Public data unavailable");
+  // A partial or malformed JSON body must never cancel a healthy backup.
+  return Response.json(await response.json());
 }
+
 export async function publicRead(
   query: string,
   signal?: AbortSignal,
   headers?: Record<string, string>,
 ) {
+  const origin = "/api/catalogue?" + query;
   const path = !new Headers(headers).has("authorization") && routes.get(query);
-  if (path) {
-    try {
-      const first =
-        typeof window !== "undefined" ? window.ezJobsFirst : undefined;
-      const early = first?.get(path);
-      if (early) first?.delete(path);
-      const response = early ? await early : await readEdge(path, signal);
-      signal?.throwIfAborted();
-      if (response) return response;
-    } catch {
-      signal?.throwIfAborted();
-    }
+  if (!path) return fetch(origin, { signal, headers });
+
+  signal?.throwIfAborted();
+  const first = typeof window !== "undefined" ? window.ezJobsFirst : undefined;
+  const early = first?.get(path);
+  if (early) first?.delete(path);
+
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  signal?.addEventListener("abort", cancel, { once: true });
+  const budget = setTimeout(cancel, deadline);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const edge = early
+      ? early.then((response) => {
+          if (!response) throw Error("Public cache miss");
+          return response;
+        })
+      : publicJSON(publicEdge + "/" + path, controller.signal);
+    // Count time spent downloading the app against the inline fetch's lead.
+    const elapsed =
+      early && window.ezJobsStarted !== undefined
+        ? performance.now() - window.ezJobsStarted
+        : 0;
+    const backup = new Promise<void>((start) => {
+      timer = setTimeout(start, Math.max(0, headStart - elapsed));
+      edge.catch(start);
+    }).then(() => {
+      controller.signal.throwIfAborted();
+      return publicJSON(origin, controller.signal);
+    });
+    // A prefetched body has its own signal, so the caller must be able to
+    // stop waiting for it independently of either fetch.
+    const cancelled = new Promise<never>((_, reject) => {
+      controller.signal.addEventListener(
+        "abort",
+        () => reject(controller.signal.reason),
+        { once: true },
+      );
+    });
+    return await Promise.race([Promise.any([edge, backup]), cancelled]);
+  } finally {
+    clearTimeout(timer);
+    clearTimeout(budget);
+    signal?.removeEventListener("abort", cancel);
+    cancel();
   }
-  return fetch("/api/catalogue?" + query, { signal, headers });
 }

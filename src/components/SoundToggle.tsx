@@ -1,4 +1,5 @@
-import { IconButton, Tooltip } from "@mui/material";
+import { IconButton } from "@mui/material";
+import Tooltip from "./Tooltip";
 import { Volume2, VolumeX } from "lucide-react";
 import { useInteractionSound } from "../lib/useInteractionSound";
 export default function SoundToggle() {

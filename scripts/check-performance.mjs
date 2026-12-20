@@ -30,7 +30,10 @@ function dependencies(entry) {
   return sizes.filter(asset => files.has("assets/" + asset.name));
 }
 const guide = dependencies("src/guideAnalytics.tsx");
-const atlas = dependencies("src/pages/WorldMap.tsx");
+// Rollup can merge the WebP URL with the lazy page, giving it a hashed key.
+const world = Object.keys(manifest).find(key => manifest[key].name === "WorldMap" && manifest[key].isDynamicEntry);
+assert.ok(world, "Expected a lazy world map");
+const atlas = dependencies(world);
 assert.ok(!atlas.some(file => file.name.startsWith("maplibre-gl")), "City search must work before the map engine loads");
 assert.ok(!dependencies("src/pages/JobList.tsx").some(file => file.name.startsWith("formControls-")), "Role editing controls must load on demand");
 assert.doesNotMatch(html, /<link[^>]*href="\/api\/catalogue/, "Avoid duplicate origin preloads");

@@ -1,5 +1,6 @@
 import { useId, useState, type CSSProperties } from "react";
-import { IconButton, Popover, Tooltip } from "@mui/material";
+import { IconButton, Popover } from "@mui/material";
+import Tooltip from "./Tooltip";
 import { Palette, X } from "lucide-react";
 import {
   clusterStyles,

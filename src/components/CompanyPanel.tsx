@@ -5,7 +5,8 @@ import {
   type CSSProperties,
   type RefObject,
 } from "react";
-import { Button, IconButton, Tooltip } from "@mui/material";
+import { Button, IconButton } from "@mui/material";
+import Tooltip from "./Tooltip";
 import {
   Bookmark,
   BriefcaseBusiness,

@@ -34,7 +34,9 @@ export function colourAtlas(map: Atlas, paper: boolean) {
   const line = paper ? "#998263" : "#a79a80";
   for (const { id, type } of map.getStyle().layers) {
     if (type === "background")
-      map.setPaintProperty(id, "background-color", land);
+      map.setPaintProperty(id, "background-color", id === "ocean" ? water : land);
+    if (id === "continents")
+      map.setPaintProperty(id, "raster-opacity", paper ? 1 : 0.18);
     if (type === "fill")
       map.setPaintProperty(
         id,

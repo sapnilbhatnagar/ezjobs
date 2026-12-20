@@ -2,12 +2,13 @@ import { clusterByPixel } from "../lib/geo/cluster";
 import { useEffect, useRef, useState } from "react";
 import {
   Map as Atlas,
+  type MapSourceDataEvent,
   NavigationControl,
   LngLatBounds,
   LngLat,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { POSITRON_STYLE } from "../lib/geo/daylight";
+import { addDetail, detailZoom, worldStyle } from "../lib/geo/worldStyle";
 import { addGraticule, colourAtlas } from "../lib/geo/atlasStyle";
 import { AppLink } from "../lib/navigation";
 import { pinLayout } from "../lib/cityAtlas";
@@ -63,12 +64,17 @@ export default function MarketCanvas({
     [stack, setStack] = useState<Point[]>([]);
   const chooser = useRef<HTMLButtonElement>(null);
   const sphere = globe && !city;
+  const [detail, setDetail] = useState<
+    "overview" | "loading" | "ready" | "slow"
+  >("overview");
+  const [closeUp, setCloseUp] = useState(false);
+  const initialView = useRef(true);
   useEffect(() => {
     let m: Atlas;
     try {
       m = new Atlas({
         container: host.current!,
-        style: POSITRON_STYLE,
+        style: worldStyle,
         center: [10, 27],
         zoom: 1,
         maxZoom: 16,
@@ -83,7 +89,7 @@ export default function MarketCanvas({
       return;
     }
     m.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
-    const timer = setTimeout(() => setFailed(true), 15000);
+    const timer = setTimeout(() => setFailed(true), 6000);
     m.once("load", () => {
       clearTimeout(timer);
       addGraticule(m);
@@ -101,7 +107,54 @@ export default function MarketCanvas({
   }, []);
   useEffect(() => {
     if (map && ready) colourAtlas(map, paper);
-  }, [map, ready, paper]);
+  }, [map, ready, paper, detail]);
+  useEffect(() => {
+    if (!map || !ready) return;
+    const controller = new AbortController();
+    let started = false;
+    let timer: number | undefined;
+    const unavailable = () => {
+      if (!controller.signal.aborted) setDetail("slow");
+    };
+    const zoom = () => {
+      const near = map.getZoom() >= detailZoom;
+      setCloseUp(near);
+      if (!near || started) return;
+      started = true;
+      timer = window.setTimeout(unavailable, 4000);
+      addDetail(map, controller.signal)
+        .then(() => {
+          if (!controller.signal.aborted)
+            setDetail((current) =>
+              current === "overview" ? "loading" : current,
+            );
+        })
+        .catch(unavailable);
+    };
+    // MapLibre also considers errored tiles "loaded" on idle. Wait for
+    // actual street tiles before clearing the message.
+    const received = ({ sourceId, tile }: MapSourceDataEvent) => {
+      if (sourceId === "openmaptiles" && tile?.state === "loaded") {
+        clearTimeout(timer);
+        setDetail("ready");
+      }
+    };
+    const error = (event: object) => {
+      if ("sourceId" in event && event.sourceId === "openmaptiles")
+        unavailable();
+    };
+    map.on("zoom", zoom);
+    map.on("sourcedata", received);
+    map.on("error", error);
+    zoom();
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+      map.off("zoom", zoom);
+      map.off("sourcedata", received);
+      map.off("error", error);
+    };
+  }, [map, ready]);
   useEffect(() => {
     if (!map || !ready) return;
     map.setProjection({ type: sphere ? "globe" : "mercator" });
@@ -121,7 +174,8 @@ export default function MarketCanvas({
   }, [map, ready, sphere]);
   useEffect(() => {
     if (!map || !ready) return;
-    const duration = motion(760);
+    const duration = initialView.current ? 0 : motion(650);
+    if (city || markets.length) initialView.current = false;
     if (city) map.flyTo({ center: [city.lng, city.lat], zoom: 11, duration });
     else if (sphere && markets.length > 1) {
       const c = markets[0];
@@ -220,7 +274,7 @@ export default function MarketCanvas({
   const active = markets.find((m) => m.id === hover);
   return (
     <>
-      <div className="atlas-host" ref={host} />
+      <div className="atlas-host" data-ready={ready} ref={host} />
       <div className="atlas-pins" ref={pins} data-paper={paper}>
         {ready &&
           (city
@@ -276,7 +330,7 @@ export default function MarketCanvas({
                 </AppLink>
               )))}
       </div>
-      {!failed && (
+      {ready && !failed && (
         <div className="atlas-layers">
           {!city && (
             <div role="group" aria-label="Map projection">
@@ -353,7 +407,21 @@ export default function MarketCanvas({
           ))}
         </section>
       )}
-      {failed && <p role="status">Map unavailable. Browse the list instead.</p>}
+      {failed && (
+        <p role="status">
+          Interactive map unavailable. Choose a city or browse the list.
+        </p>
+      )}
+      {closeUp && detail === "slow" && (
+        <p role="status" className="atlas-delay">
+          Street detail unavailable.{" "}
+          {city ? (
+            <AppLink href={"/map?city=" + city.id}>Open local map</AppLink>
+          ) : (
+            <a href={location.href}>Retry map</a>
+          )}
+        </p>
+      )}
     </>
   );
 }

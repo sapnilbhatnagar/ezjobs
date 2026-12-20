@@ -1,6 +1,7 @@
 import { Bookmark, Lock, MapPin, Star, Ellipsis } from "lucide-react";
 import { isNew, postedLabel } from "../lib/freshness";
-import { IconButton, Tooltip } from "@mui/material";
+import { IconButton } from "@mui/material";
+import Tooltip from "./Tooltip";
 import BrandMark from "./BrandMark";
 import { salaryLabel, workplaceLabel, type Company, type Job } from "../data/companies";
 import { priorityLabel, type Priority } from "../lib/shortlist";

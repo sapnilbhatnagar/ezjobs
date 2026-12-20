@@ -1,5 +1,10 @@
 # EzJobs progress
 
+## 20 December 2026 · Slow service tests and guide review
+
+A cold London probe measured Cloudflare recent at 758 ms and atlas at 1,235 ms. Hits were 82 and 92 ms. Previously the public API retry chain could take around 20 seconds and even successful data left the map waiting on external tiles. A local Safari replay with the edge held for six seconds, 450 ms origin delay, 170 ms asset delay plus transfer cost and blocked external styles moved the first card from 2,631 to 1,637 ms. City rows moved from 2,851 to 1,867 ms. The local coastline appeared at 1,332 ms and interactive WebGL pins at 2,173 ms. The previous build had no pins at the 8.5 second cutoff. This does not establish a geographic percentile. The final build passed 417 tests, database assertions, type checks and performance budgets. Compressed initial JS fell from 167,391 to 148,421 bytes. All 17 live guide URLs were cached, self-canonical and indexable. They have no catalogue database footprint. The guide hub and CTAs now link to relevant London results, including the licensed employer filter with the sponsorship caveat.
+
+
 ## 20 December 2026 · Protected Cities latency and production review
 
 2e6caec was Ready on www.ezjobs.company. Job List, atlas, Directory, Admin health and pulse agreed on 10,263. Public sitemap included 10,259 indexable jobs and 172 collections. Cold Directory Portugal returned 200 in 1.48 s. Cached Directory home loads were 42 and 45 ms. SEO checks covered 95 images and found zero broken links. Safari reached all 13 protected Admin sections, paged Cities, opened the signed-in portrait selector without saving, and checked the app with full access.

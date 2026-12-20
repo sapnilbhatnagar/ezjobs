@@ -62,7 +62,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
   // A direct Directory visit has usable server-rendered content already.
   const [serverPage] = useState(() => typeof document !== "undefined" && !!document.querySelector("body > #directory-content"));
-  if (auth.loading)
+  // First-time public visits have no cloud workspace to restore. Leave
+  // callback URLs, stored sessions and restricted storage on the normal gate.
+  const [guestStart] = useState(() => {
+    try {
+      return (location.pathname === "/" || location.pathname === "/map") &&
+        !location.search && !location.hash && !localStorage.getItem("ezjobs.auth");
+    } catch {
+      return false;
+    }
+  });
+  if (auth.loading && !guestStart)
     return serverPage ? null : (
       <div className="route-loading" role="status">
         <Spinner size={30} />

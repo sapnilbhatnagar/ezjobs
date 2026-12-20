@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { publicRead } from "./publicRead";
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 it("never sends credentials, user searches or paid reads to the shared cache", async () => {
@@ -45,7 +46,7 @@ it("falls back on edge errors but respects a cancelled search", async () => {
   expect((await publicRead("atlas=1")).ok).toBe(true);
   expect(fetch.mock.calls[1][0]).toBe("/api/catalogue?atlas=1");
   await expect(publicRead("atlas=1", AbortSignal.abort())).rejects.toThrow();
-  expect(fetch).toHaveBeenCalledTimes(3);
+  expect(fetch).toHaveBeenCalledTimes(2);
 });
 
 it("reuses a startup response once and leaves it untouched for a private read", async () => {
@@ -98,4 +99,103 @@ it("falls back when an edge response is interrupted after the headers", async ()
     source: "origin",
   });
   expect(fetch.mock.calls[1][0]).toBe("/api/catalogue?atlas=1");
+});
+
+it("uses the first complete public body and cancels a stalled edge", async () => {
+  vi.useFakeTimers();
+  const fetch = vi
+    .fn()
+    .mockImplementationOnce(() => new Promise(() => {}))
+    .mockResolvedValueOnce(Response.json({ via: "origin" }));
+  vi.stubGlobal("fetch", fetch);
+  const read = publicRead("atlas=1");
+  await vi.advanceTimersByTimeAsync(999);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(await (await read).json()).toEqual({ via: "origin" });
+  expect(fetch.mock.calls[0][1].signal.aborted).toBe(true);
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it("counts the time already spent on inline reads and stops a losing backup", async () => {
+  vi.useFakeTimers();
+  let done!: (r: Response) => void;
+  const first = new Map([
+    [
+      "map",
+      new Promise<Response>((resolve) => {
+        done = resolve;
+      }),
+    ],
+  ]);
+  vi.stubGlobal("window", {
+    ezJobsFirst: first,
+    ezJobsStarted: performance.now() - 900,
+  });
+  const fetch = vi.fn(() => new Promise(() => {}));
+  vi.stubGlobal("fetch", fetch);
+  const read = publicRead("atlas=1");
+  await vi.advanceTimersByTimeAsync(105);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  done(Response.json({ via: "edge" }));
+  expect(await (await read).json()).toEqual({ via: "edge" });
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it("cancels a pending read without waking the origin", async () => {
+  vi.useFakeTimers();
+  const fetch = vi.fn(
+    (_url, init) =>
+      new Promise((_resolve, reject) => {
+        init.signal.addEventListener("abort", () => reject(init.signal.reason));
+      }),
+  );
+  vi.stubGlobal("fetch", fetch);
+  const ac = new AbortController();
+  const read = publicRead("atlas=1", ac.signal);
+  ac.abort();
+  await expect(read).rejects.toThrow();
+  await vi.advanceTimersByTimeAsync(6000);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it("bounds two stalled public services to one request each", async () => {
+  vi.useFakeTimers();
+  const fetch = vi.fn(
+    (_url, init) =>
+      new Promise((_resolve, reject) => {
+        init.signal.addEventListener("abort", () => reject(init.signal.reason));
+      }),
+  );
+  vi.stubGlobal("fetch", fetch);
+  const assertion = expect(publicRead("atlas=1")).rejects.toThrow();
+  await vi.advanceTimersByTimeAsync(5500);
+  await assertion;
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it("stops waiting immediately if a prefetched request is cancelled", async () => {
+  const first = new Map([["map", new Promise(() => {})]]);
+  vi.stubGlobal("window", { ezJobsFirst: first });
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  const ac = new AbortController();
+  const read = publicRead("atlas=1", ac.signal);
+  ac.abort();
+  await expect(read).rejects.toMatchObject({ name: "AbortError" });
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it("discards corrupt JSON before picking a winner", async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(
+      new Response('{"broken":', {
+        headers: { "Content-Type": "application/json" },
+      }),
+    )
+    .mockResolvedValueOnce(Response.json({ via: "backup" }));
+  vi.stubGlobal("fetch", fetch);
+  expect(await (await publicRead("atlas=1")).json()).toEqual({ via: "backup" });
+  expect(fetch).toHaveBeenCalledTimes(2);
 });

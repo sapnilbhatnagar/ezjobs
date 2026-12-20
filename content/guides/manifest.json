@@ -27,7 +27,8 @@
         "alt": "Aerial view of skyscrapers in the City of London financial district",
         "caption": "The City of London from above. Sponsorship in London concentrates in finance, tech, health and professional services."
       },
-      "cta": "See sponsored roles on the map",
+      "cta": "London jobs at licensed employers",
+      "ctaHref": "/?city=london&visa=1",
       "related": [
         {
           "title": "Jobs in Canary Wharf",
@@ -84,7 +85,7 @@
         "alt": "Aerial view of Canary Wharf and the Isle of Dogs, with One Canada Square at the centre of the towers",
         "caption": "Canary Wharf from above: the Isle of Dogs towers around One Canada Square, with the Thames bending past the peninsula."
       },
-      "cta": "See Canary Wharf roles on the map",
+      "cta": "Explore London employers on the map",
       "related": [
         {
           "title": "Visa sponsorship jobs in London",
@@ -141,7 +142,7 @@
         "alt": "Coal Drops Yard at King's Cross, London, with its curved Victorian coal depot roofs",
         "caption": "Coal Drops Yard at King's Cross, two minutes from the tech offices on Pancras Square."
       },
-      "cta": "See King's Cross roles on the map",
+      "cta": "Explore London employers on the map",
       "related": [
         {
           "title": "Visa sponsorship jobs in London",
@@ -198,7 +199,7 @@
         "alt": "Brick Lane in Shoreditch, London, busy with people below the Truman chimney",
         "caption": "Brick Lane in Shoreditch, with the Truman chimney behind. The startup cluster runs from here to Old Street roundabout."
       },
-      "cta": "See Shoreditch roles on the map",
+      "cta": "Explore London employers on the map",
       "related": [
         {
           "title": "Visa sponsorship jobs in London",
@@ -255,7 +256,7 @@
         "alt": "Broadgate Circle beside Liverpool Street station, full of office workers at lunch",
         "caption": "Broadgate Circle beside Liverpool Street station, the lunch hour heart of the City jobs market."
       },
-      "cta": "See City roles on the map",
+      "cta": "Explore London employers on the map",
       "related": [
         {
           "title": "Visa sponsorship jobs in London",
@@ -312,7 +313,7 @@
         "alt": "Tower Bridge and The Shard at sunset, seen from the London Bridge area of the Thames",
         "caption": "Tower Bridge and The Shard at sunset, the view from London Bridge. The SE1 offices sit between the station and Borough Market."
       },
-      "cta": "See London Bridge roles on the map",
+      "cta": "Explore London employers on the map",
       "related": [
         {
           "title": "Visa sponsorship jobs in London",
@@ -369,7 +370,8 @@
         "alt": "Young professionals working together on laptops in a bright London style office",
         "caption": "A first job team in a London office. Schemes train in cohorts, entry level roles train on the job. Both count."
       },
-      "cta": "See graduate roles on the map",
+      "cta": "Find graduate and early career roles in London",
+      "ctaHref": "/?city=london&q=graduate",
       "related": [
         {
           "title": "Visa sponsorship jobs in London",
@@ -453,7 +455,7 @@
           "caption": "Techspace in Shoreditch. Naming the actual hub, building or cohort a founder sits in is the cheapest credibility there is."
         }
       ],
-      "cta": "Explore jobs on the map",
+      "cta": "Explore London employers on the map",
       "related": [
         {
           "route": "/guides/visa-sponsorship-jobs-london",
@@ -541,7 +543,7 @@
           "caption": "A cobbled Georgian street in Bethnal Green. Many small teams work from converted houses, studios and mews buildings like these, not glass towers."
         }
       ],
-      "cta": "Explore jobs on the map",
+      "cta": "Explore London employers on the map",
       "related": [
         {
           "route": "/guides/jobs-in-shoreditch",
@@ -633,7 +635,7 @@
           "caption": "The Regent's Canal at Camden Lock. The towpath runs east to King's Cross and Angel, which is why Camden roles often appear in King's Cross searches too."
         }
       ],
-      "cta": "Explore jobs on the map",
+      "cta": "Explore London employers on the map",
       "related": [
         {
           "route": "/guides/startup-jobs-in-shoreditch",
@@ -765,7 +767,7 @@
           "caption": ""
         }
       ],
-      "cta": "Explore jobs on the map",
+      "cta": "Explore London employers on the map",
       "related": [
         {
           "route": "/guides/visa-sponsorship-jobs-london",
@@ -857,7 +859,7 @@
           "caption": "Farringdon station, Cowcross Street. The front door to Clerkenwell for most commuters."
         }
       ],
-      "cta": "Explore jobs on the map",
+      "cta": "Explore London employers on the map",
       "related": [
         {
           "route": "/guides/visa-sponsorship-jobs-london",
@@ -959,7 +961,7 @@
           "caption": "Coal Drops Yard at dusk, with the Gasholder apartments behind. A good landmark for the northern edge of your search: most startup offices in N1C sit between here and the station."
         }
       ],
-      "cta": "Explore jobs on the map",
+      "cta": "Explore London employers on the map",
       "related": [
         {
           "route": "/guides/visa-sponsorship-jobs-london",
@@ -1045,7 +1047,7 @@
           "caption": "Broadgate Circle at lunch. Interviews, coffee chats and recruiter meetups for this hub mostly happen within a few streets of here."
         }
       ],
-      "cta": "Explore jobs on the map",
+      "cta": "Explore London employers on the map",
       "related": [
         {
           "route": "/guides/visa-sponsorship-jobs-london",
@@ -1207,7 +1209,7 @@
           "caption": ""
         }
       ],
-      "cta": "Explore jobs on the map",
+      "cta": "Explore London employers on the map",
       "related": [
         {
           "route": "/guides/startup-jobs-in-liverpool-street",
@@ -1319,7 +1321,7 @@
           "caption": "London Stadium and the ArcelorMittal Orbit, with East Bank's UAL building between them and both skylines behind. Photo: Queen Elizabeth Olympic Park."
         }
       ],
-      "cta": "Explore jobs on the map",
+      "cta": "Explore London employers on the map",
       "related": [
         {
           "route": "/guides/startup-jobs-in-shoreditch",

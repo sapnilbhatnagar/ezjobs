@@ -1,5 +1,10 @@
 # EzJobs design system
 
+## 20 December 2026 · Offline world overview and focused map links
+
+The first coastline is a local Web Mercator rendering of Natural Earth public-domain 1:110m land. Gold city links use verified atlas coordinates. MapLibre starts on this same base and adds OpenFreeMap street detail only at close zoom. Keep the city list and filters available on WebGL or tile failures. Local map links open at the requested location without an automatic globe flight. Shared tooltips support keyboard focus and Escape. The London guides lead to London results and distinguish licensed employers from confirmed sponsorship.
+
+
 ## 20 December 2026 · Keyboard location selection
 
 Focus the city or country search field when its dialog opens. A single matching country group or city can be selected with Enter. Leave ambiguous searches available for manual selection, protect text composition and return focus to the original control. Support UK and USA in both search surfaces. Explain when a country has regional listings without city pins.

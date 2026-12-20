@@ -20,6 +20,8 @@ import { countryMatch, placeKey, visibleCities } from "../lib/cityAtlas";
 import { jobDepartment } from "../../shared/jobTeams";
 import "../joblist.css";
 import "./worldMap.css";
+import { project, TILE_SIZE } from "../lib/geo/mercator";
+import world from "../lib/geo/world.webp";
 
 // Keep the city list and all filters usable even without WebGL or a map download.
 const MarketCanvas = lazy(() =>
@@ -158,15 +160,12 @@ export default function WorldMap() {
   useEffect(() => {
     const ac = new AbortController();
     setError(false);
-    const read = () =>
-      publicRead("atlas=1", ac.signal)
-        .then((r) => r.json())
-        .then((a) => {
-          if (!a?.groups?.length || !a.firms || !a.cities) throw Error();
-          setData({ ...a, points: a.points ?? [] });
-        });
-    read()
-      .catch(() => (ac.signal.aborted ? undefined : read()))
+    publicRead("atlas=1", ac.signal)
+      .then((r) => r.json())
+      .then((a) => {
+        if (!a?.groups?.length || !a.firms || !a.cities) throw Error();
+        setData({ ...a, points: a.points ?? [] });
+      })
       .catch(() => {
         if (!ac.signal.aborted) setError(true);
       });
@@ -510,7 +509,31 @@ export default function WorldMap() {
             </aside>
           )}
           <section className="atlas-view" aria-label="Job map">
-            <Suspense fallback={<p role="status">Loading map…</p>}>
+            <div className="atlas-preview">
+              <img
+                src={world}
+                alt=""
+                width="1536"
+                height="1536"
+                fetchPriority="high"
+              />
+              {matches.map((c) => {
+                const { x, y } = project(c, 0);
+                return (
+                  <AppLink
+                    key={c.id}
+                    href={"/map?focus=" + c.id}
+                    aria-label={c.label + ", " + jobs(c.roles)}
+                    title={c.label + " · " + jobs(c.roles)}
+                    style={{
+                      left: (x / TILE_SIZE) * 100 + "%",
+                      top: (y / TILE_SIZE) * 100 + "%",
+                    }}
+                  />
+                );
+              })}
+            </div>
+            <Suspense fallback={null}>
               <MarketCanvas
                 {...{ city, selected, choose, hover, reset }}
                 markets={matches}
