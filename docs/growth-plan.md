@@ -1,5 +1,10 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · Country-level screening
+
+After 108 the 10:20 index still had 3,602 unmatched URLs, including 1,195 other countries, 1,004 other supported regions, 1,001 unresolved, 195 hidden cities, 110 unlinked, 82 national and 15 linked. A new read of 50 existing boards shortlisted 142 URLs across six further countries after location and content review. Of these, 136 returned HTTP 200 with identity or title evidence. Held 24 more for review, including Pure Storage versus Everpure, Kepler versus Shapefarm, Databricks UK and generic Deliveroo page titles. The remaining 112 candidates across 59 labels on 35 boards passed a dry run. Count only actual eligible rows following reconciliation.
+
+
 ## 20 December 2026 · Measured acquisition and access
 
 At 14:12 UTC 10,152 roles remained after review. Across 14 days PostHog attributed two visitors, six views and one preview to Google with no saves, checkouts or paid returns. Bing, Reddit and ChatGPT had zero attributed visitors. Admin showed one non-staff active monthly account and zero renewing. Both production invoices reconciled. Independent customer status remains unverified. No submissions or billing changes.

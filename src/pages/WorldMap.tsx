@@ -158,13 +158,20 @@ export default function WorldMap() {
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
   }, []);
-  const { markets, employers, points, total, broadCount } = useMemo(
+  const { markets, employers, points, total, broadCount, activeCountries } = useMemo(
     () => aggregate(data, filters, city?.id || ""),
     [data, filters, city],
   );
-  const countries = new Map(
-    data.cities.map((c) => [c.country_code, c.country]),
-  );
+  const countries = useMemo(() => {
+    const labels = new Map(data.cities.map((c) => [c.country_code, c.country]));
+    const names = new Intl.DisplayNames("en", { type: "region" });
+    for (const group of data.groups) for (const id of group[4]) {
+      if (!/^country:[A-Z]{2}$/.test(id)) continue;
+      const code = id.slice(8);
+      if (!labels.has(code)) labels.set(code, names.of(code) ?? code);
+    }
+    return labels;
+  }, [data]);
   const matches = useMemo(
     () =>
       visibleCities(
@@ -258,7 +265,6 @@ export default function WorldMap() {
                     </div>
                     <small>
                       Approximate pins · {format(broadCount)} jobs without pins
-                      without pins
                     </small>
                     <AppLink
                       className="atlas-local"
@@ -274,8 +280,7 @@ export default function WorldMap() {
                     </h1>
                     <div className="atlas-numbers" hidden={data === blank}>
                       {format(total)} jobs · {employers.length} employers ·{" "}
-                      {new Set(markets.map((c) => c.country_code)).size}{" "}
-                      countries
+                      {activeCountries.size} {activeCountries.size === 1 ? "country" : "countries"}
                     </div>
                     <div className="atlas-tabs">
                       {["Cities", "Hiring now"].map((label, i) => (
@@ -326,6 +331,8 @@ export default function WorldMap() {
                   </button>
                 ) : data === blank ? (
                   <p>Loading markets…</p>
+                ) : !showFirms && total > 0 && !markets.length ? (
+                  <p>These jobs have no city pins. Choose Hiring now to browse employers.</p>
                 ) : !(showFirms ? firms : matches).length ? (
                   <p>No matches. Try another search or clear filters.</p>
                 ) : showFirms ? (

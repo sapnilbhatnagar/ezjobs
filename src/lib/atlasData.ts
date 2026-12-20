@@ -48,6 +48,7 @@ const alumni = new Set([
 ]);
 export function aggregate(data: AtlasData, filters: Filters, focus: string) {
   const { team, workplace, industry, country, yc } = filters;
+  const activeCountries = new Set<string>();
   const cities = new Map(
     data.cities
       .filter((c) => !country || c.country_code === country)
@@ -69,12 +70,17 @@ export function aggregate(data: AtlasData, filters: Filters, focus: string) {
     if (!firm || (team && team !== t) || (workplace && workplace !== w))
       continue;
     // Regional groups count once in worldwide and country totals only.
-    let include = !focus && places.some((place) =>
-      place.startsWith("country:") && (!country || place === "country:" + country));
+    let include = false;
     for (const place of places) {
+      if (place.startsWith("country:") && !focus && (!country || place === "country:" + country)) {
+        activeCountries.add(place.slice(8));
+        include = true;
+        continue;
+      }
       const city = cities.get(place);
       if (!city) continue;
       if (!focus || focus === place) include = true;
+      activeCountries.add(city.country_code);
       city.roles += n;
       city.companies.add(id);
     }
@@ -98,5 +104,5 @@ export function aggregate(data: AtlasData, filters: Filters, focus: string) {
       ? [{ ...p, id: f.id, label: f.name, roles: f.roles - f.broad }]
       : [];
   });
-  return { markets, employers, points, total, broadCount };
+  return { markets, employers, points, total, broadCount, activeCountries };
 }

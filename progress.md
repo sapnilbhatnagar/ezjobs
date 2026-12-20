@@ -1,5 +1,10 @@
 # EzJobs progress
 
+## 20 December 2026 · Country-only discovery and repeatable load test
+
+Added support for New Zealand, Poland, Czechia, Denmark, Italy and Sweden through reviewed labels without a city launch. A new local mode of scripts/backend/benchmark-database.mjs (--directory) verified 40,000 London plus 10,000 unpinned GB jobs, with all five pages read in 48 ms after a 364 ms local build. The original workspace benchmark also passed. These tests used only temporary local databases.
+
+
 ## 20 December 2026 · Tighter professional and geographic scope
 
 Deployed collection rules and applied 108. Removed frontline care, retail, shift packaging and phlebotomy false positives, corrected Capital.com on its official Lever board and retained reviewed Oxford, England and Quebec labels without assigning countrywide availability. All 347 tests, database tests, build and performance checks passed. Safari confirmed the free Melbourne employer link and locked Vancouver preview. The Directory direct read matched all 10,271 cached candidate IDs. Public filters retained 10,152 jobs.

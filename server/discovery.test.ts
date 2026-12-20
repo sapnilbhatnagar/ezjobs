@@ -178,3 +178,15 @@ it("keeps reviewed locations in country and worldwide results without city links
   expect(html).not.toContain("JobPosting");
   expect(html).not.toContain("?city=berlin");
 });
+
+it("publishes a country collection without any city in that country", () => {
+  const nz = rows.slice(0, 8).map((row) => ({ ...row, cities: [], location_scope: "regional",
+    listing_country: "NZ", location_label: "Wellington, New Zealand" }));
+  const d = directory([...nz, rows[8]], [...cities,
+    { id: "country:NZ", country_code: "NZ", label: "New Zealand", country: "New Zealand" }]);
+  const html = collection(d, "/jobs/new-zealand");
+  expect(html).toContain("8 jobs in New Zealand");
+  expect(html).toContain("Wellington, New Zealand");
+  expect(html).toContain("/?country=NZ");
+  expect([...d.pages.keys()].filter((s) => s.startsWith("/jobs/new-zealand/") && !s.endsWith("/remote"))).toEqual([]);
+});

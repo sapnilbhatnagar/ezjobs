@@ -217,21 +217,26 @@ export interface Geography {
 }
 // Public locations only. Share one request across route transitions and
 // respect the catalogue's 15 second browser freshness window.
-let locations: { cities: Geography[]; until: number } | undefined;
-let loadingLocations: Promise<Geography[]> | undefined;
+type CountryScope = Pick<Geography, "country" | "country_code" | "roles"> & { id: string };
+type Locations = { cities: Geography[]; regional: CountryScope[] };
+let locations: { data: Locations; until: number } | undefined;
+let loadingLocations: Promise<Locations> | undefined;
 function loadLocations() {
-  if (locations && locations.until > Date.now()) return Promise.resolve(locations.cities);
-  return loadingLocations ??= catalogue<Geography[]>({ geographies: 1 })
-    .then((cities) => {
+  if (locations && locations.until > Date.now()) return Promise.resolve(locations.data);
+  return loadingLocations ??= catalogue<(Geography | CountryScope)[]>({ geographies: 1 })
+    .then((rows) => {
+      const cities = rows.filter((r): r is Geography => "lat" in r && !r.id.startsWith("country:"));
+      const regional = rows.filter((r) => r.id === "country:" + r.country_code && r.roles);
       rememberCities(cities);
-      locations = { cities, until: Date.now() + 15000 };
-      return cities;
+      const data = { cities, regional };
+      locations = { data, until: Date.now() + 15000 };
+      return data;
     })
     .finally(() => { loadingLocations = undefined; });
 }
 export function useGeographies() {
-  const initial = locations && locations.until > Date.now() ? locations.cities : undefined;
-  const [cities, setCities] = useState<Geography[]>(initial ?? []),
+  const initial = locations && locations.until > Date.now() ? locations.data : undefined;
+  const [data, setLocations] = useState<Locations>(initial ?? { cities: [], regional: [] }),
     [error, setError] = useState(""),
     [loaded, setLoaded] = useState(!backendConfigured || !!initial);
   useEffect(() => {
@@ -239,7 +244,7 @@ export function useGeographies() {
     let active = true;
     loadLocations()
       .then((v) => {
-        if (active) setCities(v);
+        if (active) setLocations(v);
       })
       .catch(() => {
         if (active)
@@ -252,7 +257,7 @@ export function useGeographies() {
       active = false;
     };
   }, []);
-  return { cities, error, loaded };
+  return { ...data, error, loaded };
 }
 
 export function useSavedCatalogue(

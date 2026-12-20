@@ -1,5 +1,10 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · Next scaling constraint
+
+The 50,000-role Directory fixture returned all 50,000 IDs once. It transferred 9,188,205 uncompressed bytes locally across five parts. Only 10,071 bytes were the first 60 raw tuples. Test bounded page reads with versioned collection counts and navigation metadata before scaling production towards 50,000. Maintain expiry, cross-links and sitemap consistency. The full local fixture including 1,000,000 applications already occupied 486 MB. Production capacity remains unproven.
+
+
 ## 20 December 2026 · Inventory after quality review
 
 Keep measuring the 21-day floor and closure lag. With 10,152 listings, the next supply decision depends on rolling CPU, successful collection cycles, storage and the cost of rebuilding and serving multiple Directory parts. Recheck the 37 employer leads before any approval.

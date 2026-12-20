@@ -30,6 +30,14 @@ begin
  perform test_assert(exists(select from json_array_elements(public.ezjobs_directory_rows(now(),null,null)) d where d->>0='scope-test' and d->>14='GB' and d->>15='Belfast, Northern Ireland'),'Directory tuple');
  perform test_assert((public.ezjobs_atlas()::jsonb->'groups') @> '[["monzo","Engineering","Hybrid",true,["country:GB"],1]]','Atlas group');
  perform public.ezjobs_health();
+ -- Simulate a country without a mapped city and check all public read paths.
+ update ezjobs.jobs set listing_country='NZ',location_label='Wellington, New Zealand' where id='scope-test';
+ perform test_assert(exists(select from ezjobs._eligible('{"city":"country:NZ"}') where id='scope-test'),'No city required');
+ perform test_assert(public.ezjobs_geographies() @> '[{"id":"country:NZ","roles":1,"companies":1}]','Country picker');
+ perform test_assert(public.ezjobs_directory_cities() @> '[{"id":"country:NZ","country":"New Zealand"}]','Country directory');
+ perform test_assert((public.ezjobs_atlas()::jsonb->'groups') @> '[["monzo","Engineering","Hybrid",true,["country:NZ"],1]]','Regional atlas');
+ update ezjobs.jobs set listing_country='GB',location_label='Belfast, Northern Ireland' where id='scope-test';
+ perform test_assert(not public.ezjobs_geographies() @> '[{"id":"country:NZ"}]','No empty markets');
  update ezjobs.sources set next_poll_at=now() where id=s;
  l:=(public.ezjobs_claim_sources(1,array[s])->0->>'lease')::uuid;
  perform public.ezjobs_reconcile_source(s,l,'[]',0,now(),gen_random_uuid());

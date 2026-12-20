@@ -1,5 +1,10 @@
 # EzJobs design system
 
+## 20 December 2026 · Country markets without a placeholder city
+
+A country with eligible regional roles and no enabled city has one country scope in the picker and Directory. It has no coordinates, currency default or inferred workplace. Only actual cities can enter the map and saved city registry. The atlas counts each active country once and directs users to Hiring now when there are jobs without city pins. The country disappears from the picker when no eligible roles remain.
+
+
 ## 20 December 2026 · Country eligibility
 
 A region used to disambiguate a city cannot by itself establish countrywide eligibility. Keep original labels for approved regional listings. A multi-country label can currently be attributed to one reviewed country only. Do not duplicate the vacancy or give it an office.

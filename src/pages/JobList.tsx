@@ -198,7 +198,7 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
   const access = useAccess();
   const sound = useInteractionSound();
   const { saved, setSaved } = useWorkspace();
-  const { cities, loaded, error: geoError } = useGeographies();
+  const { cities, regional, loaded, error: geoError } = useGeographies();
   const [draft, setDraft] = useState(state.q);
   useEffect(() => {
     if (draft.trim() === state.q) return;
@@ -310,8 +310,8 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
   // The place: every public city, a country, or one city.
   const live = cities.filter((c) => (c.roles ?? 0) > 0);
   const liveCountries = Array.from(
-    new Map(live.map((c) => [c.country_code, c.country])),
-    ([code, name]) => ({ code, name }),
+    new Map([...live, ...regional].map((c) => [c.country_code, c.country])),
+    ([code, name]) => ({ code, name, regionalRoles: regional.find(r => r.country_code === code)?.roles }),
   ).sort((a, b) => a.name.localeCompare(b.name));
   const counts =
     (results.loading && !results.items.length) || results.error
@@ -627,9 +627,9 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
                     {!filtered && !sinceOnly && !city && placeCities > 1 && (
                       <>
                         {" "}
-                        in <strong>{placeCities}</strong> cities
+                        · <strong>{placeCities}</strong> mapped cities
                         {!country && liveCountries.length > 1 && (
-                          <> across {liveCountries.length} countries</>
+                          <> · {liveCountries.length} countries</>
                         )}
                       </>
                     )}
@@ -1043,7 +1043,7 @@ function PlacePicker({
   onClose: () => void;
   loading: boolean;
   cities: Geography[];
-  countries: readonly { code: string; name: string }[];
+  countries: readonly { code: string; name: string; regionalRoles?: number }[];
   scope: string;
   onPick: (scope: string) => void;
 }) {
@@ -1062,12 +1062,12 @@ function PlacePicker({
     }))
     .map((g) => ({
       ...g,
-      roles: g.cities.reduce((t, c) => t + (c.roles ?? 0), 0),
+      roles: g.regionalRoles ?? g.cities.reduce((t, c) => t + (c.roles ?? 0), 0),
       cities: g.cities.filter(
         (c) => match(c.label) || match(g.name) || match(g.code),
       ),
     }))
-    .filter((g) => g.cities.length)
+    .filter((g) => g.cities.length || (g.regionalRoles && (match(g.name) || match(g.code))))
     .sort((a, b) => b.roles - a.roles);
   return (
     <Dialog
@@ -1107,7 +1107,7 @@ function PlacePicker({
         >
           <strong>Everywhere</strong>
           <small>
-            {cities.length} cities across {countries.length} countries
+            {cities.length} mapped cities · {countries.length} countries
           </small>
         </button>
         {groups.map((g) => (
@@ -1124,8 +1124,8 @@ function PlacePicker({
                   >
                     <strong>{g.name}</strong>
                     <small>
-                      {g.cities.length}{" "}
-                      {g.cities.length === 1 ? "city" : "cities"}
+                      {g.regionalRoles ? n(g.regionalRoles) + (g.regionalRoles === 1 ? " role" : " roles")
+                        : g.cities.length + (g.cities.length === 1 ? " city" : " cities")}
                     </small>
                   </button>
                 </li>

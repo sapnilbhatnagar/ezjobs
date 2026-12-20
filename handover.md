@@ -1,5 +1,10 @@
 # EzJobs handover
 
+## 20 December 2026 · Countries with no city requirement
+
+Release 1592cf9 Ready, Canada cold 1.38 s, warm requests 65–202 ms. Sitemap 10,148 jobs plus 164 collections. Migration 109 applied. Original geographies read measured 148 ms, then 742 ms cold and 128, 81, 79 ms on repeat. Directory labels 13 ms. No new feeds. The reviewed country batch in ignored test-results/scale/reads109.jsonl and approvals109.json passed the operator dry run for 112 candidates. Before resuming check reviewed_regions and live country totals. Never queue an applied batch again. The current script rejects any existing label. All 349 tests, database checks, build and performance gate passed.
+
+
 ## 20 December 2026 · Quality follow-up through 108
 
 At 14:12 UTC, Job List, atlas, Directory, health and both public edge reads agreed on 10,152 jobs. SQL found 10,152 distinct URLs, 561 employers, 1,130 unpinned regional listings, 560 labels on 203 sources, no invalid rows and no late sources. All seven targeted refreshes succeeded. Three older incomplete feeds are still retrying (xai, cursor, choco). Do not assume a parent company board is interchangeable. The last three Directory builds took 839, 1,657 and 2,403 ms. Database 406,140,595 bytes. Keep new feeds on hold with Vercel at 3h45m of 4h. Authenticated production invoice check at 14:08 UTC supersedes the earlier local gap. Two of two matched, zero discrepancies. No billing changes.

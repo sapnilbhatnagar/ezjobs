@@ -68,3 +68,11 @@ it("counts regional listings without inflating a city or creating a point", () =
   expect(aggregate(a, { ...emptyFilters, country: "FR" }, "").total).toBe(0);
   expect(aggregate(a, emptyFilters, "london").total).toBe(0);
 });
+
+it("counts active countries even when none of their roles has a city", () => {
+  const a: AtlasData = { ...data, groups: [...data.groups, ["local", "Sales", "Remote", true, ["country:NZ"], 2]] };
+  const result = aggregate(a, { ...emptyFilters, country: "NZ" }, "");
+  expect(result.activeCountries).toEqual(new Set(["NZ"]));
+  expect(result).toMatchObject({ total: 2, markets: [], points: [], broadCount: 2 });
+  expect(aggregate(a, emptyFilters, "").activeCountries).toEqual(new Set(["GB", "FR", "NZ"]));
+});
