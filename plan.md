@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · Next supply checks
+
+Monitor duplicate groups, current public counts and collector timing after the operator changes. Continue Dallas and Houston with previously reviewed employer links. Check current application URLs and avoid counting a multi-location listing more than once.
+
 ## 20 December 2026 · Feed detail and deduplication
 
 Keep original job IDs available from existing links and saved records. Consolidate true repeats in discovery only. Recheck Edinburgh after the full description repair. Further optimise cold Directory misses under ingestion and evaluate verified employer leads against current capacity.

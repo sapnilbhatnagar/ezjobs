@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 20 December 2026 · Repeated openings and Edinburgh
+
+22 repeated listings across all staged and visible locations, including 19 previously in the public count. All 19 still resolve as open in the saved-role lookup. Sampled two original links, both HTTP 200. The revised grouping step added about two milliseconds in a paired local replay with 800 roles. Closure and detail tests passed.
+
+Edinburgh then passed with 68 unique listings from 15 employers, adding 21 to the worldwide count. At 01:34 UTC 8,897 jobs were visible across 551 employers in 31 cities and 13 countries. Storage 400,340,659 bytes.
+
 ## 20 December 2026 · Washington, DC, Raleigh and posting repair
 
 46 confirmations succeeded across three markets. Washington, DC and Raleigh passed with 142 and 42 city-specific listings. Edinburgh was held for a full-text review. The 01:20 UTC snapshot showed 8,895 roles across 550 employers. SmartRecruiters had 389 missing descriptions including unpublished locations. 388 matched all identity checks and were attached and indexed for internal search. The Canva job with no jobDescription body was skipped. The Version 1 preview kept the locked link private. At 01:29 UTC database size was 400,332,467 bytes.

@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · Count repeated listings once
+
+102 and 103 mark repeated listings only after matching the same employer board, normalised title, location label, scope, team, department, seniority, workplace, pay fields and full substantive text. The newest announcement remains in searches. Group after a completed reconciliation or verified text attachment. Closing the representative allows another open posting to appear. Historical IDs, full access checks and user records are unchanged. Never infer a duplicate from title and employer alone.
+
 ## 20 December 2026 · Confirmed postings and write costs
 
 Migration 100 compares against current rows before running indexing triggers. It retains lease, close, changed-content and re-open semantics. A summary from SmartRecruiters preserves verified text only for the same title, source ID, location, date and URL. The [public posting API](https://developers.smartrecruiters.com/reference/v1getposting) is the evidence source for bodies. 101 permits the service role to read two candidate IDs from confirmed boards and attach content to unchanged, eligible empty records only. No date resets or direct client writes.

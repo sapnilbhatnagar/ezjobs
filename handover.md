@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 20 December 2026 · Reviewed repeats
+
+102 and 103 applied. Discovery ignores repeated_listing while preserving original direct links and saved history. Recompute only for a changed board with ezjobs.group_listings if needed. Edinburgh is live. At 01:34 UTC the public count was 8,897. Verify later snapshots after expiring the earlier caches. Keep free capacity checks and the 21-day gate.
+
 ## 20 December 2026 · Verified SmartRecruiters bodies
 
 100 and 101 applied, collect-feeds redeployed. The one-off supplement already attached 388 of 389 SmartRecruiters descriptions after independent ID, employer, title and publication checks. Do not replay the temporary files. Scheduled Edge reads can add up to two verified descriptions after successfully processing eligible boards. Check real tick outcomes and storage. Washington, DC and Raleigh are published. Edinburgh held for duplicate review. At 01:20 UTC the snapshot was 8,895 fresh roles. No new polling slots or fees.

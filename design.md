@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 20 December 2026 · Repeated openings
+
+Job List, Job Maps and Directory show one entry when the same board repeats a listing with identical text, terms and location. Keep the original links and Tracker records usable. Different locations and descriptions stay separate.
+
 ## 20 December 2026 · Staged market visibility
 
 Keep city-only locations approximate. A staged office can collect named roles without taking over a national posting from a public office. After publication, Job List can include national matches alongside local results. City Directory pages count the location-specific listings. Never sum city totals for the worldwide count.
