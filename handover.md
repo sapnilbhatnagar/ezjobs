@@ -1,5 +1,10 @@
 # EzJobs handover
 
+## 20 December 2026 · Gold desktop, map layers and account pictures
+
+Resume from the release titled Bring admin typography, gold branding and six profile portraits to the desktop atlas. Database through 112 and Edge collector updated. Verify the production alias, Directory and edge count parity after cache turnover. No billing, map provider budget, polling cadence or employer changes. At 14:58 UTC the database measured 406,877,875 bytes. Recheck CPU before onboarding sources. Preserve the historical 10k supply checkpoint below. The previous cyan default is superseded by the gold brand request. Existing explicit theme choices and legacy profile IDs stay valid. Guest selection can be tested in a local Safari tab. Avoid altering member metadata during release verification.
+
+
 ## 20 December 2026 · 10,264 verified URLs across 19 countries
 
 Resume from the commit titled Register reviewed employers without a mapped office. Database through 110, Edge collector unchanged after 108. The cf071d5 release and country rollout completed. Do not replay approvals109.json. At 14:24 UTC SQL, Admin, Job List, atlas, pulse and Directory agreed on 10,264 fresh listings from 561 employers. There were 10,264 distinct application URLs. Of these, 1,242 unpinned roles came from 211 boards with 599 distinct labels. Every role had a posting date, the last confirmation on each was under 24 hours old, and 153 roles were within one day of expiry. At 14:27 UTC database size was 406,853,299 bytes. Nine HTTP 200 receipts since 13:50 and no more fallbacks. Three historical failures remain. Recheck timing and the live 21-day floor after two cycles and 48 hours. Safari showed 3h45m of 4h rolling CPU. No new feeds enabled.

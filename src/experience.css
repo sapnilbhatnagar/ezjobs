@@ -1,0 +1,372 @@
+/* Match the admin paper palette. Portal content is mounted outside the route. */
+body :is(.tracker-page.workspace-playful, .lp.pricing-page, .lgd.dl-scope, .account-recovery,
+  .account-menu.MuiPaper-root, .account-data-dialog, .job-detail-dialog, .paywall-dialog) {
+  --font-display: AdminSans, sans-serif;
+  --reading-title: AdminTitle, Georgia, serif;
+  font-family: var(--font-display);
+  color: var(--folio-ink);
+  font-variant-numeric: tabular-nums;
+}
+body :is(.tracker-main, .tracker-map-panel, .pricing-main, .paywall-dialog, .job-detail-dialog,
+  .account-menu, .account-data-dialog, .account-recovery, .lgd-form-side) :is(a, button, input, summary, textarea, [role="combobox"]):focus-visible {
+  outline: 2px solid var(--folio-gold);
+  outline-offset: 2px;
+}
+body :is(.tracker-page, .account-menu, .account-recovery, .account-data-dialog, .job-detail-dialog) .MuiButton-root {
+  border-radius: 8px;
+  font: 580 14px/1.3 AdminSans, sans-serif;
+  text-transform: none;
+  min-height: 38px;
+}
+body :is(.tracker-page, .account-menu, .account-recovery, .account-data-dialog, .job-detail-dialog) .MuiButton-contained:not(:disabled),
+body :is(.paywall-dialog, .pricing-main) .pricing-cta:not(.ghost):not(:disabled) {
+  color: white;
+  background: var(--folio-gold);
+  box-shadow: none;
+}
+body :is(.tracker-page, .account-menu, .account-recovery, .account-data-dialog, .job-detail-dialog) .MuiButton-contained:not(:disabled):hover,
+body :is(.paywall-dialog, .pricing-main) .pricing-cta:not(.ghost):not(:disabled):hover {
+  background: #6c4e25;
+}
+body :is(.tracker-page, .account-menu, .account-data-dialog, .job-detail-dialog) .MuiButton-root:not(.MuiButton-contained):not(:disabled) {
+  color: var(--folio-ink);
+  border-color: var(--folio-line);
+}
+body :is(.tracker-page, .account-menu, .account-data-dialog, .job-detail-dialog) .MuiButton-root:not(.MuiButton-contained):not(:disabled):hover {
+  background: var(--folio-bg);
+}
+
+/* The illustrated masthead belongs to the standalone views, never the map overlay. */
+body .jl.workspace-playful.tracker-page:not(.tracker-view-map),
+body .lp.pricing-page {
+  position: relative;
+  isolation: isolate;
+  background: var(--folio-bg);
+  min-height: 100dvh;
+}
+body :is(.tracker-page:not(.tracker-view-map), .pricing-page)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(235px, 23vw, 415px);
+  background: url('/admin-town.webp') right 28% / cover no-repeat;
+  opacity: .3;
+  mask-image: linear-gradient(#000, #0009 45%, transparent 92%);
+  pointer-events: none;
+}
+body .jl.tracker-page .tracker-main {
+  max-width: 1470px;
+  padding: 16px clamp(20px, 3vw, 64px) 40px;
+  margin: auto;
+}
+.tracker-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.tracker-heading span, body .tracker-page .momentum-title, body .pricing-main .lp-eyebrow {
+  font: 580 11px/1.45 AdminSans, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--folio-gold);
+}
+.tracker-heading h1 {
+  margin: 4px 0 0;
+  font: 430 29px/1.15 var(--reading-title);
+  letter-spacing: -.03em;
+}
+.tracker-heading a {
+  color: var(--folio-ink);
+  background: var(--folio-paper);
+  border: 1px solid var(--folio-line);
+  padding: 8px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  font: 570 14px/1.25 AdminSans, sans-serif;
+}
+.tracker-heading a:hover { border-color: var(--folio-gold); }
+body .jl.tracker-page .tracker-stage-overview { margin-bottom: 14px; }
+body .jl.tracker-page .tracker-stage-overview > button,
+body .jl.tracker-page :is(.tracker-momentum, .tracker-workbench, .tracker-map-panel) {
+  color: var(--folio-ink);
+  background: var(--folio-paper);
+  border: 1px solid var(--folio-line);
+  border-radius: 14px;
+  box-shadow: 0 2px 4px #44321a08;
+}
+body .jl.tracker-page .tracker-stage-overview > button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 8px;
+  padding: 12px 15px;
+  font: 530 13px/1.2 AdminSans, sans-serif;
+}
+body .jl.tracker-page .tracker-stage-overview strong {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: inherit;
+  font: 510 25px/1.2 var(--reading-title);
+}
+body .jl.tracker-page .tracker-stage-overview > button:hover { border-color: var(--folio-gold); }
+body .jl.tracker-page .tracker-stage-overview > button[aria-pressed="true"] {
+  background: var(--folio-soft);
+  color: var(--folio-ink);
+  border-color: var(--folio-gold);
+}
+body .jl.tracker-page .tracker-momentum { padding: 9px 16px; margin: 0 0 14px; }
+body .jl.tracker-page .tracker-momentum strong { font-weight: 630; }
+body .jl.tracker-page .momentum-days i.on { background: var(--folio-gold); }
+body .jl.tracker-page .tracker-toolbar { padding: 12px 14px; border-color: var(--folio-line); }
+body .jl.tracker-page .tracker-view-buttons { background: var(--folio-bg); border-radius: 9px; padding: 3px; }
+body .jl.tracker-page .tracker-view-buttons > button {
+  border-radius: 7px;
+  color: var(--folio-muted);
+  font: 570 13px/1 AdminSans, sans-serif;
+}
+body .jl.tracker-page .tracker-view-buttons > button[aria-pressed="true"] {
+  color: var(--folio-ink);
+  background: white;
+  box-shadow: 0 1px 4px #44321a20;
+}
+body .jl.tracker-page :is(.tracker-search, .export-tracker, .attention-filter, .MuiOutlinedInput-root, .tracker-map-stages button) {
+  border-radius: 8px;
+  border-color: var(--folio-line);
+  background: white;
+  color: var(--folio-ink);
+  font: 530 13px/1.25 AdminSans, sans-serif;
+}
+body .jl.tracker-page .tracker-search:focus-within { box-shadow: 0 0 0 2px var(--folio-gold); }
+body .jl.tracker-page .tracker-search input:focus-visible { outline: none; }
+body .jl.tracker-page .MuiOutlinedInput-notchedOutline { border-color: var(--folio-line); }
+body .jl.tracker-page :is(.attention-filter, .tracker-map-stages button)[aria-pressed="true"],
+body .jl.tracker-page :is(.attention-filter, .tracker-map-stages button)[aria-pressed="true"] span {
+  background: var(--folio-soft);
+  color: var(--folio-ink);
+}
+body .jl.tracker-page :is(.tracker-table th, .tracker-footer) {
+  background: #f7f1e8;
+  border-color: var(--folio-line);
+  color: var(--folio-muted);
+  font: 500 12.5px/1.5 AdminSans, sans-serif;
+}
+body .jl.tracker-page .tracker-table th { text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+body .jl.tracker-page .tracker-table td { border-color: #ede5d9; }
+body .jl.tracker-page .tracker-table tbody tr:hover { background: #fcf6eb; }
+body .jl.tracker-page :is(.tracker-prototype-note, .days-in-stage, .tracked-role small, .tracker-empty p, .tracker-map-hint) { color: var(--folio-muted); }
+body .jl.tracker-page :is(.tracked-role small, .tracker-map-card small) { overflow-wrap: anywhere; }
+body .jl.tracker-page :is(.tracker-priority, .due-label, .stage-chip) { border-radius: 6px; }
+body .jl.tracker-page :is(.open-workspace-button, .tracker-map-open, .priority-top) {
+  color: #5e4523;
+  background: #f0e3ce;
+  border-radius: 7px;
+}
+body .jl.tracker-page .tracker-board { background: var(--folio-paper); padding: 14px; }
+body .jl.tracker-page .tracker-board-column { background: #f5efe6; border-color: #e8dece; border-radius: 11px; padding: 11px; }
+body .jl.tracker-page .tracker-board-column > p { font-size: 12px; color: var(--folio-muted); }
+body .jl.tracker-page :is(.tracker-board-card, .tracker-map-list li) { border-radius: 10px; background: white; border: 1px solid #e6dccc; box-shadow: 0 2px 3px #44321a06; }
+body .jl.tracker-page .tracker-map-list li.focused { border-color: var(--folio-gold); }
+body .jl.tracker-page div.tracker-map-card { cursor: default; }
+body .jl.tracker-page .tracker-map-panel { top: 68px; bottom: 16px; left: 16px; box-shadow: 0 8px 36px #33230e20; }
+body .jl.tracker-page .tracker-empty:not(.compact) { padding: clamp(35px, 6vh, 72px) 24px; max-width: 484px; }
+body .jl.tracker-page .tracker-empty > div {
+  color: var(--folio-gold);
+  background: #f5ebdb;
+  border: 1px solid var(--folio-line);
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+body .jl.tracker-page .tracker-empty h2 {
+  font: 470 26px/1.22 var(--reading-title);
+  color: var(--folio-ink);
+  margin: 0 0 10px;
+}
+body .jl.tracker-page .tracker-empty p { line-height: 1.55; margin-bottom: 18px; }
+body .jl.tracker-page .example-tracker-button { color: var(--folio-gold); margin-top: 10px; font-size: 13px; }
+
+/* Account and reading surfaces stay opaque, even when the map is behind them. */
+body :is(.account-data-dialog, .job-detail-dialog, .paywall-dialog) .MuiDialog-paper,
+body .account-menu.MuiPaper-root[role="dialog"] {
+  background: #fff;
+  color: var(--folio-ink);
+  border: 1px solid var(--folio-line);
+  border-radius: 16px !important;
+  box-shadow: 0 20px 65px #261c0f2b, 0 3px 10px #261c0f0a !important;
+  font-family: AdminSans, sans-serif;
+}
+body :is(.account-data-dialog, .job-detail-dialog, .paywall-dialog) .MuiBackdrop-root {
+  background: #281e124a;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+body .account-menu.MuiPaper-root :is(.account-plan, .account-avatars),
+body .job-detail-dialog :is(.preview-priorities, .application-plan, .jd-source) {
+  background: #f8f3eb;
+  border: 1px solid #e8ddcb;
+  border-radius: 11px;
+  color: var(--folio-ink);
+}
+body .account-menu.MuiPaper-root :is(.account-plan p, .account-menu-list svg, .account-menu-note),
+body .account-data-dialog .account-data-body p,
+body .job-detail-dialog :is(.preview-priorities p, .application-plan label, .application-plan small, .jd-source p) { color: var(--folio-muted); }
+body .account-menu.MuiPaper-root .account-plan-head strong,
+body .job-detail-dialog :is(.application-plan h3, .jd-description h3) {
+  font: 500 20px/1.3 var(--reading-title);
+  letter-spacing: -.02em;
+  color: var(--folio-ink);
+}
+body .account-menu.MuiPaper-root .account-menu-list button { color: var(--folio-ink); border-radius: 8px; font: 500 14px/1.3 AdminSans, sans-serif; }
+body .account-menu.MuiPaper-root .account-menu-list button:hover { background: var(--folio-bg); }
+body .account-menu.MuiPaper-root .plan-chip { background: var(--folio-soft); color: #583e1d; border-radius: 5px; }
+body .account-menu.MuiPaper-root .account-plan-meter span { background: var(--folio-gold); }
+body .account-menu.MuiPaper-root .admin-segment { background: var(--folio-bg); border-radius: 9px; }
+body .account-menu.MuiPaper-root .admin-segment button { border-radius: 7px; }
+body .account-data-dialog .account-data-body h2, body .account-recovery h1,
+body .paywall-dialog .paywall-body h2, body .job-detail-dialog .preview-title {
+  font: 450 clamp(26px, 2.25vw, 32px)/1.22 var(--reading-title);
+  color: var(--folio-ink);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+body .job-detail-dialog .dialog-title {
+  font: 560 12px/1.3 AdminSans, sans-serif;
+  color: var(--folio-gold);
+  letter-spacing: .1em;
+}
+body .job-detail-dialog .jd-reading { min-width: 0; overflow-wrap: anywhere; }
+body .job-detail-dialog .job-preview-company small { line-height: 1.4; color: var(--folio-muted); }
+body .job-detail-dialog .preview-meta > * { background: #f6f2ea; color: var(--folio-ink); border-radius: 7px; }
+body .job-detail-dialog .preview-meta svg { flex: none; }
+body .job-detail-dialog .preview-priorities button {
+  color: var(--folio-ink);
+  border-radius: 7px;
+  background: white;
+  border: 1px solid var(--folio-line);
+  font: 550 13px/1.35 AdminSans, sans-serif;
+}
+body .job-detail-dialog .preview-priorities button[aria-pressed="true"] {
+  background: var(--folio-soft);
+  border-color: var(--folio-gold);
+}
+body .job-detail-dialog .jd-description .live-job-description p {
+  font: 400 15px/1.65 AdminSans, sans-serif;
+  color: var(--folio-ink);
+  max-width: 82ch;
+}
+body .job-detail-dialog .jd-description a, body .account-recovery a {
+  color: #74572c;
+  font-weight: 580;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body .job-detail-dialog .jd-actions { border-color: var(--folio-line); background: var(--folio-paper); }
+body .job-detail-dialog .jd-actions .MuiButton-root {
+  font: 570 14px/1.3 AdminSans, sans-serif;
+  border-radius: 8px;
+  min-height: 40px;
+}
+body .job-detail-dialog .application-plan :is(input, textarea, .MuiOutlinedInput-root),
+body .account-data-dialog .account-data-body input, body .account-recovery input {
+  font-family: AdminSans, sans-serif;
+  border-radius: 8px;
+  border-color: var(--folio-line);
+  color: var(--folio-ink);
+  background: white;
+}
+
+/* Pricing and checkout. Display the full charge and the billing interval together. */
+body :is(.lp.pricing-page, .jl.tracker-page) { display: flow-root; }
+body .pricing-page .pricing-main { padding: clamp(22px, 5vh, 60px) 0 42px; }
+body .pricing-main .lp-pricing { padding: 0; }
+body .pricing-main .lp-section-head { gap: 9px; max-width: 770px; }
+body .pricing-main h1 { font: 450 clamp(33px, 3.2vw, 45px)/1.15 var(--reading-title); letter-spacing: -.036em; }
+body .pricing-main .lp-section-head p, body .paywall-dialog .paywall-body > p {
+  font: 420 15.5px/1.55 AdminSans, sans-serif;
+  color: var(--folio-muted);
+}
+body .pricing-page .pricing-tiles:not(.compact) .pricing-tile,
+body .paywall-dialog .pricing-tiles.compact .pricing-tile {
+  background: var(--folio-paper);
+  color: var(--folio-ink);
+  border: 1px solid var(--folio-line);
+  border-radius: 14px;
+  box-shadow: var(--folio-shadow);
+  animation: none;
+  transform: none;
+}
+body .pricing-page .pricing-tiles:not(.compact) .pricing-tile:is(.popular, .current),
+body .paywall-dialog .pricing-tiles.compact .pricing-tile:is(.popular, .current) {
+  background: #fff;
+  border-color: var(--folio-gold);
+  box-shadow: 0 0 0 1px var(--folio-gold);
+}
+body :is(.pricing-page, .paywall-dialog) .pricing-tile .plan-symbol {
+  color: var(--folio-gold);
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.5;
+  margin-bottom: 14px;
+}
+body :is(.pricing-page, .paywall-dialog) .pricing-tile .pricing-name { color: var(--folio-muted); letter-spacing: .09em; }
+body :is(.pricing-page, .paywall-dialog) .pricing-tile .pricing-value {
+  font-family: var(--reading-title);
+  color: var(--folio-ink);
+  font-weight: 530;
+  letter-spacing: -.025em;
+  align-items: baseline;
+  line-height: 1.25;
+}
+body :is(.pricing-page, .paywall-dialog) .pricing-tile .pricing-value small { font-size: .76em; font-weight: inherit; }
+body :is(.pricing-page, .paywall-dialog) .pricing-tile .pricing-cta {
+  border-radius: 8px;
+  font: 590 14px/1.35 AdminSans, sans-serif;
+  min-height: 40px;
+}
+body :is(.pricing-page, .paywall-dialog) .pricing-tile .pricing-cta::after { display: none; animation: none; }
+body :is(.pricing-page, .paywall-dialog) .pricing-tile .pricing-day { background: #f3e8d6; color: #684b24; border-radius: 6px; }
+body :is(.pricing-page, .paywall-dialog) .pricing-tile .pricing-flag.save { color: #fff; background: var(--folio-ink); border-radius: 6px; }
+body :is(.pricing-page, .paywall-dialog) :is(.pricing-includes, .pricing-feels, .pricing-per) { color: var(--folio-muted); }
+body .pricing-page .pricing-points { margin-top: 22px; color: var(--folio-ink); font-size: 14px; }
+body .paywall-dialog .paywall-badge { border-radius: 12px; background: var(--folio-soft); color: #5e4523; box-shadow: none; animation: none; }
+body .paywall-dialog .pricing-tiles.compact { width: 100%; }
+body .paywall-dialog .pricing-tiles.compact .pricing-tile { gap: 4px; align-items: center; }
+body .paywall-dialog .pricing-tiles.compact .pricing-day { margin: 6px 0 14px; }
+
+/* Keep the sign-in globe and its pause control. */
+body .lgd.dl-scope {
+  --dl-display: AdminSans, sans-serif;
+  --dl-text: AdminSans, sans-serif;
+  --dl-ink: var(--folio-ink);
+  --dl-ink-2: var(--folio-muted);
+  --dl-cyan-ink: var(--folio-gold);
+  --dl-cyan-deep: #664820;
+  --dl-cyan-soft: #f5ead7;
+  --dl-cyan: #c4a574;
+  --dl-canvas: var(--folio-bg);
+  --dl-line: var(--folio-line);
+}
+body .lgd .lgd-form-side { background: var(--folio-paper); }
+body .lgd .lgd-card { gap: 12px; }
+body .lgd .lgd-card h1 { font: 440 clamp(35px, 3.3vw, 47px)/1.21 var(--reading-title); letter-spacing: -.034em; }
+body .lgd .lgd-card .lgd-title { font: inherit; }
+body .lgd .lgd-field input, body .lgd .lgd-card :is(.dl-btn, .dl-seg, .dl-seg-thumb) { border-radius: 9px; }
+body .lgd .lgd-field input { border-color: var(--folio-line); background: white; }
+body .lgd .lgd-card .dl-btn-primary { background: var(--folio-gold); color: white; }
+body .lgd .lgd-card .dl-btn-primary:hover { background: #6c4e25; }
+body .lgd .lgd-chip { color: #f5dfba; }
+body .lgd .lgd-stat { border-radius: 14px; }
+body .lgd .dl-live-dot::after { animation: none; }
+body .account-recovery { background: var(--folio-paper); border: 1px solid var(--folio-line); border-radius: 14px; box-shadow: var(--folio-shadow); }
+body .account-recovery a { display: inline-block; margin-top: 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  body .tracker-page :is(.tracker-board-card, .tracker-board-column, .stage-share, .tracker-map-list li) { animation: none; transition: none; transform: none; }
+  body .tracker-page .tracker-board-card:hover { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  body :is(.tracker-page:not(.tracker-view-map), .pricing-page)::before { display: none; }
+  body :is(.account-data-dialog, .job-detail-dialog, .paywall-dialog) .MuiBackdrop-root { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

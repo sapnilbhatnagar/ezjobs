@@ -388,13 +388,6 @@
 .pc-dropdown :focus-visible {
   outline: 2px solid currentColor;
 }
-@media (min-width: 1120px) {
-  .jl .jl-body {
-    max-width: 1320px;
-    grid-template-columns: 300px minmax(0, 1fr);
-    gap: 24px;
-  }
-}
 @media (max-width: 985px) {
   :root
     body

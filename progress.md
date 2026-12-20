@@ -1,5 +1,12 @@
 # EzJobs progress
 
+## 20 December 2026 · Atlas, professional listings and profile portraits
+
+UI, UX and verification reviews covered Job List, Tracker, role details, account and pin eligibility. Migrations 111 and 112 and collect-feeds deployed. The exact placeholder rule hid one posting and preserved Test Engineer. At 14:58 UTC SQL returned 10,263 distinct URLs from 561 employers with zero matching placeholder titles. Directory snapshot rebuilt in 658 ms and read in 53 ms with full row parity. All 363 tests and the database suite passed. The first iteration used 359,617 compressed app JS bytes. A native salary range and the final portrait picker bring that to 353,940 against the unchanged 358,400 budget. Initial JS 182,877 bytes.
+
+Local Safari confirmed Job List, London employer clusters, paper and ink, jobs and employers, New Zealand unpinned roles, both standalone Tracker modes, pricing, login, Directory and guest profile selection across a reload and reset. The final picker replaces the draft illustrations with six adult portraits.
+
+
 ## 20 December 2026 · New employer intake and six-country production check
 
 All 35 targeted boards confirmed. All 112 new role URLs matched the reviewed pages. Poland 56, Italy 16, Sweden 15, Denmark 14, Czechia 8 and New Zealand 3. The public picker, Directory counts, atlas country groups and live search agreed for those six, with no office linked to regional listings. Safari confirmed the New Zealand to Poland transition. Sitemap 10,260 substantive roles and 172 collections. Cold France during intake 1.09 s, warm India and Ireland 0.18 s and 0.17 s. The last three scheduled builds took 2,793, 592 and 485 ms. 366 successful ingestions since 13:50, p95 1.135 s. Sustained page latency under load remains unproven.

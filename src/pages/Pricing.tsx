@@ -33,11 +33,12 @@ export default function Pricing() {
         <main className="pricing-main">
           <section className="lp-pricing" aria-labelledby="pricing-title">
             <div className="lp-section-head">
-              <span className="lp-eyebrow">Friendly pricing</span>
-              <h1 id="pricing-title">Every role, for pennies a day.</h1>
+              <span className="lp-eyebrow">Pricing</span>
+              <h1 id="pricing-title">Choose your job search pass</h1>
               <p>
-                Preview every role for free. A pass unlocks every full
-                description and apply link. Cancel any time.
+                Preview every job and apply to selected roles for free.
+                A pass opens every full description and employer link.
+                Passes renew until you cancel.
               </p>
             </div>
             {cancelled && (
@@ -60,7 +61,7 @@ export default function Pricing() {
             )}
             <ul className="pricing-points">
               <li>
-                <MapPin size={18} /> Every role and employer link on the map
+                <MapPin size={18} /> Explore hiring locations on the map
               </li>
               <li>
                 <Sparkles size={18} /> Map tour, tracker and sync included

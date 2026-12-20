@@ -5,7 +5,7 @@ export function isWorldMap(path: string, search: string, hash: string) {
   const params = new URLSearchParams(search);
   return [...params.keys()].every(
     (k) =>
-      ["world", "focus", "theme", "ref"].includes(k) || k.startsWith("utm_"),
+      ["world", "focus", "market", "theme", "ref"].includes(k) || k.startsWith("utm_"),
   );
 }
 

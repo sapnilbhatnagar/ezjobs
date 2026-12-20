@@ -1,0 +1,333 @@
+@font-face {
+  font-family: AdminSans;
+  src: url("/fonts/admin/geist.woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: AdminTitle;
+  src: url("/fonts/admin/texturina.woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: AdminBrand;
+  src: url("/fonts/admin/newsreader.woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* The same parchment, bronze and typography as the admin paper theme. */
+:root {
+  --folio-bg: #efe7da;
+  --folio-ink: #292a24;
+  --folio-muted: #655f54;
+  --folio-gold: #826438;
+  --folio-soft: #e5d6be;
+  --folio-paper: #fffdf9;
+  --folio-line: #d6c8b6;
+  --folio-glass: rgba(255, 250, 240, 0.92);
+  --folio-shadow: 0 1px 2px #42290609, 0 5px 16px #4229060a;
+}
+body .jl {
+  --jl-display: AdminSans, system-ui, sans-serif;
+  --jl-serif: AdminTitle, Georgia, serif;
+  --jl-t1: var(--folio-ink);
+  --jl-t2: var(--folio-muted);
+  --jl-t2-on-fill: var(--folio-muted);
+  --jl-line: var(--folio-line);
+  --jl-hair: #49361923;
+  font-family: var(--jl-display);
+  background: var(--folio-bg);
+  color: var(--folio-ink);
+  isolation: isolate;
+  position: relative;
+}
+.jl:not(.tracker-page)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: clamp(258px, 24vw, 415px);
+  pointer-events: none;
+  background: url("/admin-town.webp") right 28% / cover no-repeat;
+  opacity: 0.32;
+  mask-image: linear-gradient(#000, #000b 45%, transparent 96%);
+}
+:root
+  body
+  :is(.jl, .pricing-page, .app-shell.workspace-playful)
+  :is(.jl-top, .pricing-header, .app-header) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  height: 42px !important;
+  margin: 7px 13px;
+  width: auto;
+  padding: 0 12px 0 16px;
+  gap: clamp(12px, 2vw, 32px);
+  flex-shrink: 0;
+  top: 7px;
+  border: 1px solid #68533b42;
+  border-radius: 24px;
+  color: var(--folio-ink);
+  background: var(--folio-glass);
+  box-shadow:
+    inset 0 1px 0 #fff9,
+    var(--folio-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+:root body .jl:not(.atlas, .tracker-page) {
+  display: flow-root;
+}
+:root body .app-shell.workspace-playful .app-header.app-header {
+  inset: 0 0 auto !important;
+}
+:root body :is(.jl-top, .pricing-header, .app-header) .product-brand {
+  background: none;
+  box-shadow: none;
+  border: none;
+  min-width: max-content;
+  padding: 0;
+  margin: 0;
+}
+:root
+  body
+  :is(.jl-top, .pricing-header, .app-header, .dlx-nav, .lgd-top, .privacy-page)
+  :is(.site-brand, .wordmark) {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  color: var(--folio-ink);
+  text-decoration: none;
+}
+:root
+  body
+  :is(.jl-top, .pricing-header, .app-header, .dlx-nav, .lgd-top, .privacy-page)
+  :is(.site-brand, .wordmark)
+  > span:first-of-type {
+  font:
+    640 24px/1 AdminBrand,
+    Georgia,
+    serif !important;
+  color: var(--folio-ink) !important;
+  letter-spacing: -0.045em !important;
+  padding-top: 4px;
+}
+:root
+  body
+  :is(.jl-top, .pricing-header, .app-header, .dlx-nav, .lgd-top, .privacy-page)
+  .site-brand
+  > img {
+  width: 23px;
+  height: 23px;
+  box-shadow: none;
+  border-radius: 0;
+}
+:root
+  body
+  :is(.jl-top, .pricing-header, .app-header)
+  .product-controls.product-controls {
+  flex: 1 !important;
+  min-width: 0;
+  gap: clamp(5px, 0.7vw, 11px);
+  margin: 0;
+  font:
+    500 13px/1.4 AdminSans,
+    system-ui,
+    sans-serif;
+}
+:root
+  body
+  :is(.jl-top, .pricing-header, .app-header)
+  .product-controls.product-controls
+  .workspace-nav {
+  padding: 0;
+  box-shadow: none !important;
+  border: 0 !important;
+  gap: 3px;
+  background: transparent !important;
+  backdrop-filter: none;
+  align-items: center;
+}
+:root
+  body
+  :is(.jl-top, .pricing-header, .app-header)
+  .product-controls.product-controls
+  .workspace-nav
+  > a {
+  font:
+    500 14px/1.2 Georgia,
+    serif !important;
+  color: var(--folio-ink) !important;
+  height: 30px;
+  border: 0;
+  border-radius: 16px;
+  padding: 0 clamp(8px, 1vw, 15px);
+  background: transparent;
+  box-shadow: none;
+  white-space: nowrap;
+}
+:root
+  body
+  :is(.jl-top, .pricing-header, .app-header)
+  .product-controls
+  .workspace-nav
+  > a
+  svg {
+  display: none;
+}
+:root
+  body
+  :is(.jl-top, .pricing-header, .app-header)
+  .product-controls.product-controls
+  .workspace-nav
+  > a:hover {
+  background: #87683c18;
+}
+:root
+  body
+  :is(.jl-top, .pricing-header, .app-header)
+  .product-controls.product-controls
+  .workspace-nav
+  > a[aria-current] {
+  background: var(--folio-soft) !important;
+  color: #46341c !important;
+  box-shadow: inset 0 0 0 1px #5b402211;
+}
+:root
+  body
+  :is(.jl-top, .pricing-header, .app-header)
+  .product-controls
+  .pc-links {
+  gap: 16px;
+  margin-left: auto;
+}
+:root
+  body
+  :is(.jl-top, .pricing-header, .app-header)
+  .product-controls
+  :is(.pc-links a, .pc-sign) {
+  font:
+    14px Georgia,
+    serif;
+  color: var(--folio-ink);
+}
+:root
+  body
+  :is(.jl-top, .pricing-header, .app-header)
+  .product-controls
+  .pc-sign {
+  padding: 0 10px;
+}
+:root
+  body
+  :is(.jl-top, .pricing-header, .app-header)
+  .product-controls
+  .pc-upgrade {
+  font:
+    600 13px AdminSans,
+    sans-serif;
+  height: 30px;
+  padding: 0 14px;
+  box-shadow: none;
+}
+:root
+  body
+  :is(.jl-top, .pricing-header, .app-header)
+  .product-controls.product-controls
+  > :is(.sound-toggle, .palette-toggle, .pc-menu, .account-pill) {
+  min-width: 31px;
+  width: 31px;
+  min-height: 31px !important;
+  height: 31px !important;
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none !important;
+  color: var(--folio-ink);
+}
+:root
+  body
+  :is(.jl-top, .pricing-header, .app-header)
+  .product-controls
+  button:hover {
+  background-color: var(--folio-soft);
+}
+:root
+  body
+  :is(.jl-top, .pricing-header, .app-header)
+  :is(button, a):focus-visible {
+  outline: 2px solid var(--folio-gold);
+  outline-offset: 2px;
+}
+body .privacy-page,
+body .account-recovery {
+  background: var(--folio-bg);
+  color: var(--folio-ink);
+  font-family: AdminSans, sans-serif;
+}
+body .privacy-page main {
+  background: var(--folio-paper);
+  padding: 36px;
+  border: 1px solid var(--folio-line);
+  border-radius: 14px;
+}
+body :is(.privacy-page, .account-recovery) :is(h1, h2) {
+  font-family: AdminTitle, Georgia, serif;
+  font-weight: 450;
+  letter-spacing: -0.03em;
+}
+body .privacy-page header {
+  background: var(--folio-paper);
+  border-color: var(--folio-line);
+}
+body .privacy-page .privacy-choice {
+  background: #f6efe4;
+  border-color: var(--folio-line);
+}
+body .dlx.dl-scope .dlx-nav {
+  border: 1px solid #68533b42;
+  background: var(--folio-glass);
+  border-radius: 28px;
+}
+body .dlx.dl-scope :is(h1, h2) {
+  font-family: AdminTitle, Georgia, serif;
+  font-weight: 450;
+  letter-spacing: -0.036em;
+}
+body .dlx.dl-scope .dlx-nav a:not(.dl-btn) {
+  color: var(--folio-ink);
+}
+body .app-shell.workspace-playful .results-panel {
+  background: var(--folio-paper);
+  border: 1px solid var(--folio-line);
+  border-radius: 14px;
+  font-family: AdminSans, system-ui, sans-serif;
+}
+:root body .app-shell.workspace-playful .results-panel h1 {
+  font:
+    430 26px/1.17 AdminTitle,
+    Georgia,
+    serif !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --folio-glass: #fffaf0;
+  }
+  .jl::before {
+    display: none;
+  }
+  :root body :is(.jl-top, .pricing-header, .app-header) {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+.filter-form input[type="range"] {
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+  accent-color: var(--folio-gold);
+  cursor: pointer;
+}

@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EzJobs">
-  <rect width="64" height="64" rx="15" fill="#10191f"/>
-  <circle cx="15" cy="15" r="4.6" fill="#f6fafb"/>
-  <circle cx="32" cy="15" r="4.6" fill="#f6fafb"/>
-  <circle cx="49" cy="15" r="7" fill="#22d3ee"/>
-  <circle cx="15" cy="32" r="4.6" fill="#f6fafb"/>
-  <circle cx="32" cy="32" r="6" fill="#22d3ee"/>
-  <circle cx="49" cy="32" r="4.6" fill="#f6fafb"/>
-  <circle cx="15" cy="49" r="5" fill="#22d3ee"/>
-  <circle cx="32" cy="49" r="4.6" fill="#f6fafb"/>
-  <circle cx="49" cy="49" r="4.6" fill="#f6fafb"/>
+  <rect width="64" height="64" rx="15" fill="#211f1b"/>
+  <circle cx="15" cy="15" r="4.6" fill="#f8f0df"/>
+  <circle cx="32" cy="15" r="4.6" fill="#f8f0df"/>
+  <circle cx="49" cy="15" r="7" fill="#dfb973"/>
+  <circle cx="15" cy="32" r="4.6" fill="#f8f0df"/>
+  <circle cx="32" cy="32" r="6" fill="#dfb973"/>
+  <circle cx="49" cy="32" r="4.6" fill="#f8f0df"/>
+  <circle cx="15" cy="49" r="5" fill="#dfb973"/>
+  <circle cx="32" cy="49" r="4.6" fill="#f8f0df"/>
+  <circle cx="49" cy="49" r="4.6" fill="#f8f0df"/>
 </svg>

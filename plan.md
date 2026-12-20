@@ -1,5 +1,10 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · Desktop rollout and next scale gate
+
+Recheck coverage after the next discovery refresh. Benchmark versioned Directory page reads against the current 9.19 MB cold 50k fixture, including counts, expiry and canonical links. Keep full descriptions and permission checks separate from lightweight discovery records. Validate a small reviewed employer cohort against storage and CPU before increasing cadence. Local radius filters currently run on loaded job pages. Test a bounded server-side radius query before promising full distance coverage.
+
+
 ## 20 December 2026 · Preserve the 10,000 floor
 
 Check expiry, new arrivals, failed boards, storage and daily rolling CPU before growing beyond 661 enabled feeds. Use the reviewed employer intake without offices where appropriate. Verify coverage at two cycles and 48 hours. The 10:20 index compared with the 14:27 catalogue had 3,490 unmatched URLs. Recompute after the next index run. Prioritise fresh, unique and professional matches with explicit country evidence. Keep new polling sources on hold while CPU remains close to the free limit.

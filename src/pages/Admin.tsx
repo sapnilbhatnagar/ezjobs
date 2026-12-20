@@ -125,7 +125,7 @@ function Workspace({ light, toggle }: { light: boolean; toggle: () => void }) {
     <div className="admin-shell">
       <header className="admin-glass">
         <AppLink className="admin-logo" href="/" aria-label="EzJobs home">
-          <img width="22" height="22" src="/admin-mark.svg" alt="" />EzJobs
+          <img width="22" height="22" src="/admin-mark.svg?v=gold-2" alt="" />EzJobs
         </AppLink>
         <ProductControls current="admin" appearance={
           <button className="admin-appearance" onClick={toggle} aria-label={light ? "Use night theme" : "Use parchment theme"}>

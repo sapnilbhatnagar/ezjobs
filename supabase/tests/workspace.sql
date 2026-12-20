@@ -647,6 +647,12 @@ select test_assert(not has_function_privilege('anon','public.ezjobs_world_regist
 select test_assert(not exists(select from jsonb_array_elements(public.ezjobs_world_registry()) b where b->>'id'='ashby:trial.jobs'),'Disabled feeds are excluded from the index registry');
 
 select test_assert(not exists(select 1 from unnest(array[
+ 'Test job','TEST','Dummy',' Dummy   Position ','Test Role','Dummy Job Posting']) t where ezjobs.professional_role(t)),
+ 'Exact placeholder titles excluded');
+select test_assert(not exists(select 1 from unnest(array[
+ 'Test Engineer','Test Analyst','Senior Software Engineer in Test','Test Pilot']) t where not ezjobs.professional_role(t)),
+ 'Professional testing roles remain visible');
+select test_assert(not exists(select 1 from unnest(array[
  'Unarmed Security Officer (Night)','Security Guard','Part -time Security officer- Buckhead','Last Mile Driver (Austin)',
  'Evergreen - Security Officer – Miami Downtown, FL','Gate Security Officer','Lobby / Mobile Security Officer',
  'Security Officer Road Supervisor','Unarmed Security Rover Guard','Regional CDL Delivery Driver',

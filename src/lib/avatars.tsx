@@ -28,13 +28,25 @@ import "../avatars.css";
 export interface AvatarChoice {
   id: string;
   label: string;
-  Icon: LucideIcon;
-  /** Soft tile and its readable ink (every pair is at least 4.5:1). No generic blue. */
+  Icon?: LucideIcon;
   bg: string;
-  ink: string;
+  ink?: string;
 }
 
+// One locally served sheet. Positions are relative to the remaining background
+// space, so all six portraits match at both header and picker sizes.
 export const AVATARS: AvatarChoice[] = [
+  { id: "amber", label: "Amber", bg: "0% 0%" },
+  { id: "sage", label: "Sage", bg: "50% 0%" },
+  { id: "copper", label: "Copper", bg: "100% 0%" },
+  { id: "slate", label: "Slate", bg: "0% 100%" },
+  { id: "clay", label: "Clay", bg: "50% 100%" },
+  { id: "ochre", label: "Ochre", bg: "100% 100%" },
+];
+
+// Retired icons remain available only to people who already selected one.
+const savedAvatars: AvatarChoice[] = [
+  ...AVATARS,
   { id: "cat", label: "Cat", Icon: Cat, bg: "#ffe1cc", ink: "#8a3b12" },
   { id: "dog", label: "Dog", Icon: Dog, bg: "#fff1b8", ink: "#6e5100" },
   { id: "bird", label: "Bird", Icon: Bird, bg: "#d4f6fb", ink: "#0b5c66" },
@@ -55,7 +67,8 @@ export const AVATARS: AvatarChoice[] = [
 
 const KEY = "ezjobs.avatar";
 const EVENT = "ezjobs:avatar";
-const valid = (id: unknown): id is string => typeof id === "string" && AVATARS.some((a) => a.id === id);
+const valid = (id: unknown): id is string =>
+  typeof id === "string" && savedAvatars.some((a) => a.id === id);
 const readLocal = () => {
   try {
     const id = localStorage.getItem(KEY);
@@ -70,7 +83,17 @@ export function useAvatar() {
   const { user } = useAuth();
   const [local, setLocal] = useState<string | null>(readLocal);
   useEffect(() => {
-    const sync = () => setLocal(readLocal());
+    const sync = (event: Event) => {
+      if (event instanceof StorageEvent && event.key && event.key !== KEY)
+        return;
+      setLocal(
+        event instanceof CustomEvent
+          ? valid(event.detail)
+            ? event.detail
+            : null
+          : readLocal(),
+      );
+    };
     window.addEventListener(EVENT, sync);
     window.addEventListener("storage", sync);
     return () => {
@@ -80,22 +103,31 @@ export function useAvatar() {
   }, []);
   const remote = user?.user_metadata?.avatar;
   // A member's choice lives on the account; until they pick one, a guest choice carries over.
-  const id = user ? (valid(remote) ? remote : remote === "" ? null : local) : local;
-  const avatar = AVATARS.find((a) => a.id === id) ?? null;
+  const id = user
+    ? valid(remote)
+      ? remote
+      : remote === ""
+        ? null
+        : local
+    : local;
+  const avatar = savedAvatars.find((a) => a.id === id) ?? null;
   const choose = async (next: string | null) => {
-    if (next !== null && !valid(next)) return;
+    if (next !== null && !AVATARS.some((a) => a.id === next)) return;
+    if (user) {
+      // The session's user updates through onAuthStateChange (USER_UPDATED).
+      const { error } = await (
+        await getBackend()
+      ).auth.updateUser({ data: { avatar: next ?? "" } });
+      if (error) throw error;
+      return;
+    }
     try {
       if (next) localStorage.setItem(KEY, next);
       else localStorage.removeItem(KEY);
     } catch {
-      /* Keep it for this visit. */
+      // Browsers can disable local storage. Keep the choice for this session.
     }
-    window.dispatchEvent(new Event(EVENT));
-    if (user) {
-      // The session's user updates through onAuthStateChange (USER_UPDATED).
-      const { error } = await (await getBackend()).auth.updateUser({ data: { avatar: next ?? "" } });
-      if (error) throw error;
-    }
+    window.dispatchEvent(new CustomEvent(EVENT, { detail: next }));
   };
   return { avatar, choose };
 }
@@ -118,14 +150,23 @@ export function AvatarFace({
       <i
         className={`avatar-tile ${className ?? ""}`}
         aria-hidden="true"
-        style={{ width: size, height: size, background: avatar.bg, color: avatar.ink }}
+        style={{
+          width: size,
+          height: size,
+          background: Icon ? avatar.bg : `url("/avatars/portraits.webp") ${avatar.bg} / 300% 200% no-repeat`,
+          color: avatar.ink,
+        }}
       >
-        <Icon size={Math.round(size * 0.56)} strokeWidth={2} />
+        {Icon && <Icon size={Math.round(size * 0.56)} strokeWidth={2} />}
       </i>
     );
   }
   return (
-    <i className={`avatar-tile is-initial ${className ?? ""}`} aria-hidden="true" style={{ width: size, height: size }}>
+    <i
+      className={`avatar-tile is-initial ${className ?? ""}`}
+      aria-hidden="true"
+      style={{ width: size, height: size }}
+    >
       {initial ?? "G"}
     </i>
   );

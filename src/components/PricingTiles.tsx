@@ -1,19 +1,15 @@
 import { type CSSProperties } from "react";
+import { BookOpen, CalendarDays, CalendarRange, Calendar } from "lucide-react";
 import { PRICING, perDay, savingVsMonthly, type PlanId } from "../lib/accessRules";
 import { useAccess } from "../lib/Access";
 import { AppLink } from "../lib/navigation";
 import Spinner from "./Spinner";
-import { PlanArt, useInView } from "./LandingArt";
+import { useInView } from "./LandingArt";
 import "../pricing.css";
 import { useTrackPassView } from "../lib/useAnalytics";
 
 const per = { weekly: "week", monthly: "month", quarterly: "3 months" } as const;
-// Everyday comparisons, so the price reads as small as it is.
-const feels = {
-  weekly: "About one coffee a week",
-  monthly: "Less than a lunch out",
-  quarterly: "About £2.15 a week",
-} as const;
+const icons = { weekly: Calendar, monthly: CalendarDays, quarterly: CalendarRange };
 
 function Price({ price, label }: { price: number; label: string }) {
   const [pounds, pence] = price.toFixed(2).split(".");
@@ -26,7 +22,6 @@ function Price({ price, label }: { price: number; label: string }) {
   );
 }
 
-/** Small tiles, large value: the price is the hero, the daily cost makes it human. */
 export default function PricingTiles({
   compact = false,
   showFree = false,
@@ -45,13 +40,12 @@ export default function PricingTiles({
     >
       {showFree && (
         <article className="pricing-tile free" style={{ "--tile-order": 0 } as CSSProperties}>
-          <span className="pricing-flag free-flag">Free forever</span>
-          {!compact && <PlanArt plan="free" />}
+          {!compact && <BookOpen className="plan-symbol" aria-hidden="true" />}
           <span className="pricing-name">Free</span>
           <Price price={0} label="£0" />
           <span className="pricing-per">no card needed</span>
           <p className="pricing-day">Preview every job</p>
-          {!compact && <span className="pricing-feels">Map, search, tour and tracker</span>}
+          {!compact && <span className="pricing-feels">Selected application links</span>}
           <AppLink className="pricing-cta ghost" href="/">
             Start exploring
           </AppLink>
@@ -61,6 +55,7 @@ export default function PricingTiles({
         const saving = savingVsMonthly(plan);
         const current = access.active && access.plan === plan.id;
         const popular = "popular" in plan && plan.popular;
+        const Icon = icons[plan.id];
         return (
           <article
             key={plan.id}
@@ -68,7 +63,7 @@ export default function PricingTiles({
             style={{ "--tile-order": i + 1 } as CSSProperties}
           >
             {saving > 0 && <span className="pricing-flag save">Save {saving}%</span>}
-            {!compact && <PlanArt plan={plan.id} />}
+            {!compact && <Icon className="plan-symbol" aria-hidden="true" />}
             <span className="pricing-name">{plan.label}</span>
             <Price
               price={plan.price}
@@ -76,7 +71,7 @@ export default function PricingTiles({
             />
             <span className="pricing-per">per {per[plan.id]}</span>
             <p className="pricing-day">About {perDay(plan)}p a day</p>
-            {!compact && <span className="pricing-feels">{feels[plan.id]}</span>}
+            {!compact && <span className="pricing-feels">Renews every {per[plan.id]}</span>}
             <button
               className="pricing-cta"
               disabled={!!access.busy || current}
@@ -87,7 +82,7 @@ export default function PricingTiles({
               ) : current ? (
                 "Your plan"
               ) : (
-                `Unlock ${plan.label.toLowerCase()}`
+                `Choose ${plan.label.toLowerCase()}`
               )}
             </button>
           </article>
@@ -95,8 +90,7 @@ export default function PricingTiles({
       })}
       {!compact && (
         <p className="pricing-includes">
-          Every pass opens <strong>every role and employer link</strong>, with the map
-          tour, tracker and sync. Cancel any time.
+          Savings compare the quarterly pass with three monthly payments.
         </p>
       )}
     </div>

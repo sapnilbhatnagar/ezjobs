@@ -20,6 +20,8 @@ import "./editorial.css";
 import "./workspace.css";
 import "./materials.css";
 import "./billing.css";
+import "./folio.css";
+import "./experience.css";
 initialiseAnalytics();
 // Keep the select indicator in the shell so page icons can load with their routes.
 function SelectDots({ className }: { className?: string }) {
@@ -45,7 +47,7 @@ const theme = createTheme({
   typography: {
     fontSize: 15,
     fontFamily:
-      '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif',
+      displayFont,
     button: { textTransform: "none", fontWeight: 600, fontFamily: displayFont },
   },
   shape: { borderRadius: 18 },

@@ -8,6 +8,7 @@ import {
 import { withinBounds, type Bounds } from "./geo/mercator";
 import { isJobId } from "./shortlist";
 import { postedAge } from "./freshness";
+import { canMeasureDistance } from "./catalogueTypes";
 export interface Filters {
   team: Team | "";
   workplace: Workplace | "";
@@ -60,6 +61,7 @@ export function discover({
       ...c,
       jobs: c.jobs.filter(
         (j) =>
+          (!bounds || canMeasureDistance(c, j)) &&
           (!savedOnly || saved.includes(j.id)) &&
           (!filters.team || j.team === filters.team) &&
           (!filters.workplace || j.workplace === filters.workplace) &&

@@ -66,6 +66,27 @@ export interface CataloguePage {
   today?: number;
   facets?: { posted: Record<number, number>; work: Record<string, number>; hours?: Record<number, number> } | null;
 }
+// A national role may share a real office with city roles for discovery.
+// Neither that association nor a region label supplies a map position.
+export function canMapJob(company: Pick<Company, "lat" | "lng" | "locationPrecision">, job: Pick<Job, "locationScope">) {
+  return job.locationScope !== "country" && job.locationScope !== "regional" &&
+    company.locationPrecision !== "regional" && Number.isFinite(company.lat) &&
+    Number.isFinite(company.lng) && Math.abs(company.lat) <= 85 && Math.abs(company.lng) <= 180;
+}
+
+// Approximate city pins are for browsing, never distance or area filters.
+export function canMeasureDistance(company: Company, job: Job) {
+  return company.locationPrecision !== "city" && canMapJob(company, job);
+}
+
+// Personal pins count only eligible saved or tracked jobs at this office.
+export function personalMapCompanies(companies: Company[], jobIds?: Set<string>): Company[] {
+  return companies.flatMap((company) => {
+    const jobs = company.jobs.filter((job) => (!jobIds || jobIds.has(job.id)) && canMapJob(company, job));
+    return jobs.length ? [{ ...company, jobs, roleCount: jobs.length }] : [];
+  });
+}
+
 export function asCompanies(roles: CatalogueRole[], city?: string): Company[] {
   const groups = new Map<string, Company>();
   for (const role of roles) {

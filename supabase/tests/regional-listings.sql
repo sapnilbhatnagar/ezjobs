@@ -84,3 +84,33 @@ begin
  perform test_assert(public.ezjobs_job_page('region-trial-role')->'role'->'offices'='[]','Employer preview needs no office');
 end $$;
 rollback;
+
+-- A multi-scope employer's newest job may be nationwide. It must never
+-- take over the office or count as another role at that office.
+begin;
+insert into ezjobs.companies(id,name,website)
+ values('scope-mixed','Mixed scope fixture','https://example.invalid');
+insert into ezjobs.offices(id,company_id,city_id,area,lat,lng,location_precision)
+ values('scope-mixed-office','scope-mixed','london','London',51.51,-0.1,'verified');
+insert into ezjobs.jobs(id,company_id,title,team,workplace,description,search_text,source_provider,source_board,source_job_id,source_url,published_at,location_scope,location_label,listing_country)
+ select 'scope-mixed-'||scope,'scope-mixed','Account Manager','Sales','Hybrid',repeat('Employer role details ',20),'account manager',
+  'greenhouse','scope-mixed',scope,'https://example.invalid/'||scope,now()-age,scope,label,code
+ from (values ('country','UK',null,interval '1 hour'),('regional','South West, England','GB',interval '2 hours'),
+              ('city','London',null,interval '3 hours')) roles(scope,label,code,age);
+insert into ezjobs.job_offices(job_id,office_id)
+ values('scope-mixed-city','scope-mixed-office'),('scope-mixed-country','scope-mixed-office');
+do $$
+declare base jsonb:='{"city":"london","company":"scope-mixed"}'; markers jsonb;
+begin
+ perform test_assert((public.ezjobs_search(base||'{"city":"world"}')->>'total')::int=3,'World search retains all scopes');
+ perform test_assert((public.ezjobs_search(base||'{"city":"country:GB"}')->>'total')::int=3,'National search retains all scopes');
+ perform test_assert((public.ezjobs_search(base)->>'total')::int=2,'Ordinary city search includes nationwide eligibility');
+ markers:=public.ezjobs_map(base);
+ perform test_assert(markers#>>'{items,0,job,id}'='scope-mixed-city' and markers#>>'{items,0,role_count}'='1',
+  'Only local roles contribute to marker counts and representatives');
+ perform test_assert((public.ezjobs_search(base||'{"located_only":true,"west":-0.11,"east":-0.09,"south":51.50,"north":51.52}')->>'total')::int=1,
+  'The employer office cannot locate a national job within a search area');
+ update ezjobs.jobs set status='closed' where id='scope-mixed-city';
+ perform test_assert(public.ezjobs_map(base)->'items'='[]','No markers remain after the last city role closes');
+end $$;
+rollback;

@@ -5,7 +5,7 @@ import { professionalRole, roleExclusions } from "../shared/jobScope.ts";
 it("mirrors the database title rules used by the public catalogue", () => {
   const migration = readFileSync(
     new URL(
-      "../supabase/migrations/202612200108_listing_review.sql",
+      "../supabase/migrations/202612200112_placeholder_titles.sql",
       import.meta.url,
     ),
     "utf8",
@@ -14,6 +14,12 @@ it("mirrors the database title rules used by the public catalogue", () => {
     .map((pattern) => pattern.source.replaceAll("\\b", "\\y"))
     .join("|");
   expect(migration.split("$pattern$")[1]).toEqual(expected);
+});
+it("rejects exact placeholder titles while keeping professional testing roles", () => {
+  for (const title of ["Test job", "TEST", "Dummy", " Dummy   Position ", "Test Role", "Dummy Job Posting"])
+    expect(professionalRole(title), title).toBe(false);
+  for (const title of ["Test Engineer", "Test Analyst", "Senior Software Engineer in Test", "Test Pilot"])
+    expect(professionalRole(title), title).toBe(true);
 });
 it("filters frontline work by title across industries", () => {
   for (const title of [

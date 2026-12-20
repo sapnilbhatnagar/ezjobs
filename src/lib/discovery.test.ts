@@ -68,6 +68,22 @@ describe("map discovery contract", () => {
     });
     expect(found.map((c) => c.name)).toEqual(["Monzo"]);
   });
+  it("never borrows an office or a city pin to qualify a save for an area search", () => {
+    const office = companies[0];
+    const local = office.jobs[0];
+    const national = { ...local, id: "national", locationScope: "country" as const };
+    const approximate = { ...local, id: "approximate" };
+    const found = search({
+      bounds: { north: 90, south: -90, west: -180, east: 180 },
+      savedOnly: true,
+      saved: [local.id, national.id, approximate.id],
+      catalogue: [
+        { ...office, jobs: [national, local] },
+        { ...office, id: "city", locationPrecision: "city", jobs: [approximate] },
+      ],
+    });
+    expect(found.flatMap((company) => company.jobs)).toEqual([local]);
+  });
   it("returns an honest empty state for incompatible filters", () => {
     expect(search({ query: "unicorn-submarine-expert" })).toEqual([]);
     expect(

@@ -1,8 +1,8 @@
 import { jobDepartment, jobTeams } from "../../shared/jobTeams";
 // The home page (founder approval 7 December 2026, after the RemJobs review and the prototype in
 // design-prototypes/2026-12-06): startup and tech jobs around the world, straight to roles.
-// Filters on the left, a header card with the place and the counts, then the latest roles in two
-// columns. Only roles posted in the last 21 days are ever listed. Job Map is /map, one click away.
+// A sticky filter rail, location search and the latest roles in a list or grid.
+// Only roles posted in the last 21 days are listed. Job Map is /map, one click away.
 // "New since your last visit" (P2) replaces email alerts; Company stage stays hidden (P3).
 import { Dialog, ThemeProvider } from "@mui/material";
 import {
@@ -11,12 +11,14 @@ import {
   List,
   Lock,
   MapPin,
+  Map as MapIcon,
   Search,
   X,
   Plus,
   Minus,
   Globe2,
   Bell,
+  SlidersHorizontal,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Spinner from "../components/Spinner";
@@ -151,11 +153,11 @@ function writeState(s: State, job?: string) {
 
 function ListHeader({
   appearance,
-  city,
+  mapHref,
   directory,
 }: {
   appearance: ReturnType<typeof useWorkspaceAppearance>;
-  city?: string;
+  mapHref: string;
   directory?: boolean;
 }) {
   const { paletteId, choosePalette } = appearance;
@@ -166,7 +168,7 @@ function ListHeader({
       </div>
       <ProductControls
         current={directory ? "directory" : "list"}
-        mapHref={city ? `/map?focus=${city}` : "/map"}
+        mapHref={mapHref}
         palette={paletteId}
         onPalette={choosePalette}
       />
@@ -176,24 +178,23 @@ function ListHeader({
 
 export default function JobList({ directory }: { directory?: string }) {
   const appearance = useWorkspaceAppearance();
-  const [selectedCity, setCity] = useState<string>();
-  const city = directory ? undefined : selectedCity;
+  const [mapHref, setMapHref] = useState("/map");
   return (
     <ThemeProvider theme={appearance.theme}>
       <div className="jl" style={appearance.style}>
         <a className="skip-link" href={directory ? "#directory-content" : "#jl-main"}>Skip to roles</a>
-        <ListHeader appearance={appearance} city={city} directory={!!directory} />
+        <ListHeader appearance={appearance} mapHref={directory ? "/map" : mapHref} directory={!!directory} />
         {directory ? (
           <DirectoryContent key={directory} path={directory} />
         ) : (
-          <Board setCity={setCity} />
+          <Board setMapHref={setMapHref} />
         )}
       </div>
     </ThemeProvider>
   );
 }
 
-function Board({ setCity }: { setCity: (city?: string) => void }) {
+function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
   const [state, setState] = useState<State>(readState);
   const access = useAccess();
   const sound = useInteractionSound();
@@ -211,8 +212,8 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
   const [sinceOnly, setSinceOnly] = useState(false);
   const [placeOpen, setPlaceOpen] = useState(false);
   const [compact, setCompact] = useState(() => {
-    try { return localStorage.getItem("ezjobs.layout") === "list"; }
-    catch { return false; }
+    try { return localStorage.getItem("ezjobs.layout") !== "grid"; }
+    catch { return true; }
   });
   const chooseLayout = (list: boolean) => {
     setCompact(list);
@@ -327,10 +328,11 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
     );
   }, [counts, sinceOnly, results.total]);
   const city = cities.find((c) => c.id === state.scope);
-  useEffect(() => setCity(city?.id), [setCity, city?.id]);
   const country = state.scope.startsWith("country:")
     ? liveCountries.find((c) => c.code === state.scope.slice(8))
     : undefined;
+  const mapHref = city ? `/map?focus=${city.id}` : country ? `/map?market=${country.code}` : "/map";
+  useEffect(() => setMapHref(mapHref), [setMapHref, mapHref]);
   const placeName =
     city?.label ??
     country?.name ??
@@ -369,6 +371,7 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
   const clear = () => {
     setDraft("");
     setSinceOnly(false);
+    document.getElementById("jl-q")?.focus();
     set({ q: "", employer: "", located: false, department: "", role: "", work: "", visa: false, senior: false, posted: 21 });
   };
   const submit = (e: FormEvent) => {
@@ -571,11 +574,6 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
           </label>
         )}
       </FilterSection>
-      {filtered && (
-        <button type="button" className="jl-clear" onClick={clear}>
-          Clear all filters
-        </button>
-      )}
     </div>
   );
 
@@ -583,14 +581,21 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
     <>
         <div className="jl-body">
           <aside className="jl-filters" aria-label="Filters">
-            <h2>Filters</h2>
+            <div className="jl-filter-heading">
+              <h2><SlidersHorizontal size={16} aria-hidden="true" /> Filters</h2>
+              {filtered && (
+                <button type="button" className="jl-clear" onClick={clear} aria-label="Clear all filters">
+                  Clear all
+                </button>
+              )}
+            </div>
             {filters}
           </aside>
 
           <main id="jl-main" className="jl-main" tabIndex={-1}>
             <section className="jl-head" aria-labelledby="jl-title">
               <div className="jl-eyebrow">
-                <Globe2 size={15} aria-hidden="true" /> Job board
+                <Globe2 size={14} aria-hidden="true" /> Job board
                 {feed.pulse?.collected_at && (
                   <span className="jl-live">
                     <i aria-hidden="true" /> Live, checked{" "}
@@ -598,15 +603,10 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
                   </span>
                 )}
               </div>
-              {!access.active && !access.loading && !access.admin && (
-                <button
-                  type="button"
-                  className="jl-weekly"
-                  onClick={() => unlock()}
-                >
-                  Unlock apply links
-                </button>
-              )}
+              <AppLink className="jl-explore" href={mapHref}>
+                <MapIcon size={16} aria-hidden="true" />
+                {country && !placeCities ? "Explore hiring" : "Explore on map"}
+              </AppLink>
               <h1 id="jl-title">Startup and tech jobs {inPlace}</h1>
               <p className="jl-count" aria-live="polite">
                 {results.loading && !results.items.length ? (
@@ -671,6 +671,9 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
                     {c.label} {!filtered && <span>{n(c.roles ?? 0)}</span>}
                   </button>
                 ))}
+              <button type="button" className="jl-all-places" onClick={() => setPlaceOpen(true)} aria-haspopup="dialog">
+                All locations
+              </button>
             </nav>
             {geoError && (
               <p role="alert">
@@ -691,7 +694,10 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
                   onClick={() => {
                     sound.play("expand");
                     feed.accept();
-                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    window.scrollTo({
+                      top: 0,
+                      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+                    });
                   }}
                 >
                   {feed.arrived
@@ -710,7 +716,7 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
                   </span>
                 </h2>
                 <AppLink className="jl-saved" href="/map?saved=1">
-                  Saved <span>{n(saved.length)}</span>
+                  <Bookmark size={14} aria-hidden="true" /> Saved <span>{n(saved.length)}</span>
                 </AppLink>
                 <span className="jl-spacer" />
                 {since ? (
@@ -744,8 +750,8 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
                   </button>
                 </div>
                 <div className="jl-sort jl-layout" role="group" aria-label="Job layout">
-                  <button type="button" title="Grid view" aria-label="Grid view" aria-pressed={!compact} onClick={()=>chooseLayout(false)}><LayoutGrid size={16}/></button>
                   <button type="button" title="List view" aria-label="List view" aria-pressed={compact} onClick={()=>chooseLayout(true)}><List size={17}/></button>
+                  <button type="button" title="Grid view" aria-label="Grid view" aria-pressed={!compact} onClick={()=>chooseLayout(false)}><LayoutGrid size={16}/></button>
                 </div>
               </div>
               {filtered && (
@@ -828,7 +834,17 @@ function Board({ setCity }: { setCity: (city?: string) => void }) {
                   )}
                 </div>
               ) : (
-                <ul className={compact ? "jl-cards jl-rows" : "jl-cards"}>{rows.map(card)}</ul>
+                <>
+                  {compact && (
+                    <div className="jl-columns" aria-hidden="true">
+                      <span>Role and employer</span>
+                      <span>Details</span>
+                      <span>Location and date</span>
+                      <span>Actions</span>
+                    </div>
+                  )}
+                  <ul className={compact ? "jl-cards jl-rows" : "jl-cards"}>{rows.map(card)}</ul>
+                </>
               )}
               {results.hasMore && (
                 <button
@@ -949,9 +965,9 @@ function RoleCard({
         <div className="jl-card-title">
           <h3>
             {!open ? (
-              <a href={`/job/${job.id}`}>{job.title}</a>
+              <a href={`/job/${job.id}`} title="Preview this role">{job.title}</a>
             ) : (
-              <button type="button" onClick={(e) => onOpen(e.currentTarget)}>
+              <button type="button" title="View job details" onClick={(e) => onOpen(e.currentTarget)}>
                 {job.title}
               </button>
             )}
@@ -959,17 +975,32 @@ function RoleCard({
           <p>{onEmployer && role.company.id ? (
             <button className="jl-employer" type="button" onClick={onEmployer}
               title={`Filter by ${company.name}`}>{company.name}</button>
-          ) : company.name}</p>
+          ) : company.name}{isNew && <span className="jl-new">New</span>}</p>
         </div>
+      </div>
+      <ul className="jl-tags">
+        {job.team && <li>{job.team}</li>}
+        {job.seniority === "Senior" && <li>Senior</li>}
+        {work && <li>{work}</li>}
+        {pay && <li className="jl-pay">{pay}</li>}
         {/* A UK sponsor licence says nothing about roles abroad: UK roles only. */}
         {company.sponsor && cityCountry(cityId) === "United Kingdom" && (
-          <span
+          <li
             className="jl-visa"
             title="On the Home Office register of licensed sponsors. A licence does not mean this role is sponsored."
           >
-            Visa sponsor
-          </span>
+            Sponsor licence
+          </li>
         )}
+      </ul>
+      <span className="jl-where">
+        <MapPin size={14} aria-hidden="true" />
+        <span>
+          {place}
+          <small>{postedLabel(job)}</small>
+        </span>
+      </span>
+      <div className="jl-card-foot">
         <button
           type="button"
           className="jl-save"
@@ -987,24 +1018,6 @@ function RoleCard({
         >
           <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
         </button>
-      </div>
-      <ul className="jl-tags">
-        {isNew && <li className="jl-new">New</li>}
-        {job.team && <li>{job.team}</li>}
-        {job.seniority === "Senior" && <li>Senior</li>}
-        {work && <li>{work}</li>}
-        {pay && <li className="jl-pay">{pay}</li>}
-      </ul>
-      <div className="jl-card-foot">
-        <span className="jl-where">
-          <MapPin size={14} aria-hidden="true" />
-          <span>
-            {place}
-            <small>{postedLabel(job)}</small>
-          </span>
-        </span>
-
-        <span className="jl-spacer" />
         {!open ? (
           <button
             type="button"
@@ -1173,9 +1186,9 @@ function FilterSection({
         aria-expanded={expanded}
         onClick={() => setExpanded((v) => !v)}
       >
-        {expanded ? <Minus size={15} /> : <Plus size={15} />}
         {label}
         {value && <span>{value}</span>}
+        {expanded ? <Minus size={15} aria-hidden="true" /> : <Plus size={15} aria-hidden="true" />}
       </button>
       <div hidden={!expanded}>{children}</div>
     </section>

@@ -36,7 +36,7 @@ export default function AccountPill({
         onPointerEnter={() => void import("./AccountMenu")}
         aria-haspopup="dialog"
         aria-expanded={!!anchor}
-        aria-label={`${auth.user ? `Signed in as ${auth.user.email}. ` : "Not signed in. "}Open your account. ${plan === "Free" ? "Free plan" : plan === "Pass" ? `${access.plan} pass` : "Full access"}`}
+        aria-label={`${auth.user ? `Signed in as ${auth.user.email}. ` : "Not signed in. "}Open your account. ${avatar ? `${avatar.label} avatar. ` : ""}${plan === "Free" ? "Free plan" : plan === "Pass" ? `${access.plan} pass` : "Full access"}`}
       >
         {avatar || auth.user?.email ? (
           <AvatarFace avatar={avatar} initial={auth.user?.email?.[0]?.toUpperCase()} size={32} />

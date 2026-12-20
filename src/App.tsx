@@ -37,7 +37,6 @@ import {
   Menu,
   MenuItem,
   Select,
-  Slider,
   Snackbar,
   Switch,
   Tooltip,
@@ -83,6 +82,7 @@ import JobResult from "./components/JobResult";
 import JobDetail from "./components/JobDetail";
 import ProductControls from "./components/ProductControls";
 import { backendConfigured } from "./lib/backend";
+import { canMapJob, canMeasureDistance, personalMapCompanies } from "./lib/catalogueTypes";
 import {
   useCatalogue,
   useMapCatalogue,
@@ -211,8 +211,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   const [maxKm, setMaxKm] = useState<number | null>(null);
   const [nearest, setNearest] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(() => !overlaid && new URLSearchParams(location.search).get("shortcuts") === "1");
-  const distanceTo = (c: LngLat) => (home ? distanceKm(home, c) : 0);
-  const withinHome = (c: LngLat) => !home || !maxKm || distanceTo(c) <= maxKm;
+  const distanceTo = (c: Company) =>
+    home && c.jobs.some((job) => canMeasureDistance(c, job)) ? distanceKm(home, c) : Infinity;
+  const withinHome = (c: Company) => !home || !maxKm || distanceTo(c) <= maxKm;
 
   const [compactLayout, setCompactLayout] = useState(
     () => matchMedia("(max-width:1100px)").matches,
@@ -531,7 +532,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     [filtered, sort, savedOnly, priorityFilter, priorities],
   );
   const roleCount = results.reduce((n, c) => n + c.jobs.length, 0);
-  // Map summaries cover every matching employer, independently of the role page.
+  // Map summaries cover employers with pins, independently of the role page.
   const directory = useMemo(() => {
     const employers = new Map<string, Company>();
     // The aggregate is ordered by role count. Keep the leading location per employer.
@@ -555,7 +556,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   useEffect(() => setCompanyLimit(40), [mapCatalogue.companies]);
   const completeDirectory = backendConfigured && !savedOnly;
   // Distance from home can narrow and order the list; the server search is unchanged.
-  const nearFirst = <T extends LngLat>(list: T[]) =>
+  const nearFirst = (list: Company[]) =>
     home && nearest
       ? [...list].sort((a, b) => distanceTo(a) - distanceTo(b))
       : list;
@@ -568,6 +569,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     ? directoryNear.length
     : resultsNear.length;
   const totalRoles = backendConfigured && !savedOnly ? remote.total : roleCount;
+  const hiringCompanies = completeDirectory ? remote.meta.companies ?? companyCount : companyCount;
   const activeCompany =
     results.find((c) => c.id === selected) ??
     (backendConfigured
@@ -587,7 +589,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       ? {
           companyId: activeCompany.id,
           roles: [...orbitPool]
-            .filter((job) => job.status !== "closed")
+            .filter((job) => job.status !== "closed" && canMapJob(activeCompany, job))
             .sort((a, b) => Number(access.canOpen(b)) - Number(access.canOpen(a)) || a.days - b.days)
             .slice(0, 5),
           total: backendConfigured && companyRoles.length ? selectedRoles.total : orbitPool.length,
@@ -602,22 +604,21 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       : null;
   const filterCount = Object.values(filters).filter(Boolean).length;
   const mapResults = (
-    backendConfigured && !savedOnly ? mapCatalogue.companies : results
+    backendConfigured && !savedOnly ? mapCatalogue.companies : personalMapCompanies(results)
   ).filter(withinHome);
   const visibleCompanyCount = bounds
     ? mapResults.filter((c) => withinBounds(c, bounds)).length
     : mapResults.length;
   const showJobs = savedOnly || resultsMode === "jobs";
   const jobResults = useMemo(() => {
-    const jobs = listJobs(
-      results.filter(
-        (c) => !home || !maxKm || distanceKm(home, c) <= maxKm,
-      ),
-      sort,
+    const distance = (company: Company, job: Job) =>
+      home && canMeasureDistance(company, job) ? distanceKm(home, company) : Infinity;
+    const jobs = listJobs(results, sort).filter(
+      ({ company, job }) => !home || !maxKm || distance(company, job) <= maxKm,
     );
     if (home && nearest)
       return jobs.sort(
-        (a, b) => distanceKm(home, a.company) - distanceKm(home, b.company),
+        (a, b) => distance(a.company, a.job) - distance(b.company, b.job),
       );
     return savedOnly && sort === "recommended"
       ? jobs.sort(
@@ -632,12 +633,10 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     if (!overlaid || !applications.length) return [];
     const ids = new Set(applications.map((a) => a.jobId));
     const seen = new Map<string, { company: Company; stage: string }>();
-    for (const c of [...catalogue, ...exampleCatalogue]) {
+    for (const c of personalMapCompanies([...catalogue, ...exampleCatalogue], ids)) {
       if (seen.has(c.id)) continue;
-      const jobs = c.jobs.filter((j) => ids.has(j.id));
-      if (!jobs.length) continue;
       const records = applications.filter((a) =>
-        jobs.some((j) => j.id === a.jobId),
+        c.jobs.some((j) => j.id === a.jobId),
       );
       const open = records.filter((r) => r.stage !== "Closed");
       const furthest = (open.length ? open : records).reduce((best, r) =>
@@ -646,7 +645,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
           : best,
       );
       seen.set(c.id, {
-        company: { ...c, jobs, roleCount: jobs.length },
+        company: c,
         stage: furthest.stage,
       });
     }
@@ -687,7 +686,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [overlayMode]);
-  const traverseCandidates = (directory.length ? directory : results).filter(
+  const traverseCandidates = (savedOnly || !directory.length ? mapResults : directory).filter(
     (c) => !companyLocked(c),
   );
   const exploredSet = new Set(explored.explored);
@@ -698,7 +697,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     .filter((company) =>
       company.jobs.some(
         (job) =>
-          saved.includes(job.id) && priorityFor(job.id, priorities) === "top",
+          canMapJob(company, job) && saved.includes(job.id) && priorityFor(job.id, priorities) === "top",
       ),
     )
     .map((company) => company.id);
@@ -859,7 +858,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   }
   function openRole(company: Company, job: Job) {
     if (!access.canOpen(job)) return unlocked(job, company, () => {});
-    selectCompany(company, true);
+    if (canMapJob(company, job)) selectCompany(company, true);
     setPreviewJob({ company, job });
   }
   function undoSave() {
@@ -890,14 +889,14 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     const company = catalogue.find((c) => c.jobs.some((j) => j.id === id));
     const job = company?.jobs.find((j) => j.id === id);
     if (company && job) {
-      selectCompany(company);
+      if (canMapJob(company, job)) selectCompany(company);
       setPreviewJob({ company, job });
     }
     if (backendConfigured && !company)
       void fetchRole(id, accessParam)
         .then((c) => {
           if (c) {
-            selectCompany(c);
+            if (canMapJob(c, c.jobs[0])) selectCompany(c);
             setPreviewJob({ company: c, job: c.jobs[0] });
           }
         })
@@ -961,6 +960,10 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     if (feedback && c.id !== selected) sound.play("company");
     selectionOrigin.current = document.activeElement as HTMLElement;
     setSelected(c.id);
+    if (!c.jobs.some((job) => canMapJob(c, job))) {
+      setFocusTarget(null);
+      return;
+    }
     const panel = document.querySelector(".map-panel");
     const width = panel?.clientWidth || 800,
       height = panel?.clientHeight || 600;
@@ -1086,7 +1089,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
           >
             <MapCanvas
               companies={
-                overlayMode !== "none" && tracked.length
+                overlayMode !== "none"
                   ? tracked.map((t) => t.company)
                   : mapResults
               }
@@ -1130,7 +1133,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
           </section>
           <header className="app-header">
             <a className="wordmark" href="/" aria-label="EzJobs home">
-              <img src="/ezjobs-mark.svg?v=dots-1" alt="" />
+              <img src="/ezjobs-mark.svg?v=gold-2" alt="" />
               <span>
                 EzJobs
               </span>
@@ -1322,7 +1325,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                           ? "Searching"
                           : `${totalRoles.toLocaleString()} ${totalRoles === 1 ? "role" : "roles"}`}
                       </strong>{" "}
-                      at <strong>{companyCount.toLocaleString()} {companyCount === 1 ? "company" : "companies"}</strong>
+                      at <strong>{hiringCompanies.toLocaleString()} {hiringCompanies === 1 ? "company" : "companies"}</strong>
                       <span className="results-window">
                         Last 21 days
                         {feed.pulse?.posted_today ? ` · ${feed.pulse.posted_today.toLocaleString()} today` : ""}
@@ -1703,7 +1706,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                                   .join(" · ")
                               : "Workplace not stated"}
                           </span>
-                          {home && (
+                          {home && Number.isFinite(distanceTo(c)) && (
                             <span className="distance-pill">
                               {distanceLabel(distanceTo(c))} ·{" "}
                               {travelEstimate(distanceTo(c)).walk < 60
@@ -1883,7 +1886,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 )
               }
               distance={
-                home
+                home && Number.isFinite(distanceTo(activeCompany))
                   ? (() => {
                       const km = distanceTo(activeCompany);
                       const t = travelEstimate(km);
@@ -2224,14 +2227,16 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                     ? `${city.currency}${draft.salary}${cityId === "bangalore" ? "L" : "k"}+`
                     : "Any salary"}
                 </strong>
-                <Slider
+                <input
+                  type="range"
+                  aria-valuetext={draft.salary ? `${city.currency}${draft.salary}${cityId === "bangalore" ? "L" : "k"}+` : "Any salary"}
                   aria-label="Minimum annual salary"
                   value={draft.salary}
                   min={0}
                   max={cityId === "bangalore" ? 60 : 140}
                   step={cityId === "bangalore" ? 5 : 10}
-                  onChange={(_, v) =>
-                    setDraft((f) => ({ ...f, salary: v as number }))
+                  onChange={({ currentTarget: { valueAsNumber } }) =>
+                    setDraft((f) => ({ ...f, salary: valueAsNumber }))
                   }
                 />
               </label>

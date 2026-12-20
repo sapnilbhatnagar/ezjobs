@@ -65,17 +65,17 @@ describe("generated workspace palettes", () => {
   });
 });
 describe("workspace palette preference", () => {
-  it("defaults to Cyan when a preference is missing, unknown or storage is blocked", () => {
+  it("defaults to gold when a preference is missing, unknown or storage is blocked", () => {
     for (const stored of [null, "obsolete"]) {
       vi.stubGlobal("localStorage", { getItem: () => stored });
-      expect(readWorkspacePalette()).toBe("cyan");
+      expect(readWorkspacePalette()).toBe("gold");
     }
     vi.stubGlobal("localStorage", {
       getItem: () => {
         throw new Error("blocked");
       },
     });
-    expect(readWorkspacePalette()).toBe("cyan");
+    expect(readWorkspacePalette()).toBe("gold");
   });
   it("preserves a supported choice and migrates retired names", () => {
     for (const [stored, expected] of [

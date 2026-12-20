@@ -7,6 +7,7 @@ const require = createRequire(import.meta.url);
 const puppeteer = require("puppeteer");
 
 writeFileSync("public/ezjobs-mark.svg", mark());
+writeFileSync("public/admin-mark.svg", mark());
 writeFileSync("public/ezjobs-mark-animated.svg", mark({ animated: true }));
 writeFileSync("public/favicon-mascot.svg", mark({ favicon: true }));
 // New names as well, so browsers that cache favicons by path (Safari) fetch the new mark.

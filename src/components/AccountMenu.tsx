@@ -45,16 +45,21 @@ export default function AccountMenu({
   const [previewBusy, setPreviewBusy] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [notice, setNotice] = useState("");
+  const [savingAvatar, setSavingAvatar] = useState(false);
   const [picking, setPicking] = useState(false);
   const { avatar, choose } = useAvatar();
   const user = auth.user;
   const initial = user?.email ? user.email[0]!.toUpperCase() : "G";
   const pick = async (id: string | null) => {
+    if (savingAvatar) return;
+    setSavingAvatar(true);
     try {
       await choose(id);
-      setNotice(id ? `Avatar set to ${AVATARS.find((a) => a.id === id)!.label}.` : "Showing your initial.");
+      setNotice(id ? `Avatar set to ${AVATARS.find((a) => a.id === id)!.label}.` : "Profile picture reset.");
     } catch {
-      setNotice("Your avatar could not be saved to your account. It is kept in this browser.");
+      setNotice("Could not save your avatar. Please try again.");
+    } finally {
+      setSavingAvatar(false);
     }
   };
 
@@ -142,7 +147,7 @@ export default function AccountMenu({
         <span className="plan-chip">Free</span>
         <strong>Preview every job</strong>
       </div>
-      <p>Apply to selected roles for free. A pass opens every description and apply link from £3.99 a week.</p>
+      <p>Apply to selected roles for free. The £{PRICING[0].price} weekly pass opens every employer link and renews until you cancel.</p>
       <Button
         variant={user ? "contained" : "outlined"}
         startIcon={<Sparkles size={16} />}
@@ -151,7 +156,7 @@ export default function AccountMenu({
           access.openPaywall();
         }}
       >
-        Upgrade
+        View passes
       </Button>
     </>
   );
@@ -182,7 +187,6 @@ export default function AccountMenu({
                 <UserRound size={22} />
               </i>
             )}
-            <em aria-hidden="true">Edit</em>
           </button>
           <div>
             <strong>{user ? user.email : "Exploring as a guest"}</strong>
@@ -191,35 +195,35 @@ export default function AccountMenu({
                 ? `Member since ${new Date(user.created_at).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}`
                 : "Your shortlist stays in this browser"}
             </span>
+            <button type="button" className="avatar-edit" aria-controls="account-avatars"
+              aria-expanded={picking} onClick={() => setPicking(v => !v)}>
+              {picking ? "Done" : "Change avatar"}
+            </button>
           </div>
         </header>
         {picking && (
           <section id="account-avatars" className="account-avatars" aria-label="Choose an avatar">
-            <p>Pick an avatar for your job search{user ? ". It follows you to every device." : ". It stays in this browser."}</p>
-            <div role="radiogroup" aria-label="Avatars">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={!avatar}
-                aria-label="Your initial"
-                onClick={() => void pick(null)}
-              >
-                <AvatarFace avatar={null} initial={initial} size={40} />
-              </button>
+            <p>{user ? "Your picture follows you across devices." : "Your picture stays in this browser."}</p>
+            <div role="group" aria-label="Profile pictures" aria-busy={savingAvatar}>
               {AVATARS.map((a) => (
                 <button
                   key={a.id}
                   type="button"
-                  role="radio"
-                  aria-checked={avatar?.id === a.id}
+                  aria-pressed={avatar?.id === a.id}
                   aria-label={a.label}
                   title={a.label}
+                  aria-disabled={savingAvatar}
                   onClick={() => void pick(a.id)}
                 >
-                  <AvatarFace avatar={a} size={40} />
+                  <AvatarFace avatar={a} size={66} />
                 </button>
               ))}
             </div>
+            {avatar && (
+              <button type="button" className="avatar-edit" disabled={savingAvatar} onClick={() => void pick(null)}>
+                Reset profile picture
+              </button>
+            )}
           </section>
         )}
         <section className="account-plan" aria-label="Your plan">

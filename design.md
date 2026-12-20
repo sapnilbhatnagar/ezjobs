@@ -1,5 +1,14 @@
 # EzJobs design system
 
+## 20 December 2026 · Parchment desktop and gold brand
+
+Use the admin paper theme across the desktop product. Pair the gold dotted mark with Newsreader, Texturina headings and Geist controls. Keep the four primary destinations in order, white reading areas, muted parchment surfaces, visible keyboard focus and explicit workspace colour choices. New visitors get a compact list. Keep Tracker List and Board independent of the map.
+
+The atlas switches between globe and flat projection, ink and paper and counts of jobs or employers. Read the same aggregates in each view. On zoom, separate crowded markers or offer a picker at maximum zoom. Never infer distance from a city centroid. Country and regional results remain browsable without office pins.
+
+The account menu offers six original faceted adult portraits in one 36 KB WebP. Members store a portrait ID in existing profile metadata. Guests use local storage. Reset is separate. Keep existing saved icons until the user changes them.
+
+
 ## 20 December 2026 · Unpinned employer registration
 
 An approved employer can enter the normal lease and confirmation system without any office. Verify one new identity and a bounded set of exact location labels. The operator-only transaction uses the same portal generation, alias checks and storage and scheduling limits as the city-based path. It creates no job, pin, city or office. Separate new employer review from additions to active boards.

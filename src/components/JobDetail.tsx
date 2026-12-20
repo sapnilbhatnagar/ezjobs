@@ -29,6 +29,7 @@ import { track, trackRole } from "../lib/analytics";
 /** "Shoreditch, London", or just "Manchester" for a city-wide employer. */
 function placeLine(company: { area: string; city: string }) {
   const city = company.city.split("-").map((w) => (w ? w[0]!.toUpperCase() + w.slice(1) : w)).join(" ");
+  if (!city) return company.area;
   return !company.area || company.area.toLowerCase() === city.toLowerCase() ? city : `${company.area}, ${city}`;
 }
 
@@ -59,17 +60,18 @@ export default function JobDetail({
   const record = applications.find((r) => r.jobId === job.id),
     initialPosting = job.posting;
   const access = useAccess();
+  const locked = job.live && !access.canOpen(job);
   // Paid members read every description; without the flag the proxy refuses locked roles.
   const detail = useRoleDetail(
     job.id,
-    !!job.live && open && !job.posting?.fullDescription,
+    !!job.live && open && !locked && !job.posting?.fullDescription,
     backendConfigured && access.active ? "full" : undefined,
   );
   const full = detail.company?.jobs.find((j) => j.id === job.id);
   const posting = full?.posting ?? initialPosting;
   const [copy, setCopy] = useState("Copy link");
   useEffect(() => setCopy("Copy link"), [job.id, open]);
-  const link = "https://www.ezjobs.company/?job=" + encodeURIComponent(job.id);
+  const link = "https://www.ezjobs.company/job/" + encodeURIComponent(job.id);
   const [added, setAdded] = useState(false);
   return (
     <Dialog
@@ -116,7 +118,7 @@ export default function JobDetail({
             <div className="preview-meta">
               <span>
                 <MapPin size={14} />
-                {company.area}
+                {job.locationScope === "country" ? "Country-wide" : company.area}
               </span>
               <span>
                 <BriefcaseBusiness size={14} />
@@ -150,7 +152,19 @@ export default function JobDetail({
               </div>
             </div>
             <div className="jd-description">
-              {job.live ? (
+              {locked ? (
+                <>
+                  <h3>Job preview</h3>
+                  {job.status === "closed" ? (
+                    <p>The employer has closed this posting. Your application plan stays available.</p>
+                  ) : (
+                    <>
+                      <p>Your application plan stays available. A pass opens the full description and employer link.</p>
+                      <a href={link} target="_blank" rel="noopener noreferrer">Read the free preview</a>
+                    </>
+                  )}
+                </>
+              ) : job.live ? (
                 <>
                   <h3>Job description</h3>
                   {detail.error && <p role="alert">{detail.error}</p>}
@@ -204,7 +218,7 @@ export default function JobDetail({
                   </ul>
                 </>
               )}
-              <div className="jd-source">
+              {!locked && <div className="jd-source">
                 <Globe size={17} />
                 <div>
                   <strong>
@@ -221,7 +235,7 @@ export default function JobDetail({
                         ? `EzJobs summary of the source posting, checked ${posting.checkedAt.split("-").reverse().join("/")}. Read the employer page for the full JD, current availability and application form.`
                         : "This role has no live application endpoint. The company website is available for independent research."}
                   </p>
-                  {posting ? (
+                  {posting?.url ? (
                     <a
                       href={posting.url}
                       target="_blank"
@@ -239,7 +253,7 @@ export default function JobDetail({
                     </a>
                   )}
                 </div>
-              </div>
+              </div>}
             </div>
             {added && (
               <p role="status" className="jd-added">
@@ -292,7 +306,11 @@ export default function JobDetail({
               Prioritise for application
             </Button>
           ))}
-        {posting && (
+        {locked && job.status !== "closed" ? (
+          <Button variant="contained" onClick={() => access.openPaywall(job.title, job.id)}>
+            View passes
+          </Button>
+        ) : !locked && posting?.url && (
           <Button
             component="a"
             className="employer-apply-action"

@@ -3,13 +3,13 @@ const brand = workspacePalettes.find((p) => p.id === defaultPalette)!;
 
 // Shared web interpretation of Apple materials and Material 3 Expressive.
 export const surfaces = {
-  canvas: "#f5f5f7",
+  canvas: "#efe7da",
   paper: "#ffffff",
-  subtle: "#f5f5f7",
-  edge: "#dcdce1",
-  selectedEdge: "#b8b8bf",
-  ink: "#1d1d1f",
-  secondary: "#6e6e73",
+  subtle: "#efe7da",
+  edge: "#d6c8b6",
+  selectedEdge: "#998263",
+  ink: "#292a24",
+  secondary: "#655f54",
 } as const;
 export const actions = { primary: brand.ink, hover: brand.deep, on: brand.on } as const;
 export const motion = {
@@ -24,7 +24,7 @@ export const motion = {
 } as const;
 export const systemFont =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif';
-export const displayFont = `"Google Sans Flex", ${systemFont}`;
+export const displayFont = `AdminSans, ${systemFont}`;
 export const cssDesignTokens = {
   "--workspace-accent": brand.accent,
   "--workspace-fill": brand.fill,

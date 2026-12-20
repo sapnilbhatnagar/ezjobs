@@ -31,7 +31,19 @@ type Seed = {
 };
 const seeds = [
   {
-    // Latest user correction, 26 October 2026: cyan across the product and guides.
+    id: "gold",
+    name: "Antique gold",
+    description: "Warm gold actions and parchment selections",
+    hue: 79,
+    chroma: 0.09,
+    style: "light",
+    fillHex: "#c4a574",
+    onHex: "#211e18",
+    inkHex: "#75562e",
+    deepHex: "#533c1d",
+    glowHex: "#d7bf95",
+  },
+  {
     id: "cyan",
     name: "Cyan",
     description:
@@ -213,7 +225,7 @@ function build<S extends Seed>(seed: S) {
   };
 }
 export const workspacePalettes = seeds.map(build);
-export const defaultPalette = "cyan";
+export const defaultPalette = "gold";
 export type WorkspacePalette = (typeof seeds)[number]["id"];
 const legacyPalettes: Record<string, WorkspacePalette> = {
   coral: "ruby-light",

@@ -5,6 +5,8 @@ import type { Geography } from "./useCatalogue";
 describe("Worldwide job map", () => {
   it("opens the atlas only for a general map visit", () => {
     expect(isWorldMap("/map", "", "")).toBe(true);
+    expect(isWorldMap("/map", "?market=NZ", "")).toBe(true);
+    expect(isWorldMap("/map", "?market=GB&city=london", "")).toBe(false);
     expect(isWorldMap("/map", "?world=1&theme=sunset", "")).toBe(true);
     for (const search of [
       "?saved=1",

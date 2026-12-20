@@ -2,6 +2,7 @@
 // not determine eligibility. Keep ambiguous titles for review. The database
 // stores the same decision on write to avoid regex scans in public searches.
 export const roleExclusions = [
+  /^\s*(?:test|dummy)(?:\s+(?:job(?:\s+posting)?|role|position|posting))?\s*$/i,
   /\b(?:care assistants?|home health aides?|caregivers?|(?:care|reablement|residential) support workers?|phlebotomists?|packaging specialists?|warehouse labou?rers?|stockroom associates?|retail fulfil+ment supervisors?)\b/i,
   /^(?:sales (?:&|and) service lead|sales associate, (?:full|part)[ -]time|dashmart shift lead|member experience associate)(?:$|\s*[-–(,|])/i,
   /\b(?:future (?:openings?|roles?|positions?|opportunit(?:y|ies|es))|general (?:interest|applications?)|expressions? of interest|(?:recruitment|recruiting|hiring|talent|candidate) pipelines?|talent banks?|speculative applications?)\b/i,

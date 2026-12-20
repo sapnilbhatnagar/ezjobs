@@ -31,6 +31,7 @@ import {
 } from "../lib/tracker";
 import { priorityFor, priorityLabel, priorityRank } from "../lib/shortlist";
 import { useSavedCatalogue, mergeCompanies } from "../lib/useCatalogue";
+import { canMapJob } from "../lib/catalogueTypes";
 import { useInteractionSound } from "../lib/useInteractionSound";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
@@ -162,7 +163,7 @@ export default function Tracker() {
       (stage === "all" || r.record.stage === stage) &&
       (!attention || needsAttention(r.record)) &&
       (!needle ||
-        `${r.company.name} ${r.job.title} ${r.record.nextStep} ${r.record.notes} ${r.company.area}`
+        `${r.company.name} ${r.job.title} ${r.record.nextStep} ${r.record.notes} ${r.company.area} ${r.job.posting?.location ?? ""}`
           .toLowerCase()
           .includes(needle)),
   );
@@ -294,7 +295,7 @@ export default function Tracker() {
     focusLater(
       neighbour
         ? `[data-remove="${CSS.escape(neighbour.job.id)}"]`
-        : ".tracker-search input",
+        : ".tracker-search input, .tracker-empty a",
     );
   }
   const removeControls = (id: string, title: string) =>
@@ -338,7 +339,7 @@ export default function Tracker() {
   // A pin chosen on the map beneath opens that company's plan, or lists its roles first.
   useEffect(() => {
     stageBridge.openCompany.current = (companyId) => {
-      const roles = ordered.filter((r) => r.company.id === companyId);
+      const roles = ordered.filter((r) => r.company.id === companyId && canMapJob(r.company, r.job));
       setFocusedCompany(companyId);
       sound.play("company");
       if (roles.length === 1) select(roles[0].job.id);
@@ -395,6 +396,12 @@ export default function Tracker() {
     stage: s,
     count: rows.filter((r) => r.record.stage === s).length,
   }));
+  const employerCount = new Set(rows.map(({ company }) => company.canonicalId ?? company.id)).size;
+  const clearFilters = () => {
+    setStage("all");
+    setAttention(false);
+    setQuery("");
+  };
   const viewSwitch = (
     <div className="tracker-view-buttons" role="group" aria-label="Tracker view">
       {views.map(([mode, label, Icon]) => (
@@ -425,7 +432,7 @@ export default function Tracker() {
                   <strong>Your applications</strong>
                   <span>
                     {rows.length} {rows.length === 1 ? "role" : "roles"} at{" "}
-                    {new Set(rows.map((r) => r.company.id)).size} places
+                    {employerCount} {employerCount === 1 ? "employer" : "employers"}
                   </span>
                 </div>
                 {viewSwitch}
@@ -458,59 +465,78 @@ export default function Tracker() {
                 />
               </label>
               <ol className="tracker-map-list">
-                {visible.map(({ company, job, record }) => (
-                  <li
-                    key={job.id}
-                    data-map-company={company.id}
-                    className={focusedCompany === company.id ? "focused" : undefined}
-                  >
-                    <button
-                      className="tracker-map-card"
-                      onClick={() => {
-                        setFocusedCompany(company.id);
-                        stageBridge.focusCompany(company.id);
-                        sound.play("select");
-                      }}
-                      aria-label={`Show ${company.name} on the map`}
+                {visible.map(({ company, job, record }) => {
+                  const mapped = canMapJob(company, job);
+                  const Card = mapped ? "button" : "div";
+                  return (
+                    <li
+                      key={job.id}
+                      data-map-company={mapped ? company.id : undefined}
+                      className={mapped && focusedCompany === company.id ? "focused" : undefined}
                     >
-                      <BrandMark company={company} small />
-                      <span>
-                        <strong>{job.title}</strong>
-                        <small>
-                          {company.name} · {company.area}
-                        </small>
-                        <span className="tracker-map-meta">
-                          <span className="stage-chip" data-stage={record.stage}>
-                            <i className="stage-dot" />
-                            {record.stage}
+                      <Card
+                        className="tracker-map-card"
+                        onClick={mapped ? () => {
+                          setFocusedCompany(company.id);
+                          stageBridge.focusCompany(company.id);
+                          sound.play("select");
+                        } : undefined}
+                        aria-label={mapped ? `Show ${job.title} at ${company.name} on the map` : undefined}
+                      >
+                        <BrandMark company={company} small />
+                        <span>
+                          <strong>{job.title}</strong>
+                          <small>
+                            {company.name} · {job.posting?.location || company.area}
+                          </small>
+                          <span className="tracker-map-meta">
+                            <span className="stage-chip" data-stage={record.stage}>
+                              <i className="stage-dot" />
+                              {record.stage}
+                            </span>
+                            {record.followUp && due(record.followUp)}
+                            {!mapped && <small>No city pin</small>}
                           </span>
-                          {record.followUp && due(record.followUp)}
                         </span>
-                      </span>
-                    </button>
-                    <button className="tracker-map-open" onClick={() => select(job.id)}>
-                      Open plan
-                    </button>
-                  </li>
-                ))}
+                      </Card>
+                      <button className="tracker-map-open" aria-label={`Open plan for ${job.title} at ${company.name}`} onClick={() => select(job.id)}>
+                        Open plan
+                      </button>
+                    </li>
+                  );
+                })}
               </ol>
               {!rows.length && (
                 <div className="tracker-empty compact">
                   <h2>Nothing tracked yet.</h2>
-                  <p>Make a role a Top pick and it appears here, pinned where it is.</p>
+                  <p>Choose Top pick on a role to start a plan. Only roles with a mapped location have pins.</p>
                   <Button component={AppLink} href="/map?view=jobs" variant="contained">
                     Discover roles
                   </Button>
                 </div>
               )}
-              <p className="tracker-map-hint">
-                Select a card to fly there. Select a pin to open its plan.
-              </p>
+              {!!rows.length && !visible.length && (
+                <div className="tracker-empty compact" role="status">
+                  <h2>No matching roles</h2>
+                  <Button onClick={clearFilters}>Clear filters</Button>
+                </div>
+              )}
+              {!!visible.length && <p className="tracker-map-hint">
+                {visible.some(({ company, job }) => canMapJob(company, job))
+                  ? "Select a pin to see tracked roles. City locations are approximate."
+                  : "These roles have no city pins. Open a plan to see the employer’s location details."}
+              </p>}
             </aside>
           </main>
         ) : (
           <main className="tracker-main">
-            <h1 className="sr-only">Application tracker</h1>
+            <div className="tracker-heading">
+              <div>
+                <span>{cloud ? "Your workspace" : "Guest workspace"}</span>
+                <h1>Application tracker</h1>
+              </div>
+              {!!rows.length && <AppLink href="/">Browse jobs</AppLink>}
+            </div>
             {(storageNotice || loading) && (
               <div className="workspace-sync-notice">
                 <p role={storageNotice ? "alert" : "status"}>
@@ -589,75 +615,77 @@ export default function Tracker() {
             >
               <div className="tracker-toolbar">
                 {viewSwitch}
-                <label className="tracker-search">
-                  <Search size={16} />
-                  <input
-                    aria-label="Search tracked roles"
-                    placeholder="Company, role, notes or area"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                  />
-                </label>
-                <button
-                  className="attention-filter"
-                  aria-pressed={attention}
-                  onClick={() => setAttention((v) => !v)}
-                >
-                  Needs attention{" "}
-                  <span>
-                    {rows.filter((r) => needsAttention(r.record)).length}
-                  </span>
-                </button>
-                <Select
-                  size="small"
-                  value={stage}
-                  inputProps={{ "aria-label": "Filter tracker stage" }}
-                  onChange={(e) =>
-                    setStage(e.target.value as ApplicationStage | "all")
-                  }
-                >
-                  <MenuItem value="all">All stages</MenuItem>
-                  {stages.map((s) => (
-                    <MenuItem key={s} value={s}>
-                      {s}
-                    </MenuItem>
-                  ))}
-                </Select>
-                {view === "list" && (
+                {!!rows.length && <>
+                  <label className="tracker-search">
+                    <Search size={16} />
+                    <input
+                      aria-label="Search tracked roles"
+                      placeholder="Company, role, notes or area"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                    />
+                  </label>
+                  <button
+                    className="attention-filter"
+                    aria-pressed={attention}
+                    onClick={() => setAttention((v) => !v)}
+                  >
+                    Needs attention{" "}
+                    <span>
+                      {rows.filter((r) => needsAttention(r.record)).length}
+                    </span>
+                  </button>
                   <Select
                     size="small"
-                    value={sort}
-                    inputProps={{ "aria-label": "Sort tracked roles" }}
-                    onChange={(e) => setSort(e.target.value as Sort)}
+                    value={stage}
+                    inputProps={{ "aria-label": "Filter tracker stage" }}
+                    onChange={(e) =>
+                      setStage(e.target.value as ApplicationStage | "all")
+                    }
                   >
-                    {sorts.map(([value, label]) => (
-                      <MenuItem key={value} value={value}>
-                        {label}
+                    <MenuItem value="all">All stages</MenuItem>
+                    {stages.map((s) => (
+                      <MenuItem key={s} value={s}>
+                        {s}
                       </MenuItem>
                     ))}
                   </Select>
-                )}
-                <span className="tracker-exports">
-                  <button
-                    className="export-tracker"
-                    disabled={!calendar}
-                    title={calendar ? "Download follow-up dates for your calendar" : "Set a follow-up date on a role first"}
-                    onClick={() =>
-                      download("ezjobs-follow-ups.ics", "text/calendar;charset=utf-8", calendar)
-                    }
-                  >
-                    <CalendarDays size={15} />
-                    Add to calendar
-                  </button>
-                  <button
-                    className="export-tracker"
-                    disabled={!visible.length}
-                    onClick={exportCsv}
-                  >
-                    <FileText size={15} />
-                    Export CSV
-                  </button>
-                </span>
+                  {view === "list" && (
+                    <Select
+                      size="small"
+                      value={sort}
+                      inputProps={{ "aria-label": "Sort tracked roles" }}
+                      onChange={(e) => setSort(e.target.value as Sort)}
+                    >
+                      {sorts.map(([value, label]) => (
+                        <MenuItem key={value} value={value}>
+                          {label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  )}
+                  <span className="tracker-exports">
+                    <button
+                      className="export-tracker"
+                      disabled={!calendar}
+                      title={calendar ? "Download follow-up dates for your calendar" : "Set a follow-up date on a role first"}
+                      onClick={() =>
+                        download("ezjobs-follow-ups.ics", "text/calendar;charset=utf-8", calendar)
+                      }
+                    >
+                      <CalendarDays size={15} />
+                      Add to calendar
+                    </button>
+                    <button
+                      className="export-tracker"
+                      disabled={!visible.length}
+                      onClick={exportCsv}
+                    >
+                      <FileText size={15} />
+                      Export CSV
+                    </button>
+                  </span>
+                </>}
               </div>
               {!rows.length && applications.length > 0 && (loading || guestCatalogue.loading) ? (
                 <div className="tracker-empty" role="status">
@@ -669,37 +697,31 @@ export default function Tracker() {
                   <div>
                     <Star size={28} />
                   </div>
-                  <h2>Your next chapter starts on the map.</h2>
+                  <h2>Track your first application</h2>
                   <p>
-                    Choose Top pick or Prioritise for application on a role. It
-                    will appear here, ready to plan, apply and follow up.
+                    Choose <strong>Top pick</strong> on a job to start a plan here.
+                    Keep notes, set a follow-up date and record each stage.
                   </p>
                   <Button
                     component={AppLink}
-                    href="/map?view=jobs"
+                    href="/"
                     variant="contained"
                   >
-                    Discover roles
+                    Browse jobs
                   </Button>
-                  <button
+                  {!cloud && <button
                     className="example-tracker-button"
                     onClick={loadExample}
-                    disabled={!!cloud || loading}
+                    disabled={loading}
                   >
                     Preview with example applications
-                  </button>
+                  </button>}
                 </div>
               ) : !visible.length ? (
                 <div className="tracker-empty">
                   <h2>No roles in this view.</h2>
                   <p>Try another stage or remove your filters.</p>
-                  <Button
-                    onClick={() => {
-                      setStage("all");
-                      setAttention(false);
-                      setQuery("");
-                    }}
-                  >
+                  <Button onClick={clearFilters}>
                     Show all applications
                   </Button>
                 </div>
@@ -770,7 +792,7 @@ export default function Tracker() {
                                 <span>
                                   <strong>{job.title}</strong>
                                   <small>
-                                    {company.name} · {company.area}
+                                    {company.name} · {job.posting?.location || company.area}
                                   </small>
                                 </span>
                               </button>
@@ -904,7 +926,7 @@ export default function Tracker() {
                   ))}
                 </div>
               )}
-              <footer className="tracker-footer">
+              {!!rows.length && <footer className="tracker-footer">
                 <span>
                   {visible.length} of {rows.length} applications
                 </span>
@@ -916,12 +938,12 @@ export default function Tracker() {
                       : ""}
                   Opening a posting never marks it as applied.
                 </span>
-              </footer>
+              </footer>}
             </section>
             <p className="tracker-prototype-note">
               {cloud
-                ? "Your application plans are saved to your account. Employer visits never mark a role as applied."
-                : "Guest workspace. Your applications and notes stay in this browser. Sign in to import live roles to your account."}
+                ? "Your application plans are saved to your account."
+                : "Your applications and notes stay in this browser. Sign in to import live roles to your account."}
             </p>
           </main>
         )}
@@ -951,8 +973,8 @@ export default function Tracker() {
         {selected && !active && !loading && !guestCatalogue.loading && (
           <div className="missing-role-notice" role="status">
             This role is not in your tracker.{" "}
-            <button onClick={() => navigate("/map?view=jobs")}>
-              Find it on the map
+            <button onClick={() => navigate("/")}>
+              Browse jobs
             </button>
           </div>
         )}

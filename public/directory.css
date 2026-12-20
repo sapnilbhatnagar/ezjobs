@@ -1,14 +1,7 @@
-@font-face {
-  font-family: "Instrument Sans";
-  src: url(/fonts/instrument-sans.woff2);
-  font-weight: 400 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Instrument Serif";
-  src: url(/fonts/instrument-serif.woff2);
-  font-display: swap;
-}
+@font-face{font-family:AdminSans;src:url('/fonts/admin/geist.woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:AdminTitle;src:url('/fonts/admin/texturina.woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:AdminBrand;src:url('/fonts/admin/newsreader.woff2');font-weight:100 900;font-display:swap}
+
 * {
   box-sizing: border-box;
 }
@@ -32,7 +25,7 @@ body {
   background: white;
   border-bottom: 1px solid #e6e7ec;
   font:
-    500 13px "Instrument Sans",
+    500 13px AdminSans,
     sans-serif;
 }
 .directory-fallback a {
@@ -49,7 +42,7 @@ body {
   color: #10131a;
 }
 .directory-fallback a[href="/jobs"] {
-  background: #10131a;
+  background: #533c1d;
   color: white;
   border-radius: 24px;
   padding: 8px 12px;
@@ -67,10 +60,10 @@ body {
 }
 #directory-content {
   min-height: calc(100dvh - 56px);
-  background: #f7f5f0;
-  color: #212124;
+  background: transparent;
+  color: #292a24;
   font:
-    16px/1.55 "Instrument Sans",
+    15px/1.55 AdminSans,
     sans-serif;
   overflow-wrap: anywhere;
 
@@ -107,9 +100,9 @@ body {
   article,
   section,
   li {
-    border-radius: 20px;
+    border-radius: 14px;
     box-shadow: 0 4px 15px #352a1408;
-    border: 1px solid #0001;
+    border: 1px solid #d6c8b6;
   }
   article,
   section {
@@ -123,13 +116,13 @@ body {
   h1,
   h2 {
     font:
-      400 40px/1.05 "Instrument Serif",
+      400 32px/1.22 AdminTitle,
       serif;
     letter-spacing: -0.015em;
     margin: 10px 0;
   }
   h2 {
-    font-size: 28px;
+    font-size: 23px;
   }
   .links a,
   .action,
@@ -139,7 +132,7 @@ body {
     border-radius: 30px;
     padding: 9px 15px;
     font:
-      500 14px/1.5 "Instrument Sans",
+      500 14px/1.5 AdminSans,
       sans-serif;
   }
   .links .action,
@@ -183,3 +176,15 @@ body {
     }
   }
 }
+
+body:has(.directory-fallback) { background:#efe7da }
+.directory-fallback nav {background:#fffaf0;border-color:#d6c8b6}
+.directory-fallback a:first-child {font:640 24px AdminBrand,Georgia,serif}
+#directory-content main {width:min(100% - 72px,1160px)}
+#directory-content .cards li:hover {border-color:#998263}
+#directory-content .cards a {height:100%;gap:6px}
+#directory-content .cards strong {font-size:16px;font-weight:600}
+#directory-content small {color:#655f54}
+#directory-content .action {font-weight:630}
+#directory-content :is(h1,h2) {letter-spacing:-.032em}
+#directory-content section:first-child {background:#fffaf0e8}
