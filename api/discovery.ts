@@ -70,8 +70,37 @@ export async function directoryRows(at = new Date()) {
   }
 }
 
+type SnapshotPart = { version: string; parts: number; cities: City[] | null; rows: DirectoryRow[] };
+
+// The manifest and first page travel together. A stale version or a lost
+// unlogged cache falls back to the existing cursor path, never a partial list.
+async function published(at: Date) {
+  const rows: Entry[] = [];
+  let first: SnapshotPart | undefined;
+  for (let part = 0; part < 5; part++) {
+    const page: SnapshotPart | null = await serviceRpc<SnapshotPart | null>(
+      "ezjobs_directory_snapshot", { p_version: first?.version ?? null, p_part: part }, 3000,
+    );
+    if (!page) return null;
+    first ??= page;
+    if (!first.cities?.length || !first.version || page.version !== first.version ||
+        page.parts !== first.parts || !page.rows.length || page.rows.length > 12000 ||
+        (part + 1 < first.parts && page.rows.length !== 12000)) return null;
+    rows.push(...page.rows.map(unpack));
+    if (part + 1 === first.parts) {
+      const result = directory(rows, first.cities, at);
+      return result.roles.size ? result : null;
+    }
+  }
+  return null;
+}
 async function snapshot() {
   const at = new Date();
+  const cached = await published(at).catch((error) => {
+    if (transient(error) || (error instanceof Error && error.name === "TimeoutError")) return null;
+    throw error;
+  });
+  if (cached) return cached;
   const [rows, cities] = await Promise.all([
     directoryRows(at),
     read<City[]>("ezjobs_directory_cities", {}, 8000),

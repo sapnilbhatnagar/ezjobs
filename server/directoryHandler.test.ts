@@ -46,7 +46,7 @@ it("shares a single retry for simultaneous cold directory requests", async () =>
       location_scope: "city",
     },
   ];
-  rpc
+  rpc.mockResolvedValueOnce(null)
     .mockRejectedValueOnce(Error("source_rpc_ezjobs_public_directory_57014"))
     .mockResolvedValueOnce(cities)
     .mockResolvedValueOnce(rows.map(pack));
@@ -58,7 +58,7 @@ it("shares a single retry for simultaneous cold directory requests", async () =>
   expect(results[0].headers).toHaveBeenCalledWith("X-EzJobs-Snapshot","cold");
   expect(results[1].headers).toHaveBeenCalledWith("X-EzJobs-Snapshot","shared");
   expect((await request()).headers).toHaveBeenCalledWith("X-EzJobs-Snapshot","warm");
-  expect(rpc).toHaveBeenCalledTimes(3);
+  expect(rpc).toHaveBeenCalledTimes(4);
 });
 
 it("retains navigation on failure and never retries a permissions error", async () => {
@@ -84,6 +84,7 @@ it("does not retry expired listings or present them as live jobs", async () => {
 it("continues beyond the old ceiling with exact timestamp and id cursors",async()=>{
   const requests:Record<string,unknown>[]=[];
   rpc.mockImplementation(async(name,args)=>{
+    if(name==="ezjobs_directory_snapshot") return null;
     if(name==="ezjobs_directory_cities") return [{id:"berlin",label:"Berlin",country:"Germany",country_code:"DE"}];
     const offset=requests.length*12000;
     requests.push(args);
@@ -114,7 +115,7 @@ it("briefly serves a complete snapshot on timeout without extending expired role
     const start = Date.now();
     const role = { company_id: "c", title: "Developer", team: "Engineering", workplace: "Hybrid",
       name: "Example", cities: ["berlin"], posted_precision: "exact", location_scope: "city" };
-    rpc.mockResolvedValueOnce([
+    rpc.mockResolvedValueOnce(null).mockResolvedValueOnce([
       { ...role, id: "current", published_at: new Date(start).toISOString() },
       { ...role, id: "expiring", published_at: new Date(start - 21 * 86400000 + 60000).toISOString() },
     ].map(pack)).mockResolvedValueOnce([{ id: "berlin", label: "Berlin", country: "Germany", country_code: "DE" }]);
@@ -129,10 +130,40 @@ it("briefly serves a complete snapshot on timeout without extending expired role
     expect(result.headers).toHaveBeenCalledWith("Cache-Control", "no-store");
     expect((await request("/jobs/unknown")).status).toBe(503);
     expect((await request()).status).toBe(200);
-    expect(rpc).toHaveBeenCalledTimes(4);
+    expect(rpc).toHaveBeenCalledTimes(6);
     vi.setSystemTime(start + 301000);
     expect((await request()).status).toBe(503);
   } finally {
     vi.useRealTimers();
   }
+});
+
+it("serves a published snapshot with one read and reapplies the live age cutoff", async () => {
+  const row = { company_id: "example", name: "Example", title: "Designer", team: "Design",
+    cities: ["berlin"], location_scope: "city", workplace: "Hybrid", posted_precision: "exact" };
+  rpc.mockResolvedValueOnce({
+    version: new Date().toISOString(), parts: 1,
+    cities: [{ id: "berlin", label: "Berlin", country: "Germany", country_code: "DE" }],
+    rows: [pack({ ...row, id: "active", published_at: new Date().toISOString() }),
+      pack({ ...row, id: "expired", published_at: "2020-01-01" })],
+  });
+  const result = await request();
+  expect(result.body).toContain("/job/active");
+  expect(result.body).not.toContain("/job/expired");
+  expect(rpc).toHaveBeenCalledExactlyOnceWith("ezjobs_directory_snapshot", { p_version: null, p_part: 0 }, 3000);
+});
+
+it("discards incomplete generations and reads a complete live snapshot", async () => {
+  const row = pack({ company_id: "ex", name: "Example", title: "Designer", team: "Design",
+    cities: ["berlin"], location_scope: "city", workplace: "Hybrid", posted_precision: "exact",
+    id: "current", published_at: new Date().toISOString() });
+  const cities = [{ id: "berlin", label: "Berlin", country: "Germany", country_code: "DE" }];
+  const previous = { version: new Date().toISOString(), parts: 2, cities,
+    rows: Array.from({ length: 12000 }, (_, i) => ["old-" + i, ...row.slice(1)]) };
+  rpc.mockResolvedValueOnce(previous).mockResolvedValueOnce(null)
+    .mockResolvedValueOnce([row]).mockResolvedValueOnce(cities);
+  const result = await request();
+  expect(result.body).toContain("/job/current");
+  expect(result.body).not.toContain("/job/old-");
+  expect(rpc.mock.calls[1][1]).toEqual({ p_version: previous.version, p_part: 1 });
 });

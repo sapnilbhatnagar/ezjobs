@@ -1,5 +1,17 @@
 # EzJobs handover
 
+## 20 December 2026 · 10,168 fresh listings
+
+Production b65f69f Ready. Database through 107. At 14:01 UTC 10,168 distinct URLs, 561 employers, 661 enabled feeds and 1,126 regional roles from 201 existing boards. No new board approved. All five cohorts finished, zero invalid regional rows or extra office pins, zero ten-minute late sources. Do not replay test-results/scale/wave*.json. Recheck the 21-day total, Edge receipts, storage and the new directory schedule. Local credentials could not reconcile the two legacy invoices on this check. Use the authenticated production invoice check. Keep direct webhooks unchanged.
+
+
+Directory cron first succeeded at 14:02 UTC in 839 ms. Run only after a successful canary on a new target. Already enabled in production.
+
+```sql
+select cron.schedule('ezjobs-directory-snapshot','2-59/5 * * * *',
+ 'begin isolation level repeatable read; set local statement_timeout=''15s''; select ezjobs.refresh_directory(); commit;');
+```
+
 ## 20 December 2026 · Regional collection
 
 Migrations 104 through 106 applied. f13e12a Ready. Collector redeployed with exact reviewed label support. Empty approvals preserve the original paths. Verify HTTP 200 receipts and absence of overdue feeds after the two earlier 546 responses. A rollback to an older collector would omit regional records, so keep collector and Vercel fallback in sync. Direct billing unchanged.

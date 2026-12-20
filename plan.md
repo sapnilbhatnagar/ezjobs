@@ -1,5 +1,10 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · After the first inventory milestone
+
+Maintain 10,000 through daily expiry and check board and label quality. Measure cold Directory responses after the versioned cache lands. Validate sustained CPU and database growth before new feed intake. The next capacity test is 50,000 using compact indexes and separate protected details. Confirm independent payments separately. A non-admin subscription alone does not establish customer independence.
+
+
 ## 20 December 2026 · Roll out reviewed regions
 
 Verify direct official board snapshots, label precision and application pages. Publish bounded cohorts only on existing enabled boards. Recheck live URL uniqueness, public counts, response times and free storage before growing further.

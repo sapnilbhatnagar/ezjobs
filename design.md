@@ -1,5 +1,10 @@
 # EzJobs design system
 
+## 20 December 2026 · Directory consistency
+
+Build all Directory pages and sitemap partitions from one validated snapshot per load. If the generation changes during pagination, discard partial results and use the original live read. Recheck freshness when building pages. Job detail and billing still use their direct paths.
+
+
 ## 20 December 2026 · Listings without offices
 
 Keep the employer's location label on the job, including regional or national eligibility. An approved unpinned result counts once in worldwide and country totals. Never include it in a city, mapped-office filter or area search. Saved roles retain their source identity. Avoid inferred addresses in structured data. Exclude speculative openings and installation work while preserving data pipeline and IT roles.

@@ -1,5 +1,10 @@
 # EzJobs progress
 
+## 20 December 2026 · 10,000 reached
+
+At 13:58 UTC 10,016 distinct current URLs. At 14:01 UTC 10,168 across 561 employers after 95, 685, 194, 106 and 46 regional listings in five cohorts. Checked SQL, atlas, Directory and Admin parity. Reviewed official ATS responses and sampled an application page for every admitted board. Of 239 complete board reads, 201 gained region approvals. These approvals are separate from the 37 new boards. Storage 405,223,091 bytes. Migration 107 canary built 10,243 candidate tuples including hidden markets in 4,060 ms. A cache read took 52 ms, matched the original tuples and used 974,848 bytes of relation storage. 347 tests, database suite, build and performance checks passed.
+
+
 ## 20 December 2026 · Regional eligibility and resource limits
 
 At 13:39 UTC 9,047 jobs had 9,047 distinct URLs. 698 successful ingestion records in six hours, p95 747 ms. Two Edge resource failures, a fallback batch with 5,763 observed board entries. Weighted scheduled claims now target 1,800 entries and always take the queue head. The 13:50 Edge dispatch completed all 13 claims in 1,437 ms. 104 filtered two public titles. 341 tests passed for that release and 345 for regional support, plus database, build and performance checks.

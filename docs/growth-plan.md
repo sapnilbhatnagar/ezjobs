@@ -1,5 +1,16 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · Repeatable regional review and Directory snapshot
+
+Run node scripts/backend/screen-regions.ts with up to 50 approved board IDs and redirect its output to an ignored JSONL file. Review the original postings, exact labels, IDs, URLs and text matches against live inventory. Check the application page and employer on each board. Prepare a separate JSON array of {board,regions} with exact location labels as keys and enabled country codes as values. Treat ambiguous geography and conflicting titles as manual review. No office is created. New roles on an accepted board still require the same exact label, a professional title, employer date within 21 days, substantive content, and an HTTPS posting on a complete read.
+
+Run node scripts/backend/queue-regions.ts reads.jsonl approvals.json, then add --apply after review and capacity checks. This only queues sources. Check completed reconciliations and compare distinct URLs, countries, zero office links for regional listings, saved lookup, access, portal, Directory and map totals. Remove a label with the operator's reviewed_regions JSONB key removal and queue the same board again to stop matching it. Keep the current collector active for all other approved regions.
+
+After migration 107 measure ezjobs.refresh_directory() in a repeatable read transaction. Compare the first part against the service RPC. The production job ezjobs-directory-snapshot runs at minutes 2,7,...,57 UTC with the command in the handover. Unchanged parts keep their original payload. A failed transaction retains the previous version. After six minutes or a version mismatch, consumers can use the original cursor reads. Stop only this job via cron.unschedule('ezjobs-directory-snapshot') if resources regress. Never disable employer dispatch. Keep monitoring database allocation and response times during ingestion.
+
+Google Search Console in Safari reported 3 clicks, 55 impressions, 5.5% CTR and 7.7 average position on 20 December. Page indexing still processing. Bing showed no clicks or impressions through 19 December. Both Bing sitemaps showed success, about 5.9k job directory URLs and 22 main URLs as of 17 December. Do not equate these with indexed results.
+
+
 ## 20 December 2026 · Fresh comparison and operating limits
 
 The 10:20 UTC index had 13,013 candidates on 658 boards. Against 9,047 live URLs there were 4,714 unmatched candidates. Preliminary categories were 1,717 other supported regions, 337 national, 291 hidden cities, 169 unlinked, 4 linked, 1,195 other countries and 1,001 unresolved. Ambiguous codes such as Iași are unsafe for auto-publication. The 37 new boards returned 743 preliminary matches, eight boards with conflicts and six titles now excluded. No approval from that screen.
