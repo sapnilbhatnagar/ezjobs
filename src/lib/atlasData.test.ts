@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
 import { aggregate, emptyFilters, type AtlasData } from "./atlasData";
 import { isWorldMap } from "./cityAtlas";
+import { LAST_HOUR, POSTED_WINDOWS } from "../../shared/postingWindows";
 const data: AtlasData = {
   cities: ["london", "manchester", "paris"].map((id) => ({
     id,
@@ -51,6 +52,44 @@ it("separates country-wide roles from employer pins", () => {
   expect(
     aggregate(data, { ...emptyFilters, workplace: "Remote" }, "london").points,
   ).toEqual([]);
+});
+
+it("narrows one map snapshot cumulatively from 45 days to the last hour", () => {
+  const snapshot: AtlasData = {
+    ...data,
+    groups: [0, 1, 3, 7, 14, 21, 30, 45].map((bucket) => [
+      "stripe-com", "Design", "Hybrid", false, ["london", "paris"], 1, bucket,
+    ]),
+  };
+  for (const [i, option] of POSTED_WINDOWS.entries()) {
+    const result = aggregate(snapshot, emptyFilters, "", option.days);
+    const expected = POSTED_WINDOWS.length - i;
+    expect(result.total).toBe(expected);
+    expect(result.employers[0].roles).toBe(expected);
+    expect(result.markets.map((c) => c.roles)).toEqual([expected, expected]);
+    expect(aggregate(snapshot, emptyFilters, "london", option.days).points[0].roles).toBe(expected);
+  }
+});
+
+it("does not create city pins for older or regional jobs outside a short window", () => {
+  const snapshot: AtlasData = {
+    ...data,
+    groups: [
+      ["stripe-com", "Design", "Hybrid", false, ["london"], 3, 30],
+      ["stripe-com", "Design", "Remote", true, ["country:GB"], 2, 0],
+    ],
+  };
+  expect(aggregate(snapshot, emptyFilters, "london", 21)).toMatchObject({
+    total: 0, markets: [], points: [], employers: [],
+  });
+  expect(aggregate(snapshot, { ...emptyFilters, country: "GB" }, "", LAST_HOUR))
+    .toMatchObject({ total: 2, markets: [], points: [], broadCount: 2 });
+  expect(aggregate(snapshot, emptyFilters, "london", 30).total).toBe(3);
+});
+
+it("does not report legacy cached counts as recent postings", () => {
+  expect(aggregate(data, emptyFilters, "", LAST_HOUR).total).toBe(0);
+  expect(aggregate(data, emptyFilters, "", 21).total).toBe(5);
 });
 it("intersects industry, team, YC and city constraints", () => {
   const yc = { ...emptyFilters, yc: true, industry: "finance", team: "Design" };

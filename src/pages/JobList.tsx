@@ -1,7 +1,7 @@
-import { countryMatch, placeKey } from "../lib/cityAtlas";
+import { DEFAULT_POSTED, POSTED_WINDOWS as POSTED, parsePosted, postedParam, type PostedWindow } from "../../shared/postingWindows";
+import { countryMatch, mapHref as atlasHref, placeKey } from "../lib/cityAtlas";
 import { jobDepartment, jobTeams } from "../../shared/jobTeams";
 // A sticky filter rail, location search and the latest roles in a list or grid.
-// Only roles posted in the last 21 days are listed. Job Map is /map, one click away.
 // "New since your last visit" (P2) replaces email alerts; Company stage stays hidden (P3).
 import { Dialog, ThemeProvider } from "@mui/material";
 import {
@@ -57,13 +57,6 @@ const loadDetail = () => import("../components/JobDetail");
 const JobDetail = lazy(loadDetail);
 const warmDetail = () => { void loadDetail().catch(() => {}); };
 
-const POSTED = [
-  { days: 21, label: "All fresh jobs" },
-  { days: 14, label: "Last 14 days" },
-  { days: 7, label: "Last 7 days" },
-  { days: 3, label: "Last 3 days" },
-  { days: 1, label: "Last 24 hours" },
-] as const;
 const WORKPLACES = ["Remote", "Hybrid", "On-site"] as const;
 const n = (v: number) => v.toLocaleString("en-GB");
 const HOUR = 3600e3;
@@ -84,17 +77,14 @@ const lastVisit: number | null = (() => {
   }
 })();
 /** The last visit as the catalogue accepts it: rounded down to the hour, within 21 days. */
-const since = lastVisit
-  ? new Date(
-      Math.floor(Math.max(lastVisit, Date.now() - 20 * 24 * HOUR) / HOUR) *
-        HOUR,
-    ).toISOString()
+const since = lastVisit && lastVisit <= Date.now() && lastVisit > Date.now() - 20 * 24 * HOUR
+  ? new Date(Math.floor(lastVisit / HOUR) * HOUR).toISOString()
   : undefined;
 
 interface State {
   scope: string; // "world", "country:DE" or a city id
   q: string;
-  posted: number;
+  posted: PostedWindow;
   department: string;
   role: string;
   work: string;
@@ -107,7 +97,6 @@ interface State {
 function readState(): State {
   const p = new URLSearchParams(location.search);
   const country = p.get("country")?.toUpperCase();
-  const posted = Number(p.get("posted"));
   return {
     scope:
       p.get("city") && /^[a-z0-9-]{1,80}$/.test(p.get("city")!)
@@ -116,7 +105,7 @@ function readState(): State {
           ? `country:${country}`
           : "world",
     q: (p.get("q") ?? "").slice(0, 160).trim(),
-    posted: POSTED.some((o) => o.days === posted) ? posted : 21,
+    posted: parsePosted(p.get("posted")),
     department: jobDepartment(p.get("department")),
     role: ROLE_TYPES.some((r) => r.label === p.get("role"))
       ? p.get("role")!
@@ -141,7 +130,7 @@ function writeState(s: State, job?: string) {
   if (s.scope.startsWith("country:")) p.set("country", s.scope.slice(8));
   else if (s.scope !== "world") p.set("city", s.scope);
   if (s.q) p.set("q", s.q);
-  if (s.posted !== 21) p.set("posted", String(s.posted));
+  if (s.posted !== DEFAULT_POSTED) p.set("posted", postedParam(s.posted));
   if (s.department) p.set("department", s.department);
   if (s.role) p.set("role", s.role);
   if (s.work) p.set("work", s.work);
@@ -300,7 +289,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
     located_only: state.located || undefined,
     senior_only: state.senior || intent.senior || undefined,
     sponsor_only: state.visa || undefined,
-    posted_days: state.posted === 21 ? undefined : state.posted,
+    posted_days: state.posted === DEFAULT_POSTED ? undefined : state.posted,
     sort: state.sort,
     access: access.active ? "full" : undefined,
   };
@@ -352,7 +341,8 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
   const country = state.scope.startsWith("country:")
     ? liveCountries.find((c) => c.code === state.scope.slice(8))
     : undefined;
-  const mapHref = city ? `/map?focus=${city.id}` : country ? `/map?market=${country.code}` : "/map";
+  const mapHref = atlasHref(city ? "focus=" + city.id : country ? "market=" + country.code : "", state.posted);
+  const postedLabelText = POSTED.find(o => o.days === state.posted)!.label;
   useEffect(() => setMapHref(mapHref), [setMapHref, mapHref]);
   const placeName =
     city?.label ??
@@ -385,13 +375,13 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
     state.located ||
     sinceOnly ||
     state.senior ||
-    state.posted !== 21
+    state.posted !== DEFAULT_POSTED
   );
   const clear = () => {
     resetSearch();
     setSinceOnly(false);
     search.current?.focus();
-    set({ q: "", employer: "", located: false, department: "", role: "", work: "", visa: false, senior: false, posted: 21 });
+    set({ q: "", employer: "", located: false, department: "", role: "", work: "", visa: false, senior: false, posted: DEFAULT_POSTED });
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -486,7 +476,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
               onClick={() => set({ posted: o.days })}
             >
               {o.label}
-              <small>{counts ? n(counts.posted[o.days]) : "…"}</small>
+              <small>{counts?.posted[postedParam(o.days)] != null ? n(counts.posted[postedParam(o.days)]) : "…"}</small>
             </button>
           ))}
         </div>
@@ -504,7 +494,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                   onChange={() => set({ work: w })}
                 />
                 <span>{w || "Any workplace"}</span>
-                {!intent.workplace && counts && (
+                {!intent.workplace && counts?.work[w] != null && (
                   <small>{n(counts.work[w])}</small>
                 )}
               </label>
@@ -634,7 +624,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
               <h1 id="jl-title">Jobs {inPlace}</h1>
               <p className="jl-count" aria-live="polite">
                 {pending ? (
-                  "Counting fresh roles"
+                  "Counting open roles"
                 ) : unavailable ? (
                   "Roles unavailable"
                 ) : (
@@ -657,8 +647,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                         )}
                       </>
                     )}
-                    {" · Last "}
-                    {state.posted === 1 ? "24 hours" : state.posted + " days"}
+                    {" · "}{postedLabelText}
                   </>
                 )}
               </p>
@@ -807,10 +796,10 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                       onRemove={() => set({ work: "" })}
                     />
                   )}
-                  {state.posted !== 21 && (
+                  {state.posted !== DEFAULT_POSTED && (
                     <Chip
-                      label={`Posted · ${POSTED.find((o) => o.days === state.posted)!.label}`}
-                      onRemove={() => set({ posted: 21 })}
+                      label={postedLabelText}
+                      onRemove={() => set({ posted: DEFAULT_POSTED })}
                     />
                   )}
                   {state.senior && (
@@ -848,7 +837,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                       ? "Nothing new here since your last visit."
                       : filtered
                         ? `No roles match these filters ${inPlace}.`
-                        : `No open roles ${inPlace} in the last 21 days.`}
+                        : `No open roles ${inPlace} in the last ${DEFAULT_POSTED} days.`}
                   </p>
                   {filtered ? (
                     <button type="button" onClick={clear}>Clear filters</button>
@@ -1218,7 +1207,7 @@ function PlacePicker({
           </section>
         ))}
         <p className="jl-picker-note">
-          Counts include all roles from the last 21 days before filters. A role
+          Counts include all roles from the last {DEFAULT_POSTED} days before filters. A role
           can appear in several cities. Remote roles may require living in the
           country shown.
         </p>

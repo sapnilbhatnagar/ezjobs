@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { discover, listJobs, emptyFilters } from "./discovery";
 import { companies, cities } from "../data/companies";
+import { LAST_HOUR } from "../../shared/postingWindows";
 const search = (overrides: Partial<Parameters<typeof discover>[0]> = {}) =>
   discover({
     city: "london",
@@ -12,6 +13,26 @@ const search = (overrides: Partial<Parameters<typeof discover>[0]> = {}) =>
     ...overrides,
   });
 describe("map discovery contract", () => {
+  it("uses posting timestamps for the last hour and preserves older saves on reset", () => {
+    const company = companies[0];
+    const job = company.jobs[0];
+    const posted = (minutes: number) => new Date(Date.now() - minutes * 60000).toISOString();
+    const jobs = [
+      { ...job, id: "new", days: 0, postedAt: posted(30) },
+      { ...job, id: "earlier", days: 0, postedAt: posted(90) },
+      { ...job, id: "undated", days: 0, postedKnown: false },
+      { ...job, id: "older", days: 33 },
+      { ...job, id: "closed", days: 80, status: "closed" as const },
+    ];
+    const catalogue = [{ ...company, jobs }];
+    const saved = jobs.map((j) => j.id);
+    const matches = (posted: typeof emptyFilters.posted) =>
+      search({ catalogue, savedOnly: true, saved, filters: { ...emptyFilters, posted } })
+        .flatMap((c) => c.jobs.map((j) => j.id));
+    expect(matches(LAST_HOUR)).toEqual(["new"]);
+    expect(matches(30)).toEqual(["new", "earlier"]);
+    expect(matches(emptyFilters.posted)).toEqual(saved);
+  });
   it("isolates each city and never duplicates a company or role identifier", () => {
     expect(new Set(companies.map((c) => c.id)).size).toBe(companies.length);
     const jobIds = companies.flatMap((c) => c.jobs.map((j) => j.id));

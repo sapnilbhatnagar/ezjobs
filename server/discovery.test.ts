@@ -249,3 +249,19 @@ it("publishes a country collection without any city in that country", () => {
   expect(html).toContain("/?country=NZ");
   expect([...d.pages.keys()].filter((s) => s.startsWith("/jobs/new-zealand/") && !s.endsWith("/remote"))).toEqual([]);
 });
+
+it("allows only the requested extended preview while preserving the fresh directory", () => {
+  const published_at = new Date(Date.now() - 30 * 86400000).toISOString();
+  const candidates = rows.slice(0, 2).map(r => ({ ...r, published_at, substantive: true }));
+  const j = candidates[0];
+  const direct = directory(candidates, cities, new Date(), j.id);
+  expect(directory(candidates, cities).roles.size).toBe(0);
+  expect([...direct.roles.keys()]).toEqual([j.id]);
+  const role = { ...j, fetched_at: now, status: "open", source_url: "https://example.org/apply",
+    company: { id: j.company_id, name: j.name }, description: "Example description. ".repeat(40) } as unknown as CatalogueRole;
+  const html = detail(direct, j, role);
+  expect(html).toContain('content="noindex"');
+  expect(html).not.toContain("JobPosting");
+  expect(detail(direct, j, { ...role, posted_precision: "unknown" })).toBeNull();
+  expect(detail(direct, j, { ...role, fetched_at: new Date(Date.now() - 37 * 3600000).toISOString() })).toBeNull();
+});

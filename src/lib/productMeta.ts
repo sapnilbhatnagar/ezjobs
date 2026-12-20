@@ -5,7 +5,7 @@ import { aboutIntro, aboutTitle } from "./about.ts";
 export const productMeta = {
   "/": {
     title: "Jobs worldwide from employer career pages | EzJobs",
-    description: "Search jobs posted or first spotted in the last 21 days on employer career pages. Filter by location, team and workplace and apply directly with employers.",
+    description: "Search up to 45 days of jobs from employer career pages. Filter by location, team and workplace and apply directly with employers.",
   },
   "/map": {
     title: "Job Maps · Explore hiring worldwide · EzJobs",

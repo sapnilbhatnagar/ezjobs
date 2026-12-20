@@ -9,6 +9,7 @@ import { withinBounds, type Bounds } from "./geo/mercator";
 import { isJobId } from "./shortlist";
 import { postedAge } from "./freshness";
 import { canMeasureDistance } from "./catalogueTypes";
+import { DEFAULT_POSTED, type PostedWindow } from "../../shared/postingWindows";
 export interface Filters {
   team: Team | "";
   workplace: Workplace | "";
@@ -17,17 +18,9 @@ export interface Filters {
   seniorOnly: boolean;
   /** Only employers confirmed on the Home Office register of licensed sponsors. */
   sponsorOnly: boolean;
-  /** Posted within this many days; 0 means anywhere in the 21 day window. */
+  /** Rolling window in days, including the one-hour option. */
   posted: PostedWindow;
 }
-export type PostedWindow = 0 | 1 | 3 | 7 | 14;
-export const POSTED_WINDOWS: { days: PostedWindow; label: string }[] = [
-  { days: 0, label: "Any time" },
-  { days: 1, label: "24 hours" },
-  { days: 3, label: "3 days" },
-  { days: 7, label: "7 days" },
-  { days: 14, label: "14 days" },
-];
 export const emptyFilters: Filters = {
   team: "",
   workplace: "",
@@ -35,7 +28,7 @@ export const emptyFilters: Filters = {
   salary: 0,
   seniorOnly: false,
   sponsorOnly: false,
-  posted: 0,
+  posted: DEFAULT_POSTED,
 };
 export function discover({
   city,
@@ -55,6 +48,14 @@ export function discover({
   catalogue?: Company[];
 }): Company[] {
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const now = Date.now();
+  const inWindow = (job: Company["jobs"][number]) => {
+    // A saved role stays accessible beyond the public browsing window.
+    if (savedOnly && filters.posted === DEFAULT_POSTED) return true;
+    if (filters.posted < 1 && !job.postedAt) return false;
+    const age = postedAge(job, now);
+    return age !== null && age < filters.posted * 86400000;
+  };
   return catalogue
     .filter((c) => c.city === city && (!bounds || withinBounds(c, bounds)))
     .map((c) => ({
@@ -69,7 +70,7 @@ export function discover({
           j.salary >= filters.salary &&
           (!filters.seniorOnly || j.seniority === "Senior") &&
           (!filters.sponsorOnly || Boolean(c.sponsor)) &&
-          (!filters.posted || j.days < filters.posted) &&
+          inWindow(j) &&
           terms.every((t) =>
             `${c.name} ${c.industry} ${c.area} ${j.title} ${j.team}`
               .toLowerCase()

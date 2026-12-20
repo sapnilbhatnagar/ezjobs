@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · Extended search
+
+Measure previews, application link visits, dead links and checkout starts by age and market before widening beyond 45 days. Compare 21-day inventory separately. Keep paid hosting and any Agent37 trial pending explicit approval.
+
 ## 20 December 2026 · Check discovery and referral outcomes
 
 Review Google page indexing and job results after retrieval, Bing site and AI coverage and consented Claude and ChatGPT referrals. Use docs/search-and-scale.md to compare recent inventory and source yield on the same dates. Keep existing 21-day policy and payment access. The next engineering step before 60k is bounded collection and sitemap reads from one versioned publication. Do not enable unsupervised imports or new paid services.

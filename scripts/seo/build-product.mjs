@@ -40,7 +40,7 @@ export async function buildProduct(output, index, escape) {
       <nav aria-label="EzJobs">${nav}</nav>
       ${body}
       <h2>How to read a listing</h2>
-      <p>We show jobs from the last 21 days. <strong>Posted</strong> gives the employer’s original date. <strong>Spotted</strong> gives the date EzJobs first saw a role when the employer supplied no date.</p>
+      <p>Job List and Job Maps show up to 45 days of jobs. Roles first spotted without an employer date appear for up to 21 days. <strong>Posted</strong> gives the employer’s original date. <strong>Spotted</strong> gives the date EzJobs first saw a role when the employer supplied no date.</p>
       ${route === "/pricing" ? "" : `<p>Preview every role for free. Selected jobs include a free application link. The <a href="/pricing">£${PRICING[0].price.toFixed(2)} weekly pass</a> opens all descriptions and employer links and renews every week until you cancel.</p>`}
     </main>`;
     const html = index

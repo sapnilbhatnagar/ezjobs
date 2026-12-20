@@ -11,7 +11,8 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { addDetail, detailZoom, worldStyle } from "../lib/geo/worldStyle";
 import { addGraticule, colourAtlas } from "../lib/geo/atlasStyle";
 import { AppLink } from "../lib/navigation";
-import { pinLayout } from "../lib/cityAtlas";
+import { mapHref, pinLayout } from "../lib/cityAtlas";
+import type { PostedWindow } from "../../shared/postingWindows";
 import type { City, aggregate } from "../lib/atlasData";
 import { Globe2, Map as MapIcon, Moon, Sun, X } from "lucide-react";
 type Result = ReturnType<typeof aggregate>;
@@ -30,6 +31,7 @@ function cluster(map: Atlas, points: Point[]) {
 const count = (n: number) => n.toLocaleString("en-GB");
 export default function MarketCanvas({
   city,
+  posted,
   markets,
   points,
   selected,
@@ -42,6 +44,7 @@ export default function MarketCanvas({
   panelOpen,
 }: {
   city?: City;
+  posted: PostedWindow;
   markets: (City & { roles: number; companies: number })[];
   points: Point[];
   selected: string;
@@ -310,7 +313,7 @@ export default function MarketCanvas({
                 <AppLink
                   key={c.id}
                   data-active={hover === c.id}
-                  href={"/map?focus=" + c.id}
+                  href={mapHref("focus=" + c.id, posted)}
                   onMouseEnter={() => inspect(c.id)}
                   onMouseLeave={() => inspect("")}
                   onFocus={() => inspect(c.id)}
@@ -416,7 +419,7 @@ export default function MarketCanvas({
         <p role="status" className="atlas-delay">
           Street detail unavailable.{" "}
           {city ? (
-            <AppLink href={"/map?city=" + city.id}>Open local map</AppLink>
+            <AppLink href={mapHref("city=" + city.id, posted)}>Open local map</AppLink>
           ) : (
             <a href={location.href}>Retry map</a>
           )}

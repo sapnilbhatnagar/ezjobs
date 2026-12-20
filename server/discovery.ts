@@ -1,3 +1,4 @@
+import { DEFAULT_POSTED } from "../shared/postingWindows.ts";
 import { jobDepartment } from "../shared/jobTeams.ts";
 import { pilotPaths } from "../shared/searchPilot.ts";
 import { fnv1a, isOpenRole } from "../src/lib/accessRules.ts";
@@ -35,8 +36,8 @@ const slug = (value: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-const fresh = (time: string, at = Date.now()) =>
-  Date.parse(time) >= at - 21 * 86400000 && Date.parse(time) <= at;
+const fresh = (time: string, at = Date.now(), days = 21) =>
+  Date.parse(time) >= at - days * 86400000 && Date.parse(time) <= at;
 const esc = (value: string) =>
   value
     .replaceAll("&", "&amp;")
@@ -57,7 +58,7 @@ const postedDate = new Intl.DateTimeFormat("en-GB", {
 const date = (iso: string) => postedDate.format(new Date(iso));
 const jobUrl = (job: Entry) => "/job/" + job.id;
 
-export function directory(rows: Entry[], cities: City[], at = new Date()) {
+export function directory(rows: Entry[], cities: City[], at = new Date(), previewId?: string) {
   const places = new Map(cities.map((c) => [c.id, c]));
   const countriesByCode = new Map(cities.map((c) => [c.country_code, c]));
   const roles = new Map<string, Entry>();
@@ -78,7 +79,7 @@ export function directory(rows: Entry[], cities: City[], at = new Date()) {
       !row.company_id ||
       !row.name.trim() ||
       !row.title.trim() ||
-      !fresh(row.published_at, at.getTime()) ||
+      !fresh(row.published_at, at.getTime(), row.id === previewId ? DEFAULT_POSTED : 21) ||
       roles.has(row.id)
     )
       continue;
@@ -448,7 +449,9 @@ export function detail(d: Directory, j: Entry, r: CatalogueRole) {
     r.id !== j.id ||
     r.company.id !== j.company_id ||
     r.status !== "open" ||
-    !fresh(r.published_at) ||
+    !fresh(r.published_at, Date.now(), DEFAULT_POSTED) ||
+    (!fresh(r.published_at) && (r.posted_precision !== "exact" || !j.substantive ||
+      !(Date.parse(r.fetched_at) >= Date.now() - 36 * 3600000))) ||
     !(Date.parse(r.fetched_at) >= Date.now() - 3 * 86400000) ||
     !/^https:\/\//i.test(r.source_url)
   )
@@ -481,7 +484,7 @@ export function detail(d: Directory, j: Entry, r: CatalogueRole) {
     .join("");
   const city = d.places.get(j.cities[0])!;
   const path = jobUrl(j);
-  const index = !j.repeated_listing && j.substantive !== false && !!text;
+  const index = fresh(r.published_at) && !j.repeated_listing && j.substantive !== false && !!text;
   // JobPosting applies only to complete, freely readable individual postings. Never infer
   // remote eligibility, an employer deadline, or an exact address from a map marker.
   const schema =

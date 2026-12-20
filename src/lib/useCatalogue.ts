@@ -1,3 +1,4 @@
+import { LAST_HOUR, type PostedWindow } from "../../shared/postingWindows";
 import { publicRead } from "./publicRead";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { backendConfigured, getBackend } from "./backend";
@@ -22,8 +23,8 @@ export interface SearchOptions {
   sponsor_only?: boolean;
   /** Only dated roles posted after this hour (ISO, rounded down to the hour): new since the last visit. */
   since?: string;
-  /** Posted within 1, 3, 7 or 14 days; discovery never lists roles older than 21 days. */
-  posted_days?: number;
+  /** Omitted for the cached worldwide default. Shorter windows use the same server-side filter. */
+  posted_days?: PostedWindow;
   located_only?: boolean;
   /** "full" asks the proxy for every role; it is honoured only for a paid account. */
   access?: "full";
@@ -48,7 +49,8 @@ async function catalogue<T>(
     if (value !== undefined && value !== "" && value !== null)
       query.set(
         key,
-        typeof value === "object" ? JSON.stringify(value) : String(value),
+        key === "posted_days" && value === LAST_HOUR ? "hour" :
+          typeof value === "object" ? JSON.stringify(value) : String(value),
       );
   const headers: Record<string, string> = {};
   if (params.access === "full") {

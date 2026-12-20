@@ -284,8 +284,8 @@ export function normaliseSource(
       Date.parse(job.postedAt) <= Date.parse(now)
         ? new Date(job.postedAt).toISOString()
         : null;
-    // Older than the 21 days EzJobs lists: never shown, only counted, so its text is not read
-    // (converting it is the costly part) and the database keeps any text it already holds.
+    // Retain text from the first 21 days without converting the entire older feed.
+    // Extended search requires a stored description and a recent board confirmation.
     const older = published != null && Date.parse(now) - Date.parse(published) > LISTED_DAYS * 86400000;
     const workplaceText = `${job.workplace ?? ""} ${job.location ?? ""}`;
     const workplace = /\bhybrid\b/i.test(workplaceText)

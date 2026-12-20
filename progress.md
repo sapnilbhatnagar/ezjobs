@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 20 December 2026 · Extended date filters
+
+Migration 115 applied. The production sample had 12,880 search results with 12,880 distinct application URLs at 599 employers. Of those, 10,260 were within 21 days and 2,620 older. Eight candidates dropped after grouping. Counts reflect board checks, not individual application tests. Local SQL suite, 445 tests and production build passed.
+
+Warm database samples before and after were 246/358 ms worldwide, 121/234 ms for a PostgreSQL keyword and 193/275 ms for atlas. Raw atlas JSONB text grew from 637,079 to 957,693 bytes. These are individual database samples, not end-user latency percentiles. Database bytes moved from 407,656,115 to 407,672,499.
+
 ## 20 December 2026 · Search access and scale check
 
 Updated canonical product responses, collection facts, breadcrumbs, ItemList, repeat suppression, root-level child sitemaps, Claude referrals and seven guides. 433 tests, PostgreSQL assertions, both type checks, production build and budgets passed. The local crawl found no missing or broken links among 10,427 listed URLs, with maximum depth three. 95 guide images passed. On a 50k local fixture, generating 16 warm XML files took a median 2.01 ms versus 52.56 ms, and including construction 88.79 versus 126.74 ms. The warm city collection render measured 1.76 ms versus 1.19 ms. The synthetic XML-only check serialised 1.4 million URLs into 288 files with no duplicates or omissions. Directory currently limits reads to 60k. Initial JS 150,051 bytes gzip.

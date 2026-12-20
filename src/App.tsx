@@ -52,9 +52,9 @@ import {
   listJobs,
   type ResultSort,
   emptyFilters,
-  POSTED_WINDOWS,
   type Filters,
 } from "./lib/discovery";
+import { DEFAULT_POSTED, POSTED_WINDOWS, postedParam } from "../shared/postingWindows";
 import {
   distanceKm,
   distanceLabel,
@@ -384,7 +384,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       sort: sort === "salary" ? "salary" : "recent",
       senior_only: filters.seniorOnly || intent.senior,
       sponsor_only: filters.sponsorOnly || undefined,
-      posted_days: filters.posted || undefined,
+      posted_days: filters.posted,
       access: accessParam,
       v: feed.refreshKey,
       ...(searchBounds ? { ...searchBounds, located_only: true } : {}),
@@ -406,7 +406,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       sort: "recent",
       senior_only: filters.seniorOnly || intent.senior,
       sponsor_only: filters.sponsorOnly || undefined,
-      posted_days: filters.posted || undefined,
+      posted_days: filters.posted,
       access: accessParam,
       v: feed.refreshKey,
       ...(searchBounds ? { ...searchBounds, located_only: true } : {}),
@@ -430,6 +430,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
         selected?.replace(`${city.id}-`, "") ??
         "",
       limit: 40,
+      posted_days: filters.posted,
       access: accessParam,
       v: feed.refreshKey,
     },
@@ -566,7 +567,6 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
             document.querySelector<HTMLButtonElement>(".company-sheet .cp-tabs button:last-child")?.click(),
         }
       : null;
-  const filterCount = Object.values(filters).filter(Boolean).length;
   const mapResults = (
     backendConfigured && !savedOnly ? mapCatalogue.companies : personalMapCompanies(results)
   ).filter(withinHome);
@@ -670,7 +670,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
           company.jobs.some((job) => saved.includes(job.id)),
       ),
   );
-  const hasSearchContext = !!(query || filterCount || searchBounds);
+  const postedLabel = POSTED_WINDOWS.find(({ days }) => days === filters.posted)!.label;
   const activeFilters: { key: keyof Filters; label: string }[] = [
     ...(filters.team ? [{ key: "team" as const, label: filters.team }] : []),
     ...(filters.workplace
@@ -691,18 +691,12 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     ...(filters.sponsorOnly
       ? [{ key: "sponsorOnly" as const, label: "Visa sponsors" }]
       : []),
-    ...(filters.posted
-      ? [
-          {
-            key: "posted" as const,
-            label:
-              filters.posted === 1
-                ? "Posted in 24 hours"
-                : `Posted in ${filters.posted} days`,
-          },
-        ]
+    ...(filters.posted !== DEFAULT_POSTED
+      ? [{ key: "posted" as const, label: postedLabel }]
       : []),
   ];
+  const filterCount = activeFilters.length;
+  const hasSearchContext = !!(query || filterCount || searchBounds);
   const explorerSearch = useRef("");
   useEffect(() => {
     const search = writeExplorerState(
@@ -1156,6 +1150,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               {/* The same controls, order and sizes as the Job List and the Tracker. */}
               <ProductControls
                 current="map"
+                listHref={`/?city=${cityId}${filters.posted === DEFAULT_POSTED ? "" : "&posted=" + postedParam(filters.posted)}`}
                 palette={paletteId}
                 onPalette={choosePalette}
                 clusterStyle={clusterStyle}
@@ -1285,8 +1280,8 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                       <strong>{totalRoles.toLocaleString()} {totalRoles === 1 ? "role" : "roles"}</strong>{" "}
                       at <strong>{hiringCompanies.toLocaleString()} {hiringCompanies === 1 ? "company" : "companies"}</strong>
                       <span className="results-window">
-                        Last 21 days
-                        {feed.pulse?.posted_today ? ` · ${feed.pulse.posted_today.toLocaleString()} today` : ""}
+                        {postedLabel}
+                        {filters.posted > 1 && remote.meta.today ? ` · ${remote.meta.today.toLocaleString()} in 24h` : ""}
                       </span>
                     </>
                   )}
@@ -1818,11 +1813,11 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
           {activeCompany && (
             <CompanyPanel
               key={activeCompany.id}
+              windowLabel={postedLabel}
               company={{
-                ...(catalogue.find(
-                  (company) => company.id === activeCompany.id,
-                ) ?? activeCompany),
-                ...(backendConfigured && companyRoles.length
+                ...activeCompany,
+                // The merged workspace also contains saved jobs outside this date range.
+                ...(backendConfigured && (selectedRoles.summary || companyRoles.length)
                   ? { jobs: companyRoles, roleCount: selectedRoles.total }
                   : {}),
               }}
@@ -2211,27 +2206,28 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 A UK sponsor licence does not guarantee sponsorship for this role. Check the employer’s posting.
               </p>
               <div className="posted-window">
-                <span id="filter-posted-label">Posted within</span>
+                <span id="filter-posted-label">Date posted</span>
                 <div
                   className="posted-window-options"
                   role="radiogroup"
                   aria-labelledby="filter-posted-label"
                 >
                   {POSTED_WINDOWS.map(({ days, label }) => (
-                    <button
-                      key={days}
-                      type="button"
-                      role="radio"
-                      aria-checked={draft.posted === days}
-                      onClick={() => setDraft((f) => ({ ...f, posted: days }))}
-                    >
-                      {label}
-                    </button>
+                    <label key={days}>
+                      <input
+                        type="radio"
+                        name="posted"
+                        checked={draft.posted === days}
+                        onChange={() => setDraft((f) => ({ ...f, posted: days }))}
+                      />
+                      <span>{savedOnly && days === DEFAULT_POSTED ? "All saved" : label}</span>
+                    </label>
                   ))}
                 </div>
                 <small>
-                  EzJobs only lists roles posted in the last 21 days. Older roles are left out,
-                  even when they are still on the employer&rsquo;s portal.
+                  {savedOnly
+                    ? "All saved includes older roles, even after they close."
+                    : "Posted uses the employer’s date. Spotted is when we first saw a role without a posting date."}
                 </small>
               </div>
             </div>

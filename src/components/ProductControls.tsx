@@ -19,6 +19,7 @@ export default function ProductControls({
   current,
   appearance,
   mapHref,
+  listHref = "/",
   palette,
   onPalette,
   clusterStyle,
@@ -36,6 +37,7 @@ export default function ProductControls({
   onPalette: (id: WorkspacePalette) => void;
 }) & {
   mapHref?: string;
+  listHref?: string;
   clusterStyle?: ClusterStyle;
   onClusterStyle?: (id: ClusterStyle) => void;
   onShortcuts?: () => void;
@@ -82,7 +84,7 @@ export default function ProductControls({
   return (
     <div className="product-controls">
       <div className={current === "map" ? "map-workspace-nav" : undefined}>
-        <WorkspaceNav current={current} mapHref={mapHref} />
+        <WorkspaceNav current={current} mapHref={mapHref} listHref={listHref} />
       </div>
       <div className="pc-links">{links}</div>
       {current === "admin" ? appearance : <WorkspaceColourPicker
@@ -127,7 +129,7 @@ export default function ProductControls({
           aria-label="More pages"
           onClick={() => setAnchor(null)}
         >
-          <AppLink href="/">Job List</AppLink>
+          <AppLink href={listHref}>Job List</AppLink>
           <AppLink href={mapHref ?? "/map"}>Job Maps</AppLink>
           <AppLink href="/tracker">Job Tracker</AppLink>
           <AppLink

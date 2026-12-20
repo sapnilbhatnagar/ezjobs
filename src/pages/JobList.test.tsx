@@ -95,3 +95,16 @@ it.each([true, false])("preserves loaded roles and counts after a failed request
   expect(html).toContain("Try again");
   expect(html.includes("Show more roles")).toBe(!moreError);
 });
+
+it("keeps the default on the shared cache and accepts partial counts during rollout", () => {
+  const html = render("", { meta: { companies: 0, today: 0, facets: { posted: { 21: 3 }, work: {} } } });
+  expect(html).toContain("Last 45 days");
+  expect(html).not.toContain("NaN");
+  expect(vi.mocked(useCatalogue).mock.calls[0][0].posted_days).toBeUndefined();
+});
+
+it.each([["hour", 1 / 24], ["21", 21], ["30", 30]] as const)("shares %s with Job Maps", (key, days) => {
+  const html = render("?posted=" + key);
+  expect(html).toContain('href="/map?posted=' + key + '"');
+  expect(vi.mocked(useCatalogue).mock.calls[0][0].posted_days).toBe(days);
+});

@@ -1,3 +1,5 @@
+import { DEFAULT_POSTED, type PostedWindow } from "../../shared/postingWindows";
+
 export type City = {
   id: string;
   label: string;
@@ -24,7 +26,9 @@ export type AtlasData = {
     lng: number;
     accuracy: string;
   }[];
-  groups: [string, string, string, boolean, string[], number][];
+  // The final field is the shortest matching window in days (0 = last hour).
+  // Earlier cached aggregates have no age information and span 21 days.
+  groups: [string, string, string, boolean, string[], number, number?][];
 };
 export const emptyFilters = {
   team: "",
@@ -46,7 +50,7 @@ const alumni = new Set([
   "zapier",
   "gitlab",
 ]);
-export function aggregate(data: AtlasData, filters: Filters, focus: string) {
+export function aggregate(data: AtlasData, filters: Filters, focus: string, posted: PostedWindow = DEFAULT_POSTED) {
   const { team, workplace, industry, country, yc } = filters;
   const activeCountries = new Set<string>();
   const cities = new Map(
@@ -65,7 +69,8 @@ export function aggregate(data: AtlasData, filters: Filters, focus: string) {
   );
   let total = 0,
     broadCount = 0;
-  for (const [id, t, w, broad, places, n] of data.groups) {
+  for (const [id, t, w, broad, places, n, bucket = 21] of data.groups) {
+    if (bucket > posted) continue;
     const firm = firms.get(id);
     if (!firm || (team && team !== t) || (workplace && workplace !== w))
       continue;

@@ -28,7 +28,7 @@ import {
 import type { CompanySummary } from "../lib/catalogueTypes";
 import { logoDomains } from "../data/logoDomains";
 import { companyInsights } from "../lib/companyInsights";
-import { ago, FRESH_DAYS, isNew, postedLabel } from "../lib/freshness";
+import { ago, isNew, postedLabel } from "../lib/freshness";
 import { priorityFor, type Priority } from "../lib/shortlist";
 import BrandMark from "./BrandMark";
 import "../company-panel.css";
@@ -66,6 +66,7 @@ function useCountUp(value: number) {
  *  fresh, then About and the live roles as one scrolling read. The header tightens as you read. */
 export default function CompanyPanel({
   company,
+  windowLabel,
   inspectorRef,
   saved,
   priorities,
@@ -91,6 +92,7 @@ export default function CompanyPanel({
   onLoadMore?: () => void;
   loadError?: string;
   company: Company;
+  windowLabel: string;
   inspectorRef: RefObject<HTMLElement | null>;
   saved: string[];
   priorities: Record<string, Priority>;
@@ -106,11 +108,9 @@ export default function CompanyPanel({
   distance?: string;
 }) {
   const insight = companyInsights(company);
-  const live = company.jobs.some((j) => j.live);
-  const roleCount = summary?.fresh ?? company.roleCount ?? company.jobs.length;
-  // What the employer's portal has that EzJobs deliberately leaves out.
-  const olderHere = summary ? Math.max(0, summary.open - summary.fresh) : 0;
-  const elsewhere = summary?.board_total ? Math.max(0, summary.board_total - summary.open) : 0;
+  const live = !!summary || company.jobs.some((j) => j.live);
+  // The board summary covers the whole company. The catalogue total respects the date filter.
+  const roleCount = company.roleCount ?? company.jobs.length;
   const shownCount = useCountUp(roleCount);
   const lockedCount = company.jobs.filter((j) => !canOpen(j)).length;
   const city = cities.find((c) => c.id === company.city);
@@ -213,7 +213,7 @@ export default function CompanyPanel({
             <i aria-hidden="true" />
             <strong>{shownCount.toLocaleString()}</strong>
             {live ? " live" : " example"} {roleCount === 1 ? "role" : "roles"}
-            {live ? ` from the last ${FRESH_DAYS} days` : ""}
+            {live ? ` · ${windowLabel}` : ""}
           </span>
           {newest && <span>Newest {newest}</span>}
           {company.sponsor && (
@@ -313,7 +313,7 @@ export default function CompanyPanel({
         <section className="cp-roles" ref={roles} aria-labelledby={`roles-${company.id}`}>
           <div className="cp-roles-head">
             <h3 id={`roles-${company.id}`}>Live roles</h3>
-            <span>{live ? `Posted in the last ${FRESH_DAYS} days, newest first` : "Illustrative roles"}</span>
+            <span>{live ? "Newest first" : "Illustrative roles"}</span>
           </div>
           {lockedCount > 0 && onLocked && (
             <button
@@ -430,7 +430,7 @@ export default function CompanyPanel({
           {loadError && <p className="cp-status" role="alert">{loadError}</p>}
           {!loading && live && roleCount === 0 && (
             <p className="cp-quiet">
-              Nothing posted here in the last {FRESH_DAYS} days.
+              No roles here match this date range.
               {portal && " Their job portal lists every opening."}
             </p>
           )}
@@ -439,15 +439,11 @@ export default function CompanyPanel({
               Load more roles
             </Button>
           )}
-          {live && summary && (olderHere > 0 || elsewhere > 0) ? (
+          {live && summary && (summary.board_total ?? summary.open) > roleCount ? (
             <div className="cp-elsewhere">
-              <h4>Not listed on EzJobs</h4>
+              <h4>Employer job board</h4>
               <p>
-                EzJobs only lists roles posted in the last {FRESH_DAYS} days in {city?.label ?? "this city"}.
-                {olderHere > 0 &&
-                  ` ${olderHere.toLocaleString()} older ${olderHere === 1 ? "role is" : "roles are"} still on their portal here.`}
-                {elsewhere > 0 &&
-                  ` ${elsewhere.toLocaleString()} more ${elsewhere === 1 ? "is" : "are"} in other locations.`}
+                The employer also lists roles outside this search. Board totals include all dates and locations.
               </p>
               {summary.places.length > 0 && (
                 <ul>

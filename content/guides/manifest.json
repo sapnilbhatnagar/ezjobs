@@ -1009,7 +1009,7 @@
         },
         {
           "question": "How do I find startup jobs in King's Cross on EzJobs?",
-          "answer": "Open the EzJobs map, centre it on King's Cross station (N1C), zoom in until Pancras Square and Granary Square separate out, then filter by role. Check each company pin for size and stage clues, save the roles that fit, and track them so you can see new King's Cross postings first, since EzJobs shows roles from the last 21 days, newest first."
+          "answer": "Open the EzJobs map, centre it on King's Cross station (N1C), zoom in until Pancras Square and Granary Square separate out, then filter by role. Check each company pin for size and stage clues, save the roles that fit, and track them so you can see new King's Cross postings first, since EzJobs shows roles from the last 45 days, newest first."
         }
       ]
     },

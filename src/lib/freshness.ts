@@ -1,7 +1,6 @@
 import type { Job } from "../data/companies";
 
-// How fresh a role is, in words a person would use (21 October 2026). Discovery lists roles
-// posted in the last 21 days, so the interesting differences are hours and days.
+// Age always reflects the source date, independent of the selected window.
 const MINUTE = 60_000,
   HOUR = 60 * MINUTE,
   DAY = 24 * HOUR;
@@ -31,7 +30,7 @@ export function postedAge(job: Job, now = Date.now()): number | null {
   return job.days * DAY;
 }
 
-/** EzJobs lists roles posted in the last FRESH_DAYS days, and only those. */
+/** Fresh inventory and the Directory use a separate 21-day baseline. */
 export const FRESH_DAYS = 21;
 
 /** Posted in the last 24 hours. */

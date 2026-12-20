@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 20 December 2026 · Shared posting windows
+
+Resume from Expand job search and maps to 45 days with confirmed older listings. Applied 115 after dry run and local PostgreSQL tests. CLI could not cache its optional Docker catalog, live function results verified. SQL search defaults to 45, _eligible without posted_days is still the 21-day baseline for internal metrics. Atlas group index 6 is the minimum matching days, zero for an hour. Older preview targets are noindex, outside Directory and sitemap. Older keyword matching uses employer, title, location and team instead of decompressing archived descriptions. No collection cadence, billing or hosting change. Monitor cache payload size and warm latency. See progress.md.
+
 ## 20 December 2026 · Search visibility, public answers and capacity
 
 Resume from the commit titled Improve public search pages, sitemap coverage and AI referral reporting. Migration 114 applied to the service-only detail function after local assertions and a one-migration dry run. Saved duplicate links remain accessible with noindex. Original application access is unchanged. See docs/search-and-scale.md and ignored test-results/search20. In Safari Bing reported 6.7k URLs on the last jobs sitemap read, eight indexed URLs in Site Explorer and no AI citations. Search Console did not load. Vercel CPU 94.72% over 30 days. No external submission or new service.

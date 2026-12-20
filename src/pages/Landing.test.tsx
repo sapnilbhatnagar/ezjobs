@@ -32,6 +32,7 @@ it("makes the date, location and access rules readable without the films", () =>
   for (const text of [
     "Spotted",
     "21 days",
+    "45 days",
     "A city pin is approximate",
     "preview every role",
     "Selected roles",

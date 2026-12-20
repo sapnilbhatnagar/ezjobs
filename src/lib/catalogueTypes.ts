@@ -64,7 +64,7 @@ export interface CataloguePage {
   companies?: number;
   /** Matching dated roles posted in the last 24 hours (migration 045). */
   today?: number;
-  facets?: { posted: Record<number, number>; work: Record<string, number>; hours?: Record<number, number> } | null;
+  facets?: { posted: Record<string, number>; work: Record<string, number>; hours?: Record<number, number> } | null;
 }
 // A national role may share a real office with city roles for discovery.
 // Neither that association nor a region label supplies a map position.

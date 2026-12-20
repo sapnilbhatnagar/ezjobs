@@ -1,7 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { readExplorerState, writeExplorerState } from "./explorerState";
 import { emptyFilters } from "./discovery";
+import { LAST_HOUR, POSTED_WINDOWS } from "../../shared/postingWindows";
 describe("discovery context in the URL", () => {
+  it("preserves the selected date range and city without fractional URL values", () => {
+    for (const { days } of POSTED_WINDOWS) {
+      const state = readExplorerState("?city=berlin");
+      state.filters.posted = days;
+      const url = writeExplorerState(state, "?posted=7&recent=1");
+      expect(readExplorerState(url)).toEqual(state);
+      expect(new URLSearchParams(url).get("posted")).toBe(
+        days === 45 ? null : days === LAST_HOUR ? "hour" : String(days),
+      );
+    }
+  });
+  it("supports legacy weekly links and rejects unsupported date windows", () => {
+    expect(readExplorerState("?recent=1").filters.posted).toBe(7);
+    expect(readExplorerState("?posted=30&recent=1").filters.posted).toBe(30);
+    expect(readExplorerState("?posted=999").filters.posted).toBe(45);
+    expect(readExplorerState("?posted=hour").filters.posted).toBe(LAST_HOUR);
+  });
   it("uses a usable default for a fresh visit", () =>
     expect(readExplorerState("")).toEqual({
       city: "london",

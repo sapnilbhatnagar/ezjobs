@@ -2,13 +2,26 @@ import { describe, it, expect } from "vitest";
 import {
   countryMatch,
   isWorldMap,
+  mapHref,
   pinLayout,
   placeKey,
   visibleCities,
 } from "./cityAtlas";
 import type { Geography } from "./useCatalogue";
+import { DEFAULT_POSTED, LAST_HOUR } from "../../shared/postingWindows";
 
 describe("Worldwide job map", () => {
+  it("preserves the date on location changes without switching map modes", () => {
+    const city = mapHref("focus=berlin", LAST_HOUR);
+    expect(city).toBe("/map?focus=berlin&posted=hour");
+    expect(isWorldMap("/map", city.slice(4), "")).toBe(true);
+    expect(isWorldMap("/map", "?market=DE&posted=7", "")).toBe(true);
+    expect(isWorldMap("/map", "?posted=hour", "")).toBe(true);
+    expect(isWorldMap("/map", "?city=berlin&posted=hour", "")).toBe(false);
+    expect(mapHref("?market=DE&posted=7", 30)).toBe("/map?market=DE&posted=30");
+    expect(mapHref("?market=DE&posted=7", DEFAULT_POSTED)).toBe("/map?market=DE");
+    expect(mapHref("?posted=hour", DEFAULT_POSTED)).toBe("/map");
+  });
   it("opens the atlas only for a general map visit", () => {
     expect(isWorldMap("/map", "", "")).toBe(true);
     expect(isWorldMap("/map", "?market=NZ", "")).toBe(true);

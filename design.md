@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 20 December 2026 · Date posted
+
+Job List and both Job Maps views share Last hour, 24 hours, 3, 7, 14, 21, 30 and 45 days. Default and reset are 45. Date choices travel in the URL, with posted=hour for an hour and no parameter for the default. Keep Spotted distinct from employer dates. Directory collections remain on 21 days.
+
 ## 20 December 2026 · Public search entry points
 
 Job List, Map and Pricing supply useful direct HTML and matching metadata before the interactive product loads. Directory collection summaries explain employer counts, Posted, Spotted and free application access using actual matching rows. Job links preserve country or regional scope and prefer relevant suggestions. Admin distinguishes Claude and ChatGPT referrals and maintains attribution evidence.

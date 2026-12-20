@@ -211,7 +211,7 @@ export default function AdminSources({ failing = false }: { failing?: boolean })
             <BriefcaseBusiness size={18} /> Job sources
           </h2>
           <p className="sources-lead">
-            Review official employer feeds and their last collection. Only eligible jobs from the last 21 days appear in search.
+            Review official employer feeds and their last collection. Fresh counts cover 21 days. Search can include reconfirmed roles up to 45 days old.
             Country and regional listings have no map pins.
           </p>
         </div>
@@ -338,7 +338,7 @@ export default function AdminSources({ failing = false }: { failing?: boolean })
             {[
               [s?.companies, "employers", `in ${scope}`],
               [s?.boards, "boards read", s?.last_read ? `last read ${ago(s.last_read)}` : "not read yet"],
-              [s?.fresh, "live roles", "posted in 21 days"],
+              [s?.fresh, "fresh roles", "posted in 21 days"],
               [s?.open, "open roles", "any age, held for saved roles"],
               [s?.failing, "employers failing", s?.unreadable ? `${s.unreadable} portal only` : "none portal only"],
             ].map(([value, label, hint]) => (

@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · Distinguish fresh supply from extended search
+
+Compare 7 and 21 day counts for intake. Public List and Maps now retain eligible exact-date positions through day 45. These require a recently successful enabled employer feed with no pending empty snapshot, a recent row confirmation, an HTTPS application URL and at least 200 stored description bytes. Keep 21 days for Spotted and Directory. Do not extrapolate older feed availability to working application pages without separate checks. No speculative expansion of intake.
+
+[Agent37 VM pricing](https://www.agent37.com/docs/agents-api/vm-instances) requires a VM for the EU region. A 2 vCPU, 4 GB Ubuntu machine with 12 GB disk is $11.96 for an always-on month. Any approved trial should isolate a public-feed collector, measure it against existing results, and leave customer accounts, payments and edge delivery separate. No infrastructure purchase authorised.
+
 ## 20 December 2026 · Organic search and 1.4 million scenarios
 
 See [Search coverage and the path to 1.4 million fresh jobs](search-and-scale.md) for the 19:15 UTC comparison, route and coverage checks, measured storage requirements, free application constraints and the decision on Agent37. The headline RemJobs number uses its Any time filter. Compare the last seven days and professional scope before planning the next intake.

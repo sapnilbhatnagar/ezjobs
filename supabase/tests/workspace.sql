@@ -372,7 +372,7 @@ insert into ezjobs.jobs(id,company_id,title,team,workplace,description,search_te
 insert into ezjobs.job_offices(job_id,office_id) values('job-old','london-monzo'),('job-week','london-monzo');
 select test_assert(ezjobs._job('job-a')->'company'->>'careers_url' like 'https://job-boards.greenhouse.io/%','Role payloads carry the employer job portal');
 set role service_role;
-select test_assert((public.ezjobs_search('{"query":"veteran"}')->>'total')::integer=0,'Roles posted more than 21 days ago are not shown in discovery');
+select test_assert((public.ezjobs_search('{"query":"veteran"}')->>'total')::integer=0,'Older roles without confirmed source and text stay out of discovery');
 select test_assert((public.ezjobs_search('{"query":"weekly"}')->>'total')::integer=1,'Roles from the last three weeks are shown');
 select test_assert((public.ezjobs_search('{"company":"monzo","query":"veteran","include_older":true}')->>'total')::integer=1,'Company keyword searches still include historical roles when requested');
 select test_assert((public.ezjobs_search('{"query":"veteran","include_older":true}')->>'total')::integer=0,'Older roles never reach discovery without a company');
@@ -384,7 +384,7 @@ select test_assert((public.ezjobs_search('{"query":"weekly","posted_days":3}')->
 select test_assert((public.ezjobs_search('{"query":"weekly","posted_days":7}')->>'total')::integer=1,'The seven day window includes them');
 select test_assert((public.ezjobs_search('{"query":"weekly","posted_days":14}')->>'total')::integer=1,'The fourteen day window is offered');
 do $$begin
- begin perform public.ezjobs_search('{"posted_days":30}');raise exception 'Expected posting window validation';exception when sqlstate '22023' then null;end;
+ begin perform public.ezjobs_search('{"posted_days":31}');raise exception 'Expected posting window validation';exception when sqlstate '22023' then null;end;
 end $$;
 set role anon;
 select test_assert((public.ezjobs_pulse('london')->>'fresh_roles')::integer>=2 and jsonb_typeof(public.ezjobs_pulse('london')->'recent')='array' and (public.ezjobs_pulse('london')->>'version')::bigint>0,'The feed pulse counts fresh roles, versions changes and lists recent arrivals');

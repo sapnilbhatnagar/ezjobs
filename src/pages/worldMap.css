@@ -334,7 +334,7 @@
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid var(--jl-hair);
-  padding: 13px 0;
+  padding: 8px 0;
 }
 .atlas-filters select {
   max-width: 65%;

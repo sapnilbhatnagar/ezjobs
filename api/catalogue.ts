@@ -1,3 +1,4 @@
+import { POSTED_WINDOWS, postedParam } from "../shared/postingWindows.ts";
 import { hydrateRoleDetail } from "../server/roleDetail.ts";
 import { hasFullAccess } from "../server/session.ts";
 import { isOpenRole, redactPage } from "../src/lib/accessRules.ts";
@@ -122,9 +123,10 @@ export default async function handler(
       for (const key of ["facets", "senior_only", "posted_week", "located_only", "sponsor_only"])
         if (input.has(key)) options[key] = input.get(key) === "true";
       if (input.has("posted_days")) {
-        const days = Number(input.get("posted_days"));
-        if (![1, 3, 7, 14, 21].includes(days)) throw Error("invalid");
-        options.posted_days = days;
+        const key = input.get("posted_days");
+        const period = POSTED_WINDOWS.find(o => postedParam(o.days) === key);
+        if (!period) throw Error("invalid");
+        options.posted_days = key === "hour" ? key : period.days;
       }
       if (input.has("since")) {
         // New since your last visit: an hour in the last 21 days (see migration 046).

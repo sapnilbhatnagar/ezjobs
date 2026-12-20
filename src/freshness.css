@@ -87,31 +87,45 @@
   font-weight: 600;
 }
 .posted-window-options {
-  display: inline-flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
-  padding: 3px;
-  border-radius: 14px;
-  background: #ededf0;
-  justify-self: start;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--workspace-soft, #f4efe5);
 }
-.posted-window-options button {
-  border: 0;
-  background: transparent;
-  padding: 8px 12px;
-  border-radius: 11px;
-  font: 600 13px/1 var(--font-display, system-ui, sans-serif);
-  color: #3a3a3c;
+.posted-window-options label {
+  position: relative;
   cursor: pointer;
-  transition: background 0.2s, box-shadow 0.2s;
 }
-.posted-window-options button[aria-checked="true"] {
+.posted-window-options input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.posted-window-options span {
+  display: block;
+  padding: 9px 4px;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 550;
+}
+.posted-window-options label:hover span {
+  background: #ffffff80;
+}
+.posted-window-options input:checked + span {
   background: #fff;
-  color: var(--workspace-deep, #3d2a5c);
-  box-shadow: 0 2px 8px #1d1d1f1a;
+  color: var(--workspace-deep, #74572c);
+  font-weight: 700;
+  outline: 1px solid currentColor;
 }
-.posted-window-options button:focus-visible {
-  outline: 2px solid var(--workspace-ink, #62458b);
+.posted-window-options input:focus-visible + span {
+  outline: 2px solid var(--workspace-ink, #292a24);
   outline-offset: 1px;
 }
 .posted-window small {

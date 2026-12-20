@@ -1,6 +1,6 @@
 # EzJobs
 
-EzJobs collects professional roles from employers’ public hiring systems. Listings stay in search for up to 21 days. Dates come from employers when available. Spotted means the day EzJobs first saw the role. Every job has a free preview. Selected listings have free application links. A pass opens all descriptions and application links.
+EzJobs collects professional roles from employers’ public hiring systems. Job List and Job Maps include up to 45 days of roles. Beyond 21 days, listings need an exact posting date and recent confirmation from the employer feed. The Directory covers 21 days. Dates come from employers when available. Spotted means the day EzJobs first saw the role. Every job has a free preview. Selected listings have free application links. A pass opens all descriptions and application links.
 
 - [Public jobs by country, city and team](https://www.ezjobs.company/jobs)
 - [Jobs in India](https://www.ezjobs.company/jobs/india)

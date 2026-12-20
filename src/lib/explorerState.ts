@@ -1,4 +1,5 @@
 import { jobDepartment } from "../../shared/jobTeams";
+import { DEFAULT_POSTED, parsePosted, postedParam } from "../../shared/postingWindows";
 import {
   cities,
   companies,
@@ -68,11 +69,7 @@ export function readExplorerState(search: string): ExplorerState {
       seniorOnly: params.get("senior") === "1",
       sponsorOnly: params.get("visa") === "1",
       // "recent=1" is the older seven day link.
-      posted: (["1", "3", "7", "14"].includes(params.get("posted") ?? "")
-        ? Number(params.get("posted"))
-        : params.get("recent") === "1"
-          ? 7
-          : 0) as Filters["posted"],
+      posted: parsePosted(params.get("posted") ?? (params.get("recent") === "1" ? "7" : null)),
     },
   };
 }
@@ -87,7 +84,7 @@ export function writeExplorerState(state: ExplorerState, search = ""): string {
   if (state.filters.salary) p.set("salary", String(state.filters.salary));
   if (state.filters.seniorOnly) p.set("senior", "1");
   if (state.filters.sponsorOnly) p.set("visa", "1");
-  if (state.filters.posted) p.set("posted", String(state.filters.posted));
+  if (state.filters.posted !== DEFAULT_POSTED) p.set("posted", postedParam(state.filters.posted));
   if (state.sort !== (state.savedOnly ? "recommended" : "newest"))
     p.set("sort", state.sort);
   if (state.mode === "jobs") p.set("view", "jobs");

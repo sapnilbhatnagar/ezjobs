@@ -150,7 +150,7 @@ export default async function handler(
         cities: City[];
       } | null>("ezjobs_job_page", { p_id: id }, 6000);
       if (!data?.role) return missing();
-      const d = directory(data.rows, data.cities);
+      const d = directory(data.rows, data.cities, new Date(), id);
       const job = d.roles.get(id);
       if (!job) return missing();
       const html = detail(d, job, data.role);
