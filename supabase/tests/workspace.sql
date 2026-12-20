@@ -525,6 +525,7 @@ set role authenticated;
 do $$begin
  begin perform public.ezjobs_admin_add_city('{}');raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
  begin perform public.ezjobs_admin_set_city('manchester',true);raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
+ begin perform public.ezjobs_admin_geographies();raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
  begin perform public.ezjobs_admin_city_candidates('manchester');raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
  begin perform public.ezjobs_admin_activity();raise exception 'Expected admin refusal';exception when sqlstate '42501' then null;end;
 end $$;
@@ -550,13 +551,16 @@ select test_assert((select jsonb_agg(g order by g->>'id') from jsonb_array_eleme
 reset role; set role anon;
 select test_assert((select (g->>'roles') is not null and (g->>'companies') is not null from jsonb_array_elements(public.ezjobs_geographies()) g where g->>'id'='london'),'Public cities say how much they hold');
 reset role;
-update ezjobs.sources set board_places='[{"place":"Manchester","count":4},{"place":"Leeds","count":1}]' where id='teamtailor:careers.tt-co.com';
+select test_assert(not has_function_privilege('anon','public.ezjobs_admin_geographies()','execute'),'Anonymous callers cannot read the city report');
+update ezjobs.cities set aliases=array_append(aliases,'mcr fixture') where id='manchester';
+update ezjobs.sources set board_places='[{"place":"Manchester","count":3},{"place":"  MCR FIXTURE ","count":1},{"place":"Leeds","count":1}]' where id='teamtailor:careers.tt-co.com';
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',false);
 set role authenticated;
 select test_assert((public.ezjobs_admin_city_candidates('manchester')->0->>'roles')::int=4,'Boards that already hire in a city are found for it');
 select test_assert((select (c->>'candidates')::int from jsonb_array_elements(public.ezjobs_admin_geographies()) g, jsonb_array_elements(g->'cities') c where c->>'id'='manchester')=1,'The city list counts boards waiting to be read there');
 select test_assert((public.ezjobs_admin_add_board_city('teamtailor:careers.tt-co.com','manchester',53.48,-2.24)->>'office_id') is not null,'A found board is read for the city');
 select test_assert(jsonb_array_length(public.ezjobs_admin_city_candidates('manchester'))=0,'A board read for the city is no longer a candidate');
+select test_assert((select (c->>'candidates')::int from jsonb_array_elements(public.ezjobs_admin_geographies()) g, jsonb_array_elements(g->'cities') c where c->>'id'='manchester')=0,'The same source leaves the report when linked');
 select test_assert((public.ezjobs_admin_set_city('manchester',true)->>'public')::boolean,'An administrator makes a city public');
 select test_assert((public.ezjobs_admin_add_city('{"name":"Tallinn","country_code":"EE","country":"Estonia","lat":59.44,"lng":24.75,"timezone":"Europe/Tallinn","currency":"EUR"}')->>'id')='tallinn','A city in a new country is added hidden');
 do $$begin

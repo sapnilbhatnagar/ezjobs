@@ -1,3 +1,4 @@
+import { countryMatch, placeKey } from "../lib/cityAtlas";
 import { jobDepartment, jobTeams } from "../../shared/jobTeams";
 // A sticky filter rail, location search and the latest roles in a list or grid.
 // Only roles posted in the last 21 days are listed. Job Map is /map, one click away.
@@ -371,10 +372,8 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
     state.scope === "world" ||
     state.scope === "country:GB" ||
     city?.country_code === "GB";
-  const placeCities = city
-    ? 1
-    : (country ? live.filter((c) => c.country_code === country.code) : live)
-        .length;
+  const nearby = country ? live.filter(c => c.country_code === country.code) : live;
+  const placeCities = city ? 1 : nearby.length;
 
   const filtered = !!(
     state.q ||
@@ -676,7 +675,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                     if (!(e.nativeEvent as InputEvent).isComposing) queueSearch(e.currentTarget.value);
                   }} />
               </div>
-              <button className="jl-place" type="button" onClick={() => setPlaceOpen(true)}
+              <button className="jl-place" type="button" onClick={e => { e.currentTarget.focus({ preventScroll: true }); setPlaceOpen(true); }}
                 aria-haspopup="dialog" aria-label={`Change location, ${placeName}`}>
                 <MapPin size={16} aria-hidden="true" />
                 {placeName}
@@ -687,11 +686,8 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
               {state.scope !== "world" && (
                 <button onClick={() => pickPlace("world")}>Everywhere</button>
               )}
-              {(country
-                ? live.filter((c) => c.country_code === country.code)
-                : live
-              )
-                .slice(0, 5)
+              {country && !placeCities && <span>Regional listings · No city pins</span>}
+              {nearby.slice(0, 5)
                 .map((c) => (
                   <button
                     key={c.id}
@@ -701,7 +697,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                     {c.label} {!filtered && <span>{n(c.roles ?? 0)}</span>}
                   </button>
                 ))}
-              <button type="button" className="jl-all-places" onClick={() => setPlaceOpen(true)} aria-haspopup="dialog">
+              <button type="button" className="jl-all-places" onClick={e => { e.currentTarget.focus({ preventScroll: true }); setPlaceOpen(true); }} aria-haspopup="dialog">
                 All locations
               </button>
             </nav>
@@ -1093,10 +1089,6 @@ function RoleCard({
   );
 }
 
-function placeKey(name: string) {
-  return name.normalize("NFD").replace(/\p{Mark}/gu, "").toLowerCase().trim();
-}
-
 function PlacePicker({
   loading,
   open,
@@ -1115,6 +1107,7 @@ function PlacePicker({
   onPick: (scope: string) => void;
 }) {
   const [filter, setFilter] = useState("");
+  const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!open) setFilter("");
   }, [open]);
@@ -1122,8 +1115,7 @@ function PlacePicker({
   const groups = !open ? [] : countries
     .map((c) => ({
       ...c,
-      countryMatch: placeKey(c.name).includes(query) || c.code.toLowerCase() === query ||
-        (c.code === "GB" && query === "uk") || (c.code === "US" && query === "usa"),
+      countryMatch: countryMatch(c.code, c.name, query),
       cities: cities
         .filter((g) => g.country_code === c.code)
         .sort((a, b) => (b.roles ?? 0) - (a.roles ?? 0)),
@@ -1142,6 +1134,7 @@ function PlacePicker({
       fullWidth
       maxWidth="md"
       className="jl-picker"
+      slotProps={{ transition: { onEntered: () => field.current?.focus() } }}
       aria-labelledby="jl-picker-title"
     >
       <div className="jl-picker-head">
@@ -1152,7 +1145,15 @@ function PlacePicker({
       </div>
       <div className="jl-picker-body">
         <input
+          ref={field}
           className="jl-find-place"
+          onKeyDown={e => {
+            if (e.key !== "Enter" || e.nativeEvent.isComposing || !query || groups.length !== 1) return;
+            e.preventDefault();
+            const group = groups[0];
+            if (group.countryMatch) onPick("country:" + group.code);
+            else if (group.cities.length === 1) onPick(group.cities[0].id);
+          }}
           type="search"
           autoFocus
           value={filter}

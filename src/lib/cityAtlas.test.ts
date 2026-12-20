@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { isWorldMap, pinLayout, visibleCities } from "./cityAtlas";
+import {
+  countryMatch,
+  isWorldMap,
+  pinLayout,
+  placeKey,
+  visibleCities,
+} from "./cityAtlas";
 import type { Geography } from "./useCatalogue";
 
 describe("Worldwide job map", () => {
@@ -53,6 +59,31 @@ describe("Worldwide job map", () => {
     expect(visibleCities(cities, "sao br", "", "roles")).toEqual([cities[0]]);
     expect(visibleCities(cities, "united", "BR", "roles")).toEqual([]);
   });
+  it("uses the same keyboard country aliases on both search screens", () => {
+    expect(countryMatch("GB", "United Kingdom", placeKey(" UK "))).toBe(true);
+    expect(countryMatch("NZ", "New Zealand", placeKey("new zea"))).toBe(true);
+    expect(countryMatch("NZ", "New Zealand", placeKey("NZ"))).toBe(true);
+    expect(countryMatch("US", "United States", placeKey("UK"))).toBe(false);
+    const cities = [
+      {
+        label: "Chicago",
+        country: "United States",
+        country_code: "US",
+        roles: 12,
+        companies: 4,
+      },
+      {
+        label: "London",
+        country: "United Kingdom",
+        country_code: "GB",
+        roles: 11,
+        companies: 5,
+      },
+    ];
+    expect(visibleCities(cities, "USA", "", "roles")).toEqual([cities[0]]);
+    expect(visibleCities(cities, "UK", "", "roles")).toEqual([cities[1]]);
+  });
+
   it("keeps labels inside the viewport and prevents overlap", () => {
     expect(
       pinLayout(

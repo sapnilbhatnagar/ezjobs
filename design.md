@@ -1,5 +1,10 @@
 # EzJobs design system
 
+## 20 December 2026 · Keyboard location selection
+
+Focus the city or country search field when its dialog opens. A single matching country group or city can be selected with Enter. Leave ambiguous searches available for manual selection, protect text composition and return focus to the original control. Support UK and USA in both search surfaces. Explain when a country has regional listings without city pins.
+
+
 ## 20 December 2026 · Faster desktop screens and clearer controls
 
 Keep the admin typography, warm paper, gold dotted mark and shared product navigation. Job List preserves readable results after failed reloads or pagination, returns keyboard focus to the originating role, and explains that minimum salary is compared in the listed currency. Location filters distinguish countries, cities and roles without a city pin. On Job Maps the employer list is usable while the vector engine loads. Keep one city cover, use small country flags for rows and retain supported search filters on the way to Job List.

@@ -5,7 +5,22 @@ export function isWorldMap(path: string, search: string, hash: string) {
   const params = new URLSearchParams(search);
   return [...params.keys()].every(
     (k) =>
-      ["world", "focus", "market", "theme", "ref"].includes(k) || k.startsWith("utm_"),
+      ["world", "focus", "market", "theme", "ref"].includes(k) ||
+      k.startsWith("utm_"),
+  );
+}
+
+export function placeKey(name: string) {
+  return name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+}
+
+// The List and the atlas accept country names, ISO codes and common UK/US spellings.
+export function countryMatch(code: string, name: string, term: string) {
+  return (
+    placeKey(name).includes(term) ||
+    code.toLowerCase() === term ||
+    (code === "GB" && term === "uk") ||
+    (code === "US" && term === "usa")
   );
 }
 
@@ -15,18 +30,16 @@ export function visibleCities<
     "label" | "country" | "country_code" | "roles" | "companies"
   >,
 >(cities: T[], query: string, country: string, order: "roles" | "companies") {
-  const normalize = (s: string) =>
-    s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  const terms = normalize(query.trim()).split(/\s+/);
+  const terms = placeKey(query).split(/\s+/);
   return cities
     .filter(
       (c) =>
         (c.roles ?? 0) > 0 &&
         (!country || c.country_code === country) &&
-        terms.every((term) =>
-          normalize([c.label, c.country, c.country_code].join(" ")).includes(
-            term,
-          ),
+        terms.every(
+          (term) =>
+            placeKey(c.label).includes(term) ||
+            countryMatch(c.country_code, c.country, term),
         ),
     )
     .sort(

@@ -1,5 +1,14 @@
 # EzJobs progress
 
+## 20 December 2026 · Protected Cities latency and production review
+
+2e6caec was Ready on www.ezjobs.company. Job List, atlas, Directory, Admin health and pulse agreed on 10,263. Public sitemap included 10,259 indexable jobs and 172 collections. Cold Directory Portugal returned 200 in 1.48 s. Cached Directory home loads were 42 and 45 ms. SEO checks covered 95 images and found zero broken links. Safari reached all 13 protected Admin sections, paged Cities, opened the signed-in portrait selector without saving, and checked the app with full access.
+
+Cities was repeatedly matching 2,993 board places against 90 public and hidden cities. The old SQL took 6,010 ms alone and 3,296 ms in a production read-only comparison with matching results. The replacement took 211, 84 and 84 ms in the same snapshot. Migration 113 was the only pending migration. After applying, verified the deployed body, guard, anonymous denial and existing authenticated privilege. The underlying query measured 535, 99 and 101 ms. These samples exclude transfer, authentication and rendering. Coverage and alias rules match the source review flow. City freshness now also checks recent fetches, enabled sources and future dates.
+
+Local Safari confirmed UK, London, New Zealand and USA keyboard selections, focus return and the regional notice. 399 automated tests passed, with local PostgreSQL checks for confirmed admins, unique alias matches and linked board exclusions. TypeScript, build and budgets passed. Initial JS 167,391 bytes compressed, guide startup 4,193 and all application code 357,792 of 358,400.
+
+
 ## 20 December 2026 · Desktop latency and interaction review
 
 Compared 3543aaf with the desktop release candidate in Safari. Three alternating loads per route used the same captured public data, local 25 ms document, 80 ms static resource and 180 ms catalogue delays, and no-store responses. Median milliseconds to the first job card went from 652 to 340. First city rows went from 724 to 306. Tracker main went from 450 to 149, pricing 448 to 209, login form 463 to 169, About header 481 to 171 and reset 155 to 135. Privacy was similar at 152 and 155. No horizontal overflow was detected. These controlled local samples measure specific elements. Real user performance and time to fully interactive map tiles require separate measurement. The home and map loads shed two and three redundant same-origin catalogue requests respectively. After sampling, fixed mid-body fallback, keyboard country selection and focus return.

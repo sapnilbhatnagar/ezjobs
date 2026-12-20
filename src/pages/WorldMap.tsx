@@ -16,7 +16,7 @@ import {
   type Filters,
   type Firm,
 } from "../lib/atlasData";
-import { visibleCities } from "../lib/cityAtlas";
+import { countryMatch, placeKey, visibleCities } from "../lib/cityAtlas";
 import { jobDepartment } from "../../shared/jobTeams";
 import "../joblist.css";
 import "./worldMap.css";
@@ -220,12 +220,12 @@ export default function WorldMap() {
   }, [market, data, countries, city]);
   const showFirms = !!city || hiring;
   const searchPlaces = showFirms ? "" : query;
-  const countryResults = !searchPlaces.trim()
+  const term = placeKey(searchPlaces);
+  const countryResults = !term
     ? []
     : [...countries].filter(
         ([code, name]) =>
-          (name.toLowerCase().includes(searchPlaces.trim().toLowerCase()) ||
-            code === searchPlaces.trim().toUpperCase()) &&
+          countryMatch(code, name, term) &&
           (!filters.country || filters.country === code),
       );
   const matches = useMemo(
@@ -554,10 +554,15 @@ export default function WorldMap() {
                     if (showFirms) {
                       if (firms.length === 1)
                         choose(firms[0].id, e.currentTarget);
-                    } else if (matches.length + countryResults.length === 1) {
-                      if (matches.length)
-                        navigate("/map?focus=" + matches[0].id);
-                      else browseCountry(countryResults[0][0]);
+                    } else if (
+                      countryResults.length === 1 &&
+                      matches.every(
+                        (c) => c.country_code === countryResults[0][0],
+                      )
+                    ) {
+                      browseCountry(countryResults[0][0]);
+                    } else if (!countryResults.length && matches.length === 1) {
+                      navigate("/map?focus=" + matches[0].id);
                     }
                   }}
                   onChange={(e) => {

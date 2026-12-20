@@ -1,5 +1,10 @@
 # EzJobs handover
 
+## 20 December 2026 · Admin city report and keyboard follow-up
+
+Resume from the commit titled Speed up the protected city report and unify keyboard location search. Supabase migration 113 is applied. The only database change is a replacement for public.ezjobs_admin_geographies(), retaining the confirmed admin guard, existing privileges, empty search path and eight-second timeout. No data, collection, billing or access changes. Recheck the live alias and scope parity against origin/main. Leave design-prototypes/2026-10-23 alone. Previous deployed release 2e6caec was Ready with 10,263 live jobs and distinct URLs, 561 employers and 35 mapped cities across a product covering 19 countries. Keep the focus on desktop until the founder resumes scaling.
+
+
 ## 20 December 2026 · Desktop speed and workflow checkpoint
 
 Resume from the release titled Speed up desktop routes and refine search, maps and application workflows. Parent 3543aaf. No changes to database migrations, feed cadence, sources, Stripe, paid access or infrastructure. Verify the live alias against the pushed SHA and use the latest verified inventory at restart. See progress.md for timings and their scope. Ignored test-results/quality contains paired Safari results, comparison builds and a warm Directory fixture. Keep design-prototypes/2026-10-23 untouched.

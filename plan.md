@@ -1,5 +1,10 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · Verify the protected report in the browser
+
+After the database comparison and migration 113, recheck Cities through the confirmed administrator session. Keep the report read-only during checks. Check keyboard selection and live deployment parity on the production alias. The next bundle work should recover headroom in the combined JavaScript budget. Avoid periodic full-report reads and keep the existing collection cadence.
+
+
 ## 20 December 2026 · Desktop quality ahead of the next expansion
 
 Verify the connected deployment, public data parity, admin navigation and production Directory latency. Track real user performance separately from local Safari timings. The application bundle is close to the existing combined budget. Prioritise removal of unused code before adding more dependencies. Keep mobile and further supply expansion deferred for this quality pass. The prior infrastructure, coverage and employer review gates remain in effect when scaling resumes.
