@@ -221,12 +221,12 @@ describe("UK-wide roles", () => {
       "UK Remote",
       "Remote (UK)",
       "United Kingdom - Remote",
-      "England, United Kingdom",
       "Belgium; Portugal; United Kingdom; United States",
       "United Kingdom (Remote)",
     ])
       expect(ukWideRole(text)).toBe(true);
     for (const text of [
+      "England, United Kingdom",
       "Manchester, England, United Kingdom",
       "United Kingdom - Cambridge",
       "Sydney, New South Wales, Australia",
@@ -286,7 +286,13 @@ describe("any city", () => {
   it("recognises country-wide roles for each country", () => {
     expect(countryWideRole("Remote, Ireland", "IE")).toBe(true);
     expect(countryWideRole("Northern Ireland", "IE")).toBe(false);
-    expect(countryWideRole("Northern Ireland", "GB")).toBe(true);
+    expect(countryWideRole("Northern Ireland", "GB")).toBe(false);
+    expect(countryWideRole("Remote, Scotland, GB", "GB")).toBe(false);
+    expect(countryWideRole("Wales", "GB")).toBe(false);
+    expect(countryWideRole("Remote, Quebec, Canada", "CA")).toBe(false);
+    expect(countryWideRole("British Columbia; Ontario; United States", "CA")).toBe(false);
+    expect(countryWideRole("British Columbia; Ontario; United States", "US")).toBe(true);
+    expect(countryWideRole("New South Wales, Australia", "AU")).toBe(false);
     expect(countryWideRole("Remote - US", "US")).toBe(true);
     expect(countryWideRole("Remote - US", "GB")).toBe(false);
     expect(countryWideRole("UK & Ireland (Remote)", "IE")).toBe(true);

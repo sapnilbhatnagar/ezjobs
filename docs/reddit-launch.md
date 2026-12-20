@@ -21,7 +21,7 @@ I’m the founder of EzJobs. I wanted to know what people miss when they tick �
 
 On 18 December, 370 of the 586 listings had no work pattern. I found one reason in my code. I’d read a job feed’s remote flag and missed its separate hybrid flag. A test against the full ASOS feed picked up 43 hybrid labels across 57 postings, covering all posting dates.
 
-After the fix, I ran the UK search again on 19 December. Across 645 roles from 215 employers, I counted 59 remote, 245 hybrid and 29 on-site. That still left 312 without a clear label. Jobs came and went between the two searches, so I can’t tell how much of the difference came from the fix.
+I ran the seven-day UK search again on 20 December. Of 685 roles from 232 employers, 69 were remote, 254 hybrid and 39 on-site. The other 323 still had no clear label. We also expanded regional coverage and jobs came and went, so I can’t isolate the effect of the fix.
 
 If you’re hunting, try a second search without the remote filter. Search the description for “days a week”, “commutable” and “based in” before spending time on the application.
 

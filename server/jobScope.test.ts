@@ -5,7 +5,7 @@ import { professionalRole, roleExclusions } from "../shared/jobScope.ts";
 it("mirrors the database title rules used by the public catalogue", () => {
   const migration = readFileSync(
     new URL(
-      "../supabase/migrations/202612200104_open_positions.sql",
+      "../supabase/migrations/202612200108_listing_review.sql",
       import.meta.url,
     ),
     "utf8",
@@ -44,6 +44,13 @@ it("filters frontline work by title across industries", () => {
     "Embedded Software Engineer-PIPELINE",
     "PIPELINE - Sales Executive",
     "Recruitment Pipeline",
+    "Female Live-in Care Assistant",
+    "Reablement Support Worker - Croydon",
+    "Complex Care Support Worker - Scotland",
+    "PRN Phlebotomist",
+    "Sales & Service Lead - Chatswood Chase",
+    "Packaging Specialist - 1st Shift",
+    "Sales Associate, Part-Time - Vancouver",
     "Field Installation Specialist",
     "Temporary Structure Installer",
     "Warehouse Labourer",
@@ -79,6 +86,9 @@ it("retains professional and commercial jobs at those same employers", () => {
     "Security Officer - Classified Information",
     "Cleaner Energy Analyst",
     "Payroll Administrator, Part-Time",
+    "Care Coordinator",
+    "Senior Manager, Installation Partnerships",
+    "Senior Software Engineer (Data Pipeline Team)",
     "Mechanical Engineer",
   ])
     expect(professionalRole(title), title).toBe(true);

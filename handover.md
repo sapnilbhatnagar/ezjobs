@@ -1,5 +1,10 @@
 # EzJobs handover
 
+## 20 December 2026 · Quality follow-up through 108
+
+At 14:12 UTC, Job List, atlas, Directory, health and both public edge reads agreed on 10,152 jobs. SQL found 10,152 distinct URLs, 561 employers, 1,130 unpinned regional listings, 560 labels on 203 sources, no invalid rows and no late sources. All seven targeted refreshes succeeded. Three older incomplete feeds are still retrying (xai, cursor, choco). Do not assume a parent company board is interchangeable. The last three Directory builds took 839, 1,657 and 2,403 ms. Database 406,140,595 bytes. Keep new feeds on hold with Vercel at 3h45m of 4h. Authenticated production invoice check at 14:08 UTC supersedes the earlier local gap. Two of two matched, zero discrepancies. No billing changes.
+
+
 ## 20 December 2026 · 10,168 fresh listings
 
 Production b65f69f Ready. Database through 107. At 14:01 UTC 10,168 distinct URLs, 561 employers, 661 enabled feeds and 1,126 regional roles from 201 existing boards. No new board approved. All five cohorts finished, zero invalid regional rows or extra office pins, zero ten-minute late sources. Do not replay test-results/scale/wave*.json. Recheck the 21-day total, Edge receipts, storage and the new directory schedule. Local credentials could not reconcile the two legacy invoices on this check. Use the authenticated production invoice check. Keep direct webhooks unchanged.

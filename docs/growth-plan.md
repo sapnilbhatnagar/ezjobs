@@ -1,5 +1,10 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · Measured acquisition and access
+
+At 14:12 UTC 10,152 roles remained after review. Across 14 days PostHog attributed two visitors, six views and one preview to Google with no saves, checkouts or paid returns. Bing, Reddit and ChatGPT had zero attributed visitors. Admin showed one non-staff active monthly account and zero renewing. Both production invoices reconciled. Independent customer status remains unverified. No submissions or billing changes.
+
+
 ## 20 December 2026 · Repeatable regional review and Directory snapshot
 
 Run node scripts/backend/screen-regions.ts with up to 50 approved board IDs and redirect its output to an ignored JSONL file. Review the original postings, exact labels, IDs, URLs and text matches against live inventory. Check the application page and employer on each board. Prepare a separate JSON array of {board,regions} with exact location labels as keys and enabled country codes as values. Treat ambiguous geography and conflicting titles as manual review. No office is created. New roles on an accepted board still require the same exact label, a professional title, employer date within 21 days, substantive content, and an HTTPS posting on a complete read.

@@ -1,5 +1,10 @@
 # EzJobs design system
 
+## 20 December 2026 · Country eligibility
+
+A region used to disambiguate a city cannot by itself establish countrywide eligibility. Keep original labels for approved regional listings. A multi-country label can currently be attributed to one reviewed country only. Do not duplicate the vacancy or give it an office.
+
+
 ## 20 December 2026 · Directory consistency
 
 Build all Directory pages and sitemap partitions from one validated snapshot per load. If the generation changes during pagination, discard partial results and use the original live read. Recheck freshness when building pages. Job detail and billing still use their direct paths.

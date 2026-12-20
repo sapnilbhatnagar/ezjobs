@@ -1,5 +1,10 @@
 # EzJobs progress
 
+## 20 December 2026 · Tighter professional and geographic scope
+
+Deployed collection rules and applied 108. Removed frontline care, retail, shift packaging and phlebotomy false positives, corrected Capital.com on its official Lever board and retained reviewed Oxford, England and Quebec labels without assigning countrywide availability. All 347 tests, database tests, build and performance checks passed. Safari confirmed the free Melbourne employer link and locked Vancouver preview. The Directory direct read matched all 10,271 cached candidate IDs. Public filters retained 10,152 jobs.
+
+
 ## 20 December 2026 · 10,000 reached
 
 At 13:58 UTC 10,016 distinct current URLs. At 14:01 UTC 10,168 across 561 employers after 95, 685, 194, 106 and 46 regional listings in five cohorts. Checked SQL, atlas, Directory and Admin parity. Reviewed official ATS responses and sampled an application page for every admitted board. Of 239 complete board reads, 201 gained region approvals. These approvals are separate from the 37 new boards. Storage 405,223,091 bytes. Migration 107 canary built 10,243 candidate tuples including hidden markets in 4,060 ms. A cache read took 52 ms, matched the original tuples and used 974,848 bytes of relation storage. 347 tests, database suite, build and performance checks passed.

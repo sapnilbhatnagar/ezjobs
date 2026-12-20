@@ -172,6 +172,11 @@ export function countryWideRole(text: string | null, country: string) {
     // "Northern Ireland" is the UK's, never Ireland's.
     const part = country === "IE" ? raw.replace(/\bnorthern ireland\b/gi, "") : raw;
     if (!words.test(part)) return false;
+    // Country hints for city disambiguation include regions. Those regions
+    // alone never imply eligibility across the whole country.
+    if (country === "GB" && /\b(?:england|wales|scotland|northern ireland)\b/i.test(part)) return false;
+    if (country === "CA" && /\b(?:ontario|qu[eé]bec|alberta|british columbia|ON|QC|BC|AB)\b/i.test(part)) return false;
+    if (country === "AU" && /\b(?:new south wales|NSW)\b/i.test(part)) return false;
     const rest = part.replace(new RegExp(words.source, "gi"), " ").replace(ANYWHERE, " ");
     return !rest.replace(/[^a-z]+/gi, "");
   });
