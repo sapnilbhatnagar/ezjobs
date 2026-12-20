@@ -48,3 +48,39 @@ begin
  perform test_assert(public.ezjobs_job('scope-test')->>'status'='closed' and public.ezjobs_job_page('scope-test') is null,'Closed only in history');
 end $$;
 rollback;
+
+begin;
+do $$
+declare
+ b jsonb:='[{"provider":"greenhouse","slug":"countrytrial","company":"countrytrial","name":"Country Trial","create_board":true,"locations":[]}]';
+ s text:='greenhouse:countrytrial'; claim jsonb; invalid jsonb;
+begin
+ perform test_assert(not has_function_privilege('service_role','ezjobs.queue_reviewed_coverage(jsonb)','execute'),'No service registration');
+ for invalid in select value from jsonb_array_elements('[{},{"Unknown":"XX"},{"":"NZ"}]')
+ loop
+  begin
+   perform ezjobs.queue_reviewed_coverage(jsonb_set(b,'{0,regions}',invalid));
+   raise exception 'Invalid country allowed';
+  exception when others then if sqlerrm<>'Invalid board or locations' then raise; end if; end;
+ end loop;
+ b:=jsonb_set(b,'{0,regions}','{"North Island, New Zealand":"NZ"}');
+ perform test_assert(ezjobs.queue_reviewed_coverage(b)=array[s],'One new board queued');
+ perform test_assert(not exists(select from ezjobs.offices where company_id='countrytrial'),'No new office');
+ perform test_assert(not exists(select from ezjobs.jobs where company_id='countrytrial'),'No direct job inserts');
+ begin
+  perform ezjobs.queue_reviewed_coverage(b);
+  raise exception 'Overwrote existing source';
+ exception when others then if sqlerrm not like 'Disabled, changed or busy board%' then raise; end if; end;
+ claim:=public.ezjobs_claim_sources(1,array[s])->0;
+ perform test_assert(claim->'locations'='[]' and claim->'reviewed_regions'->>'North Island, New Zealand'='NZ','Unpinned claim');
+ perform public.ezjobs_reconcile_source(s,(claim->>'lease')::uuid,jsonb_build_array(
+  '{"id":"region-trial-role","source_job_id":"121","source_url":"https://job-boards.greenhouse.io/countrytrial/jobs/121",
+    "title":"Senior Account Manager","team":"Sales","department":"","workplace":"Remote","seniority":"Senior",
+    "location_label":"North Island, New Zealand","search_text":"senior account manager","posted_precision":"exact",
+    "office_ids":[],"location_scope":"regional","listing_country":"NZ"}'::jsonb ||
+   jsonb_build_object('published_at',now()-interval '1 day','description',repeat('Detailed responsibilities ',20))),
+   1,now(),gen_random_uuid());
+ perform test_assert(exists(select from ezjobs._eligible('{"city":"country:NZ"}') where id='region-trial-role'),'New employer searchable');
+ perform test_assert(public.ezjobs_job_page('region-trial-role')->'role'->'offices'='[]','Employer preview needs no office');
+end $$;
+rollback;

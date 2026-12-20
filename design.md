@@ -1,5 +1,10 @@
 # EzJobs design system
 
+## 20 December 2026 · Unpinned employer registration
+
+An approved employer can enter the normal lease and confirmation system without any office. Verify one new identity and a bounded set of exact location labels. The operator-only transaction uses the same portal generation, alias checks and storage and scheduling limits as the city-based path. It creates no job, pin, city or office. Separate new employer review from additions to active boards.
+
+
 ## 20 December 2026 · Country markets without a placeholder city
 
 A country with eligible regional roles and no enabled city has one country scope in the picker and Directory. It has no coordinates, currency default or inferred workplace. Only actual cities can enter the map and saved city registry. The atlas counts each active country once and directs users to Hiring now when there are jobs without city pins. The country disappears from the picker when no eligible roles remain.

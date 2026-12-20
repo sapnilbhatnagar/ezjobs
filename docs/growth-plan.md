@@ -1,5 +1,14 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · Employer intake without a city
+
+For a new direct Greenhouse, Ashby or Lever employer, run node scripts/backend/screen-regions.ts --new provider:slug and save stdout under ignored test-results. The source must be public, complete, employer-owned and outside the hold list. Verify identity against the company hiring site, alternative names and live and historical inventory. Check job pages, text overlap, job scope and the exact geographic labels. Supply one reviewed object in a JSON array with board, employer (id and name) and regions (exact employer labels mapped to enabled two-letter country codes). Run node scripts/backend/queue-regions.ts reads.jsonl approvals.json for the dry run. It screens recent evidence, repeated titles within labels, source URLs, company IDs, enabled countries, projected storage and polling capacity. Only use --apply after review and capacity checks. Review actual reconciled URLs and eligibility again. The private registration RPC has no browser or service grant. No new employer entered production on 20 December through this workflow.
+
+The 13:34 discovery report had 97 shortlisted boards from 656 successful checks. An independent 30-board read produced 405 dated candidate URLs absent from live results, 375 body fingerprints and 280 single-country hints in supported countries. The existing city screen returned 170 matches. These measures overlap. Prioritise Tines, AppDirect, Unframe and Minitab for employer identity and role review. Check Axians for recruitment intermediation and Presidents Summit for syndication. Do not add these figures to inventory.
+
+Post-rollout the same 10:20 index had 3,490 absent URLs, including 1,083 in other countries, 1,004 other regions, 1,001 unresolved, 195 hidden cities, 110 unlinked, 82 national and 15 linked under the original market classification. Re-run against a refreshed registry before preparing the next cohort.
+
+
 ## 20 December 2026 · Country-level screening
 
 After 108 the 10:20 index still had 3,602 unmatched URLs, including 1,195 other countries, 1,004 other supported regions, 1,001 unresolved, 195 hidden cities, 110 unlinked, 82 national and 15 linked. A new read of 50 existing boards shortlisted 142 URLs across six further countries after location and content review. Of these, 136 returned HTTP 200 with identity or title evidence. Held 24 more for review, including Pure Storage versus Everpure, Kepler versus Shapefarm, Databricks UK and generic Deliveroo page titles. The remaining 112 candidates across 59 labels on 35 boards passed a dry run. Count only actual eligible rows following reconciliation.

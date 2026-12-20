@@ -2,13 +2,14 @@
 // labels, employer pages and URL overlap before preparing any approvals.
 import { execFileSync } from "node:child_process";
 import { setTimeout as wait } from "node:timers/promises";
-import { fetchBoard, completeBoard } from "../../server/atsAdapters.ts";
+import { fetchBoard, completeBoard, validBoardSlug } from "../../server/atsAdapters.ts";
 import { normaliseSource, type Source } from "../../server/sourceWorker.ts";
 import { worldRole } from "../../server/worldIndex.ts";
 import { heldBoard } from "./bulkFeeds.ts";
 
-const ids = [...new Set(process.argv.slice(2))];
-if (!ids.length || ids.length > 50) throw Error("Choose 1 to 50 enabled board IDs");
+const intake = process.argv[2] === "--new";
+const ids = [...new Set(process.argv.slice(intake ? 3 : 2))];
+if (!ids.length || ids.length > 50) throw Error("Choose 1 to 50 board IDs");
 const hex = Buffer.from(JSON.stringify(ids)).toString("hex");
 const sql = `select s.id,s.slug,s.provider,s.company_id,c.name company_name,s.reviewed_regions,
  coalesce((select json_agg(json_build_object('office_id',o.id,'city_id',ct.id,
@@ -19,8 +20,13 @@ const sql = `select s.id,s.slug,s.provider,s.company_id,c.name company_name,s.re
  from ezjobs.sources s join ezjobs.companies c on c.id=s.company_id
  where s.enabled and s.fail_streak=0 and s.id in
  (select jsonb_array_elements_text(convert_from(decode('${hex}','hex'),'UTF8')::jsonb))`;
-const boards: Source[] = JSON.parse(execFileSync("supabase", ["db", "query", "--linked", sql, "-o", "json"],
-  { encoding: "utf8" })).rows;
+const boards = intake ? ids.map((id) => {
+  const [provider, slug, extra] = id.split(":");
+  if (extra !== undefined || !slug || (provider !== "ashby" && provider !== "greenhouse" && provider !== "lever")
+      || !validBoardSlug(provider, slug) || heldBoard(provider, slug)) throw Error("Invalid intake board");
+  return { id, provider, slug } satisfies Pick<Source,"id"|"provider"|"slug">;
+}) : JSON.parse(execFileSync("supabase", ["db", "query", "--linked", sql, "-o", "json"],
+  { encoding: "utf8" })).rows as Source[];
 if (boards.length !== ids.length) throw Error("Check enabled boards and failed feeds");
 const limited = new Set<string>();
 for (const b of boards) {
@@ -29,9 +35,9 @@ for (const b of boards) {
     undefined, () => limited.add(b.provider)).catch(() => null);
   if (jobs?.length && completeBoard(jobs)) {
     const now = Date.now();
-    const listed = new Set(normaliseSource(b, jobs).map((j) => j.source_url));
+    const listed = new Set("locations" in b ? normaliseSource(b, jobs).map((j) => j.source_url) : []);
     const potential = jobs.map((j) => worldRole(j, now)).filter((r) => r && !listed.has(r.url));
-    console.log(JSON.stringify({ board: b.id, now, potential }));
+    console.log(JSON.stringify({ board: b.id, now, potential, intake }));
   } else console.error("Skipped incomplete read", b.id);
   await wait(1000);
 }

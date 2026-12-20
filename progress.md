@@ -1,5 +1,12 @@
 # EzJobs progress
 
+## 20 December 2026 · New employer intake and six-country production check
+
+All 35 targeted boards confirmed. All 112 new role URLs matched the reviewed pages. Poland 56, Italy 16, Sweden 15, Denmark 14, Czechia 8 and New Zealand 3. The public picker, Directory counts, atlas country groups and live search agreed for those six, with no office linked to regional listings. Safari confirmed the New Zealand to Poland transition. Sitemap 10,260 substantive roles and 172 collections. Cold France during intake 1.09 s, warm India and Ireland 0.18 s and 0.17 s. The last three scheduled builds took 2,793, 592 and 485 ms. 366 successful ingestions since 13:50, p95 1.135 s. Sustained page latency under load remains unproven.
+
+Tested unpinned registration through claim, reconciliation, country search and detail in a temporary local database. Confirmed no registration grants to anon, authenticated or service_role in production. Tines dry run matched four roles. Zero new registrations. 349 tests, SQL suite, production build and performance checks passed.
+
+
 ## 20 December 2026 · Country-only discovery and repeatable load test
 
 Added support for New Zealand, Poland, Czechia, Denmark, Italy and Sweden through reviewed labels without a city launch. A new local mode of scripts/backend/benchmark-database.mjs (--directory) verified 40,000 London plus 10,000 unpinned GB jobs, with all five pages read in 48 ms after a 364 ms local build. The original workspace benchmark also passed. These tests used only temporary local databases.

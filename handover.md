@@ -1,5 +1,12 @@
 # EzJobs handover
 
+## 20 December 2026 · 10,264 verified URLs across 19 countries
+
+Resume from the commit titled Register reviewed employers without a mapped office. Database through 110, Edge collector unchanged after 108. The cf071d5 release and country rollout completed. Do not replay approvals109.json. At 14:24 UTC SQL, Admin, Job List, atlas, pulse and Directory agreed on 10,264 fresh listings from 561 employers. There were 10,264 distinct application URLs. Of these, 1,242 unpinned roles came from 211 boards with 599 distinct labels. Every role had a posting date, the last confirmation on each was under 24 hours old, and 153 roles were within one day of expiry. At 14:27 UTC database size was 406,853,299 bytes. Nine HTTP 200 receipts since 13:50 and no more fallbacks. Three historical failures remain. Recheck timing and the live 21-day floor after two cycles and 48 hours. Safari showed 3h45m of 4h rolling CPU. No new feeds enabled.
+
+The unregistered Tines trial was a dry run only. Refresh the evidence for any new registration and check official identity, aliases, application pages, normalized text overlap and the budget. The 37 original boards and 30 additional screens remain leads. See docs/growth-plan.md. Leave direct Stripe webhooks and the paused projects alone. Authenticated invoice check matched two of two. One non-staff monthly account with renewal off does not prove an independent customer.
+
+
 ## 20 December 2026 · Countries with no city requirement
 
 Release 1592cf9 Ready, Canada cold 1.38 s, warm requests 65–202 ms. Sitemap 10,148 jobs plus 164 collections. Migration 109 applied. Original geographies read measured 148 ms, then 742 ms cold and 128, 81, 79 ms on repeat. Directory labels 13 ms. No new feeds. The reviewed country batch in ignored test-results/scale/reads109.jsonl and approvals109.json passed the operator dry run for 112 candidates. Before resuming check reviewed_regions and live country totals. Never queue an applied batch again. The current script rejects any existing label. All 349 tests, database checks, build and performance gate passed.

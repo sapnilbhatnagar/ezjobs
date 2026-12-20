@@ -1,5 +1,10 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · Preserve the 10,000 floor
+
+Check expiry, new arrivals, failed boards, storage and daily rolling CPU before growing beyond 661 enabled feeds. Use the reviewed employer intake without offices where appropriate. Verify coverage at two cycles and 48 hours. The 10:20 index compared with the 14:27 catalogue had 3,490 unmatched URLs. Recompute after the next index run. Prioritise fresh, unique and professional matches with explicit country evidence. Keep new polling sources on hold while CPU remains close to the free limit.
+
+
 ## 20 December 2026 · Next scaling constraint
 
 The 50,000-role Directory fixture returned all 50,000 IDs once. It transferred 9,188,205 uncompressed bytes locally across five parts. Only 10,071 bytes were the first 60 raw tuples. Test bounded page reads with versioned collection counts and navigation metadata before scaling production towards 50,000. Maintain expiry, cross-links and sitemap consistency. The full local fixture including 1,000,000 applications already occupied 486 MB. Production capacity remains unproven.

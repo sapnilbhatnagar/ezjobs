@@ -2,12 +2,13 @@
 // manifest. Never derive permission to publish from a country classifier.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { validBoardSlug } from "../../server/atsAdapters.ts";
 import { heldBoard } from "./bulkFeeds.ts";
 import { validDate, type WorldRole } from "../../server/worldIndex.ts";
 import { professionalRole } from "../../shared/jobScope.ts";
 
-type Screen = { board: string; now: number; potential: WorldRole[] };
-type Approval = { board: string; regions: Record<string, string> };
+type Screen = { intake?: boolean; board: string; now: number; potential: WorldRole[] };
+type Approval = { employer?: { id: string; name: string }; board: string; regions: Record<string, string> };
 const [log, manifest, action] = process.argv.slice(2);
 if (!log || !manifest || (action && action !== "--apply"))
   throw Error("Provide reads.jsonl and approvals.json, optionally --apply");
@@ -21,10 +22,12 @@ for (const line of readFileSync(log, "utf8").trim().split("\n")) {
   screens.set(s.board, s);
 }
 const now = Date.now(), urls = new Set<string>();
-for (const { board, regions } of approvals) {
+const intake = approvals[0].employer !== undefined;
+if (intake && approvals.length !== 1) throw Error("Review each new employer separately");
+for (const { board, regions, employer } of approvals) {
   const s = screens.get(board);
   const [provider, slug] = board.split(":");
-  if (!s || !slug || heldBoard(provider, slug) || !Number.isFinite(s.now) ||
+  if (!s || !!s.intake !== intake || intake !== (employer !== undefined) || !slug || heldBoard(provider, slug) || !Number.isFinite(s.now) ||
       s.now > now || now - s.now > 86400000 || !Object.keys(regions).length)
     throw Error("Missing, held or stale board " + board);
   for (const [label, code] of Object.entries(regions)) {
@@ -41,6 +44,40 @@ for (const { board, regions } of approvals) {
       titles.add(title);
     }
   }
+}
+if (intake) {
+  const { board, regions, employer } = approvals[0];
+  const [provider, slug, extra] = board.split(":");
+  if (!employer || !/^[a-z0-9-]{1,80}$/.test(employer.id) || !employer.name.trim() ||
+      employer.name.length > 180 || extra !== undefined ||
+      (provider !== "ashby" && provider !== "greenhouse" && provider !== "lever") ||
+      !validBoardSlug(provider, slug)) throw Error("Check reviewed employer identity");
+  const plan = [{ provider, slug, company: employer.id, name: employer.name.trim(),
+    create_board: true, locations: [], regions }];
+  const hex = Buffer.from(JSON.stringify(plan)).toString("hex");
+  const links = Buffer.from(JSON.stringify([...urls])).toString("hex");
+  if (hex.length + links.length > 100000) throw Error("Reduce intake size");
+  // Check the existing registry, even disabled sources, and historical URLs.
+  // Registration rechecks the identity and scheduler reserve under its lock.
+  const sql = `with plan as (
+    select convert_from(decode('${hex}','hex'),'UTF8')::jsonb as batch
+  ), reviewed as (
+    select batch from plan where
+      not exists(select from ezjobs.sources where lower(slug)=lower(batch->0->>'slug'))
+      and not exists(select from ezjobs.companies where id=batch->0->>'company' or lower(name)=lower(batch->0->>'name'))
+      and not exists(select from jsonb_each_text(batch->0->'regions') e
+        where not exists(select from ezjobs.countries k where k.code=e.value and k.enabled))
+      and not exists(select from ezjobs.jobs where source_url in (
+        select jsonb_array_elements_text(convert_from(decode('${links}','hex'),'UTF8')::jsonb)))
+      and pg_database_size(current_database())+${urls.size * 24000 + 50000}<450000000
+      and (select coalesce(sum(86400/extract(epoch from ezjobs.poll_interval(provider,slug))),0)
+        from ezjobs.sources where enabled)+16<=5529
+  ) select ${action ? "ezjobs.queue_reviewed_coverage(batch)" : "jsonb_array_length(batch)"} as boards from reviewed`;
+  const [result] = JSON.parse(execFileSync("supabase", ["db", "query", "--linked", sql, "-o", "json"],
+    { encoding: "utf8" })).rows;
+  if (!result) throw Error("Check employer aliases, existing URLs, labels and capacity");
+  console.log({ ...result, screened: urls.size, queued: !!action });
+  process.exit(0);
 }
 // Hex encoding keeps employer text and board names outside SQL syntax.
 // Recheck available space and lock only the selected sources at commit.
