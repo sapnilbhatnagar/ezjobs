@@ -4,7 +4,7 @@ import { sameOrigin, sessionUser, userRpc } from "../server/session.ts";
 import { stripe, StripeError } from "../server/stripe.ts";
 import { visitorSummary } from "../server/posthogRead.ts";
 import { invoiceCheck } from "../server/invoiceCheck.ts";
-import { growthSummary } from "../server/growth.ts";
+import { growthSummary, searchLandings } from "../server/growth.ts";
 
 // Administrator coupon management. The user list itself is read straight from
 // the database through ezjobs_admin_overview, which enforces the same check.
@@ -54,13 +54,14 @@ export default async function handler(
   }
   // All read-only reports require the same confirmed administrator session.
   const view = new URL(req.url ?? "/", "https://x.invalid").searchParams.get("view");
-  if (req.method === "GET" && (view === "visitors" || view === "growth" || view === "invoices")) {
+  const reports = { visitors: visitorSummary, growth: growthSummary, invoices: invoiceCheck, landings: searchLandings };
+  if (req.method === "GET" && view && Object.hasOwn(reports, view)) {
     if (!sameOrigin(req)) return json(res, 403, { error: "Open EzJobs to continue." });
     try {
       const user = await sessionUser(req);
       if (!user || !(await userRpc<boolean>(user.authorization, "ezjobs_is_admin")))
         return json(res, 403, { error: "Administrator access only." });
-      const report = view === "growth" ? growthSummary : view === "invoices" ? invoiceCheck : visitorSummary;
+      const report = reports[view as keyof typeof reports];
       json(res, 200, await report());
     } catch {
       console.warn(JSON.stringify({ event: "admin_report_failure", view }));

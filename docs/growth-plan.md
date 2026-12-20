@@ -1,5 +1,10 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · Where to evaluate guide traffic
+
+Open Admin, then Search pages. Compare active landing pages over 14 UTC days. The two referrer columns use distinct IDs and require a matching search or AI referrer. Previews and checkout starts count all consented sources, including possible staff visits. This report cannot establish independent customers. Bing listed three indexed guides on 20 December. It showed no click or impression figures for the folder. Allow time for new data from 20 December before comparing guide paths.
+
+
 ## 20 December 2026 · Guide measurement
 
 All 16 editorial guides are static build outputs. Removing them frees no database space. The consented landing_page field on existing funnel events now preserves exact published guide paths while page stays grouped under /guides. Compare future previews and checkouts with Google and Bing page-level data. Do not infer past attribution or independent customers from visits. Favour the live Directory for inventory searches and keep distinct editorial answers where they help.

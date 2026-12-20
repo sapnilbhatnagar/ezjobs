@@ -27,7 +27,7 @@ export function analyticsPage(path: string) {
 
 // Keep the existing consented funnel attributable to individual published
 // guides. Never preserve arbitrary slugs, query parameters or fragments.
-const guidePaths = [
+export const guidePaths = [
   "/guides/visa-sponsorship-jobs-london",
   "/guides/jobs-in-canary-wharf",
   "/guides/jobs-in-kings-cross",

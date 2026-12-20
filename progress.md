@@ -1,5 +1,12 @@
 # EzJobs progress
 
+## 20 December 2026 · Guide evidence and protected attribution
+
+20 December Safari checks found three guides under Indexed URLs in Bing Site Explorer, covering London visa sponsorship, graduates and London Bridge. No clicks or impressions were shown for the folder. Both sitemaps reported Success on 17 December. No Bing AI citations were reported for the property. Search Console would not load in Safari. The consented 14-day PostHog channel report showed two visitors from Google, six views, one preview and zero checkout starts. Destination and staff status were unknown. These figures cannot establish guide acquisition.
+
+Added an on-demand comparison covering 16 guides and seven live collections. Referrer evidence is required for search and AI columns. The dashboard reports events and distinct IDs separately. All 425 tests, SQL checks, type checks, build and performance checks passed. Local initial JS gzip 148,565 bytes. No database or billing changes.
+
+
 ## 20 December 2026 · A lighter About page and three product tours
 
 Replaced the live map preview and looping media with three user-initiated 12-second 1600×900 walkthroughs. Added static FAQ, pricing, video links and structured data. Kept 16 static guides, corrected London destinations and licence wording, and allowlisted their landing paths in consented analytics. Compressed the shared town illustration from 220,166 to 29,368 bytes. No database or paid-service changes.

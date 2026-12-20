@@ -1,11 +1,38 @@
 import { hogql } from "./posthogRead.ts";
 import { discovery, latest } from "./worldStorage.ts";
+import { guidePaths } from "../shared/analytics.ts";
+import { pilotPaths } from "../shared/searchPilot.ts";
 
 const sources = ["reddit", "chatgpt", "google", "bing"] as const;
 const dayMs = 86400000;
-const scope = `from events where timestamp >= toStartOfDay(now(), 'UTC') - interval 13 day
-  and timestamp <= now() and properties.utm_source in (${sources.map(s => `'${s}'`).join(',')})
+const period = `from events where timestamp >= toStartOfDay(now(), 'UTC') - interval 13 day
+  and timestamp <= now()
   and coalesce(properties.utm_campaign, '') != 'consent_verification'`;
+const scope = `${period} and properties.utm_source in (${sources.map(s => `'${s}'`).join(',')})`;
+
+// Search pages only. Never group arbitrary URLs or send visitor IDs to the admin UI.
+export async function searchLandings() {
+  if (!process.env.POSTHOG_PERSONAL_API_KEY) return { status: "disconnected" as const };
+  const paths = [...guidePaths, ...pilotPaths];
+  const rows = await hogql<[string, number, number, number, number, number]>(`
+    select properties.landing_page,
+      uniqExactIf(distinct_id, event='page_view'),
+      uniqExactIf(distinct_id, event='page_view' and properties.source_evidence in ('referrer','both')
+        and properties.utm_source in ('google','bing')),
+      uniqExactIf(distinct_id, event='page_view' and properties.source_evidence in ('referrer','both')
+        and properties.utm_source in ('chatgpt','perplexity','gemini','claude','copilot')),
+      countIf(event in ('directory_preview','role_opened')),
+      countIf(event='checkout_started')
+    ${period} and event in ('page_view','directory_preview','role_opened','checkout_started')
+      and properties.landing_page in (${paths.map(p => `'${p}'`).join(",")})
+    group by 1 order by 2 desc, 1 limit ${paths.length}`);
+  const pages = rows.filter(([path]) => paths.includes(path)).map(
+    ([path, visitors, search, ai, previews, checkouts]) => ({ path, visitors, search, ai, previews, checkouts }),
+  );
+  return { status: "connected" as const, pages };
+}
+
+export type SearchLandings = Awaited<ReturnType<typeof searchLandings>>;
 
 async function referrals(at: number) {
   if (!process.env.POSTHOG_PERSONAL_API_KEY) return { status: "disconnected" as const };

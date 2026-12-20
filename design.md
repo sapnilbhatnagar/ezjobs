@@ -1,5 +1,10 @@
 # EzJobs design system
 
+## 20 December 2026 · Search page reporting
+
+Admin Search pages pairs landing activity with the existing seven collection checks. Only active landing URLs appear. Keep Google or Bing and AI visitor counts separate from preview events and checkout starts. Explain the date of individual guide attribution, consent and staff activity. Missing access and failed reads must remain distinguishable from a quiet window.
+
+
 ## 20 December 2026 · About and video behaviour
 
 About shares the compact navigation, gold mark, readable white surfaces and desktop typography. The first panel pairs the employer-source explanation with Job Maps, Job List and Job Tracker tours. Load only the selected poster. One native player starts on request, pauses offscreen and resets on a new choice. Preserve written steps, focus on retry, role-date definitions, free application limits and renewal language. Static visitors can read the article and open each film without running JavaScript. Use the smaller town illustration for the app backdrop.

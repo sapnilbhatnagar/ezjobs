@@ -2,7 +2,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import handler from "../api/admin";
 import { checkPage } from "../src/lib/checkPilot";
-import { growthSummary } from "./growth";
+import { growthSummary, searchLandings } from "./growth";
+import { guidePaths } from "../shared/analytics";
+import { pilotPaths } from "../shared/searchPilot";
 import { userRpc } from "./session";
 
 vi.mock("./session", () => ({
@@ -12,15 +14,55 @@ vi.mock("./session", () => ({
 }));
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.clearAllMocks(); });
 
-it("blocks growth queries before any external read for non-admins", async () => {
+it.each(["growth", "landings"])("blocks %s queries before any external read for non-admins", async (view) => {
   const get = vi.fn();
   vi.stubGlobal("fetch", get);
   vi.mocked(userRpc).mockResolvedValue(false);
   const res = { statusCode: 0, end: vi.fn(), setHeader: vi.fn() };
-  await handler({method:"GET",url:"/api/admin?view=growth"} as IncomingMessage,res as unknown as ServerResponse);
+  await handler({method:"GET",url:"/api/admin?view=" + view} as IncomingMessage,res as unknown as ServerResponse);
   expect(res.statusCode).toBe(403);
   expect(res.setHeader).toHaveBeenCalledWith("Cache-Control","no-store");
   expect(get).not.toHaveBeenCalled();
+});
+
+it("only returns approved public landing pages from a single bounded query for confirmed admins", async () => {
+  vi.stubEnv("POSTHOG_PERSONAL_API_KEY","synthetic");
+  const read = vi.fn(async (_url: string, init: RequestInit) => {
+    const query = JSON.parse(String(init.body)).query.query as string;
+    for (const path of [...guidePaths, ...pilotPaths]) expect(query).toContain("'" + path + "'");
+    expect(query).toContain("limit 23");
+    expect(query).toContain("consent_verification");
+    expect(query).toContain("properties.source_evidence in ('referrer','both')");
+    expect(query).toContain("interval 13 day");
+    return Response.json({ results: [
+      [pilotPaths[1], 5, 4, 0, 7, 1],
+      [guidePaths[0], 2, 0, 1, 1, 0],
+      [guidePaths[0] + "?private", 1, 1, 0, 0, 0],
+      ["/guides", 8, 5, 0, 0, 0],
+    ] });
+  });
+  vi.stubGlobal("fetch", read);
+  vi.mocked(userRpc).mockResolvedValue(true);
+  const res = { statusCode: 0, end: vi.fn(), setHeader: vi.fn() };
+  await handler({ method: "GET", url: "/api/admin?view=landings" } as IncomingMessage, res as unknown as ServerResponse);
+  expect(res.statusCode).toBe(200);
+  expect(res.setHeader).toHaveBeenCalledWith("Cache-Control", "no-store");
+  expect(read).toHaveBeenCalledTimes(1);
+  expect(JSON.parse(res.end.mock.calls[0][0])).toEqual({ status: "connected", pages: [
+    { path: pilotPaths[1], visitors: 5, search: 4, ai: 0, previews: 7, checkouts: 1 },
+    { path: guidePaths[0], visitors: 2, search: 0, ai: 1, previews: 1, checkouts: 0 },
+  ] });
+});
+
+it("keeps a disconnected or failed landing report separate from an empty result", async () => {
+  const read = vi.fn().mockRejectedValueOnce(Error()).mockResolvedValueOnce(Response.json({ results: [] }));
+  vi.stubGlobal("fetch", read);
+  vi.stubEnv("POSTHOG_PERSONAL_API_KEY", "");
+  expect(await searchLandings()).toEqual({status: "disconnected"});
+  expect(read).not.toHaveBeenCalled();
+  vi.stubEnv("POSTHOG_PERSONAL_API_KEY", "synthetic");
+  await expect(searchLandings()).rejects.toThrow();
+  expect(await searchLandings()).toEqual({ status: "connected", pages: [] });
 });
 
 it("separates referrals and fills quiet days",async () => {

@@ -1,5 +1,12 @@
 # EzJobs handover
 
+## 20 December 2026 · Admin landing page comparisons
+
+Resume from the commit titled Compare guides and job collections in protected search reports. In Admin open Acquisition, Search pages. The new landings view reads one bounded PostHog query using the existing confirmed admin check. Do not interpret a quiet window or a missing referrer as evidence that a page is unindexed. Exact guide attribution is available from release 6943a55 onward.
+
+6943a55 verified Ready on the production alias, deployment dpl_9ie7uCVVsbJvWuG3uZGuHJ8gNDeX. Safari played every 12-second About video, switched players, displayed the written steps and expanded pricing. Media ranges returned 206. The 16:39 UTC snapshot matched 10,262 roles and unique application URLs across the product. No late or invalid rows. Cold Portugal Directory returned 200 in 1.55s. Team CPU was 94.89% at 16:33, check before increasing collection.
+
+
 ## 20 December 2026 · About, product films and guide attribution
 
 Resume from the commit titled Rebuild About with on-demand product tours and static search content. The previous deployment 9c237b8 was Ready on www.ezjobs.company (dpl_FVwBonKLrp2daKisBNtKrC5C7w2g) with 10,262 fresh roles and unique URLs, 561 employers, 1,242 unpinned roles and 406,902,451 database bytes at 16:21 UTC. The Safari Vercel dashboard showed 94.89% team rolling CPU at 16:33 UTC, 3h24m for EzJobs. Check headroom and fallback traffic before adding load. No cadence or billing changes. The live India connection has yet to be measured.

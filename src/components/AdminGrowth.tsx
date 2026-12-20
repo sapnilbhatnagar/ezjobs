@@ -15,10 +15,11 @@ import {
   Users,
 } from "lucide-react";
 import { getBackend, rpc } from "../lib/backend";
+import { guidePaths } from "../../shared/analytics";
 import { pilotPaths } from "../../shared/searchPilot";
 import { checkPage } from "../lib/checkPilot";
 import { ago } from "../lib/freshness";
-import type { Growth } from "../../server/growth";
+import type { Growth, SearchLandings } from "../../server/growth";
 import Spinner from "./Spinner";
 
 type Channel = Extract<Growth["analytics"], { status: "connected" }>["channels"][number];
@@ -86,17 +87,19 @@ const date = (value: string | null, time = true) =>
     : "Unavailable";
 const views = (data: Channel) => data.daily.reduce((sum, d) => sum + d.views, 0);
 
-async function referrals(signal: AbortSignal): Promise<Growth> {
+async function readReport(view: "growth" | "landings", signal: AbortSignal) {
   const { auth } = await getBackend();
   const token = (await auth.getSession()).data.session?.access_token;
   if (!token) throw Error();
-  const res = await fetch("/api/admin?view=growth", {
+  const res = await fetch("/api/admin?view=" + view, {
     signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
     headers: { Authorization: "Bearer " + token },
   });
   if (!res.ok) throw Error();
   return res.json();
 }
+const referrals = (signal: AbortSignal): Promise<Growth> => readReport("growth", signal);
+const landings = (signal: AbortSignal): Promise<SearchLandings> => readReport("landings", signal);
 const monitor = () => rpc<Monitor>("ezjobs_admin_monitor");
 async function pages(signal: AbortSignal) {
   const results = [];
@@ -545,6 +548,64 @@ function Traffic({ data, source }: { data: Channel[]; source?: Channel["source"]
   );
 }
 
+function pageName(path: string) {
+  return path.split("/").slice(-2).join(" · ").replaceAll("-", " ").replace(/\b\w/g, (x) => x.toUpperCase());
+}
+
+export function LandingReport({ data }: { data: SearchLandings }) {
+  if (data.status === "disconnected") {
+    return <p role="status" className="admin-card">Connect PostHog read access to see landing page activity.</p>;
+  }
+  return (
+    <section className="admin-card">
+      <div className="panel-title">
+        <h2>Guides and job collections</h2>
+        <span>PostHog · 14 days · UTC</span>
+      </div>
+      <p>
+        Tracks {guidePaths.length} guides and {pilotPaths.length} collections with consent. Individual guide
+        attribution began on 20 December 2026. Only pages with recorded activity appear.
+      </p>
+      {data.pages.length ? (
+        <>
+          <div className="admin-table-wrap">
+            <table className="admin-table channel-table">
+              <thead>
+                <tr>
+                  <th>Landing page</th>
+                  <th>Visitors</th>
+                  <th>Google or Bing</th>
+                  <th>AI referrals</th>
+                  <th>Previews</th>
+                  <th>Checkout starts</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.pages.map(({ path, visitors, search, ai, previews, checkouts }) => (
+                  <tr key={path}>
+                    <td><a href={path} target="_blank" rel="noreferrer">{pageName(path)}</a></td>
+                    {[visitors, search, ai, previews, checkouts].map((v, i) => <td key={i}>{n(v)}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Visitors count distinct IDs per page across all sources. Search and AI counts require a matching
+            referrer. Previews and checkout starts count events across all sources and can include staff.
+          </p>
+        </>
+      ) : <p>No consented activity recorded for these landing pages yet.</p>}
+      <p>
+        Check indexing and impressions in{" "}
+        <a className="admin-action" href={channels.google.link} target="_blank" rel="noreferrer">Search Console</a>
+        {" "}and{" "}
+        <a className="admin-action" href={channels.bing.link} target="_blank" rel="noreferrer">Bing Webmaster Tools</a>.
+      </p>
+    </section>
+  );
+}
+
 function PageChecks({ results }: { results: Awaited<ReturnType<typeof pages>> }) {
   const status = (p: (typeof results)[number] | undefined) => {
     if (!p) return "Paused";
@@ -585,12 +646,7 @@ function PageChecks({ results }: { results: Awaited<ReturnType<typeof pages>> })
                 <tr key={path}>
                   <td>
                     <a className="admin-action" target="_blank" rel="noreferrer" href={path}>
-                      {path
-                        .split("/")
-                        .slice(-2)
-                        .join(" · ")
-                        .replaceAll("-", " ")
-                        .replace(/\b\w/g, (x) => x.toUpperCase())}
+                      {pageName(path)}
                     </a>
                   </td>
                   <td>{ok ? n(p.roles!) : "Unknown"}</td>
@@ -618,7 +674,8 @@ export default function AdminGrowth({ view }: { view: string }) {
   const health = useReport("System health", overview || view === "operations", monitor);
   const traffic = useReport("Channel traffic", overview || Object.hasOwn(channels, view), referrals);
   const checks = useReport("Search pages", view === "growth-pages", pages);
-  const reports = [health, traffic, checks].filter((report) => report.enabled);
+  const entries = useReport("Landing page activity", view === "growth-pages", landings);
+  const reports = [health, traffic, checks, entries].filter((report) => report.enabled);
   // Keep the most recent reports in this signed-in workspace only. Links to
   // Members and source tools must not trigger extra queries on return.
   if (!reports.length) return null;
@@ -688,6 +745,7 @@ export default function AdminGrowth({ view }: { view: string }) {
         </section>
       )}
       {view === "operations" && health.data && <Operations data={health.data} />}
+      {entries.enabled && entries.data && <LandingReport data={entries.data} />}
       {view === "growth-pages" && checks.data && <PageChecks results={checks.data} />}
       {traffic.loading && !traffic.data && (
         <div className="admin-empty small">
