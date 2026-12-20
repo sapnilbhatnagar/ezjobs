@@ -1,5 +1,13 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · Supply gap at the session checkpoint
+
+[RemJobs](https://www.remjobs.works/) showed 1,490,118 open jobs in 226 countries on this check. Its [founder](https://punyakrit.dev/pow/remjobs) describes direct provider reads and publishing versioned shards. There is no demonstrated equivalent 21-day professional count. Keep our stricter window.
+
+An offline comparison of 657 earlier approved-board reads with 9,045 live URL hashes found 5,093 unmatched candidate URLs. The preliminary split was 1,930 other cities or states in supported countries, 339 national candidates, 322 hidden-city matches, 187 unlinked city matches, 7 already mapped, 1,237 other countries and 1,071 unresolved. Different snapshot times, ambiguous region codes and remaining quality checks make these research leads only. Recheck original postings and dates. No invented pins or worldwide remote claims.
+
+Separately, 37 candidate boards returned 743 preliminary matches on the current market list. The initial 25-board subset contained 422 matches with zero within-board title and location conflicts. It included future-opening ads and at least one manual pipeline role. None of this screen has been approved. Re-read current [Greenhouse](https://developers.greenhouse.io/job-board.html) and [Ashby](https://developers.ashbyhq.com/docs/public-job-posting-api) postings before queueing. The local evidence expires after 24 hours.
+
 ## 20 December 2026 · Count repeated listings once
 
 102 and 103 mark repeated listings only after matching the same employer board, normalised title, location label, scope, team, department, seniority, workplace, pay fields and full substantive text. The newest announcement remains in searches. Group after a completed reconciliation or verified text attachment. Closing the representative allows another open posting to appear. Historical IDs, full access checks and user records are unchanged. Never infer a duplicate from title and employer alone.

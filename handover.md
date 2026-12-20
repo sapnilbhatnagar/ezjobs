@@ -1,5 +1,14 @@
 # EzJobs handover
 
+## 20 December 2026 · End of session at 01:48 UTC
+
+Stopped at the founder's request. Last application release 6134436 is on main and verified Ready on www.ezjobs.company. Database through 103. No pending application changes. Leave design-prototypes/2026-10-23/ alone. Recheck Git, current counts, budgets and cron receipts before resuming.
+
+- Live SQL at 01:48 UTC returned 9,047 jobs with 9,047 distinct application URLs, 551 employers, 35 cities and 13 countries. Dallas, Houston, Miami and Phoenix are live. No need to repeat prior coverage changes or storage maintenance.
+- 661 enabled sources, zero overdue by 10 minutes, 18 Edge dispatches and zero Vercel fallbacks. Storage 400,930,483 bytes. Last observed Vercel team CPU was 95.04% at 01:07 UTC. Treat it as a risk until remeasured. Cloudflare caches public reads and logos. Supabase Edge parses feeds. The website, protected services and fallback remain on Vercel.
+- Next priority is verified worldwide coverage. See plan.md and docs/growth-plan.md. 37 new boards were screened only. No approval or queue changes from this screen. Recheck titles, employer identities, URL overlap and locations before any intake. Preserve professional scope, 21 days, free applications and saved records. No paid upgrades or outreach.
+- Ignored local evidence is under test-results/dec20/. See check-new.json, recheck.jsonl, current-registry.json and absent.json. Refresh stale snapshots. Never replay the earlier writes. No new worker, DNS or billing steps are pending for this checkpoint.
+
 ## 20 December 2026 · Reviewed repeats
 
 102 and 103 applied. Discovery ignores repeated_listing while preserving original direct links and saved history. Recompute only for a changed board with ezjobs.group_listings if needed. Edinburgh is live. At 01:34 UTC the public count was 8,897. Verify later snapshots after expiring the earlier caches. Keep free capacity checks and the 21-day gate.

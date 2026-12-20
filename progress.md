@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 20 December 2026 · Closing snapshot
+
+Dallas and Houston added 83 distinct roles, Miami and Phoenix another 65. Both new Florida and Arizona pages returned HTTP 200 with canonical URLs and were present in sitemap shards 6 and 7 on recheck. At 01:39 UTC Cloudflare and the original API matched for 9,045 jobs, including the same four free applications in the first 40. Cached list and map reads took 37 and 26 ms. A cold Miami Directory request took 4.7 seconds. The two-second target is still open.
+
+At 01:48 UTC there were 9,047 public roles, up 517 from 8,530 at the start of this continuation. The last application release 6134436 passed 335 tests, database checks, build and performance budgets. Production was Ready. The 37-board follow-up was read-only.
+
 ## 20 December 2026 · Repeated openings and Edinburgh
 
 22 repeated listings across all staged and visible locations, including 19 previously in the public count. All 19 still resolve as open in the saved-role lookup. Sampled two original links, both HTTP 200. The revised grouping step added about two milliseconds in a paired local replay with 800 roles. Closure and detail tests passed.

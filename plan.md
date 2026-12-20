@@ -1,5 +1,14 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · Resume after the founder's checkpoint
+
+Dallas, Houston, Miami and Phoenix are complete. Next work in priority order.
+
+1. Recheck Supabase storage and egress, Vercel rolling CPU and signed Edge receipts. Keep Vercel feed growth paused while CPU remains near the limit.
+2. Exclude explicit future openings, recruitment pipelines and manual field installation titles in both the shared and SQL rules. Test that data pipeline engineering and IT support stay eligible. Audit the 37 new employer candidates before any activation.
+3. Quantify the current location gap using a fresh approved-board snapshot. Design country and worldwide results that can retain exact employer labels without assigning another city's office. Verify city and area exclusions, Map, Directory, job details, Tracker and paid access before publication.
+4. Measure cold Directory time during ingestion. Reduce the cost of reading the full snapshot and confirm sitemap coverage before growing past a 12,000-row page. Continue towards 10,000 real fresh roles, then 50,000.
+
 ## 20 December 2026 · Next supply checks
 
 Monitor duplicate groups, current public counts and collector timing after the operator changes. Continue Dallas and Houston with previously reviewed employer links. Check current application URLs and avoid counting a multi-location listing more than once.
