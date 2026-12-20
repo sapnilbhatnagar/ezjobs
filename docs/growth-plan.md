@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · Confirmed postings and write costs
+
+Migration 100 compares against current rows before running indexing triggers. It retains lease, close, changed-content and re-open semantics. A summary from SmartRecruiters preserves verified text only for the same title, source ID, location, date and URL. The [public posting API](https://developers.smartrecruiters.com/reference/v1getposting) is the evidence source for bodies. 101 permits the service role to read two candidate IDs from confirmed boards and attach content to unchanged, eligible empty records only. No date resets or direct client writes.
+
+After a successful SmartRecruiters batch with time left, the Edge collector can verify at most two descriptions. A 429 stops further attempts that tick. Null details indicates a supplemental RPC failure. The response omits this field when the supplement is inapplicable. Keep anonymous and signed-in app callers away from both RPCs. Never infer a submission or publish placeholder descriptions.
+
 ## 20 December 2026 · Public cache fills and Directory latency
 
 The Cloudflare worker serves /recent and /map from public-browse on Supabase Edge. The latter executes only the fixed 40-role worldwide request or aggregate atlas and redacts previews via src/lib/accessRules.ts. Requests with private headers and query strings never qualify for these paths. The client can fall back to /api/catalogue. Cities and pulse remain anonymous RPCs. Vercel still serves the website, SEO, user-specific APIs and paid reads. No change to DNS or paid infrastructure.

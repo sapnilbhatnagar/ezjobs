@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · Feed detail and deduplication
+
+Keep original job IDs available from existing links and saved records. Consolidate true repeats in discovery only. Recheck Edinburgh after the full description repair. Further optimise cold Directory misses under ingestion and evaluate verified employer leads against current capacity.
+
 ## 20 December 2026 · After direct public reads
 
 Verify the new Directory execution plan during scheduled ingestion and check cache misses against the original signed-in flow. Continue expanding vetted city matches in the US and UK, review high-yield employer leads and monitor free plan usage. The rolling Vercel CPU reading remains near 95%.

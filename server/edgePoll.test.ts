@@ -51,3 +51,28 @@ it("uses only the supplied database client and ignores URL options", async () =>
   expect(response.status).toBe(200);
   expect(rpc).toHaveBeenCalledExactlyOnceWith("ezjobs_claim_sources", { p_limit: 24 });
 });
+
+it("caps optional detail work, respects provider throttling and prioritises primary polling", async () => {
+  const { supplementDetails } = await import("../supabase/functions/collect-feeds/details.ts");
+  const batch = {
+    claimed: 2, completed: 2, ms: 5,
+    outcomes: [
+      { id: "smartrecruiters:acme", status: "unchanged" },
+      { id: "smartrecruiters:other", status: "failed" },
+    ],
+  };
+  const rpc = vi.fn().mockResolvedValue(Array(4).fill({ source_url: "https://jobs.smartrecruiters.com/acme/123" }));
+  const fetch = vi.fn().mockResolvedValue(new Response("", { status: 429 }));
+  vi.stubGlobal("fetch", fetch);
+  try {
+    await supplementDetails({ ...batch, ms: 31000 }, rpc);
+    await supplementDetails({ ...batch, outcomes: [batch.outcomes[1]] }, rpc);
+    expect(rpc).not.toHaveBeenCalled();
+    expect(await supplementDetails(batch, rpc)).toBe(0);
+    expect(rpc).toHaveBeenCalledExactlyOnceWith("ezjobs_pending_descriptions",
+      { p_sources: ["smartrecruiters:acme"] }, 2500);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

@@ -1,18 +1,19 @@
 import { collectSources } from "../../../server/sourceWorker.ts";
-import { callRpc } from "../../../server/serviceRpc.ts";
+import { callRpc, type serviceRpc } from "../../../server/serviceRpc.ts";
 import { handlePoll } from "./handler.ts";
+import { supplementDetails } from "./details.ts";
 
 const url = Deno.env.get("SUPABASE_URL");
 const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ||
   JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}").default;
 const pollKey = Deno.env.get("EZJOBS_POLL_KEY");
+const rpc: typeof serviceRpc = (name, args, timeout) => callRpc(url, key, name, args, timeout);
 
 Deno.serve((request) =>
-  handlePoll(request, pollKey, () =>
-    collectSources({
-      limit: 24,
-      concurrency: 3,
-      budgetMs: 45000,
-      rpc: (name, args, timeout) => callRpc(url, key, name, args, timeout),
-    }))
+  handlePoll(request, pollKey, async () => {
+    const start = Date.now();
+    const batch = await collectSources({ limit: 24, concurrency: 3, budgetMs: 45000, rpc });
+    const details = await supplementDetails(batch, rpc).catch(() => null);
+    return { ...batch, ms: Date.now() - start, details };
+  })
 );

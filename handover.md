@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 20 December 2026 · Verified SmartRecruiters bodies
+
+100 and 101 applied, collect-feeds redeployed. The one-off supplement already attached 388 of 389 SmartRecruiters descriptions after independent ID, employer, title and publication checks. Do not replay the temporary files. Scheduled Edge reads can add up to two verified descriptions after successfully processing eligible boards. Check real tick outcomes and storage. Washington, DC and Raleigh are published. Edinburgh held for duplicate review. At 01:20 UTC the snapshot was 8,895 fresh roles. No new polling slots or fees.
+
 ## 20 December 2026 · Public Cloudflare views and Indian coverage
 
 099 applied. public-browse and collect-feeds deployed, with separate keys. Cloudflare now fills the anonymous first page and map directly from public-browse. See the growth plan for deployment and rotation. No DNS change or privileged Cloudflare access. Check unsigned failure, cache source and actual content after deploy. Confirm Edge poll success especially after new location invalidations. Madrid, Pune, Hyderabad and Mumbai are public. At 01:14 UTC 8,778 distinct roles were visible. Check current storage, egress, scheduler and team CPU before further onboarding.

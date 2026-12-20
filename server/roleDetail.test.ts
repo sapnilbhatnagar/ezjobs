@@ -51,3 +51,28 @@ describe("bounded employer detail enrichment", () => {
     expect(await hydrateRoleDetail(role)).toBe(role);
   });
 });
+
+const listing = {
+  source_url: "https://jobs.smartrecruiters.com/acme/123",
+  source_board: "acme", source_job_id: "123", id: "job-1",
+  title: "Analyst", published_at: "2026-12-19T11:00:00Z",
+};
+const posted = {
+  name: "Analyst", releasedDate: listing.published_at,
+  company: { identifier: "Acme" }, id: "123",
+  jobAd: { sections: { jobDescription: { text: "<p>Build reporting tools.</p>".repeat(14) } } },
+};
+it("persists only an exact SmartRecruiters identity, title and release date match", async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  const options = { onRateLimit: vi.fn() };
+  for (const patch of [
+    { id: "321" }, { name: "Editor" }, { company: { identifier: "Another" } },
+    { releasedDate: "2026-12-11T11:00:00Z" }, { jobAd: { sections: {} } },
+  ]) {
+    fetch.mockResolvedValueOnce(Response.json({ ...posted, ...patch }));
+    expect(await hydrateRoleDetail(listing, options)).toBe(listing);
+  }
+  fetch.mockResolvedValueOnce(Response.json(posted));
+  expect((await hydrateRoleDetail(listing, options))?.description).toContain("Build reporting tools");
+});

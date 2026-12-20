@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 20 December 2026 · Washington, DC, Raleigh and posting repair
+
+46 confirmations succeeded across three markets. Washington, DC and Raleigh passed with 142 and 42 city-specific listings. Edinburgh was held for a full-text review. The 01:20 UTC snapshot showed 8,895 roles across 550 employers. SmartRecruiters had 389 missing descriptions including unpublished locations. 388 matched all identity checks and were attached and indexed for internal search. The Canva job with no jobDescription body was skipped. The Version 1 preview kept the locked link private. At 01:29 UTC database size was 400,332,467 bytes.
+
+Comparing rows before triggering search indexing changed a local 800-listing replay with one edited title from 198, 190, 180 ms to 44, 42, 41 ms. Matching output checksums for descriptions and 250 current search documents. All 335 tests, database suite, build and performance checks passed.
+
 ## 20 December 2026 · India, public browsing and Directory
 
 Pune, Hyderabad and Mumbai passed the 30-role, 10-employer threshold after 25 reviewed refreshes. 65, 48 and 42 city-specific roles respectively. The combined inventory, including three national roles, had 146 distinct application URLs, 129 new worldwide. The 01:14 UTC snapshot held 8,778 fresh listings from 549 employers across 28 cities. No prior IDs were lost in this batch. Storage measured 398,382,771 bytes. Nominal reads remain 3,110 per day.

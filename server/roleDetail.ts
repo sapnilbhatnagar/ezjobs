@@ -1,7 +1,14 @@
-import { convert } from "html-to-text";
+import { Buffer } from "node:buffer";
+import { compile } from "html-to-text";
+let plain: ReturnType<typeof compile> | undefined;
+const title = (value: string) => value.replace(/[\u2014\u2013]/g, ", ")
+  .replace(/[\u2190-\u21ff✓✔✅]/g, "").replace(/\s+/g, " ").trim();
 /** A single public detail request, only when a list feed omitted the description.
  * Derive the endpoint from a strict provider URL, never fetch arbitrary links. */
-export async function hydrateRoleDetail(role: Record<string, unknown> | null) {
+export async function hydrateRoleDetail(
+  role: Record<string, unknown> | null,
+  verification?: { onRateLimit: () => void },
+) {
   if (!role || role.description || typeof role.source_url !== "string")
     return role;
   const match =
@@ -21,6 +28,7 @@ export async function hydrateRoleDetail(role: Record<string, unknown> | null) {
         },
       },
     );
+    if (response.status === 429) verification?.onRateLimit();
     if (!response.ok) return role;
     const reader = response.body?.getReader();
     if (!reader) return role;
@@ -39,6 +47,24 @@ export async function hydrateRoleDetail(role: Record<string, unknown> | null) {
     const data = JSON.parse(Buffer.concat(chunks).toString("utf8")),
       sections = data?.jobAd?.sections;
     if (!sections || typeof sections !== "object") return role;
+    // Missing data is harmless for a one-off display. Persist only a verified
+    // match for the same posting and original publication, never a repost.
+    if (verification && (
+      String(data.id) !== match[2] || match[2] !== role.source_job_id ||
+      match[1] !== role.source_board ||
+      data.company?.identifier?.toLowerCase() !== match[1].toLowerCase() ||
+      typeof data.name !== "string" || typeof role.title !== "string" ||
+      title(data.name) !== title(role.title) ||
+      Date.parse(data.releasedDate) !== Date.parse(String(role.published_at)) ||
+      !sections.jobDescription?.text?.trim()
+    )) return role;
+    const convert = plain ??= compile({
+      wordwrap: false,
+      selectors: [
+        { selector: "a", options: { ignoreHref: true } },
+        { selector: "img", format: "skip" },
+      ],
+    });
     const text = [
       "companyDescription",
       "jobDescription",
@@ -50,13 +76,7 @@ export async function hydrateRoleDetail(role: Record<string, unknown> | null) {
         if (typeof section?.text !== "string") return "";
         return [
           typeof section.title === "string" ? section.title : "",
-          convert(section.text, {
-            wordwrap: false,
-            selectors: [
-              { selector: "a", options: { ignoreHref: true } },
-              { selector: "img", format: "skip" },
-            ],
-          }),
+          convert(section.text),
         ]
           .filter(Boolean)
           .join("\n");
