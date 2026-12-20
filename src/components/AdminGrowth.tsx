@@ -31,6 +31,7 @@ export const channels = {
     action: "Review founder drafts",
   },
   chatgpt: { name: "ChatGPT", icon: Bot, link: "#growth-pages", action: "Inspect search pages" },
+  claude: { name: "Claude", icon: Bot, link: "#growth-pages", action: "Inspect search pages" },
   google: {
     name: "Google",
     icon: Search,
@@ -492,7 +493,7 @@ function Traffic({ data, source }: { data: Channel[]; source?: Channel["source"]
             <a
               className="admin-action"
               href={channels[channel.source].link}
-              {...(channel.source === "chatgpt" ? {} : { target: "_blank", rel: "noreferrer" })}
+              {...(channels[channel.source].link.startsWith("#") ? {} : { target: "_blank", rel: "noreferrer" })}
             >
               {channels[channel.source].action}
             </a>

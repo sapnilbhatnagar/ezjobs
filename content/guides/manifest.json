@@ -7,16 +7,16 @@
     {
       "id": "guide-1",
       "route": "/guides/visa-sponsorship-jobs-london",
-      "title": "Visa sponsorship jobs in London: find employers who can actually sponsor you",
+      "title": "Visa sponsorship jobs in London: how to check an offer",
       "indexTitle": "Visa sponsorship jobs in London",
-      "summary": "How sponsorship actually works, the salary thresholds, the four step sponsor register check, and how to spot a fake sponsor before you waste an application.",
-      "standfirst": "Most job boards let anyone tick a sponsorship box. This guide shows you how to check, in about five minutes, whether a London employer genuinely holds a sponsor licence and can pay a salary that clears the Skilled Worker threshold.",
-      "titleTag": "Visa Sponsorship Jobs in London That Actually Sponsor | EzJobs",
-      "description": "Find London employers who can really sponsor a Skilled Worker visa. Check the sponsor register, salary thresholds and live sponsored roles on the EzJobs map.",
+      "summary": "Check the employer’s licence, occupation code and salary before applying for a London job that mentions sponsorship.",
+      "standfirst": "Ask the recruiter which company would employ you, whether it offers sponsorship for this vacancy and which occupation code it would use. Those answers let you check the offer against the official rules.",
+      "titleTag": "Visa Sponsorship Jobs in London | Skilled Worker Checks | EzJobs",
+      "description": "Looking for visa sponsorship jobs in London? Check a UK employer’s licence, the occupation code and Skilled Worker salary rules before you apply.",
       "primaryKeyword": "visa sponsorship jobs in London",
       "secondaryKeywords": "Skilled Worker visa jobs, sponsor licence, Tier 2 sponsorship London",
       "bodyFile": "visa-sponsorship-jobs-london.html",
-      "bodyTextSha256": "178a3da87bbb8bd77fc873706926a93d92e7acfc92affac986f3b6b74fb0a130",
+      "bodyTextSha256": "4b54d398e92ef913a02e1e32cc2786e79158b72ec3ad1bd27e960a699224a997",
       "image": {
         "src": "/guide-assets/city-aerial.jpg",
         "width": 1100,
@@ -46,21 +46,23 @@
       "faq": [
         {
           "question": "How do I check if a London employer can sponsor my visa?",
-          "answer": "Search the employer legal name on the GOV.UK register of licensed sponsors. If it appears with a Worker licence and an A rating, it can sponsor. Then confirm the role salary clears the Skilled Worker threshold and the occupation going rate."
+          "answer": "Find the employer’s legal name on the GOV.UK register of licensed sponsors. Check the Skilled Worker route and licence rating, then ask whether the employer will sponsor this vacancy. A licence alone does not guarantee sponsorship."
         },
         {
           "question": "What salary do I need for a Skilled Worker visa in London?",
-          "answer": "The general threshold is £38,700 per year, or the going rate for your occupation code if that is higher. New entrants can qualify at £30,960, and some PhD holders at £34,830. Check GOV.UK for the current figures before applying."
+          "answer": "You usually need the higher of the standard salary threshold and the going rate for your occupation code. Check both figures on GOV.UK. Different rules can apply depending on your job and circumstances."
         },
         {
           "question": "Can a small London startup sponsor me?",
-          "answer": "Yes, if it holds a sponsor licence. Size does not matter, the licence does. Small firms sponsor less often because of cost and compliance, so always verify the company on the register before you invest time in the application."
+          "answer": "A startup may sponsor an eligible job if it has the appropriate licence and can meet the sponsorship requirements. Ask whether it will sponsor your particular role."
         },
         {
           "question": "Should I ever pay for visa sponsorship?",
-          "answer": "No. The employer must pay the sponsor licence fee and the Certificate of Sponsorship fee, and cannot pass the Immigration Skills Charge to you. Anyone asking you to pay for sponsorship is a red flag for a scam."
+          "answer": "The Skilled Worker sponsor pays its licence fee, the Certificate of Sponsorship fee and any applicable immigration skills charge. You may have separate costs for your visa application and healthcare surcharge."
         }
-      ]
+      ],
+      "importedBodyTextSha256": "178a3da87bbb8bd77fc873706926a93d92e7acfc92affac986f3b6b74fb0a130",
+      "modified": "2026-12-20"
     },
     {
       "id": "guide-2",
@@ -359,7 +361,7 @@
       "primaryKeyword": "graduate jobs in London",
       "secondaryKeywords": "graduate schemes London, entry level jobs London, graduate salary London",
       "bodyFile": "graduate-jobs-london.html",
-      "bodyTextSha256": "773b51d12c4123f68d286b79517cce4cc483bf006b644572ec615c6c376ef1a3",
+      "bodyTextSha256": "da1412ab9d79a867b58fb07f993fc69277113415a807fa26d9cc12bfc9af2d1a",
       "image": {
         "src": "/guide-assets/graduate-team.jpg",
         "width": 1600,
@@ -397,13 +399,15 @@
         },
         {
           "question": "Can international graduates get sponsored in London?",
-          "answer": "Yes. The new entrant threshold of £30,960 makes sponsorship easier at graduate salaries, and the Graduate visa allows two years of work without a sponsor. Check each employer on the GOV.UK register."
+          "answer": "A licensed employer may sponsor an eligible graduate role. Confirm sponsorship with the employer and check the salary rules for your occupation code. A lower salary may qualify in some circumstances. The Graduate visa is a separate option for eligible applicants."
         },
         {
           "question": "Are graduate schemes better than entry level jobs?",
           "answer": "Not automatically. Schemes offer structure and rotations. Entry level roles offer faster starts and real responsibility sooner. Apply to both and compare the actual role, team and salary."
         }
-      ]
+      ],
+      "importedBodyTextSha256": "773b51d12c4123f68d286b79517cce4cc483bf006b644572ec615c6c376ef1a3",
+      "modified": "2026-12-20"
     },
     {
       "id": "finding-founder-emails",
@@ -499,7 +503,7 @@
       "sourceFile": "Startup Jobs in Bethnal Green.html",
       "sourceSha256": "4fe87afb493e66828660e8269eb4f8ccc4290812ce276c832364111f63f4afe8",
       "published": "2026-10-24",
-      "modified": "2026-10-24",
+      "modified": "2026-12-20",
       "route": "/guides/startup-jobs-in-bethnal-green",
       "title": "Startup Jobs in Bethnal Green",
       "indexTitle": "Startup Jobs in Bethnal Green",
@@ -510,7 +514,7 @@
       "primaryKeyword": "startup jobs in Bethnal Green",
       "secondaryKeywords": "jobs in Bethnal Green, Bethnal Green startups, E2 jobs, Cambridge Heath Road jobs, East London startup jobs",
       "bodyFile": "startup-jobs-in-bethnal-green.html",
-      "bodyTextSha256": "b0950fa47a5ad148cc9580d85c0c7211d9d625756809ade0d9d811dec30c5ec2",
+      "bodyTextSha256": "6c84bcf40795132b751e2596c4275d86a3f71cb9357bf04e816a86751a1b99ea",
       "image": {
         "src": "/guide-assets/startup-jobs-in-bethnal-green-1.webp",
         "width": 1024,
@@ -583,7 +587,8 @@
           "question": "Is Bethnal Green cheaper for startups than Shoreditch?",
           "answer": "Generally yes for office and coworking space, which is why younger companies start or move here. For jobseekers that matters because more of the budget goes on headcount. You will see more seed and Series A teams, more hybrid roles, and more equity as part of the package than in larger corporate hubs."
         }
-      ]
+      ],
+      "importedBodyTextSha256": "b0950fa47a5ad148cc9580d85c0c7211d9d625756809ade0d9d811dec30c5ec2"
     },
     {
       "id": "startup-jobs-in-camden",
@@ -591,7 +596,7 @@
       "sourceFile": "Startup Jobs in Camden.html",
       "sourceSha256": "79cf67fe7b8b1658e84ec7be328e880223a3b9e24f1dbf0a02dd6f2ac9d95633",
       "published": "2026-10-24",
-      "modified": "2026-10-24",
+      "modified": "2026-12-20",
       "route": "/guides/startup-jobs-in-camden",
       "title": "Startup jobs in Camden: who hires, what pays, how to get there",
       "indexTitle": "Startup Jobs in Camden",
@@ -602,7 +607,7 @@
       "primaryKeyword": "startup jobs in Camden",
       "secondaryKeywords": "Camden startup jobs, tech jobs Camden Town, jobs in Kentish Town, NW1 jobs, NW5 jobs",
       "bodyFile": "startup-jobs-in-camden.html",
-      "bodyTextSha256": "79295385d506edb46b4d5c2ae5e0902e536f85a728b88f289ea2424b29c32025",
+      "bodyTextSha256": "43d03c8dcd4336ff116e902419065cefe9cf93c3730becd8ccd3da80ad21870b",
       "image": {
         "src": "/guide-assets/startup-jobs-in-camden-1.webp",
         "width": 1600,
@@ -669,13 +674,14 @@
         },
         {
           "question": "Do Camden startups sponsor work visas?",
-          "answer": "Some do, but smaller startups are less likely to hold a sponsor licence than the big employers in the City or Canary Wharf. Larger Camden employers and scaleups are the realistic sponsorship targets. Any sponsor must be on the GOV.UK register of licensed sponsors, and a Skilled Worker role must meet the salary threshold, £38,700 at the standard rate. Check the register before you apply, and check the exact offer against the current threshold on GOV.UK."
+          "answer": "Some Camden employers may offer sponsorship. Check the legal name on the GOV.UK register of licensed sponsors and ask about this specific job. For a Skilled Worker visa, check the occupation code and current salary requirements."
         },
         {
           "question": "What do startup jobs in Camden pay?",
           "answer": "As a guide to London startup bands: mid level software engineers often sit between £50,000 and £75,000, senior engineers £75,000 to £100,000 or more, product managers £55,000 to £85,000, product designers £45,000 to £70,000, and operations, growth and commercial roles £35,000 to £55,000. Entry level and graduate roles usually start between £28,000 and £38,000. Bands move with funding stage, so a seed stage startup may pay less basic and more equity than a scaleup."
         }
-      ]
+      ],
+      "importedBodyTextSha256": "79295385d506edb46b4d5c2ae5e0902e536f85a728b88f289ea2424b29c32025"
     },
     {
       "id": "startup-jobs-in-canary-wharf",
@@ -1013,7 +1019,7 @@
       "sourceFile": "Startup Jobs in Liverpool Street.html",
       "sourceSha256": "301aaa946fb0729732d8854564cb38b4dc16652f36e9c5b02cf4d6f9f8e70974",
       "published": "2026-10-24",
-      "modified": "2026-10-24",
+      "modified": "2026-12-20",
       "route": "/guides/startup-jobs-in-liverpool-street",
       "title": "Startup jobs in Liverpool Street: fintech energy on the edge of the City",
       "indexTitle": "Startup Jobs in Liverpool Street",
@@ -1024,7 +1030,7 @@
       "primaryKeyword": "startup jobs in Liverpool Street",
       "secondaryKeywords": "fintech jobs Liverpool Street London, tech jobs Broadgate, startup jobs London, jobs in Liverpool Street, London jobs on a map",
       "bodyFile": "startup-jobs-in-liverpool-street.html",
-      "bodyTextSha256": "18ceaa2f446998d6d779c2d6afe7f4e404617db3b2ed6c4d0bc7cfb4fc800630",
+      "bodyTextSha256": "bd89a73ea3f4ffe8e5a2b1b4cd3160f3b26ae5c70ceb00c8765c2669c71e0e6a",
       "image": {
         "src": "/guide-assets/startup-jobs-in-liverpool-street-1.webp",
         "width": 1600,
@@ -1087,7 +1093,8 @@
           "question": "How is Liverpool Street different from Shoreditch for startup jobs?",
           "answer": "They border each other, but the feel differs. Liverpool Street skews fintech, suits and enterprise customers, with higher pay and more sponsorship. Shoreditch, ten minutes north, skews earlier stage, creative and consumer tech. Many candidates search both hubs in the same session."
         }
-      ]
+      ],
+      "importedBodyTextSha256": "18ceaa2f446998d6d779c2d6afe7f4e404617db3b2ed6c4d0bc7cfb4fc800630"
     },
     {
       "id": "startup-jobs-in-shoreditch",
@@ -1095,7 +1102,7 @@
       "sourceFile": "Startup Jobs in Shoreditch.html",
       "sourceSha256": "6ae7efeb205498bd105df4a3caa058ec3649f6c42f222c7a3ec0d846b08b8563",
       "published": "2026-10-24",
-      "modified": "2026-10-24",
+      "modified": "2026-12-20",
       "route": "/guides/startup-jobs-in-shoreditch",
       "title": "Startup jobs in Shoreditch",
       "indexTitle": "Startup Jobs in Shoreditch",
@@ -1106,7 +1113,7 @@
       "primaryKeyword": "startup jobs in Shoreditch",
       "secondaryKeywords": "",
       "bodyFile": "startup-jobs-in-shoreditch.html",
-      "bodyTextSha256": "c1d5b6dfc97b227c80ae271de0ef07aa1636ee9c8bc18dd3702cd3bce6545601",
+      "bodyTextSha256": "d74820ca05685b053a290499f1244944413890859f39dfef52f19c4e5d1d98b5",
       "image": {
         "src": "/guide-assets/startup-jobs-in-shoreditch-1.webp",
         "width": 1592,
@@ -1249,7 +1256,8 @@
           "question": "How is startup hiring here different from the City or Canary Wharf?",
           "answer": "Processes are shorter and less formal: a call, a practical task or take home exercise, and a meeting with the founder or hiring lead, often inside two to three weeks. Pay bands are wider and equity is part of the offer more often. In return, job security and structure are lower than at a bank or a large insurer."
         }
-      ]
+      ],
+      "importedBodyTextSha256": "c1d5b6dfc97b227c80ae271de0ef07aa1636ee9c8bc18dd3702cd3bce6545601"
     },
     {
       "id": "startup-jobs-in-stratford",
@@ -1257,7 +1265,7 @@
       "sourceFile": "Startup Jobs in Stratford.html",
       "sourceSha256": "0debf08f9c7e82bf35b3d897931bf3c16a8ffd3431264e747ca3f1d048cd8718",
       "published": "2026-10-24",
-      "modified": "2026-10-24",
+      "modified": "2026-12-20",
       "route": "/guides/startup-jobs-in-stratford",
       "title": "Startup jobs in Stratford: Here East, East Bank and the Olympic Park",
       "indexTitle": "Startup Jobs in Stratford",
@@ -1268,7 +1276,7 @@
       "primaryKeyword": "startup jobs in Stratford",
       "secondaryKeywords": "jobs in Stratford London, Here East jobs, Plexal jobs, Queen Elizabeth Olympic Park jobs, tech jobs Stratford, E20 jobs",
       "bodyFile": "startup-jobs-in-stratford.html",
-      "bodyTextSha256": "0b0a56ebd0fe4168307fa8395e87c61df11a305612acca7320fd2e071a76df77",
+      "bodyTextSha256": "285b631ef60b1ec7e06110858779e7951b5c292d6d6cf941f9cf42eacabda468",
       "image": {
         "src": "/guide-assets/startup-jobs-in-stratford-1.webp",
         "width": 1600,
@@ -1361,7 +1369,8 @@
           "question": "Is Stratford cheaper for startups than Shoreditch?",
           "answer": "Office and coworking space in Stratford has generally cost less than Shoreditch or the City, which is one reason younger companies base themselves at Here East and around the park. For jobseekers the draw is different: you get a growing cluster with far less application competition than the famous postcodes, while keeping a Zone 2/3 station with six rail and Tube services."
         }
-      ]
+      ],
+      "importedBodyTextSha256": "0b0a56ebd0fe4168307fa8395e87c61df11a305612acca7320fd2e071a76df77"
     }
   ]
 }

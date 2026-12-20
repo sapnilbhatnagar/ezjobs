@@ -167,19 +167,6 @@ function Walkthroughs() {
 
 export default function Landing() {
   const appearance = useWorkspaceAppearance();
-  useEffect(() => {
-    const tags = document.querySelectorAll(
-      'meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]',
-    );
-    tags.forEach((tag) => tag.setAttribute("content", aboutIntro));
-    return () =>
-      tags.forEach((tag) =>
-        tag.setAttribute(
-          "content",
-          "Find jobs posted in the last 21 days on employer career pages worldwide. Browse by city, country or team and apply directly with employers.",
-        ),
-      );
-  }, []);
   const quote = testimonials.find((item) => item.name === "Pranjal");
   return (
     <ThemeProvider theme={appearance.theme}>

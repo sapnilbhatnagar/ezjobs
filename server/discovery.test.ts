@@ -6,7 +6,7 @@ import {
   sitemap,
   type Entry,
 } from "./discovery.ts";
-import { isOpenRole, isOpenCompany } from "../src/lib/accessRules.ts";
+import { fnv1a, isOpenRole, isOpenCompany } from "../src/lib/accessRules.ts";
 import type { CatalogueRole } from "../src/lib/catalogueTypes.ts";
 const cities = [
   { id: "berlin", country: "Germany", country_code: "DE", label: "Berlin" },
@@ -95,6 +95,12 @@ describe("Public discovery", () => {
       fetched_at: now,
     } as unknown as CatalogueRole;
     expect(detail(d, j, r)).toContain("JobPosting");
+    const repeat = { ...j, repeated_listing: true };
+    const retained = detail(d, repeat, r)!;
+    expect(retained).toContain('name="robots" content="noindex"');
+    expect(retained).toContain("Apply on employer site");
+    expect(retained).not.toContain("JobPosting");
+    expect(sitemap(directory([repeat], cities))).not.toContain("/job/" + j.id);
     expect(detail(d, j, { ...r, workplace: "Remote" })).not.toContain(
       "JobPosting",
     );
@@ -106,16 +112,53 @@ describe("Public discovery", () => {
   });
 });
 
+it("describes the same visible openings in HTML and structured results, including paginated positions", () => {
+  const roles = rows.map((row, i) => ({ ...row, name: "Studio " + i, cities: ["berlin", "berlin"],
+    posted_precision: i < 3 ? "unknown" : "exact" }));
+  const d = directory(roles, cities);
+  const first = collection(d, "/jobs")!;
+  expect(first).toContain(roles.filter(r => isOpenRole(r.id, r.company_id)).length + " roles include a free application link");
+  expect(first).toContain("117 with an employer posting date");
+  expect(first).toContain("3 marked Spotted");
+  expect(first).toContain("Studio 0 (1)");
+  const second = collection(d, "/jobs/page/2")!;
+  expect(second).not.toContain("Hiring now");
+  const schema = JSON.parse(second.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)![1]);
+  expect(schema.breadcrumb.itemListElement).toHaveLength(2);
+  expect(schema.mainEntity.numberOfItems).toBe(120);
+  expect(schema.mainEntity.itemListElement).toHaveLength(60);
+  expect(schema.mainEntity.itemListElement[0]).toMatchObject({
+    position: 61, url: "https://www.ezjobs.company/job/role-60",
+  });
+  expect(second).not.toContain("JobPosting");
+});
+
+it("splits a skewed partition without losing or repeating URLs", () => {
+  const subset = [];
+  for (let i = 0; subset.length < 5001; i++) {
+    const id = "skew-" + i;
+    if (fnv1a("/job/" + id) >>> 28 === 0) subset.push({ ...rows[0], id });
+  }
+  const d = directory(subset, cities);
+  expect(sitemap(d)).toContain("/jobs-sitemap-16.xml");
+  const first = sitemap(d, 0);
+  expect(first.match(/<url>/g)).toHaveLength(5000);
+  const paths = [...(first + sitemap(d, 16)).matchAll(/<loc>https:\/\/www.ezjobs.company\/job\/([^<]+)<\/loc>/g)];
+  expect(paths).toHaveLength(5001);
+  expect(new Set(paths.map(p => p[1])).size).toBe(5001);
+  expect(sitemap(d, 32)).toBe("");
+});
+
 it("partitions 50,000 roles with no missing or repeated URLs", () => {
   const d = directory(Array.from({length:50000},(_,i)=>({
     ...rows[i%rows.length], id:"role-"+i,
   })),cities);
   const root = sitemap(d);
-  const ids = [...root.matchAll(/\/jobs\/sitemap\/(\d+)<\/loc>/g)].map(m=>Number(m[1]));
+  const ids = [...root.matchAll(/<loc>https:\/\/www\.ezjobs\.company\/jobs-sitemap-(\d+)\.xml<\/loc>/g)].map(m=>Number(m[1]));
   expect(ids).toHaveLength(16);
   const urls = ids.flatMap(id=>{
     const entries=[...sitemap(d,id).matchAll(/<loc>https:\/\/www.ezjobs.company([^<]+)<\/loc>/g)].map(m=>m[1]);
-    expect(entries.length).toBeLessThan(5000);
+    expect(entries.length).toBeLessThanOrEqual(5000);
     return entries;
   });
   expect(urls.length).toBe(50000+d.pages.size);
@@ -188,6 +231,9 @@ it("keeps reviewed locations in country and worldwide results without city links
     source_url: "https://example.org/job", fetched_at: now, status: "open",
     description: "Details ".repeat(120) } as unknown as CatalogueRole);
   expect(html).toContain("Bavaria, Germany");
+  expect(html).toContain('href="/jobs/germany"');
+  expect(html).toContain('href="/?employer=' + job.company_id + '"');
+  expect(html).not.toContain('href="/jobs/germany/berlin"');
   expect(html).not.toContain("JobPosting");
   expect(html).not.toContain("?city=berlin");
 });

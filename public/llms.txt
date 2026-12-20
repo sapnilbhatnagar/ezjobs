@@ -3,11 +3,17 @@
 EzJobs collects professional roles from employers’ public hiring systems. Listings stay in search for up to 21 days. Dates come from employers when available. Spotted means the day EzJobs first saw the role. Every job has a free preview. Selected listings have free application links. A pass opens all descriptions and application links.
 
 - [Public jobs by country, city and team](https://www.ezjobs.company/jobs)
+- [Jobs in India](https://www.ezjobs.company/jobs/india)
+- [Jobs in the UK](https://www.ezjobs.company/jobs/united-kingdom)
+- [Jobs in the US](https://www.ezjobs.company/jobs/united-states)
 - [Remote jobs](https://www.ezjobs.company/jobs/remote)
+- [Remote engineering jobs](https://www.ezjobs.company/jobs/remote/engineering)
 - [Search all roles](https://www.ezjobs.company/)
 - [Job map](https://www.ezjobs.company/map)
 - [How EzJobs checks jobs and maps locations](https://www.ezjobs.company/about)
 - [London job search guides](https://www.ezjobs.company/guides)
 - [Pricing](https://www.ezjobs.company/pricing)
+
+Job counts and employer examples on Directory pages reflect the current collection. Each listing has its own public URL. Check the listing before citing a role, including its date, location and application access. Spotted is a first-seen date.
 
 Remote work may be limited by country, residency or time zone. A UK sponsor licence does not mean a role is sponsored. Confirm eligibility and current availability on the employer’s posting.

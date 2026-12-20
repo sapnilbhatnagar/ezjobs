@@ -1,5 +1,10 @@
 # EzJobs design system
 
+## 20 December 2026 · Public search entry points
+
+Job List, Map and Pricing supply useful direct HTML and matching metadata before the interactive product loads. Directory collection summaries explain employer counts, Posted, Spotted and free application access using actual matching rows. Job links preserve country or regional scope and prefer relevant suggestions. Admin distinguishes Claude and ChatGPT referrals and maintains attribution evidence.
+
+
 ## 20 December 2026 · Search page reporting
 
 Admin Search pages pairs landing activity with the existing seven collection checks. Only active landing URLs appear. Keep Google or Bing and AI visitor counts separate from preview events and checkout starts. Explain the date of individual guide attribution, consent and staff activity. Missing access and failed reads must remain distinguishable from a quiet window.

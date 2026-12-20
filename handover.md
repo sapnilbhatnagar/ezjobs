@@ -1,5 +1,10 @@
 # EzJobs handover
 
+## 20 December 2026 · Search visibility, public answers and capacity
+
+Resume from the commit titled Improve public search pages, sitemap coverage and AI referral reporting. Migration 114 applied to the service-only detail function after local assertions and a one-migration dry run. Saved duplicate links remain accessible with noindex. Original application access is unchanged. See docs/search-and-scale.md and ignored test-results/search20. In Safari Bing reported 6.7k URLs on the last jobs sitemap read, eight indexed URLs in Site Explorer and no AI citations. Search Console did not load. Vercel CPU 94.72% over 30 days. No external submission or new service.
+
+
 ## 20 December 2026 · Admin landing page comparisons
 
 Resume from the commit titled Compare guides and job collections in protected search reports. In Admin open Acquisition, Search pages. The new landings view reads one bounded PostHog query using the existing confirmed admin check. Do not interpret a quiet window or a missing referrer as evidence that a page is unindexed. Exact guide attribution is available from release 6943a55 onward.

@@ -9,7 +9,7 @@ import { readDirectoryUrls } from "./directory-urls.mjs";
 const at = new Date();
 const d = directory(await directoryRows(at), await serviceRpc("ezjobs_directory_cities", {}), at);
 const listed = await readDirectoryUrls(async path =>
-  sitemap(d, path.endsWith(".xml") ? undefined : Number(path.split("/").pop())));
+  sitemap(d, path === "/jobs-sitemap.xml" ? undefined : Number(path.match(/-(\d+)\.xml$/)[1])));
 assert.equal(new Set(listed).size, listed.length);
 const depths = new Map([["/jobs", 0]]);
 const broken = new Set();

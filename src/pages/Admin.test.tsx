@@ -24,7 +24,7 @@ it("gates the workspace during verification and after a denial", () => {
   expect(html).not.toContain("Admin sections");
 });
 
-it.each(["growth", "reddit", "chatgpt", "google", "bing", "growth-pages", "operations", "activity", "members", "payments", "coupons", "cities", "job-sources"])(
+it.each(["growth", "reddit", "chatgpt", "claude", "google", "bing", "growth-pages", "operations", "activity", "members", "payments", "coupons", "cities", "job-sources"])(
   "opens only the requested section for #%s",
   (id) => {
     vi.stubGlobal("location", { hash: "#" + id });

@@ -9,12 +9,16 @@ export async function readDirectoryUrls(read) {
   if (root.includes("<urlset ")) return locations(root);
   if (!root.includes("<sitemapindex ")) throw Error("Expected sitemap index");
   const urls = [];
-  for (const url of locations(root)) {
+  const files = locations(root);
+  if (new Set(files).size !== files.length || files.length > 50000) throw Error("Invalid sitemap index");
+  for (const url of files) {
     const path = url.slice(origin.length);
-    if (!/^\/jobs\/sitemap\/([0-9]|1[0-5])$/.test(path)) throw Error("Unexpected partition");
+    if (!/^\/jobs-sitemap-(0|[1-9]\d{0,4})\.xml$/.test(path)) throw Error("Unexpected partition");
     const child = await read(path);
     if (!child.includes("<urlset ")) throw Error("Invalid sitemap child");
-    urls.push(...locations(child));
+    const found = locations(child);
+    if (found.length > 5000) throw Error("Oversized sitemap child");
+    urls.push(...found);
   }
   if (new Set(urls).size !== urls.length) throw Error("Duplicate sitemap URLs");
   return urls;

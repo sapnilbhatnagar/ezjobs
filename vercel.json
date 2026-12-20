@@ -20,7 +20,11 @@
       "destination": "/api/discovery?page=/jobs-sitemap.xml"
     },
     {
-      "source": "/((?!_vercel/|assets/|fonts/|media/about/|about(?:[.]html$|$)|directory[.](?:css)$|directory-app[.]js$|481407189f7e4325845d303a1b2652a0[.]txt$|llms[.]txt$|jobs(?:/|$)|job/|jobs-sitemap[.]xml$|api/|guide-assets/|guides(?:/|\\.html$|$)|sitemap\\.xml$|robots\\.txt$).*)",
+      "source": "/jobs-sitemap-:part(0|[1-9][0-9]{0,4}).xml",
+      "destination": "/api/discovery?page=/jobs/sitemap/:part"
+    },
+    {
+      "source": "/((?!_vercel/|assets/|fonts/|media/about/|(?:about|pricing|map)(?:[.]html$|$)|directory[.](?:css)$|directory-app[.]js$|481407189f7e4325845d303a1b2652a0[.]txt$|llms[.]txt$|jobs(?:/|$)|job/|jobs-sitemap(?:-[0-9]+)?[.]xml$|api/|guide-assets/|guides(?:/|\\.html$|$)|sitemap\\.xml$|robots\\.txt$).*)",
       "destination": "/index"
     }
   ],

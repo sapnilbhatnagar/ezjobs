@@ -9,6 +9,7 @@ import { WorkspaceStageProvider, useWorkspaceStage } from "./lib/WorkspaceStage"
 import { WorkspaceProvider } from "./lib/Workspace";
 import { AppLink, navigate, useRoute } from "./lib/navigation";
 import { isWorldMap } from "./lib/cityAtlas";
+import { productMeta } from "./lib/productMeta";
 
 // Start the matching screen alongside session restoration. Choose a stable
 // component on first mount, including when the session finishes first.
@@ -59,25 +60,23 @@ function Routes() {
   useEffect(() => {
     if (directory) return;
     if (legacy) navigate("/map" + location.search + location.hash, true);
-    document.title =
-      route === "/tracker"
-        ? "Application tracker · EzJobs"
-        : route === "/account/reset"
-          ? "Reset your password · EzJobs"
-          : route === "/login" || route === "/account"
-            ? "Your account · EzJobs"
-            : route === "/pricing"
-              ? "Pricing · EzJobs"
-              : route === "/admin"
-                ? "Admin · EzJobs"
-                : route === "/privacy"
-                  ? "Privacy and cookies · EzJobs"
-            : route === "/map"
-              ? "Job Maps · Explore hiring worldwide · EzJobs"
-              : route === "/about"
-                ? "About EzJobs | Job search, maps and application tracking"
-                : "Jobs worldwide from employer career pages | EzJobs";
-    // The homepage owns the map-search metadata; keep SPA navigation canonical to its route.
+    const page = productMeta[route as keyof typeof productMeta];
+    document.title = page?.title ?? (
+      route === "/tracker" ? "Application tracker · EzJobs"
+      : route === "/account/reset" ? "Reset your password · EzJobs"
+      : route === "/login" || route === "/account" ? "Your account · EzJobs"
+      : route === "/admin" ? "Admin · EzJobs"
+      : route === "/privacy" ? "Privacy and cookies · EzJobs"
+      : productMeta["/"].title
+    );
+    const description = page?.description ?? productMeta["/"].description;
+    // A direct Directory visit has Open Graph tags but no Twitter tags.
+    for (const name of ["twitter:title", "twitter:description"]) {
+      if (!document.querySelector(`meta[name="${name}"]`))
+        document.head.append(Object.assign(document.createElement("meta"), { name }));
+    }
+    document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]')
+      .forEach(tag => tag.setAttribute("content", description));
     const canonical = new URL(route, "https://www.ezjobs.company").href;
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonical);
     document.querySelector('meta[property="og:url"]')?.setAttribute("content", canonical);

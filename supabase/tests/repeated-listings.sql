@@ -22,6 +22,8 @@ begin
  perform test_assert((select array_agg(id)=array['repeat-1'] from ezjobs.jobs where source_board='repeat' and repeated_listing),'Only a full listing match is grouped');
  perform test_assert((select count(*)=6 from ezjobs._eligible('{"city":"london"}') where id like 'repeat-%'),'Discovery shows one representative');
  perform test_assert((public.ezjobs_job_page('repeat-1')->'role'->>'id')='repeat-1','Direct public preview preserved');
+ perform test_assert(public.ezjobs_job_page('repeat-1')->'rows' @> '[{"id":"repeat-1","repeated_listing":true}]'::jsonb,
+   'The search renderer can recognise a duplicate without hiding its preview');
  perform test_assert((public.ezjobs_job('repeat-1')->>'source_url') like '%/jobs/1','Original application link preserved');
  perform test_assert(ezjobs.group_listings('greenhouse','repeat')=0,'Repeated checks do not rewrite matching rows');
  update ezjobs.sources set next_poll_at=now() where id=s;
@@ -29,5 +31,7 @@ begin
  perform public.ezjobs_reconcile_source(s,l,jobs-1,6,now(),gen_random_uuid());
  perform test_assert((select count(*)=6 from ezjobs._eligible('{"city":"london"}') where id like 'repeat-%'),'The other posting returns on closure');
  perform test_assert((select not repeated_listing and status='open' from ezjobs.jobs where id='repeat-1'),'Earlier posting remains usable');
+ perform test_assert(public.ezjobs_job_page('repeat-1')->'rows' @> '[{"id":"repeat-1","repeated_listing":false}]'::jsonb,
+   'The remaining active role becomes indexable again');
 end $$;
 rollback;

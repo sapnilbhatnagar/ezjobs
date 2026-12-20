@@ -24,6 +24,7 @@ export interface Entry {
   posted_precision: string;
   location_scope: string;
   substantive?: boolean;
+  repeated_listing?: boolean;
   salary_min?: number | null;
   salary_max?: number | null;
   currency?: string | null;
@@ -160,23 +161,47 @@ export function directory(rows: Entry[], cities: City[], at = new Date()) {
   return { places, pages, roles, at };
 }
 type Directory = ReturnType<typeof directory>;
-// Keep the submitted URL stable. Hashing by canonical path avoids moving
-// thousands of URLs between files whenever a new role reaches the front.
+// Build the partitions at most once per immutable Directory snapshot. A child
+// request then serialises only its own paths. Keep the original sixteen hash
+// groups and give a group another file if it exceeds the per-file budget.
+const sitemapCache = new WeakMap<Directory, Map<number, string[]>>();
+const singleFile = -1;
+const shardSize = 5000;
+function partitions(d: Directory) {
+  const existing = sitemapCache.get(d);
+  if (existing) return existing;
+  const files = new Map<number, string[]>();
+  const paths: string[] = [...d.pages.keys()];
+  for (const job of d.roles.values()) {
+    if (job.substantive !== false && !job.repeated_listing) paths.push(jobUrl(job));
+  }
+  if (paths.length <= shardSize) {
+    files.set(singleFile, paths);
+  } else {
+    const counts = Array<number>(16).fill(0);
+    for (const path of paths) {
+      const bucket = fnv1a(path) >>> 28;
+      const id = bucket + 16 * Math.floor(counts[bucket]++ / shardSize);
+      const file = files.get(id);
+      if (file) file.push(path);
+      else files.set(id, [path]);
+    }
+  }
+  sitemapCache.set(d, files);
+  return files;
+}
 export function sitemap(d: Directory, shard?: number) {
-  const paths = [
-    ...d.pages.keys(),
-    ...Array.from(d.roles.values()).filter(j=>j.substantive!==false).map(jobUrl),
-  ];
+  const files = partitions(d);
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
   const ns = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
-  const bucket = (path:string) => fnv1a(path) >>> 28;
-  if (shard === undefined && paths.length > 8000) {
-    const ids = [...new Set(paths.map(bucket))].sort((a,b)=>a-b);
-    return xml + `<sitemapindex ${ns}>` + ids.map(id=>
-      `<sitemap><loc>${origin}/jobs/sitemap/${id}</loc></sitemap>`).join("\n") + "</sitemapindex>";
+  if (shard === undefined && !files.has(singleFile)) {
+    // Each file lists both /job/ and /jobs/. Its public URL must be at root.
+    return xml + `<sitemapindex ${ns}>` + [...files.keys()].sort((a, b) => a - b).map(id =>
+      `<sitemap><loc>${origin}/jobs-sitemap-${id}.xml</loc></sitemap>`).join("\n") + "</sitemapindex>";
   }
-  const selected = shard === undefined ? paths : paths.filter(path=>bucket(path)===shard);
-  return xml + `<urlset ${ns}>` + selected.map(path=>
+  const selected = files.get(shard ?? singleFile);
+  if (!selected) return "";
+  return xml + `<urlset ${ns}>` + selected.map(path =>
     `<url><loc>${origin + path}</loc></url>`).join("\n") + "</urlset>";
 }
 function frame(
@@ -240,6 +265,44 @@ function cards(d: Directory, jobs: Entry[]) {
  <span>${esc(clean(j.name))}</span><small>${isOpenRole(j.id, j.company_id) ? "Free to apply" : "Preview"} · ${esc(location(d, j))}${j.workplace && j.workplace !== "Not stated" ? " · " + esc(j.workplace) : ""}${salary(j)} · ${j.posted_precision === "unknown" ? "Spotted" : "Posted"} ${date(j.published_at)}</small></a></li>`,
     )
     .join("")}</ul>`;
+}
+function breadcrumbs(items: [string, string][]) {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: items.map(([path, name], index) => ({
+      "@type": "ListItem", position: index + 1, name, item: origin + path,
+    })),
+  };
+}
+
+// Only build the visible first-page facts when a collection is requested.
+// Pagination and subsequent visits reuse the same snapshot's counts.
+const highlights = new WeakMap<Listing, string>();
+function hiringSummary(p: Listing) {
+  const cached = highlights.get(p);
+  if (cached !== undefined) return cached;
+  let free = 0, spotted = 0;
+  const companies = new Map<string, { name: string; count: number }>();
+  for (const j of p.jobs) {
+    if (isOpenRole(j.id, j.company_id)) free++;
+    if (j.posted_precision === "unknown") spotted++;
+    const company = companies.get(j.company_id);
+    if (company) company.count++;
+    else companies.set(j.company_id, { name: clean(j.name), count: 1 });
+  }
+  const featured = [...companies.values()].sort((a, b) => b.count - a.count)
+    .slice(0, 3).map(({ name, count }) => esc(name) + " (" + count.toLocaleString("en-GB") + ")");
+  const posted = p.jobs.length - spotted;
+  const dates = [
+    posted && posted.toLocaleString("en-GB") + " with an employer posting date",
+    spotted && spotted.toLocaleString("en-GB") + " marked Spotted using the first date we saw them",
+  ].filter(Boolean).join(" and ");
+  const access = free === 0 ? "Application links require a pass."
+    : free.toLocaleString("en-GB") + (free === 1 ? " role includes" : " roles include") + " a free application link.";
+  const copy = (featured.length ? "<p><strong>Hiring now</strong> · " + featured.join(" · ") + "</p>" : "") +
+    "<p>Last 21 days · " + dates + ". " + access + "</p>";
+  highlights.set(p, copy);
+  return copy;
 }
 const groupNames: Record<string, string> = {
   country: "By country",
@@ -325,19 +388,24 @@ export function collection(d: Directory, path: string) {
   }
   const pagination = earlier || more
     ? '<nav class="links" aria-label="Results pages">' + earlier + more + jumps.join(" ") + "</nav>" : "";
-  const focused = p.kind === "hybrid" || p.kind === "remoteTeam";
-  const free = pilot || focused ? p.jobs.filter(j => isOpenRole(j.id, j.company_id)).length : 0;
-  const summary = focused
-    ? `${title} from ${employers} companies in the last 21 days. Preview every role. ${free} include a free application link.`
-    : pilot
-    ? `${employers} companies have listed ${p.jobs.length} roles in the last 21 days. ${free} include a free application link. Preview every role and check the location and work arrangements before applying.`
-    : `${title} at ${employers} companies. Browse the last 21 days of employer postings. Preview every role for free. Selected roles include a free application link.`;
+  const summary = `${title} at ${employers} companies. Preview every role for free. Listings were posted or first spotted within the last 21 days.`;
+  const trail: [string, string][] = [["/jobs", "Job directory"]];
+  if (base !== "/jobs") trail.push([base, p.title]);
+  if (parts) trail.push([path, "Page " + page]);
   const schema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: title,
     url: origin + path,
     description: summary,
+    ...(trail.length > 1 && { breadcrumb: breadcrumbs(trail) }),
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: p.jobs.length,
+      itemListElement: stream.map((j, i) => ({
+        "@type": "ListItem", position: (page - 1) * size + i + 1, url: origin + jobUrl(j),
+      })),
+    },
   };
   return frame(
     path,
@@ -345,11 +413,12 @@ export function collection(d: Directory, path: string) {
     summary,
     `<section>${path === "/jobs" ? '<span class="directory-label">Job directory</span>' : '<a href="/jobs">Job directory</a>'}
  <h1>${esc(title.replace(/^\d+/, p.jobs.length.toLocaleString("en-GB")))}</h1>
- <p>${path === "/jobs" ? `${employers.toLocaleString("en-GB")} employers · Last 21 days · Preview every role for free. Selected roles include a free application link.` : esc(summary)}</p>
+ <p>${employers.toLocaleString("en-GB")} ${path === "/jobs" ? "employers" : "companies"} · Preview every role for free.</p>
+ ${parts ? "" : hiringSummary(p)}
  ${p.kind === "hybrid" ? "<p>Hybrid schedules vary. Check the office address and number of days on site before applying.</p>" : ""}
  ${p.kind === "remote" || p.kind === "remoteTeam" ? "<p>Remote jobs can have residency or time zone requirements. Check the employer’s description before applying.</p>" : ""}
  <a class="action" href="${esc(p.link)}">${p.link === "/" ? "Search the full catalogue" : "Filter these jobs"}</a>${related?.menu ?? ""}</section>
- <h2>Latest roles</h2>${cards(d, stream)}${pagination}${related?.body ?? ""}`,
+ <h2>${parts ? "More roles" : "Latest roles"}</h2>${cards(d, stream)}${pagination}${related?.body ?? ""}`,
     schema,
   );
 }
@@ -412,15 +481,18 @@ export function detail(d: Directory, j: Entry, r: CatalogueRole) {
     .join("");
   const city = d.places.get(j.cities[0])!;
   const path = jobUrl(j);
+  const index = !j.repeated_listing && j.substantive !== false && !!text;
   // JobPosting applies only to complete, freely readable individual postings. Never infer
   // remote eligibility, an employer deadline, or an exact address from a map marker.
   const schema =
+    index &&
     free &&
     r.posted_precision === "exact" &&
     text.length >= 300 &&
     r.workplace !== "Remote" &&
     r.location_scope === "city" &&
     j.cities.length === 1 &&
+    city && !city.id.startsWith("country:") &&
     r.location_label?.toLowerCase().includes(city.label.toLowerCase())
       ? {
           "@context": "https://schema.org",
@@ -446,19 +518,41 @@ export function detail(d: Directory, j: Entry, r: CatalogueRole) {
           "@context": "https://schema.org",
           "@type": "WebPage",
           name: title,
+          description: summary,
+          breadcrumb: breadcrumbs([["/jobs", "Job directory"], [path, title]]),
           url: origin + path,
         };
-  const pool = [...d.roles.values()].filter(a=>a.team === j.team);
+  const countries = (job: Entry) => new Set(job.listing_country ? [job.listing_country]
+    : job.cities.map(id => d.places.get(id)!.country_code));
+  const markets = countries(j);
+  // Direct requests only contain the target and at most 24 suggestions.
+  // Link confirmed collection paths from that subset, never an invented city.
+  const browse = new Set<string>();
+  const addCollection = (url: string) => {
+    const page = d.pages.get(url);
+    if (page) browse.add(anchor(url, page.title.charAt(0).toUpperCase() + page.title.slice(1)));
+  };
+  for (const place of d.places.values()) {
+    if (!markets.has(place.country_code)) continue;
+    const country = "/jobs/" + slug(place.country);
+    addCollection(country);
+    if (j.location_scope === "city" && j.cities.includes(place.id)) {
+      addCollection(country + "/" + place.id);
+    }
+  }
+  addCollection("/jobs/team/" + slug(j.team));
+  if (j.workplace === "Remote") addCollection("/jobs/remote");
+  browse.add(anchor("/?employer=" + encodeURIComponent(j.company_id), "Jobs at " + clean(j.name)));
+  const pool = [...d.roles.values()].filter(a => a.team === j.team && !a.repeated_listing);
   const similar: Entry[] = [];
   const seen = new Set([j.company_id]);
-  for (const local of [true, false]) {
+  for (const scope of ["city", "country", "world"]) {
     for (const a of pool) {
       if (similar.length >= 6) break;
-      if (
-        seen.has(a.company_id) ||
-        (local && !a.cities.some((id) => j.cities.includes(id)))
-      )
-        continue;
+      if (seen.has(a.company_id)) continue;
+      if (scope === "city" && (j.location_scope !== "city" || a.location_scope !== "city" ||
+          !a.cities.some(id => j.cities.includes(id)))) continue;
+      if (scope === "country" && ![...countries(a)].some(code => markets.has(code))) continue;
       seen.add(a.company_id);
       similar.push(a);
     }
@@ -478,8 +572,8 @@ export function detail(d: Directory, j: Entry, r: CatalogueRole) {
  <div class="links"><a class="action" href="/?job=${r.id}">Unlock with a pass</a><a href="/pricing">From £3.99 a week</a></div>`
  }</section>
  ${description ? `<article><h2>${free ? "Job description" : "Job preview"}</h2>${description}</article>` : ""}
- ${similar.length ? "<h2>More roles in " + esc(j.team) + "</h2>" + cards(d, similar) : ""}<section><h2>Keep searching</h2><div class="links">${j.cities.map(id => anchor("/?city=" + id, d.places.get(id)!.label)).join(" ")} ${anchor("/?q=" + encodeURIComponent(j.name), "Jobs at " + clean(j.name))}</div></section>`,
+ ${similar.length ? "<h2>More roles in " + esc(j.team) + "</h2>" + cards(d, similar) : ""}<section><h2>Keep searching</h2><div class="links">${[...browse].join(" ")}</div></section>`,
     schema,
-    j.substantive !== false && (free || !!text),
+    index,
   );
 }

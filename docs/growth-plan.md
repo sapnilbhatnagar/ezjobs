@@ -1,5 +1,10 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · Organic search and 1.4 million scenarios
+
+See [Search coverage and the path to 1.4 million fresh jobs](search-and-scale.md) for the 19:15 UTC comparison, route and coverage checks, measured storage requirements, free application constraints and the decision on Agent37. The headline RemJobs number uses its Any time filter. Compare the last seven days and professional scope before planning the next intake.
+
+
 ## 20 December 2026 · Where to evaluate guide traffic
 
 Open Admin, then Search pages. Compare active landing pages over 14 UTC days. The two referrer columns use distinct IDs and require a matching search or AI referrer. Previews and checkout starts count all consented sources, including possible staff visits. This report cannot establish independent customers. Bing listed three indexed guides on 20 December. It showed no click or impression figures for the folder. Allow time for new data from 20 December before comparing guide paths.

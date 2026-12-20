@@ -193,10 +193,10 @@ export default async function handler(
     res.setHeader("X-EzJobs-Snapshot", delivery);
     res.setHeader("Server-Timing", "snapshot;dur=" + (Date.now() - started));
     let html: string | null;
-    const shard = path.match(/^\/jobs\/sitemap\/([0-9]|1[0-5])$/);
+    const shard = path.match(/^\/jobs\/sitemap\/(0|[1-9]\d{0,4})$/);
     if (path === "/jobs-sitemap.xml" || shard) {
-      res.setHeader("Content-Type", "application/xml; charset=utf-8");
       html = sitemap(d, shard ? Number(shard[1]) : undefined);
+      if (html) res.setHeader("Content-Type", "application/xml; charset=utf-8");
     } else html = collection(d, path);
     if (!html && d !== lastGood) throw Error("Unconfirmed directory path");
     if (!html) return missing();

@@ -2,6 +2,7 @@
 // with the interactive About route. No catalogue, identity or database reads.
 import fs from "node:fs/promises";
 import path from "node:path";
+import { buildProduct } from "./build-product.mjs";
 import {
   aboutAnswers,
   aboutIntro,
@@ -61,4 +62,5 @@ export async function buildAbout(output, manifest, escape) {
     );
   if (!result.includes(article)) throw Error("Could not generate About");
   await fs.writeFile(path.join(output, "about.html"), result);
+  await buildProduct(output, index, escape);
 }

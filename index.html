@@ -10,6 +10,7 @@
     <script>
       // Start only public data needed on this route. The exact allowlist in
       // publicRead consumes each response once. Never forward a URL or cookie.
+      document.documentElement.classList.add("js");
       const route = location.pathname;
       const atlas = route === "/map" && !location.hash &&
         [...new URLSearchParams(location.search).keys()].every(key =>
@@ -35,14 +36,20 @@
     </script>
     <style>
       body { margin: 0; background: #efe7da; }
-      .boot { min-height: 100vh; display: grid; place-items: center; align-content: center;
+      .product-brief { max-width: 44rem; margin: 6vh auto; padding: 2rem 3rem; background: #fffdf9;
+        color: #292a24; font: 17px/1.6 system-ui, sans-serif; border: 1px solid #d6c8b6; border-radius: 16px; }
+      .product-brief a { color: #735022; text-underline-offset: 3px; }
+      .product-brief nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+      .product-brief h1 { font: 2.4rem/1.1 Georgia, serif; }
+      .js .product-brief, .boot { display: none; }
+      .js .boot { min-height: 100vh; display: grid; place-items: center; align-content: center;
         gap: 12px; font: 500 15px system-ui, sans-serif; color: #292a24; }
       .boot a { font-size: 13px; color: #735022; }
     </style>
     <meta name="theme-color" content="#efe7da" />
     <meta
       name="description"
-      content="Find jobs posted in the last 21 days on employer career pages worldwide. Browse by city, country or team and apply directly with employers."
+      content="Search jobs posted or first spotted in the last 21 days on employer career pages. Filter by location, team and workplace and apply directly with employers."
     />
     <title>Jobs worldwide from employer career pages | EzJobs</title>
     <link rel="canonical" href="https://www.ezjobs.company/" />
@@ -50,13 +57,13 @@
     <meta property="og:site_name" content="EzJobs" />
     <meta property="og:locale" content="en_GB" />
     <meta property="og:title" content="Jobs worldwide from employer career pages | EzJobs" />
-    <meta property="og:description" content="Find jobs posted in the last 21 days on employer career pages worldwide. Browse by city, country or team and apply directly with employers." />
+    <meta property="og:description" content="Search jobs posted or first spotted in the last 21 days on employer career pages. Filter by location, team and workplace and apply directly with employers." />
     <meta property="og:url" content="https://www.ezjobs.company/" />
     <meta property="og:image" content="https://www.ezjobs.company/og-image.jpg?v=2026-11-16" />
     <meta property="og:image:alt" content="EzJobs job list and worldwide hiring map" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Jobs worldwide from employer career pages | EzJobs" />
-    <meta name="twitter:description" content="Find jobs posted in the last 21 days on employer career pages worldwide. Browse by city, country or team and apply directly with employers." />
+    <meta name="twitter:description" content="Search jobs posted or first spotted in the last 21 days on employer career pages. Filter by location, team and workplace and apply directly with employers." />
     <meta name="twitter:image" content="https://www.ezjobs.company/og-image.jpg?v=2026-11-16" />
     <meta name="twitter:image:alt" content="EzJobs job list and worldwide hiring map" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.ezjobs.company/#organization","name":"EzJobs","url":"https://www.ezjobs.company/","address":{"@type":"PostalAddress","addressLocality":"London","addressCountry":"GB"}}</script>
@@ -81,7 +88,13 @@
     <link rel="manifest" href="/site.webmanifest?v=gold-2" />
   </head>
   <body>
-    <div id="root"><div class="boot" role="status">
+    <div id="root">
+      <main class="product-brief">
+        <h1>Jobs worldwide from employer career pages</h1>
+        <p>Browse roles from the last 21 days. Posted uses the employer’s date. Spotted means the date EzJobs first saw a role without a posting date.</p>
+        <nav><a href="/jobs">Job directory</a><a href="/jobs/remote">Remote jobs</a><a href="/map">Job Maps</a><a href="/pricing">Pricing</a><a href="/about">About EzJobs</a></nav>
+      </main>
+      <div class="boot" role="status">
       <img src="/ezjobs-mark.svg?v=gold-2" width="36" height="36" alt="" />
       <span>Opening EzJobs</span>
       <a href="/jobs">Browse the job directory</a>

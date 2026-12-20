@@ -13,6 +13,8 @@ it.each([
   "/?q=personal",
   "/?job=1",
   "/login",
+  "/pricing",
+  "/about",
   "/tracker",
   "/map",
   "/map?utm_test=a&focus=london",
@@ -25,7 +27,9 @@ it.each([
     Response.json({ url }),
   );
   const window: Window = {} as Window;
+  const add = vi.fn();
   runInNewContext(script, {
+    document: { documentElement: { classList: { add } } },
     window,
     location,
     URLSearchParams,
@@ -34,6 +38,7 @@ it.each([
     fetch,
     setTimeout: vi.fn(),
   });
+  expect(add).toHaveBeenCalledWith("js");
   const names = isWorldMap(location.pathname, location.search, location.hash)
     ? ["map"]
     : path === "/"

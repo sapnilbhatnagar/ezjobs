@@ -6,7 +6,7 @@ import { track, subscribeAnalyticsConsent, getAnalyticsConsent } from "../lib/an
 import { navigate } from "../lib/navigation";
 
 const metadata =
-  'title,link[rel="canonical"],meta[name="description"],meta[name="robots"],meta[property^="og:"],script[type="application/ld+json"]';
+  'title,link[rel="canonical"],meta[name="description"],meta[name="robots"],meta[property^="og:"],meta[name^="twitter:"],script[type="application/ld+json"]';
 
 export default function DirectoryContent({ path }: { path: string }) {
   const container = useRef<HTMLDivElement>(null);
@@ -60,14 +60,6 @@ export default function DirectoryContent({ path }: { path: string }) {
         document.body.append(original);
         if (location.pathname !== path) {
           original.remove();
-          for (const meta of document.querySelectorAll(
-            'meta[name="description"],meta[property="og:description"]',
-          )) {
-            meta.setAttribute(
-              "content",
-              "Find jobs posted in the last 21 days on employer career pages worldwide.",
-            );
-          }
           document
             .querySelectorAll(
               'meta[name="robots"],script[type="application/ld+json"]',

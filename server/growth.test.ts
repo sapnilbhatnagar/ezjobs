@@ -92,8 +92,9 @@ it("separates referrals and fills quiet days",async () => {
   expect(analytics.channels[3].daily.at(-1)?.views).toBe(2);
   const queries=vi.mocked(fetch).mock.calls.filter(([url])=>String(url).includes("posthog.com")).map(([,init])=>JSON.parse(String(init?.body)).query.query);
   expect(queries).toHaveLength(2);
-  for (const q of queries) expect(q).toContain("in ('reddit','chatgpt','google','bing')");
-  expect(queries[1]).toContain("limit 56");
+  expect(analytics.channels[4]).toMatchObject({ source: "claude", visitors: 0 });
+  for (const q of queries) expect(q).toContain("in ('reddit','chatgpt','google','bing','claude')");
+  expect(queries[1]).toContain("limit 70");
 });
 
 it("distinguishes missing credentials and query errors from zero visits", async () => {

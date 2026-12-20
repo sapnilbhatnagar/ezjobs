@@ -1,5 +1,10 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · Check discovery and referral outcomes
+
+Review Google page indexing and job results after retrieval, Bing site and AI coverage and consented Claude and ChatGPT referrals. Use docs/search-and-scale.md to compare recent inventory and source yield on the same dates. Keep existing 21-day policy and payment access. The next engineering step before 60k is bounded collection and sitemap reads from one versioned publication. Do not enable unsupervised imports or new paid services.
+
+
 ## 20 December 2026 · Compare editorial and Directory outcomes
 
 The Search pages report is in place. Use a full attribution window and page-level webmaster data before consolidating guides. Recheck Google Search Console when Safari can reach it. Compare the guide queries, referral evidence and preview activity, then retain, improve or redirect each page according to its purpose. No external submission has been sent.

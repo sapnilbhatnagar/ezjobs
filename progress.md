@@ -1,5 +1,10 @@
 # EzJobs progress
 
+## 20 December 2026 · Search access and scale check
+
+Updated canonical product responses, collection facts, breadcrumbs, ItemList, repeat suppression, root-level child sitemaps, Claude referrals and seven guides. 433 tests, PostgreSQL assertions, both type checks, production build and budgets passed. The local crawl found no missing or broken links among 10,427 listed URLs, with maximum depth three. 95 guide images passed. On a 50k local fixture, generating 16 warm XML files took a median 2.01 ms versus 52.56 ms, and including construction 88.79 versus 126.74 ms. The warm city collection render measured 1.76 ms versus 1.19 ms. The synthetic XML-only check serialised 1.4 million URLs into 288 files with no duplicates or omissions. Directory currently limits reads to 60k. Initial JS 150,051 bytes gzip.
+
+
 ## 20 December 2026 · Guide evidence and protected attribution
 
 20 December Safari checks found three guides under Indexed URLs in Bing Site Explorer, covering London visa sponsorship, graduates and London Bridge. No clicks or impressions were shown for the folder. Both sitemaps reported Success on 17 December. No Bing AI citations were reported for the property. Search Console would not load in Safari. The consented 14-day PostHog channel report showed two visitors from Google, six views, one preview and zero checkout starts. Destination and staff status were unknown. These figures cannot establish guide acquisition.
