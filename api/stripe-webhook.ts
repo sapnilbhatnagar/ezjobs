@@ -39,10 +39,9 @@ export default async function handler(
   }
   const signature = req.headers["stripe-signature"];
   const header = Array.isArray(signature) ? signature[0] : signature;
-  const fabricSecrets = [process.env.STRIPE_DIRECT_WEBHOOK_SECRET, process.env.STRIPE_FABRIC_WEBHOOK_SECRET]
-    .filter((s): s is string => !!s);
-  const fabric = process.env.STRIPE_MERCHANT === "fabric" &&
-    verifySignature(payload, header, fabricSecrets);
+  const direct = process.env.STRIPE_DIRECT_WEBHOOK_SECRET;
+  const fabric = process.env.STRIPE_MERCHANT === "fabric" && !!direct &&
+    verifySignature(payload, header, [direct]);
   if (!fabric && !verifySignature(payload, header, secrets)) {
     json(res, 400, { error: "Invalid signature." });
     return;

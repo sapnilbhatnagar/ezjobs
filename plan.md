@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · Billing follow-up
+
+Verify the next genuine paid invoice and renewal in Stripe and Admin. Keep the original merchant configuration until legacy renewals are confirmed migrated. Any future EzPost relaunch needs an independent endpoint.
+
 ## 20 December 2026 · Resume after the founder's checkpoint
 
 Dallas, Houston, Miami and Phoenix are complete. Next work in priority order.

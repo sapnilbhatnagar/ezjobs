@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 20 December 2026 · Stripe
+
+Changed the Fabric webhook destination in place, retaining its API version. A signed delivery to EzJobs returned HTTP 200. Paused the router after verification. Preserved legacy renewal handling. 341 tests passed, including direct checkout, paid invoices, subscription changes, unrelated products and rejected signatures.
+
 ## 20 December 2026 · Closing snapshot
 
 Dallas and Houston added 83 distinct roles, Miami and Phoenix another 65. Both new Florida and Arizona pages returned HTTP 200 with canonical URLs and were present in sitemap shards 6 and 7 on recheck. At 01:39 UTC Cloudflare and the original API matched for 9,045 jobs, including the same four free applications in the first 40. Cached list and map reads took 37 and 26 ms. A cold Miami Directory request took 4.7 seconds. The two-second target is still open.

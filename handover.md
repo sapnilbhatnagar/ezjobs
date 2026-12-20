@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 20 December 2026 · Direct Stripe delivery
+
+The live Fabric merchant's existing destination is now EzJobs billing at https://www.ezjobs.company/api/stripe-webhook. Keep STRIPE_DIRECT_WEBHOOK_SECRET for that endpoint and STRIPE_WEBHOOK_SECRET for the original merchant alongside its existing customer and portal configuration. The separate router signing variable was removed from EzJobs. Fabric Billing Router, EzPost and Cutroom are paused on Vercel. Re-enabling EzPost requires its own verified billing destination and reconciliation of any missed events. Do not redirect the EzJobs destination back to the router.
+
+Stripe showed HTTP 200 and received true for a manual invoice.finalized resend on the direct endpoint. This verifies signature handling without taking payment. No charge, plan or subscription changes. Check the next real paid invoice against the admin billing mirror.
+
 ## 20 December 2026 · End of session at 01:48 UTC
 
 Stopped at the founder's request. Last application release 6134436 is on main and verified Ready on www.ezjobs.company. Database through 103. No pending application changes. Leave design-prototypes/2026-10-23/ alone. Recheck Git, current counts, budgets and cron receipts before resuming.

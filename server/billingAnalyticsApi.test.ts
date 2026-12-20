@@ -54,12 +54,10 @@ describe("billing analytics trust boundaries", () => {
 
 it.each([
   ["whsec_synthetic", "sk_test_synthetic"],
-  ["router", "rk_live_synthetic"],
   ["direct", "rk_live_synthetic"],
 ])("chooses the merchant from the authenticated signature %s", async (secret, expected) => {
   vi.stubEnv("STRIPE_MERCHANT", "fabric");
   vi.stubEnv("STRIPE_FABRIC_SECRET_KEY", "rk_live_synthetic");
-  vi.stubEnv("STRIPE_FABRIC_WEBHOOK_SECRET", "router");
   vi.stubEnv("STRIPE_DIRECT_WEBHOOK_SECRET", "direct");
   vi.stubEnv("STRIPE_LEGACY_CUSTOMER", sub.customer);
   vi.mocked(stripe).mockResolvedValue(sub);
@@ -89,23 +87,46 @@ it("opens the Fabric portal for the migrated customer", async () => {
     expect.objectContaining({ customer: sub.customer, configuration: "bpc_fabric" }));
 });
 
-it.each([
-  ["customer.subscription.updated", { ...sub, items: { data: [{ price: { lookup_key: "ezpost_pro_monthly" } }] } }],
-  ["checkout.session.completed", { mode: "subscription", payment_status: "paid", subscription: sub.id, metadata: { workspace_id: "other" } }],
-  ["invoice.paid", { parent: { subscription_details: { subscription: sub.id, metadata: { workspace_id: "other" } } } }],
-])("ignores unrelated direct %s events before fetching customer data", async (type, object) => {
+async function directDelivery(type: string, object: unknown, secret = "direct", live = true) {
   vi.stubEnv("STRIPE_MERCHANT", "fabric");
   vi.stubEnv("STRIPE_FABRIC_SECRET_KEY", "rk_live_synthetic");
   vi.stubEnv("STRIPE_DIRECT_WEBHOOK_SECRET", "direct");
-  const payload = JSON.stringify({ livemode: true, type, data: { object } });
+  const payload = JSON.stringify({ livemode: live, type, data: { object } });
   const now = Math.floor(Date.now() / 1000);
-  const signature = createHmac("sha256", "direct").update(now + "." + payload).digest("hex");
+  const signature = createHmac("sha256", secret).update(now + "." + payload).digest("hex");
   const res = response();
   await webhook({
     method: "POST", headers: { "stripe-signature": "t=" + now + ",v1=" + signature },
     async *[Symbol.asyncIterator]() { yield Buffer.from(payload); },
   } as unknown as IncomingMessage, res as unknown as ServerResponse);
-  expect(res.statusCode).toBe(200);
+  return res.statusCode;
+}
+
+it("rejects retired router signatures and sandbox deliveries", async () => {
+  expect(await directDelivery("customer.subscription.updated", sub, "retired")).toBe(400);
+  expect(await directDelivery("customer.subscription.updated", sub, "direct", false)).toBe(400);
   expect(stripe).not.toHaveBeenCalled();
   expect(serviceRpc).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["customer.subscription.updated", { ...sub, items: { data: [{ price: { lookup_key: "ezpost_pro_monthly" } }] } }],
+  ["checkout.session.completed", { mode: "subscription", payment_status: "paid", subscription: sub.id, metadata: { workspace_id: "other" } }],
+  ["invoice.paid", { parent: { subscription_details: { subscription: sub.id, metadata: { workspace_id: "other" } } } }],
+])("ignores unrelated direct %s events before fetching customer data", async (type, object) => {
+  expect(await directDelivery(type, object)).toBe(200);
+  expect(stripe).not.toHaveBeenCalled();
+  expect(serviceRpc).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["checkout.session.completed", { mode: "subscription", payment_status: "paid", subscription: sub.id,
+    client_reference_id: owner, metadata: { user_id: owner, plan: "weekly" } }, "ezjobs_billing_sync_subscription"],
+  ["invoice.paid", { id: "in_synthetic", customer: sub.customer, amount_paid: 399, currency: "gbp",
+    parent: { subscription_details: { subscription: sub.id, metadata: { user_id: owner, plan: "weekly" } } } }, "ezjobs_billing_record_payment"],
+])("processes signed direct EzJobs %s using the verified subscription", async (type, object, rpc) => {
+  vi.mocked(stripe).mockResolvedValue(sub);
+  expect(await directDelivery(type, object)).toBe(200);
+  expect(stripe).toHaveBeenCalledWith("GET", "subscriptions/" + sub.id, {}, "rk_live_synthetic");
+  expect(serviceRpc).toHaveBeenCalledWith(rpc, { p: expect.objectContaining({ user_id: owner, customer: sub.customer }) });
 });
