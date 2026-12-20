@@ -72,6 +72,8 @@ for (const a of "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
     )
       fieldNames.set(name.toLowerCase(), code);
   }
+// Intl also labels the alias UK as United Kingdom. Keep the canonical code.
+fieldNames.set("united kingdom", "GB");
 fieldNames.set("czech republic", "CZ");
 fieldNames.set("hong kong", "HK");
 export function worldCountries(location: string) {

@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 20 December 2026 · Reviewed UK regional feeds
+
+Migration 116 applied and verified. The CLI's optional Docker migration cache refresh failed. Local PostgreSQL regression suite and 449 tests passed. Agent37 runs the discovery loop from afd8601 with auto-sleep off, no database credentials and no automatic publication. When updating, refresh worldIndex.ts for canonical GB labels. After a machine restart use the growth plan command. The first scan surfaced seven of the newly reviewed Workable and Teamtailor feeds. Future Publishing was independently checked. Look for newly discovered tenants, exclude all registered and held boards and recheck URLs before activation. UK city scope remains limited to enabled cities. Monitor intermittent catalogue timeouts around scheduled work before further bulk intake.
+
 ## 20 December 2026 · UK employer discovery
 
 Use the sole Agent37 US shared instance ezjobs-uk-discovery. The blank EU VM was retired. Auto top-up is off. See growth plan for commands. Production now includes the London cohort of Mistral AI, Financial Times, Pay.UK, LHV Bank, Octopus Money, Atominvest, Flow Engineering, CodeRabbit and Rightmove. Do not replay the manifest. Separate UK lead review from the production scheduler. Preserve billing and founder holds.

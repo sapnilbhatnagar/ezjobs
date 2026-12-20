@@ -2,10 +2,10 @@
 // labels, employer pages and URL overlap before preparing any approvals.
 import { execFileSync } from "node:child_process";
 import { setTimeout as wait } from "node:timers/promises";
-import { fetchBoard, completeBoard, validBoardSlug } from "../../server/atsAdapters.ts";
+import { fetchBoard, completeBoard } from "../../server/atsAdapters.ts";
 import { normaliseSource, type Source } from "../../server/sourceWorker.ts";
 import { worldRole } from "../../server/worldIndex.ts";
-import { heldBoard } from "./bulkFeeds.ts";
+import { heldBoard, regionalBoard } from "./bulkFeeds.ts";
 
 const intake = process.argv[2] === "--new";
 const ids = [...new Set(process.argv.slice(intake ? 3 : 2))];
@@ -22,8 +22,7 @@ const sql = `select s.id,s.slug,s.provider,s.company_id,c.name company_name,s.re
  (select jsonb_array_elements_text(convert_from(decode('${hex}','hex'),'UTF8')::jsonb))`;
 const boards = intake ? ids.map((id) => {
   const [provider, slug, extra] = id.split(":");
-  if (extra !== undefined || !slug || (provider !== "ashby" && provider !== "greenhouse" && provider !== "lever")
-      || !validBoardSlug(provider, slug) || heldBoard(provider, slug)) throw Error("Invalid intake board");
+  if (extra !== undefined || !slug || !regionalBoard(provider, slug)) throw Error("Invalid intake board");
   return { id, provider, slug } satisfies Pick<Source,"id"|"provider"|"slug">;
 }) : JSON.parse(execFileSync("supabase", ["db", "query", "--linked", sql, "-o", "json"],
   { encoding: "utf8" })).rows as Source[];

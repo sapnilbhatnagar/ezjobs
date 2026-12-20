@@ -175,5 +175,6 @@ it("reads explicit international regions without turning remote labels into coun
     "NZ",
   ]);
   expect(worldCountries("EU / Remote")).toEqual([]);
+  expect(worldCountries("Cardiff, United Kingdom")).toEqual(["GB"]);
   expect(worldCountries("Northern Ireland")).toEqual(["GB"]);
 });

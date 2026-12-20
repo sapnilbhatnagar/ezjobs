@@ -24,6 +24,17 @@ export function heldBoard(provider: string, slug: string) {
     ].includes(provider + ":" + slug.toLowerCase())
   );
 }
+// Restrict new regional boards to provider-owned hosts. Existing reviewed
+// Teamtailor custom domains continue through the normal source registry.
+export function regionalBoard(provider: string, slug: string):
+  provider is Board["provider"] | "workable" | "teamtailor" {
+  if (heldBoard(provider, slug)) return false;
+  if (provider === "teamtailor") return /^[a-z0-9][a-z0-9-]{0,62}$/.test(slug);
+  if (provider === "workable") return /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$/.test(slug);
+  return (provider === "ashby" || provider === "greenhouse" || provider === "lever")
+    && validBoardSlug(provider, slug);
+}
+
 export function directoryLeads(csv: string) {
   const leads = new Map<string, Board>();
   // Only fixed provider IDs, tokens and trailing volume/region fields. Never

@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 20 December 2026 · Reviewed UK regional feeds
+
+Agent37 continued after closing and reopening its terminal. First pass completed 63 of 83 reads with 21 boards to review, including already registered feeds. Lever paused on errors. Separate operator checks screened 96 active feeds and 647 directory leads. Reviewed additions visible at 23:36 UTC were 63 from nine employers, 20 regional links from ten existing boards, 14 more from five employers including iAltA and Tandem Bank, and 50 from eight Workable and Teamtailor boards. UK API and SQL agreed on 2,717 roles with distinct application URLs and 454 employers. 1,823 were within 21 days. Measured database size 408,802,995 bytes. The catalogue timed out during checks around 23:30 and recovered. The last country check took 0.48 s. Sustained latency remains unproven.
+
 ## 20 December 2026 · UK employer discovery
 
 Ten existing boards added 20 verified regional roles and nine new employers supplied 63 visible roles. Production returned 2,653 distinct UK application URLs across 441 employers, including 1,759 fresh roles. Use city=country%3AGB for this API check. A country parameter alone falls back to London. Addressed false UK matches for New England and New South Wales in discovery.

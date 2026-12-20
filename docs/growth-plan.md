@@ -1,10 +1,14 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · Reviewed UK regional feeds
+
+Migration 116 allows new Workable and Teamtailor tenants through the existing private regional review process. Use a provider slug only. Check the employer, all exact location labels and every job page including final redirect destinations before registering. Workable short links must resolve to the expected employer and role. No arbitrary Teamtailor hosts or office links on this path. Review only the enabled country, retain the original location and never infer a city pin from regional eligibility.
+
 ## 20 December 2026 · UK employer discovery
 
 Agent37 US shared compute uses 2 vCPU, 4 GB RAM and 2 GB disk at the dashboard rate of $0.0062/hour. Only public employer data belongs there. Install the reviewed revision in ~/ezjobs with Node 24, npm ci --omit=dev --ignore-scripts, Python 3, curl, flock and timeout. Start or resume after a machine restart with `nohup bash scripts/backend/run-uk-discovery.sh </dev/null >worker.log 2>&1 &`. The file lock prevents overlapping loops. Check test-results/uk/{inputs,latest,previous}.log. Directory sources are pinned in directory-inputs.sh. Regenerate roots on a reviewed dataset change.
 
-Run `node scripts/backend/uk-discovery.ts test-results/uk/roots.json test-results/uk/state.json report` to rank UK leads checked in the last day. Totals include existing employers and ambiguous town names. Recheck against the current registry and job history before review. Use screen-regions.ts with existing IDs or --new for new Ashby, Greenhouse and Lever IDs. Verify official employer identity, eligible descriptions and active links before explicit approval via queue-regions.ts or queue-feeds.ts. Production collection and closure detection remain on Supabase Edge. Never copy production keys to the discovery server.
+Run `node scripts/backend/uk-discovery.ts test-results/uk/roots.json test-results/uk/state.json report` to rank UK leads checked in the last day. Totals include existing employers and ambiguous town names. Recheck against the current registry and job history before review. Use screen-regions.ts with existing IDs or --new for new Ashby, Greenhouse, Lever, Workable and Teamtailor IDs. Verify official employer identity, eligible descriptions and active links before explicit approval via queue-regions.ts or queue-feeds.ts. Production collection and closure detection remain on Supabase Edge. Never copy production keys to the discovery server.
 
 ## 20 December 2026 · Agent37 trial and London coverage
 

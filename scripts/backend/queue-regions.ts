@@ -2,8 +2,7 @@
 // manifest. Never derive permission to publish from a country classifier.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { validBoardSlug } from "../../server/atsAdapters.ts";
-import { heldBoard } from "./bulkFeeds.ts";
+import { heldBoard, regionalBoard } from "./bulkFeeds.ts";
 import { validDate, type WorldRole } from "../../server/worldIndex.ts";
 import { professionalRole } from "../../shared/jobScope.ts";
 
@@ -50,8 +49,7 @@ if (intake) {
   const [provider, slug, extra] = board.split(":");
   if (!employer || !/^[a-z0-9-]{1,80}$/.test(employer.id) || !employer.name.trim() ||
       employer.name.length > 180 || extra !== undefined ||
-      (provider !== "ashby" && provider !== "greenhouse" && provider !== "lever") ||
-      !validBoardSlug(provider, slug)) throw Error("Check reviewed employer identity");
+      !regionalBoard(provider, slug)) throw Error("Check reviewed employer identity");
   const plan = [{ provider, slug, company: employer.id, name: employer.name.trim(),
     create_board: true, locations: [], regions }];
   const hex = Buffer.from(JSON.stringify(plan)).toString("hex");

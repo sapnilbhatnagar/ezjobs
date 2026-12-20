@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · Reviewed UK regional feeds
+
+Review the next UK discovery results against the live registry. Measure database latency around the half hour and confirm repeat reads on the US instance. Continue separating discovered board counts from published roles. Avoid widening location labels to resolve low regional volumes.
+
 ## 20 December 2026 · UK employer discovery
 
 Prioritise UK employers across all four nations. Review the highest-yield unregistered boards before considering European expansion. Compare published URL gains with discovery counts and recheck the remaining prepaid balance before exhaustion.

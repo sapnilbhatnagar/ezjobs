@@ -1,3 +1,4 @@
+import { regionalBoard } from "../scripts/backend/bulkFeeds.ts";
 import { expect, it } from "vitest";
 import { key, planScan } from "../scripts/backend/discoveryQueue.ts";
 
@@ -52,4 +53,15 @@ it("only accepts Teamtailor tenants and deduplicates provider roots across direc
   );
   expect(scan.available).toBe(3);
   expect(scan.todo.map((x) => x.slug)).toEqual(["Studio", "other", "team"]);
+});
+
+it("restricts new regional intake to reviewed providers and tenant IDs", () => {
+  expect(regionalBoard("workable", "allwynuk")).toBe(true);
+  expect(regionalBoard("teamtailor", "uk-board")).toBe(true);
+  expect(regionalBoard("teamtailor", "careers.example.org")).toBe(false);
+  expect(regionalBoard("workable", "other/board")).toBe(false);
+  expect(regionalBoard("workable", "nhsjobs")).toBe(false);
+  expect(regionalBoard("lever", "eu/board")).toBe(true);
+  expect(regionalBoard("ashby", "company.uk")).toBe(true);
+  expect(regionalBoard("unknown", "uk-board")).toBe(false);
 });

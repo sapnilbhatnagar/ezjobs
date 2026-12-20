@@ -114,3 +114,23 @@ begin
  perform test_assert(public.ezjobs_map(base)->'items'='[]','No markers remain after the last city role closes');
 end $$;
 rollback;
+
+begin;
+do $$
+declare
+ b jsonb;
+ p text;
+begin
+ foreach p in array array['workable','teamtailor'] loop
+  b:=jsonb_build_array(jsonb_build_object('provider',p,'slug','uk-board','company',p||'-trial',
+    'name',p||' UK trial','create_board',true,'locations','[]'::jsonb,'regions','{"Cardiff":"GB"}'::jsonb));
+  begin
+   perform ezjobs.queue_reviewed_coverage(jsonb_set(b,'{0,slug}','"careers.example.com"'));
+   raise exception 'Accepted custom domain';
+  exception when others then if sqlerrm<>'Invalid board or locations' then raise; end if; end;
+  perform test_assert(ezjobs.queue_reviewed_coverage(b)=array[p||':uk-board'],'UK feed queued');
+  perform test_assert((public.ezjobs_claim_sources(1,array[p||':uk-board'])->0->'reviewed_regions'->>'Cardiff')='GB','Region retained');
+  perform test_assert(not exists(select from ezjobs.offices where company_id=p||'-trial'),'No office');
+ end loop;
+end $$;
+rollback;
