@@ -439,3 +439,23 @@ it("merges exact and multi-location Workable repeats without hiding conflicts",(
   expect(()=>mergeWorkableLocations([a,{...b,title:"Different"}])).toThrow("duplicate_role_identity");
   expect(()=>mergeWorkableLocations([{...a,externalId:"workable:undefined"}])).toThrow("incomplete_role_identity");
 });
+
+it("collects only approved regional labels with current employer dates and substantive text", () => {
+  const location = "Belfast, Northern Ireland";
+  const reviewed_regions = { [location]: "GB" };
+  const approved = { ...source, reviewed_regions };
+  const now = "2026-11-01T00:00:00Z";
+  const item = role({ location, jdText: "Professional role description ".repeat(12) });
+  const rows = (patch: Partial<SourcedJob>) => normaliseSource(approved, [{ ...item, ...patch }], now);
+  expect(normaliseSource(source, [item], now)).toEqual([]);
+  expect(rows({})[0]).toMatchObject({
+    location_scope: "regional", listing_country: "GB", location_label: location,
+    office_ids: [], published_at: "2026-10-18T00:00:00.000Z",
+  });
+  expect(rows({ location: "London" })[0].location_scope).toBe("city");
+  for (const change of [{ location: "Derry, Northern Ireland" }, { postedAt: null },
+    { postedAt: "2026-09-01" }, { postedAt: "2026-11-02" }, { jdText: null },
+    { title: "Talent Pool" }, { url: "http://example.com" }]) expect(rows(change)).toEqual([]);
+  expect(locationVersion(source.locations, {})).toBe(locationVersion(source.locations));
+  expect(locationVersion(source.locations, reviewed_regions)).not.toBe(locationVersion(source.locations));
+});

@@ -68,7 +68,9 @@ export function aggregate(data: AtlasData, filters: Filters, focus: string) {
     const firm = firms.get(id);
     if (!firm || (team && team !== t) || (workplace && workplace !== w))
       continue;
-    let include = false;
+    // Regional groups count once in worldwide and country totals only.
+    let include = !focus && places.some((place) =>
+      place.startsWith("country:") && (!country || place === "country:" + country));
     for (const place of places) {
       const city = cities.get(place);
       if (!city) continue;

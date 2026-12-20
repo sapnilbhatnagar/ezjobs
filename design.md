@@ -1,5 +1,10 @@
 # EzJobs design system
 
+## 20 December 2026 · Listings without offices
+
+Keep the employer's location label on the job, including regional or national eligibility. An approved unpinned result counts once in worldwide and country totals. Never include it in a city, mapped-office filter or area search. Saved roles retain their source identity. Avoid inferred addresses in structured data. Exclude speculative openings and installation work while preserving data pipeline and IT roles.
+
+
 ## 20 December 2026 · Repeated openings
 
 Job List, Job Maps and Directory show one entry when the same board repeats a listing with identical text, terms and location. Keep the original links and Tracker records usable. Different locations and descriptions stay separate.

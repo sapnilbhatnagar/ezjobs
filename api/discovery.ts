@@ -40,14 +40,15 @@ type DirectoryRow = [
   workplace: string, published_at: string, posted_precision: string,
   location_scope: string, salary_min: number | null, salary_max: number | null,
   currency: string | null, substantive: boolean, cities: string[],
+  listing_country?: string, location_label?: string,
 ];
 
 function unpack(row: DirectoryRow): Entry {
-  if (row.length !== 14 || !Array.isArray(row[13])) throw Error("Invalid Directory row");
+  if ((row.length !== 14 && row.length !== 16) || !Array.isArray(row[13])) throw Error("Invalid Directory row");
   const [id, title, company_id, name, team, workplace, published_at, posted_precision,
-    location_scope, salary_min, salary_max, currency, substantive, cities] = row;
+    location_scope, salary_min, salary_max, currency, substantive, cities, listing_country, location_label] = row;
   return { id, title, company_id, name, team, workplace, published_at, posted_precision,
-    location_scope, salary_min, salary_max, currency, substantive, cities };
+    location_scope, salary_min, salary_max, currency, substantive, cities, ...(listing_country ? { listing_country, location_label } : {}) };
 }
 
 // Migration 059 pages by the exact database timestamp and id. Never round

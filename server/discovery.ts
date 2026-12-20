@@ -17,6 +17,8 @@ export interface Entry {
   name: string;
   team: string;
   cities: string[];
+  listing_country?: string;
+  location_label?: string;
   workplace: string;
   published_at: string;
   posted_precision: string;
@@ -56,6 +58,7 @@ const jobUrl = (job: Entry) => "/job/" + job.id;
 
 export function directory(rows: Entry[], cities: City[], at = new Date()) {
   const places = new Map(cities.map((c) => [c.id, c]));
+  const countriesByCode = new Map(cities.map((c) => [c.country_code, c]));
   const roles = new Map<string, Entry>();
   const pages = new Map<string, Listing>();
   const add = (
@@ -79,7 +82,9 @@ export function directory(rows: Entry[], cities: City[], at = new Date()) {
     )
       continue;
     const job = { ...row, cities: [...new Set(row.cities.filter((id) => places.has(id)))] };
-    if (!job.cities.length) continue;
+    const regional = job.location_scope === "regional" && job.location_label && job.listing_country
+      ? countriesByCode.get(job.listing_country) : undefined;
+    if (!job.cities.length && !regional) continue;
     roles.set(job.id, job);
     add("/jobs", "startup and tech jobs", job, "all");
     const team = slug(job.team);
@@ -92,8 +97,8 @@ export function directory(rows: Entry[], cities: City[], at = new Date()) {
       if (department) add("/jobs/remote/" + team, "remote " + team + " jobs", job,
         "remoteTeam", "/?work=Remote&department=" + department);
     }
-    for (const id of job.cities) {
-      const c = places.get(id)!;
+    for (const c of regional ? [regional] : job.cities.map((id) => places.get(id)!)) {
+      const id = c.id;
       const country = "/jobs/" + slug(c.country);
       if (!countries.has(country)) {
         countries.add(country);
@@ -111,7 +116,7 @@ export function directory(rows: Entry[], cities: City[], at = new Date()) {
             link + "&work=Remote",
           );
       }
-      if (job.location_scope === "country" || slug(c.country) === id) continue;
+      if (regional || job.location_scope === "country" || slug(c.country) === id) continue;
       const path = country + "/" + id;
       add(path, "jobs in " + c.label, job, "city", "/?city=" + id);
       if (job.workplace === "Hybrid")
@@ -206,6 +211,7 @@ export function directoryNotice(path: string, temporary: boolean) {
 }
 
 function location(d: Directory, j: Entry) {
+  if (j.location_scope === "regional" && j.location_label) return j.location_label;
   return [
     ...new Set(
       j.cities.map((id) => {

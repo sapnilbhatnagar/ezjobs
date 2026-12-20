@@ -257,7 +257,7 @@ export default function WorldMap() {
                       </span>
                     </div>
                     <small>
-                      Approximate pins · {format(broadCount)} country-wide jobs
+                      Approximate pins · {format(broadCount)} jobs without pins
                       without pins
                     </small>
                     <AppLink

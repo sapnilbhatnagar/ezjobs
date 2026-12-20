@@ -18,7 +18,7 @@ export interface Job {
   /** When EzJobs first found it (ISO). */
   firstSeenAt?: string;
   /** "country" when the role is open anywhere in the country rather than in this city. */
-  locationScope?: "city" | "country";
+  locationScope?: "city" | "country" | "regional";
   posting?: Posting;
   live?: boolean;
   postedKnown?: boolean;

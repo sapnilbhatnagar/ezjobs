@@ -160,3 +160,21 @@ it("publishes distinct remote teams and hybrid cities with matching job list fil
   expect(collection(directory(list.map(r=>({...r,location_scope:"country"})),cities),hybrid)).toBeNull();
   expect(collection(directory(list.map(r=>({...r,team:"Design"})),cities),"/jobs/remote/design")).toBeNull();
 });
+
+it("keeps reviewed locations in country and worldwide results without city links or inferred addresses", () => {
+  const regional = rows.map((row) => ({ ...row, cities: [], location_scope: "regional",
+    listing_country: "DE", location_label: "Bavaria, Germany" }));
+  const d = directory([...regional, { ...rows[0], id: "other", cities: ["paris"] }], [...cities,
+    { id: "paris", country: "France", country_code: "FR", label: "Paris" }]);
+  expect(d.roles.size).toBe(rows.length + 1);
+  expect(d.pages.get("/jobs/germany")?.jobs.length).toBe(rows.length);
+  expect(d.pages.has("/jobs/germany/berlin")).toBe(false);
+  expect(directory(regional, []).roles.size).toBe(0);
+  const job = regional[0];
+  const html = detail(d, job, { ...job, company: { id: job.company_id, name: job.name },
+    source_url: "https://example.org/job", fetched_at: now, status: "open",
+    description: "Details ".repeat(120) } as unknown as CatalogueRole);
+  expect(html).toContain("Bavaria, Germany");
+  expect(html).not.toContain("JobPosting");
+  expect(html).not.toContain("?city=berlin");
+});

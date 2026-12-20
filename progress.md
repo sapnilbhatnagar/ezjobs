@@ -1,5 +1,10 @@
 # EzJobs progress
 
+## 20 December 2026 · Regional eligibility and resource limits
+
+At 13:39 UTC 9,047 jobs had 9,047 distinct URLs. 698 successful ingestion records in six hours, p95 747 ms. Two Edge resource failures, a fallback batch with 5,763 observed board entries. Weighted scheduled claims now target 1,800 entries and always take the queue head. The 13:50 Edge dispatch completed all 13 claims in 1,437 ms. 104 filtered two public titles. 341 tests passed for that release and 345 for regional support, plus database, build and performance checks.
+
+
 ## 20 December 2026 · Stripe
 
 Changed the Fabric webhook destination in place, retaining its API version. A signed delivery to EzJobs returned HTTP 200. Paused the router after verification. Preserved legacy renewal handling. 341 tests passed, including direct checkout, paid invoices, subscription changes, unrelated products and rejected signatures.

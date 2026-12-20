@@ -12,7 +12,8 @@ export interface CatalogueRole {
   published_at: string;
   posted_precision?: string;
   /** "country" when the posting names no city but the whole country (or remote in it). */
-  location_scope?: "city" | "country";
+  location_scope?: "city" | "country" | "regional";
+  listing_country?: string | null;
   first_seen_at?: string;
   source_url: string;
   fetched_at: string;
@@ -68,21 +69,23 @@ export interface CataloguePage {
 export function asCompanies(roles: CatalogueRole[], city?: string): Company[] {
   const groups = new Map<string, Company>();
   for (const role of roles) {
-    const office =
-      role.offices.find((o) => o.city_id === city) ?? role.offices[0];
-    if (!office) continue;
-    let company = groups.get(office.id);
+    const office = role.offices.find((o) => o.city_id === city) ?? role.offices[0];
+    if (!office && !(role.location_scope === "regional" && role.listing_country && role.location_label)) continue;
+    // The workspace groups by presentation ID. Never group regional roles
+    // under another posting's location or assign them map coordinates.
+    const key = office?.id ?? "regional:" + role.id;
+    let company = groups.get(key);
     if (!company) {
       company = {
-        id: office.id,
+        id: key,
         name: role.company.name,
         mark: role.company.mark,
         color: role.company.brand_color,
         ink: role.company.brand_ink,
-        city: office.city_id,
-        lat: office.lat,
-        lng: office.lng,
-        area: office.area,
+        city: office?.city_id ?? "",
+        lat: office?.lat ?? Number.NaN,
+        lng: office?.lng ?? Number.NaN,
+        area: office?.area ?? role.location_label!,
         industry: role.company.industry,
         stage: role.company.stage,
         size: role.company.size,
@@ -94,7 +97,7 @@ export function asCompanies(roles: CatalogueRole[], city?: string): Company[] {
           : undefined,
         jobs: [],
         canonicalId: role.company.id,
-        locationPrecision: office.location_precision,
+        locationPrecision: office?.location_precision ?? "regional",
       };
       groups.set(company.id, company);
     }
@@ -129,7 +132,7 @@ export function asCompanies(roles: CatalogueRole[], city?: string): Company[] {
         team: role.team as Job["team"],
         url: role.source_url,
         checkedAt: role.fetched_at.slice(0, 10),
-        location: role.location_label || office.area,
+        location: role.location_label || company.area,
         summary: role.excerpt,
         responsibilities: [],
         requirements: [],

@@ -60,3 +60,11 @@ it("intersects industry, team, YC and city constraints", () => {
     aggregate(data, { ...emptyFilters, industry: "health" }, "paris").total,
   ).toBe(0);
 });
+
+it("counts regional listings without inflating a city or creating a point", () => {
+  const a: AtlasData = { ...data, groups: [["local", "Sales", "Hybrid", true, ["country:GB"], 3]] };
+  expect(aggregate(a, emptyFilters, "")).toMatchObject({ total: 3, markets: [], points: [] });
+  expect(aggregate(a, { ...emptyFilters, country: "GB" }, "").total).toBe(3);
+  expect(aggregate(a, { ...emptyFilters, country: "FR" }, "").total).toBe(0);
+  expect(aggregate(a, emptyFilters, "london").total).toBe(0);
+});

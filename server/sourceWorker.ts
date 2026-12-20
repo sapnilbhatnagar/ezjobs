@@ -1,3 +1,4 @@
+import { professionalRole } from "../shared/jobScope.ts";
 import { serviceRpc } from "./serviceRpc.ts";
 export { serviceRpc } from "./serviceRpc.ts";
 import { createHash, randomUUID } from "node:crypto";
@@ -22,6 +23,8 @@ export interface Source {
   feed_hash?: string | null;
   /** The provider's version tag for that snapshot, as written by versionTag(). */
   feed_etag?: string | null;
+  /** Exact employer labels approved independently of offices. */
+  reviewed_regions?: Record<string, string>;
   locations: {
     office_id: string;
     city_id: string;
@@ -130,8 +133,9 @@ export const LISTED_DAYS = 21;
 const NORMALISER = "2026-12-17.multi-country";
 /** A staged city can change the best home for a national role. Invalidate
  *  only the affected boards, including when a city becomes public. */
-export function locationVersion(locations: Source["locations"]) {
+export function locationVersion(locations: Source["locations"], regions?: Source["reviewed_regions"]) {
   const hidden = locations.filter((p) => p.enabled === false).map((p) => p.office_id);
+  if (regions) for (const [label, code] of Object.entries(regions)) hidden.push(JSON.stringify([label, code]));
   return hidden.length
     ? NORMALISER + "." + createHash("sha256").update(JSON.stringify(hidden.sort())).digest("hex").slice(0, 16)
     : NORMALISER;
@@ -243,7 +247,15 @@ export function normaliseSource(
     if (!job.title?.trim() || !job.externalId?.trim())
       throw Error("incomplete_role_identity");
     const { locations, scope } = places.get(job.location)!;
-    if (!locations.length) continue;
+    const label = clean(job.location ?? "");
+    const region = !locations.length && label.length <= 500 && source.reviewed_regions?.[label];
+    if (!locations.length) {
+      if (!region || !/^[A-Z]{2}$/.test(region) || !label || !job.url?.startsWith("https://") ||
+          job.postedPrecision === "unknown" || !job.postedAt || !Number.isFinite(Date.parse(job.postedAt)) ||
+          Date.parse(job.postedAt) > Date.parse(now) ||
+          Date.parse(job.postedAt) < Date.parse(now) - LISTED_DAYS * 86400000 ||
+          !professionalRole(clean(job.title)) || clean(job.jdText ?? "").length < 200) continue;
+    }
     if (seen.has(job.externalId)) throw Error("duplicate_role_identity");
     seen.add(job.externalId);
     const rawId = job.externalId.replace(
@@ -318,7 +330,7 @@ export function normaliseSource(
           ? Math.round(job.salaryMax)
           : null,
       currency: annual ? "GBP" : null,
-      location_label: clean(job.location ?? "").slice(0, 500),
+      location_label: label.slice(0, 500),
       office_ids: locations.map((p) => p.office_id),
       description: older ? "" : clean(job.jdText ?? "").slice(0, 60000),
       keep_text: older,
@@ -326,7 +338,8 @@ export function normaliseSource(
         `${source.company_name} ${title} ${job.location ?? ""}`,
       ).slice(0, 1000),
       published_at: published ?? now,
-      location_scope: scope,
+      location_scope: region ? "regional" as const : scope,
+      ...(region ? { listing_country: region } : {}),
       posted_precision: published
         ? (job.postedPrecision ?? "exact")
         : "unknown",
@@ -368,7 +381,7 @@ export async function collectSources(
         const signal = AbortSignal.timeout(
             Math.max(1000, Math.min(20000, deadline - Date.now() - 3000)),
           ),
-          version = locationVersion(source.locations),
+          version = locationVersion(source.locations, source.reviewed_regions),
           held = heldVersion(source, version);
         const touch = (feedHash: string) =>
           rpc(

@@ -1,5 +1,12 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · Fresh comparison and operating limits
+
+The 10:20 UTC index had 13,013 candidates on 658 boards. Against 9,047 live URLs there were 4,714 unmatched candidates. Preliminary categories were 1,717 other supported regions, 337 national, 291 hidden cities, 169 unlinked, 4 linked, 1,195 other countries and 1,001 unresolved. Ambiguous codes such as Iași are unsafe for auto-publication. The 37 new boards returned 743 preliminary matches, eight boards with conflicts and six titles now excluded. No approval from that screen.
+
+Vercel Overview showed 3h44m of 4h. Supabase reported 0.418 of 0.5 GB database, 0.361 of 5 GB egress and 159 of 500,000 Edge invocations. SQL measured 403.1 MB. Cloudflare showed 333 of 100,000 daily requests. Use the higher storage reading to plan growth. Estimated daily demand 3,046 before retries. Watch actual lateness and HTTP receipts under weighted claims.
+
+
 ## 20 December 2026 · Supply gap at the session checkpoint
 
 [RemJobs](https://www.remjobs.works/) showed 1,490,118 open jobs in 226 countries on this check. Its [founder](https://punyakrit.dev/pow/remjobs) describes direct provider reads and publishing versioned shards. There is no demonstrated equivalent 21-day professional count. Keep our stricter window.

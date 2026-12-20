@@ -921,9 +921,10 @@ function RoleCard({
 }) {
   const office =
     role.offices.find((o) => o.city_id === scope) ?? role.offices[0];
-  const cityId = office?.city_id ?? "london";
+  const cityId = office?.city_id ?? "";
   const country = cityCountry(cityId);
   const place =
+    role.location_scope === "regional" ? role.location_label :
     role.location_scope === "country"
       ? country || cityLabel(cityId)
       : [cityLabel(cityId), country]

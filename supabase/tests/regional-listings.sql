@@ -1,0 +1,42 @@
+begin;
+insert into ezjobs.sources(id,company_id,provider,slug,provenance,next_poll_at,reviewed_regions)
+ values('greenhouse:scope','monzo','greenhouse','scope','Test fixture',now(),'{"Belfast, Northern Ireland":"GB"}');
+do $$
+declare
+ s text:='greenhouse:scope'; l uuid; claim jsonb; page jsonb;
+ j jsonb:='{"id":"scope-test","source_job_id":"42","source_url":"https://job-boards.greenhouse.io/scope/jobs/42","title":"Data Pipeline Engineer","team":"Engineering","department":"","workplace":"Hybrid","seniority":"Senior","location_label":"Belfast, Northern Ireland","search_text":"belfast engineer","posted_precision":"exact","office_ids":[],"location_scope":"regional","listing_country":"GB"}';
+ opts jsonb;
+begin
+ claim:=public.ezjobs_claim_sources(1,array[s])->0;
+ l:=(claim->>'lease')::uuid;
+ perform test_assert(claim->'reviewed_regions'->>'Belfast, Northern Ireland'='GB','Claim includes approval');
+ j:=j||jsonb_build_object('published_at',now()-interval '1 day','description',repeat('Detailed job description ',32));
+ begin
+  perform public.ezjobs_reconcile_source(s,l,jsonb_build_array(j||'{"listing_country":"US"}'),1,now(),gen_random_uuid());
+  raise exception 'Unreviewed location accepted';
+ exception when others then if sqlerrm<>'Invalid role location' then raise; end if; end;
+ perform public.ezjobs_reconcile_source(s,l,jsonb_build_array(j),1,now(),gen_random_uuid());
+ perform test_assert(exists(select from ezjobs._eligible('{"city":"world"}') where id='scope-test'),'Worldwide');
+ perform test_assert(exists(select from ezjobs._eligible('{"city":"country:GB"}') where id='scope-test'),'Country');
+ for opts in select value from jsonb_array_elements('[{"city":"london"},{"city":"country:US"},{"city":"world","located_only":true},{"city":"world","west":-8,"east":8,"south":48,"north":60}]')
+ loop
+  perform test_assert(not exists(select from ezjobs._eligible(opts) where id='scope-test'),'No unverified city, office or area');
+ end loop;
+ perform test_assert(not exists(select from ezjobs.job_offices where job_id='scope-test'),'No pin');
+ perform test_assert(public.ezjobs_job('scope-test')->'offices'='[]','Details without offices');
+ perform test_assert(public.ezjobs_roles(array['scope-test'])->0->>'listing_country'='GB','Saved lookup');
+ page:=public.ezjobs_job_page('scope-test');
+ perform test_assert(page->'role'->>'location_label'='Belfast, Northern Ireland' and page->'rows' @> '[{"id":"scope-test","cities":[],"listing_country":"GB"}]','Public page');
+ perform test_assert(exists(select from json_array_elements(public.ezjobs_directory_rows(now(),null,null)) d where d->>0='scope-test' and d->>14='GB' and d->>15='Belfast, Northern Ireland'),'Directory tuple');
+ perform test_assert((public.ezjobs_atlas()::jsonb->'groups') @> '[["monzo","Engineering","Hybrid",true,["country:GB"],1]]','Atlas group');
+ perform public.ezjobs_health();
+ update ezjobs.sources set next_poll_at=now() where id=s;
+ l:=(public.ezjobs_claim_sources(1,array[s])->0->>'lease')::uuid;
+ perform public.ezjobs_reconcile_source(s,l,'[]',0,now(),gen_random_uuid());
+ perform test_assert(public.ezjobs_job('scope-test')->>'status'='open','One empty read cannot close');
+ update ezjobs.sources set next_poll_at=now() where id=s;
+ l:=(public.ezjobs_claim_sources(1,array[s])->0->>'lease')::uuid;
+ perform public.ezjobs_reconcile_source(s,l,'[]',0,now(),gen_random_uuid());
+ perform test_assert(public.ezjobs_job('scope-test')->>'status'='closed' and public.ezjobs_job_page('scope-test') is null,'Closed only in history');
+end $$;
+rollback;

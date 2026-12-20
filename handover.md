@@ -1,5 +1,10 @@
 # EzJobs handover
 
+## 20 December 2026 · Regional collection
+
+Migrations 104 through 106 applied. f13e12a Ready. Collector redeployed with exact reviewed label support. Empty approvals preserve the original paths. Verify HTTP 200 receipts and absence of overdue feeds after the two earlier 546 responses. A rollback to an older collector would omit regional records, so keep collector and Vercel fallback in sync. Direct billing unchanged.
+
+
 ## 20 December 2026 · Direct Stripe delivery
 
 The live Fabric merchant's existing destination is now EzJobs billing at https://www.ezjobs.company/api/stripe-webhook. Keep STRIPE_DIRECT_WEBHOOK_SECRET for that endpoint and STRIPE_WEBHOOK_SECRET for the original merchant alongside its existing customer and portal configuration. The separate router signing variable was removed from EzJobs. Fabric Billing Router, EzPost and Cutroom are paused on Vercel. Re-enabling EzPost requires its own verified billing destination and reconciliation of any missed events. Do not redirect the EzJobs destination back to the router.
