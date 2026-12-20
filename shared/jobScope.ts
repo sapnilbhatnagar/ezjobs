@@ -2,6 +2,10 @@
 // not determine eligibility. Keep ambiguous titles for review. The database
 // stores the same decision on write to avoid regex scans in public searches.
 export const roleExclusions = [
+  /\b(?:future (?:openings?|roles?|positions?|opportunit(?:y|ies|es))|general (?:interest|applications?)|expressions? of interest|(?:recruitment|recruiting|hiring|talent|candidate) pipelines?|talent banks?|speculative applications?)\b/i,
+  /(?:^pipeline\s*[-–:|]|[-–:|]\s*pipeline\s*$|\(pipeline\)\s*$)/i,
+  /\b(?:(?:field |manual |equipment |structure |cable |solar |hvac |electrical |site )?installers?|field installation (?:specialists?|engineers?)|(?:field|facilities|refrigeration|campervan|rv|warehouse|tool trailer) technicians?|warehouse (?:team )?leads?|warehouse labou?rers?|apply now! security officers?)\b/i,
+  /^(?:assistant )?store (?:directors?|managers?)_/i,
   /\b(?:general application|open application|join our talent|talent (?:pool|community|network)|expression of interest|future opportunities|register your interest|speculative application)\b/i,
   /\b(?:security (?:rover )?guards?|security supervisors?|retail guards?|retail security officers?|unarmed security officers?|armed security officers?|loss prevention (?:agents?|officers?)|asset protection (?:and safety )?specialists?)\b/i,
   /^(?:(?:full|part)\s*[- ]\s*time |senior |night |evergreen\s*[-–]\s*|gate |lobby \/ mobile |mobile |patrol )*(?:security (?:officers?|agents?)|guards?)(?:$|\s*[(,|]|\s*[-–](?!\s*classified information)| road supervisor\b)/i,

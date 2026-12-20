@@ -42,3 +42,16 @@ select ezjobs.dispatch_feeds();
 select test_assert((select schedule='*/10 * * * *' from cron.job where jobname='ezjobs-sources') and
  (select url='https://www.ezjobs.company/api/ingest' and headers ? 'Authorization' from net.queue where id=8),'Restore Vercel without changing credentials');
 rollback;
+
+begin;
+update ezjobs.sources set next_poll_at=now()+interval '1 day';
+insert into ezjobs.sources(id,company_id,provider,slug,provenance,next_poll_at,board_total)
+select 'greenhouse:weight'||n,'monzo','greenhouse','weight'||n,'Test fixture',
+ now()-make_interval(mins=>10-n),case when n=1 then 2400 else 800 end from generate_series(1,4) n;
+select test_assert(jsonb_array_length(public.ezjobs_claim_sources(24))=1,'Oversized head still progresses');
+select test_assert(jsonb_array_length(public.ezjobs_claim_sources(24))=2,'Limit cumulative board size');
+select test_assert((select lease_token is null and next_poll_at<now() from ezjobs.sources where slug='weight4'),'Deferred feeds stay due');
+select test_assert(ezjobs.professional_role('Data Pipeline Engineer') and ezjobs.professional_role('IT Support Technician')
+ and not ezjobs.professional_role('Program Manager - Future Opening') and not ezjobs.professional_role('Engineer-PIPELINE')
+ and not ezjobs.professional_role('Field Installation Specialist'),'Apply title rules at ingestion');
+rollback;
