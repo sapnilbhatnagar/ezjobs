@@ -1,5 +1,12 @@
 # EzJobs handover
 
+## 20 December 2026 · About, product films and guide attribution
+
+Resume from the commit titled Rebuild About with on-demand product tours and static search content. The previous deployment 9c237b8 was Ready on www.ezjobs.company (dpl_FVwBonKLrp2daKisBNtKrC5C7w2g) with 10,262 fresh roles and unique URLs, 561 employers, 1,242 unpinned roles and 406,902,451 database bytes at 16:21 UTC. The Safari Vercel dashboard showed 94.89% team rolling CPU at 16:33 UTC, 3h24m for EzJobs. Check headroom and fallback traffic before adding load. No cadence or billing changes. The live India connection has yet to be measured.
+
+Use videos/about/README.md to reproduce the three new films from public guest captures. Editable projects and Safari comparisons are under ignored test-results/latency. Keep the standalone static About response in sync with the app. Use the new guide landing attribution and webmaster data before deciding on consolidation.
+
+
 ## 20 December 2026 · Long-distance load recovery and guide routes
 
 Resume from the commit titled Keep public search and the atlas usable on slow networks. Safari's local harness in test-results/latency replays public listings with a six second edge stall and unavailable map styles. This is a controlled failure case. Direct India network timings are unverified. Keep the allowlist anonymous and the application and billing paths separate. Check the Vercel fallback rate against CPU before changing the one second head start. About is next, using the current product for its video tours.

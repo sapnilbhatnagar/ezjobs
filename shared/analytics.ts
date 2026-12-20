@@ -19,14 +19,34 @@ export function analyticsPlan(plan: string): "week" | "month" | "quarter" | unde
 
 /** URLs can contain auth codes, notes, email addresses and precise map positions. */
 export function analyticsPage(path: string) {
-  if (["/", "/map", "/tracker", "/pricing", "/login", "/account", "/account/reset", "/admin", "/privacy"].includes(path)) return path;
+  if (["/", "/map", "/tracker", "/about", "/pricing", "/login", "/account", "/account/reset", "/admin", "/privacy"].includes(path)) return path;
   if(path==="/job"||path.startsWith("/job/")) return "/job";
   if(path==="/jobs"||path.startsWith("/jobs/"))return "/jobs";
   return path === "/guides" || path.startsWith("/guides/") ? "/guides" : "/other";
 }
 
+// Keep the existing consented funnel attributable to individual published
+// guides. Never preserve arbitrary slugs, query parameters or fragments.
+const guidePaths = [
+  "/guides/visa-sponsorship-jobs-london",
+  "/guides/jobs-in-canary-wharf",
+  "/guides/jobs-in-kings-cross",
+  "/guides/jobs-in-shoreditch",
+  "/guides/jobs-in-liverpool-street-city",
+  "/guides/jobs-in-london-bridge",
+  "/guides/graduate-jobs-london",
+  "/guides/finding-founder-emails",
+  "/guides/startup-jobs-in-bethnal-green",
+  "/guides/startup-jobs-in-camden",
+  "/guides/startup-jobs-in-canary-wharf",
+  "/guides/startup-jobs-in-clerkenwell",
+  "/guides/startup-jobs-in-kings-cross",
+  "/guides/startup-jobs-in-liverpool-street",
+  "/guides/startup-jobs-in-shoreditch",
+  "/guides/startup-jobs-in-stratford"
+];
 export function landingPage(path: string) {
-  return pilotPaths.includes(path) ? path : analyticsPage(path);
+  return pilotPaths.includes(path) || guidePaths.includes(path) ? path : analyticsPage(path);
 }
 
 const sources = new Map(Object.entries({

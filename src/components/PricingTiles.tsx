@@ -4,7 +4,7 @@ import { PRICING, perDay, savingVsMonthly, type PlanId } from "../lib/accessRule
 import { useAccess } from "../lib/Access";
 import { AppLink } from "../lib/navigation";
 import Spinner from "./Spinner";
-import { useInView } from "./LandingArt";
+import { useInView } from "../lib/useInView";
 import "../pricing.css";
 import { useTrackPassView } from "../lib/useAnalytics";
 

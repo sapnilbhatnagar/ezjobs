@@ -1,7 +1,9 @@
+import { buildAbout } from "./build-about.mjs";
 import { defaultPalette, workspacePalettes } from '../../src/lib/workspacePalettes.ts';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const source = path.join(root, 'content/guides');
 const output = path.join(root, 'dist');
@@ -15,6 +17,7 @@ const londonMap = '/map?focus=london';
 let analyticsAssets = '<script type="module" src="/src/guideAnalytics.tsx"></script>';
 if (!process.argv.includes('--dev')) {
   const build = JSON.parse(await fs.readFile(path.join(output, '.vite/manifest.json'), 'utf8'));
+  await buildAbout(output, build, escape);
   const entry = build['src/guideAnalytics.tsx'];
   if (!entry) throw new Error('Missing guide analytics entry');
   const styles = new Set();
@@ -41,7 +44,6 @@ if (!process.argv.includes('--dev')) {
   visit(entry);
   analyticsAssets = [...styles].map(file => `<link rel="stylesheet" href="/${file}">`).join('') + `<script type="module" src="/${entry.file}"></script>`;
 }
-const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 const absolute = (route) => new URL(route, origin).href;
 const organization = { '@type': 'Organization', '@id': origin + '/#organization', name: 'EzJobs', url: origin + '/', address: { '@type': 'PostalAddress', addressLocality: 'London', addressCountry: 'GB' } };

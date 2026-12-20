@@ -50,7 +50,7 @@ body :is(.tracker-page:not(.tracker-view-map), .pricing-page)::before {
   z-index: -1;
   inset: 0 0 auto;
   height: clamp(235px, 23vw, 415px);
-  background: url('/admin-town.webp') right 28% / cover no-repeat;
+  background: url('./town.webp') right 28% / cover no-repeat;
   opacity: .3;
   mask-image: linear-gradient(#000, #0009 45%, transparent 92%);
   pointer-events: none;

@@ -8,12 +8,10 @@ import {
   useState,
 } from "react";
 import {
-  Bookmark,
   MapPin,
   Search,
   X,
   SlidersHorizontal,
-  Compass,
   BriefcaseBusiness,
   List,
   Info,
@@ -320,7 +318,6 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   } | null>(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const [draft, setDraft] = useState<Filters>(emptyFilters);
-  const [aboutOpen, setAboutOpen] = useState(false);
   const [accountAnchor, setAccountAnchor] = useState<HTMLElement | null>(null);
   // Loaded on first open and kept mounted, so its data dialog outlives the menu.
   const [accountLoaded, setAccountLoaded] = useState(false);
@@ -1164,7 +1161,6 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 clusterStyle={clusterStyle}
                 onClusterStyle={chooseClusterStyle}
                 onShortcuts={() => setShortcutsOpen(true)}
-                onAbout={() => setAboutOpen(true)}
               />
             </div>
           </header>
@@ -1954,12 +1950,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
             onClose={() => setTraverseOpen(false)}
           />}
           <div className="app-footer">
-            <button onClick={() => setAboutOpen(true)}>
-              <span className="status-dot" />
-              {backendConfigured
-                ? "Global Jobs · Live roles"
-                : "Global Jobs · Prototype"}
-            </button>
+            <AppLink href="/about">
+              <span className="status-dot" /> About EzJobs
+            </AppLink>
           </div>
         </main>
         <ShortlistTransfer
@@ -2262,68 +2255,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               anchor={accountAnchor}
               onClose={() => setAccountAnchor(null)}
               onShortcuts={() => setShortcutsOpen(true)}
-              onAbout={() => setAboutOpen(true)}
             />
           </Suspense>
         )}
-        <Dialog
-          open={aboutOpen}
-          onClose={() => setAboutOpen(false)}
-          fullWidth
-          maxWidth="xs"
-        >
-          <DialogTitle className="dialog-title">
-            A new way to find your place
-            <IconButton
-              aria-label="Close about"
-              onClick={() => setAboutOpen(false)}
-            >
-              <X size={20} />
-            </IconButton>
-          </DialogTitle>
-          <DialogContent>
-            <div className="about-symbol">
-              <Compass size={35} />
-            </div>
-            <p>
-              EzJobs brings companies and opportunities onto a map. Explore a
-              neighbourhood, get to know a company, and save the roles that feel
-              right.
-            </p>
-            <div className="about-steps">
-              <span>
-                <MapPin size={19} />
-                Explore jobs on the map
-              </span>
-              <span>
-                <SlidersHorizontal size={19} />
-                Find your kind of work
-              </span>
-              <span>
-                <Bookmark size={19} />
-                Keep a personal shortlist
-              </span>
-            </div>
-            <p className="prototype-disclosure">
-              {backendConfigured
-                ? "Roles are refreshed daily from employer job boards. City-wide hiring pins are spread across each city for browsing, not verified office addresses. Area searches use located offices. Read the employer posting for current availability. Sign in to keep your shortlist and application plans across devices."
-                : "This is an interactive UI prototype. Most roles and map positions are illustrative. Selected London roles include dated employer posting snapshots and source links. Your shortlist and application tracker stay in this browser."}
-            </p>
-          </DialogContent>
-          <DialogActions>
-            <Button
-              onClick={() => {
-                setAboutOpen(false);
-                setShortcutsOpen(true);
-              }}
-            >
-              Keyboard shortcuts
-            </Button>
-            <Button variant="contained" onClick={() => setAboutOpen(false)}>
-              Let’s explore
-            </Button>
-          </DialogActions>
-        </Dialog>
         <Dialog
           open={shortcutsOpen}
           onClose={() => setShortcutsOpen(false)}

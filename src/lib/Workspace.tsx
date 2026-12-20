@@ -66,7 +66,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   // callback URLs, stored sessions and restricted storage on the normal gate.
   const [guestStart] = useState(() => {
     try {
-      return (location.pathname === "/" || location.pathname === "/map") &&
+      return ["/", "/map", "/about"].includes(location.pathname) &&
         !location.search && !location.hash && !localStorage.getItem("ezjobs.auth");
     } catch {
       return false;

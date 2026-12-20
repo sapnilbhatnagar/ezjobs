@@ -1,5 +1,10 @@
 # EzJobs design system
 
+## 20 December 2026 · About and video behaviour
+
+About shares the compact navigation, gold mark, readable white surfaces and desktop typography. The first panel pairs the employer-source explanation with Job Maps, Job List and Job Tracker tours. Load only the selected poster. One native player starts on request, pauses offscreen and resets on a new choice. Preserve written steps, focus on retry, role-date definitions, free application limits and renewal language. Static visitors can read the article and open each film without running JavaScript. Use the smaller town illustration for the app backdrop.
+
+
 ## 20 December 2026 · Offline world overview and focused map links
 
 The first coastline is a local Web Mercator rendering of Natural Earth public-domain 1:110m land. Gold city links use verified atlas coordinates. MapLibre starts on this same base and adds OpenFreeMap street detail only at close zoom. Keep the city list and filters available on WebGL or tile failures. Local map links open at the requested location without an automatic globe flight. Shared tooltips support keyboard focus and Escape. The London guides lead to London results and distinguish licensed employers from confirmed sponsorship.

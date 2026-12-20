@@ -30,6 +30,16 @@ function dependencies(entry) {
   return sizes.filter(asset => files.has("assets/" + asset.name));
 }
 const guide = dependencies("src/guideAnalytics.tsx");
+const about = dependencies("src/pages/Landing.tsx");
+const town = sizes.find(asset => /^town-.*\.webp$/.test(asset.name));
+assert.ok(town && town.gzip < 36 * 1024, "Keep the shared decorative background below 36 KiB");
+assert.ok(!about.some(file => /^(maplibre-gl|mapbox-gl|analytics-)/.test(file.name)), "About should not load any map or analytics engine");
+assert.ok((await fs.stat("dist/media/about/map.webp")).size < 48 * 1024, "Keep the first About poster below 48 KiB");
+for (const clip of ["map", "list", "tracker"]) {
+  const media = await fs.readFile(`dist/media/about/${clip}.mp4`);
+  assert.ok(media.length < 1500 * 1024, "Keep each on-demand walkthrough below 1500 KiB");
+  assert.ok(media.indexOf("moov") > 0 && media.indexOf("moov") < media.indexOf("mdat"), "MP4 should support fast start");
+}
 // Rollup can merge the WebP URL with the lazy page, giving it a hashed key.
 const world = Object.keys(manifest).find(key => manifest[key].name === "WorldMap" && manifest[key].isDynamicEntry);
 assert.ok(world, "Expected a lazy world map");

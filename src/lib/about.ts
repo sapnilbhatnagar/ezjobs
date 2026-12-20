@@ -1,0 +1,79 @@
+import { PRICING } from "./accessRules.ts";
+
+export const aboutTitle =
+  "About EzJobs | Job search, maps and application tracking";
+export const aboutIntro =
+  "We bring listings from company careers pages into one search. Check the date, compare locations and apply directly with the employer.";
+export const aboutTours = [
+  {
+    id: "map",
+    label: "Job Maps",
+    title: "Explore hiring in Bengaluru",
+    text: "Choose Bengaluru on the world map. Select a group of pins to zoom in, or use the city list to compare how many roles each employer has open.",
+    href: "/map?focus=bengaluru",
+    action: "Explore Bengaluru",
+  },
+  {
+    id: "list",
+    label: "Job List",
+    title: "Read a role and apply",
+    text: "Open a role in Job List and read the requirements. When an application link is available, select Apply on employer portal to finish on the employer’s site.",
+    href: "/",
+    action: "Open Job List",
+  },
+  {
+    id: "tracker",
+    label: "Job Tracker",
+    title: "Turn a Top pick into a plan",
+    text: "Choose Top pick on a role to add it to Job Tracker. Find it in List, then switch to Board to see each application under its current stage.",
+    href: "/tracker",
+    action: "Open Job Tracker",
+  },
+] as const;
+
+export const aboutAnswers = [
+  [
+    "Where do the jobs come from?",
+    "We check public hiring systems that companies use to run their careers pages. We group duplicate listings and remove roles when the employer’s feed confirms they’ve closed. The employer’s page has the final word on availability.",
+  ],
+  [
+    "What does Spotted mean?",
+    "We use the employer’s original posting date when it’s available. If the employer doesn’t give a date, Spotted tells you when we first saw the role. Both dates follow the same 21-day limit.",
+  ],
+  [
+    "Why do some jobs have no map pin?",
+    "An employer may hire across a country or region without naming an office. Those roles stay in Job List. A city pin is approximate. Area searches use only employers with a known location.",
+  ],
+  [
+    "What can I do for free?",
+    `You can preview every role and explore the map for free. Selected roles also let you save, track and apply for free. The £${PRICING[0].price.toFixed(2)} weekly pass opens every job description, application link and tracking option. It renews every week until you cancel.`,
+  ],
+  [
+    "Does opening a job mark it as applied?",
+    "You decide when to mark a role as Applied. Opening the employer’s page leaves your stage unchanged. Guest saves stay in this browser. Sign in to sync your applications across devices.",
+  ],
+] as const;
+
+const origin = "https://www.ezjobs.company";
+export const aboutSchema = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  name: aboutTitle,
+  description: aboutIntro,
+  url: origin + "/about",
+  about: {
+    "@type": "Organization",
+    "@id": origin + "/#organization",
+    name: "EzJobs",
+    url: origin + "/",
+  },
+  video: aboutTours.map(({ id, title, text }) => ({
+    "@type": "VideoObject",
+    name: title,
+    description: text,
+    uploadDate: "2026-12-20",
+    duration: "PT12S",
+    thumbnailUrl: origin + "/media/about/" + id + ".webp",
+    contentUrl: origin + "/media/about/" + id + ".mp4",
+  })),
+};

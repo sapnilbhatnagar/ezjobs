@@ -1,5 +1,10 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · Guide measurement
+
+All 16 editorial guides are static build outputs. Removing them frees no database space. The consented landing_page field on existing funnel events now preserves exact published guide paths while page stays grouped under /guides. Compare future previews and checkouts with Google and Bing page-level data. Do not infer past attribution or independent customers from visits. Favour the live Directory for inventory searches and keep distinct editorial answers where they help.
+
+
 ## 20 December 2026 · Employer intake without a city
 
 For a new direct Greenhouse, Ashby or Lever employer, run node scripts/backend/screen-regions.ts --new provider:slug and save stdout under ignored test-results. The source must be public, complete, employer-owned and outside the hold list. Verify identity against the company hiring site, alternative names and live and historical inventory. Check job pages, text overlap, job scope and the exact geographic labels. Supply one reviewed object in a JSON array with board, employer (id and name) and regions (exact employer labels mapped to enabled two-letter country codes). Run node scripts/backend/queue-regions.ts reads.jsonl approvals.json for the dry run. It screens recent evidence, repeated titles within labels, source URLs, company IDs, enabled countries, projected storage and polling capacity. Only use --apply after review and capacity checks. Review actual reconciled URLs and eligibility again. The private registration RPC has no browser or service grant. No new employer entered production on 20 December through this workflow.

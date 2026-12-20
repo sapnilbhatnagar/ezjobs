@@ -417,11 +417,13 @@ try {
   await page.click('button[aria-label="Reset to city"]');
   checks.push("Map layers, keyboard pan and explicit map-area scope");
   await audit("discovery");
-  await page.click('button[aria-label="About this prototype"]');
-  await page.waitForSelector('[role="dialog"]');
+  await page.click('.product-controls a[href="/about"]');
+  await page.waitForSelector(".about-play");
+  assert.equal(await page.$eval(".about-screen video", video => video.currentSrc), "");
+  assert.equal(await page.$$eval(".about-select button", items => items.length), 3);
   await audit("about");
-  await page.keyboard.press("Escape");
-  await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+  await page.goBack();
+  await page.waitForSelector(".map-canvas");
   await page.mouse.move(10, 990);
   for (const width of [1024, 1280, 1440]) {
     await page.setViewport({ width, height: 900 });

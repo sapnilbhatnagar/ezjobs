@@ -21,6 +21,22 @@ afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 const settle = () => vi.dynamicImportSettled();
 
 describe("consent-gated analytics", () => {
+  it("attributes guide entries only to known public paths", async () => {
+    const guide = "/guides/jobs-in-kings-cross";
+    location.pathname = guide;
+    const a = await import("./analytics");
+    a.initialiseAnalytics();
+    a.track("page_view");
+    expect(client.capture).not.toHaveBeenCalled();
+    a.setAnalyticsConsent("accepted");
+    await settle();
+    location.pathname = "/job/example";
+    a.track("directory_preview");
+    expect(client.capture).toHaveBeenCalledWith("directory_preview",
+      expect.objectContaining({ landing_page: guide, page: "/job" }));
+    for (const path of [guide + "?token=private", guide + "#notes", "/guides/private@example.com"])
+      expect(analyticsProperties({ landing_page: path }).landing_page).toBe("/guides");
+  });
   it("sends one Vercel page view per route after acceptance and stops on revocation", async () => {
     vi.stubEnv("VITE_VERCEL_ENV", "production");
     const a = await import("./analytics");
@@ -118,6 +134,8 @@ describe("analytics property contract", () => {
   it("drops free text, contact details, tokens, URL secrets and unknown properties", () => {
     expect(analyticsProperties({ query: "Private Person", email: "private@example.com", notes: "my notes", company: "Example Company", role_title: "Engineer", hub: "london", plan: "week", price: 3.99 })).toEqual({ company: "Example Company", role_title: "Engineer", hub: "london", plan: "week", price: 3.99 });
     expect(campaignProperties("?utm_source=private%40example.com&utm_medium=%2B44-7911-123456&utm_campaign=good-campaign&access_token=secret")).toEqual({ utm_campaign: "good-campaign" });
+    expect(analyticsPage("/about")).toBe("/about");
+    expect(analyticsPage("/about?private=1")).toBe("/other");
     expect(analyticsPage("/person/private@example.com")).toBe("/other");
   });
 });

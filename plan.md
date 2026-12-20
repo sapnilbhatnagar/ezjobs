@@ -1,5 +1,10 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · Review the new About and guide entry paths
+
+Check the production static article, canonical URL and video range delivery after deployment. Measure consented guide entries that lead to real previews and checkouts alongside Search Console and Bing impressions and clicks. Keep useful evergreen pages. Consolidate overlapping pages only where there is a matching live destination and evidence supports it. Prioritise inventory-backed collections for new search pages. Continue monitoring real network latency and team CPU before another collection increase.
+
+
 ## 20 December 2026 · Network resilience and public discovery
 
 Check real regional timing samples when available. Preserve the city list, world outline and role links under external outages. Track fallback frequency and Vercel consumption before changing timings again. Keep the 16 static guide URLs and hub while organic contribution is unproven. Compare guide-level queries and job discovery before pruning. Prioritise the About walkthroughs before further scaling. Phone UI stays deferred.

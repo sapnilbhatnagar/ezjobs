@@ -1,5 +1,12 @@
 # EzJobs progress
 
+## 20 December 2026 · A lighter About page and three product tours
+
+Replaced the live map preview and looping media with three user-initiated 12-second 1600×900 walkthroughs. Added static FAQ, pricing, video links and structured data. Kept 16 static guides, corrected London destinations and licence wording, and allowlisted their landing paths in consented analytics. Compressed the shared town illustration from 220,166 to 29,368 bytes. No database or paid-service changes.
+
+With the same local Safari delay harness, compressed first-party About traffic fell from 692,760 to 376,443 bytes. No map engine, live catalogue or video request before Play. App startup JavaScript measured 148,568 bytes gzip. Verified all three videos and written instructions in Safari, 420 tests, local SQL assertions, type checks, build, performance budgets, local SEO check and 95 guide images. Compare test-results/latency/oldAbout.tsv and aboutFinal.tsv. The prior 9c237b8 deployment passed public inventory parity checks and the Portugal Directory response took 1.46s.
+
+
 ## 20 December 2026 · Slow service tests and guide review
 
 A cold London probe measured Cloudflare recent at 758 ms and atlas at 1,235 ms. Hits were 82 and 92 ms. Previously the public API retry chain could take around 20 seconds and even successful data left the map waiting on external tiles. A local Safari replay with the edge held for six seconds, 450 ms origin delay, 170 ms asset delay plus transfer cost and blocked external styles moved the first card from 2,631 to 1,637 ms. City rows moved from 2,851 to 1,867 ms. The local coastline appeared at 1,332 ms and interactive WebGL pins at 2,173 ms. The previous build had no pins at the 8.5 second cutoff. This does not establish a geographic percentile. The final build passed 417 tests, database assertions, type checks and performance budgets. Compressed initial JS fell from 167,391 to 148,421 bytes. All 17 live guide URLs were cached, self-canonical and indexable. They have no catalogue database footprint. The guide hub and CTAs now link to relevant London results, including the licensed employer filter with the sponsorship caveat.

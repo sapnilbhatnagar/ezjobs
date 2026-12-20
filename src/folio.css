@@ -50,7 +50,7 @@ body .jl {
   z-index: -1;
   height: clamp(258px, 24vw, 415px);
   pointer-events: none;
-  background: url("/admin-town.webp") right 28% / cover no-repeat;
+  background: url("./town.webp") right 28% / cover no-repeat;
   opacity: 0.32;
   mask-image: linear-gradient(#000, #000b 45%, transparent 96%);
 }
@@ -95,7 +95,7 @@ body .jl {
 }
 :root
   body
-  :is(.jl-top, .pricing-header, .app-header, .dlx-nav, .lgd-top, .privacy-page)
+  :is(.jl-top, .pricing-header, .app-header, .lgd-top, .privacy-page)
   :is(.site-brand, .wordmark) {
   display: flex;
   gap: 7px;
@@ -105,7 +105,7 @@ body .jl {
 }
 :root
   body
-  :is(.jl-top, .pricing-header, .app-header, .dlx-nav, .lgd-top, .privacy-page)
+  :is(.jl-top, .pricing-header, .app-header, .lgd-top, .privacy-page)
   :is(.site-brand, .wordmark)
   > span:first-of-type {
   font:
@@ -118,7 +118,7 @@ body .jl {
 }
 :root
   body
-  :is(.jl-top, .pricing-header, .app-header, .dlx-nav, .lgd-top, .privacy-page)
+  :is(.jl-top, .pricing-header, .app-header, .lgd-top, .privacy-page)
   .site-brand
   > img {
   width: 23px;
@@ -286,19 +286,6 @@ body .privacy-page header {
 body .privacy-page .privacy-choice {
   background: #f6efe4;
   border-color: var(--folio-line);
-}
-body .dlx.dl-scope .dlx-nav {
-  border: 1px solid #68533b42;
-  background: var(--folio-glass);
-  border-radius: 28px;
-}
-body .dlx.dl-scope :is(h1, h2) {
-  font-family: AdminTitle, Georgia, serif;
-  font-weight: 450;
-  letter-spacing: -0.036em;
-}
-body .dlx.dl-scope .dlx-nav a:not(.dl-btn) {
-  color: var(--folio-ink);
 }
 body .app-shell.workspace-playful .results-panel {
   background: var(--folio-paper);

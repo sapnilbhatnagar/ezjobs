@@ -1,517 +1,279 @@
-import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ThemeProvider } from "@mui/material";
+import { List, Map, PanelsTopLeft, Play } from "lucide-react";
 import Brand from "../components/Brand";
-import SoundToggle from "../components/SoundToggle";
-import Testimonials from "../components/Testimonials";
-import { Reel, useInView } from "../components/LandingArt";
-import ProductOverview from "../landing/ProductOverview";
+import ProductControls from "../components/ProductControls";
 import { testimonials } from "../data/testimonials";
-import { useAuth } from "../lib/Auth";
-import CompanyShelf from "../landing/CompanyShelf";
-import PassPricing from "../landing/PassPricing";
-import { startStory, type StoryElements, type StoryHandle } from "../landing/story";
-import { backendConfigured } from "../lib/backend";
-import { growSheet, liquidLens, reducedMotion, typewriter, wipe } from "../lib/daylightMotion";
-import { writeHandoff } from "../lib/geo/handoff";
-import { cityNames, useLiveCities, useLiveCity, type LivePlace } from "../lib/livePlaces";
-import { tealVars } from "../lib/marketingTheme";
-import { AppLink, navigate } from "../lib/navigation";
-import { useInteractionSound } from "../lib/useInteractionSound";
-import "../daylight.css";
-import "../landing-v2.css";
-import "../landing-daylight.css";
+import {
+  aboutAnswers,
+  aboutIntro,
+  aboutSchema,
+  aboutTours,
+} from "../lib/about";
+import { AppLink } from "../lib/navigation";
+import { useWorkspaceAppearance } from "../lib/useWorkspaceAppearance";
+import "../joblist.css";
+import "./about.css";
 
-// Landing page, Daylight (4 November 2026; approved from design-prototypes/2026-11-03, then
-// improved on review: a cinematic flight from the globe, a live search beat and pricing that
-// shows what a pass opens). Light like the product: white and #f5f5f7, charcoal text, cyan for
-// actions and what is live; dark only as the space around the globe.
-// One sticky stage holds the opening and the map story (src/landing/story.ts). Then a shelf of
-// companies hiring now, four live reels of the product, real quotes, pricing, questions.
-// Every autonomous motion has a visible pause, stops off screen and stands still under reduced
-// motion; reduced transparency gives solid surfaces.
+const icons = { map: Map, list: List, tracker: PanelsTopLeft };
 
-const moves = [
-  { title: "Land on your city", text: "Start from the globe and dive in.", reel: "globe", label: "The EzJobs globe turning, then flying down to London as hiring pins appear" },
-  { title: "See who is hiring", text: "Every pin is a company with live roles.", reel: "hiring", label: "Hovering company pins and opening a cluster of companies with their roles" },
-  { title: "Search like you talk", text: "Typos and all, it knows what you mean.", reel: "search", label: "Typing senior engineer hybrid with a typo, and the search reading role, seniority and work mode" },
-  { title: "Prioritise and track", text: "Top picks land in your tracker.", reel: "track", label: "Making a role a Top pick, opening the tracker over the map and its Map view" },
-];
-const questionsFor = (where: string): [string, string][] => [
-  ["How does EzJobs work?", "Explore companies and roles on the map, save what interests you and choose your Top picks. They land in your tracker, where you open the employer’s posting and manage each next step."],
-  ["Can I apply directly from EzJobs?", "Apply opens the employer’s own posting in a new tab. After you apply there, mark the role as applied in your tracker. Visiting a posting never changes your status by itself."],
-  ["How fresh are the roles?", `EzJobs lists only roles posted in the last 21 days, newest first, across ${where}, including roles open to anyone in that country. Older roles are left out, even when they are still on an employer’s own job portal. We recheck employer feeds throughout the day.`],
-  ["What does free include, and what does a pass add?", "Free gives you the whole map, search, saving, the tracker and the map tour, with previews for every job and free apply links on selected roles. A weekly (£3.99), monthly (£11.99) or quarterly (£27.99) pass opens every full description and application link. Passes renew until you cancel, any time, from your account."],
-  [
-    "What can I explore today?",
-    backendConfigured
-      ? `Current roles in ${where} from public employer hiring feeds, with more cities being added. Create an account to sync your shortlist, priorities and plans across browsers. Guest saves stay in this browser. The film uses illustrative roles.`
-      : "The London prototype with illustrative roles and dated posting snapshots. Guest discoveries stay in this browser.",
-  ],
-  ["Does EzJobs show visa sponsors?", "Yes. Employers on the Home Office register of licensed sponsors carry a Visa sponsor badge, and a filter shows only those companies. Check each advert for sponsorship eligibility."],
-  ["Will there be an iOS and Android app?", "EzJobs is currently designed for laptops and desktops. Mobile development is planned for a later release."],
-];
-const PROMPTS = ["Product designer, hybrid", "Data analyst", "Engineering manager, remote", "Sales manager", "Marketing"];
+function Walkthroughs() {
+  const [tour, select] = useState<(typeof aboutTours)[number]>(aboutTours[0]);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const video = useRef<HTMLVideoElement>(null);
+  const start = useRef<HTMLButtonElement>(null);
+  const attempt = useRef(0);
+  const source = "/media/about/" + tour.id;
+
+  useEffect(() => {
+    const player = video.current;
+    if (!player || typeof IntersectionObserver !== "function") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) player.pause();
+    });
+    observer.observe(player);
+    return () => observer.disconnect();
+  }, []);
+
+  function stop(restoreFocus = false) {
+    attempt.current++;
+    const player = video.current;
+    if (!player) return;
+    player.pause();
+    player.removeAttribute("src");
+    player.load();
+    setPlaying(false);
+    if (restoreFocus)
+      requestAnimationFrame(() =>
+        start.current?.focus({ preventScroll: true }),
+      );
+  }
+  function fail() {
+    if (!video.current?.getAttribute("src")) return;
+    setFailed(true);
+    stop(
+      document.activeElement === video.current ||
+        document.activeElement === document.body,
+    );
+  }
+  function play() {
+    const player = video.current;
+    if (!player) return;
+    setFailed(false);
+    const current = ++attempt.current;
+    player.src = source + ".mp4";
+    setPlaying(true);
+    // Start from the gesture so Safari can play without a second click.
+    void player.play().catch(() => {
+      if (current === attempt.current) fail();
+    });
+    requestAnimationFrame(() => {
+      if (current === attempt.current && player.isConnected)
+        player.focus({ preventScroll: true });
+    });
+  }
+  return (
+    <section
+      className="about-films"
+      aria-label="Video walkthroughs"
+      id="overview"
+    >
+      <div className="about-screen" id="about-player">
+        <video
+          ref={video}
+          aria-label={tour.title}
+          aria-describedby="tour-text"
+          controls={playing}
+          tabIndex={playing ? 0 : -1}
+          aria-hidden={!playing}
+          playsInline
+          muted
+          preload="none"
+          onError={() => {
+            if (video.current?.error) fail();
+          }}
+          onEnded={() => stop(document.activeElement === video.current)}
+        />
+        {!playing && (
+          <button
+            className="about-play"
+            ref={start}
+            onClick={play}
+            aria-label={"Play " + tour.title + ", 12 seconds"}
+            aria-describedby="tour-text"
+          >
+            <img
+              src={source + ".webp"}
+              alt=""
+              width="1280"
+              height="720"
+              fetchPriority="high"
+            />
+            <span className="about-caption">
+              <i>
+                <Play size={22} fill="currentColor" aria-hidden="true" />
+              </i>
+              <span>
+                <small>Watch the walkthrough · 0:12</small>
+                <strong>{tour.title}</strong>
+              </span>
+            </span>
+          </button>
+        )}
+      </div>
+      <div
+        className="about-select"
+        role="group"
+        aria-label="Choose a walkthrough"
+      >
+        {aboutTours.map((item) => {
+          const Icon = icons[item.id];
+          return (
+            <button
+              key={item.id}
+              aria-pressed={item.id === tour.id}
+              aria-controls="about-player"
+              onClick={() => {
+                if (item === tour) return;
+                stop();
+                setFailed(false);
+                select(item);
+              }}
+            >
+              <Icon size={17} aria-hidden="true" />
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+      {failed && (
+        <p role="status">
+          The video couldn’t load. Try again or read the steps below.
+        </p>
+      )}
+      <div className="about-film-note">
+        <details>
+          <summary>Read the steps</summary>
+          <p id="tour-text">
+            {tour.text} <AppLink href={tour.href}>{tour.action}</AppLink>
+          </p>
+        </details>
+        <span>Recorded December 2026 · Example workspace</span>
+      </div>
+    </section>
+  );
+}
 
 export default function Landing() {
-  const sound = useInteractionSound();
-  const { user } = useAuth();
-  // Every live city marks the globe; the story lands on the biggest and ends on the next.
-  const cities = useLiveCities(true);
-  const city = useLiveCity(cities.length > 0, cities[0]);
-  const nextCity = useLiveCity(cities.length > 1, cities[1]);
-  // Nineteen cities do not read as a list: past four, say how many (7 December 2026).
-  const where = cities.length > 4 ? `${cities.length} cities around the world` : cities.length ? cityNames(cities) : "cities worldwide";
-  const questions = questionsFor(where);
-  const [paused, setPaused] = useState(() => reducedMotion());
-  const pausedRef = useRef(paused);
-  pausedRef.current = paused;
-  const [query, setQuery] = useState("");
-  const [reels, setReels] = useState(() => !reducedMotion());
-  const [filmOpen, setFilmOpen] = useState(false);
-  const [movesRef, movesInView] = useInView<HTMLElement>("80px");
-  const root = useRef<HTMLDivElement>(null);
-  const handle = useRef<StoryHandle | null>(null);
-  const cityRef = useRef(city);
-  cityRef.current = city;
-  const input = useRef<HTMLInputElement>(null);
-  const caret = useRef<HTMLElement>(null);
-  const filmButton = useRef<HTMLButtonElement>(null);
-  const filmSheet = useRef<HTMLDivElement>(null);
-  const filmGrow = useRef<ReturnType<typeof growSheet> | null>(null);
-  const coverSheet = useRef<HTMLDivElement>(null);
-  const footer = useRef<HTMLElement>(null);
-
-  // Leaving for the map through a sheet that grows out of what was tapped.
-  const openOnMap = (path: string, from?: DOMRect) => {
-    const sheet = coverSheet.current;
-    if (!sheet || !from || reducedMotion()) return navigate(path);
-    sheet.hidden = false;
-    growSheet(sheet, from, { radius: 16, duration: 820 }).finished.then(
-      () => navigate(path),
-      () => navigate(path),
+  const appearance = useWorkspaceAppearance();
+  useEffect(() => {
+    const tags = document.querySelectorAll(
+      'meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]',
     );
-  };
-  const openCompany = (place: LivePlace, from?: DOMRect) => {
-    sound.play("company");
-    // The map opens over the company itself, then settles it beside its sheet.
-    writeHandoff({ center: [place.lng, place.lat], zoom: 14 });
-    const source = nextCity.places.includes(place) ? nextCity : city;
-    openOnMap(`/map?city=${source.id}&company=${encodeURIComponent(place.id)}`, from);
-  };
-  const openCompanyRef = useRef(openCompany);
-  openCompanyRef.current = openCompany;
-
-  useEffect(() => {
-    liquidLens();
-    const r = root.current;
-    if (!r) return;
-    const q = <T extends HTMLElement>(s: string) => r.querySelector<T>(s)!;
-    wipe(q("[data-wipe]"), 300);
-    const els: StoryElements = {
-      root: r,
-      story: q("[data-story]"),
-      stage: q("[data-stage]"),
-      copy: q("[data-copy]"),
-      slot: q("[data-slot]"),
-      win: q("[data-window]"),
-      winLine: q("[data-window-line]"),
-      liveCard: q("[data-live-card]"),
-      liveList: q("[data-live-list]"),
-      liveCount: q("[data-live-count]"),
-      earth: q("[data-earth]"),
-      stepN: q("[data-step-n]"),
-      stepTitle: q("[data-step-title]"),
-      stepText: q("[data-step-text]"),
-      hudAlt: q("[data-hud-alt]"),
-      hudPos: q("[data-hud-pos]"),
-      search: q("[data-story-search]"),
-      searchText: q("[data-story-query]"),
-      searchCount: q("[data-story-count]"),
-      apps: q("[data-apps]"),
-      appsList: q("[data-apps-list]"),
-      rail: [...r.querySelectorAll<HTMLButtonElement>("[data-rail] button")],
-    };
-    const controller = new AbortController();
-    const first = cityRef.current;
-    void startStory(els, first, {
-      isPaused: () => pausedRef.current,
-      onOpenCompany: (p) => openCompanyRef.current(p),
-      signal: controller.signal,
-    }).then((h) => {
-      if (!h) return;
-      handle.current = h;
-      if (cityRef.current !== first) h.setCity(cityRef.current);
-      const now = citiesRef.current;
-      h.setCities(now.cities);
-      h.setNext(now.cities.length > 1 && now.nextCity.live && now.nextCity.id === now.cities[1]?.id ? now.nextCity : null);
-    });
-    const io = new IntersectionObserver(([en]) => en?.isIntersecting && footer.current?.classList.add("in"), { threshold: 0.3 });
-    if (footer.current) io.observe(footer.current);
-    // Headings and cards rise once as they arrive.
-    const reveal = new IntersectionObserver(
-      (entries) => {
-        for (const en of entries)
-          if (en.isIntersecting) {
-            en.target.classList.add("in");
-            reveal.unobserve(en.target);
-          }
-      },
-      { rootMargin: "0px 0px -8% 0px" },
-    );
-    r.querySelectorAll(".dlx-rv").forEach((n) => reveal.observe(n));
-    return () => {
-      controller.abort();
-      handle.current?.destroy();
-      handle.current = null;
-      io.disconnect();
-      reveal.disconnect();
-    };
+    tags.forEach((tag) => tag.setAttribute("content", aboutIntro));
+    return () =>
+      tags.forEach((tag) =>
+        tag.setAttribute(
+          "content",
+          "Find jobs posted in the last 21 days on employer career pages worldwide. Browse by city, country or team and apply directly with employers.",
+        ),
+      );
   }, []);
-  useEffect(() => {
-    handle.current?.setCity(city);
-    // Sections that arrive with the live city still rise in.
-    const r = root.current;
-    if (!r) return;
-    const reveal = new IntersectionObserver((entries) => {
-      for (const en of entries)
-        if (en.isIntersecting) {
-          en.target.classList.add("in");
-          reveal.unobserve(en.target);
-        }
-    });
-    r.querySelectorAll(".dlx-rv:not(.in)").forEach((n) => reveal.observe(n));
-    return () => reveal.disconnect();
-  }, [city]);
-  useEffect(() => {
-    handle.current?.setCities(cities);
-    handle.current?.setNext(cities.length > 1 && nextCity.live && nextCity.id === cities[1]?.id ? nextCity : null);
-  }, [cities, nextCity]);
-  const citiesRef = useRef({ cities, nextCity });
-  citiesRef.current = { cities, nextCity };
-  useEffect(() => {
-    if (!input.current) return;
-    return typewriter(input.current, PROMPTS, caret.current, () => pausedRef.current);
-  }, []);
-  useEffect(() => {
-    if (!filmOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeFilm();
-    addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filmOpen]);
-
-  function openFilm() {
-    const sheet = filmSheet.current,
-      btn = filmButton.current;
-    if (!sheet || !btn) return;
-    sound.play("expand");
-    setFilmOpen(true);
-    sheet.hidden = false;
-    filmGrow.current = growSheet(sheet, btn.getBoundingClientRect(), { radius: 22, duration: 800 });
-    const video = sheet.querySelector("video");
-    void filmGrow.current.finished.then(() => video?.play().catch(() => undefined));
-    sheet.querySelector<HTMLButtonElement>(".dlx-film-close")?.focus();
-  }
-  function closeFilm() {
-    const sheet = filmSheet.current,
-      btn = filmButton.current;
-    if (!sheet || !btn) return;
-    sheet.querySelector("video")?.pause();
-    sound.play("collapse");
-    void (filmGrow.current ? filmGrow.current.close(btn.getBoundingClientRect()) : Promise.resolve()).then(() => {
-      sheet.hidden = true;
-      setFilmOpen(false);
-      btn.focus({ preventScroll: true });
-    });
-  }
-  const togglePause = () => {
-    setPaused((p) => !p);
-    sound.play("toggle");
-  };
-  // The live map, from where the story's camera is now.
-  const exploreFromStory = (e: ReactMouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    const cam = handle.current?.camera();
-    if (cam && cam.zoom >= 9) writeHandoff({ center: cam.center, zoom: cam.zoom });
-    sound.play("navigate");
-    // From the last scene the map opens on the city the camera is over.
-    const target = root.current?.dataset.scene === "next" ? cities[1] : cities[0];
-    const there = cam && cam.zoom >= 9 && target ? "/map?city=" + target.id : "/map";
-    openOnMap(there, (e.currentTarget as HTMLElement).getBoundingClientRect());
-  };
-
+  const quote = testimonials.find((item) => item.name === "Pranjal");
   return (
-    <div className="dlx dl-scope" ref={root} style={tealVars}>
-      <a className="skip-link" href="#hiring-now">
-        Skip the map story
-      </a>
-      {/* One live map behind the opening: a window into it at rest, the whole stage in the story. */}
-      <div className="dlx-earth" data-earth role="region" aria-label={`Live map of companies hiring in ${where}`} />
-
-      <header className="dlx-nav">
-        <Brand />
-        <nav aria-label="Main navigation">
-          <a href="#hiring-now">Hiring now</a>
-          <a href="#how-it-works">How it works</a>
-          <a href="#pricing">Pricing</a>
-          <a href="#questions">Questions</a>
-          <a href="/guides">Guides</a>
-        </nav>
-        <div className="dlx-nav-end">
-          <SoundToggle />
-          {!user && (
-            <AppLink href="/login" className="dlx-login dl-btn dl-btn-sm">
-              <span>Log in<span className="dlx-signup"> / Sign up</span></span>
-            </AppLink>
-          )}
-          <AppLink href="/" className="dl-btn dl-btn-primary dl-btn-sm">
-            See the roles
-          </AppLink>
-        </div>
-      </header>
-
-      <main id="landing-main">
-        {/* The opening and the map story share one sticky stage, so the map never shows outside it. */}
-        <section className="dlx-story" data-story aria-labelledby="landing-title">
-          <div className="dlx-stage" data-stage>
-            <div className="dlx-copy" data-copy>
-              <div className="dlx-meta">
-                <a className="dlx-listed" href="https://trustmrr.com/startup/ezjobs" target="_blank" rel="noopener noreferrer">
-                  <b aria-hidden="true">T</b>
-                  <span>
-                    Listed on <strong>TrustMRR</strong>
-                  </span>
-                </a>
-                <a className="dlx-listed" href="https://www.codehype.ai/product/ezjobs?utm_source=codehype_badge" target="_blank" rel="noopener noreferrer">
-                  <b aria-hidden="true">C</b>
-                  <span>
-                    Featured on <strong>CodeHype</strong>
-                  </span>
-                </a>
-                <span className="dl-label dlx-live-chip">
-                  <i className="dl-live-dot" aria-hidden="true" />
-                  <span>From employer hiring feeds</span>
+    <ThemeProvider theme={appearance.theme}>
+      <div className="jl about-page" style={appearance.style}>
+        <a className="skip-link" href="#about-main">
+          Skip to About
+        </a>
+        <header className="jl-top">
+          <div className="product-brand">
+            <Brand />
+          </div>
+          <ProductControls
+            current="about"
+            palette={appearance.paletteId}
+            onPalette={appearance.choosePalette}
+          />
+        </header>
+        <main id="about-main" tabIndex={-1}>
+          <script type="application/ld+json">
+            {JSON.stringify(aboutSchema)}
+          </script>
+          <section className="about-intro" aria-labelledby="about-title">
+            <div className="about-opening">
+              <span className="about-kicker">About EzJobs</span>
+              <h1 id="about-title">
+                Jobs straight
+                <br />
+                <span>
+                  from <em>employers.</em>
                 </span>
-              </div>
-              <h1 id="landing-title" data-wipe>
-                <span className="dlx-h1-line">Find your next role</span>
-                <span className="dlx-h1-line dlx-h1-at">on the map</span>
               </h1>
-              <p className="dlx-sub">
-                Search jobs from the last 21 days, explore hiring in {where} and track your applications in one place.
-              </p>
-              <form
-                className="dlx-search"
-                role="search"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  sound.play("navigate");
-                  navigate(query.trim() ? "/?q=" + encodeURIComponent(query.trim()) : "/");
-                }}
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m20 20-3.6-3.6" />
-                </svg>
-                <label className="sr-only" htmlFor="landing-role-search">
-                  Search roles, companies or skills
-                </label>
-                <span className="dlx-search-field">
-                  <input
-                    id="landing-role-search"
-                    ref={input}
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    autoComplete="off"
-                    maxLength={160}
-                    placeholder={PROMPTS[0]}
-                  />
-                  <i className="dlx-caret" ref={caret} aria-hidden="true" />
-                </span>
-                <button type="submit" className="dl-btn dl-btn-primary">
-                  Explore jobs
-                </button>
-              </form>
-              <div className="dlx-actions">
-                <button type="button" className="dl-btn dl-btn-ghost dl-btn-sm" ref={filmButton} onClick={openFilm}>
-                  <span className="dlx-play" aria-hidden="true" />
-                  Watch the film · 0:35
-                </button>
-                <button type="button" className="dl-btn dl-btn-ghost dl-btn-sm" aria-pressed={paused} onClick={togglePause}>
-                  {paused ? "Play motion" : "Pause motion"}
-                </button>
-                <span className="dl-label dl-ink2 dlx-free">Free to explore · No account needed</span>
+              <p>{aboutIntro}</p>
+              <div className="about-actions">
+                <AppLink href="/">Browse jobs</AppLink>
+                <AppLink href="/map">Explore the map</AppLink>
               </div>
             </div>
-
-            <div className="dlx-slot" data-slot>
-              <div className="dlx-window" data-window aria-hidden="true">
-                <i className="dlx-window-line" data-window-line />
-              </div>
-              <aside className="dlx-live-card" data-live-card aria-labelledby="live-title" hidden>
-                <header>
-                  <span className="dl-label dl-ink2" id="live-title">
-                    Newest on Free
-                  </span>
-                  <span className="dl-label dlx-live-count" data-live-count />
-                </header>
-                <ol data-live-list />
-                <AppLink href="/map" className="dl-btn dl-btn-dark dl-btn-sm">
-                  Open the map
-                </AppLink>
-              </aside>
-              <span className="dl-label dlx-cue" aria-hidden="true">
-                <i />
-                Scroll to dive in
-              </span>
-            </div>
-
-            <div className="dlx-hud" aria-hidden="true">
-              <span className="dl-label">Camera altitude</span>
-              <strong data-hud-alt>35,000 km</strong>
-              <span className="dl-label" data-hud-pos />
-            </div>
-
-            <div className="dlx-caption dl-glass">
-              <nav className="dlx-rail" data-rail aria-label="Story steps">
-                {["The world", "Your city", "Search", "A company", "Your tracker", "The next city"].map((label) => (
-                  <button key={label} type="button" aria-label={label} />
-                ))}
-              </nav>
-              <span className="dl-mask dlx-step-n" data-step-n />
-              <h2>
-                <span className="dl-mask" data-step-title />
+            <Walkthroughs />
+          </section>
+          <section
+            className="about-questions"
+            aria-labelledby="questions-title"
+            id="questions"
+          >
+            <div>
+              <span className="about-kicker">How it works</span>
+              <h2 id="questions-title">
+                What goes into
+                <br />a listing?
               </h2>
               <p>
-                <span className="dl-mask" data-step-text />
+                We check employer feeds throughout the day and show roles from
+                the last 21 days.
               </p>
-              <a href="/map" className="dl-btn dl-btn-dark dl-btn-sm dlx-caption-cta" onClick={exploreFromStory}>
-                Explore the live map
-              </a>
+              <AppLink href="/jobs">Browse the job directory</AppLink>
             </div>
-
-            <div className="dlx-story-search dl-glass dl-glass-dense" data-story-search hidden aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.6-3.6" />
-              </svg>
-              <span className="dlx-story-query">
-                <span data-story-query />
-                <i className="dlx-caret" />
-              </span>
-              <span className="dl-label dlx-story-count" data-story-count />
+            <div className="about-answers">
+              {aboutAnswers.map(([question, answer], i) => (
+                <details key={question} open={i === 0}>
+                  <summary>{question}</summary>
+                  <p>
+                    {answer}{" "}
+                    {i === 3 && (
+                      <AppLink href="/pricing">Compare passes</AppLink>
+                    )}
+                  </p>
+                </details>
+              ))}
             </div>
-
-            <aside className="dlx-apps dl-glass dl-glass-dense" data-apps aria-label="Example applications" hidden>
-              <header>
-                <strong>Your applications</strong>
-                <span className="dl-label dl-ink2">Example</span>
-              </header>
-              <ol data-apps-list />
-            </aside>
-
-            <button type="button" className="dl-btn dl-btn-sm dlx-story-pause dl-glass" aria-pressed={paused} onClick={togglePause}>
-              {paused ? "Play motion" : "Pause motion"}
-            </button>
+          </section>
+          {quote && (
+            <figure className="about-quote">
+              <blockquote>“{quote.text}”</blockquote>
+              <figcaption>
+                {quote.name} · {quote.role}, {quote.when}
+              </figcaption>
+            </figure>
+          )}
+        </main>
+        <footer>
+          <Brand />
+          <nav aria-label="About links">
+            <a href="/guides">London guides</a>
+            <AppLink href="/pricing">Pricing</AppLink>
+            <AppLink href="/privacy">Privacy and cookies</AppLink>
+          </nav>
+          <div>
+            <a href="https://trustmrr.com/startup/ezjobs">TrustMRR</a>
+            <a href="https://www.codehype.ai/product/ezjobs?utm_source=codehype_badge">
+              CodeHype
+            </a>
           </div>
-        </section>
-
-        <CompanyShelf city={city.label} places={city.places} onOpen={(p, rect) => openCompany(p, rect)} />
-
-        <section ref={movesRef} className="dlx-moves" id="how-it-works" aria-labelledby="moves-title">
-          <div className="dlx-head">
-            <span className="dl-label dl-ink2">Real product, real roles</span>
-            <h2 id="moves-title" className="dlx-rv">
-              Four moves. One map.
-            </h2>
-            <button type="button" className="dl-btn dl-btn-ghost dl-btn-sm" aria-pressed={!reels} onClick={() => setReels((r) => !r)}>
-              {reels ? "Pause reels" : "Play reels"}
-            </button>
-          </div>
-          <ol className="dlx-bento">
-            {moves.map((m, i) => (
-              <li key={m.title} className={`dlx-move dlx-rv d${i % 2}`}>
-                <span className="dl-label">{String(i + 1).padStart(2, "0")}</span>
-                <h3>{m.title}</h3>
-                <p>{m.text}</p>
-                <Reel name={m.reel} label={m.label} playing={reels && movesInView} delay={i * 450} />
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <ProductOverview muted={!sound.enabled} />
-
-        {testimonials.length > 0 && (
-          <div className="dlx-voices">
-            <Testimonials items={testimonials} />
-          </div>
-        )}
-
-        <PassPricing city={city} more={cities.length > 1 ? [nextCity] : []} cities={cities} />
-
-        <section className="dlx-faq" id="questions" aria-labelledby="questions-title">
-          <div className="dlx-faq-aside">
-            <span className="dl-label dl-ink2">Good to know</span>
-            <h2 id="questions-title">Questions, answered.</h2>
-            <div className="dlx-curious">
-              <strong>Still curious?</strong>
-              <span>The quickest answer is the map itself. No account needed.</span>
-              <AppLink href="/map" className="dl-btn dl-btn-primary">
-                Explore jobs
-              </AppLink>
-            </div>
-          </div>
-          <div className="dlx-faq-list">
-            {questions.map(([question, answer]) => (
-              <details key={question}>
-                <summary>
-                  {question}
-                  <i aria-hidden="true" />
-                </summary>
-                <p>{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-      </main>
-
-      <footer className="dlx-foot" ref={footer}>
-        <div className="dlx-foot-row">
-          <p className="dlx-foot-para">
-            <span className="dlx-drop">E</span>very role on EzJobs was posted in the last 21 days, straight from employer hiring feeds. Explore the whole map free, no
-            account needed.
-          </p>
-          <i className="dlx-foot-rule" aria-hidden="true" />
-          <AppLink href="/map" className="dl-btn dl-btn-dark dl-btn-lg">
-            Explore jobs
-          </AppLink>
-        </div>
-        <nav className="dlx-foot-links" aria-label="Footer navigation">
-          <AppLink href="/">Job List</AppLink>
-          <AppLink href="/map">Job Map</AppLink>
-          <AppLink href="/tracker">Application tracker</AppLink>
-          <a href="/guides">Guides</a>
-          <AppLink href="/pricing">Pricing</AppLink>
-          <AppLink href="/login">Your account</AppLink>
-          <AppLink href="/privacy">Privacy and cookies</AppLink>
-        </nav>
-        <small className="dl-label dl-ink2">
-          Live in {where} · {backendConfigured ? "Roles from employer hiring feeds. Availability can change." : "Prototype with illustrative data."}
-        </small>
-      </footer>
-
-      <div className="dlx-film-sheet" ref={filmSheet} role="dialog" aria-modal="true" aria-label="The EzJobs film" hidden>
-        <button type="button" className="dl-icon-btn dlx-film-close" aria-label="Close the film" onClick={closeFilm}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
-        </button>
-        <video controls playsInline preload="none" poster={filmOpen ? "/media/ezjobs-launch-poster.jpg?v=2026-11-16" : undefined} aria-label="The EzJobs launch film">
-          <source src="/media/ezjobs-launch.webm?v=2026-11-16" type="video/webm" />
-          <source src="/media/ezjobs-launch.mp4?v=2026-11-16" type="video/mp4" />
-        </video>
+        </footer>
       </div>
-      <div className="dlx-cover-sheet" ref={coverSheet} aria-hidden="true" hidden />
-    </div>
+    </ThemeProvider>
   );
 }

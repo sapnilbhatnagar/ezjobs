@@ -1,12 +1,13 @@
 # EzJobs
 
-EzJobs lists startup and tech roles from employer job boards within a rolling 21-day window. A date marked Spotted is when EzJobs first saw a posting. The full catalogue includes paid listings. The job directory links to jobs readable for free.
+EzJobs collects professional roles from employers’ public hiring systems. Listings stay in search for up to 21 days. Dates come from employers when available. Spotted means the day EzJobs first saw the role. Every job has a free preview. Selected listings have free application links. A pass opens all descriptions and application links.
 
 - [Public jobs by country, city and team](https://www.ezjobs.company/jobs)
 - [Remote jobs](https://www.ezjobs.company/jobs/remote)
 - [Search all roles](https://www.ezjobs.company/)
 - [Job map](https://www.ezjobs.company/map)
-- [Job search guides](https://www.ezjobs.company/guides)
+- [How EzJobs checks jobs and maps locations](https://www.ezjobs.company/about)
+- [London job search guides](https://www.ezjobs.company/guides)
 - [Pricing](https://www.ezjobs.company/pricing)
 
 Remote work may be limited by country, residency or time zone. A UK sponsor licence does not mean a role is sponsored. Confirm eligibility and current availability on the employer’s posting.

@@ -24,7 +24,6 @@ export default function ProductControls({
   clusterStyle,
   onClusterStyle,
   onShortcuts,
-  onAbout,
 }: ({
   current: "admin";
   appearance: React.ReactNode;
@@ -32,7 +31,7 @@ export default function ProductControls({
   onPalette?: never;
 } | {
   appearance?: never;
-  current: "list" | "directory" | "map" | "tracker" | "pricing";
+  current: "list" | "directory" | "map" | "tracker" | "pricing" | "about";
   palette: WorkspacePalette;
   onPalette: (id: WorkspacePalette) => void;
 }) & {
@@ -40,7 +39,6 @@ export default function ProductControls({
   clusterStyle?: ClusterStyle;
   onClusterStyle?: (id: ClusterStyle) => void;
   onShortcuts?: () => void;
-  onAbout?: () => void;
 }) {
   const access = useAccess();
   const { user } = useAuth();
@@ -60,7 +58,7 @@ export default function ProductControls({
   const links = (
     <>
       <a href="/guides">Guides</a>
-      <AppLink href="/about">About</AppLink>
+      <AppLink href="/about" aria-current={current === "about" ? "page" : undefined}>About</AppLink>
       <AppLink
         href="/pricing"
         aria-current={current === "pricing" ? "page" : undefined}
@@ -99,7 +97,7 @@ export default function ProductControls({
           Sign in
         </AppLink>
       )}
-      <AccountPill onShortcuts={onShortcuts} onAbout={onAbout} />
+      <AccountPill onShortcuts={onShortcuts} />
 
       <button
         className="pc-menu"

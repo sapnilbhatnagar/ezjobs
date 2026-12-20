@@ -1,5 +1,4 @@
-// Canonical collections only. These are also the only specific landing paths
-// permitted in analytics. All other URLs collapse to their page category.
+// Canonical job collections selected for the organic search pilot.
 export const pilotPaths = [
   "/jobs/united-kingdom/london/design",
   "/jobs/united-kingdom/london/engineering",

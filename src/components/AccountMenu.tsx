@@ -31,12 +31,10 @@ export default function AccountMenu({
   anchor,
   onClose,
   onShortcuts,
-  onAbout,
 }: {
   anchor: HTMLElement | null;
   onClose: () => void;
   onShortcuts: () => void;
-  onAbout: () => void;
 }) {
   const auth = useAuth();
   const access = useAccess();
@@ -272,12 +270,7 @@ export default function AccountMenu({
           >
             <Keyboard size={18} /> Keyboard shortcuts
           </button>
-          <button
-            onClick={() => {
-              onClose();
-              onAbout();
-            }}
-          >
+          <button onClick={() => go("/about")}>
             <CircleHelp size={18} /> About EzJobs
           </button>
           <button onClick={() => go("/privacy")}>

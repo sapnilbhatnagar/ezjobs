@@ -12,11 +12,9 @@ const AccountMenu = lazy(() => import("./AccountMenu"));
 
 export default function AccountPill({
   onShortcuts,
-  onAbout,
 }: {
-  /** The map opens its own shortcuts sheet and About dialog; other pages go to them. */
+  /** The map opens its own shortcuts sheet. */
   onShortcuts?: () => void;
-  onAbout?: () => void;
 }) {
   const auth = useAuth();
   const access = useAccess();
@@ -53,7 +51,6 @@ export default function AccountPill({
             anchor={anchor}
             onClose={() => setAnchor(null)}
             onShortcuts={onShortcuts ?? (() => navigate("/map?shortcuts=1"))}
-            onAbout={onAbout ?? (() => navigate("/about"))}
           />
         </Suspense>
       )}

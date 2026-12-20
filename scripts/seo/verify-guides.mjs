@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { landingPage } from '../../shared/analytics.ts';
+import { aboutIntro, aboutSchema, aboutTitle, aboutTours } from '../../src/lib/about.ts';
 import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 const origin = (process.env.SEO_ORIGIN || 'http://127.0.0.1:4176').replace(/\/$/,'');
@@ -32,6 +34,26 @@ const index=await get('/guides');assert.ok(index.body.includes('<h1>London job g
 for (const path of ['/jobs/united-kingdom/london','/jobs/united-kingdom','/map?focus=london'])
   assert.ok(index.body.includes(`href="${path}"`), `Missing guide index link: ${path}`);
 report.checks.push('London map links, Directory paths, graduate search and sponsor licence caveat pass.');
+for (const { route } of manifest.guides) assert.equal(landingPage(route), route);
+const { body: about } = await get('/about');
+assert.ok(about.includes(`<title>${aboutTitle}</title>`));
+assert.equal(meta(about,'description'),aboutIntro);
+assert.equal(meta(about,'og:url','property'),canonicalOrigin+'/about');
+assert.ok(about.includes(`rel="canonical" href="${canonicalOrigin}/about"`));
+assert.ok(about.includes('What does Spotted mean?'));
+const schema = [...about.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+  .map(([, json]) => JSON.parse(json)).find(obj => obj['@type'] === 'AboutPage');
+assert.deepEqual(schema, aboutSchema);
+for (const { id } of aboutTours) {
+  for (const extension of ['mp4','webp']) {
+    const url = '/media/about/' + id + '.' + extension;
+    assert.ok(about.includes(url));
+    const res = await fetch(origin+url, { method: 'HEAD', signal: AbortSignal.timeout(15000) });
+    assert.equal(res.status, 200, url);
+    assert.equal(res.headers.get('content-type')?.split(';')[0], extension === 'mp4' ? 'video/mp4' : 'image/webp');
+  }
+}
+report.checks.push('About serves a canonical article, source answers, three VideoObjects and six accessible media files.');
 const home=await get('/');assert.equal(text(home.body.match(/<title>([\s\S]*?)<\/title>/)?.[1]||''),'Jobs worldwide from employer career pages | EzJobs');assert.equal(meta(home.body,'description'),'Find jobs posted in the last 21 days on employer career pages worldwide. Browse by city, country or team and apply directly with employers.');assert.ok(home.body.includes('rel="canonical" href="https://www.ezjobs.company/"'));assert.equal(meta(home.body,'og:url','property'),canonicalOrigin+'/');assert.equal(meta(home.body,'twitter:card'),'summary_large_image');report.checks.push('Homepage title, exact description, canonical, Open Graph and Twitter source tags pass.');
 const sitemap=await get('/sitemap.xml');assert.match(sitemap.response.headers.get('content-type')||'',/(application|text)\/xml/);assert.match(sitemap.body,/^<\?xml/);assert.equal((sitemap.body.match(/<url>/g)||[]).length,manifest.guides.length+6);for(const route of ['/','/about','/pricing','/map','/jobs','/guides',...manifest.guides.map(g=>g.route)])assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+route}</loc>`));assert.equal((sitemap.body.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)||[]).length,manifest.guides.length+1);report.checks.push(`Sitemap is XML with all ${manifest.guides.length+6} URLs and guide lastmod dates.`);
 const robots=await get('/robots.txt');assert.match(robots.response.headers.get('content-type')||'',/text\/plain/);assert.ok(robots.body.includes('User-agent: *'));assert.ok(robots.body.includes('Allow: /'));assert.ok(robots.body.includes('Sitemap: https://www.ezjobs.company/sitemap.xml'));assert.ok(!robots.body.includes('<html'));report.checks.push('Robots is plain text, permits crawling and references the sitemap.');
