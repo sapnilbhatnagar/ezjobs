@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 20 December 2026 · Date filter verification
+
+b199dd0 verified Ready at www.ezjobs.company. Cloudflare recent and map returned the same counts for all eight windows. A 30-day-old Adyen preview returned 200 with noindex. The guide manifest follow-up updates timestamps and text digests for the 11 revised guides. Both the 21-day Spotted limit and the 45-day default are required in public route checks.
+
 ## 20 December 2026 · Shared posting windows
 
 Resume from Expand job search and maps to 45 days with confirmed older listings. Applied 115 after dry run and local PostgreSQL tests. CLI could not cache its optional Docker catalog, live function results verified. SQL search defaults to 45, _eligible without posted_days is still the 21-day baseline for internal metrics. Atlas group index 6 is the minimum matching days, zero for an hour. Older preview targets are noindex, outside Directory and sitemap. Older keyword matching uses employer, title, location and team instead of decompressing archived descriptions. No collection cadence, billing or hosting change. Monitor cache payload size and warm latency. See progress.md.

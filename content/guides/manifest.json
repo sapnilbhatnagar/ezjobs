@@ -76,7 +76,7 @@
       "primaryKeyword": "jobs in Canary Wharf",
       "secondaryKeywords": "finance jobs Canary Wharf, fintech jobs E14, Canary Wharf careers",
       "bodyFile": "jobs-in-canary-wharf.html",
-      "bodyTextSha256": "0a00b907cb40a36b970464071ae8fc01113fb38807c68f964df06d4f7543d8e3",
+      "bodyTextSha256": "9aca50d44e1bb3c7b089195f0e59d15d55795b0d8295133fcc2897b438f94094",
       "image": {
         "src": "/guide-assets/canary-wharf.webp",
         "width": 1600,
@@ -119,7 +119,8 @@
           "question": "Are there tech jobs in Canary Wharf, or only finance?",
           "answer": "Both. Banks run some of the largest engineering teams in London from the Wharf, and fintech and payments firms add product, design and data roles across South Quay and Heron Quays."
         }
-      ]
+      ],
+      "modified": "2026-12-20"
     },
     {
       "id": "guide-3",
@@ -190,7 +191,7 @@
       "primaryKeyword": "jobs in Shoreditch",
       "secondaryKeywords": "startup jobs Shoreditch, Old Street jobs, product manager jobs London",
       "bodyFile": "jobs-in-shoreditch.html",
-      "bodyTextSha256": "7166e2f966c5103c2c38419b9ccce63fabbce0aa79fd3ca23fdd17770d18e15c",
+      "bodyTextSha256": "512c3211972103c210f68855ac3c9f97d2cbdac05bc2116711e18eca7d542278",
       "image": {
         "src": "/guide-assets/shoreditch.webp",
         "width": 1592,
@@ -233,7 +234,8 @@
           "question": "Is Shoreditch or the City better paid?",
           "answer": "The City usually pays more for the same role title, especially in finance linked firms. Shoreditch packages often include equity and broader responsibility earlier in your career. Compare both on the map before choosing."
         }
-      ]
+      ],
+      "modified": "2026-12-20"
     },
     {
       "id": "guide-5",
@@ -361,7 +363,7 @@
       "primaryKeyword": "graduate jobs in London",
       "secondaryKeywords": "graduate schemes London, entry level jobs London, graduate salary London",
       "bodyFile": "graduate-jobs-london.html",
-      "bodyTextSha256": "da1412ab9d79a867b58fb07f993fc69277113415a807fa26d9cc12bfc9af2d1a",
+      "bodyTextSha256": "ab35a566f268a2ce3782baa368dec38ac3ec4ced2232508407beabe0949ff784",
       "image": {
         "src": "/guide-assets/graduate-team.jpg",
         "width": 1600,
@@ -514,7 +516,7 @@
       "primaryKeyword": "startup jobs in Bethnal Green",
       "secondaryKeywords": "jobs in Bethnal Green, Bethnal Green startups, E2 jobs, Cambridge Heath Road jobs, East London startup jobs",
       "bodyFile": "startup-jobs-in-bethnal-green.html",
-      "bodyTextSha256": "6c84bcf40795132b751e2596c4275d86a3f71cb9357bf04e816a86751a1b99ea",
+      "bodyTextSha256": "580a39ecd22a137d682b03bcc62fc336abca31fbeeb7fa0814adff9228e790b4",
       "image": {
         "src": "/guide-assets/startup-jobs-in-bethnal-green-1.webp",
         "width": 1024,
@@ -607,7 +609,7 @@
       "primaryKeyword": "startup jobs in Camden",
       "secondaryKeywords": "Camden startup jobs, tech jobs Camden Town, jobs in Kentish Town, NW1 jobs, NW5 jobs",
       "bodyFile": "startup-jobs-in-camden.html",
-      "bodyTextSha256": "43d03c8dcd4336ff116e902419065cefe9cf93c3730becd8ccd3da80ad21870b",
+      "bodyTextSha256": "967c051dc9666a912b4d6db4c8de77891aec0a69ba3f08f7ea513db6a78bdf57",
       "image": {
         "src": "/guide-assets/startup-jobs-in-camden-1.webp",
         "width": 1600,
@@ -689,7 +691,7 @@
       "sourceFile": "Startup Jobs in Canary Wharf.html",
       "sourceSha256": "fcc7fd7cf4a8e38fa50a65dffdf6261337df9dd2132245024340be3eea21ab11",
       "published": "2026-10-24",
-      "modified": "2026-10-24",
+      "modified": "2026-12-20",
       "route": "/guides/startup-jobs-in-canary-wharf",
       "title": "Startup jobs in Canary Wharf",
       "indexTitle": "Startup Jobs in Canary Wharf",
@@ -700,7 +702,7 @@
       "primaryKeyword": "startup jobs in Canary Wharf",
       "secondaryKeywords": "fintech jobs Canary Wharf, fintech startups London, scale-up jobs London, startup jobs E14",
       "bodyFile": "startup-jobs-in-canary-wharf.html",
-      "bodyTextSha256": "a4d3b1bf46a80f014c3061ccfeb206a925aff9e037b0d678b9acc64fcb43ff30",
+      "bodyTextSha256": "63928da5b8c526f2382b2f24f4cd91e7d33b6f9f073c3df5cebd84068fcfccfc",
       "image": {
         "src": "/guide-assets/startup-jobs-in-canary-wharf-1.webp",
         "width": 1600,
@@ -821,7 +823,7 @@
       "sourceFile": "Startup Jobs in Clerkenwell.html",
       "sourceSha256": "6ca022c6a525c2bb178879f425f4402657681febfa48f0448006cc296d9bfe6a",
       "published": "2026-10-24",
-      "modified": "2026-10-24",
+      "modified": "2026-12-20",
       "route": "/guides/startup-jobs-in-clerkenwell",
       "title": "Startup Jobs in Clerkenwell: design, media and creative tech between Farringdon and Exmouth Market",
       "indexTitle": "Startup Jobs in Clerkenwell",
@@ -832,7 +834,7 @@
       "primaryKeyword": "startup jobs in Clerkenwell",
       "secondaryKeywords": "",
       "bodyFile": "startup-jobs-in-clerkenwell.html",
-      "bodyTextSha256": "5ea85ed9326409811341a34d085fe04e3aecea0894f4e98e4655b543a75b6e38",
+      "bodyTextSha256": "8b09b7f478d399c373ea6bad993ae6d8d9c8467d1b68a219b6f42f90f17f5922",
       "image": {
         "src": "/guide-assets/startup-jobs-in-clerkenwell-1.webp",
         "width": 1600,
@@ -913,7 +915,7 @@
       "sourceFile": "Startup Jobs in King's Cross.html",
       "sourceSha256": "3597a39c23120f7c7bf89a2efc1d7255f64a3c0dc93964ffff4813f984ebfa05",
       "published": "2026-10-24",
-      "modified": "2026-10-24",
+      "modified": "2026-12-20",
       "route": "/guides/startup-jobs-in-kings-cross",
       "title": "Startup jobs in King's Cross",
       "indexTitle": "Startup Jobs in King's Cross",
@@ -924,7 +926,7 @@
       "primaryKeyword": "startup jobs in King's Cross",
       "secondaryKeywords": "King's Cross startup jobs, tech jobs King's Cross London, AI jobs King's Cross, Knowledge Quarter jobs, product jobs London N1C",
       "bodyFile": "startup-jobs-in-kings-cross.html",
-      "bodyTextSha256": "7f62b783afbcbac783fddbcbacaaf00843365d9269c04be0675354b715a594df",
+      "bodyTextSha256": "84aa2a77b46ab833f4b14890319d7a96d10e8bd68c6e6aa718103e00681de8b6",
       "image": {
         "src": "/guide-assets/startup-jobs-in-kings-cross-1.webp",
         "width": 1600,
@@ -1030,7 +1032,7 @@
       "primaryKeyword": "startup jobs in Liverpool Street",
       "secondaryKeywords": "fintech jobs Liverpool Street London, tech jobs Broadgate, startup jobs London, jobs in Liverpool Street, London jobs on a map",
       "bodyFile": "startup-jobs-in-liverpool-street.html",
-      "bodyTextSha256": "bd89a73ea3f4ffe8e5a2b1b4cd3160f3b26ae5c70ceb00c8765c2669c71e0e6a",
+      "bodyTextSha256": "e8198b5b425641bcfd9f2a6799e61e2fe4772799de82c0f7855ed3c45bc86c49",
       "image": {
         "src": "/guide-assets/startup-jobs-in-liverpool-street-1.webp",
         "width": 1600,
@@ -1113,7 +1115,7 @@
       "primaryKeyword": "startup jobs in Shoreditch",
       "secondaryKeywords": "",
       "bodyFile": "startup-jobs-in-shoreditch.html",
-      "bodyTextSha256": "d74820ca05685b053a290499f1244944413890859f39dfef52f19c4e5d1d98b5",
+      "bodyTextSha256": "f1cc134eb48a39627a59a895b06ba2b76f842b844c0fd8a23f7b7f8d42f7007f",
       "image": {
         "src": "/guide-assets/startup-jobs-in-shoreditch-1.webp",
         "width": 1592,
@@ -1276,7 +1278,7 @@
       "primaryKeyword": "startup jobs in Stratford",
       "secondaryKeywords": "jobs in Stratford London, Here East jobs, Plexal jobs, Queen Elizabeth Olympic Park jobs, tech jobs Stratford, E20 jobs",
       "bodyFile": "startup-jobs-in-stratford.html",
-      "bodyTextSha256": "285b631ef60b1ec7e06110858779e7951b5c292d6d6cf941f9cf42eacabda468",
+      "bodyTextSha256": "b6405d8ae88014956ad0d984bca2a3d705211f8b5b4af8dee9585b9747fd84a5",
       "image": {
         "src": "/guide-assets/startup-jobs-in-stratford-1.webp",
         "width": 1600,

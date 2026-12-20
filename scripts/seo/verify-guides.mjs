@@ -76,7 +76,7 @@ for (const [route, {title,description}] of Object.entries(productMeta)) {
   for (const path of ['/jobs','/jobs/remote','/about'])
     assert.ok(brief.includes(`href="${path}"`),route+' links to '+path);
   const copy = text(brief);
-  for (const word of ['Posted','Spotted','21 days','until you cancel'])
+  for (const word of ['Posted','Spotted','21 days','45 days','until you cancel'])
     assert.ok(copy.includes(word),route+' explains '+word);
   for (const plan of route === '/pricing' ? PRICING : [PRICING[0]])
     assert.ok(copy.includes('£'+plan.price.toFixed(2)),route+' price '+plan.label);

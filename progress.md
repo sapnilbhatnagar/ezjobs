@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 20 December 2026 · Date filter verification
+
+Verified the public List, map aggregates, London pins, 30-day and hour queries, a rejected 90-day query, Directory and the older job preview on b199dd0. The first sampled edge responses were 2.36 s for recent and 0.92 s for map. Hits were 151 and 108 ms, with a compressed map response around 119 kB. These are data requests from one connection. Corrected guide modification dates and content digests after the production audit, with 16 guides and 95 images passing local verification.
+
 ## 20 December 2026 · Extended date filters
 
 Migration 115 applied. The production sample had 12,880 search results with 12,880 distinct application URLs at 599 employers. Of those, 10,260 were within 21 days and 2,620 older. Eight candidates dropped after grouping. Counts reflect board checks, not individual application tests. Local SQL suite, 445 tests and production build passed.
