@@ -321,14 +321,16 @@ export async function collectSources(
   options: {
     limit?: number;
     budgetMs?: number;
+    rpc?: typeof serviceRpc;
     concurrency?: number;
     /** Only these boards (an administrator's refresh); they must already be due. */
     ids?: string[];
   } = {},
 ) {
-  const started = Date.now(),
+  const rpc = options.rpc ?? serviceRpc,
+    started = Date.now(),
     deadline = started + (options.budgetMs ?? 45000),
-    sources = await serviceRpc<Source[]>("ezjobs_claim_sources", {
+    sources = await rpc<Source[]>("ezjobs_claim_sources", {
       p_limit: options.limit ?? 24,
       ...(options.ids ? { p_ids: options.ids } : {}),
     }),
@@ -351,7 +353,7 @@ export async function collectSources(
           ),
           held = heldVersion(source);
         const touch = (feedHash: string) =>
-          serviceRpc(
+          rpc(
             "ezjobs_touch_source",
             {
               p_source_id: source.id,
@@ -378,7 +380,7 @@ export async function collectSources(
         // Keep the provider's version tag beside the snapshot it describes.
         const remember = (fingerprint: string | null) =>
           fingerprint && jobs!.etag && versionTag(fingerprint, jobs!.etag) !== source.feed_etag
-            ? serviceRpc(
+            ? rpc(
                 "ezjobs_set_source_etag",
                 { p_source_id: source.id, p_lease: source.lease, p_feed_hash: fingerprint, p_etag: versionTag(fingerprint, jobs!.etag) },
                 3000,
@@ -401,7 +403,7 @@ export async function collectSources(
         const listed = new Set(
           rows.map((row) => `${source.provider}:${row.source_job_id}`),
         );
-        const result = await serviceRpc<{ accepted: number }>(
+        const result = await rpc<{ accepted: number }>(
           "ezjobs_reconcile_source",
           {
             p_source_id: source.id,
@@ -427,7 +429,7 @@ export async function collectSources(
         const code = (error as Error).message
           .replace(/https?:\/\/\S+/g, "source")
           .slice(0, 100);
-        await serviceRpc(
+        await rpc(
           "ezjobs_finish_source",
           { p_source_id: source.id, p_lease: source.lease, p_error: code },
           3000,
@@ -443,7 +445,7 @@ export async function collectSources(
     ),
   );
   if (sources.length)
-    await serviceRpc(
+    await rpc(
       "ezjobs_release_claim",
       { p_lease: sources[0].lease },
       3000,

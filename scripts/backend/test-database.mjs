@@ -42,6 +42,7 @@ try {
       .map((f) => `supabase/migrations/${f}`),
     "supabase/tests/workspace.sql",
     "supabase/tests/analytics.sql",
+    "supabase/tests/edge-collector.sql",
   ])
     execFileSync("psql", [...common, "-d", database, "-q", "-f", file], {
       stdio: "inherit",

@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 20 December 2026 · Edge feed processing
+
+Vercel showed 95.05% team rolling Fluid Active CPU and EzJobs used 68 minutes over seven days. Unsigned Edge poll returned 401. First signed poll processed nine due feeds without failures in 1.725s. The first pg_net test processed one due feed in 816ms, HTTP 200. The local Deno read of Adyen returned 207 jobs and the conditional read returned 304. All 326 unit tests, the database suite including timeout and fallback cases, production build and performance checks passed. Measure actual CPU after rollout.
+
 ## 19 December 2026 · Directory batch and ingestion headroom
 
 Observed the admin source filter call at 36 ms in pg_stat_statements. Measured 8,832 directory tuples at 1,941,113 bytes with identical output digest. Before 094 the two reads took a combined 1.43s. After 094 two independent one-call timings were 2.29s and 0.68s. The schedule change removes 36 sponsor lookup invocations per day while leaving register refreshes unchanged. 323 automated tests, database checks, production build and performance checks passed.

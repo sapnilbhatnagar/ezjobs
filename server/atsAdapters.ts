@@ -1,6 +1,7 @@
 // Adapted from NextMove public ATS adapters after the authorised source review.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, type Hash } from "node:crypto";
+import { Buffer } from "node:buffer";
 import { compile } from "html-to-text";
 const requestScope = new AsyncLocalStorage<{
   signal: AbortSignal;

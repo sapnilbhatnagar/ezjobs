@@ -1,0 +1,44 @@
+-- pg_net, Vault and cron are inert local fixtures. Exercise real signatures.
+begin;
+create extension if not exists pgcrypto with schema extensions;
+create schema vault;
+create view vault.decrypted_secrets as select 'ezjobs_collection_token' as name, repeat('a',64) as decrypted_secret;
+create schema net;
+create table net._http_response(id bigint,status_code int,timed_out boolean);
+create table net.queue(id bigint generated always as identity,url text,headers jsonb);
+create function net.http_post(url text,headers jsonb,timeout_milliseconds int) returns bigint language sql as $$
+ insert into net.queue(url,headers) values($1,$2) returning id
+$$;
+create function net.http_get(url text,headers jsonb,timeout_milliseconds int) returns bigint language sql as $$
+ insert into net.queue(url,headers) values($1,$2) returning id
+$$;
+alter table cron.job add column command text;
+create function cron.alter_job(bigint,schedule text,command text) returns void language sql as $$
+ update cron.job set schedule=$2,command=$3 where jobid=$1
+$$;
+select test_assert(not has_function_privilege('anon','ezjobs.route_feeds(text)','execute')
+ and not has_function_privilege('authenticated','ezjobs.dispatch_feeds()','execute')
+ and not has_table_privilege('service_role','ezjobs.feed_route','update'),'The operator owns routing');
+select ezjobs.route_feeds('abcdefghijklmnopqrst');
+select test_assert((select schedule='*/5 * * * *' and command='select ezjobs.dispatch_feeds()' from cron.job where jobname='ezjobs-sources'),'Limited Edge batches');
+select ezjobs.dispatch_feeds();
+select test_assert((select url='https://abcdefghijklmnopqrst.supabase.co/functions/v1/collect-feeds'
+ and not (headers ? 'Authorization') and headers->>'x-ezjobs-signature'=encode(extensions.hmac(headers->>'x-ezjobs-time',encode(extensions.hmac('ezjobs/collect-feeds/v1',repeat('a',64),'sha256'),'hex'),'sha256'),'hex')
+ from net.queue where id=1),'A signed poll cannot send the Vercel bearer to Edge');
+insert into net._http_response values (1,200,false);
+select ezjobs.dispatch_feeds();
+insert into net._http_response values (2,503,false);
+select ezjobs.dispatch_feeds();
+select test_assert((select url='https://www.ezjobs.company/api/ingest?task=reserve' from net.queue where id=3) and (select pending is null and last_edge_status=503 and fallback_runs=1 and edge_runs=2 from ezjobs.feed_route),'One fallback on server error');
+select ezjobs.dispatch_feeds();
+select ezjobs.dispatch_feeds();
+select test_assert((select pending is null and last_edge_status=0 and fallback_runs=2 and edge_runs=3 from ezjobs.feed_route),'Fallback on missing response');
+select ezjobs.dispatch_feeds();
+insert into net._http_response values (6,200,true);
+select ezjobs.dispatch_feeds();
+select test_assert((select fallback_runs=3 and edge_runs=4 from ezjobs.feed_route),'Timeout fallback');
+select ezjobs.route_feeds(null);
+select ezjobs.dispatch_feeds();
+select test_assert((select schedule='*/10 * * * *' from cron.job where jobname='ezjobs-sources') and
+ (select url='https://www.ezjobs.company/api/ingest' and headers ? 'Authorization' from net.queue where id=8),'Restore Vercel without changing credentials');
+rollback;

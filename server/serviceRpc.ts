@@ -1,10 +1,20 @@
-export async function serviceRpc<T>(
+export function serviceRpc<T>(
+  name: string,
+  args: Record<string, unknown>,
+  timeoutMs?: number,
+) {
+  return callRpc<T>(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, name, args, timeoutMs);
+}
+
+// Edge Functions can use the same project's built-in credentials. Never forward
+// a caller's headers or accept a user-provided destination.
+export async function callRpc<T>(
+  url: string | undefined,
+  key: string | undefined,
   name: string,
   args: Record<string, unknown>,
   timeoutMs = 30000,
 ): Promise<T> {
-  const url = process.env.SUPABASE_URL,
-    key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) throw Error("source_service_not_configured");
   const response = await fetch(`${url}/rest/v1/rpc/${name}`, {
     method: "POST",

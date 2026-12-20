@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · Collection follow-up
+
+Watch the five-minute Edge route, missing responses, fallback counts, successful changed boards and late polls. Keep 24 boards per Edge run, with a 48-board rollback every ten minutes. Recheck CPU, database and egress before opening intake. Inspect search storage without dropping job details or changing search matches.
+
 ## 19 December 2026 · Directory batch and ingestion headroom
 
 Verify p95 and failures of cold directory pages and detail pages across multiple ingestion windows. Keep the 12,000-row cursor test, 60,000 snapshot bound, pressure checks and public role scope.

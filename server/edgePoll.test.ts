@@ -1,0 +1,53 @@
+import { createHmac } from "node:crypto";
+import { expect, it, vi } from "vitest";
+import { handlePoll } from "../supabase/functions/collect-feeds/handler.ts";
+import { collectSources } from "./sourceWorker.ts";
+
+const key = "a".repeat(64);
+function signed(seconds = 0, secret = key, method = "POST") {
+  const time = String(Math.floor(Date.now() / 1000) + seconds);
+  return new Request("https://example.org/collect-feeds?limit=60", {
+    method,
+    headers: {
+      "x-ezjobs-time": time,
+      "x-ezjobs-signature": createHmac("sha256", secret).update(time).digest("hex"),
+    },
+  });
+}
+
+it("requires a fresh valid scheduler signature before touching any board", async () => {
+  const collect = vi.fn();
+  for (const request of [
+    new Request("https://example.org", { method: "POST", headers: { Authorization: "Bearer user" } }),
+    signed(-62), signed(62), signed(0, "b".repeat(64)), signed(0, key, "GET"),
+  ]) {
+    expect((await handlePoll(request, key, collect)).status).toBe(401);
+  }
+  expect((await handlePoll(signed(), undefined, collect)).status).toBe(401);
+  expect(collect).not.toHaveBeenCalled();
+});
+
+it("reports aggregate outcomes without board IDs, leases or error strings", async () => {
+  const response = await handlePoll(signed(), key, async () => ({
+    claimed: 3, completed: 3, ms: 5,
+    outcomes: [
+      { id: "a", status: "unchanged" },
+      { id: "b", status: "failed", error: "private" },
+      { id: "c", status: "success" },
+    ],
+  }));
+  expect(await response.json()).toEqual({
+    claimed: 3, completed: 3, failed: 1, unchanged: 1, ms: 5,
+  });
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  const failed = await handlePoll(signed(), key, async () => { throw Error("private"); });
+  expect(failed.status).toBe(503);
+  expect(await failed.json()).toEqual({});
+});
+
+it("uses only the supplied database client and ignores URL options", async () => {
+  const rpc = vi.fn().mockResolvedValue([]);
+  const response = await handlePoll(signed(), key, () => collectSources({ limit: 24, rpc }));
+  expect(response.status).toBe(200);
+  expect(rpc).toHaveBeenCalledExactlyOnceWith("ezjobs_claim_sources", { p_limit: 24 });
+});

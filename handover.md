@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 20 December 2026 · Feed processing moved to Supabase Edge
+
+095 applied. The existing ezjobs-sources job runs ezjobs.dispatch_feeds() every five minutes. Check ezjobs.feed_route and the pending ID in net._http_response for live delivery. Never print the request headers. Edge Function collect-feeds takes 24 due boards, three concurrent. The next batch falls back to Vercel once on missing, timed-out or non-200 delivery. Operator rollback is select ezjobs.route_feeds(null) for Vercel every ten minutes. The daily Vercel cron and specialist tasks are still present. See docs/growth-plan.md before redeploying or rotating credentials. Database above 450 MB, intake on hold.
+
 ## 19 December 2026 · Directory batch and ingestion headroom
 
 094 applied. Registered feed claims continue every ten minutes, up to 48 at four concurrent reads. The supplemental sponsor lookup now runs at 07 minutes past even hours UTC, 12 runs per day. The private seven-provider discovery schedule is independent. Current pressure is summarized below. Watch CPU usage, scheduled runs and overdue boards before considering a higher cadence.
