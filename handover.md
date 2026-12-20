@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 20 December 2026 · UK employer discovery
+
+Use the sole Agent37 US shared instance ezjobs-uk-discovery. The blank EU VM was retired. Auto top-up is off. See growth plan for commands. Production now includes the London cohort of Mistral AI, Financial Times, Pay.UK, LHV Bank, Octopus Money, Atominvest, Flow Engineering, CodeRabbit and Rightmove. Do not replay the manifest. Separate UK lead review from the production scheduler. Preserve billing and founder holds.
+
 ## 20 December 2026 · Agent37 trial and London coverage
 
 The temporary Agent37 instance was removed after the six-board read test. The dashboard still displayed $5.00. No secrets or production writes on that host. Supabase Edge still schedules collection. Three reviewed London feeds are already live via the existing collector. Do not replay the import. Recheck remaining leads before activation. See growth plan for the read-only benchmark.

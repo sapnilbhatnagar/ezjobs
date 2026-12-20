@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · UK employer discovery
+
+Prioritise UK employers across all four nations. Review the highest-yield unregistered boards before considering European expansion. Compare published URL gains with discovery counts and recheck the remaining prepaid balance before exhaustion.
+
 ## 20 December 2026 · Agent37 trial and London coverage
 
 Continue reviewing the remaining 34 boards against official careers pages. Measure unique eligible roles and incremental storage before enabling more feeds. Compare sustained conditional reads and failures with Edge before moving any scheduled work to Agent37.

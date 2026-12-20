@@ -75,10 +75,11 @@ for (const a of "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 fieldNames.set("czech republic", "CZ");
 fieldNames.set("hong kong", "HK");
 export function worldCountries(location: string) {
+  const ukLocation = location.replace(/\bnew[ -]+(?:south[ -]+wales|england)\b/gi, "");
   const countries = countryPatterns
     .filter(
       ([code, c]) =>
-        c.words.test(location) &&
+        c.words.test(code === "GB" ? ukLocation : location) &&
         !(code === "IE" && /northern ireland/i.test(location)),
     )
     .map(([code]) => code);

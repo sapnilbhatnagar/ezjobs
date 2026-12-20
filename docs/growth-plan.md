@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · UK employer discovery
+
+Agent37 US shared compute uses 2 vCPU, 4 GB RAM and 2 GB disk at the dashboard rate of $0.0062/hour. Only public employer data belongs there. Install the reviewed revision in ~/ezjobs with Node 24, npm ci --omit=dev --ignore-scripts, Python 3, curl, flock and timeout. Start or resume after a machine restart with `nohup bash scripts/backend/run-uk-discovery.sh </dev/null >worker.log 2>&1 &`. The file lock prevents overlapping loops. Check test-results/uk/{inputs,latest,previous}.log. Directory sources are pinned in directory-inputs.sh. Regenerate roots on a reviewed dataset change.
+
+Run `node scripts/backend/uk-discovery.ts test-results/uk/roots.json test-results/uk/state.json report` to rank UK leads checked in the last day. Totals include existing employers and ambiguous town names. Recheck against the current registry and job history before review. Use screen-regions.ts with existing IDs or --new for new Ashby, Greenhouse and Lever IDs. Verify official employer identity, eligible descriptions and active links before explicit approval via queue-regions.ts or queue-feeds.ts. Production collection and closure detection remain on Supabase Edge. Never copy production keys to the discovery server.
+
 ## 20 December 2026 · Agent37 trial and London coverage
 
 The temporary Agent37 EU instance read six Greenhouse metadata feeds and repeated conditional requests in 1.16 seconds. All six returned 304 on repeat. URL fingerprints matched local adapters across 2,434 raw entries. This measures a small public read workload only. Repeat locally with Node 24 and installed dependencies using `node scripts/backend/trial-feeds.ts greenhouse:axon ashby:iwoca.co.uk`. No credentials required. Counts are for review only.

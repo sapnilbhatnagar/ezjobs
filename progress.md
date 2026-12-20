@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 20 December 2026 · UK employer discovery
+
+Ten existing boards added 20 verified regional roles and nine new employers supplied 63 visible roles. Production returned 2,653 distinct UK application URLs across 441 employers, including 1,759 fresh roles. Use city=country%3AGB for this API check. A country parameter alone falls back to London. Addressed false UK matches for New England and New South Wales in discovery.
+
 ## 20 December 2026 · Agent37 trial and London coverage
 
 Rechecked 37 boards with 2,658 entries and 720 preliminary city matches. Reviewed London listings and verified production catalogue results for iwoca (13), Payhawk (4) and The Economist Group (9). Post-collection snapshot of 12,897 searchable roles with distinct application URLs across 602 employers included 10,282 fresh roles. 445 tests and server typecheck passed.
