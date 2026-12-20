@@ -45,6 +45,7 @@ export default function AccountMenu({
   const [previewBusy, setPreviewBusy] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [notice, setNotice] = useState("");
+  const [avatarNotice, setAvatarNotice] = useState("");
   const [savingAvatar, setSavingAvatar] = useState(false);
   const [picking, setPicking] = useState(false);
   const { avatar, choose } = useAvatar();
@@ -55,9 +56,9 @@ export default function AccountMenu({
     setSavingAvatar(true);
     try {
       await choose(id);
-      setNotice(id ? `Avatar set to ${AVATARS.find((a) => a.id === id)!.label}.` : "Profile picture reset.");
+      setAvatarNotice(id ? `Avatar set to ${AVATARS.find((a) => a.id === id)!.label}.` : "Profile picture reset.");
     } catch {
-      setNotice("Could not save your avatar. Please try again.");
+      setAvatarNotice("Could not save your avatar. Please try again.");
     } finally {
       setSavingAvatar(false);
     }
@@ -81,7 +82,7 @@ export default function AccountMenu({
         <strong>{access.preview_free ? "Seeing the Free view" : "Every company and role is open"}</strong>
       </div>
       <p>Administrators are never billed. Switch views to check exactly what a free member sees.</p>
-      <div className="admin-segment" role="radiogroup" aria-label="Your view">
+      <div className="admin-segment" role="group" aria-label="Your view">
         {(
           [
             [false, "Full access"],
@@ -90,8 +91,7 @@ export default function AccountMenu({
         ).map(([free, label]) => (
           <button
             key={label}
-            role="radio"
-            aria-checked={!!access.preview_free === free}
+            aria-pressed={!!access.preview_free === free}
             disabled={previewBusy}
             onClick={async () => {
               if (!!access.preview_free === free) return;
@@ -176,7 +176,7 @@ export default function AccountMenu({
             type="button"
             className="account-menu-avatar"
             aria-expanded={picking}
-            aria-controls="account-avatars"
+            aria-controls={picking ? "account-avatars" : undefined}
             aria-label={avatar ? `Avatar: ${avatar.label}. Change avatar` : "Choose an avatar"}
             onClick={() => setPicking((v) => !v)}
           >
@@ -189,13 +189,13 @@ export default function AccountMenu({
             )}
           </button>
           <div>
-            <strong>{user ? user.email : "Exploring as a guest"}</strong>
+            <strong title={user?.email}>{user ? user.email : "Exploring as a guest"}</strong>
             <span>
               {user
                 ? `Member since ${new Date(user.created_at).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}`
                 : "Your shortlist stays in this browser"}
             </span>
-            <button type="button" className="avatar-edit" aria-controls="account-avatars"
+            <button type="button" className="avatar-edit" aria-controls={picking ? "account-avatars" : undefined}
               aria-expanded={picking} onClick={() => setPicking(v => !v)}>
               {picking ? "Done" : "Change avatar"}
             </button>
@@ -203,7 +203,8 @@ export default function AccountMenu({
         </header>
         {picking && (
           <section id="account-avatars" className="account-avatars" aria-label="Choose an avatar">
-            <p>{user ? "Your picture follows you across devices." : "Your picture stays in this browser."}</p>
+            <p role="status">{savingAvatar ? "Saving profile picture..." : avatarNotice ||
+              (user ? "Your picture follows you across devices." : "Your picture stays in this browser.")}</p>
             <div role="group" aria-label="Profile pictures" aria-busy={savingAvatar}>
               {AVATARS.map((a) => (
                 <button
@@ -314,7 +315,7 @@ export default function AccountMenu({
         </nav>
         {(notice || (user && !!workspace.pending)) && (
           <p className="account-menu-note" role="status">
-            {notice || "Saving your changes. Sign out is available once they sync."}
+            {workspace.pending ? "Saving your changes. Sign out is available once they sync." : notice}
           </p>
         )}
       </Popover>

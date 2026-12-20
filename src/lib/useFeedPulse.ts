@@ -17,8 +17,7 @@ export interface Pulse {
 }
 
 const EVERY_MS = 2 * 60_000,
-  // After this long in another tab, changes are applied on return instead of offered.
-  AWAY_MS = 3 * 60_000;
+  FOCUS_GAP_MS = 15_000;
 
 async function readPulse(city: string, signal: AbortSignal): Promise<Pulse> {
   const response = await publicRead(`pulse=1&city=${encodeURIComponent(city)}`, signal);
@@ -26,17 +25,13 @@ async function readPulse(city: string, signal: AbortSignal): Promise<Pulse> {
   return response.json() as Promise<Pulse>;
 }
 
-/** Watches the catalogue while the page is visible (after nextdoor.company's data version
- *  check, which looks every 12 hours; this one looks every two minutes because the pulse is a
- *  small cached answer). `arrived` counts roles first seen since the view was last refreshed;
- *  `refreshKey` changes only when the person (or a return from another tab) accepts them. */
-/** `quietly` says whether a change can be applied without disturbing the reader (near the top of
- *  the list, nothing open). Then the view refreshes by itself; otherwise it offers "N new roles". */
+/** Check every two minutes while visible. Keep the current view stable
+ * when a role is open or the reader has scrolled past the top. */
 export function useFeedPulse(city: string, enabled = true, quietly?: () => boolean) {
   const [pulse, setPulse] = useState<Pulse | null>(null);
   const [baseline, setBaseline] = useState<{ version: number; at: number } | null>(null);
   const [refreshKey, setRefreshKey] = useState<number | undefined>(undefined);
-  const hiddenAt = useRef<number | null>(null);
+
   const latest = useRef<Pulse | null>(null);
   latest.current = pulse;
   const settled = useRef(baseline);
@@ -54,15 +49,19 @@ export function useFeedPulse(city: string, enabled = true, quietly?: () => boole
   useEffect(() => {
     setBaseline(null);
     setPulse(null);
+    setRefreshKey(undefined);
   }, [city]);
 
   useEffect(() => {
     if (!backendConfigured || !enabled) return;
     let stopped = false,
       controller: AbortController | null = null;
-    const check = async (returning = false) => {
-      if (document.visibilityState !== "visible") return;
-      controller?.abort();
+    let lastRead = -Infinity;
+    const check = async (onFocus = false) => {
+      if (document.visibilityState !== "visible" || controller) return;
+      // Safari often emits visibilitychange and focus for a single return.
+      if (onFocus && Date.now() - lastRead < FOCUS_GAP_MS) return;
+      lastRead = Date.now();
       controller = new AbortController();
       try {
         const next = await readPulse(city, controller.signal);
@@ -71,35 +70,27 @@ export function useFeedPulse(city: string, enabled = true, quietly?: () => boole
         const current = settled.current,
           mark = { version: next.version, at: Date.parse(next.checked_at) / 1000 };
         if (!current) setBaseline(mark);
-        // Back from another tab after a while: bring the view up to date quietly.
-        // Founder, 9 December 2026: roles must refresh without a click when that disturbs no one.
-        else if ((returning || quiet.current?.()) && current.version !== next.version) {
+        // An open role or a scrolled list always wins, including on tab return.
+        else if (quiet.current?.() && current.version !== next.version) {
           setBaseline(mark);
           setRefreshKey(next.version);
         }
       } catch {
         /* The pulse is optional; the next check retries. */
+      } finally {
+        controller = null;
       }
     };
     void check();
     const timer = setInterval(() => void check(), EVERY_MS);
-    const visibility = () => {
-      if (document.visibilityState === "hidden") {
-        hiddenAt.current = Date.now();
-        return;
-      }
-      const away = hiddenAt.current !== null && Date.now() - hiddenAt.current > AWAY_MS;
-      hiddenAt.current = null;
-      void check(away);
-    };
-    const focus = () => void check();
-    document.addEventListener("visibilitychange", visibility);
+    const focus = () => void check(true);
+    document.addEventListener("visibilitychange", focus);
     window.addEventListener("focus", focus);
     return () => {
       stopped = true;
       clearInterval(timer);
       controller?.abort();
-      document.removeEventListener("visibilitychange", visibility);
+      document.removeEventListener("visibilitychange", focus);
       window.removeEventListener("focus", focus);
     };
   }, [city, enabled]);

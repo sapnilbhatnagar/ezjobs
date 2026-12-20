@@ -1,5 +1,10 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · Desktop quality ahead of the next expansion
+
+Verify the connected deployment, public data parity, admin navigation and production Directory latency. Track real user performance separately from local Safari timings. The application bundle is close to the existing combined budget. Prioritise removal of unused code before adding more dependencies. Keep mobile and further supply expansion deferred for this quality pass. The prior infrastructure, coverage and employer review gates remain in effect when scaling resumes.
+
+
 ## 20 December 2026 · Desktop rollout and next scale gate
 
 Recheck coverage after the next discovery refresh. Benchmark versioned Directory page reads against the current 9.19 MB cold 50k fixture, including counts, expiry and canonical links. Keep full descriptions and permission checks separate from lightweight discovery records. Validate a small reviewed employer cohort against storage and CPU before increasing cadence. Local radius filters currently run on loaded job pages. Test a bounded server-side radius query before promising full distance coverage.

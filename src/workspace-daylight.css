@@ -75,7 +75,7 @@ body .workspace-playful {
   --dw-accent-ink: var(--workspace-ink, #62458b);
   --dw-deep: var(--workspace-deep, #3d2a5c);
   --dw-soft: var(--workspace-soft, #f1ebf8);
-  --dw-display: "Google Sans Flex", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  --dw-display: AdminSans, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
   --dw-mono: "Google Sans Code", ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
   --dw-glass: rgba(255, 255, 255, 0.82);
   --dw-glass-shadow:
@@ -1000,12 +1000,12 @@ body .workspace-playful {
   }
   body .job-detail-dialog .preview-title {
     color: #1d1d1f;
-    font: 600 clamp(28px, 3vw, 38px) / 1.06 "Google Sans Flex", -apple-system, BlinkMacSystemFont, sans-serif;
+    font: 600 clamp(28px, 3vw, 38px) / 1.06 AdminSans, -apple-system, BlinkMacSystemFont, sans-serif;
     letter-spacing: -0.045em;
   }
   body .job-detail-dialog .job-preview-company strong,
   body .job-detail-dialog .job-preview-company h3 {
-    font-family: "Google Sans Flex", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: AdminSans, -apple-system, BlinkMacSystemFont, sans-serif;
   }
   body .job-detail-dialog .preview-meta > * {
     padding: 6px 11px;
@@ -1026,7 +1026,7 @@ body .workspace-playful {
     min-height: 44px;
     padding: 0 18px;
     border-radius: 999px;
-    font: 620 14.5px/1 "Google Sans Flex", -apple-system, BlinkMacSystemFont, sans-serif;
+    font: 620 14.5px/1 AdminSans, -apple-system, BlinkMacSystemFont, sans-serif;
     text-transform: none;
   }
 }
@@ -1433,14 +1433,14 @@ body .workspace-playful {
     box-shadow: 0 30px 90px rgba(0, 0, 0, 0.3);
   }
   body .filter-dialog .dialog-title {
-    font: 600 24px/1.1 "Google Sans Flex", -apple-system, BlinkMacSystemFont, sans-serif;
+    font: 600 24px/1.1 AdminSans, -apple-system, BlinkMacSystemFont, sans-serif;
     letter-spacing: -0.03em;
   }
   body .filter-dialog .filter-dialog-actions .MuiButton-root {
     min-height: 44px;
     padding: 0 18px;
     border-radius: 999px;
-    font: 620 14.5px/1 "Google Sans Flex", -apple-system, BlinkMacSystemFont, sans-serif;
+    font: 620 14.5px/1 AdminSans, -apple-system, BlinkMacSystemFont, sans-serif;
     text-transform: none;
   }
 }

@@ -60,8 +60,10 @@ export const WorkspaceContext = createContext<Workspace | null>(null);
 const Context = WorkspaceContext;
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const auth = useAuth();
+  // A direct Directory visit has usable server-rendered content already.
+  const [serverPage] = useState(() => typeof document !== "undefined" && !!document.querySelector("body > #directory-content"));
   if (auth.loading)
-    return (
+    return serverPage ? null : (
       <div className="route-loading" role="status">
         <Spinner size={30} />
         <span>Opening your workspace</span>
@@ -70,7 +72,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   if (auth.user)
     return (
       <Suspense
-        fallback={
+        fallback={serverPage ? null :
           <div className="route-loading" role="status">
             <Spinner size={30} />
             <span>Loading your workspace</span>

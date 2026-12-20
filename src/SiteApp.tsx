@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 import { SoundProvider } from "./lib/SoundProvider";
 import PressFeedback from "./components/PressFeedback";
 import { AuthProvider } from "./lib/Auth";
@@ -8,25 +8,32 @@ import CookieConsent from "./components/CookieConsent";
 import { WorkspaceStageProvider, useWorkspaceStage } from "./lib/WorkspaceStage";
 import { WorkspaceProvider } from "./lib/Workspace";
 import { AppLink, navigate, useRoute } from "./lib/navigation";
-const WorldMap = lazy(() => import("./pages/WorldMap"));
-const Landing = lazy(() => import("./pages/Landing"));
-// Resolve the home screen while WorkspaceProvider checks the session. If it
-// is ready at first render, skip a second loading screen and Suspense delay.
-const loadJobList = () => import("./pages/JobList");
-const LazyJobList = lazy(loadJobList);
-let readyJobList: typeof import("./pages/JobList").default | undefined;
-if (location.pathname === "/") {
-  void loadJobList().then(module => { readyJobList = module.default; }, () => {
-    // The lazy route will retry if the speculative request failed.
-  });
+import { isWorldMap } from "./lib/cityAtlas";
+
+// Start the matching screen alongside session restoration. Choose a stable
+// component on first mount, including when the session finishes first.
+function page<P extends object>(matches: boolean, load: () => Promise<{ default: ComponentType<P> }>) {
+  const Lazy = lazy(load);
+  let ready: ComponentType<P> | undefined;
+  if (matches) void load().then(module => { ready = module.default; }, () => {});
+  return function Page(props: P) {
+    const [Screen] = useState(() => ready ?? Lazy);
+    return <Screen {...props} />;
+  };
 }
-const ResetPassword = lazy(() => import("./pages/ResetPassword"));
-const Login = lazy(() => import("./pages/Login"));
-const Discovery = lazy(() => import("./App"));
-const Tracker = lazy(() => import("./pages/Tracker"));
-const Pricing = lazy(() => import("./pages/Pricing"));
-const Admin = lazy(() => import("./pages/Admin"));
-const Privacy = lazy(() => import("./pages/Privacy"));
+
+const path = location.pathname;
+const world = isWorldMap(path, location.search, location.hash);
+const WorldMap = page(world, () => import("./pages/WorldMap"));
+const Landing = page(path === "/about", () => import("./pages/Landing"));
+const JobList = page(path === "/" || /^\/jobs?(?:\/|$)/.test(path), () => import("./pages/JobList"));
+const ResetPassword = page(path === "/account/reset", () => import("./pages/ResetPassword"));
+const Login = page(path === "/login" || path === "/account", () => import("./pages/Login"));
+const Discovery = page(path === "/map" && !world, () => import("./App"));
+const Tracker = page(path === "/tracker", () => import("./pages/Tracker"));
+const Pricing = page(path === "/pricing", () => import("./pages/Pricing"));
+const Admin = page(path === "/admin", () => import("./pages/Admin"));
+const Privacy = page(path === "/privacy", () => import("./pages/Privacy"));
 // Only mount the map when the user explicitly asks to see one.
 function Workspace() {
   const { trackerOpen, trackerView } = useWorkspaceStage();
@@ -39,7 +46,6 @@ function Workspace() {
   );
 }
 function Routes() {
-  const [JobList] = useState(() => readyJobList ?? LazyJobList);
   const { route, world } = useRoute();
   const directory = /^\/jobs(?:\/|$)|^\/job\//.test(route);
   const legacy =
@@ -67,10 +73,10 @@ function Routes() {
                 : route === "/privacy"
                   ? "Privacy and cookies · EzJobs"
             : route === "/map"
-              ? "Job Map: startup and tech jobs around the world · EzJobs"
+              ? "Job Maps · Explore hiring worldwide · EzJobs"
               : route === "/about"
                 ? "How EzJobs works · EzJobs"
-                : "Startup and tech jobs around the world | EzJobs";
+                : "Jobs worldwide from employer career pages | EzJobs";
     // The homepage owns the map-search metadata; keep SPA navigation canonical to its route.
     const canonical = new URL(route, "https://www.ezjobs.company").href;
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonical);
@@ -83,7 +89,7 @@ function Routes() {
       fallback={directory ? null :
         <div className="route-loading" role="status">
           <Spinner size={30} />
-          <span>Opening your next possibility</span>
+          <span>Opening EzJobs</span>
         </div>
       }
     >

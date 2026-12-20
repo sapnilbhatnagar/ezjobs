@@ -27,7 +27,7 @@ function choose(open: LivePlace[], tab: Tab) {
   return all.sort((a, b) => since(a) - since(b)).slice(0, 18);
 }
 
-export default function CompanyShelf({ places, onOpen }: { places: LivePlace[]; onOpen: (place: LivePlace, from: DOMRect) => void }) {
+export default function CompanyShelf({ city, places, onOpen }: { city: string; places: LivePlace[]; onOpen: (place: LivePlace, from: DOMRect) => void }) {
   const sound = useInteractionSound();
   const open = useMemo(() => places.filter((p) => !p.locked && !p.newest.locked), [places]);
   const tabs = useMemo(() => TABS.filter(([id]) => choose(open, id).length >= 4), [open]);
@@ -93,7 +93,7 @@ export default function CompanyShelf({ places, onOpen }: { places: LivePlace[]; 
           html.push(`<div class="dlx-tape" data-v="${copy * N + i}">
             <div class="dlx-face dlx-spine">${logoTileHtml(p, Math.round(SH.ws * 0.66))}<span class="dlx-spine-name">${esc(p.name)}</span><span class="dl-label">${p.roles}</span></div>
             <div class="dlx-face dlx-cover">
-              <div class="dlx-cover-top">${logoTileHtml(p, Math.round(SH.d * 0.21))}<h3>${esc(p.name)}</h3><span class="dl-label dl-ink2">${esc(p.precision === "city" ? "London" : p.area || "London")}</span></div>
+              <div class="dlx-cover-top">${logoTileHtml(p, Math.round(SH.d * 0.21))}<h3>${esc(p.name)}</h3><span class="dl-label dl-ink2">${esc(p.precision === "city" ? city : p.area || city)}</span></div>
               <div class="dlx-count"><span class="dlx-big">${p.roles}</span><span class="dl-label dl-ink2">live ${p.roles === 1 ? "role" : "roles"}</span></div>
               <div class="dlx-role"><span class="dl-label dl-ink2">Newest${when ? ` · ${esc(when)}` : ""}</span><strong>${esc(p.newest.title)}</strong></div>
               <span class="dlx-pill-open">Open on the map</span>
@@ -259,7 +259,7 @@ export default function CompanyShelf({ places, onOpen }: { places: LivePlace[]; 
       removeEventListener("resize", onResize);
       api.current = null;
     };
-  }, [list]);
+  }, [list, city]);
 
   if (open.length < 4) return null;
   return (

@@ -17,6 +17,24 @@ const initialNames = [
   ...html.matchAll(/(?:src|href)="\/assets\/([^"]+)"/g),
 ].map((m) => m[1]);
 const initial = sizes.filter((file) => initialNames.includes(file.name));
+const manifest = JSON.parse(await fs.readFile("dist/.vite/manifest.json", "utf8"));
+function dependencies(entry) {
+  const files = new Set();
+  function visit(key) {
+    const chunk = manifest[key];
+    if (files.has(chunk.file)) return;
+    files.add(chunk.file);
+    for (const name of chunk.imports ?? []) visit(name);
+  }
+  visit(entry);
+  return sizes.filter(asset => files.has("assets/" + asset.name));
+}
+const guide = dependencies("src/guideAnalytics.tsx");
+const atlas = dependencies("src/pages/WorldMap.tsx");
+assert.ok(!atlas.some(file => file.name.startsWith("maplibre-gl")), "City search must work before the map engine loads");
+assert.ok(!dependencies("src/pages/JobList.tsx").some(file => file.name.startsWith("formControls-")), "Role editing controls must load on demand");
+assert.doesNotMatch(html, /<link[^>]*href="\/api\/catalogue/, "Avoid duplicate origin preloads");
+const fonts = await Promise.all(["geist", "texturina", "newsreader"].map(font => fs.stat(`public/fonts/admin/${font}.woff2`)));
 const report = {
   initialJsGzip: initial
     .filter((f) => f.name.endsWith(".js"))
@@ -39,7 +57,8 @@ const report = {
   mapboxEngineJsGzip: sizes
     .filter((f) => f.name.endsWith(".js") && f.name.startsWith("mapbox-gl"))
     .reduce((sum, f) => sum + f.gzip, 0),
-  fontBytes: (await fs.stat("public/fonts/google-sans-flex-latin.woff2")).size,
+  fontBytes: Math.max(...fonts.map(font => font.size)),
+  guideJsGzip: guide.reduce((sum, file) => sum + file.gzip, 0),
   budgets: {
     initialJsGzip: 180 * 1024,
     initialCssGzip: 33 * 1024, // 19 October 2026: themes, tracker ordering, list insights and globe controls.
@@ -78,6 +97,7 @@ const report = {
     analyticsJsGzip: 55 * 1024,
     mapboxEngineJsGzip: 560 * 1024,
     fontBytes: 90 * 1024,
+    guideJsGzip: 8 * 1024,
   },
   clustering: [],
 };

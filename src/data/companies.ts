@@ -686,6 +686,8 @@ export const companies: Company[] = [
     seeds.map((s, i) => makeCompany(s, city as CityId, i)),
   ),
 ];
+// Bundled Tracker examples never need a live catalogue lookup.
+export const exampleJobIds = new Set(companies.flatMap(company => company.jobs.map(job => job.id)));
 /** UK-wide roles are listed at the London office; say so rather than imply a London desk. */
 const COUNTRY_SHORT: Record<string, string> = { "United Kingdom": "UK", "United States": "US" };
 // Live cities and their countries (7 December 2026: cities in nine countries), learnt from the

@@ -1,7 +1,6 @@
 import { publicRead } from "./publicRead";
 import { useEffect, useState } from "react";
 import type { Company } from "../data/companies";
-import { cityFallbackTotals } from "../data/cityFallback";
 import { backendConfigured } from "./backend";
 import { asCompanies, type CatalogueRole } from "./catalogueTypes";
 import { interpretQuery } from "./queryIntent";
@@ -56,7 +55,6 @@ export interface LiveCity {
   places: LivePlace[];
   roles: number;
   companies: number;
-  postedToday: number | null;
   live: boolean;
 }
 
@@ -106,8 +104,8 @@ export function placesFromMap(page: MapPage): LivePlace[] {
   return out;
 }
 
-/** Before the live map answers: the bundled totals and no places (the globe shows none yet). */
-export const fallbackLiveCity: LiveCity = { id: "london", label: "London", lat: 51.509, lng: -0.1185, places: [], ...cityFallbackTotals, postedToday: null, live: false };
+/** Before the live map answers: no counts or places until the feed responds. */
+export const fallbackLiveCity: LiveCity = { id: "london", label: "London", lat: 51.509, lng: -0.1185, places: [], roles: 0, companies: 0, live: false };
 const titled = (id: string) => id.split("-").map((w) => (w ? w[0]!.toUpperCase() + w.slice(1) : w)).join(" ");
 
 /** Every public city, biggest first. Empty when the list cannot be read (the page keeps London). */
@@ -136,10 +134,7 @@ async function readJson<T>(url: string, signal?: AbortSignal): Promise<T> {
 
 export async function loadLiveCity(signal?: AbortSignal, cityId = "london", geo?: LiveGeo): Promise<LiveCity> {
   if (!backendConfigured) return fallbackLiveCity;
-  const [page, pulse] = await Promise.all([
-    readJson<MapPage>(`/api/catalogue?map=1&city=${cityId}`, signal),
-    readJson<{ posted_today?: number }>(`/api/catalogue?pulse=1&city=${cityId}`, signal).catch(() => null),
-  ]);
+  const page = await readJson<MapPage>(`/api/catalogue?map=1&city=${cityId}`, signal);
   const places = placesFromMap(page);
   // The city's centre: from the city list, else the middle of its places.
   const mid = (pick: (p: LivePlace) => number, fallback: number) => (places.length ? places.reduce((t, p) => t + pick(p), 0) / places.length : fallback);
@@ -151,7 +146,6 @@ export async function loadLiveCity(signal?: AbortSignal, cityId = "london", geo?
     places,
     roles: page.roles,
     companies: page.companies,
-    postedToday: pulse?.posted_today ?? null,
     live: true,
   };
 }

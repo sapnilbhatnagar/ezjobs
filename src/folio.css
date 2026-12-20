@@ -331,3 +331,11 @@ body .app-shell.workspace-playful .results-panel {
   accent-color: var(--folio-gold);
   cursor: pointer;
 }
+
+.route-loading, .not-found-page {
+  background: var(--folio-bg);
+  color: var(--folio-muted);
+  font: 500 15px AdminSans, system-ui, sans-serif;
+}
+.not-found-page h1 { color: var(--folio-ink); font: 450 36px AdminTitle, Georgia, serif; }
+.not-found-page a { color: var(--folio-gold); }

@@ -183,9 +183,6 @@
   border-radius: 8px;
   padding: 4px 8px;
 }
-.atlas-list .atlas-row small {
-  text-transform: capitalize;
-}
 .atlas-view {
   flex: 1;
   min-width: 0;

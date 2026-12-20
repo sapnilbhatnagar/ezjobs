@@ -15,11 +15,6 @@ import type { City, aggregate } from "../lib/atlasData";
 import { Globe2, Map as MapIcon, Moon, Sun, X } from "lucide-react";
 type Result = ReturnType<typeof aggregate>;
 type Point = Result["points"][number];
-export function flag(code: string) {
-  return [...code]
-    .map((c) => String.fromCodePoint(127397 + c.charCodeAt(0)))
-    .join("");
-}
 const motion = (ms: number) =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms;
 function cluster(map: Atlas, points: Point[]) {
@@ -49,7 +44,7 @@ export default function MarketCanvas({
   markets: (City & { roles: number; companies: number })[];
   points: Point[];
   selected: string;
-  choose: (id: string) => void;
+  choose: (id: string, trigger?: HTMLElement) => void;
   hover: string;
   reset: number;
   metric: "roles" | "companies";
@@ -150,7 +145,10 @@ export default function MarketCanvas({
     }
   }, [map, ready, city, markets, reset, sphere]);
   useEffect(() => {
-    if (!map) return;
+    if (!map || !points.length) {
+      setGroups((prev) => (prev.length ? [] : prev));
+      return;
+    }
     const update = () => setGroups(cluster(map, points));
     update();
     map.on("moveend", update);
@@ -182,13 +180,16 @@ export default function MarketCanvas({
     g.find((v) => v.id === selected) || g.find((v) => v.id === hover) || g[0];
   useEffect(() => {
     if (!map || !ready) return;
+    const locations = (city ? groups.map(lead) : markets).map(
+      (p) => new LngLat(p.lng, p.lat),
+    );
+    const positions: string[] = [];
     const draw = () => {
       const el = pins.current;
       if (!el) return;
       const width = el.clientWidth,
         height = el.clientHeight;
-      const coords = (city ? groups.map(lead) : markets).map((p) => {
-        const ll = new LngLat(p.lng, p.lat);
+      const coords = locations.map((ll) => {
         return sphere && map.transform.isLocationOccluded(ll)
           ? { x: -200, y: -200 }
           : map.project(ll);
@@ -198,17 +199,20 @@ export default function MarketCanvas({
         const child = el.children[i] as HTMLElement;
         if (!child) return;
         const outside = x < 8 || y < 8 || x > width - 8 || y > height - 8;
-        child.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)`;
-        child.dataset.kind = outside ? "hidden" : (kinds?.[i] ?? "group");
+        const kind = outside ? "hidden" : (kinds?.[i] ?? "group");
+        if (child.dataset.kind !== kind) child.dataset.kind = kind;
+        if (outside) return;
+        const position = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)`;
+        if (positions[i] !== position) {
+          child.style.transform = position;
+          positions[i] = position;
+        }
       });
     };
     draw();
-    map.on("move", draw);
-    map.on("resize", draw);
-    if (sphere) map.on("render", draw);
+    // One update for each rendered frame, including globe transitions and resizes.
+    map.on("render", draw);
     return () => {
-      map.off("move", draw);
-      map.off("resize", draw);
       map.off("render", draw);
     };
   }, [map, ready, groups, markets, city, selected, hover, sphere]);
@@ -233,8 +237,8 @@ export default function MarketCanvas({
                         ? p.label + ", " + p.roles + " mapped jobs"
                         : g.length + " employers, explore group"
                     }
-                    onClick={() => {
-                      if (single) choose(p.id);
+                    onClick={(e) => {
+                      if (single) choose(p.id, e.currentTarget);
                       else if (map && map.getZoom() < 15.95)
                         map.easeTo({
                           center: [p.lng, p.lat],

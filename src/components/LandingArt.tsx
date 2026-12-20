@@ -77,7 +77,7 @@ export function Reel({
       <video
         ref={video}
         src={near ? `/media/reels/${name}.mp4?v=2026-11-10` : undefined}
-        poster={`/media/reels/${name}.jpg?v=2026-11-10`}
+        poster={near ? `/media/reels/${name}.jpg?v=2026-11-10` : undefined}
         muted
         loop
         playsInline

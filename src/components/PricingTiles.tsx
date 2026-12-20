@@ -62,7 +62,7 @@ export default function PricingTiles({
             className={`pricing-tile plan-${plan.id} ${popular ? "popular" : ""} ${current ? "current" : ""}`}
             style={{ "--tile-order": i + 1 } as CSSProperties}
           >
-            {saving > 0 && <span className="pricing-flag save">Save {saving}%</span>}
+            {saving > 0 && <span className="pricing-flag save">Save {saving}% per day</span>}
             {!compact && <Icon className="plan-symbol" aria-hidden="true" />}
             <span className="pricing-name">{plan.label}</span>
             <Price
@@ -90,7 +90,7 @@ export default function PricingTiles({
       })}
       {!compact && (
         <p className="pricing-includes">
-          Savings compare the quarterly pass with three monthly payments.
+          Daily costs compare a 30-day month with a 91-day quarter. You pay the full pass price each time it renews.
         </p>
       )}
     </div>

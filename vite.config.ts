@@ -68,11 +68,16 @@ export default defineConfig(({ mode }) => ({
       input: { main: fileURLToPath(new URL("./index.html", import.meta.url)), guideAnalytics: fileURLToPath(new URL("./src/guideAnalytics.tsx", import.meta.url)) },
       output: {
         experimentalMinChunkSize: 4096,
-        manualChunks: {
-          icons: ["lucide-react"],
-          material: ["@mui/material", "@emotion/react", "@emotion/styled"],
-          analytics: ["posthog-js/dist/module.slim"],
-          "analytics-vercel": ["@vercel/analytics"],
+        manualChunks(id) {
+          if (id.includes("node_modules/lucide-react/")) return "icons";
+          if (id.includes("node_modules/posthog-js/")) return "analytics";
+          if (id.includes("node_modules/@vercel/analytics/")) return "analytics-vercel";
+          // The shell needs theme and dialog primitives. Rich form fields
+          // are only needed for editing a role, Tracker and Admin.
+          if (/node_modules\/(?:@mui|@emotion|@popperjs)\//.test(id)) {
+            return /\/material\/esm\/(?:[^/]*Input[^/]*|TextField|Select|Form[^/]*|Menu[^/]*|List[^/]*|Snackbar[^/]*)\//.test(id)
+              ? "formControls" : "material";
+          }
         },
       },
     },

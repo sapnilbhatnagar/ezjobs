@@ -1,5 +1,12 @@
 # EzJobs design system
 
+## 20 December 2026 · Faster desktop screens and clearer controls
+
+Keep the admin typography, warm paper, gold dotted mark and shared product navigation. Job List preserves readable results after failed reloads or pagination, returns keyboard focus to the originating role, and explains that minimum salary is compared in the listed currency. Location filters distinguish countries, cities and roles without a city pin. On Job Maps the employer list is usable while the vector engine loads. Keep one city cover, use small country flags for rows and retain supported search filters on the way to Job List.
+
+Tracker opens directly in a standalone List or Board. Limit the initial List to 40 rows and the Board to ten cards per stage with explicit continuation. Show stage summaries once and keep stage hints in empty columns. Guest examples are labelled. The Directory links to available country, city, team and working arrangement sections above its cards. Guides keep the same navigation order and optional analytics controls without the full application. About searches worldwide and shows individual city figures without adding overlapping city totals.
+
+
 ## 20 December 2026 · Parchment desktop and gold brand
 
 Use the admin paper theme across the desktop product. Pair the gold dotted mark with Newsreader, Texturina headings and Geist controls. Keep the four primary destinations in order, white reading areas, muted parchment surfaces, visible keyboard focus and explicit workspace colour choices. New visitors get a compact list. Keep Tracker List and Board independent of the map.

@@ -301,3 +301,24 @@
 .admin-page .sponsors-filters { grid-template-columns: auto minmax(220px,1fr); }
 .admin-page .sources-company-main { grid-template-columns:auto minmax(150px,2fr) minmax(90px,1fr) minmax(110px,1fr) minmax(160px,auto); }
 .admin-page .admin-table td strong { overflow-wrap:anywhere; }
+
+.admin-read-error, .admin-pager, .admin-pager > div {
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+}
+.admin-page .admin-read-error { justify-content:space-between; margin-bottom:12px; overflow-wrap:anywhere; }
+.admin-read-error .admin-action { background:none; border:0; text-decoration:underline; }
+.admin-pager { margin-bottom:12px; }
+.admin-pager button:disabled { cursor:default; }
+.admin-page .admin-pager button:enabled:hover { background:var(--paper); border-color:var(--workspace-edge); }
+.admin-page :is(.sources-company-name,.cities-name,.monitor-list dt) { overflow-wrap:anywhere; }
+.admin-page .monitor-list dd { text-align:right; }
+.admin-page .monitor-list dt { min-width:0; }
+.admin-page .monitor-list dd, .admin-page .panel-title > span { flex-shrink:0; }
+.admin-page .panel-title, .admin-page .channel-outcomes { flex-wrap:wrap; }
+@media (min-width:901px) and (max-width:1250px) {
+  .admin-page .sources-board { grid-template-columns: minmax(140px,1.5fr) 1fr 1fr 1fr; }
+  .admin-page .sources-board-actions { grid-column:1/-1; max-width:none; justify-content:flex-start; }
+  .admin-page .sponsors-filters { grid-template-columns: 1fr; justify-items:start; }
+  .admin-page .cities-list li { grid-template-columns:minmax(150px,1fr) minmax(0,1.6fr); }
+  .admin-page .cities-actions { grid-column:1/-1; justify-content:flex-start; }
+}

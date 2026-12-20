@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { getBackend, rpc } from "../lib/backend";
+import { useAdminRead } from "./AdminData";
+import { getBackend } from "../lib/backend";
 import Spinner from "./Spinner";
 
 export interface Activity {
@@ -122,24 +123,18 @@ function RankedList({ title, rows, empty }: { title: string; rows: Ranked; empty
   );
 }
 
-async function visitorsFetch(): Promise<Visitors> {
+async function visitorsFetch(signal: AbortSignal): Promise<Visitors> {
   const { auth } = await getBackend();
   const token = (await auth.getSession()).data.session?.access_token;
-  const response = await fetch("/api/admin?view=visitors", { headers: { Authorization: `Bearer ${token}` } });
+  const response = await fetch("/api/admin?view=visitors", { signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]), headers: { Authorization: `Bearer ${token}` } });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw Error(data.error ?? "Visitor analytics could not be reached.");
   return data;
 }
 
 export function useActivity() {
-  const [activity, setActivity] = useState<Activity | null>(null),
-    [error, setError] = useState("");
-  useEffect(() => {
-    rpc<Activity>("ezjobs_admin_activity", { p_days: 14 })
-      .then(setActivity)
-      .catch((e) => setError((e as Error).message));
-  }, []);
-  return { activity, error };
+  const { data: activity, error, reload: retry } = useAdminRead<Activity>("ezjobs_admin_activity", { p_days: 14 });
+  return { activity, error, retry };
 }
 
 export function MemberActivity({ activity }: { activity: Activity }) {
@@ -185,9 +180,11 @@ export default function AdminVisitors() {
     [revision, retry] = useState(0);
   useEffect(() => {
     setVisitorError("");
-    visitorsFetch()
-      .then(setVisitors)
-      .catch((e) => setVisitorError((e as Error).message));
+    const controller = new AbortController();
+    visitorsFetch(controller.signal)
+      .then((data) => { if (!controller.signal.aborted) setVisitors(data); })
+      .catch((e) => { if (!controller.signal.aborted) setVisitorError((e as Error).message); });
+    return () => controller.abort();
   }, [revision]);
   return (
     <section className="admin-card admin-activity">

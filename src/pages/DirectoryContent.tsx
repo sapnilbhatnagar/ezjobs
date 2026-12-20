@@ -65,7 +65,7 @@ export default function DirectoryContent({ path }: { path: string }) {
           )) {
             meta.setAttribute(
               "content",
-              "Startup and tech jobs around the world, posted in the last 21 days and straight from each company’s careers page.",
+              "Find jobs posted in the last 21 days on employer career pages worldwide.",
             );
           }
           document

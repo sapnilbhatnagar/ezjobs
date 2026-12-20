@@ -10,7 +10,7 @@ import CompanyShelf from "../landing/CompanyShelf";
 import PassPricing from "../landing/PassPricing";
 import { startStory, type StoryElements, type StoryHandle } from "../landing/story";
 import { backendConfigured } from "../lib/backend";
-import { growSheet, liquidLens, maskSwap, reducedMotion, typewriter, wipe } from "../lib/daylightMotion";
+import { growSheet, liquidLens, reducedMotion, typewriter, wipe } from "../lib/daylightMotion";
 import { writeHandoff } from "../lib/geo/handoff";
 import { cityNames, useLiveCities, useLiveCity, type LivePlace } from "../lib/livePlaces";
 import { tealVars } from "../lib/marketingTheme";
@@ -38,73 +38,29 @@ const moves = [
 const questionsFor = (where: string): [string, string][] => [
   ["How does EzJobs work?", "Explore companies and roles on the map, save what interests you and choose your Top picks. They land in your tracker, where you open the employer’s posting and manage each next step."],
   ["Can I apply directly from EzJobs?", "Apply opens the employer’s own posting in a new tab. After you apply there, mark the role as applied in your tracker. Visiting a posting never changes your status by itself."],
-  ["How fresh are the roles?", `EzJobs lists only roles posted in the last 21 days, newest first, across ${where}, including roles open to anyone in that country. Older roles are left out, even when they are still on an employer’s own job portal. Busy employer boards are checked every hour.`],
+  ["How fresh are the roles?", `EzJobs lists only roles posted in the last 21 days, newest first, across ${where}, including roles open to anyone in that country. Older roles are left out, even when they are still on an employer’s own job portal. We recheck employer feeds throughout the day.`],
   ["What does free include, and what does a pass add?", "Free gives you the whole map, search, saving, the tracker and the map tour, with previews for every job and free apply links on selected roles. A weekly (£3.99), monthly (£11.99) or quarterly (£27.99) pass opens every full description and application link. Passes renew until you cancel, any time, from your account."],
   [
     "What can I explore today?",
     backendConfigured
-      ? `Current roles in ${where} from public employer hiring feeds, with more cities being added. Create an account to sync your shortlist, priorities and plans across browsers; guest discoveries stay in this browser. The film uses illustrative roles.`
+      ? `Current roles in ${where} from public employer hiring feeds, with more cities being added. Create an account to sync your shortlist, priorities and plans across browsers. Guest saves stay in this browser. The film uses illustrative roles.`
       : "The London prototype with illustrative roles and dated posting snapshots. Guest discoveries stay in this browser.",
   ],
-  ["Does EzJobs show visa sponsors?", "Yes. Employers on the Home Office register of licensed sponsors carry a Visa sponsor badge, and a filter shows only those companies. A licence means the employer can sponsor visas, not that every role is sponsored, so check each advert."],
+  ["Does EzJobs show visa sponsors?", "Yes. Employers on the Home Office register of licensed sponsors carry a Visa sponsor badge, and a filter shows only those companies. Check each advert for sponsorship eligibility."],
   ["Will there be an iOS and Android app?", "EzJobs is currently designed for laptops and desktops. Mobile development is planned for a later release."],
 ];
-// Employers with live London roles, for the headline's turning company. (ElevenLabs is left out:
-// its two-bar mark reads as a pause button beside the motion control.)
-const FLIP: [string, string][] = [
-  ["Wise", "wise.com"],
-  ["Deliveroo", "deliveroo.co.uk"],
-  ["Wayve", "wayve.ai"],
-  ["Monzo", "monzo.com"],
-  ["Spotify", "spotify.com"],
-  ["Stripe", "stripe.com"],
-  ["Anthropic", "anthropic.com"],
-];
-const PROMPTS = ["Senior product designer, hybrid", "Python roles at fintechs", "Data scientist, visa sponsor", "Marketing near Shoreditch", "Engineering manager, remote UK"];
-const face = ([name, domain]: [string, string]) =>
-  `<img src="/api/logo?domain=${domain}" alt="" width="64" height="64" /><span class="dlx-flip-name">${name}</span>`;
-
-/** The headline's company slides through a mask every few seconds, with its logo. */
-function FlipCompany({ paused }: { paused: boolean }) {
-  const mask = useRef<HTMLSpanElement>(null);
-  const index = useRef(0);
-  useEffect(() => {
-    const el = mask.current;
-    if (!el) return;
-    const size = () => {
-      const line = el.querySelector<HTMLElement>(".dl-line:not([data-leaving])");
-      if (line) el.style.width = `${line.scrollWidth}px`;
-    };
-    if (!el.childElementCount) maskSwap(el, face(FLIP[0]!));
-    requestAnimationFrame(size);
-    void document.fonts?.ready.then(size);
-    if (paused || reducedMotion()) return;
-    const timer = setInterval(() => {
-      if (document.hidden || scrollY > innerHeight * 0.3) return;
-      index.current = (index.current + 1) % FLIP.length;
-      maskSwap(el, face(FLIP[index.current]!), 1);
-      requestAnimationFrame(size);
-    }, 2600);
-    return () => clearInterval(timer);
-  }, [paused]);
-  return (
-    <span className="dlx-flip">
-      <span className="dl-mask" ref={mask} />
-    </span>
-  );
-}
+const PROMPTS = ["Product designer, hybrid", "Data analyst", "Engineering manager, remote", "Sales manager", "Marketing"];
 
 export default function Landing() {
   const sound = useInteractionSound();
   const { user } = useAuth();
   // Every live city marks the globe; the story lands on the biggest and ends on the next.
   const cities = useLiveCities(true);
-  const city = useLiveCity(true, cities[0]);
+  const city = useLiveCity(cities.length > 0, cities[0]);
   const nextCity = useLiveCity(cities.length > 1, cities[1]);
   // Nineteen cities do not read as a list: past four, say how many (7 December 2026).
-  const where = cities.length > 4 ? `${cities.length} cities around the world` : cityNames(cities.length ? cities : [city]);
+  const where = cities.length > 4 ? `${cities.length} cities around the world` : cities.length ? cityNames(cities) : "cities worldwide";
   const questions = questionsFor(where);
-  const postedToday = (city.postedToday ?? 0) + (cities.length > 1 && nextCity.live && nextCity.id !== city.id ? (nextCity.postedToday ?? 0) : 0);
   const [paused, setPaused] = useState(() => reducedMotion());
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
@@ -138,7 +94,8 @@ export default function Landing() {
     sound.play("company");
     // The map opens over the company itself, then settles it beside its sheet.
     writeHandoff({ center: [place.lng, place.lat], zoom: 14 });
-    openOnMap(`/map?company=${encodeURIComponent(place.id)}`, from);
+    const source = nextCity.places.includes(place) ? nextCity : city;
+    openOnMap(`/map?city=${source.id}&company=${encodeURIComponent(place.id)}`, from);
   };
   const openCompanyRef = useRef(openCompany);
   openCompanyRef.current = openCompany;
@@ -277,7 +234,8 @@ export default function Landing() {
     if (cam && cam.zoom >= 9) writeHandoff({ center: cam.center, zoom: cam.zoom });
     sound.play("navigate");
     // From the last scene the map opens on the city the camera is over.
-    const there = root.current?.dataset.scene === "next" && cities[1] ? `/map?city=${cities[1].id}` : "/map";
+    const target = root.current?.dataset.scene === "next" ? cities[1] : cities[0];
+    const there = cam && cam.zoom >= 9 && target ? "/map?city=" + target.id : "/map";
     openOnMap(there, (e.currentTarget as HTMLElement).getBoundingClientRect());
   };
 
@@ -331,18 +289,15 @@ export default function Landing() {
                 </a>
                 <span className="dl-label dlx-live-chip">
                   <i className="dl-live-dot" aria-hidden="true" />
-                  <span>{postedToday ? `Live · ${postedToday.toLocaleString("en-GB")} roles posted today` : "Live from employer hiring feeds"}</span>
+                  <span>From employer hiring feeds</span>
                 </span>
               </div>
               <h1 id="landing-title" data-wipe>
                 <span className="dlx-h1-line">Find your next role</span>
-                <span className="dlx-h1-line">
-                  <span className="dlx-h1-at">at</span> <FlipCompany paused={paused} />
-                </span>
+                <span className="dlx-h1-line dlx-h1-at">on the map</span>
               </h1>
               <p className="dlx-sub">
-                Startup and tech jobs around the world, straight from each company’s careers page. Only roles posted in
-                the last 21 days: no stale jobs. Live in {where}.
+                Search jobs from the last 21 days, explore hiring in {where} and track your applications in one place.
               </p>
               <form
                 className="dlx-search"
@@ -350,7 +305,7 @@ export default function Landing() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   sound.play("navigate");
-                  navigate(`/map?view=jobs${query.trim() ? `&q=${encodeURIComponent(query.trim())}` : ""}`);
+                  navigate(query.trim() ? "/?q=" + encodeURIComponent(query.trim()) : "/");
                 }}
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -460,7 +415,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <CompanyShelf places={city.places} onOpen={(p, rect) => openCompany(p, rect)} />
+        <CompanyShelf city={city.label} places={city.places} onOpen={(p, rect) => openCompany(p, rect)} />
 
         <section ref={movesRef} className="dlx-moves" id="how-it-works" aria-labelledby="moves-title">
           <div className="dlx-head">
@@ -541,7 +496,7 @@ export default function Landing() {
           <AppLink href="/privacy">Privacy and cookies</AppLink>
         </nav>
         <small className="dl-label dl-ink2">
-          Live in {where} · {backendConfigured ? "Roles from employer hiring feeds; availability can change." : "Prototype with illustrative data."}
+          Live in {where} · {backendConfigured ? "Roles from employer hiring feeds. Availability can change." : "Prototype with illustrative data."}
         </small>
       </footer>
 
@@ -551,7 +506,7 @@ export default function Landing() {
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>
         </button>
-        <video controls playsInline preload="none" poster="/media/ezjobs-launch-poster.jpg?v=2026-11-16" aria-label="The EzJobs launch film">
+        <video controls playsInline preload="none" poster={filmOpen ? "/media/ezjobs-launch-poster.jpg?v=2026-11-16" : undefined} aria-label="The EzJobs launch film">
           <source src="/media/ezjobs-launch.webm?v=2026-11-16" type="video/webm" />
           <source src="/media/ezjobs-launch.mp4?v=2026-11-16" type="video/mp4" />
         </video>

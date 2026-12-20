@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Dialog, IconButton, MenuItem, TextField } from "@mui/material";
 import { BriefcaseBusiness, Plus, RefreshCw, Search, X } from "lucide-react";
 import Spinner from "./Spinner";
-import { getBackend, rpc } from "../lib/backend";
+import { rpc } from "../lib/backend";
 import { ago } from "../lib/freshness";
-import { Suggestions, VisaSponsors, displayName, useSponsorStatus, type Suggestion } from "./AdminSponsors";
+import { ReadError, useAdminRead, sourcesFetch, PROVIDERS, providerName } from "./AdminData";
+import { Suggestions, VisaSponsors, displayName, type SponsorStatus, type Suggestion } from "./AdminSponsors";
 
 // Job sources in the admin portal (22 October 2026): every employer EzJobs reads, by country
 // and city, twenty to a page, with refresh, on and off, and a guided way to add employers from
@@ -85,33 +86,6 @@ const SORTS = [
   ["recent", "Recently read"],
   ["failing", "Failing first"],
 ] as const;
-export const PROVIDERS = [
-  ["greenhouse", "Greenhouse"],
-  ["ashby", "Ashby"],
-  ["lever", "Lever"],
-  ["smartrecruiters", "SmartRecruiters"],
-  ["workable", "Workable"],
-  ["workday", "Workday"],
-  ["teamtailor", "Teamtailor"],
-  ["bamboohr", "BambooHR"],
-  ["recruitee", "Recruitee"],
-  ["breezy", "Breezy"],
-] as const;
-const providerName = (id: string) => PROVIDERS.find(([p]) => p === id)?.[1] ?? id;
-
-export async function sourcesFetch(body: Record<string, unknown>) {
-  const { auth } = await getBackend();
-  const token = (await auth.getSession()).data.session?.access_token;
-  const response = await fetch("/api/sources", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw Error(data.error ?? "Job sources could not be reached.");
-  return data;
-}
-
 /** "Due now", "in 40 min", "in 3 hours". */
 function until(iso: string) {
   const ms = Date.parse(iso) - Date.now();
@@ -140,52 +114,32 @@ function pages(current: number, last: number) {
 }
 
 export default function AdminSources({ failing = false }: { failing?: boolean }) {
-  const [geo, setGeo] = useState<Country[]>([]),
-    [country, setCountry] = useState(""),
+  const [country, setCountry] = useState(""),
     [city, setCity] = useState(""),
     [status, setStatus] = useState<(typeof STATUSES)[number][0]>(failing ? "failing" : "all"),
     [sort, setSort] = useState<(typeof SORTS)[number][0]>("name"),
     [query, setQuery] = useState(""),
     [page, setPage] = useState(1),
-    [data, setData] = useState<Page | null>(null),
-    [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [open, setOpen] = useState<Set<string>>(new Set()),
     [notes, setNotes] = useState<Record<string, string>>({}),
     [running, setRunning] = useState<{ read: number; due: number } | null>(null),
     [adding, setAdding] = useState<false | AddInitial>(false),
+    [includeSponsors, setIncludeSponsors] = useState(false),
     [view, setView] = useState<"employers" | "sponsors" | "suggestions">("employers");
-  const [sponsorStatus, reloadSponsors] = useSponsorStatus();
+  const { data: geo = [], error: geoError, reload: reloadGeo } = useAdminRead<Country[]>("ezjobs_admin_source_filters");
+  // The status RPC counts distinct names across the UK sponsor register.
+  // Defer it until the first sponsor view, then share it between both tabs.
+  const { data: sponsorStatus = null, error: sponsorError, reload: reloadSponsors, loading: sponsorLoading } =
+    useAdminRead<SponsorStatus>(includeSponsors ? "ezjobs_admin_sponsor_status" : null);
   const stop = useRef(false),
     listTop = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    rpc<Country[]>("ezjobs_admin_source_filters")
-      .then(setGeo)
-      .catch((e) => setError((e as Error).message));
-  }, []);
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      setData(
-        await rpc<Page>("ezjobs_admin_companies", {
-          p: { country, city, status, sort, q: query.trim(), page, size: SIZE },
-        }),
-      );
-      setError("");
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  }, [country, city, status, sort, query, page]);
-  useEffect(() => {
-    const t = setTimeout(() => void load(), 200);
-    return () => clearTimeout(t);
-  }, [load]);
-  // A new filter starts at the first page.
-  useEffect(() => setPage(1), [country, city, status, sort, query]);
-
+  const { data, loading, error: readError, reload: load } = useAdminRead<Page>(
+    "ezjobs_admin_companies",
+    { p: { country, city, status, sort, q: query.trim(), page, size: SIZE } },
+    query.trim(),
+  );
   useEffect(() => () => { stop.current = true; }, []);
 
   const note = (id: string, text: string) => setNotes((n) => ({ ...n, [id]: text }));
@@ -194,7 +148,7 @@ export default function AdminSources({ failing = false }: { failing?: boolean })
     try {
       const report: Report = await sourcesFetch({ action: "run", ids });
       note(key, ids.length === 1 ? outcomeLabel(report.outcomes[0]) : `Read ${report.completed} of ${ids.length} boards`);
-      void load();
+      load();
     } catch (e) {
       note(key, (e as Error).message);
     }
@@ -207,6 +161,7 @@ export default function AdminSources({ failing = false }: { failing?: boolean })
     try {
       for (let round = 0; round < 60 && !stop.current; round++) {
         const report: Report = await sourcesFetch({ action: "run", queue: round === 0 });
+        if (stop.current) break;
         read += report.completed;
         const due = await rpc<Page>("ezjobs_admin_companies", { p: { status: "due", size: 1 } });
         setRunning({ read, due: due.total });
@@ -216,13 +171,14 @@ export default function AdminSources({ failing = false }: { failing?: boolean })
       setError((e as Error).message);
     } finally {
       setRunning(null);
-      void load();
+      load();
     }
   }
   async function toggle(b: Board) {
+    setError("");
     try {
       await rpc("ezjobs_admin_set_source", { p_id: b.id, p_enabled: !b.enabled });
-      void load();
+      load();
     } catch (e) {
       setError((e as Error).message);
     }
@@ -232,7 +188,7 @@ export default function AdminSources({ failing = false }: { failing?: boolean })
     try {
       const report: Report = await sourcesFetch({ action: "add_city", id: b.id, city: cityId, company_id: company.id });
       note(b.id, outcomeLabel(report.outcomes[0]));
-      void load();
+      load();
     } catch (e) {
       note(b.id, (e as Error).message);
     }
@@ -244,7 +200,7 @@ export default function AdminSources({ failing = false }: { failing?: boolean })
     scope = city ? cities.find((c) => c.id === city)?.name : country ? geo.find((c) => c.code === country)?.name : "every city";
   const goTo = (n: number) => {
     setPage(n);
-    listTop.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    listTop.current?.scrollIntoView({ block: "start" });
   };
 
   return (
@@ -255,8 +211,8 @@ export default function AdminSources({ failing = false }: { failing?: boolean })
             <BriefcaseBusiness size={18} /> Job sources
           </h2>
           <p className="sources-lead">
-            Employers whose job boards EzJobs reads. Roles posted in the last 21 days appear on the map for public cities;
-            cities not live yet are collected in advance.
+            Review official employer feeds and their last collection. Only eligible jobs from the last 21 days appear in search.
+            Country and regional listings have no map pins.
           </p>
         </div>
         <div className="admin-tools">
@@ -289,12 +245,18 @@ export default function AdminSources({ failing = false }: { failing?: boolean })
             ["suggestions", `Suggestions${sponsorStatus?.suggestions.new ? ` · ${sponsorStatus.suggestions.new} new` : ""}`],
           ] as const
         ).map(([value, label]) => (
-          <button key={value} role="tab" aria-selected={view === value} onClick={() => setView(value)}>
+          <button key={value} role="tab" aria-selected={view === value} onClick={() => {
+            if (value !== "employers") setIncludeSponsors(true);
+            setView(value);
+          }}>
             {label}
           </button>
         ))}
       </div>
 
+      {geoError && <ReadError error={"Location filters unavailable. " + geoError} retry={reloadGeo} />}
+      {sponsorLoading && !sponsorStatus && <p role="status">Checking the sponsor register</p>}
+      {sponsorError && <ReadError error={"Sponsor status unavailable. " + sponsorError} retry={reloadSponsors} />}
       {view === "sponsors" && <VisaSponsors status={sponsorStatus} onChanged={() => void reloadSponsors()} />}
       {view === "suggestions" && (
         <Suggestions
@@ -316,6 +278,7 @@ export default function AdminSources({ failing = false }: { failing?: boolean })
               SelectProps={{ displayEmpty: true }}
               InputLabelProps={{ shrink: true }}
               onChange={(e) => {
+                setPage(1);
                 setCountry(e.target.value);
                 setCity("");
               }}
@@ -335,7 +298,7 @@ export default function AdminSources({ failing = false }: { failing?: boolean })
               value={city}
               SelectProps={{ displayEmpty: true }}
               InputLabelProps={{ shrink: true }}
-              onChange={(e) => setCity(e.target.value)}
+              onChange={(e) => { setPage(1); setCity(e.target.value); }}
             >
               <MenuItem value="">{country ? "All its cities" : "All cities"}</MenuItem>
               {cities.map((c) => (
@@ -352,10 +315,10 @@ export default function AdminSources({ failing = false }: { failing?: boolean })
                 placeholder="Search employer or board"
                 value={query}
                 maxLength={120}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => { setPage(1); setQuery(e.target.value); }}
               />
             </div>
-            <TextField select size="small" label="Sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+            <TextField select size="small" label="Sort" value={sort} onChange={(e) => { setPage(1); setSort(e.target.value as typeof sort); }}>
               {SORTS.map(([value, label]) => (
                 <MenuItem key={value} value={value}>
                   {label}
@@ -364,7 +327,7 @@ export default function AdminSources({ failing = false }: { failing?: boolean })
             </TextField>
             <div className="admin-segment sources-status" role="radiogroup" aria-label="Status">
               {STATUSES.map(([value, label]) => (
-                <button key={value} role="radio" aria-checked={status === value} onClick={() => setStatus(value)}>
+                <button key={value} role="radio" aria-checked={status === value} onClick={() => { setPage(1); setStatus(value); }}>
                   {label}
                 </button>
               ))}
@@ -382,7 +345,7 @@ export default function AdminSources({ failing = false }: { failing?: boolean })
               <article key={String(label)}>
                 <strong>{value === undefined ? "..." : Number(value).toLocaleString()}</strong>
                 <span>{label}</span>
-                <small>{hint}</small>
+                <small>{s ? hint : readError ? "Unavailable" : "Checking"}</small>
               </article>
             ))}
           </div>
@@ -392,8 +355,9 @@ export default function AdminSources({ failing = false }: { failing?: boolean })
               {error}
             </p>
           )}
-          <div ref={listTop} className="sources-list" aria-busy={loading}>
-            {!data ? (
+          {readError && <ReadError error={readError} retry={load} />}
+          <div ref={listTop} className="sources-list" aria-busy={loading} inert={loading && !!data}>
+            {readError ? null : !data ? (
               <div className="admin-empty small">
                 <Spinner size={24} label="Loading employers" />
               </div>
@@ -574,7 +538,7 @@ export default function AdminSources({ failing = false }: { failing?: boolean })
           onClose={() => setAdding(false)}
           onAdded={() => {
             setAdding(false);
-            void load();
+            load();
             void reloadSponsors();
           }}
         />
@@ -678,12 +642,14 @@ function AddEmployer({
   }, [provider, slug, city]);
   useEffect(() => {
     if (mode !== "existing" || search.trim().length < 2) return setMatches([]);
+    let live = true;
+    setMatches([]);
     const t = setTimeout(() => {
       rpc<Page>("ezjobs_admin_companies", { p: { q: search.trim(), size: 6 } })
-        .then((p) => setMatches(p.rows))
-        .catch(() => setMatches([]));
+        .then((p) => live && setMatches(p.rows))
+        .catch(() => live && setMessage("Could not search employers. Try again."));
     }, 250);
-    return () => clearTimeout(t);
+    return () => { live = false; clearTimeout(t); };
   }, [search, mode]);
 
   // A suggestion arrives with its board link: find the board straight away.

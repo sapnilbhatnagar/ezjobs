@@ -80,8 +80,9 @@ export default function Paywall({
         )}
         <p className="paywall-fine">
           {user
-            ? "Secure checkout by Stripe. Apple Pay, Google Pay and cards. Have a coupon? Add it at checkout."
-            : "Create a free account first. You can enter a coupon at checkout."}
+            ? "Secure checkout by Stripe. You can enter a coupon at checkout."
+            : "Sign in or create a free account to continue to Stripe. You can enter a coupon at checkout."}
+          {" "}Daily savings compare the quarterly and monthly passes.
         </p>
       </div>
     </Dialog>

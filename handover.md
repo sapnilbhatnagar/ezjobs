@@ -1,5 +1,12 @@
 # EzJobs handover
 
+## 20 December 2026 · Desktop speed and workflow checkpoint
+
+Resume from the release titled Speed up desktop routes and refine search, maps and application workflows. Parent 3543aaf. No changes to database migrations, feed cadence, sources, Stripe, paid access or infrastructure. Verify the live alias against the pushed SHA and use the latest verified inventory at restart. See progress.md for timings and their scope. Ignored test-results/quality contains paired Safari results, comparison builds and a warm Directory fixture. Keep design-prototypes/2026-10-23 untouched.
+
+Keep the 350 KiB application budget, the 8 KiB guide startup check and deferred map and role editor checks. Members still reads up to 500 entries on the protected endpoint, now rendered in pages of 25. Guest examples never require live catalogue lookup. For repeat QA use local example mode only. Check live sessions read-only. Inventory scaling is paused at the founder’s request until desktop review is complete.
+
+
 ## 20 December 2026 · Gold desktop, map layers and account pictures
 
 Resume from the release titled Bring admin typography, gold branding and six profile portraits to the desktop atlas. Database through 112 and Edge collector updated. Verify the production alias, Directory and edge count parity after cache turnover. No billing, map provider budget, polling cadence or employer changes. At 14:58 UTC the database measured 406,877,875 bytes. Recheck CPU before onboarding sources. Preserve the historical 10k supply checkpoint below. The previous cyan default is superseded by the gold brand request. Existing explicit theme choices and legacy profile IDs stay valid. Guest selection can be tested in a local Safari tab. Avoid altering member metadata during release verification.

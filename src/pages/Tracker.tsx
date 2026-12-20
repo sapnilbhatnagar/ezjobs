@@ -1,4 +1,5 @@
 import "../joblist.css";
+import "../stage.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, MenuItem, Select, ThemeProvider } from "@mui/material";
 import {
@@ -12,7 +13,7 @@ import {
   Search,
   Star,
 } from "lucide-react";
-import { companies as examples } from "../data/companies";
+import { companies as examples, exampleJobIds } from "../data/companies";
 import { useWorkspace } from "../lib/Workspace";
 import { useWorkspaceStage, type TrackerView } from "../lib/WorkspaceStage";
 import { AppLink, navigate } from "../lib/navigation";
@@ -54,6 +55,8 @@ const views: [TrackerView, string, typeof List][] = [
   ["board", "Board", LayoutGrid],
   ["map", "Map", MapIcon],
 ];
+const PAGE_SIZE = 40;
+const COLUMN_SIZE = 10;
 
 function download(name: string, type: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -78,31 +81,35 @@ export default function Tracker() {
     reorder,
     loadExample,
     storageNotice,
-    companies: accountCompanies = [],
+    companies: accountCompanies,
     cloud,
     pending,
     loading,
     retrySync,
   } = useWorkspace();
-  const guestCatalogue = useSavedCatalogue(
-    applications.map((a) => a.jobId),
-    !cloud,
-  );
+  const guestIds = useMemo(() => cloud ? [] : applications.map((a) => a.jobId), [applications, cloud]);
+  const preview = !cloud && guestIds.length > 0 && guestIds.every(id => exampleJobIds.has(id));
+  const guestCatalogue = useSavedCatalogue(guestIds, !cloud);
   const catalogue = useMemo(
     () =>
-      mergeCompanies(examples, guestCatalogue.companies, accountCompanies).flatMap(
-        (company) => company.jobs.map((job) => ({ company, job })),
-      ),
+      new Map(mergeCompanies(examples, guestCatalogue.companies, accountCompanies ?? []).flatMap(
+        (company) => company.jobs.map((job) => [job.id, { company, job }] as const),
+      )),
     [guestCatalogue.companies, accountCompanies],
   );
   const [query, setQuery] = useState(""),
     [stage, setStage] = useState<ApplicationStage | "all">("all"),
-    [attention, setAttention] = useState(false),
+    [action, setAction] = useState<"attention" | "due" | null>(null),
+    [limit, setLimit] = useState(PAGE_SIZE),
+    [columns, setColumns] = useState<Partial<Record<ApplicationStage, number>>>({}),
     [sort, setSort] = useState<Sort>("order");
   const view = stageBridge.trackerView;
   const setView = (next: TrackerView) => {
+    if (next === view) return;
+    setRemoving(null);
     sound.play("toggle");
     stageBridge.setTrackerView(next);
+    focusLater('.tracker-view-buttons button[aria-pressed="true"]');
   };
   const [selected, setSelected] = useState(() =>
     new URLSearchParams(location.search).get("role"),
@@ -125,7 +132,7 @@ export default function Tracker() {
       applyTrackerOrder(
         applications
           .flatMap((record) => {
-            const role = catalogue.find((r) => r.job.id === record.jobId);
+            const role = catalogue.get(record.jobId);
             return role ? [{ ...role, record }] : [];
           })
           .sort(
@@ -158,18 +165,19 @@ export default function Tracker() {
     return list;
   }, [ordered, sort]);
   const needle = query.trim().toLowerCase();
-  const visible = rows.filter(
+  const today = localDay();
+  const visible = useMemo(() => rows.filter(
     (r) =>
       (stage === "all" || r.record.stage === stage) &&
-      (!attention || needsAttention(r.record)) &&
+      (action !== "attention" || needsAttention(r.record, today)) &&
+      (action !== "due" || (r.record.stage !== "Closed" && !!r.record.followUp && r.record.followUp <= today)) &&
       (!needle ||
         `${r.company.name} ${r.job.title} ${r.record.nextStep} ${r.record.notes} ${r.company.area} ${r.job.posting?.location ?? ""}`
           .toLowerCase()
           .includes(needle)),
-  );
+  ), [rows, stage, action, today, needle]);
   const active = rows.find((r) => r.job.id === selected);
-  const today = localDay();
-  const momentum = useMemo(() => weeklyMomentum(applications), [applications]);
+  const momentum = useMemo(() => weeklyMomentum(rows.map(r => r.record)), [rows, today]);
   const canReorder = sort === "order";
   const [removing, setRemoving] = useState<string | null>(null),
     [announcement, setAnnouncement] = useState(""),
@@ -186,6 +194,7 @@ export default function Tracker() {
       y: number;
     } | null>(null);
   const dragRef = useRef(drag);
+  const ghost = useRef<HTMLDivElement>(null);
   dragRef.current = drag;
   const focusLater = (selector: string) =>
     requestAnimationFrame(() =>
@@ -214,10 +223,14 @@ export default function Tracker() {
       const row = (
         document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null
       )?.closest<HTMLElement>("tr[data-job]");
-      if (!row?.dataset.job) return;
+      const target = row?.dataset.job;
+      if (!row || !target) {
+        setDrag(d => d?.over ? { ...d, over: null } : d);
+        return;
+      }
       const box = row.getBoundingClientRect();
       const place = e.clientY < box.top + box.height / 2 ? "before" : "after";
-      setDrag((d) => d && { ...d, over: row.dataset.job!, place });
+      setDrag((d) => !d || (d.over === target && d.place === place) ? d : { ...d, over: target, place });
     };
     const finish = (commit: boolean) => () => {
       window.removeEventListener("pointermove", track);
@@ -254,11 +267,16 @@ export default function Tracker() {
         | undefined) ?? null;
     const track = (e: PointerEvent) => {
       if (!started && Math.hypot(e.clientX - origin.x, e.clientY - origin.y) < 6) return;
-      started = true;
       e.preventDefault();
-      window.getSelection()?.removeAllRanges();
-      over = columnAt(e.clientX, e.clientY);
-      setBoardDrag({ id, title, over, x: e.clientX, y: e.clientY });
+      const target = columnAt(e.clientX, e.clientY);
+      if (!started || target !== over) {
+        if (!started) window.getSelection()?.removeAllRanges();
+        started = true;
+        over = target;
+        setBoardDrag({ id, title, over, x: e.clientX, y: e.clientY });
+      }
+      // Follow the pointer without rebuilding the board on every pixel.
+      if (ghost.current) ghost.current.style.translate = `${e.clientX}px ${e.clientY}px`;
     };
     const finish = (commit: boolean) => (e?: Event) => {
       window.removeEventListener("pointermove", track);
@@ -266,7 +284,7 @@ export default function Tracker() {
       window.removeEventListener("pointercancel", cancel);
       window.removeEventListener("keydown", escape);
       setBoardDrag(null);
-      if (commit && started && e instanceof PointerEvent) over = columnAt(e.clientX, e.clientY) ?? over;
+      if (commit && started && e instanceof PointerEvent) over = columnAt(e.clientX, e.clientY);
       if (commit && started && over) {
         const record = applications.find((r) => r.jobId === id);
         if (record && record.stage !== over) {
@@ -334,12 +352,20 @@ export default function Tracker() {
     );
   const select = (id: string | null) => {
     setSelected(id);
-    history.replaceState(null, "", id ? `/tracker?role=${id}` : "/tracker");
+    history.replaceState(null, "", id ? `/tracker?role=${encodeURIComponent(id)}` : "/tracker");
   };
   // A pin chosen on the map beneath opens that company's plan, or lists its roles first.
   useEffect(() => {
     stageBridge.openCompany.current = (companyId) => {
-      const roles = ordered.filter((r) => r.company.id === companyId && canMapJob(r.company, r.job));
+      const matches = (r: typeof rows[number]) => r.company.id === companyId && canMapJob(r.company, r.job);
+      // Map pins represent all tracked roles. Reveal the selected employer if a list filter hid it.
+      const filtered = visible.some(matches);
+      const source = filtered ? visible : rows;
+      const roles = source.filter(matches);
+      if (!roles.length) return;
+      if (!filtered) clearFilters();
+      const index = source.indexOf(roles[0]);
+      if (index >= limit) setLimit(index + PAGE_SIZE);
       setFocusedCompany(companyId);
       sound.play("company");
       if (roles.length === 1) select(roles[0].job.id);
@@ -347,7 +373,7 @@ export default function Tracker() {
         requestAnimationFrame(() =>
           document
             .querySelector(`[data-map-company="${CSS.escape(companyId)}"]`)
-            ?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
+            ?.scrollIntoView({ block: "nearest" }),
         );
     };
     return () => {
@@ -374,14 +400,12 @@ export default function Tracker() {
       .join("\r\n");
     download("ezjobs-applications.csv", "text/csv;charset=utf-8", text);
   }
-  const calendar = followUpCalendar(
-    visible.map((r) => ({
-      title: r.job.title,
-      company: r.company.name,
-      record: r.record,
-      url: r.job.posting?.url,
-    })),
-  );
+  const hasFollowUp = visible.some(({ record }) => record.stage !== "Closed" && /^\d{4}-\d{2}-\d{2}$/.test(record.followUp));
+  function exportCalendar() {
+    const calendar = followUpCalendar(visible.map(({ job, company, record }) =>
+      ({ title: job.title, company: company.name, record, url: job.posting?.url })));
+    if (calendar) download("ezjobs-follow-ups.ics", "text/calendar;charset=utf-8", calendar);
+  }
   const due = (followUp: string) => {
     const d = dueLabel(followUp, today);
     return d ? (
@@ -399,9 +423,30 @@ export default function Tracker() {
   const employerCount = new Set(rows.map(({ company }) => company.canonicalId ?? company.id)).size;
   const clearFilters = () => {
     setStage("all");
-    setAttention(false);
+    setAction(null);
     setQuery("");
   };
+  const showMore = visible.length > limit && (
+    <button className="tracker-more" onClick={() => setLimit(limit + PAGE_SIZE)}>
+      Show {Math.min(PAGE_SIZE, visible.length - limit)} more
+    </button>
+  );
+  const opening = loading || (!cloud && guestCatalogue.loading);
+  const notice = storageNotice || (!cloud && guestCatalogue.error);
+  const blocked = !rows.length && (opening || (cloud && !!notice) || applications.length > 0);
+  const status = opening || notice || blocked ? (
+    <div className="workspace-sync-notice">
+      <p role={opening ? "status" : "alert"}>
+        {opening ? <><Spinner size={16} /> Loading your applications</> :
+          notice || "Your tracked roles could not be loaded. Reload to try again."}
+      </p>
+      {!opening && (retrySync ? (
+        <Button onClick={retrySync}>Retry sync</Button>
+      ) : guestCatalogue.error ? (
+        <Button onClick={guestCatalogue.retry}>Retry</Button>
+      ) : blocked && <Button onClick={() => location.reload()}>Reload</Button>)}
+    </div>
+  ) : null;
   const viewSwitch = (
     <div className="tracker-view-buttons" role="group" aria-label="Tracker view">
       {views.map(([mode, label, Icon]) => (
@@ -430,42 +475,50 @@ export default function Tracker() {
               <header>
                 <div>
                   <strong>Your applications</strong>
-                  <span>
+                  {!blocked && <span>
                     {rows.length} {rows.length === 1 ? "role" : "roles"} at{" "}
                     {employerCount} {employerCount === 1 ? "employer" : "employers"}
-                  </span>
+                  </span>}
                 </div>
                 {viewSwitch}
               </header>
-              <div className="tracker-map-stages" role="group" aria-label="Filter by stage">
-                <button aria-pressed={stage === "all"} onClick={() => setStage("all")}>
-                  All <span>{rows.length}</span>
-                </button>
-                {stageCounts
-                  .filter((s) => s.count)
-                  .map((s) => (
-                    <button
-                      key={s.stage}
-                      data-stage={s.stage}
-                      aria-pressed={stage === s.stage}
-                      onClick={() => setStage((c) => (c === s.stage ? "all" : s.stage))}
-                    >
-                      <i className="stage-dot" />
-                      {s.stage} <span>{s.count}</span>
+              {status}
+              {!!rows.length && <>
+                <div className="tracker-map-stages" role="group" aria-label="Filter by stage">
+                  <button aria-pressed={stage === "all"} onClick={() => setStage("all")}>
+                    All <span>{rows.length}</span>
+                  </button>
+                  {stageCounts
+                    .filter((s) => s.count || s.stage === stage)
+                    .map((s) => (
+                      <button
+                        key={s.stage}
+                        data-stage={s.stage}
+                        aria-pressed={stage === s.stage}
+                        onClick={() => setStage((c) => (c === s.stage ? "all" : s.stage))}
+                      >
+                        <i className="stage-dot" />
+                        {s.stage} <span>{s.count}</span>
+                      </button>
+                    ))}
+                  {action && (
+                    <button aria-pressed="true" onClick={() => setAction(null)}>
+                      {action === "due" ? "Follow-ups due" : "Needs attention"} · Clear
                     </button>
-                  ))}
-              </div>
-              <label className="tracker-search">
-                <Search size={16} />
-                <input
-                  aria-label="Search tracked roles"
-                  placeholder="Company, role, notes or area"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </label>
-              <ol className="tracker-map-list">
-                {visible.map(({ company, job, record }) => {
+                  )}
+                </div>
+                <label className="tracker-search">
+                  <Search size={16} />
+                  <input
+                    aria-label="Search tracked roles"
+                    placeholder="Company, role, notes or area"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                </label>
+              </>}
+              {!!visible.length && <ol className="tracker-map-list">
+                {visible.slice(0, limit).map(({ company, job, record }) => {
                   const mapped = canMapJob(company, job);
                   const Card = mapped ? "button" : "div";
                   return (
@@ -505,12 +558,13 @@ export default function Tracker() {
                     </li>
                   );
                 })}
-              </ol>
-              {!rows.length && (
+                {showMore && <li>{showMore}</li>}
+              </ol>}
+              {!rows.length && !blocked && (
                 <div className="tracker-empty compact">
                   <h2>Nothing tracked yet.</h2>
                   <p>Choose Top pick on a role to start a plan. Only roles with a mapped location have pins.</p>
-                  <Button component={AppLink} href="/map?view=jobs" variant="contained">
+                  <Button component={AppLink} href="/" variant="contained">
                     Discover roles
                   </Button>
                 </div>
@@ -532,28 +586,13 @@ export default function Tracker() {
           <main className="tracker-main">
             <div className="tracker-heading">
               <div>
-                <span>{cloud ? "Your workspace" : "Guest workspace"}</span>
+                <span>{cloud ? "Your workspace" : preview ? "Example applications · Guest workspace" : "Guest workspace"}</span>
                 <h1>Application tracker</h1>
               </div>
               {!!rows.length && <AppLink href="/">Browse jobs</AppLink>}
             </div>
-            {(storageNotice || loading) && (
-              <div className="workspace-sync-notice">
-                <p role={storageNotice ? "alert" : "status"}>
-                  {loading ? (
-                    <>
-                      <Spinner size={16} /> Loading your applications
-                    </>
-                  ) : (
-                    storageNotice
-                  )}
-                </p>
-                {retrySync && !loading && (
-                  <Button onClick={retrySync}>Retry sync</Button>
-                )}
-              </div>
-            )}
-            <div
+            {status}
+            {!!rows.length && view === "list" && <div
               className="tracker-stage-overview"
               aria-label="Application stage overview"
             >
@@ -576,7 +615,7 @@ export default function Tracker() {
                   />
                 </button>
               ))}
-            </div>
+            </div>}
             {rows.length > 0 && (
               <section className="tracker-momentum" aria-label="Your week">
                 <span className="momentum-title">Your week</span>
@@ -596,10 +635,14 @@ export default function Tracker() {
                 )}
                 <button
                   className={momentum.dueNow ? "has-due" : undefined}
-                  onClick={() => setAttention(true)}
-                  disabled={!momentum.dueNow}
+                  aria-pressed={action === "due"}
+                  onClick={() => {
+                    clearFilters();
+                    if (action !== "due") setAction("due");
+                  }}
+                  disabled={!momentum.dueNow && action !== "due"}
                 >
-                  <strong>{momentum.dueNow}</strong> follow-ups due
+                  <strong>{momentum.dueNow}</strong> {momentum.dueNow === 1 ? "follow-up" : "follow-ups"} due
                 </button>
                 <span className="momentum-days" aria-label={`Active on ${momentum.activeDays} of the last 7 days`}>
                   {Array.from({ length: 7 }, (_, i) => (
@@ -627,12 +670,12 @@ export default function Tracker() {
                   </label>
                   <button
                     className="attention-filter"
-                    aria-pressed={attention}
-                    onClick={() => setAttention((v) => !v)}
+                    aria-pressed={action === "attention"}
+                    onClick={() => setAction(action === "attention" ? null : "attention")}
                   >
                     Needs attention{" "}
                     <span>
-                      {rows.filter((r) => needsAttention(r.record)).length}
+                      {rows.filter((r) => needsAttention(r.record, today)).length}
                     </span>
                   </button>
                   <Select
@@ -667,11 +710,9 @@ export default function Tracker() {
                   <span className="tracker-exports">
                     <button
                       className="export-tracker"
-                      disabled={!calendar}
-                      title={calendar ? "Download follow-up dates for your calendar" : "Set a follow-up date on a role first"}
-                      onClick={() =>
-                        download("ezjobs-follow-ups.ics", "text/calendar;charset=utf-8", calendar)
-                      }
+                      disabled={!hasFollowUp}
+                      title={hasFollowUp ? "Download follow-up dates for your calendar" : "Set a follow-up date on a role first"}
+                      onClick={exportCalendar}
                     >
                       <CalendarDays size={15} />
                       Add to calendar
@@ -687,12 +728,7 @@ export default function Tracker() {
                   </span>
                 </>}
               </div>
-              {!rows.length && applications.length > 0 && (loading || guestCatalogue.loading) ? (
-                <div className="tracker-empty" role="status">
-                  <Spinner size={28} />
-                  <h2>Opening your applications</h2>
-                </div>
-              ) : !rows.length ? (
+              {blocked ? null : !rows.length ? (
                 <div className="tracker-empty">
                   <div>
                     <Star size={28} />
@@ -744,7 +780,7 @@ export default function Tracker() {
                       </tr>
                     </thead>
                     <tbody>
-                      {visible.map(({ record, company, job }, index) => {
+                      {visible.slice(0, limit).map(({ record, company, job }, index) => {
                         const days = daysInStage(record);
                         return (
                           <tr
@@ -771,6 +807,7 @@ export default function Tracker() {
                                       placeRole(job.id, visible[index - 1].job.id, "before");
                                     } else if (e.key === "ArrowDown" && index < visible.length - 1) {
                                       e.preventDefault();
+                                      if (index + 1 >= limit) setLimit(limit + PAGE_SIZE);
                                       placeRole(job.id, visible[index + 1].job.id, "after");
                                     }
                                   }}
@@ -824,7 +861,7 @@ export default function Tracker() {
                                 ))}
                               </Select>
                               <small className="days-in-stage">
-                                {days === 0 ? "Since today" : `${days} ${days === 1 ? "day" : "days"} here`}
+                                {days === 0 ? "Today" : `${days} ${days === 1 ? "day" : "days"} here`}
                               </small>
                             </td>
                             <td>
@@ -852,83 +889,90 @@ export default function Tracker() {
                       })}
                     </tbody>
                   </table>
+                  {showMore}
                 </div>
               ) : (
                 <div
                   className={`tracker-board ${boardDrag ? "is-dragging" : ""}`}
                   aria-label="Application board"
                 >
-                  {stages.map((s) => (
-                    <section
-                      key={s}
-                      className={`tracker-board-column ${boardDrag?.over === s ? "drop-target" : ""}`}
-                      data-stage={s}
-                    >
-                      <header>
-                        <Circle size={9} fill="currentColor" />
-                        <h2>{s}</h2>
-                        <span>
-                          {visible.filter((r) => r.record.stage === s).length}
-                        </span>
-                      </header>
-                      <p>{stageHints[s]}</p>
-                      {visible
-                        .filter((r) => r.record.stage === s)
-                        .map(({ company, job, record }) => {
-                          const days = daysInStage(record);
-                          return (
-                            <article
-                              key={job.id}
-                              className={`tracker-board-card ${boardDrag?.id === job.id ? "dragging" : ""}`}
-                              onPointerDown={(e) => startBoardDrag(e, job.id, job.title)}
-                            >
-                              <div>
-                                <BrandMark company={company} small />
-                                <span>{company.name}</span>
-                                <GripVertical size={14} className="board-grip" aria-hidden="true" />
-                              </div>
-                              <button onClick={() => select(job.id)}>
-                                <h3>{job.title}</h3>
-                              </button>
-                              <p>{record.nextStep || "Add your next step"}</p>
-                              <div className="board-card-meta">
-                                <small className="days-in-stage">
-                                  {days === 0 ? "Since today" : `${days}d here`}
-                                </small>
-                                {record.followUp && due(record.followUp)}
-                              </div>
-                              <Select
-                                size="small"
-                                value={record.stage}
-                                inputProps={{
-                                  "aria-label": `Stage for ${job.title}`,
-                                }}
-                                onChange={(e) =>
-                                  move(job.id, e.target.value as ApplicationStage)
-                                }
+                  {stages.map((s) => {
+                    const matches = visible.filter((r) => r.record.stage === s);
+                    const count = columns[s] ?? COLUMN_SIZE;
+                    return (
+                      <section
+                        key={s}
+                        className={`tracker-board-column ${boardDrag?.over === s ? "drop-target" : ""}`}
+                        data-stage={s}
+                      >
+                        <header>
+                          <Circle size={9} fill="currentColor" />
+                          <h2>{s}</h2>
+                          <span>{matches.length}</span>
+                        </header>
+                        {!matches.length && <p>{stageHints[s]}</p>}
+                        {matches.slice(0, count)
+                          .map(({ company, job, record }) => {
+                            const days = daysInStage(record);
+                            return (
+                              <article
+                                key={job.id}
+                                className={`tracker-board-card ${boardDrag?.id === job.id ? "dragging" : ""}`}
+                                onPointerDown={(e) => startBoardDrag(e, job.id, job.title)}
                               >
-                                {stages.map((s) => (
-                                  <MenuItem key={s} value={s}>
-                                    {s}
-                                  </MenuItem>
-                                ))}
-                              </Select>
-                              {removeControls(job.id, job.title)}
-                            </article>
-                          );
-                        })}
-                      {boardDrag && boardDrag.over === s && (
-                        <div className="board-drop-hint" aria-hidden="true">
-                          Drop to move to {s}
-                        </div>
-                      )}
-                    </section>
-                  ))}
+                                <div>
+                                  <BrandMark company={company} small />
+                                  <span>{company.name}</span>
+                                  <GripVertical size={14} className="board-grip" aria-hidden="true" />
+                                </div>
+                                <button onClick={() => select(job.id)}>
+                                  <h3>{job.title}</h3>
+                                </button>
+                                <p>{record.nextStep || "Add your next step"}</p>
+                                <div className="board-card-meta">
+                                  <small className="days-in-stage">
+                                    {days === 0 ? "Today" : `${days}d here`}
+                                  </small>
+                                  {record.followUp && due(record.followUp)}
+                                </div>
+                                <Select
+                                  size="small"
+                                  value={record.stage}
+                                  inputProps={{
+                                    "aria-label": `Stage for ${job.title}`,
+                                  }}
+                                  onChange={(e) =>
+                                    move(job.id, e.target.value as ApplicationStage)
+                                  }
+                                >
+                                  {stages.map((s) => (
+                                    <MenuItem key={s} value={s}>
+                                      {s}
+                                    </MenuItem>
+                                  ))}
+                                </Select>
+                                {removeControls(job.id, job.title)}
+                              </article>
+                            );
+                          })}
+                        {matches.length > count && (
+                          <button className="tracker-more" onClick={() => setColumns({ ...columns, [s]: count + COLUMN_SIZE })}>
+                            Show {Math.min(COLUMN_SIZE, matches.length - count)} more in {s}
+                          </button>
+                        )}
+                        {boardDrag && boardDrag.over === s && (
+                          <div className="board-drop-hint" aria-hidden="true">
+                            Drop to move to {s}
+                          </div>
+                        )}
+                      </section>
+                    );
+                  })}
                 </div>
               )}
               {!!rows.length && <footer className="tracker-footer">
                 <span>
-                  {visible.length} of {rows.length} applications
+                  {visible.length} of {rows.length} {rows.length === 1 ? "application" : "applications"}
                 </span>
                 <span>
                   {view === "list" && visible.length > 1 && canReorder
@@ -953,7 +997,8 @@ export default function Tracker() {
         {boardDrag && (
           <div
             className="board-drag-ghost"
-            style={{ left: boardDrag.x, top: boardDrag.y }}
+            ref={ghost}
+            style={{ left: 0, top: 0, translate: `${boardDrag.x}px ${boardDrag.y}px` }}
             aria-hidden="true"
           >
             {boardDrag.title}

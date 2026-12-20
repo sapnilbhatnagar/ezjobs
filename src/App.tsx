@@ -32,13 +32,11 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  FormControlLabel,
   IconButton,
   Menu,
   MenuItem,
   Select,
   Snackbar,
-  Switch,
   Tooltip,
   ThemeProvider,
 } from "@mui/material";
@@ -1318,13 +1316,11 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                       </strong>{" "}
                       saved in {city.label}
                     </>
+                  ) : backendConfigured && !remote.items.length && (remote.loading || remote.error) ? (
+                    <strong>{remote.error ? "Role counts unavailable" : "Finding jobs…"}</strong>
                   ) : (
                     <>
-                      <strong>
-                        {backendConfigured && remote.loading && !remote.items.length
-                          ? "Searching"
-                          : `${totalRoles.toLocaleString()} ${totalRoles === 1 ? "role" : "roles"}`}
-                      </strong>{" "}
+                      <strong>{totalRoles.toLocaleString()} {totalRoles === 1 ? "role" : "roles"}</strong>{" "}
                       at <strong>{hiringCompanies.toLocaleString()} {hiringCompanies === 1 ? "company" : "companies"}</strong>
                       <span className="results-window">
                         Last 21 days
@@ -1793,14 +1789,16 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   ? workspaceLoading
                     ? "Loading your workspace..."
                     : savedCatalogue.error || "Your saved roles"
-                  : (showJobs ? remote.error : mapCatalogue.error) ||
-                    ((showJobs ? remote.loading : mapCatalogue.loading)
-                      ? "Loading opportunities..."
-                      : showJobs
-                        ? `Showing ${roleCount} of ${remote.total.toLocaleString()} roles`
-                        : `Showing ${companyResults.length} of ${companyCount} companies`)}
-                {remote.error && <Button onClick={remote.retry}>Retry</Button>}
-                {!savedOnly && mapCatalogue.loading && (
+                  : showJobs
+                    ? remote.error || (remote.loading
+                      ? "Loading roles…"
+                      : `Showing ${roleCount} of ${remote.total.toLocaleString()} roles`)
+                    : !mapCatalogue.error && (mapCatalogue.loading
+                      ? "Loading employers…"
+                      : `Showing ${companyResults.length} of ${companyCount} mapped employers`)}
+                {savedOnly && savedCatalogue.error && <Button onClick={savedCatalogue.retry}>Retry</Button>}
+                {!savedOnly && remote.error && <Button onClick={remote.retry}>Retry jobs</Button>}
+                {!savedOnly && showJobs && mapCatalogue.loading && (
                   <p>Updating the map...</p>
                 )}
                 {!savedOnly && mapCatalogue.error && (
@@ -2240,31 +2238,18 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   }
                 />
               </label>
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={draft.seniorOnly}
-                    onChange={(_, checked) =>
-                      setDraft((f) => ({ ...f, seniorOnly: checked }))
-                    }
-                  />
-                }
-                label="Senior roles only"
-              />
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={draft.sponsorOnly}
-                    onChange={(_, checked) =>
-                      setDraft((f) => ({ ...f, sponsorOnly: checked }))
-                    }
-                  />
-                }
-                label="Licensed visa sponsors only"
-              />
-              <p className="filter-hint">
-                Employers on the Home Office register of licensed sponsors. Each advert says whether that
-                role can be sponsored.
+              <label className="filter-switch">
+                <input type="checkbox" role="switch" checked={draft.seniorOnly}
+                  onChange={({ currentTarget: { checked } }) => setDraft((f) => ({ ...f, seniorOnly: checked }))} />
+                Senior roles only
+              </label>
+              <label className="filter-switch">
+                <input type="checkbox" role="switch" checked={draft.sponsorOnly} aria-describedby="sponsor-note"
+                  onChange={({ currentTarget: { checked } }) => setDraft((f) => ({ ...f, sponsorOnly: checked }))} />
+                Licensed visa sponsors only
+              </label>
+              <p className="filter-hint" id="sponsor-note">
+                A UK sponsor licence does not guarantee sponsorship for this role. Check the employer’s posting.
               </p>
               <div className="posted-window">
                 <span id="filter-posted-label">Posted within</span>

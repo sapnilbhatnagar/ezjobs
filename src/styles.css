@@ -1661,7 +1661,7 @@ body
   gap: 21px;
   margin-top: 27px;
 }
-.filter-form > label:not(.MuiFormControlLabel-root) {
+.filter-form > label:not(.filter-switch) {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1682,10 +1682,36 @@ body
 .filter-form .MuiOutlinedInput-notchedOutline {
   border-color: #9595954d;
 }
-.filter-form .MuiFormControlLabel-label {
-  font-size: 13px;
-  color: #5c5c5c;
+.filter-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: var(--folio-ink);
+  font: 500 14px/1.4 AdminSans, sans-serif;
 }
+.filter-switch input {
+  appearance: none;
+  display: grid;
+  align-items: center;
+  width: 36px;
+  height: 21px;
+  padding: 3px;
+  margin: 0;
+  background: #817d76;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.filter-switch input::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: white;
+}
+.filter-switch input:checked { background: var(--workspace-ink); }
+.filter-switch input:checked::before { transform: translateX(15px); }
+@media (forced-colors: active) { .filter-switch input { appearance: auto; } }
 .filter-dialog-actions.MuiDialogActions-root,
 .job-dialog-actions.MuiDialogActions-root {
   padding: 16px 24px 22px;

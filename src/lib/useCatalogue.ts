@@ -1,5 +1,5 @@
 import { publicRead } from "./publicRead";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { backendConfigured, getBackend } from "./backend";
 import {
   asCompanies,
@@ -7,7 +7,7 @@ import {
   type CatalogueRole,
   type CompanySummary,
 } from "./catalogueTypes";
-import { rememberCities, type Company } from "../data/companies";
+import { exampleJobIds, rememberCities, type Company } from "../data/companies";
 export interface SearchOptions {
   city: string;
   query?: string;
@@ -62,6 +62,9 @@ async function catalogue<T>(
     throw Error("The catalogue could not be loaded. Please retry.");
   return response.json() as Promise<T>;
 }
+const emptyItems: CatalogueRole[] = [];
+const emptyCompanies: Company[] = [];
+const emptyMeta = { companies: null, today: null, facets: undefined };
 export function useCatalogue(options: SearchOptions, enabled = true, debounceMs = 150) {
   const [items, setItems] = useState<CatalogueRole[]>([]),
     [total, setTotal] = useState(0),
@@ -71,6 +74,7 @@ export function useCatalogue(options: SearchOptions, enabled = true, debounceMs 
     [loading, setLoading] = useState(backendConfigured && enabled),
     [error, setError] = useState(""),
     [retry, setRetry] = useState(0);
+  const [moreError, setMoreError] = useState(false);
   const version = useRef(0),
     opts = useRef(options),
     abort = useRef<AbortController | null>(null),
@@ -78,7 +82,7 @@ export function useCatalogue(options: SearchOptions, enabled = true, debounceMs 
   opts.current = options;
   const key = JSON.stringify(options);
   const filters = JSON.stringify({ ...options, v: undefined });
-  const displayed = useRef("");
+  const [displayed, setDisplayed] = useState("");
   useEffect(() => {
     if (!backendConfigured || !enabled) return;
     const generation = ++version.current;
@@ -88,10 +92,13 @@ export function useCatalogue(options: SearchOptions, enabled = true, debounceMs 
     loadingMore.current = false;
     setLoading(true);
     setError("");
+    setMoreError(false);
     // A feed refresh keeps the current rows in place. A changed query or
     // entitlement must clear them before accepting the new page.
-    if (displayed.current !== filters) {
+    if (displayed !== filters) {
+      setDisplayed("");
       setItems([]);
+      setMeta({ companies: null, today: null });
       setTotal(0);
       setCursor(null);
       setSummary(null);
@@ -103,7 +110,7 @@ export function useCatalogue(options: SearchOptions, enabled = true, debounceMs 
       )
         .then((page) => {
           if (version.current === generation && !controller.signal.aborted) {
-            displayed.current = filters;
+            setDisplayed(filters);
             setItems(page.items);
             setTotal(page.total);
             setCursor(page.next_cursor);
@@ -123,12 +130,14 @@ export function useCatalogue(options: SearchOptions, enabled = true, debounceMs 
     return () => {
       clearTimeout(timer);
       controller.abort();
+      version.current++;
     };
   }, [key, retry, enabled, debounceMs]);
   const loadMore = useCallback(async () => {
-    if (!cursor || loadingMore.current || loading) return;
+    if (!enabled || displayed !== filters || !cursor || loadingMore.current || loading) return;
     const generation = version.current;
     loadingMore.current = true;
+    setMoreError(false);
     setLoading(true);
     setError("");
     try {
@@ -146,31 +155,38 @@ export function useCatalogue(options: SearchOptions, enabled = true, debounceMs 
         setTotal(page.total);
       }
     } catch {
-      if (generation === version.current)
+      if (generation === version.current) {
+        setMoreError(true);
         setError("More roles could not be loaded. Please retry.");
+      }
     } finally {
       if (generation === version.current) {
         setLoading(false);
         loadingMore.current = false;
       }
     }
-  }, [cursor, loading]);
+  }, [cursor, loading, enabled, displayed, filters]);
+  // Effects run after paint. Never paint the old query or access tier under
+  // new controls, even for the frame before the old request is cancelled.
+  const current = enabled && displayed === filters;
+  const companies = useMemo(() => current ? asCompanies(items, options.city) : [], [items, options.city, current]);
   return {
-    companies: asCompanies(items, options.city),
-    items,
-    total,
-    summary,
+    companies,
+    items: current ? items : emptyItems,
+    total: current ? total : 0,
+    summary: current ? summary : null,
     /** Companies behind the matching roles, and roles posted in the last 24 hours. */
-    meta,
-    hasMore: !!cursor,
-    loading,
-    error,
-    retry: () => setRetry((r) => r + 1),
+    meta: current ? meta : emptyMeta,
+    hasMore: current && !!cursor,
+    loading: enabled && (loading || (!!displayed && !current)),
+    error: enabled && (!displayed || current) ? error : "",
+    moreError: current && moreError,
+    retry: () => moreError ? void loadMore() : setRetry((r) => r + 1),
     loadMore,
   };
 }
-export async function fetchRole(id: string, access?: "full") {
-  const role = await catalogue<CatalogueRole | null>({ id, access });
+export async function fetchRole(id: string, access?: "full", signal?: AbortSignal) {
+  const role = await catalogue<CatalogueRole | null>({ id, access }, signal);
   return role ? (asCompanies([role])[0] ?? null) : null;
 }
 export function useRoleDetail(
@@ -178,28 +194,26 @@ export function useRoleDetail(
   enabled: boolean,
   access?: "full",
 ) {
-  const [company, setCompany] = useState<Company | null>(null),
-    [error, setError] = useState("");
+  const key = enabled && id ? JSON.stringify([id, access]) : "";
+  const [detail, setDetail] = useState<{ key: string; company: Company | null; error: string }>();
   useEffect(() => {
-    if (!enabled || !id) return;
-    let active = true;
-    setCompany(null);
-    setError("");
-    fetchRole(id, access)
-      .then((c) => {
-        if (active) setCompany(c);
+    if (!key || !id) {
+      setDetail(undefined);
+      return;
+    }
+    const controller = new AbortController();
+    fetchRole(id, access, controller.signal)
+      .then((company) => {
+        if (!controller.signal.aborted)
+          setDetail({ key, company, error: company ? "" : "This posting is no longer available." });
       })
       .catch(() => {
-        if (active)
-          setError(
-            "The full description could not be loaded. Open the employer posting or retry this role.",
-          );
+        if (!controller.signal.aborted)
+          setDetail({ key, company: null, error: "The full description could not be loaded. Open the employer posting or retry this role." });
       });
-    return () => {
-      active = false;
-    };
-  }, [id, enabled, access]);
-  return { company, error };
+    return () => controller.abort();
+  }, [key, id, access]);
+  return detail?.key === key ? detail : { company: null, error: "" };
 }
 export interface Geography {
   id: string;
@@ -268,12 +282,17 @@ export function useSavedCatalogue(
   const [companies, setCompanies] = useState<Company[]>([]),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(false);
-  const key = [...new Set(ids)].sort().join(",");
+  const key = [...new Set(ids)].filter(id => !exampleJobIds.has(id)).sort().join(",");
+  const [tier, setTier] = useState(access);
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
     if (!backendConfigured || !enabled) return;
     let active = true;
+    const controller = new AbortController();
     const wanted = key.split(",").filter(Boolean);
+    setError("");
     if (!wanted.length) {
+      setLoading(false);
       setCompanies([]);
       return;
     }
@@ -285,11 +304,12 @@ export function useSavedCatalogue(
           ...(await catalogue<CatalogueRole[]>({
             ids: wanted.slice(at, at + 100),
             access,
-          })),
+          }, controller.signal)),
         );
         if (!active) return;
       }
       if (active) {
+        setTier(access);
         setCompanies(asCompanies(roles));
         setError("");
       }
@@ -303,9 +323,15 @@ export function useSavedCatalogue(
       });
     return () => {
       active = false;
+      controller.abort();
     };
-  }, [key, enabled, access]);
-  return { companies, error, loading };
+  }, [key, enabled, access, retry]);
+  return {
+    companies: enabled && key && tier === access ? companies : emptyCompanies,
+    error: enabled ? error : "",
+    loading: enabled && loading,
+    retry: () => setRetry(value => value + 1),
+  };
 }
 export function mergeCompanies(...groups: Company[][]): Company[] {
   const output = new Map<string, Company>();
@@ -341,6 +367,10 @@ export function useMapCatalogue(
     [loading, setLoading] = useState(backendConfigured && enabled),
     [error, setError] = useState(""),
     [retry, setRetry] = useState(0);
+  // Panning and a new feed version keep the view stable. Changing the
+  // search, market or access tier must not leave old pins under new labels.
+  const filters = JSON.stringify({ ...options, v: undefined });
+  const [displayed, setDisplayed] = useState("");
   const baseKey = JSON.stringify(options),
     explicitArea = options.west !== undefined;
   const [scope, setScope] = useState({ key: "", bounded: false });
@@ -362,6 +392,7 @@ export function useMapCatalogue(
       }>({ ...requestOptions, map: 1 }, controller.signal)
         .then((page) => {
           if (active) {
+            setDisplayed(filters);
             if (!bounded && !explicitArea)
               setScope({ key: baseKey, bounded: page.truncated });
             setCompanies(
@@ -396,13 +427,14 @@ export function useMapCatalogue(
       controller.abort();
     };
   }, [key, enabled, retry]);
+  const current = enabled && displayed === filters;
   return {
-    companies,
-    count,
+    companies: current ? companies : emptyCompanies,
+    count: current ? count : 0,
     viewportScoped: bounded,
-    truncated,
-    loading,
-    error,
+    truncated: current && truncated,
+    loading: enabled && loading,
+    error: enabled ? error : "",
     retry: () => setRetry((n) => n + 1),
   };
 }

@@ -25,6 +25,7 @@ import { useRoleDetail } from "../lib/useCatalogue";
 import ApplicationPlan from "./ApplicationPlan";
 import { useAccess } from "../lib/Access";
 import { backendConfigured } from "../lib/backend";
+import { postedLabel } from "../lib/freshness";
 import { track, trackRole } from "../lib/analytics";
 /** "Shoreditch, London", or just "Manchester" for a city-wide employer. */
 function placeLine(company: { area: string; city: string }) {
@@ -48,10 +49,10 @@ export default function JobDetail({
 }) {
   const { saved, setSaved, priorities, prioritise: savePriority, applications } =
     useWorkspace();
-  const viewed = useRef(false);
+  const viewed = useRef<string | null>(null);
   useEffect(() => {
-    if (open && !viewed.current) trackRole("role_opened", job, company);
-    viewed.current = open;
+    if (open && viewed.current !== job.id) trackRole("role_opened", job, company);
+    viewed.current = open ? job.id : null;
   }, [open, job.id, company.id]);
   const prioritise = (job: Job, priority?: import("../lib/shortlist").Priority) => {
     if (!saved.includes(job.id)) trackRole("role_saved", job, company);
@@ -69,10 +70,14 @@ export default function JobDetail({
   );
   const full = detail.company?.jobs.find((j) => j.id === job.id);
   const posting = full?.posting ?? initialPosting;
+  const closed = job.status === "closed" || full?.status === "closed";
   const [copy, setCopy] = useState("Copy link");
-  useEffect(() => setCopy("Copy link"), [job.id, open]);
   const link = "https://www.ezjobs.company/job/" + encodeURIComponent(job.id);
   const [added, setAdded] = useState(false);
+  useEffect(() => {
+    setCopy("Copy link");
+    setAdded(false);
+  }, [job.id, open]);
   return (
     <Dialog
       open={open}
@@ -83,7 +88,7 @@ export default function JobDetail({
     >
       <DialogTitle className="dialog-title">
         {workspace ? "Your application workspace" : "Job description"}
-        {job.live && !workspace && (
+        {job.live && !workspace && !closed && (
           <Button size="small" sx={{marginLeft:"auto", color:"inherit", textTransform:"none"}}
             startIcon={<Link2 size={16}/>} onClick={async () => {
               try { await navigator.clipboard.writeText(link); setCopy("Copied"); }
@@ -106,7 +111,7 @@ export default function JobDetail({
               </span>
               <span className="sample-job-chip">
                 {job.live
-                  ? job.status === "closed"
+                  ? closed
                     ? "Closed role"
                     : "Employer posting"
                   : posting
@@ -128,6 +133,7 @@ export default function JobDetail({
                 {salaryLabel(job, company.city)}
                 {job.salary ? " / year" : ""}
               </span>
+              {job.live && <span>{postedLabel(job)}</span>}
             </div>
             <div className="preview-priorities">
               <h3>Where does this role fit?</h3>
@@ -155,7 +161,7 @@ export default function JobDetail({
               {locked ? (
                 <>
                   <h3>Job preview</h3>
-                  {job.status === "closed" ? (
+                  {closed ? (
                     <p>The employer has closed this posting. Your application plan stays available.</p>
                   ) : (
                     <>
@@ -168,13 +174,11 @@ export default function JobDetail({
                 <>
                   <h3>Job description</h3>
                   {detail.error && <p role="alert">{detail.error}</p>}
-                  {!detail.company && !detail.error && (
-                    <p role="status">Loading the full description...</p>
-                  )}
-                  {detail.company && !posting?.fullDescription && (
-                    <p>
-                      The employer publishes the full description on its
-                      application page. Open the posting below to read it.
+                  {!posting?.fullDescription && !detail.error && (
+                    <p role="status">
+                      {closed ? "The full description is no longer available here."
+                        : posting?.url ? "You can also read the full description on the employer’s application page."
+                        : "The full description is not available here."}
                     </p>
                   )}
                   <div className="live-job-description">
@@ -222,15 +226,17 @@ export default function JobDetail({
                 <Globe size={17} />
                 <div>
                   <strong>
-                    {posting
-                      ? job.status === "closed"
+                    {job.live || posting
+                      ? closed
                         ? "This role is marked closed"
                         : "Employer posting"
                       : "Illustrative job description"}
                   </strong>
                   <p>
-                    {job.live
-                      ? `Refreshed ${posting?.checkedAt.split("-").reverse().join("/")}. The employer posting has the latest availability and application form.`
+                    {closed
+                      ? "This posting is no longer accepting applications."
+                      : job.live
+                      ? `${posting?.checkedAt ? "Refreshed " + posting.checkedAt.split("-").reverse().join("/") + ". " : ""}Check the employer posting for current availability.`
                       : posting
                         ? `EzJobs summary of the source posting, checked ${posting.checkedAt.split("-").reverse().join("/")}. Read the employer page for the full JD, current availability and application form.`
                         : "This role has no live application endpoint. The company website is available for independent research."}
@@ -243,7 +249,7 @@ export default function JobDetail({
                     >
                       Read full employer posting
                     </a>
-                  ) : (
+                  ) : company.website && (
                     <a
                       href={company.website}
                       target="_blank"
@@ -262,7 +268,7 @@ export default function JobDetail({
             )}
           </article>
           {workspace && record && (
-            <ApplicationPlan key={record.jobId} record={record} />
+            <ApplicationPlan key={record.jobId} record={record} postingClosed={closed} />
           )}
         </div>
       </DialogContent>
@@ -290,7 +296,7 @@ export default function JobDetail({
           (record ? (
             <Button
               component={AppLink}
-              href={`/tracker?role=${job.id}`}
+              href={`/tracker?role=${encodeURIComponent(job.id)}`}
               variant="contained"
             >
               Open in tracker
@@ -306,7 +312,7 @@ export default function JobDetail({
               Prioritise for application
             </Button>
           ))}
-        {locked && job.status !== "closed" ? (
+        {locked && !closed ? (
           <Button variant="contained" onClick={() => access.openPaywall(job.title, job.id)}>
             View passes
           </Button>
@@ -320,7 +326,7 @@ export default function JobDetail({
             rel="noopener noreferrer"
             variant={workspace ? "contained" : "outlined"}
           >
-            {job.status === "closed"
+            {closed
               ? "View employer posting"
               : "Apply on employer portal"}
           </Button>

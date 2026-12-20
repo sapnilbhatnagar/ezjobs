@@ -215,39 +215,6 @@
   color: var(--dl-ink-2);
   font-weight: 460;
 }
-.dlx-flip {
-  display: inline-block;
-  vertical-align: bottom;
-}
-.dlx-flip .dl-mask {
-  display: inline-block;
-  vertical-align: bottom;
-  transition: width 0.6s var(--dl-spring);
-}
-.dlx-flip .dl-line {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.18em;
-  white-space: nowrap;
-}
-.dlx-flip img {
-  width: 0.78em;
-  height: 0.78em;
-  padding: 0.06em;
-  border-radius: 0.22em;
-  background: #fff;
-  object-fit: contain;
-  box-shadow:
-    0 0 0 1px var(--dl-hair),
-    0 0.06em 0.2em rgba(0, 0, 0, 0.12);
-}
-.dlx-flip-name {
-  padding-bottom: 0.04em;
-  background: linear-gradient(100deg, #0891b2, var(--dl-cyan-ink) 60%, #155e75);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
 .dlx-sub {
   margin-bottom: clamp(14px, 2.4vh, 22px) !important;
   color: var(--dl-ink-2);
@@ -1316,24 +1283,42 @@
   letter-spacing: -0.05em;
   color: var(--dl-ink);
 }
-.dlx-voices .lp-eyebrow {
-  font: 500 11px/1.2 var(--dl-mono);
-  letter-spacing: 0.06em;
+.voices-wall {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  max-width: 1240px;
+  margin: auto;
+}
+.voices-wall figure {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: 0;
+  border: 1px solid var(--folio-line, #ddd4c7);
+  border-radius: 16px;
+  padding: 24px;
+  background: var(--folio-paper, #fffcf6);
+}
+.voices-wall blockquote {
+  margin: 0;
+  font: 440 21px/1.38 AdminTitle, Georgia, serif;
+  letter-spacing: -.02em;
+}
+.voices-wall figcaption {
+  display: grid;
+  gap: 3px;
+  border-top: 1px solid var(--folio-line, #ddd4c7);
+  margin-top: 24px;
+  padding-top: 14px;
+  font-size: 14px;
+}
+.voices-wall figcaption span {
+  font-size: 12px;
   color: var(--dl-ink-2);
 }
-.dlx-voices .voice-bubble {
-  color: var(--dl-on-cyan);
-  background: var(--dl-cyan);
-}
-.dlx-voices .voice-bubble::after {
-  background: var(--dl-cyan);
-}
-.dlx-voices .voice-receipt {
-  color: var(--dl-cyan-deep);
-}
-.dlx-voices .voice-avatar {
-  color: #fff;
-  background: var(--dl-ink);
+@media (max-width: 1100px) {
+  .voices-wall { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* ---------- Pricing: what a pass opens, then the choice ---------- */

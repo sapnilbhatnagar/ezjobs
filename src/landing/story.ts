@@ -174,11 +174,10 @@ export async function startStory(
   const num = (v: number) => v.toLocaleString("en-GB");
   const STEPS = (): Record<Scene, [string, string, string]> => {
     const all = geos.length ? geos : [{ label: city.label, roles: city.roles }];
-    const total = all.reduce((t, c) => t + c.roles, 0);
     const where = all.length === 1 ? all[0]!.label : all.length === 2 ? `${all[0]!.label} and ${all[1]!.label}` : `${all.length} cities`;
     return {
-      globe: ["World", "Jobs live on a map.", `${num(total)} fresh roles across ${where}, each pinned where the company works.`],
-      city: [city.label, "See who is hiring around you.", `${num(city.roles)} roles at ${num(city.companies)} companies in ${city.label}, all posted in the last 21 days.`],
+      globe: ["World", "Jobs live on a map.", `Explore hiring across ${where}. City pins are approximate. The Job List also includes regional roles.`],
+      city: [city.label, "See who is hiring around you.", city.live ? `${num(city.roles)} roles at ${num(city.companies)} companies in ${city.label} from the last 21 days.` : "Explore employer locations and their latest roles."],
       search: ["Search", "Search the way you talk.", "Type a role. Every company with a match lights up, typos and all."],
       company: ["Company", "Open a company. Apply at the source.", "Its newest roles fan out. Apply opens the employer’s own posting."],
       track: ["Tracker", "Keep every next step.", "Top picks land in your tracker, on the same map. These three are examples."],
@@ -277,7 +276,7 @@ export async function startStory(
           }</span></div></li>`,
       )
       .join("");
-    el.liveCount.textContent = city.postedToday ? `${num(city.postedToday)} today` : "";
+    el.liveCount.textContent = city.live ? "Last 21 days" : "";
     layoutStage();
     applyPlaces();
     orbitRoles = null;

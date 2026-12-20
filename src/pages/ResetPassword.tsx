@@ -1,16 +1,19 @@
 import { useState } from "react";
 import { Button } from "@mui/material";
+import Brand from "../components/Brand";
 import { getBackend } from "../lib/backend";
 import { useAuth } from "../lib/Auth";
 import { AppLink, navigate } from "../lib/navigation";
 export default function ResetPassword() {
   const auth = useAuth(),
     [password, setPassword] = useState(""),
+    [show, setShow] = useState(false),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   return (
     <main className="account-recovery">
-      <h1>Choose a new password.</h1>
+      <Brand />
+      <h1>Choose a new password</h1>
       {auth.user ? (
         <form
           onSubmit={async (e) => {
@@ -32,10 +35,12 @@ export default function ResetPassword() {
             }
           }}
         >
-          <label>
-            New password
+          <label htmlFor="recovery-password">New password</label>
+          <div className="recovery-password">
             <input
-              type="password"
+              id="recovery-password"
+              type={show ? "text" : "password"}
+              aria-describedby="recovery-help"
               autoComplete="new-password"
               required
               minLength={6}
@@ -43,7 +48,11 @@ export default function ResetPassword() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
-          </label>
+            <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"}>
+              {show ? "Hide" : "Show"}
+            </button>
+          </div>
+          <small id="recovery-help">Use at least 6 characters.</small>
           <Button variant="contained" type="submit" disabled={busy}>
             {busy ? "Saving..." : "Save password"}
           </Button>

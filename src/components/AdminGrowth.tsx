@@ -160,6 +160,7 @@ function Trend({
   items: { date: string; value: number; extra?: number }[];
   jobs?: boolean;
 }) {
+  if (!items.length) return <p>No daily figures available.</p>;
   const peak = Math.max(1, ...items.map((d) => d.value + (d.extra ?? 0)));
   return (
     <div className="admin-trend">
@@ -244,7 +245,7 @@ function Overview({ data: d }: { data: Monitor }) {
               Posted <i /> Spotted
             </span>
           </div>
-          <p>{date(d.days[0].date, false)} to today · UTC · Spotted uses the first sighting</p>
+          {d.days[0] && <p>{date(d.days[0].date, false)} to today · UTC · Spotted uses the first sighting</p>}
           <Trend jobs items={d.days.map((day) => ({ ...day, value: day.posted, extra: day.spotted }))} />
         </section>
         <section className="admin-card">
@@ -440,9 +441,11 @@ function Traffic({ data, source }: { data: Channel[]; source?: Channel["source"]
             <section className="admin-card">
               <div className="panel-title">
                 <h2>Daily page views</h2>
-                <span>
-                  <CalendarDays size={15} /> {date(channel.daily[0].date, false)} to today
-                </span>
+                {channel.daily[0] && (
+                  <span>
+                    <CalendarDays size={15} /> {date(channel.daily[0].date, false)} to today
+                  </span>
+                )}
               </div>
               <Trend items={channel.daily.map((d) => ({ ...d, value: d.views }))} />
             </section>

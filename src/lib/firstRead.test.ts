@@ -1,0 +1,54 @@
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import { expect, it, vi } from "vitest";
+import { isWorldMap } from "./cityAtlas";
+import { publicEdge } from "./publicRead";
+
+const script = readFileSync("index.html", "utf8").match(
+  /<script>([^]*?ezJobsFirst[^]*?)<\/script>/,
+)![1];
+
+it.each([
+  "/",
+  "/?q=personal",
+  "/?job=1",
+  "/login",
+  "/tracker",
+  "/map",
+  "/map?utm_test=a&focus=london",
+  "/map?market=NZ",
+  "/map?city=london",
+  "/map#private",
+])("starts only the matching anonymous reads for %s", async (path) => {
+  const location = new URL(path, "https://www.ezjobs.company");
+  const fetch = vi.fn(async (url: string, _init: RequestInit) =>
+    Response.json({ url }),
+  );
+  const window: Window = {} as Window;
+  runInNewContext(script, {
+    window,
+    location,
+    URLSearchParams,
+    AbortSignal,
+    Response,
+    fetch,
+    setTimeout: vi.fn(),
+  });
+  const names = isWorldMap(location.pathname, location.search, location.hash)
+    ? ["map"]
+    : path === "/"
+      ? ["recent", "cities"]
+      : [];
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual(
+    names.map((name) => publicEdge + "/" + name),
+  );
+  for (const [url, init] of fetch.mock.calls) {
+    expect(init).toMatchObject({
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      redirect: "error",
+    });
+    const result = await window.ezJobsFirst?.get(url.split("/").at(-1)!);
+    expect(await result?.json()).toEqual({ url });
+  }
+});

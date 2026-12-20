@@ -73,7 +73,7 @@ export default function ProductOverview({ muted }: { muted: boolean }) {
           ))}
         </ol>
         <div className="dlx-player">
-          <video ref={video} poster={media(walk.file, "jpg")} controls={started} playsInline preload="none" aria-label={walk.label} />
+          <video ref={video} poster={inView || started ? media(walk.file, "jpg") : undefined} controls={started} playsInline preload="none" aria-label={walk.label} />
           {!started && (
             <button type="button" className="dlx-player-start" aria-label={`Play: ${walk.title}`} onClick={() => play(active)}>
               <Play size={24} fill="currentColor" aria-hidden="true" />

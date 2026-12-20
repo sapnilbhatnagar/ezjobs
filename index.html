@@ -6,46 +6,58 @@
     <meta name="google-site-verification" content="JQog5Slty1LcjyGaGeNM6lq5beCvSLmgbvqdb1toTt0" />
     <meta name="msvalidate.01" content="B99CE16243BB2BA1967CAFE339E109BF" />
     <meta name="viewport" content="width=1280" />
+    <link rel="preload" href="/fonts/admin/geist.woff2" as="font" type="font/woff2" crossorigin />
     <script>
-      // Start only the public, unfiltered first view while the app downloads.
-      // The browser reuses these exact GETs. Private calls always use a separate URL.
-      if (["/", "/map"].includes(location.pathname) && !location.search && !location.hash) {
-        const preload = (query) => {
-          const link = document.createElement("link");
-          link.rel = "preload";
-          link.as = "fetch";
-          link.crossOrigin = "anonymous";
-          link.href = "/api/catalogue?" + query;
-          document.head.appendChild(link);
-        };
-        preload("geographies=1");
-        if (location.pathname === "/") preload("city=world&sort=recent&facets=true&limit=40");
-        else {
-          preload("city=london&sort=recent&map=1");
-          preload("city=london&sort=recent&limit=40");
+      // Start only public data needed on this route. The exact allowlist in
+      // publicRead consumes each response once. Never forward a URL or cookie.
+      const route = location.pathname;
+      const atlas = route === "/map" && !location.hash &&
+        [...new URLSearchParams(location.search).keys()].every(key =>
+          ["focus", "market", "world", "theme", "ref"].includes(key) || key.startsWith("utm_"));
+      const reads = atlas ? ["map"] : route === "/" && !location.hash && !location.search
+        ? ["recent", "cities"] : [];
+      if (reads.length && typeof AbortSignal.timeout === "function") {
+        const first = window.ezJobsFirst = new Map();
+        for (const name of reads) {
+          first.set(name, fetch("https://ezjobs-public.sapnilbhatnagar07.workers.dev/" + name, {
+            credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
+            signal: AbortSignal.timeout(2000),
+          }).then(async response => {
+            if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) return null;
+            // Finish reading now, while the network timeout applies. A slow
+            // application start can consume this independent body afterwards.
+            return new Response(await response.arrayBuffer(), { headers: { "content-type": "application/json" } });
+          }).catch(() => null));
         }
+        setTimeout(() => first.clear(), 15000);
       }
     </script>
-    <meta name="theme-color" content="#ffffff" />
+    <style>
+      body { margin: 0; background: #efe7da; }
+      .boot { min-height: 100vh; display: grid; place-items: center; align-content: center;
+        gap: 12px; font: 500 15px system-ui, sans-serif; color: #292a24; }
+      .boot a { font-size: 13px; color: #735022; }
+    </style>
+    <meta name="theme-color" content="#efe7da" />
     <meta
       name="description"
-      content="Startup and tech jobs around the world, posted in the last 21 days and straight from each company’s careers page. Browse by city, country or team and apply directly with employers."
+      content="Find jobs posted in the last 21 days on employer career pages worldwide. Browse by city, country or team and apply directly with employers."
     />
-    <title>Startup and tech jobs around the world | EzJobs</title>
+    <title>Jobs worldwide from employer career pages | EzJobs</title>
     <link rel="canonical" href="https://www.ezjobs.company/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="EzJobs" />
     <meta property="og:locale" content="en_GB" />
-    <meta property="og:title" content="Startup and tech jobs around the world | EzJobs" />
-    <meta property="og:description" content="Startup and tech jobs around the world, posted in the last 21 days and straight from each company’s careers page. Browse by city, country or team and apply directly with employers." />
+    <meta property="og:title" content="Jobs worldwide from employer career pages | EzJobs" />
+    <meta property="og:description" content="Find jobs posted in the last 21 days on employer career pages worldwide. Browse by city, country or team and apply directly with employers." />
     <meta property="og:url" content="https://www.ezjobs.company/" />
     <meta property="og:image" content="https://www.ezjobs.company/og-image.jpg?v=2026-11-16" />
-    <meta property="og:image:alt" content="EzJobs: startup and tech jobs around the world, on a list and a map" />
+    <meta property="og:image:alt" content="EzJobs job list and worldwide hiring map" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Startup and tech jobs around the world | EzJobs" />
-    <meta name="twitter:description" content="Startup and tech jobs around the world, posted in the last 21 days and straight from each company’s careers page. Browse by city, country or team and apply directly with employers." />
+    <meta name="twitter:title" content="Jobs worldwide from employer career pages | EzJobs" />
+    <meta name="twitter:description" content="Find jobs posted in the last 21 days on employer career pages worldwide. Browse by city, country or team and apply directly with employers." />
     <meta name="twitter:image" content="https://www.ezjobs.company/og-image.jpg?v=2026-11-16" />
-    <meta name="twitter:image:alt" content="EzJobs: startup and tech jobs around the world, on a list and a map" />
+    <meta name="twitter:image:alt" content="EzJobs job list and worldwide hiring map" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.ezjobs.company/#organization","name":"EzJobs","url":"https://www.ezjobs.company/","address":{"@type":"PostalAddress","addressLocality":"London","addressCountry":"GB"}}</script>
     <link rel="shortcut icon" href="/favicon.ico?v=gold-2" />
     <link
@@ -68,7 +80,11 @@
     <link rel="manifest" href="/site.webmanifest?v=gold-2" />
   </head>
   <body>
-    <div id="root"><a href="/jobs">Browse jobs by city, country and team</a></div>
+    <div id="root"><div class="boot" role="status">
+      <img src="/ezjobs-mark.svg?v=gold-2" width="36" height="36" alt="" />
+      <span>Opening EzJobs</span>
+      <a href="/jobs">Browse the job directory</a>
+    </div></div>
     <!-- Featured on CodeHype: in the page source for readers that do not run JavaScript; the app shows the same badge in the landing footer. -->
     <noscript>
       <a href="https://www.codehype.ai/product/ezjobs?utm_source=codehype_badge" target="_blank" rel="noopener noreferrer">

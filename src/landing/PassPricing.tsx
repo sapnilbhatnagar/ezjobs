@@ -4,7 +4,7 @@ import { PRICING, perDay, savingVsMonthly, type PlanId } from "../lib/accessRule
 import { boardFor } from "../lib/cityBoard";
 import { rolesBounds } from "../lib/geo/daylight";
 import { logoTileHtml } from "../lib/geo/storyMap";
-import { cityNames, type LiveCity, type LiveGeo, type LivePlace } from "../lib/livePlaces";
+import { type LiveCity, type LiveGeo, type LivePlace } from "../lib/livePlaces";
 import { AppLink } from "../lib/navigation";
 import { useInteractionSound } from "../lib/useInteractionSound";
 import { useInView } from "../components/LandingArt";
@@ -55,7 +55,7 @@ function Odometer({ value }: { value: string }) {
 
 type Mode = "free" | "pass";
 /** London's live companies on its street plan: lit if they are open to you. */
-function PassLens({ city, shown, onShow, others, mode, onMode }: { city: LiveCity; shown: LiveCity[]; onShow: (id: string) => void; others: LiveGeo[]; mode: Mode; onMode: (m: Mode, by: "user") => void }) {
+function PassLens({ city, shown, onShow, cityCount, mode, onMode }: { city: LiveCity; shown: LiveCity[]; onShow: (id: string) => void; cityCount: number; mode: Mode; onMode: (m: Mode, by: "user") => void }) {
   const board = useMemo(() => boardFor(city), [city.id, city.lat, city.lng]);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -121,8 +121,8 @@ function PassLens({ city, shown, onShow, others, mode, onMode }: { city: LiveCit
       // Company visibility is identical on both plans. Only repaint on resize or new data.
       const ctx = cv!.getContext("2d");
       if (ctx) {
-        ctx.fillStyle = "#22d3ee";
-        ctx.strokeStyle = "rgba(14,116,144,.75)";
+        ctx.fillStyle = "#ce9b46";
+        ctx.strokeStyle = "rgba(110,74,20,.8)";
         for (const p of pts) {
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -201,9 +201,9 @@ function PassLens({ city, shown, onShow, others, mode, onMode }: { city: LiveCit
             ))}
           </div>
         )}
-        {others.length > 0 && (
+        {cityCount > 1 && (
           <p className="dlx-lens-more">
-            The same goes for {others.map((c) => `${c.companies.toLocaleString("en-GB")} in ${c.label}`).join(", ")}. Every city is free to explore.
+            Explore all {cityCount} cities for free. Roles can appear in more than one city.
           </p>
         )}
         <p className="dlx-lens-key">
@@ -222,9 +222,6 @@ export default function PassPricing({ city: primary, more = [], cities = [] }: {
   const [shownId, setShownId] = useState(primary.id);
   const lensCity = shown.find((c) => c.id === shownId) ?? primary;
   const city = primary;
-  const others = cities.filter((c) => c.id !== city.id && c.companies > 0);
-  const allCompanies = city.companies + others.reduce((t, c) => t + c.companies, 0);
-  const everywhere = cityNames([city, ...others]);
   const access = useAccess();
   const sound = useInteractionSound();
   const [chosen, setChosen] = useState<PlanId>("monthly");
@@ -274,7 +271,7 @@ export default function PassPricing({ city: primary, more = [], cities = [] }: {
         <p className="dlx-rv">Preview every role for free. Take a pass for as long as your search lasts.</p>
       </div>
 
-      <PassLens shown={shown} onShow={setShownId} others={others.filter((c) => c.id !== lensCity.id).concat(lensCity.id !== primary.id ? [{ id: primary.id, label: primary.label, lat: primary.lat, lng: primary.lng, roles: primary.roles, companies: primary.companies }] : [])} city={lensCity} mode={mode} onMode={lens} />
+      <PassLens shown={shown} onShow={setShownId} cityCount={cities.length} city={lensCity} mode={mode} onMode={lens} />
 
       <div className="dlx-price-grid">
         <article className="dlx-price-card dlx-free-card dlx-rv" aria-labelledby="free-title" onPointerEnter={() => lens("free", "hover")} onFocus={() => lens("free", "hover")}>
@@ -373,7 +370,7 @@ export default function PassPricing({ city: primary, more = [], cities = [] }: {
         <div className="dlx-cta-copy">
           {ctaLogos.length > 0 && <span className="dlx-cta-logos" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ctaLogos.map((x) => logoTileHtml(x, 40)).join("") }} />}
           <span className="dl-label dl-ink2">
-            {city.live ? `${allCompanies.toLocaleString("en-GB")} companies hiring in ${everywhere} right now` : `Companies hiring in ${everywhere} right now`}
+            {city.live ? `${city.companies.toLocaleString("en-GB")} employers hiring in ${city.label}` : "Explore employers hiring worldwide"}
           </span>
           <h3>Your next role could already be on the map.</h3>
           <p>Explore free first. Take a pass when you are ready to apply everywhere.</p>

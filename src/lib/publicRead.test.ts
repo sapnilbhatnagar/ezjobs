@@ -47,3 +47,55 @@ it("falls back on edge errors but respects a cancelled search", async () => {
   await expect(publicRead("atlas=1", AbortSignal.abort())).rejects.toThrow();
   expect(fetch).toHaveBeenCalledTimes(3);
 });
+
+it("reuses a startup response once and leaves it untouched for a private read", async () => {
+  const first = new Map([
+    ["map", Promise.resolve(Response.json({ cached: true }))],
+  ]);
+  vi.stubGlobal("window", { ezJobsFirst: first });
+  const fetch = vi.fn(async () => Response.json({ cached: false }));
+  vi.stubGlobal("fetch", fetch);
+  await publicRead("atlas=1", undefined, { authorization: "Bearer fixture" });
+  expect(fetch).toHaveBeenCalledWith(
+    "/api/catalogue?atlas=1",
+    expect.anything(),
+  );
+  expect(await (await publicRead("atlas=1")).json()).toEqual({ cached: true });
+  expect(first.size).toBe(0);
+  expect(await (await publicRead("atlas=1")).json()).toEqual({ cached: false });
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it("respects cancellation with a prefetched response, and retries failed reads at the origin", async () => {
+  const first = new Map([["map", Promise.resolve<Response | null>(null)]]);
+  vi.stubGlobal("window", { ezJobsFirst: first });
+  const fetch = vi.fn(async () => Response.json({}));
+  vi.stubGlobal("fetch", fetch);
+  await publicRead("atlas=1");
+  expect(fetch).toHaveBeenCalledWith(
+    "/api/catalogue?atlas=1",
+    expect.anything(),
+  );
+  first.set("map", Promise.resolve(Response.json({})));
+  await expect(publicRead("atlas=1", AbortSignal.abort())).rejects.toThrow();
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it("falls back when an edge response is interrupted after the headers", async () => {
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.error(new Error("timeout"));
+    },
+  });
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(
+      new Response(stream, { headers: { "Content-Type": "application/json" } }),
+    )
+    .mockResolvedValueOnce(Response.json({ source: "origin" }));
+  vi.stubGlobal("fetch", fetch);
+  expect(await (await publicRead("atlas=1")).json()).toEqual({
+    source: "origin",
+  });
+  expect(fetch.mock.calls[1][0]).toBe("/api/catalogue?atlas=1");
+});

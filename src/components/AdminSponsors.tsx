@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@mui/material";
 import { Search } from "lucide-react";
 import Spinner from "./Spinner";
 import { rpc } from "../lib/backend";
 import { ago } from "../lib/freshness";
-import { PROVIDERS, sourcesFetch } from "./AdminSources";
+import { providerName, sourcesFetch, ReadError, useAdminRead } from "./AdminData";
 
 // Visa sponsors and employer suggestions in the admin portal (22 October 2026). The Home Office
 // register is loaded weekly; employers are matched to it by name, brand-style matches wait here
@@ -65,26 +65,12 @@ interface Paged<T> {
   rows: T[];
 }
 const SIZE = 20;
-const providerName = (id: string) => PROVIDERS.find(([p]) => p === id)?.[1] ?? id;
 const MATCH: Record<string, string> = {
   exact: "same name",
   trading: "trading name",
   brand: "name plus business words",
   admin: "chosen by an administrator",
 };
-
-export function useSponsorStatus() {
-  const [status, setStatus] = useState<SponsorStatus | null>(null);
-  const load = useCallback(
-    () =>
-      rpc<SponsorStatus>("ezjobs_admin_sponsor_status")
-        .then(setStatus)
-        .catch(() => undefined),
-    [],
-  );
-  useEffect(() => void load(), [load]);
-  return [status, load] as const;
-}
 
 function Pager({ total, page, onPage, label }: { total: number; page: number; onPage: (n: number) => void; label: string }) {
   const last = Math.max(1, Math.ceil(total / SIZE));
@@ -114,33 +100,21 @@ export function VisaSponsors({ status, onChanged }: { status: SponsorStatus | nu
   const [filter, setFilter] = useState<"review" | "confirmed" | "unmatched" | "rejected">("review"),
     [query, setQuery] = useState(""),
     [page, setPage] = useState(1),
-    [data, setData] = useState<Paged<SponsorRow> | null>(null),
     [error, setError] = useState(""),
-    [loading, setLoading] = useState(false),
     [picking, setPicking] = useState<string | null>(null),
     [updating, setUpdating] = useState("");
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      setData(await rpc<Paged<SponsorRow>>("ezjobs_admin_sponsors", { p: { status: filter, q: query.trim(), page, size: SIZE } }));
-      setError("");
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  }, [filter, query, page]);
-  useEffect(() => {
-    const t = setTimeout(() => void load(), 200);
-    return () => clearTimeout(t);
-  }, [load]);
-  useEffect(() => setPage(1), [filter, query]);
+  const { data, loading, error: readError, reload: load } = useAdminRead<Paged<SponsorRow>>(
+    "ezjobs_admin_sponsors",
+    { p: { status: filter, q: query.trim(), page, size: SIZE } },
+    query.trim(),
+  );
 
   async function decide(company: string, decision: "confirmed" | "rejected", registerId?: number) {
     try {
       await rpc("ezjobs_admin_set_sponsor", { p_company: company, p_status: decision, p_register_id: registerId ?? null });
+      setError("");
       setPicking(null);
-      void load();
+      load();
       onChanged();
     } catch (e) {
       setError((e as Error).message);
@@ -155,7 +129,7 @@ export function VisaSponsors({ status, onChanged }: { status: SponsorStatus | nu
           ? `The register has not changed since the last load. ${r.matched} employers matched.`
           : `Loaded ${Number(r.organisations).toLocaleString()} organisations. ${r.matched} employers matched.`,
       );
-      void load();
+      load();
       onChanged();
     } catch (e) {
       setUpdating((e as Error).message);
@@ -173,11 +147,11 @@ export function VisaSponsors({ status, onChanged }: { status: SponsorStatus | nu
               ? `${Number(status.organisations ?? 0).toLocaleString()} organisations, published ${
                   status.published_at ? new Date(status.published_at).toLocaleDateString("en-GB") : "recently"
                 }, loaded ${ago(status.loaded_at)}. Loads again every Monday.`
-              : "Not loaded yet. It loads every Monday, or now with the button."}
+              : status ? "Not loaded yet. It loads every Monday, or now with the button." : "Home Office data"}
           </span>
           {updating && <span role="status">{updating}</span>}
         </div>
-        <Button variant="outlined" disabled={updating.startsWith("Loading")} onClick={() => void updateRegister()}>
+        <Button variant="outlined" disabled={!status || updating.startsWith("Loading")} onClick={() => void updateRegister()}>
           {updating.startsWith("Loading") ? <Spinner size={16} label="Loading the register" /> : "Load register now"}
         </Button>
       </div>
@@ -195,14 +169,14 @@ export function VisaSponsors({ status, onChanged }: { status: SponsorStatus | nu
               ["rejected", `Not a sponsor${counts ? ` (${counts.rejected})` : ""}`],
             ] as const
           ).map(([value, label]) => (
-            <button key={value} role="radio" aria-checked={filter === value} onClick={() => setFilter(value)}>
+            <button key={value} role="radio" aria-checked={filter === value} onClick={() => { setPage(1); setFilter(value); }}>
               {label}
             </button>
           ))}
         </div>
         <div className="admin-search">
           <Search size={16} />
-          <input aria-label="Search employers" placeholder="Search employer or register name" value={query} maxLength={120} onChange={(e) => setQuery(e.target.value)} />
+          <input aria-label="Search employers" placeholder="Search employer or register name" value={query} maxLength={120} onChange={(e) => { setPage(1); setQuery(e.target.value); }} />
         </div>
       </div>
       {error && (
@@ -210,8 +184,9 @@ export function VisaSponsors({ status, onChanged }: { status: SponsorStatus | nu
           {error}
         </p>
       )}
-      <div className="sources-list" aria-busy={loading}>
-        {!data ? (
+      {readError && <ReadError error={readError} retry={load} />}
+      <div className="sources-list" aria-busy={loading} inert={loading && !!data}>
+        {readError ? null : !data ? (
           <div className="admin-empty small">
             <Spinner size={24} label="Loading matches" />
           </div>
@@ -269,23 +244,15 @@ export function VisaSponsors({ status, onChanged }: { status: SponsorStatus | nu
 }
 
 function RegisterPicker({ initial, onPick }: { initial: string; onPick: (hit: RegisterHit) => void }) {
-  const [q, setQ] = useState(initial),
-    [hits, setHits] = useState<RegisterHit[] | null>(null);
-  useEffect(() => {
-    const t = setTimeout(() => {
-      rpc<RegisterHit[]>("ezjobs_admin_sponsor_search", { p_q: q })
-        .then(setHits)
-        .catch(() => setHits([]));
-    }, 250);
-    return () => clearTimeout(t);
-  }, [q]);
+  const [q, setQ] = useState(initial);
+  const { data: hits, error, reload } = useAdminRead<RegisterHit[]>("ezjobs_admin_sponsor_search", { p_q: q }, q);
   return (
     <div className="sponsor-picker">
       <div className="admin-search">
         <Search size={16} />
         <input aria-label="Search the register" placeholder="Search the register by name" value={q} maxLength={120} onChange={(e) => setQ(e.target.value)} autoFocus />
       </div>
-      {hits === null ? (
+      {error ? <ReadError error={error} retry={reload} /> : !hits ? (
         <Spinner size={18} label="Searching the register" />
       ) : hits.length === 0 ? (
         <p className="sources-empty">No register entries match. Try the legal name.</p>
@@ -328,30 +295,20 @@ export function Suggestions({
   const [filter, setFilter] = useState<"new" | "added" | "dismissed">("new"),
     [query, setQuery] = useState(""),
     [page, setPage] = useState(1),
-    [data, setData] = useState<Paged<Suggestion> | null>(null),
     [error, setError] = useState(""),
-    [loading, setLoading] = useState(false),
     [running, setRunning] = useState<{ checked: number; found: number } | null>(null);
   const stop = useRef(false);
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      setData(await rpc<Paged<Suggestion>>("ezjobs_admin_suggestions", { p: { status: filter, q: query.trim(), page, size: SIZE } }));
-      setError("");
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  }, [filter, query, page]);
-  useEffect(() => {
-    const t = setTimeout(() => void load(), 200);
-    return () => clearTimeout(t);
-  }, [load]);
-  useEffect(() => setPage(1), [filter, query]);
+  const { data, loading, error: readError, reload: load } = useAdminRead<Paged<Suggestion>>(
+    "ezjobs_admin_suggestions",
+    { p: { status: filter, q: query.trim(), page, size: SIZE } },
+    query.trim(),
+  );
+
+  useEffect(() => () => { stop.current = true; }, []);
 
   async function lookNow() {
     stop.current = false;
+    setError("");
     let checked = 0,
       found = 0;
     setRunning({ checked, found });
@@ -367,20 +324,22 @@ export function Suggestions({
       setError((e as Error).message);
     } finally {
       setRunning(null);
-      void load();
+      load();
       onChanged();
     }
   }
   async function setStatus(s: Suggestion, next: "dismissed" | "new") {
+    setError("");
     try {
       await rpc("ezjobs_admin_set_suggestion", { p_id: s.id, p_status: next });
-      void load();
+      load();
       onChanged();
     } catch (e) {
       setError((e as Error).message);
     }
   }
   async function toggleProbing() {
+    setError("");
     try {
       await rpc("ezjobs_admin_set_probing", { p_enabled: !status?.probe_enabled });
       onChanged();
@@ -394,20 +353,20 @@ export function Suggestions({
     <div className="sponsors-view">
       <div className="sponsors-register">
         <div>
-          <strong>Job boards of London licensed sponsors</strong>
+          <strong>Job boards of licensed sponsors in listed UK cities</strong>
           <span>
             {status
-              ? `Checked ${status.probed.toLocaleString()} of ${status.london_sponsors.toLocaleString()} London licensed sponsors${
+              ? `Checked ${status.probed.toLocaleString()} of ${status.london_sponsors.toLocaleString()} licensed sponsors${
                   left !== null ? `, ${left.toLocaleString()} to go` : ""
                 }. ${status.probed_today.toLocaleString()} checked in the last day.`
-              : "Loading..."}
+              : "Review potential employers before adding them."}
           </span>
           <span>
-            {status?.probe_enabled
+            {status && (status.probe_enabled
               ? "Checks run in the background every 10 minutes."
-              : "Background checks are paused."}{" "}
+              : "Background checks are paused.")}{" "}
             Each name is tried on Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Teamtailor, BambooHR and Recruitee.
-            Only boards with London or UK-wide roles are suggested.
+            A licence does not guarantee sponsorship for a role.
           </span>
           {running && (
             <span role="status" className="sources-progress">
@@ -426,7 +385,7 @@ export function Suggestions({
               Check more now
             </Button>
           )}
-          <Button size="small" onClick={() => void toggleProbing()}>
+          <Button size="small" disabled={!status} onClick={() => void toggleProbing()}>
             {status?.probe_enabled ? "Pause background checks" : "Resume background checks"}
           </Button>
         </div>
@@ -440,14 +399,14 @@ export function Suggestions({
               ["dismissed", `Dismissed${status ? ` (${status.suggestions.dismissed})` : ""}`],
             ] as const
           ).map(([value, label]) => (
-            <button key={value} role="radio" aria-checked={filter === value} onClick={() => setFilter(value)}>
+            <button key={value} role="radio" aria-checked={filter === value} onClick={() => { setPage(1); setFilter(value); }}>
               {label}
             </button>
           ))}
         </div>
         <div className="admin-search">
           <Search size={16} />
-          <input aria-label="Search suggestions" placeholder="Search sponsor or board" value={query} maxLength={120} onChange={(e) => setQuery(e.target.value)} />
+          <input aria-label="Search suggestions" placeholder="Search sponsor or board" value={query} maxLength={120} onChange={(e) => { setPage(1); setQuery(e.target.value); }} />
         </div>
       </div>
       {error && (
@@ -455,8 +414,9 @@ export function Suggestions({
           {error}
         </p>
       )}
-      <div className="sources-list" aria-busy={loading}>
-        {!data ? (
+      {readError && <ReadError error={readError} retry={load} />}
+      <div className="sources-list" aria-busy={loading} inert={loading && !!data}>
+        {readError ? null : !data ? (
           <div className="admin-empty small">
             <Spinner size={24} label="Loading suggestions" />
           </div>

@@ -1,0 +1,96 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, expect, it, vi } from "vitest";
+import { asCompanies, type CatalogueRole } from "../lib/catalogueTypes";
+import { useCatalogue } from "../lib/useCatalogue";
+import JobList from "./JobList";
+
+vi.mock("../components/ProductControls", () => ({ default: () => null }));
+vi.mock("../lib/Workspace", () => ({ useWorkspace: () => ({ saved: [] }) }));
+vi.mock("../lib/Access", () => ({ useAccess: () => ({ canOpen: () => true }) }));
+vi.mock("../lib/useInteractionSound", () => ({ useInteractionSound: () => ({}) }));
+vi.mock("../lib/useAnalytics", () => ({ useTrackSearch: () => {} }));
+vi.mock("../lib/useFeedPulse", () => ({ useFeedPulse: () => ({}) }));
+vi.mock("../lib/useCatalogue", () => ({
+  useCatalogue: vi.fn(),
+  useGeographies: () => ({
+    cities: [], loaded: true,
+    regional: [{ country_code: "NZ", country: "New Zealand", roles: 1 }],
+  }),
+}));
+
+const role: CatalogueRole = {
+  id: "fixture", title: "Regional counsel", team: "Legal", department: "Legal",
+  company: {
+    id: "employer", name: "Employer", website: "", mark: "E",
+    size: "", description: "", industry: "", stage: "", brand_color: "", brand_ink: "",
+  },
+  location_scope: "regional", listing_country: "NZ", location_label: "Waikato, New Zealand",
+  offices: [], workplace: "Remote", seniority: "", currency: null, salary_max: null, salary_min: null,
+  published_at: new Date().toISOString(), fetched_at: new Date().toISOString(), excerpt: "",
+  source_url: "https://example.org/job",
+};
+
+function render(search: string, patch: Partial<ReturnType<typeof useCatalogue>> = {}) {
+  vi.stubGlobal("location", { search, pathname: "/" });
+  vi.mocked(useCatalogue).mockReturnValue({
+    loading: false, error: "", moreError: false, summary: null, items: [], total: 0,
+    companies: [], meta: { companies: null, today: null }, retry: vi.fn(),
+    hasMore: false, loadMore: vi.fn(), ...patch,
+  });
+  return renderToStaticMarkup(<JobList />);
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
+
+it("keeps country-only coverage precise and moves to the market view", () => {
+  const html = render("?country=nz", { items: [role], companies: asCompanies([role]), total: 1 });
+  expect(html).toContain("Jobs in New Zealand");
+  expect(html).toContain('href="/map?market=NZ"');
+  expect(html).toContain("Waikato, New Zealand");
+  expect(html).not.toContain("mapped cities");
+  expect(html).toContain('href="https://example.org/job"');
+});
+
+it("links locked titles to public previews without exposing application links", () => {
+  const locked = { ...role, locked: true };
+  const html = render("", { items: [locked], companies: asCompanies([locked]), total: 1 });
+  expect(html).toContain('href="/job/fixture"');
+  expect(html).toContain("Unlock link");
+  expect(html).not.toContain(role.source_url);
+});
+
+it("carries salary intent and deep-linked role types into the catalogue and filters", () => {
+  const html = render("?q=remote+over+80k&posted=7&sort=pay&role=Executive+assistant");
+  expect(vi.mocked(useCatalogue).mock.calls[0][0]).toMatchObject({
+    city: "world", workplace: "Remote", posted_days: 7, sort: "salary", min_salary: 80000,
+  });
+  expect(html).toMatch(/name="jl-role" checked=""\/><span>Executive assistant/);
+  expect(html).toContain("Roles by pay");
+  expect(html).toContain("each role’s listed currency");
+  expect(html).toContain("Clear filters");
+});
+
+it("distinguishes a failed first page from a genuine empty result", () => {
+  const html = render("", { error: "Catalogue unavailable" });
+  expect(html).toContain("Catalogue unavailable");
+  expect(html).toContain("Try again");
+  expect(html).not.toContain("No open roles");
+  expect(html).not.toContain("<span>0</span></h2>");
+  expect(render("?country=NZ")).toContain("Search everywhere");
+});
+
+it.each([true, false])("preserves loaded roles and counts after a failed request (pagination %s)", moreError => {
+  const html = render("", {
+    items: [role], companies: asCompanies([role]), total: 2, hasMore: true,
+    error: "Request failed", moreError,
+  });
+  expect(html).toContain("Jobs worldwide");
+  expect(html).toContain("Regional counsel");
+  expect(html).toContain("<strong>2</strong> open roles");
+  expect(html).toContain(moreError ? "Request failed" : "Showing the previous results");
+  expect(html).toContain("Try again");
+  expect(html.includes("Show more roles")).toBe(!moreError);
+});

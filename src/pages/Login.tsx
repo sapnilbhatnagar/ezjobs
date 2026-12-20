@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useAuth } from "../lib/Auth";
 import { pendingPlan, useAccess } from "../lib/Access";
 import { PRICING, type PlanId } from "../lib/accessRules";
@@ -10,7 +10,7 @@ import { arrivalCamera, globeZoom } from "../lib/geo/daylight";
 import { writeHandoff } from "../lib/geo/handoff";
 import { createStoryMap, LONDON, StoryPins, type StoryMap } from "../lib/geo/storyMap";
 import { liquidLens, reducedMotion, riseLines } from "../lib/daylightMotion";
-import { cityNames, hoursSince, useLiveCities, useLiveCity } from "../lib/livePlaces";
+import { hoursSince, useLiveCities, useLiveCity } from "../lib/livePlaces";
 import { ago } from "../lib/freshness";
 import { tealVars } from "../lib/marketingTheme";
 import { useInteractionSound } from "../lib/useInteractionSound";
@@ -28,21 +28,17 @@ const narrow = () => innerWidth <= 860;
 export default function Login() {
   // Every live city marks the globe; arriving dives to the biggest.
   const cities = useLiveCities(true);
-  const city = useLiveCity(true, cities[0]);
-  const totals = cities.length
-    ? { roles: cities.reduce((t, c) => t + c.roles, 0), companies: cities.reduce((t, c) => t + c.companies, 0), where: cityNames(cities) }
-    : { roles: city.roles, companies: city.companies, where: city.label };
-  // The newest roles open on Free, one at a time under the count.
-  const newest = city.places
+  const city = useLiveCity(cities.length > 0, cities[0]);
+  // One employer can appear in several cities. Keep the counts with their source city.
+  const newest = useMemo(() => city.places
     .filter((p) => !p.locked && !p.newest.locked)
     .sort((a, b) => hoursSince(a.newest.posted ?? a.newest.seen) - hoursSince(b.newest.posted ?? b.newest.seen))
-    .slice(0, 6);
+    .slice(0, 6), [city.places]);
   const [tick, setTick] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
   const sound = useInteractionSound();
   const [spinning, setSpinning] = useState(() => !reducedMotion());
-  const spinRef = useRef(spinning);
-  spinRef.current = spinning;
+  const [globeReady, setGlobeReady] = useState(false);
   const auth = useAuth();
   const access = useAccess();
   const params = new URLSearchParams(location.search);
@@ -80,7 +76,8 @@ export default function Login() {
   const card = useRef<HTMLElement>(null);
   const story = useRef<StoryMap | null>(null);
   const pins = useRef<StoryPins | null>(null);
-  const marks = (cities.length ? cities : [{ id: city.id, label: city.label, lat: city.lat, lng: city.lng, roles: city.roles }]).map((c) => ({ id: c.id, name: c.label, lat: c.lat, lng: c.lng, roles: c.roles }));
+  const marks = useMemo(() => (cities.length ? cities : city.live ? [city] : [])
+    .map((c) => ({ id: c.id, name: c.label, lat: c.lat, lng: c.lng, roles: c.roles })), [cities, city]);
   const marksRef = useRef(marks);
   marksRef.current = marks;
   const cityRef = useRef(city);
@@ -123,8 +120,7 @@ export default function Login() {
     riseLines(card.current, 120, 80);
     const host = earthHost.current;
     if (!host) return;
-    let cancelled = false,
-      frame = 0;
+    let cancelled = false;
     const panel = () => (narrow() ? { w: innerWidth, h: innerHeight * 0.34 } : { w: innerWidth * (1 - SPLIT), h: innerHeight });
     const pad = () => ({ top: 0, bottom: 0, right: 0, left: narrow() ? 0 : Math.round(innerWidth * SPLIT) });
     void createStoryMap(host, { center: [LONDON.lng - 16, 30], zoom: globeZoom(panel().w, panel().h, narrow() ? 0.4 : 0.42), interactive: true }).then((s) => {
@@ -138,16 +134,10 @@ export default function Login() {
       p.setPlaces(c.places);
       p.setCities(marksRef.current, () => arriveRef.current("/map", true));
       s.map.getCanvas().addEventListener("pointerdown", () => setSpinning(false));
-      let last = performance.now();
-      const tick = (now: number) => {
-        frame = requestAnimationFrame(tick);
-        const dt = Math.min(64, now - last);
-        last = now;
-        if (!spinRef.current || document.hidden || arriving.current) return;
-        const center = s.map.getCenter();
-        s.map.setCenter([center.lng + (360 / 120) * (dt / 1000), center.lat]);
-      };
-      frame = requestAnimationFrame(tick);
+      setGlobeReady(true);
+    }).catch(() => {
+      // A blocked WebGL context must leave the account form usable.
+      if (!cancelled) setSpinning(false);
     });
     const onResize = () => {
       const s = story.current;
@@ -158,13 +148,29 @@ export default function Login() {
     addEventListener("resize", onResize);
     return () => {
       cancelled = true;
-      cancelAnimationFrame(frame);
       removeEventListener("resize", onResize);
       story.current?.destroy();
       story.current = null;
       pins.current = null;
     };
   }, []);
+  useEffect(() => {
+    const s = story.current;
+    if (!s || !globeReady || !spinning) return;
+    let last = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      if (arriving.current) return;
+      frame = requestAnimationFrame(tick);
+      if (now - last < 32 || document.hidden) return;
+      const dt = Math.min(64, now - last);
+      last = now;
+      const center = s.map.getCenter();
+      s.map.setCenter([center.lng + (360 / 120) * (dt / 1000), center.lat]);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [globeReady, spinning]);
   useEffect(() => {
     const p = pins.current;
     if (!p) return;
@@ -178,6 +184,7 @@ export default function Login() {
     return () => clearInterval(timer);
   }, [spinning, newest.length]);
   const latest = newest.length ? newest[tick % newest.length]! : null;
+  const latestAge = latest && ago(latest.newest.posted ?? latest.newest.seen);
   const holdForCheckout = !!plan && (access.loading || !access.active);
   useEffect(() => {
     const user = auth.user;
@@ -301,10 +308,10 @@ export default function Login() {
     : auth.user
       ? "Welcome in."
       : mode === "signup"
-        ? "Make room for possibility."
+        ? "Create your account"
         : mode === "reset"
-          ? "Let’s get you back in."
-          : "Good to see you.";
+          ? "Reset your password"
+          : "Welcome back";
   const switchMode = (m: "login" | "signup" | "reset") => {
     if (m !== mode) sound.play("toggle");
     setMode(m);
@@ -317,26 +324,27 @@ export default function Login() {
       <div className="lgd-night">
         <span className="dl-label dl-glass-night lgd-chip">
           <i className="dl-live-dot" aria-hidden="true" />
-          <span>{city.postedToday ? `Live · ${city.postedToday.toLocaleString("en-GB")} roles posted today` : "Live from employer hiring feeds"}</span>
+          <span>{cities.length ? `Hiring across ${cities.length} ${cities.length === 1 ? "city" : "cities"}` : "Employer hiring feeds"}</span>
         </span>
-        <div className="lgd-stat dl-glass-night">
-          <strong>{totals.roles.toLocaleString("en-GB")}</strong>
+        {city.live && <div className="lgd-stat dl-glass-night">
+          <strong>{city.roles.toLocaleString("en-GB")}</strong>
           <span>
-            live roles at <b>{totals.companies.toLocaleString("en-GB")}</b> companies in {totals.where}, every one posted in the last 21 days.
+            {city.roles === 1 ? "fresh role" : "fresh roles"} in <b>{city.label}</b> at{" "}
+            {city.companies.toLocaleString("en-GB")} {city.companies === 1 ? "employer" : "employers"}
           </span>
           {latest && (
             <p className="lgd-latest" key={latest.key}>
               <i className="dl-live-dot" aria-hidden="true" />
               <span>
                 <b>{latest.newest.title}</b> at {latest.name}
-                {ago(latest.newest.posted ?? latest.newest.seen) ? ` · ${ago(latest.newest.posted ?? latest.newest.seen)}` : ""}
+                {latestAge && ` · ${latest.newest.posted ? "Posted" : "Spotted"} ${latestAge}`}
               </span>
             </p>
           )}
-        </div>
-        <button type="button" className="dl-btn dl-btn-sm lgd-spin" aria-pressed={!spinning} onClick={() => setSpinning((v) => !v)}>
-          {spinning ? "Pause globe" : "Turn globe"}
-        </button>
+        </div>}
+        {(globeReady || newest.length >= 2) && <button type="button" className="dl-btn dl-btn-sm lgd-spin" onClick={() => setSpinning((v) => !v)}>
+          {globeReady ? spinning ? "Pause globe" : "Turn globe" : spinning ? "Pause roles" : "Show roles"}
+        </button>}
       </div>
 
       <main className="lgd-form-side">
@@ -365,7 +373,7 @@ export default function Login() {
           <p className="lgd-sub">
             <span className="dl-mask">
               <span className="dl-line" data-rise>
-                Your shortlist, Top picks and next steps, on every device.
+                {mode === "reset" ? "Enter your email to request a password reset link." : "Keep your shortlist and application plans in sync across devices."}
               </span>
             </span>
           </p>
@@ -524,7 +532,7 @@ export default function Login() {
                         onChange={(e) => setPassword(e.target.value)}
                         disabled={busy}
                       />
-                        <button type="button" className="lgd-text-btn lgd-reveal" aria-pressed={showPassword} onClick={() => setShowPassword((v) => !v)}>
+                        <button type="button" className="lgd-text-btn lgd-reveal" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((v) => !v)}>
                           {showPassword ? "Hide" : "Show"}
                         </button>
                       </span>

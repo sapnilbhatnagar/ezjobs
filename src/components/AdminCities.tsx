@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, MenuItem, TextField } from "@mui/material";
 import { rpc } from "../lib/backend";
 import { COUNTRIES } from "../../server/countries";
-import { sourcesFetch } from "./AdminSources";
 import Spinner from "./Spinner";
+import { ReadError, useAdminPage, sourcesFetch } from "./AdminData";
 
 // Cities for administrators (10 November 2026). EzJobs is jobs on a map, not one city: add a city,
 // read the listed boards that already hire there, check its roles, then make it public. A hidden
@@ -32,6 +32,8 @@ const COUNTRY_OPTIONS = Object.entries(COUNTRIES)
 export default function AdminCities() {
   const [geo, setGeo] = useState<Country[] | null>(null),
     [error, setError] = useState(""),
+    [search, setSearch] = useState(""),
+    [visibility, setVisibility] = useState("All"),
     [busy, setBusy] = useState<string | null>(null),
     [notes, setNotes] = useState<Record<string, string>>({}),
     [form, setForm] = useState({ name: "", country: "GB" });
@@ -83,6 +85,9 @@ export default function AdminCities() {
       const r: { added: { name: string } } = await sourcesFetch({ action: "new_city", name: form.name.trim(), country: form.country });
       note("new", `${r.added.name} added, hidden. Read its boards, then make it public.`);
       setForm((f) => ({ ...f, name: "" }));
+      resetPage();
+      setVisibility("All");
+      setSearch(r.added.name);
       await load();
     } catch (err) {
       note("new", (err as Error).message);
@@ -91,28 +96,51 @@ export default function AdminCities() {
     }
   }
 
-  const cities = (geo ?? []).flatMap((c) => c.cities.map((city) => ({ ...city, country: c.name })));
-  cities.sort((a, b) => Number(b.public) - Number(a.public) || b.fresh - a.fresh || a.name.localeCompare(b.name));
+  const cities = useMemo(() => {
+    const all = (geo ?? []).flatMap((c) => c.cities.map((city) => ({ ...city, country: c.name })));
+    return all.sort((a, b) => Number(b.public) - Number(a.public) || b.fresh - a.fresh || a.name.localeCompare(b.name));
+  }, [geo]);
+  const term = search.trim().toLowerCase();
+  const matching = cities.filter((c) =>
+    (visibility === "All" || c.public === (visibility === "Public")) &&
+    (c.name + " " + c.country).toLowerCase().includes(term),
+  );
+  const { visible, pager, resetPage } = useAdminPage(matching, "City");
   return (
     <section className="admin-card admin-cities" aria-labelledby="cities-title">
       <div className="admin-card-head">
         <h2 id="cities-title">Cities</h2>
         <p className="sources-lead">
-          Add a city, read the listed boards that already hire there, then make it public. Employers that only hire in a new city are added in Job sources below.
+          Add a city, read the listed boards that already hire there, then make it public. Add employers in <a className="admin-action" href="#job-sources">Job sources</a>.
         </p>
       </div>
-      {error && (
-        <p role="alert" className="paywall-error">
-          {error}
-        </p>
+      {geo && (
+        <div className="admin-card-head">
+          <div className="admin-tools">
+            <div className="admin-search">
+              <input aria-label="Search by city or country" placeholder="City or country" value={search}
+                onChange={(e) => { resetPage(); setSearch(e.target.value); }} />
+            </div>
+            <div className="admin-segment" role="group" aria-label="City visibility">
+              {["All", "Public", "Hidden"].map((option) => (
+                <button key={option} aria-pressed={option === visibility}
+                  onClick={() => { resetPage(); setVisibility(option); }}>{option}</button>
+              ))}
+            </div>
+          </div>
+          <span role="status">{matching.length} of {cities.length} cities</span>
+        </div>
       )}
+      {pager}
+      {error && <ReadError error={error} retry={() => { setError(""); void load(); }} />}
+      {geo && !matching.length && <p className="sources-empty">No cities match these filters.</p>}
       {!geo && !error ? (
         <div className="admin-empty small">
           <Spinner size={24} label="Loading cities" />
         </div>
       ) : (
         <ul className="cities-list">
-          {cities.map((c) => (
+          {visible.map((c) => (
             <li key={c.id} aria-busy={busy === c.id}>
               <div className="cities-name">
                 <strong>{c.name}</strong>

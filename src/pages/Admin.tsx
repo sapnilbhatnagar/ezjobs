@@ -25,7 +25,8 @@ import AdminGrowth, { channels } from "../components/AdminGrowth";
 import { ago } from "../lib/freshness";
 import { useAccess } from "../lib/Access";
 import { useAuth } from "../lib/Auth";
-import { getBackend, rpc } from "../lib/backend";
+import { ReadError, useAdminPage, useAdminRead } from "../components/AdminData";
+import { getBackend } from "../lib/backend";
 import { AppLink } from "../lib/navigation";
 
 import "../admin.css";
@@ -249,14 +250,8 @@ const money = (pence: number, currency = "gbp") =>
     style: "currency",
     currency: currency.toUpperCase(),
   }).format(pence / 100);
-const day = (iso: string | null) =>
-  iso
-    ? new Date(iso).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
-    : "None";
+const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const day = (iso: string | null) => iso ? dateFormat.format(new Date(iso)) : "None";
 const daysLeft = (iso: string | null) => (iso ? Math.ceil((Date.parse(iso) - Date.now()) / 86400000) : null);
 
 async function adminFetch(method: "GET" | "POST", body?: unknown, view?: "invoices") {
@@ -485,33 +480,14 @@ function InvoiceCheck() {
 }
 
 function Members() {
-  const [overview, setOverview] = useState<Overview | null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "paying" | "free">("all");
-  const [error, setError] = useState("");
-  useEffect(() => {
-    let current = true;
-    const timer = setTimeout(() => {
-      rpc<Overview>("ezjobs_admin_overview", {
-        p_search: query.trim(),
-        p_limit: 500,
-        p_offset: 0,
-      })
-        .then((o) => {
-          if (!current) return;
-          setOverview(o);
-          setError("");
-        })
-        .catch((e) => {
-          if (current) setError((e as Error).message);
-        });
-    }, 200);
-    return () => {
-      current = false;
-      clearTimeout(timer);
-    };
-  }, [query]);
-  const { activity, error: activityError } = useActivity();
+  const { data: overview, error, reload } = useAdminRead<Overview>(
+    "ezjobs_admin_overview",
+    { p_search: query.trim(), p_limit: 500, p_offset: 0 },
+    query.trim(),
+  );
+  const { activity, error: activityError, retry: retryActivity } = useActivity();
   const rows = useMemo(
     () =>
       (overview?.rows ?? []).filter((r) =>
@@ -519,6 +495,7 @@ function Members() {
       ),
     [overview, filter],
   );
+  const { visible, pager, resetPage } = useAdminPage(rows, "Member");
 
   return (
     <>
@@ -551,7 +528,7 @@ function Members() {
         </div>
       )}
       <InvoiceCheck />
-      {activityError && <p role="alert">{activityError}</p>}
+      {activityError && <ReadError error={activityError} retry={retryActivity} />}
       {activity && <MemberActivity activity={activity} />}
       <section className="admin-card" aria-labelledby="members-title">
         <div className="admin-card-head">
@@ -564,24 +541,22 @@ function Members() {
                 placeholder="Search email"
                 value={query}
                 maxLength={120}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => { resetPage(); setQuery(e.target.value); }}
               />
             </div>
             <div className="admin-segment" role="group" aria-label="Show members">
               {(["all", "paying", "free"] as const).map((f) => (
-                <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>
+                <button key={f} aria-pressed={filter === f} onClick={() => { resetPage(); setFilter(f); }}>
                   {f === "all" ? "Everyone" : f === "paying" ? "Active plan" : "Free"}
                 </button>
               ))}
             </div>
           </div>
         </div>
-        {error && (
-          <p role="alert" className="paywall-error">
-            {error}
-          </p>
-        )}
-        {!overview && !error ? (
+        {pager}
+        {error ? (
+          <ReadError error={error} retry={reload} />
+        ) : !overview ? (
           <div className="admin-empty small">
             <Spinner size={24} label="Loading members" />
           </div>
@@ -599,7 +574,7 @@ function Members() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => {
+                {visible.map((r) => {
                   const left = daysLeft(r.current_period_end);
                   return (
                     <tr key={r.id}>

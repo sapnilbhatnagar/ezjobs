@@ -1,5 +1,14 @@
 # EzJobs progress
 
+## 20 December 2026 · Desktop latency and interaction review
+
+Compared 3543aaf with the desktop release candidate in Safari. Three alternating loads per route used the same captured public data, local 25 ms document, 80 ms static resource and 180 ms catalogue delays, and no-store responses. Median milliseconds to the first job card went from 652 to 340. First city rows went from 724 to 306. Tracker main went from 450 to 149, pricing 448 to 209, login form 463 to 169, About header 481 to 171 and reset 155 to 135. Privacy was similar at 152 and 155. No horizontal overflow was detected. These controlled local samples measure specific elements. Real user performance and time to fully interactive map tiles require separate measurement. The home and map loads shed two and three redundant same-origin catalogue requests respectively. After sampling, fixed mid-body fallback, keyboard country selection and focus return.
+
+Production build compressed JS went from 182,877 to 167,343 bytes for the initial shell, 240,900 to 215,783 for the List path, 513,475 to 206,507 for the map list before the engine, and 151,128 to 4,193 for guide startup. Total application code 357,638 of 358,400 bytes. A 50,000-role local fixture with 283 collections went from 2.29 to 0.26 ms median over 100 warm Directory HTML renders, excluding data access, indexing and network. Admin Sources dropped one unrelated count request. Member and city tables render 25 rows per page. A 300-application fixture rendered 40 List rows or ten initial Board cards in one occupied stage.
+
+398 tests, local PostgreSQL assertions, both TypeScript targets, build and performance budgets passed. Local SEO checks covered 16 guides, 95 images, Directory collections, role samples and expiry handling. Safari exercised List, role reader and employer link, weekly pass information, About search, consent controls, London map, unpinned New Zealand jobs, employer preview, Directory jumps, standalone Tracker examples and keyboard restoration. No billing or subscription mutation tests in production.
+
+
 ## 20 December 2026 · Atlas, professional listings and profile portraits
 
 UI, UX and verification reviews covered Job List, Tracker, role details, account and pin eligibility. Migrations 111 and 112 and collect-feeds deployed. The exact placeholder rule hid one posting and preserved Test Engineer. At 14:58 UTC SQL returned 10,263 distinct URLs from 561 employers with zero matching placeholder titles. Directory snapshot rebuilt in 658 ms and read in 53 ms with full row parity. All 363 tests and the database suite passed. The first iteration used 359,617 compressed app JS bytes. A native salary range and the final portrait picker bring that to 353,940 against the unchanged 358,400 budget. Initial JS 182,877 bytes.

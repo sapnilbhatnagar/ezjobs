@@ -82,3 +82,7 @@ body {background:#fffdf9}
 .guide-nav{background:#fffaf0f5;border-color:var(--edge)}
 .guide-brand{font:640 24px/1 AdminBrand,Georgia,serif}
 h1,h2,h3{font-family:AdminTitle,Georgia,serif;font-weight:450;letter-spacing:-.03em;line-height:1.2}
+.guide-nav-inner{max-width:none;padding:10px 24px;min-height:62px;justify-content:flex-start;gap:36px}
+.guide-nav nav{gap:4px;font:550 15px AdminBrand,Georgia,serif}
+.guide-nav nav a{padding:8px 14px;border-radius:24px;text-decoration:none}
+.guide-nav nav a:hover,.guide-nav nav>a[aria-current]{background:#e9dcc6;color:#403324;text-decoration:none}

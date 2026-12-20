@@ -28,7 +28,7 @@ export interface Entry {
   salary_max?: number | null;
   currency?: string | null;
 }
-type Listing = { title: string; jobs: Entry[]; link: string; kind: string };
+type Listing = { title: string; jobs: Entry[]; link: string; kind: string; employers?: number };
 const slug = (value: string) =>
   value
     .toLowerCase()
@@ -86,7 +86,7 @@ export function directory(rows: Entry[], cities: City[], at = new Date()) {
       ? countriesByCode.get(job.listing_country) : undefined;
     if (!job.cities.length && !regional) continue;
     roles.set(job.id, job);
-    add("/jobs", "startup and tech jobs", job, "all");
+    add("/jobs", "jobs worldwide", job, "all");
     const team = slug(job.team);
     const department = jobDepartment(job.team);
     if (team) add("/jobs/team/" + team, job.team + " jobs", job, "team",
@@ -142,14 +142,18 @@ export function directory(rows: Entry[], cities: City[], at = new Date()) {
       )[page.kind] ?? 1;
     const parent = pages.get(path.slice(0, path.lastIndexOf("/")));
     const focused = page.kind === "hybrid" || page.kind === "remoteTeam";
+    if (page.jobs.length < min || (parent && page.jobs.length === parent.jobs.length)) {
+      pages.delete(path);
+      continue;
+    }
+    // Reuse the count needed for publication when rendering and paging.
+    if (page.kind === "all") continue;
+    page.employers = new Set(page.jobs.map(job => job.company_id)).size;
     if (
-      page.jobs.length < min ||
-      (focused && (new Set(page.jobs.map(j => j.company_id)).size < 5 ||
+      page.employers < 2 ||
+      (focused && (page.employers < 5 ||
         page.jobs.filter(j => j.substantive !== false).length < 10 ||
-        (parent && page.jobs.length >= parent.jobs.length * 0.9))) ||
-      (page.kind !== "all" &&
-        new Set(page.jobs.map((j) => j.company_id)).size < 2) ||
-      (parent && page.jobs.length === parent.jobs.length)
+        (parent && page.jobs.length >= parent.jobs.length * 0.9)))
     )
       pages.delete(path);
   }
@@ -187,7 +191,7 @@ function frame(
   return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=1280">
  ${index ? "" : '<meta name="robots" content="noindex">'}<title>${esc(title)} | EzJobs</title><meta name="description" content="${esc(summary)}"><link rel="canonical" href="${origin + path}">
  <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:url" content="${origin + path}">
- <link rel="license" href="/lucide-license.txt"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-signal-32.png?v=gold-2"><link rel="icon" sizes="any" type="image/svg+xml" href="/favicon-signal.svg?v=gold-2"><link rel="stylesheet" href="/directory.css"><script type="module" src="/directory-app.js"></script>
+ <link rel="license" href="/lucide-license.txt"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-signal-32.png?v=gold-2"><link rel="icon" sizes="any" type="image/svg+xml" href="/favicon-signal.svg?v=gold-2"><link rel="preload" href="/fonts/admin/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/directory.css"><script type="module" src="/directory-app.js"></script>
  <script type="application/ld+json">${json}</script></head><body>
  <div id="root"></div>
  <header class="directory-fallback"><nav><a href="/"><img alt="" src="/ezjobs-mark.svg?v=gold-2" width="22" height="22">EzJobs</a><a href="/">Job List</a><a href="/map">Job Maps</a><a href="/tracker">Job Tracker</a><a href="/jobs">Directory</a><a href="/pricing">Pricing</a></nav></header>
@@ -237,30 +241,24 @@ function cards(d: Directory, jobs: Entry[]) {
     )
     .join("")}</ul>`;
 }
-function links(d: Directory, path: string, job?: Entry) {
+const groupNames: Record<string, string> = {
+  country: "By country",
+  city: "By city",
+  team: "By team",
+  remote: "Remote work",
+  remoteTeam: "Remote jobs by team",
+  hybrid: "Hybrid jobs by city",
+  local: "Teams by city",
+};
+function links(d: Directory, path: string) {
   const groups = new Map<string, string[]>();
-  const members = new Set(d.pages.get(path)?.jobs);
+  // Every public collection is related to the root. Avoid constructing a
+  // membership set of the entire catalogue for every visit to /jobs.
+  const members = path === "/jobs" ? null : new Set(d.pages.get(path)?.jobs);
   for (const [url, p] of d.pages) {
-    if (url === path || url === "/jobs" || (job && !p.jobs.includes(job)))
-      continue;
-    if (
-      !job &&
-      path !== "/jobs" &&
-      !url.startsWith(path + "/") &&
-      !p.jobs.some((j) => members.has(j))
-    )
-      continue;
-    const label = (
-      {
-        country: "By country",
-        city: "By city",
-        local: "Teams by city",
-        team: "By team",
-        remote: "Remote work",
-        remoteTeam: "Remote jobs by team",
-        hybrid: "Hybrid jobs by city",
-      } as Record<string, string>
-    )[p.kind];
+    if (url === path || url === "/jobs") continue;
+    if (members && !url.startsWith(path + "/") && !p.jobs.some(j => members.has(j))) continue;
+    const label = p.kind;
     if (!groups.has(label)) groups.set(label, []);
     groups
       .get(label)!
@@ -275,11 +273,16 @@ function links(d: Directory, path: string, job?: Entry) {
         ),
       );
   }
-  return Array.from(
-    groups,
-    ([label, items]) =>
-      `<section><h2>${label}</h2><div class="links">${items.sort().join(" ")}</div></section>`,
-  ).join("");
+  const sections = Object.entries(groupNames).filter(([key]) => groups.has(key));
+  return {
+    menu: sections.length > 1
+      ? '<nav class="directory-jumps" aria-label="Browse job groups">' +
+        sections.map(([key, label]) => anchor("#by-" + key, label)).join("") + "</nav>"
+      : "",
+    body: sections.map(([key, label]) =>
+      `<section id="by-${key}" tabindex="-1"><h2>${label}</h2><div class="links">${groups.get(key)!.sort().join(" ")}</div></section>`,
+    ).join(""),
+  };
 }
 export function collection(d: Directory, path: string) {
   const parts = path.match(/^(.*)\/page\/([1-9]\d*)$/);
@@ -289,7 +292,8 @@ export function collection(d: Directory, path: string) {
   const p = d.pages.get(base);
   if (!p || (parts && page === 1) || (page - 1) * size >= p.jobs.length)
     return null;
-  const employers = new Set(p.jobs.map(j => j.company_id)).size;
+  const employers = p.employers ??= new Set(p.jobs.map(j => j.company_id)).size;
+  const related = parts ? null : links(d, base);
   const pilot = !parts && pilotPaths.includes(base) && p.jobs.length >= 10 && employers >= 3;
   const month = pilot ? d.at.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }) : "";
   const title = p.jobs.length + " " + p.title +
@@ -339,11 +343,13 @@ export function collection(d: Directory, path: string) {
     path,
     title,
     summary,
-    `<section><a href="/jobs">Job directory</a><h1>${esc(title)}</h1><p>${esc(summary)}</p>
+    `<section>${path === "/jobs" ? '<span class="directory-label">Job directory</span>' : '<a href="/jobs">Job directory</a>'}
+ <h1>${esc(title.replace(/^\d+/, p.jobs.length.toLocaleString("en-GB")))}</h1>
+ <p>${path === "/jobs" ? `${employers.toLocaleString("en-GB")} employers · Last 21 days · Preview every role for free. Selected roles include a free application link.` : esc(summary)}</p>
  ${p.kind === "hybrid" ? "<p>Hybrid schedules vary. Check the office address and number of days on site before applying.</p>" : ""}
  ${p.kind === "remote" || p.kind === "remoteTeam" ? "<p>Remote jobs can have residency or time zone requirements. Check the employer’s description before applying.</p>" : ""}
- <a class="action" href="${esc(p.link)}">${p.link === "/" ? "Search the full catalogue" : "Filter these jobs"}</a></section>
- <h2>Latest roles</h2>${cards(d, stream)}${pagination}${parts ? "" : links(d, base)}`,
+ <a class="action" href="${esc(p.link)}">${p.link === "/" ? "Search the full catalogue" : "Filter these jobs"}</a>${related?.menu ?? ""}</section>
+ <h2>Latest roles</h2>${cards(d, stream)}${pagination}${related?.body ?? ""}`,
     schema,
   );
 }

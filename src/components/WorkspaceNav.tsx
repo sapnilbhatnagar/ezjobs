@@ -1,4 +1,5 @@
 import { BriefcaseBusiness, Library, Map, PanelsTopLeft } from "lucide-react";
+import { isWorldMap } from "../lib/cityAtlas";
 import { AppLink } from "../lib/navigation";
 import { warmDirectory } from "../lib/directoryPage";
 import { useWorkspace } from "../lib/Workspace";
@@ -10,6 +11,11 @@ export default function WorkspaceNav({
   mapHref?: string;
 }) {
   const { applications } = useWorkspace();
+  function warmMap() {
+    const url = new URL(mapHref, location.origin);
+    if (isWorldMap(url.pathname, url.search, url.hash)) void import("../pages/WorldMap");
+    else void import("../App");
+  }
   return (
     <nav className="workspace-nav glass" aria-label="Product navigation">
       <AppLink
@@ -23,8 +29,8 @@ export default function WorkspaceNav({
       </AppLink>
       <AppLink
         href={mapHref}
-        onPointerEnter={() => void import("../App")}
-        onFocus={() => void import("../App")}
+        onPointerEnter={warmMap}
+        onFocus={warmMap}
         aria-current={current === "map" ? "page" : undefined}
       >
         <Map size={14} />

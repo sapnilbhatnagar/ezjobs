@@ -45,7 +45,20 @@ describe("Public discovery", () => {
     expect(html).toContain("&lt;script&gt;");
     expect(html).toContain('href="/job/');
     expect(html).not.toContain("JobPosting");
+    expect(html).toContain("120 employers");
     expect(collection(d, "/jobs/empty")).toBeNull();
+  });
+  it("points each Directory shortcut at an available collection group", () => {
+    const mixed = directory(rows.map((r, i) => ({ ...r,
+      cities: i % 2 ? ["berlin"] : ["munich"], team: i % 3 ? "Design" : "Engineering" })),
+      [...cities, { ...cities[0], id: "munich", label: "Munich" }]);
+    const html = collection(mixed, "/jobs")!;
+    expect(html).toContain('href="#by-city"');
+    expect(html).toContain('href="#by-team"');
+    for (const [, id] of html.matchAll(/href="#(by-[^"]+)"/g)) {
+      expect(html).toContain(`id="${id}" tabindex="-1"`);
+    }
+    expect(collection(mixed, "/jobs/page/2")).not.toContain("#by-team");
   });
   it("publishes useful previews without paid links, complete text or job markup", () => {
     const j = rows.find((a) => !isOpenRole(a.id, a.company_id))!;

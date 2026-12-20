@@ -188,3 +188,27 @@ body:has(.directory-fallback) { background:#efe7da }
 #directory-content .action {font-weight:630}
 #directory-content :is(h1,h2) {letter-spacing:-.032em}
 #directory-content section:first-child {background:#fffaf0e8}
+#directory-content .directory-label {
+  color: #795a29;
+  font: 620 11px/1.5 AdminSans, sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+#directory-content .directory-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid #dfd5c6;
+  font: 550 14px/1.5 AdminSans, sans-serif;
+}
+#directory-content .directory-jumps a {
+  padding: 3px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #c4a46a;
+}
+#directory-content .directory-jumps a:hover { color: #77501e; box-shadow: none; }
+#directory-content section[id] { scroll-margin-top: 86px; }
+#directory-content section[id]:target { border-color: #ac8445; }

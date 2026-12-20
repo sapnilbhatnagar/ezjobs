@@ -1,6 +1,4 @@
 import { jobDepartment, jobTeams } from "../../shared/jobTeams";
-// The home page (founder approval 7 December 2026, after the RemJobs review and the prototype in
-// design-prototypes/2026-12-06): startup and tech jobs around the world, straight to roles.
 // A sticky filter rail, location search and the latest roles in a list or grid.
 // Only roles posted in the last 21 days are listed. Job Map is /map, one click away.
 // "New since your last visit" (P2) replaces email alerts; Company stage stays hidden (P3).
@@ -20,12 +18,11 @@ import {
   Bell,
   SlidersHorizontal,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Spinner from "../components/Spinner";
 import DirectoryContent from "./DirectoryContent";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
-import JobDetail from "../components/JobDetail";
 import ProductControls from "../components/ProductControls";
 import { useAccess } from "../lib/Access";
 import { useWorkspace } from "../lib/Workspace";
@@ -54,6 +51,10 @@ import {
 } from "../data/companies";
 import { asCompanies, type CatalogueRole } from "../lib/catalogueTypes";
 import "../joblist.css";
+
+const loadDetail = () => import("../components/JobDetail");
+const JobDetail = lazy(loadDetail);
+const warmDetail = () => { void loadDetail().catch(() => {}); };
 
 const POSTED = [
   { days: 21, label: "All fresh jobs" },
@@ -113,7 +114,7 @@ function readState(): State {
         : country && /^[A-Z]{2}$/.test(country)
           ? `country:${country}`
           : "world",
-    q: (p.get("q") ?? "").slice(0, 160),
+    q: (p.get("q") ?? "").slice(0, 160).trim(),
     posted: POSTED.some((o) => o.days === posted) ? posted : 21,
     department: jobDepartment(p.get("department")),
     role: ROLE_TYPES.some((r) => r.label === p.get("role"))
@@ -130,6 +131,8 @@ function readState(): State {
   };
 }
 function writeState(s: State, job?: string) {
+  // An in-flight search can finish while the next workspace is mounting.
+  if (location.pathname !== "/") return;
   const p = new URLSearchParams();
   if (new URLSearchParams(location.search).get("theme") === "sunset")
     p.set("theme", "sunset");
@@ -200,15 +203,22 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
   const sound = useInteractionSound();
   const { saved, setSaved } = useWorkspace();
   const { cities, regional, loaded, error: geoError } = useGeographies();
-  const [draft, setDraft] = useState(state.q);
-  useEffect(() => {
-    if (draft.trim() === state.q) return;
-    const id = window.setTimeout(
-      () => setState((s) => ({ ...s, q: draft.trim() })),
+  // Keep drafts in the field. Typing should not re-render every visible role.
+  const search = useRef<HTMLInputElement>(null);
+  const delay = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(delay.current), []);
+  const queueSearch = (value: string) => {
+    window.clearTimeout(delay.current);
+    const q = value.trim();
+    delay.current = window.setTimeout(
+      () => setState(s => s.q === q ? s : { ...s, q }),
       210,
     );
-    return () => window.clearTimeout(id);
-  }, [draft, state.q]);
+  };
+  const resetSearch = () => {
+    window.clearTimeout(delay.current);
+    if (search.current) search.current.value = "";
+  };
   const [sinceOnly, setSinceOnly] = useState(false);
   const [placeOpen, setPlaceOpen] = useState(false);
   const [compact, setCompact] = useState(() => {
@@ -220,7 +230,8 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
     try { localStorage.setItem("ezjobs.layout", list ? "list" : "grid"); }
     catch { /* Private browsing can disable storage. */ }
   };
-  const [allRoles, setAllRoles] = useState(false);
+  const [allRoles, setAllRoles] = useState(() =>
+    ROLE_TYPES.slice(8).some(type => type.label === state.role));
   const [open, setOpen] = useState<{ company: Company; job: Job } | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const [shared, setShared] = useState(
@@ -282,6 +293,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
         ? intent.roles
         : undefined,
     sector: intent.sector,
+    min_salary: intent.minSalary,
     workplace: state.work || intent.workplace,
     company: state.employer || undefined,
     located_only: state.located || undefined,
@@ -293,12 +305,10 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
   };
   // New roles: the list checks the catalogue's pulse every two minutes and refreshes by itself
   // while the reader is near the top with nothing open; further down, it offers the new roles.
-  const openRef = useRef(false);
-  openRef.current = !!open;
   const feed = useFeedPulse(
     state.scope,
     true,
-    () => window.scrollY < 480 && !openRef.current,
+    () => window.scrollY < 480 && !open && !shared && !placeOpen,
   );
   options.v = feed.refreshKey;
   // The search field already waits for typing to settle.
@@ -309,15 +319,25 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
   }, true, 0);
 
   // The place: every public city, a country, or one city.
-  const live = cities.filter((c) => (c.roles ?? 0) > 0);
-  const liveCountries = Array.from(
+  const live = useMemo(() => cities.filter((c) => (c.roles ?? 0) > 0), [cities]);
+  const liveCountries = useMemo(() => Array.from(
     new Map([...live, ...regional].map((c) => [c.country_code, c.country])),
     ([code, name]) => ({ code, name, regionalRoles: regional.find(r => r.country_code === code)?.roles }),
-  ).sort((a, b) => a.name.localeCompare(b.name));
-  const counts =
-    (results.loading && !results.items.length) || results.error
-      ? null
-      : results.meta.facets;
+  ).sort((a, b) => a.name.localeCompare(b.name)), [live, regional]);
+  const pending = results.loading && !results.items.length;
+  const unavailable = !!results.error && !results.items.length;
+  const counts = pending || unavailable ? null : results.meta.facets;
+  // Keyboard pagination should continue at the newly appended roles, unless
+  // the reader has moved focus elsewhere while waiting for the page.
+  const focusNext = useRef<number | null>(null);
+  useEffect(() => {
+    if (results.loading || focusNext.current === null) return;
+    const index = focusNext.current;
+    focusNext.current = null;
+    const active = document.activeElement;
+    if (results.items.length <= index || (active !== document.body && !active?.classList.contains("jl-load"))) return;
+    document.querySelector<HTMLElement>(`.jl-cards > li:nth-child(${index + 1}) h3 :is(button, a)`)?.focus();
+  }, [results.loading, results.items, results.error]);
   const newCount = useMemo(() => {
     if (!since || !counts) return null;
     if (sinceOnly) return results.total;
@@ -346,7 +366,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
     ? `in ${city.label}`
     : country
       ? `in ${["US", "GB", "NL", "AE"].includes(country.code) ? "the " : ""}${country.name}`
-      : "worldwide";
+      : state.scope === "world" ? "worldwide" : "in this location";
   const ukScope =
     state.scope === "world" ||
     state.scope === "country:GB" ||
@@ -369,14 +389,15 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
     state.posted !== 21
   );
   const clear = () => {
-    setDraft("");
+    resetSearch();
     setSinceOnly(false);
-    document.getElementById("jl-q")?.focus();
+    search.current?.focus();
     set({ q: "", employer: "", located: false, department: "", role: "", work: "", visa: false, senior: false, posted: 21 });
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    set({ q: draft.trim() });
+    window.clearTimeout(delay.current);
+    set({ q: search.current?.value.trim() ?? "" });
     document.getElementById("jl-latest")?.focus();
   };
 
@@ -387,9 +408,11 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
     const allowed = new Set(
       cities.filter((c) => !code || c.country_code === code).map((c) => c.id),
     );
+    if (results.items.every(role => role.offices.every(o => allowed.has(o.city_id))))
+      return results.items;
     return results.items.map((role) => {
       const offices = role.offices.filter((o) => allowed.has(o.city_id));
-      return offices.length ? { ...role, offices } : role;
+      return offices.length && offices.length < role.offices.length ? { ...role, offices } : role;
     });
   }, [results.items, cities, state.visa, country?.code]);
   // Roles become the companies and jobs the role detail understands.
@@ -403,10 +426,12 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
   };
   const byRole = useMemo(() => {
     const map = new Map<string, { company: Company; job: Job }>();
-    for (const c of asCompanies(rows, state.scope))
+    const companies = rows === results.items ? results.companies : asCompanies(rows, state.scope);
+    for (const c of companies)
       for (const j of c.jobs) map.set(j.id, { company: c, job: j });
     return map;
-  }, [rows, state.scope]);
+  }, [rows, results.items, results.companies, state.scope]);
+  const savedIds = useMemo(() => new Set(saved), [saved]);
   const openRole = (role: CatalogueRole, from: HTMLElement) => {
     const hit = byRole.get(role.id);
     if (!hit || !access.canOpen(hit.job)) return;
@@ -428,7 +453,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
         hit={byRole.get(role.id)}
         scope={state.scope}
         canOpen={(hit) => access.canOpen(hit.job)}
-        saved={saved.includes(role.id)}
+        saved={savedIds.has(role.id)}
         onOpen={(el) => openRole(role, el)}
         onEmployer={state.employer ? undefined : () => {
           set({ employer: role.company.id });
@@ -444,8 +469,8 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
   );
   const toggleSave = (id: string) => {
     const hit = byRole.get(id);
-    if (hit && !saved.includes(id)) trackRole("role_saved", hit.job, hit.company);
-    sound.play(saved.includes(id) ? "remove" : "save");
+    if (hit && !savedIds.has(id)) trackRole("role_saved", hit.job, hit.company);
+    sound.play(savedIds.has(id) ? "remove" : "save");
     setSaved((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   };
 
@@ -607,11 +632,11 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                 <MapIcon size={16} aria-hidden="true" />
                 {country && !placeCities ? "Explore hiring" : "Explore on map"}
               </AppLink>
-              <h1 id="jl-title">Startup and tech jobs {inPlace}</h1>
+              <h1 id="jl-title">Jobs {inPlace}</h1>
               <p className="jl-count" aria-live="polite">
-                {results.loading && !results.items.length ? (
+                {pending ? (
                   "Counting fresh roles"
-                ) : results.error ? (
+                ) : unavailable ? (
                   "Roles unavailable"
                 ) : (
                   <>
@@ -624,7 +649,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                         {results.meta.companies === 1 ? "company" : "companies"}
                       </>
                     )}
-                    {!filtered && !sinceOnly && !city && placeCities > 1 && (
+                    {!filtered && (country || state.scope === "world") && placeCities > 1 && (
                       <>
                         {" "}
                         · <strong>{placeCities}</strong> mapped cities
@@ -644,7 +669,12 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                 <Search size={18} aria-hidden="true" />
                 <input type="search" id="jl-q" maxLength={160} aria-label="Search jobs"
                   placeholder="Job title, company or skill" autoComplete="off"
-                  value={draft} onChange={e => setDraft(e.target.value)} />
+                  ref={search} defaultValue={state.q}
+                  onCompositionStart={() => window.clearTimeout(delay.current)}
+                  onCompositionEnd={e => queueSearch(e.currentTarget.value)}
+                  onChange={e => {
+                    if (!(e.nativeEvent as InputEvent).isComposing) queueSearch(e.currentTarget.value);
+                  }} />
               </div>
               <button className="jl-place" type="button" onClick={() => setPlaceOpen(true)}
                 aria-haspopup="dialog" aria-label={`Change location, ${placeName}`}>
@@ -700,7 +730,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                     });
                   }}
                 >
-                  {feed.arrived
+                  {feed.arrived && !filtered
                     ? `${feed.arrived > 99 ? "99+" : feed.arrived} new ${feed.arrived === 1 ? "role" : "roles"}`
                     : "Roles updated"}
                   <em>Show</em>
@@ -708,12 +738,8 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
               )}
               <div className="jl-bar">
                 <h2 id="jl-latest" tabIndex={-1}>
-                  {filtered || sinceOnly ? "Matching roles" : "Latest roles"}{" "}
-                  <span>
-                    {results.loading && !results.items.length
-                      ? "…"
-                      : n(results.total)}
-                  </span>
+                  {state.sort === "salary" ? "Roles by pay" : filtered ? "Matching roles" : "Latest roles"}{" "}
+                  {!unavailable && <span>{pending ? "…" : n(results.total)}</span>}
                 </h2>
                 <AppLink className="jl-saved" href="/map?saved=1">
                   <Bookmark size={14} aria-hidden="true" /> Saved <span>{n(saved.length)}</span>
@@ -760,7 +786,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                     <Chip
                       label={`“${state.q}”`}
                       onRemove={() => {
-                        setDraft("");
+                        resetSearch();
                         set({ q: "" });
                       }}
                     />
@@ -803,34 +829,35 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                       onRemove={() => set({ visa: false })}
                     />
                   )}
+                  {intent.minSalary && (
+                    <small>Minimum pay uses each role’s listed currency.</small>
+                  )}
                 </div>
               )}
 
-              {results.loading && !results.items.length ? (
+              {results.error && !results.moreError && (
+                <div className={unavailable ? "jl-empty" : "jl-warning"} role="alert">
+                  <p>{unavailable ? results.error : "Couldn’t refresh these roles. Showing the previous results."}</p>
+                  <button type="button" onClick={results.retry}>Try again</button>
+                </div>
+              )}
+              {pending ? (
                 <div className="jl-empty">
                   <Spinner size={28} label="Finding roles" />
                 </div>
-              ) : results.error ? (
-                <div className="jl-empty" role="alert">
-                  <p>{results.error}</p>
-                  <button type="button" onClick={results.retry}>
-                    Try again
-                  </button>
-                </div>
-              ) : !results.loading && !results.items.length ? (
-                <div className="jl-empty">
+              ) : unavailable ? null : !results.items.length ? (
+                <div className="jl-empty" role="status">
                   <p>
                     {sinceOnly
                       ? "Nothing new here since your last visit."
-                      : `No roles match ${inPlace} yet.`}
+                      : filtered
+                        ? `No roles match these filters ${inPlace}.`
+                        : `No open roles ${inPlace} in the last 21 days.`}
                   </p>
-                  {(filtered || sinceOnly) && (
-                    <button
-                      type="button"
-                      onClick={clear}
-                    >
-                      Show every role
-                    </button>
+                  {filtered ? (
+                    <button type="button" onClick={clear}>Clear filters</button>
+                  ) : state.scope !== "world" && (
+                    <button type="button" onClick={() => pickPlace("world")}>Search everywhere</button>
                   )}
                 </div>
               ) : (
@@ -846,25 +873,31 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                   <ul className={compact ? "jl-cards jl-rows" : "jl-cards"}>{rows.map(card)}</ul>
                 </>
               )}
+              {results.moreError && <p className="jl-end" role="alert">{results.error}</p>}
               {results.hasMore && (
                 <button
                   type="button"
                   className="jl-load"
-                  onClick={() => void results.loadMore()}
-                  disabled={results.loading}
+                  onClick={event => {
+                    if (results.loading) return;
+                    if (event.detail === 0) focusNext.current = results.items.length;
+                    if (results.moreError) results.retry();
+                    else void results.loadMore();
+                  }}
+                  aria-disabled={results.loading}
                 >
-                  {results.loading ? "Loading" : "Show 40 more"}
+                  {results.loading ? "Loading" : results.moreError ? "Try again" : "Show more roles"}
                 </button>
               )}
               {!results.hasMore && results.items.length > 0 && (
                 <p className="jl-end">
-                  That is every role {inPlace} from the last{" "}
-                  {state.posted === 1 ? "24 hours" : `${state.posted} days`}.
+                  Showing {n(results.items.length)} {filtered ? "matching" : "open"}{" "}
+                  {results.items.length === 1 ? "role" : "roles"} {inPlace}.
                 </p>
               )}
             </section>
             <footer className="jl-foot">
-              <a href="/jobs">Browse jobs by location and team</a>
+              <AppLink href="/jobs">Browse jobs by location and team</AppLink>
               <AppLink href="/about">How EzJobs works</AppLink>
               <AppLink href="/pricing">Pricing</AppLink>
               <AppLink href="/privacy">Privacy</AppLink>
@@ -885,16 +918,22 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
         />
 
         {open && (
-          <JobDetail
-            company={open.company}
-            job={open.job}
-            open
-            onClose={() => {
-              setOpen(null);
-              sound.play("close");
-              opener.current?.focus();
-            }}
-          />
+          <Suspense fallback={<span className="jl-opening" role="status">Opening role…</span>}>
+            <JobDetail
+              company={open.company}
+              job={open.job}
+              open
+              onClose={() => {
+                setOpen(null);
+                sound.play("close");
+                // Restore focus after the modal's focus trap has unmounted.
+                requestAnimationFrame(() => {
+                  if (opener.current?.isConnected) opener.current.focus({ preventScroll: true });
+                  else document.getElementById("jl-latest")?.focus();
+                });
+              }}
+            />
+          </Suspense>
         )}
     </>
   );
@@ -905,7 +944,12 @@ function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
     <button
       type="button"
       className="jl-chip"
-      onClick={onRemove}
+      onClick={event => {
+        const next = event.currentTarget.nextElementSibling ?? event.currentTarget.previousElementSibling;
+        if (next instanceof HTMLElement) next.focus();
+        else document.getElementById("jl-latest")?.focus();
+        onRemove();
+      }}
       aria-label={`Remove filter: ${label}`}
     >
       {label}
@@ -965,9 +1009,9 @@ function RoleCard({
         <div className="jl-card-title">
           <h3>
             {!open ? (
-              <a href={`/job/${job.id}`} title="Preview this role">{job.title}</a>
+              <AppLink href={`/job/${job.id}`} title="Preview this role">{job.title}</AppLink>
             ) : (
-              <button type="button" title="View job details" onClick={(e) => onOpen(e.currentTarget)}>
+              <button type="button" title="View job details" onPointerEnter={warmDetail} onFocus={warmDetail} onClick={(e) => onOpen(e.currentTarget)}>
                 {job.title}
               </button>
             )}
@@ -994,7 +1038,9 @@ function RoleCard({
         )}
       </ul>
       <span className="jl-where">
-        <MapPin size={14} aria-hidden="true" />
+        {role.location_scope === "country" || role.location_scope === "regional"
+          ? <Globe2 size={14} aria-hidden="true" />
+          : <MapPin size={14} aria-hidden="true" />}
         <span>
           {place}
           <small>{postedLabel(job)}</small>
@@ -1012,9 +1058,10 @@ function RoleCard({
                 ? `Remove ${job.title} from saved`
                 : `Save ${job.title}`
           }
-          onClick={
-            open ? onSave : () => onUnlock(`${job.title} at ${company.name}`)
-          }
+          onClick={open ? onSave : e => {
+            e.currentTarget.focus({ preventScroll: true });
+            onUnlock(`${job.title} at ${company.name}`);
+          }}
         >
           <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
         </button>
@@ -1022,7 +1069,10 @@ function RoleCard({
           <button
             type="button"
             className="jl-apply jl-unlock-role"
-            onClick={() => onUnlock(`${job.title} at ${company.name}`)}
+            onClick={e => {
+              e.currentTarget.focus({ preventScroll: true });
+              onUnlock(`${job.title} at ${company.name}`);
+            }}
           >
             <Lock size={14} aria-hidden="true" /> Unlock link
           </button>
@@ -1041,6 +1091,10 @@ function RoleCard({
       </div>
     </article>
   );
+}
+
+function placeKey(name: string) {
+  return name.normalize("NFD").replace(/\p{Mark}/gu, "").toLowerCase().trim();
 }
 
 function PlacePicker({
@@ -1064,11 +1118,12 @@ function PlacePicker({
   useEffect(() => {
     if (!open) setFilter("");
   }, [open]);
-  const match = (name: string) =>
-    name.toLowerCase().includes(filter.trim().toLowerCase());
-  const groups = countries
+  const query = placeKey(filter);
+  const groups = !open ? [] : countries
     .map((c) => ({
       ...c,
+      countryMatch: placeKey(c.name).includes(query) || c.code.toLowerCase() === query ||
+        (c.code === "GB" && query === "uk") || (c.code === "US" && query === "usa"),
       cities: cities
         .filter((g) => g.country_code === c.code)
         .sort((a, b) => (b.roles ?? 0) - (a.roles ?? 0)),
@@ -1076,11 +1131,9 @@ function PlacePicker({
     .map((g) => ({
       ...g,
       roles: g.regionalRoles ?? g.cities.reduce((t, c) => t + (c.roles ?? 0), 0),
-      cities: g.cities.filter(
-        (c) => match(c.label) || match(g.name) || match(g.code),
-      ),
+      cities: g.countryMatch ? g.cities : g.cities.filter(c => placeKey(c.label).includes(query)),
     }))
-    .filter((g) => g.cities.length || (g.regionalRoles && (match(g.name) || match(g.code))))
+    .filter((g) => g.cities.length || (g.regionalRoles && g.countryMatch))
     .sort((a, b) => b.roles - a.roles);
   return (
     <Dialog
@@ -1101,10 +1154,14 @@ function PlacePicker({
         <input
           className="jl-find-place"
           type="search"
+          autoFocus
           value={filter}
           aria-label="Find a city or country"
           placeholder="Find a city or country"
-          onChange={(e) => setFilter(e.target.value)}
+          onChange={(e) => {
+            e.currentTarget.parentElement?.scrollTo(0, 0);
+            setFilter(e.currentTarget.value);
+          }}
         />
         {loading && <Spinner label="Loading locations" />}
         {!loading && !groups.length && (
@@ -1112,7 +1169,7 @@ function PlacePicker({
             No matching locations. Try a different city or country.
           </p>
         )}
-        <button
+        {!query && !loading && <button
           type="button"
           className="jl-pick jl-pick-all"
           aria-pressed={scope === "world"}
@@ -1122,12 +1179,12 @@ function PlacePicker({
           <small>
             {cities.length} mapped cities · {countries.length} countries
           </small>
-        </button>
+        </button>}
         {groups.map((g) => (
           <section key={g.code} aria-labelledby={`jl-c-${g.code}`}>
             <h3 id={`jl-c-${g.code}`}>{g.name}</h3>
             <ul>
-              {(match(g.name) || match(g.code)) && (
+              {g.countryMatch && (
                 <li>
                   <button
                     type="button"
@@ -1152,7 +1209,7 @@ function PlacePicker({
                     onClick={() => onPick(c.id)}
                   >
                     <strong>{c.label}</strong>
-                    <small>{n(c.roles ?? 0)} roles</small>
+                    <small>{n(c.roles ?? 0)} {c.roles === 1 ? "role" : "roles"}</small>
                   </button>
                 </li>
               ))}

@@ -12,8 +12,10 @@ import {
 import { useWorkspace } from "../lib/Workspace";
 export default function ApplicationPlan({
   record,
+  postingClosed = false,
 }: {
   record: ApplicationRecord;
+  postingClosed?: boolean;
 }) {
   const {
     move,
@@ -31,16 +33,19 @@ export default function ApplicationPlan({
       record.followUp ? record.followUp.split("-").reverse().join("/") : "",
     ),
     [error, setError] = useState("");
-  const latest = useRef({ nextStep, notes });
-  latest.current = { nextStep, notes };
+  // A plan is often opened just to read it. Only flush edits the person actually made.
+  const draft = useRef<Partial<Pick<ApplicationRecord, "nextStep" | "notes">>>({});
+  function flush() {
+    if (!Object.keys(draft.current).length) return;
+    update(record.jobId, draft.current);
+    draft.current = {};
+  }
   useEffect(() => {
-    const timer = setTimeout(
-      () => update(record.jobId, { nextStep, notes }),
-      500,
-    );
+    if (!Object.keys(draft.current).length) return;
+    const timer = setTimeout(flush, 500);
     return () => clearTimeout(timer);
   }, [nextStep, notes, record.jobId]);
-  useEffect(() => () => update(record.jobId, latest.current), [record.jobId]);
+  useEffect(() => () => flush(), [record.jobId]);
   useEffect(() => {
     if (!conflictRevisions?.[record.jobId]) return;
     setNextStep(record.nextStep);
@@ -48,22 +53,17 @@ export default function ApplicationPlan({
     setDue(
       record.followUp ? record.followUp.split("-").reverse().join("/") : "",
     );
-    latest.current = { nextStep: record.nextStep, notes: record.notes };
+    setError("");
+    draft.current = {};
   }, [conflictRevisions?.[record.jobId]]);
   function saveDate() {
-    if (!due.trim()) {
-      setError("");
-      update(record.jobId, { followUp: "" });
-      return;
-    }
-    const parts = due.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (!due.trim()) return chooseDate("");
+    const parts = due.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
     if (parts) {
-      const iso = `${parts[3]}-${parts[2]}-${parts[1]}`;
+      const iso = `${parts[3]}-${parts[2].padStart(2, "0")}-${parts[1].padStart(2, "0")}`;
       const date = new Date(`${iso}T12:00:00Z`);
       if (!isNaN(date.getTime()) && date.toISOString().startsWith(iso)) {
-        setError("");
-        update(record.jobId, { followUp: iso });
-        return;
+        return chooseDate(iso);
       }
     }
     setError("Use a valid date in DD/MM/YYYY format.");
@@ -71,16 +71,25 @@ export default function ApplicationPlan({
   function chooseDate(iso: string) {
     setError("");
     setDue(iso ? iso.split("-").reverse().join("/") : "");
-    update(record.jobId, { followUp: iso });
+    if (record.followUp !== iso) update(record.jobId, { followUp: iso });
   }
   const today = localDay();
   const dueNow = dueLabel(record.followUp, today);
   const days = daysInStage(record);
+  const dateChanged = due !== record.followUp.split("-").reverse().join("/");
+  const canMarkApplied = ["Prioritised", "Preparing", "Referral"].includes(record.stage);
+  function saveState() {
+    if (error) return "Follow-up date not saved";
+    if (dateChanged) return "Press Enter to save this date";
+    if (conflicts?.[record.jobId] || storageNotice) return "Changes need attention";
+    if (notes !== record.notes || nextStep !== record.nextStep) return "Saving changes...";
+    if (!cloud) return "Saved in this browser";
+    return pending ? "Syncing changes..." : "Saved to your account";
+  }
   return (
     <section className="application-plan" aria-label="Application plan">
-      <span className="mini-eyebrow">YOUR NEXT STEP</span>
-      <h3>Make this one count.</h3>
-      <p>{stageHints[record.stage]}</p>
+      <h3>Application plan</h3>
+      <p>{postingClosed ? "The employer has closed this posting. You can still update your plan." : stageHints[record.stage]}</p>
       <p className="plan-stage-age">
         {days === 0
           ? `In ${record.stage} since today.`
@@ -105,10 +114,7 @@ export default function ApplicationPlan({
           ))}
         </Select>
       </label>
-      {record.stage !== "Applied" &&
-        record.stage !== "Interview" &&
-        record.stage !== "Offer" &&
-        record.stage !== "Closed" && (
+      {canMarkApplied && (
           <Button
             variant="contained"
             onClick={() => move(record.jobId, "Applied")}
@@ -116,17 +122,17 @@ export default function ApplicationPlan({
             Mark as applied
           </Button>
         )}
-      <small className="submission-note">
-        Open the employer posting to apply. Mark applied after you have
-        submitted.
-      </small>
+      {canMarkApplied && <small className="submission-note">Only mark this role as applied after you submit to the employer.</small>}
       <label>
         Next step
         <input
           value={nextStep}
           maxLength={240}
-          onChange={(e) => setNextStep(e.target.value)}
-          onBlur={() => update(record.jobId, { nextStep })}
+          onChange={(e) => {
+            draft.current.nextStep = e.target.value;
+            setNextStep(e.target.value);
+          }}
+          onBlur={flush}
           placeholder="e.g. Adapt my CV to this role"
         />
       </label>
@@ -134,7 +140,8 @@ export default function ApplicationPlan({
         Follow-up date
         <input
           value={due}
-          onChange={(e) => setDue(e.target.value)}
+          onChange={(e) => { setError(""); setDue(e.target.value); }}
+          onKeyDown={(e) => { if (e.key === "Enter") saveDate(); }}
           onBlur={saveDate}
           placeholder="DD/MM/YYYY"
           inputMode="numeric"
@@ -164,7 +171,7 @@ export default function ApplicationPlan({
             </button>
           );
         })}
-        {record.followUp && (
+        {(record.followUp || due) && (
           <button type="button" onClick={() => chooseDate("")}>
             Clear
           </button>
@@ -182,21 +189,16 @@ export default function ApplicationPlan({
           value={notes}
           maxLength={5000}
           rows={4}
-          onChange={(e) => setNotes(e.target.value)}
-          onBlur={() => update(record.jobId, { notes })}
+          onChange={(e) => {
+            draft.current.notes = e.target.value;
+            setNotes(e.target.value);
+          }}
+          onBlur={flush}
           placeholder="Contacts, preparation, questions to ask..."
         />
       </label>
       <span className="plan-save-state" role="status">
-        {notes === record.notes && nextStep === record.nextStep
-          ? cloud
-            ? storageNotice
-              ? "Changes need attention"
-              : pending
-                ? "Syncing changes..."
-                : "Saved to your account"
-            : "Saved in this browser"
-          : "Saving changes..."}
+        {saveState()}
       </span>
       {conflicts?.[record.jobId] && (
         <div className="account-notice" role="alert">
