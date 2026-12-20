@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 20 December 2026 · Reviewed city rollout
+
+098 applied and collect-feeds redeployed. Madrid enabled after 27 existing board confirmations. At 01:01 UTC the worldwide snapshot contained 8,649 unique listings from 548 employers. Read docs/growth-plan.md for the staged-office and publication checks. No registration wave or new billing plan. Watch the delivery status of Edge batches with changed feeds. Preserve unrelated design-prototypes.
+
 ## 20 December 2026 · Database recovery and Cloudflare logos
 
 096 and 097 applied. At 00:43 UTC database usage fell to 392,345,267 bytes from 466,622,131. No roles or saved history removed. The operator-only compaction in docs/growth-plan.md has finished. Do not replay it as routine maintenance. Check the latest storage and CPU before another intake. Admin Operations now reads dispatch totals via the existing confirmed-admin monitor. Cloudflare serves employer icons for BrandMark with a same-origin fallback. Use wrangler deploy --config cloudflare/wrangler.jsonc --keep-vars after changes to the Worker or server/logo.ts. The large-input guard is shared. Production checks should include the default guest list, Tracker, Job Maps, directory and a signed-in operations view.

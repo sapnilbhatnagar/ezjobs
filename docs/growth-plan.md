@@ -1,5 +1,13 @@
 # EzJobs growth plan | 17 December 2026
 
+## 20 December 2026 · Expand coverage on existing boards
+
+Review the employer, title, application link and location on the original board. Check for duplicated descriptions and different offices on a single application. Use recent full-board evidence with company and name from the existing registry. The queue-feeds manifest can set stage to true on reviewed existing boards only. It supports unpublished cities in already active countries. Run the dry run, check database size, lease demand and edge status, then apply a bounded batch. Keep the 450 MB operator reserve. Do not attribute a new role to every city link.
+
+After normal ingestion inspect ezjobs.review_market('madrid') with the relevant city ID. The gate counts distinct HTTPS listings with employer dates within 21 days, at least 200 bytes of description, a recent confirmation, a matching enabled employer board, city scope and professional eligibility. Audit all matching titles, URL and location duplicates, and national assignments separately. Call with a second argument of true only after review. The publication transaction requires 30 listings and 10 employers. Existing public countries and cities remain available through the normal controls.
+
+A public office is preferred for a national posting. The visibility of staged offices participates in conditional feed reads, so only affected boards need another full comparison. Redeploy collect-feeds when this logic changes.
+
 ## 20 December 2026 · Search storage and public reads
 
 Migration 096 keeps current English phrase positions for the GIN index. A 23-day search cache provides two days of slack around the 21-day eligibility rule. Writes that close, reopen, edit, age or republish a job update the cache. An older company search uses the same English expression when a vector is absent. Keep GIN rather than replacing every phrase recheck with a fresh parse. Never discard old source text or tracked history.

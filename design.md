@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 20 December 2026 · Staged market visibility
+
+Keep city-only locations approximate. A staged office can collect named roles without taking over a national posting from a public office. After publication, Job List can include national matches alongside local results. City Directory pages count the location-specific listings. Never sum city totals for the worldwide count.
+
 ## 20 December 2026 · Scheduled feeds and employer icons
 
 Admin Operations shows the primary collector, dispatch totals and last checked Edge delivery in the existing Scheduler card. Board failures stay separate. Job cards load employer icons anonymously from the public cache, then try the original endpoint if needed. The initial, dark-logo backing and layout dimensions are unchanged.

@@ -2,6 +2,9 @@ import { describe, it, expect, vi } from "vitest";
 import {
   boardPlaces,
   fingerprintFor,
+  locationVersion,
+  heldVersion,
+  versionTag,
   inGreaterLondon,
   matchesLocation,
   normaliseSource,
@@ -389,6 +392,28 @@ describe("older roles (7 December 2026)", () => {
 describe("country-wide roles with several offices (7 December 2026)", () => {
   const at = (city_id: string, name: string) => ({ office_id: `${city_id}-x`, city_id, name, country: "United States", country_code: "US" });
   const us = { ...source, locations: [at("atlanta", "Atlanta"), at("seattle", "Seattle"), at("new-york", "New York")] };
+  it("keeps country options public when the busiest or named city is staged", () => {
+    const hidden = { ...at("dallas", "Dallas"), enabled: false };
+    const locations = [hidden, ...us.locations];
+    const rows = normaliseSource({ ...us, locations }, [
+      role({ externalId: "ashby:1", location: "Dallas, TX" }),
+      role({ externalId: "ashby:2", location: "Dallas; Remote, USA" }),
+      role({ externalId: "ashby:3", location: "Remote, USA" }),
+    ]);
+    expect(rows.map((r) => [r.office_ids, r.location_scope])).toEqual([
+      [["dallas-x"], "city"],
+      [["new-york-x"], "country"],
+      [["new-york-x"], "country"],
+    ]);
+    const version = locationVersion(locations);
+    const feed_hash = fingerprintFor("same", version);
+    const stored = { feed_hash, feed_etag: versionTag(feed_hash, "tag", version) };
+    expect(heldVersion(stored, locationVersion([...locations].reverse()))).toBe("tag");
+    const live = locationVersion([{ ...hidden, enabled: true }, ...us.locations]);
+    expect(heldVersion(stored, live)).toBeUndefined();
+    expect(fingerprintFor("same", live)).toBe(fingerprintFor("same"));
+    expect(fingerprintFor("same", live)).not.toBe(feed_hash);
+  });
   it("go to the employer's busiest office in that country", () => {
     const rows = normaliseSource(us, [
       role({ externalId: "ashby:1", location: "Seattle, WA" }),

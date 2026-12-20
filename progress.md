@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 20 December 2026 · Madrid and market checks
+
+Reviewed 147 existing boards, of which 145 returned complete reads. All 27 Madrid refreshes succeeded. At 01:01 UTC Madrid had 126 source-dated city roles from 31 employers plus four Spain-wide roles. The worldwide snapshot changed from 8,530 to 8,649 distinct URLs. There were 120 additions and one confirmed closure at a different employer. These are inventory snapshots, not attributed growth. Local database tests, 331 automated tests, production build and performance budget passed.
+
 ## 20 December 2026 · Recover database space and reduce public response work
 
 The first expression-only search trial took 932 ms for a quoted query versus 29 ms with cached positions. Rejected. The recent-vector implementation matched all 19,478 results across 33 searches and all non-cache fields for 38,630 local rows. Three production probes before and after matched IDs and scores for 1,081 quoted, 504 Kubernetes and 48 company data matches. 096 dropped only the generation expression and now populates the vector on writes for recent open roles. A maintenance query timed out during autovacuum and rolled back. Resumed at 100 cached vectors and 80 re-packed jobs per transaction. Six passes reclaimed 62.9 MB of TOAST pages, and REINDEX INDEX CONCURRENTLY reduced jobs_search_recent from 27,467,776 to 13,631,488 bytes. End reading 392,345,267 bytes, all current open roles indexed.

@@ -28,6 +28,7 @@ export interface Source {
     name: string;
     country: string;
     country_code: string;
+    enabled?: boolean;
   }[];
 }
 const clean = (text: string) =>
@@ -127,20 +128,28 @@ function sourceUrl(
 export const LISTED_DAYS = 21;
 /** Bump when the rules that turn a feed into rows change, so unchanged feeds are re-read. */
 const NORMALISER = "2026-12-17.multi-country";
+/** A staged city can change the best home for a national role. Invalidate
+ *  only the affected boards, including when a city becomes public. */
+export function locationVersion(locations: Source["locations"]) {
+  const hidden = locations.filter((p) => p.enabled === false).map((p) => p.office_id);
+  return hidden.length
+    ? NORMALISER + "." + createHash("sha256").update(JSON.stringify(hidden.sort())).digest("hex").slice(0, 16)
+    : NORMALISER;
+}
 /** A board's fingerprint covers its feed and the rules that read it. */
-export const fingerprintFor = (feed: string) =>
-  createHash("sha256").update(`${NORMALISER}:${feed}`).digest("hex");
+export const fingerprintFor = (feed: string, version = NORMALISER) =>
+  createHash("sha256").update(`${version}:${feed}`).digest("hex");
 
 /** A provider's version tag is stored with the rules and the fingerprint it was accepted
  *  under, so "nothing changed" (HTTP 304) is trusted only for the snapshot the database holds
  *  and only while the rules that read it are the same. */
-export const versionTag = (fingerprint: string, etag: string) => `${NORMALISER}|${fingerprint}|${etag}`;
-export function heldVersion(source: Pick<Source, "feed_hash" | "feed_etag">) {
+export const versionTag = (fingerprint: string, etag: string, version = NORMALISER) => `${version}|${fingerprint}|${etag}`;
+export function heldVersion(source: Pick<Source, "feed_hash" | "feed_etag">, version = NORMALISER) {
   const stored = source.feed_etag ?? "";
   const a = stored.indexOf("|"),
     b = stored.indexOf("|", a + 1);
   if (a < 0 || b < 0 || !source.feed_hash) return undefined;
-  if (stored.slice(0, a) !== NORMALISER || stored.slice(a + 1, b) !== source.feed_hash) return undefined;
+  if (stored.slice(0, a) !== version || stored.slice(a + 1, b) !== source.feed_hash) return undefined;
   return stored.slice(b + 1) || undefined;
 }
 
@@ -204,7 +213,9 @@ export function normaliseSource(
     places.set(text, { locations, scope: "city" });
   }
   const home = (country: string) => {
-    const there = source.locations.filter((p) => p.country_code === country);
+    const offices = source.locations.filter((p) => p.country_code === country);
+    const visible = offices.filter((p) => p.enabled !== false);
+    const there = visible.length ? visible : offices;
     // The UK's country-wide roles are listed at the London office (21 October 2026).
     const london = there.find((p) => p.city_id === "london");
     if (london) return london;
@@ -214,11 +225,17 @@ export function normaliseSource(
   };
   const homes = new Map<string, Source["locations"][number]>();
   for (const [text, entry] of places) {
-    if (entry.locations.length) continue;
+    if (entry.locations.some((p) => p.enabled !== false)) continue;
+    // A hidden city named alongside a national option must not remove an
+    // existing public match. Preserve city-only matches for the launch gate.
+    const national: Source["locations"] = [];
     for (const country of countries) {
       if (!countryWideRole(text, country)) continue;
       if (!homes.has(country)) homes.set(country, home(country));
-      entry.locations.push(homes.get(country)!);
+      national.push(homes.get(country)!);
+    }
+    if (national.length && (!entry.locations.length || national.some((p) => p.enabled !== false))) {
+      entry.locations = national;
       entry.scope = "country";
     }
   }
@@ -351,7 +368,8 @@ export async function collectSources(
         const signal = AbortSignal.timeout(
             Math.max(1000, Math.min(20000, deadline - Date.now() - 3000)),
           ),
-          held = heldVersion(source);
+          version = locationVersion(source.locations),
+          held = heldVersion(source, version);
         const touch = (feedHash: string) =>
           rpc(
             "ezjobs_touch_source",
@@ -379,17 +397,17 @@ export async function collectSources(
         if (!jobs || !completeBoard(jobs)) throw Error("incomplete_feed");
         // Keep the provider's version tag beside the snapshot it describes.
         const remember = (fingerprint: string | null) =>
-          fingerprint && jobs!.etag && versionTag(fingerprint, jobs!.etag) !== source.feed_etag
+          fingerprint && jobs!.etag && versionTag(fingerprint, jobs!.etag, version) !== source.feed_etag
             ? rpc(
                 "ezjobs_set_source_etag",
-                { p_source_id: source.id, p_lease: source.lease, p_feed_hash: fingerprint, p_etag: versionTag(fingerprint, jobs!.etag) },
+                { p_source_id: source.id, p_lease: source.lease, p_feed_hash: fingerprint, p_etag: versionTag(fingerprint, jobs!.etag, version) },
                 3000,
               ).catch(() => undefined)
             : undefined;
         // The fingerprint covers the feed and the rules that read it, so changing those rules
         // makes every board count as changed once.
         const feed = (jobs as BoardJobs).fingerprint;
-        const fingerprint = feed ? fingerprintFor(feed) : null;
+        const fingerprint = feed ? fingerprintFor(feed, version) : null;
         // Most reads find a board exactly as it was. Confirm it without normalising or
         // rewriting roles; if the database disagrees, fall through to a full snapshot.
         if (fingerprint && fingerprint === source.feed_hash) {

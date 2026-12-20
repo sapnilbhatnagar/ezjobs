@@ -17,6 +17,7 @@ type Approval = {
   company?: string;
   name?: string;
   reviewedConflicts?: boolean;
+  stage?: boolean;
 };
 const [log, manifest, action] = process.argv.slice(2);
 if (!log || !manifest || (action && action !== "--apply"))
@@ -38,13 +39,13 @@ if (
   new Set(approvals.map((a) => a.board)).size !== approvals.length
 )
   throw Error("Choose 1 to 50 distinct boards");
-const market: { id: string; lat: number; lng: number; bytes: number }[] = query(
-  "select id,lat,lng,pg_database_size(current_database()) bytes from ezjobs.cities where enabled limit 500",
+const market: { id: string; lat: number; lng: number; enabled: boolean; bytes: number }[] = query(
+  "select c.id,c.lat,c.lng,c.enabled,pg_database_size(current_database()) bytes from ezjobs.cities c join ezjobs.countries k on k.code=c.country_code where k.enabled limit 500",
 );
 const ids = new Set<string>(),
   urls = new Set<string>();
 const plans = approvals.map(
-  ({ board, cities, company, name, reviewedConflicts }) => {
+  ({ board, cities, company, name, reviewedConflicts, stage }) => {
     const e = evidence.get(board);
     const [provider, slug, extra] = board.split(":");
     if (
@@ -67,6 +68,8 @@ const plans = approvals.map(
       throw Error("Check possible duplicates on " + board);
     if (e.company && (name || company))
       throw Error("Existing identity must not change");
+    if (stage === true && !e.company)
+      throw Error("Only existing boards can stage cities");
     const id = e.company || company,
       label = e.name || name;
     if (
@@ -89,7 +92,7 @@ const plans = approvals.map(
     }
     const locations = cities.map((city) => {
       const c = market.find((c) => c.id === city);
-      if (!c || !fresh.some((j) => j.places.includes(city)))
+      if (!c || (!c.enabled && stage !== true) || !fresh.some((j) => j.places.includes(city)))
         throw Error("No current evidence " + board + " " + city);
       return { city, ...placeInCity(city + "-" + id, c) };
     });
@@ -98,6 +101,7 @@ const plans = approvals.map(
       slug,
       company: id,
       name: label,
+      stage: stage === true,
       create_board: !e.company,
       locations,
     };

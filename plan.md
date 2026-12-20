@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 20 December 2026 · Measured expansion
+
+Check Directory under ingestion. Prioritise reviewed locations on boards already in rotation and keep unsupported or thin markets private. Monitor 21-day turnover, duplicates, Edge consumption and DB storage between batches. Use the live catalogue for public counts.
+
 ## 20 December 2026 · After storage recovery
 
 Keep the recent job vector index and the historical company search fallback. Preserve the 21-day window. Track size after regular polling and only admit reviewed supply within the CPU and database reserve. Monitor the scheduled collector in Admin Operations, including the next changed-board run. Recheck Directory tail latency during collection.
