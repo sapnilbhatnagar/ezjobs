@@ -30,7 +30,7 @@ export default async function handler(
         : task === "probe"
           ? await withBulkSlot("expand", () => probeSponsors()) ?? { deferred: true }
           : // A missed Edge tick takes one five-minute slot. A full rollback uses ten minutes.
-            await collectSources({ limit: task === "reserve" ? 24 : 48, concurrency: 2 });
+            await collectSources({ limit: task === "reserve" ? 24 : 48, concurrency: 1 });
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify(report));
   } catch {

@@ -401,7 +401,10 @@ async function collectBatch(options: CollectionOptions) {
     try {
       return await call(name, args, timeout);
     } catch (error) {
-      stopped = true;
+      // A quick version conflict still needs the existing full-read fallback.
+      // A timeout must never trigger that more expensive second request.
+      if (!(error instanceof Error && error.message === "source_rpc_ezjobs_touch_source_PT409"))
+        stopped = true;
       throw error;
     } finally {
       if (Date.now() - start > (options.local ? 1500 : 4000)) stopped = true;
@@ -468,7 +471,7 @@ async function collectBatch(options: CollectionOptions) {
         if (!jobs || !completeBoard(jobs)) throw Error("incomplete_feed");
         // Keep the provider's version tag beside the snapshot it describes.
         const remember = (fingerprint: string | null) =>
-          fingerprint && jobs!.etag && versionTag(fingerprint, jobs!.etag, version) !== source.feed_etag
+          !stopped && fingerprint && jobs!.etag && versionTag(fingerprint, jobs!.etag, version) !== source.feed_etag
             ? rpc(
                 "ezjobs_set_source_etag",
                 { p_source_id: source.id, p_lease: source.lease, p_feed_hash: fingerprint, p_etag: versionTag(fingerprint, jobs!.etag, version) },
@@ -481,6 +484,7 @@ async function collectBatch(options: CollectionOptions) {
         const fingerprint = feed ? fingerprintFor(feed, version) : null;
         // Most reads find a board exactly as it was. Confirm it without normalising or
         // rewriting roles; if the database disagrees, fall through to a full snapshot.
+        if (stopped) break;
         if (fingerprint && fingerprint === source.feed_hash) {
           if (await touch(fingerprint)) {
             await remember(fingerprint);

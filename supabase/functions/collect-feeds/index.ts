@@ -13,7 +13,7 @@ const rpc: typeof serviceRpc = (name, args, timeout) => callRpc(url, key, name, 
 Deno.serve((request) =>
   handlePoll(request, pollKey, async () => {
     const start = Date.now();
-    const batch = await collectSources({ limit: 24, concurrency: 2, budgetMs: 45000, rpc });
+    const batch = await collectSources({ limit: 24, concurrency: 1, budgetMs: 45000, rpc });
     const details = batch.stopped || !batch.completed ? null :
       await withBulkSlot("expand", () => supplementDetails(batch, rpc), rpc).catch(() => null);
     return { ...batch, ms: Date.now() - start, details };
