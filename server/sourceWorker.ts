@@ -69,6 +69,8 @@ export function inGreaterLondon(text: string) {
 
 const parts = (text: string) => text.split(/[;|\n/&]|\s+or\s+|\s+and\s+/i).map((p) => p.trim()).filter(Boolean);
 
+// "1 Oxford St, Manchester" and "Oxford Street, London" name a street, not a city.
+const STREET = "(?!\\s+(?:street|road|avenue|lane|circus)(?![\\p{L}\\p{N}])|\\s+(?:st|rd|ave)\\.?\\s*(?:$|[),;]))";
 const namePattern = new Map<string, RegExp>();
 /** The city's own name or another name listings use for it ("Bangalore", "München"), whole words.
  *  Accents are optional in the listing only where an alias says so. */
@@ -77,7 +79,7 @@ function cityPattern(place: Source["locations"][number]) {
   let re = namePattern.get(key);
   if (!re) {
     const names = cityNames(place.city_id, place.name).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-    re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${names.join("|")})(?![\\p{L}\\p{N}])`, "iu");
+    re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${names.join("|")})(?![\\p{L}\\p{N}])${STREET}`, "iu");
     namePattern.set(key, re);
   }
   return re;

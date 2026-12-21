@@ -380,6 +380,11 @@ describe("cities in the nine countries (7 December 2026)", () => {
     expect(matchesLocation("Hybrid, split between Zagreb and home", split)).toBe(false);
     expect(matchesLocation("Reading, United Kingdom", place("reading", "Reading", "GB"))).toBe(true);
     expect(matchesLocation("Reading, PA", place("reading", "Reading", "GB"))).toBe(false);
+    const oxford = place("oxford", "Oxford", "GB");
+    for (const street of ["Oxford Street, London", "UK: Manchester (Landmark, 1 Oxford St)", "Oxford Rd, Manchester"])
+      expect(matchesLocation(street, oxford)).toBe(false);
+    for (const city of ["Oxford", "Oxford Office, UK", "Oxford Street, Oxford"]) expect(matchesLocation(city, oxford)).toBe(true);
+    expect(matchesLocation("London St Pancras", place("london", "London", "GB"))).toBe(true);
   });
   it("reads Croatia as a country, never HR as Croatia", () => {
     expect(countryWideRole("Remote, Croatia", "HR")).toBe(true);

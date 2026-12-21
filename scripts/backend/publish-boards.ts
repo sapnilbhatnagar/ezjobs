@@ -16,7 +16,7 @@ import { TARGETS, targetRank } from "../../server/placeCountry.ts";
 import { clean, LISTED_DAYS, matchesLocation, type Source } from "../../server/sourceWorker.ts";
 import { allReads } from "./aggregate.ts";
 
-type City = Source["locations"][number] & { lat: number; lng: number };
+export type City = Source["locations"][number] & { lat: number; lng: number };
 type Registered = { id: string; company_id: string; enabled: boolean; regions: Record<string, string>; cities: string[] };
 export type Entry = {
   board: string; provider: string; slug: string; company: string; name: string; existing: boolean; technology: boolean;

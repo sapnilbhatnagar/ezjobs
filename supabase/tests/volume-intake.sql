@@ -69,3 +69,20 @@ begin
  perform test_assert(not exists(select from ezjobs.companies where id='bad-slug-test'),'Path refused');
 end $$;
 rollback;
+
+-- An existing employer can be linked to a city before it opens. A new one cannot.
+begin;
+insert into ezjobs.cities(id,country_code,name,timezone,currency,lat,lng,zoom,enabled) values('stagetown','GB','Stagetown','Europe/London','GBP',52,-1,13,false);
+do $$
+declare r jsonb; src ezjobs.sources; batch jsonb;
+begin
+ select * into src from ezjobs.sources where enabled and lease_expires_at is null order by id limit 1;
+ batch:=jsonb_build_array(jsonb_build_object('provider',src.provider,'slug',src.slug,'company',src.company_id,'name','x','locations','[{"city":"stagetown","lat":52,"lng":-1}]'::jsonb,'regions','{}'::jsonb));
+ r:=ezjobs.intake_boards(batch);
+ perform test_assert(r->'skipped'->0->>'reason'='city not open','Closed city refused '||r::text);
+ r:=ezjobs.intake_boards(jsonb_set(batch,'{0,stage}','true'));
+ perform test_assert(exists(select from ezjobs.source_offices so join ezjobs.offices o on o.id=so.office_id where so.source_id=src.id and o.city_id='stagetown'),'Existing board staged '||r::text);
+ r:=ezjobs.intake_boards('[{"provider":"greenhouse","slug":"stagenew","company":"stage-new","name":"Stage New","stage":true,"locations":[{"city":"stagetown","lat":52,"lng":-1}],"regions":{}}]');
+ perform test_assert(r->'skipped'->0->>'reason'='board not registered' and not exists(select from ezjobs.companies where id='stage-new'),'New board refused '||r::text);
+end $$;
+rollback;
