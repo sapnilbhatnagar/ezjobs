@@ -39,3 +39,20 @@ begin
  perform test_assert((select not keywords from ezjobs.jobs where id='personio-voltest-1'),'Expired words leave the index');
 end $$;
 rollback;
+
+-- A broad phrase opens a bounded number of postings and still finds every title.
+begin;
+insert into ezjobs.jobs(id,company_id,title,team,workplace,description,search_text,source_provider,source_board,source_job_id,source_url,published_at,status,listing_country,location_scope,location_label)
+ select 'phrase-'||n,'monzo',case when n=1300 then 'Ledger Migration Lead' else 'Analyst '||n end,'Operations','Remote','Own the ledger migration for our bank. Role '||n,
+  case when n=1300 then 'monzo ledger migration lead leeds' else 'monzo analyst leeds' end,'greenhouse','monzo','phrase-'||n,'https://example.org/phrase-'||n,now()-make_interval(mins=>n),'open','GB','regional','Leeds, UK'
+ from generate_series(1,1300) n;
+do $$
+declare n bigint;
+begin
+ select count(*) into n from ezjobs._eligible('{"city":"country:GB","query":"\"ledger migration\""}') where id like 'phrase-%';
+ perform test_assert(n=1201,'Newest 1,200 in full and every title '||n);
+ perform test_assert(exists(select from ezjobs._eligible('{"city":"country:GB","query":"\"ledger migration\""}') where id='phrase-1300'),'Older title match kept');
+ select count(*) into n from ezjobs._eligible('{"city":"country:GB","query":"ledger migration"}') where id like 'phrase-%';
+ perform test_assert(n=1300,'Words without quotes are unlimited '||n);
+end $$;
+rollback;
