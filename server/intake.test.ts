@@ -35,6 +35,11 @@ describe("review", () => {
     const leads = Array.from({ length: 15 }, (_, i) => lead(i, { tech: i === 0 }));
     expect(review(read({ board: "teamtailor:motors", employer: "Motors", leads, signals: 2, tech: 0.05 }), known(), now)).toMatchObject({ technology: false });
   });
+  it("adds other employers only when their list is mostly professional work", () => {
+    const other = (titles: string[]) => review(read({ board: "teamtailor:other", employer: "Other", signals: 1, leads: titles.map((title, i) => lead(i, { title })) }), known(), now);
+    expect(other(["Finance Manager", "Brand Strategist", "Policy Analyst", "Editor", "Shop Supervisor"])).toMatchObject({ technology: false, name: "Other" });
+    expect(other(["Finance Manager", "Chef de Partie", "Nursery Nurse"])).toMatchObject({ held: "mainly frontline, care or shop work" });
+  });
   it("holds everything it cannot vouch for, with a reason", () => {
     expect(held(read({ at: now - 40 * 3600000 }))).toBe("stale read");
     expect(held(read(), { ...known(), boards: new Set(["ashby:acme"]) })).toBe("already registered");

@@ -45,7 +45,15 @@ const reviewedOut = new Set([
   "engage-technical-solutions", "oddwork", "incluso", "gojob", "highlightta", "vertalents", "hiire", "remote-people",
   "cooper-moss-rutland", "dl-remote", "justera-group", "fieldside", "matchlab", "the-growth-foundation", "newxel",
   "poland-and-central-eastern-europe", "nordic-investin-group", "zen-educate",
+  "liquid-personnel", "pulse-healthcare", "direct-medics", "gattaca", "greenlight-workforce-solutions", "systemsaccountants",
+  "talentful", "amoria-group", "kanehr", "retail-insights", "presidents-summit", "setsales", "ao-garcia-agency", "destination",
+  "toward", "international", "hlb90067", "failte-gh-main-company", "horace-mann-agent-opportunities", "flynn-group-of-companies",
+  "the-rec-hub", "elavate", "aptura", "dash", "arc",
 ]);
+// Shop, kitchen, care, classroom and depot work. An employer outside technology is only added when
+// little of its list looks like this. The words are too broad to judge a single title on.
+const serviceWork =
+  /\b(?:chef|commis|cook|kitchen|barback|bar staff|restaurant|pub|hotel|host|team member|crew|juicer|nursery|early years|teaching|teacher|tutor|coach|nurse|doctor|dr|dentist|dental|optometrist|audiologist|pharmac(?:y|ist)|healthcare assistant|support worker|care (?:worker|coordinator|professional|manager)|carer|social worker|therapist|psychiatry|psychologist|practitioner|lifeguard|housekeep\w*|cleaning|cleaner|hygiene|security officer|protection officer|warehouse|operative|fitter|technician|hgv|driver|delivery|parts|sales (?:advisor|assistant|associate|negotiator|consultant)|store|shop|retail|supervisor|floor lead|merchandiser|lettings|negotiator|estate agent|maintenance|saturday|massage|piercing|welding|apprentice\w*|volunteer|sessional|invigilator|vacature|medewerker|mitarbeiter(?:in)?)\b/i;
 
 /** Everything the review needs from one complete read. Only target-country roles are kept. */
 export function readBoard(board: string, jobs: BoardJobs, now: number): BoardRead {
@@ -150,6 +158,7 @@ export function review(read: BoardRead, known: { boards: Set<string>; names: Set
   const technical = leads.filter((l) => l.tech).length;
   const words = provider === "ashby" ? 2 : provider === "greenhouse" || provider === "lever" ? 3 : 4;
   const technology = technical >= 10 || technical >= leads.length * 0.2 || read.tech >= 0.2 || read.signals >= words;
+  if (!technology && leads.filter((l) => serviceWork.test(l.title)).length * 4 >= leads.length) return hold("mainly frontline, care or shop work");
   const countries: Record<string, number> = {};
   for (const l of leads) countries[l.country] = (countries[l.country] ?? 0) + 1;
   return { read, name, company, technology, leads, countries };

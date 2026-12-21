@@ -2,6 +2,7 @@
 //   node scripts/backend/publish-boards.ts plan  <state dir>                 review everything, write plan.json and held.json
 //   node scripts/backend/publish-boards.ts apply <state dir> --roles 3000    show the next batch
 //   node scripts/backend/publish-boards.ts apply <state dir> --roles 3000 --apply   register it
+// Technology employers only, unless --any-sector. Add --country GB to stay within one country.
 // Operator only, through the linked Supabase project. Boards are queued for the normal collector,
 // which reads each feed again itself. Nothing here writes a job.
 import { execFileSync } from "node:child_process";
@@ -179,14 +180,14 @@ async function checkLinks(dir: string, batch: Entry[]) {
   return links;
 }
 
-async function apply(dir: string, budget: number, technologyOnly: boolean, commit: boolean) {
+async function apply(dir: string, budget: number, technologyOnly: boolean, commit: boolean, country?: string) {
   const { at, entries } = JSON.parse(readFileSync(dir + "/plan.json", "utf8")) as { at: number; entries: Entry[] };
   if (Date.now() - at > 24 * 3600000) throw Error("Plan is older than a day. Run the sweep and plan again.");
   const donePath = dir + "/applied.json", done = new Set<string>(existsSync(donePath) ? JSON.parse(readFileSync(donePath, "utf8")) : []);
   const batch: Entry[] = [];
   let roles = 0;
   for (const e of entries) {
-    if (done.has(e.board) || (technologyOnly && !e.technology)) continue;
+    if (done.has(e.board) || (technologyOnly && !e.technology) || (country && !e.countries[country])) continue;
     if (roles + e.roles > budget) break;
     batch.push(e);
     roles += e.roles;
@@ -218,6 +219,6 @@ if (import.meta.main) {
   const [action, dir, ...args] = process.argv.slice(2);
   const i = args.indexOf("--roles");
   if (action === "plan" && dir) await plan(dir);
-  else if (action === "apply" && dir && i >= 0 && Number(args[i + 1]) > 0) await apply(dir, Number(args[i + 1]), !args.includes("--any-sector"), args.includes("--apply"));
-  else throw Error("publish-boards.ts plan <dir> | apply <dir> --roles N [--any-sector] [--apply]");
+  else if (action === "apply" && dir && i >= 0 && Number(args[i + 1]) > 0) await apply(dir, Number(args[i + 1]), !args.includes("--any-sector"), args.includes("--apply"), args.includes("--country") ? args[args.indexOf("--country") + 1] : undefined);
+  else throw Error("publish-boards.ts plan <dir> | apply <dir> --roles N [--any-sector] [--country GB] [--apply]");
 }
