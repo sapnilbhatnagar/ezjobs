@@ -7,7 +7,7 @@ begin
    and not has_function_privilege('anon','ezjobs.intake_boards(jsonb)','execute'),'Operator only');
  r:=ezjobs.intake_boards('[
   {"provider":"personio","slug":"com/voltest","company":"voltest","name":"Voltest","locations":[],"regions":{"Hamburg":"DE","Remote, Belgium":"BE"}},
-  {"provider":"greenhouse","slug":"voltwo","company":"voltwo","name":"Vol Two","locations":[{"city":"london","lat":51.5072,"lng":-0.1276}],"regions":{"Leeds, UK":"GB"}},
+  {"provider":"greenhouse","slug":"voltwo","company":"voltwo","name":"Vol Two","total":900,"locations":[{"city":"london","lat":51.5072,"lng":-0.1276}],"regions":{"Leeds, UK":"GB"}},
   {"provider":"greenhouse","slug":"other","company":"other-mon","name":"MONZO","locations":[],"regions":{"Leeds, UK":"GB"}},
   {"provider":"greenhouse","slug":"badplace","company":"badplace","name":"Bad Place","locations":[],"regions":{"Zagreb":"XX"}},
   {"provider":"greenhouse","slug":"nhs-trust","company":"trust","name":"Trust","locations":[],"regions":{"Leeds, UK":"GB"}},
@@ -17,6 +17,7 @@ begin
  perform test_assert(jsonb_array_length(r->'skipped')=5,'Five skipped with reasons '||(r->'skipped')::text);
  perform test_assert((select careers_url from ezjobs.companies where id='voltest')='https://voltest.jobs.personio.com/','Personio address');
  perform test_assert((select count(*) from ezjobs.source_offices where source_id='greenhouse:voltwo')=1,'London office');
+ perform test_assert((select board_total from ezjobs.sources where id='greenhouse:voltwo')=900 and (select board_total is null from ezjobs.sources where id='personio:com/voltest'),'Known size carried over');
  r:=ezjobs.intake_boards('[{"provider":"greenhouse","slug":"voltwo","company":"ignored","name":"Ignored","locations":[],"regions":{"Leeds, UK":"IE","Bath, UK":"GB"}}]');
  perform test_assert(r->'extended'='["greenhouse:voltwo"]','Existing board extended');
  perform test_assert((select reviewed_regions from ezjobs.sources where id='greenhouse:voltwo')='{"Leeds, UK":"GB","Bath, UK":"GB"}','Earlier review wins');

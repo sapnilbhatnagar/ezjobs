@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
-import { dueAt, queue, type Seen } from "./aggregate.ts";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { allReads, dueAt, packState, queue, unpackState, type Seen } from "./aggregate.ts";
 import { clean } from "../../server/sourceWorker.ts";
 import { coverage, ranked, type Entry } from "./publish-boards.ts";
 
@@ -31,4 +33,14 @@ it("follows the founder's order: registered, UK technology, western Europe, then
   const e = (board: string, countries: Record<string, number>, more: Partial<Entry> = {}) => ({ board, countries, technology: true, existing: false, roles: 1, tech: 1, ...more }) as Entry;
   expect(ranked([e("other", { GB: 1 }, { technology: false }), e("poland", { PL: 9 }, { tech: 9 }), e("berlin", { DE: 1 }), e("london", { GB: 1 }), e("known", { PL: 1 }, { existing: true })]).map((x) => x.board))
     .toEqual(["known", "london", "berlin", "poland", "other"]);
+});
+it("carries one lane's evidence between runs and counts an unchanged board as read again", async () => {
+  const from = mkdtempSync(tmpdir() + "/sweep-"), to = mkdtempSync(tmpdir() + "/sweep-");
+  const board = (name: string, leads: number) => JSON.stringify({ board: "ashby:" + name, at: now - 90 * HOUR, total: 4, tech: 0, leads: Array.from({ length: leads }, (_, id) => ({ id })), signals: 0, agency: false }) + "\n";
+  writeFileSync(from + "/reads.jsonl", board("a", 1) + board("a", 3) + board("gone", 2) + '{"board":"ashby:cut');
+  writeFileSync(from + "/seen.json", JSON.stringify({ "ashby:a": seen({ leads: 3 }), "ashby:gone": seen({ ok: false }) }));
+  unpackState(to + "/ashby", await packState(from));
+  const reads = await allReads(to);
+  expect([...reads.keys()]).toEqual(["ashby:a"]);
+  expect(reads.get("ashby:a")).toMatchObject({ at: now, leads: [{ id: 0 }, { id: 1 }, { id: 2 }] });
 });

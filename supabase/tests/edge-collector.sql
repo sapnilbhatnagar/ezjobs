@@ -45,12 +45,17 @@ rollback;
 
 begin;
 update ezjobs.sources set next_poll_at=now()+interval '1 day';
-insert into ezjobs.sources(id,company_id,provider,slug,provenance,next_poll_at,board_total)
+insert into ezjobs.sources(id,company_id,provider,slug,provenance,next_poll_at,board_total,feed_etag)
 select 'greenhouse:weight'||n,'monzo','greenhouse','weight'||n,'Test fixture',
- now()-make_interval(mins=>10-n),case when n=1 then 2400 else 800 end from generate_series(1,4) n;
+ now()-make_interval(mins=>10-n),case when n=1 then 2400 else 800 end,'known' from generate_series(1,4) n;
 select test_assert(jsonb_array_length(public.ezjobs_claim_sources(24))=1,'Oversized head still progresses');
 select test_assert(jsonb_array_length(public.ezjobs_claim_sources(24))=2,'Limit cumulative board size');
 select test_assert((select lease_token is null and next_poll_at<now() from ezjobs.sources where slug='weight4'),'Deferred feeds stay due');
+update ezjobs.sources set next_poll_at=now()+interval '1 day',lease_token=null,lease_expires_at=null where slug like 'weight%';
+insert into ezjobs.sources(id,company_id,provider,slug,provenance,next_poll_at,board_total)
+select 'greenhouse:full'||n,'monzo','greenhouse','full'||n,'Test fixture',now()-make_interval(mins=>10-n),case when n=3 then 900 end from generate_series(1,4) n;
+select test_assert(jsonb_array_length(public.ezjobs_claim_sources(24))=2,'Small first reads share a pass and a large one waits');
+select test_assert(jsonb_array_length(public.ezjobs_claim_sources(24))=1,'A large first read has a pass to itself');
 select test_assert(ezjobs.professional_role('Data Pipeline Engineer') and ezjobs.professional_role('IT Support Technician')
  and not ezjobs.professional_role('Program Manager - Future Opening') and not ezjobs.professional_role('Engineer-PIPELINE')
  and not ezjobs.professional_role('Field Installation Specialist'),'Apply title rules at ingestion');

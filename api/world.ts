@@ -12,7 +12,10 @@ import {
   partitions,
   readPart,
   registry,
+  saveSweepState,
   stage,
+  sweepLanes,
+  sweepState,
 } from "../server/worldStorage.ts";
 const issuer = "https://token.actions.githubusercontent.com";
 const keys = createRemoteJWKSet(new URL(issuer + "/.well-known/jwks"));
@@ -67,6 +70,17 @@ export default async function handler(
         return json(res, 200, { ok: true });
       }
       return json(res, 405, { error: "Invalid method" });
+    }
+    const lane = query.get("sweep");
+    if (lane !== null) {
+      if (!sweepLanes.includes(lane)) return json(res, 400, { error: "Invalid lane" });
+      if (req.method === "GET")
+        return json(res, 200, { data: (await sweepState(lane))?.toString("base64") ?? null });
+      if (req.method !== "POST") return json(res, 405, { error: "Invalid method" });
+      const { data } = await readObject(req, 4100000);
+      if (typeof data !== "string") return json(res, 400, { error: "Invalid request" });
+      await saveSweepState(lane, Buffer.from(data, "base64"));
+      return json(res, 200, { ok: true });
     }
     const part = query.get("part");
     if (part !== null && (!/^\d$/.test(part) || Number(part) >= partitions))

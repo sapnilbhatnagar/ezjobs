@@ -56,7 +56,7 @@ async function storage(
     const answer = await res.json().catch(() => ({}));
     if (
       method === "GET" &&
-      (key === "current.json" || key === "discovery.json") &&
+      (key === "current.json" || key === "discovery.json" || key.startsWith("sweep/")) &&
       (answer.statusCode === "404" || answer.error === "not_found")
     )
       return null;
@@ -137,6 +137,24 @@ export async function saveDiscovery(data: Discovery) {
     Buffer.from(JSON.stringify({ ...data, created: Date.now() })),
     true,
   );
+}
+// Evidence from the scheduled board sweep, one private file for each hiring system. The next run
+// resumes from it and the operator reviews it. It never reaches the catalogue from here.
+export const sweepLanes = ["greenhouse", "ashby", "lever", "teamtailor", "recruitee", "workable", "personio"];
+const sweepKey = (lane: string) => {
+  if (!sweepLanes.includes(lane)) throw Error("Unknown sweep lane");
+  return "sweep/" + lane + ".gz";
+};
+export const sweepState = async (lane: string) => storage("GET", sweepKey(lane));
+export async function saveSweepState(lane: string, data: Buffer) {
+  const key = sweepKey(lane);
+  if (!data.length || data.length > 3000000) throw Error("Invalid sweep size");
+  const state = JSON.parse(gunzipSync(data, { maxOutputLength: 32000000 }).toString()) as { reads?: { board?: unknown }[]; seen?: object };
+  if (!Array.isArray(state.reads) || !state.seen || typeof state.seen !== "object" ||
+      state.reads.some((r) => typeof r?.board !== "string" || !r.board.startsWith(lane + ":")) ||
+      Object.keys(state.seen).some((board) => !board.startsWith(lane + ":")))
+    throw Error("Invalid sweep state");
+  await storage("POST", key, data, true);
 }
 export async function readPart(m: Manifest, i: number) {
   const b = await storage("GET", path(m.version, i));

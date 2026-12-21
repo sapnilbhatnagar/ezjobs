@@ -1,14 +1,20 @@
 // The aggregator. Reads every known public employer board and keeps private review evidence.
 //   node scripts/backend/aggregate.ts sweep  <roots.json> <state dir> [--minutes 50] [--only personio,ashby]
 //   node scripts/backend/aggregate.ts report <state dir>
+//   node scripts/backend/aggregate.ts cloud  <roots.json> <lane> [--minutes 45]   scheduled run on GitHub
+//   node scripts/backend/aggregate.ts pull   <state dir>                          fetch that evidence for review
 // Needs no credentials and never writes to the catalogue. Safe to stop and resume at any time.
 import { appendFileSync, createReadStream, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { createInterface } from "node:readline";
 import { setTimeout as delay } from "node:timers/promises";
 import { completeBoard, fetchBoard, greenhouseJob, greenhouseRead, validBoardSlug, type BoardJobs, type Provider } from "../../server/atsAdapters.ts";
 import { candidateCountry, readBoard, type BoardRead } from "../../server/intake.ts";
 import { boardEvidence } from "../../server/placeCountry.ts";
+import { sweepLanes } from "../../server/worldStorage.ts";
 import { heldBoard } from "./bulkFeeds.ts";
+import { request } from "./worldRequest.ts";
 
 // Requests per second and parallel reads for each hiring system. These sit well under what each
 // public feed tolerates. A 429 stops that lane, waits, then continues at half the pace.
@@ -132,9 +138,54 @@ async function sweep(rootsPath: string, dir: string, minutes: number, only?: str
   console.log(JSON.stringify(stats, null, 1));
 }
 
+/** One lane's memory in a single file: when each board was read, and what it was hiring for. */
+export async function packState(dir: string) {
+  const seen = JSON.parse(readFileSync(dir + "/seen.json", "utf8")) as Record<string, Seen>;
+  const reads = [...(await latestReads(dir)).values()].filter((r) => r.leads.length && seen[r.board]?.leads);
+  return gzipSync(JSON.stringify({ reads, seen }), { level: 9 });
+}
+export function unpackState(dir: string, data: Buffer) {
+  const { reads, seen } = JSON.parse(gunzipSync(data, { maxOutputLength: 32000000 }).toString()) as { reads: BoardRead[]; seen: Record<string, Seen> };
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(dir + "/seen.json", JSON.stringify(seen));
+  writeFileSync(dir + "/reads.jsonl", reads.map((r) => JSON.stringify(r) + "\n").join(""));
+}
+async function cloud(roots: string, lane: string, minutes: number) {
+  const dir = "test-results/aggregate/" + lane;
+  const { data } = (await request("?sweep=" + lane)) as { data: string | null };
+  if (data) unpackState(dir, Buffer.from(data, "base64"));
+  await sweep(roots, dir, minutes, [lane]);
+  await request("?sweep=" + lane, { data: (await packState(dir)).toString("base64") });
+}
+function pull(dir: string) {
+  mkdirSync(dir, { recursive: true });
+  for (const lane of sweepLanes) {
+    const file = dir + "/" + lane + ".gz";
+    try {
+      execFileSync("supabase", ["--experimental", "storage", "cp", "ss:///world-index-private/sweep/" + lane + ".gz", file, "--linked"], { stdio: "pipe" });
+      unpackState(dir + "/" + lane, readFileSync(file));
+      console.log(lane, "ready");
+    } catch { console.log(lane, "has no evidence yet"); }
+  }
+}
+/** A state folder may hold one sweep or a folder for each lane. An unchanged board counts as read again. */
+export async function allReads(dir: string) {
+  const reads = new Map<string, BoardRead>();
+  for (const at of [dir, ...sweepLanes.map((l) => dir + "/" + l)]) {
+    if (!existsSync(at + "/seen.json")) continue;
+    const seen = JSON.parse(readFileSync(at + "/seen.json", "utf8")) as Record<string, Seen>;
+    for (const r of (await latestReads(at)).values()) {
+      const state = seen[r.board];
+      if (state?.ok) r.at = Math.max(r.at, state.at);
+      if (!(reads.get(r.board)?.at! > r.at)) reads.set(r.board, r);
+    }
+  }
+  return reads;
+}
+
 async function report(dir: string) {
   const totals = new Map<string, { boards: Set<string>; roles: number; tech: number }>();
-  for (const r of (await latestReads(dir)).values())
+  for (const r of (await allReads(dir)).values())
     for (const l of r.leads) {
       const t = totals.get(l.country) ?? { boards: new Set<string>(), roles: 0, tech: 0 };
       t.boards.add(r.board); t.roles++; if (l.tech) t.tech++;
@@ -150,5 +201,7 @@ if (import.meta.main) {
   console.error = () => {};
   if (action === "sweep" && args[1]) await sweep(args[0], args[1], Number(flag("minutes") ?? 50), flag("only")?.split(","));
   else if (action === "report" && args[0]) await report(args[0]);
-  else throw Error("aggregate.ts sweep <roots.json> <state dir> [--minutes 50] [--only provider,...] | report <state dir>");
+  else if (action === "cloud" && args[1]) await cloud(args[0], args[1], Number(flag("minutes") ?? 45));
+  else if (action === "pull" && args[0]) pull(args[0]);
+  else throw Error("aggregate.ts sweep <roots.json> <state dir> [--minutes 50] [--only provider,...] | report <state dir> | cloud <roots.json> <lane> | pull <state dir>");
 }

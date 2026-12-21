@@ -5,19 +5,20 @@ on:
       task:
         type: choice
         default: index
-        options: [index, discovery]
+        options: [index, discovery, sweep]
   schedule:
     - cron: "23 4,16 * * *"
     - cron: "23 1,7,13,19 * * *"
+    - cron: "53 2 * * *"
 permissions:
   contents: read
   id-token: write
-concurrency:
-  group: ezjobs-world-index
-  cancel-in-progress: false
 jobs:
   collect:
-    if: github.repository == 'sapnilbhatnagar/ezjobs' && github.ref == 'refs/heads/main'
+    if: github.repository == 'sapnilbhatnagar/ezjobs' && github.ref == 'refs/heads/main' && inputs.task != 'sweep' && github.event.schedule != '53 2 * * *'
+    concurrency:
+      group: ezjobs-world-index
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -35,3 +36,32 @@ jobs:
           python3 scripts/backend/test-directories.py
           bash scripts/backend/directory-inputs.sh "$RUNNER_TEMP/roots.json"
           node scripts/backend/discover-world.ts "$RUNNER_TEMP/roots.json"
+  # Every known public employer board, one job for each hiring system at its own polite pace.
+  # Evidence is private and waits for review. Nothing is published from here.
+  sweep:
+    if: github.repository == 'sapnilbhatnagar/ezjobs' && github.ref == 'refs/heads/main' && (inputs.task == 'sweep' || github.event.schedule == '53 2 * * *')
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [greenhouse, ashby, lever, teamtailor, recruitee, workable, personio]
+    concurrency:
+      group: ezjobs-sweep-${{ matrix.lane }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - uses: actions/cache@v4
+        id: roots
+        with:
+          path: roots.json
+          key: board-roots-${{ hashFiles('scripts/backend/directory-inputs.sh', 'scripts/backend/collect-directories.py') }}
+      - if: steps.roots.outputs.cache-hit != 'true'
+        run: bash scripts/backend/directory-inputs.sh roots.json
+      - run: node scripts/backend/aggregate.ts cloud roots.json ${{ matrix.lane }} --minutes 45

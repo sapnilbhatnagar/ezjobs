@@ -168,6 +168,23 @@ it("keeps employer leads separate from the public index and refuses malformed in
   );
 });
 
+it("stores sweep evidence privately under its own lane and refuses anything else", async () => {
+  const { gzipSync } = await import("node:zlib");
+  const { saveSweepState, sweepState } = await import("./worldStorage.ts");
+  vi.stubEnv("SUPABASE_URL", "https://example.test");
+  vi.stubEnv("SUPABASE_SECRET_KEY", "synthetic");
+  const send = vi.fn(async (_url: string) => new Response("{}"));
+  vi.stubGlobal("fetch", send);
+  const state = (board: string) => gzipSync(JSON.stringify({ reads: [{ board }], seen: { [board]: { at: 1 } } }));
+  await expect(saveSweepState("../current", state("ashby:a"))).rejects.toThrow();
+  await expect(saveSweepState("ashby", state("lever:a"))).rejects.toThrow();
+  await expect(saveSweepState("ashby", Buffer.from("text"))).rejects.toThrow();
+  await expect(sweepState("nope")).rejects.toThrow();
+  expect(send).not.toHaveBeenCalled();
+  await saveSweepState("ashby", state("ashby:a"));
+  expect(send.mock.calls[0][0]).toBe("https://example.test/storage/v1/object/world-index-private/sweep/ashby.gz");
+});
+
 it("reads explicit international regions without turning remote labels into countries", () => {
   expect(worldCountries("Seoul, South Korea")).toEqual(["KR"]);
   expect(worldCountries("Prague, Czech Republic")).toEqual(["CZ"]);

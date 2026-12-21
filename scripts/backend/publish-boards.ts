@@ -9,16 +9,17 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 import { decodeXml } from "../../server/atsAdapters.ts";
 import { placeInCity } from "../../server/cityMapLayout.ts";
+import { regionalTenants } from "../../server/greenhouseRegions.ts";
 import { companyId, distinctLeads, mirrored, review, type BoardRead, type Lead } from "../../server/intake.ts";
 import { TARGETS, targetRank } from "../../server/placeCountry.ts";
-import { clean, matchesLocation, type Source } from "../../server/sourceWorker.ts";
-import { latestReads } from "./aggregate.ts";
+import { clean, LISTED_DAYS, matchesLocation, type Source } from "../../server/sourceWorker.ts";
+import { allReads } from "./aggregate.ts";
 
 type City = Source["locations"][number] & { lat: number; lng: number };
 type Registered = { id: string; company_id: string; enabled: boolean; regions: Record<string, string>; cities: string[] };
 export type Entry = {
   board: string; provider: string; slug: string; company: string; name: string; existing: boolean; technology: boolean;
-  roles: number; tech: number; countries: Record<string, number>;
+  roles: number; total: number; tech: number; countries: Record<string, number>;
   locations: { city: string; lat: number; lng: number }[]; regions: Record<string, string>; sample: { title: string; label: string; url: string }[];
 };
 
@@ -97,7 +98,9 @@ async function plan(dir: string) {
     query<{ code: string }>("select code from ezjobs.countries where enabled"),
     query<{ u: string }>("select source_url u from ezjobs.jobs where status='open' and published_at>now()-interval '45 days'"),
   ];
-  const reads = [...(await latestReads(dir)).values()].filter((r) => r.leads.length && now - r.at < 36 * 3600000);
+  // Evidence may be a day old, so roles that have passed the intake age since then are dropped here.
+  const reads = [...(await allReads(dir)).values()].filter((r) => now - r.at < 36 * 3600000)
+    .map((r) => ({ ...r, leads: r.leads.filter((l) => now - l.posted < LISTED_DAYS * 86400000) })).filter((r) => r.leads.length);
   const looked = await resolveNames(dir, reads);
   const boards = new Map(registry.map((r) => [r.id.toLowerCase(), r]));
   const known = {
@@ -127,11 +130,12 @@ async function plan(dir: string) {
       if (taken.has(company)) { hold("second board for the same employer"); continue; }
       taken.add(company);
     }
-    const { locations, regions, covered } = coverage(leads, local, company, open);
+    const { locations, regions, covered } = // These boards are read by country and must never be linked to a city office.
+      coverage(leads, provider === "greenhouse" && regionalTenants.has(slug) ? [] : local, company, open);
     if (!covered.length) { hold("country not open"); continue; }
     const by: Record<string, number> = {};
     for (const l of covered) by[l.country] = (by[l.country] ?? 0) + 1;
-    entries.push({ board: read.board, provider, slug, company, name, existing: !!current, technology, roles: covered.length,
+    entries.push({ board: read.board, provider, slug, company, name, existing: !!current, technology, roles: covered.length, total: read.total,
       tech: covered.filter((l) => l.tech).length, countries: by, locations, regions, sample: covered.slice(0, 3).map(({ title, label, url }) => ({ title, label, url })) });
   }
   ranked(entries);
@@ -201,7 +205,7 @@ async function apply(dir: string, budget: number, technologyOnly: boolean, commi
   const total = { added: 0, extended: 0, skipped: [] as { board: string; reason: string }[] };
   for (let i = 0; i < ready.length; i += 100) {
     const part = ready.slice(i, i + 100);
-    const hex = Buffer.from(JSON.stringify(part.map(({ provider, slug, company, name, locations, regions }) => ({ provider, slug, company, name: name || company, locations, regions })))).toString("hex");
+    const hex = Buffer.from(JSON.stringify(part.map(({ provider, slug, company, name, locations, regions, total }) => ({ provider, slug, company, name: name || company, locations, regions, total })))).toString("hex");
     const [{ r }] = query<{ r: { added: string[]; extended: string[]; skipped: { board: string; reason: string }[] } }>(`select ezjobs.intake_boards(convert_from(decode('${hex}','hex'),'UTF8')::jsonb) r`);
     total.added += r.added.length; total.extended += r.extended.length; total.skipped.push(...r.skipped);
     for (const e of part) if (!r.skipped.some((s) => s.board === e.board && s.reason === "being read now")) done.add(e.board);
