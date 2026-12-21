@@ -200,6 +200,19 @@ export function boardPlaces(jobs: SourcedJob[], listed: Set<string>, limit = 12)
     .map(([place, count]) => ({ place, count }));
 }
 
+// Match the function before a market name or the word "research".
+// Migration 118 repairs these same titles without invalidating every feed.
+function sourceTeam(title: string) {
+  if (/^(?=.*(?:security|infrastructure|analytics))(?=.*\baccount (?:executive|manager)s?\b)/i.test(title)) return "Operations";
+  if (/^(?=.*machine learning)(?=.*\bproduct (?:managers?|management)\b)/i.test(title)) return "Product";
+  if (/\b(?:machine learning (?:research|scientist)|(?:applied|research) scientist.*machine learning|head of machine learning|(?:software|quantitative|full[ -]?stack|front[ -]?end|back[ -]?end|python|java|low code|web|android|ios|mobile|salesforce) developers?|data (?:analysts?|architects?)|platform architects?|member of technical staff)\b/i.test(title)) return "Engineering";
+  if (/engineer|data scien|analytics|security|infrastructure/i.test(title)) return "Engineering";
+  if (/design|research/i.test(title)) return "Design";
+  if (/product manager|product management/i.test(title)) return "Product";
+  if (/marketing|brand|growth|communications/i.test(title)) return "Marketing";
+  return "Operations";
+}
+
 export function normaliseSource(
   source: Source,
   jobs: SourcedJob[],
@@ -295,19 +308,8 @@ export function normaliseSource(
         : /on[ -]?site|onsite/i.test(workplaceText)
           ? "On-site"
           : "Not stated";
-    const title = clean(job.title).slice(0, 240),
-      classify = title.toLowerCase();
-    const team = /engineer|data scien|analytics|security|infrastructure/.test(
-      classify,
-    )
-      ? "Engineering"
-      : /design|research/.test(classify)
-        ? "Design"
-        : /product manager|product management/.test(classify)
-          ? "Product"
-          : /marketing|brand|growth|communications/.test(classify)
-            ? "Marketing"
-            : "Operations";
+    const title = clean(job.title).slice(0, 240);
+    const team = sourceTeam(title);
     // Salary filters are annual. Keep only explicitly annual GBP ranges here;
     // daily/hourly/unknown compensation is left on the source description.
     const annual =

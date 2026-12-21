@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 21 December 2026 · Technical roles in team filters
+
+Use the corrected Engineering filter when comparing UK technical coverage. Preserve source dates, separate team corrections from new jobs and inspect scheduled collection retries before expanding Workable again.
+
 ## 21 December 2026 · UK employer coverage and technology discovery
 
 Recheck the deferred Workable leads including Appvia after backoff. Review upcoming UK employers by current UK technical vacancies and geographic gaps. Check corporate aliases and recycled titles before approving more hiring systems. Audit Workday and SmartRecruiters description coverage separately.

@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 21 December 2026 · Technical roles in team filters
+
+Agent37 runs the discovery and title rules from 55fc55e. Verified checksums, one loop, 371 boards scanned and 52 leads before new technical counts accumulate. The private register matcher runs locally. Deployed collect-feeds with updated team and exclusion rules. The unsigned request returned 401 and the signed canary returned 200 with no due boards. Migration 118 applied, subsequent linked dry run clean and no outstanding team corrections. Local database, server type check and 452 tests passed. Feed hashes preserved.
+
 ## 21 December 2026 · UK employer coverage and technology discovery
 
 Migration 117 applied. The CLI could not refresh its optional migration cache, but the linked dry run then showed no pending migrations and the live function passed role checks. Server type check, 451 tests and local PostgreSQL suite passed. See progress for 219 verified additions. Review test-results/smap/ locally and refresh all evidence before reuse. FE fundinfo and Fuse Energy returned Workable 429s and OpenPayd timed out. All three are scheduled to retry and excluded from the snapshot. Check their outcomes before rescreening. Avoid parallel operator scans on the same provider. Agent37 only discovers leads. Recheck running code after any VM restart.

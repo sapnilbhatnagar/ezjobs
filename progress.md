@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 21 December 2026 · Technical roles in team filters
+
+Migration 118 corrected the team filter on 131 open source records. The preflight measured 95 publicly eligible roles moving to Engineering worldwide, including 34 UK roles, and three leaving it, including one in the UK. No change to eligibility. The public UK Engineering filter returned 708 roles after rollout, with Qube’s Machine Learning Research Scientist in Engineering and Pure Storage’s National Security Account Executive in Operations. Safari confirmed three Civica roles on the UK Job List.
+
 ## 21 December 2026 · UK employer coverage and technology discovery
 
 Compared public [SponsorMap software engineering results](https://sponsormap.uk/jobs?sector=Software+Engineering) and [Tsenta employer examples](https://tsenta.com/jobs/volta-platform-engineer-d66af357-e698-4f51-8172-e621d132965c) against official hiring systems. Screened 992 distinct boards with complete nonempty reads, including known employers. At 00:02 UTC, 51 new employers had 219 distinct UK application URLs in the public catalogue. Matched every URL to a checked employer job page. This includes 27 roles from Volta, Camunda, Ema, Midnite and ExTrac AI. The 219 include other professional functions. No NHS employers or invented offices. UK eligible inventory went from 2,718 to 2,934 across the midnight freshness rollover, with 2,039 dated in the last 21 days and 505 employers. Database 409,024,179 bytes, estimated scheduled polls 3,319 a day against the 5,529 guard. No cadence changes.

@@ -72,6 +72,20 @@ describe("shared employer collection", () => {
     ).toBe(false);
     expect(matchesLocation("Remote UK", source.locations[0])).toBe(false);
   });
+  it("classifies technical work before market keywords and research", () => {
+    for (const [title, team] of [
+      ["Machine Learning Research Scientist", "Engineering"],
+      ["Senior Frontend Developer", "Engineering"],
+      ["Quantitative Developer - C++", "Engineering"],
+      ["Senior Data Analyst - Growth", "Engineering"],
+      ["Member of Technical Staff, FlashArray", "Engineering"],
+      ["Account Executive, National Security (UK)", "Operations"],
+      ["Senior Product Manager - Machine Learning", "Product"],
+      ["User Experience Researcher", "Design"],
+      ["Security Engineer", "Engineering"],
+      ["Business Developer", "Operations"],
+    ]) expect(normaliseSource(source, [role({ title })])[0].team, title).toBe(team);
+  });
   it("normalises stable identities without creating a new row on each refresh", () => {
     const first = normaliseSource(source, [role()], "2026-10-18T12:00:00Z")[0],
       next = normaliseSource(source, [role()], "2026-10-19T12:00:00Z")[0];
