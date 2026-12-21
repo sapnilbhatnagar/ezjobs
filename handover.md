@@ -4,7 +4,7 @@
 
 The 70 GB employer feeds are live through the existing scheduler. Do not replay registration. The local audit is test-results/dec21/UK-employer-review-2026-12-21.csv with one decision per board, and published contains the 137 matched URLs. Refresh evidence before any retry. Public List and Maps agreed on 13,410 worldwide and 3,088 UK at the check. Counts roll with time. No migration, secrets or billing changes.
 
-Use a fresh browser context at / to check both welcome choices. The remembered key is ezjobs.view-intro.v1. Check shared URLs separately. The laptop script targets the current Tracker, atlas and Role filter. The older discovery script includes a pre-existing 320px overflow check outside current desktop scope.
+Use a fresh browser context at / to check both welcome choices. The remembered key is ezjobs.view-intro.v1. Check shared URLs separately. The laptop script checks rendered map pins because production can reuse a Cloudflare response without calling the catalogue endpoint. It passed locally and on production. WebKit also passed both welcome paths on production. The Safari application window was unavailable. The older discovery script includes a pre-existing 320px overflow check outside current desktop scope.
 
 ## 21 December 2026 · Autonomous UK discovery and regional collection
 

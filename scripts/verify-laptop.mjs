@@ -9,7 +9,9 @@ try {
   page.on("pageerror", error => errors.push(error.message));
   page.on("request", request => {
     const url = new URL(request.url());
-    if (url.pathname === "/api/catalogue") reads.push(url.search);
+    if (url.pathname === "/api/catalogue" ||
+        (url.hostname.endsWith(".workers.dev") && ["/recent", "/map", "/pulse", "/cities"].includes(url.pathname)))
+      reads.push(url.pathname + url.search);
   });
   await page.setViewport({ width: 1120, height: 768 });
   await page.evaluateOnNewDocument(() => {
@@ -26,7 +28,7 @@ try {
   const card = ".jl-card-title h3 button";
   await page.waitForSelector(card);
   await page.waitForFunction(() => /\d/.test(document.querySelector(".jl-since")?.textContent ?? ""));
-  assert.equal(reads.some(query => new URLSearchParams(query).has("since")), false,
+  assert.equal(reads.some(path => new URL(path, origin).searchParams.has("since")), false,
     "Returning visitor started a separate count search");
   await page.click(card);
   await page.waitForSelector('[role="dialog"]', { visible: true });
@@ -54,9 +56,8 @@ try {
   await page.click('.workspace-nav a[href="/"]');
   await page.waitForSelector(".jl-search");
   assert.equal(await page.$(".view-welcome"), null);
-  const pins = page.waitForResponse(r => r.url().includes("atlas=1") && r.ok());
+  // Pins can come from a prefetched Cloudflare response or the catalogue fallback.
   await page.click('.workspace-nav a[href="/map"]');
-  await pins;
   const city = '.atlas-list a[href="/map?focus=london"]';
   await page.waitForSelector(city);
   await page.waitForSelector('.atlas-pins a[data-kind="label"]', { visible: true });
