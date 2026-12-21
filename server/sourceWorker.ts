@@ -1,3 +1,4 @@
+import { withBulkSlot } from "./bulk.ts";
 import { regionalFeed, regionalTenants } from "./greenhouseRegions.ts";
 import { professionalRole } from "../shared/jobScope.ts";
 import { serviceRpc } from "./serviceRpc.ts";
@@ -377,18 +378,36 @@ export function normaliseSource(
   }
   return result;
 }
-export async function collectSources(
-  options: {
+export async function collectSources(options: CollectionOptions = {}) {
+  const report = await withBulkSlot(options.local ? "expand" : "collect",
+    () => collectBatch(options), options.rpc);
+  return report ?? { claimed: 0, completed: 0, outcomes: [], ms: 0, deferred: true, stopped: true };
+}
+
+type CollectionOptions = {
+    local?: boolean;
     limit?: number;
     budgetMs?: number;
     rpc?: typeof serviceRpc;
     concurrency?: number;
     /** Only these boards (an administrator's refresh); they must already be due. */
     ids?: string[];
-  } = {},
-) {
-  const rpc = options.rpc ?? serviceRpc,
-    started = Date.now(),
+};
+async function collectBatch(options: CollectionOptions) {
+  let stopped = false;
+  const call = options.rpc ?? serviceRpc;
+  const rpc: typeof serviceRpc = async (name, args, timeout) => {
+    const start = Date.now();
+    try {
+      return await call(name, args, timeout);
+    } catch (error) {
+      stopped = true;
+      throw error;
+    } finally {
+      if (Date.now() - start > (options.local ? 1500 : 4000)) stopped = true;
+    }
+  };
+  const started = Date.now(),
     deadline = started + (options.budgetMs ?? 45000),
     sources = await rpc<Source[]>("ezjobs_claim_sources", {
       p_limit: options.limit ?? 24,
@@ -401,12 +420,11 @@ export async function collectSources(
       error?: string;
     }[] = [];
   let cursor = 0;
-  const handled = new Set<string>();
   async function worker() {
-    while (cursor < sources.length && Date.now() < deadline - 5000) {
+    while (!stopped && cursor < sources.length && Date.now() < deadline - 5000) {
       const source = sources[cursor++],
         seenAt = new Date().toISOString();
-      handled.add(source.id);
+
       try {
         const signal = AbortSignal.timeout(
             Math.max(1000, Math.min(20000, deadline - Date.now() - 3000)),
@@ -439,10 +457,12 @@ export async function collectSources(
         };
         let jobs = await read(false);
         if (jobs?.notModified) {
+          if (stopped) break;
           if (await touch(source.feed_hash!)) {
             outcomes.push({ id: source.id, status: "unchanged" });
             continue;
           }
+          if (stopped) break;
           jobs = await read(true);
         }
         if (!jobs || !completeBoard(jobs)) throw Error("incomplete_feed");
@@ -468,6 +488,7 @@ export async function collectSources(
             continue;
           }
         }
+        if (stopped) break;
         const rows = normaliseSource(source, jobs, seenAt);
         const listed = new Set(
           rows.map((row) => `${source.provider}:${row.source_job_id}`),
@@ -509,7 +530,7 @@ export async function collectSources(
   }
   await Promise.all(
     Array.from(
-      { length: Math.min(options.concurrency ?? 4, sources.length) },
+      { length: Math.min(options.concurrency ?? 2, 2, sources.length) },
       worker,
     ),
   );
@@ -520,6 +541,7 @@ export async function collectSources(
       3000,
     ).catch(() => {});
   return {
+    ...(stopped ? { stopped: true } : {}),
     claimed: sources.length,
     completed: outcomes.length,
     outcomes,

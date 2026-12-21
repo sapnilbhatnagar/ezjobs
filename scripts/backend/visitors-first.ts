@@ -1,21 +1,9 @@
-import { setTimeout as delay } from "node:timers/promises";
-import { serviceRpc } from "../../server/serviceRpc.ts";
+import { withBulkSlot } from "../../server/bulk.ts";
 
-const homeList = { p_options: { city: "world", sort: "recent", facets: true, limit: 40 } };
-async function homeListTime() {
-  const started = Date.now();
-  try { await serviceRpc("ezjobs_search", homeList, 8000); return Date.now() - started; }
-  catch { return Infinity; }
-}
-
-/** Bulk work shares a small database with the live site. Go on only while the home list is quick:
- * wait while it is slow, and answer false when it stays slow so the caller stops. */
-export async function visitorsFirst({ limit = 2000, tries = 6, pause = 20_000, time = homeListTime } = {}) {
-  for (let at = 0; at < tries; at++) {
-    const ms = await time();
-    if (ms <= limit) return true;
-    console.log(JSON.stringify({ waiting: at + 1, homeListMs: Number.isFinite(ms) ? ms : "failed" }));
-    if (at < tries - 1) await delay(pause);
-  }
-  return false;
+// Bound each protected unit to well below the 90-second crash expiry.
+export async function visitorsFirst<T>(run: () => Promise<T>) {
+  if (!process.env.SUPABASE_SECRET_KEY) process.loadEnvFile(".env.local");
+  const result = await withBulkSlot("expand", async () => ({ value: await run() }));
+  if (!result) throw Error("Stopped. Another job, a slow database or the space reserve prevented this batch.");
+  return result.value;
 }

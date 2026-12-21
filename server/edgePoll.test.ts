@@ -46,10 +46,11 @@ it("reports aggregate outcomes without board IDs, leases or error strings", asyn
 });
 
 it("uses only the supplied database client and ignores URL options", async () => {
-  const rpc = vi.fn().mockResolvedValue([]);
+  const rpc = vi.fn().mockResolvedValueOnce(true).mockResolvedValueOnce([]).mockResolvedValueOnce(true);
   const response = await handlePoll(signed(), key, () => collectSources({ limit: 24, rpc }));
   expect(response.status).toBe(200);
-  expect(rpc).toHaveBeenCalledExactlyOnceWith("ezjobs_claim_sources", { p_limit: 24 });
+  expect(rpc.mock.calls.map(([name]) => name)).toEqual(["ezjobs_bulk_slot", "ezjobs_claim_sources", "ezjobs_bulk_slot"]);
+  expect(rpc.mock.calls[1][1]).toEqual({p_limit: 24});
 });
 
 it("caps optional detail work, respects provider throttling and prioritises primary polling", async () => {

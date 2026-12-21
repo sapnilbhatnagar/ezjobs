@@ -1,3 +1,4 @@
+import { visitorsFirst } from "./visitors-first.ts";
 // Turn sweep evidence into registered boards.
 //   node scripts/backend/publish-boards.ts plan  <state dir>                 review everything, write plan.json and held.json
 //   node scripts/backend/publish-boards.ts apply <state dir> --roles 3000    show the next batch
@@ -25,15 +26,11 @@ export type Entry = {
 };
 
 export function query<T>(sql: string): T[] {
-  // The Management API occasionally refuses a call that succeeds a moment later.
-  for (let attempt = 0; ; attempt++) {
-    try {
-      const out = execFileSync("supabase", ["db", "query", "--linked", sql, "-o", "json"], { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] });
-      return JSON.parse(out.slice(out.search(/[[{]/))).rows;
-    } catch (error) {
-      if (attempt >= 2 || !/select/i.test(sql.slice(0, 40)) || /intake_boards/.test(sql)) throw error;
-    }
-  }
+  // Never reissue a slow read or a write with an uncertain outcome.
+  const out = execFileSync("supabase", ["db", "query", "--linked", sql, "-o", "json"], {
+    encoding: "utf8", timeout: 15000, maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"],
+  });
+  return JSON.parse(out.slice(out.search(/[[{]/))).rows;
 }
 
 /** Where a board's roles go: a pinned city when EzJobs has one, otherwise the exact label and its country. */
@@ -183,7 +180,7 @@ async function checkLinks(dir: string, batch: Entry[]) {
 
 /** Boards to register next, in plan order. A chosen list was read by name, so it replaces the sector rule,
  * sets the order and goes in small groups: the scheduled collector starts reading every new board at once. */
-export function pickBatch(entries: Entry[], { done, budget, technologyOnly, country, chosen, most = chosen ? 5 : Infinity }:
+export function pickBatch(entries: Entry[], { done, budget, technologyOnly, country, chosen, most = 5 }:
   { done: Set<string>; budget: number; technologyOnly: boolean; country?: string; chosen?: Set<string>; most?: number }) {
   const batch: Entry[] = [], order = chosen && [...chosen];
   let roles = 0;
@@ -206,7 +203,7 @@ async function apply(dir: string, budget: number, technologyOnly: boolean, commi
   // Measured on production, 21 December 2026: about 9 KB a role with its text, index entries and links.
   const projected = Number(bytes) + roles * 9000 + batch.length * 3000;
   console.log({ boards: batch.length, roles, left: entries.length - done.size - batch.length, bytes: Number(bytes), projected });
-  if (projected >= 450_000_000) throw Error("Batch would pass the 450 MB reserve. Lower --roles.");
+  if (projected >= 440_000_000) throw Error("Batch would pass the 440 MB intake limit. Lower --roles.");
   // Every new board shows at least one working application page first. The rest wait for a later run.
   const links = await checkLinks(dir, batch), tally: Record<string, number> = {};
   for (const e of batch) { const k = links[e.board]?.result ?? "unsure"; tally[k] = (tally[k] ?? 0) + 1; }
@@ -214,14 +211,14 @@ async function apply(dir: string, budget: number, technologyOnly: boolean, commi
   const ready = batch.filter((e) => links[e.board]?.result === "open");
   if (!commit) { for (const e of batch.slice(0, 25)) console.log(e.board, "|", e.name || e.company, "|", e.roles, JSON.stringify(e.countries), "|", e.sample[0].title, "@", e.sample[0].label); return; }
   const total = { added: 0, extended: 0, skipped: [] as { board: string; reason: string }[] };
-  for (let i = 0; i < ready.length; i += 100) {
-    const part = ready.slice(i, i + 100);
+  if (ready.length) await visitorsFirst(async () => {
+    const part = ready;
     const hex = Buffer.from(JSON.stringify(part.map(({ provider, slug, company, name, locations, regions, total }) => ({ provider, slug, company, name: name || company, locations, regions, total })))).toString("hex");
     const [{ r }] = query<{ r: { added: string[]; extended: string[]; skipped: { board: string; reason: string }[] } }>(`select ezjobs.intake_boards(convert_from(decode('${hex}','hex'),'UTF8')::jsonb) r`);
     total.added += r.added.length; total.extended += r.extended.length; total.skipped.push(...r.skipped);
     for (const e of part) if (!r.skipped.some((s) => s.board === e.board && s.reason === "being read now")) done.add(e.board);
     writeFileSync(donePath, JSON.stringify([...done]));
-  }
+  });
   console.log(JSON.stringify(total, null, 1));
 }
 

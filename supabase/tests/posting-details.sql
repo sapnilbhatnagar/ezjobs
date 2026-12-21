@@ -16,6 +16,8 @@ begin
  perform public.ezjobs_reconcile_source(s,token,job,1,now(),gen_random_uuid());
  sample:=public.ezjobs_pending_descriptions(array[s]);
  perform test_assert(jsonb_array_length(sample)=1 and public.ezjobs_pending_descriptions(array['other'])='[]'::jsonb,'Only this board');
+ perform test_assert(public.ezjobs_detail_batch(array[s],'{}')=sample and
+   public.ezjobs_detail_batch(array[s],array['detail-01'])='[]'::jsonb,'Advance beyond skipped details');
  sample:=jsonb_set(sample,'{0,description}',to_jsonb(raw_text));
  perform test_assert(public.ezjobs_attach_descriptions(jsonb_set(sample,'{0,title}','"Other"'))=0,'Do not overwrite a changed title');
  perform test_assert(public.ezjobs_attach_descriptions(jsonb_set(sample,'{0,published_at}',to_jsonb(now())))=0,'Reject a repost');

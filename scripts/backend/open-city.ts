@@ -1,3 +1,4 @@
+import { visitorsFirst } from "./visitors-first.ts";
 // Open more cities from roles EzJobs already lists.
 //   node scripts/backend/open-city.ts bristol,leeds            show what each city would hold
 //   node scripts/backend/open-city.ts bristol,leeds --stage    link its employers and queue them
@@ -32,8 +33,7 @@ async function main() {
   if (!ids.every((id) => /^[a-z][a-z0-9-]{1,59}$/.test(id)) || ![undefined, "--stage", "--open"].includes(action)) throw Error("open-city.ts <city,...> [--stage | --open]");
   if (action === "--open") {
     for (const id of ids) {
-      try { console.log(id, query(`with r as materialized (select * from ezjobs.review_market('${id}',true)) select * from r`)[0]); }
-      catch (error) { console.log(id, "stays closed:", /Insufficient verified coverage|Unsupported market|Expansion paused/.exec(String((error as { stderr?: Buffer }).stderr ?? error))?.[0] ?? "failed"); }
+      await visitorsFirst(async () => console.log(id, query(`with r as materialized (select * from ezjobs.review_market('${id}',true)) select * from r`)[0]));
     }
     return;
   }
@@ -59,9 +59,9 @@ async function main() {
   }
   if (action !== "--stage") return;
   const rows = [...batch.values()].map(({ board, locations }) => ({ provider: board.id.slice(0, board.id.indexOf(":")), slug: board.id.slice(board.id.indexOf(":") + 1), company: board.company, name: board.name, stage: true, locations, regions: {} }));
-  for (let i = 0; i < rows.length; i += 100) {
-    const hex = Buffer.from(JSON.stringify(rows.slice(i, i + 100))).toString("hex");
-    const [{ r }] = query<{ r: { extended: string[]; skipped: unknown[] } }>(`select ezjobs.intake_boards(convert_from(decode('${hex}','hex'),'UTF8')::jsonb) r`);
+  for (let i = 0; i < rows.length; i += 5) {
+    const hex = Buffer.from(JSON.stringify(rows.slice(i, i + 5))).toString("hex");
+    const [{ r }] = await visitorsFirst(async () => query<{ r: { extended: string[]; skipped: unknown[] } }>(`select ezjobs.intake_boards(convert_from(decode('${hex}','hex'),'UTF8')::jsonb) r`));
     console.log({ linked: r.extended.length, skipped: r.skipped });
   }
 }

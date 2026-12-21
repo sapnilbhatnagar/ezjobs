@@ -1,3 +1,4 @@
+import { withBulkSlot } from "../server/bulk.ts";
 import { timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { collectSources } from "../server/sourceWorker.ts";
@@ -25,11 +26,11 @@ export default async function handler(
     const task = new URL(req.url ?? "/", "https://www.ezjobs.company").searchParams.get("task");
     const report =
       task === "sponsors"
-        ? await refreshRegister()
+        ? await withBulkSlot("expand", () => refreshRegister()) ?? { deferred: true }
         : task === "probe"
-          ? await probeSponsors()
+          ? await withBulkSlot("expand", () => probeSponsors()) ?? { deferred: true }
           : // A missed Edge tick takes one five-minute slot. A full rollback uses ten minutes.
-            await collectSources({ limit: task === "reserve" ? 24 : 48, concurrency: 4 });
+            await collectSources({ limit: task === "reserve" ? 24 : 48, concurrency: 2 });
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify(report));
   } catch {

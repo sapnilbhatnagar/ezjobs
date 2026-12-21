@@ -60,3 +60,28 @@ select test_assert(ezjobs.professional_role('Data Pipeline Engineer') and ezjobs
  and not ezjobs.professional_role('Program Manager - Future Opening') and not ezjobs.professional_role('Engineer-PIPELINE')
  and not ezjobs.professional_role('Field Installation Specialist'),'Apply title rules at ingestion');
 rollback;
+
+begin;
+do $$
+declare a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); batch jsonb;
+begin
+ perform test_assert(not has_function_privilege('anon','public.ezjobs_bulk_slot(uuid,text)','execute')
+   and not has_function_privilege('authenticated','public.ezjobs_detail_batch(text[],text[])','execute'),
+   'No public maintenance access');
+ perform test_assert(public.ezjobs_bulk_slot(a,'expand'),'Expansion can start');
+ perform test_assert(not public.ezjobs_bulk_slot(b,'collect') and not public.ezjobs_bulk_slot(b,'release'),
+   'No overlapping workers or foreign release');
+ perform test_assert(ezjobs.refresh_directory() is null,'Skip contended snapshot');
+ update ezjobs.bulk_slot set expires=now()-interval '1 minute';
+ perform test_assert(public.ezjobs_bulk_slot(b,'collect') and not public.ezjobs_bulk_slot(a,'release'),
+   'Crash expiry with owner guard');
+ perform test_assert(public.ezjobs_bulk_slot(b,'release'),'Owner release');
+ update ezjobs.sources set next_poll_at=now()+interval '1 day';
+ insert into ezjobs.sources(id,company_id,provider,slug,provenance,next_poll_at,board_total,feed_etag)
+ select 'greenhouse:queue'||n,'monzo','greenhouse','queue'||n,'Test fixture',
+   now()-make_interval(mins=>10-n),1,case when n=8 then 'known' end from generate_series(1,8) n;
+ batch:=public.ezjobs_claim_sources(24);
+ perform test_assert(jsonb_array_length(batch)=3 and batch @> '[{"id":"greenhouse:queue8"}]',
+  'At most two first reads and room for an established feed');
+end $$;
+rollback;
