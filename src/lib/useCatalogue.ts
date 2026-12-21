@@ -106,10 +106,16 @@ export function useCatalogue(options: SearchOptions, enabled = true, debounceMs 
       setSummary(null);
     }
     const timer = setTimeout(() => {
-      void catalogue<CataloguePage>(
-        { ...options, limit: options.limit ?? 40 },
-        controller.signal,
-      )
+      const read = () =>
+        catalogue<CataloguePage>({ ...options, limit: options.limit ?? 40 }, controller.signal);
+      // One slow moment should not end in an error. Try once more before saying so.
+      void read()
+        .catch(async (failure: Error) => {
+          if (controller.signal.aborted || failure.message === "locked") throw failure;
+          await new Promise((done) => setTimeout(done, 1500));
+          controller.signal.throwIfAborted();
+          return read();
+        })
         .then((page) => {
           if (version.current === generation && !controller.signal.aborted) {
             setDisplayed(filters);

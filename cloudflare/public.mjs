@@ -10,6 +10,10 @@ const routes = new Map([
   ["/map", ["map", 60]],
   ["/recent", ["recent", 30]],
 ]);
+// The last good copy outlives the fresh one, so a slow or unreachable database
+// still leaves visitors with a list. The pulse is a live signal and has none.
+const savedFor = 6 * 60 * 60;
+const patience = 2000;
 const cors = {
   "Access-Control-Allow-Origin": site,
   "Access-Control-Expose-Headers": "X-EzJobs-Cache",
@@ -39,6 +43,47 @@ async function browse(env, view, options) {
         (byte) => byte.toString(16).padStart(2, "0")).join(""),
     },
   });
+}
+
+async function refresh(env, pathname, [source, ttl], key, spare) {
+  const options = { signal: AbortSignal.timeout(4500), redirect: "manual" };
+  const upstream = source.startsWith("ezjobs_")
+    ? await fetch(env.SUPABASE_URL + "/rest/v1/rpc/" + source, {
+        ...options,
+        method: "POST",
+        headers: {
+          apikey: env.SUPABASE_PUBLISHABLE_KEY,
+          "Content-Type": "application/json",
+        },
+        body: pathname === "/pulse" ? '{"p_city":"world"}' : "{}",
+      })
+    : await browse(env, source, options);
+  if (
+    upstream.status !== 200 ||
+    !upstream.headers.get("content-type")?.includes("application/json") ||
+    (!source.startsWith("ezjobs_") && upstream.headers.get("x-ezjobs-view") !== source) ||
+    /private|no-store/i.test(upstream.headers.get("cache-control") ?? "")
+  )
+    throw Object.assign(Error("Upstream refused"), { name: "upstream-" + upstream.status });
+  // Read it whole, so a body that breaks off never replaces a good copy.
+  const body = await upstream.arrayBuffer();
+  const copy = (seconds) =>
+    new Response(body, {
+      headers: {
+        ...cors,
+        "Content-Type": "application/json",
+        "X-EzJobs-Source": source.startsWith("ezjobs_") ? "rpc" : "public-browse",
+        "X-EzJobs-Cache": "MISS",
+        "Cache-Control": "public, max-age=0, s-maxage=" + seconds,
+      },
+    });
+  return {
+    response: copy(ttl),
+    stored: Promise.all([
+      caches.default.put(key, copy(ttl)),
+      ...(spare ? [caches.default.put(spare, copy(savedFor))] : []),
+    ]),
+  };
 }
 
 export default {
@@ -84,36 +129,22 @@ export default {
         ctx.waitUntil(caches.default.put(key, response.clone()));
         return response;
       }
-      const [source, ttl] = route;
-      const options = { signal: AbortSignal.timeout(4500), redirect: "manual" };
-      const upstream = source.startsWith("ezjobs_")
-        ? await fetch(env.SUPABASE_URL + "/rest/v1/rpc/" + source, {
-            ...options,
-            method: "POST",
-            headers: {
-              apikey: env.SUPABASE_PUBLISHABLE_KEY,
-              "Content-Type": "application/json",
-            },
-            body: pathname === "/pulse" ? '{"p_city":"world"}' : "{}",
-          })
-        : await browse(env, source, options);
-      if (
-        upstream.status !== 200 ||
-        !upstream.headers.get("content-type")?.includes("application/json") ||
-        (!source.startsWith("ezjobs_") && upstream.headers.get("x-ezjobs-view") !== source) ||
-        /private|no-store/i.test(upstream.headers.get("cache-control") ?? "")
-      )
-        return failure(503, "upstream-" + upstream.status);
-      const response = new Response(upstream.body, {
-        headers: {
-          ...cors,
-          "Content-Type": "application/json",
-          "X-EzJobs-Source": source.startsWith("ezjobs_") ? "rpc" : "public-browse",
-          "X-EzJobs-Cache": "MISS",
-          "Cache-Control": "public, max-age=0, s-maxage=" + ttl,
-        },
-      });
-      ctx.waitUntil(caches.default.put(key, response.clone()));
+      // Visitors cannot ask for this key: a query string is refused above.
+      const spare = pathname === "/pulse" ? null : new Request(req.url + "?saved");
+      const fresh = refresh(env, pathname, route, key, spare);
+      // Finish and store a slow answer even after the saved copy has been sent.
+      ctx.waitUntil(fresh.then(({ stored }) => stored).catch(() => {}));
+      if (!spare) return (await fresh).response;
+      let timer;
+      const late = new Promise((done) => { timer = setTimeout(done, patience); });
+      const first = await Promise.race([fresh, late]).catch(() => undefined);
+      clearTimeout(timer);
+      if (first) return first.response;
+      const kept = await caches.default.match(spare);
+      if (!kept) return (await fresh).response;
+      const response = new Response(kept.body, kept);
+      response.headers.set("X-EzJobs-Cache", "SAVED");
+      response.headers.set("Cache-Control", "public, max-age=0");
       return response;
     } catch (error) {
       return failure(503, error.name);

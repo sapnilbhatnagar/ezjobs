@@ -157,7 +157,7 @@ export default async function handler(
     });
     if (name === "ezjobs_atlas") {
       const body = await atlasSnapshot(read);
-      res.setHeader("Cache-Control", "public, max-age=30, s-maxage=120, stale-while-revalidate=180");
+      res.setHeader("Cache-Control", "public, max-age=30, s-maxage=120, stale-while-revalidate=180, stale-if-error=21600");
       res.end(body);
       return;
     }
@@ -191,7 +191,7 @@ export default async function handler(
         ? "private, no-store"
         : name === "ezjobs_pulse"
           ? "public, max-age=20, s-maxage=30, stale-while-revalidate=30"
-          : "public, max-age=15, s-maxage=60, stale-while-revalidate=120",
+          : "public, max-age=15, s-maxage=60, stale-while-revalidate=120, stale-if-error=21600",
     );
     if (name === "ezjobs_job") {
       // A full description is only for roles open on the viewer's plan.
