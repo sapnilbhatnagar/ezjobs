@@ -53,6 +53,8 @@ export type BoardJobs = SourcedJob[] & {
   problem?: string;
   /** Larger than the scheduled collector can refresh. Review only. */
   oversized?: boolean;
+  /** Total including other markets when only approved regions are hydrated. */
+  boardTotal?: number;
   /** SHA-256 over every response body the read returned. Equal fingerprints mean nothing changed. */
   fingerprint?: string;
   /** The provider's version tag for this snapshot, when it sends one (conditional providers). */
@@ -315,13 +317,13 @@ export function stripHtml(html: string | null | undefined): string | null {
 }
 
 // --- Greenhouse -------------------------------------------------------------
-// The offline reviewer requests a complete metadata list, then individual changed jobs.
+// The regional collector requests a complete metadata list, then individual changed jobs.
 // Only the fixed public provider endpoint is used, never a URL from the feed.
-export async function greenhouseRead(slug: string, id?: number) {
+export async function greenhouseRead(slug: string, id?: number, signal?: AbortSignal) {
   if (!validBoardSlug("greenhouse", slug) ||
       (id !== undefined && (!Number.isSafeInteger(id) || id <= 0))) throw Error("Invalid Greenhouse ID");
   const base = PROVIDER_ENDPOINTS.greenhouse(slug).split("?")[0];
-  return getJson(id === undefined ? base : base + "/" + id);
+  return getJson(id === undefined ? base : base + "/" + id, { signal });
 }
 
 async function greenhouse(slug: string): Promise<SourcedJob[] | null> {
@@ -332,13 +334,28 @@ async function greenhouse(slug: string): Promise<SourcedJob[] | null> {
   return data.jobs.map(greenhouseJob);
 }
 
+// Some boards use the location field for work mode. Only a posting-specific
+// location can replace it. Department names and company offices are not evidence.
+function postingLocation(job: Record<string, unknown>, label: string | null) {
+  if (typeof label !== "string" || !label.split(";").every(x => /^(hybrid|distributed|in-office|remote|on-site)$/i.test(x.trim())) ||
+      !Array.isArray(job.metadata)) return null;
+  const fields = job.metadata.filter(m => m?.name === "Job Posting Location");
+  if (fields.length !== 1) return null;
+  const raw = fields[0].value;
+  const places: unknown[] = Array.isArray(raw) ? raw : [raw];
+  if (!places.length || places.some(p => typeof p !== "string" || !p.trim())) return null;
+  const result = [...new Set(places.map(p => (p as string).trim()))].join("; ");
+  return result.length <= 500 ? result : null;
+}
+
 export function greenhouseJob(j: Record<string, unknown>): SourcedJob {
+  const label = (j.location as { name?: string })?.name ?? null;
+  const places = postingLocation(j, label);
   return {
     externalId: `greenhouse:${j.id}`,
     title: String(j.title ?? ""),
-    location: ((j.location as { name?: string })?.name ?? null) as
-      string | null,
-    workplace: null,
+    location: places ?? label,
+    workplace: places ? label : null,
     remote: null,
     salaryText: null,
     salaryMin: null,

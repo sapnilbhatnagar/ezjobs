@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 21 December 2026 · Live regional Greenhouse collection
+
+The large-feed exception is limited to explicitly enrolled regional Greenhouse tenants in server/greenhouseRegions.ts. The first is andurilindustries. Office-linked boards are excluded. For new enrollment compare the complete offline screen with reviewed labels, verify all application links, deploy the worker before registration and use the queue-regions.ts preflight. Unchanged selected metadata skips details. Changed snapshots fetch at most 12 descriptions with a one-second gap, group location variants by internal job ID and recheck membership before reconciliation. Missing details, conflicting versions and over-budget snapshots fail without replacing inventory. The database still requires confirmation for an empty result. Do not infer a pin. The 15 MB per-response ceiling remains.
+
+Where Greenhouse supplies a work mode in the location field, the adapter can read a separate explicit Job Posting Location field. Never infer hiring eligibility from office lists. Keep full advertised location text, including multiple countries.
+
 ## 21 December 2026 · Incremental regional review
 
 For a single reviewed Greenhouse tenant and market run `node scripts/backend/greenhouse-review.ts andurilindustries GB test-results/dec21/uk-gh`. Use a separate ignored state file per board and country. The read checks the complete public list, original dates, employer posting paths and exact metadata revisions. Each run fetches up to 25 changed descriptions. Repeat until pending is zero. Keep application links distinct from requisitions. Results are private screening evidence. An ID missing from one snapshot is a withdrawal signal only. No permission to publish is inferred.

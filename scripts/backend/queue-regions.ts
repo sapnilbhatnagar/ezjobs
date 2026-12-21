@@ -1,3 +1,5 @@
+import { regionalFeed, regionalTenants } from "../../server/greenhouseRegions.ts";
+import { LISTED_DAYS } from "../../server/sourceWorker.ts";
 // Operator-only. Pass the fresh board screen and a separate, manually reviewed
 // manifest. Never derive permission to publish from a country classifier.
 import { setTimeout as wait } from "node:timers/promises";
@@ -29,7 +31,7 @@ if (intake && approvals.length !== 1) throw Error("Review each new employer sepa
 for (const { board, regions, employer } of approvals) {
   const s = screens.get(board);
   const [provider, slug] = board.split(":");
-  if (s?.oversized && action !== "--check-links")
+  if (s?.oversized && action !== "--check-links" && !(intake && provider === "greenhouse" && regionalTenants.has(slug)))
     throw Error("Board exceeds the scheduled refresh limit: " + board);
   if (!s || !!s.intake !== intake || intake !== (employer !== undefined) || !slug || heldBoard(provider, slug) || !Number.isFinite(s.now) ||
       s.now > now || now - s.now > 86400000 || !Object.keys(regions).length)
@@ -69,6 +71,12 @@ if (intake) {
   if (!employer || !/^[a-z0-9-]{1,80}$/.test(employer.id) || !employer.name.trim() ||
       employer.name.length > 180 || extra !== undefined ||
       !regionalBoard(provider, slug)) throw Error("Check reviewed employer identity");
+  if (provider === "greenhouse" && regionalTenants.has(slug)) {
+    const snapshot = await regionalFeed(slug, regions, now - LISTED_DAYS * 86400000, now,
+      AbortSignal.timeout(20000), () => false);
+    if (snapshot.length !== urls.size || snapshot.some(j => !j.url || !urls.has(j.url)))
+      throw Error("Regional feed differs from reviewed links");
+  }
   const plan = [{ provider, slug, company: employer.id, name: employer.name.trim(),
     create_board: true, locations: [], regions }];
   const hex = Buffer.from(JSON.stringify(plan)).toString("hex");

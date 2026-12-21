@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 21 December 2026 · Live regional Greenhouse collection
+
+Anduril UK, Cloudflare and Esri contributed 4, 32 and 1 public links respectively. All 37 matched active checked pages and were within 21 days. UK inventory moved from 3,088 to 3,125 unique URLs, worldwide from 13,410 to 13,447. The regional pilot read 2,643 metadata records and four selected details in a 6,026 ms Edge batch. Cloudflare previously had zero UK matches because a work mode obscured the posting geography. Signed collection after the metadata correction completed nine reads in 2,465 ms with zero failures. Unsigned requests returned 401. Storage checks were 409,228,979 and 409,269,939 bytes. Estimated daily reads moved from 3,620 to 3,626. Build, Deno check and 470 tests passed.
+
 ## 21 December 2026 · Incremental regional review
 
 The full Anduril payload measured 47,399,273 bytes. The metadata response measured 2,789,718 bytes. The first GB run read nine descriptions out of 2,643 postings. Both repeats read zero descriptions. All nine candidate records matched the full-read results, including body hashes. Eight job-page titles passed the automatic comparison. The ninth matched on direct title inspection. No new public listings from this prototype. The two-board local replay averaged 1,965 ms CPU before moving description conversion after filters and 612 ms afterwards. This measures offline screening only. Tests cover a partial response, changed details, repeated locations, disappearance, expiry, original dates and resuming a batch. 467 tests passed.

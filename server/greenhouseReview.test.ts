@@ -39,3 +39,41 @@ it("continues a bounded batch without redownloading unchanged descriptions", asy
   expect(b).toMatchObject({ details: 3, pending: 0, links: 28, removed: [] });
   await expect(review("other", "GB", b.snapshot, read, now)).rejects.toThrow();
 });
+
+import { regionalFeed } from "./greenhouseRegions.ts";
+const pilot = "andurilindustries";
+function regionalListing(id: number) {
+  const job = listing(id);
+  return { ...job, absolute_url: job.absolute_url.replace("/acme/", "/" + pilot + "/") };
+}
+const labels = { "London, United Kingdom": "GB" };
+function regional(read: Parameters<typeof regionalFeed>[6], match = (_: string) => false) {
+  return regionalFeed(pilot, labels, now - 21 * 86400000, now, AbortSignal.timeout(2000), match, read);
+}
+it("keeps only one approved ad per requisition and avoids unchanged detail reads", async () => {
+  const list = [regionalListing(2), regionalListing(1),
+    { ...regionalListing(3), location: { name: "Sydney, Australia" }, internal_job_id: 12 }];
+  const a = await regional(feed(list));
+  expect(a).toHaveLength(1);
+  expect(a[0].externalId).toBe("greenhouse:1");
+  expect(a.boardTotal).toBe(3);
+  const b = await regional(async (slug, id) => {
+    expect(id).toBeUndefined();
+    return feed(list.reverse())(slug);
+  }, hash => hash === a.fingerprint);
+  expect(b.notModified).toBe(true);
+  const changed = await regional(feed([{ ...list[0], location: { name: "Paris, France" } }]));
+  expect(changed).toHaveLength(0);
+  expect(changed.fingerprint).not.toBe(a.fingerprint);
+});
+it("refuses to reconcile a changing board, an incomplete detail, or an oversized batch", async () => {
+  const jobs = [regionalListing(1)];
+  let reads = 0;
+  await expect(regional(async (slug, id) => {
+    if (!id && ++reads > 1) return feed([regionalListing(2)])(slug);
+    return feed(jobs)(slug, id);
+  })).rejects.toThrow("snapshot changed");
+  await expect(regional(async (slug, id) => id ? null : feed(jobs)(slug))).rejects.toThrow("detail changed");
+  await expect(regional(feed(Array.from({ length: 13 }, (_, i) =>
+    ({ ...regionalListing(i + 1), internal_job_id: i + 1 }))))).rejects.toThrow("budget");
+});

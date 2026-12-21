@@ -1,3 +1,4 @@
+import { regionalFeed, regionalTenants } from "./greenhouseRegions.ts";
 import { professionalRole } from "../shared/jobScope.ts";
 import { serviceRpc } from "./serviceRpc.ts";
 export { serviceRpc } from "./serviceRpc.ts";
@@ -424,13 +425,21 @@ export async function collectSources(
             () => false,
           );
         // Ask "changed since the snapshot we hold?" first: a 304 is confirmed with no download.
-        let jobs = await fetchBoard(source.provider, source.slug, signal, held);
+        const read = (force: boolean) => {
+          if (source.provider !== "greenhouse" || !regionalTenants.has(source.slug))
+            return fetchBoard(source.provider, source.slug, signal, force ? undefined : held);
+          if (source.locations.length) throw Error("Regional board has office links");
+          const now = Date.parse(seenAt);
+          return regionalFeed(source.slug, source.reviewed_regions ?? {}, now - LISTED_DAYS * 86400000,
+            now, signal, hash => !force && fingerprintFor(hash, version) === source.feed_hash);
+        };
+        let jobs = await read(false);
         if (jobs?.notModified) {
           if (await touch(source.feed_hash!)) {
             outcomes.push({ id: source.id, status: "unchanged" });
             continue;
           }
-          jobs = await fetchBoard(source.provider, source.slug, signal);
+          jobs = await read(true);
         }
         if (!jobs || !completeBoard(jobs)) throw Error("incomplete_feed");
         // Keep the provider's version tag beside the snapshot it describes.
@@ -469,7 +478,7 @@ export async function collectSources(
             p_started_at: seenAt,
             p_run: randomUUID(),
             p_feed_hash: fingerprint,
-            p_board_total: jobs.length,
+            p_board_total: jobs.boardTotal ?? jobs.length,
             p_board_places: boardPlaces(jobs, listed),
           },
           // The database allows a snapshot 25 seconds; the first write of a big board can need it.

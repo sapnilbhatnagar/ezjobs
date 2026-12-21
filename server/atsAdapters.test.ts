@@ -1,6 +1,6 @@
 // Provider-shape regressions adapted from NextMove.
 import { describe, expect, it, vi } from "vitest";
-import { fetchBoard } from "./atsAdapters";
+import { fetchBoard, greenhouseJob } from "./atsAdapters";
 import { ashbyLocations, ashbyWorkplace, bamboohrLocation, stripHtml, teamtailorHost, teamtailorJobs, validBoardSlug } from "./atsAdapters";
 
 it("keeps explicit SmartRecruiters hybrid roles out of fully remote results", async () => {
@@ -203,4 +203,17 @@ it("keeps large Greenhouse reads offline and rejects partial snapshots", async (
   } finally {
     read.mockRestore();
   }
+});
+
+it("reads explicit Greenhouse posting locations when the primary field only describes work mode", () => {
+  const board = {
+    location: { name: "Hybrid" },
+    metadata: [{ name: "Job Posting Location", value: ["London, UK", "Lisbon, Portugal", "London, UK"] }],
+    offices: [{ name: "Unrelated office" }],
+  };
+  expect(greenhouseJob(board)).toMatchObject({ location: "London, UK; Lisbon, Portugal", workplace: "Hybrid" });
+  expect(greenhouseJob({ ...board, location: { name: "Toronto, Canada" } }).location).toBe("Toronto, Canada");
+  for (const metadata of [null, [], [...board.metadata, ...board.metadata],
+    [{ name: "Office", value: "London" }], [{ name: "Job Posting Location", value: [42] }]])
+    expect(greenhouseJob({ ...board, metadata }).location).toBe("Hybrid");
 });

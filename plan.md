@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 21 December 2026 · Live regional Greenhouse collection
+
+Monitor the Anduril regional pilot for changed detail volume, missing IDs, failures and stable repeat reads. Keep the directory and UK register screening independent of competitor feeds. Expand large tenants only after full versus regional comparison and capacity checks. The queued skyline follow-up remains below.
+
 ## 21 December 2026 · Incremental regional review
 
 The bounded regional refresh prototype now exists. Keep the public registration guard until a production worker can guarantee complete reconciliation, revalidate applications and handle failures without closing valid roles. Check multiple complete snapshots before withdrawal. Measure weekly eligible coverage by employer.

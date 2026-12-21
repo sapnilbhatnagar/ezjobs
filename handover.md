@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 21 December 2026 · Live regional Greenhouse collection
+
+The live scheduled collector now supports a bounded Anduril regional snapshot. Edge collect-feeds version 12 deployed. No SQL migration. Anduril, Cloudflare and Esri were registered and confirmed public. Do not replay test-results/dec21/pilot or cfboth. Cloudflare uses an explicit posting location when its main label is only a work mode. Compare direct links against eligibility after cache expiry. The offline reviewer remains separate. Earlier general oversized blocks still apply to unapproved boards. The Agent37 discovery copy needs the matching adapter when next synced.
+
 ## 21 December 2026 · Incremental regional review
 
 The offline Greenhouse reviewer uses a private state file. See docs/growth-plan.md for the command. Revalidate before registration. Preserve the oversized feed guard and keep pending batches out of public counts. There is no production import from the prototype. The user queued a matching Canary Wharf skyline for the Job Maps left pane, Directory and Admin after aggregation. See plan.md.
