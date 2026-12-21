@@ -12,11 +12,12 @@ declare global {
 // a signed-in request, a custom search, or a versioned refresh at the edge.
 const routes = new Map([
   ["geographies=1", "cities"],
-  ["pulse=1&city=world", "pulse"],
   ["atlas=1", "map"],
 ]);
-for (const [path, city] of browseMarkets)
+for (const [path, city] of browseMarkets) {
+  routes.set(`pulse=1&city=${encodeURIComponent(city)}`, path === "recent" ? "pulse" : "pulse/" + path);
   routes.set(`city=${encodeURIComponent(city)}&sort=recent&facets=true&limit=40`, path);
+}
 
 // A slow public edge must not hold up the whole screen. Give it a head start,
 // then use the first complete JSON body. A normal hit never wakes Vercel.

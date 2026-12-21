@@ -198,3 +198,23 @@ it("isolates signed regional copies and preserves redaction on failure", async (
     expect((await read("/" + path + "?saved")).status).toBe(400);
   }
 });
+
+it("shares short regional pulses only for fixed markets, without stale signals", async () => {
+  const store = new Map();
+  vi.stubGlobal("caches", { default: {
+    match: (r) => store.get(r.url)?.clone(), put: (r, v) => store.set(r.url, v),
+  } });
+  const fetch = vi.fn(async (url, init) => Response.json(JSON.parse(init.body)));
+  vi.stubGlobal("fetch", fetch);
+  for (const [path, city] of [["london","london"],["uk","country:GB"],["germany","country:DE"],["netherlands","country:NL"]]) {
+    const key = "/pulse/" + path;
+    expect(await (await read(key)).json()).toEqual({ p_city: city });
+    expect(fetch.mock.calls.at(-1)[0]).toBe(env.SUPABASE_URL + "/rest/v1/rpc/ezjobs_pulse");
+    expect((await read(key)).headers.get("X-EzJobs-Cache")).toBe("HIT");
+    store.delete(base + key);
+    fetch.mockRejectedValueOnce(Error("offline"));
+    expect((await read(key)).status).toBe(503);
+    expect(store.size).toBe(0);
+  }
+  expect((await read("/pulse/other")).status).toBe(400);
+});

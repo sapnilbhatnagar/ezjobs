@@ -207,9 +207,12 @@ it.each([["london","london"],["country%3AGB","uk"],["country%3ADE","germany"],["
     const query = `city=${city}&sort=recent&facets=true&limit=40`;
     await publicRead(query);
     expect(fetch.mock.calls[0][0]).toMatch("workers.dev/" + path);
+    await publicRead(`pulse=1&city=${city}`);
+    expect(fetch.mock.calls[1][0]).toMatch("workers.dev/pulse/" + path);
+    await publicRead(`pulse=1&city=${city}`, undefined, { authorization: "Bearer fixture" });
     await publicRead(query + "&v=12");
     await publicRead(query, undefined, { authorization: "Bearer fixture" });
     await publicRead(query + "&workplace=Remote");
-    expect(fetch.mock.calls.slice(1).every(([url]) => url.startsWith("/api/catalogue?"))).toBe(true);
+    expect(fetch.mock.calls.slice(2).every(([url]) => url.startsWith("/api/catalogue?"))).toBe(true);
   },
 );

@@ -21,13 +21,14 @@ async function get(path, headers = {}) {
   return { response, body };
 }
 const local = await fs.readFile("dist/index.html", "utf8"),
-  assets = [...local.matchAll(/(?:src|href)="(\/assets\/[^\"]+)"/g)].map(
-    (m) => m[1],
-  );
+  // Static map HTML and fallback app routes share the shell. Only home
+  // requires the conditional Job List downloads.
+  assets = (html) => [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map(m => m[1]),
+  shell = local.replace(/<script>[^]*?<\/script>/g, "");
 for (const route of ["/", "/login", "/map", "/tracker", "/account/reset"]) {
   const { response, body } = await get(route);
   assert.equal(response.status, 200);
-  for (const asset of assets)
+  for (const asset of assets(route === "/" ? local : shell))
     assert.ok(body.includes(asset), "Deployment asset mismatch: " + route);
 }
 checks.push("All five public routes serve the verified frontend build");

@@ -33,7 +33,21 @@ if (!process.argv.includes('--dev')) {
   const app = build['index.html'];
   visit(app);
   const initialStyles = new Set(styles);
-  visit(build['src/pages/JobList.tsx']);
+  const list = build['src/pages/JobList.tsx'];
+  visit(list);
+  // The app shell also serves Admin and Tracker. Start the largest list
+  // chunks early only on / and leave stylesheet ordering to Vite.
+  const early = [list, ...list.imports.map(key => build[key])
+    .filter(chunk => ['ProductControls', 'icons', 'queryIntent'].includes(chunk.name))];
+  const hints = [
+    ...early.map(chunk => `<link rel="modulepreload" crossorigin href="/${chunk.file}">`),
+    ...[...styles].filter(file => !initialStyles.has(file))
+      .map(file => `<link rel="preload" as="style" crossorigin href="/${file}">`),
+  ].join('');
+  const home = path.join(output, 'index.html');
+  const document = await fs.readFile(home, 'utf8');
+  await fs.writeFile(home, document.replace('<!-- job-list-hints -->',
+    `<script>if(location.pathname==="/")document.head.insertAdjacentHTML("beforeend",'${hints}')</script>`));
   await fs.appendFile(path.join(output,'directory.css'),`\n:root{--workspace-fill:${brand.fill};--workspace-on:${brand.on};--workspace-ink:${brand.ink}}\n`);
   const links = (files,rel) => [...files].map(file =>
     `document.head.append(Object.assign(document.createElement('link'),{rel:'${rel}',href:'/${file}'}));`

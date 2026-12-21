@@ -29,6 +29,13 @@ function dependencies(entry) {
   visit(entry);
   return sizes.filter(asset => files.has("assets/" + asset.name));
 }
+const listEntry = manifest["src/pages/JobList.tsx"].file;
+assert.ok(html.includes('if(location.pathname==="/")') && html.includes(`href="/${listEntry}"`),
+  "Start the list assets on the home route");
+for (const route of ["map", "pricing", "about"]) {
+  const other = await fs.readFile(`dist/${route}.html`, "utf8");
+  assert.ok(!other.includes(listEntry), "Keep list downloads off " + route);
+}
 const guide = dependencies("src/guideAnalytics.tsx");
 const about = dependencies("src/pages/Landing.tsx");
 const town = sizes.find(asset => /^town-.*\.webp$/.test(asset.name));

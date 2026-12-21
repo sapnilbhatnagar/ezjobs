@@ -7,10 +7,11 @@ import { getLogo, logoCache, logoDomain, parseBoard } from "../server/logo.ts";
 const site = "https://www.ezjobs.company";
 const routes = new Map([
   ["/cities", ["ezjobs_geographies", 60]],
-  ["/pulse", ["ezjobs_pulse", 30]],
   ["/map", ["map", 60]],
   ...Array.from(browseMarkets.keys(), (view) => ["/" + view, [view, 30]]),
 ]);
+for (const [view, city] of browseMarkets)
+  routes.set(view === "recent" ? "/pulse" : "/pulse/" + view, ["ezjobs_pulse", 30, city]);
 // The last good copy outlives the fresh one, so a slow or unreachable database
 // still leaves visitors with a list. The pulse is a live signal and has none.
 const savedFor = 6 * 60 * 60;
@@ -47,7 +48,7 @@ async function browse(env, view, options) {
   });
 }
 
-async function refresh(env, pathname, [source, ttl], key, spare) {
+async function refresh(env, [source, ttl, city], key, spare) {
   const options = { signal: AbortSignal.timeout(4500), redirect: "manual" };
   const upstream = source.startsWith("ezjobs_")
     ? await fetch(env.SUPABASE_URL + "/rest/v1/rpc/" + source, {
@@ -57,7 +58,7 @@ async function refresh(env, pathname, [source, ttl], key, spare) {
           apikey: env.SUPABASE_PUBLISHABLE_KEY,
           "Content-Type": "application/json",
         },
-        body: pathname === "/pulse" ? '{"p_city":"world"}' : "{}",
+        body: city ? JSON.stringify({ p_city: city }) : "{}",
       })
     : await browse(env, source, options);
   if (
@@ -132,8 +133,8 @@ export default {
         return response;
       }
       // Visitors cannot ask for this key: a query string is refused above.
-      const spare = pathname === "/pulse" ? null : new Request(req.url + "?saved");
-      const fresh = refresh(env, pathname, route, key, spare);
+      const spare = route[0] === "ezjobs_pulse" ? null : new Request(req.url + "?saved");
+      const fresh = refresh(env, route, key, spare);
       // Finish and store a slow answer even after the saved copy has been sent.
       ctx.waitUntil(fresh.then(({ stored }) => stored).catch(() => {}));
       if (!spare) return (await fresh).response;
