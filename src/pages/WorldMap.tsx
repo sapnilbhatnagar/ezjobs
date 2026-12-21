@@ -8,6 +8,7 @@ import ProductControls from "../components/ProductControls";
 import { AppLink, navigate } from "../lib/navigation";
 import { useWorkspaceAppearance } from "../lib/useWorkspaceAppearance";
 import Details from "./MapRoles";
+import type { MarketHandle } from "./MarketCanvas";
 import type { CatalogueRole } from "../lib/catalogueTypes";
 import {
   aggregate,
@@ -78,15 +79,18 @@ export default function WorldMap() {
     [hiring, setHiring] = useState(false),
     [collapsed, setCollapsed] = useState(false);
   const [query, setQuery] = useState(""),
-    [hover, setHover] = useState(""),
     [selected, setSelected] = useState(""),
     [limit, setLimit] = useState(25),
     [reset, setReset] = useState(0);
   const [order, setOrder] = useState<"roles" | "companies">("roles");
   const [role, setRole] = useState<CatalogueRole>();
   const origin = useRef<HTMLElement | null>(null);
+  const canvas = useRef<MarketHandle>(null);
+  function inspect(id: string) {
+    canvas.current?.inspect(id);
+  }
   function closePanel() {
-    setHover("");
+    inspect("");
     setPanel(false);
     setSelected("");
     if (origin.current?.isConnected)
@@ -115,7 +119,7 @@ export default function WorldMap() {
     setSelected("");
     setPanel(false);
     setQuery("");
-    setHover("");
+    inspect("");
     setHiring(false);
     setLimit(25);
     setCollapsed(false);
@@ -184,15 +188,14 @@ export default function WorldMap() {
       ? employers.filter((f) => f.name.toLowerCase().includes(term))
       : employers;
   }, [employers, query, showFirms]);
-  const pins = useMemo(
-    () =>
-      points.filter((p) =>
-        p.label.toLowerCase().includes(query.trim().toLowerCase()),
-      ),
-    [points, query],
-  );
-  const current = employers.find((f) => f.id === selected);
+  const pins = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return term ? points.filter((p) => p.label.toLowerCase().includes(term)) : points;
+  }, [points, query]);
   const browseJobs = selected === "@jobs" && !filters.yc && !filters.industry;
+  const current = selected && !browseJobs
+    ? employers.find((f) => f.id === selected)
+    : undefined;
   const active = Object.values(filters).filter(Boolean).length + Number(posted !== DEFAULT_POSTED);
   const scope =
     city?.id || (filters.country ? "country:" + filters.country : "world");
@@ -222,7 +225,7 @@ export default function WorldMap() {
     setHiring(true);
   }
   function choose(id: string, trigger?: HTMLElement) {
-    setHover("");
+    inspect("");
     if (trigger) origin.current = trigger;
     setSelected(id);
     setPanel(false);
@@ -318,7 +321,6 @@ export default function WorldMap() {
                           aria-pressed={hiring === !!i}
                           onClick={() => {
                             setHiring(!!i);
-                            setHover("");
                             setQuery("");
                             choose("");
                           }}
@@ -381,8 +383,8 @@ export default function WorldMap() {
                         key={f.id}
                         className="atlas-row"
                         aria-pressed={selected === f.id}
-                        onMouseEnter={() => setHover(f.id)}
-                        onMouseLeave={() => setHover("")}
+                        onMouseEnter={() => inspect(f.id)}
+                        onMouseLeave={() => inspect("")}
                         onClick={(e) => choose(f.id, e.currentTarget)}
                       >
                         <BrandMark company={f} small />
@@ -424,8 +426,8 @@ export default function WorldMap() {
                         style={i ? {} : photo(c.id)}
                         href={mapHref("focus=" + c.id, posted)}
                         key={c.id}
-                        onMouseEnter={() => setHover(c.id)}
-                        onMouseLeave={() => setHover("")}
+                        onMouseEnter={() => inspect(c.id)}
+                        onMouseLeave={() => inspect("")}
                       >
                         {i > 0 && (
                           <i aria-hidden="true">{flag(c.country_code)}</i>
@@ -485,11 +487,11 @@ export default function WorldMap() {
             </div>
             <Suspense fallback={null}>
               <MarketCanvas
-                {...{ city, selected, choose, hover, reset, posted }}
+                ref={canvas}
+                {...{ city, selected, choose, reset, posted }}
                 markets={matches}
                 metric={order}
                 setMetric={setOrder}
-                inspect={setHover}
                 panelOpen={panel}
                 points={pins}
                 jobPin={jobPin}
@@ -553,7 +555,6 @@ export default function WorldMap() {
                   if (browseJobs) closePanel();
                   else {
                     setQuery("");
-                    setHover("");
                     choose("@jobs", e.currentTarget);
                   }
                 }}>Find jobs</button>
@@ -667,7 +668,7 @@ export default function WorldMap() {
                 key={selected + scope + JSON.stringify(filters) + posted}
                 firm={current}
                 locate={setRole}
-                inspect={setHover}
+                inspect={inspect}
                 scope={scope}
                 filters={filters}
                 posted={posted}

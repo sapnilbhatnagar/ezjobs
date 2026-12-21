@@ -1,10 +1,12 @@
 import { browseMarkets } from "../../shared/browseMarkets";
 export const publicEdge = "https://ezjobs-public.sapnilbhatnagar07.workers.dev";
 
+type CatalogueResponse = Pick<Response, "ok" | "status" | "json">;
+
 declare global {
   interface Window {
     ezJobsStarted?: number;
-    ezJobsFirst?: Map<string, Promise<Response | null>>;
+    ezJobsFirst?: Map<string, Promise<CatalogueResponse | null>>;
   }
 }
 
@@ -37,14 +39,15 @@ async function publicJSON(url: string, signal: AbortSignal) {
   )
     throw Error("Public data unavailable");
   // A partial or malformed JSON body must never cancel a healthy backup.
-  return Response.json(await response.json());
+  const body = await response.json();
+  return { ok: true, status: response.status, json: async () => body };
 }
 
 export async function publicRead(
   query: string,
   signal?: AbortSignal,
   headers?: Record<string, string>,
-) {
+): Promise<CatalogueResponse> {
   const origin = "/api/catalogue?" + query;
   const path = !new Headers(headers).has("authorization") && routes.get(query);
   if (!path) return fetch(origin, { signal, headers });

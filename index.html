@@ -14,7 +14,7 @@
       const route = location.pathname;
       const atlas = route === "/map" && !location.hash &&
         [...new URLSearchParams(location.search).keys()].every(key =>
-          ["focus", "market", "world", "theme", "ref"].includes(key) || key.startsWith("utm_"));
+          ["focus", "market", "world", "posted", "theme", "ref"].includes(key) || key.startsWith("utm_"));
       const params = new URLSearchParams(location.search);
       const list = route === "/" && !location.hash && [...params.keys()].every(key =>
         ["country", "city", "theme", "ref"].includes(key) || key.startsWith("utm_"));
@@ -34,9 +34,10 @@
             signal: AbortSignal.timeout(2000),
           }).then(async response => {
             if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) return null;
-            // Finish reading now, while the network timeout applies. A slow
-            // application start can consume this independent body afterwards.
-            return Response.json(await response.json());
+            // Finish under the network timeout. Hand the parsed data to
+            // publicRead without encoding and parsing the whole map again.
+            const body = await response.json();
+            return { ok: true, status: response.status, json: async () => body };
           }).catch(() => null));
         }
         setTimeout(() => first.clear(), 15000);

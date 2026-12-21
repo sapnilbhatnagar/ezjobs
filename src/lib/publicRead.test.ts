@@ -82,6 +82,16 @@ it("respects cancellation with a prefetched response, and retries failed reads a
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
+it("hands off the parsed public map without another JSON round trip", async () => {
+  const body = { groups: [["company", "Engineering"]] };
+  const response = Response.json(body);
+  const parse = vi.spyOn(response, "json").mockResolvedValue(body);
+  vi.stubGlobal("fetch", async () => response);
+  const result = await publicRead("atlas=1");
+  expect(await result.json()).toBe(body);
+  expect(parse).toHaveBeenCalledTimes(1);
+});
+
 it("falls back when an edge response is interrupted after the headers", async () => {
   const stream = new ReadableStream({
     start(controller) {

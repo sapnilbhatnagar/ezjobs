@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 21 December 2026 · Map performance
+
+Removed a second JSON pass for public reads. The map now handles hover without rendering the results and filters again. Grid calculations follow camera movement and resizing. At street zoom, the map skips distant employers before computing screen positions. A local London replay preserved the same groups through zoom 20, job previews, keyboard focus and the camera on return, including with street tiles unavailable.
+
+In a local Chromium replay on a 1340 × 820 viewport with the saved London responses and street tiles blocked, 60 consecutive job row hovers used 128 ms of scripting before and 39 ms after (median of three passes). Style recalculations fell from 116 to 58. These figures measure browser work during interaction. They exclude network latency.
+
 ## 21 December 2026 · Restore direct map zoom
 
 Commit 6cd0ca1 replaced direct zoom with an employer list and hid single-employer labels. Restored the behavior and city rankings from c74e37b and kept the new role previews. The world grid now continues at closer scales. The map follows a selected job at the available location precision. Street views mount pins near the viewport. Shift-click preserves the employer list shortcut.

@@ -18,6 +18,7 @@ it.each([
   "/tracker",
   "/map",
   "/map?utm_test=a&focus=london",
+  "/map?focus=london&posted=7",
   "/map?market=NZ",
   "/map?city=london",
   "/map#private",
@@ -54,6 +55,8 @@ it.each([
       redirect: "error",
     });
     const result = await window.ezJobsFirst?.get(url.split("/").at(-1)!);
-    expect(await result?.json()).toEqual({ url });
+    const body = await result?.json();
+    expect(body).toEqual({ url });
+    expect(await result?.json()).toBe(body);
   }
 });

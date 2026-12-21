@@ -1,6 +1,13 @@
 import BrandMark from "../components/BrandMark";
-import { clusterByPixel } from "../lib/geo/cluster";
-import { useEffect, useRef, useState } from "react";
+import { clusterEmployers } from "../lib/geo/atlasPins";
+import {
+  type Ref,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Map as Atlas,
   type MapSourceDataEvent,
@@ -20,21 +27,7 @@ type Result = ReturnType<typeof aggregate>;
 type Point = Result["points"][number];
 const motion = (ms: number) =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms;
-function cluster(map: Atlas, points: Point[]) {
-  const { clientWidth, clientHeight } = map.getContainer();
-  // Keep a border around the viewport so pins enter during a pan. A street
-  // view should not leave a thousand invisible employer buttons in the DOM.
-  const nearby = points
-    .map((item) => {
-      const { x, y } = map.project([item.lng, item.lat]);
-      return { item, x, y };
-    })
-    .filter(
-      ({ x, y }) =>
-        x > -180 && x < clientWidth + 180 && y > -180 && y < clientHeight + 180,
-    );
-  return clusterByPixel(nearby, 62).map((c) => c.members);
-}
+export type MarketHandle = { inspect: (id: string) => void };
 const noMarkets: never[] = [];
 const count = (n: number) => n.toLocaleString("en-GB");
 export default function MarketCanvas({
@@ -46,11 +39,10 @@ export default function MarketCanvas({
   jobPin,
   selected,
   choose,
-  hover,
+  ref,
   reset,
   metric,
   setMetric,
-  inspect,
   panelOpen,
 }: {
   city?: City;
@@ -61,13 +53,16 @@ export default function MarketCanvas({
   jobPin?: ReturnType<typeof rolePin>;
   selected: string;
   choose: (id: string, trigger?: HTMLElement) => void;
-  hover: string;
+  ref: Ref<MarketHandle>;
   reset: number;
   metric: "roles" | "companies";
   setMetric: (m: "roles" | "companies") => void;
-  inspect: (id: string) => void;
   panelOpen: boolean;
 }) {
+  // A highlight only affects this overlay. Keep pointer movement out of
+  // the job list, filters and the rest of the workspace.
+  const [hover, inspect] = useState("");
+  useImperativeHandle(ref, () => ({ inspect }), []);
   const host = useRef<HTMLDivElement>(null),
     pins = useRef<HTMLDivElement>(null);
   const grid = useRef<SVGPathElement>(null);
@@ -236,21 +231,21 @@ export default function MarketCanvas({
     }
   }, [map, ready, city, overview, reset, sphere]);
   useEffect(() => {
-    if (!map || !points.length) {
+    if (!map || !ready || !points.length) {
       setGroups((prev) => (prev.length ? [] : prev));
       return;
     }
     const update = () => {
       setPeek(undefined);
       map.getContainer().dataset.zoom = map.getZoom().toFixed(2);
-      setGroups(cluster(map, points));
+      setGroups(clusterEmployers(map, points));
     };
     update();
     map.on("moveend", update);
     return () => {
       map.off("moveend", update);
     };
-  }, [map, points]);
+  }, [map, ready, points]);
   useEffect(() => {
     setStack([]);
   }, [points, panelOpen, reset]);
@@ -326,30 +321,50 @@ export default function MarketCanvas({
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [stack, showingGroup]);
-  const lead = (g: Point[]) =>
-    g.find((v) => v.id === selected) || g.find((v) => v.id === hover) || g[0];
+  // The grid tracks the camera only. Highlighting a pin or opening a
+  // panel at a fixed location does not change the geographic lines.
   useEffect(() => {
     if (!map || !ready) return;
-    const locations = (city ? groups.map(lead) : markets).map(
+    const draw = () => {
+      if (!grid.current) return;
+      const { width, height } = map.transform;
+      const path =
+        sphere && map.getZoom() < 7 ? "" : detailGrid(map, width, height);
+      if (grid.current.getAttribute("d") !== path)
+        grid.current.setAttribute("d", path);
+    };
+    draw();
+    map.on("move", draw);
+    map.on("resize", draw);
+    return () => {
+      map.off("move", draw);
+      map.off("resize", draw);
+    };
+  }, [map, ready, sphere]);
+  const leads = useMemo(
+    () => groups.map((group) =>
+      (selected && group.find((p) => p.id === selected)) ||
+      (hover && group.find((p) => p.id === hover)) ||
+      group[0],
+    ),
+    [groups, selected, hover],
+  );
+  const locations = city ? leads : markets;
+  useEffect(() => {
+    if (!map || !ready) return;
+    const coordinates = locations.map(
       (p) => new LngLat(p.lng, p.lat),
     );
     const positions: string[] = [];
     const draw = () => {
       const el = pins.current;
       if (!el) return;
-      const width = el.clientWidth,
-        height = el.clientHeight;
-      if (grid.current) {
-        const path =
-          sphere && map.getZoom() < 7 ? "" : detailGrid(map, width, height);
-        if (grid.current.getAttribute("d") !== path)
-          grid.current.setAttribute("d", path);
-      }
+      const { width, height } = map.transform;
       const target = jobPin && map.project([jobPin.lng, jobPin.lat]);
       if (marker.current && target) {
         marker.current.style.transform = `translate(${Math.round(target.x)}px,${Math.round(target.y)}px)`;
       }
-      const coords = locations.map((ll) => {
+      const coords = coordinates.map((ll) => {
         return sphere && map.transform.isLocationOccluded(ll)
           ? { x: -200, y: -200 }
           : map.project(ll);
@@ -387,7 +402,7 @@ export default function MarketCanvas({
       map.off(event, draw);
       map.off("resize", draw);
     };
-  }, [map, ready, groups, markets, city, selected, hover, sphere, jobPin]);
+  }, [map, ready, locations, city, sphere, jobPin]);
   const max = Math.max(1, ...markets.map((c) => c[metric]));
   const active = markets.find((m) => m.id === hover);
   return (
@@ -399,8 +414,8 @@ export default function MarketCanvas({
       <div className="atlas-pins" ref={pins} data-paper={paper}>
         {ready &&
           (city
-            ? groups.map((g) => {
-                const p = lead(g);
+            ? groups.map((g, i) => {
+                const p = leads[i];
                 const highlighted = p.id === selected || p.id === hover;
                 const single = g.length === 1 || highlighted;
                 const n = single

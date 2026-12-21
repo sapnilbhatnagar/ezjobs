@@ -64,6 +64,8 @@ try {
   assert.ok(await page.$eval(".atlas-host canvas", canvas => canvas.clientHeight > 300),
     "MapLibre canvas must fill the map pane in the production build");
   const canvas = await page.$(".atlas-host canvas");
+  await page.hover(city);
+  await page.waitForSelector('.atlas-pins a[href="/map?focus=london"][data-active=true]');
   await page.click(city);
   await page.waitForSelector(".atlas-list .atlas-row");
   assert.ok(await canvas.evaluate(el => el.isConnected), "City selection replaced the map");
