@@ -8,3 +8,16 @@ export const pilotPaths = [
   "/jobs/remote/engineering",
   "/jobs/united-kingdom/london/hybrid",
 ];
+
+// Public collections linked from Job Maps. Kept separate from the daily SEO pilot.
+export const featuredMarkets = [
+  ["/jobs/united-kingdom/london", "London jobs"],
+  ["/jobs/germany", "Jobs in Germany"],
+  ["/jobs/germany/berlin", "Berlin jobs"],
+  ["/jobs/netherlands/amsterdam", "Amsterdam jobs"],
+  ["/jobs/spain/barcelona/engineering", "Engineering jobs in Barcelona"],
+] as const;
+export const trackedCollections = [
+  ...pilotPaths, ...featuredMarkets.map(([path]) => path), "/jobs/united-kingdom",
+  "/jobs/netherlands", "/jobs/remote",
+];

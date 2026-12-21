@@ -70,6 +70,7 @@ export default function JobDetail({
   );
   const full = detail.company?.jobs.find((j) => j.id === job.id);
   const posting = full?.posting ?? initialPosting;
+  const pay = salaryLabel(job, company.city);
   const closed = job.status === "closed" || full?.status === "closed";
   const [copy, setCopy] = useState("Copy link");
   const link = "https://www.ezjobs.company/job/" + encodeURIComponent(job.id);
@@ -121,18 +122,20 @@ export default function JobDetail({
             </div>
             <h2 className="preview-title">{job.title}</h2>
             <div className="preview-meta">
-              <span>
-                <MapPin size={14} />
-                {job.locationScope === "country" ? "Country-wide" : company.area}
-              </span>
-              <span>
-                <BriefcaseBusiness size={14} />
-                {job.workplace}
-              </span>
-              <span>
-                {salaryLabel(job, company.city)}
-                {job.salary ? " / year" : ""}
-              </span>
+              {job.live && job.team && <span>{job.team}</span>}
+              {(job.locationScope === "country" || (company.area && company.area !== posting?.location)) && (
+                <span>
+                  <MapPin size={14} />
+                  {job.locationScope === "country" ? "Country-wide" : company.area}
+                </span>
+              )}
+              {job.workplace !== "Not stated" && (
+                <span>
+                  <BriefcaseBusiness size={14} />
+                  {job.workplace}
+                </span>
+              )}
+              {pay !== "Not listed" && <span>{pay}{job.salary ? " / year" : ""}</span>}
               {job.live && <span>{postedLabel(job)}</span>}
             </div>
             <div className="preview-priorities">

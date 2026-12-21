@@ -1,3 +1,4 @@
+import BrandMark from "../components/BrandMark";
 import { clusterByPixel } from "../lib/geo/cluster";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -28,12 +29,14 @@ function cluster(map: Atlas, points: Point[]) {
     62,
   ).map((c) => c.members);
 }
+const noMarkets: never[] = [];
 const count = (n: number) => n.toLocaleString("en-GB");
 export default function MarketCanvas({
   city,
   posted,
   markets,
   points,
+  employers,
   selected,
   choose,
   hover,
@@ -47,6 +50,7 @@ export default function MarketCanvas({
   posted: PostedWindow;
   markets: (City & { roles: number; companies: number })[];
   points: Point[];
+  employers: Result["employers"];
   selected: string;
   choose: (id: string, trigger?: HTMLElement) => void;
   hover: string;
@@ -65,6 +69,13 @@ export default function MarketCanvas({
     [paper, setPaper] = useState(false);
   const [groups, setGroups] = useState<Point[][]>([]),
     [stack, setStack] = useState<Point[]>([]);
+  const [limit, setLimit] = useState(20);
+  const groupOrigin = useRef<HTMLButtonElement>(null);
+  const showingGroup = stack.length > 0 && !selected;
+  function closeGroup() {
+    setStack([]);
+    groupOrigin.current?.focus({ preventScroll: true });
+  }
   const chooser = useRef<HTMLButtonElement>(null);
   const sphere = globe && !city;
   const [detail, setDetail] = useState<
@@ -175,8 +186,11 @@ export default function MarketCanvas({
         : {},
     );
   }, [map, ready, sphere]);
+  // Filtering employers or jobs must preserve a city visitor's zoom and centre.
+  const overview = city ? noMarkets : markets;
   useEffect(() => {
     if (!map || !ready) return;
+    const markets = overview;
     const duration = initialView.current ? 0 : motion(650);
     if (city || markets.length) initialView.current = false;
     if (city) map.flyTo({ center: [city.lng, city.lat], zoom: 11, duration });
@@ -200,7 +214,7 @@ export default function MarketCanvas({
         duration,
       });
     }
-  }, [map, ready, city, markets, reset, sphere]);
+  }, [map, ready, city, overview, reset, sphere]);
   useEffect(() => {
     if (!map || !points.length) {
       setGroups((prev) => (prev.length ? [] : prev));
@@ -215,7 +229,10 @@ export default function MarketCanvas({
   }, [map, points]);
   useEffect(() => {
     setStack([]);
+  }, [points, panelOpen, reset]);
+  useEffect(() => {
     if (!map || !selected) return;
+    setStack((g) => (g.length && !g.some((p) => p.id === selected) ? [] : g));
     const p = points.find((p) => p.id === selected);
     if (p)
       map.easeTo({
@@ -225,14 +242,14 @@ export default function MarketCanvas({
       });
   }, [selected, points, map, panelOpen]);
   useEffect(() => {
-    if (!stack.length) return;
+    if (!showingGroup) return;
     chooser.current?.focus();
     const close = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setStack([]);
+      if (e.key === "Escape" && !e.defaultPrevented) closeGroup();
     };
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
-  }, [stack]);
+  }, [stack, showingGroup]);
   const lead = (g: Point[]) =>
     g.find((v) => v.id === selected) || g.find((v) => v.id === hover) || g[0];
   useEffect(() => {
@@ -267,10 +284,13 @@ export default function MarketCanvas({
       });
     };
     draw();
-    // One update for each rendered frame, including globe transitions and resizes.
-    map.on("render", draw);
+    // Tile arrivals do not move pins. Globe projection transitions do.
+    const event = sphere ? "render" : "move";
+    map.on(event, draw);
+    map.on("resize", draw);
     return () => {
-      map.off("render", draw);
+      map.off(event, draw);
+      map.off("resize", draw);
     };
   }, [map, ready, groups, markets, city, selected, hover, sphere]);
   const max = Math.max(1, ...markets.map((c) => c[metric]));
@@ -283,29 +303,46 @@ export default function MarketCanvas({
           (city
             ? groups.map((g) => {
                 const p = lead(g);
-                const single =
-                  g.length === 1 || p.id === selected || p.id === hover;
+                const highlighted = p.id === selected || p.id === hover;
+                const n = g.reduce((sum, v) => sum + v.roles, 0);
+                const label =
+                  g.length === 1 ? p.label : count(g.length) + " employers";
+                const hint =
+                  label +
+                  " · " +
+                  count(n) +
+                  (n === 1 ? " mapped job" : " mapped jobs");
                 return (
                   <button
                     key={g[0].id}
-                    data-active={selected === p.id || hover === p.id}
-                    aria-label={
-                      single
-                        ? p.label + ", " + p.roles + " mapped jobs"
-                        : g.length + " employers, explore group"
+                    data-active={
+                      highlighted || (showingGroup && stack.includes(p))
                     }
+                    data-size={
+                      n >= 100 ? "large" : n >= 10 ? "medium" : "small"
+                    }
+                    title={hint}
+                    aria-label={hint}
                     onClick={(e) => {
-                      if (single) choose(p.id, e.currentTarget);
-                      else if (map && map.getZoom() < 15.95)
-                        map.easeTo({
-                          center: [p.lng, p.lat],
-                          zoom: Math.min(16, map.getZoom() + 2),
-                          duration: motion(420),
-                        });
-                      else setStack(g);
+                      if (g.length === 1) {
+                        setStack([]);
+                        choose(p.id, e.currentTarget);
+                      } else {
+                        groupOrigin.current = e.currentTarget;
+                        choose("");
+                        setLimit(20);
+                        setStack(
+                          [...g].sort(
+                            (a, b) =>
+                              b.roles - a.roles ||
+                              a.label.localeCompare(b.label),
+                          ),
+                        );
+                      }
                     }}
                   >
-                    {single ? <strong>{p.label}</strong> : g.length}
+                    {highlighted && <strong>{p.label}</strong>}
+                    {count(highlighted ? p.roles : n)}
                   </button>
                 );
               })
@@ -384,30 +421,65 @@ export default function MarketCanvas({
           </span>
         </div>
       )}
-      {stack.length > 0 && (
+      {city && ready && !failed && (
+        <span className="atlas-legend">
+          Jobs per pin · Approximate locations
+        </span>
+      )}
+      {showingGroup && (
         <section
           className="atlas-card atlas-stack"
-          aria-label="Nearby employers"
+          aria-label="Employers in this group"
         >
-          <button
-            ref={chooser}
-            className="atlas-close"
-            onClick={() => setStack([])}
-            aria-label="Close group"
-          >
-            <X size={16} />
-          </button>
-          <h2>{stack.length} employers</h2>
-          {stack.map((p) => (
+          <div className="atlas-group-heading">
             <button
-              key={p.id}
-              className="atlas-row"
-              onClick={() => choose(p.id)}
+              ref={chooser}
+              className="atlas-close"
+              onClick={closeGroup}
+              aria-label="Close group"
             >
-              {p.label}
-              <b>{p.roles}</b>
+              <X size={16} />
             </button>
-          ))}
+            <small>
+              {city?.label} · {count(stack.length)} employers
+            </small>
+            <h2>
+              {count(stack.reduce((sum, p) => sum + p.roles, 0))} mapped jobs
+            </h2>
+            {map && map.getZoom() < 15.95 && (
+              <button
+                onClick={() => {
+                  const centre = new LngLatBounds();
+                  stack.forEach((p) => centre.extend([p.lng, p.lat]));
+                  closeGroup();
+                  map.easeTo({
+                    center: centre.getCenter(),
+                    zoom: Math.min(16, map.getZoom() + 2),
+                    duration: motion(420),
+                  });
+                }}
+              >
+                Zoom in
+              </button>
+            )}
+          </div>
+          {stack.slice(0, limit).map((p) => {
+            const firm = employers.find((f) => f.id === p.id);
+            return (
+              <button
+                key={p.id}
+                className="atlas-row"
+                onClick={() => choose(p.id, groupOrigin.current ?? undefined)}
+              >
+                {firm && <BrandMark company={firm} small />}
+                <span>{p.label}</span>
+                <b>{count(p.roles)}</b>
+              </button>
+            );
+          })}
+          {limit < stack.length && (
+            <button onClick={() => setLimit(limit + 20)}>More employers</button>
+          )}
         </section>
       )}
       {failed && (
@@ -419,7 +491,9 @@ export default function MarketCanvas({
         <p role="status" className="atlas-delay">
           Street detail unavailable.{" "}
           {city ? (
-            <AppLink href={mapHref("city=" + city.id, posted)}>Open local map</AppLink>
+            <AppLink href={mapHref("city=" + city.id, posted)}>
+              Open local map
+            </AppLink>
           ) : (
             <a href={location.href}>Retry map</a>
           )}

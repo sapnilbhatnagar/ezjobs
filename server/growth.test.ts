@@ -4,7 +4,7 @@ import handler from "../api/admin";
 import { checkPage } from "../src/lib/checkPilot";
 import { growthSummary, searchLandings } from "./growth";
 import { guidePaths } from "../shared/analytics";
-import { pilotPaths } from "../shared/searchPilot";
+import { pilotPaths, trackedCollections } from "../shared/searchPilot";
 import { userRpc } from "./session";
 
 vi.mock("./session", () => ({
@@ -29,8 +29,8 @@ it("only returns approved public landing pages from a single bounded query for c
   vi.stubEnv("POSTHOG_PERSONAL_API_KEY","synthetic");
   const read = vi.fn(async (_url: string, init: RequestInit) => {
     const query = JSON.parse(String(init.body)).query.query as string;
-    for (const path of [...guidePaths, ...pilotPaths]) expect(query).toContain("'" + path + "'");
-    expect(query).toContain("limit 24");
+    for (const path of ["/", "/map", "/jobs", "/job", ...guidePaths, ...trackedCollections]) expect(query).toContain("'" + path + "'");
+    expect(query).toContain("limit " + (4 + guidePaths.length + trackedCollections.length));
     expect(query).toContain("consent_verification");
     expect(query).toContain("properties.source_evidence in ('referrer','both')");
     expect(query).toContain("interval 13 day");
@@ -94,8 +94,8 @@ it("separates referrals and fills quiet days",async () => {
   expect(queries).toHaveLength(2);
   expect(analytics.channels[5]).toMatchObject({ source:"linkedin", visitors:0 });
   expect(analytics.channels[4]).toMatchObject({ source: "claude", visitors: 0 });
-  for (const q of queries) expect(q).toContain("in ('reddit','chatgpt','google','bing','claude','linkedin')");
-  expect(queries[1]).toContain("limit 84");
+  for (const q of queries) expect(q).toContain("in ('reddit','chatgpt','google','bing','claude','linkedin','perplexity','gemini','copilot')");
+  expect(queries[1]).toContain("limit 126");
 });
 
 it("distinguishes missing credentials and query errors from zero visits", async () => {

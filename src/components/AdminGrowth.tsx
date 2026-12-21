@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { getBackend, rpc } from "../lib/backend";
 import { guidePaths } from "../../shared/analytics";
-import { pilotPaths } from "../../shared/searchPilot";
+import { pilotPaths, trackedCollections } from "../../shared/searchPilot";
 import { checkPage } from "../lib/checkPilot";
 import { ago } from "../lib/freshness";
 import type { Growth, SearchLandings } from "../../server/growth";
@@ -34,6 +34,9 @@ export const channels = {
   },
   linkedin: { name: "LinkedIn", icon: BriefcaseBusiness, link: "#marketing", action: "Open Marketing" },
   chatgpt: { name: "ChatGPT", icon: Bot, link: "#growth-pages", action: "Inspect search pages" },
+  perplexity: { name: "Perplexity", icon: Bot, link: "#growth-pages", action: "Inspect search pages" },
+  gemini: { name: "Gemini", icon: Bot, link: "#growth-pages", action: "Inspect search pages" },
+  copilot: { name: "Copilot", icon: Bot, link: "#growth-pages", action: "Inspect search pages" },
   claude: { name: "Claude", icon: Bot, link: "#growth-pages", action: "Inspect search pages" },
   google: {
     name: "Google",
@@ -555,6 +558,10 @@ function Traffic({ data, source }: { data: Channel[]; source?: Channel["source"]
 }
 
 function pageName(path: string) {
+  if (path === "/") return "Job List";
+  if (path === "/map") return "Job Maps";
+  if (path === "/jobs") return "Directory and other collections";
+  if (path === "/job") return "Individual job pages";
   return path.split("/").slice(-2).join(" · ").replaceAll("-", " ").replace(/\b\w/g, (x) => x.toUpperCase());
 }
 
@@ -565,12 +572,12 @@ export function LandingReport({ data }: { data: SearchLandings }) {
   return (
     <section className="admin-card">
       <div className="panel-title">
-        <h2>Guides and job collections</h2>
+        <h2>Search landing pages</h2>
         <span>PostHog · 14 days · UTC</span>
       </div>
       <p>
-        Tracks {guidePaths.length} guides and {pilotPaths.length} collections with consent. Individual guide
-        attribution began on 20 December 2026. Only pages with recorded activity appear.
+        Tracks consented visits to Job List, Job Maps, {guidePaths.length} guides and {trackedCollections.length} named collections.
+        Job pages are grouped to protect visitor privacy. Only pages with recorded activity appear.
       </p>
       {data.pages.length ? (
         <>
@@ -589,7 +596,7 @@ export function LandingReport({ data }: { data: SearchLandings }) {
               <tbody>
                 {data.pages.map(({ path, visitors, search, ai, previews, checkouts }) => (
                   <tr key={path}>
-                    <td><a href={path} target="_blank" rel="noreferrer">{pageName(path)}</a></td>
+                    <td>{path === "/job" ? pageName(path) : <a href={path} target="_blank" rel="noreferrer">{pageName(path)}</a>}</td>
                     {[visitors, search, ai, previews, checkouts].map((v, i) => <td key={i}>{n(v)}</td>)}
                   </tr>
                 ))}

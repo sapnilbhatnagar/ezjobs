@@ -9,7 +9,7 @@ export const aboutTours = [
     id: "map",
     label: "Job Maps",
     title: "Explore hiring in Bengaluru",
-    text: "Choose Bengaluru on the world map. Select a group of pins to zoom in, or use the city list to compare how many roles each employer has open.",
+    text: "Choose Bengaluru on the world map. Select a pin to compare employers and preview roles. Choose Zoom in to see smaller groups.",
     href: "/map?focus=bengaluru",
     action: "Explore Bengaluru",
   },

@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 21 December 2026 · Job Maps and search
+
+Keep job search and previews inside Job Maps. Use the same access checks, catalogue filters and public previews as Job List and the Directory. Keep pin counts distinct from country-wide roles. Compare changes in search impressions, landing pages and consented referrals against the December baseline after recrawling.
+
 ## 21 December 2026 · Protect the catalogue during expansion
 
 Use the compact browse tables for plain searches, maps and freshness counts. Keep age, feed confirmation, enabled places and visibility live. Check cold responses separately from edge hits and saved copies. The acceptance targets remain one second on the four main lists, two during a collector pass and a full day without a failed list. A short sample cannot establish sustained performance.

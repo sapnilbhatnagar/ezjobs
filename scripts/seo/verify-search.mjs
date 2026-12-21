@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { origin } from "../../server/discovery.ts";
 
-const agents = ["Googlebot", "bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User"];
+const agents = ["Googlebot", "bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User"];
 const host = process.env.SEO_ORIGIN || origin;
 async function read(path, token = "public") {
   const response = await fetch(host + path, {

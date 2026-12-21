@@ -215,3 +215,27 @@ body:has(.directory-fallback) { background:#efe7da }
 #directory-content .directory-jumps a:hover { color: #77501e; box-shadow: none; }
 #directory-content section[id] { scroll-margin-top: 86px; }
 #directory-content section[id]:target { border-color: #ac8445; }
+#directory-content .hiring-summary {
+  padding: 14px 0;
+  border-top: 1px solid #e7dac6;
+}
+#directory-content .hiring-summary h2 { margin: 0; font-size: 21px; }
+#directory-content .hiring-summary p { margin: 6px 0; }
+#directory-content .work-patterns { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+#directory-content .work-patterns span {
+  padding: 4px 10px;
+  background: #f3ebdc;
+  border-radius: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#directory-content .hiring-summary details { color: #655f54; font-size: 13px; }
+#directory-content .hiring-summary summary { cursor: pointer; list-style: none; }
+#directory-content .hiring-summary summary::-webkit-details-marker { display: none; }
+#directory-content .hiring-summary :is(a,summary) { text-decoration: underline; text-underline-offset: 3px; }
+#directory-content .market-comparison table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#directory-content .market-comparison :is(td,th) { text-align: right; border-bottom: 1px solid #e7dac6; padding: 10px 6px; }
+#directory-content .market-comparison :is(caption,th:first-child) { text-align: left; }
+#directory-content .market-comparison :is(caption,small) { font-size: 14px; color: #655f54; }
+#directory-content .market-comparison a { font-weight: 520; text-decoration: underline; text-underline-offset: 3px; }
+#directory-content .market-comparison small { display: block; margin-top: 12px; }

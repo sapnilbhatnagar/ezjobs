@@ -152,6 +152,13 @@ it.each([
   ["", "https://claude.ai/chat/private", "claude", "referrer"],
   ["?utm_source=claude.ai", "", "claude", "tag"],
   ["", "https://claude.ai.example.org/chat/private", "unknown", "unknown"],
+  ["", "https://www.google.nl/search?q=private", "google", "referrer"],
+  ["", "https://www.google.de/search?q=private", "google", "referrer"],
+  ["", "https://www.google.de.example.org/private", "unknown", "unknown"],
+  ["", "https://www.perplexity.ai/search/private", "perplexity", "referrer"],
+  ["?utm_source=Perplexity", "https://www.perplexity.ai/private", "perplexity", "both"],
+  ["", "https://gemini.google.com/private", "gemini", "referrer"],
+  ["", "https://copilot.microsoft.com/private", "copilot", "referrer"],
   ["", "https://www.google.co.uk/search?q=private", "google", "referrer"],
   ["", "https://bing.com/search?q=private", "bing", "referrer"],
   ["", "https://chatgpt.com.example.org/private", "unknown", "unknown"],
@@ -175,4 +182,11 @@ it.each([
     expect.objectContaining({ utm_medium: "social" }));
   expect(analyticsProperties({landing_page:"/jobs/private"})).toEqual({landing_page:"/jobs"});
   expect(analyticsProperties({source_evidence:referrer})).toEqual({});
+});
+
+it("preserves only approved markets and strips individual role identifiers", () => {
+  const landing = (landing_page: string) => analyticsProperties({landing_page}).landing_page;
+  expect(landing("/jobs/netherlands/amsterdam")).toBe("/jobs/netherlands/amsterdam");
+  expect(landing("/jobs/germany?email=private")).toBe("/jobs");
+  expect(landing("/job/private")).toBe("/job");
 });

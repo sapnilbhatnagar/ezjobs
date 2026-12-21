@@ -1,5 +1,11 @@
 # EzJobs design system
 
+## 21 December 2026 · Job Maps and hiring comparisons
+
+The world view shows cities ranked by jobs or employers. City pin numbers count mapped jobs. Size and contrast distinguish groups of 1 to 9, 10 to 99 and 100 or more jobs. An employer highlight shows only that employer’s mapped count. Grouped pins open a ranked employer list with optional zoom. The right-hand reading panel keeps the city, filters and map visible. Find jobs searches the current market. Job cards give a date, workplace and salary when available, plus access status.
+
+Directory pages use a dated employer summary and a comparison of up to eight city or team collections. Display the counting method beside the summary. Count first-seen dates separately from verified posting dates.
+
 ## 21 December 2026 · First list and refresh
 
 Start the public first page with the document, including fixed London, UK, Germany and Netherlands links. Start Job List code and styles on the home route while the shell downloads. Let the list appear before optional freshness checks. Preserve the current rows on quiet updates, hold updates while a role is open and honour manual refresh. Only redacted public previews can use a saved copy. Keep personal and filtered responses separate.

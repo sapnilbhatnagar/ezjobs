@@ -460,3 +460,76 @@ body .jl.atlas {background:var(--folio-bg);height:100dvh}
 .atlas-view:has(.atlas-host[data-ready=true]) .atlas-preview {display:none}
 .atlas-view p.atlas-delay {bottom:68px;color:var(--folio-ink);box-shadow:var(--folio-shadow)}
 .atlas-delay a {color:var(--folio-gold);text-decoration:underline}
+
+/* Numbers on the city map count jobs with a location, excluding national roles. */
+.atlas-volume {margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.atlas-row .atlas-volume small {margin:0;font-size:11px}
+.atlas-pins button[data-size] {
+  width:32px;min-width:32px;height:32px;
+  border:1.5px solid #393125;background:#fffaf1;
+  font:650 12px AdminSans,sans-serif;font-variant-numeric:tabular-nums;
+  box-shadow:0 0 0 4px #e2b36940,0 2px 7px #0c09094d
+}
+.atlas-pins button[data-size=medium] {background:#efc783;width:39px;height:39px}
+.atlas-pins button[data-size=large] {background:#332d24;color:#ffdfaa;border-color:#ffdb9d;width:47px;height:47px;font-size:13px}
+.atlas-pins button[data-size]:is(:hover,:focus-visible,[data-active=true]) {background:#ffdc9e;color:#292416;box-shadow:0 0 0 5px #efb56966}
+.atlas-pins button[data-size]:has(strong) {width:auto;max-width:185px}
+.atlas-legend {
+  position:absolute;bottom:28px;left:82px;pointer-events:none;
+  background:var(--folio-paper);color:var(--folio-ink);border-radius:9px;
+  padding:9px 12px;font-size:12px;box-shadow:var(--lift)
+}
+.atlas-stack {padding:0 16px 16px;overscroll-behavior:contain}
+.atlas-stack .atlas-group-heading {position:sticky;top:0;background:var(--folio-paper);padding:16px 0 12px;border-bottom:1px solid var(--folio-line);z-index:1}
+.atlas-stack .atlas-group-heading h2 {margin:4px 0}
+.atlas-stack .atlas-row {background:none;margin:0;border-radius:0}
+.atlas-stack .atlas-row:hover,.atlas-stack .atlas-row:focus-visible {background:var(--folio-soft)}
+.atlas-card.atlas-detail {
+  width:min(396px,48%);padding:0;display:flex;flex-direction:column;
+  max-height:calc(100% - 128px);overflow:hidden;box-shadow:0 8px 32px #241e1930
+}
+.atlas-employer {
+  display:flex;align-items:center;gap:12px;padding:17px;flex:none;
+  background:var(--folio-bg);border-bottom:1px solid var(--folio-line)
+}
+.atlas-employer small,.atlas-group-heading small {margin:0;color:var(--folio-gold);font-weight:600}
+.atlas-employer h2 {margin:2px 0 0;overflow-wrap:anywhere}
+.atlas-employer .atlas-close {margin-left:auto;flex:none;background:var(--folio-paper)}
+.atlas-detail>div:not([hidden],.atlas-employer) {display:flex;min-height:0;flex-direction:column}
+.atlas-role-search {display:flex;align-items:center;gap:9px;margin:12px 16px 4px;padding:4px 4px 4px 11px;border:1px solid var(--folio-line);border-radius:11px}
+.atlas-role-search input {flex:1;font-size:13px}
+.atlas-role-search button {margin:0;padding:6px 10px;border-radius:7px;font-size:12px}
+.atlas-role-list,.atlas-reading {overflow:auto;overscroll-behavior:contain;padding:0 8px 8px}
+.atlas-role-list .atlas-role {display:grid;gap:5px;padding:14px 11px;border-bottom:1px solid var(--folio-line)}
+.atlas-role:hover,.atlas-role:focus-visible {background:var(--folio-bg);border-radius:10px;outline-offset:-2px}
+.atlas-role small {display:flex;justify-content:space-between;align-items:center;margin:0;color:var(--folio-muted)}
+.atlas-role b,.atlas-tags span {font-size:11px;background:var(--folio-soft);padding:2px 7px;border-radius:5px;font-weight:600;color:var(--folio-gold)}
+.atlas-role strong {font-size:15px;letter-spacing:-.015em;line-height:1.35;overflow-wrap:anywhere;font-weight:630}
+.atlas-role span {color:var(--folio-muted);font-size:12px}
+.atlas-read nav {margin:13px 18px 0;display:flex;align-items:center;gap:10px;font-size:12px}
+.atlas-read nav span {margin-left:auto;color:var(--folio-muted);font-variant-numeric:tabular-nums}
+.atlas-read nav button {margin:0;background:none;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.atlas-read nav button:disabled {text-decoration:none;color:var(--folio-muted);opacity:.65;cursor:default}
+.atlas-reading {padding:0 20px 12px;overflow-wrap:anywhere}
+.atlas-reading h3 {font:450 23px/1.18 AdminTitle,Georgia,serif;letter-spacing:-.02em;margin:14px 0 7px}
+.atlas-tags {display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.atlas-reading p,.atlas-detail p[role=status] {position:static;margin:12px 0 0;padding:0;font:430 14px/1.6 AdminSans,sans-serif}
+.atlas-role-list p[role=status] {margin:12px}
+.atlas-read footer {display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid var(--folio-line)}
+.atlas-read footer a {text-decoration:underline;text-underline-offset:3px}
+.atlas-read footer button {margin:0;background:var(--folio-ink);color:var(--folio-paper);padding:10px 14px}
+
+.atlas-view .atlas-card {z-index:4}
+.atlas-view .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group {
+  position:absolute;bottom:16px;right:0
+}
+.atlas-view .maplibregl-ctrl-bottom-right {width:100%;pointer-events:none}
+.atlas-view:has(.atlas-card) .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group {left:4px;right:auto;bottom:75px}
+.atlas-tools .atlas-open-jobs {background:var(--folio-ink);color:var(--folio-paper);font-weight:600}
+.atlas-tools .atlas-open-jobs:hover {background:var(--folio-soft);color:var(--folio-ink)}
+.atlas-foot {position:relative}
+.atlas-guide summary {cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:3px}
+.atlas-guide summary::-webkit-details-marker {display:none}
+.atlas-guide div {position:absolute;inset:auto 4px 100%;background:var(--folio-paper);box-shadow:var(--lift);border:1px solid var(--folio-line);border-radius:12px;padding:18px;max-height:65vh;overflow:auto;font-size:13px}
+.atlas-guide div h2 {font-size:21px;color:var(--folio-ink)}
+.atlas-guide a {display:block;width:fit-content;padding:4px 0}

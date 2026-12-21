@@ -8,8 +8,8 @@ export const productMeta = {
     description: "Search up to 45 days of jobs from employer career pages. Filter by location, team and workplace and apply directly with employers.",
   },
   "/map": {
-    title: "Job Maps · Explore hiring worldwide · EzJobs",
-    description: "Explore hiring by city and country. Compare employers, see their open roles and find remote and regional jobs without an office pin.",
+    title: "Job Maps | Find jobs by city and employer | EzJobs",
+    description: "Search jobs on an interactive map. Compare employers by city, preview openings and filter by work arrangement, team and date. City pins are approximate.",
   },
   "/pricing": {
     title: "EzJobs pricing | Free previews and job search passes",

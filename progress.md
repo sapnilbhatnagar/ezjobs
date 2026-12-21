@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 21 December 2026 · In-map search and public hiring data
+
+Added one-click employer groups, job counts, Find jobs, employer search within roles, in-place previews, next and previous roles, and access to the existing job dialog. Reused the public browse cache for the five matching first pages. Kept city zoom stable across filter changes and reduced stationary map updates.
+
+Added dated hiring summaries and comparisons to Directory HTML, linked the map and five established collections, named roles in structured lists and added homepage WebSite metadata. Added Perplexity, Gemini and Copilot to Growth. Search landing reports now include Job List, Job Maps and grouped job entries.
+
 ## 21 December 2026 · Old branding on shared links
 
 The share image dated from 16 November and still showed the cyan theme and the mascot. Replaced it with the gold dotted mark, parchment and Newsreader, written by scripts/brand/share.mjs. Main and Directory pages now use it. Directory pages had no share image before. Added a 192px icon link on every page type and the logo in the organisation data, because Google asks for icons of 48px or larger.

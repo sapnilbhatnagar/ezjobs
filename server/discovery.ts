@@ -3,7 +3,7 @@ import { DEFAULT_POSTED } from "../shared/postingWindows.ts";
 import { jobDepartment } from "../shared/jobTeams.ts";
 import { placeName } from "../shared/placeName.ts";
 import { pilotPaths } from "../shared/searchPilot.ts";
-import { fnv1a, isOpenRole } from "../src/lib/accessRules.ts";
+import { fnv1a, isOpenRole, PRICING } from "../src/lib/accessRules.ts";
 import type { CatalogueRole } from "../src/lib/catalogueTypes.ts";
 
 export const origin = "https://www.ezjobs.company";
@@ -281,21 +281,26 @@ function breadcrumbs(items: [string, string][]) {
 
 // Only build the visible first-page facts when a collection is requested.
 // Pagination and subsequent visits reuse the same snapshot's counts.
-const highlights = new WeakMap<Listing, string>();
-function hiringSummary(p: Listing) {
+const highlights = new WeakMap<Listing, { copy: string; examples: string }>();
+function hiringSummary(p: Listing, at: Date) {
   const cached = highlights.get(p);
   if (cached !== undefined) return cached;
-  let free = 0, spotted = 0;
+  let free = 0, spotted = 0, recent = 0;
+  const week = at.getTime() - 7 * 86400000;
+  const work = { Remote: 0, Hybrid: 0, "On-site": 0, "Not stated": 0 };
   const companies = new Map<string, { name: string; count: number }>();
   for (const j of p.jobs) {
     if (isOpenRole(j.id, j.company_id)) free++;
     if (j.posted_precision === "unknown") spotted++;
+    else if (j.posted_precision === "exact" && Date.parse(j.published_at) >= week) recent++;
+    const pattern = Object.hasOwn(work, j.workplace) ? j.workplace as keyof typeof work : "Not stated";
+    work[pattern]++;
     const company = companies.get(j.company_id);
     if (company) company.count++;
     else companies.set(j.company_id, { name: clean(j.name), count: 1 });
   }
   const featured = [...companies.values()].sort((a, b) => b.count - a.count)
-    .slice(0, 3).map(({ name, count }) => esc(name) + " (" + count.toLocaleString("en-GB") + ")");
+    .slice(0, 3);
   const posted = p.jobs.length - spotted;
   const dates = [
     posted && posted.toLocaleString("en-GB") + " with an employer posting date",
@@ -303,10 +308,25 @@ function hiringSummary(p: Listing) {
   ].filter(Boolean).join(" and ");
   const access = free === 0 ? "Application links require a pass."
     : free.toLocaleString("en-GB") + (free === 1 ? " role includes" : " roles include") + " a free application link.";
-  const copy = (featured.length ? "<p><strong>Hiring now</strong> · " + featured.join(" · ") + "</p>" : "") +
-    "<p>Last 21 days · " + dates + ". " + access + "</p>";
-  highlights.set(p, copy);
-  return copy;
+  const places = Object.entries(work).filter(([, n]) => n > 0);
+  const patterns = places.length < 2 ? "" :
+    '<div class="work-patterns" role="group" aria-label="Jobs by work arrangement">' +
+    places.map(([key, n]) => '<span><b>' + n.toLocaleString("en-GB") + "</b> " + key + "</span>").join("") + "</div>";
+  const time = at.toISOString();
+  const when = '<time datetime="' + time + '">' + date(time) + " UTC</time>";
+  const lastWeek = recent ? recent.toLocaleString("en-GB") +
+    (recent === 1 ? " job has" : " jobs have") + " an employer posting date in the past 7 days. " : "";
+  const names = featured.map(({name, count}) => esc(name) + " (" + count.toLocaleString("en-GB") + ")").join(" · ");
+  const question = p.kind === "country" || p.kind === "city"
+    ? "Which employers are hiring " + esc(p.title.slice(5)) + "?"
+    : "Which employers have the most listings?";
+  const copy = '<div class="hiring-summary"><h2>' + question + '</h2><p>' + names + '</p>' + patterns +
+    '<p>' + lastWeek + access + '</p><details><summary>How EzJobs counts these jobs · ' + when + '</summary>' +
+    '<p>Each listing counts once in this collection, even if it names several cities. We use employer career feeds from the last 21 days. ' +
+    'This includes ' + dates + '. <a href="/about">How we check listings</a></p></details></div>';
+  const result = { copy, examples: featured.map(c => c.name).filter(name => name && name.length <= 35).join(", ") };
+  highlights.set(p, result);
+  return result;
 }
 const groupNames: Record<string, string> = {
   country: "By country",
@@ -317,14 +337,54 @@ const groupNames: Record<string, string> = {
   hybrid: "Hybrid jobs by city",
   local: "Teams by city",
 };
+// Compare like-for-like collections from this snapshot. Avoid summing across
+// overlapping locations or running a second catalogue query.
+function comparison(d: Directory, path: string, parent: Listing) {
+  const teams = parent.kind === "city";
+  if (!teams && parent.kind !== "all" && parent.kind !== "country") return "";
+  const ranked = [...d.pages].filter(([url, p]) =>
+    p.kind === (teams ? "local" : "city") && url.startsWith(path + "/"),
+  ).sort(([, a], [, b]) => b.jobs.length - a.jobs.length).slice(0, 8);
+  if (ranked.length < 2) return "";
+  const cutoff = d.at.getTime() - 7 * 86400000;
+  const rows = ranked.map(([url, p]) => {
+    let posted = 0, hybrid = 0;
+    for (const j of p.jobs) {
+      if (j.posted_precision === "exact" && Date.parse(j.published_at) >= cutoff) posted++;
+      if (j.workplace === "Hybrid") hybrid++;
+    }
+    const cells = [p.jobs.length, p.employers!, posted, hybrid];
+    return '<tr><th scope="row">' + anchor(url, p.title) + '</th>' +
+      cells.map(n => '<td>' + n.toLocaleString("en-GB") + '</td>').join("") + '</tr>';
+  });
+  const title = teams ? "Compare teams " + parent.title.slice(5) :
+    "Compare cities" + (parent.kind === "country" ? " " + parent.title.slice(5) : "");
+  return `<section class="market-comparison" id="compare-jobs" tabindex="-1">
+    <h2>${esc(title)}</h2>
+    <table><caption>Largest published collections by job count · ${date(d.at.toISOString())} UTC</caption>
+    <thead><tr><th scope="col">Collection</th><th scope="col">Jobs</th><th scope="col">Employers</th>
+    <th scope="col">Posted in 7 days</th><th scope="col">Hybrid</th></tr></thead>
+    <tbody>${rows.join("")}</tbody></table>
+    <small>Jobs cover 21 days. The seven-day figure uses exact employer dates. Hybrid counts only roles marked hybrid.${teams ? "" : " Jobs can appear in several cities."}</small>
+  </section>`;
+}
+const relatedLinks = new WeakMap<Listing, { menu: string; body: string }>();
 function links(d: Directory, path: string) {
+  const listing = d.pages.get(path)!;
+  const cached = relatedLinks.get(listing);
+  if (cached) return cached;
   const groups = new Map<string, string[]>();
   // Every public collection is related to the root. Avoid constructing a
   // membership set of the entire catalogue for every visit to /jobs.
-  const members = path === "/jobs" ? null : new Set(d.pages.get(path)?.jobs);
+  const members = path === "/jobs" ? null : new Set(listing.jobs);
+  const geographic = ["country", "city", "local", "hybrid"].includes(listing.kind);
   for (const [url, p] of d.pages) {
     if (url === path || url === "/jobs") continue;
-    if (members && !url.startsWith(path + "/") && !p.jobs.some(j => members.has(j))) continue;
+    if (members && !url.startsWith(path + "/") && !path.startsWith(url + "/")) {
+      // A single cross-listed role should not send a city visitor to unrelated cities.
+      if (geographic && !["team", "remoteTeam"].includes(p.kind) && url !== "/jobs/remote") continue;
+      if (!p.jobs.some(j => members.has(j))) continue;
+    }
     const label = p.kind;
     if (!groups.has(label)) groups.set(label, []);
     groups
@@ -341,15 +401,19 @@ function links(d: Directory, path: string) {
       );
   }
   const sections = Object.entries(groupNames).filter(([key]) => groups.has(key));
-  return {
-    menu: sections.length > 1
+  const table = comparison(d, path, listing);
+  const result = {
+    menu: table || sections.length > 1
       ? '<nav class="directory-jumps" aria-label="Browse job groups">' +
+        (table ? anchor("#compare-jobs", listing.kind === "city" ? "Compare teams" : "Compare cities") : "") +
         sections.map(([key, label]) => anchor("#by-" + key, label)).join("") + "</nav>"
       : "",
-    body: sections.map(([key, label]) =>
+    body: table + sections.map(([key, label]) =>
       `<section id="by-${key}" tabindex="-1"><h2>${label}</h2><div class="links">${groups.get(key)!.sort().join(" ")}</div></section>`,
     ).join(""),
   };
+  relatedLinks.set(listing, result);
+  return result;
 }
 export function collection(d: Directory, path: string) {
   const parts = path.match(/^(.*)\/page\/([1-9]\d*)$/);
@@ -392,8 +456,21 @@ export function collection(d: Directory, path: string) {
   }
   const pagination = earlier || more
     ? '<nav class="links" aria-label="Results pages">' + earlier + more + jumps.join(" ") + "</nav>" : "";
-  const summary = `${title} at ${employers} companies. Preview every role for free. Listings were posted or first spotted within the last 21 days.`;
+  const facts = parts ? null : hiringSummary(p, d.at);
+  const lead = `${title} at ${employers} companies`;
+  const examples = facts?.examples && lead.length + facts.examples.length < 103 ? ", including " + facts.examples : "";
+  const summary = lead + examples + ". Preview jobs posted or spotted in the last 21 days.";
+  const scope = new URL(p.link, origin).searchParams;
+  const map = p.kind === "city" ? "focus=" + scope.get("city")
+    : p.kind === "country" ? "market=" + scope.get("country") : "";
   const trail: [string, string][] = [["/jobs", "Job directory"]];
+  const ancestors = base.split("/").slice(2, -1);
+  let parent = "/jobs";
+  for (const slug of ancestors) {
+    parent += "/" + slug;
+    const collection = d.pages.get(parent);
+    if (collection) trail.push([parent, collection.title]);
+  }
   if (base !== "/jobs") trail.push([base, p.title]);
   if (parts) trail.push([path, "Page " + page]);
   const schema = {
@@ -402,12 +479,14 @@ export function collection(d: Directory, path: string) {
     name: title,
     url: origin + path,
     description: summary,
+    publisher: { "@type": "Organization", name: "EzJobs", url: origin + "/" },
     ...(trail.length > 1 && { breadcrumb: breadcrumbs(trail) }),
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: p.jobs.length,
       itemListElement: stream.map((j, i) => ({
         "@type": "ListItem", position: (page - 1) * size + i + 1, url: origin + jobUrl(j),
+        name: clean(j.title) + " at " + clean(j.name),
       })),
     },
   };
@@ -418,11 +497,11 @@ export function collection(d: Directory, path: string) {
     `<section>${path === "/jobs" ? '<span class="directory-label">Job directory</span>' : '<a href="/jobs">Job directory</a>'}
  <h1>${esc(title.replace(/^\d+/, p.jobs.length.toLocaleString("en-GB")))}</h1>
  <p>${employers.toLocaleString("en-GB")} ${path === "/jobs" ? "employers" : "companies"} · Preview every role for free.</p>
- ${parts ? "" : hiringSummary(p)}
+ ${facts?.copy ?? ""}
  ${path === "/jobs/united-kingdom" || path === "/jobs/united-kingdom/london/hybrid" ? `<p><a href="${studyPath}">How to check UK jobs with no work pattern listed</a></p>` : ""}
  ${p.kind === "hybrid" ? "<p>Hybrid schedules vary. Check the office address and number of days on site before applying.</p>" : ""}
  ${p.kind === "remote" || p.kind === "remoteTeam" ? "<p>Remote jobs can have residency or time zone requirements. Check the employer’s description before applying.</p>" : ""}
- <a class="action" href="${esc(p.link)}">${p.link === "/" ? "Search the full catalogue" : "Filter these jobs"}</a>${related?.menu ?? ""}</section>
+ <a class="action" href="${esc(p.link)}">${p.link === "/" ? "Search the full catalogue" : "Filter these jobs"}</a> ${map ? anchor("/map?" + map + "&posted=21", "Explore the area on Job Maps") : ""}${related?.menu ?? ""}</section>
  <h2>${parts ? "More roles" : "Latest roles"}</h2>${cards(d, stream)}${pagination}${related?.body ?? ""}`,
     schema,
   );
@@ -462,14 +541,12 @@ export function detail(d: Directory, j: Entry, r: CatalogueRole) {
     return null;
   const title = clean(r.title + " at " + r.company.name);
   const place = location(d, j);
-  const summary =
-    title +
-    " · " +
-    place +
-    " · " +
-    (r.posted_precision === "unknown" ? "Spotted " : "Posted ") +
-    date(r.published_at);
   const free = isOpenRole(r.id, r.company.id);
+  const summary = [
+    title, place, r.workplace !== "Not stated" && r.workplace,
+    (r.posted_precision === "unknown" ? "Spotted " : "Posted ") + date(r.published_at),
+    free ? "Free application on the employer site" : "Free preview. A pass opens the application link",
+  ].filter(Boolean).join(" · ");
   const full = clean(r.description ?? "").trim();
   const text = free ? full : previewText(full);
   const facts = [r.team, r.workplace, r.seniority].filter(
@@ -484,6 +561,7 @@ export function detail(d: Directory, j: Entry, r: CatalogueRole) {
     );
   const description = text
     .split(/\n+/)
+    .filter(Boolean)
     .map((line) => "<p>" + esc(line) + "</p>")
     .join("");
   const city = d.places.get(j.cities[0])!;
@@ -576,9 +654,9 @@ export function detail(d: Directory, j: Entry, r: CatalogueRole) {
      ? `<div class="links"><a class="action" href="${esc(r.source_url)}" rel="noopener noreferrer" target="_blank">Apply on employer site</a>
  <a href="/?job=${r.id}">Save or prioritise</a></div>`
      : `<p>Free preview · A pass includes the full description and apply link.</p>
- <div class="links"><a class="action" href="/?job=${r.id}">Unlock with a pass</a><a href="/pricing">From £3.99 a week</a></div>`
+ <div class="links"><a class="action" href="/?job=${r.id}">Unlock with a pass</a><a href="/pricing">From £${PRICING[0].price.toFixed(2)} a week</a></div>`
  }</section>
- ${description ? `<article><h2>${free ? "Job description" : "Job preview"}</h2>${description}</article>` : ""}
+ ${description ? `<article><h2>${free ? "Job description" : "Job preview"}</h2><div data-role-preview>${description}</div></article>` : ""}
  ${similar.length ? "<h2>More roles in " + esc(j.team) + "</h2>" + cards(d, similar) : ""}<section><h2>Keep searching</h2><div class="links">${[...browse].join(" ")}</div></section>`,
     schema,
     index,

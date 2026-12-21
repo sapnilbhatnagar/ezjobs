@@ -76,6 +76,9 @@ describe("Public discovery", () => {
     } as unknown as CatalogueRole;
     const html = detail(d, j, r)!;
     expect(html).toContain("Build the app");
+    expect(html).toContain("<div data-role-preview>");
+    expect(html).toContain("Free preview. A pass opens the application link");
+    expect(detail(d, j, {...r, description:""})).not.toContain("data-role-preview");
     expect(html).not.toMatch(/PRIVATE END|example.org|JobPosting/);
     expect(html).toContain("Unlock with a pass");
     expect(detail(d, j, { ...r, fetched_at: "2001-01-01" })).toBeNull();
@@ -264,4 +267,36 @@ it("allows only the requested extended preview while preserving the fresh direct
   expect(html).not.toContain("JobPosting");
   expect(detail(direct, j, { ...role, posted_precision: "unknown" })).toBeNull();
   expect(detail(direct, j, { ...role, fetched_at: new Date(Date.now() - 37 * 3600000).toISOString() })).toBeNull();
+});
+
+it("answers location questions with dated, deduplicated facts and a matching map window", () => {
+  const date = new Date("2026-12-21T00:15:00Z");
+  const places = [...cities, { ...cities[0], id: "munich", label: "Munich" },
+    { id: "london", label: "London", country: "United Kingdom", country_code: "GB" }];
+  const roles = rows.slice(0, 15).map((row, i) => ({
+    ...row, name: "Studio <" + i + ">", published_at: i < 3 ? date.toISOString() : "2026-12-12T00:00:00Z",
+    posted_precision: i === 1 ? "unknown" : "exact",
+    workplace: ["Hybrid", "Remote", "On-site", "Not stated"][i % 4],
+    cities: i === 1 ? ["berlin","london"] : [i < 8 ? "berlin" : i < 12 ? "munich" : "london"],
+  }));
+  const d = directory([...roles, roles[0]], places, date);
+  const html = collection(d, "/jobs/germany/berlin")!;
+  expect(html).toContain("Which employers are hiring in Berlin?");
+  expect(html).toContain("2 jobs have an employer posting date in the past 7 days");
+  expect(html).toContain("21 Dec 2026 UTC");
+  expect(html).toContain("Studio &lt;0&gt; (1)");
+  for (const pattern of ["Hybrid","Remote","On-site","Not stated"]) expect(html).toContain("<b>2</b> " + pattern);
+  expect(html).toContain('href="/map?focus=berlin&amp;posted=21"');
+  expect(html).toContain('href="/jobs/germany"');
+  expect(html).not.toContain('href="/jobs/united-kingdom/london"');
+  const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)![1]);
+  expect(schema.breadcrumb.itemListElement).toHaveLength(3);
+  expect(schema.mainEntity.itemListElement[0].name).toBe(roles[0].title + " at " + roles[0].name);
+  const germany = collection(d, "/jobs/germany")!;
+  expect(germany).toContain('href="/map?market=DE&amp;posted=21"');
+  expect(germany).toContain('href="#compare-jobs"');
+  expect(germany).toContain("Compare cities in Germany");
+  expect(germany).toContain('jobs in Berlin</a></th><td>8</td><td>8</td><td>2</td><td>2</td>');
+  expect(germany).not.toContain("jobs in London</a></th>");
+  expect(collection(d, "/jobs/page/2")).toBeNull();
 });

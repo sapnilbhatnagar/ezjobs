@@ -1,9 +1,9 @@
 import { hogql } from "./posthogRead.ts";
 import { discovery, latest } from "./worldStorage.ts";
 import { guidePaths } from "../shared/analytics.ts";
-import { pilotPaths } from "../shared/searchPilot.ts";
+import { trackedCollections } from "../shared/searchPilot.ts";
 
-const sources = ["reddit", "chatgpt", "google", "bing", "claude", "linkedin"] as const;
+const sources = ["reddit", "chatgpt", "google", "bing", "claude", "linkedin", "perplexity", "gemini", "copilot"] as const;
 const dayMs = 86400000;
 const period = `from events where timestamp >= toStartOfDay(now(), 'UTC') - interval 13 day
   and timestamp <= now()
@@ -13,7 +13,7 @@ const scope = `${period} and properties.utm_source in (${sources.map(s => `'${s}
 // Search pages only. Never group arbitrary URLs or send visitor IDs to the admin UI.
 export async function searchLandings() {
   if (!process.env.POSTHOG_PERSONAL_API_KEY) return { status: "disconnected" as const };
-  const paths = [...guidePaths, ...pilotPaths];
+  const paths = ["/", "/map", "/jobs", "/job", ...guidePaths, ...trackedCollections];
   const rows = await hogql<[string, number, number, number, number, number]>(`
     select properties.landing_page,
       uniqExactIf(distinct_id, event='page_view'),

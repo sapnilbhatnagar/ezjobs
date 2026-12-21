@@ -75,6 +75,12 @@
   "cleanUrls": true,
   "headers": [
     {
+      "source": "/:page(login|tracker|admin|account)/:path*",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex" }
+      ]
+    },
+    {
       "source": "/sitemap.xml",
       "headers": [
         {

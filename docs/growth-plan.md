@@ -1,5 +1,13 @@
 # EzJobs growth plan | 17 December 2026
 
+## 21 December 2026 · Search and AI referral baseline
+
+Search Console reported 93 impressions and four clicks for 16 to 19 December. Three clicks went to the homepage and one to a job. The indexing report showed 183 indexed and 32 excluded URLs. Both sitemap submissions showed success. The consented 14-day channel report showed three Google visitors and none attributed to ChatGPT or Claude. Differing periods, consent and missing referrers prevent a direct reconciliation.
+
+The Job List and Map link to London, Germany, Berlin, Amsterdam and Barcelona engineering. Public Directory pages answer which employers have the most listings, what work arrangements they report and how many exact posting dates fall within seven days. Compare the next full 14 days after recrawling by page and query in Search Console and Bing Webmaster Tools. Check Admin Growth for distinct consented visitors, previews and checkout starts. AI landing counts require matching referrer evidence. Channel reports also show tagged traffic. Individual jobs share a privacy-safe group. Keep the seven-page daily pilot separate from the wider reporting list.
+
+Public pages use one robots group with private routes excluded. Keep the same visible facts for people, search engines and assistants. A successful route check or IndexNow response cannot establish inclusion in an answer or a ranking change.
+
 ## 21 December 2026 · Germany and Amsterdam
 
 The rebuilt plans for the original 223 names contained 1,269 potential roles across countries. Review narrowed this to 74 boards after excluding uncertain identities, recruiters, poor fits and two closed application samples. Numa was held separately when its application page could not be verified. The ignored reviewed-21.json lists retain 73 employers across sr and cloud. The first 25 passed the checks and were registered. Fourteen supplied 215 eligible roles by 19:16 UTC, including 101 in Germany and 29 in Amsterdam. Eleven were still queued and 48 were held for later review and application checks. Let the queue drain and check speed before another group. Rebuild both plans if more than a day has elapsed. Never equate the shortlist or registration total with published roles.

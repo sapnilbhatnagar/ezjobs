@@ -1,5 +1,5 @@
 import { studyPath } from "./workPatterns.ts";
-import { pilotPaths } from "./searchPilot.ts";
+import { trackedCollections } from "./searchPilot.ts";
 /** The complete product analytics contract. Never pass arbitrary application objects. */
 export const analyticsEvents = [
   "directory_preview", "employer_visit", "page_view", "hub_viewed", "company_opened", "role_opened", "role_saved",
@@ -48,7 +48,7 @@ export const guidePaths = [
   studyPath,
 ];
 export function landingPage(path: string) {
-  return pilotPaths.includes(path) || guidePaths.includes(path) ? path : analyticsPage(path);
+  return trackedCollections.includes(path) || guidePaths.includes(path) ? path : analyticsPage(path);
 }
 
 const sources = new Map(Object.entries({
@@ -57,14 +57,17 @@ const sources = new Map(Object.entries({
   "m.reddit.com": "reddit", "out.reddit.com": "reddit", "redd.it": "reddit",
   "chatgpt.com": "chatgpt", "chat.openai.com": "chatgpt", "perplexity.ai": "perplexity",
   "claude.ai": "claude", "gemini.google.com": "gemini", "copilot.microsoft.com": "copilot",
+  "google.de": "google", "google.nl": "google", "google.es": "google",
+  "google.fr": "google", "google.co.in": "google", "google.ca": "google", "google.com.au": "google",
   "bing.com": "bing", "google.com": "google", "google.co.uk": "google",
 }));
 
+const knownSources = new Set(sources.values());
 export function referral(search: string, referrer: string) {
   const tags = campaignProperties(search);
   if (typeof tags.utm_source === "string") {
     const tag = tags.utm_source.toLowerCase().replace(/^www\./, "");
-    tags.utm_source = sources.get(tag) ?? (["chatgpt", "google", "bing", "reddit"].includes(tag) ? tag : tags.utm_source);
+    tags.utm_source = sources.get(tag) ?? (knownSources.has(tag) ? tag : tags.utm_source);
     return tags;
   }
   if (referrer) {

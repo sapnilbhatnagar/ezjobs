@@ -132,6 +132,8 @@ const urls=['/','/map','/about','/pricing','/jobs','/guides',studyPath,...guides
 const modifiedByPath = new Map(guides.map(g => [g.route, g.modified ?? manifest.modified]));
 modifiedByPath.set(studyPath, studyDate);
 modifiedByPath.set("/guides", [...modifiedByPath.values()].sort().at(-1));
+// Last substantive edits to these documents, independent of the build clock.
+for (const path of ["/", "/map", "/about"]) modifiedByPath.set(path, "2026-12-21");
 const sourceUrls = urls.map(route => {
   const date = modifiedByPath.get(route);
   return `  <url><loc>${absolute(route)}</loc>${date ? "<lastmod>" + date + "</lastmod>" : ""}</url>`;

@@ -1,3 +1,4 @@
+import { featuredMarkets } from "../../shared/searchPilot.ts";
 import { studyPath, studyTitle, studyDate, studyCounts } from "../../shared/workPatterns.ts";
 import assert from 'node:assert/strict';
 import { productMeta } from '../../src/lib/productMeta.ts';
@@ -74,6 +75,18 @@ for (const [route, {title,description}] of Object.entries(productMeta)) {
   if (route === '/about') continue;
   const brief = body.match(/<main class="product-brief">([\s\S]*?)<\/main>/)?.[1];
   assert.ok(brief,'Public first response for '+route);
+  const type = route === '/' ? 'WebSite' : 'WebPage';
+  const page = [...body.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map(([,data]) => JSON.parse(data)).find(data => data['@type'] === type);
+  assert.equal(page.url, canonicalOrigin + route);
+  assert.equal(page.publisher['@id'], canonicalOrigin + '/#organization');
+  assert.equal(page.description, description);
+  if (route !== '/pricing') {
+    for (const [href] of featuredMarkets) {
+      assert.ok(brief.includes(`href="${href}"`), route + ' links to ' + href);
+      assert.equal(landingPage(href), href);
+    }
+  }
   for (const path of ['/jobs','/jobs/remote','/about'])
     assert.ok(brief.includes(`href="${path}"`),route+' links to '+path);
   const copy = text(brief);
@@ -83,7 +96,11 @@ for (const [route, {title,description}] of Object.entries(productMeta)) {
     assert.ok(copy.includes('£'+plan.price.toFixed(2)),route+' price '+plan.label);
 }
 report.checks.push('Homepage, Map, Pricing and About have unique source titles, canonical links, matching descriptions and social tags. Job search routes explain dates and pricing without JavaScript.');
-const sitemap=await get('/sitemap.xml');assert.match(sitemap.response.headers.get('content-type')||'',/(application|text)\/xml/);assert.match(sitemap.body,/^<\?xml/);assert.equal((sitemap.body.match(/<url>/g)||[]).length,manifest.guides.length+7);for(const route of ['/','/about','/pricing','/map','/jobs','/guides',...manifest.guides.map(g=>g.route)])assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+route}</loc>`));assert.equal((sitemap.body.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)||[]).length,manifest.guides.length+2);report.checks.push(`Sitemap is XML with all ${manifest.guides.length+7} URLs and guide lastmod dates.`);
+const sitemap=await get('/sitemap.xml');assert.match(sitemap.response.headers.get('content-type')||'',/(application|text)\/xml/);assert.match(sitemap.body,/^<\?xml/);assert.equal((sitemap.body.match(/<url>/g)||[]).length,manifest.guides.length+7);for(const route of ['/','/about','/pricing','/map','/jobs','/guides',...manifest.guides.map(g=>g.route)])assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+route}</loc>`));assert.equal((sitemap.body.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)||[]).length,manifest.guides.length+5);
+for (const route of ['/', '/map', '/about']) {
+  assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+route}</loc><lastmod>2026-12-21</lastmod>`));
+}
+report.checks.push(`Sitemap is XML with all ${manifest.guides.length+7} URLs and guide lastmod dates.`);
 const {body: study} = await get(studyPath);
 assert.ok(index.body.includes(`href="${studyPath}"`));
 assert.ok(study.includes(`<h1>${studyTitle}</h1>`));

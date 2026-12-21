@@ -7,14 +7,12 @@ import BrandMark from "../components/BrandMark";
 import ProductControls from "../components/ProductControls";
 import { AppLink, navigate } from "../lib/navigation";
 import { useWorkspaceAppearance } from "../lib/useWorkspaceAppearance";
-import { useCatalogue } from "../lib/useCatalogue";
+import Details from "./MapRoles";
 import {
   aggregate,
   emptyFilters,
   type AtlasData,
-  type City,
   type Filters,
-  type Firm,
 } from "../lib/atlasData";
 import { countryMatch, mapHref, placeKey, visibleCities } from "../lib/cityAtlas";
 import {
@@ -24,8 +22,8 @@ import {
   postedParam,
   type PostedWindow,
 } from "../../shared/postingWindows";
+import { featuredMarkets } from "../../shared/searchPilot";
 import { jobDepartment } from "../../shared/jobTeams";
-import { placeName } from "../../shared/placeName";
 import "../joblist.css";
 import "./worldMap.css";
 import { project, TILE_SIZE } from "../lib/geo/mercator";
@@ -61,81 +59,6 @@ function photo(id: string) {
     ? { backgroundImage: "url(/markets/" + id + ".webp)" }
     : {};
 }
-function Details({
-  firm,
-  scope,
-  filters,
-  posted,
-  close,
-  city,
-}: {
-  firm: Firm;
-  scope: string;
-  filters: Filters;
-  posted: PostedWindow;
-  close: () => void;
-  city?: City;
-}) {
-  const { team, workplace, country } = filters;
-  const label =
-    city?.label ||
-    (country
-      ? new Intl.DisplayNames("en", { type: "region" }).of(country)
-      : "Worldwide");
-  const roles = useCatalogue(
-    { company: firm.id, city: scope, team, workplace, posted_days: posted, limit: 20 },
-    true,
-    0,
-  );
-  return (
-    <section className="atlas-card atlas-detail" aria-label={firm.name}>
-      <button
-        autoFocus
-        className="atlas-close"
-        aria-label="Close employer"
-        onClick={close}
-      >
-        <X size={16} />
-      </button>
-      <BrandMark company={firm} />
-      <h2>{firm.name}</h2>
-      <small>
-        {label} ·{" "}
-        {roles.error && !roles.items.length
-          ? "Jobs unavailable"
-          : roles.loading && !roles.items.length
-            ? "Loading jobs"
-            : jobs(roles.total)}
-      </small>
-      {roles.items.map((j) => (
-        <AppLink
-          className="atlas-row"
-          key={j.id}
-          href={"/job/" + encodeURIComponent(j.id)}
-        >
-          <span>
-            {j.title}
-            <small>
-              {j.workplace} ·{" "}
-              {j.location_scope === "country"
-                ? "Country-wide"
-                : city?.label || placeName(j.location_label ?? "") || j.team}
-            </small>
-          </span>
-        </AppLink>
-      ))}
-      {roles.error || roles.moreError ? (
-        <button onClick={roles.retry}>Retry jobs</button>
-      ) : (
-        roles.hasMore && (
-          <button disabled={roles.loading} onClick={roles.loadMore}>
-            More jobs
-          </button>
-        )
-      )}
-    </section>
-  );
-}
 export default function WorldMap() {
   const appearance = useWorkspaceAppearance();
   const [data, setData] = useState(blank),
@@ -160,6 +83,7 @@ export default function WorldMap() {
   const [order, setOrder] = useState<"roles" | "companies">("roles");
   const origin = useRef<HTMLElement | null>(null);
   function closePanel() {
+    setHover("");
     setPanel(false);
     setSelected("");
     if (origin.current?.isConnected)
@@ -174,7 +98,7 @@ export default function WorldMap() {
     const ac = new AbortController();
     setError(false);
     publicRead("atlas=1", ac.signal)
-      .then((r) => r.json())
+      .then((r) => { if (!r.ok) throw Error(); return r.json(); })
       .then((a) => {
         if (!Array.isArray(a?.groups) || !Array.isArray(a.firms) || !Array.isArray(a.cities)) throw Error();
         setData({ ...a, points: a.points ?? [] });
@@ -201,7 +125,8 @@ export default function WorldMap() {
   }, [city]);
   useEffect(() => {
     const escape = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && (panel || selected)) closePanel();
+      if (e.key !== "Escape" || e.defaultPrevented || document.querySelector('[role="dialog"]')) return;
+      if (panel || selected) closePanel();
     };
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
@@ -264,6 +189,7 @@ export default function WorldMap() {
     [points, query],
   );
   const current = employers.find((f) => f.id === selected);
+  const browseJobs = selected === "@jobs" && !filters.yc && !filters.industry;
   const active = Object.values(filters).filter(Boolean).length + Number(posted !== DEFAULT_POSTED);
   const scope =
     city?.id || (filters.country ? "country:" + filters.country : "world");
@@ -292,6 +218,7 @@ export default function WorldMap() {
     setHiring(true);
   }
   function choose(id: string, trigger?: HTMLElement) {
+    setHover("");
     if (trigger) origin.current = trigger;
     setSelected(id);
     setPanel(false);
@@ -501,10 +428,12 @@ export default function WorldMap() {
                         )}
                         <span>
                           {c.label}
-                          <small>
-                            {jobs(c.roles)} · {companies(c.companies)}
-                          </small>
+                          <small>{i ? c.country : jobs(c.roles) + " · " + companies(c.companies)}</small>
                         </span>
+                        {i > 0 && <span className="atlas-volume">
+                          {format(c[order])}
+                          <small>{order === "roles" ? "jobs" : "employers"}</small>
+                        </span>}
                       </AppLink>
                     ))}
                   </>
@@ -512,13 +441,16 @@ export default function WorldMap() {
               </div>
               {data !== blank && (
                 <footer className="atlas-foot">
-                  <span>
-                    {city
-                      ? "City pins are approximate"
-                      : !markets.length && total
-                        ? "No confirmed city pins"
-                        : "Jobs can span several cities"}
-                  </span>
+                  <details className="atlas-guide">
+                    <summary>How to read the map</summary>
+                    <div>
+                      <h2>What do the numbers mean?</h2>
+                      <p>World view counts jobs or employers. City pins count jobs, grouped by approximate location. Select a pin to compare employers and preview roles.</p>
+                      <p>A job can appear in several cities. Country-wide roles can appear without pins. Check the workplace and any restrictions before applying.</p>
+                      <h2>Recent hiring by location</h2>
+                      {featuredMarkets.map(([path, name]) => <AppLink key={path} href={path}>{name}</AppLink>)}
+                    </div>
+                  </details>
                   <AppLink href={listHref}>Job List</AppLink>
                 </footer>
               )}
@@ -558,6 +490,7 @@ export default function WorldMap() {
                 inspect={setHover}
                 panelOpen={panel}
                 points={pins}
+                employers={employers}
               />
             </Suspense>
             <div className="atlas-tools" hidden={data === blank}>
@@ -612,6 +545,16 @@ export default function WorldMap() {
                   }}
                 />
               </label>
+              {!filters.yc && !filters.industry && (
+                <button className="atlas-open-jobs" aria-pressed={browseJobs} onClick={e => {
+                  if (browseJobs) closePanel();
+                  else {
+                    setQuery("");
+                    setHover("");
+                    choose("@jobs", e.currentTarget);
+                  }
+                }}>Find jobs</button>
+              )}
               <button
                 className="atlas-globe"
                 onClick={() => {
@@ -652,7 +595,7 @@ export default function WorldMap() {
               !markets.length &&
               total > 0 &&
               !panel &&
-              !current && (
+              !current && !browseJobs && (
                 <div className="atlas-unmapped">
                   <h2>{countries.get(filters.country)}</h2>
                   <span>
@@ -716,10 +659,11 @@ export default function WorldMap() {
                 <button onClick={closePanel}>View results</button>
               </section>
             )}
-            {current && (
+            {(current || browseJobs) && (
               <Details
-                key={current.id + scope + JSON.stringify(filters) + posted}
+                key={selected + scope + JSON.stringify(filters) + posted}
                 firm={current}
+                inspect={setHover}
                 scope={scope}
                 filters={filters}
                 posted={posted}

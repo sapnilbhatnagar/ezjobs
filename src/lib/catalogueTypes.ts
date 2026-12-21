@@ -1,6 +1,7 @@
 import { placeName } from "../../shared/placeName";
 import type { Company, Job } from "../data/companies";
 export interface CatalogueRole {
+  locked?: boolean;
   id: string;
   title: string;
   team: string;
