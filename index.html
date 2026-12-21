@@ -15,13 +15,21 @@
       const atlas = route === "/map" && !location.hash &&
         [...new URLSearchParams(location.search).keys()].every(key =>
           ["focus", "market", "world", "theme", "ref"].includes(key) || key.startsWith("utm_"));
-      const reads = atlas ? ["map"] : route === "/" && !location.hash && !location.search
-        ? ["recent", "cities"] : [];
+      const params = new URLSearchParams(location.search);
+      const list = route === "/" && !location.hash && [...params.keys()].every(key =>
+        ["country", "city", "theme", "ref"].includes(key) || key.startsWith("utm_"));
+      const market = params.has("city")
+        ? (params.get("city") === "london" ? "london" : null)
+        : params.has("country")
+          ? new Map([["GB", "uk"], ["DE", "germany"], ["NL", "netherlands"]]).get(params.get("country").toUpperCase())
+          : "recent";
+      const reads = atlas ? ["map"] : list && market ? [market, "cities"] : [];
       if (reads.length && typeof AbortSignal.timeout === "function") {
         window.ezJobsStarted = typeof performance === "undefined" ? 0 : performance.now();
         const first = window.ezJobsFirst = new Map();
         for (const name of reads) {
           first.set(name, fetch("https://ezjobs-public.sapnilbhatnagar07.workers.dev/" + name, {
+            priority: name === "cities" ? "low" : "high",
             credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
             signal: AbortSignal.timeout(2000),
           }).then(async response => {

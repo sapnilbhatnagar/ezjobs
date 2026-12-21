@@ -85,13 +85,16 @@ export function useFeedPulse(city: string, enabled = true, quietly?: () => boole
         controller = null;
       }
     };
-    void check();
+    // Let the list and its locations finish before asking for optional
+    // freshness data. Fast location switches cancel this read entirely.
+    const initial = setTimeout(() => void check(true), 2500);
     const timer = setInterval(() => void check(), EVERY_MS);
     const focus = () => void check(true);
     document.addEventListener("visibilitychange", focus);
     window.addEventListener("focus", focus);
     return () => {
       stopped = true;
+      clearTimeout(initial);
       clearInterval(timer);
       controller?.abort();
       document.removeEventListener("visibilitychange", focus);

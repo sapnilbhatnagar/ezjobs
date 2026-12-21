@@ -1,0 +1,25 @@
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import { expect, it } from "vitest";
+import { browseMarkets } from "../../shared/browseMarkets";
+
+const head = readFileSync("index.html", "utf8").match(/<script>([\s\S]+?)<\/script>/)![1];
+function reads(path: string) {
+  const urls: string[] = [];
+  runInNewContext(head, {
+    window: {}, document: {documentElement:{classList:{add(){}}}},
+    location: new URL(path, "https://www.ezjobs.company"), URLSearchParams, AbortSignal,
+    setTimeout() {},
+    fetch(url: string) { urls.push(url); return Promise.resolve({ok:false}); },
+  });
+  return urls;
+}
+it("starts only the fixed public market, even on referral links", () => {
+  for (const [view, city] of browseMarkets) {
+    const route = city === "world" ? "" : city.startsWith("country:") ? "country=" + city.slice(8) + "&" : "city=" + city + "&";
+    expect(reads("/?" + route + "utm_source=private")).toEqual([view,"cities"].map(key =>
+      "https://ezjobs-public.sapnilbhatnagar07.workers.dev/" + key));
+  }
+  for (const path of ["/?country=XX","/?city=other","/?q=private","/?country=GB&work=Remote","/admin","/#reset"])
+    expect(reads(path)).toEqual([]);
+});
