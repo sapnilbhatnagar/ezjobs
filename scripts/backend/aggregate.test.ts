@@ -1,10 +1,12 @@
-import { expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { allReads, dueAt, packState, queue, unpackState, type Seen } from "./aggregate.ts";
+import { allReads, dueAt, packState, queue, readSample, unpackState, type Seen } from "./aggregate.ts";
+import type { BoardJobs } from "../../server/atsAdapters.ts";
 import { clean } from "../../server/sourceWorker.ts";
 import { coverage, ranked, type Entry } from "./publish-boards.ts";
 
+afterEach(() => vi.unstubAllGlobals());
 const HOUR = 3600000, now = Date.parse("2026-12-21T12:00:00Z");
 const seen = (more: Partial<Seen> = {}): Seen => ({ at: now, ok: true, leads: 0, fails: 0, ...more });
 
@@ -43,4 +45,22 @@ it("carries one lane's evidence between runs and counts an unchanged board as re
   const reads = await allReads(to);
   expect([...reads.keys()]).toEqual(["ashby:a"]);
   expect(reads.get("ashby:a")).toMatchObject({ at: now, leads: [{ id: 0 }, { id: 1 }, { id: 2 }] });
+});
+
+it("reads at most eight adverts from a long list and gives up when asked to slow down", async () => {
+  const postedAt = new Date(Date.now() - HOUR).toISOString();
+  const list = () => Array.from({ length: 30 }, (_, i) => ({ externalId: "smartrecruiters:" + i, title: "Engineer " + i, location: "London, gb", country: i % 2 ? "GB" : "US", url: "https://jobs.smartrecruiters.com/Acme/" + i, jdText: null, postedAt })) as unknown as BoardJobs;
+  const fetcher = vi.fn(async (url: string) => {
+    const id = url.split("/").pop()!;
+    return Response.json({ id, name: "Engineer " + id, releasedDate: postedAt, company: { identifier: "acme" }, jobAd: { sections: { jobDescription: { title: "Role", text: "<p>Build software</p>" } } } });
+  });
+  vi.stubGlobal("fetch", fetcher);
+  const jobs = await readSample("Acme", list(), () => {}, 0);
+  expect(fetcher.mock.calls.length).toBe(8);
+  expect(jobs).toMatchObject({ sampled: true });
+  expect(jobs!.filter((j) => j.jdText).every((j) => j.country === "GB")).toBe(true);
+  const limited = vi.fn();
+  vi.stubGlobal("fetch", async () => new Response(null, { status: 429 }));
+  expect(await readSample("Acme", list(), limited, 0)).toBeNull();
+  expect(limited).toHaveBeenCalledOnce();
 });

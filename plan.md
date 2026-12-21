@@ -6,7 +6,7 @@ Review campaign results after 24 hours and seven days. Check the new UK study an
 
 ## 21 December 2026 · Repeatable job aggregator
 
-Next, in order. Publish the daily plan from the scheduled sweep. Attach city offices to the new employers, because their roles currently count for the country only. Then open cities that pass the 30 role and 10 employer gate. None passes yet. Belfast had 43 roles and Birmingham 31 on 21 December, each from 3 employers. Add SmartRecruiters, which supports a country filter, then BambooHR and Pinpoint.
+Next, in order. Publish the daily plan from the scheduled sweep. New employers are linked to the cities already open. Roles elsewhere count for their country only, so attach offices for the next cities, then open those that pass the 30 role and 10 employer gate. None passes yet. Belfast had 43 roles and Birmingham 31 on 21 December, each from 3 employers. Add SmartRecruiters, which supports a country filter, then BambooHR and Pinpoint.
 
 Founder decisions. Remove collector and cron logs older than seven days, which frees about 40 MB. Choose a larger store for growth beyond roughly 25,000 current roles. Decide whether clean technology boards may publish without a manual read.
 

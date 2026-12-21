@@ -140,7 +140,7 @@ export async function saveDiscovery(data: Discovery) {
 }
 // Evidence from the scheduled board sweep, one private file for each hiring system. The next run
 // resumes from it and the operator reviews it. It never reaches the catalogue from here.
-export const sweepLanes = ["greenhouse", "ashby", "lever", "teamtailor", "recruitee", "workable", "personio"];
+export const sweepLanes = ["greenhouse", "ashby", "lever", "teamtailor", "recruitee", "workable", "personio", "smartrecruiters"];
 const sweepKey = (lane: string) => {
   if (!sweepLanes.includes(lane)) throw Error("Unknown sweep lane");
   return "sweep/" + lane + ".gz";

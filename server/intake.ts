@@ -2,7 +2,7 @@
 // A board that fails any rule is held with the reason, never published with a warning.
 import { professionalRole } from "../shared/jobScope.ts";
 import type { BoardJobs, Provider, SourcedJob } from "./atsAdapters.ts";
-import { boardEvidence, placeCountry, targetRank } from "./placeCountry.ts";
+import { boardEvidence, placeCountry, TARGETS, targetRank } from "./placeCountry.ts";
 import { LISTED_DAYS } from "./sourceWorker.ts";
 import { digest } from "./worldIndex.ts";
 
@@ -48,7 +48,9 @@ const reviewedOut = new Set([
   "liquid-personnel", "pulse-healthcare", "direct-medics", "gattaca", "greenlight-workforce-solutions", "systemsaccountants",
   "talentful", "amoria-group", "kanehr", "retail-insights", "presidents-summit", "setsales", "ao-garcia-agency", "destination",
   "toward", "international", "hlb90067", "failte-gh-main-company", "horace-mann-agent-opportunities", "flynn-group-of-companies",
-  "the-rec-hub", "elavate", "aptura", "dash", "arc",
+  "the-rec-hub", "elavate", "aptura", "dash", "arc", "atlantic-vc",
+  // Shops, building work and an events page, held after reading what they advertise.
+  "life-outdoor-living-international", "reco", "hudson-river-trading",
 ]);
 // Shop, kitchen, care, classroom and depot work. An employer outside technology is only added when
 // little of its list looks like this. The words are too broad to judge a single title on.
@@ -59,24 +61,26 @@ const serviceWork =
 export function readBoard(board: string, jobs: BoardJobs, now: number): BoardRead {
   const evidence = boardEvidence(jobs.map((j) => j.location ?? ""));
   const leads: Lead[] = [];
-  let signals = 0, client = 0, technical = 0;
+  let signals = 0, client = 0, technical = 0, texts = 0;
   for (const j of jobs) if (techTitle.test(j.title)) technical++;
   for (const j of jobs) {
     const country = candidateCountry(j, evidence, now);
     if (!country) continue;
     const text = j.jdText?.trim() ?? "";
-    if (text.length < 200) continue;
+    const unread = jobs.sampled && !text;
+    if (text.length < 200 && !unread) continue;
+    if (!unread) texts++;
     if (clientWork.test(text)) client++;
     signals = Math.max(signals, new Set(text.toLowerCase().match(techEmployer) ?? []).size);
     leads.push({
       id: j.externalId, title: j.title.trim(), url: j.url!, label: j.location!.trim(), country,
-      posted: Date.parse(j.postedAt!), body: digest(text.replace(/\s+/g, " ")).slice(0, 24), tech: techTitle.test(j.title),
+      posted: Date.parse(j.postedAt!), body: unread ? j.externalId : digest(text.replace(/\s+/g, " ")).slice(0, 24), tech: techTitle.test(j.title),
     });
   }
   return {
     board, at: now, total: jobs.length, tech: jobs.length ? Math.round((technical / jobs.length) * 100) / 100 : 0,
     employer: jobs.employer, etag: jobs.etag, leads, signals,
-    agency: client >= 2 && client * 3 >= leads.length,
+    agency: client >= 2 && client * 3 >= texts,
   };
 }
 
@@ -87,6 +91,8 @@ export function candidateCountry(j: SourcedJob, evidence: ReturnType<typeof boar
   if (j.postedPrecision === "unknown" || !j.url?.startsWith("https://") || /:(?:null|undefined)?$/.test(j.externalId)) return null;
   const title = j.title.trim();
   if (!title || title.length > 240 || !professionalRole(title) || excluded.test(title)) return null;
+  // A country stated by the feed settles the label: "München, de" could otherwise mean Delaware.
+  if (j.country) return j.location && targetRank(j.country) < TARGETS.length ? j.country : null;
   return placeCountry(j.location, evidence);
 }
 
@@ -100,7 +106,7 @@ export function employerName(name: string | undefined): string | null {
     // Labels employers add for themselves: "Acme_Global", "Acme - NL", "Acme (Production)".
     .replace(/_(?:global|external|public)$/i, "")
     .replace(/^[A-Z]{2,4}_/, "")
-    .replace(/\s*\((?:production|external|public)\)$/i, "")
+    .replace(/\s*\((?:production|external|public|web)\)$/i, "")
     .replace(/(?:, an? [^,]{2,40} company)?\s+-\s+(?:nl|uk|de|united kingdom|germany|netherlands|external.*|graduate.*)$/i, "")
     .replace(/\s+/g, " ")
     .trim();

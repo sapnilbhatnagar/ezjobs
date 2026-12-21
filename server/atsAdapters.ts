@@ -45,6 +45,8 @@ export interface SourcedJob {
   salaryCurrency?: string | null;
   salaryInterval?: string | null;
   employmentType?: string | null;
+  /** ISO country code, only when the feed states it as its own field. */
+  country?: string | null;
 }
 
 /** An incomplete response can contribute rows but cannot close missing jobs. */
@@ -61,6 +63,8 @@ export type BoardJobs = SourcedJob[] & {
   etag?: string;
   /** Asked with a version tag and told nothing changed: no jobs were read. */
   notModified?: boolean;
+  /** The list has no advert text, so only a sample of adverts was read for review. */
+  sampled?: boolean;
   /** The employer's name as the hiring system publishes it, when the feed carries one. */
   employer?: string;
 };
@@ -567,6 +571,7 @@ async function smartrecruiters(slug: string): Promise<BoardJobs | null> {
     } | null;
     if (!Array.isArray(data?.content))
       return offset ? partial(out, "A later page failed") : null;
+    if (!offset) named(out, (data.content[0]?.company as { name?: string } | undefined)?.name);
     const mapped = data.content.map((j) => {
       const loc =
         (j.location as {
@@ -579,6 +584,7 @@ async function smartrecruiters(slug: string): Promise<BoardJobs | null> {
         externalId: `smartrecruiters:${j.id}`,
         title: String(j.name ?? ""),
         location: [loc.city, loc.country].filter(Boolean).join(", ") || null,
+        country: loc.country?.toUpperCase() ?? null,
         workplace: loc.hybrid === true ? "hybrid" : loc.remote === true ? "remote" : null,
         remote: loc.hybrid === true ? false : loc.remote ?? null,
         salaryText: null,

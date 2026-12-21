@@ -14,6 +14,7 @@ class DirectoryTests(unittest.TestCase):
             ('https://sample.teamtailor.com/jobs', ('teamtailor', 'sample')),
             ('https://test-site.breezy.hr/', ('breezy', 'test-site')),
             ('https://apply.workable.com/Acme/', ('workable', 'Acme')),
+            ('https://careers.smartrecruiters.com/AcmeGroup', ('smartrecruiters', 'AcmeGroup')),
             ('https://acme.jobs.personio.de/', ('personio', 'acme')),
             ('https://acme.jobs.personio.com', ('personio', 'com/acme')),
         ]:
@@ -21,7 +22,7 @@ class DirectoryTests(unittest.TestCase):
 
     def test_discard_application_links_and_noncanonical_hosts(self):
         for url in ['http://jobs.ashbyhq.com/org', 'https://jobs.lever.co/org/id',
-                    'https://jobs.lever.co/org?utm_campaign=other',
+                    'https://jobs.lever.co/org?utm_campaign=other', 'https://jobs.smartrecruiters.com/Acme/743999',
                     'https://other.example/jobs', 'https://jobs.ashbyhq.com/../app',
                     'https://bad@jobs.lever.co/acme','https://jobs.ashbyhq.com/%2f',
                     'https://acme.jobs.personio.de/job/123', 'https://a.b.jobs.personio.de/',

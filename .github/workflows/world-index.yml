@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [greenhouse, ashby, lever, teamtailor, recruitee, workable, personio]
+        lane: [greenhouse, ashby, lever, teamtailor, recruitee, workable, personio, smartrecruiters]
     concurrency:
       group: ezjobs-sweep-${{ matrix.lane }}
       cancel-in-progress: false

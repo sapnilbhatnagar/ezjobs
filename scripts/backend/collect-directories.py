@@ -14,7 +14,8 @@ from urllib.parse import urlsplit
 HOSTS = {
     'job-boards.greenhouse.io': 'greenhouse', 'boards.greenhouse.io': 'greenhouse',
     'jobs.ashbyhq.com': 'ashby', 'jobs.lever.co': 'lever',
-    'jobs.eu.lever.co': 'lever', 'apply.workable.com': 'workable'
+    'jobs.eu.lever.co': 'lever', 'apply.workable.com': 'workable',
+    'careers.smartrecruiters.com': 'smartrecruiters', 'jobs.smartrecruiters.com': 'smartrecruiters'
 }
 SUFFIXES = {'breezy.hr':'breezy', 'recruitee.com':'recruitee', 'teamtailor.com':'teamtailor'}
 

@@ -56,3 +56,16 @@ begin
  perform test_assert(n=1300,'Words without quotes are unlimited '||n);
 end $$;
 rollback;
+
+-- SmartRecruiters employers register with their own careers address.
+begin;
+do $$
+declare r jsonb;
+begin
+ r:=ezjobs.intake_boards('[{"provider":"smartrecruiters","slug":"AcmeGroup1","company":"acme-group-test","name":"Acme Group Test","locations":[],"regions":{"Leeds, gb":"GB"},"total":12},
+  {"provider":"smartrecruiters","slug":"bad/slug","company":"bad-slug-test","name":"Bad","locations":[],"regions":{"Leeds, gb":"GB"},"total":1}]');
+ perform test_assert(exists(select from ezjobs.sources where id='smartrecruiters:AcmeGroup1' and board_total=12 and reviewed_regions='{"Leeds, gb":"GB"}'),'SmartRecruiters board '||r::text);
+ perform test_assert((select careers_url from ezjobs.companies where id='acme-group-test')='https://careers.smartrecruiters.com/AcmeGroup1','Careers address');
+ perform test_assert(not exists(select from ezjobs.companies where id='bad-slug-test'),'Path refused');
+end $$;
+rollback;

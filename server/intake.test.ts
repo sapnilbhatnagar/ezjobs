@@ -26,6 +26,22 @@ describe("placeCountry", () => {
   });
 });
 
+describe("readBoard on a list without adverts", () => {
+  const job = (n: number, more = {}) => ({ externalId: "smartrecruiters:" + n, title: "Account Manager " + n, location: "München, de", country: "DE", workplace: null, remote: null, salaryText: null, salaryMin: null, salaryMax: null, url: "https://jobs.smartrecruiters.com/acme/" + n, jdText: null, postedAt: "2026-12-20T09:00:00Z", ...more });
+  const text = "We build software for hospitals across Europe. ".repeat(8);
+  const board = (jobs: ReturnType<typeof job>[], sampled: boolean) => readBoard("smartrecruiters:acme", Object.assign(jobs, { sampled }) as BoardJobs, now);
+  it("uses the country the feed states and keeps adverts outside the sample", () => {
+    const r = board([job(1, { jdText: text }), job(2), job(3, { location: "Wilmington, us", country: "US" })], true);
+    expect(r.leads.map((l) => [l.country, l.label])).toEqual([["DE", "München, de"], ["DE", "München, de"]]);
+    expect(new Set(r.leads.map((l) => l.body)).size).toBe(2);
+  });
+  it("still needs an advert everywhere else, and judges agencies on the adverts read", () => {
+    expect(board([job(1), job(2)], false).leads).toHaveLength(0);
+    const client = "Our client is a growing bank looking for people. ".repeat(6);
+    expect(board([job(1, { jdText: client }), job(2, { jdText: client + "Two" }), ...Array.from({ length: 20 }, (_, i) => job(i + 3))], true).agency).toBe(true);
+  });
+});
+
 describe("review", () => {
   it("accepts a technology employer hiring only commercial staff", () => {
     const v = review(read(), known(), now);

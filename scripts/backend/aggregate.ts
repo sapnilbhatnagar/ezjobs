@@ -12,6 +12,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { completeBoard, fetchBoard, greenhouseJob, greenhouseRead, validBoardSlug, type BoardJobs, type Provider } from "../../server/atsAdapters.ts";
 import { candidateCountry, readBoard, type BoardRead } from "../../server/intake.ts";
 import { boardEvidence } from "../../server/placeCountry.ts";
+import { hydrateRoleDetail } from "../../server/roleDetail.ts";
 import { sweepLanes } from "../../server/worldStorage.ts";
 import { heldBoard } from "./bulkFeeds.ts";
 import { request } from "./worldRequest.ts";
@@ -26,6 +27,7 @@ export const LANES: Partial<Record<Provider, { rate: number; workers: number }>>
   teamtailor: { rate: 5, workers: 6 },
   recruitee: { rate: 1, workers: 1 },
   workable: { rate: 0.5, workers: 1 },
+  smartrecruiters: { rate: 4, workers: 4 },
 };
 const HOUR = 3600000;
 export type Seen = { at: number; ok: boolean; leads: number; fails: number; etag?: string };
@@ -70,7 +72,29 @@ async function read(provider: Provider, slug: string, limited: () => void, etag?
     const jobs = list.jobs.map(greenhouseJob), evidence = boardEvidence(jobs.map((j) => j.location ?? "")), now = Date.now();
     if (!jobs.some((j) => candidateCountry(j, evidence, now))) return jobs;
   }
-  return fetchBoard(provider, slug, signal, etag, limited, "offline-discovery");
+  const jobs = await fetchBoard(provider, slug, signal, etag, limited, "offline-discovery");
+  return jobs && provider === "smartrecruiters" ? readSample(slug, jobs, limited) : jobs;
+}
+
+/** SmartRecruiters lists carry no advert text. Up to eight adverts, spread across the list, are
+ *  enough to tell an employer from an agency. The collector reads every advert after approval. */
+export async function readSample(slug: string, jobs: BoardJobs, limited: () => void, pause = 300): Promise<BoardJobs | null> {
+  const evidence = boardEvidence([]), now = Date.now();
+  const open = jobs.filter((j) => candidateCountry(j, evidence, now));
+  const step = Math.ceil(open.length / 8), picked = open.filter((_, i) => i % step === 0);
+  let read = 0, stop = false;
+  for (const j of picked) {
+    if (stop) return null;
+    await delay(pause);
+    const role = await hydrateRoleDetail(
+      { source_url: j.url, source_board: slug, source_job_id: j.externalId.slice(16), title: j.title, published_at: j.postedAt },
+      { onRateLimit: () => { stop = true; limited(); } },
+    );
+    if (typeof role?.description === "string") { j.jdText = role.description; read++; }
+  }
+  if (stop || (picked.length && !read)) return null;
+  jobs.sampled = true;
+  return jobs;
 }
 
 async function sweep(rootsPath: string, dir: string, minutes: number, only?: string[]) {
