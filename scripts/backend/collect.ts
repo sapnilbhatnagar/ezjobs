@@ -1,8 +1,10 @@
 import { collectSources } from "../../server/sourceWorker.ts";
+import { visitorsFirst } from "./visitors-first.ts";
 const passes = Number(process.argv[2] ?? 1);
 if (!Number.isInteger(passes) || passes < 1 || passes > 40)
   throw Error("Choose 1 to 40 bounded collection passes.");
 for (let at = 0; at < passes; at++) {
+  if (!(await visitorsFirst())) { console.log("The site is slow. Stopped so visitors come first."); break; }
   const report = await collectSources({
     limit: 16,
     budgetMs: 45000,

@@ -49,9 +49,13 @@ const reviewedOut = new Set([
   "talentful", "amoria-group", "kanehr", "retail-insights", "presidents-summit", "setsales", "ao-garcia-agency", "destination",
   "toward", "international", "hlb90067", "failte-gh-main-company", "horace-mann-agent-opportunities", "flynn-group-of-companies",
   "the-rec-hub", "elavate", "aptura", "dash", "arc", "atlantic-vc",
-  "allegis-global-solutions", "cielo",
+  "allegis-global-solutions", "cielo", "hellokindred", "jobs-for-humanity", "korn-ferry-client-opportunities", "lifted-an-upwork-company",
+  "job-mobz", "techbiz-global", "breinstein-detachering", "the-trainee-company", "job-science-and-engineering", "belmont-lavan", "forp",
+  // Names that do not identify the employer.
+  "gmbh", "raith-china-co",
   // Shops, building work and an events page, held after reading what they advertise.
   "life-outdoor-living-international", "reco", "hudson-river-trading", "accor", "dogs4rescue",
+  "radisson-hotel-group", "motel-one", "junior-adventures-group", "the-lunch-bag", "eurospar-ireland", "kolner-institut-fur-managementberatung",
 ]);
 // Shop, kitchen, care, classroom and depot work. An employer outside technology is only added when
 // little of its list looks like this. The words are too broad to judge a single title on.
@@ -111,6 +115,8 @@ export function employerName(name: string | undefined): string | null {
     .replace(/^[A-Z]{2,4}_/, "")
     .replace(/^\S+ Group Sector\s+/, "")
     .replace(/\s*\((?:production|external|public|web)\)$/i, "")
+    .replace(/\s*\((?:AT|BE|CH|DE|ES|FR|IE|NL|PT|UK)\)$/, "")
+    .replace(/_/g, " ")
     .replace(/(?:, an? [^,]{2,40} company)?\s+-\s+(?:nl|uk|de|united kingdom|germany|netherlands|external.*|graduate.*)$/i, "")
     .replace(/\s+/g, " ")
     .trim();
@@ -119,7 +125,7 @@ export function employerName(name: string | undefined): string | null {
 
 // Legal forms add nothing to a public employer name and hide duplicates ("Acme GmbH", "Acme").
 export const shortName = (name: string) =>
-  name.replace(/[,\s]+(?:gmbh(?: & co\.? kg(?:aa)?)?|ag|se|ug(?: \(haftungsbeschränkt\))?|kg|e\.? ?v\.?|ltd\.?|limited|llc|inc\.?|plc|b\.?v\.?|n\.?v\.?|s\.?l\.?u?\.?|s\.?a\.?s?\.?|s\.?r\.?l\.?|sp\. z o\.?o\.?|oy|ab|a\/s|aps)$/i, "").trim() || name;
+  name.replace(/[,\s]+(?:g?gmbh(?: & co\.? kg(?:aa)?)?|ag|se|ug(?: \(haftungsbeschränkt\))?|kg|e\.? ?v\.?|ltd\.?|limited|llc|inc\.?|plc|b\.?v\.?|n\.?v\.?|s\.?l\.?u?\.?|s\.?a\.?s?\.?|s\.?r\.?l\.?|s\.?a\.?r\.?l\.?|s\.r\.o\.|(?:gesellschaft )?m\.b\.h\.?|uab|sp\. z o\.?o\.?|oy|ab|a\/s|aps)$/i, "").trim() || name;
 export const companyId = (name: string) =>
   name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/ø/gi, "o").replace(/æ/gi, "ae").replace(/ł/gi, "l")
     .toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);

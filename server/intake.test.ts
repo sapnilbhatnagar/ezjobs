@@ -88,6 +88,9 @@ it("tidies employer names from page titles", () => {
   expect(employerName("Acme Jobs")).toBe("Acme");
   expect(employerName("Careers")).toBeNull();
   expect(employerName("SpaceX_Global")).toBe("SpaceX");
+  expect(employerName("HolidayCheck_Solutions_GmbH")).toBe("HolidayCheck Solutions GmbH");
+  expect(employerName("Auvaria Technology GmbH (AT)")).toBe("Auvaria Technology GmbH");
+  expect(employerName("Acme (AI)")).toBe("Acme (AI)");
   expect(employerName("Schuberg Philis - NL")).toBe("Schuberg Philis");
   expect(employerName("SevenRooms, a DoorDash company - United Kingdom")).toBe("SevenRooms");
   expect(employerName("LILT (Production)")).toBe("LILT");

@@ -1,6 +1,7 @@
 // Read the adverts that SmartRecruiters lists leave out, for roles already accepted.
 //   npm run ingest reads the lists. Then: node --env-file=.env.local scripts/backend/fill-descriptions.ts [--minutes 10]
 // Uses the same checks as the Edge collector, which fills two adverts a pass on its own.
+import { visitorsFirst } from "./visitors-first.ts";
 import { setTimeout as delay } from "node:timers/promises";
 import { hydrateRoleDetail } from "../../server/roleDetail.ts";
 import { serviceRpc } from "../../server/serviceRpc.ts";
@@ -16,6 +17,7 @@ while (groups.length && !stop && Date.now() < deadline) {
   const again: string[][] = [];
   for (const group of groups) {
     if (stop || Date.now() >= deadline) break;
+    if (!(await visitorsFirst())) { stop = true; break; }
     // A slow database call is retried on the next round. Five in a row means it needs a rest.
     try {
       const pending = await serviceRpc<Record<string, unknown>[]>("ezjobs_pending_descriptions", { p_sources: group }, 8000);
