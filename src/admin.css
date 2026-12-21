@@ -19,8 +19,9 @@
   --glass:#fff8e9b0; --rim:#68533b42;
 }
 .admin-shell {position:relative;isolation:isolate;display:grid;grid-template-columns:var(--side) minmax(0,1fr);grid-template-rows:56px auto;min-width:990px}
-.admin-shell::before {content:"";position:absolute;z-index:-1;inset:0 0 auto;height:clamp(235px,23vw,415px);background:url('/admin-town.webp') right 28% /cover no-repeat;filter:invert(1) grayscale(1) sepia(.6);opacity:.33;mask-image:linear-gradient(#000,#000a 48%,transparent 92%);pointer-events:none}
-.admin-page[data-paper=true] .admin-shell::before{filter:none}
+.admin-page[data-paper=false] .admin-shell::before {
+  filter: invert(1) grayscale(1) sepia(.6);
+}
 .admin-glass {position:sticky;top:7px;z-index:10;grid-column:1/-1;height:42px;margin:7px 13px 0;border:1px solid var(--rim);border-radius:24px;display:flex;align-items:center;background:linear-gradient(163deg,#fff1,transparent 36%,#ffffff05 78%,#fff1),var(--glass);box-shadow:inset 0 1px #ffffff26,inset 0 -1px #ffffff08,0 5px 16px #0002;-webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%)}
 .admin-logo{width:calc(var(--side) - 14px);padding-left:16px;display:flex;align-items:center;gap:7px;color:inherit;font:640 24px/1 AdminBrand,Georgia,serif;letter-spacing:-.045em;text-decoration:none;padding-top:4px}
 .admin-logo img{margin-top:-5px}

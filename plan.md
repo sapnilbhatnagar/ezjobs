@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 21 December 2026 · Canary Wharf skyline
+
+Completed the queued skyline work for the Map sidebar, Directory and Admin.
+
 ## 21 December 2026 · UK discovery shortlist
 
 Review the next scheduled private discovery shortlist for GB titles and admissions. Preserve exact employer review, including commercial roles posted without technical keywords. Retry eight failed reads only on a later scan and hold repeated or unavailable destinations. Continue measuring added distinct URLs and net catalogue change separately.

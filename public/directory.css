@@ -187,7 +187,10 @@ body:has(.directory-fallback) { background:#efe7da }
 #directory-content small {color:#655f54}
 #directory-content .action {font-weight:630}
 #directory-content :is(h1,h2) {letter-spacing:-.032em}
-#directory-content section:first-child {background:#fffaf0e8}
+#directory-content section:first-child {background:linear-gradient(105deg,#fffaf0f5 20%,#fffaf066 82%)}
+@media (prefers-reduced-transparency: reduce) {
+  #directory-content section:first-child {background:#fffaf0}
+}
 #directory-content .directory-label {
   color: #795a29;
   font: 620 11px/1.5 AdminSans, sans-serif;

@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 21 December 2026 · Canary Wharf skyline
+
+The Job Maps intro crops the shared level Canary Wharf artwork to the sidebar. Directory fades the header surface towards the skyline. Admin keeps the same artwork in parchment and night themes. Reduced transparency hides the illustration.
+
 ## 21 December 2026 · UK discovery shortlist
 
 Admin Growth shows the UK subset of qualifying titles next to employer review leads when available. A zero or legacy missing value leaves the existing view intact. These remain private review candidates and never contribute to the published job count.

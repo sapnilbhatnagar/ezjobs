@@ -175,7 +175,7 @@ export default function JobList({ directory }: { directory?: string }) {
   const [mapHref, setMapHref] = useState("/map");
   return (
     <ThemeProvider theme={appearance.theme}>
-      <div className={directory ? "jl" : "jl job-list-page"} style={appearance.style}>
+      <div className={directory ? "jl directory-page" : "jl job-list-page"} style={appearance.style}>
         <a className="skip-link" href={directory ? "#directory-content" : "#jl-main"}>Skip to roles</a>
         <ListHeader appearance={appearance} mapHref={directory ? "/map" : mapHref} directory={!!directory} />
         {directory ? (

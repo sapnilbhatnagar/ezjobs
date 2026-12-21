@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 21 December 2026 · Canary Wharf skyline
+
+Replaced the castle in the Job Maps sidebar, Directory and Admin. Desktop render checks covered the sidebar, Directory and Admin shell styles at 1440px. 471 tests and build passed.
+
 ## 21 December 2026 · UK discovery shortlist
 
 The second wave completed 173 of 181 board reads. Of 59 possible UK boards, 53 contributed 103 public listings. The entire run contributed 140 verified application URLs across 56 employers, all within 21 days. UK inventory rose from 3,088 to 3,228 distinct URLs at 637 employers. Worldwide counts moved from 13,410 to 13,549 at 807 employers. The net worldwide change was 139. Storage was 409,294,515 bytes and estimated daily polls 3,844 at the last cohort check. Each of 140 reviewed URLs matched live UK eligibility. Replaying 173 reads retained 43 of the 53 admitted employers with the new discovery rule compared with 30 when ignoring UK signals. Build and 471 tests passed.

@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 21 December 2026 · Canary Wharf skyline
+
+The queued skyline changes are complete. The shared illustration is in src/folio.css with the Map crop in worldMap.css. The Directory header gradient is in public/directory.css. No changes to collection or access.
+
 ## 21 December 2026 · UK discovery shortlist
 
 Do not reapply test-results/dec21/approved4 through approved6. Review the local UK-published-2026-12-21.csv audit and verify-priority.py for this run. Older reads expire. The new report field uk counts distinct titles with GB signals. It is optional on earlier archives. Check a new scheduled discovery run before drawing conclusions on ongoing yield. Production collection is separate from private shortlisting. Keep the Canary Wharf requests in plan.md queued while scaling continues.

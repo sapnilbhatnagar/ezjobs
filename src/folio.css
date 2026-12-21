@@ -43,23 +43,25 @@ body .jl {
   isolation: isolate;
   position: relative;
 }
-.jl:not(.tracker-view-map)::before {
+.jl:is(.job-list-page, .directory-page, .about-page, .tracker-page:not(.tracker-view-map))::before,
+.admin-shell::before,
+.atlas-intro::before {
   content: "";
   position: absolute;
-  inset: 0 0 auto;
+  inset: 52px 0 auto;
   z-index: -1;
-  height: clamp(258px, 24vw, 415px);
   pointer-events: none;
-  background: url("./town.webp") right 28% / cover no-repeat;
-  opacity: 0.32;
-  mask-image: linear-gradient(#000, #000b 45%, transparent 96%);
-}
-.jl:is(.job-list-page, .tracker-page:not(.tracker-view-map))::before {
-  top: 52px;
   height: clamp(194px, 16.25vw, 312px);
   background: url("./canary-wharf.svg") center top / 100% 100% no-repeat;
   opacity: 0.2;
   mask-image: linear-gradient(#000 8%, #000a 48%, transparent 96%);
+}
+.jl.about-page::before {
+  top: 0;
+  height: clamp(258px, 24vw, 415px);
+  background: url("./town.webp") right 28% / cover no-repeat;
+  opacity: 0.32;
+  mask-image: linear-gradient(#000, #000b 45%, transparent 96%);
 }
 :root
   body
@@ -310,7 +312,7 @@ body .app-shell.workspace-playful .results-panel {
   :root {
     --folio-glass: #fffaf0;
   }
-  .jl::before {
+  .jl::before, .admin-shell::before, .atlas-intro::before {
     display: none;
   }
   :root body :is(.jl-top, .pricing-header, .app-header) {
