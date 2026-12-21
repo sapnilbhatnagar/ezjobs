@@ -12,7 +12,7 @@ Waiting work: 11 new employers unread, about 6,900 SmartRecruiters roles without
 
 ## Reddit invitations · 21 December 2026
 
-Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. The local Find EzJobs Reddit invitations task checks public web search references every eight hours. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.
+Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. On ezjobs-uk-discovery install scripts/seo/reddit-agent.ts and run-reddit-agent.sh in ~/ez-reddit alongside the private feeds file and signer.pem (owner only). The customer hook ~/.agent37/hooks/post-restart.sh uses scripts/seo/agent37-restart.sh to start both independent locked loops. Check latest.log and previous.log in ~/ez-reddit. Keep pending.json through outages. Reissue an Ed25519 signing identity on the host and replace only the public key in server/redditAgent.ts if rotating. Never put Supabase credentials, Google account credentials or a Reddit session on the sandbox. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.
 
 ## 21 December 2026 · Log clean-up and 30,000 listed jobs
 

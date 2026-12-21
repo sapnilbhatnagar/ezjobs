@@ -1,3 +1,4 @@
+import { redditScan } from "../server/redditAgent.ts";
 import { marketingRun } from "../server/marketing.ts";
 // Only the scheduled workflow on main may stage an index. Never issue database
 // or storage credentials to a runner, client, preview or pull request.
@@ -50,6 +51,8 @@ export default async function handler(
   req: IncomingMessage,
   res: ServerResponse,
 ) {
+  if (new URL(req.url ?? "/", "https://www.ezjobs.company").searchParams.get("reddit")==="1")
+    return redditScan(req,res);
   const match = req.headers.authorization?.match(/^Bearer ([\w.-]+)$/);
   if (!match || process.env.VERCEL_ENV !== "production")
     return json(res, 401, { error: "Not authorised" });

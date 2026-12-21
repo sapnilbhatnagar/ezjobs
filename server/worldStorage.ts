@@ -56,13 +56,20 @@ async function storage(
     const answer = await res.json().catch(() => ({}));
     if (
       method === "GET" &&
-      (key === "current.json" || key === "discovery.json" || key.startsWith("sweep/")) &&
+      (key === redditKey || key === "current.json" || key === "discovery.json" || key.startsWith("sweep/")) &&
       (answer.statusCode === "404" || answer.error === "not_found")
     )
       return null;
     throw Error("Index storage failed " + res.status);
   }
   return Buffer.from(await res.arrayBuffer());
+}
+const redditKey = "marketing/reddit-check.json";
+export const saveRedditCheck = (report: object) =>
+  storage("POST", redditKey, Buffer.from(JSON.stringify(report)), true);
+export async function redditCheck() {
+  const data = await storage("GET", redditKey);
+  return data ? JSON.parse(data.toString()) : {checked:null};
 }
 const marketingKey = "marketing/indexnow.gz";
 export const readMarketingSnapshot = () => storage("GET", marketingKey);

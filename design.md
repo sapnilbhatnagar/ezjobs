@@ -2,7 +2,7 @@
 
 ## Reddit invitations · 21 December 2026
 
-Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. The local Find EzJobs Reddit invitations task checks public web search references every eight hours. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.
+Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. The signed-in Reddit screen shows the last Agent37 scan in UTC, candidates and new drafts. An unavailable feed or a scan over nine hours old is flagged separately from website traffic. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.
 
 ## 21 December 2026 · Daily marketing approvals
 

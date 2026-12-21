@@ -91,7 +91,7 @@ const date = (value: string | null, time = true) =>
     : "Unavailable";
 const views = (data: Channel) => data.daily.reduce((sum, d) => sum + d.views, 0);
 
-async function readReport(view: "growth" | "landings", signal: AbortSignal) {
+async function readReport(view: "growth" | "landings" | "reddit", signal: AbortSignal) {
   const { auth } = await getBackend();
   const token = (await auth.getSession()).data.session?.access_token;
   if (!token) throw Error();
@@ -104,6 +104,8 @@ async function readReport(view: "growth" | "landings", signal: AbortSignal) {
 }
 const referrals = (signal: AbortSignal): Promise<Growth> => readReport("growth", signal);
 const landings = (signal: AbortSignal): Promise<SearchLandings> => readReport("landings", signal);
+type RedditCheck = {checked:string|null;feeds:number;total:number;matches:number;queued:number};
+const redditCheck = (signal: AbortSignal): Promise<RedditCheck> => readReport("reddit",signal);
 const monitor = () => rpc<Monitor>("ezjobs_admin_monitor");
 async function pages(signal: AbortSignal) {
   const results = [];
@@ -679,7 +681,9 @@ export default function AdminGrowth({ view }: { view: string }) {
   const traffic = useReport("Channel traffic", overview || view === "marketing" || Object.hasOwn(channels, view), referrals);
   const checks = useReport("Search pages", view === "growth-pages", pages);
   const entries = useReport("Landing page activity", view === "growth-pages", landings);
-  const reports = [health, traffic, checks, entries].filter((report) => report.enabled);
+  const agent = useReport("Agent37", view === "reddit", redditCheck);
+  const scan = agent.data;
+  const reports = [health, traffic, checks, entries, agent].filter((report) => report.enabled);
   // Keep the most recent reports in this signed-in workspace only. Links to
   // Members and source tools must not trigger extra queries on return.
   if (!reports.length) return null;
@@ -710,7 +714,14 @@ export default function AdminGrowth({ view }: { view: string }) {
           {failed.length ? "Retry" : "Refresh"}
         </button>
       </div>
-      {view === "reddit" && <MarketingQueue redditOnly />}
+      {view === "reddit" && <>
+        {scan && <p role="status">Agent37 · Every 8 hours · {scan.checked
+          ? <>Last scan {date(scan.checked)} UTC · {scan.matches} candidates · {scan.queued} new drafts
+            {scan.feeds < scan.total && " · Feed unavailable"}
+            {Date.now()-Date.parse(scan.checked)>9*3600000 && " · Scan overdue"}</>
+          : "Waiting for the first scan"}</p>}
+        <MarketingQueue redditOnly />
+      </>}
       {(view === "google" || view === "bing") && <SearchTools key={view} bing={view === "bing"} consoleLink={channels[view].link} />}
       {failed.map((r) => (
         <p role="alert" key={r.label}>
