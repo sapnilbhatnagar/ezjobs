@@ -1,5 +1,17 @@
 # EzJobs progress
 
+## 21 December 2026 · List failures and a small database server
+
+At about 15:39 UTC the founder saw "The catalogue could not be loaded" on the live home page. The list request had timed out at 8 seconds and the public edge at 4.5. A local job was attaching SmartRecruiters descriptions at the time and was stopped. A later timing run recorded 16.3 and 6.8 second list queries at 15:42 with no import running, so the import was not the only cause.
+
+The database server has 406 MB of memory and had about 600 MB swapped to disk. During slow spells the processor was idle and the disk was busy, while no job table was being read from disk. The exact trigger of each spell is not proved. The worldwide list had also become heavier as it grew: 99,536 pages touched per home view.
+
+Fixed in 7eff436, b49a957 and 2507e1a. The Cloudflare Worker keeps the last good list, map and city data for six hours and serves it when the database fails or takes over two seconds. Vercel may serve an older filtered list on errors. The page retries once before showing an error. Migrations 132 and 133 correct the planner estimate and scan cost, so the home view touches 8,909 pages, the UK 17,747 against 39,448, and twelve public queries returned the same results.
+
+Checked on the live site in a browser: the list loaded in 2.1 seconds with 23,322 roles. With the first list request to both servers forced to fail, it recovered in 1.7 seconds with no error shown. A real database outage was not staged.
+
+SmartRecruiters joined the aggregator as an eighth hiring system, with 48 new employers and 3 extended ones. After migration 131 the first boards reread, including bet365, Assystem and Bertelsmann, were accepted in full. Descriptions are still missing for 1,180 of its 2,227 current roles. Place labels such as "Lyon, fr" now read "Lyon, France". Fifteen cities opened, 50 in total.
+
 ## 21 December 2026 · Daily marketing approvals
 
 The [first marketing run](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/50834030542) checked nine pages, found 18,801 Directory URLs and sent 1,274 additions and 38 removals to IndexNow. The next comparison found no changes. Six suggestions entered the private queue. Added illustrated PNG downloads, one-click approval with destination handoff, revision checks, LinkedIn reporting and a daily local research task. Verified the UK, London and San Francisco PNG exports, including city-specific artwork. All 526 tests, build and performance checks passed. Isolated PostgreSQL tested grants, approvals and revision conflicts. The browser check used a test admin and intercepted the external composer. No posts or submissions to third-party directories were made.

@@ -1,6 +1,7 @@
 import { studyPath } from "../shared/workPatterns.ts";
 import { DEFAULT_POSTED } from "../shared/postingWindows.ts";
 import { jobDepartment } from "../shared/jobTeams.ts";
+import { placeName } from "../shared/placeName.ts";
 import { pilotPaths } from "../shared/searchPilot.ts";
 import { fnv1a, isOpenRole } from "../src/lib/accessRules.ts";
 import type { CatalogueRole } from "../src/lib/catalogueTypes.ts";
@@ -242,7 +243,7 @@ export function directoryNotice(path: string, temporary: boolean) {
 }
 
 function location(d: Directory, j: Entry) {
-  if (j.location_scope === "regional" && j.location_label) return j.location_label;
+  if (j.location_scope === "regional" && j.location_label) return placeName(j.location_label);
   return [
     ...new Set(
       j.cities.map((id) => {

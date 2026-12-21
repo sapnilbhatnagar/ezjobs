@@ -1,5 +1,11 @@
 # EzJobs implementation plan
 
+## 21 December 2026 · List failures and a small database server
+
+Watch for X-EzJobs-Cache SAVED and catalogue_connection_failure over the next days. Resume description filling and new employers in small batches at quiet hours, checking the home list time between batches. Plan and evidence are ready for Recruitee, Personio, Workable and SmartRecruiters.
+
+Founder decision. The free database server is now the limit on both speed and catalogue size. A larger one, or a separate store, is needed before a further large increase. This replaces the earlier note to add SmartRecruiters and open the next cities, both done.
+
 ## 21 December 2026 · Daily marketing approvals
 
 Check the 06:12 UTC search run and the local editorial task after its first morning. Review the time from suggestion to decision, actual publications, independently verified referring domains and consented visits by channel. Keep Reddit discovery in the native site unless commercial access is approved.

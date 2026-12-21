@@ -4,7 +4,7 @@
 //   node scripts/backend/aggregate.ts cloud  <roots.json> <lane> [--minutes 45]   scheduled run on GitHub
 //   node scripts/backend/aggregate.ts pull   <state dir>                          fetch that evidence for review
 // Needs no credentials and never writes to the catalogue. Safe to stop and resume at any time.
-import { appendFileSync, createReadStream, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { appendFileSync, createReadStream, existsSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { createInterface } from "node:readline";
@@ -184,12 +184,20 @@ async function cloud(roots: string, lane: string, minutes: number) {
 function pull(dir: string) {
   mkdirSync(dir, { recursive: true });
   for (const lane of sweepLanes) {
-    const file = dir + "/" + lane + ".gz";
+    // The storage client refuses to overwrite, so each pull lands beside the last and replaces it.
+    const file = dir + "/" + lane + ".gz", fresh = file + "." + Date.now();
     try {
-      execFileSync("supabase", ["--experimental", "storage", "cp", "ss:///world-index-private/sweep/" + lane + ".gz", file, "--linked"], { stdio: "pipe" });
-      unpackState(dir + "/" + lane, readFileSync(file));
+      execFileSync("supabase", ["--experimental", "storage", "cp", "ss:///world-index-private/sweep/" + lane + ".gz", fresh, "--linked"], { stdio: "pipe" });
+      unpackState(dir + "/" + lane, readFileSync(fresh));
+      renameSync(fresh, file);
       console.log(lane, "ready");
-    } catch { console.log(lane, "has no evidence yet"); }
+    } catch (error) {
+      // A lane that has never run leaves an empty download behind.
+      const missing = existsSync(fresh) && !statSync(fresh).size;
+      if (existsSync(fresh)) unlinkSync(fresh);
+      const why = String((error as { stderr?: Buffer }).stderr ?? error);
+      console.log(lane, missing ? "has no evidence yet" : "failed: " + (/"message":"([^"]{1,160})/.exec(why)?.[1] ?? why.slice(0, 160)));
+    }
   }
 }
 /** A state folder may hold one sweep or a folder for each lane. An unchanged board counts as read again. */

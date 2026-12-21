@@ -1,6 +1,7 @@
 import { DEFAULT_POSTED, POSTED_WINDOWS as POSTED, parsePosted, postedParam, type PostedWindow } from "../../shared/postingWindows";
 import { countryMatch, mapHref as atlasHref, placeKey } from "../lib/cityAtlas";
 import { jobDepartment, jobTeams } from "../../shared/jobTeams";
+import { placeName } from "../../shared/placeName";
 // A sticky filter rail, location search and the latest roles in a list or grid.
 // "New since your last visit" (P2) replaces email alerts; Company stage stays hidden (P3).
 import { Dialog, ThemeProvider } from "@mui/material";
@@ -975,7 +976,7 @@ function RoleCard({
   const cityId = office?.city_id ?? "";
   const country = cityCountry(cityId);
   const place =
-    role.location_scope === "regional" ? role.location_label :
+    role.location_scope === "regional" ? placeName(role.location_label ?? "") :
     role.location_scope === "country"
       ? country || cityLabel(cityId)
       : [cityLabel(cityId), country]

@@ -1,3 +1,4 @@
+import { placeName } from "../../shared/placeName";
 import type { Company, Job } from "../data/companies";
 export interface CatalogueRole {
   id: string;
@@ -106,7 +107,7 @@ export function asCompanies(roles: CatalogueRole[], city?: string): Company[] {
         city: office?.city_id ?? "",
         lat: office?.lat ?? Number.NaN,
         lng: office?.lng ?? Number.NaN,
-        area: office?.area ?? role.location_label!,
+        area: office?.area ?? placeName(role.location_label!),
         industry: role.company.industry,
         stage: role.company.stage,
         size: role.company.size,
@@ -153,7 +154,7 @@ export function asCompanies(roles: CatalogueRole[], city?: string): Company[] {
         team: role.team as Job["team"],
         url: role.source_url,
         checkedAt: role.fetched_at.slice(0, 10),
-        location: role.location_label || company.area,
+        location: placeName(role.location_label ?? "") || company.area,
         summary: role.excerpt,
         responsibilities: [],
         requirements: [],

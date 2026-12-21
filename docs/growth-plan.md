@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 21 December 2026 · SmartRecruiters, descriptions and new cities
+
+SmartRecruiters is the eighth lane. Its lists carry no advert text, so the sweep reads up to eight sample adverts per employer to judge it. A role under a reviewed place is accepted without text and filled later with node --env-file=.env.local scripts/backend/fill-descriptions.ts --minutes N smartrecruiters:Name. Run it at quiet hours only.
+
+Open a city in three steps without a gap: scripts/backend/open-city.ts name --stage, then npm run ingest -- 12, then --open. Roles linked only to an unopened city are hidden everywhere, so never stop after the first step. The gate stays at 30 roles and 10 employers. Oxford had 34 roles from 8 employers.
+
 ## 21 December 2026 · Daily marketing approvals
 
 Every day at 06:12 UTC GitHub checks the public robots rules, both sitemaps, home, the UK study and seven collections. It submits verified Directory additions and removals to IndexNow and drafts a social post using dated inventory. The accompanying local editorial task researches new link opportunities, checks previous placements and prepares original Reddit and article proposals around 08:30 London time. Search phrases come from the Directory. Confirm demand with search console data when available.

@@ -25,6 +25,7 @@ import {
   type PostedWindow,
 } from "../../shared/postingWindows";
 import { jobDepartment } from "../../shared/jobTeams";
+import { placeName } from "../../shared/placeName";
 import "../joblist.css";
 import "./worldMap.css";
 import { project, TILE_SIZE } from "../lib/geo/mercator";
@@ -118,7 +119,7 @@ function Details({
               {j.workplace} ·{" "}
               {j.location_scope === "country"
                 ? "Country-wide"
-                : city?.label || j.location_label || j.team}
+                : city?.label || placeName(j.location_label ?? "") || j.team}
             </small>
           </span>
         </AppLink>

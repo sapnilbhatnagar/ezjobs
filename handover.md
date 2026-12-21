@@ -1,5 +1,13 @@
 # EzJobs handover
 
+## 21 December 2026 · List failures and a small database server
+
+Migrations 120 to 133 and both marketing migrations are live. The collect-feeds function was redeployed after 131. Worker version 46f916b0 is live. Deploy it from cloudflare/ with wrangler deploy --keep-vars. X-EzJobs-Cache reads HIT, MISS or SAVED, where SAVED means the database was slow or down and an earlier copy was sent. The pulse never uses a saved copy.
+
+The database has very little memory. Do not run bulk ingestion, description filling or repeated timing queries against production while visitors are on the site. Every write also moves the pulse version, which makes open pages ask past the caches. scripts/backend/fill-descriptions.ts and npm run ingest are paused for that reason. The scheduled collector still attaches two SmartRecruiters descriptions per pass, and a role page reads its text live until then.
+
+After a large change in catalogue size, compare page reads for the home, UK and London lists. ezjobs._eligible is set to 25,000 rows and random_page_cost 4. If the list grows far beyond that, raise the row estimate.
+
 ## 21 December 2026 · Daily marketing approvals
 
 Use /admin#marketing to review the shared queue. Migrations 202612211520 and 202612211521 are live. The marketing job in world-index.yml runs at 06:12 UTC. Its main-branch identity reads and updates marketing/indexnow.gz in private storage. This replaces the local IndexNow checkpoint described below. node scripts/seo/indexnow.mjs now checks the shared baseline. With --submit it requests the same workflow if needed. Check the workflow receipt before retrying. The separate local task Prepare EzJobs marketing drafts runs around 08:30 London time and needs access to this workspace. Run node --env-file=.env.local scripts/seo/editorial.ts list to inspect work. The queue command accepts a private JSON array in test-results. Replaying an ID never changes an existing draft or decision.
