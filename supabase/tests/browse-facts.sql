@@ -2,8 +2,12 @@
 -- complete JSON in the same transaction, including hours, facets and cursors.
 begin;
 create function pg_temp.assert_browse() returns void language plpgsql as $$
-declare scope text; opts jsonb; page jsonb; generic jsonb; filters jsonb;
+declare scope text; opts jsonb; page jsonb; generic jsonb; filters jsonb; places jsonb;
 begin
+ places:=public.ezjobs_geographies();
+ update ezjobs.browse_progress set ready=false where singleton;
+ perform test_assert(places=public.ezjobs_geographies(),'Compact city and regional counts match live');
+ update ezjobs.browse_progress set ready=true where singleton;
  foreach scope in array array['world','london','country:GB','country:DE','nowhere'] loop
    for filters in select value from jsonb_array_elements('[{},{"posted_days":21},{"posted_days":"hour"},{"workplace":"Remote"},{"posted_days":30,"facets":false}]') loop
      opts:=jsonb_build_object('city',scope,'facets',true,'limit',1)||filters;
