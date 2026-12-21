@@ -51,7 +51,7 @@ const reviewedOut = new Set([
   "the-rec-hub", "elavate", "aptura", "dash", "arc", "atlantic-vc",
   "allegis-global-solutions", "cielo",
   // Shops, building work and an events page, held after reading what they advertise.
-  "life-outdoor-living-international", "reco", "hudson-river-trading", "accor",
+  "life-outdoor-living-international", "reco", "hudson-river-trading", "accor", "dogs4rescue",
 ]);
 // Shop, kitchen, care, classroom and depot work. An employer outside technology is only added when
 // little of its list looks like this. The words are too broad to judge a single title on.
@@ -109,6 +109,7 @@ export function employerName(name: string | undefined): string | null {
     // Labels employers add for themselves: "Acme_Global", "Acme - NL", "Acme (Production)".
     .replace(/_(?:global|external|public)$/i, "")
     .replace(/^[A-Z]{2,4}_/, "")
+    .replace(/^\S+ Group Sector\s+/, "")
     .replace(/\s*\((?:production|external|public|web)\)$/i, "")
     .replace(/(?:, an? [^,]{2,40} company)?\s+-\s+(?:nl|uk|de|united kingdom|germany|netherlands|external.*|graduate.*)$/i, "")
     .replace(/\s+/g, " ")
