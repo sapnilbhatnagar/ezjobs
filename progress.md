@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 21 December 2026 · Old branding on shared links
+
+The share image dated from 16 November and still showed the cyan theme and the mascot. Replaced it with the gold dotted mark, parchment and Newsreader, written by scripts/brand/share.mjs. Main and Directory pages now use it. Directory pages had no share image before. Added a 192px icon link on every page type and the logo in the organisation data, because Google asks for icons of 48px or larger.
+
+Google still holds two retired mascots, one for ezjobs.company and one for www.ezjobs.company. Only its next crawl can replace them. Sites that keep their own copy of a link preview also need a refresh.
+
 ## 21 December 2026 · Post-restart review and performance work
 
 Review references below are against a1ed985, before the performance changes.
