@@ -1,6 +1,6 @@
 import { regionalBoard } from "../scripts/backend/bulkFeeds.ts";
 import { expect, it } from "vitest";
-import { key, planScan } from "../scripts/backend/discoveryQueue.ts";
+import { key, planScan, rankBoard } from "../scripts/backend/discoveryQueue.ts";
 
 it("only accepts known provider tokens and keeps existing and held boards out", () => {
   const p = planScan(
@@ -76,4 +76,13 @@ it("considers large Greenhouse boards without bypassing review exclusions", () =
   expect(planScan(csv, "", {}, [{ slug: "known" }], []).todo).toEqual([
     { provider: "greenhouse", slug: "large" },
   ]);
+});
+
+it("retains small UK leads without promoting town hints, NHS jobs or repeated ads", () => {
+  const local = { title: "Commercial Manager", countries: ["GB"], url: "a" };
+  const foreign = { title: "Data Scientist", countries: ["US"], url: "b" };
+  expect(rankBoard("sample", [foreign, { ...local, countries: [] }])).toBeNull();
+  expect(rankBoard("sample", [{ ...local, title: "NHS Administrator" }])).toBeNull();
+  expect(rankBoard("sample", [foreign, local, local, { ...local, url: "c" }]))
+    .toMatchObject({ count: 2, uk: 1, sample: local.title });
 });

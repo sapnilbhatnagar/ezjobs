@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 21 December 2026 · UK discovery shortlist
+
+The existing discovery workflow now retains small boards with explicit GB location evidence, including commercial and nontechnical titles. It ranks UK title counts before worldwide counts, still filters high overlap, and keeps the three-title threshold elsewhere. A London-only hint goes to the separate UK screening path. No extra feed requests are made by this scoring change. A licence match alone never establishes employer identity, geography or sponsorship.
+
+For the volume pass we intersected the existing UK sponsor name shortlist with directoryLeads, then removed known slugs and recent screens and checked 181 additional board IDs with advertised volume of at least ten. Directory volumes guide prioritisation only. The review used direct posting pages and official embedded application forms for custom destinations.
+
 ## 21 December 2026 · Live regional Greenhouse collection
 
 The large-feed exception is limited to explicitly enrolled regional Greenhouse tenants in server/greenhouseRegions.ts. The first is andurilindustries. Office-linked boards are excluded. For new enrollment compare the complete offline screen with reviewed labels, verify all application links, deploy the worker before registration and use the queue-regions.ts preflight. Unchanged selected metadata skips details. Changed snapshots fetch at most 12 descriptions with a one-second gap, group location variants by internal job ID and recheck membership before reconciliation. Missing details, conflicting versions and over-budget snapshots fail without replacing inventory. The database still requires confirmation for an empty result. Do not infer a pin. The 15 MB per-response ceiling remains.

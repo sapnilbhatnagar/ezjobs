@@ -159,6 +159,7 @@ it("keeps employer leads separate from the public index and refuses malformed in
     saveDiscovery({ ...report, matches: [{ ...report.matches[0], count: 1 }] }),
   ).rejects.toThrow();
   expect(send).not.toHaveBeenCalled();
+  await expect(saveDiscovery({ ...report, matches: [{ ...report.matches[0], count: 1, uk: 2 }] })).rejects.toThrow();
   await saveDiscovery(report);
   expect(send).toHaveBeenCalledTimes(2);
   expect(send.mock.calls[0][0]).toContain("/reviews/");

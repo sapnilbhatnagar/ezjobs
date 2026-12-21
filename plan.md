@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 21 December 2026 · UK discovery shortlist
+
+Review the next scheduled private discovery shortlist for GB titles and admissions. Preserve exact employer review, including commercial roles posted without technical keywords. Retry eight failed reads only on a later scan and hold repeated or unavailable destinations. Continue measuring added distinct URLs and net catalogue change separately.
+
 ## 21 December 2026 · Live regional Greenhouse collection
 
 Monitor the Anduril regional pilot for changed detail volume, missing IDs, failures and stable repeat reads. Keep the directory and UK register screening independent of competitor feeds. Expand large tenants only after full versus regional comparison and capacity checks. The queued skyline follow-up remains below.

@@ -1,8 +1,8 @@
 // Independent lead queue. No registration, posting, employer or member writes.
 import { setTimeout as delay } from "node:timers/promises";
-import { key, planScan, providers } from "./discoveryQueue.ts";
+import { key, planScan, providers, rankBoard } from "./discoveryQueue.ts";
 import { completeBoard, fetchBoard } from "../../server/atsAdapters.ts";
-import { digest, worldRole, type WorldBoard } from "../../server/worldIndex.ts";
+import { worldRole, type WorldBoard } from "../../server/worldIndex.ts";
 import { registry } from "../../server/worldStorage.ts";
 import { request, workflow } from "./worldRequest.ts";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -55,6 +55,7 @@ const ranked: {
   board: string;
   count: number;
   sample: string;
+  uk: number;
   tokens: string[];
 }[] = [];
 async function lane(provider: (typeof providers)[number]) {
@@ -77,30 +78,8 @@ async function lane(provider: (typeof providers)[number]) {
       failures = 0;
       checked.push(board);
       const now = Date.now();
-      const titles = new Map<string, string>();
-      const links = new Set<string>();
-      let current = 0;
-      for (const j of jobs) {
-        const role = worldRole(j, now);
-        if (!role || links.has(role.url)) continue;
-        links.add(role.url);
-        current++;
-        if (
-          !/\b(software|developer|backend|frontend|full[ -]?stack|data scientist|cloud|product manager|product designer|ux design|machine learning|devops|site reliability|platform engineer|cybersecurity|data engineer|web engineer|mobile engineer|ai engineer|security engineer|sales|marketing|finance|financial|accountant|accounting|legal|counsel|product|brand manager|strategy|hr|payroll|operations manager|analyst|human resources|recruiter|account executive|customer success|account manager)\b/i.test(
-            role.title,
-          )
-        )
-          continue;
-        const key = role.title.trim().toLowerCase().replace(/\s+/g, " ");
-        titles.set(key, role.title);
-      }
-      if (titles.size >= 3 && titles.size >= current * 0.1)
-        ranked.push({
-          board,
-          count: titles.size,
-          sample: [...titles.values()][0].slice(0, 100),
-          tokens: [...titles.keys()].map((t) => digest(t).slice(0, 16)),
-        });
+      const lead = rankBoard(board, jobs.map(j => worldRole(j, now)));
+      if (lead) ranked.push(lead);
     }
     await delay(1000 * 2 ** failures);
   }
@@ -118,8 +97,8 @@ const matches = ranked
           a.tokens.filter((t) => b.tokens.includes(t)).length >= a.count * 0.8,
       ),
   )
-  .sort((a, b) => b.count - a.count)
-  .map(({ board, count, sample }) => ({ board, count, sample }));
+  .sort((a, b) => b.uk - a.uk || b.count - a.count)
+  .map(({ board, count, sample, uk }) => ({ board, count, sample, uk }));
 const report = {
   created: Date.now(),
   available,

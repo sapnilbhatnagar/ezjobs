@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 21 December 2026 · UK discovery shortlist
+
+The second wave completed 173 of 181 board reads. Of 59 possible UK boards, 53 contributed 103 public listings. The entire run contributed 140 verified application URLs across 56 employers, all within 21 days. UK inventory rose from 3,088 to 3,228 distinct URLs at 637 employers. Worldwide counts moved from 13,410 to 13,549 at 807 employers. The net worldwide change was 139. Storage was 409,294,515 bytes and estimated daily polls 3,844 at the last cohort check. Each of 140 reviewed URLs matched live UK eligibility. Replaying 173 reads retained 43 of the 53 admitted employers with the new discovery rule compared with 30 when ignoring UK signals. Build and 471 tests passed.
+
 ## 21 December 2026 · Live regional Greenhouse collection
 
 Anduril UK, Cloudflare and Esri contributed 4, 32 and 1 public links respectively. All 37 matched active checked pages and were within 21 days. UK inventory moved from 3,088 to 3,125 unique URLs, worldwide from 13,410 to 13,447. The regional pilot read 2,643 metadata records and four selected details in a 6,026 ms Edge batch. Cloudflare previously had zero UK matches because a work mode obscured the posting geography. Signed collection after the metadata correction completed nine reads in 2,465 ms with zero failures. Unsigned requests returned 401. Storage checks were 409,228,979 and 409,269,939 bytes. Estimated daily reads moved from 3,620 to 3,626. Build, Deno check and 470 tests passed.

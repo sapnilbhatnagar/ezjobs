@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 21 December 2026 · UK discovery shortlist
+
+Admin Growth shows the UK subset of qualifying titles next to employer review leads when available. A zero or legacy missing value leaves the existing view intact. These remain private review candidates and never contribute to the published job count.
+
 ## 21 December 2026 · UK employer review and first visit
 
 On first direct Job List entry, offer Job List and Job Maps with illustrated previews, the worldwide total for the current default date window and a short Job Tracker explanation. The native dialog uses the existing catalogue result. Dismissal, Escape and choosing List focus search. Save dismissal locally. Respect searches, shared links, returns and changes of view. Job List and standalone Tracker List and Board use a faint, level Canary Wharf SVG. Hide it for reduced transparency. Keep the map unobstructed.

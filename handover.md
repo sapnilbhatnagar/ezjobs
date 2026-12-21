@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 21 December 2026 · UK discovery shortlist
+
+Do not reapply test-results/dec21/approved4 through approved6. Review the local UK-published-2026-12-21.csv audit and verify-priority.py for this run. Older reads expire. The new report field uk counts distinct titles with GB signals. It is optional on earlier archives. Check a new scheduled discovery run before drawing conclusions on ongoing yield. Production collection is separate from private shortlisting. Keep the Canary Wharf requests in plan.md queued while scaling continues.
+
 ## 21 December 2026 · Live regional Greenhouse collection
 
 The live scheduled collector now supports a bounded Anduril regional snapshot. Edge collect-feeds version 12 deployed. No SQL migration. Anduril, Cloudflare and Esri were registered and confirmed public. Do not replay test-results/dec21/pilot or cfboth. Cloudflare uses an explicit posting location when its main label is only a work mode. Compare direct links against eligibility after cache expiry. The offline reviewer remains separate. Earlier general oversized blocks still apply to unapproved boards. The Agent37 discovery copy needs the matching adapter when next synced.

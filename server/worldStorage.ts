@@ -74,7 +74,7 @@ export type Discovery = {
   scheduled: number;
   limited?: string[];
   checked: number;
-  matches: { board: string; count: number; sample: string }[];
+  matches: { board: string; count: number; uk?: number; sample: string }[];
   last: string[];
 };
 export async function discovery(): Promise<Discovery | null> {
@@ -116,7 +116,8 @@ export async function saveDiscovery(data: Discovery) {
       (m) =>
         typeof m.board !== "string" ||
         !Number.isSafeInteger(m.count) ||
-        m.count < 3 ||
+        (m.uk !== undefined && (!Number.isSafeInteger(m.uk) || m.uk < 0 || m.uk > m.count)) ||
+        m.count < (m.uk ? 1 : 3) ||
         typeof m.sample !== "string",
     )
   )

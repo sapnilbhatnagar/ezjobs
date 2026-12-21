@@ -1,7 +1,7 @@
 // Inputs are board identifiers only. Network destinations always come from
 // EzJobs' own provider adapters. See docs/growth-plan.md for attribution.
 import { validBoardSlug } from "../../server/atsAdapters.ts";
-import { digest } from "../../server/worldIndex.ts";
+import { digest, type WorldRole } from "../../server/worldIndex.ts";
 import { directoryLeads, heldBoard } from "./bulkFeeds.ts";
 
 export const providers = [
@@ -72,4 +72,28 @@ export function planScan(
     }
   }
   return { available: pool.size, recent, todo };
+}
+
+// Private review hints only. A UK location can justify reviewing a small board.
+// A town name alone cannot. Keep the international title and density checks.
+const targetTitle = /\b(software|developer|backend|frontend|full[ -]?stack|data scientist|cloud|product manager|product designer|ux design|machine learning|devops|site reliability|platform engineer|cybersecurity|data engineer|web engineer|mobile engineer|ai engineer|security engineer|sales|marketing|finance|financial|accountant|accounting|legal|counsel|product|brand manager|strategy|hr|payroll|operations manager|analyst|human resources|recruiter|account executive|customer success|account manager)\b/i;
+export function rankBoard(board: string, roles: (Pick<WorldRole, "title" | "url" | "countries"> | null)[]) {
+  const titles = new Map<string, string>();
+  const links = new Set<string>();
+  const uk = new Set<string>();
+  for (const role of roles) {
+    if (!role || links.has(role.url) || /\bnhs\b/i.test(role.title)) continue;
+    links.add(role.url);
+    const local = role.countries.includes("GB");
+    if (!local && !targetTitle.test(role.title)) continue;
+    const key = role.title.trim().toLowerCase().replace(/\s+/g, " ");
+    titles.set(key, role.title);
+    if (local) uk.add(key);
+  }
+  if (!uk.size && (titles.size < 3 || titles.size < links.size * 0.1)) return null;
+  const sample = uk.size ? titles.get(uk.values().next().value!)! : titles.values().next().value!;
+  return {
+    board, count: titles.size, uk: uk.size, sample: sample.slice(0, 100),
+    tokens: [...titles.keys()].map(t => digest(t).slice(0, 16)),
+  };
 }
