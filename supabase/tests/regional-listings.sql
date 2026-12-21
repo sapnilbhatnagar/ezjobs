@@ -134,3 +134,31 @@ begin
  end loop;
 end $$;
 rollback;
+
+begin;
+insert into ezjobs.sources(id,company_id,provider,slug,provenance,next_poll_at,reviewed_regions)
+values('greenhouse:automated','monzo','greenhouse','automated','Test fixture',now(),'{"Cardiff":"GB"}');
+do $$
+declare
+ s text:='greenhouse:automated'; lease uuid; v jsonb;
+ j jsonb:='{"id":"auto-gb-test","source_job_id":"42","source_url":"https://job-boards.greenhouse.io/automated/jobs/42","title":"Software Engineer","team":"Engineering","department":"","workplace":"Hybrid","seniority":"Senior","location_label":"Wrexham, Wales, United Kingdom","search_text":"wrexham software","posted_precision":"exact","office_ids":[],"location_scope":"regional","listing_country":"GB"}';
+begin
+ lease:=(public.ezjobs_claim_sources(1,array[s])->0->>'lease')::uuid;
+ j:=j||jsonb_build_object('published_at',now()-interval '1 day','description',repeat('Detailed job description ',32));
+ for v in select value from jsonb_array_elements('[{"title":"NHS Software Engineer"},{"location_label":"Wrexham"},{"location_label":"Outside, UK"},{"listing_country":"IE"},{"source_url":"https://job-boards.greenhouse.io/wrong/jobs/42"},{"title":"Marketing Manager"}]'::jsonb)
+ loop
+   begin
+     perform public.ezjobs_reconcile_source(s,lease,jsonb_build_array(j||v),1,now(),gen_random_uuid());
+     raise exception 'Invalid fallback admitted';
+   exception when others then if sqlerrm<>'Invalid role location' then raise; end if; end;
+ end loop;
+ begin
+   perform public.ezjobs_reconcile_source(s,lease,(select jsonb_agg(j) from generate_series(1,101)),101,now(),gen_random_uuid());
+   raise exception 'Unbounded expansion';
+ exception when others then if sqlerrm<>'Review UK intake capacity' then raise; end if; end;
+ perform public.ezjobs_reconcile_source(s,lease,jsonb_build_array(j),1,now(),gen_random_uuid());
+ perform test_assert(exists(select from ezjobs._eligible('{"city":"country:GB"}') where id='auto-gb-test'),'New explicit UK location');
+ perform test_assert(not exists(select from ezjobs.job_offices where job_id='auto-gb-test'),'No synthetic office');
+ perform test_assert(not exists(select from ezjobs._eligible('{"city":"world","located_only":true}') where id='auto-gb-test'),'No area matching');
+end $$;
+rollback;

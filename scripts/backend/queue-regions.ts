@@ -1,5 +1,7 @@
 // Operator-only. Pass the fresh board screen and a separate, manually reviewed
 // manifest. Never derive permission to publish from a country classifier.
+import { setTimeout as wait } from "node:timers/promises";
+import { checkApplication } from "./applicationLinks.ts";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { heldBoard, regionalBoard } from "./bulkFeeds.ts";
@@ -9,8 +11,8 @@ import { professionalRole } from "../../shared/jobScope.ts";
 type Screen = { intake?: boolean; board: string; now: number; potential: WorldRole[] };
 type Approval = { employer?: { id: string; name: string }; board: string; regions: Record<string, string> };
 const [log, manifest, action] = process.argv.slice(2);
-if (!log || !manifest || (action && action !== "--apply"))
-  throw Error("Provide reads.jsonl and approvals.json, optionally --apply");
+if (!log || !manifest || process.argv.length > 5 || (action !== undefined && !["--check-links", "--apply"].includes(action)))
+  throw Error("Provide reads.jsonl and approvals.json, optionally --check-links or --apply");
 const approvals: Approval[] = JSON.parse(readFileSync(manifest, "utf8"));
 if (!Array.isArray(approvals) || !approvals.length || approvals.length > 50 ||
     new Set(approvals.map((a) => a.board)).size !== approvals.length)
@@ -21,6 +23,7 @@ for (const line of readFileSync(log, "utf8").trim().split("\n")) {
   screens.set(s.board, s);
 }
 const now = Date.now(), urls = new Set<string>();
+const checks: { board: string; role: WorldRole }[] = [];
 const intake = approvals[0].employer !== undefined;
 if (intake && approvals.length !== 1) throw Error("Review each new employer separately");
 for (const { board, regions, employer } of approvals) {
@@ -39,10 +42,24 @@ for (const { board, regions, employer } of approvals) {
       if (!title || titles.has(title) || !professionalRole(title) || !validDate(r.posted, now) ||
           !r.body || !r.url.startsWith("https://") || urls.has(r.url))
         throw Error("Review role or duplicate on " + board);
+      if (action === "--check-links") checks.push({ board, role: r });
       urls.add(r.url);
       titles.add(title);
     }
   }
+}
+// This mode performs no database reads or writes. Never treat an HTTP
+// match as approval or fall through into either registration path.
+if (action === "--check-links") {
+  if (checks.length > 100) throw Error("Review at most 100 links at a time");
+  for (const { board, role } of checks) {
+    const status = await checkApplication(board, role);
+    console.log(JSON.stringify({ board, id: role.id, status }));
+    if (status !== "matched") process.exitCode = 1;
+    if (status === "rate_limited") break;
+    await wait(1000);
+  }
+  process.exit(process.exitCode ?? 0);
 }
 if (intake) {
   const { board, regions, employer } = approvals[0];

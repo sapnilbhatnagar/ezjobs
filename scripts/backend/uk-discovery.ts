@@ -10,6 +10,7 @@ import {
 } from "../../server/atsAdapters.ts";
 import { digest, validDate, worldRole } from "../../server/worldIndex.ts";
 import { heldBoard } from "./bulkFeeds.ts";
+import { priorities } from "./uk-employers.ts";
 import { providers } from "./discoveryQueue.ts";
 
 const hour = 3600000;
@@ -69,11 +70,18 @@ export function update(
   };
 }
 
+function discoveryRank(hint: boolean | undefined, ukName: boolean) {
+  if (hint) return 1;
+  if (ukName) return 2;
+  return hint === false ? 3 : 4;
+}
+
 export function candidates(
   provider: (typeof providers)[number],
   input: string[],
   state: State,
   now: number,
+  leads = new Map<string, boolean>(),
 ) {
   if (state.paused[provider] > now) return [];
   const unique = new Map<string, string>();
@@ -92,6 +100,7 @@ export function candidates(
     .map((slug) => {
       const id = provider + ":" + slug;
       const old = state.boards[id];
+      const hint = leads.get(id.toLowerCase());
       const priority =
         /uk$|^uk|london|british|belfast|cardiff|scotland|edinburgh|glasgow|wales|oxford|cambridge|manchester|leeds|bristol/i.test(
           slug,
@@ -100,7 +109,7 @@ export function candidates(
         id,
         slug,
         old,
-        rank: old?.dates.length ? 0 : !old && priority ? 1 : !old ? 2 : 3,
+        rank: old ? (old.dates.length ? 0 : 5) : discoveryRank(hint, priority),
         key: digest(id),
       };
     })
@@ -127,12 +136,17 @@ async function main() {
     let attempts = 0,
       complete = 0,
       unchanged = 0;
+    const leads = await priorities(path + ".priorities", roots, start);
+    console.log("Register shortlist", leads.size);
     const queues = providers.map((provider) => ({
       provider,
-      batch: candidates(provider, roots[provider] ?? [], state, start).slice(
-        0,
-        12,
-      ),
+      batch: candidates(
+        provider,
+        roots[provider] ?? [],
+        state,
+        start,
+        leads,
+      ).slice(0, 12),
       failures: 0,
     }));
     // Interleave providers. One request chain at a time, at most 84 boards per pass.

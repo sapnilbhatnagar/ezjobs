@@ -5,6 +5,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { abroad, COUNTRIES } from "./countries.ts";
 import { cityNames, MAIN_CITIES, NEEDS_COUNTRY } from "./cityAliases.ts";
 import {
+  postingPath,
   fetchBoard,
   completeBoard,
   type BoardJobs,
@@ -213,6 +214,21 @@ function sourceTeam(title: string) {
   return "Operations";
 }
 
+// Country-only fallback for a reviewed employer with prior UK coverage.
+// Never override an exact label, a mapped office or a staged city.
+export const ukLabel = /^(?:[a-z][a-z .'-]{0,56}, (?:England, |Northern Ireland, |Scotland, |Wales, )?)?(?:United Kingdom|UK|GB)$/i;
+export const ukTechTitle = /\b(?:(?:software|data|platform|security|site reliability|machine learning|ai|devops|cloud|infrastructure|systems|network|qa|full[ -]?stack|back[ -]?end|front[ -]?end) (?:engineer|developer|architect|analyst|scientist)|engineering manager|data pipeline engineer|machine learning research scientist|member of technical staff)\b/i;
+export const ukConflict = /\b(?:nhs|excluding|except|outside|not|non|without|anywhere|worldwide|global|new south wales|australia|canada|ontario|united states|usa|india|germany|france|spain|new york|new london)\b/i;
+function ukTechnologyRole(source: Source, job: SourcedJob, label: string) {
+  if (!ukLabel.test(label) || ukConflict.test(label) || !ukTechTitle.test(clean(job.title).slice(0, 240)) ||
+      /\bnhs\b/i.test(job.title + " " + source.company_name) || !job.url) return false;
+  try {
+    return !!postingPath(source.provider, source.slug, job.externalId, new URL(job.url));
+  } catch {
+    return false;
+  }
+}
+
 export function normaliseSource(
   source: Source,
   jobs: SourcedJob[],
@@ -225,6 +241,7 @@ export function normaliseSource(
   // A board often repeats the same locations hundreds of times. Match each
   // distinct string once per board, but preserve its full weight when ranking offices.
   const countries = new Set(source.locations.map(p => p.country_code));
+  const reviewedUK = countries.has("GB") || Object.values(source.reviewed_regions ?? {}).includes("GB");
   const counts = new Map<string | null, number>();
   for (const job of jobs) counts.set(job.location, (counts.get(job.location) ?? 0) + 1);
   const busy = new Map<string, number>();
@@ -266,7 +283,8 @@ export function normaliseSource(
       throw Error("incomplete_role_identity");
     const { locations, scope } = places.get(job.location)!;
     const label = clean(job.location ?? "");
-    const region = !locations.length && label.length <= 500 && source.reviewed_regions?.[label];
+    const region = !locations.length && label.length <= 500 && (source.reviewed_regions?.[label] ??
+      (reviewedUK && ukTechnologyRole(source, job, label) ? "GB" : undefined));
     if (!locations.length) {
       if (!region || !/^[A-Z]{2}$/.test(region) || !label || !job.url?.startsWith("https://") ||
           job.postedPrecision === "unknown" || !job.postedAt || !Number.isFinite(Date.parse(job.postedAt)) ||

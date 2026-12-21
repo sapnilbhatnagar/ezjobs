@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 21 December 2026 · Autonomous UK discovery and regional collection
+
+At 00:17 UTC the earlier review cohorts had 235 distinct UK listings from 56 employers, all checked against application URLs. UK search showed 2,950 distinct links and 2,055 roles within 21 days at 510 employers. FE fundinfo, Fuse Energy and OpenPayd recovered through scheduled retries. Olo was still pending. These additions came from the existing review process. No incremental publication was attributed to migration 119.
+
+A separate data-driven sample selected 28 existing UK boards with unlisted UK place names. Ten unmatched roles met the basic content and date checks, zero met the automatic gate. The register pass against 58,744 board roots returned 3,333 candidate IDs including existing employers, 155 with technical name hints. Replaying 225 previously checked page titles and URL chains gave 201 matches and 24 holds for manual verification. Two additional live page checks passed.
+
 ## 21 December 2026 · Technical roles in team filters
 
 Migration 118 corrected the team filter on 131 open source records. The preflight measured 95 publicly eligible roles moving to Engineering worldwide, including 34 UK roles, and three leaving it, including one in the UK. No change to eligibility. The public UK Engineering filter returned 708 roles after rollout, with Qube’s Machine Learning Research Scientist in Engineering and Pure Storage’s National Security Account Executive in Operations. Safari confirmed three Civica roles on the UK Job List.

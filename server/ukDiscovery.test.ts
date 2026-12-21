@@ -1,5 +1,8 @@
-import { expect, it } from "vitest";
-import { employerLeads } from "../scripts/backend/uk-employers.ts";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, it, vi } from "vitest";
+import { employerLeads, priorities } from "../scripts/backend/uk-employers.ts";
 import { candidates, update } from "../scripts/backend/uk-discovery.ts";
 import { worldCountries } from "./worldIndex.ts";
 import type { BoardJobs, SourcedJob } from "./atsAdapters.ts";
@@ -124,7 +127,10 @@ it("ranks unique UK technology leads and ages them on conditional reads", () => 
       [
         engineer,
         engineer,
-        { ...role("London"), title: "Account Executive - Cloud and Technology" },
+        {
+          ...role("London"),
+          title: "Account Executive - Cloud and Technology",
+        },
         { ...role("Remote UK"), title: "NHS Software Developer" },
         role("New York"),
         role("New London"),
@@ -140,4 +146,58 @@ it("ranks unique UK technology leads and ages them on conditional reads", () => 
   expect(update(previous, unchanged, now + 22 * 86400000).techDates).toEqual(
     [],
   );
+});
+
+it("prioritises independent register leads without bypassing backoff or holds", () => {
+  const hints = new Map([
+    ["ashby:tech", true],
+    ["ashby:sponsor", false],
+    ["ashby:nhs", true],
+  ]);
+  const ranked = candidates(
+    "ashby",
+    ["other", "Tech", "london", "sponsor", "nhs"],
+    { boards: {}, paused: {} },
+    now,
+    hints,
+  );
+  expect(ranked.map((x) => x.slug)).toEqual([
+    "Tech",
+    "london",
+    "sponsor",
+    "other",
+  ]);
+  expect(
+    candidates(
+      "ashby",
+      ["Tech"],
+      { boards: {}, paused: { ashby: now + 1 } },
+      now,
+      hints,
+    ),
+  ).toEqual([]);
+});
+
+it("keeps the previous priority list during a register outage and backs off", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ezjobs-uk-"));
+  const path = join(dir, "priorities");
+  const fetchRegister = vi.fn().mockRejectedValue(new Error("offline"));
+  vi.stubGlobal("fetch", fetchRegister);
+  try {
+    writeFileSync(
+      path,
+      JSON.stringify({
+        due: now,
+        leads: [{ board: "ashby:Sample", techHint: true }],
+      }),
+    );
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect((await priorities(path, {}, now)).get("ashby:sample")).toBe(true);
+    expect((await priorities(path, {}, now + 3600000)).size).toBe(1);
+    expect(fetchRegister).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    rmSync(dir, { recursive: true });
+  }
 });

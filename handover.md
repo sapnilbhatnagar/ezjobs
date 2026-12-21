@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 21 December 2026 · Autonomous UK discovery and regional collection
+
+Migration 119 is applied. The CLI could not refresh its optional migration cache, then the linked dry run confirmed no pending changes. The deployed collect-feeds canary rejected unsigned traffic and completed four signed reads, three unchanged, zero failures. Local database tests, server type check and 461 unit tests passed. Unchanged feeds keep their existing validators. Automatic additions arrive on subsequent changed snapshots. Do not clear every validator.
+
+Agent37 needs matching scripts/backend/uk-discovery.ts, scripts/backend/uk-employers.ts, server/sponsorRegister.ts, server/atsAdapters.ts and server/sourceWorker.ts from this release. Preserve the previous state and original detached loop. Check test-results/uk/state.json.priorities and latest.log after the next scan. Do not put production credentials on the VM. See the growth plan for boundaries.
+
 ## 21 December 2026 · Technical roles in team filters
 
 Agent37 runs the discovery and title rules from 55fc55e. Verified checksums, one loop, 371 boards scanned and 52 leads before new technical counts accumulate. The private register matcher runs locally. Deployed collect-feeds with updated team and exclusion rules. The unsigned request returned 401 and the signed canary returned 200 with no due boards. Migration 118 applied, subsequent linked dry run clean and no outstanding team corrections. Local database, server type check and 452 tests passed. Feed hashes preserved.

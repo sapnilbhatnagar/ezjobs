@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 21 December 2026 · Autonomous UK discovery and regional collection
+
+Track automatic UK admissions separately from earlier manual reviews. Watch provider failures, capacity and the ratio of verified technical roles to candidate boards. New employer identities require review. Discovery must run without competitor lists. Investigate new official provider support from measured misses and avoid widening ambiguous geography.
+
 ## 21 December 2026 · Technical roles in team filters
 
 Use the corrected Engineering filter when comparing UK technical coverage. Preserve source dates, separate team corrections from new jobs and inspect scheduled collection retries before expanding Workable again.

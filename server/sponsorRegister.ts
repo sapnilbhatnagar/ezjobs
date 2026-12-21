@@ -225,7 +225,7 @@ export async function matchCompanies(companies: { id: string; name: string; citi
 }
 
 /** The current register file from GOV.UK's content API. */
-async function currentFile() {
+export async function currentFile() {
   const response = await fetch(PUBLICATION, { signal: AbortSignal.timeout(10000) });
   if (!response.ok) throw Error("register_page_unreadable");
   const page = (await response.json()) as {

@@ -1,5 +1,13 @@
 # EzJobs growth plan | 17 December 2026
 
+## 21 December 2026 · Autonomous UK discovery and regional collection
+
+The UK discovery loop uses pinned public ATS directories and refreshes the GOV.UK worker sponsor register shortlist weekly, retrying failures after six hours. It retains the last shortlist and only caches matched provider identifiers. No competitor pages are inputs. It continues through unrelated boards after priority candidates, including employers outside the register. Brand matches and town names are leads only. Review the actual employer identity once for each new board.
+
+For new registrations use `node scripts/backend/queue-regions.ts reads.jsonl approvals.json --check-links` before the dry run. This mode has no database access. It binds each URL to the provider, tenant and role, checks up to 100 pages, stops on rate limiting and leaves custom domains and embedded forms for direct review. Only --apply registers a source.
+
+On changed complete snapshots, existing reviewed boards with UK office or regional coverage can list additional explicit UK technical roles automatically. The collector checks the official posting path, source ID, current date, role and description. SQL independently enforces eligibility under the existing lease. Exact reviewed labels and mapped offices take precedence. Ambiguous towns, generic remote labels and custom links are held for separate review. No office or map pin is added. A snapshot with more than 100 automatic roles or estimated storage reaching 450 MB rolls back intact for review. Track new UK roles with listing_country GB where the current label is absent from reviewed_regions, and distinguish these from previously approved labels.
+
 ## 21 December 2026 · UK employer coverage and technology discovery
 
 Use the [Home Office worker sponsor register](https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers) as a discovery input. Run `node scripts/backend/uk-employers.ts register.csv roots.json registered.json > leads.json` in the operator workflow with ignored paths. Supply the pinned directory roots and a JSON array of provider:slug strings covering enabled, disabled and renamed sources, including previous IDs. The 18 December file returned 3,067 candidate boards, 138 with technology hints, against the initial exclusion list. These are possible name matches only. Never grant sponsor status or infer a job location from the register.

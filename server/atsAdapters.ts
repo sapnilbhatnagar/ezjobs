@@ -70,6 +70,60 @@ export function validBoardSlug(provider: Provider, slug: string): boolean {
   return /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$/.test(slug);
 }
 
+// Bind the public application URL to the tenant and role from the feed.
+export function postingPath(provider: Provider, slug: string, externalId: string, url: URL) {
+  if (
+    !slug ||
+    !validBoardSlug(provider, slug) ||
+    url.protocol !== "https:" ||
+    url.username ||
+    url.password ||
+    url.port ||
+    !externalId.startsWith(provider + ":")
+  )
+    return;
+  const id = externalId.slice(provider.length + 1);
+  if (!/^[a-z0-9_-]{1,120}$/i.test(id)) return;
+  const path = url.pathname.replace(/\/$/, "");
+  switch (provider) {
+    case "workable":
+      if (url.hostname !== "apply.workable.com") return;
+      if (path === "/j/" + id) return "short";
+      if (path === "/" + slug + "/j/" + id) return "job";
+      break;
+    case "ashby":
+      if (url.hostname === "jobs.ashbyhq.com" && path === "/" + slug + "/" + id)
+        return "job";
+      break;
+    case "lever": {
+      const eu = slug.startsWith("eu/");
+      if (
+        url.hostname === (eu ? "jobs.eu.lever.co" : "jobs.lever.co") &&
+        path === "/" + (eu ? slug.slice(3) : slug) + "/" + id
+      )
+        return "job";
+      break;
+    }
+    case "greenhouse":
+      if (
+        [
+          "job-boards.greenhouse.io",
+          "job-boards.eu.greenhouse.io",
+          "boards.greenhouse.io",
+        ].includes(url.hostname) &&
+        path === "/" + slug + "/jobs/" + id
+      )
+        return "job";
+      break;
+    case "teamtailor":
+      if (
+        url.hostname === slug + ".teamtailor.com" &&
+        (path === "/jobs/" + id || path.startsWith("/jobs/" + id + "-"))
+      )
+        return "job";
+  }
+}
+
 /** The host a Teamtailor board is read from: "acme" is acme.teamtailor.com, "careers.acme.com" is
  *  the employer's own careers site. Plain public hostnames only. */
 export function teamtailorHost(slug: string): string | null {
