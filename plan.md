@@ -1,5 +1,11 @@
 # EzJobs implementation plan
 
+## 21 December 2026 · Incremental regional review
+
+The bounded regional refresh prototype now exists. Keep the public registration guard until a production worker can guarantee complete reconciliation, revalidate applications and handle failures without closing valid roles. Check multiple complete snapshots before withdrawal. Measure weekly eligible coverage by employer.
+
+Queued design follow-up after aggregation work. Replace the castle behind the Job Maps left pane, Directory and Admin with the same faint, level Canary Wharf skyline as Job List and Tracker. Leave map content and controls clear.
+
 ## 21 December 2026 · Large employer discovery
 
 For oversized employers, use the official metadata feed to track the complete set of live posting IDs and original publication dates. Hydrate changed eligible descriptions in bounded batches off the request path. Group location variants by employer requisition, retain genuine separate openings and reconcile closures only from complete reads. Verify refresh and withdrawal before enabling public ingestion. Keep UK priority and measure weekly yield.

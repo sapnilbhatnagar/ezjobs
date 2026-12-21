@@ -315,12 +315,25 @@ export function stripHtml(html: string | null | undefined): string | null {
 }
 
 // --- Greenhouse -------------------------------------------------------------
+// The offline reviewer requests a complete metadata list, then individual changed jobs.
+// Only the fixed public provider endpoint is used, never a URL from the feed.
+export async function greenhouseRead(slug: string, id?: number) {
+  if (!validBoardSlug("greenhouse", slug) ||
+      (id !== undefined && (!Number.isSafeInteger(id) || id <= 0))) throw Error("Invalid Greenhouse ID");
+  const base = PROVIDER_ENDPOINTS.greenhouse(slug).split("?")[0];
+  return getJson(id === undefined ? base : base + "/" + id);
+}
+
 async function greenhouse(slug: string): Promise<SourcedJob[] | null> {
   const data = (await getJson(PROVIDER_ENDPOINTS.greenhouse(slug))) as {
     jobs?: Array<Record<string, unknown>>;
   } | null;
   if (!data?.jobs) return null;
-  return data.jobs.map((j) => ({
+  return data.jobs.map(greenhouseJob);
+}
+
+export function greenhouseJob(j: Record<string, unknown>): SourcedJob {
+  return {
     externalId: `greenhouse:${j.id}`,
     title: String(j.title ?? ""),
     location: ((j.location as { name?: string })?.name ?? null) as
@@ -338,7 +351,7 @@ async function greenhouse(slug: string): Promise<SourcedJob[] | null> {
     // any edit (typo fix, salary tweak), which would falsely re-freshen an
     // old listing under the age filters.
     postedAt: (j.first_published as string) ?? null,
-  }));
+  };
 }
 
 // --- Lever --------------------------------------------------------------------

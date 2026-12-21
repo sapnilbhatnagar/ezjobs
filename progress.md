@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 21 December 2026 · Incremental regional review
+
+The full Anduril payload measured 47,399,273 bytes. The metadata response measured 2,789,718 bytes. The first GB run read nine descriptions out of 2,643 postings. Both repeats read zero descriptions. All nine candidate records matched the full-read results, including body hashes. Eight job-page titles passed the automatic comparison. The ninth matched on direct title inspection. No new public listings from this prototype. The two-board local replay averaged 1,965 ms CPU before moving description conversion after filters and 612 ms afterwards. This measures offline screening only. Tests cover a partial response, changed details, repeated locations, disappearance, expiry, original dates and resuming a batch. 467 tests passed.
+
 ## 21 December 2026 · Large employer discovery
 
 Read all 50 employers with the most eligible roles. Found 857 distinct unmatched 21-day candidates with 774 description hashes. Separate live SpaceX and Anduril reads were 42,023,723 and 47,399,273 bytes. Both exceeded the previous read cap. Offline review now returned 1,073 and 618 candidates corresponding to 690 and 420 distinct internal requisition IDs. All 1,691 URLs were absent from 13,410 distinct eligible public links. Nine had GB signals. No registrations or publications from this review. Build and 464 tests passed. A later Safari private window check also confirmed the previous welcome release, Tracker navigation and matching list and map counts.

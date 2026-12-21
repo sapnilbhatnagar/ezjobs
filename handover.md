@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 21 December 2026 · Incremental regional review
+
+The offline Greenhouse reviewer uses a private state file. See docs/growth-plan.md for the command. Revalidate before registration. Preserve the oversized feed guard and keep pending batches out of public counts. There is no production import from the prototype. The user queued a matching Canary Wharf skyline for the Job Maps left pane, Directory and Admin after aggregation. See plan.md.
+
 ## 21 December 2026 · Large employer discovery
 
 Local evidence in test-results/dec21/gaps.jsonl and large.ndjson expires. Refresh before using. The new discovery mode is opt-in for the scheduled GitHub discovery script and screen-regions.ts. It does not change the production feed worker. queue-regions.ts prevents registration for oversized snapshots. Do not bypass this guard. Production needs a bounded refresh and closure path first. Safari reconnected after the earlier check and passed private first visit, map, Tracker and return to list.

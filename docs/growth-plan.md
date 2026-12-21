@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 21 December 2026 · Incremental regional review
+
+For a single reviewed Greenhouse tenant and market run `node scripts/backend/greenhouse-review.ts andurilindustries GB test-results/dec21/uk-gh`. Use a separate ignored state file per board and country. The read checks the complete public list, original dates, employer posting paths and exact metadata revisions. Each run fetches up to 25 changed descriptions. Repeat until pending is zero. Keep application links distinct from requisitions. Results are private screening evidence. An ID missing from one snapshot is a withdrawal signal only. No permission to publish is inferred.
+
 ## 21 December 2026 · Large employer discovery
 
 On 21 December RemJobs showed 1,488,221 for Any time and 139,387 for seven days at https://www.remjobs.works/. EzJobs showed 13,410 over 45 days and 4,146 over seven. Compare weekly additions and active employer coverage alongside open inventory. The two services have different eligibility rules.
