@@ -1,3 +1,4 @@
+import MarketingQueue from "./MarketingQueue";
 import AdminMarketing, { SearchTools } from "./AdminMarketing";
 import { useEffect, useState } from "react";
 import {
@@ -709,10 +710,7 @@ export default function AdminGrowth({ view }: { view: string }) {
           {failed.length ? "Retry" : "Refresh"}
         </button>
       </div>
-      {view === "reddit" && <section className="admin-card panel-title">
-        <h2>Community outreach</h2>
-        <a className="admin-action" href="#marketing">Prepare a founder post</a>
-      </section>}
+      {view === "reddit" && <MarketingQueue redditOnly />}
       {(view === "google" || view === "bing") && <SearchTools key={view} bing={view === "bing"} consoleLink={channels[view].link} />}
       {failed.map((r) => (
         <p role="alert" key={r.label}>

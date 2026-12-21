@@ -1,5 +1,5 @@
 import { gzipSync, gunzipSync } from "node:zlib";
-import { type DailyReport, type Proposal, publicLink, site } from "../shared/marketing.ts";
+import { type DailyReport, type Proposal, publicLink, site, threadId } from "../shared/marketing.ts";
 import { directoryChanges } from "./indexNow.ts";
 import { serviceRpc } from "./serviceRpc.ts";
 import { readMarketingSnapshot, saveMarketingSnapshot } from "./worldStorage.ts";
@@ -7,7 +7,7 @@ import { readMarketingSnapshot, saveMarketingSnapshot } from "./worldStorage.ts"
 export function validateDraft(p: Proposal) {
   if (!p || typeof p.body !== "string" || !p.body.trim() || !publicLink(p.destination) || !publicLink(p.evidence) ||
       !["Reddit","LinkedIn","Outreach","Article"].includes(p.channel) ||
-      (p.channel === "Reddit" && !/^https:\/\/www\.reddit\.com\/r\/[a-zA-Z0-9_]+\/submit\/$/.test(p.destination)) ||
+      (p.channel === "Reddit" && (threadId(p) ? p.id !== "thread-"+threadId(p) : !/^https:\/\/www\.reddit\.com\/r\/[a-zA-Z0-9_]+\/submit\/$/.test(p.destination))) ||
       (p.visual && [p.visual.label,p.visual.value,p.visual.caption,p.visual.date].some(x => typeof x !== "string" || x.length>85)))
     throw Error("Invalid marketing suggestion");
 }

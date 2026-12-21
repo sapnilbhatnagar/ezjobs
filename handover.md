@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## Reddit invitations · 21 December 2026
+
+Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. The local Find EzJobs Reddit invitations task checks public web search references every eight hours. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.
+
 ## 21 December 2026 · Log clean-up and 30,000 listed jobs
 
 npm run ingest -- N reads five employers per pass. scripts/backend/visitors-first.ts holds the shared speed check. It stops the run after two minutes of a slow site, so rerun later if it prints Stopped or stopped true. New employers also enter the scheduled collector, which reads up to 24 every three minutes, so a local run may find nothing left to do.

@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## Reddit invitations · 21 December 2026
+
+Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. The local Find EzJobs Reddit invitations task checks public web search references every eight hours. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.
+
 ## 21 December 2026 · Daily marketing approvals
 
 Admin Marketing opens on Needs review. Each suggestion pairs the audience and rationale with a source, a draft and optional dated artwork. Approval opens the destination. Publication requires a separate recorded link. The queue supports editing, skipping, reopening and cross-device decisions. The previous editor remains available for existing local drafts. Social graphics combine a choice of three original illustrations with the shared dotted mark and type, with numbers rendered from the same snapshot as the draft.

@@ -25,3 +25,9 @@ it("keeps previous decisions out of the review queue",()=>{
   expect(html).toContain("History · 1");
   expect(html).not.toContain("A founder’s draft");
 });
+it("links to the actual thread and requires checking permission before approval",()=>{
+  const html=render([{...item,id:"thread-abcdef",destination:"https://www.reddit.com/r/SideProject/comments/abcdef/"}]);
+  expect(html).toContain("Read thread");
+  expect(html).toContain("This thread is open");
+  expect(html).toContain('disabled="" class="marketing-primary"');
+});

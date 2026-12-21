@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## Reddit invitations · 21 December 2026
+
+Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. The local Find EzJobs Reddit invitations task checks public web search references every eight hours. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.
+
 ## 21 December 2026 · Log clean-up and 30,000 listed jobs
 
 With founder approval, removed 130,704 collector log rows and 33,843 schedule log rows from before 16:00 UTC on 14 December, then compacted both tables. The database fell from 437.7 MB to 393.2 MB. No roles, employers, saved history or accounts were touched.

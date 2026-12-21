@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## Reddit invitations · 21 December 2026
+
+Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. The local Find EzJobs Reddit invitations task checks public web search references every eight hours. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.
+
 ## 21 December 2026 · List failures and a small database server
 
 Finish the SmartRecruiters descriptions, then measure the database again. The remaining collected employers are mostly outside technology in mainland Europe. Read their names before adding any, and keep the database below 450 MB.

@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## Reddit invitations · 21 December 2026
+
+Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. The local Find EzJobs Reddit invitations task checks public web search references every eight hours. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.
+
 ## 21 December 2026 · SmartRecruiters, descriptions and new cities
 
 SmartRecruiters is the eighth lane. Its lists carry no advert text, so the sweep reads up to eight sample adverts per employer to judge it. A role under a reviewed place is accepted without text and filled later with node --env-file=.env.local scripts/backend/fill-descriptions.ts --minutes N smartrecruiters:Name. It pauses while the live home list is slow.
