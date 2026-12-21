@@ -16,6 +16,11 @@ try {
     sessionStorage.setItem("ezjobs.last-visit", String(Date.now() - 48 * 3600000));
   });
   await page.goto(origin);
+  await page.waitForSelector(".view-welcome[open] .welcome-count strong");
+  assert.equal(await page.$eval(".welcome-count strong", el => el.textContent),
+    await page.$eval(".jl-count strong", el => el.textContent));
+  await page.click(".welcome-views button");
+  await page.waitForFunction(() => document.activeElement.id === "jl-q");
   await page.evaluate(() => [...document.querySelectorAll("button")]
     .find(b => b.textContent.includes("Reject optional"))?.click());
   const card = ".jl-card-title h3 button";
@@ -39,13 +44,19 @@ try {
   await page.click(".jl-clear");
   await page.waitForSelector(card);
   await page.click('.workspace-nav a[href="/tracker"]');
-  await page.waitForSelector(".product-page-header");
+  await page.waitForSelector(".tracker-page .tracker-view-buttons");
+  await page.click(".tracker-view-buttons button:nth-child(2)");
+  await page.waitForSelector('.tracker-view-buttons button:nth-child(2)[aria-pressed="true"]');
   // Allow the map's debounced fetch to fire if it was accidentally enabled.
   const count = reads.length;
   await new Promise(resolve => setTimeout(resolve, 800));
   assert.equal(reads.length, count, "Tracker started hidden discovery requests");
-  const pins = page.waitForResponse(r => r.url().includes("map=1") && r.ok());
+  await page.click('.workspace-nav a[href="/"]');
+  await page.waitForSelector(".jl-search");
+  assert.equal(await page.$(".view-welcome"), null);
+  const pins = page.waitForResponse(r => r.url().includes("atlas=1") && r.ok());
   await page.click('.workspace-nav a[href="/map"]');
+  await pins;
   const city = '.atlas-list a[href="/map?focus=london"]';
   await page.waitForSelector(city);
   await page.waitForSelector('.atlas-pins a[data-kind="label"]', { visible: true });
@@ -61,7 +72,7 @@ try {
   await page.waitForSelector(".atlas-detail", {hidden:true});
   await page.click(".atlas-tools button:last-child");
   await page.waitForSelector(".atlas-filters");
-  await page.select(".atlas-filters select:nth-of-type(1)", "Engineering");
+  await page.select('.atlas-filters select:has(option[value="Engineering"])', "Engineering");
   await page.waitForFunction(() => document.querySelector(".atlas-tools button:last-child").textContent.includes("1"));
   await page.click(".atlas-filters button:nth-last-child(2)");
   assert.equal(new URL(page.url()).searchParams.get("focus"), "london");
@@ -72,7 +83,21 @@ try {
   await page.waitForSelector('.atlas-local[href="/map?city=london"]');
   await page.click('.atlas-local');
   await page.waitForSelector(".app-header");
-  await pins;
+  const fresh = await browser.createBrowserContext();
+  const guest = await fresh.newPage();
+  await guest.setViewport({ width: 1280, height: 800 });
+  await guest.goto(origin + "/?country=GB");
+  await guest.waitForSelector(".jl-count strong");
+  assert.equal(await guest.$(".view-welcome"), null);
+  await guest.goto(origin + "/?utm_source=welcome_test");
+  await guest.waitForSelector(".view-welcome[open]");
+  await guest.click(".welcome-views a");
+  await guest.waitForSelector(".atlas-numbers:not([hidden])");
+  assert.equal(new URL(guest.url()).pathname, "/map");
+  await guest.goBack();
+  await guest.waitForSelector(".jl-search");
+  assert.equal(await guest.$(".view-welcome"), null);
+  await fresh.close();
   assert.deepEqual(errors, []);
   console.log("Guest detail, keyboard focus, filters, Tracker and Map passed");
 } finally {

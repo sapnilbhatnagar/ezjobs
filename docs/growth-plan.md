@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 21 December 2026 · UK employer review
+
+The 114-board follow-up produced 137 distinct GB links from 70 new employer feeds, all within 21 days at review. The 44 holds are separate from published inventory. Check for reused description hashes across different titles, shared URLs across parent and subsidiary boards and town names outside the UK. A mixed location label needs narrower review when it includes speculative or frontline posts. Reconcile reviewed links with the public eligibility query and check List and Maps after caches refresh.
+
 ## 21 December 2026 · Autonomous UK discovery and regional collection
 
 The UK discovery loop uses pinned public ATS directories and refreshes the GOV.UK worker sponsor register shortlist weekly, retrying failures after six hours. It retains the last shortlist and only caches matched provider identifiers. No competitor pages are inputs. It continues through unrelated boards after priority candidates, including employers outside the register. Brand matches and town names are leads only. Review the actual employer identity once for each new board.

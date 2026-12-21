@@ -43,7 +43,7 @@ body .jl {
   isolation: isolate;
   position: relative;
 }
-.jl:not(.tracker-page)::before {
+.jl:not(.tracker-view-map)::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;
@@ -53,6 +53,13 @@ body .jl {
   background: url("./town.webp") right 28% / cover no-repeat;
   opacity: 0.32;
   mask-image: linear-gradient(#000, #000b 45%, transparent 96%);
+}
+.jl:is(.job-list-page, .tracker-page:not(.tracker-view-map))::before {
+  top: 52px;
+  height: clamp(194px, 16.25vw, 312px);
+  background: url("./canary-wharf.svg") center top / 100% 100% no-repeat;
+  opacity: 0.2;
+  mask-image: linear-gradient(#000 8%, #000a 48%, transparent 96%);
 }
 :root
   body

@@ -72,6 +72,7 @@ try {
   const acceptedContext = await browser.createBrowserContext();
   const page = await acceptedContext.newPage(); await setup(page, "accepted");
   await page.goto(origin + "/?utm_source=analytics_test&utm_medium=test&utm_campaign=consent_verification", { waitUntil: "networkidle2" });
+  await page.click(".welcome-views button");
   await page.waitForSelector(".cookie-banner"); await pause(1500);
   await page.screenshot({ path: out + "/cookie-desktop.png" });
   assert.equal(requests.length, 0); check("No PostHog requests before consent");
@@ -142,6 +143,7 @@ try {
   assert.equal(requests.filter((r) => r.group === "accepted").length, beforeOptOut); check("Withdrawing consent stops requests through navigation and reload");
   const rejectedContext = await browser.createBrowserContext(); const rejected = await rejectedContext.newPage(); await setup(rejected, "declined");
   await rejected.goto(origin + "/", { waitUntil: "networkidle2" });
+  await rejected.keyboard.press("Escape");
   await rejected.click('.cookie-banner .cookie-button:not(.cookie-accept)');
   await rejected.goto(origin + "/map?city=london", { waitUntil: "networkidle2" });
   await rejected.waitForSelector(".company-card:not(.locked-company) .company-card-main", { timeout: 30000 }); await rejected.click(".company-card:not(.locked-company) .company-card-main");

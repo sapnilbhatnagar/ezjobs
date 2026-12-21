@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 260" preserveAspectRatio="none" fill="#efe7da">
+  <defs>
+    <pattern id="glass" width="8" height="5" patternUnits="userSpaceOnUse">
+      <rect width="8" height="5" fill="#e6d8c1"/>
+      <path d="M0 5V0H8" stroke="#92754c" fill="none" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="fins" width="5" height="20" patternUnits="userSpaceOnUse">
+      <rect width="5" height="20" fill="#d8c3a0"/>
+      <path d="M1 0v20" stroke="#755634" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="ribbon" width="1" height="6" patternUnits="userSpaceOnUse">
+      <rect width="1" height="6" fill="#e8dac7"/>
+      <path d="M0 1H1" stroke="#9c784d" stroke-width="1.5"/>
+    </pattern>
+    <g id="dock" stroke="#785c37">
+      <path d="M0 61V17h25V0h46v22h37v39Z" fill="url(#ribbon)"/>
+      <path d="M25 17v44m46-39v39M0 45h108" fill="none"/>
+    </g>
+  </defs>
+
+  <!-- Distant offices. The lower western shoreline leaves space for the headings. -->
+  <path fill="#a88e66" opacity=".52" d="M0 139h52V91h36v38h61v-14h75v27h26v-28h50v29h55v15h24v-20h60v10h45v16h57v-30h57v21h22v-38h58v22h46V97h51V71h37v53h88V82h58v-9h64v31h50v-47h27V44h43v69h128V66h45v22h29v33h70V95h67v24h54V91h62v22h52v107H0Z"/>
+  <g stroke="#8e6c40" stroke-width="1.2">
+    <g opacity=".6">
+      <path d="M0 217V89h69v128M91 217V72h49v145m487 0v-88h74v88m56 0V101h71v116m588 0V102h70v115m47 0V79h48v138" fill="url(#glass)"/>
+      <path d="M175 217V62h43v155M835 217V79h46v138m340 0V38h42v179m99 0V72h37v145" fill="url(#fins)"/>
+      <path d="M187 62V46m17 16V34m638 45v-9h31v9m355-41v-8h28v8m115 34V49m16 23V61" fill="none"/>
+    </g>
+    <path d="M301 218v-80h29v80m12 0v-50h80v50m75 0v-93h32v93" fill="url(#glass)" opacity=".35"/>
+    <path d="M35 217V112h66v105m25 0V99h48v118m515 0V92h52v125m701 0v-88h78v88m10 0v-65h73v65" fill="url(#ribbon)"/>
+    <path d="M139 99v-7h21v7m541-7v-9h30v9m739 37v-11h18v11" fill="none"/>
+
+    <!-- Bank Street and the West India docks. -->
+    <path d="M897 218V49h68v169" fill="url(#glass)"/>
+    <path d="M965 49h18v169h-18z" fill="url(#fins)"/>
+    <path d="M897 56h86m-86 38h86m-86 31h86M905 49v-6h56v6m-11-6V29" fill="none"/>
+    <path d="M802 218V116h117v102m-74 0v-81h50v81" fill="url(#ribbon)"/>
+    <path d="M919 116h18v102h-18zM972 218V79h56v139" fill="url(#fins)"/>
+    <path d="M1028 79h19v139h-19z" fill="url(#glass)"/>
+    <path d="M968 99h79m-75 40h75m-70-60V66h56v13m-9-13V49" fill="none"/>
+
+    <!-- One Canada Square and its stainless-steel pyramid. -->
+    <path d="M1060 218V43h64v175" fill="url(#glass)"/>
+    <path d="M1124 43h25v175h-25z" fill="url(#fins)"/>
+    <path d="m1060 43 44-35 20 35Z" fill="#e1d2b6"/>
+    <path d="m1124 43-20-35 45 35Z" fill="url(#fins)"/>
+    <path d="M1104 8V3m-27 40 27-35-3 35m-41 6h89m-89 7h89m-89 35h89m-89 34h89m-82-69v162m49-162v162" fill="none"/>
+    <path d="M1056 43h97" stroke-width="2.4"/>
+
+    <!-- Canada Square's rounded and stepped towers. -->
+    <path d="M1167 218V72q0-14 14-14h48q13 0 13 14v146" fill="url(#ribbon)"/>
+    <path d="M1218 59q11 1 11 13v146h13V72q0-14-13-14z" fill="url(#fins)"/>
+    <path d="M1167 76h75m-75 25h75m-75 37h75m-62-80v-6h44v6m-43 18v142m36-142v142" fill="none"/>
+    <path d="M1274 218V41h55v177" fill="url(#glass)"/>
+    <path d="M1329 41h15v177h-15z" fill="url(#fins)"/>
+    <path d="M1287 41V29h41v12m-54 30h70m-70 44h70m-70 42h70m-49-116v177m21-177v177" fill="none"/>
+    <path d="M1350 218V98h53v120m-400 0v-92h83v92m14 0v-77h75v77" fill="url(#ribbon)"/>
+    <path d="M1335 218V98h15v120m-264-92h14v92h-14zM1192 218v-94h54v94" fill="url(#fins)"/>
+    <path d="M1246 218V88h54v130" fill="url(#glass)"/>
+    <path d="M1246 111h54m-54 27h54m-54 28h54m-54 28h54" fill="none"/>
+  </g>
+
+  <g opacity=".8">
+    <use href="#dock" x="175" y="157"/>
+    <use href="#dock" x="541" y="157"/>
+    <use href="#dock" x="719" y="157"/>
+    <use href="#dock" x="884" y="157"/>
+    <use href="#dock" x="1134" y="157"/>
+    <use href="#dock" x="1297" y="157"/>
+    <use href="#dock" x="1458" y="157"/>
+  </g>
+  <path d="M0 218h1600M23 223h340m317 0h630m106 0h184M67 232h295m410 0h151m98 0h224m62 0h228M8 241h450m421 0h301m221 0h176" stroke="#84653a" fill="none"/>
+</svg>

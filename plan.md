@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 21 December 2026 · UK employer review and first visit
+
+Track the 70 newly verified UK feeds through their next refresh. Keep the 44 held boards out of publication until the blocking evidence changes. Prioritise mixed-role locations and repeated ads for finer filtering. Retry the rate-limited provider after cooldown. Review new boards against the live registry before counting additions.
+
 ## 21 December 2026 · Autonomous UK discovery and regional collection
 
 Track automatic UK admissions separately from earlier manual reviews. Watch provider failures, capacity and the ratio of verified technical roles to candidate boards. New employer identities require review. Discovery must run without competitor lists. Investigate new official provider support from measured misses and avoid widening ambiguous geography.

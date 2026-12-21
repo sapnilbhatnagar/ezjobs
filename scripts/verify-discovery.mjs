@@ -9,6 +9,8 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.setViewport({ width: 1400, height: 950 });
   await page.goto(origin);
+  await page.waitForSelector(".view-welcome[open]");
+  await page.keyboard.press("Escape");
   await page.waitForSelector(".jl-card");
   await page.waitForSelector(".jl-locations [aria-pressed]");
   await page.evaluate(() =>

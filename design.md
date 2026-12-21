@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 21 December 2026 · UK employer review and first visit
+
+On first direct Job List entry, offer Job List and Job Maps with illustrated previews, the worldwide total for the current default date window and a short Job Tracker explanation. The native dialog uses the existing catalogue result. Dismissal, Escape and choosing List focus search. Save dismissal locally. Respect searches, shared links, returns and changes of view. Job List and standalone Tracker List and Board use a faint, level Canary Wharf SVG. Hide it for reduced transparency. Keep the map unobstructed.
+
 ## 20 December 2026 · Date posted
 
 Job List and both Job Maps views share Last hour, 24 hours, 3, 7, 14, 21, 30 and 45 days. Default and reset are 45. Date choices travel in the URL, with posted=hour for an hour and no parameter for the default. Keep Spotted distinct from employer dates. Directory collections remain on 21 days.

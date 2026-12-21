@@ -24,6 +24,7 @@ import Spinner from "../components/Spinner";
 import DirectoryContent from "./DirectoryContent";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
+import ViewWelcome from "../components/ViewWelcome";
 import ProductControls from "../components/ProductControls";
 import { useAccess } from "../lib/Access";
 import { useWorkspace } from "../lib/Workspace";
@@ -174,7 +175,7 @@ export default function JobList({ directory }: { directory?: string }) {
   const [mapHref, setMapHref] = useState("/map");
   return (
     <ThemeProvider theme={appearance.theme}>
-      <div className="jl" style={appearance.style}>
+      <div className={directory ? "jl" : "jl job-list-page"} style={appearance.style}>
         <a className="skip-link" href={directory ? "#directory-content" : "#jl-main"}>Skip to roles</a>
         <ListHeader appearance={appearance} mapHref={directory ? "/map" : mapHref} directory={!!directory} />
         {directory ? (
@@ -892,6 +893,11 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
         </div>
 
 
+        <ViewWelcome
+          total={pending || unavailable ? null : results.total}
+          mapHref={mapHref}
+          focusList={() => search.current?.focus({ preventScroll: true })}
+        />
         <PlacePicker
           loading={!loaded}
           open={placeOpen}

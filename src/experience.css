@@ -36,7 +36,7 @@ body :is(.tracker-page, .account-menu, .account-data-dialog, .job-detail-dialog)
   background: var(--folio-bg);
 }
 
-/* The illustrated masthead belongs to the standalone views, never the map overlay. */
+/* The standalone Tracker shares the Job List masthead in folio.css. */
 body .jl.workspace-playful.tracker-page:not(.tracker-view-map),
 body .lp.pricing-page {
   position: relative;
@@ -44,7 +44,7 @@ body .lp.pricing-page {
   background: var(--folio-bg);
   min-height: 100dvh;
 }
-body :is(.tracker-page:not(.tracker-view-map), .pricing-page)::before {
+body .pricing-page::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -464,6 +464,6 @@ body .account-recovery .recovery-password button {
   body .tracker-page .tracker-board-card:hover { transform: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  body :is(.tracker-page:not(.tracker-view-map), .pricing-page)::before { display: none; }
+  body .pricing-page::before { display: none; }
   body .MuiDialog-root:is(.account-data-dialog, .job-detail-dialog, .paywall-dialog) .MuiBackdrop-root { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }

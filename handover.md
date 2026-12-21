@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 21 December 2026 · UK employer review and first visit
+
+The 70 GB employer feeds are live through the existing scheduler. Do not replay registration. The local audit is test-results/dec21/UK-employer-review-2026-12-21.csv with one decision per board, and published contains the 137 matched URLs. Refresh evidence before any retry. Public List and Maps agreed on 13,410 worldwide and 3,088 UK at the check. Counts roll with time. No migration, secrets or billing changes.
+
+Use a fresh browser context at / to check both welcome choices. The remembered key is ezjobs.view-intro.v1. Check shared URLs separately. The laptop script targets the current Tracker, atlas and Role filter. The older discovery script includes a pre-existing 320px overflow check outside current desktop scope.
+
 ## 21 December 2026 · Autonomous UK discovery and regional collection
 
 Migration 119 is applied. The CLI could not refresh its optional migration cache, then the linked dry run confirmed no pending changes. The deployed collect-feeds canary rejected unsigned traffic and completed four signed reads, three unchanged, zero failures. Local database tests, server type check and 461 unit tests passed. Unchanged feeds keep their existing validators. Automatic additions arrive on subsequent changed snapshots. Do not clear every validator.

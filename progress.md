@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 21 December 2026 · UK employer review and first visit
+
+Re-screened 114 independent board leads on 21 December. Reviewed 70 new employers into regional GB coverage with 137 current vacancies. Each published URL matched its checked application page. There were 44 holds, including duplicate feeds, country collisions, mixed frontline work and throttling. No office was inferred. Live UK listings moved from 2,951 to 3,088 distinct URLs and UK employers from 511 to 581. Worldwide moved from 13,273 to 13,410 at 751 employers. Of those roles 10,798 were within 21 days, including 2,193 UK. Database size moved from 409,065,139 to 409,163,443 bytes at the checks. Estimated scheduled reads per day moved from 3,338 to 3,623.
+
+The welcome dialog and Job List share the existing live count. Job Maps matched worldwide and GB. The shared skyline replaces the castle on Job List and standalone Tracker. Build and 461 tests passed. Laptop checks covered both entry choices, deep links, filters, keyboard, Tracker and map. The discovery script also reports horizontal overflow at 320px on the previous production build. Its 1024, 1120 and 1440px checks passed separately.
+
 ## 21 December 2026 · Autonomous UK discovery and regional collection
 
 At 00:17 UTC the earlier review cohorts had 235 distinct UK listings from 56 employers, all checked against application URLs. UK search showed 2,950 distinct links and 2,055 roles within 21 days at 510 employers. FE fundinfo, Fuse Energy and OpenPayd recovered through scheduled retries. Olo was still pending. These additions came from the existing review process. No incremental publication was attributed to migration 119.

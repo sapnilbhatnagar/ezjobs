@@ -326,6 +326,7 @@
 .jl-head h1 { font-size: clamp(27px, 2.15vw, 34px); line-height: 1.18; }
 .jl-count { color: var(--jl-t2); margin: 1px 0 0; font-size: 13px; }
 .jl-count strong { color: var(--jl-t1); font-weight: 640; }
+.jl-count strong:first-child { font-size: 16px; font-variant-numeric: tabular-nums; }
 .jl-explore, .jl-find, .jl-place, .jl-since, .jl-saved, .jl-chip,
 .jl-load, .jl-empty button, .jl-apply, .jl-save, .jl-new-roles {
   display: inline-flex;
