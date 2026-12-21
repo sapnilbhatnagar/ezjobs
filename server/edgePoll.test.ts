@@ -77,3 +77,21 @@ it("caps optional detail work, respects provider throttling and prioritises prim
     vi.unstubAllGlobals();
   }
 });
+
+it("releases an operator batch without fetching a board after a one-second database delay", async () => {
+  vi.useFakeTimers();
+  try {
+    const rpc = vi.fn().mockImplementation(async (name: string) => {
+      if (name !== "ezjobs_claim_sources") return true;
+      vi.setSystemTime(Date.now() + 1000);
+      return [{ id: "fixture", lease: "test" }];
+    });
+    const report = await collectSources({ local: true, rpc });
+    expect(report).toMatchObject({ stopped: true, claimed: 1, completed: 0 });
+    expect(rpc.mock.calls.map(([name]) => name)).toEqual([
+      "ezjobs_bulk_slot", "ezjobs_claim_sources", "ezjobs_release_claim", "ezjobs_bulk_slot",
+    ]);
+  } finally {
+    vi.useRealTimers();
+  }
+});

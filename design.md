@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 21 December 2026 · First list and refresh
+
+Start the public first page with the document, including fixed London, UK, Germany and Netherlands links. Start Job List code and styles on the home route while the shell downloads. Let the list appear before optional freshness checks. Preserve the current rows on quiet updates, hold updates while a role is open and honour manual refresh. Only redacted public previews can use a saved copy. Keep personal and filtered responses separate.
+
 ## Reddit invitations · 21 December 2026
 
 Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. The signed-in Reddit screen shows the last Agent37 scan in UTC, candidates and new drafts. An unavailable feed or a scan over nine hours old is flagged separately from website traffic. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.

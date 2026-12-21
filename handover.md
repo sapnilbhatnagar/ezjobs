@@ -1,5 +1,15 @@
 # EzJobs handover
 
+## 21 December 2026 · Catalogue recovery procedure
+
+The following supersedes the earlier bulk instructions. The scheduled collector takes at most two new feeds per pass, reads one employer at a time and avoids Directory and maintenance minutes. Existing feeds remain eligible. A shared 90-second lease protects bounded work. A refused lease, slow response, timeout or pressure on space means stop. Do not overlap jobs, dispatch feeds by hand or retry an uncertain write. No change to retention or customer data cleanup was authorised.
+
+After a crash, check the singleton ready flag in ezjobs.browse_progress. An absent or false flag keeps the live query in use. Only after 30 steady minutes and with space below 435 MB, run `node --env-file=.env.local scripts/backend/warm-browse.ts 32` in a quiet gap. Each call covers up to 40 pages of 180 rows and reports progress. Check health between calls and stop when ready. Jobs and office changes maintain the table from then on. No scheduled full rebuild is needed.
+
+Use `node --env-file=.env.local scripts/backend/fill-descriptions.ts --minutes 0.5 smartrecruiters:BOARD` with reviewed UK boards first. The manual pass skips unusable responses, reads one detail at a time and writes at most four together. For expansion see docs/growth-plan.md. Compare EzJobs list totals with the 45-day rules. Keep Directory counts on 21 days. A cache HIT or SAVED response is never evidence of uncached speed.
+
+At 19:10 UTC the projection became ready. The one-pass Directory, compact city counts and revised disabled-board lookup are live. The last manual read took 1.38 seconds at the database, so manual expansion stopped. At 19:16 UTC 11 of 25 registered employers awaited their normal first read. Allow the scheduled collector to drain. Check storage and recent pass times before resuming. The UK batch timed out at the client but all four rows were present afterwards. Do not replay an uncertain write. Use the ignored test-results/perf21/stability.mjs locally for Vercel catalogue 5xx coverage from 19:10:17 UTC, including gaps. The outgoing command contains no credentials and the reports contain no visitor data.
+
 ## 21 December 2026 · Database outage, restarted at 17:24 UTC
 
 From about 16:52 UTC the Supabase server stopped accepting connections. Sign-in and filtered searches failed. It answered briefly at 17:09 and was failing again at 17:14. A description fill, a local import and the scheduled collector had been running close together on a server with 406 MB of memory, followed by a heavy totals query. That load is the likely cause and is not proved. All local jobs were stopped at 16:54. The home list, map and city list kept loading from the Worker's saved copy, which lasts six hours.

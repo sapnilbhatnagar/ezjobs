@@ -1,5 +1,11 @@
 # EzJobs implementation plan
 
+## 21 December 2026 · Protect the catalogue during expansion
+
+Use the compact browse tables for plain searches, maps and freshness counts. Keep age, feed confirmation, enabled places and visibility live. Check cold responses separately from edge hits and saved copies. The acceptance targets remain one second on the four main lists, two during a collector pass and a full day without a failed list. A short sample cannot establish sustained performance.
+
+Continue UK descriptions and reviewed Germany and Amsterdam boards only between healthy collector runs. Pause at the first slowdown or if space is tight. The current work does not depend on a paid upgrade. Keep an eye on Directory duration, free CPU usage and database size before considering more markets.
+
 ## Reddit invitations · 21 December 2026
 
 Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. The Agent37 scan is live and the duplicate local invitation schedule is paused. Monitor the first week for invitation quality and overdue scans. The separate daily editorial task handles longer articles and outreach. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.

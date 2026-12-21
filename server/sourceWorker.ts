@@ -407,7 +407,8 @@ async function collectBatch(options: CollectionOptions) {
         stopped = true;
       throw error;
     } finally {
-      if (Date.now() - start > (options.local ? 1500 : 4000)) stopped = true;
+      const elapsed = Date.now() - start;
+      if (options.local ? elapsed >= 1000 : elapsed > 4000) stopped = true;
     }
   };
   const started = Date.now(),

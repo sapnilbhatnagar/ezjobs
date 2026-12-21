@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 21 December 2026 · Germany and Amsterdam
+
+The rebuilt plans for the original 223 names contained 1,269 potential roles across countries. Review narrowed this to 74 boards after excluding uncertain identities, recruiters, poor fits and two closed application samples. Numa was held separately when its application page could not be verified. The ignored reviewed-21.json lists retain 73 employers across sr and cloud. The first 25 passed the checks and were registered. Fourteen supplied 215 eligible roles by 19:16 UTC, including 101 in Germany and 29 in Amsterdam. Eleven were still queued and 48 were held for later review and application checks. Let the queue drain and check speed before another group. Rebuild both plans if more than a day has elapsed. Never equate the shortlist or registration total with published roles.
+
 ## Reddit invitations · 21 December 2026
 
 Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. Use the existing Agent37 base instance for the eight-hour scan. Google Alerts supplies public invitation links by RSS. No emails, automated Reddit reads or publication. Only eligible public thread paths and discovery times are sent to the signed endpoint. Vercel prepares rule-based founder suggestions using verified Directory figures where fresh. Two per scan, four outstanding, with a community cooldown and a seven-day invitation window. Verify the actual post date, rules and context on Reddit because the alert time is the discovery time. Scan receipts are in private storage at marketing/reddit-check.json. No Supabase access from the worker. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.
@@ -26,16 +30,16 @@ Use [Google URL Inspection](https://developers.google.com/search/docs/crawling-i
 
 ## 21 December 2026 · Repeatable job aggregator
 
-The aggregator replaces one-off intake waves. It reads every employer board named in the pinned public directories (68,152 addresses on seven hiring systems), directly from the employer's own feed.
+The scheduled sweep covers eight hiring systems. It collects evidence from employer feeds for review. A board in a sweep is not a published job.
 
 1. Sweep. The Worldwide job index workflow runs one job for each hiring system at 02:53 UTC. Hiring boards are read daily, quiet ones weekly and dead addresses back off to monthly. Each lane keeps its own polite pace and stops on a 429. Evidence is stored in the private world-index-private bucket under sweep/. The runner holds no credentials and publishes nothing.
 2. Pull. `node scripts/backend/aggregate.ts pull test-results/cloud`
-3. Plan. `node scripts/backend/publish-boards.ts plan test-results/cloud` applies the rules in server/intake.ts and server/placeCountry.ts, then writes plan.json and held.json with a reason for every hold. Read the names before applying. Add staffing firms and unclear names to reviewedOut in server/intake.ts so the decision lasts.
-4. Apply. `node scripts/backend/publish-boards.ts apply test-results/cloud --roles 1000`, then repeat with `--apply`. Technology employers only unless `--any-sector`. `--country GB` stays within one country. Every board must show one working application page first. The database function ezjobs.intake_boards checks everything again and skips conflicts individually.
+3. Plan. `node scripts/backend/publish-boards.ts plan test-results/sr test-results/cloud` shares a single inventory read across the two plans. It applies the rules in server/intake.ts and server/placeCountry.ts, then writes plan.json and held.json with a reason for every hold. Read the names before applying. Add staffing firms and unclear names to reviewedOut in server/intake.ts so the decision lasts.
+4. Preview each reviewed set with `node scripts/backend/publish-boards.ts apply test-results/cloud --roles 400 --boards test-results/cloud/reviewed-21.json`, then repeat with `--apply` only after checking the names, locations, links and available space. Use the sr directory for SmartRecruiters. A selected list overrides the technology filter. Take up to five employers at once. Check live health and queue progress between batches and stop on the first slow response. Technology employers only unless `--any-sector`. `--country GB` stays within one country. Every board must show one working application page first. The database function ezjobs.intake_boards checks everything again and skips conflicts individually.
 
 The order is registered boards with new places, UK technology, western Europe and Ireland, other European technology, then other sectors in the same country order. The collector reads each new board itself, so no job is written from sweep evidence.
 
-Limits. Intake stops at 450 MB and new roles pause at 470 MB, so a full database can never block accounts or payments. Polling is capped at 9,216 reads a day. Boards with a role from the last day are read every 4 hours, then 8, 12 and 20. Full first reads count four times their size in a pass. A single very large first read can still exceed the Edge limit. The next tick then uses the Vercel reserve.
+The 21 December rollout uses a 440 MB expansion guard and a 450 MB ceiling. Measure actual storage since jobs differ in size. The collector allows at most two first reads per tick with a single scheduled worker. Polling is capped at 9,216 reads a day. Boards with a role from the last day are read every 4 hours, then 8, 12 and 20. Full first reads count four times their size in a pass. A single very large first read can still exceed the Edge limit. The next tick then uses the Vercel reserve.
 
 Imports. New boards join the normal schedule at up to 480 an hour. `npm run ingest -- 40` clears a backlog about 20 times faster but slowed public searches to 5 to 20 seconds on 21 December. Run it only at quiet hours.
 
