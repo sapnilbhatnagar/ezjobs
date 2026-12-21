@@ -11,8 +11,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "../..");
 const roots = {
   "/vendor/": path.join(repo, "node_modules/maplibre-gl/dist"),
-  "/fonts/": path.join(repo, "public/fonts"),
-  "/media/": path.join(repo, "public/media"),
+  "/fonts/": path.join(repo, "design-prototypes/shared/fonts"),
+  "/media/": path.join(repo, "design-prototypes/shared/media"),
   "/brand/": path.join(repo, "public"),
 };
 const mime = {

@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 21 December 2026 · Asset checks
+
+Run node scripts/brand/icons.mjs to regenerate the six icons from scripts/brand/mark.mjs. Legacy icon names and four old guide image paths resolve via vercel.json. The November and December prototypes use design-prototypes/shared for their font and reels. The two dated prototype servers were checked locally. The About videos are in public/media/about. Verify the production build with npm run check:performance and the local guide checks. The deleted city board was separate from both interactive map views.
+
 ## 21 December 2026 · Maps and search checks
 
 The startup script in index.html and src/lib/publicRead.ts share the parsed public response. Both must finish parsing before accepting a response so an interrupted download still falls back. Check firstRead.test.ts and publicRead.test.ts together. Map highlights stay inside MarketCanvas. The atlasPins tests compare the optimized groups with the original pixel test, including the 180 px margin.

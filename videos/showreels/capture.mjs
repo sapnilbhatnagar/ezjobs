@@ -12,7 +12,7 @@ import { resolve } from "node:path";
 const base = process.argv[2]?.startsWith("http") ? process.argv[2] : "http://localhost:5199";
 const only = process.argv.slice(2).filter((a) => !a.startsWith("http"));
 const work = resolve("videos/showreels/.raw");
-const out = resolve("public/media/reels");
+const out = resolve("design-prototypes/shared/media/reels");
 mkdirSync(out, { recursive: true });
 
 const W = 1280,

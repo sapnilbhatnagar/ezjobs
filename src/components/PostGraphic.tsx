@@ -12,7 +12,7 @@ const artwork = ["/marketing-office.webp", "/marketing-city.webp", "/marketing-s
 
 async function paint(canvas: HTMLCanvasElement, visual: Visual, source: string) {
   const [art, mark] = await Promise.all([
-    image(source), image("/admin-mark.svg"),
+    image(source), image("/ezjobs-mark.svg?v=gold-2"),
     document.fonts.load("550 54px AdminTitle"), document.fonts.load("600 30px AdminSans"),
     document.fonts.load("640 48px AdminBrand"),
   ]);

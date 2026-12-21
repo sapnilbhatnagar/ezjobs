@@ -17,13 +17,6 @@
 .job-result.is-locked .job-result-action { color: var(--workspace-deep, #3d2a5c); }
 
 /* Avatar plan badge. */
-.avatar .avatar-plan {
-  position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%);
-  padding: 1px 6px; border-radius: 999px; font: 700 9.5px/1.4 var(--font-display, sans-serif);
-  font-style: normal; letter-spacing: 0.02em; text-transform: uppercase;
-  background: #fff; color: #3a3a3c; border: 1px solid #dcdce1; white-space: nowrap;
-}
-.avatar .avatar-plan.paid { background: var(--workspace-fill, #62458b); color: var(--workspace-on, #fff); border-color: transparent; }
 
 /* Explored companies. */
 .company-pin.is-explored { filter: saturate(0.35); opacity: 0.62; }

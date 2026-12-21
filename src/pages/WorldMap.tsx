@@ -1,7 +1,7 @@
 import { publicRead } from "../lib/publicRead";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ThemeProvider } from "@mui/material";
-import { Globe2, PanelLeft, Search, SlidersHorizontal, X } from "lucide-react";
+import { Globe2, PanelLeft, Search, SlidersHorizontal } from "lucide-react";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
 import ProductControls from "../components/ProductControls";
@@ -23,7 +23,6 @@ import {
   POSTED_WINDOWS,
   parsePosted,
   postedParam,
-  type PostedWindow,
 } from "../../shared/postingWindows";
 import { featuredMarkets } from "../../shared/searchPilot";
 import { jobDepartment } from "../../shared/jobTeams";

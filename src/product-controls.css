@@ -200,22 +200,6 @@
     sans-serif;
   letter-spacing: -0.02em;
 }
-@media (min-width: 601px) {
-  :root body .tracker-page.workspace-playful .product-page-header {
-    max-width: none;
-    margin: 0;
-    padding: 8px 16px;
-    gap: 12px;
-  }
-  :root
-    body
-    .tracker-page.workspace-playful
-    .product-page-header
-    > .product-header-end {
-    margin-left: auto;
-    gap: 12px;
-  }
-}
 :root .product-brand.product-brand .site-brand > span > span {
   color: var(--workspace-fill, #22d3ee);
 }
@@ -455,7 +439,7 @@
   }
 }
 @media (min-width: 601px) {
-  :root body .workspace-playful :is(.app-header, .product-page-header) {
+  :root body .workspace-playful :is(.app-header) {
     top: 0;
     left: 0;
     right: 0;
@@ -542,13 +526,7 @@
   :root
     body
     .workspace-playful
-    :is(
-      .search-toolbar,
-      .results-panel,
-      .company-detail,
-      .tracker-content,
-      .tracker-tools
-    ) {
+    :is(.search-toolbar, .results-panel, .company-detail) {
     --font-display: "Instrument Sans", sans-serif;
     font-family: "Instrument Sans", sans-serif;
   }
@@ -594,14 +572,7 @@
   :root
     body
     .workspace-playful
-    :is(
-      .search-toolbar input,
-      .filter-chip,
-      .results-panel button,
-      .product-page-header button,
-      .company-detail button,
-      .tracker-tools button
-    ) {
+    :is(.search-toolbar input, .filter-chip, .results-panel button, .company-detail button) {
     font-family: "Instrument Sans", sans-serif;
   }
   :root body .workspace-playful [aria-current="page"] > span {

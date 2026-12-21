@@ -35,7 +35,7 @@ body .workspace-playful .material {
   border: 1px solid var(--surface-hairline);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05), 0 20px 56px rgba(0, 0, 0, 0.12);
 }
-body .workspace-playful :is(.search-toolbar, .workspace-nav, .nav-rail) {
+body .workspace-playful :is(.search-toolbar, .workspace-nav) {
   background: var(--surface-panel);
   border-color: var(--surface-hairline);
 }
@@ -51,7 +51,7 @@ body .workspace-playful .header-right :is(.palette-toggle, .sound-toggle, .avata
 }
 
 /* The tracker's header controls float over the map too: the same solid white. */
-body .workspace-playful .product-header-end > :is(.sound-toggle, .palette-toggle, .tracker-find-roles, .prototype-label, .profile-link) {
+body .workspace-playful .product-header-end > :is(.sound-toggle, .palette-toggle) {
   color: var(--text-1);
   background: var(--surface-panel);
   background-image: none;
@@ -62,14 +62,10 @@ body .workspace-playful .product-header-end > :is(.sound-toggle, .palette-toggle
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-body .workspace-playful .product-header-end > .prototype-label {
-  color: var(--text-2);
-}
-body .workspace-playful .product-header-end > :is(.sound-toggle, .palette-toggle, .tracker-find-roles, .profile-link):hover {
+body .workspace-playful .product-header-end > :is(.sound-toggle, .palette-toggle):hover {
   background: #fafafc;
 }
 
-body .tracker-overlay .product-page-header > a:first-child,
 body .tracker-overlay .tracker-prototype-note,
 body .workspace-playful .app-footer {
   color: var(--text-1);
@@ -89,9 +85,6 @@ body .workspace-playful .app-footer {
 }
 
 /* Quiet containers inside white panels use the canvas grey, as Apple does. */
-body .workspace-playful :is(.featured-role, .cp-facts, .company-card-insight, .tracker-empty-icon) {
-  background-color: var(--surface-canvas);
-}
 
 /* Pricing: white tiles on the canvas grey. */
 .pricing-page {
@@ -104,9 +97,6 @@ body .workspace-playful :is(.featured-role, .cp-facts, .company-card-insight, .t
 }
 .pricing-page .pricing-tile.free {
   background: var(--surface-panel);
-}
-.pricing-page .lp-nav {
-  background: rgba(255, 255, 255, 0.94);
 }
 
 @media (prefers-reduced-transparency: reduce) {

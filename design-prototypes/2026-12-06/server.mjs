@@ -26,8 +26,8 @@ const PORT = Number(process.env.PORT ?? 4322);
 const LIVE = "https://www.ezjobs.company";
 const roots = {
   "/vendor/": path.join(repo, "node_modules/maplibre-gl/dist"),
-  "/fonts/": path.join(repo, "public/fonts"),
-  "/media/": path.join(repo, "public/media"),
+  "/fonts/": path.join(repo, "design-prototypes/shared/fonts"),
+  "/media/": path.join(repo, "design-prototypes/shared/media"),
   "/brand/": path.join(repo, "public"),
   "/remjobs/": path.join(repo, "docs/screenshots/remjobs"),
 };

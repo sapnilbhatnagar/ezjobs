@@ -17,8 +17,8 @@ http://127.0.0.1:4322/review for the review page. `PORT` changes the port. Addre
 product: `/` jobs, `/map`, `/company`, `/job/<id>`, `/company/<id>`, `/salaries`, `/report`,
 `/review`. Add `?noopening` to skip the globe. The server:
 
-- serves these pages, MapLibre from `node_modules`, and the product's font, mark and media from
-  `public/`;
+- serves these pages, MapLibre from `node_modules`, and the product mark from `public/`, and prototype assets from
+  `design-prototypes/shared/`;
 - proxies two public endpoints read-only, GET only: `/api/catalogue` (the redacted free view anyone
   gets) and `/api/logo`;
 - answers each UK city from its dated snapshot at once and refreshes it from the live catalogue in

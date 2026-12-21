@@ -30,10 +30,6 @@ body .map-canvas[data-focused] .company-pin.active .pin-name {
 }
 
 /* A locked title in a company card stays readable in contrast terms, even while blurred. */
-.featured-role > .locked-title {
-  opacity: 1;
-  color: #5c5c59;
-}
 
 .role-orbit {
   position: absolute;

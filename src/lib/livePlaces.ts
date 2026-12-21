@@ -1,27 +1,8 @@
 import { publicRead } from "./publicRead";
 import { useEffect, useState } from "react";
-import type { Company } from "../data/companies";
 import { backendConfigured } from "./backend";
-import { asCompanies, type CatalogueRole } from "./catalogueTypes";
-import { interpretQuery } from "./queryIntent";
+import type { CatalogueRole } from "./catalogueTypes";
 
-// Live places for the landing page and login (4 November 2026): every place on the public London
-// map with its position and the same application access as the list.
-
-export interface LiveRole {
-  id: string;
-  title: string;
-  team: string;
-  workplace: string;
-  locked: boolean;
-  url: string;
-  posted: string | null;
-  seen: string | null;
-  salaryMin: number | null;
-  salaryMax: number | null;
-  currency: string | null;
-  scope?: string;
-}
 export interface LivePlace {
   key: string;
   id: string;
@@ -29,13 +10,10 @@ export interface LivePlace {
   locked: boolean;
   lat: number;
   lng: number;
-  area: string;
-  precision: string;
   roles: number;
-  sponsor: boolean;
-  /** The company, for its logo; absent when locked. */
-  company?: Company;
-  newest: LiveRole;
+  // The login globe only needs a logo and the latest public headline.
+  website?: string;
+  newest: { title: string; locked: boolean; posted: string | null; seen: string | null };
 }
 /** A public city with what it holds now, from the catalogue's city list. */
 export interface LiveGeo {
@@ -61,23 +39,6 @@ export interface LiveCity {
 type MapItem = { job: CatalogueRole & { locked?: boolean; company: CatalogueRole["company"] & { locked?: boolean } }; role_count: number; office_id: string };
 type MapPage = { items: MapItem[]; roles: number; companies: number };
 
-export function toLiveRole(r: CatalogueRole & { locked?: boolean }): LiveRole {
-  return {
-    id: r.id,
-    title: r.title,
-    team: r.team,
-    workplace: r.workplace,
-    locked: !!r.locked,
-    url: r.source_url || "",
-    posted: r.posted_precision === "unknown" ? null : r.published_at,
-    seen: r.first_seen_at ?? null,
-    salaryMin: r.salary_min,
-    salaryMax: r.salary_max,
-    currency: r.currency,
-    scope: r.location_scope,
-  };
-}
-
 export function placesFromMap(page: MapPage): LivePlace[] {
   const out: LivePlace[] = [];
   for (const item of page.items ?? []) {
@@ -93,12 +54,14 @@ export function placesFromMap(page: MapPage): LivePlace[] {
       locked,
       lat: office.lat,
       lng: office.lng,
-      area: office.area,
-      precision: office.location_precision,
       roles: Math.max(1, item.role_count || 1),
-      sponsor: !!job.company.sponsor?.name,
-      company: locked ? undefined : asCompanies([job], office.city_id)[0],
-      newest: toLiveRole(job),
+      website: locked ? undefined : job.company.website,
+      newest: {
+        title: job.title,
+        locked: !!job.locked,
+        posted: job.posted_precision === "unknown" ? null : job.published_at,
+        seen: job.first_seen_at ?? null,
+      },
     });
   }
   return out;
@@ -119,13 +82,6 @@ export async function loadGeographies(signal?: AbortSignal): Promise<LiveGeo[]> 
     .filter((c) => /^[a-z0-9-]{1,80}$/.test(c.id) && Number.isFinite(c.lat) && Number.isFinite(c.lng))
     .map((c) => ({ id: c.id, label: c.label, lat: c.lat, lng: c.lng, roles: Number(c.roles) || 0, companies: Number(c.companies) || 0 }));
 }
-/** "London", "London and Manchester", "London, Manchester and Leeds". */
-export function cityNames(cities: { label: string }[]) {
-  const names = cities.map((c) => c.label);
-  if (names.length <= 1) return names[0] ?? "London";
-  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
-}
-
 async function readJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(url, { signal });
   if (!response.ok) throw Error(String(response.status));
@@ -148,23 +104,6 @@ export async function loadLiveCity(signal?: AbortSignal, cityId = "london", geo?
     companies: page.companies,
     live: true,
   };
-}
-
-/** One company's roles as a free viewer sees them (open roles have titles and links). */
-export async function loadCompanyRoles(companyId: string, signal?: AbortSignal, cityId = "london"): Promise<LiveRole[]> {
-  if (!backendConfigured) return [];
-  const items = (await readJson<{ items: CatalogueRole[] }>(`/api/catalogue?city=${cityId}&company=${encodeURIComponent(companyId)}&limit=40`, signal)).items;
-  return items.map(toLiveRole);
-}
-
-/** Places with a role matching a search, read the way the map reads it (title families). */
-export async function loadMatches(query: string, signal?: AbortSignal, cityId = "london") {
-  const intent = interpretQuery(query);
-  const label = intent.roleLabel ?? query;
-  if (!backendConfigured || !intent.roles.length) return { query, label, keys: [] as string[], roles: 0, companies: 0 };
-  const page = await readJson<MapPage>(`/api/catalogue?map=1&city=${cityId}&roles=${encodeURIComponent(JSON.stringify(intent.roles))}`, signal);
-  const keys = (page.items ?? []).map((item) => item.office_id || item.job?.offices?.[0]?.id).filter((k): k is string => !!k);
-  return { query, label, keys, roles: page.roles, companies: page.companies };
 }
 
 /** The snapshot at once, then the live city when it arrives. */
@@ -210,15 +149,3 @@ export const hoursSince = (iso: string | null | undefined) => {
   const t = Date.parse(iso ?? "");
   return Number.isFinite(t) ? (Date.now() - t) / 3.6e6 : Infinity;
 };
-export function rolePay(r: LiveRole) {
-  const symbol = r.currency === "GBP" ? "£" : r.currency === "USD" ? "$" : r.currency === "EUR" ? "€" : r.currency ? `${r.currency} ` : "";
-  const fmt = (v: number) => new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1, notation: "compact" }).format(v);
-  if (r.salaryMin != null && r.salaryMax != null) return r.salaryMin === r.salaryMax ? `${symbol}${fmt(r.salaryMin)}` : `${symbol}${fmt(r.salaryMin)}–${fmt(r.salaryMax)}`;
-  if (r.salaryMin != null) return `From ${symbol}${fmt(r.salaryMin)}`;
-  if (r.salaryMax != null) return `Up to ${symbol}${fmt(r.salaryMax)}`;
-  return null;
-}
-export function roleWorkplace(r: LiveRole) {
-  if (r.scope === "country") return r.workplace === "Remote" ? "Remote (UK)" : "UK-wide";
-  return r.workplace && r.workplace !== "Not stated" ? r.workplace : null;
-}

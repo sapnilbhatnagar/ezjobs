@@ -19,14 +19,8 @@ body .workspace-playful {
   --workspace-shadow: 0 12px 40px #24242414, 0 2px 6px #24242406;
   color: var(--text-main);
 }
-body :is(.tracker-page, .login-page),
+body :is(.tracker-page),
 body .workspace-playful.tracker-page {
-  background: var(--canvas);
-}
-body .landing-reimagined {
-  --paper: #f5f5f7;
-  --ink: #1d1d1f;
-  --muted: #6e6e73;
   background: var(--canvas);
 }
 body .map-canvas {
@@ -35,34 +29,8 @@ body .map-canvas {
 body .map-tint {
   background: linear-gradient(135deg, #ffffff14, #ffffff00 55%, #ffffff12);
 }
-body :is(.login-visual-side, .opportunity-scene) {
-  background: #f5f5f7;
-  border-color: var(--tile-edge);
-}
-body :is(.scene-orb-blue, .scene-orb-lime) {
-  background: radial-gradient(circle, #d9dbd066, transparent 70%);
-}
-body .landing-reimagined .atlas-halo {
-  background: radial-gradient(circle, #e4e6dd70, transparent 69%);
-}
-body .landing-reimagined .atlas-halo > span {
-  border-color: #aaaaa525;
-}
-body .landing-reimagined :is(.discovery-visual, .role-visual) {
-  background: linear-gradient(145deg, #f3f4ef, #f5f5f7);
-}
-body .landing-reimagined .feature-panel {
-  border-color: var(--tile-edge);
-  box-shadow: 0 12px 40px #24242405;
-}
 body
-  :is(
-    .login-form-side,
-    .tracker-row,
-    .tracker-board-card,
-    .tracker-board-column,
-    .tracker-stage-overview > button
-  ) {
+  :is(.tracker-row, .tracker-board-card, .tracker-board-column, .tracker-stage-overview > button) {
   border-color: var(--tile-edge);
 }
 body .workspace-playful :is(.company-card, .job-result, .cp-role) {
@@ -87,11 +55,6 @@ body .workspace-playful .company-pin.active {
 }
 body .workspace-playful .company-pin.active .pin-name {
   border-color: #b8b8bf;
-}
-
-body .login-form-side label > div:focus-within {
-  border-color: #7a7a73;
-  box-shadow: 0 0 0 4px #2424240b;
 }
 /* The specular highlight is brightest away from the label. No extra blur per row. */
 body
@@ -133,9 +96,7 @@ body
     0 5px 15px #2424240e;
 }
 body .MuiButton-contained,
-body .landing-reimagined .MuiButton-contained,
-body .workspace-playful .workspace-nav > a[aria-current="page"],
-body .workspace-playful .nav-rail > button.active:not(.MuiIconButton-root) {
+body .workspace-playful .workspace-nav > a[aria-current="page"] {
   background:
     linear-gradient(180deg, #ffffff12, transparent 45%, #00000008),
     var(--workspace-fill, #49379e);
@@ -150,8 +111,7 @@ body .workspace-playful .nav-rail > button.active:not(.MuiIconButton-root) {
     border-radius var(--motion-fast) var(--motion-spatial-fast),
     background-color var(--motion-effects) var(--motion-effects-ease);
 }
-body .MuiButton-contained:hover,
-body .landing-reimagined .MuiButton-contained:hover {
+body .MuiButton-contained:hover {
   background:
     linear-gradient(#0000001f, #0000001f),
     var(--workspace-fill, #49379e);
@@ -166,19 +126,19 @@ body :is(.MuiIconButton-root, .company-pin)[data-pressing] {
     inset 0 2px 5px #24242420,
     0 1px 2px #24242409;
 }
-body :is(.results-mode, .login-mode, .tracker-view-buttons) {
+body :is(.results-mode, .tracker-view-buttons) {
   padding: 4px;
   gap: 4px;
   background: #f0f0eb;
   border-color: var(--tile-edge);
 }
-body :is(.results-mode, .login-mode, .tracker-view-buttons) > button {
+body :is(.results-mode, .tracker-view-buttons) > button {
   transition:
     border-radius var(--motion-fast) var(--motion-spatial-fast),
     background-color var(--motion-effects) var(--motion-effects-ease);
 }
 body
-  :is(.results-mode, .login-mode, .tracker-view-buttons)
+  :is(.results-mode, .tracker-view-buttons)
   > button[data-pressing] {
   border-radius: 6px;
   background-color: #e2e2dc;
@@ -203,18 +163,7 @@ body .workspace-playful .header-right :is(.palette-toggle, .sound-toggle) {
 }
 @media (prefers-reduced-transparency: reduce) {
   body
-    :is(
-      .glass,
-      .material,
-      .landing-nav,
-      .atlas-role,
-      .login-visual-side,
-      .MuiButton-outlined,
-      .filter-chip,
-      .palette-toggle,
-      .sound-toggle,
-      .header-right .avatar
-    ) {
+    :is(.glass, .material, .atlas-role, .MuiButton-outlined, .filter-chip, .palette-toggle, .sound-toggle, .header-right .avatar) {
     background-color: #fff;
     background-image: none;
     backdrop-filter: none;
@@ -235,15 +184,12 @@ body .workspace-playful .header-right :is(.palette-toggle, .sound-toggle) {
   }
 }
 @supports not (backdrop-filter: blur(1px)) {
-  body :is(.glass, .material, .landing-nav, .atlas-role) {
+  body :is(.glass, .material, .atlas-role) {
     background-color: #fff;
   }
 }
 
 /* Keep large text open. */
-body .landing-reimagined .landing-opening h1 {
-  letter-spacing: -0.045em;
-}
 
 /* Keep the light visible while hovering toolbar buttons. */
 body
@@ -264,22 +210,13 @@ body
 }
 
 body
-  :is(.results-mode, .login-mode, .tracker-view-buttons)
+  :is(.results-mode, .tracker-view-buttons)
   > button[aria-pressed="true"] {
   background-color: var(--workspace-soft, #eeeeff);
   color: var(--workspace-deep, #332178);
 }
-body .landing-reimagined .atlas-category-indicator {
-  background: #eeeeff;
-  border-color: #d3d1f2;
-}
 
 /* The tracker starts with the user's work, without a marketing introduction. */
-.tracker-find-roles.MuiButton-root {
-  font-size: 12px;
-  min-height: 40px;
-  padding: 8px 14px;
-}
 
 /* Shared finite audio feedback always has one visible mute control per route. */
 .shared-sound-toggle.MuiIconButton-root {
@@ -287,29 +224,6 @@ body .landing-reimagined .atlas-category-indicator {
   height: 44px;
   flex-shrink: 0;
   color: #4e4658;
-}
-.login-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font-size: 13px;
-  color: #6e6e73;
-}
-body .landing-reimagined .landing-nav > div {
-  gap: 16px;
-}
-@media (max-width: 760px) {
-  body .landing-reimagined .landing-nav {
-    gap: 8px;
-    padding: 10px;
-  }
-  body .landing-reimagined .landing-nav > div {
-    gap: 6px;
-  }
-  body .landing-reimagined .landing-nav .MuiButton-root {
-    padding: 10px 12px;
-    min-height: 44px;
-  }
 }
 @media (hover: hover) and (pointer: fine) {
   body
@@ -345,32 +259,13 @@ body .landing-reimagined .landing-nav > div {
       inset 0 1px 0 #fff;
   }
   body
-    :is(
-      .cp-role .cp-role-title,
-      .workspace-nav a,
-      .profile-link,
-      .guest-login-link
-    ):hover {
+    :is(.cp-role .cp-role-title, .workspace-nav a):hover {
     text-decoration: underline;
     text-underline-offset: 4px;
   }
   body .company-pin:hover {
     filter: drop-shadow(0 6px 9px #30263e24);
   }
-}
-.account-summary {
-  display: grid;
-  gap: 16px;
-  justify-items: start;
-}
-.account-text-button {
-  margin: 16px 0 0;
-  border: 0;
-  background: transparent;
-  color: #3c3d3a;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 .account-notice {
   padding: 16px;
@@ -434,18 +329,6 @@ body .landing-reimagined .landing-nav > div {
   justify-content: flex-start;
   gap: 16px;
   padding: 14px;
-}
-
-body .login-visual-footer {
-  color: #6e6e73;
-  font-size: 12px;
-  flex-wrap: wrap;
-  padding-bottom: 16px;
-}
-
-.company-order {
-  font-size: 12px;
-  color: #6e6e73;
 }
 .cluster-search {
   display: grid;

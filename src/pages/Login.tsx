@@ -128,7 +128,7 @@ export default function Login() {
       story.current = s;
       s.map.scrollZoom.disable();
       s.map.setPadding(pad());
-      const p = new StoryPins(s, { focusable: false });
+      const p = new StoryPins(s);
       pins.current = p;
       const c = cityRef.current;
       p.setPlaces(c.places);

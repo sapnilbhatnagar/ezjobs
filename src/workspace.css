@@ -128,24 +128,6 @@
 .workspace-playful .results-panel {
   border-radius: 30px;
 }
-.workspace-playful .nav-rail {
-  padding: 9px;
-  border-bottom: 1px solid #eaeaea;
-  gap: 5px;
-  background: #ffffff75;
-}
-.workspace-playful .nav-rail > button:not(.MuiIconButton-root) {
-  height: 41px;
-  border-radius: 16px;
-  font-size: 13px;
-}
-.workspace-playful .nav-rail > button.active:not(.MuiIconButton-root) {
-  background: var(--workspace-fill, var(--workspace-accent));
-  color: var(--workspace-on, #fff);
-  box-shadow:
-    0 5px 16px var(--workspace-ring),
-    inset 0 1px 0 #ffffff47;
-}
 .workspace-playful .results-intro {
   padding-top: 23px;
   padding-bottom: 19px;
@@ -213,13 +195,6 @@
   border-radius: 9px;
   font-size: 11px;
 }
-.workspace-playful .featured-role {
-  min-height: 36px;
-  border-top-color: #eaeaea;
-}
-.workspace-playful .featured-role > button:not(.MuiIconButton-root) {
-  font-size: 11px;
-}
 .workspace-playful .company-pin.active .pin-name {
   background: var(--workspace-fill, var(--workspace-accent));
   border-color: var(--workspace-ink, var(--workspace-accent));
@@ -230,8 +205,7 @@
     0 0 0 6px var(--workspace-ring),
     0 12px 22px #28282822;
 }
-.workspace-playful .pin-priority,
-.workspace-playful .hint-icon {
+.workspace-playful .pin-priority {
   background: var(--workspace-soft);
   color: var(--workspace-ink, var(--workspace-accent));
 }
@@ -273,9 +247,7 @@
 /* Chrome is white glass in every theme (after NextMove, 19 October 2026). Colour is spent only on
    the primary action, the current selection and small markers, never on the surfaces around them. */
 .workspace-playful .search-toolbar,
-.workspace-playful .workspace-nav,
-.workspace-playful .product-page-header,
-.workspace-playful .nav-rail {
+.workspace-playful .workspace-nav {
   background: linear-gradient(180deg, #fffffff5, #ffffffe6);
   border-color: #ffffff;
   box-shadow:
@@ -546,16 +518,6 @@ body .workspace-playful .map-tint {
     transform: translateX(0) scale(1);
   }
 }
-@keyframes company-role-arrive {
-  from {
-    opacity: 0;
-    transform: translateY(13px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
 @media (min-width: 1600px) {
   .workspace-playful .filter-toolbar {
     left: 286px;
@@ -659,7 +621,6 @@ body .workspace-playful .map-tint {
 .workspace-playful.tracker-page {
   background: #f7f7f5;
 }
-.workspace-playful .tracker-intro h1 > span,
 .workspace-playful .tracker-view-buttons button[aria-pressed="true"] {
   color: var(--workspace-ink, var(--workspace-accent));
 }
@@ -941,7 +902,7 @@ body:has(.tracker-table tr.dragging) {
   }
 }
 /* Over the dark of space, glass would blur to grey; it stays white while the globe shows. */
-.app-shell:has(.map-canvas[data-globe="true"]) :is(.glass, .search-toolbar, .workspace-nav, .nav-rail, .map-location-badge, .filter-chip, .map-controls .MuiIconButton-root, .zoom-buttons) {
+.app-shell:has(.map-canvas[data-globe="true"]) :is(.glass, .search-toolbar, .workspace-nav, .map-location-badge, .filter-chip, .map-controls .MuiIconButton-root, .zoom-buttons) {
   background: #fffffff5;
 }
 

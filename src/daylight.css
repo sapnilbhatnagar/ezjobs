@@ -128,13 +128,6 @@
 .dl-btn-primary:hover {
   background: var(--dl-cyan-hi);
 }
-.dl-btn-dark {
-  color: #fff;
-  background: var(--dl-ink);
-}
-.dl-btn-dark:hover {
-  background: #000;
-}
 .dl-btn-ghost {
   color: var(--dl-ink);
   background: #fff;
@@ -157,29 +150,6 @@
   padding: 0 26px;
   font-size: 16px;
 }
-.dl-icon-btn {
-  display: inline-grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  flex: none;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
-  transition:
-    transform 0.5s var(--dl-spring),
-    background-color 0.2s;
-}
-.dl-icon-btn:hover {
-  background: rgba(127, 127, 127, 0.14);
-}
-.dl-icon-btn:active {
-  transform: scale(0.9);
-}
-.dl-icon-btn svg,
 .dl-btn svg {
   width: 18px;
   height: 18px;
@@ -213,9 +183,6 @@
   mask:
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
-}
-.dl-glass-dense {
-  background: rgba(255, 255, 255, 0.9);
 }
 .dl-glass-night {
   position: relative;
@@ -319,10 +286,6 @@
 .dl-logo.is-locked {
   color: var(--dl-ink-2);
   background: var(--dl-canvas);
-}
-.dl-blurred {
-  filter: blur(4.5px);
-  user-select: none;
 }
 
 /* ---------- The story map ---------- */
@@ -501,8 +464,7 @@
   font: 600 11px/1 var(--dl-mono, monospace);
   box-shadow: 0 0 0 2px #fff;
 }
-.dl-name,
-.dl-badge {
+.dl-name {
   position: absolute;
   top: 60px;
   left: 50%;
@@ -525,44 +487,12 @@
     opacity 0.2s,
     scale 0.35s var(--dl-spring, ease);
 }
-.dl-badge {
-  top: 58px;
-  color: #fff;
-  background: #292a24;
-  font: 600 10px/1.3 var(--dl-mono, monospace);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-.dl-pin:hover,
-.dl-pin.is-selected,
-.dl-pin.is-lit {
+.dl-pin:hover {
   z-index: 5;
 }
-.dl-pin:hover .dl-name,
-.dl-pin.is-selected .dl-name,
-.dl-pin.is-lit .dl-name {
+.dl-pin:hover .dl-name {
   opacity: 1;
   scale: 1;
-}
-.dl-pin.is-selected {
-  box-shadow:
-    0 0 0 3px #fff,
-    0 0 0 6px #c4a574,
-    0 16px 34px rgba(0, 0, 0, 0.22);
-}
-.dl-pin.is-selected .dl-name {
-  color: #211e18;
-  background: #c4a574;
-}
-.dl-pin.is-lit {
-  box-shadow:
-    0 0 0 3px #fff,
-    0 0 0 5px rgba(196, 165, 116, 0.9),
-    0 14px 30px rgba(0, 0, 0, 0.2);
-}
-.dl-pin.is-dim {
-  opacity: 0.22;
-  filter: grayscale(1);
 }
 .dl-pin.is-locked {
   background: #efe7da;
@@ -674,161 +604,6 @@
     background-color 0.3s,
     scale 0.5s var(--dl-spring, ease);
 }
-/* A locked place that matches a search: a lit dot, not a ring around a grey one. */
-.dl-pin.dl-dot.is-lit {
-  z-index: 4;
-  box-shadow: none;
-}
-.dl-dot.is-lit i {
-  scale: 1.35;
-  background: #c4a574;
-  box-shadow:
-    0 0 0 2px #fff,
-    0 0 0 6px rgba(196, 165, 116, 0.3);
-}
-/* Role cards fanned out beside a pin, and role pop-ups over the city */
-.dl-orbit {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  z-index: 6;
-}
-.dl-orbit svg {
-  position: absolute;
-  overflow: visible;
-  pointer-events: none;
-}
-.dl-orbit path {
-  fill: none;
-  stroke: rgba(29, 29, 31, 0.45);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 5;
-  stroke-linecap: round;
-}
-.dl-card {
-  position: absolute;
-  display: grid;
-  gap: 3px;
-  width: var(--w, 250px);
-  margin-top: -29px;
-  padding: 10px 14px;
-  border-radius: 18px;
-  color: #292a24;
-  background: rgba(255, 255, 255, 0.97);
-  box-shadow:
-    0 0 0 0.5px rgba(0, 0, 0, 0.12),
-    0 14px 34px rgba(0, 0, 0, 0.16);
-  text-align: left;
-  text-decoration: none;
-  pointer-events: auto;
-  animation: dl-card-in 0.7s var(--dl-spring, ease) backwards;
-  animation-delay: calc(120ms + var(--i, 0) * 60ms);
-  transition:
-    translate 0.4s var(--dl-spring, ease),
-    box-shadow 0.2s;
-}
-@keyframes dl-card-in {
-  from {
-    translate: var(--fx, 0) var(--fy, 0);
-    scale: 0.3;
-    opacity: 0;
-  }
-}
-a.dl-card:hover {
-  translate: 0 -2px;
-  box-shadow:
-    0 0 0 2px #c4a574,
-    0 18px 40px rgba(0, 0, 0, 0.18);
-}
-.dl-card strong {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font: 620 14px/1.25 var(--dl-display, sans-serif);
-}
-.dl-card span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: #655f54;
-  font-size: 12.5px;
-}
-.dl-pop {
-  position: absolute;
-  z-index: 7;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
-  width: 250px;
-  margin: -96px 0 0 -125px;
-  padding: 10px 12px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.97);
-  box-shadow:
-    0 0 0 0.5px rgba(0, 0, 0, 0.12),
-    0 16px 36px rgba(0, 0, 0, 0.18);
-  pointer-events: none;
-  animation: dl-pop 3.2s var(--dl-ease-out, ease) both;
-}
-.dl-pop::after {
-  content: "";
-  position: absolute;
-  left: calc(50% - 6px);
-  bottom: -6px;
-  width: 12px;
-  height: 12px;
-  rotate: 45deg;
-  border-radius: 0 0 3px 0;
-  background: rgba(255, 255, 255, 0.97);
-}
-.dl-pop div {
-  min-width: 0;
-}
-.dl-pop strong,
-.dl-pop span {
-  display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.dl-pop strong {
-  font: 620 13.5px/1.3 var(--dl-display, sans-serif);
-}
-.dl-pop span {
-  color: #655f54;
-  font-size: 12px;
-}
-.dl-pop .dl-new {
-  color: #75562e;
-  font: 600 10px/1.2 var(--dl-mono, monospace);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-@keyframes dl-pop {
-  0% {
-    opacity: 0;
-    translate: 0 14px;
-    scale: 0.6;
-  }
-  12% {
-    opacity: 1;
-    translate: 0 0;
-    scale: 1;
-  }
-  82% {
-    opacity: 1;
-    translate: 0 0;
-    scale: 1;
-  }
-  100% {
-    opacity: 0;
-    translate: 0 -8px;
-    scale: 0.96;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .dl-scope *,
@@ -850,7 +625,6 @@ a.dl-card:hover {
 }
 @media (prefers-reduced-transparency: reduce) {
   .dl-glass,
-  .dl-glass-dense,
   .dl-city-label {
     background: #fff;
     -webkit-backdrop-filter: none;

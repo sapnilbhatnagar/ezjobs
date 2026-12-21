@@ -74,13 +74,13 @@ try {
   );
   assert.ok(
     await page.$eval('link[type="image/svg+xml"]', (el) =>
-      el.href.includes("/favicon-signal.svg"),
+      el.href.includes("/ezjobs-mark.svg"),
     ),
   );
   check("Returning users receive their selected palette and matching favicon");
   const brandIcon = await page.evaluate(async () => {
     const icon = new Image();
-    icon.src = "/favicon-signal-32.png";
+    icon.src = "/favicon-32.png";
     await icon.decode();
     const canvas = document.createElement("canvas");
     canvas.width = 32;
@@ -88,16 +88,16 @@ try {
     const context = canvas.getContext("2d");
     context.drawImage(icon, 0, 0, 32, 32);
     const data = context.getImageData(0, 0, 32, 32).data;
-    let cyan = 0,
+    let gold = 0,
       charcoal = 0;
     for (let i = 0; i < data.length; i += 4) {
       if (data[i + 3] < 200) continue;
-      if (data[i] < 100 && data[i + 1] > 150 && data[i + 2] > 180) cyan++;
+      if (data[i] > 180 && data[i + 1] > 140 && data[i + 2] < 160) gold++;
       if (data[i] < 60 && data[i + 1] < 60 && data[i + 2] < 65) charcoal++;
     }
-    return cyan > 35 && charcoal > 100;
+    return gold > 35 && charcoal > 100;
   });
-  assert.ok(brandIcon, "Raster favicon is the nine dots with a cyan diagonal");
+  assert.ok(brandIcon, "Raster favicon is the nine dots with a gold diagonal");
   check("Raster favicon shows the EzJobs mark");
 
   const width = await page.$eval(".sound-toggle", (el) => el.offsetWidth);

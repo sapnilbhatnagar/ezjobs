@@ -30,7 +30,7 @@ it.each(["growth", "marketing", "reddit", "chatgpt", "claude", "google", "bing",
     vi.stubGlobal("location", { hash: "#" + id });
     const html = renderToStaticMarkup(<Admin />);
     expect(html).toContain('href="#' + id + '" aria-current="page"');
-    expect(html).toContain("admin-mark.svg");
+    expect(html).toContain("ezjobs-mark.svg");
     expect(html).toContain("Product navigation");
     expect(html).toContain('data-paper="false"');
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);

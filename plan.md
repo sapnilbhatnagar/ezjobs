@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 21 December 2026 · Public assets
+
+Keep prototype exports outside public. Run the public media duplicate check with npm run check:performance after building. Check existing URLs before retiring assets.
+
 ## 21 December 2026 · Job Maps and search
 
 Keep the original world grid, progressive zoom and individual employer labels alongside job search and previews. Preserve the camera across comparisons. Use the same access checks, catalogue filters and public previews as Job List and the Directory. Keep pin counts distinct from country-wide roles. Compare changes in search impressions, landing pages and consented referrals against the December baseline after recrawling.

@@ -1,9 +1,23 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { performance } from "node:perf_hooks";
 import ts from "typescript";
+
+// Vite copies public files even if no page imports them. Keep old URLs as
+// rewrites when the bytes are identical, including resized guide photos.
+const media = new Map();
+let publicMediaBytes = 0;
+for (const name of await fs.readdir("public", { recursive: true })) {
+  if (!/\.(?:svg|png|ico|webp|jpg|mp4|webm|woff2)$/i.test(name)) continue;
+  const data = await fs.readFile(path.join("public", name));
+  const hash = createHash("sha256").update(data).digest("hex");
+  assert.ok(!media.has(hash), `Duplicate public media: ${name} and ${media.get(hash)}`);
+  media.set(hash, name);
+  publicMediaBytes += data.length;
+}
 
 const assets = await fs.readdir("dist/assets");
 const sizes = await Promise.all(
@@ -56,6 +70,7 @@ assert.ok(!dependencies("src/pages/JobList.tsx").some(file => file.name.startsWi
 assert.doesNotMatch(html, /<link[^>]*href="\/api\/catalogue/, "Avoid duplicate origin preloads");
 const fonts = await Promise.all(["geist", "texturina", "newsreader"].map(font => fs.stat(`public/fonts/admin/${font}.woff2`)));
 const report = {
+  publicMediaBytes,
   initialJsGzip: initial
     .filter((f) => f.name.endsWith(".js"))
     .reduce((sum, f) => sum + f.gzip, 0),

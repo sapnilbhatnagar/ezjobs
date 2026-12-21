@@ -20,11 +20,6 @@ body {
   }
 }
 /* Login has a bright spatial identity, with a quiet, usable form. */
-.login-form-side > p:not(.login-preview-note),
-.login-local-note,
-.login-page > header > a:last-child {
-  color: #666666;
-}
 .google-letter {
   background: conic-gradient(
     #4285f4 0 90deg,
@@ -66,8 +61,6 @@ body {
   border-color: #c0c0c0;
   background: #f6f6f6;
 }
-.nav-rail > button.active,
-.nav-rail > button[aria-pressed="true"],
 .workspace-nav > a[aria-current="page"] {
   background: var(--workspace-fill, #49379e);
   color: var(--workspace-on, #fff);
@@ -123,7 +116,6 @@ body {
 .application-history,
 .application-history time,
 .application-history li,
-.mini-eyebrow,
 .plan-save-state {
   color: #676767;
 }
@@ -271,8 +263,7 @@ body {
   border-color: #dadada;
 }
 .tracker-footer,
-.tracker-prototype-note,
-.prototype-label {
+.tracker-prototype-note {
   color: #6b6b6b;
 }
 .tracker-footer {
@@ -311,11 +302,6 @@ body {
 .tracker-board-column > p {
   color: #6c6c6c;
 }
-.profile-link {
-  background: #fff;
-  border-color: #e1e1e1;
-  color: #606060;
-}
 @media (max-width: 1200px) {
   .map-workspace-nav .workspace-nav > a {
     padding: 8px 7px;
@@ -333,10 +319,6 @@ body {
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass,
-  .scene-role-card,
-  .scene-next,
-  .scene-city,
-  .scene-role-tabs,
   .tracker-workbench {
     background: #fff !important;
     backdrop-filter: none !important;
@@ -354,13 +336,6 @@ body {
 .results-panel,
 .company-detail {
   background: linear-gradient(135deg, #ffffffed, #f8f8f8eb);
-}
-.nav-rail > button.active:not(.MuiIconButton-root) {
-  background: linear-gradient(135deg, #303634, #303634);
-  color: #fff;
-  box-shadow:
-    0 3px 12px #30363424,
-    inset 0 1px 0 #ffffff60;
 }
 .results-mode button[aria-pressed="true"],
 .filter-chip.selected,

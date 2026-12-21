@@ -25,7 +25,7 @@ try {
   b,i{text-align:right;font:550 29px Geist}
   i{font-weight:400;color:#625843}
   footer{border-top:1px solid #cbbda9;margin-top:35px;padding-top:24px;font-size:22px}
-  </style></head><body><header><strong><img src="${data("admin-mark.svg", "image/svg+xml")}" width="42">EzJobs</strong>UK work patterns · 21 December 2026</header>
+  </style></head><body><header><strong><img src="${data("ezjobs-mark.svg", "image/svg+xml")}" width="42">EzJobs</strong>UK work patterns · 21 December 2026</header>
   <h1>663 of 1,448 jobs had no work pattern label</h1>
   ${studyCounts.map(([label,n])=>`<section>${label}<span style="width:${100*n/studyCounts[0][1]}%"></span><b>${n}</b><i>${(100*n/total).toFixed(1)}%</i></section>`).join("")}
   <footer>EzJobs seven-day UK sample · 620 employers <div>www.ezjobs.company</div></footer></body></html>`);

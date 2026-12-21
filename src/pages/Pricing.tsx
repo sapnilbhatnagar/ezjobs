@@ -7,7 +7,7 @@ import ProductControls from "../components/ProductControls";
 import { useAccess } from "../lib/Access";
 import { useWorkspaceAppearance } from "../lib/useWorkspaceAppearance";
 import { tealTheme, tealVars } from "../lib/marketingTheme";
-import "../landing-v2.css";
+import "../pricing-page.css";
 import "../surfaces.css";
 
 export default function Pricing() {

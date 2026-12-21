@@ -48,5 +48,5 @@
 .MuiDialog-paper { animation: spring-pop 0.5s cubic-bezier(0.2, 1.25, 0.3, 1) both; }
 .MuiMenu-paper { transform-origin: top center; }
 @media (prefers-reduced-motion: reduce) {
-  .MuiDialog-paper, .admin-stats article, .admin-card, .coupon { animation: none; }
+  .MuiDialog-paper, .admin-card, .coupon { animation: none; }
 }

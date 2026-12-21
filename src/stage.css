@@ -251,10 +251,6 @@ body .workspace-playful .map-canvas .company-pin.stack:focus-visible { transform
 .bloom-pin[data-locked] { filter: saturate(0.4); }
 .cluster-card button[data-locked] .locked-title { filter: none; color: #6e6e73; }
 
-/* Locked company cards in the list. */
-.company-card.locked-company { background: #f5f5f7; border-style: dashed; border-color: #deddd8; }
-.company-card.locked-company .company-card-title h2 { color: #6e6e73; }
-.company-card.locked-company .workplace-label { color: #6e6e73; }
 @media (prefers-reduced-motion: reduce) { .stack-tile { transition: none; } }
 /* A stack pulses as one round light behind its tiles, not around its whole box. */
 .company-pin.stack .pin-pulse { inset: auto; left: 50%; top: 40%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; }
@@ -271,13 +267,13 @@ body .workspace-playful .map-canvas .company-pin.stack::before { display: none; 
 /* Map chrome reads as neutral white over satellite imagery (user request 22 October 2026): opaque
    enough that grass and trees never tint it, and no saturation boost behind it. Hover and
    selected states keep their own colours. */
-body .workspace-playful :is(.filter-chip, .palette-toggle, .sound-toggle, .help-button, .header-right .avatar, .map-location-badge, .map-controls .MuiIconButton-root, .map-controls button):not(.selected):not([aria-pressed="true"]) {
+body .workspace-playful :is(.filter-chip, .palette-toggle, .sound-toggle, .header-right .avatar, .map-location-badge, .map-controls .MuiIconButton-root, .map-controls button):not(.selected):not([aria-pressed="true"]) {
   background-color: #ffffff;
   background-image: linear-gradient(180deg, #ffffff, #f5f5f7);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-body .workspace-playful :is(.filter-chip, .palette-toggle, .sound-toggle, .help-button, .map-controls .MuiIconButton-root, .map-controls button):not(.selected):not([aria-pressed="true"]):hover {
+body .workspace-playful :is(.filter-chip, .palette-toggle, .sound-toggle, .map-controls .MuiIconButton-root, .map-controls button):not(.selected):not([aria-pressed="true"]):hover {
   background-image: none;
   background-color: #ededf0;
 }

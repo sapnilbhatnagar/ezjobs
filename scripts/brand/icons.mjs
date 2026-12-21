@@ -6,14 +6,8 @@ import { mark } from "./mark.mjs";
 const require = createRequire(import.meta.url);
 const puppeteer = require("puppeteer");
 
-writeFileSync("public/ezjobs-mark.svg", mark());
-writeFileSync("public/admin-mark.svg", mark());
-writeFileSync("public/ezjobs-mark-animated.svg", mark({ animated: true }));
-writeFileSync("public/favicon-mascot.svg", mark({ favicon: true }));
-// New names as well, so browsers that cache favicons by path (Safari) fetch the new mark.
-writeFileSync("public/favicon-eyes.svg", mark({ favicon: true }));
-writeFileSync("public/favicon.svg", mark());
-writeFileSync("public/favicon-signal.svg", mark());
+const fav = mark();
+writeFileSync("public/ezjobs-mark.svg", fav);
 
 const browser = await puppeteer.launch({ headless: true });
 const page = await browser.newPage();
@@ -22,11 +16,8 @@ async function png(svg, size, transparent = true) {
   await page.setContent(`<html><body style="margin:0;background:transparent">${svg.replace("<svg ", `<svg width="${size}" height="${size}" `)}</body></html>`);
   return page.screenshot({ omitBackground: transparent, clip: { x: 0, y: 0, width: size, height: size } });
 }
-const fav = mark({ favicon: true });
 const full = mark({ rounded: false });
 const png16 = await png(fav, 16), png32 = await png(fav, 32), png48 = await png(fav, 48);
-writeFileSync("public/favicon-eyes-32.png", png32);
-writeFileSync("public/favicon-signal-32.png", png32);
 writeFileSync("public/favicon-32.png", png32);
 const touch = await png(full, 180, false);
 writeFileSync("public/apple-touch-icon.png", touch);

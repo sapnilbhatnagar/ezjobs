@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 21 December 2026 · Remove unused files and code
+
+Compared with 12eb213, public dropped from 193 files (42.24 MB) to 155 (20.14 MB). The local build fell from 47.41 MB to 25.26 MB. Removed old city illustrations, launch and overview exports, the obsolete city board and its tests, discarded styles and unused login code. Moved prototype reels and fonts outside public. Reused identical icons and guide images. The current About tours remain.
+
+With matching local responses at 1360 × 840, six desktop views matched pixel for pixel. Compressed CSS fell from 33,278 to 31,166 bytes on Job List and 37,248 to 29,862 on Pricing. These numbers use gzip on styles requested by a fresh Chromium page. In a separate local Node test over 40 saved London listings, the login globe's derived pin objects retained about 7.8 KB compared with 41.9 KB before, excluding the original response. This measures only the pin objects.
+
 ## 21 December 2026 · Map performance
 
 Removed a second JSON pass for public reads. The map now handles hover without rendering the results and filters again. Grid calculations follow camera movement and resizing. At street zoom, the map skips distant employers before computing screen positions. A local London replay preserved the same groups through zoom 20, job previews, keyboard focus and the camera on return, including with street tiles unavailable.

@@ -3,6 +3,18 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
+    {"source": "/favicon.svg", "destination": "/ezjobs-mark.svg"},
+    {"source": "/admin-mark.svg", "destination": "/ezjobs-mark.svg"},
+    {"source": "/ezjobs-mark-animated.svg", "destination": "/ezjobs-mark.svg"},
+    {"source": "/favicon-mascot.svg", "destination": "/ezjobs-mark.svg"},
+    {"source": "/favicon-eyes.svg", "destination": "/ezjobs-mark.svg"},
+    {"source": "/favicon-signal.svg", "destination": "/ezjobs-mark.svg"},
+    {"source": "/favicon-signal-32.png", "destination": "/favicon-32.png"},
+    {"source": "/favicon-eyes-32.png", "destination": "/favicon-32.png"},
+    {"source": "/guide-assets/startup-jobs-in-liverpool-street-2.webp", "destination": "/guide-assets/startup-jobs-in-canary-wharf-5.webp"},
+    {"source": "/guide-assets/startup-jobs-in-liverpool-street-2-640.webp", "destination": "/guide-assets/startup-jobs-in-canary-wharf-5-640.webp"},
+    {"source": "/guide-assets/startup-jobs-in-shoreditch-4.webp", "destination": "/guide-assets/startup-jobs-in-canary-wharf-6.webp"},
+    {"source": "/guide-assets/startup-jobs-in-shoreditch-4-640.webp", "destination": "/guide-assets/startup-jobs-in-canary-wharf-6-640.webp"},
     {
       "source": "/jobs",
       "destination": "/api/discovery?page=/jobs"

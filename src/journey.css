@@ -18,13 +18,6 @@
 .site-brand > span > span {
   color: var(--accent);
 }
-.mini-eyebrow {
-  display: block;
-  font-size: 9px;
-  letter-spacing: 1.1px;
-  font-weight: 650;
-  color: #636363;
-}
 .skip-link {
   position: absolute;
   top: -80px;
@@ -110,39 +103,13 @@
   font-size: 10px;
   font-weight: 450;
 }
-.product-page-header {
-  display: flex;
-  align-items: center;
-  gap: 40px;
-  max-width: 1550px;
-  padding: 24px 38px;
-  margin: auto;
-}
 .product-header-end {
   margin-left: auto;
   display: flex;
   align-items: center;
   gap: 22px;
 }
-.prototype-label {
-  font-size: 11px;
-  color: #707070;
-}
-.profile-link {
-  font-size: 12px;
-  border: 1px solid #d4d4d4;
-  background: #fafafa;
-  padding: 11px 15px;
-  border-radius: 13px;
-  color: #636363;
-}
 /* Account design with an honest guest entry point. */
-.login-form-side > p:not(.login-preview-note) {
-  font-size: 15px;
-  line-height: 1.75;
-  color: #6e6e73;
-  margin-bottom: 25px;
-}
 .google-letter {
   font-size: 19px;
   font-weight: 650;
@@ -713,10 +680,6 @@
   .tracker-main {
     padding: 15px 24px 35px;
   }
-  .product-page-header {
-    padding: 22px 24px;
-    gap: 26px;
-  }
   .tracker-stage-overview {
     gap: 7px;
   }
@@ -740,9 +703,6 @@
   .product-header-end {
     gap: 13px;
   }
-  .prototype-label {
-    display: none;
-  }
   .tracker-toolbar .export-tracker {
     margin-left: 0;
   }
@@ -757,9 +717,6 @@
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .preview-search,
-  .preview-role,
-  .neighbourhood-label,
   .tracker-workbench {
     background: #fafafa !important;
     backdrop-filter: none !important;

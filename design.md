@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 21 December 2026 · Shared icon
+
+Use the gold dots in /ezjobs-mark.svg for the site, admin, graphics, and scalable favicon. The 32 px PNG and ICO support browser icons. Apple uses its 180 px touch icon. The manifest uses 192 px and 512 px app icons. The 512 px version also appears in structured data.
+
 ## 21 December 2026 · Job Maps and hiring comparisons
 
 The world view shows cities ranked by jobs or employers. City pin numbers count grouped employers. Each click zooms closer until named employers separate. Shift-click opens the ranked list immediately. Keep the gold world grid and project finer lines from the bounds at street scale. Give a mapped job its own title and employer above the pin, identify approximate locations and return to the previous view on dismissal. The right-hand reading panel keeps the city, filters and map visible. Find jobs searches the current market. Job cards give a date, workplace and salary when available, plus access status.

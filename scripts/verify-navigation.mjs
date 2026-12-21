@@ -47,7 +47,7 @@ try {
     }
     assert.equal(
       await page.$eval('link[sizes="any"]', (el) => new URL(el.href).pathname),
-      "/favicon-signal.svg",
+      "/ezjobs-mark.svg",
     );
     await page.click(root + " .account-pill");
     await page.waitForSelector(".account-menu", { visible: true });
