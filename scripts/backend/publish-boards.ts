@@ -181,18 +181,27 @@ async function checkLinks(dir: string, batch: Entry[]) {
   return links;
 }
 
-async function apply(dir: string, budget: number, technologyOnly: boolean, commit: boolean, country?: string) {
-  const { at, entries } = JSON.parse(readFileSync(dir + "/plan.json", "utf8")) as { at: number; entries: Entry[] };
-  if (Date.now() - at > 24 * 3600000) throw Error("Plan is older than a day. Run the sweep and plan again.");
-  const donePath = dir + "/applied.json", done = new Set<string>(existsSync(donePath) ? JSON.parse(readFileSync(donePath, "utf8")) : []);
-  const batch: Entry[] = [];
+/** Boards to register next, in plan order. A chosen list was read by name, so it replaces the sector rule,
+ * sets the order and goes in small groups: the scheduled collector starts reading every new board at once. */
+export function pickBatch(entries: Entry[], { done, budget, technologyOnly, country, chosen, most = chosen ? 5 : Infinity }:
+  { done: Set<string>; budget: number; technologyOnly: boolean; country?: string; chosen?: Set<string>; most?: number }) {
+  const batch: Entry[] = [], order = chosen && [...chosen];
   let roles = 0;
-  for (const e of entries) {
-    if (done.has(e.board) || (technologyOnly && !e.technology) || (country && !e.countries[country])) continue;
-    if (roles + e.roles > budget) break;
+  for (const e of order ? [...entries].sort((a, b) => order.indexOf(a.board) - order.indexOf(b.board)) : entries) {
+    if (done.has(e.board) || (country && !e.countries[country])) continue;
+    if (chosen ? !chosen.has(e.board) : technologyOnly && !e.technology) continue;
+    if (batch.length >= most || roles + e.roles > budget) break;
     batch.push(e);
     roles += e.roles;
   }
+  return batch;
+}
+async function apply(dir: string, budget: number, technologyOnly: boolean, commit: boolean, country?: string, chosen?: Set<string>) {
+  const { at, entries } = JSON.parse(readFileSync(dir + "/plan.json", "utf8")) as { at: number; entries: Entry[] };
+  if (Date.now() - at > 24 * 3600000) throw Error("Plan is older than a day. Run the sweep and plan again.");
+  const donePath = dir + "/applied.json", done = new Set<string>(existsSync(donePath) ? JSON.parse(readFileSync(donePath, "utf8")) : []);
+  const batch = pickBatch(entries, { done, budget, technologyOnly, country, chosen });
+  const roles = batch.reduce((n, e) => n + e.roles, 0);
   const [{ bytes }] = query<{ bytes: number }>("select pg_database_size(current_database()) bytes");
   // Measured on production, 21 December 2026: about 9 KB a role with its text, index entries and links.
   const projected = Number(bytes) + roles * 9000 + batch.length * 3000;
@@ -220,6 +229,7 @@ if (import.meta.main) {
   const [action, dir, ...args] = process.argv.slice(2);
   const i = args.indexOf("--roles");
   if (action === "plan" && dir) await plan(dir);
-  else if (action === "apply" && dir && i >= 0 && Number(args[i + 1]) > 0) await apply(dir, Number(args[i + 1]), !args.includes("--any-sector"), args.includes("--apply"), args.includes("--country") ? args[args.indexOf("--country") + 1] : undefined);
-  else throw Error("publish-boards.ts plan <dir> | apply <dir> --roles N [--any-sector] [--country GB] [--apply]");
+  else if (action === "apply" && dir && i >= 0 && Number(args[i + 1]) > 0) await apply(dir, Number(args[i + 1]), !args.includes("--any-sector"), args.includes("--apply"), args.includes("--country") ? args[args.indexOf("--country") + 1] : undefined,
+    args.includes("--boards") ? new Set<string>(JSON.parse(readFileSync(args[args.indexOf("--boards") + 1], "utf8"))) : undefined);
+  else throw Error("publish-boards.ts plan <dir> | apply <dir> --roles N [--any-sector] [--country GB] [--boards list.json] [--apply]");
 }
