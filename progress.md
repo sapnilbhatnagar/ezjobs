@@ -6,6 +6,10 @@ Added one-click employer groups, job counts, Find jobs, employer search within r
 
 Added dated hiring summaries and comparisons to Directory HTML, linked the map and five established collections, named roles in structured lists and added homepage WebSite metadata. Added Perplexity, Gemini and Copilot to Growth. Search landing reports now include Job List, Job Maps and grouped job entries.
 
+Production checks at 19:58 to 19:59 UTC found 3,761 Directory jobs in Germany, 490 in Amsterdam and 3,025 in London. These cover 21 days. Germany and Amsterdam used warm snapshots at 79 and 75 ms. The London Directory used a cold snapshot and took 2.75 seconds. IndexNow returned 200 for the homepage, map and those three collections. This records receipt only.
+
+One London preview led with a company biography because a decorated heading was missed. Prefer responsibility sections in English, German and Dutch even when the employer uses a bullet or icon. Keep the existing excerpt and application restrictions.
+
 ## 21 December 2026 · Old branding on shared links
 
 The share image dated from 16 November and still showed the cyan theme and the mascot. Replaced it with the gold dotted mark, parchment and Newsreader, written by scripts/brand/share.mjs. Main and Directory pages now use it. Directory pages had no share image before. Added a 192px icon link on every page type and the logo in the organisation data, because Google asks for icons of 48px or larger.

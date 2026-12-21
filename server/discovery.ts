@@ -512,11 +512,11 @@ export function previewText(full: string) {
   const plain = full
     .replace(/(?:https?:\/\/|www\.)\S+|\S+@\S+|\b[\w.-]+\.[a-z]{2,}\/\S+/gi, "")
     .trim();
-  // Prefer role-specific sections to repeated employer introductions.
-  const heading = plain.search(
-    /(?:^|\n) *(?:about (?:the|this) (?:role|position|job)|the role|what you(?:’|')ll do|your (?:role|responsibilities)|responsibilities|job description)\b/i,
-  );
-  const start = heading > 0 && plain.length - heading >= 450 ? heading : 0;
+  // Employer feeds often decorate section headings with icons or bullets.
+  // Match at a line boundary and leave the decoration out of the excerpt.
+  const heading = /^([^\p{L}\p{N}\r\n]{0,32})(?:about (?:the|this) (?:role|position|job)|the (?:role|opportunity)|in this role|what you(?:[’']ll| will) (?:do|be doing)|how you(?:[’']ll| will) contribute|your (?:role|mission|responsibilities)|responsibilities|job description|(?:deine|ihre) aufgaben|was dich erwartet|wat ga je doen|jouw rol)\b/imu.exec(plain);
+  const offset = heading ? heading.index + heading[1].length : 0;
+  const start = plain.length - offset >= 450 ? offset : 0;
   const cut = plain
     .slice(start, start + Math.min(850, Math.floor(plain.length * 0.32)))
     .trim();
@@ -524,7 +524,7 @@ export function previewText(full: string) {
   const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf(".\n"));
   return end > cut.length * 0.6
     ? cut.slice(0, end + 1)
-    : cut.replace(/\s+\S*$/, "") + "…";
+    : cut.replace(/\s+\S*$/, "").slice(0, cut.length - 1) + "…";
 }
 export function detail(d: Directory, j: Entry, r: CatalogueRole) {
   if (

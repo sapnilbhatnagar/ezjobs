@@ -3,6 +3,7 @@ import {
   collection,
   detail,
   directory,
+  previewText,
   sitemap,
   type Entry,
 } from "./discovery.ts";
@@ -299,4 +300,26 @@ it("answers location questions with dated, deduplicated facts and a matching map
   expect(germany).toContain('jobs in Berlin</a></th><td>8</td><td>8</td><td>2</td><td>2</td>');
   expect(germany).not.toContain("jobs in London</a></th>");
   expect(collection(d, "/jobs/page/2")).toBeNull();
+});
+
+it.each([
+  ["⚡ Your mission", "Your mission"],
+  ["🦸‍♀️ How you will contribute:", "How you will contribute"],
+  ["  • What you’ll be doing", "What you’ll be doing"],
+  ["**Deine Aufgaben", "Deine Aufgaben"],
+  ["Wat ga je doen?", "Wat ga je doen"],
+])("prefers the work itself in a preview for %s", (heading, expected) => {
+  const full = "Company introduction. ".repeat(60) + "\n" + heading +
+    "\nContact example@example.org or https://example.org/apply. " + "Work details. ".repeat(90) + "PRIVATE END";
+  const preview = previewText(full);
+  expect(preview.startsWith(expected)).toBe(true);
+  expect(preview).toContain("Work details");
+  expect(preview).not.toMatch(/Company introduction|example.org|PRIVATE END/);
+  expect(preview.length).toBeLessThanOrEqual(850);
+  expect(preview.length).toBeLessThanOrEqual(Math.floor(full.length * 0.32));
+  expect(previewText("Your mission: a short listing.")).toBe("");
+});
+
+it("keeps the ellipsis inside the excerpt limit even for unbroken text", () => {
+  expect(previewText("x".repeat(3000))).toHaveLength(850);
 });
