@@ -4,6 +4,8 @@
 
 Added Admin Marketing, Google and Bing inspection tools, single-page IndexNow notifications and resumable Directory batches. Published a UK study and chart based on the 14:54 UTC seven-day sample of 1,448 listings at 620 employers. 663 had no work pattern recorded. All 517 tests, the build, performance checks and local SEO verification passed. Tested the editor and mocked submission flow at laptop widths.
 
+Vercel deployed 3c23ea6 to www.ezjobs.company. Public source checks passed for the 23 main sitemap entries and sampled Directory pages. An earlier Directory city read timed out. The jobs sitemap recovered with 17,358 job URLs and 207 collections. Sampled removals returned 404 or noindex. With founder approval IndexNow returned HTTP 200 for 12,176 additions, 681 removals and three other changed pages, 12,860 distinct URLs in total. The next comparison returned zero changes. This confirms receipt only. Google and Bing coverage and earned links remain unverified. No Reddit posts or directory submissions were made.
+
 ## 21 December 2026 · Repeatable job aggregator
 
 Full reads of Greenhouse (13,323 due addresses), Ashby, Lever and Teamtailor completed from one machine. Most Lever and Greenhouse failures sampled were 404. Recruitee, Workable and Personio continue on GitHub at one request a second or slower. Personio is a new hiring system for EzJobs.
