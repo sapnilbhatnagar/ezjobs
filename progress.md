@@ -1,5 +1,15 @@
 # EzJobs progress
 
+## 21 December 2026 · Log clean-up and 30,000 listed jobs
+
+With founder approval, removed 130,704 collector log rows and 33,843 schedule log rows from before 16:00 UTC on 14 December, then compacted both tables. The database fell from 437.7 MB to 393.2 MB. No roles, employers, saved history or accounts were touched.
+
+Imports resumed at founder request, UK technology employers first. At 16:38 UTC the public 45-day totals were 30,069 worldwide, 6,570 UK, 4,087 London, 3,587 Germany, 2,462 France, 1,346 Spain, 1,330 Netherlands, 659 Portugal and 608 Ireland, against 13,518 worldwide that morning. 2,937 employer feeds are enabled and the database measured 403.0 MB. All 50 application pages in a random sample of the new roles were open, with matching countries.
+
+The first batch read 16 employers at once and kept the home list slow for over a minute. Visitors received the saved copy in about 2.1 seconds throughout. npm run ingest now reads five employers one at a time and it and fill-descriptions.ts pause while the live home list takes over two seconds. The full SmartRecruiters read covered 14,287 employers, 561 hiring in our countries, with no rate limits, and is stored for the daily sweep.
+
+About 7,200 SmartRecruiters roles had no stored description at 16:39. A slow background fill is running, UK employers first.
+
 ## 21 December 2026 · List failures and a small database server
 
 At about 15:39 UTC the founder saw "The catalogue could not be loaded" on the live home page. The list request had timed out at 8 seconds and the public edge at 4.5. A local job was attaching SmartRecruiters descriptions at the time and was stopped. A later timing run recorded 16.3 and 6.8 second list queries at 15:42 with no import running, so the import was not the only cause.

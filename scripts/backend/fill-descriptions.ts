@@ -11,29 +11,36 @@ if (!(minutes > 0 && minutes <= 60)) throw Error("Choose 1 to 60 minutes.");
 const deadline = Date.now() + minutes * 60000;
 const sources = process.argv.slice(2).filter((a) => a.startsWith("smartrecruiters:"));
 if (!sources.length) throw Error("Name the boards to fill, for example smartrecruiters:Wise");
-let filled = 0, stop = false, misses = 0;
+let filled = 0, stop = false, misses = 0, checked = 0;
 let groups = Array.from({ length: Math.ceil(sources.length / 4) }, (_, i) => sources.slice(i * 4, i * 4 + 4));
 while (groups.length && !stop && Date.now() < deadline) {
   const again: string[][] = [];
-  for (const group of groups) {
-    if (stop || Date.now() >= deadline) break;
-    if (!(await visitorsFirst())) { stop = true; break; }
+  // Each group offers two roles. Five groups make one write, which is the most the database accepts.
+  for (let at = 0; at < groups.length && !stop && Date.now() < deadline; at += 5) {
+    const batch = groups.slice(at, at + 5);
+    if (Date.now() - checked > 30_000) {
+      if (!(await visitorsFirst())) { stop = true; break; }
+      checked = Date.now();
+    }
     // A slow database call is retried on the next round. Five in a row means it needs a rest.
     try {
-      const pending = await serviceRpc<Record<string, unknown>[]>("ezjobs_pending_descriptions", { p_sources: group }, 8000);
-      const details = [];
-      for (const role of pending) {
-        const result = await hydrateRoleDetail(role, { onRateLimit: () => { stop = true; } });
-        if (typeof result?.description === "string" && result.description.length >= 200) details.push(result);
-        await delay(200);
-      }
-      const n = details.length ? await serviceRpc<number>("ezjobs_attach_descriptions", { p_rows: details }, 8000) : 0;
-      filled += n;
-      // A group that yields nothing holds only adverts too short to store.
-      if (n) again.push(group);
+      const pending = await Promise.all(batch.map((group) =>
+        serviceRpc<Record<string, unknown>[]>("ezjobs_pending_descriptions", { p_sources: group }, 8000)));
+      const queue = pending.flat(), details: Record<string, unknown>[] = [];
+      await Promise.all([0, 1].map(async () => {
+        for (let role = queue.shift(); role && !stop; role = queue.shift()) {
+          const result = await hydrateRoleDetail(role, { onRateLimit: () => { stop = true; } });
+          if (typeof result?.description === "string" && result.description.length >= 200) details.push(result);
+          await delay(200);
+        }
+      }));
+      if (details.length) filled += await serviceRpc<number>("ezjobs_attach_descriptions", { p_rows: details }, 8000);
+      // A group whose adverts are all too short to store has nothing more to give.
+      const useful = new Set(details.map((role) => "smartrecruiters:" + role.source_board));
+      again.push(...batch.filter((group) => group.some((source) => useful.has(source))));
       misses = 0;
     } catch {
-      again.push(group);
+      again.push(...batch);
       if (++misses >= 5) stop = true;
       await delay(2000 * misses);
     }

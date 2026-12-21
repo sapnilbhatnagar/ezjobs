@@ -2,7 +2,7 @@
 
 ## 21 December 2026 · SmartRecruiters, descriptions and new cities
 
-SmartRecruiters is the eighth lane. Its lists carry no advert text, so the sweep reads up to eight sample adverts per employer to judge it. A role under a reviewed place is accepted without text and filled later with node --env-file=.env.local scripts/backend/fill-descriptions.ts --minutes N smartrecruiters:Name. Run it at quiet hours only.
+SmartRecruiters is the eighth lane. Its lists carry no advert text, so the sweep reads up to eight sample adverts per employer to judge it. A role under a reviewed place is accepted without text and filled later with node --env-file=.env.local scripts/backend/fill-descriptions.ts --minutes N smartrecruiters:Name. It pauses while the live home list is slow.
 
 Open a city in three steps without a gap: scripts/backend/open-city.ts name --stage, then npm run ingest -- 12, then --open. Roles linked only to an unopened city are hidden everywhere, so never stop after the first step. The gate stays at 30 roles and 10 employers. Oxford had 34 roles from 8 employers.
 

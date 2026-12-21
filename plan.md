@@ -2,7 +2,9 @@
 
 ## 21 December 2026 · List failures and a small database server
 
-Watch for X-EzJobs-Cache SAVED and catalogue_connection_failure over the next days. Resume description filling and new employers in small batches at quiet hours, checking the home list time between batches. Plan and evidence are ready for Recruitee, Personio, Workable and SmartRecruiters.
+Finish the SmartRecruiters descriptions, then measure the database again. The remaining collected employers are mostly outside technology in mainland Europe. Read their names before adding any, and keep the database below 450 MB.
+
+Watch for X-EzJobs-Cache SAVED and catalogue_connection_failure over the next days.
 
 Founder decision. The free database server is now the limit on both speed and catalogue size. A larger one, or a separate store, is needed before a further large increase. This replaces the earlier note to add SmartRecruiters and open the next cities, both done.
 

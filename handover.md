@@ -1,10 +1,18 @@
 # EzJobs handover
 
+## 21 December 2026 · Log clean-up and 30,000 listed jobs
+
+npm run ingest -- N reads five employers per pass. scripts/backend/visitors-first.ts holds the shared speed check. It stops the run after two minutes of a slow site, so rerun later if it prints Stopped or stopped true. New employers also enter the scheduled collector, which reads up to 24 every three minutes, so a local run may find nothing left to do.
+
+The automatic clean-up still keeps 30 days of collector logs and does not prune cron.job_run_details. The founder approved the one removal above, not a new retention period.
+
+node --env-file=.env.local scripts/backend/fill-descriptions.ts --minutes N smartrecruiters:Name stores about 120 descriptions a minute at most. Roles past 21 days are not filled.
+
 ## 21 December 2026 · List failures and a small database server
 
 Migrations 120 to 133 and both marketing migrations are live. The collect-feeds function was redeployed after 131. Worker version 46f916b0 is live. Deploy it from cloudflare/ with wrangler deploy --keep-vars. X-EzJobs-Cache reads HIT, MISS or SAVED, where SAVED means the database was slow or down and an earlier copy was sent. The pulse never uses a saved copy.
 
-The database has very little memory. Do not run bulk ingestion, description filling or repeated timing queries against production while visitors are on the site. Every write also moves the pulse version, which makes open pages ask past the caches. scripts/backend/fill-descriptions.ts and npm run ingest are paused for that reason. The scheduled collector still attaches two SmartRecruiters descriptions per pass, and a role page reads its text live until then.
+The database has very little memory. Avoid heavy or repeated timing queries against production while visitors are on the site. Every write also moves the pulse version, which makes open pages ask past the caches. scripts/backend/fill-descriptions.ts and npm run ingest check the live site and pause for that reason. The scheduled collector still attaches two SmartRecruiters descriptions per pass, and a role page reads its text live until then.
 
 After a large change in catalogue size, compare page reads for the home, UK and London lists. ezjobs._eligible is set to 25,000 rows and random_page_cost 4. If the list grows far beyond that, raise the row estimate.
 
