@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 21 December 2026 · UK employer coverage and technology discovery
+
+Recheck the deferred Workable leads including Appvia after backoff. Review upcoming UK employers by current UK technical vacancies and geographic gaps. Check corporate aliases and recycled titles before approving more hiring systems. Audit Workday and SmartRecruiters description coverage separately.
+
 ## 20 December 2026 · Reviewed UK regional feeds
 
 Review the next UK discovery results against the live registry. Measure database latency around the half hour and confirm repeat reads on the US instance. Continue separating discovered board counts from published roles. Avoid widening location labels to resolve low regional volumes.

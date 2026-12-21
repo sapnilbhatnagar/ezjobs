@@ -17,25 +17,34 @@ type Read = {
   checked: number;
   due: number;
   dates: number[];
+  techDates?: number[];
   etag?: string;
   failed?: boolean;
 };
 type State = { boards: Record<string, Read>; paused: Record<string, number> };
 const towns =
-  /\b(?:london|manchester|belfast|edinburgh|cardiff|swansea|newport|wrexham|glasgow|dundee|aberdeen|derry|lisburn|leeds|bristol|sheffield|liverpool|birmingham|brighton|oxford|cambridge|reading|milton keynes|nottingham|leicester|newcastle upon tyne|york|coventry|southampton|bath|portsmouth|exeter|derby|norwich|bournemouth|plymouth|swindon|slough|guildford|warrington|tywyn)\b/i;
+  /\b(?:london|manchester|belfast|edinburgh|cardiff|swansea|newport|wrexham|glasgow|dundee|aberdeen|derry|lisburn|leeds|bristol|sheffield|liverpool|birmingham|brighton|oxford|cambridge|reading|milton keynes|nottingham|leicester|newcastle upon tyne|york|coventry|southampton|bath|portsmouth|exeter|derby|norwich|bournemouth|plymouth|swindon|slough|guildford|warrington|tywyn|basingstoke|ipswich|haywards heath|leamington spa|cheltenham|southend-on-sea|woking|farnborough|watford|solihull|bracknell|wokingham|lincolnshire|middlesbrough|gateshead)\b/i;
 
-export function reviewDates(jobs: BoardJobs, now: number) {
+// Rank review work only. Never use a title or town match as approval.
+const techTitle =
+  /\b(?:software|developers?|devops|sre|site reliability|front[ -]?end|back[ -]?end|full[ -]?stack|cyber(?:security)?|machine learning|artificial intelligence|data (?:analyst|engineer|scientist|architect)|(?:ai|security|platform|systems|network|qa|infrastructure|cloud|it) (?:engineer|analyst|architect|specialist)|programmer|engineering (?:lead(?:er)?|manager))\b/i;
+
+function reviewDates(jobs: BoardJobs, now: number) {
   const urls = new Map<string, number>();
+  const techDates: number[] = [];
   for (const job of jobs) {
     const r = worldRole(job, now);
-    if (!r) continue;
+    if (!r || urls.has(r.url) || /\bnhs\b/i.test(r.title)) continue;
     if (
       r.countries.includes("GB") ||
-      (!r.countries.length && towns.test(r.location))
-    )
+      (!r.countries.length &&
+        towns.test(r.location.replace(/\bnew\s+(?:york|london)\b/gi, "")))
+    ) {
       urls.set(r.url, r.posted);
+      if (techTitle.test(r.title)) techDates.push(r.posted);
+    }
   }
-  return [...urls.values()];
+  return { dates: [...urls.values()], techDates };
 }
 
 export function update(
@@ -45,13 +54,17 @@ export function update(
 ): Read {
   if (!jobs || !completeBoard(jobs) || (jobs.notModified && !previous?.etag))
     return { checked: now, due: now + 48 * hour, dates: [], failed: true };
-  const dates = jobs.notModified
-    ? previous!.dates.filter((t) => validDate(t, now))
+  const { dates, techDates } = jobs.notModified
+    ? {
+        dates: previous!.dates.filter((t) => validDate(t, now)),
+        techDates: previous!.techDates?.filter((t) => validDate(t, now)),
+      }
     : reviewDates(jobs, now);
   return {
     checked: now,
     due: now + (dates.length ? 12 : 168) * hour,
     dates,
+    techDates,
     etag: jobs.etag || (jobs.notModified ? previous?.etag : undefined),
   };
 }
@@ -170,15 +183,17 @@ async function main() {
     .filter(([, b]) => b.checked >= now - 24 * hour)
     .map(([board, b]) => ({
       board,
+      tech: b.techDates?.filter((t) => validDate(t, now)).length ?? 0,
       count: b.dates.filter((t) => validDate(t, now)).length,
     }))
     .filter((b) => b.count)
-    .sort((a, b) => b.count - a.count);
+    .sort((a, b) => b.tech - a.tech || b.count - a.count);
   console.log({
     scanned: Object.keys(state.boards).length,
     reviewBoards: hits.length,
   });
   if (action === "report")
-    for (const { board, count } of hits) console.log(board, count);
+    for (const { board, count, tech } of hits)
+      console.log(board, count, "tech", tech);
 }
 if (import.meta.main) await main();

@@ -5,7 +5,7 @@ import { professionalRole, roleExclusions } from "../shared/jobScope.ts";
 it("mirrors the database title rules used by the public catalogue", () => {
   const migration = readFileSync(
     new URL(
-      "../supabase/migrations/202612200112_placeholder_titles.sql",
+      "../supabase/migrations/202612200117_uk_frontline.sql",
       import.meta.url,
     ),
     "utf8",
@@ -35,6 +35,12 @@ it("filters frontline work by title across industries", () => {
     "Reach Truck Driver",
     "Porter, Part-Time",
     "Temporary Porter",
+    "Workplace Porter",
+    "Plant Care Technician",
+    "Site Labourer",
+    "Labourer / Trainee Busbar Fabricator",
+    "PAINT SPRAYER",
+    "Electrical Control Panel Technician",
     "Sous Chef",
     "Breakfast Chef",
     "Night Shift Warehouse Returns Associate (Temp to perm)",
@@ -71,6 +77,9 @@ it("filters frontline work by title across industries", () => {
 it("retains professional and commercial jobs at those same employers", () => {
   for (const title of [
     "Data Pipeline Engineer",
+    "Plant Automation Engineer",
+    "Site Reliability Engineer",
+    "Control Systems Architect",
     "Software Engineer - Pipelines",
     "IT Support Technician",
     "Marketing Manager",

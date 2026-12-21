@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 21 December 2026 · UK employer coverage and technology discovery
+
+Compared public [SponsorMap software engineering results](https://sponsormap.uk/jobs?sector=Software+Engineering) and [Tsenta employer examples](https://tsenta.com/jobs/volta-platform-engineer-d66af357-e698-4f51-8172-e621d132965c) against official hiring systems. Screened 992 distinct boards with complete nonempty reads, including known employers. At 00:02 UTC, 51 new employers had 219 distinct UK application URLs in the public catalogue. Matched every URL to a checked employer job page. This includes 27 roles from Volta, Camunda, Ema, Midnite and ExTrac AI. The 219 include other professional functions. No NHS employers or invented offices. UK eligible inventory went from 2,718 to 2,934 across the midnight freshness rollover, with 2,039 dated in the last 21 days and 505 employers. Database 409,024,179 bytes, estimated scheduled polls 3,319 a day against the 5,529 guard. No cadence changes.
+
 ## 20 December 2026 · Reviewed UK regional feeds
 
 Agent37 continued after closing and reopening its terminal. First pass completed 63 of 83 reads with 21 boards to review, including already registered feeds. Lever paused on errors. Separate operator checks screened 96 active feeds and 647 directory leads. Reviewed additions visible at 23:36 UTC were 63 from nine employers, 20 regional links from ten existing boards, 14 more from five employers including iAltA and Tandem Bank, and 50 from eight Workable and Teamtailor boards. UK API and SQL agreed on 2,717 roles with distinct application URLs and 454 employers. 1,823 were within 21 days. Measured database size 408,802,995 bytes. The catalogue timed out during checks around 23:30 and recovered. The last country check took 0.48 s. Sustained latency remains unproven.

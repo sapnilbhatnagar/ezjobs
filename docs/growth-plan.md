@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 21 December 2026 · UK employer coverage and technology discovery
+
+Use the [Home Office worker sponsor register](https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers) as a discovery input. Run `node scripts/backend/uk-employers.ts register.csv roots.json registered.json > leads.json` in the operator workflow with ignored paths. Supply the pinned directory roots and a JSON array of provider:slug strings covering enabled, disabled and renamed sources, including previous IDs. The 18 December file returned 3,067 candidate boards, 138 with technology hints, against the initial exclusion list. These are possible name matches only. Never grant sponsor status or infer a job location from the register.
+
+Use public competitor pages only to identify employer leads. A search result may outlive the vacancy. Check the current official board with screen-regions.ts, review the exact country labels, employer identity and all job links, then use queue-regions.ts. Stop at a provider rate limit and let the scheduler handle retries. Reconcile each reviewed application URL with the live country catalogue. UK discovery reports rank by technical title hints, retaining all professional matches. Older cached snapshots get technical counts on their next complete read. No job titles or descriptions need to be stored in the worker state.
+
 ## 20 December 2026 · Reviewed UK regional feeds
 
 Migration 116 allows new Workable and Teamtailor tenants through the existing private regional review process. Use a provider slug only. Check the employer, all exact location labels and every job page including final redirect destinations before registering. Workable short links must resolve to the expected employer and role. No arbitrary Teamtailor hosts or office links on this path. Review only the enabled country, retain the original location and never infer a city pin from regional eligibility.

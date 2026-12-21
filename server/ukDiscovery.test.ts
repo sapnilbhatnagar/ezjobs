@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { employerLeads } from "../scripts/backend/uk-employers.ts";
 import { candidates, update } from "../scripts/backend/uk-discovery.ts";
 import { worldCountries } from "./worldIndex.ts";
 import type { BoardJobs, SourcedJob } from "./atsAdapters.ts";
@@ -71,4 +72,72 @@ it("prioritises UK leads, respects provider backoff and rejects supplied hosts",
     ).map((b) => b.slug),
   ).toEqual(["ukbank", "company"]);
   expect(candidates("lever", ["ukbank"], state, now)).toEqual([]);
+});
+
+it("shortlists registered names and trading names without authorising publication", () => {
+  const csv = [
+    "Organisation Name,Town/City,County,Type & Rating,Route",
+    "Amet Software Ltd,Leeds,,Worker (A rating),Skilled Worker",
+    "Kestrel Services t/a Lime Leaf,Cardiff,,Worker (A rating),Skilled Worker",
+    "NHS Trust t/a Good Care,Belfast,,Worker (A rating),Skilled Worker",
+    "Cloud Recruitment Ltd,London,,Worker (A rating),Skilled Worker",
+    "Acorn Limited,Stirling,,Worker (A rating),Skilled Worker",
+    "Bath Ltd,Bath,,Worker (A rating),Skilled Worker",
+  ].join("\n");
+  expect(
+    employerLeads(
+      csv,
+      {
+        greenhouse: [
+          "limeleaf",
+          "LimeLeaf",
+          "goodcare",
+          "acorn",
+          "bath",
+          "cloudrecruitment",
+        ],
+        lever: [
+          "eu/amet-software",
+          "invalid/amet-software",
+          "amet-software-referrals",
+        ],
+        teamtailor: ["lime.leaf", "limeleaf", "limeleaf-testboard"],
+        ashby: ["unrelated"],
+      },
+      ["Greenhouse:ACORN"],
+    ),
+  ).toEqual([
+    { board: "lever:eu/amet-software", techHint: true },
+    { board: "greenhouse:limeleaf", techHint: false },
+    { board: "teamtailor:limeleaf", techHint: false },
+  ]);
+});
+
+it("ranks unique UK technology leads and ages them on conditional reads", () => {
+  const engineer = {
+    ...role("Haywards Heath"),
+    title: "Senior Software Engineer",
+  };
+  const previous = update(
+    undefined,
+    Object.assign(
+      [
+        engineer,
+        engineer,
+        { ...role("London"), title: "Account Executive - Cloud and Technology" },
+        { ...role("Remote UK"), title: "NHS Software Developer" },
+        role("New York"),
+        role("New London"),
+      ],
+      { etag: "v1" },
+    ),
+    now,
+  );
+  expect(previous.dates).toHaveLength(2);
+  expect(previous.techDates).toEqual([now]);
+  const unchanged = Object.assign([], { notModified: true });
+  expect(update(previous, unchanged, now + 1).techDates).toEqual([now]);
+  expect(update(previous, unchanged, now + 22 * 86400000).techDates).toEqual(
+    [],
+  );
 });

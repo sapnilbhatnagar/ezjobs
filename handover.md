@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 21 December 2026 · UK employer coverage and technology discovery
+
+Migration 117 applied. The CLI could not refresh its optional migration cache, but the linked dry run then showed no pending migrations and the live function passed role checks. Server type check, 451 tests and local PostgreSQL suite passed. See progress for 219 verified additions. Review test-results/smap/ locally and refresh all evidence before reuse. FE fundinfo and Fuse Energy returned Workable 429s and OpenPayd timed out. All three are scheduled to retry and excluded from the snapshot. Check their outcomes before rescreening. Avoid parallel operator scans on the same provider. Agent37 only discovers leads. Recheck running code after any VM restart.
+
 ## 20 December 2026 · Reviewed UK regional feeds
 
 Migration 116 applied and verified. The CLI's optional Docker migration cache refresh failed. Local PostgreSQL regression suite and 449 tests passed. Agent37 runs the discovery loop from afd8601 with auto-sleep off, no database credentials and no automatic publication. When updating, refresh worldIndex.ts for canonical GB labels. After a machine restart use the growth plan command. The first scan surfaced seven of the newly reviewed Workable and Teamtailor feeds. Future Publishing was independently checked. Look for newly discovered tenants, exclude all registered and held boards and recheck URLs before activation. UK city scope remains limited to enabled cities. Monitor intermittent catalogue timeouts around scheduled work before further bulk intake.
