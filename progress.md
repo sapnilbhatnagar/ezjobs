@@ -2,7 +2,7 @@
 
 ## Reddit invitations · 21 December 2026
 
-Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. Added the Agent37 worker, draft-only report handler, private scan status and restart hook. Build, performance check and 533 tests passed. The sandbox had restarted without its employer loop, which was resumed under its existing file lock. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.
+Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. Added the Agent37 worker, draft-only report handler, private scan status and restart hook. Build, performance check and 533 tests passed. The sandbox had restarted without its employer loop, which was resumed under its existing file lock. The first live Agent37 scan at 17:28 UTC read one feed with zero new matches. Verified HTTP 200 and the matching scan time in the production admin portal before disabling the local duplicate. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.
 
 ## 21 December 2026 · Log clean-up and 30,000 listed jobs
 

@@ -2,7 +2,7 @@
 
 ## Reddit invitations · 21 December 2026
 
-Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. Verify Agent37 scan receipts, then pause the local invitation schedule. The separate daily editorial task handles longer articles and outreach. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.
+Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. The Agent37 scan is live and the duplicate local invitation schedule is paused. Monitor the first week for invitation quality and overdue scans. The separate daily editorial task handles longer articles and outreach. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.
 
 ## 21 December 2026 · List failures and a small database server
 

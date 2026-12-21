@@ -720,7 +720,7 @@ export default function AdminGrowth({ view }: { view: string }) {
             {scan.feeds < scan.total && " · Feed unavailable"}
             {Date.now()-Date.parse(scan.checked)>9*3600000 && " · Scan overdue"}</>
           : "Waiting for the first scan"}</p>}
-        <MarketingQueue redditOnly />
+        <MarketingQueue redditOnly scanAt={scan?.checked} />
       </>}
       {(view === "google" || view === "bing") && <SearchTools key={view} bing={view === "bing"} consoleLink={channels[view].link} />}
       {failed.map((r) => (

@@ -132,7 +132,7 @@ export function Queue({data,update}:{data:Marketing;update:(next:Marketing)=>voi
   </>;
 }
 
-export default function MarketingQueue({analytics,redditOnly=false}:{analytics?:Growth["analytics"];redditOnly?:boolean}) {
+export default function MarketingQueue({analytics,redditOnly=false,scanAt}:{analytics?:Growth["analytics"];redditOnly?:boolean;scanAt?:string|null}) {
   const [data,update]=useState<Marketing>();
   const [failed,fail]=useState(false);
   const [rev,refresh]=useState(0);
@@ -141,14 +141,15 @@ export default function MarketingQueue({analytics,redditOnly=false}:{analytics?:
     fail(false);
     void rpc<Marketing>("ezjobs_admin_marketing").then(d=>{if(live) update(d);}).catch(()=>{if(live) fail(true);});
     return ()=>{live=false;};
-  },[rev]);
-  const last=data?.days[0], report=last?.report;
+  },[rev,scanAt]);
+  const last=redditOnly ? undefined : data?.days[0], report=last?.report;
   const channels=analytics?.status==="connected" ? analytics.channels : [];
   const visits=(key:string)=>channels.find(c=>c.source===key)?.visitors;
   const show=(n?:number|null)=>n==null?(analytics?"Unavailable":"Loading"):number(n);
   return <>
     <div className="monitor-controls">
-      <span>{last?"Last run · "+date(last.checked)+" UTC":"Daily checks scheduled for 06:12 UTC"} · Choose a draft, review the evidence and approve or skip.</span>
+      <span>{redditOnly ? "Google Alerts finds public invitations. Check each thread before replying." :
+        (last?"Last run · "+date(last.checked)+" UTC":"Daily checks scheduled for 06:12 UTC")+" · Choose a draft, review the evidence and approve or skip."}</span>
       <a className="admin-action" target="_blank" rel="noreferrer" href="https://www.reddit.com/login/">Sign in on Reddit</a>
     </div>
     {failed && <div role="alert">Could not load the queue. <button onClick={()=>refresh(rev+1)}>Retry</button></div>}
@@ -156,7 +157,7 @@ export default function MarketingQueue({analytics,redditOnly=false}:{analytics?:
     {data && <>
       {redditOnly ? <section className="admin-card">
         <h2>Reddit discussions</h2>
-        <p>Open the thread and check the current rules before approving. Skip closed or repeated invitations. Post each reply yourself.</p>
+        <p>Skip closed or repeated invitations. Approval opens Reddit so you can post the reply yourself.</p>
         <div className="admin-tools">
           <a className="admin-action" href="#marketing">All marketing</a>
           <a className="admin-action" href="https://www.reddit.com/r/startups/search/?q=share%20your%20startup&restrict_sr=1&sort=new" target="_blank" rel="noreferrer">Startup invitations</a>
