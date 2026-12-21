@@ -23,7 +23,7 @@ Limits. Intake stops at 450 MB and new roles pause at 470 MB, so a full database
 
 Imports. New boards join the normal schedule at up to 480 an hour. `npm run ingest -- 40` clears a backlog about 20 times faster but slowed public searches to 5 to 20 seconds on 21 December. Run it only at quiet hours.
 
-Search. The stored vectors are gone. jobs_keywords indexes the same words for roles from the last 23 days and expires rows by itself. Quotes mean exact words and a hyphen counts as a space. Broad quoted phrases check every title and the newest 1,200 full postings.
+Search. The stored vectors are gone. jobs_keywords indexes the same words for roles from the last 23 days and expires rows by itself. Quotes mean exact words and a hyphen counts as a space. Broad quoted phrases check every title and the newest 1,200 full postings. The index writes entries directly (migration 128), because its default buffer reached 299 pages that every search had to scan.
 
 ## 21 December 2026 · UK discovery shortlist
 

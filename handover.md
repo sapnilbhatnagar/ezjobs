@@ -8,7 +8,7 @@ Use /admin#bing for a single changed page. Run node scripts/seo/indexnow.mjs for
 
 ## 21 December 2026 · Repeatable job aggregator
 
-Migrations 120 to 127 are live and collect-feeds is version 13. Follow the growth plan for the four-step loop. Do not replay test-results/aggregate/plan.json. applied.json lists boards already handled.
+Migrations 120 to 128 are live and collect-feeds is version 13. Follow the growth plan for the four-step loop. Do not replay test-results/aggregate/plan.json. applied.json lists boards already handled.
 
 Check the first scheduled sweep at 02:53 UTC on 22 December, Vercel Fluid Active CPU after a day (the Directory now refreshes every ten minutes instead of two), storage against 450 MB, and ezjobs.feed_route.fallback_runs, which stood at 14.
 
