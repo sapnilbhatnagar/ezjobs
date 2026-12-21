@@ -5,11 +5,11 @@ import { withBulkSlot } from "../../server/bulk.ts";
 import { serviceRpc } from "../../server/serviceRpc.ts";
 
 const pages = Number(process.argv[2] ?? 6);
-if (!Number.isInteger(pages) || pages < 1 || pages > 12) throw Error("Choose 1 to 12 pages.");
+if (!Number.isInteger(pages) || pages < 1 || pages > 40) throw Error("Choose 1 to 40 pages.");
 const summary = await withBulkSlot("expand", async (p_owner) => {
   let scanned = 0, maximumMs = 0;
   for (let at = 0; at < pages; at++) {
-    if (at) await delay(700);
+    if (at) await delay(350);
     const started = Date.now();
     const next = await serviceRpc<{ bytes: number; scanned?: number; ready: boolean }>(
       "ezjobs_warm_browse", { p_owner }, 1500);
