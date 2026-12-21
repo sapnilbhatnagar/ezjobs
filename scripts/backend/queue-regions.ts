@@ -8,7 +8,7 @@ import { heldBoard, regionalBoard } from "./bulkFeeds.ts";
 import { validDate, type WorldRole } from "../../server/worldIndex.ts";
 import { professionalRole } from "../../shared/jobScope.ts";
 
-type Screen = { intake?: boolean; board: string; now: number; potential: WorldRole[] };
+type Screen = { oversized?: boolean; intake?: boolean; board: string; now: number; potential: WorldRole[] };
 type Approval = { employer?: { id: string; name: string }; board: string; regions: Record<string, string> };
 const [log, manifest, action] = process.argv.slice(2);
 if (!log || !manifest || process.argv.length > 5 || (action !== undefined && !["--check-links", "--apply"].includes(action)))
@@ -29,6 +29,8 @@ if (intake && approvals.length !== 1) throw Error("Review each new employer sepa
 for (const { board, regions, employer } of approvals) {
   const s = screens.get(board);
   const [provider, slug] = board.split(":");
+  if (s?.oversized && action !== "--check-links")
+    throw Error("Board exceeds the scheduled refresh limit: " + board);
   if (!s || !!s.intake !== intake || intake !== (employer !== undefined) || !slug || heldBoard(provider, slug) || !Number.isFinite(s.now) ||
       s.now > now || now - s.now > 86400000 || !Object.keys(regions).length)
     throw Error("Missing, held or stale board " + board);

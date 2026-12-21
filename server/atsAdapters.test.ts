@@ -176,3 +176,31 @@ it("signals provider rate limits without returning an empty successful board", a
     error.mockRestore();
   }
 });
+
+it("keeps large Greenhouse reads offline and rejects partial snapshots", async () => {
+  // Reuse one chunk to exercise both bounds without a 64 MB test fixture.
+  const padding = new Uint8Array(1_000_000).fill(32);
+  let chunks = 15;
+  const read = vi.spyOn(globalThis, "fetch").mockImplementation(async () => {
+    let remaining = chunks;
+    return new Response(new ReadableStream({
+      pull(controller) {
+        if (remaining-- > 0) controller.enqueue(padding);
+        else {
+          controller.enqueue(new TextEncoder().encode('{"jobs":[]}'));
+          controller.close();
+        }
+      },
+    }));
+  });
+  try {
+    const offline = () => fetchBoard("greenhouse", "large", undefined, undefined, undefined, "offline-discovery");
+    expect(await fetchBoard("greenhouse", "large")).toBeNull();
+    expect((await offline())?.oversized).toBe(true);
+    expect(await fetchBoard("lever", "large", undefined, undefined, undefined, "offline-discovery")).toBeNull();
+    chunks = 64;
+    expect(await offline()).toBeNull();
+  } finally {
+    read.mockRestore();
+  }
+});

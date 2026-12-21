@@ -178,3 +178,10 @@ it("reads explicit international regions without turning remote labels into coun
   expect(worldCountries("Cardiff, United Kingdom")).toEqual(["GB"]);
   expect(worldCountries("Northern Ireland")).toEqual(["GB"]);
 });
+
+it("skips expensive HTML conversion for expired roles", () => {
+  expect(worldRole({
+    ...post,
+    get jdText(): string { throw Error("Unneeded conversion"); },
+  }, now + 22 * 86400000)).toBeNull();
+});

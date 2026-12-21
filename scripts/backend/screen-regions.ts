@@ -31,12 +31,13 @@ const limited = new Set<string>();
 for (const b of boards) {
   if (heldBoard(b.provider, b.slug) || limited.has(b.provider)) continue;
   const jobs = await fetchBoard(b.provider, b.slug, AbortSignal.timeout(20000),
-    undefined, () => limited.add(b.provider)).catch(() => null);
+    undefined, () => limited.add(b.provider), "offline-discovery").catch(() => null);
   if (jobs?.length && completeBoard(jobs)) {
+    if (jobs.oversized) console.error("Offline review only, exceeds scheduled limit", b.id);
     const now = Date.now();
     const listed = new Set("locations" in b ? normaliseSource(b, jobs).map((j) => j.source_url) : []);
     const potential = jobs.map((j) => worldRole(j, now)).filter((r) => r && !listed.has(r.url));
-    console.log(JSON.stringify({ board: b.id, now, potential, intake }));
+    console.log(JSON.stringify({ board: b.id, now, potential, intake, oversized: jobs.oversized }));
   } else console.error("Skipped incomplete read", b.id);
   await wait(1000);
 }

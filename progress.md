@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 21 December 2026 · Large employer discovery
+
+Read all 50 employers with the most eligible roles. Found 857 distinct unmatched 21-day candidates with 774 description hashes. Separate live SpaceX and Anduril reads were 42,023,723 and 47,399,273 bytes. Both exceeded the previous read cap. Offline review now returned 1,073 and 618 candidates corresponding to 690 and 420 distinct internal requisition IDs. All 1,691 URLs were absent from 13,410 distinct eligible public links. Nine had GB signals. No registrations or publications from this review. Build and 464 tests passed. A later Safari private window check also confirmed the previous welcome release, Tracker navigation and matching list and map counts.
+
 ## 21 December 2026 · UK employer review and first visit
 
 Re-screened 114 independent board leads on 21 December. Reviewed 70 new employers into regional GB coverage with 137 current vacancies. Each published URL matched its checked application page. There were 44 holds, including duplicate feeds, country collisions, mixed frontline work and throttling. No office was inferred. Live UK listings moved from 2,951 to 3,088 distinct URLs and UK employers from 511 to 581. Worldwide moved from 13,273 to 13,410 at 751 employers. Of those roles 10,798 were within 21 days, including 2,193 UK. Database size moved from 409,065,139 to 409,163,443 bytes at the checks. Estimated scheduled reads per day moved from 3,338 to 3,623.

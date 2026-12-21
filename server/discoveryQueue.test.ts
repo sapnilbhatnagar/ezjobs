@@ -65,3 +65,15 @@ it("restricts new regional intake to reviewed providers and tenant IDs", () => {
   expect(regionalBoard("ashby", "company.uk")).toBe(true);
   expect(regionalBoard("unknown", "uk-board")).toBe(false);
 });
+
+it("considers large Greenhouse boards without bypassing review exclusions", () => {
+  const csv = [
+    "greenhouse,large,2000,observed,US",
+    "greenhouse,known,1500,observed,US",
+    "greenhouse,testboard,1200,observed,US",
+    "lever,other,2000,observed,US",
+  ].join("\n");
+  expect(planScan(csv, "", {}, [{ slug: "known" }], []).todo).toEqual([
+    { provider: "greenhouse", slug: "large" },
+  ]);
+});

@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 21 December 2026 · Large employer discovery
+
+Local evidence in test-results/dec21/gaps.jsonl and large.ndjson expires. Refresh before using. The new discovery mode is opt-in for the scheduled GitHub discovery script and screen-regions.ts. It does not change the production feed worker. queue-regions.ts prevents registration for oversized snapshots. Do not bypass this guard. Production needs a bounded refresh and closure path first. Safari reconnected after the earlier check and passed private first visit, map, Tracker and return to list.
+
 ## 21 December 2026 · UK employer review and first visit
 
 The 70 GB employer feeds are live through the existing scheduler. Do not replay registration. The local audit is test-results/dec21/UK-employer-review-2026-12-21.csv with one decision per board, and published contains the 137 matched URLs. Refresh evidence before any retry. Public List and Maps agreed on 13,410 worldwide and 3,088 UK at the check. Counts roll with time. No migration, secrets or billing changes.

@@ -39,7 +39,7 @@ export function planScan(
     if (!pool.has(id)) pool.set(id, { provider, slug });
   }
   for (const b of directoryLeads(csv))
-    if (b.volume > 0 && b.volume < 800) add(b.provider, b.slug);
+    if (b.volume > 0 && (b.volume < 800 || b.provider === "greenhouse")) add(b.provider, b.slug);
   for (const line of lastRound.split(/\r?\n/)) {
     // Company names can contain commas. Only consume the vendor and final fields.
     const m = line.match(

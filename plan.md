@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 21 December 2026 · Large employer discovery
+
+For oversized employers, use the official metadata feed to track the complete set of live posting IDs and original publication dates. Hydrate changed eligible descriptions in bounded batches off the request path. Group location variants by employer requisition, retain genuine separate openings and reconcile closures only from complete reads. Verify refresh and withdrawal before enabling public ingestion. Keep UK priority and measure weekly yield.
+
 ## 21 December 2026 · UK employer review and first visit
 
 Track the 70 newly verified UK feeds through their next refresh. Keep the 44 held boards out of publication until the blocking evidence changes. Prioritise mixed-role locations and repeated ads for finer filtering. Retry the rate-limited provider after cooldown. Review new boards against the live registry before counting additions.

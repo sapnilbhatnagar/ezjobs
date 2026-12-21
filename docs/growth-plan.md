@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 21 December 2026 · Large employer discovery
+
+On 21 December RemJobs showed 1,488,221 for Any time and 139,387 for seven days at https://www.remjobs.works/. EzJobs showed 13,410 over 45 days and 4,146 over seven. Compare weekly additions and active employer coverage alongside open inventory. The two services have different eligibility rules.
+
+Large Greenhouse directory rows now enter the same bounded offline discovery lane. The offline reader permits 64,000,000 decompressed bytes on Greenhouse alone. Scheduled production refreshes stay capped at 15,000,000. Treat oversized screens as research only. Group multiple locations by employer and internal job ID before comparing volume. Never republish a closed requisition from an old snapshot.
+
 ## 21 December 2026 · UK employer review
 
 The 114-board follow-up produced 137 distinct GB links from 70 new employer feeds, all within 21 days at review. The 44 holds are separate from published inventory. Check for reused description hashes across different titles, shared URLs across parent and subsidiary boards and town names outside the UK. A mixed location label needs narrower review when it includes speculative or frontline posts. Reconcile reviewed links with the public eligibility query and check List and Maps after caches refresh.

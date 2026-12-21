@@ -107,8 +107,7 @@ export function worldCountries(location: string) {
 export function worldRole(j: SourcedJob, now: number): WorldRole | null {
   const posted = Date.parse(j.postedAt ?? ""),
     title = j.title.trim(),
-    location = j.location?.trim(),
-    body = j.jdText?.trim();
+    location = j.location?.trim();
   if (
     !validDate(posted, now) ||
     j.postedPrecision === "unknown" ||
@@ -116,8 +115,6 @@ export function worldRole(j: SourcedJob, now: number): WorldRole | null {
     title.length > 300 ||
     !location ||
     location.length > 500 ||
-    !body ||
-    body.length < 200 ||
     !professionalRole(title) ||
     !j.url ||
     !j.externalId ||
@@ -141,6 +138,9 @@ export function worldRole(j: SourcedJob, now: number): WorldRole | null {
     return null;
   // Keep the employer's wording even if the location cannot safely be resolved.
   // A remote label never implies worldwide eligibility.
+  // Greenhouse exposes a lazy HTML conversion. Skip expired and invalid rows first.
+  const body = j.jdText?.trim();
+  if (!body || body.length < 200) return null;
   const countries = worldCountries(location);
   return {
     id: j.externalId,

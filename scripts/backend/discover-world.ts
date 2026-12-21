@@ -66,6 +66,7 @@ async function lane(provider: (typeof providers)[number]) {
       AbortSignal.timeout(16000),
       undefined,
       () => limited.push(provider),
+      "offline-discovery",
     ).catch(() => null);
     if (limited.includes(provider)) break;
     const board = provider + ":" + b.slug;

@@ -3,8 +3,11 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, type Hash } from "node:crypto";
 import { Buffer } from "node:buffer";
 import { compile } from "html-to-text";
+const normalLimit = 15_000_000;
 const requestScope = new AsyncLocalStorage<{
   signal: AbortSignal;
+  offlineGreenhouse?: boolean;
+  oversized?: boolean;
   digest: Hash;
   bodies: number;
   /** Requests sent so far in this read. */
@@ -48,6 +51,8 @@ export interface SourcedJob {
 export type BoardJobs = SourcedJob[] & {
   complete?: boolean;
   problem?: string;
+  /** Larger than the scheduled collector can refresh. Review only. */
+  oversized?: boolean;
   /** SHA-256 over every response body the read returned. Equal fingerprints mean nothing changed. */
   fingerprint?: string;
   /** The provider's version tag for this snapshot, when it sends one (conditional providers). */
@@ -274,12 +279,13 @@ async function getBody(
       const { value, done } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > 15000000) {
+      if (size > (scope?.offlineGreenhouse ? 64_000_000 : normalLimit)) {
         await reader.cancel();
         return null;
       }
       chunks.push(value);
     }
+    if (scope && size > normalLimit) scope.oversized = true;
     const body = Buffer.concat(chunks);
     if (scope) {
       scope.digest.update(url).update(body);
@@ -874,10 +880,12 @@ export async function fetchBoard(
   /** The version tag of the snapshot already held (conditional providers only). */
   ifNoneMatch?: string,
   onRateLimit?: () => void,
+  mode?: "offline-discovery",
 ): Promise<BoardJobs | null> {
   if (!ADAPTERS[provider] || !validBoardSlug(provider, slug)) return null;
   const scope: Parameters<typeof requestScope.run>[0] = {
     signal,
+    offlineGreenhouse: mode === "offline-discovery" && provider === "greenhouse",
     digest: createHash("sha256"),
     bodies: 0,
     requests: 0,
@@ -892,6 +900,7 @@ export async function fetchBoard(
   if (scope.throttled) return null;
   if (scope.notModified) return Object.assign([] as SourcedJob[], { notModified: true });
   // Only a read that actually returned bodies can vouch for "unchanged".
+  if (jobs && scope.oversized) jobs.oversized = true;
   if (jobs && scope.bodies > 0) jobs.fingerprint = scope.digest.digest("hex");
   if (jobs && scope.etag && CONDITIONAL_PROVIDERS.has(provider)) jobs.etag = scope.etag;
   return jobs;
