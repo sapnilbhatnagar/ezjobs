@@ -302,13 +302,15 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
     true,
     () => window.scrollY < 480 && !open && !shared && !placeOpen,
   );
-  options.v = feed.refreshKey;
+  // A quiet refresh can share a public first page. A requested refresh
+  // explicitly asks the origin for the latest version.
+  if (feed.manual) options.v = feed.refreshKey;
   // The search field already waits for typing to settle.
   const results = useCatalogue({
     ...options,
     facets: true,
     since: sinceOnly ? since : undefined,
-  }, true, 0);
+  }, true, 0, feed.refreshKey);
 
   // The place: every public city, a country, or one city.
   const live = useMemo(() => cities.filter((c) => (c.roles ?? 0) > 0), [cities]);

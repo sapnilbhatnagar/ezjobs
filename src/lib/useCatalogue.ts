@@ -67,7 +67,7 @@ async function catalogue<T>(
 const emptyItems: CatalogueRole[] = [];
 const emptyCompanies: Company[] = [];
 const emptyMeta = { companies: null, today: null, facets: undefined };
-export function useCatalogue(options: SearchOptions, enabled = true, debounceMs = 150) {
+export function useCatalogue(options: SearchOptions, enabled = true, debounceMs = 150, refreshKey?: number) {
   const [items, setItems] = useState<CatalogueRole[]>([]),
     [total, setTotal] = useState(0),
     [cursor, setCursor] = useState<CataloguePage["next_cursor"]>(null),
@@ -140,7 +140,7 @@ export function useCatalogue(options: SearchOptions, enabled = true, debounceMs 
       controller.abort();
       version.current++;
     };
-  }, [key, retry, enabled, debounceMs]);
+  }, [key, retry, enabled, debounceMs, refreshKey]);
   const loadMore = useCallback(async () => {
     if (!enabled || displayed !== filters || !cursor || loadingMore.current || loading) return;
     const generation = version.current;

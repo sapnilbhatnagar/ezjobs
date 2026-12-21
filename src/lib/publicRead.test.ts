@@ -199,3 +199,17 @@ it("discards corrupt JSON before picking a winner", async () => {
   expect(await (await publicRead("atlas=1")).json()).toEqual({ via: "backup" });
   expect(fetch).toHaveBeenCalledTimes(2);
 });
+
+it.each([["london","london"],["country%3AGB","uk"],["country%3ADE","germany"],["country%3ANL","netherlands"]])(
+  "uses the anonymous cache only for the exact %s page", async (city, path) => {
+    const fetch = vi.fn(async (_url: string) => Response.json({}));
+    vi.stubGlobal("fetch", fetch);
+    const query = `city=${city}&sort=recent&facets=true&limit=40`;
+    await publicRead(query);
+    expect(fetch.mock.calls[0][0]).toMatch("workers.dev/" + path);
+    await publicRead(query + "&v=12");
+    await publicRead(query, undefined, { authorization: "Bearer fixture" });
+    await publicRead(query + "&workplace=Remote");
+    expect(fetch.mock.calls.slice(1).every(([url]) => url.startsWith("/api/catalogue?"))).toBe(true);
+  },
+);

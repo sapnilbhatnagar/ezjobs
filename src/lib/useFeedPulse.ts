@@ -32,6 +32,7 @@ export function useFeedPulse(city: string, enabled = true, quietly?: () => boole
   const [baseline, setBaseline] = useState<{ version: number; at: number } | null>(null);
   const [refreshKey, setRefreshKey] = useState<number | undefined>(undefined);
 
+  const [manual, setManual] = useState(false);
   const latest = useRef<Pulse | null>(null);
   latest.current = pulse;
   const settled = useRef(baseline);
@@ -43,12 +44,14 @@ export function useFeedPulse(city: string, enabled = true, quietly?: () => boole
     const current = latest.current;
     if (!current) return;
     setBaseline({ version: current.version, at: Date.parse(current.checked_at) / 1000 });
+    setManual(true);
     setRefreshKey(current.version);
   }, []);
 
   useEffect(() => {
     setBaseline(null);
     setPulse(null);
+    setManual(false);
     setRefreshKey(undefined);
   }, [city]);
 
@@ -73,6 +76,7 @@ export function useFeedPulse(city: string, enabled = true, quietly?: () => boole
         // An open role or a scrolled list always wins, including on tab return.
         else if (quiet.current?.() && current.version !== next.version) {
           setBaseline(mark);
+          setManual(false);
           setRefreshKey(next.version);
         }
       } catch {
@@ -98,5 +102,5 @@ export function useFeedPulse(city: string, enabled = true, quietly?: () => boole
   const changed = !!pulse && !!baseline && pulse.version !== baseline.version;
   const arrived =
     pulse && baseline ? pulse.recent.filter((seen) => seen > baseline.at).length : 0;
-  return { pulse, changed, arrived, accept, refreshKey };
+  return { pulse, changed, arrived, accept, refreshKey, manual };
 }

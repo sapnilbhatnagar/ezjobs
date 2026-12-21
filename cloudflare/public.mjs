@@ -1,3 +1,4 @@
+import { browseMarkets } from "../shared/browseMarkets.ts";
 import { getLogo, logoCache, logoDomain, parseBoard } from "../server/logo.ts";
 
 // Fixed public reads. Never forward browser cookies, bearer headers, query
@@ -8,12 +9,13 @@ const routes = new Map([
   ["/cities", ["ezjobs_geographies", 60]],
   ["/pulse", ["ezjobs_pulse", 30]],
   ["/map", ["map", 60]],
-  ["/recent", ["recent", 30]],
+  ...Array.from(browseMarkets.keys(), (view) => ["/" + view, [view, 30]]),
 ]);
 // The last good copy outlives the fresh one, so a slow or unreachable database
 // still leaves visitors with a list. The pulse is a live signal and has none.
 const savedFor = 6 * 60 * 60;
-const patience = 2000;
+// Return a warm fallback before the browser starts a second origin query.
+const patience = 550;
 const cors = {
   "Access-Control-Allow-Origin": site,
   "Access-Control-Expose-Headers": "X-EzJobs-Cache",

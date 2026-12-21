@@ -39,6 +39,8 @@ export default async function handler(
     res.end(JSON.stringify({ error: "Catalogue is being configured." }));
     return;
   }
+  const started = Date.now();
+  let operation = "validate";
   try {
     const input = new URL(req.url ?? "/", "https://ezjobs.invalid")
       .searchParams;
@@ -149,6 +151,7 @@ export default async function handler(
       if (input.get("map") === "1") name = "ezjobs_map";
       args = { p_options: options };
     }
+    operation = name;
     const read = () => fetch(`${url}/rest/v1/rpc/${name}`, {
       method: "POST",
       headers: { apikey: key, "Content-Type": "application/json" },
@@ -166,7 +169,7 @@ export default async function handler(
       const failure = await response.json().catch(() => null);
       console.warn(
         JSON.stringify({
-          event: "catalogue_upstream_failure",
+          event: "catalogue_upstream_failure", operation, ms: Date.now() - started,
           status: response.status,
           code:
             typeof failure?.code === "string" &&
@@ -218,7 +221,7 @@ export default async function handler(
     )
       console.warn(
         JSON.stringify({
-          event: "catalogue_connection_failure",
+          event: "catalogue_connection_failure", operation, ms: Date.now() - started,
           kind:
             (error as Error).name === "TimeoutError" ? "timeout" : "connection",
         }),

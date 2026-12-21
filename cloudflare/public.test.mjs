@@ -174,3 +174,27 @@ it("ignores HTML, SVG and oversized logo responses even with an image content ty
   }
   expect(put).not.toHaveBeenCalled();
 });
+
+it("isolates signed regional copies and preserves redaction on failure", async () => {
+  const store = new Map();
+  vi.stubGlobal("caches", { default: {
+    match: (r) => store.get(r.url)?.clone(), put: (r, v) => store.set(r.url, v),
+  } });
+  const rpc = vi.fn(async (_, { p_options }) => ({
+    items: [], total: p_options.city.length,
+  }));
+  const fetch = vi.fn(async (url, options) =>
+    handleBrowse(new Request(url, options), env.EZJOBS_PREVIEW_KEY, rpc));
+  vi.stubGlobal("fetch", fetch);
+  for (const [path, city] of [["london","london"],["uk","country:GB"],["germany","country:DE"],["netherlands","country:NL"]]) {
+    const page = await read("/" + path);
+    expect(page.status).toBe(200);
+    expect(rpc.mock.calls.at(-1)[1].p_options.city).toBe(city);
+    store.delete(base + "/" + path);
+    fetch.mockRejectedValueOnce(Error("offline"));
+    const saved = await read("/" + path);
+    expect(saved.headers.get("X-EzJobs-Cache")).toBe("SAVED");
+    expect(await saved.json()).toEqual(await page.json());
+    expect((await read("/" + path + "?saved")).status).toBe(400);
+  }
+});

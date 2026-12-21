@@ -1,3 +1,4 @@
+import { browseMarkets } from "../../../shared/browseMarkets.ts";
 import { redactRole } from "../../../src/lib/accessRules.ts";
 import { signed } from "../_shared/signed.ts";
 
@@ -8,17 +9,18 @@ const record = (value: unknown): value is Json =>
 const failure = (status: number) =>
   Response.json({}, { status, headers: { "Cache-Control": "no-store" } });
 
-/** Exactly two shared views. No private reads, arbitrary filters, user
+/** Only the fixed shared views. No private reads, arbitrary filters, user
  * headers, role detail RPCs, or caller-selected limits. */
 export async function handleBrowse(request: Request, key: string | undefined, read: Read) {
   const view = request.headers.get("x-ezjobs-view");
-  if ((view !== "map" && view !== "recent") || !signed(request, key, view + ":"))
+  const city = browseMarkets.get(view ?? "");
+  if (!view || (view !== "map" && !city) || !signed(request, key, view + ":"))
     return failure(401);
   try {
     const page = view === "map"
       ? await read("ezjobs_atlas", {})
       : await read("ezjobs_search", {
-          p_options: { city: "world", query: "", sort: "recent", limit: 40, facets: true },
+          p_options: { city, query: "", sort: "recent", limit: 40, facets: true },
         });
     if (!record(page)) return failure(503);
     const fields = view === "map"
