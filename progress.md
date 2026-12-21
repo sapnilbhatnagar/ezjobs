@@ -2,7 +2,7 @@
 
 ## 21 December 2026 · Daily marketing approvals
 
-The [first marketing run](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/50834030542) checked nine pages, found 18,801 Directory URLs and sent 1,274 additions and 38 removals to IndexNow. The next comparison found no changes. Six suggestions entered the private queue. Added illustrated PNG downloads, one-click approval with destination handoff, revision checks, LinkedIn reporting and a daily local research task. All 525 tests, build and performance checks passed. Isolated PostgreSQL tested grants, approvals and revision conflicts. The browser check used a test admin and intercepted the external composer. No posts or submissions to third-party directories were made.
+The [first marketing run](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/50834030542) checked nine pages, found 18,801 Directory URLs and sent 1,274 additions and 38 removals to IndexNow. The next comparison found no changes. Six suggestions entered the private queue. Added illustrated PNG downloads, one-click approval with destination handoff, revision checks, LinkedIn reporting and a daily local research task. Verified the UK, London and San Francisco PNG exports, including city-specific artwork. All 526 tests, build and performance checks passed. Isolated PostgreSQL tested grants, approvals and revision conflicts. The browser check used a test admin and intercepted the external composer. No posts or submissions to third-party directories were made.
 
 ## 21 December 2026 · Marketing and search visibility
 

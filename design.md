@@ -2,7 +2,7 @@
 
 ## 21 December 2026 · Daily marketing approvals
 
-Admin Marketing opens on Needs review. Each suggestion pairs the audience and rationale with a source, a draft and optional dated artwork. Approval opens the destination. Publication requires a separate recorded link. The queue supports editing, skipping, reopening and cross-device decisions. The previous editor remains available for existing local drafts. Social graphics combine two original illustrations with the shared dotted mark and type, with numbers rendered from the same snapshot as the draft.
+Admin Marketing opens on Needs review. Each suggestion pairs the audience and rationale with a source, a draft and optional dated artwork. Approval opens the destination. Publication requires a separate recorded link. The queue supports editing, skipping, reopening and cross-device decisions. The previous editor remains available for existing local drafts. Social graphics combine a choice of three original illustrations with the shared dotted mark and type, with numbers rendered from the same snapshot as the draft.
 
 ## 21 December 2026 · Marketing and search visibility
 

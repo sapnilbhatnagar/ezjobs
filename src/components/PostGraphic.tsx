@@ -8,9 +8,11 @@ async function image(src: string) {
   return img;
 }
 
-async function paint(canvas: HTMLCanvasElement, visual: Visual, city: boolean) {
+const artwork = ["/marketing-office.webp", "/marketing-city.webp", "/marketing-sf.webp"];
+
+async function paint(canvas: HTMLCanvasElement, visual: Visual, source: string) {
   const [art, mark] = await Promise.all([
-    image(city ? "/marketing-city.webp" : "/marketing-office.webp"), image("/admin-mark.svg"),
+    image(source), image("/admin-mark.svg"),
     document.fonts.load("550 54px AdminTitle"), document.fonts.load("600 30px AdminSans"),
     document.fonts.load("640 48px AdminBrand"),
   ]);
@@ -31,7 +33,7 @@ async function paint(canvas: HTMLCanvasElement, visual: Visual, city: boolean) {
   ctx.fillStyle = "#292a24";
   ctx.font = "510 49px AdminTitle";
   const lines: string[] = [];
-  for (const word of visual.label.split(" ")) {
+  for (const word of visual.label.replace(/New York|San Francisco/g, name => name.replace(" ", "\u00a0")).split(" ")) {
     const last = lines.at(-1);
     if (!last || ctx.measureText(last + " " + word).width > 500) lines.push(word);
     else lines[lines.length-1] += " " + word;
@@ -49,7 +51,7 @@ async function paint(canvas: HTMLCanvasElement, visual: Visual, city: boolean) {
 }
 
 export default function PostGraphic({ data, id }: { data: Visual; id: string }) {
-  const [city, setCity] = useState(/New York|San Francisco/.test(data.label));
+  const [index, setIndex] = useState(data.label.includes("San Francisco") ? 2 : data.label.includes("New York") ? 1 : 0);
   const [src, setSrc] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
   const alt = [data.value, data.label, data.caption, data.date].join(" · ");
@@ -57,7 +59,7 @@ export default function PostGraphic({ data, id }: { data: Visual; id: string }) 
     let active=true;
     let url="";
     const current=canvas.current!;
-    paint(current,data,city).then(() => {
+    paint(current, data, artwork[index]).then(() => {
       if (active) current.toBlob(blob => {
         if (!active || !blob) return;
         url=URL.createObjectURL(blob);
@@ -65,13 +67,13 @@ export default function PostGraphic({ data, id }: { data: Visual; id: string }) 
       });
     }).catch(() => { if (active) setSrc("error"); });
     return () => { active=false; if (url) URL.revokeObjectURL(url); };
-  }, [city,data]);
+  }, [index, data]);
   return <div className="post-graphic">
     <canvas ref={canvas} width="1200" height="750" role="img" aria-label={alt} />
     <div className="admin-tools">
       {src === "error" ? <span role="alert">Image unavailable</span> : src &&
         <a className="admin-action" download={"ezjobs-"+id+".png"} href={src}>Download PNG</a>}
-      <button type="button" disabled={!src} onClick={()=>{ setSrc(""); setCity(!city); }}>Change artwork</button>
+      <button type="button" disabled={!src} onClick={()=>{ setSrc(""); setIndex((index + 1) % artwork.length); }}>Change artwork</button>
     </div>
   </div>;
 }
