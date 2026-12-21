@@ -10,24 +10,30 @@ import {
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { addDetail, detailZoom, worldStyle } from "../lib/geo/worldStyle";
-import { addGraticule, colourAtlas } from "../lib/geo/atlasStyle";
+import { addGraticule, colourAtlas, detailGrid } from "../lib/geo/atlasStyle";
 import { AppLink } from "../lib/navigation";
 import { mapHref, pinLayout } from "../lib/cityAtlas";
 import type { PostedWindow } from "../../shared/postingWindows";
-import type { City, aggregate } from "../lib/atlasData";
+import type { City, aggregate, rolePin } from "../lib/atlasData";
 import { Globe2, Map as MapIcon, Moon, Sun, X } from "lucide-react";
 type Result = ReturnType<typeof aggregate>;
 type Point = Result["points"][number];
 const motion = (ms: number) =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms;
 function cluster(map: Atlas, points: Point[]) {
-  return clusterByPixel(
-    points.map((item) => {
+  const { clientWidth, clientHeight } = map.getContainer();
+  // Keep a border around the viewport so pins enter during a pan. A street
+  // view should not leave a thousand invisible employer buttons in the DOM.
+  const nearby = points
+    .map((item) => {
       const { x, y } = map.project([item.lng, item.lat]);
       return { item, x, y };
-    }),
-    62,
-  ).map((c) => c.members);
+    })
+    .filter(
+      ({ x, y }) =>
+        x > -180 && x < clientWidth + 180 && y > -180 && y < clientHeight + 180,
+    );
+  return clusterByPixel(nearby, 62).map((c) => c.members);
 }
 const noMarkets: never[] = [];
 const count = (n: number) => n.toLocaleString("en-GB");
@@ -37,6 +43,7 @@ export default function MarketCanvas({
   markets,
   points,
   employers,
+  jobPin,
   selected,
   choose,
   hover,
@@ -51,6 +58,7 @@ export default function MarketCanvas({
   markets: (City & { roles: number; companies: number })[];
   points: Point[];
   employers: Result["employers"];
+  jobPin?: ReturnType<typeof rolePin>;
   selected: string;
   choose: (id: string, trigger?: HTMLElement) => void;
   hover: string;
@@ -62,6 +70,8 @@ export default function MarketCanvas({
 }) {
   const host = useRef<HTMLDivElement>(null),
     pins = useRef<HTMLDivElement>(null);
+  const grid = useRef<SVGPathElement>(null);
+  const marker = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<Atlas>();
   const [ready, setReady] = useState(false),
     [failed, setFailed] = useState(false);
@@ -70,6 +80,7 @@ export default function MarketCanvas({
   const [groups, setGroups] = useState<Point[][]>([]),
     [stack, setStack] = useState<Point[]>([]);
   const [limit, setLimit] = useState(20);
+  const [peek, setPeek] = useState<Point[]>();
   const groupOrigin = useRef<HTMLButtonElement>(null);
   const showingGroup = stack.length > 0 && !selected;
   function closeGroup() {
@@ -91,7 +102,7 @@ export default function MarketCanvas({
         style: worldStyle,
         center: [10, 27],
         zoom: 1,
-        maxZoom: 16,
+        maxZoom: 20,
         renderWorldCopies: false,
         dragRotate: false,
         pitchWithRotate: false,
@@ -110,11 +121,20 @@ export default function MarketCanvas({
       setFailed(false);
       setReady(true);
     });
+    // DOM labels sit above the WebGL canvas. Preserve trackpad and wheel
+    // zoom at the cursor even when it lands directly over a pin.
+    const overlay = pins.current!;
+    const wheel = (event: WheelEvent) => {
+      const forwarded = new WheelEvent("wheel", event);
+      if (!m.getCanvas().dispatchEvent(forwarded)) event.preventDefault();
+    };
+    overlay.addEventListener("wheel", wheel, { passive: false });
     const observer = new ResizeObserver(() => m.resize());
     observer.observe(host.current!);
     setMap(m);
     return () => {
       clearTimeout(timer);
+      overlay.removeEventListener("wheel", wheel);
       observer.disconnect();
       m.remove();
     };
@@ -220,7 +240,11 @@ export default function MarketCanvas({
       setGroups((prev) => (prev.length ? [] : prev));
       return;
     }
-    const update = () => setGroups(cluster(map, points));
+    const update = () => {
+      setPeek(undefined);
+      map.getContainer().dataset.zoom = map.getZoom().toFixed(2);
+      setGroups(cluster(map, points));
+    };
     update();
     map.on("moveend", update);
     return () => {
@@ -237,10 +261,62 @@ export default function MarketCanvas({
     if (p)
       map.easeTo({
         center: [p.lng, p.lat],
-        offset: [-Math.min(155, map.getContainer().clientWidth / 5), 0],
+        zoom: Math.max(map.getZoom(), p.accuracy === "city" ? 14 : 16),
+        offset: [-Math.min(206, map.getContainer().clientWidth * 0.24), 0],
         duration: motion(450),
       });
   }, [selected, points, map, panelOpen]);
+  // Compare mapped jobs in place. Keep the prior camera for returning to
+  // the results, including a manually zoomed view and the globe projection.
+  const previous = useRef<{
+    center: LngLat;
+    zoom: number;
+    city?: City;
+    selected: string;
+    reset: number;
+  } | null>(null);
+  useEffect(() => {
+    if (!map || !ready) return;
+    if (!jobPin) {
+      const view = previous.current;
+      previous.current = null;
+      if (
+        view &&
+        view.city === city &&
+        view.reset === reset &&
+        (!selected || selected === view.selected)
+      ) {
+        map.flyTo({
+          center: view.center,
+          zoom: view.zoom,
+          duration: motion(530),
+        });
+      }
+      return;
+    }
+    previous.current ??= {
+      center: map.getCenter(),
+      zoom: map.getZoom(),
+      city,
+      selected,
+      reset,
+    };
+    const options = {
+      center: [jobPin.lng, jobPin.lat] as [number, number],
+      zoom:
+        jobPin.approximate && selected !== jobPin.id
+          ? 14
+          : Math.max(previous.current.zoom, jobPin.approximate ? 14 : 17),
+      offset: [-Math.min(206, map.getContainer().clientWidth * 0.24), 0] as [
+        number,
+        number,
+      ],
+      duration: motion(city ? 460 : 850),
+    };
+    // flyTo becomes jumpTo under reduced motion, dropping the panel offset.
+    if (options.duration) map.flyTo(options);
+    else map.easeTo(options);
+  }, [map, ready, jobPin, city, selected, reset]);
   useEffect(() => {
     if (!showingGroup) return;
     chooser.current?.focus();
@@ -263,6 +339,16 @@ export default function MarketCanvas({
       if (!el) return;
       const width = el.clientWidth,
         height = el.clientHeight;
+      if (grid.current) {
+        const path =
+          sphere && map.getZoom() < 7 ? "" : detailGrid(map, width, height);
+        if (grid.current.getAttribute("d") !== path)
+          grid.current.setAttribute("d", path);
+      }
+      const target = jobPin && map.project([jobPin.lng, jobPin.lat]);
+      if (marker.current && target) {
+        marker.current.style.transform = `translate(${Math.round(target.x)}px,${Math.round(target.y)}px)`;
+      }
       const coords = locations.map((ll) => {
         return sphere && map.transform.isLocationOccluded(ll)
           ? { x: -200, y: -200 }
@@ -272,7 +358,16 @@ export default function MarketCanvas({
       coords.forEach(({ x, y }, i) => {
         const child = el.children[i] as HTMLElement;
         if (!child) return;
-        const outside = x < 8 || y < 8 || x > width - 8 || y > height - 8;
+        const outside =
+          x < 8 ||
+          y < 8 ||
+          x > width - 8 ||
+          y > height - 8 ||
+          (target &&
+            (!city ||
+              (Math.abs(target.x - x) < 174 &&
+                y > target.y - 135 &&
+                y < target.y + 35)));
         const kind = outside ? "hidden" : (kinds?.[i] ?? "group");
         if (child.dataset.kind !== kind) child.dataset.kind = kind;
         if (outside) return;
@@ -292,23 +387,27 @@ export default function MarketCanvas({
       map.off(event, draw);
       map.off("resize", draw);
     };
-  }, [map, ready, groups, markets, city, selected, hover, sphere]);
+  }, [map, ready, groups, markets, city, selected, hover, sphere, jobPin]);
   const max = Math.max(1, ...markets.map((c) => c[metric]));
   const active = markets.find((m) => m.id === hover);
   return (
     <>
       <div className="atlas-host" data-ready={ready} ref={host} />
+      <svg aria-hidden="true" className="atlas-grid" data-paper={paper}>
+        <path ref={grid} />
+      </svg>
       <div className="atlas-pins" ref={pins} data-paper={paper}>
         {ready &&
           (city
             ? groups.map((g) => {
                 const p = lead(g);
                 const highlighted = p.id === selected || p.id === hover;
-                const n = g.reduce((sum, v) => sum + v.roles, 0);
-                const label =
-                  g.length === 1 ? p.label : count(g.length) + " employers";
+                const single = g.length === 1 || highlighted;
+                const n = single
+                  ? p.roles
+                  : g.reduce((sum, v) => sum + v.roles, 0);
                 const hint =
-                  label +
+                  (single ? p.label : count(g.length) + " employers") +
                   " · " +
                   count(n) +
                   (n === 1 ? " mapped job" : " mapped jobs");
@@ -318,15 +417,37 @@ export default function MarketCanvas({
                     data-active={
                       highlighted || (showingGroup && stack.includes(p))
                     }
-                    data-size={
-                      n >= 100 ? "large" : n >= 10 ? "medium" : "small"
+                    data-cluster={!single}
+                    title={single ? hint : undefined}
+                    aria-label={
+                      single
+                        ? hint
+                        : hint +
+                          ". Select to zoom, Shift and select for employers"
                     }
-                    title={hint}
-                    aria-label={hint}
+                    onMouseEnter={() => setPeek(single ? undefined : g)}
+                    onFocus={() => setPeek(single ? undefined : g)}
+                    onBlur={() => setPeek(undefined)}
+                    onMouseLeave={() => setPeek(undefined)}
                     onClick={(e) => {
-                      if (g.length === 1) {
+                      setPeek(undefined);
+                      if (single) {
                         setStack([]);
                         choose(p.id, e.currentTarget);
+                      } else if (
+                        !e.shiftKey &&
+                        map &&
+                        map.getZoom() < map.getMaxZoom() - 0.05 &&
+                        g.some((v) => v.lng !== p.lng || v.lat !== p.lat)
+                      ) {
+                        previous.current = null;
+                        choose("");
+                        setStack([]);
+                        map.easeTo({
+                          center: [p.lng, p.lat],
+                          zoom: Math.min(map.getMaxZoom(), map.getZoom() + 2),
+                          duration: motion(420),
+                        });
                       } else {
                         groupOrigin.current = e.currentTarget;
                         choose("");
@@ -341,8 +462,7 @@ export default function MarketCanvas({
                       }
                     }}
                   >
-                    {highlighted && <strong>{p.label}</strong>}
-                    {count(highlighted ? p.roles : n)}
+                    {single ? <strong>{p.label}</strong> : count(g.length)}
                   </button>
                 );
               })
@@ -370,6 +490,19 @@ export default function MarketCanvas({
                 </AppLink>
               )))}
       </div>
+      {ready && jobPin && (
+        <div ref={marker} className="atlas-job-pin">
+          <div>
+            <small>
+              {jobPin.city}
+              {jobPin.approximate ? " · Approximate" : ""}
+              {jobPin.alternatives ? " · More locations" : ""}
+            </small>
+            <strong>{jobPin.title}</strong>
+            <span>{jobPin.name}</span>
+          </div>
+        </div>
+      )}
       {ready && !failed && (
         <div className="atlas-layers">
           {!city && (
@@ -421,10 +554,17 @@ export default function MarketCanvas({
           </span>
         </div>
       )}
+      {city && peek && !showingGroup && !selected && !panelOpen && (
+        <div className="atlas-insight">
+          <strong>
+            {count(peek.length)} employers ·{" "}
+            {count(peek.reduce((sum, p) => sum + p.roles, 0))} mapped jobs
+          </strong>
+          <span>Click to zoom · Shift + click for employers</span>
+        </div>
+      )}
       {city && ready && !failed && (
-        <span className="atlas-legend">
-          Jobs per pin · Approximate locations
-        </span>
+        <span className="atlas-legend">Employers · Approximate locations</span>
       )}
       {showingGroup && (
         <section
@@ -446,22 +586,6 @@ export default function MarketCanvas({
             <h2>
               {count(stack.reduce((sum, p) => sum + p.roles, 0))} mapped jobs
             </h2>
-            {map && map.getZoom() < 15.95 && (
-              <button
-                onClick={() => {
-                  const centre = new LngLatBounds();
-                  stack.forEach((p) => centre.extend([p.lng, p.lat]));
-                  closeGroup();
-                  map.easeTo({
-                    center: centre.getCenter(),
-                    zoom: Math.min(16, map.getZoom() + 2),
-                    duration: motion(420),
-                  });
-                }}
-              >
-                Zoom in
-              </button>
-            )}
           </div>
           {stack.slice(0, limit).map((p) => {
             const firm = employers.find((f) => f.id === p.id);

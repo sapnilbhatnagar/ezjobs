@@ -2,7 +2,7 @@
 
 ## 21 December 2026 · Job Maps and hiring comparisons
 
-The world view shows cities ranked by jobs or employers. City pin numbers count mapped jobs. Size and contrast distinguish groups of 1 to 9, 10 to 99 and 100 or more jobs. An employer highlight shows only that employer’s mapped count. Grouped pins open a ranked employer list with optional zoom. The right-hand reading panel keeps the city, filters and map visible. Find jobs searches the current market. Job cards give a date, workplace and salary when available, plus access status.
+The world view shows cities ranked by jobs or employers. City pin numbers count grouped employers. Each click zooms closer until named employers separate. Shift-click opens the ranked list immediately. Keep the gold world grid and project finer lines from the bounds at street scale. Give a mapped job its own title and employer above the pin, identify approximate locations and return to the previous view on dismissal. The right-hand reading panel keeps the city, filters and map visible. Find jobs searches the current market. Job cards give a date, workplace and salary when available, plus access status.
 
 Directory pages use a dated employer summary and a comparison of up to eight city or team collections. Display the counting method beside the summary. Count first-seen dates separately from verified posting dates.
 

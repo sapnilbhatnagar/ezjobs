@@ -1,6 +1,6 @@
 import type { Map as Atlas } from "maplibre-gl";
 import { expect, it, vi } from "vitest";
-import { addGraticule, colourAtlas } from "./atlasStyle";
+import { addGraticule, colourAtlas, detailGrid } from "./atlasStyle";
 
 it("draws a low-zoom grid once and changes paint in place when switching maps", () => {
   const addSource = vi.fn(),
@@ -29,4 +29,30 @@ it("draws a low-zoom grid once and changes paint in place when switching maps", 
     ["water", "fill-color", "#181e20"],
     ["water", "fill-color", "#c8dbd9"],
   ]);
+});
+
+it("keeps the world grid and draws geographically anchored subdivisions at street zoom", () => {
+  const path = (zoom: number, west: number, span: number) =>
+    detailGrid(
+      {
+        getZoom: () => zoom,
+        getBounds: () => ({
+          getWest: () => west,
+          getEast: () => west + span,
+          getSouth: () => 51,
+          getNorth: () => 51 + span / 2,
+        }),
+        project: ([lng, lat]: number[]) => ({
+          x: ((lng - west) * 1000) / span,
+          y: ((lat - 51) * 1000) / span,
+        }),
+      } as unknown as Atlas,
+      1000,
+      500,
+    );
+  expect(path(2, 0, 180)).toBe("");
+  expect(path(11, 0, 1)).toContain("M200 500L200 0");
+  expect(path(11, 0.05, 1)).toContain("M150 500L150 0");
+  expect(path(20, 0, 0.001)).toContain("M200 500L200 0");
+  expect(path(20, 0, 0)).toBe("");
 });

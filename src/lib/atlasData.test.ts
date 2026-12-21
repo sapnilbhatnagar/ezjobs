@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { aggregate, emptyFilters, type AtlasData } from "./atlasData";
+import { aggregate, rolePin, emptyFilters, type AtlasData } from "./atlasData";
 import { isWorldMap } from "./cityAtlas";
 import { LAST_HOUR, POSTED_WINDOWS } from "../../shared/postingWindows";
 const data: AtlasData = {
@@ -114,4 +114,21 @@ it("counts active countries even when none of their roles has a city", () => {
   expect(result.activeCountries).toEqual(new Set(["NZ"]));
   expect(result).toMatchObject({ total: 2, markets: [], points: [], broadCount: 2 });
   expect(aggregate(a, emptyFilters, "").activeCountries).toEqual(new Set(["GB", "FR", "NZ"]));
+});
+
+it("focuses only the selected role's matching mapped city", () => {
+  const office = {id: "a", city_id: "paris", area:"", lat:48.85, lng:2.35, location_precision:"city"};
+  const role = {
+    title: "Test", company: {id:"local", name:"Local"}, location_scope: "city" as const,
+    offices: [office, {...office, id:"b", city_id:"london", lat:51.5, lng:-.11, location_precision:"approximate"}],
+  };
+  expect(rolePin(role, data.cities, "world")).toMatchObject({city:"paris", approximate:true, alternatives:1});
+  for (const scope of ["london", "country:GB"]) {
+    expect(rolePin(role, data.cities, scope)).toMatchObject({lat:51.5, lng:-.11, city:"london", title:"Test", approximate:true, alternatives:0});
+  }
+  for (const scope of ["manchester", "country:DE"]) expect(rolePin(role, data.cities, scope)).toBeUndefined();
+  for (const location_scope of ["regional", "country", undefined] as const)
+    expect(rolePin({...role, location_scope}, data.cities, "world")).toBeUndefined();
+  for (const invalid of [{lat:91}, {lng:NaN}, {location_precision:"regional"}])
+    expect(rolePin({...role, offices:[{...office, ...invalid}]}, data.cities, "world")).toBeUndefined();
 });

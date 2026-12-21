@@ -1,3 +1,4 @@
+import type { CatalogueRole } from "./catalogueTypes";
 import { DEFAULT_POSTED, type PostedWindow } from "../../shared/postingWindows";
 
 export type City = {
@@ -110,4 +111,25 @@ export function aggregate(data: AtlasData, filters: Filters, focus: string, post
       : [];
   });
   return { markets, employers, points, total, broadCount, activeCountries };
+}
+
+// A broad listing can share an employer's real office. That does not make the
+// office the location of the role. Use only the listing's matching city.
+export function rolePin(
+  role: Pick<CatalogueRole, "location_scope" | "offices" | "title"> & { company: {id: string; name: string} },
+  cities: City[],
+  scope: string,
+) {
+  if (role.location_scope !== "city") return;
+  const places = role.offices.flatMap(office => {
+    const city = cities.find(c => c.id === office.city_id);
+    if (!city || (scope !== "world" && scope !== city.id && scope !== "country:" + city.country_code)) return [];
+    if (!Number.isFinite(office.lat) || !Number.isFinite(office.lng) ||
+        Math.abs(office.lat) > 85 || Math.abs(office.lng) > 180 ||
+        office.location_precision === "regional") return [];
+    return [{ lat: office.lat, lng: office.lng, city: city.label,
+      approximate: office.location_precision !== "exact" }];
+  });
+  if (!places.length) return;
+  return { ...places[0], alternatives: places.length - 1, id: role.company.id, name: role.company.name, title: role.title };
 }

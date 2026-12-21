@@ -4,7 +4,7 @@ import BrandMark from "../components/BrandMark";
 import { salaryLabel } from "../data/companies";
 import { useAccess } from "../lib/Access";
 import { track } from "../lib/analytics";
-import { asCompanies } from "../lib/catalogueTypes";
+import { asCompanies, type CatalogueRole } from "../lib/catalogueTypes";
 import { directoryPage } from "../lib/directoryPage";
 import { postedLabel } from "../lib/freshness";
 import { useCatalogue } from "../lib/useCatalogue";
@@ -59,8 +59,10 @@ export default function MapRoles({
   close,
   city,
   inspect,
+  locate,
 }: {
   firm?: Firm;
+  locate: (role?: CatalogueRole) => void;
   inspect: (id: string) => void;
   scope: string;
   filters: Filters;
@@ -139,9 +141,9 @@ export default function MapRoles({
   const current = rows[index];
   const preview = current && !current.open ? current : null;
   useEffect(() => {
-    if (current) inspect(where(current));
-    return () => inspect("");
-  }, [id, inspect, current?.role.id]);
+    locate(current?.role);
+    return () => locate();
+  }, [current?.role, locate]);
   const list = useRef<HTMLDivElement>(null);
   function moveTo(i: number) {
     const anchor =

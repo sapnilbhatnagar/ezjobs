@@ -28,9 +28,9 @@ export async function buildProduct(output, index, escape) {
       <p>Start with the <a href="/jobs">job directory</a> to browse by location, employer or team. Check <a href="/jobs/remote">remote jobs</a> for restrictions on where you can work.</p>
       <p>With JavaScript enabled, search Job List by title, employer or skill. Filter by workplace and date, then open a role to review its requirements.</p>`,
     "/map": `<h1>Explore hiring with Job Maps</h1>
-      <p>Choose a city and select a pin to compare employers. Use Find jobs to search by job title or keyword. You can read job previews without leaving the map. The interactive map requires JavaScript.</p>
+      <p>Choose a city, zoom in with the numbered pins and select an employer to see its jobs. Use Find jobs to search by job title or keyword. You can read job previews without leaving the map. The interactive map requires JavaScript.</p>
       <h2>What do the numbers mean?</h2>
-      <p>World view counts jobs or employers. City pins count jobs, grouped by approximate location. A job can appear in several cities. Area searches use only offices with a known location.</p>
+      <p>World view counts jobs or employers. Numbers on city pins count employers in a group. City locations are approximate. A job can appear in several cities. Area searches use only offices with a known location.</p>
       <p>Jobs advertised across a region or country can appear without a pin. Browse <a href="/jobs">jobs by location</a> or check <a href="/jobs/remote">remote jobs</a> for eligibility.</p>`,
     "/pricing": `<h1>Choose your job search pass</h1>
       <p>Preview every job for free. Selected roles also include free saving, tracking and direct applications. A pass unlocks all descriptions and employer application links.</p>

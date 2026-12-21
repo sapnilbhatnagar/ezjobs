@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 21 December 2026 · Restore direct map zoom
+
+Commit 6cd0ca1 replaced direct zoom with an employer list and hid single-employer labels. Restored the behavior and city rankings from c74e37b and kept the new role previews. The world grid now continues at closer scales. The map follows a selected job at the available location precision. Street views mount pins near the viewport. Shift-click preserves the employer list shortcut.
+
+A London replay narrowed 222 employers to 41, 7, 2 and individual names across zoom levels 11 to 19. Keyboard dismissal restored the previous zoom, including under reduced motion.
+
 ## 21 December 2026 · In-map search and public hiring data
 
 Added one-click employer groups, job counts, Find jobs, employer search within roles, in-place previews, next and previous roles, and access to the existing job dialog. Reused the public browse cache for the five matching first pages. Kept city zoom stable across filter changes and reduced stationary map updates.

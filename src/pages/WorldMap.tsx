@@ -8,8 +8,10 @@ import ProductControls from "../components/ProductControls";
 import { AppLink, navigate } from "../lib/navigation";
 import { useWorkspaceAppearance } from "../lib/useWorkspaceAppearance";
 import Details from "./MapRoles";
+import type { CatalogueRole } from "../lib/catalogueTypes";
 import {
   aggregate,
+  rolePin,
   emptyFilters,
   type AtlasData,
   type Filters,
@@ -81,6 +83,7 @@ export default function WorldMap() {
     [limit, setLimit] = useState(25),
     [reset, setReset] = useState(0);
   const [order, setOrder] = useState<"roles" | "companies">("roles");
+  const [role, setRole] = useState<CatalogueRole>();
   const origin = useRef<HTMLElement | null>(null);
   function closePanel() {
     setHover("");
@@ -193,6 +196,7 @@ export default function WorldMap() {
   const active = Object.values(filters).filter(Boolean).length + Number(posted !== DEFAULT_POSTED);
   const scope =
     city?.id || (filters.country ? "country:" + filters.country : "world");
+  const jobPin = useMemo(() => role && rolePin(role, data.cities, scope), [role, data.cities, scope]);
   const list = new URLSearchParams();
   if (city) list.set("city", city.id);
   else if (filters.country) list.set("country", filters.country);
@@ -428,12 +432,10 @@ export default function WorldMap() {
                         )}
                         <span>
                           {c.label}
-                          <small>{i ? c.country : jobs(c.roles) + " · " + companies(c.companies)}</small>
+                          <small>
+                            {jobs(c.roles)} · {companies(c.companies)}
+                          </small>
                         </span>
-                        {i > 0 && <span className="atlas-volume">
-                          {format(c[order])}
-                          <small>{order === "roles" ? "jobs" : "employers"}</small>
-                        </span>}
                       </AppLink>
                     ))}
                   </>
@@ -445,7 +447,7 @@ export default function WorldMap() {
                     <summary>How to read the map</summary>
                     <div>
                       <h2>What do the numbers mean?</h2>
-                      <p>World view counts jobs or employers. City pins count jobs, grouped by approximate location. Select a pin to compare employers and preview roles.</p>
+                      <p>Numbered city pins group employers. Select a number to zoom in, then a name to see jobs. Shift + click opens the employer list for a group. Select a job to see its mapped location when available.</p>
                       <p>A job can appear in several cities. Country-wide roles can appear without pins. Check the workplace and any restrictions before applying.</p>
                       <h2>Recent hiring by location</h2>
                       {featuredMarkets.map(([path, name]) => <AppLink key={path} href={path}>{name}</AppLink>)}
@@ -490,6 +492,7 @@ export default function WorldMap() {
                 inspect={setHover}
                 panelOpen={panel}
                 points={pins}
+                jobPin={jobPin}
                 employers={employers}
               />
             </Suspense>
@@ -663,6 +666,7 @@ export default function WorldMap() {
               <Details
                 key={selected + scope + JSON.stringify(filters) + posted}
                 firm={current}
+                locate={setRole}
                 inspect={setHover}
                 scope={scope}
                 filters={filters}

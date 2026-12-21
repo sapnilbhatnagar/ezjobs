@@ -2,7 +2,7 @@
 
 ## 21 December 2026 · Maps and search checks
 
-On /map?focus=london, open a group, pick an employer, preview a job and return with Escape. Find jobs also supports a city-wide keyword search. The industry and Y Combinator filters are employer-only, so clear those two filters before searching across employers. The locked preview reads text only from data-role-preview on the existing public job page. Keep that marker in server/discovery.ts. Full jobs use JobDetail and the existing authorization checks. Verify with scripts/verify-laptop.mjs against a configured local build.
+On /map?focus=london, click a numbered pin repeatedly to reach named employers. Shift-click a group for the ranked list. Shared locations and groups at maximum zoom open that list automatically. Test the wheel directly over labels and the zoom controls up to level 20. Select a job with a mapped city and check that Escape restores the previous view. Country-wide and regional roles have no job pin. Find jobs also supports a city-wide keyword search. The industry and Y Combinator filters are employer-only, so clear those two filters before searching across employers. The locked preview reads text only from data-role-preview on the existing public job page. Keep that marker in server/discovery.ts. Full jobs use JobDetail and the existing authorization checks. Verify with scripts/verify-laptop.mjs against a configured local build.
 
 The dated summaries and comparison tables use the Directory snapshot. No extra database reads or new schedules. See docs/growth-plan.md for the traffic baseline. Use scripts/seo/verify-search.mjs against a local server with Directory routes. Its test user agents check response markup only. Avoid repeated crawler simulations on production.
 

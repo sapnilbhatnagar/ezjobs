@@ -34,7 +34,11 @@ export function colourAtlas(map: Atlas, paper: boolean) {
   const line = paper ? "#998263" : "#a79a80";
   for (const { id, type } of map.getStyle().layers) {
     if (type === "background")
-      map.setPaintProperty(id, "background-color", id === "ocean" ? water : land);
+      map.setPaintProperty(
+        id,
+        "background-color",
+        id === "ocean" ? water : land,
+      );
     if (id === "continents")
       map.setPaintProperty(id, "raster-opacity", paper ? 1 : 0.18);
     if (type === "fill")
@@ -89,4 +93,36 @@ export function colourAtlas(map: Atlas, paper: boolean) {
       ]);
     }
   }
+}
+
+// The original world graticule fades out when the street tiles come in.
+// Subdivide longitude and latitude at close range. Emit only visible lines,
+// independent of the tile service, with no global high-resolution dataset.
+export function gridStep(span: number, pixels: number) {
+  if (!(span > 0 && pixels > 0)) return 0;
+  const target = (span * 115) / pixels;
+  const unit = Math.pow(10, Math.floor(Math.log10(target)));
+  return ([1, 2, 5, 10].find((n) => n * unit >= target) ?? 10) * unit;
+}
+
+export function detailGrid(map: Atlas, width: number, height: number) {
+  if (map.getZoom() < 3.5 || !width || !height) return "";
+  const bounds = map.getBounds();
+  const west = bounds.getWest(),
+    east = bounds.getEast();
+  const south = bounds.getSouth(),
+    north = bounds.getNorth();
+  const dx = gridStep(east - west, width);
+  const dy = gridStep(north - south, height);
+  if (!dx || !dy) return "";
+  const project = (lng: number, lat: number) => {
+    const p = map.project([lng, lat]);
+    return Math.round(p.x) + " " + Math.round(p.y);
+  };
+  let path = "";
+  for (let i = Math.ceil(west / dx); i <= east / dx; i++)
+    path += "M" + project(i * dx, north) + "L" + project(i * dx, south);
+  for (let i = Math.ceil(south / dy); i <= north / dy; i++)
+    path += "M" + project(west, i * dy) + "L" + project(east, i * dy);
+  return path;
 }

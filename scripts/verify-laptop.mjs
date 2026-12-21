@@ -67,11 +67,22 @@ try {
   await page.click(city);
   await page.waitForSelector(".atlas-list .atlas-row");
   assert.ok(await canvas.evaluate(el => el.isConnected), "City selection replaced the map");
-  await page.waitForSelector('.atlas-pins button[title*="employers"][data-kind="group"]', {visible:true});
+  const group = '.atlas-pins button[data-cluster=true][data-kind="group"]';
+  const mapZoom = () => page.$eval(".atlas-host", node => Number(node.dataset.zoom));
+  await page.waitForFunction(() => Number(document.querySelector(".atlas-host").dataset.zoom) === 11);
+  await page.waitForSelector(group, {visible:true});
   const beforeGroup = reads.length;
-  await page.click('.atlas-pins button[title*="employers"][data-kind="group"]');
+  await page.click(group);
+  await page.waitForFunction(() => Number(document.querySelector(".atlas-host").dataset.zoom) >= 13);
+  assert.equal(await page.$(".atlas-stack"), null, "A normal pin click should zoom into the group");
+  assert.ok(await page.$eval(".atlas-grid path", n => n.getAttribute("d")?.length > 0));
+  const zoomed = await mapZoom();
+  await page.waitForSelector(group, {visible:true});
+  await page.keyboard.down("Shift");
+  try { await page.click(group); } finally { await page.keyboard.up("Shift"); }
   await page.waitForSelector(".atlas-stack .atlas-row");
-  assert.equal(reads.length, beforeGroup, "Opening a group should only read local map data");
+  assert.equal(await mapZoom(), zoomed);
+  assert.equal(reads.length, beforeGroup, "Exploring a group should only read local map data");
   await page.keyboard.press("Escape");
   await page.waitForSelector(".atlas-stack", {hidden:true});
   await page.click(".atlas-list .atlas-row");

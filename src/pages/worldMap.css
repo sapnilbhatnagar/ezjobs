@@ -461,19 +461,25 @@ body .jl.atlas {background:var(--folio-bg);height:100dvh}
 .atlas-view p.atlas-delay {bottom:68px;color:var(--folio-ink);box-shadow:var(--folio-shadow)}
 .atlas-delay a {color:var(--folio-gold);text-decoration:underline}
 
-/* Numbers on the city map count jobs with a location, excluding national roles. */
-.atlas-volume {margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
-.atlas-row .atlas-volume small {margin:0;font-size:11px}
-.atlas-pins button[data-size] {
-  width:32px;min-width:32px;height:32px;
-  border:1.5px solid #393125;background:#fffaf1;
-  font:650 12px AdminSans,sans-serif;font-variant-numeric:tabular-nums;
-  box-shadow:0 0 0 4px #e2b36940,0 2px 7px #0c09094d
+/* Keep the world graticule and carry its gold lines down to street scale. */
+.atlas-grid {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#e9c993;stroke-opacity:.26;stroke-width:.8}
+.atlas-grid[data-paper=true] {stroke:#82602a;stroke-opacity:.22}
+.atlas-job-pin {position:absolute;left:0;top:0;width:1px;height:1px;z-index:2;pointer-events:none}
+.atlas-job-pin::after {
+  content:"";position:absolute;inset:-6px auto auto -6px;width:12px;height:12px;
+  border:2px solid #362d20;border-radius:50%;background:#f7ce84;
+  box-shadow:0 0 0 6px #e7b36155,0 0 0 16px #e7b36124
 }
-.atlas-pins button[data-size=medium] {background:#efc783;width:39px;height:39px}
-.atlas-pins button[data-size=large] {background:#332d24;color:#ffdfaa;border-color:#ffdb9d;width:47px;height:47px;font-size:13px}
-.atlas-pins button[data-size]:is(:hover,:focus-visible,[data-active=true]) {background:#ffdc9e;color:#292416;box-shadow:0 0 0 5px #efb56966}
-.atlas-pins button[data-size]:has(strong) {width:auto;max-width:185px}
+.atlas-job-pin::before {content:"";position:absolute;left:-1px;bottom:0;width:2px;height:22px;background:#e9c17e}
+.atlas-job-pin>div {
+  position:absolute;bottom:21px;left:0;transform:translateX(-50%);width:max-content;max-width:230px;
+  display:grid;gap:3px;padding:10px 14px;border-radius:11px;
+  color:#fffbf1;background:#29261f;border:1px solid #dcb477;box-shadow:var(--lift)
+}
+.atlas-job-pin small {color:#ebc78c;font-size:11px;margin:0}
+.atlas-job-pin strong {font-size:14px;line-height:1.28;font-weight:600}
+.atlas-job-pin strong,.atlas-job-pin span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.atlas-job-pin span {font-size:12px;-webkit-line-clamp:1}
 .atlas-legend {
   position:absolute;bottom:28px;left:82px;pointer-events:none;
   background:var(--folio-paper);color:var(--folio-ink);border-radius:9px;
@@ -520,11 +526,8 @@ body .jl.atlas {background:var(--folio-bg);height:100dvh}
 .atlas-read footer button {margin:0;background:var(--folio-ink);color:var(--folio-paper);padding:10px 14px}
 
 .atlas-view .atlas-card {z-index:4}
-.atlas-view .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group {
-  position:absolute;bottom:16px;right:0
-}
-.atlas-view .maplibregl-ctrl-bottom-right {width:100%;pointer-events:none}
-.atlas-view:has(.atlas-card) .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group {left:4px;right:auto;bottom:75px}
+.atlas-view:has(.atlas-card) .maplibregl-ctrl-bottom-right {width:100%;pointer-events:none}
+.atlas-view:has(.atlas-card) .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group {position:absolute;left:4px;bottom:75px}
 .atlas-tools .atlas-open-jobs {background:var(--folio-ink);color:var(--folio-paper);font-weight:600}
 .atlas-tools .atlas-open-jobs:hover {background:var(--folio-soft);color:var(--folio-ink)}
 .atlas-foot {position:relative}

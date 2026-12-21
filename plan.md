@@ -2,7 +2,7 @@
 
 ## 21 December 2026 · Job Maps and search
 
-Keep job search and previews inside Job Maps. Use the same access checks, catalogue filters and public previews as Job List and the Directory. Keep pin counts distinct from country-wide roles. Compare changes in search impressions, landing pages and consented referrals against the December baseline after recrawling.
+Keep the original world grid, progressive zoom and individual employer labels alongside job search and previews. Preserve the camera across comparisons. Use the same access checks, catalogue filters and public previews as Job List and the Directory. Keep pin counts distinct from country-wide roles. Compare changes in search impressions, landing pages and consented referrals against the December baseline after recrawling.
 
 ## 21 December 2026 · Protect the catalogue during expansion
 
