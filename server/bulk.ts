@@ -4,7 +4,7 @@ import { serviceRpc } from "./serviceRpc.ts";
 // mean stop. A lost response leaves a short expiring lease, never a retry.
 export async function withBulkSlot<T>(
   action: "collect" | "expand",
-  run: () => Promise<T>,
+  run: (owner: string) => Promise<T>,
   rpc = serviceRpc,
 ): Promise<T | undefined> {
   const p_owner = crypto.randomUUID();
@@ -14,7 +14,7 @@ export async function withBulkSlot<T>(
   if (!(await slot(action))) return;
   try {
     if (Date.now() - start > 1000) return;
-    return await run();
+    return await run(p_owner);
   } finally {
     await slot("release");
   }

@@ -87,15 +87,19 @@ const wave = (e: Entry) => {
 export const ranked = (entries: Entry[]) =>
   entries.sort((a, b) => Number(b.existing) - Number(a.existing) || wave(a) - wave(b) || b.tech - a.tech || b.roles - a.roles || a.board.localeCompare(b.board));
 
-async function plan(dir: string) {
-  const now = Date.now();
-  const [registry, companies, cities, countries, urls] = [
+// Reuse a single inventory read when several sweep folders need review.
+function inventory() {
+  return [
     query<Registered>("select s.id,s.company_id,s.enabled,s.reviewed_regions regions,coalesce((select json_agg(o.city_id) from ezjobs.source_offices so join ezjobs.offices o on o.id=so.office_id where so.source_id=s.id),'[]') cities from ezjobs.sources s"),
     query<{ id: string; name: string }>("select id,name from ezjobs.companies"),
     query<City>("select '' office_id,c.id city_id,c.name,k.name country,k.code country_code,true enabled,c.lat,c.lng from ezjobs.cities c join ezjobs.countries k on k.code=c.country_code where c.enabled and k.enabled"),
     query<{ code: string }>("select code from ezjobs.countries where enabled"),
     query<{ u: string }>("select source_url u from ezjobs.jobs where status='open' and published_at>now()-interval '45 days'"),
-  ];
+  ] as const;
+}
+
+async function plan(dir: string, [registry, companies, cities, countries, urls]: ReturnType<typeof inventory>) {
+  const now = Date.now();
   // Evidence may be a day old, so roles that have passed the intake age since then are dropped here.
   const reads = [...(await allReads(dir)).values()].filter((r) => now - r.at < 36 * 3600000)
     .map((r) => ({ ...r, leads: r.leads.filter((l) => now - l.posted < LISTED_DAYS * 86400000) })).filter((r) => r.leads.length);
@@ -157,21 +161,33 @@ export async function applicationOpen(address: string, read = fetch): Promise<"o
     const response = await read(url, { signal: AbortSignal.timeout(10000), headers: { "User-Agent": "EzJobs/1.0 (employer catalogue)" } });
     if (response.status === 404 || response.status === 410) { await response.body?.cancel(); return "closed"; }
     if (!response.ok || !response.body) { await response.body?.cancel(); return "unsure"; }
+    if (response.redirected && new URL(response.url).pathname === "/") {
+      await response.body.cancel();
+      return "unsure";
+    }
     const html = (await response.text()).slice(0, 1_000_000);
     return /posting has expired|no longer accepting applications|no longer available|position has been filled|job (?:is )?not found/i.test(html) ? "closed" : "open";
   } catch { return "unsure"; }
 }
 async function checkLinks(dir: string, batch: Entry[]) {
   const path = dir + "/links.json", now = Date.now();
-  const links: Record<string, { at: number; result: string }> = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
-  const todo = batch.filter((e) => !(links[e.board]?.at > now - 24 * 3600000)), deadline = now + 60000;
+  const links: Record<string, { at: number; result: string; url?: string }> = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
+  // A prior open page only counts for the same role on this plan.
+  const todo = batch.filter((e) => {
+    const previous = links[e.board];
+    return !(previous?.at > now - 24 * 3600000 && previous.result === "open"
+      && e.sample.some((sample) => sample.url === previous.url));
+  }), deadline = now + 60000;
+  for (const e of todo) links[e.board] = { at: now, result: "unsure" };
   let next = 0;
   await Promise.all(Array.from({ length: 10 }, async () => {
     while (next < todo.length && Date.now() < deadline) {
       const e = todo[next++];
-      let result = "unsure";
-      for (const role of e.sample.slice(0, 2)) if ((result = await applicationOpen(role.url)) === "open") break;
-      if (result !== "unsure") links[e.board] = { at: Date.now(), result };
+      for (const role of e.sample.slice(0, 2)) {
+        const result = await applicationOpen(role.url);
+        links[e.board] = { at: Date.now(), result, url: role.url };
+        if (result === "open") break;
+      }
     }
   }));
   writeFileSync(path, JSON.stringify(links));
@@ -202,7 +218,7 @@ async function apply(dir: string, budget: number, technologyOnly: boolean, commi
   const [{ bytes }] = query<{ bytes: number }>("select pg_database_size(current_database()) bytes");
   // Measured on production, 21 December 2026: about 9 KB a role with its text, index entries and links.
   const projected = Number(bytes) + roles * 9000 + batch.length * 3000;
-  console.log({ boards: batch.length, roles, left: entries.length - done.size - batch.length, bytes: Number(bytes), projected });
+  console.log({ boards: batch.length, roles, left: entries.filter(e => !done.has(e.board) && (!chosen || chosen.has(e.board))).length - batch.length, bytes: Number(bytes), projected });
   if (projected >= 440_000_000) throw Error("Batch would pass the 440 MB intake limit. Lower --roles.");
   // Every new board shows at least one working application page first. The rest wait for a later run.
   const links = await checkLinks(dir, batch), tally: Record<string, number> = {};
@@ -216,7 +232,7 @@ async function apply(dir: string, budget: number, technologyOnly: boolean, commi
     const hex = Buffer.from(JSON.stringify(part.map(({ provider, slug, company, name, locations, regions, total }) => ({ provider, slug, company, name: name || company, locations, regions, total })))).toString("hex");
     const [{ r }] = query<{ r: { added: string[]; extended: string[]; skipped: { board: string; reason: string }[] } }>(`select ezjobs.intake_boards(convert_from(decode('${hex}','hex'),'UTF8')::jsonb) r`);
     total.added += r.added.length; total.extended += r.extended.length; total.skipped.push(...r.skipped);
-    for (const e of part) if (!r.skipped.some((s) => s.board === e.board && s.reason === "being read now")) done.add(e.board);
+    for (const id of [...r.added, ...r.extended]) done.add(id);
     writeFileSync(donePath, JSON.stringify([...done]));
   });
   console.log(JSON.stringify(total, null, 1));
@@ -225,7 +241,10 @@ async function apply(dir: string, budget: number, technologyOnly: boolean, commi
 if (import.meta.main) {
   const [action, dir, ...args] = process.argv.slice(2);
   const i = args.indexOf("--roles");
-  if (action === "plan" && dir) await plan(dir);
+  if (action === "plan" && dir) {
+    const snapshot = inventory();
+    for (const source of [dir, ...args]) await plan(source, snapshot);
+  }
   else if (action === "apply" && dir && i >= 0 && Number(args[i + 1]) > 0) await apply(dir, Number(args[i + 1]), !args.includes("--any-sector"), args.includes("--apply"), args.includes("--country") ? args[args.indexOf("--country") + 1] : undefined,
     args.includes("--boards") ? new Set<string>(JSON.parse(readFileSync(args[args.indexOf("--boards") + 1], "utf8"))) : undefined);
   else throw Error("publish-boards.ts plan <dir> | apply <dir> --roles N [--any-sector] [--country GB] [--boards list.json] [--apply]");

@@ -15,3 +15,13 @@ it("registers a chosen list in its own order, five at a time, without the sector
   expect(pick({ chosen, done: new Set(["c6", "c5", "b", "c4", "c3"]) })).toEqual(["c2"]);
   expect(pick({ chosen, budget: 6 })).toEqual(["c6", "c5"]);
 });
+
+it("limits even automatic plans to five employers", () => {
+  expect(pick({technologyOnly:false})).toHaveLength(5);
+});
+it("holds a listing redirected to a homepage", async () => {
+  const { applicationOpen } = await import("./publish-boards.ts");
+  const response = new Response("<html>Home</html>");
+  Object.defineProperties(response, {redirected:{value:true}, url:{value:"https://example.org/"}});
+  expect(await applicationOpen("https://example.org/jobs/abc", async () => response)).toBe("unsure");
+});
