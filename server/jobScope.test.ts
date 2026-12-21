@@ -5,7 +5,7 @@ import { professionalRole, roleExclusions } from "../shared/jobScope.ts";
 it("mirrors the database title rules used by the public catalogue", () => {
   const migration = readFileSync(
     new URL(
-      "../supabase/migrations/202612200117_uk_frontline.sql",
+      "../supabase/migrations/202612210124_frontline_languages.sql",
       import.meta.url,
     ),
     "utf8",
@@ -106,5 +106,15 @@ it("retains professional and commercial jobs at those same employers", () => {
     "Senior Software Engineer (Data Pipeline Team)",
     "Mechanical Engineer",
   ])
+    expect(professionalRole(title), title).toBe(true);
+});
+
+it("applies the same frontline scope in the other languages EzJobs reads", () => {
+  for (const title of ["Verkäufer (m/w/d)", "LKW-Fahrer / Berufskraftfahrer CE", "Dependiente/a 24hs", "Vendedor/a Electricidad", "Camarero/a de Pisos",
+    "MAGAZZINIERE TUTTO FARE", "Commesso/a per supermercato", "Addetto/a vendite per commercio", "Addetto alla cucina", "Vendeur H/F", "Winkelmedewerker Utrecht",
+    "Undersköterska dagtid", "CE-Chaufförer med ADR", "Chauffeur B", "Mekaniker till Wangeskog", "Resande montör"])
+    expect(professionalRole(title), title).toBe(false);
+  for (const title of ["Verkaufsleiter SaaS", "Addetto/a contabilità", "Monteur vidéo", "Vertriebsmitarbeiter Innendienst", "Account Manager Verkauf", "Säljare till Stockholm",
+    "Responsable de ventas", "Chef de projet marketing", "Logistikchef", "Pflegefachkraft (w/m/d)", "Maskiningenjör"])
     expect(professionalRole(title), title).toBe(true);
 });

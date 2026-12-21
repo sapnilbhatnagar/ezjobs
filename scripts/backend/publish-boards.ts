@@ -1,0 +1,219 @@
+// Turn sweep evidence into registered boards.
+//   node scripts/backend/publish-boards.ts plan  <state dir>                 review everything, write plan.json and held.json
+//   node scripts/backend/publish-boards.ts apply <state dir> --roles 3000    show the next batch
+//   node scripts/backend/publish-boards.ts apply <state dir> --roles 3000 --apply   register it
+// Operator only, through the linked Supabase project. Boards are queued for the normal collector,
+// which reads each feed again itself. Nothing here writes a job.
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { setTimeout as delay } from "node:timers/promises";
+import { decodeXml } from "../../server/atsAdapters.ts";
+import { placeInCity } from "../../server/cityMapLayout.ts";
+import { companyId, distinctLeads, mirrored, review, type BoardRead, type Lead } from "../../server/intake.ts";
+import { TARGETS, targetRank } from "../../server/placeCountry.ts";
+import { clean, matchesLocation, type Source } from "../../server/sourceWorker.ts";
+import { latestReads } from "./aggregate.ts";
+
+type City = Source["locations"][number] & { lat: number; lng: number };
+type Registered = { id: string; company_id: string; enabled: boolean; regions: Record<string, string>; cities: string[] };
+export type Entry = {
+  board: string; provider: string; slug: string; company: string; name: string; existing: boolean; technology: boolean;
+  roles: number; tech: number; countries: Record<string, number>;
+  locations: { city: string; lat: number; lng: number }[]; regions: Record<string, string>; sample: { title: string; label: string; url: string }[];
+};
+
+export function query<T>(sql: string): T[] {
+  // The Management API occasionally refuses a call that succeeds a moment later.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const out = execFileSync("supabase", ["db", "query", "--linked", sql, "-o", "json"], { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] });
+      return JSON.parse(out.slice(out.search(/[[{]/))).rows;
+    } catch (error) {
+      if (attempt >= 2 || !/select/i.test(sql.slice(0, 40)) || /intake_boards/.test(sql)) throw error;
+    }
+  }
+}
+
+/** Where a board's roles go: a pinned city when EzJobs has one, otherwise the exact label and its country. */
+export function coverage(leads: Lead[], cities: City[], company: string, open: Set<string>) {
+  const locations = new Map<string, { city: string; lat: number; lng: number }>(), regions: Record<string, string> = {};
+  const covered: Lead[] = [];
+  for (const lead of leads) {
+    const matches = cities.filter((c) => matchesLocation(lead.label, c));
+    for (const c of matches) locations.set(c.city_id, { city: c.city_id, ...placeInCity(c.city_id + "-" + company, { id: c.city_id, lat: c.lat, lng: c.lng }) });
+    if (!matches.length) {
+      if (!open.has(lead.country)) continue;
+      const label = clean(lead.label);
+      if (!label || label.length > 500) continue;
+      regions[label] = lead.country;
+    }
+    covered.push(lead);
+  }
+  return { locations: [...locations.values()], regions, covered };
+}
+
+async function employerPage(provider: string, slug: string) {
+  const url = provider === "lever" ? `https://jobs.${slug.startsWith("eu/") ? "eu." : ""}lever.co/${slug.replace(/^eu\//, "")}` : `https://jobs.ashbyhq.com/${slug}`;
+  const r = await fetch(url, { signal: AbortSignal.timeout(12000), headers: { "User-Agent": "EzJobs/1.0 (employer catalogue)" } });
+  if (!r.ok) { await r.body?.cancel(); return ""; }
+  const html = (await r.text()).slice(0, 200000);
+  return decodeXml(/<title[^>]*>([^<]*)<\/title>/i.exec(html)?.[1] ?? "").trim();
+}
+async function resolveNames(dir: string, reads: BoardRead[]) {
+  const path = dir + "/names.json";
+  const names: Record<string, string> = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
+  const todo = reads.filter((r) => !r.employer && /^(?:lever|ashby):/.test(r.board) && names[r.board] === undefined);
+  // Bounded, so a plan stays quick. Names still missing are looked up by the next plan.
+  const deadline = Date.now() + 40000;
+  let next = 0;
+  await Promise.all(Array.from({ length: 10 }, async () => {
+    while (next < todo.length && Date.now() < deadline) {
+      const { board } = todo[next++];
+      const [provider, slug] = board.split(":");
+      const name = await employerPage(provider, slug).catch(() => undefined);
+      if (name !== undefined) names[board] = name;
+      await delay(250);
+    }
+  }));
+  writeFileSync(path, JSON.stringify(names));
+  for (const r of reads) r.employer ||= names[r.board];
+  return { looked: next, waiting: todo.length - next };
+}
+
+// Order of the founder's brief: UK, then western Europe and Ireland, then everywhere else open.
+const wave = (e: Entry) => {
+  const best = Math.min(...Object.keys(e.countries).map(targetRank));
+  return (e.technology ? 0 : 3) + (best === 0 ? 0 : best <= 6 ? 1 : 2);
+};
+export const ranked = (entries: Entry[]) =>
+  entries.sort((a, b) => Number(b.existing) - Number(a.existing) || wave(a) - wave(b) || b.tech - a.tech || b.roles - a.roles || a.board.localeCompare(b.board));
+
+async function plan(dir: string) {
+  const now = Date.now();
+  const [registry, companies, cities, countries, urls] = [
+    query<Registered>("select s.id,s.company_id,s.enabled,s.reviewed_regions regions,coalesce((select json_agg(o.city_id) from ezjobs.source_offices so join ezjobs.offices o on o.id=so.office_id where so.source_id=s.id),'[]') cities from ezjobs.sources s"),
+    query<{ id: string; name: string }>("select id,name from ezjobs.companies"),
+    query<City>("select '' office_id,c.id city_id,c.name,k.name country,k.code country_code,true enabled,c.lat,c.lng from ezjobs.cities c join ezjobs.countries k on k.code=c.country_code where c.enabled and k.enabled"),
+    query<{ code: string }>("select code from ezjobs.countries where enabled"),
+    query<{ u: string }>("select source_url u from ezjobs.jobs where status='open' and published_at>now()-interval '45 days'"),
+  ];
+  const reads = [...(await latestReads(dir)).values()].filter((r) => r.leads.length && now - r.at < 36 * 3600000);
+  const looked = await resolveNames(dir, reads);
+  const boards = new Map(registry.map((r) => [r.id.toLowerCase(), r]));
+  const known = {
+    boards: new Set(boards.keys()), ids: new Set(companies.map((c) => c.id)),
+    names: new Set(companies.flatMap((c) => [companyId(c.name).replace(/-/g, ""), c.id.replace(/-/g, "")])), urls: new Set(urls.map((u) => u.u)),
+  };
+  const open = new Set(countries.map((c) => c.code).filter((c) => (TARGETS as readonly string[]).includes(c)));
+  const local = cities.filter((c) => (TARGETS as readonly string[]).includes(c.country_code));
+  const mirrors = mirrored([...reads].sort((a, b) => Number(known.boards.has(b.board.toLowerCase())) - Number(known.boards.has(a.board.toLowerCase())) || b.leads.length - a.leads.length));
+  const entries: Entry[] = [], held: { board: string; reason: string; roles: number }[] = [], taken = new Set<string>();
+  for (const read of reads.sort((a, b) => b.leads.length - a.leads.length)) {
+    const [provider, slug] = [read.board.slice(0, read.board.indexOf(":")), read.board.slice(read.board.indexOf(":") + 1)];
+    const hold = (reason: string) => held.push({ board: read.board, reason, roles: read.leads.length });
+    const current = boards.get(read.board.toLowerCase());
+    let company: string, name = "", technology = true, leads: Lead[];
+    if (current) {
+      if (!current.enabled) { hold("board switched off"); continue; }
+      company = current.company_id;
+      const linked = local.filter((c) => current.cities.includes(c.city_id));
+      leads = distinctLeads(read.leads).filter((l) => !known.urls.has(l.url) && !(clean(l.label) in (current.regions ?? {})) && !linked.some((c) => matchesLocation(l.label, c)));
+      if (!leads.length) continue;
+    } else {
+      const verdict = review(read, known, now);
+      if ("held" in verdict) { hold(verdict.held); continue; }
+      if (mirrors.has(read.board)) { hold("same adverts as " + mirrors.get(read.board)); continue; }
+      ({ company, name, technology, leads } = verdict);
+      if (taken.has(company)) { hold("second board for the same employer"); continue; }
+      taken.add(company);
+    }
+    const { locations, regions, covered } = coverage(leads, local, company, open);
+    if (!covered.length) { hold("country not open"); continue; }
+    const by: Record<string, number> = {};
+    for (const l of covered) by[l.country] = (by[l.country] ?? 0) + 1;
+    entries.push({ board: read.board, provider, slug, company, name, existing: !!current, technology, roles: covered.length,
+      tech: covered.filter((l) => l.tech).length, countries: by, locations, regions, sample: covered.slice(0, 3).map(({ title, label, url }) => ({ title, label, url })) });
+  }
+  ranked(entries);
+  writeFileSync(dir + "/plan.json", JSON.stringify({ at: now, entries }, null, 1));
+  writeFileSync(dir + "/held.json", JSON.stringify(held, null, 1));
+  const reasons = new Map<string, [number, number]>();
+  for (const h of held) { const k = h.reason.replace(/same adverts as .*/, "same adverts as another board"), r = reasons.get(k) ?? [0, 0]; reasons.set(k, [r[0] + 1, r[1] + h.roles]); }
+  const table = (list: Entry[]) => { const t: Record<string, number> = {}; for (const e of list) for (const [c, n] of Object.entries(e.countries)) t[c] = (t[c] ?? 0) + n; return Object.fromEntries(Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 14)); };
+  const sum = (list: Entry[]) => list.reduce((n, e) => n + e.roles, 0);
+  const group = (f: (e: Entry) => boolean) => { const l = entries.filter(f); return { boards: l.length, roles: sum(l), ...table(l) }; };
+  console.log({ reads: reads.length, looked, existing: group((e) => e.existing), technology: group((e) => !e.existing && e.technology), other: group((e) => !e.existing && !e.technology) });
+  console.table([...reasons].sort((a, b) => b[1][1] - a[1][1]).map(([reason, [n, roles]]) => ({ reason, boards: n, roles })));
+}
+
+/** Open an application page the way a candidate would. Only an answer that says so counts as closed. */
+export async function applicationOpen(address: string, read = fetch): Promise<"open" | "closed" | "unsure"> {
+  try {
+    const url = new URL(address);
+    if (url.protocol !== "https:" || !/[a-z]$/i.test(url.hostname) || !url.hostname.includes(".")) return "closed";
+    const response = await read(url, { signal: AbortSignal.timeout(10000), headers: { "User-Agent": "EzJobs/1.0 (employer catalogue)" } });
+    if (response.status === 404 || response.status === 410) { await response.body?.cancel(); return "closed"; }
+    if (!response.ok || !response.body) { await response.body?.cancel(); return "unsure"; }
+    const html = (await response.text()).slice(0, 1_000_000);
+    return /posting has expired|no longer accepting applications|no longer available|position has been filled|job (?:is )?not found/i.test(html) ? "closed" : "open";
+  } catch { return "unsure"; }
+}
+async function checkLinks(dir: string, batch: Entry[]) {
+  const path = dir + "/links.json", now = Date.now();
+  const links: Record<string, { at: number; result: string }> = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
+  const todo = batch.filter((e) => !(links[e.board]?.at > now - 24 * 3600000)), deadline = now + 60000;
+  let next = 0;
+  await Promise.all(Array.from({ length: 10 }, async () => {
+    while (next < todo.length && Date.now() < deadline) {
+      const e = todo[next++];
+      let result = "unsure";
+      for (const role of e.sample.slice(0, 2)) if ((result = await applicationOpen(role.url)) === "open") break;
+      if (result !== "unsure") links[e.board] = { at: Date.now(), result };
+    }
+  }));
+  writeFileSync(path, JSON.stringify(links));
+  return links;
+}
+
+async function apply(dir: string, budget: number, technologyOnly: boolean, commit: boolean) {
+  const { at, entries } = JSON.parse(readFileSync(dir + "/plan.json", "utf8")) as { at: number; entries: Entry[] };
+  if (Date.now() - at > 24 * 3600000) throw Error("Plan is older than a day. Run the sweep and plan again.");
+  const donePath = dir + "/applied.json", done = new Set<string>(existsSync(donePath) ? JSON.parse(readFileSync(donePath, "utf8")) : []);
+  const batch: Entry[] = [];
+  let roles = 0;
+  for (const e of entries) {
+    if (done.has(e.board) || (technologyOnly && !e.technology)) continue;
+    if (roles + e.roles > budget) break;
+    batch.push(e);
+    roles += e.roles;
+  }
+  const [{ bytes }] = query<{ bytes: number }>("select pg_database_size(current_database()) bytes");
+  // Measured on production, 21 December 2026: about 9 KB a role with its text, index entries and links.
+  const projected = Number(bytes) + roles * 9000 + batch.length * 3000;
+  console.log({ boards: batch.length, roles, left: entries.length - done.size - batch.length, bytes: Number(bytes), projected });
+  if (projected >= 450_000_000) throw Error("Batch would pass the 450 MB reserve. Lower --roles.");
+  // Every new board shows at least one working application page first. The rest wait for a later run.
+  const links = await checkLinks(dir, batch), tally: Record<string, number> = {};
+  for (const e of batch) { const k = links[e.board]?.result ?? "unsure"; tally[k] = (tally[k] ?? 0) + 1; }
+  console.log("application pages", tally, batch.filter((e) => links[e.board]?.result === "closed").map((e) => e.board).slice(0, 20));
+  const ready = batch.filter((e) => links[e.board]?.result === "open");
+  if (!commit) { for (const e of batch.slice(0, 25)) console.log(e.board, "|", e.name || e.company, "|", e.roles, JSON.stringify(e.countries), "|", e.sample[0].title, "@", e.sample[0].label); return; }
+  const total = { added: 0, extended: 0, skipped: [] as { board: string; reason: string }[] };
+  for (let i = 0; i < ready.length; i += 100) {
+    const part = ready.slice(i, i + 100);
+    const hex = Buffer.from(JSON.stringify(part.map(({ provider, slug, company, name, locations, regions }) => ({ provider, slug, company, name: name || company, locations, regions })))).toString("hex");
+    const [{ r }] = query<{ r: { added: string[]; extended: string[]; skipped: { board: string; reason: string }[] } }>(`select ezjobs.intake_boards(convert_from(decode('${hex}','hex'),'UTF8')::jsonb) r`);
+    total.added += r.added.length; total.extended += r.extended.length; total.skipped.push(...r.skipped);
+    for (const e of part) if (!r.skipped.some((s) => s.board === e.board && s.reason === "being read now")) done.add(e.board);
+    writeFileSync(donePath, JSON.stringify([...done]));
+  }
+  console.log(JSON.stringify(total, null, 1));
+}
+
+if (import.meta.main) {
+  const [action, dir, ...args] = process.argv.slice(2);
+  const i = args.indexOf("--roles");
+  if (action === "plan" && dir) await plan(dir);
+  else if (action === "apply" && dir && i >= 0 && Number(args[i + 1]) > 0) await apply(dir, Number(args[i + 1]), !args.includes("--any-sector"), args.includes("--apply"));
+  else throw Error("publish-boards.ts plan <dir> | apply <dir> --roles N [--any-sector] [--apply]");
+}

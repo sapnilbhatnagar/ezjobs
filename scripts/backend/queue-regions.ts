@@ -96,7 +96,7 @@ if (intake) {
         select jsonb_array_elements_text(convert_from(decode('${links}','hex'),'UTF8')::jsonb)))
       and pg_database_size(current_database())+${urls.size * 24000 + 50000}<450000000
       and (select coalesce(sum(86400/extract(epoch from ezjobs.poll_interval(provider,slug))),0)
-        from ezjobs.sources where enabled)+16<=5529
+        from ezjobs.sources where enabled)+16<=9216
   ) select ${action ? "ezjobs.queue_reviewed_coverage(batch)" : "jsonb_array_length(batch)"} as boards from reviewed`;
   const [result] = JSON.parse(execFileSync("supabase", ["db", "query", "--linked", sql, "-o", "json"],
     { encoding: "utf8" })).rows;

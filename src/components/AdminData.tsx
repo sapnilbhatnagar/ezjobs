@@ -78,6 +78,7 @@ export const PROVIDERS = [
   ["teamtailor", "Teamtailor"],
   ["bamboohr", "BambooHR"],
   ["recruitee", "Recruitee"],
+  ["personio", "Personio"],
   ["breezy", "Breezy"],
 ] as const;
 export const providerName = (id: string) => PROVIDERS.find(([p]) => p === id)?.[1] ?? id;

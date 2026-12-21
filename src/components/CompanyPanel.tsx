@@ -35,7 +35,7 @@ import "../company-panel.css";
 
 // A job board address is the employer's portal, not its website.
 const JOB_BOARD =
-  /(greenhouse\.io|ashbyhq\.com|lever\.co|smartrecruiters\.com|workable\.com|recruitee\.com|breezy\.hr|myworkdayjobs\.com|teamtailor\.com|bamboohr\.com)/i;
+  /(greenhouse\.io|ashbyhq\.com|lever\.co|smartrecruiters\.com|workable\.com|recruitee\.com|breezy\.hr|myworkdayjobs\.com|teamtailor\.com|bamboohr\.com|personio\.(?:de|com))/i;
 
 /** Counts up to a new number once, unless motion is reduced. */
 function useCountUp(value: number) {

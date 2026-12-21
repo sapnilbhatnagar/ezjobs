@@ -36,7 +36,7 @@ export interface Source {
     enabled?: boolean;
   }[];
 }
-const clean = (text: string) =>
+export const clean = (text: string) =>
   text
     .replace(/[\u2014\u2013]/g, ", ")
     .replace(/[\u2190-\u21ff\u2713\u2714\u2705]/g, "")

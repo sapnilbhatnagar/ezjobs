@@ -761,6 +761,8 @@ function AddEmployer({
                     ? "tenant/site/wd3 from tenant.wd3.myworkdayjobs.com/site"
                     : provider === "teamtailor"
                       ? "acme for acme.teamtailor.com, or the careers site's own address"
+                      : provider === "personio"
+                        ? "acme for acme.jobs.personio.de, com/acme for acme.jobs.personio.com"
                       : "The name in the board's link"
                 }
                 inputProps={{ maxLength: 120 }}

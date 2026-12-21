@@ -26,7 +26,7 @@ const requestScope = new AsyncLocalStorage<{
  *  costs almost no CPU, where a full read parses every job; Vercel's free tier pauses the site
  *  when collection uses more than its CPU allowance. Paged providers are left out: one
  *  unchanged page says nothing about the others. */
-export const CONDITIONAL_PROVIDERS = new Set(["greenhouse", "ashby", "lever"]);
+export const CONDITIONAL_PROVIDERS = new Set(["greenhouse", "ashby", "lever", "personio"]);
 // Public employer feeds. Keep requests bounded and respect provider failures.
 
 export interface SourcedJob {
@@ -61,7 +61,14 @@ export type BoardJobs = SourcedJob[] & {
   etag?: string;
   /** Asked with a version tag and told nothing changed: no jobs were read. */
   notModified?: boolean;
+  /** The employer's name as the hiring system publishes it, when the feed carries one. */
+  employer?: string;
 };
+/** Attach the feed's own employer name. Identity evidence for review, never an approval. */
+function named(jobs: SourcedJob[], employer: unknown): BoardJobs {
+  const name = typeof employer === "string" ? employer.replace(/\s+/g, " ").trim().slice(0, 180) : "";
+  return name ? Object.assign(jobs, { employer: name }) : jobs;
+}
 function partial(jobs: SourcedJob[], problem: string): BoardJobs {
   return Object.assign(jobs, { complete: false, problem });
 }
@@ -74,6 +81,7 @@ export function validBoardSlug(provider: Provider, slug: string): boolean {
   if (provider === "workday") return workdayParts(slug) !== null;
   // A Teamtailor careers site is either its teamtailor.com subdomain or the employer's own host.
   if (provider === "teamtailor") return teamtailorHost(slug) !== null;
+  if (provider === "personio") return personioHost(slug) !== null;
   return /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,119}$/.test(slug);
 }
 
@@ -128,6 +136,9 @@ export function postingPath(provider: Provider, slug: string, externalId: string
         (path === "/jobs/" + id || path.startsWith("/jobs/" + id + "-"))
       )
         return "job";
+      break;
+    case "personio":
+      if (url.hostname === personioHost(slug) && path === "/job/" + id) return "job";
   }
 }
 
@@ -145,6 +156,12 @@ export function teamtailorHost(slug: string): string | null {
   return null;
 }
 
+/** Personio serves a board from personio.de or personio.com. "com/acme" names the second. */
+export function personioHost(slug: string): string | null {
+  const m = /^(com\/)?([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)$/.exec(slug);
+  return m ? `${m[2]}.jobs.personio.${m[1] ? "com" : "de"}` : null;
+}
+
 export type Provider =
   | "greenhouse"
   | "lever"
@@ -155,7 +172,8 @@ export type Provider =
   | "recruitee"
   | "breezy"
   | "teamtailor"
-  | "bamboohr";
+  | "bamboohr"
+  | "personio";
 
 /** The three things a Workday endpoint needs, unpacked from one slug.
  *
@@ -220,6 +238,7 @@ export const PROVIDER_ENDPOINTS: Record<Provider, (slug: string) => string> = {
   breezy: (s) => `https://${s}.breezy.hr/json`,
   teamtailor: (s) => `https://${teamtailorHost(s)}/jobs.rss`,
   bamboohr: (s) => `https://${s}.bamboohr.com/careers/list`,
+  personio: (s) => `https://${personioHost(s)}/xml?language=en`,
 };
 
 const UA = { "User-Agent": "EzJobs/1.0 (employer catalogue)" };
@@ -319,11 +338,14 @@ export function stripHtml(html: string | null | undefined): string | null {
 // --- Greenhouse -------------------------------------------------------------
 // The regional collector requests a complete metadata list, then individual changed jobs.
 // Only the fixed public provider endpoint is used, never a URL from the feed.
-export async function greenhouseRead(slug: string, id?: number, signal?: AbortSignal) {
+export async function greenhouseRead(slug: string, id?: number, signal?: AbortSignal, onRateLimit?: () => void) {
   if (!validBoardSlug("greenhouse", slug) ||
       (id !== undefined && (!Number.isSafeInteger(id) || id <= 0))) throw Error("Invalid Greenhouse ID");
   const base = PROVIDER_ENDPOINTS.greenhouse(slug).split("?")[0];
-  return getJson(id === undefined ? base : base + "/" + id, { signal });
+  const url = id === undefined ? base : base + "/" + id;
+  if (!onRateLimit) return getJson(url, { signal });
+  return requestScope.run({ signal: signal ?? AbortSignal.timeout(12000), digest: createHash("sha256"), bodies: 0, requests: 0,
+    onRateLimit, offlineGreenhouse: true }, () => getJson(url));
 }
 
 async function greenhouse(slug: string): Promise<SourcedJob[] | null> {
@@ -331,7 +353,7 @@ async function greenhouse(slug: string): Promise<SourcedJob[] | null> {
     jobs?: Array<Record<string, unknown>>;
   } | null;
   if (!data?.jobs) return null;
-  return data.jobs.map(greenhouseJob);
+  return named(data.jobs.map(greenhouseJob), data.jobs[0]?.company_name);
 }
 
 // Some boards use the location field for work mode. Only a posting-specific
@@ -502,9 +524,10 @@ export function mergeWorkableLocations(jobs: SourcedJob[]) {
 async function workable(slug: string): Promise<SourcedJob[] | null> {
   const data = (await getJson(PROVIDER_ENDPOINTS.workable(slug))) as {
     jobs?: Array<Record<string, unknown>>;
+    name?: string;
   } | null;
   if (!data?.jobs) return null;
-  return mergeWorkableLocations(data.jobs.map((j): SourcedJob => ({
+  return named(mergeWorkableLocations(data.jobs.map((j): SourcedJob => ({
     externalId: `workable:${j.shortcode ?? j.id}`,
     title: String(j.title ?? ""),
     location:
@@ -526,7 +549,7 @@ async function workable(slug: string): Promise<SourcedJob[] | null> {
       : j.published_on
         ? "exact"
         : "unknown",
-  })));
+  }))), data.name);
 }
 
 // --- SmartRecruiters ---------------------------------------------------------------
@@ -690,7 +713,7 @@ async function recruitee(slug: string): Promise<SourcedJob[] | null> {
     offers?: Array<Record<string, unknown>>;
   } | null;
   if (!data?.offers) return null;
-  return data.offers.map((j) => ({
+  return named(data.offers.map((j) => ({
     externalId: `recruitee:${j.id}`,
     title: String(j.title ?? ""),
     // `location` is already "City, Country" when the offer sets one; the
@@ -715,7 +738,7 @@ async function recruitee(slug: string): Promise<SourcedJob[] | null> {
       );
     },
     postedAt: (j.published_at as string) ?? null,
-  }));
+  })), data.offers[0]?.company_name);
 }
 
 // --- Breezy HR --------------------------------------------------------------------
@@ -816,7 +839,7 @@ async function teamtailor(slug: string): Promise<SourcedJob[] | null> {
   const xml = body.toString("utf8");
   // A careers site that is not Teamtailor's (or an error page) has no RSS channel.
   if (!/<rss[\s>]/i.test(xml) || !/<channel>/i.test(xml)) return null;
-  return teamtailorJobs(xml);
+  return named(teamtailorJobs(xml), xmlTag(xml.split(/<item>/i)[0], "title"));
 }
 
 // --- BambooHR -----------------------------------------------------------------------
@@ -886,6 +909,62 @@ async function bamboohr(slug: string): Promise<SourcedJob[] | null> {
   return jobs;
 }
 
+// --- Personio -------------------------------------------------------------------------
+/** One Personio careers site, from its public XML feed. Offices are employer wording and usually a
+ *  bare city, so the location stays exactly as advertised and a country is resolved in review. */
+export function personioJobs(xml: string, slug: string): SourcedJob[] {
+  return (xml.match(/<position>[\s\S]*?<\/position>/gi) ?? []).map((item) => {
+    const body = /<jobDescriptions>[\s\S]*<\/jobDescriptions>/i.exec(item)?.[0] ?? "";
+    const head = item.replace(body, "");
+    const id = xmlTag(head, "id") ?? "";
+    const offices = [...head.matchAll(/<office>([\s\S]*?)<\/office>/gi)].map((m) => decodeXml(m[1]).trim()).filter(Boolean);
+    const posted = xmlTag(head, "createdAt");
+    return {
+      externalId: `personio:${id}`,
+      title: xmlTag(head, "name") ?? "",
+      location: [...new Set(offices)].join("; ") || null,
+      workplace: null,
+      remote: null,
+      salaryText: null,
+      salaryMin: null,
+      salaryMax: null,
+      // The feed can advertise a custom careers domain. The provider's own page always exists.
+      url: `https://${personioHost(slug)}/job/${id}`,
+      get jdText() {
+        return (body.match(/<jobDescription>[\s\S]*?<\/jobDescription>/gi) ?? [])
+          .map((part) => [stripHtml(xmlTag(part, "name")), stripHtml(xmlTag(part, "value"))].filter(Boolean).join("\n"))
+          .filter(Boolean)
+          .join("\n\n") || null;
+      },
+      postedAt: posted && !Number.isNaN(Date.parse(posted)) ? new Date(posted).toISOString() : null,
+      employmentType: xmlTag(head, "employmentType"),
+    };
+  });
+}
+
+async function personio(slug: string): Promise<SourcedJob[] | null> {
+  const read = async (url: string) => {
+    const xml = (await getBody(url, { headers: { Accept: "text/xml, application/xml" } }))?.toString("utf8");
+    return xml && /<workzag-jobs[\s/>]/i.test(xml) ? xml : null;
+  };
+  const english = await read(PROVIDER_ENDPOINTS.personio(slug));
+  if (!english) return null;
+  const jobs = personioJobs(english, slug);
+  // Every role is listed in both feeds. One written only in the employer's own language has an
+  // empty English body, so take that text from the default feed instead of dropping the role.
+  if (jobs.some((j) => !j.jdText)) {
+    const original = await read(`https://${personioHost(slug)}/xml`);
+    if (!original) return partial(jobs, "Original language text could not be read");
+    const texts = new Map(personioJobs(original, slug).map((j) => [j.externalId, j]));
+    for (const job of jobs) {
+      const other = texts.get(job.externalId);
+      if (!job.jdText && other)
+        Object.defineProperty(job, "jdText", { enumerable: true, get: () => other.jdText });
+    }
+  }
+  return named(jobs, xmlTag(english, "subcompany"));
+}
+
 export const ADAPTERS: Record<
   Provider,
   (slug: string) => Promise<SourcedJob[] | null>
@@ -900,6 +979,7 @@ export const ADAPTERS: Record<
   breezy,
   teamtailor,
   bamboohr,
+  personio,
 };
 
 /** Fetch all live postings for one company board. Null = board not found/error. */

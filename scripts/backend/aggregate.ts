@@ -1,0 +1,154 @@
+// The aggregator. Reads every known public employer board and keeps private review evidence.
+//   node scripts/backend/aggregate.ts sweep  <roots.json> <state dir> [--minutes 50] [--only personio,ashby]
+//   node scripts/backend/aggregate.ts report <state dir>
+// Needs no credentials and never writes to the catalogue. Safe to stop and resume at any time.
+import { appendFileSync, createReadStream, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { createInterface } from "node:readline";
+import { setTimeout as delay } from "node:timers/promises";
+import { completeBoard, fetchBoard, greenhouseJob, greenhouseRead, validBoardSlug, type BoardJobs, type Provider } from "../../server/atsAdapters.ts";
+import { candidateCountry, readBoard, type BoardRead } from "../../server/intake.ts";
+import { boardEvidence } from "../../server/placeCountry.ts";
+import { heldBoard } from "./bulkFeeds.ts";
+
+// Requests per second and parallel reads for each hiring system. These sit well under what each
+// public feed tolerates. A 429 stops that lane, waits, then continues at half the pace.
+export const LANES: Partial<Record<Provider, { rate: number; workers: number }>> = {
+  greenhouse: { rate: 6, workers: 8 },
+  ashby: { rate: 5, workers: 6 },
+  lever: { rate: 6, workers: 6 },
+  personio: { rate: 1, workers: 1 },
+  teamtailor: { rate: 5, workers: 6 },
+  recruitee: { rate: 1, workers: 1 },
+  workable: { rate: 0.5, workers: 1 },
+};
+const HOUR = 3600000;
+export type Seen = { at: number; ok: boolean; leads: number; fails: number; etag?: string };
+
+/** When a board deserves another read: hiring ones daily, quiet ones weekly, dead ones monthly. */
+export function dueAt(s: Seen) {
+  if (!s.ok) return s.at + Math.min(720, 72 * 2 ** Math.min(s.fails, 4)) * HOUR;
+  return s.at + (s.leads ? 20 : 168) * HOUR;
+}
+export function queue(provider: Provider, slugs: string[], seen: Map<string, Seen>, now: number) {
+  const unique = new Map<string, string>();
+  for (const slug of slugs)
+    if (typeof slug === "string" && validBoardSlug(provider, slug) && !heldBoard(provider, slug) && !unique.has(slug.toLowerCase())) unique.set(slug.toLowerCase(), slug);
+  const local = /uk$|^uk|london|gmbh|berlin|paris|madrid|amsterdam|europe|dublin/i;
+  return [...unique.values()]
+    .map((slug) => ({ slug, old: seen.get(provider + ":" + slug) }))
+    .filter((b) => !b.old || dueAt(b.old) <= now)
+    // Boards with roles last time first, then unread ones, then the quiet ones.
+    .sort((a, b) => (b.old?.leads ?? 0.5) - (a.old?.leads ?? 0.5) || Number(local.test(b.slug)) - Number(local.test(a.slug)))
+    .map((b) => b.slug);
+}
+
+async function* lines(path: string) {
+  if (existsSync(path)) yield* createInterface({ input: createReadStream(path), crlfDelay: Infinity });
+}
+
+export async function latestReads(dir: string) {
+  const reads = new Map<string, BoardRead>();
+  for await (const line of lines(dir + "/reads.jsonl")) {
+    // A stopped run can leave one unfinished last line.
+    try { const r = JSON.parse(line) as BoardRead; reads.set(r.board, r); } catch { /* skip */ }
+  }
+  return reads;
+}
+
+/** Greenhouse's plain list is small, so descriptions are only downloaded for boards with a match. */
+async function read(provider: Provider, slug: string, limited: () => void, etag?: string): Promise<BoardJobs | null> {
+  const signal = AbortSignal.timeout(25000);
+  if (provider === "greenhouse" && !etag) {
+    const list = (await greenhouseRead(slug, undefined, signal, limited)) as { jobs?: Record<string, unknown>[] } | null;
+    if (!Array.isArray(list?.jobs)) return null;
+    const jobs = list.jobs.map(greenhouseJob), evidence = boardEvidence(jobs.map((j) => j.location ?? "")), now = Date.now();
+    if (!jobs.some((j) => candidateCountry(j, evidence, now))) return jobs;
+  }
+  return fetchBoard(provider, slug, signal, etag, limited, "offline-discovery");
+}
+
+async function sweep(rootsPath: string, dir: string, minutes: number, only?: string[]) {
+  mkdirSync(dir, { recursive: true });
+  const roots = JSON.parse(readFileSync(rootsPath, "utf8")) as Record<string, string[]>;
+  const statePath = dir + "/seen.json";
+  const seen = new Map<string, Seen>(existsSync(statePath) ? Object.entries(JSON.parse(readFileSync(statePath, "utf8"))) : []);
+  const previous = await latestReads(dir);
+  const deadline = Date.now() + minutes * 60000;
+  const stats: Record<string, { read: number; failed: number; same: number; hiring: number; roles: number; limits: number; left: number }> = {};
+  const save = () => {
+    writeFileSync(statePath + ".tmp", JSON.stringify(Object.fromEntries(seen)), { mode: 0o600 });
+    renameSync(statePath + ".tmp", statePath);
+    writeFileSync(dir + "/progress.json", JSON.stringify({ at: new Date().toISOString(), stats }, null, 1));
+  };
+  const timer = setInterval(save, 15000);
+  process.once("SIGTERM", () => { save(); process.exit(0); });
+  await Promise.all(Object.entries(LANES).map(async ([name, lane]) => {
+    if (only && !only.includes(name)) return;
+    const provider = name as Provider;
+    const todo = queue(provider, roots[provider] ?? [], seen, Date.now());
+    const s = (stats[provider] = { read: 0, failed: 0, same: 0, hiring: 0, roles: 0, limits: 0, left: todo.length });
+    let next = 0, gap = 1000 / lane.rate, slot = Date.now(), pausedUntil = 0, strikes = 0;
+    async function worker() {
+      while (next < todo.length && Date.now() < deadline) {
+        const slug = todo[next++], board = provider + ":" + slug;
+        slot = Math.max(slot + gap, Date.now(), pausedUntil);
+        if (slot > deadline) return;
+        await delay(slot - Date.now());
+        const old = seen.get(board), last = previous.get(board);
+        let limited = false;
+        const jobs = await read(provider, slug, () => { limited = true; }, last ? old?.etag : undefined).catch(() => null);
+        const now = Date.now();
+        s.left = todo.length - next;
+        if (limited) {
+          // Not the board's fault: leave it unread and slow the whole lane down.
+          s.limits++;
+          if (now > pausedUntil) { gap = Math.min(gap * 1.6, 20000); pausedUntil = now + Math.min(45000 * 2 ** strikes++, 20 * 60000); }
+          continue;
+        }
+        // Recover slowly towards the lane's own pace, never above it.
+        gap = Math.max(1000 / lane.rate, gap * 0.999);
+        strikes = 0;
+        if (!jobs || !completeBoard(jobs)) {
+          s.failed++;
+          seen.set(board, { at: now, ok: false, leads: 0, fails: (old?.fails ?? 0) + 1 });
+          continue;
+        }
+        s.read++;
+        if (jobs.notModified && last) {
+          s.same++;
+          seen.set(board, { ...old!, at: now });
+          continue;
+        }
+        const result = readBoard(board, jobs, now);
+        seen.set(board, { at: now, ok: true, leads: result.leads.length, fails: 0, etag: result.leads.length ? jobs.etag : undefined });
+        if (result.leads.length) { s.hiring++; s.roles += result.leads.length; }
+        if (result.leads.length || last) appendFileSync(dir + "/reads.jsonl", JSON.stringify(result) + "\n");
+      }
+    }
+    await Promise.all(Array.from({ length: lane.workers }, worker));
+  }));
+  clearInterval(timer);
+  save();
+  console.log(JSON.stringify(stats, null, 1));
+}
+
+async function report(dir: string) {
+  const totals = new Map<string, { boards: Set<string>; roles: number; tech: number }>();
+  for (const r of (await latestReads(dir)).values())
+    for (const l of r.leads) {
+      const t = totals.get(l.country) ?? { boards: new Set<string>(), roles: 0, tech: 0 };
+      t.boards.add(r.board); t.roles++; if (l.tech) t.tech++;
+      totals.set(l.country, t);
+    }
+  console.table([...totals].map(([country, t]) => ({ country, boards: t.boards.size, roles: t.roles, tech: t.tech })).sort((a, b) => b.roles - a.roles));
+}
+
+if (import.meta.main) {
+  const [action, ...args] = process.argv.slice(2);
+  const flag = (name: string) => { const i = args.indexOf("--" + name); return i < 0 ? undefined : args[i + 1]; };
+  // One line per missing board would bury the summary.
+  console.error = () => {};
+  if (action === "sweep" && args[1]) await sweep(args[0], args[1], Number(flag("minutes") ?? 50), flag("only")?.split(","));
+  else if (action === "report" && args[0]) await report(args[0]);
+  else throw Error("aggregate.ts sweep <roots.json> <state dir> [--minutes 50] [--only provider,...] | report <state dir>");
+}

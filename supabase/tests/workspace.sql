@@ -562,9 +562,9 @@ select test_assert((public.ezjobs_admin_add_board_city('teamtailor:careers.tt-co
 select test_assert(jsonb_array_length(public.ezjobs_admin_city_candidates('manchester'))=0,'A board read for the city is no longer a candidate');
 select test_assert((select (c->>'candidates')::int from jsonb_array_elements(public.ezjobs_admin_geographies()) g, jsonb_array_elements(g->'cities') c where c->>'id'='manchester')=0,'The same source leaves the report when linked');
 select test_assert((public.ezjobs_admin_set_city('manchester',true)->>'public')::boolean,'An administrator makes a city public');
-select test_assert((public.ezjobs_admin_add_city('{"name":"Tallinn","country_code":"EE","country":"Estonia","lat":59.44,"lng":24.75,"timezone":"Europe/Tallinn","currency":"EUR"}')->>'id')='tallinn','A city in a new country is added hidden');
+select test_assert((public.ezjobs_admin_add_city('{"name":"Reykjavik","country_code":"IS","country":"Iceland","lat":64.15,"lng":-21.94,"timezone":"Atlantic/Reykjavik","currency":"EUR"}')->>'id')='reykjavik','A city in a new country is added hidden');
 do $$begin
- begin perform public.ezjobs_admin_add_city('{"name":"Tallinn","country_code":"EE","country":"Estonia","lat":59.44,"lng":24.75,"timezone":"Europe/Tallinn","currency":"EUR"}');raise exception 'Expected a duplicate refusal';exception when sqlstate '23505' then null;end;
+ begin perform public.ezjobs_admin_add_city('{"name":"Reykjavik","country_code":"IS","country":"Iceland","lat":64.15,"lng":-21.94,"timezone":"Atlantic/Reykjavik","currency":"EUR"}');raise exception 'Expected a duplicate refusal';exception when sqlstate '23505' then null;end;
  begin perform public.ezjobs_admin_add_city('{"name":"Nowhere","country_code":"GB","lat":52,"lng":0,"timezone":"Mars/Olympus","currency":"GBP"}');raise exception 'Expected a time zone refusal';exception when sqlstate '22023' then null;end;
  begin perform public.ezjobs_admin_add_city('{"name":"X","country_code":"GB","lat":52,"lng":0,"timezone":"Europe/London","currency":"GBP"}');raise exception 'Expected a name refusal';exception when sqlstate '22023' then null;end;
  begin perform public.ezjobs_admin_set_city('atlantis',true);raise exception 'Expected an unknown city refusal';exception when sqlstate 'P0002' then null;end;
@@ -585,7 +585,7 @@ do $$begin
  begin perform public.ezjobs_admin_activity(400);raise exception 'Expected a range refusal';exception when sqlstate '22023' then null;end;
 end $$;
 reset role;
-select test_assert(not (select enabled from ezjobs.cities where id='tallinn') and not (select enabled from ezjobs.countries where code='EE'),'A new city and its country start hidden');
+select test_assert(not (select enabled from ezjobs.cities where id='reykjavik') and not (select enabled from ezjobs.countries where code='IS'),'A new city and its country start hidden');
 -- Only London and Manchester stay public here, so London becomes the last public city below.
 update ezjobs.cities set enabled=false where id not in ('london','manchester');
 set role anon;
@@ -674,10 +674,10 @@ select test_assert(not exists(select 1 from unnest(array[
  'Data Warehouse Engineer','Delivery Manager','Accountant','Marketing Manager, Retail','Senior Mechanical Engineer','Cleaner Energy Analyst']) t
  where not ezjobs.professional_role(t)),'Professional roles across industries');
 
-select test_assert(ezjobs.poll_interval('ashby','unused-no-activity') between interval '12 hours' and interval '12 hours 8 minutes','Quiet sources stay within the budget and three-day cutoff');
+select test_assert(ezjobs.poll_interval('ashby','unused-no-activity') between interval '20 hours' and interval '20 hours 12 minutes','Quiet sources stay within the budget and three-day cutoff');
 begin;
 update ezjobs.sources set board_total=500 where id='ashby:trial.jobs';
-select test_assert(ezjobs.poll_interval('ashby','trial.jobs') between interval '6 hours' and interval '6 hours 8 minutes','Large board has a bounded read schedule');
+select test_assert(ezjobs.poll_interval('ashby','trial.jobs') between interval '8 hours' and interval '8 hours 12 minutes','Large board has a bounded read schedule');
 rollback;
 
 select test_assert((select schedule='7 */2 * * *' from cron.job where jobname='ezjobs-board-finder'),
@@ -702,7 +702,8 @@ update ezjobs.jobs set description='Software for hospital administration' where 
 select test_assert(exists(select from ezjobs._eligible('{"query":"hospital"}') where id='vector-proof')
  and not exists(select from ezjobs._eligible('{"query":"optics"}') where id='vector-proof'),'A description edit refreshes search terms');
 update ezjobs.jobs set status='closed' where id='vector-proof';
-select test_assert((select search_document is null and description='Software for hospital administration' from ezjobs.jobs where id='vector-proof'),'Closure releases only the cache');
+select test_assert((select not keywords and description='Software for hospital administration' from ezjobs.jobs where id='vector-proof'),'Closure leaves the word index and keeps the text');
 update ezjobs.jobs set status='open' where id='vector-proof';
-select test_assert((select search_document=to_tsvector('english'::regconfig,search_text||' '||description) from ezjobs.jobs where id='vector-proof'),'Reopening restores search terms');
+select test_assert((select keywords from ezjobs.jobs where id='vector-proof')
+ and exists(select from ezjobs._eligible('{"query":"hospital"}') where id='vector-proof'),'Reopening restores search terms');
 rollback;

@@ -14,6 +14,8 @@ class DirectoryTests(unittest.TestCase):
             ('https://sample.teamtailor.com/jobs', ('teamtailor', 'sample')),
             ('https://test-site.breezy.hr/', ('breezy', 'test-site')),
             ('https://apply.workable.com/Acme/', ('workable', 'Acme')),
+            ('https://acme.jobs.personio.de/', ('personio', 'acme')),
+            ('https://acme.jobs.personio.com', ('personio', 'com/acme')),
         ]:
             self.assertEqual(board(url), result)
 
@@ -22,6 +24,7 @@ class DirectoryTests(unittest.TestCase):
                     'https://jobs.lever.co/org?utm_campaign=other',
                     'https://other.example/jobs', 'https://jobs.ashbyhq.com/../app',
                     'https://bad@jobs.lever.co/acme','https://jobs.ashbyhq.com/%2f',
+                    'https://acme.jobs.personio.de/job/123', 'https://a.b.jobs.personio.de/',
                     'https://www.recruitee.com/', 'https://jobs.lever.co.other.org/org']:
             self.assertIsNone(board(url))
 

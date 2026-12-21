@@ -26,7 +26,7 @@ async function findCity(name: string, country: string) {
 // any careers link, and add employers in any city. Listing, switching boards off and on and
 // queueing go straight to admin-only database functions; this endpoint is for work that needs
 // the collector or the network.
-const PROVIDERS: Provider[] = ["greenhouse", "lever", "ashby", "workable", "smartrecruiters", "workday", "recruitee", "breezy", "teamtailor", "bamboohr"];
+const PROVIDERS: Provider[] = ["greenhouse", "lever", "ashby", "workable", "smartrecruiters", "workday", "recruitee", "breezy", "teamtailor", "bamboohr", "personio"];
 // Board ids are provider:slug; a Teamtailor slug may be the employer's own careers host.
 const BOARD_ID = /^[a-z]+:[A-Za-z0-9_./-]{1,120}$/;
 const DAY = 86_400_000;

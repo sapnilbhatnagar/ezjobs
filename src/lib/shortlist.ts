@@ -24,7 +24,7 @@ const validIds = new Set(
 export const isJobId = (id: unknown): id is string =>
   typeof id === "string" &&
   (validIds.has(id) ||
-    /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy|teamtailor|bamboohr)-[a-z0-9_-]{1,160}$/.test(id));
+    /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy|teamtailor|bamboohr|personio)-[a-z0-9_-]{1,160}$/.test(id));
 const isPriority = (value: unknown): value is Priority =>
   value === "top" || value === "interested" || value === "later";
 

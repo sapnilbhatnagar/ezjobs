@@ -25,6 +25,7 @@ const PATTERNS: [Provider, RegExp, (m: RegExpExecArray) => string][] = [
   ["breezy", /\b([a-z0-9-]+)\.breezy\.hr/g, (m) => m[1]],
   ["teamtailor", /\b([a-z0-9-]+)\.teamtailor\.com/g, (m) => m[1]],
   ["bamboohr", /\b([a-z0-9-]+)\.bamboohr\.com/g, (m) => m[1]],
+  ["personio", /\b([a-z0-9-]+)\.jobs\.personio\.(de|com)/g, (m) => (m[2] === "com" ? "com/" : "") + m[1]],
 ];
 // Path words that are part of a provider's site, never a board name.
 const NOT_A_BOARD = /^(?:embed|api|v\d|jobs?|js|static|staticfe|assets|images?|www|apply|careers?|search|login|signin|privacy|en|en-us|en-gb|wday|cxs|app|help|support|status|marketplace|partners|resources|cdn|media)$/i;

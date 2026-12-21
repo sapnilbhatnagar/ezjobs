@@ -120,7 +120,7 @@ it("briefly serves a complete snapshot on timeout without extending expired role
       { ...role, id: "expiring", published_at: new Date(start - 21 * 86400000 + 60000).toISOString() },
     ].map(pack)).mockResolvedValueOnce([{ id: "berlin", label: "Berlin", country: "Germany", country_code: "DE" }]);
     expect((await request()).body).toContain("/job/expiring");
-    vi.setSystemTime(start + 121000);
+    vi.setSystemTime(start + 601000);
     rpc.mockRejectedValue(new DOMException("aborted", "TimeoutError"));
     const result = await request("/jobs-sitemap.xml");
     expect(result.status).toBe(200);
@@ -131,7 +131,7 @@ it("briefly serves a complete snapshot on timeout without extending expired role
     expect((await request("/jobs/unknown")).status).toBe(503);
     expect((await request()).status).toBe(200);
     expect(rpc).toHaveBeenCalledTimes(6);
-    vi.setSystemTime(start + 301000);
+    vi.setSystemTime(start + 1201000);
     expect((await request()).status).toBe(503);
   } finally {
     vi.useRealTimers();

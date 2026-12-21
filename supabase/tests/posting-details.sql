@@ -22,7 +22,7 @@ begin
  update ezjobs.jobs set fetched_at=now()-interval '2 hours' where id='detail-01';
  perform test_assert(public.ezjobs_attach_descriptions(sample)=1,'Verified detail accepted');
  perform test_assert(public.ezjobs_attach_descriptions(sample)=0,'Replay cannot update stored text');
- perform test_assert((select fetched_at=now()-interval '2 hours' and search_document @@ plainto_tsquery('english','deployable') from ezjobs.jobs where id='detail-01'),'Enrichment indexes content without confirming a board');
+ perform test_assert((select fetched_at=now()-interval '2 hours' and keywords and ezjobs.search_words(search_text,description) @@ plainto_tsquery('english','deployable') from ezjobs.jobs where id='detail-01'),'Enrichment indexes content without confirming a board');
  update ezjobs.sources set next_poll_at=now() where id=s;
  token:=(public.ezjobs_claim_sources(1,array[s])->0->>'lease')::uuid;
  perform public.ezjobs_reconcile_source(s,token,jsonb_set(job,'{0,team}','"Product"'),1,now(),gen_random_uuid());

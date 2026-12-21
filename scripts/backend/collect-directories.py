@@ -30,6 +30,11 @@ def board(url):
         return None
     host = parts.netloc.lower()
     token = parts.path.strip('/')
+    personio = re.fullmatch(r'([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)\.jobs\.personio\.(de|com)', host)
+    if personio:
+        if token not in ('', 'jobs', 'xml'):
+            return None
+        return 'personio', ('com/' if personio[2] == 'com' else '') + personio[1]
     if host in HOSTS:
         provider = HOSTS[host]
     else:

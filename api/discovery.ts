@@ -168,16 +168,17 @@ export default async function handler(
     let delivery = "warm";
     if (!pending || Date.now() >= until) {
       delivery = "cold";
-      until = Date.now() + 120000;
+      // Ten minutes keeps CPU flat as the catalogue grows. The 21-day limit has day precision.
+      until = Date.now() + 600000;
       pending = snapshot().then(d => {
         lastGood = d;
         return d;
       }).catch((e) => {
         const now = new Date();
-        if (lastGood && now.getTime() - lastGood.at.getTime() < 300000 &&
+        if (lastGood && now.getTime() - lastGood.at.getTime() < 1200000 &&
             (transient(e) || (e instanceof Error && e.name === "TimeoutError"))) {
           // Recheck the 21-day cutoff and back off briefly during an outage.
-          until = Math.min(now.getTime() + 15000, lastGood.at.getTime() + 300000);
+          until = Math.min(now.getTime() + 15000, lastGood.at.getTime() + 1200000);
           console.warn(JSON.stringify({ event: "directory_fallback" }));
           const fallback = directory([...lastGood.roles.values()], [...lastGood.places.values()], now);
           if (fallback.roles.size) return fallback;
