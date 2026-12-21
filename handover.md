@@ -6,6 +6,14 @@ Open /admin#marketing for three independent drafts with follow-up fields saved p
 
 Use /admin#bing for a single changed page. Run node scripts/seo/indexnow.mjs for Directory deltas. With permission, append --submit. Each HTTP 200 or 202 batch updates ignored test-results/seo/indexnow.json atomically. Preserve that file for the next run. Stop on incomplete sitemaps, database timeouts or more than 20% removals. The script detects additions and removals only. Do not resubmit unchanged URLs.
 
+## 21 December 2026 · Repeatable job aggregator
+
+Migrations 120 to 127 are live and collect-feeds is version 13. Follow the growth plan for the four-step loop. Do not replay test-results/aggregate/plan.json. applied.json lists boards already handled.
+
+Check the first scheduled sweep at 02:53 UTC on 22 December, Vercel Fluid Active CPU after a day (the Directory now refreshes every ten minutes instead of two), storage against 450 MB, and ezjobs.feed_route.fallback_runs, which stood at 14.
+
+Unattended publishing is off by design. AGENTS.md requires review of discovered boards.
+
 ## 21 December 2026 · Canary Wharf skyline
 
 The queued skyline changes are complete. The shared illustration is in src/folio.css with the Map crop in worldMap.css. The Directory header gradient is in public/directory.css. No changes to collection or access.

@@ -8,6 +8,23 @@ Read [Reddit’s spam policy](https://support.reddithelp.com/hc/en-us/articles/3
 
 Use [Google URL Inspection](https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl) for individual pages. Monitor both submitted sitemaps. Check indexed pages, impressions and clicks in each console after 14 and 28 days. [IndexNow](https://www.indexnow.org/documentation) receipts only confirm delivery.
 
+## 21 December 2026 · Repeatable job aggregator
+
+The aggregator replaces one-off intake waves. It reads every employer board named in the pinned public directories (68,152 addresses on seven hiring systems), directly from the employer's own feed.
+
+1. Sweep. The Worldwide job index workflow runs one job for each hiring system at 02:53 UTC. Hiring boards are read daily, quiet ones weekly and dead addresses back off to monthly. Each lane keeps its own polite pace and stops on a 429. Evidence is stored in the private world-index-private bucket under sweep/. The runner holds no credentials and publishes nothing.
+2. Pull. `node scripts/backend/aggregate.ts pull test-results/cloud`
+3. Plan. `node scripts/backend/publish-boards.ts plan test-results/cloud` applies the rules in server/intake.ts and server/placeCountry.ts, then writes plan.json and held.json with a reason for every hold. Read the names before applying. Add staffing firms and unclear names to reviewedOut in server/intake.ts so the decision lasts.
+4. Apply. `node scripts/backend/publish-boards.ts apply test-results/cloud --roles 1000`, then repeat with `--apply`. Technology employers only unless `--any-sector`. `--country GB` stays within one country. Every board must show one working application page first. The database function ezjobs.intake_boards checks everything again and skips conflicts individually.
+
+The order is registered boards with new places, UK technology, western Europe and Ireland, other European technology, then other sectors in the same country order. The collector reads each new board itself, so no job is written from sweep evidence.
+
+Limits. Intake stops at 450 MB and new roles pause at 470 MB, so a full database can never block accounts or payments. Polling is capped at 9,216 reads a day. Boards with a role from the last day are read every 4 hours, then 8, 12 and 20. Full first reads count four times their size in a pass. A single very large first read can still exceed the Edge limit. The next tick then uses the Vercel reserve.
+
+Imports. New boards join the normal schedule at up to 480 an hour. `npm run ingest -- 40` clears a backlog about 20 times faster but slowed public searches to 5 to 20 seconds on 21 December. Run it only at quiet hours.
+
+Search. The stored vectors are gone. jobs_keywords indexes the same words for roles from the last 23 days and expires rows by itself. Quotes mean exact words and a hyphen counts as a space. Broad quoted phrases check every title and the newest 1,200 full postings.
+
 ## 21 December 2026 · UK discovery shortlist
 
 The existing discovery workflow now retains small boards with explicit GB location evidence, including commercial and nontechnical titles. It ranks UK title counts before worldwide counts, still filters high overlap, and keeps the three-title threshold elsewhere. A London-only hint goes to the separate UK screening path. No extra feed requests are made by this scoring change. A licence match alone never establishes employer identity, geography or sponsorship.

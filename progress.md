@@ -4,6 +4,18 @@
 
 Added Admin Marketing, Google and Bing inspection tools, single-page IndexNow notifications and resumable Directory batches. Published a UK study and chart based on the 14:54 UTC seven-day sample of 1,448 listings at 620 employers. 663 had no work pattern recorded. All 517 tests, the build, performance checks and local SEO verification passed. Tested the editor and mocked submission flow at laptop widths.
 
+## 21 December 2026 · Repeatable job aggregator
+
+Full reads of Greenhouse (13,323 due addresses), Ashby, Lever and Teamtailor completed from one machine. Most Lever and Greenhouse failures sampled were 404. Recruitee, Workable and Personio continue on GitHub at one request a second or slower. Personio is a new hiring system for EzJobs.
+
+About 1,700 new employers registered after rule checks, a read through the names and one working application page each. 204 existing boards were extended to places they did not cover. All 60 application links in a random sample of new public roles returned a page, and no country label looked wrong. A returned page does not prove a role is still open.
+
+Search comparison in one snapshot gave identical results for python, c++, data -senior and sales or marketing. "machine learning" kept all but hyphenated wording, then fixed. "product manager" no longer matches product management.
+
+Faults found and fixed during the rollout. Anduril was briefly linked to two city offices, which its regional reader refuses. New boards without a known size overfilled collector passes. A fast local import slowed public searches. Broad quoted phrases took 17 to 58 seconds until bounded by migration 127. Three extra Vercel reserve runs occurred.
+
+506 unit tests, the database suite, build, performance check and directory tests passed. Migrations 120 to 127 applied. Vercel CPU was not measured.
+
 ## 21 December 2026 · Canary Wharf skyline
 
 Replaced the castle in the Job Maps sidebar, Directory and Admin. Desktop render checks covered the sidebar, Directory and Admin shell styles at 1440px. 471 tests and build passed.
