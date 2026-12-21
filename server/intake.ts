@@ -51,11 +51,12 @@ const reviewedOut = new Set([
   "the-rec-hub", "elavate", "aptura", "dash", "arc", "atlantic-vc",
   "allegis-global-solutions", "cielo", "hellokindred", "jobs-for-humanity", "korn-ferry-client-opportunities", "lifted-an-upwork-company",
   "job-mobz", "techbiz-global", "breinstein-detachering", "the-trainee-company", "job-science-and-engineering", "belmont-lavan", "forp",
+  "the-part-time-finance-people",
   // Names that do not identify the employer.
-  "gmbh", "raith-china-co",
+  "gmbh", "raith-china-co", "hello", "campus-private",
   // Shops, building work and an events page, held after reading what they advertise.
   "life-outdoor-living-international", "reco", "hudson-river-trading", "accor", "dogs4rescue",
-  "radisson-hotel-group", "motel-one", "junior-adventures-group", "the-lunch-bag", "eurospar-ireland", "kolner-institut-fur-managementberatung",
+  "radisson-hotel-group", "motel-one", "junior-adventures-group", "the-lunch-bag", "eurospar-ireland", "mace-ireland", "cpm-ireland", "betterhomes", "decentralized-masters", "kolner-institut-fur-managementberatung",
 ]);
 // Shop, kitchen, care, classroom and depot work. An employer outside technology is only added when
 // little of its list looks like this. The words are too broad to judge a single title on.
@@ -107,12 +108,14 @@ const generic = /^(?:careers?|jobs?|unknown|test|demo|company|home|my company|un
 export function employerName(name: string | undefined): string | null {
   const clean = (name ?? "")
     .replace(/[\u2013\u2014]/g, "-")
-    .replace(/^(?:jobs|careers|karriere|stellenangebote|vacatures|current openings) (?:at|bei|bij|@)\s+/i, "")
+    .replace(/^(?:student )?(?:jobs|careers|karriere|stellenangebote|vacatures|current openings) (?:at|bei|bij|@)\s+/i, "")
     .replace(/\s*(?:[-|:]\s*)?(?:jobs|careers?(?: page| site)?|karriere(?:seite)?|current openings|job board|open positions|vacatures|we(?:'|’)re hiring)\s*$/i, "")
     .replace(/[\u2190-\u21ff\u2700-\u27bf]|\p{Extended_Pictographic}/gu, "")
     // Labels employers add for themselves: "Acme_Global", "Acme - NL", "Acme (Production)".
     .replace(/_(?:global|external|public)$/i, "")
     .replace(/^[A-Z]{2,4}_/, "")
+    .replace(/^(?:GER|UK|NL|FRA|ESP) - /, "")
+    .replace(/\s+attorney opportunities$/i, "")
     .replace(/^\S+ Group Sector\s+/, "")
     .replace(/\s*\((?:production|external|public|web)\)$/i, "")
     .replace(/\s*\((?:AT|BE|CH|DE|ES|FR|IE|NL|PT|UK)\)$/, "")
