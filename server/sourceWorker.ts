@@ -288,12 +288,14 @@ export function normaliseSource(
     const label = clean(job.location ?? "");
     const region = !locations.length && label.length <= 500 && (source.reviewed_regions?.[label] ??
       (reviewedUK && ukTechnologyRole(source, job, label) ? "GB" : undefined));
+    // This list never carries advert text. A reviewed place is enough here, and the text follows.
+    const listOnly = source.provider === "smartrecruiters" && job.jdText === null && !!source.reviewed_regions?.[label];
     if (!locations.length) {
       if (!region || !/^[A-Z]{2}$/.test(region) || !label || !job.url?.startsWith("https://") ||
           job.postedPrecision === "unknown" || !job.postedAt || !Number.isFinite(Date.parse(job.postedAt)) ||
           Date.parse(job.postedAt) > Date.parse(now) ||
           Date.parse(job.postedAt) < Date.parse(now) - LISTED_DAYS * 86400000 ||
-          !professionalRole(clean(job.title)) || clean(job.jdText ?? "").length < 200) continue;
+          !professionalRole(clean(job.title)) || (clean(job.jdText ?? "").length < 200 && !listOnly)) continue;
     }
     if (seen.has(job.externalId)) throw Error("duplicate_role_identity");
     seen.add(job.externalId);

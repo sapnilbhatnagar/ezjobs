@@ -86,3 +86,35 @@ begin
  perform test_assert(r->'skipped'->0->>'reason'='board not registered' and not exists(select from ezjobs.companies where id='stage-new'),'New board refused '||r::text);
 end $$;
 rollback;
+
+-- SmartRecruiters roles under a reviewed place arrive without text, then keep the text once attached.
+begin;
+insert into ezjobs.sources(id,company_id,provider,slug,provenance,next_poll_at,reviewed_regions) values
+ ('smartrecruiters:Listed','monzo','smartrecruiters','Listed','Test fixture',now(),'{"Leeds, gb":"GB"}'),
+ ('greenhouse:listed','monzo','greenhouse','listed','Test fixture',now(),'{"Leeds, gb":"GB"}');
+do $$
+declare l uuid; at timestamptz:=now()-interval '1 day'; bad jsonb;
+ j jsonb:=jsonb_build_object('id','sr-listed','source_job_id','7','source_url','https://jobs.smartrecruiters.com/Listed/7','title','Data Engineer','team','Engineering','department','','workplace','Hybrid','seniority','Not stated',
+  'location_label','Leeds, gb','search_text','monzo data engineer leeds','posted_precision','exact','office_ids','[]'::jsonb,'location_scope','regional','listing_country','GB','published_at',at,'description','');
+begin
+ l:=(public.ezjobs_claim_sources(1,array['smartrecruiters:Listed'])->0->>'lease')::uuid;
+ foreach bad in array array[j||'{"description":"Too short"}',j||'{"location_label":"Hull, gb"}'] loop
+  begin
+   perform public.ezjobs_reconcile_source('smartrecruiters:Listed',l,jsonb_build_array(bad),1,now(),gen_random_uuid());
+   raise exception 'Accepted %',bad->>'location_label';
+  exception when others then if sqlerrm<>'Invalid role location' then raise; end if; end;
+ end loop;
+ perform public.ezjobs_reconcile_source('smartrecruiters:Listed',l,jsonb_build_array(j),1,now(),gen_random_uuid());
+ perform test_assert(exists(select from ezjobs._eligible('{"city":"country:GB"}') where id='sr-listed'),'Reviewed place accepted');
+ perform test_assert(public.ezjobs_attach_descriptions(jsonb_build_array(jsonb_build_object('id','sr-listed','title','Data Engineer','source_board','Listed','source_job_id','7','source_url','https://jobs.smartrecruiters.com/Listed/7','published_at',at,'description',repeat('Build reliable pipelines. ',20))))=1,'Text attached');
+ update ezjobs.sources set next_poll_at=now(),feed_hash=null where id='smartrecruiters:Listed';
+ l:=(public.ezjobs_claim_sources(1,array['smartrecruiters:Listed'])->0->>'lease')::uuid;
+ perform public.ezjobs_reconcile_source('smartrecruiters:Listed',l,jsonb_build_array(j),1,now(),gen_random_uuid());
+ perform test_assert((select length(description)>=200 and status='open' from ezjobs.jobs where id='sr-listed'),'Text kept on the next read');
+ l:=(public.ezjobs_claim_sources(1,array['greenhouse:listed'])->0->>'lease')::uuid;
+ begin
+  perform public.ezjobs_reconcile_source('greenhouse:listed',l,jsonb_build_array(j||'{"id":"gh-listed","source_url":"https://job-boards.greenhouse.io/listed/jobs/7"}'),1,now(),gen_random_uuid());
+  raise exception 'Greenhouse accepted without text';
+ exception when others then if sqlerrm<>'Invalid role location' then raise; end if; end;
+end $$;
+rollback;

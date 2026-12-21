@@ -11,7 +11,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { decodeXml } from "../../server/atsAdapters.ts";
 import { placeInCity } from "../../server/cityMapLayout.ts";
 import { regionalTenants } from "../../server/greenhouseRegions.ts";
-import { companyId, distinctLeads, mirrored, review, type BoardRead, type Lead } from "../../server/intake.ts";
+import { companyId, distinctLeads, mirrored, mostlyService, review, type BoardRead, type Lead } from "../../server/intake.ts";
 import { TARGETS, targetRank } from "../../server/placeCountry.ts";
 import { clean, LISTED_DAYS, matchesLocation, type Source } from "../../server/sourceWorker.ts";
 import { allReads } from "./aggregate.ts";
@@ -123,6 +123,7 @@ async function plan(dir: string) {
       const linked = local.filter((c) => current.cities.includes(c.city_id));
       leads = distinctLeads(read.leads).filter((l) => !known.urls.has(l.url) && !(clean(l.label) in (current.regions ?? {})) && !linked.some((c) => matchesLocation(l.label, c)));
       if (!leads.length) continue;
+      if (mostlyService(leads)) { hold("mainly frontline, care or shop work"); continue; }
     } else {
       const verdict = review(read, known, now);
       if ("held" in verdict) { hold(verdict.held); continue; }

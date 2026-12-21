@@ -484,3 +484,12 @@ it("collects only approved regional labels with current employer dates and subst
   expect(locationVersion(source.locations, {})).toBe(locationVersion(source.locations));
   expect(locationVersion(source.locations, reviewed_regions)).not.toBe(locationVersion(source.locations));
 });
+it("accepts a SmartRecruiters role without advert text only under a reviewed place", () => {
+  const now = "2026-11-01T00:00:00Z", place = "Leeds, gb";
+  const listed = (provider: Source["provider"], regions: Record<string, string>, jdText: string | null = null) =>
+    normaliseSource({ ...source, provider, reviewed_regions: regions }, [role({ externalId: provider + ":9", location: place, jdText, url: "https://jobs.smartrecruiters.com/Example/9", postedAt: "2026-10-30T09:00:00Z" })], now);
+  expect(listed("smartrecruiters", { [place]: "GB" })).toMatchObject([{ location_scope: "regional", listing_country: "GB", description: "" }]);
+  expect(listed("smartrecruiters", { "Hull, gb": "GB" })).toEqual([]);
+  expect(listed("smartrecruiters", { [place]: "GB" }, "Too short")).toEqual([]);
+  expect(listed("ashby", { [place]: "GB" })).toEqual([]);
+});
