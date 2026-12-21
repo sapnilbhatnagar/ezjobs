@@ -1,36 +1,26 @@
+// Manual runs share the daily runner's private checkpoint and concurrency lock.
+import { execFileSync } from "node:child_process";
+import { gunzipSync } from "node:zlib";
 import { readDirectoryUrls } from "./directory-urls.mjs";
-import { batchLimit, directoryChanges, notifyIndexNow, verifyKey } from "../../server/indexNow.ts";
-import { readFile, writeFile, mkdir, rename } from "node:fs/promises";
+import { directoryChanges, verifyKey, batchLimit } from "../../server/indexNow.ts";
+import { readMarketingSnapshot } from "../../server/worldStorage.ts";
 
-const cache = "test-results/seo/indexnow.json";
+if (!process.env.SUPABASE_SECRET_KEY) process.loadEnvFile(".env.local");
+const snapshot = await readMarketingSnapshot();
+if (!snapshot) throw Error("No accepted Directory snapshot");
+const old = JSON.parse(gunzipSync(snapshot).toString());
 await verifyKey();
 const urls = await readDirectoryUrls(async path => {
   const r = await fetch("https://www.ezjobs.company" + path, { redirect: "error", signal: AbortSignal.timeout(25000) });
   if (!r.ok) throw Error("HTTP " + r.status + " " + path);
   return r.text();
 });
-let old = [];
-try {
-  old = JSON.parse(await readFile(cache, "utf8"));
-} catch (e) {
-  if (e.code !== "ENOENT") throw e;
-}
-const { added, removed, current, previous } = directoryChanges(old, urls);
-const changes = [...added, ...removed];
+const { added, removed, current } = directoryChanges(old, urls);
+const changes = added.length + removed.length;
 console.log(current.size, "current URLs,", added.length, "added,", removed.length, "removed,",
-  Math.ceil(changes.length / batchLimit), "batches");
-if (process.argv.includes("--submit")) {
-  await mkdir("test-results/seo", { recursive: true });
-  for (let i = 0; i < changes.length; i += batchLimit) {
-    const batch = changes.slice(i, i + batchLimit);
-    const status = await notifyIndexNow(batch);
-    console.log("IndexNow HTTP", status, "for", batch.length, "URLs");
-    // Resume from the last accepted batch if a later request fails.
-    for (const url of batch) {
-      if (current.has(url)) previous.add(url);
-      else previous.delete(url);
-    }
-    await writeFile(cache + ".tmp", JSON.stringify([...previous]));
-    await rename(cache + ".tmp", cache);
-  }
+  Math.ceil(changes / batchLimit), "batches");
+if (changes && process.argv.includes("--submit")) {
+  execFileSync("gh", ["workflow", "run", "world-index.yml", "--repo", "sapnilbhatnagar/ezjobs",
+    "--ref", "main", "-f", "task=marketing"], { stdio:"inherit" });
+  console.log("Requested the marketing workflow. Check its result in Admin.");
 }

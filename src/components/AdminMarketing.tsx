@@ -1,3 +1,5 @@
+import MarketingQueue from "./MarketingQueue";
+import type { Growth } from "../../server/growth";
 import { useState } from "react";
 import { PRICING } from "../lib/accessRules";
 import { useAuth } from "../lib/Auth";
@@ -140,9 +142,15 @@ function CampaignEditor({ id }: { id: Campaign }) {
   </div>;
 }
 
-export default function AdminMarketing() {
+export default function AdminMarketing({analytics}:{analytics?:Growth["analytics"]}) {
+  const [previous,showPrevious]=useState(false);
   const [selected, select] = useState<Campaign>("reddit");
   return <>
+    <MarketingQueue analytics={analytics}/>
+    <div className="monitor-controls">
+      <button aria-expanded={previous} onClick={()=>showPrevious(!previous)}>{previous ? "Hide" : "Show"} previous browser drafts</button>
+    </div>
+    {previous && <>
     <div className="monitor-controls">
       <div className="admin-segment" role="group" aria-label="Outreach channel">
         {(Object.keys(campaigns) as Campaign[]).map(id =>
@@ -151,6 +159,7 @@ export default function AdminMarketing() {
       <span>Drafts and follow-up notes stay in this browser. Keep personal details out.</span>
     </div>
     <CampaignEditor id={selected} key={selected} />
+    </>}
     <section className="admin-card panel-title">
       <h2>Search visibility</h2>
       <div className="admin-tools"><a className="admin-action" href="#google">Google indexing</a>

@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 21 December 2026 · Daily marketing approvals
+
+The [first marketing run](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/50834030542) checked nine pages, found 18,801 Directory URLs and sent 1,274 additions and 38 removals to IndexNow. The next comparison found no changes. Six suggestions entered the private queue. Added illustrated PNG downloads, one-click approval with destination handoff, revision checks, LinkedIn reporting and a daily local research task. All 525 tests, build and performance checks passed. Isolated PostgreSQL tested grants, approvals and revision conflicts. The browser check used a test admin and intercepted the external composer. No posts or submissions to third-party directories were made.
+
 ## 21 December 2026 · Marketing and search visibility
 
 Added Admin Marketing, Google and Bing inspection tools, single-page IndexNow notifications and resumable Directory batches. Published a UK study and chart based on the 14:54 UTC seven-day sample of 1,448 listings at 620 employers. 663 had no work pattern recorded. All 517 tests, the build, performance checks and local SEO verification passed. Tested the editor and mocked submission flow at laptop widths.

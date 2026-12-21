@@ -42,13 +42,13 @@ it.each(["growth", "marketing", "reddit", "chatgpt", "claude", "google", "bing",
   },
 );
 
-it("keeps founder drafts local and links out for Reddit login and posting", () => {
+it("opens the daily review queue first and keeps older local drafts available", () => {
   vi.stubGlobal("location", { hash: "#marketing" });
   const html = renderToStaticMarkup(<Admin />);
   expect(html).toContain("https://www.reddit.com/login/");
-  expect(html).toContain("/r/SideProject/submit/");
-  expect(html).toContain("utm_source=reddit");
-  expect(html).toContain("I’m the founder of EzJobs");
+  expect(html).toContain("Loading suggestions");
+  expect(html).toContain("previous browser drafts");
+  expect(html).not.toContain("I’m the founder of EzJobs");
   expect(html).not.toContain('type="password"');
   session.admin = false;
   expect(renderToStaticMarkup(<Admin />)).not.toContain("Open Reddit composer");

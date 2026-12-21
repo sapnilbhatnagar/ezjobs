@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 21 December 2026 · Daily marketing approvals
+
+Every day at 06:12 UTC GitHub checks the public robots rules, both sitemaps, home, the UK study and seven collections. It submits verified Directory additions and removals to IndexNow and drafts a social post using dated inventory. The accompanying local editorial task researches new link opportunities, checks previous placements and prepares original Reddit and article proposals around 08:30 London time. Search phrases come from the Directory. Confirm demand with search console data when available.
+
+[Review suggestions](https://www.ezjobs.company/admin#marketing) in order. [Bazzly’s approval workflow](https://www.bazzly.ai/help/how-bazzly-works) informed the rationale, draft and destination controls. We use our own research. For [Reddit](https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy), native search links let the founder explore current discussions without automated collection. Approval opens a composer or submission form. Attach the downloaded image where appropriate and verify the final copy before posting. Record the live permalink and compare traffic after one and seven days. Treat submitted resource suggestions as unconfirmed until an editorial listing exists.
+
 ## 21 December 2026 · Marketing and search visibility
 
 [Marketing](https://www.ezjobs.company/admin#marketing) has a disclosed r/SideProject draft, JobSearchHacks listing copy and a careers activity for editorial review. Start by checking [JobSearchHacks](https://jobsearchhacks.com/job-boards/) for an existing entry. Use its [submission form](https://jobsearchhacks.com/submit/). For the [Careers & Enterprise directory](https://resources.careersandenterprise.co.uk/submit-resource), check fit and submit only the free activity. No outreach has been sent.

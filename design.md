@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 21 December 2026 · Daily marketing approvals
+
+Admin Marketing opens on Needs review. Each suggestion pairs the audience and rationale with a source, a draft and optional dated artwork. Approval opens the destination. Publication requires a separate recorded link. The queue supports editing, skipping, reopening and cross-device decisions. The previous editor remains available for existing local drafts. Social graphics combine two original illustrations with the shared dotted mark and type, with numbers rendered from the same snapshot as the draft.
+
 ## 21 December 2026 · Marketing and search visibility
 
 Marketing sits under Acquisition. A two-column editor pairs editable copy and a separate optional tracking link with community guidance and a local follow-up record. The Google and Bing panels separate URL inspection from consented referral metrics. The study includes a labelled table and a downloadable 1200 by 630 chart in the existing gold and parchment palette.

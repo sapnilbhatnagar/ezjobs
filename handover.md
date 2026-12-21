@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 21 December 2026 · Daily marketing approvals
+
+Use /admin#marketing to review the shared queue. Migrations 202612211520 and 202612211521 are live. The marketing job in world-index.yml runs at 06:12 UTC. Its main-branch identity reads and updates marketing/indexnow.gz in private storage. This replaces the local IndexNow checkpoint described below. node scripts/seo/indexnow.mjs now checks the shared baseline. With --submit it requests the same workflow if needed. Check the workflow receipt before retrying. The separate local task Prepare EzJobs marketing drafts runs around 08:30 London time and needs access to this workspace. Run node --env-file=.env.local scripts/seo/editorial.ts list to inspect work. The queue command accepts a private JSON array in test-results. Replaying an ID never changes an existing draft or decision.
+
 ## 21 December 2026 · Marketing and search visibility
 
 Open /admin#marketing for three independent drafts with follow-up fields saved per account in this browser. Sign-in and publishing happen on the destination sites. The UK study uses scripts/ops/reddit-uk-snapshot.sql and the frozen sample in shared/workPatterns.ts. Regenerate its chart with node scripts/seo/study-chart.mjs if revising the sample.

@@ -22,7 +22,6 @@ import ProductControls from "../components/ProductControls";
 import AdminPayments from "../components/AdminPayments";
 import Spinner from "../components/Spinner";
 import AdminVisitors, { MemberActivity, useActivity } from "../components/AdminActivity";
-import AdminMarketing from "../components/AdminMarketing";
 import AdminGrowth, { channels } from "../components/AdminGrowth";
 import { ago } from "../lib/freshness";
 import { useAccess } from "../lib/Access";
@@ -187,9 +186,7 @@ function Workspace({ light, toggle }: { light: boolean; toggle: () => void }) {
               </div>
             }
           >
-            {active === "marketing" ? (
-              <AdminMarketing />
-            ) : active === "members" ? (
+            {active === "members" ? (
               <Members />
             ) : active === "payments" ? (
               <><AdminPayments /><InvoiceCheck /></>

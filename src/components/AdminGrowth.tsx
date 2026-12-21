@@ -1,4 +1,4 @@
-import { SearchTools } from "./AdminMarketing";
+import AdminMarketing, { SearchTools } from "./AdminMarketing";
 import { useEffect, useState } from "react";
 import {
   Activity,
@@ -31,6 +31,7 @@ export const channels = {
     link: "#marketing",
     action: "Open Marketing",
   },
+  linkedin: { name: "LinkedIn", icon: BriefcaseBusiness, link: "#marketing", action: "Open Marketing" },
   chatgpt: { name: "ChatGPT", icon: Bot, link: "#growth-pages", action: "Inspect search pages" },
   claude: { name: "Claude", icon: Bot, link: "#growth-pages", action: "Inspect search pages" },
   google: {
@@ -674,7 +675,7 @@ function PageChecks({ results }: { results: Awaited<ReturnType<typeof pages>> })
 export default function AdminGrowth({ view }: { view: string }) {
   const overview = view === "growth";
   const health = useReport("System health", overview || view === "operations", monitor);
-  const traffic = useReport("Channel traffic", overview || Object.hasOwn(channels, view), referrals);
+  const traffic = useReport("Channel traffic", overview || view === "marketing" || Object.hasOwn(channels, view), referrals);
   const checks = useReport("Search pages", view === "growth-pages", pages);
   const entries = useReport("Landing page activity", view === "growth-pages", landings);
   const reports = [health, traffic, checks, entries].filter((report) => report.enabled);
@@ -685,7 +686,8 @@ export default function AdminGrowth({ view }: { view: string }) {
   const failed = reports.filter((r) => r.failed);
   const checked = reports.filter((r) => r.at && !r.failed);
   const at = checked.length ? Math.min(...checked.map((r) => r.at!)) : null;
-  const analytics = traffic.data?.analytics;
+  const analytics = traffic.data?.analytics ?? (traffic.failed ? {status:"unavailable" as const} : undefined);
+  if (view === "marketing") return <AdminMarketing analytics={analytics} />;
   const world = traffic.data?.world;
   const leads = traffic.data?.leads;
   return (

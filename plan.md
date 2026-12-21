@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 21 December 2026 · Daily marketing approvals
+
+Check the 06:12 UTC search run and the local editorial task after its first morning. Review the time from suggestion to decision, actual publications, independently verified referring domains and consented visits by channel. Keep Reddit discovery in the native site unless commercial access is approved.
+
 ## 21 December 2026 · Marketing and search visibility
 
 Review campaign results after 24 hours and seven days. Check the new UK study and Directory coverage in Google Search Console and Bing Webmaster Tools at 14 and 28 days. Compare referring domains, search clicks and consented conversions separately.

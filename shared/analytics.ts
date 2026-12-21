@@ -52,6 +52,7 @@ export function landingPage(path: string) {
 }
 
 const sources = new Map(Object.entries({
+  "linkedin.com": "linkedin", "lnkd.in": "linkedin",
   "reddit.com": "reddit", "old.reddit.com": "reddit", "new.reddit.com": "reddit",
   "m.reddit.com": "reddit", "out.reddit.com": "reddit", "redd.it": "reddit",
   "chatgpt.com": "chatgpt", "chat.openai.com": "chatgpt", "perplexity.ai": "perplexity",
@@ -70,7 +71,7 @@ export function referral(search: string, referrer: string) {
     try {
       const source = sources.get(new URL(referrer).hostname.replace(/^www\./, ""));
       if (source) {
-        const medium = source === "reddit" ? "social" : ["google", "bing"].includes(source) ? "organic" : "ai_referral";
+        const medium = ["reddit","linkedin"].includes(source) ? "social" : ["google", "bing"].includes(source) ? "organic" : "ai_referral";
         return { utm_source: source, utm_medium: medium, ...tags };
       }
     } catch { /* Invalid referrers are unknown. */ }

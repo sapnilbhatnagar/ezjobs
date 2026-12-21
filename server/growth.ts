@@ -3,7 +3,7 @@ import { discovery, latest } from "./worldStorage.ts";
 import { guidePaths } from "../shared/analytics.ts";
 import { pilotPaths } from "../shared/searchPilot.ts";
 
-const sources = ["reddit", "chatgpt", "google", "bing", "claude"] as const;
+const sources = ["reddit", "chatgpt", "google", "bing", "claude", "linkedin"] as const;
 const dayMs = 86400000;
 const period = `from events where timestamp >= toStartOfDay(now(), 'UTC') - interval 13 day
   and timestamp <= now()
