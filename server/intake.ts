@@ -56,7 +56,7 @@ const reviewedOut = new Set([
   "gmbh", "raith-china-co", "hello", "campus-private",
   // Shops, building work and an events page, held after reading what they advertise.
   "life-outdoor-living-international", "reco", "hudson-river-trading", "accor", "dogs4rescue",
-  "radisson-hotel-group", "motel-one", "junior-adventures-group", "the-lunch-bag", "eurospar-ireland", "mace-ireland", "cpm-ireland", "sysco-gb", "betterhomes", "decentralized-masters", "kolner-institut-fur-managementberatung",
+  "radisson-hotel-group", "motel-one", "junior-adventures-group", "the-lunch-bag", "eurospar-ireland", "mace-ireland", "cpm-ireland", "sysco-gb", "xlss", "betterhomes", "decentralized-masters", "kolner-institut-fur-managementberatung",
 ]);
 // Shop, kitchen, care, classroom and depot work. An employer outside technology is only added when
 // little of its list looks like this. The words are too broad to judge a single title on.
