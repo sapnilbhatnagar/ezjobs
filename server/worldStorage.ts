@@ -64,6 +64,10 @@ async function storage(
   }
   return Buffer.from(await res.arrayBuffer());
 }
+const marketingKey = "marketing/indexnow.gz";
+export const readMarketingSnapshot = () => storage("GET", marketingKey);
+export const saveMarketingSnapshot = (data: Buffer) => storage("POST", marketingKey, data, true);
+export const seedMarketingSnapshot = (data: Buffer) => storage("POST", marketingKey, data);
 export async function latest(): Promise<Manifest | null> {
   const b = await storage("GET", "current.json");
   return b ? JSON.parse(b.toString()) : null;

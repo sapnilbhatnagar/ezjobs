@@ -1,3 +1,4 @@
+import { marketingRun } from "../server/marketing.ts";
 // Only the scheduled workflow on main may stage an index. Never issue database
 // or storage credentials to a runner, client, preview or pull request.
 import { createRemoteJWKSet, jwtVerify } from "jose";
@@ -57,6 +58,10 @@ export default async function handler(
   try {
     const query = new URL(req.url ?? "/", "https://www.ezjobs.company")
       .searchParams;
+    if (query.get("marketing") === "1") {
+      if (req.method !== "GET" && req.method !== "POST") return json(res, 405, {error:"Invalid method"});
+      return json(res, 200, await marketingRun(req.method === "POST" ? await readObject(req,4000000) : undefined));
+    }
     if (query.get("discovery") === "1") {
       if (req.method === "GET") {
         const report = await discovery();

@@ -5,8 +5,9 @@ on:
       task:
         type: choice
         default: index
-        options: [index, discovery, sweep]
+        options: [index, discovery, sweep, marketing]
   schedule:
+    - cron: "12 6 * * *"
     - cron: "23 4,16 * * *"
     - cron: "23 1,7,13,19 * * *"
     - cron: "53 2 * * *"
@@ -15,7 +16,7 @@ permissions:
   id-token: write
 jobs:
   collect:
-    if: github.repository == 'sapnilbhatnagar/ezjobs' && github.ref == 'refs/heads/main' && inputs.task != 'sweep' && github.event.schedule != '53 2 * * *'
+    if: github.repository == 'sapnilbhatnagar/ezjobs' && github.ref == 'refs/heads/main' && inputs.task != 'marketing' && github.event.schedule != '12 6 * * *' && inputs.task != 'sweep' && github.event.schedule != '53 2 * * *'
     concurrency:
       group: ezjobs-world-index
       cancel-in-progress: false
@@ -65,3 +66,18 @@ jobs:
       - if: steps.roots.outputs.cache-hit != 'true'
         run: bash scripts/backend/directory-inputs.sh roots.json
       - run: node scripts/backend/aggregate.ts cloud roots.json ${{ matrix.lane }} --minutes 45
+  marketing:
+    if: github.repository == 'sapnilbhatnagar/ezjobs' && github.ref == 'refs/heads/main' && (inputs.task == 'marketing' || github.event.schedule == '12 6 * * *')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    concurrency:
+      group: ezjobs-daily-marketing
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/seo/daily.mjs

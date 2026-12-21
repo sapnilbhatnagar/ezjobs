@@ -1,0 +1,78 @@
+// The runner sees public URLs only. The production endpoint authenticates
+// its short-lived GitHub identity before returning or replacing a checkpoint.
+import { gzipSync, gunzipSync } from "node:zlib";
+import { request, workflow } from "../backend/worldRequest.ts";
+import { site } from "../../shared/marketing.ts";
+import { studyPath } from "../../shared/workPatterns.ts";
+import { pilotPaths } from "../../shared/searchPilot.ts";
+import { directoryChanges, batchLimit, notifyIndexNow, verifyKey } from "../../server/indexNow.ts";
+import { readDirectoryUrls } from "./directory-urls.mjs";
+
+const remote = body => request("?marketing=1", body);
+const report = {total:null, added:0, removed:0, received:0, checked:[], problems:[], topics:[]};
+const read = async path => {
+  const r = await fetch(site+path,{redirect:"error",signal:AbortSignal.timeout(11000)});
+  if (r.status !== 200 || r.headers.get("x-vercel-mitigated")==="challenge") throw Error(path+" returned HTTP "+r.status);
+  if (/\b(noindex|none)\b/i.test(r.headers.get("x-robots-tag")??"")) throw Error(path+" blocks indexing");
+  return r.text();
+};
+async function check(path) {
+  const html=await read(path);
+  if (!html.includes(`rel="canonical" href="${site+path}"`) || !/<h1[ >]/.test(html) ||
+      /<meta[^>]+content="[^"]*\b(noindex|none)\b/i.test(html)) throw Error(path+" needs a canonical or indexing check");
+  if (pilotPaths.includes(path)) {
+    const title=html.match(/<title>(\d+) ([\w -]+) \|/);
+    const companies=html.match(/<p>([\d,]+) companies ·/);
+    if(!title || !companies || !html.includes('href="/job/')) throw Error(path+" has no verified sample");
+    const count=Number(title[1]), employers=Number(companies[1].replaceAll(",",""));
+    if(count>=10 && employers>=3 && employers<=count) report.topics.push({path,term:title[2],count,employers});
+  }
+  report.checked.push(path);
+}
+try {
+  const rules=await read("/robots.txt");
+  if(!rules.includes("Sitemap: "+site+"/sitemap.xml") || !rules.includes("Sitemap: "+site+"/jobs-sitemap.xml") ||
+      !/^Allow: \/\s*$/m.test(rules) || /^Disallow:\s*\/(?:\s*$|jobs?|guides)/m.test(rules))
+    throw Error("Review public robots rules");
+  const main=await read("/sitemap.xml");
+  if(!main.includes("<loc>"+site+studyPath+"</loc>") || !main.trimEnd().endsWith("</urlset>"))
+    throw Error("Review the main sitemap");
+  for(const path of ["/",studyPath,...pilotPaths]) {
+    try { await check(path); }
+    catch(e) {
+      report.problems.push(e.message);
+      if(!report.checked.length || report.problems.length>=2) break;
+    }
+  }
+  const urls=await readDirectoryUrls(read);
+  report.total=urls.length;
+  if(!urls.includes(site+"/jobs") || !report.checked.includes("/")) throw Error("Incomplete public pages");
+  if(workflow) {
+    const {snapshot}=await remote();
+    const old=JSON.parse(gunzipSync(Buffer.from(snapshot,"base64")).toString());
+    if(!old.length) throw Error("Missing last accepted snapshot");
+    const {added,removed,previous,current}=directoryChanges(old,urls);
+    report.added=added.length;
+    report.removed=removed.length;
+    const changes=[...added,...removed];
+    if(changes.length) {
+      if(report.problems.length) throw Error("Delivery held until page checks pass");
+      await verifyKey();
+      for(let i=0;i<changes.length;i+=batchLimit) {
+        const batch=changes.slice(i,i+batchLimit);
+        await notifyIndexNow(batch);
+        report.received+=batch.length;
+        for(const url of batch) {
+          if(current.has(url)) previous.add(url);
+          else previous.delete(url);
+        }
+        await remote({snapshot:gzipSync(JSON.stringify([...previous])).toString("base64")});
+      }
+    }
+  }
+} catch(e) {
+  report.problems.push(e.message.slice(0,160));
+}
+console.log(JSON.stringify(report));
+if(workflow) console.log(await remote({report}));
+if(report.problems.length) process.exitCode=1;
