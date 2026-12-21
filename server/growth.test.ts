@@ -30,7 +30,7 @@ it("only returns approved public landing pages from a single bounded query for c
   const read = vi.fn(async (_url: string, init: RequestInit) => {
     const query = JSON.parse(String(init.body)).query.query as string;
     for (const path of [...guidePaths, ...pilotPaths]) expect(query).toContain("'" + path + "'");
-    expect(query).toContain("limit 23");
+    expect(query).toContain("limit 24");
     expect(query).toContain("consent_verification");
     expect(query).toContain("properties.source_evidence in ('referrer','both')");
     expect(query).toContain("interval 13 day");

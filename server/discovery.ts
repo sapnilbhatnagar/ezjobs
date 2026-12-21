@@ -1,3 +1,4 @@
+import { studyPath } from "../shared/workPatterns.ts";
 import { DEFAULT_POSTED } from "../shared/postingWindows.ts";
 import { jobDepartment } from "../shared/jobTeams.ts";
 import { pilotPaths } from "../shared/searchPilot.ts";
@@ -416,6 +417,7 @@ export function collection(d: Directory, path: string) {
  <h1>${esc(title.replace(/^\d+/, p.jobs.length.toLocaleString("en-GB")))}</h1>
  <p>${employers.toLocaleString("en-GB")} ${path === "/jobs" ? "employers" : "companies"} · Preview every role for free.</p>
  ${parts ? "" : hiringSummary(p)}
+ ${path === "/jobs/united-kingdom" || path === "/jobs/united-kingdom/london/hybrid" ? `<p><a href="${studyPath}">How to check UK jobs with no work pattern listed</a></p>` : ""}
  ${p.kind === "hybrid" ? "<p>Hybrid schedules vary. Check the office address and number of days on site before applying.</p>" : ""}
  ${p.kind === "remote" || p.kind === "remoteTeam" ? "<p>Remote jobs can have residency or time zone requirements. Check the employer’s description before applying.</p>" : ""}
  <a class="action" href="${esc(p.link)}">${p.link === "/" ? "Search the full catalogue" : "Filter these jobs"}</a>${related?.menu ?? ""}</section>

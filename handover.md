@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 21 December 2026 · Marketing and search visibility
+
+Open /admin#marketing for three independent drafts with follow-up fields saved per account in this browser. Sign-in and publishing happen on the destination sites. The UK study uses scripts/ops/reddit-uk-snapshot.sql and the frozen sample in shared/workPatterns.ts. Regenerate its chart with node scripts/seo/study-chart.mjs if revising the sample.
+
+Use /admin#bing for a single changed page. Run node scripts/seo/indexnow.mjs for Directory deltas. With permission, append --submit. Each HTTP 200 or 202 batch updates ignored test-results/seo/indexnow.json atomically. Preserve that file for the next run. Stop on incomplete sitemaps, database timeouts or more than 20% removals. The script detects additions and removals only. Do not resubmit unchanged URLs.
+
 ## 21 December 2026 · Canary Wharf skyline
 
 The queued skyline changes are complete. The shared illustration is in src/folio.css with the Map crop in worldMap.css. The Directory header gradient is in public/directory.css. No changes to collection or access.

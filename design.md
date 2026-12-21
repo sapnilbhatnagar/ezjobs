@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 21 December 2026 · Marketing and search visibility
+
+Marketing sits under Acquisition. A two-column editor pairs editable copy and a separate optional tracking link with community guidance and a local follow-up record. The Google and Bing panels separate URL inspection from consented referral metrics. The study includes a labelled table and a downloadable 1200 by 630 chart in the existing gold and parchment palette.
+
 ## 21 December 2026 · Canary Wharf skyline
 
 The Job Maps intro crops the shared level Canary Wharf artwork to the sidebar. Directory fades the header surface towards the skyline. Admin keeps the same artwork in parchment and night themes. Reduced transparency hides the illustration.

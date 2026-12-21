@@ -1,3 +1,4 @@
+import { studyPath, studyTitle, studyDate, studyCounts } from "../../shared/workPatterns.ts";
 import assert from 'node:assert/strict';
 import { productMeta } from '../../src/lib/productMeta.ts';
 import { PRICING } from '../../src/lib/accessRules.ts';
@@ -82,7 +83,21 @@ for (const [route, {title,description}] of Object.entries(productMeta)) {
     assert.ok(copy.includes('£'+plan.price.toFixed(2)),route+' price '+plan.label);
 }
 report.checks.push('Homepage, Map, Pricing and About have unique source titles, canonical links, matching descriptions and social tags. Job search routes explain dates and pricing without JavaScript.');
-const sitemap=await get('/sitemap.xml');assert.match(sitemap.response.headers.get('content-type')||'',/(application|text)\/xml/);assert.match(sitemap.body,/^<\?xml/);assert.equal((sitemap.body.match(/<url>/g)||[]).length,manifest.guides.length+6);for(const route of ['/','/about','/pricing','/map','/jobs','/guides',...manifest.guides.map(g=>g.route)])assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+route}</loc>`));assert.equal((sitemap.body.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)||[]).length,manifest.guides.length+1);report.checks.push(`Sitemap is XML with all ${manifest.guides.length+6} URLs and guide lastmod dates.`);
+const sitemap=await get('/sitemap.xml');assert.match(sitemap.response.headers.get('content-type')||'',/(application|text)\/xml/);assert.match(sitemap.body,/^<\?xml/);assert.equal((sitemap.body.match(/<url>/g)||[]).length,manifest.guides.length+7);for(const route of ['/','/about','/pricing','/map','/jobs','/guides',...manifest.guides.map(g=>g.route)])assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+route}</loc>`));assert.equal((sitemap.body.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)||[]).length,manifest.guides.length+2);report.checks.push(`Sitemap is XML with all ${manifest.guides.length+7} URLs and guide lastmod dates.`);
+const {body: study} = await get(studyPath);
+assert.ok(index.body.includes(`href="${studyPath}"`));
+assert.ok(study.includes(`<h1>${studyTitle}</h1>`));
+assert.ok(study.includes(`rel="canonical" href="${canonicalOrigin+studyPath}"`));
+assert.equal(landingPage(studyPath), studyPath);
+assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+studyPath}</loc><lastmod>${studyDate}</lastmod>`));
+for (const [label,count] of studyCounts) assert.ok(study.includes(`<td>${label}</td><td>${count}</td>`));
+const article = JSON.parse(study.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])["@graph"].find(item=>item["@type"]==="Article");
+assert.equal(article.mainEntityOfPage, canonicalOrigin+studyPath);
+assert.equal(article.headline, studyTitle);
+assert.equal(article.image, canonicalOrigin + "/guide-assets/uk-work-patterns.png");
+assert.equal(meta(study, "og:image", "property"), article.image);
+resources.add("/guide-assets/uk-work-patterns.png");
+assert.equal(article.datePublished, studyDate);
 for (const guide of manifest.guides) {
   const date = guide.modified ?? manifest.modified;
   assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+guide.route}</loc><lastmod>${date}</lastmod>`), 'Last modification for '+guide.route);

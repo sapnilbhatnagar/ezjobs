@@ -5,6 +5,7 @@ import {
   BriefcaseBusiness,
   ChartNoAxesColumn,
   LayoutDashboard,
+  Megaphone,
   Coins,
   Sun,
   Moon,
@@ -21,6 +22,7 @@ import ProductControls from "../components/ProductControls";
 import AdminPayments from "../components/AdminPayments";
 import Spinner from "../components/Spinner";
 import AdminVisitors, { MemberActivity, useActivity } from "../components/AdminActivity";
+import AdminMarketing from "../components/AdminMarketing";
 import AdminGrowth, { channels } from "../components/AdminGrowth";
 import { ago } from "../lib/freshness";
 import { useAccess } from "../lib/Access";
@@ -47,6 +49,7 @@ const menu: { group: string; items: [string, string, LucideIcon][] }[] = [
   {
     group: "Acquisition",
     items: [
+      ["marketing", "Marketing", Megaphone],
       ...Object.entries(channels).map(([id, c]): [string, string, LucideIcon] => [id, c.name, c.icon]),
       ["growth-pages", "Search pages", PanelsTopLeft],
     ],
@@ -184,7 +187,9 @@ function Workspace({ light, toggle }: { light: boolean; toggle: () => void }) {
               </div>
             }
           >
-            {active === "members" ? (
+            {active === "marketing" ? (
+              <AdminMarketing />
+            ) : active === "members" ? (
               <Members />
             ) : active === "payments" ? (
               <><AdminPayments /><InvoiceCheck /></>

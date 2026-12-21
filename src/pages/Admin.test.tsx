@@ -24,7 +24,7 @@ it("gates the workspace during verification and after a denial", () => {
   expect(html).not.toContain("Admin sections");
 });
 
-it.each(["growth", "reddit", "chatgpt", "claude", "google", "bing", "growth-pages", "operations", "activity", "members", "payments", "coupons", "cities", "job-sources"])(
+it.each(["growth", "marketing", "reddit", "chatgpt", "claude", "google", "bing", "growth-pages", "operations", "activity", "members", "payments", "coupons", "cities", "job-sources"])(
   "opens only the requested section for #%s",
   (id) => {
     vi.stubGlobal("location", { hash: "#" + id });
@@ -37,7 +37,27 @@ it.each(["growth", "reddit", "chatgpt", "claude", "google", "bing", "growth-page
     expect(html.includes("Search members by email")).toBe(id === "members");
     expect(html.includes("Create coupon")).toBe(id === "coupons");
     expect(html.includes("Check Stripe")).toBe(["members","payments"].includes(id));
-    expect(html.includes("Refreshes every 15 min")).toBe(!["coupons","members","activity","payments","cities","job-sources"].includes(id));
+    expect(html.includes("Refreshes every 15 min")).toBe(!["marketing","coupons","members","activity","payments","cities","job-sources"].includes(id));
     expect(html).not.toMatch(/Work log|Sample data|activity-feed/);
   },
 );
+
+it("keeps founder drafts local and links out for Reddit login and posting", () => {
+  vi.stubGlobal("location", { hash: "#marketing" });
+  const html = renderToStaticMarkup(<Admin />);
+  expect(html).toContain("https://www.reddit.com/login/");
+  expect(html).toContain("/r/SideProject/submit/");
+  expect(html).toContain("utm_source=reddit");
+  expect(html).toContain("I’m the founder of EzJobs");
+  expect(html).not.toContain('type="password"');
+  session.admin = false;
+  expect(renderToStaticMarkup(<Admin />)).not.toContain("Open Reddit composer");
+});
+
+it.each(["google", "bing"])("offers inspection without implying index coverage on %s", id => {
+  vi.stubGlobal("location", { hash: "#" + id });
+  const html = renderToStaticMarkup(<Admin />);
+  expect(html).toContain("/guides/uk-job-work-patterns");
+  expect(html).toContain("URL inspection");
+  expect(html.includes("Notify IndexNow")).toBe(id === "bing");
+});

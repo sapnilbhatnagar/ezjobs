@@ -1,3 +1,4 @@
+import { studyCounts, studyPath, studyTitle, studyDate } from '../../shared/workPatterns.ts';
 import { buildAbout } from "./build-about.mjs";
 import { defaultPalette, workspacePalettes } from '../../src/lib/workspacePalettes.ts';
 import fs from 'node:fs/promises';
@@ -89,10 +90,33 @@ for (const g of guides) {
   await fs.writeFile(path.join(output,g.route+'.html'),html);
 }
 const indexDescription=`Explore London by area, startup hub, career stage, visa sponsorship and founder outreach with ${guides.length} practical EzJobs guides.`;
-const indexSchema={'@context':'https://schema.org','@graph':[organization,breadcrumbSchema([['Home','/'],['Guides','/guides']]),{'@type':'CollectionPage',name:'London job guides',url:origin+'/guides',description:indexDescription,hasPart:guides.map(g=>({'@type':'Article',headline:g.title,url:absolute(g.route)}))}]};
-await fs.writeFile(path.join(output,'guides.html'),`<!doctype html><html lang="en-GB"><head>${head({title:'London Job Guides | EzJobs',description:indexDescription,route:'/guides',image:guides[0].image})}<script type="application/ld+json">${jsonLd(indexSchema)}</script></head><body>${navigation()}<main id="main" class="guide-page">${breadcrumbs([['Home','/'],['Guides',null]])}<header class="guide-index-hero"><p class="guide-eyebrow">A closer look at London</p><h1>London job guides</h1><p>${escape(indexDescription)}</p><p>Browse <a href="${londonJobs}">current jobs in London</a>, explore <a href="${londonMap}">employers on the London map</a> or compare <a href="/jobs/united-kingdom">jobs across the UK</a>.</p></header><section class="guide-card-grid" aria-label="All ${guides.length} guides">${guides.map((g,i)=>card(g,i===0)).join('')}</section></main>${footer()}</body></html>`);
-const urls=['/','/map','/about','/pricing','/jobs','/guides',...guides.map(g=>g.route)];
+const description = "EzJobs reviewed 1,448 UK listings from 620 employers. See how many had a remote, hybrid or on-site label and how to check the 663 roles without one.";
+const total = studyCounts.reduce((sum, [, count]) => sum + count, 0);
+if (total !== 1448) throw Error("Review the UK study sample");
+const rows = studyCounts.map(([label, count]) => {
+  const share = (100 * count / total).toFixed(1);
+  return `<tr><td>${label}</td><td>${count}</td><td>${share}%<span class="study-bar" style="width:${share}%" aria-hidden="true"></span></td></tr>`;
+}).join("");
+const study = (await fs.readFile(path.join(source, "uk-job-work-patterns.html"), "utf8")).replace("{{rows}}", rows);
+const chart = { src: "/guide-assets/uk-work-patterns.png", width: 1200, height: 630,
+  alt: "Of 1,448 UK jobs, 663 had no work pattern label, 455 were hybrid, 175 remote and 155 on-site." };
+const studySchema = {
+  "@context": "https://schema.org",
+  "@graph": [organization, {
+    "@type": "Article", headline: studyTitle, image: absolute(chart.src), description, datePublished: studyDate,
+    author: { "@id": organization["@id"] }, mainEntityOfPage: absolute(studyPath),
+  }, breadcrumbSchema([["Home", "/"], ["Guides", "/guides"], [studyTitle, studyPath]])],
+};
+await fs.writeFile(path.join(output, studyPath + ".html"), `<!doctype html><html lang="en-GB"><head>
+${head({title: studyTitle + " | EzJobs", description, route: studyPath, image: chart})}
+<script type="application/ld+json">${jsonLd(studySchema)}</script></head><body>${navigation()}
+<main class="guide-page" id="main">${breadcrumbs([["Home", "/"], ["Guides", "/guides"], ["UK work patterns", null]])}
+<article>${study}</article></main>${footer()}</body></html>`);
+const indexSchema={'@context':'https://schema.org','@graph':[organization,breadcrumbSchema([['Home','/'],['Guides','/guides']]),{'@type':'CollectionPage',name:'London job guides',url:origin+'/guides',description:indexDescription,hasPart:[...guides,{title:studyTitle,route:studyPath}].map(g=>({'@type':'Article',headline:g.title,url:absolute(g.route)}))}]};
+await fs.writeFile(path.join(output,'guides.html'),`<!doctype html><html lang="en-GB"><head>${head({title:'London Job Guides | EzJobs',description:indexDescription,route:'/guides',image:guides[0].image})}<script type="application/ld+json">${jsonLd(indexSchema)}</script></head><body>${navigation()}<main id="main" class="guide-page">${breadcrumbs([['Home','/'],['Guides',null]])}<header class="guide-index-hero"><p class="guide-eyebrow">A closer look at London</p><h1>London job guides</h1><p>${escape(indexDescription)}</p><p>Browse <a href="${londonJobs}">current jobs in London</a>, explore <a href="${londonMap}">employers on the London map</a> or compare <a href="/jobs/united-kingdom">jobs across the UK</a>.</p><p>UK research · <a href="${studyPath}">${studyTitle}</a></p></header><section class="guide-card-grid" aria-label="All ${guides.length} guides">${guides.map((g,i)=>card(g,i===0)).join('')}</section></main>${footer()}</body></html>`);
+const urls=['/','/map','/about','/pricing','/jobs','/guides',studyPath,...guides.map(g=>g.route)];
 const modifiedByPath = new Map(guides.map(g => [g.route, g.modified ?? manifest.modified]));
+modifiedByPath.set(studyPath, studyDate);
 modifiedByPath.set("/guides", [...modifiedByPath.values()].sort().at(-1));
 const sourceUrls = urls.map(route => {
   const date = modifiedByPath.get(route);
@@ -103,4 +127,4 @@ await fs.writeFile(path.join(output, 'sitemap.xml'),
   sourceUrls.join("\n") + '\n</urlset>\n');
 // A separate group per search bot would override the wildcard's private exclusions.
 await fs.writeFile(path.join(output,'robots.txt'),`User-agent: *\nAllow: /\nAllow: /guides\nAllow: /guides/\nDisallow: /api/\nDisallow: /admin\nDisallow: /account\nDisallow: /tracker\nDisallow: /?*city=\nDisallow: /?*country=\nDisallow: /?*job=\nDisallow: /?*q=\nDisallow: /?*employer=\n\nSitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/jobs-sitemap.xml\n`);
-console.log(`Built /guides, ${guides.length} static guide pages, sitemap.xml and robots.txt.`);
+console.log(`Built /guides, ${guides.length} London guides, the UK study, sitemap.xml and robots.txt.`);

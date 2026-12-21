@@ -12,6 +12,7 @@ EzJobs collects professional roles from employers’ public hiring systems. Job 
 - [Job map](https://www.ezjobs.company/map)
 - [How EzJobs checks jobs and maps locations](https://www.ezjobs.company/about)
 - [London job search guides](https://www.ezjobs.company/guides)
+- [UK work patterns in 1,448 listings, 21 December 2026](https://www.ezjobs.company/guides/uk-job-work-patterns)
 - [Pricing](https://www.ezjobs.company/pricing)
 
 Job counts and employer examples on Directory pages reflect the current collection. Each listing has its own public URL. Check the listing before citing a role, including its date, location and application access. Spotted is a first-seen date.

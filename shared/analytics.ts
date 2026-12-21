@@ -1,3 +1,4 @@
+import { studyPath } from "./workPatterns.ts";
 import { pilotPaths } from "./searchPilot.ts";
 /** The complete product analytics contract. Never pass arbitrary application objects. */
 export const analyticsEvents = [
@@ -43,7 +44,8 @@ export const guidePaths = [
   "/guides/startup-jobs-in-kings-cross",
   "/guides/startup-jobs-in-liverpool-street",
   "/guides/startup-jobs-in-shoreditch",
-  "/guides/startup-jobs-in-stratford"
+  "/guides/startup-jobs-in-stratford",
+  studyPath,
 ];
 export function landingPage(path: string) {
   return pilotPaths.includes(path) || guidePaths.includes(path) ? path : analyticsPage(path);

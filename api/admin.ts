@@ -1,3 +1,4 @@
+import { notifyPage } from "../server/indexNow.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { json, readObject } from "../server/http.ts";
 import { sameOrigin, sessionUser, userRpc } from "../server/session.ts";
@@ -69,10 +70,6 @@ export default async function handler(
     }
     return;
   }
-  if (!process.env.STRIPE_SECRET_KEY) {
-    json(res, 503, { error: "Payments are being configured." });
-    return;
-  }
   if (!sameOrigin(req)) {
     json(res, 403, { error: "Open EzJobs to continue." });
     return;
@@ -84,6 +81,21 @@ export default async function handler(
       !(await userRpc<boolean>(user.authorization, "ezjobs_is_admin"))
     ) {
       json(res, 403, { error: "Administrator access only." });
+      return;
+    }
+    if (view === "indexnow") {
+      if (req.method !== "POST") return json(res, 405, { error: "Use POST." });
+      const body = await readObject(req).catch(() => null);
+      try {
+        const status = await notifyPage(body?.path);
+        if (!status) return json(res, 400, { error: "Select a public page." });
+        return json(res, 200, { status });
+      } catch {
+        return json(res, 503, { error: "Check the page, ownership file and IndexNow availability." });
+      }
+    }
+    if (!process.env.STRIPE_SECRET_KEY) {
+      json(res, 503, { error: "Payments are being configured." });
       return;
     }
     if (req.method === "GET") {

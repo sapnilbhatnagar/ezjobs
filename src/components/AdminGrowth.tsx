@@ -1,3 +1,4 @@
+import { SearchTools } from "./AdminMarketing";
 import { useEffect, useState } from "react";
 import {
   Activity,
@@ -27,8 +28,8 @@ export const channels = {
   reddit: {
     name: "Reddit",
     icon: MessageCircleMore,
-    link: "https://github.com/sapnilbhatnagar/ezjobs/blob/main/docs/reddit-launch.md",
-    action: "Review founder drafts",
+    link: "#marketing",
+    action: "Open Marketing",
   },
   chatgpt: { name: "ChatGPT", icon: Bot, link: "#growth-pages", action: "Inspect search pages" },
   claude: { name: "Claude", icon: Bot, link: "#growth-pages", action: "Inspect search pages" },
@@ -706,6 +707,11 @@ export default function AdminGrowth({ view }: { view: string }) {
           {failed.length ? "Retry" : "Refresh"}
         </button>
       </div>
+      {view === "reddit" && <section className="admin-card panel-title">
+        <h2>Community outreach</h2>
+        <a className="admin-action" href="#marketing">Prepare a founder post</a>
+      </section>}
+      {(view === "google" || view === "bing") && <SearchTools key={view} bing={view === "bing"} consoleLink={channels[view].link} />}
       {failed.map((r) => (
         <p role="alert" key={r.label}>
           {r.label} unavailable.{" "}

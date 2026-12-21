@@ -1,5 +1,13 @@
 # EzJobs growth plan | 17 December 2026
 
+## 21 December 2026 · Marketing and search visibility
+
+[Marketing](https://www.ezjobs.company/admin#marketing) has a disclosed r/SideProject draft, JobSearchHacks listing copy and a careers activity for editorial review. Start by checking [JobSearchHacks](https://jobsearchhacks.com/job-boards/) for an existing entry. Use its [submission form](https://jobsearchhacks.com/submit/). For the [Careers & Enterprise directory](https://resources.careersandenterprise.co.uk/submit-resource), check fit and submit only the free activity. No outreach has been sent.
+
+Read [Reddit’s spam policy](https://support.reddithelp.com/hc/en-us/articles/360043504051-Spam) and current community rules before sharing. Keep links optional. Use the dated [UK study](https://www.ezjobs.company/guides/uk-job-work-patterns) and chart where they answer a question. Compare post views with consented referrals after 24 hours and seven days. Review previews, saves and checkouts. Track editorial mentions by referring domain in Search Console. Avoid [link schemes](https://developers.google.com/search/docs/essentials/spam-policies#link-spam).
+
+Use [Google URL Inspection](https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl) for individual pages. Monitor both submitted sitemaps. Check indexed pages, impressions and clicks in each console after 14 and 28 days. [IndexNow](https://www.indexnow.org/documentation) receipts only confirm delivery.
+
 ## 21 December 2026 · UK discovery shortlist
 
 The existing discovery workflow now retains small boards with explicit GB location evidence, including commercial and nontechnical titles. It ranks UK title counts before worldwide counts, still filters high overlap, and keeps the three-title threshold elsewhere. A London-only hint goes to the separate UK screening path. No extra feed requests are made by this scoring change. A licence match alone never establishes employer identity, geography or sponsorship.

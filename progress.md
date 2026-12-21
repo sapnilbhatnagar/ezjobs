@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 21 December 2026 · Marketing and search visibility
+
+Added Admin Marketing, Google and Bing inspection tools, single-page IndexNow notifications and resumable Directory batches. Published a UK study and chart based on the 14:54 UTC seven-day sample of 1,448 listings at 620 employers. 663 had no work pattern recorded. All 517 tests, the build, performance checks and local SEO verification passed. Tested the editor and mocked submission flow at laptop widths.
+
 ## 21 December 2026 · Canary Wharf skyline
 
 Replaced the castle in the Job Maps sidebar, Directory and Admin. Desktop render checks covered the sidebar, Directory and Admin shell styles at 1440px. 471 tests and build passed.

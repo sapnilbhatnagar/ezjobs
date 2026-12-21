@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 21 December 2026 · Marketing and search visibility
+
+Review campaign results after 24 hours and seven days. Check the new UK study and Directory coverage in Google Search Console and Bing Webmaster Tools at 14 and 28 days. Compare referring domains, search clicks and consented conversions separately.
+
 ## 21 December 2026 · Canary Wharf skyline
 
 Completed the queued skyline work for the Map sidebar, Directory and Admin.
