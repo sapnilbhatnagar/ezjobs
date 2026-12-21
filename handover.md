@@ -1,5 +1,15 @@
 # EzJobs handover
 
+## 21 December 2026 · Database outage, open when written
+
+From about 16:52 UTC the Supabase server stopped accepting connections. Sign-in and filtered searches failed. It answered briefly at 17:09 and was failing again at 17:14. A description fill, a local import and the scheduled collector had been running close together on a server with 406 MB of memory, followed by a heavy totals query. That load is the likely cause and is not proved. All local jobs were stopped at 16:54. The home list, map and city list kept loading from the Worker's saved copy, which lasts six hours.
+
+Do no bulk work until searches and sign-in have been steady for at least 30 minutes. Never run ingest, fill-descriptions and heavy queries together. Registering many boards at once also makes the scheduled collector read up to 24 every three minutes.
+
+Migration 133 lowered page reads for the worldwide and UK lists but raised the London list from 21,815 to about 45,000. Fix that next.
+
+Waiting work: 11 new employers unread, about 6,900 SmartRecruiters roles without a stored description, and a Germany and Amsterdam shortlist of 223 employers in the ignored files test-results/sr/shortlist.json and test-results/cloud/shortlist.json. Their application pages have not been checked.
+
 ## Reddit invitations · 21 December 2026
 
 Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. The local Find EzJobs Reddit invitations task checks public web search references every eight hours. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.
