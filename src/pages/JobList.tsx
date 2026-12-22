@@ -1,4 +1,4 @@
-import { featuredMarkets, popularSearches } from "../../shared/searchPilot";
+import { featuredMarkets, launchSites, popularSearches } from "../../shared/searchPilot";
 import { DEFAULT_POSTED, POSTED_WINDOWS as POSTED, parsePosted, postedParam, type PostedWindow } from "../../shared/postingWindows";
 import { countryMatch, mapHref as atlasHref, placeKey } from "../lib/cityAtlas";
 import { rolePath } from "../lib/shortlist";
@@ -902,6 +902,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
               <AppLink href="/pricing">Pricing</AppLink>
               <AppLink href="/privacy">Privacy</AppLink>
               <a href="/guides">Guides</a>
+              <p>EzJobs on launch sites {launchSites.map(([href, name]) => <a key={href} href={href} target="_blank" rel="noopener">{name}</a>)}</p>
             </footer>
           </main>
         </div>

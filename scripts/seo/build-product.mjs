@@ -3,7 +3,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { PRICING } from "../../src/lib/accessRules.ts";
-import { featuredMarkets, popularSearches } from "../../shared/searchPilot.ts";
+import { featuredMarkets, launchSites, popularSearches } from "../../shared/searchPilot.ts";
 import { productMeta } from "../../src/lib/productMeta.ts";
 
 const period = { weekly: "week", monthly: "month", quarterly: "3 months" };
@@ -50,6 +50,7 @@ export async function buildProduct(output, index, escape) {
       <h2>How to read a listing</h2>
       <p>Job List and Job Maps show up to 45 days of jobs. Roles first spotted without an employer date appear for up to 21 days. <strong>Posted</strong> gives the employer’s original date. <strong>Spotted</strong> gives the date EzJobs first saw a role when the employer supplied no date.</p>
       ${route === "/pricing" ? "" : `<p>Preview every role for free. Selected jobs include a free application link. The <a href="/pricing">£${PRICING[0].price.toFixed(2)} weekly pass</a> opens every employer link and renews every week until you cancel.</p>`}
+      ${route === "/" ? `<p>EzJobs on launch sites ${launchSites.map(([href, name]) => `<a href="${href}" target="_blank" rel="noopener">${name}</a>`).join(" ")}</p>` : ""}
     </main>`;
     const site = "https://www.ezjobs.company/";
     const schema = {

@@ -29,3 +29,14 @@ export const trackedCollections = [
   ...pilotPaths, ...featuredMarkets.map(([path]) => path), "/jobs/united-kingdom",
   "/jobs/netherlands", "/jobs/remote",
 ];
+
+// Launch sites that list EzJobs free in return for a link on the homepage. Checkers read
+// the built page, so build-product.mjs writes this list too. Keep it short: many swapped links look like a link scheme.
+export const launchSites: [url: string, name: string][] = [
+  ["https://www.scrolllaunch.com/products/ezjobs", "ScrollLaunch"],
+  ["https://www.betterlaunch.co/", "BetterLaunch"],
+  ["https://nicklaunches.com/", "Nick Launches"],
+  ["https://www.foundrlist.com/", "FoundrList"],
+  ["https://fazier.com/", "Fazier"],
+  ["https://twelve.tools/", "Twelve Tools"],
+];
