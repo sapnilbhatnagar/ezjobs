@@ -1,14 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { PRICING, isOpenCompany, isOpenRole, perDay, redactPage, savingVsMonthly } from "./accessRules";
+import { PRICING, fnv1a, isOpenCompany, isOpenRole, perDay, redactPage, savingVsMonthly } from "./accessRules";
 import { tourRoute } from "./useExplored";
 
 describe("free access", () => {
   const companies = Array.from({ length: 4000 }, (_, i) => `greenhouse-company-${i * 7919}`);
-  it("opens about one company in four and half of their roles, stably", () => {
+  const free = (id: string) => isOpenRole(id + "-role-1", id);
+  it("opens every listed role at half of the employers and keeps what was free before", () => {
+    const share = companies.filter(free).length / companies.length;
+    expect(share).toBeGreaterThan(0.45);
+    expect(share).toBeLessThan(0.55);
+    const roles = companies.flatMap((c) => [1, 2, 3].map((n) => [`${c}-role-${n}`, c]));
+    const before = roles.filter(([id, c]) => fnv1a(`company:${c}`) % 4 === 0 && fnv1a(`role:${id}`) % 2 === 0);
+    expect(before.length).toBeGreaterThan(1000);
+    expect(before.every(([id, c]) => isOpenRole(id, c))).toBe(true);
+    expect(isOpenRole("lk-4-role", companies.find(free)!)).toBe(false);
+  });
+  it("keeps the first share for the wider index, which search engines do not list", () => {
     const open = companies.filter(isOpenCompany);
     expect(open.length / companies.length).toBeGreaterThan(0.22);
     expect(open.length / companies.length).toBeLessThan(0.28);
-    const roles = Array.from({ length: 2000 }, (_, i) => `${open[0]}-role-${i}`);
+    const roles = Array.from({ length: 2000 }, (_, i) => `${open[0]}-x${i.toString(16).padStart(12, "0")}`);
     const share = roles.filter((r) => isOpenRole(r, open[0])).length / roles.length;
     expect(share).toBeGreaterThan(0.45);
     expect(share).toBeLessThan(0.55);
@@ -16,10 +27,10 @@ describe("free access", () => {
     expect(companies.filter(isOpenCompany)).toEqual(open);
   });
   it("shows names and titles but protects descriptions and apply links", () => {
-    const shut = companies.find((c) => !isOpenCompany(c))!;
+    const shut = companies.find((c) => !free(c))!;
     const open = companies.find(isOpenCompany)!;
-    const openRole = Array.from({ length: 50 }, (_, i) => `${open}-r${i}`).find((r) => isOpenRole(r, open))!;
-    const lockedRole = Array.from({ length: 50 }, (_, i) => `${open}-r${i}`).find((r) => !isOpenRole(r, open))!;
+    const openRole = `${open}-r1`;
+    const lockedRole = Array.from({ length: 50 }, (_, i) => `${open}-x${i.toString(16).padStart(12, "0")}`).find((r) => !isOpenRole(r, open))!;
     const page = JSON.parse(
       redactPage(
         JSON.stringify({

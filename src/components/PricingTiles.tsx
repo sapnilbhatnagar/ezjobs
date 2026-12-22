@@ -45,7 +45,7 @@ export default function PricingTiles({
           <Price price={0} label="£0" />
           <span className="pricing-per">no card needed</span>
           <p className="pricing-day">Preview every job</p>
-          {!compact && <span className="pricing-feels">Selected application links</span>}
+          {!compact && <span className="pricing-feels">Thousands of free applications</span>}
           <AppLink className="pricing-cta ghost" href="/">
             Start exploring
           </AppLink>

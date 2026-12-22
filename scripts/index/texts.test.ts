@@ -10,7 +10,9 @@ import { coveredBy, fingerprint, readTexts, roleText, statedPlaces, wanted, type
 const now = Date.parse("2026-12-22T09:00:00Z"), board = "greenhouse:Acme", advert = "About the role. You will build data tools with our team in Leeds and you will own them. ".repeat(14) + "https://acme.example/apply THE LAST LINE";
 const id = (n: number) => `greenhouse-acme-${fingerprint(board, String(n))}`;
 const row = (n: number, more: Partial<Record<number, unknown>> = {}) => Object.assign([id(n), "Data Analyst " + n, "acme", "Acme", "Engineering", "Hybrid", new Date(now - n * 3600000).toISOString(), "exact", "city", null, null, null, true, ["leeds"], "GB", "Leeds, UK"] as CatalogueRow, more);
-const rows = Array.from({ length: 60 }, (_, n) => row(n + 1)), free = rows.filter((r) => isOpenRole(r[0], r[2])), locked = rows.filter((r) => !isOpenRole(r[0], r[2]));
+// Every listed role at an employer shares its access, so half of these belong to a locked one.
+const shut = ["birch", "cedar", "maple", "alder", "hazel", "rowan"].find((c) => !isOpenRole(id(1), c))!;
+const rows = Array.from({ length: 60 }, (_, n) => row(n + 1, n % 2 ? { 2: shut, 3: "Shut" } : {})), free = rows.filter((r) => isOpenRole(r[0], r[2])), locked = rows.filter((r) => !isOpenRole(r[0], r[2]));
 const answer = (r: CatalogueRow): Row => [r[0], "https://careers.acme.example/" + r[0], "R-" + r[1].split(" ").at(-1), "Leeds, UK", "https://www.acme.example", advert];
 
 describe("a role's text", () => {
@@ -21,6 +23,16 @@ describe("a role's text", () => {
     expect(whole.text).toContain("THE LAST LINE");
     expect(part.text.length).toBeLessThan(advert.length / 3);
     expect(JSON.stringify(part)).not.toMatch(/careers\.acme|THE LAST LINE|R-\d/);
+  });
+  it("reads a role again once it becomes free, before locked ones, and drops a preview it cannot replace", async () => {
+    const preview: Texts = { [free[0][0]]: { at: now / 1000 - 60, text: "Old preview", flags: 0 } };
+    const due = wanted(preview, rows, new Set(), now).map((r) => r[0]);
+    expect(due.indexOf(free[0][0])).toBe(free.length - 1);
+    const built = build({ feeds: new Map(), catalogue: rows, cities: [{ id: "leeds", label: "Leeds", country: "United Kingdom", country_code: "GB" }], registered: new Set([board]), texts: preview, now }), ix = new JobIndex(built.file);
+    expect(ix.listed(ix.findLive(free[0][0])!).free).toBe(false);
+    expect(ix.listed(ix.findLive(free[1][0])!).free).toBe(true);
+    const out = await readTexts(preview, rows, new Set(), async (ids) => ids.map((i) => Object.assign(answer(rows.find((r) => r[0] === i)!), i === free[0][0] ? { 5: "a ".repeat(15000) } : {})), { pause: 0, now });
+    expect(out.texts[free[0][0]]).toBeUndefined();
   });
   it("leaves a cut advert to the site", () => expect(roleText(Object.assign(answer(free[0]), { 5: "a ".repeat(15000) }), free[0], now)).toBeNull());
 });

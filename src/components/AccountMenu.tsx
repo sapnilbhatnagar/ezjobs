@@ -145,7 +145,7 @@ export default function AccountMenu({
         <span className="plan-chip">Free</span>
         <strong>Preview every job</strong>
       </div>
-      <p>Apply to selected roles for free. The £{PRICING[0].price} weekly pass opens every employer link and renews until you cancel.</p>
+      <p>Apply to thousands of roles for free. The £{PRICING[0].price} weekly pass opens every employer link and renews until you cancel.</p>
       <Button
         variant={user ? "contained" : "outlined"}
         startIcon={<Sparkles size={16} />}

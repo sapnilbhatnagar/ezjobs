@@ -64,10 +64,12 @@ export function coveredBy(feeds: Map<string, Feed>, registered: Set<string>, row
 }
 
 const REREAD = 7 * 86400;
-/** The roles whose text is missing or old: free ones first, because their whole advert is on the page. */
+/** The roles whose text is missing or old: free ones first, because their whole advert is on the page. A role that
+ *  became free still has only the preview kept while it was locked, so it is read again. */
 export function wanted(kept: Texts, rows: CatalogueRow[], covered: Set<string>, now: number) {
-  const due = rows.filter((r) => { const have = kept[r[0]], free = isOpenRole(r[0], r[2]); return have ? free && have.at < now / 1000 - REREAD : free || !covered.has(r[0]); });
-  return due.sort((a, b) => Number(!!kept[a[0]]) - Number(!!kept[b[0]]) || Number(isOpenRole(b[0], b[2])) - Number(isOpenRole(a[0], a[2])) || Date.parse(b[6]) - Date.parse(a[6]));
+  const due = rows.filter((r) => { const have = kept[r[0]], free = isOpenRole(r[0], r[2]); return have ? free && (!have.url || have.at < now / 1000 - REREAD) : free || !covered.has(r[0]); });
+  const turn = (r: CatalogueRow) => { const have = kept[r[0]]; return isOpenRole(r[0], r[2]) ? (!have ? 0 : have.url ? 3 : 1) : 2; };
+  return due.sort((a, b) => turn(a) - turn(b) || Date.parse(b[6]) - Date.parse(a[6]));
 }
 
 export async function readTexts(kept: Texts, rows: CatalogueRow[], covered: Set<string>, ask: (ids: string[]) => Promise<Row[]>, { batches = 60, size = 100, pause = 1500, slow = 3500, now = Date.now() } = {}) {
@@ -80,6 +82,8 @@ export async function readTexts(kept: Texts, rows: CatalogueRow[], covered: Set<
       for (const row of await ask(due.slice(n * size, (n + 1) * size).map((r) => r[0]))) {
         const known = byId.get(row[0]), text = known && roleText(row, known, now);
         if (text) { texts[row[0]] = text; read++; }
+        // The site writes a free role it cannot copy whole, so an old preview must not stand in for it.
+        else if (known && isOpenRole(known[0], known[2])) delete texts[row[0]];
       }
       if (Date.now() - started > slow) stopped = "slow answer";
     } catch (error) { stopped = (error as Error).message.slice(0, 80); }

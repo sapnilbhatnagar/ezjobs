@@ -1,5 +1,13 @@
 # EzJobs progress
 
+## 22 December 2026 · More free applications
+
+The founder asked for more free roles so search engines can show them. Every catalogue role at half of the employers is now free, 13,909 of 28,275 on the saved snapshot against 3,566 before. No role that was free became locked. The wider index keeps its first share, about one role in eight, because search engines do not list it. Of all roles in the index about 22% are free. Google's job results can take a role only when it is free and its advert states a clear place, so not every free role qualifies.
+
+RemJobs keeps every application link for members and its sampled job pages carry no job data for Google. Its reach comes from open list pages, so free roles are a difference, not a copy.
+
+Checks. 854 tests, both type checks, the build, page checks and performance check passed before release.
+
 ## 22 December 2026 · Visa correction, new search pages and dark theme
 
 Correction. The live visa pages overstated offers. Adverts saying "Visa Sponsorship Available: No", hedged wording and HR duties were counted. The worldwide page fell from about 619 roles to 258. On a check of 3,824 adverts every role removed was wrong or hedged, and none was added.

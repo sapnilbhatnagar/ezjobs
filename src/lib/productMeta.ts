@@ -13,7 +13,7 @@ export const productMeta = {
   },
   "/pricing": {
     title: "EzJobs pricing | Free previews and job search passes",
-    description: `Preview every job and apply to selected roles for free. The weekly pass costs £${PRICING[0].price.toFixed(2)}. Monthly and quarterly passes are also available. Passes renew until you cancel.`,
+    description: `Preview every job and apply to thousands of roles for free. The weekly pass costs £${PRICING[0].price.toFixed(2)}. Monthly and quarterly passes are also available. Passes renew until you cancel.`,
   },
   "/about": { title: aboutTitle, description: aboutIntro },
 };

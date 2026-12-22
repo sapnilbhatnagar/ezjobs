@@ -110,7 +110,9 @@ export function build(input: Input) {
     if (!spots.size) continue;
     const shown = shortName(employerName(name) ?? name), firm = company(companyId(shown) || companyId(company_id), shown), at = [...spots];
     catalogueIds.push(id);
-    const work = ["Not stated", "Remote", "Hybrid", "On-site"].indexOf(workplace), free = isOpenRole(id, company_id), text = input.texts?.[id];
+    const work = ["Not stated", "Remote", "Hybrid", "On-site"].indexOf(workplace), text = input.texts?.[id];
+    // A role that became free shows as a preview until its whole advert has been read.
+    const free = isOpenRole(id, company_id) && (!text || !!text.url);
     if (text?.site && !sharedHost.test(new URL(text.site).hostname)) companies[firm][3] ||= text.site;
     const pay: Light["pay"] = currency === "GBP" && min ? [min, max ?? min, "GBP"] : text?.pay;
     drafts.push({

@@ -1,7 +1,12 @@
-// All employers and job previews are public. The original deterministic share
-// still decides which roles include a full description and application link.
+// All employers and job previews are public. A deterministic share decides which
+// roles include a full description and application link. A wider share must be a
+// divisor of the earlier one, so a role that was free stays free.
 export const COMPANY_SHARE = 4;
 export const ROLE_SHARE = 2;
+/** Search engines list the catalogue's own roles, and Google's job results take only free ones.
+ * So every role at one employer in two is free there. Wider index roles keep the first share. */
+export const LISTED_SHARE = 2;
+const wideId = /-x[0-9a-f]{12}$/;
 
 export function fnv1a(text: string) {
   let hash = 0x811c9dc5;
@@ -17,7 +22,10 @@ export const isMaskedId = (id: string) => id.startsWith("lk-");
 export const isOpenCompany = (companyId: string) =>
   !!companyId && !isMaskedId(companyId) && fnv1a(`company:${companyId}`) % COMPANY_SHARE === 0;
 export const isOpenRole = (roleId: string, companyId: string) =>
-  isOpenCompany(companyId) && !isMaskedId(roleId) && fnv1a(`role:${roleId}`) % ROLE_SHARE === 0;
+  !!companyId && !isMaskedId(companyId) && !isMaskedId(roleId) &&
+  (wideId.test(roleId)
+    ? isOpenCompany(companyId) && fnv1a(`role:${roleId}`) % ROLE_SHARE === 0
+    : fnv1a(`company:${companyId}`) % LISTED_SHARE === 0);
 /** The number a locked company is shown under, for example "Company #418". */
 export const lockNumber = (companyId: string) => {
   const masked = /^lk-(\d+)-/.exec(companyId);
