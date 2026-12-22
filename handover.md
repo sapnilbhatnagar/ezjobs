@@ -14,7 +14,7 @@ Visa wording. server/jobLight.ts judges each sentence. Boards read before 22 Dec
 
 Themes. scripts/nightTheme.ts names every fixed colour and src/lib/nightColours.ts decides its night value. shared/theme.ts sets the choice on pages written outside the app. Admin and the world map keep their own switches.
 
-Free roles. LISTED_SHARE in src/lib/accessRules.ts sets the share of employers whose catalogue roles are free. A wider share must divide the earlier one, so 1 is the only wider step from 2. A newly free role shows as a preview on its Cloudflare page until a publish has read its whole advert, up to 6,000 roles a run. Watch pass sales and free applications for two weeks before widening it again.
+Free roles. LISTED_SHARE in src/lib/accessRules.ts sets the share of employers whose catalogue roles are free. A wider share must divide the earlier one, so 1 is the only wider step from 2. A newly free role shows as a preview on its Cloudflare page until a publish has read its whole advert, up to 6,000 roles a run. After the 17:11 UTC publish on 22 December, sample newly free pages for the apply link and JobPosting, and check the texts figures in its log. Watch pass sales and free applications for two weeks before widening it again.
 
 Compression. Any new page type served through the index Worker needs Vary: Accept-Encoding. Test by asking for a page with br first and then with no compression.
 

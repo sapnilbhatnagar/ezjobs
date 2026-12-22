@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { clean, previewText } from "../../server/discovery.ts";
 import { payInText, PAYS, SOUGHT, statesPay, textFlags, type Light } from "../../server/jobLight.ts";
-import { boardPlaces, cities, placesOf } from "../../server/jobPlaces.ts";
+import { boardPlaces, cities, placesOf, states } from "../../server/jobPlaces.ts";
 import { COUNTRIES } from "../../server/countries.ts";
 import type { PostingPlace } from "../../shared/jobPosting.ts";
 import type { Stated } from "../../shared/jobIndex/codec.ts";
@@ -26,16 +26,35 @@ function town(part: string) {
   if (!rest.length || rest.length > 2 || !/^\p{L}[\p{L}'’. -]{1,50}$/u.test(first) || vague.test(first)) return "";
   return first === first.toUpperCase() ? first.toLowerCase().replace(/(^|[\s'’-])\p{L}/gu, (c) => c.toUpperCase()) : first;
 }
+// Georgia is far more often the American state, so its name alone never means the country.
+const nations = new Map(Object.entries(COUNTRIES).filter(([code]) => code !== "GE").flatMap(([code, c]) => [[c.name.toLowerCase(), code], [country(code).toLowerCase(), code], [(world.of(code) ?? code).toLowerCase(), code]]));
+/** "Sydney, Australia" or "Pune, Maharashtra, India": a town and its country in the employer's own words. */
+function written(part: string): PostingPlace | null {
+  const all = part.split(",").map((p) => p.trim()), last = all.at(-1)!, short = /^[a-z]{2}$/.test(last) ? last.toUpperCase() : "";
+  // Some systems write the country as a small code: "Tokyo, jp". One that is also an American state stays unclear.
+  const code = nations.get(last.toLowerCase()) ?? (COUNTRIES[short] && !Object.values(states).includes(short) && !(short in states) ? short : undefined);
+  if (!code || all.length > 3) return null;
+  if (all.length === 1) return ["", "", code];
+  if (all.length === 2 && nations.get(all[0].toLowerCase()) === code) return ["", "", code];
+  const name = town(part), region = all.length === 3 ? all[1] : "";
+  return name && !nations.has(name.toLowerCase()) && !vague.test(region) ? [name, region, code] : null;
+}
 /** The offices an advert names, or the countries it opens a remote role to. Nothing when either is unclear. */
 export function statedPlaces(label: string, listed: string | null | undefined, workplace: string, text: string): Pick<Stated, "places" | "remote"> {
   const spots = placesOf(label, listed, alone), parts = label.split(/[;\n•·]/).map((p) => p.trim()).filter(Boolean), nowhere = { places: [] as PostingPlace[] };
-  if (!spots.length || spots.length > 10 || spots.length < parts.length) return nowhere;
+  const known = (s: (typeof spots)[number], own = ""): PostingPlace => (s.city >= 0 ? [cities[s.country][s.city][1], s.region, s.country] : [own, s.region, s.country]);
+  if (!spots.length || spots.length > 10 || spots.length < parts.length) {
+    // The list of known places covers Europe and the United States. Elsewhere each office must name its own country.
+    if (workplace === "Remote" || !parts.length || label.length > 500) return nowhere;
+    const offices = label.split(/[;\n•·]|\s\/\s/).map((p) => p.trim()).filter(Boolean).map((p) => { const at = placesOf(p, null, alone); return at.length === 1 ? known(at[0]) : written(p); });
+    return offices.length <= 10 && offices.every((p) => p !== null) ? { places: [...new Map(offices.map((p) => [p!.join("|"), p!])).values()] } : nowhere;
+  }
   if (workplace === "Remote") {
     // A remote role with an office in its label may still expect people there, so only whole countries count.
     const sure = spots.every((s) => s.city < 0 && !s.region) && /\bremote\b/i.test(label + " " + text) && !/\bhybrid\b/i.test(label + " " + text);
     return sure ? { ...nowhere, remote: spots.map((s) => country(s.country)) } : nowhere;
   }
-  return { places: spots.map((s): PostingPlace => (s.city >= 0 ? [cities[s.country][s.city][1], s.region, s.country] : [spots.length === 1 && !s.region ? town(parts[0]) : "", s.region, s.country])) };
+  return { places: spots.map((s) => known(s, spots.length === 1 && !s.region ? town(parts[0]) : "")) };
 }
 
 export function roleText([id, url, reference, label, website, description]: Row, row: CatalogueRow, now: number): RoleText | null {

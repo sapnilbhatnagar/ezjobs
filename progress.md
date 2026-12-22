@@ -4,9 +4,15 @@
 
 The founder asked for more free roles so search engines can show them. Every catalogue role at half of the employers is now free, 13,909 of 28,275 on the saved snapshot against 3,566 before. No role that was free became locked. The wider index keeps its first share, about one role in eight, because search engines do not list it. Of all roles in the index about 22% are free. Google's job results can take a role only when it is free and its advert states a clear place, so not every free role qualifies.
 
+Job data for Google. On 90 sampled free pages 75 carried it. Most of the rest named an office outside Europe and the United States, such as "Sydney, Australia". The index now reads a town with its own country anywhere. A town without a country stays unclear.
+
+Bing. Webmaster Tools lists about 10,500 addresses found, 10 pages indexed, 15 impressions in six months and no citations in AI answers from 18 to 20 December. /jobs is indexed without problems. Bing asks for more links from strong sites and for IndexNow changes in smaller groups.
+
+Vercel. 31 deployments older than a week were removed on the founder's word. One preview of a billing branch stays because an address points to it. The full sitemap comparison found 86 of 28,627 addresses gone, 77 closed jobs and nine small lists.
+
 RemJobs keeps every application link for members and its sampled job pages carry no job data for Google. Its reach comes from open list pages, so free roles are a difference, not a copy.
 
-Checks. 854 tests, both type checks, the build, page checks and performance check passed before release.
+Checks. 866 tests, both type checks, the build, page checks and performance check passed before release.
 
 ## 22 December 2026 · Visa correction, new search pages and dark theme
 
