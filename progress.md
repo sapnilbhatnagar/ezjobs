@@ -1,5 +1,17 @@
 # EzJobs progress
 
+## 22 December 2026 · Visa correction, new search pages and dark theme
+
+Correction. The live visa pages overstated offers. Adverts saying "Visa Sponsorship Available: No", hedged wording and HR duties were counted. The worldwide page fell from about 619 roles to 258. On a check of 3,824 adverts every role removed was wrong or hedged, and none was added.
+
+New pages. Lists for Europe, visa sponsorship and relocation support, five dated statistics pages with a method and a CSV file, and a work visa salary guide for the UK, Germany, the Netherlands and Ireland from official sources. Company, city and country pages answer more questions. The homepage and llms.txt link to them.
+
+Volume. The Job List showed 110,714 open roles at 10,475 companies at 13:40 UTC, up from 86,654 at 5,883 before the 13:32 publish.
+
+Themes. A sun and moon button switches every page between light and dark. Styles requested first grew to 38,098 bytes compressed, so the budget moved from 33 to 38 KiB.
+
+Checks. 852 tests, both type checks, the build, database tests, page checks and performance check passed. One guide check failed after the first push because it expected the old heading. The visit tracker also lacked the new guide. Both were fixed minutes later.
+
 ## 22 December 2026 · Job index, crawler load and search copy
 
 More jobs. The Job List showed 86,511 open roles at 5,889 companies at 01:57 UTC. It was 87,248 at 5,587 at 01:25 UTC, before the store and depot floor titles came out. Before the index the list had 31,131 roles at 2,932 companies. The index reads employer career sites on a schedule and keeps its roles out of Postgres. 454 more reviewed boards were approved.

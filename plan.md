@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 22 December 2026 · Search pages after the correction
+
+Watch Search Console and ChatGPT referrals before adding more page types. Keep addresses, robots rules and answer pages stable while they are measured. The order of work is at the top of handover.md.
+
 ## 22 December 2026 · After the job index
 
 Finish real icons for the live list, watch CPU and request limits for a full day, then build one data page worth linking to. Keep new boards behind the reviewed list in scripts/index/approved.txt. The order of work and open decisions are at the top of handover.md.

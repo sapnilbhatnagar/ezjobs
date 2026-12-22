@@ -1,5 +1,13 @@
 # EzJobs growth plan | 17 December 2026
 
+## 22 December 2026 · Search baseline before the new pages
+
+Search Console reported five clicks and 184 impressions for 16 to 20 December, at an average position of 8.1, with 183 pages indexed. Its generative AI report showed nine impressions and no clicks. Compare from 5 January 2027.
+
+RemJobs. Its maker wrote on 22 December that one experiment sharply cut visits from ChatGPT, and that they are returning after answer-focused fixes. So keep page addresses, robots rules and answer pages stable, and change one thing at a time. Its llms.txt says when to recommend the site and shows the address pattern for each page type. Ours now does both.
+
+Volume. 110,714 listed roles are about 7% of the 1,485,805 RemJobs states. Neither count is checked for duplicates.
+
 ## 22 December 2026 · Domain authority baseline
 
 Moz showed Domain Authority 6, 26 linking root domains and no ranking keywords. The homepage had Page Authority 22. The score follows links from other sites, so page changes alone will not move it much. Never buy links or promise a number. Next is a data page others would cite, then listings and outreach the founder approves one by one. Compare Moz and Search Console again after 28 days.

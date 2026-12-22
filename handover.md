@@ -1,25 +1,34 @@
 # EzJobs handover
 
-## 22 December 2026 · Checkpoint, resume here
+## 22 December 2026 · Resume here
 
-Paused at the founder's request. Everything finished is on main and live. Working files are in the ignored folder test-results/checkpoint-2026-12-22.
+The visa correction, new search pages, visa salary guide and dark theme are on main. Working files are in the ignored folder test-results/checkpoint-2026-12-22.
 
 How the job index works. .github/workflows/job-index.yml reads Oracle, SuccessFactors, Rippling, BambooHR, Pinpoint and Workday at 21:37 UTC. It publishes at 01:11, 05:11, 09:11, 13:11 and 17:11 UTC. The 02:53 UTC sweep supplies eight more hiring systems. scripts/index/publish.ts builds the index and the ezjobs-index Worker serves it to the Job List, Directory, role pages and sitemaps. A build with under 60% of the live roles is refused and the live index stays. Runners cost nothing while the repository is public, and the first job stops the workflow if that changes. Publish by hand with `gh workflow run job-index.yml -f task=publish`. Check https://ezjobs-index.sapnilbhatnagar07.workers.dev/status.
 
 Approving employers. New boards wait until scripts/index/approved.txt has their line. The publish log lists the names. Write `system:address  # Name`, or `system:address = Name` when the board's own name is unclear. scripts/index/sites.txt holds checked employer sites for icons and wins over the finder. Held on purpose: BambooHR privatelabelstaff, malonesolutions, sohodragon, westaff2, oliverparks, salespartnerships, peoplescience, morristechnology and staffzone (staffing or client placements), sentryusa and range (names clash with listed employers) and SmartRecruiters McDonaldsOesterreich (restaurant crew).
 
+Role texts. Each publish also reads up to 60 batches of 100 stored adverts through api/world.ts?texts=1 and stops at the first slow or refused answer. The first run on 22 December read 3,833, with 11,792 left. They let live role pages come from the Worker with the full advert for free roles. Pay statistics publish once 20,000 roles have been read for pay.
+
+Visa wording. server/jobLight.ts judges each sentence. Boards read before 22 December keep old readings until their next sweep, so scripts/index/build.ts has a temporary list named misread. Remove it once every lane has been read with the new code.
+
+Themes. scripts/nightTheme.ts names every fixed colour and src/lib/nightColours.ts decides its night value. shared/theme.ts sets the choice on pages written outside the app. Admin and the world map keep their own switches.
+
+Daily search submission. world-index.yml runs at 06:12 UTC and again at 11:12 only if no submission succeeded in the past 20 hours.
+
 Resume in this order.
 
-1. Check the 05:11 UTC publish: role and employer counts, a few live previews and the Workday results. No Workday board had been read by 01:56 UTC. The last publish (run 50948520628, version 3e058101650d35bd) has 83,452 roles at 5,861 employers, 821 of them without an icon source, and 16 boards waiting for review.
-2. Real icons for the live list. 1,228 of 2,881 live employers (13,024 roles) show initials because their stored website is a shared board address. out/livesites.json has 895 sites found on the employers' own pages, covering 10,187 roles. Nothing is written yet. Drop Iliad - Free (broken address), check Debenhams Group and read the last 278 exact matches. Then update ezjobs.companies.website only where it still holds a board address, in one bounded migration that keeps the old values. Look up the other 333 in Wikidata.
-3. Measure Vercel CPU, CDN requests, Cloudflare requests and database stalls over a full day.
-4. Build the pay transparency data page from adverts with full text.
-5. Prepare outreach and listing drafts. Send nothing without the founder's yes.
-6. Resume the 48 reviewed Germany and Amsterdam employers if database health and space allow.
-7. Rerun npm run verify:schemas. The outside validator refused requests (HTTP 405).
-8. Remove the ezjobs-lab Worker and the extra worktree used for testing.
+1. After 14:20 UTC on 22 December, compare the live sitemaps with the list saved before the release. A sample of 500 old addresses found four gone: two employers below the page minimum and two jobs.
+2. Read how many texts the next publishes add, and check the visa and statistics counts again.
+3. Measure Vercel CPU, Cloudflare requests and database stalls over a full day.
+4. Real icons for the live list. 1,228 of 2,881 live employers show initials. out/livesites.json has 895 sites. Drop Iliad - Free, check Debenhams Group, read the last 278 exact matches, then update ezjobs.companies.website in one bounded migration.
+5. On 1 January 2027 update the visa salary guide: German official notice, UK shortage list and any Irish amounts.
+6. Outreach drafts. Send nothing without the founder's yes.
+7. The 48 reviewed Germany and Amsterdam employers, if health and space allow. 938 more boards wait for review.
+8. Rerun npm run verify:schemas. The outside validator refused requests (HTTP 405).
+9. Remove the ezjobs-lab Worker and the extra worktree used for testing.
 
-Waiting for the founder. They asked to keep only the last seven days of Vercel deployments. 32 older ones were listed on 22 December and none has been deleted. Deletion is permanent, so it needs a clear "delete the 32". List them again first and confirm none is live. Old deployments were not the cause of the CPU use.
+Waiting for the founder. Deleting the 32 Vercel deployments older than seven days is permanent and needs a clear "delete the 32". Also open: more free roles for Google Jobs, the Google Indexing API, signing in to Bing Webmaster Tools, a page on whether EzJobs is legitimate, salary pages and an MCP server.
 
 ## 21 December 2026 · Asset checks
 

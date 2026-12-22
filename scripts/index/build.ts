@@ -97,7 +97,8 @@ export function build(input: Input) {
   const known = new Map(input.cities.map((c) => [c.id, c]));
   for (const [id, title, company_id, name, team, workplace, published, precision, scope, min, max, currency, substantive, ids, listed, label] of input.catalogue) {
     const posted = Math.floor(Date.parse(published) / 1000);
-    if (!(posted >= oldest) || posted * 1000 > now) continue;
+    // An employer's test advert can be titled with a single letter.
+    if (!(posted >= oldest) || posted * 1000 > now || !/\p{L}{2}/u.test(title)) continue;
     const spots = new Set<number>();
     for (const c of ids.map((i) => known.get(i)).filter((c): c is CatalogueCity => !!c)) {
       if (scope === "country" || c.id.startsWith("country:")) { spots.add(place(c.country_code, "", "")); continue; }

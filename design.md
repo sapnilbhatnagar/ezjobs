@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 22 December 2026 · Light and dark themes
+
+The product has the Admin portal's two themes. A sun and moon button sits between the colour and sound controls, and the choice is remembered. Light is the default and is unchanged. Dark uses the Admin night values: #191816 page, #23221f surfaces, #393731 lines, #f2eee7 text and #c4a574 gold with dark labels. Other colours keep their hue and move to a night lightness, with tests for readable contrast. The city map keeps its light ground under dark panels.
+
 ## 21 December 2026 · Shared icon
 
 Use the gold dots in /ezjobs-mark.svg for the site, admin, graphics, and scalable favicon. The 32 px PNG and ICO support browser icons. Apple uses its 180 px touch icon. The manifest uses 192 px and 512 px app icons. The 512 px version also appears in structured data.
