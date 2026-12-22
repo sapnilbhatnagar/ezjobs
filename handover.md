@@ -14,6 +14,8 @@ Visa wording. server/jobLight.ts judges each sentence. Boards read before 22 Dec
 
 Themes. scripts/nightTheme.ts names every fixed colour and src/lib/nightColours.ts decides its night value. shared/theme.ts sets the choice on pages written outside the app. Admin and the world map keep their own switches.
 
+Compression. Any new page type served through the index Worker needs Vary: Accept-Encoding. Test by asking for a page with br first and then with no compression.
+
 Daily search submission. world-index.yml runs at 06:12 UTC and again at 11:12 only if no submission succeeded in the past 20 hours.
 
 Resume in this order.

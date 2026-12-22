@@ -10,6 +10,8 @@ Volume. The Job List showed 110,714 open roles at 10,475 companies at 13:40 UTC,
 
 Themes. A sun and moon button switches every page between light and dark. Styles requested first grew to 38,098 bytes compressed, so the budget moved from 33 to 38 KiB.
 
+Compressed pages. Since the night of 21 December, Vercel kept one compressed copy of a Directory or job page and gave it to every reader. Browsers were fine, but a reader that does not accept that compression got unreadable bytes, which can include simpler answer engines. The index Worker now sends Vary: Accept-Encoding. A retest of 24 pages found no mismatch. Three first visits to job pages took over 12 seconds while the sweep was writing to the database.
+
 Checks. 852 tests, both type checks, the build, database tests, page checks and performance check passed. One guide check failed after the first push because it expected the old heading. The visit tracker also lacked the new guide. Both were fixed minutes later.
 
 ## 22 December 2026 · Job index, crawler load and search copy
