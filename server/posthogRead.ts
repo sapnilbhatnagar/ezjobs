@@ -2,6 +2,9 @@
 // key that has only the "query:read" scope. It needs POSTHOG_PERSONAL_API_KEY in the server
 // environment (never a VITE_ variable, never in the browser). PostHog only holds visits whose
 // visitors accepted analytics, so these are consented visits, not every visit.
+import { serviceRpc } from "./serviceRpc.ts";
+import { analyticsEvents } from "../shared/analytics.ts";
+
 const PROJECT = process.env.POSTHOG_PROJECT_ID ?? "339484";
 const APP = (process.env.POSTHOG_APP_HOST ?? "https://eu.posthog.com").replace(/\/$/, "");
 
@@ -21,28 +24,63 @@ export async function hogql<T extends unknown[]>(query: string): Promise<T[]> {
 const text = (v: unknown) => (typeof v === "string" && v ? v.slice(0, 120) : "(none)");
 const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
+// Apply the same exclusions to every report, including public pages visited by staff.
+// Fail closed if the roster is unavailable. Never return account IDs to the client.
+export async function publicEvents() {
+  const staff = await serviceRpc<string[]>("ezjobs_analytics_staff", {}, 4000);
+  if (!staff.every(id => /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id)))
+    throw Error("invalid_staff_roster");
+  return `from events where timestamp >= toStartOfDay(now(), 'UTC') - interval 13 day
+    and timestamp <= now()
+    and event in (${analyticsEvents.map(e => `'${e}'`).join(",")})
+    and coalesce(properties.utm_campaign, '') != 'consent_verification'
+    and coalesce(properties.page, '') != '/admin'
+    and coalesce(properties.landing_page, '') != '/admin'
+    ${staff.length ? `and distinct_id not in (${staff.map(id => `'${id}'`).join(",")})` : ""}`;
+}
+
+const today = "toStartOfDay(now(), 'UTC')";
+const week = `timestamp >= ${today} - interval 6 day`;
+export async function audience(period: string) {
+  const [row] = await hogql<[number, number, number, number, number]>(`
+    select uniqExactIf(distinct_id, event='page_view' and timestamp >= ${today}),
+      uniqExactIf(distinct_id, event='page_view' and ${week}),
+      countIf(event='page_view' and ${week}),
+      uniqExactIf(distinct_id, event='page_view'),
+      toUnixTimestamp(max(timestamp))
+    ${period}`);
+  if (!row || row.length !== 5 || !row.every(value => Number.isFinite(Number(value)))) throw Error("missing_audience");
+  const [todayVisitors, visitors, views, fortnight, last] = row.map(Number);
+  return { todayVisitors, visitors, views, fortnight, lastEvent: last ? new Date(last * 1000).toISOString() : null };
+}
+export type Audience = Awaited<ReturnType<typeof audience>>;
+
 export async function visitorSummary() {
   if (!process.env.POSTHOG_PERSONAL_API_KEY) return { configured: false as const, project: PROJECT };
-  const [days, events, pages, sources, companies] = await Promise.all([
+  const period = await publicEvents();
+  const recent = `${period} and ${week}`;
+  const [summary, days, events, pages, sources, companies] = await Promise.all([
+    audience(period),
     hogql<[string, number, number]>(
-      "select toDate(timestamp) as d, count(distinct person_id), countIf(event = 'page_view') from events where timestamp > now() - interval 14 day group by d order by d",
+      `select toDate(timestamp,'UTC'), uniqExact(distinct_id), count() ${period} and event='page_view' group by 1 order by 1 limit 14`,
     ),
     hogql<[string, number, number]>(
-      "select event, count(), count(distinct person_id) from events where timestamp > now() - interval 7 day and event not like '$%' group by event order by count() desc limit 20",
+      `select event, count(), uniqExact(distinct_id) ${recent} group by event order by count() desc limit 20`,
     ),
     hogql<[string, number]>(
-      "select properties.page, count() from events where event = 'page_view' and timestamp > now() - interval 7 day group by properties.page order by count() desc limit 8",
+      `select properties.page, count() ${recent} and event='page_view' group by 1 order by 2 desc limit 8`,
     ),
     hogql<[string, number]>(
-      "select coalesce(properties.utm_source, 'direct or untagged'), count(distinct person_id) from events where event = 'page_view' and timestamp > now() - interval 7 day group by 1 order by 2 desc limit 6",
+      `select coalesce(properties.utm_source, 'direct or untagged'), uniqExact(distinct_id) ${recent} and event='page_view' group by 1 order by 2 desc limit 6`,
     ),
     hogql<[string, number]>(
-      "select properties.company, count() from events where event in ('company_opened', 'role_opened') and timestamp > now() - interval 7 day and properties.company is not null group by 1 order by 2 desc limit 8",
+      `select properties.company, count() ${recent} and event in ('company_opened','role_opened') and properties.company is not null group by 1 order by 2 desc limit 8`,
     ),
   ]);
   return {
     configured: true as const,
     project: PROJECT,
+    summary,
     // Every one of the 14 days, quiet ones as zero, so the chart's spacing means time.
     days: Array.from({ length: 14 }, (_, i) => {
       const day = new Date(Date.now() - (13 - i) * 86_400_000).toISOString().slice(0, 10);

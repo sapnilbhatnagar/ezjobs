@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAdminRead } from "./AdminData";
 import { getBackend } from "../lib/backend";
+import type { Audience, visitorSummary } from "../../server/posthogRead";
 import Spinner from "./Spinner";
 
 export interface Activity {
@@ -18,17 +19,7 @@ export interface Activity {
   >;
 }
 type Ranked = { label: string; count: number }[];
-type Visitors =
-  | { configured: false; project: string }
-  | {
-      configured: true;
-      project: string;
-      days: { day: string; visitors: number; views: number }[];
-      events: { event: string; count: number; people: number }[];
-      pages: Ranked;
-      sources: Ranked;
-      companies: Ranked;
-    };
+type Visitors = Awaited<ReturnType<typeof visitorSummary>>;
 
 const n = (v: number) => v.toLocaleString("en-GB");
 const shortDay = (iso: string) =>
@@ -174,6 +165,34 @@ export function MemberActivity({ activity }: { activity: Activity }) {
   );
 }
 
+export function VisitorTotals({ data, details = false }: { data: Audience; details?: boolean }) {
+  const last = data.lastEvent;
+  return (
+    <section className="admin-card admin-activity">
+      <div className="panel-title">
+        <h2>Visitors</h2>
+        {!details && <a href="#activity" className="admin-action">Visitor details</a>}
+      </div>
+      <div className="activity-figures">
+        <article><strong>{n(data.todayVisitors)}</strong><span>Today</span></article>
+        <article><strong>{n(data.visitors)}</strong><span>7 days</span></article>
+        <article><strong>{n(data.fortnight)}</strong><span>14 days</span></article>
+        <article><strong>{n(data.views)}</strong><span>Views in 7 days</span></article>
+      </div>
+      <p role="status">
+        PostHog connected · {last ? <>
+          {Date.now() - Date.parse(last) > 86400000 && "Quiet for over 24 hours · "}
+          Last visitor event <time dateTime={last}>{new Date(last).toLocaleString("en-GB", {
+            timeZone: "UTC", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+          })} UTC</time>
+        </> : "No visitor events in 14 days"}
+      </p>
+      <p>Distinct IDs with a page view. Includes today in UTC. Only visitors who accept analytics count.
+        Signed-in admins, admin pages and consent tests are excluded. Signed-out staff may still count.</p>
+    </section>
+  );
+}
+
 export default function AdminVisitors() {
   const [visitors, setVisitors] = useState<Visitors | null>(null),
     [visitorError, setVisitorError] = useState(""),
@@ -187,10 +206,12 @@ export default function AdminVisitors() {
     return () => controller.abort();
   }, [revision]);
   return (
+    <>
+    {visitors?.configured && <VisitorTotals data={visitors.summary} details />}
     <section className="admin-card admin-activity">
       <div className="panel-title">
         <h2>Visitor behaviour</h2>
-        <span>PostHog</span>
+        {visitors && <button className="admin-action" onClick={() => { setVisitors(null); retry((n) => n + 1); }}>Refresh</button>}
       </div>
       {!visitors ? (
         visitorError ? (
@@ -224,13 +245,12 @@ export default function AdminVisitors() {
       ) : (
         <>
           <p className="activity-note">
-            Only visitors who accepted analytics are counted. Last 7 days unless shown otherwise.
+            Last 7 days unless shown otherwise. A visitor can appear under more than one source.
           </p>
           <div className="activity-figures">
             {visitors.events
               .filter((e) =>
                 [
-                  "page_view",
                   "search_performed",
                   "company_opened",
                   "role_saved",
@@ -242,7 +262,7 @@ export default function AdminVisitors() {
                 <article key={e.event}>
                   <strong>{n(e.count)}</strong>
                   <span>{EVENT[e.event] ?? e.event}</span>
-                  <small>{n(e.people)} people</small>
+                  <small>{n(e.people)} distinct IDs</small>
                 </article>
               ))}
           </div>
@@ -276,5 +296,6 @@ export default function AdminVisitors() {
         </>
       )}
     </section>
+    </>
   );
 }

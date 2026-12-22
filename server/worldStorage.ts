@@ -56,7 +56,7 @@ async function storage(
     const answer = await res.json().catch(() => ({}));
     if (
       method === "GET" &&
-      (key === redditKey || key === "current.json" || key === "discovery.json" || key.startsWith("sweep/")) &&
+      (key === coverageKey || key === redditKey || key === "current.json" || key === "discovery.json" || key.startsWith("sweep/")) &&
       (answer.statusCode === "404" || answer.error === "not_found")
     )
       return null;
@@ -64,6 +64,39 @@ async function storage(
   }
   return Buffer.from(await res.arrayBuffer());
 }
+// Search Console supplies site-wide indexing totals separately from Search Analytics.
+const coverageKey = "marketing/index-coverage.json";
+type SearchSnapshot = {
+  date: string; indexed: number; excluded: number;
+  performance?: { start: string; end: string; clicks: number; impressions: number; position: number };
+};
+function validDate(date: string) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) && new Date(date).toISOString().slice(0,10) === date &&
+    date <= new Date().toISOString().slice(0,10);
+}
+function coverageRecord({date, indexed, excluded, performance}: SearchSnapshot): SearchSnapshot {
+  if (!validDate(date) || ![indexed, excluded].every(n => Number.isSafeInteger(n) && n >= 0))
+    throw Error("Invalid indexing totals");
+  if (!performance) return {date, indexed, excluded};
+  const {start, end, clicks, impressions, position} = performance;
+  if (!validDate(start) || !validDate(end) || start > end || !Number.isSafeInteger(clicks) ||
+      !Number.isSafeInteger(impressions) || clicks < 0 || impressions < clicks || impressions <= 0 ||
+      !Number.isFinite(position) || position < 1) throw Error("Invalid search totals");
+  return {date, indexed, excluded, performance: {start, end, clicks, impressions, position}};
+}
+export async function readSearchSnapshot() {
+  const data = await storage("GET", coverageKey);
+  return data ? coverageRecord(JSON.parse(data.toString())) : null;
+}
+export async function saveSearchSnapshot(record: SearchSnapshot) {
+  const current = await readSearchSnapshot();
+  const performance = record.performance ?? current?.performance;
+  if ((current && current.date > record.date) || (current?.performance && performance && current.performance.end > performance.end))
+    throw Error("Newer report available");
+  const data = coverageRecord({...record, performance});
+  await storage("POST", coverageKey, Buffer.from(JSON.stringify(data)), true);
+}
+
 const redditKey = "marketing/reddit-check.json";
 export const saveRedditCheck = (report: object) =>
   storage("POST", redditKey, Buffer.from(JSON.stringify(report)), true);

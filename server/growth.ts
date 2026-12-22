@@ -1,18 +1,14 @@
-import { hogql } from "./posthogRead.ts";
+import { audience, hogql, publicEvents } from "./posthogRead.ts";
 import { discovery, latest } from "./worldStorage.ts";
 import { guidePaths } from "../shared/analytics.ts";
 import { trackedCollections } from "../shared/searchPilot.ts";
 
 const sources = ["reddit", "chatgpt", "google", "bing", "claude", "linkedin", "perplexity", "gemini", "copilot"] as const;
 const dayMs = 86400000;
-const period = `from events where timestamp >= toStartOfDay(now(), 'UTC') - interval 13 day
-  and timestamp <= now()
-  and coalesce(properties.utm_campaign, '') != 'consent_verification'`;
-const scope = `${period} and properties.utm_source in (${sources.map(s => `'${s}'`).join(',')})`;
-
 // Search pages only. Never group arbitrary URLs or send visitor IDs to the admin UI.
 export async function searchLandings() {
   if (!process.env.POSTHOG_PERSONAL_API_KEY) return { status: "disconnected" as const };
+  const period = await publicEvents();
   const paths = ["/", "/map", "/jobs", "/job", ...guidePaths, ...trackedCollections];
   const rows = await hogql<[string, number, number, number, number, number]>(`
     select properties.landing_page,
@@ -36,7 +32,10 @@ export type SearchLandings = Awaited<ReturnType<typeof searchLandings>>;
 
 async function referrals(at: number) {
   if (!process.env.POSTHOG_PERSONAL_API_KEY) return { status: "disconnected" as const };
-  const [totals, days] = await Promise.all([
+  const period = await publicEvents();
+  const scope = `${period} and properties.utm_source in (${sources.map(s => `'${s}'`).join(',')})`;
+  const [summary, totals, days] = await Promise.all([
+    audience(period),
     hogql<[string, number, number, number, number, number, number, number, number]>(`
       select properties.utm_source,
         uniqExactIf(distinct_id, event='page_view'),
@@ -60,7 +59,7 @@ async function referrals(at: number) {
     });
     return { source, visitors, previews, saves, checkouts, payments, tags, referrers, both, daily };
   });
-  return { status: "connected" as const, channels };
+  return { status: "connected" as const, channels, summary };
 }
 
 export async function growthSummary() {

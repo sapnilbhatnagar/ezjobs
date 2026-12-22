@@ -1,3 +1,4 @@
+import { VisitorTotals } from "./AdminActivity";
 import MarketingQueue from "./MarketingQueue";
 import AdminMarketing, { SearchTools } from "./AdminMarketing";
 import { useEffect, useState } from "react";
@@ -21,6 +22,7 @@ import { guidePaths } from "../../shared/analytics";
 import { pilotPaths, trackedCollections } from "../../shared/searchPilot";
 import { checkPage } from "../lib/checkPilot";
 import { ago } from "../lib/freshness";
+import type { SearchReport } from "../../server/searchConsole";
 import type { Growth, SearchLandings } from "../../server/growth";
 import Spinner from "./Spinner";
 
@@ -94,7 +96,7 @@ const date = (value: string | null, time = true) =>
     : "Unavailable";
 const views = (data: Channel) => data.daily.reduce((sum, d) => sum + d.views, 0);
 
-async function readReport(view: "growth" | "landings" | "reddit", signal: AbortSignal) {
+async function readReport(view: "growth" | "landings" | "reddit" | "search", signal: AbortSignal) {
   const { auth } = await getBackend();
   const token = (await auth.getSession()).data.session?.access_token;
   if (!token) throw Error();
@@ -106,6 +108,7 @@ async function readReport(view: "growth" | "landings" | "reddit", signal: AbortS
   return res.json();
 }
 const referrals = (signal: AbortSignal): Promise<Growth> => readReport("growth", signal);
+const search = (signal: AbortSignal): Promise<SearchReport> => readReport("search", signal);
 const landings = (signal: AbortSignal): Promise<SearchLandings> => readReport("landings", signal);
 type RedditCheck = {checked:string|null;feeds:number;total:number;matches:number;queued:number};
 const redditCheck = (signal: AbortSignal): Promise<RedditCheck> => readReport("reddit",signal);
@@ -542,7 +545,7 @@ function Traffic({ data, source }: { data: Channel[]; source?: Channel["source"]
           </div>
         )}
         <p>
-          Consented traffic only. Visitors count distinct IDs. Other columns count events. Paid returns require
+          Consented traffic only. Signed-in admins and admin pages are excluded. Visitors count distinct IDs. Other columns count events. Paid returns require
           a verified payment and a return to EzJobs.
         </p>
         {channel && (
@@ -605,7 +608,7 @@ export function LandingReport({ data }: { data: SearchLandings }) {
           </div>
           <p>
             Visitors count distinct IDs per page across all sources. Search and AI counts require a matching
-            referrer. Previews and checkout starts count events across all sources and can include staff.
+            referrer. Previews and checkout starts count events across all sources and exclude signed-in admins. Signed-out visits can include staff.
           </p>
         </>
       ) : <p>No consented activity recorded for these landing pages yet.</p>}
@@ -682,15 +685,52 @@ function PageChecks({ results }: { results: Awaited<ReturnType<typeof pages>> })
   );
 }
 
+const searchDate = (value: string) => new Date(value).toLocaleDateString("en-GB", {
+  day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+});
+export function GoogleReport({ data }: { data: SearchReport }) {
+  const { status, totals, coverage } = data;
+  return (
+    <section className="admin-card admin-activity">
+      <div className="panel-title">
+        <h2>Google Search</h2>
+        <a className="admin-action" href={channels.google.link} target="_blank" rel="noreferrer">Search Console</a>
+      </div>
+      {totals && (
+        <div className="activity-figures">
+          <article><strong>{n(totals.clicks)}</strong><span>Clicks</span></article>
+          <article><strong>{n(totals.impressions)}</strong><span>Impressions</span></article>
+          <article><strong>{totals.ctr == null ? "N/A" : totals.ctr.toFixed(1) + "%"}</strong><span>Click rate</span></article>
+          <article><strong>{totals.position?.toFixed(1) ?? "N/A"}</strong><span>Average position</span></article>
+        </div>
+      )}
+      <p role="status">
+        {status === "connected" ? (totals ? "Final Google data" : "No final Google data in the past 28 days")
+          : status === "denied" ? "Google denied automatic access"
+          : status === "disconnected" ? "Automatic updates disconnected" : "Automatic update unavailable"}
+        {totals && <> · {status !== "connected" && "Saved report · "}{searchDate(totals.start)} to {searchDate(totals.end)}</>}
+      </p>
+      <p>
+        <a className="admin-action" href="https://search.google.com/search-console/index?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F"
+          target="_blank" rel="noreferrer">Indexing</a>
+        {coverage ? <> · {n(coverage.indexed)} indexed · {n(coverage.excluded)} not indexed · Snapshot from {searchDate(coverage.date)}</>
+          : " · Snapshot unavailable"}
+      </p>
+      <p>Google counts clicks before visitors choose whether to share analytics. One person can click more than once.</p>
+    </section>
+  );
+}
+
 export default function AdminGrowth({ view }: { view: string }) {
   const overview = view === "growth";
   const health = useReport("System health", overview || view === "operations", monitor);
   const traffic = useReport("Channel traffic", overview || view === "marketing" || Object.hasOwn(channels, view), referrals);
+  const google = useReport("Google Search", overview || view === "google" || view === "growth-pages", search);
   const checks = useReport("Search pages", view === "growth-pages", pages);
   const entries = useReport("Landing page activity", view === "growth-pages", landings);
   const agent = useReport("Agent37", view === "reddit", redditCheck);
   const scan = agent.data;
-  const reports = [health, traffic, checks, entries, agent].filter((report) => report.enabled);
+  const reports = [health, traffic, google, checks, entries, agent].filter((report) => report.enabled);
   // Keep the most recent reports in this signed-in workspace only. Links to
   // Members and source tools must not trigger extra queries on return.
   if (!reports.length) return null;
@@ -748,6 +788,8 @@ export default function AdminGrowth({ view }: { view: string }) {
           <Spinner size={24} label="Checking public pages" />
         </div>
       )}
+      {overview && analytics?.status === "connected" && <VisitorTotals data={analytics.summary} />}
+      {google.enabled && google.data && <GoogleReport data={google.data} />}
       {overview && health.data && <Overview data={health.data} />}
       {overview && traffic.data && (
         <section className="admin-card">

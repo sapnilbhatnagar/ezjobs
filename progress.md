@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 22 December 2026 · Admin visitor and search reports
+
+Added the shared PostHog audience filter and service-only confirmed staff lookup. Verified the public key is denied. A dedicated Google identity without project roles authenticates, but Search Console rejected its restricted user entry with “email not found”. Saved verified performance for 16 to 20 December and indexing for 18 December in private storage. Production has the sensitive server variable. Build, 875 tests and both type checks passed. Checked 26 static URLs and 31,928 Directory URLs with no public route changes.
+
 ## 22 December 2026 · More free applications
 
 The founder asked for more free roles so search engines can show them. Every catalogue role at half of the employers is now free, 13,909 of 28,275 on the saved snapshot against 3,566 before. No role that was free became locked. The wider index keeps its first share, about one role in eight, because search engines do not list it. Of all roles in the index about 22% are free. Google's job results can take a role only when it is free and its advert states a clear place, so not every free role qualifies.

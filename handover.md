@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 22 December 2026 · Admin visitor and search reports
+
+Admin Overview, Google and Search pages read /api/admin?view=search with the existing admin check. The production GSC_SERVICE_ACCOUNT is for ezjobs-search-reader in gdrive-integration-with-mcp. Google authenticated it but the www property rejected the new email. Retry adding it as Restricted only. Once accepted, refresh Overview and check for final Google data. No new key or deployment needed. The API reads up to 28 prior Pacific dates. Google supplies no site-wide Pages total there. Record real counts with `node --env-file=.env.local scripts/seo/index-coverage.mjs YYYY-MM-DD indexed excluded`. Append `start end clicks impressions position` to update the performance fallback. All dates are ISO dates. Use the verified www reports only.
+
+Visitors and Acquisition count distinct PostHog IDs with page views. The service-only analytics staff RPC excludes confirmed admins by signed-in ID. Signed-out visits may still count. Results before this change include staff and use different visitor definitions.
+
 ## 22 December 2026 · Resume here
 
 The visa correction, new search pages, visa salary guide and dark theme are on main. Working files are in the ignored folder test-results/checkpoint-2026-12-22.

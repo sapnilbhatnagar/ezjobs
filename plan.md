@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 22 December 2026 · Admin visitor and search reports
+
+Use Admin Overview to compare consented visits with Google web search. Verify the restricted service account in Search Console when Google recognises its email. Continue recording site-wide indexing totals from Indexing, Pages.
+
 ## 22 December 2026 · Search pages after the correction
 
 Watch Search Console and ChatGPT referrals before adding more page types. Keep addresses, robots rules and answer pages stable while they are measured. The order of work is at the top of handover.md.

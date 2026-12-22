@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 22 December 2026 · Admin visitor and search reports
+
+Admin Overview leads with visitor totals and a separate Google Search panel. Visitor windows include today in UTC. The last event, the Google performance period and the indexing snapshot each have their own date. A failed read or missing permission must be visible even when a saved report is available.
+
 ## 22 December 2026 · Light and dark themes
 
 The product has the Admin portal's two themes. A sun and moon button sits between the colour and sound controls, and the choice is remembered. Light is the default and is unchanged. Dark uses the Admin night values: #191816 page, #23221f surfaces, #393731 lines, #f2eee7 text and #c4a574 gold with dark labels. Other colours keep their hue and move to a night lightness, with tests for readable contrast. The city map keeps its light ground under dark panels.

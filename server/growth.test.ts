@@ -1,3 +1,5 @@
+import { visitorSummary } from "./posthogRead";
+import { serviceRpc } from "./serviceRpc";
 import { afterEach, expect, it, vi } from "vitest";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import handler from "../api/admin";
@@ -7,6 +9,7 @@ import { guidePaths } from "../shared/analytics";
 import { pilotPaths, trackedCollections } from "../shared/searchPilot";
 import { userRpc } from "./session";
 
+vi.mock("./serviceRpc", () => ({ serviceRpc: vi.fn(async () => ["00000000-0000-4000-8000-000000000001"]) }));
 vi.mock("./session", () => ({
   sameOrigin: () => true,
   sessionUser: async () => ({ authorization: "Bearer synthetic" }),
@@ -14,7 +17,7 @@ vi.mock("./session", () => ({
 }));
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.clearAllMocks(); });
 
-it.each(["growth", "landings"])("blocks %s queries before any external read for non-admins", async (view) => {
+it.each(["growth", "landings", "visitors", "search"])("blocks %s queries before any external read for non-admins", async (view) => {
   const get = vi.fn();
   vi.stubGlobal("fetch", get);
   vi.mocked(userRpc).mockResolvedValue(false);
@@ -75,7 +78,7 @@ it("separates referrals and fills quiet days",async () => {
       return Response.json({created:Date.now(),stats:{candidates:17,enabled:8,successful:7}});
     if (url.includes("posthog.com")) {
       const query = JSON.parse(String(init.body)).query.query;
-      return Response.json({results:query.includes("uniqExactIf") ?
+      return Response.json({results:query.includes("max(timestamp)") ? [[1,3,6,5,0]] : query.includes("uniqExactIf") ?
         [["reddit",3,4,2,1,1,0,3,1],["bing",2,1,0,0,0,0,2,0]] : [["reddit",today,4],["bing",today,2]]});
     }
     throw Error();
@@ -91,11 +94,13 @@ it("separates referrals and fills quiet days",async () => {
   expect(analytics.channels[3]).toMatchObject({source:"bing",visitors:2});
   expect(analytics.channels[3].daily.at(-1)?.views).toBe(2);
   const queries=vi.mocked(fetch).mock.calls.filter(([url])=>String(url).includes("posthog.com")).map(([,init])=>JSON.parse(String(init?.body)).query.query);
-  expect(queries).toHaveLength(2);
+  expect(queries).toHaveLength(3);
+  expect(analytics.summary).toMatchObject({visitors:3, views:6, lastEvent:null});
   expect(analytics.channels[5]).toMatchObject({ source:"linkedin", visitors:0 });
   expect(analytics.channels[4]).toMatchObject({ source: "claude", visitors: 0 });
-  for (const q of queries) expect(q).toContain("in ('reddit','chatgpt','google','bing','claude','linkedin','perplexity','gemini','copilot')");
-  expect(queries[1]).toContain("limit 126");
+  for (const q of queries) expect(q).toContain("distinct_id not in");
+  for (const q of queries.slice(1)) expect(q).toContain("in ('reddit','chatgpt','google','bing','claude','linkedin','perplexity','gemini','copilot')");
+  expect(queries[2]).toContain("limit 126");
 });
 
 it("distinguishes missing credentials and query errors from zero visits", async () => {
@@ -129,4 +134,26 @@ it.each([
   const headers = { "x-vercel-cache":edge, "x-ezjobs-snapshot":source };
   vi.stubGlobal("fetch",vi.fn().mockResolvedValue(new Response("",{headers})));
   expect((await checkPage("/jobs",new AbortController().signal)).delivery).toBe(label);
+});
+
+it("filters staff, admin pages and test traffic for every visitor query", async () => {
+  vi.stubEnv("POSTHOG_PERSONAL_API_KEY", "synthetic");
+  const read = vi.fn(async (_url: string, init: RequestInit) => {
+    const query = JSON.parse(String(init.body)).query.query as string;
+    expect(query).toContain("distinct_id not in ('00000000-0000-4000-8000-000000000001')");
+    expect(query).toContain("properties.page, '') != '/admin'");
+    expect(query).toContain("consent_verification");
+    return Response.json({results:query.includes("max(timestamp)") ? [[0,2,6,4,1797811200]] : []});
+  });
+  vi.stubGlobal("fetch",read);
+  const report = await visitorSummary();
+  expect(report).toMatchObject({configured:true,summary:{todayVisitors:0,visitors:2,views:6,fortnight:4,lastEvent:"2026-12-21T00:00:00.000Z"}});
+  expect(JSON.stringify(report)).not.toContain("00000000-0000-4000-8000-000000000001");
+});
+it("does not show unfiltered visitor data when staff filtering fails", async () => {
+  vi.stubEnv("POSTHOG_PERSONAL_API_KEY","synthetic");
+  vi.mocked(serviceRpc).mockRejectedValueOnce(Error("staff unavailable"));
+  vi.stubGlobal("fetch",vi.fn());
+  await expect(visitorSummary()).rejects.toThrow("staff unavailable");
+  expect(fetch).not.toHaveBeenCalled();
 });

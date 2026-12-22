@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
-import AdminGrowth, { LandingReport } from "./AdminGrowth";
+import { VisitorTotals } from "./AdminActivity";
+import AdminGrowth, { LandingReport, GoogleReport } from "./AdminGrowth";
 
 // Run mount effects after rendering, with local reports and a controllable clock.
 const { effects, monitor } = vi.hoisted(() => ({
@@ -58,4 +59,21 @@ it("loads an opened report once and defers scheduled reads until the tab is visi
   } finally {
     cleanup.forEach((end) => end?.());
   }
+});
+
+it("labels Google snapshots, dates and denied access separately from visitor totals", () => {
+  const html = renderToStaticMarkup(<GoogleReport data={{ status:"denied",
+    totals:{start:"2026-12-16",end:"2026-12-20",clicks:3,impressions:100,ctr:3,position:5},
+    coverage:{date:"2026-12-18",indexed:4,excluded:3} }} />);
+  expect(html).toContain("Google denied automatic access");
+  expect(html).toContain("Saved report");
+  expect(html).toContain("Snapshot from 18 Dec 2026");
+  expect(html).toContain("3.0%");
+  expect(html).not.toContain("Final Google data");
+});
+it("shows an empty but connected visitor report without inventing a last event", () => {
+  const html = renderToStaticMarkup(<VisitorTotals data={{todayVisitors:0,visitors:0,views:0,fortnight:0,lastEvent:null}} />);
+  expect(html).toContain("No visitor events in 14 days");
+  expect(html).toContain("PostHog connected");
+  expect(html).not.toContain("Last visitor event");
 });

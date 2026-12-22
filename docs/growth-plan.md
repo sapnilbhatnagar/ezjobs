@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 22 December 2026 · Admin visitor and search reports
+
+Compare Google clicks with consented referrals separately in Admin Overview. Google Web Search uses final data for up to 28 prior Pacific dates when connected, or a clearly dated saved report when unavailable. Visitor totals use distinct IDs with page views and exclude signed-in administrators, admin routes and consent tests. Earlier totals include internal traffic. The indexing report dated 18 December showed 183 pages indexed and 32 not indexed.
+
 ## 22 December 2026 · Search baseline before the new pages
 
 Search Console reported five clicks and 184 impressions for 16 to 20 December, at an average position of 8.1, with 183 pages indexed. Its generative AI report showed nine impressions and no clicks. Compare from 5 January 2027.
