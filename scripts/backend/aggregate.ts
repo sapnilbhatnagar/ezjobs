@@ -12,7 +12,7 @@ import { createInterface } from "node:readline";
 import { setTimeout as delay } from "node:timers/promises";
 import { completeBoard, fetchBoard, greenhouseJob, greenhouseRead, validBoardSlug, type BoardJobs, type Provider } from "../../server/atsAdapters.ts";
 import { candidateCountry, readBoard, type BoardRead } from "../../server/intake.ts";
-import { inScope, LIGHT_DAYS, lightRole } from "../../server/jobLight.ts";
+import { inScope, LIGHT_DAYS, LIGHT_READING, lightRole } from "../../server/jobLight.ts";
 import { boardPlaces } from "../../server/jobPlaces.ts";
 import { boardEvidence } from "../../server/placeCountry.ts";
 import { hydrateRoleDetail } from "../../server/roleDetail.ts";
@@ -38,12 +38,12 @@ export const LANES: Partial<Record<Provider, { rate: number; workers: number }>>
 const HOUR = 3600000;
 const UNNAMED = new Set(["ashby", "lever"]);
 /** "lights" counts the roles kept for the job index. Missing means the board was last read before the index existed. */
-export type Seen = { at: number; ok: boolean; leads: number; fails: number; lights?: number; etag?: string };
+export type Seen = { at: number; ok: boolean; leads: number; fails: number; lights?: number; etag?: string; /** The rules it was read under. */ v?: number };
 
 /** When a board deserves another read: hiring ones daily, quiet ones weekly, dead ones monthly. */
 export function dueAt(s: Seen) {
   if (!s.ok) return s.at + Math.min(720, 72 * 2 ** Math.min(s.fails, 4)) * HOUR;
-  if (s.lights === undefined) return s.at + 20 * HOUR;
+  if (s.lights === undefined || s.v !== LIGHT_READING) return s.at + 20 * HOUR;
   return s.at + (s.leads || s.lights ? 20 : 168) * HOUR;
 }
 const hiring = (s?: Seen) => (s ? s.leads + (s.lights ?? 0.25) : 0.5);
@@ -139,7 +139,7 @@ async function sweep(rootsPath: string, dir: string, minutes: number, only?: str
         await delay(slot - Date.now());
         const old = seen.get(board), last = previous.get(board), light = kept.get(slug);
         // "Unchanged" is only useful for a board whose last answer is still held here, all of it.
-        const held = old?.lights !== undefined && (!old.leads || last) && (!old.lights || light?.lights.every((l) => !l.text || l.long !== undefined));
+        const held = old?.lights !== undefined && old.v === LIGHT_READING && (!old.leads || last) && (!old.lights || light?.lights.every((l) => !l.text || l.long !== undefined));
         let limited = false;
         const jobs = await read(provider, slug, () => { limited = true; }, held ? old.etag : undefined).catch(() => null);
         const now = Date.now();
@@ -180,7 +180,7 @@ async function sweep(rootsPath: string, dir: string, minutes: number, only?: str
           kept.set(slug, { at: now, ok: true, fails: 0, name: employer, total: jobs.length, lights: [...roles.values()] });
         } else kept.delete(slug);
         s.index += roles.size;
-        seen.set(board, { at: now, ok: true, leads: result.leads.length, lights: roles.size, fails: 0, etag: result.leads.length || roles.size ? jobs.etag : undefined });
+        seen.set(board, { at: now, ok: true, v: LIGHT_READING, leads: result.leads.length, lights: roles.size, fails: 0, etag: result.leads.length || roles.size ? jobs.etag : undefined });
         if (result.leads.length) { s.hiring++; s.roles += result.leads.length; }
         if (result.leads.length || last) appendFileSync(dir + "/reads.jsonl", JSON.stringify(result) + "\n");
       }

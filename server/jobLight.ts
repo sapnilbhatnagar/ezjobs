@@ -5,6 +5,8 @@ import { classify } from "../shared/jobIndex/titles.ts";
 import type { SourcedJob } from "./atsAdapters.ts";
 import { previewText } from "./discovery.ts";
 import { placesOf, type Board } from "./jobPlaces.ts";
+import { reachOf, roams } from "./remoteReach.ts";
+import { WORLD } from "../shared/jobIndex/reach.ts";
 
 export type Light = {
   id: string; title: string; label: string; url: string;
@@ -13,6 +15,8 @@ export type Light = {
   /** Employer posting time in seconds, and whether only the day is known. */
   posted: number; day?: 1;
   work?: 1 | 2 | 3;
+  /** Regions a remote role is open to, in the employer's own words (shared/jobIndex/reach.ts). */
+  open?: number;
   text: string;
   long?: string;
   flags: number;
@@ -22,6 +26,12 @@ export type Light = {
 };
 export const ENGLISH = 1, VISA = 2, RELOCATION = 4, CLIENT = 8, /** States pay in any form. */ PAYS = 16, /** Somebody looked for pay. */ SOUGHT = 32;
 export const LIGHT_DAYS = 21;
+/** Raise this when more adverts qualify than before. A site last read under an older number is read again in full. */
+export const LIGHT_READING = 2;
+const workOf = (j: Pick<SourcedJob, "location" | "workplace" | "remote">) => {
+  const place = `${j.workplace ?? ""} ${j.location ?? ""}`;
+  return /\bhybrid\b/i.test(place) ? 2 : j.remote === true || /\bremote\b/i.test(place) ? 1 : /on[ -]?site/i.test(place) ? 3 : undefined;
+};
 
 const words: Record<string, RegExp> = {
   en: /\b(?:the|and|of|to|for|with|you|our|we|will|your|are|this|that|from|have|as)\b/g,
@@ -135,12 +145,12 @@ export function statesPay(text: string) {
 }
 
 /** The cheap checks, before any description is read. */
-export function inScope(j: Pick<SourcedJob, "title" | "location" | "postedAt" | "postedPrecision" | "country">, board: Board, now: number) {
+export function inScope(j: Pick<SourcedJob, "title" | "location" | "postedAt" | "postedPrecision" | "country" | "workplace" | "remote">, board: Board, now: number) {
   const posted = Date.parse(j.postedAt ?? "");
   // A day without a time may read as slightly ahead in an earlier time zone.
   if (j.postedPrecision === "unknown" || !(posted <= now + (j.postedPrecision === "day" ? 14 * 3600000 : 60000)) || posted < now - LIGHT_DAYS * 86400000) return false;
   const title = j.title.trim();
-  return title.length > 2 && title.length <= 240 && classify(title) !== null && placesOf(j.location, j.country, board).length > 0;
+  return title.length > 2 && title.length <= 240 && classify(title) !== null && (placesOf(j.location, j.country, board).length > 0 || (workOf(j) === 1 && roams(j.location)));
 }
 
 /** "long" also keeps the preview the site shows for its own roles, which is twice the length. */
@@ -149,8 +159,9 @@ export function lightRole(j: SourcedJob, provider: string, board: Board, now: nu
   let url: URL;
   try { url = new URL(j.url ?? ""); } catch { return null; }
   if (url.protocol !== "https:" || url.username || url.port || !/[a-z0-9-]+\.[a-z]{2,}$/i.test(url.hostname) || url.href.length > 700) return null;
-  const text = (j.jdText ?? "").trim(), whole = text + "\n" + (j.moreText ?? ""), place = `${j.workplace ?? ""} ${j.location ?? ""}`;
-  const work = /\bhybrid\b/i.test(place) ? 2 : j.remote === true || /\bremote\b/i.test(place) ? 1 : /on[ -]?site/i.test(place) ? 3 : undefined;
+  const text = (j.jdText ?? "").trim(), whole = text + "\n" + (j.moreText ?? ""), work = workOf(j);
+  // A country in the feed's own field is narrower than any words about the whole world.
+  const open = work === 1 ? reachOf(j.location, (part) => placesOf(part, null, board).length > 0, whole) & (j.country ? ~WORLD : ~0) : 0;
   const countries = [...new Set(placesOf(j.location, j.country, board).map((s) => s.country))];
   // Ashby states pay as "£92K – £126K • Offers Equity". Each part stands on its own line.
   const salary = pay(j) ?? payInText((j.salaryText ?? "").replace(/•/g, "\n"), countries) ?? payInText(whole, countries);
@@ -159,7 +170,7 @@ export function lightRole(j: SourcedJob, provider: string, board: Board, now: nu
     title: j.title.replace(/\s+/g, " ").trim(), label: (j.location ?? "").replace(/\s+/g, " ").trim().slice(0, 300), url: url.href,
     ...(j.country && /^[A-Z]{2}$/.test(j.country) ? { country: j.country } : {}),
     posted: Math.floor(Math.min(Date.parse(j.postedAt!), now) / 1000), ...(j.postedPrecision === "day" ? { day: 1 as const } : {}),
-    ...(work ? { work: work as 1 | 2 | 3 } : {}), text: text ? shortPreview(text) : "", ...(long && text ? { long: previewText(text) } : {}),
+    ...(work ? { work: work as 1 | 2 | 3 } : {}), ...(open ? { open } : {}), text: text ? shortPreview(text) : "", ...(long && text ? { long: previewText(text) } : {}),
     flags: text ? textFlags(whole, countries) | SOUGHT | (salary || j.salaryMin || statesPay("Salary: " + (j.salaryText ?? "")) || statesPay(whole) ? PAYS : 0) : 0,
     body: text ? createHash("sha256").update(text.replace(/\s+/g, " ")).digest("hex").slice(0, 12) : "", ...(salary ? { pay: salary } : {}),
   };

@@ -1,12 +1,14 @@
 // Search over the job index in memory. A pass over every role takes a few milliseconds, so there
 // is no second structure to keep in step.
-import { CURRENCIES, decode, ENGLISH, FREE, hexId, indexId, levelOf, PRECISION, precisionOf, RELOCATION, SENIOR, SPONSOR, TEAMS, teamOf, VISA, WORK, workOf, type Columns, type Head } from "./codec.ts";
+import { CURRENCIES, decode, ENGLISH, FREE, hexId, indexId, levelOf, PRECISION, precisionOf, reachBits, RELOCATION, SENIOR, SPONSOR, TEAMS, teamOf, VISA, WORK, workOf, type Columns, type Head } from "./codec.ts";
 import { families } from "./titles.ts";
 import { fold } from "./words.ts";
 
 export interface Filter {
   country?: number; /** Any of several countries. */ lands?: Set<number>; places?: Set<number>; region?: string; family?: number; team?: number; work?: number; level?: number; company?: number;
   english?: boolean; visa?: boolean; relocation?: boolean; sponsor?: boolean; senior?: boolean;
+  /** Remote roles somebody in this country can apply to: open to one of these regions, or based in the country. */
+  open?: { reach: number; country?: number };
   /** Only roles that are not in the live catalogue, for merging the two lists. */
   wide?: boolean;
   /** Seconds. "dated" also leaves out roles without a posting date. */
@@ -120,6 +122,7 @@ export class JobIndex {
       if ((g & mask) !== mask || (f.wide && catalogue[i]) || (f.dated && precisionOf(g) === 2) || (f.team && teamOf(g) !== f.team) || (f.work !== undefined && workOf(g) !== f.work) || (f.level && levelOf(g) !== f.level) ||
         (f.company !== undefined && company[i] !== f.company) || (f.family && family[i] !== f.family && family2[i] !== f.family) || (f.minPay && payMax[i] * 100 < f.minPay)) continue;
       const from = placeAt[i], to = placeAt[i + 1];
+      if (f.open && !(reachBits(g) & f.open.reach)) { let found = false; if (f.open.country !== undefined) for (let p = from; p < to && !found; p++) found = this.head.places[place[p]][0] === f.open.country; if (!found) continue; }
       if (wanted) { let found = false; for (let p = from; p < to && !found; p++) found = wanted.has(place[p]); if (!found) continue; }
       if (prefixes.length && !prefixes.some((p) => p[i])) continue;
       if (words.length && !words.every((w) => { if (w.title[i] || w.company[company[i]]) return true; for (let p = from; p < to; p++) if (w.place[place[p]]) return true; return false; })) continue;

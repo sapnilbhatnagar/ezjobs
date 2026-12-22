@@ -1,6 +1,7 @@
 // Saves one job index role into the account's database, once, when its owner saves it. The role is
 // read from the index with the caller's own sign-in, so a locked role never gives up its link here.
 import { indexId } from "../shared/jobIndex/codec.ts";
+import { STAND_INS } from "../shared/jobIndex/reach.ts";
 import type { publicRole } from "../cloudflare/jobIndex/api.ts";
 import { serviceRpc } from "./serviceRpc.ts";
 
@@ -22,7 +23,7 @@ export async function keepRole(id: unknown, user: string, authorization: string)
   if (role.locked || !role.source_url) return { status: 402, error: "Unlock this role to save it." };
   await serviceRpc("ezjobs_keep_role", {
     p_user: user,
-    p_role: { ...role, country_name: countries.of(role.listing_country), company: { id: role.company.id, name: role.company.name, mark: role.company.mark, website: careersPage(role.source_url) } },
+    p_role: { ...role, country_name: STAND_INS[role.listing_country]?.[1] ?? countries.of(role.listing_country), company: { id: role.company.id, name: role.company.name, mark: role.company.mark, website: careersPage(role.source_url) } },
   }, 9000);
   return { status: 200 };
 }

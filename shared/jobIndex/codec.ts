@@ -1,6 +1,7 @@
 // The job index as one compact file: a short JSON header, then plain number columns with one entry
 // per role, newest first. The builder writes it on GitHub, Cloudflare keeps it in memory.
 import type { PostingPlace } from "../jobPosting.ts";
+import { REACH_SHIFT } from "./reach.ts";
 
 export const COLUMNS = {
   posted: Uint32Array, idHigh: Uint16Array, idLow: Uint32Array, catalogue: Uint32Array, company: Uint32Array, label: Uint32Array,
@@ -31,6 +32,8 @@ export const SENIOR = 1 << 9, ENGLISH = 1 << 10, VISA = 1 << 11, RELOCATION = 1 
 /** READ: the advert's text was read, so a missing language or visa flag means it says nothing.
  *  PAID and PRICED do the same for pay in any form: it states some, and somebody looked. */
 export const READ = 1 << 16, PAID = 1 << 17, PRICED = 1 << 18;
+/** Bits 19 to 25: the regions a remote role is open to (reach.ts). */
+export const reachBits = (f: number) => (f >>> REACH_SHIFT) & 127;
 export const precisionOf = (f: number) => f & 3;
 export const workOf = (f: number) => (f >> 2) & 3;
 export const teamOf = (f: number) => (f >> 4) & 7;

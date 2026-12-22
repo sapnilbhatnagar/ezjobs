@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 22 December 2026 · Remote lists by country
+
+Watch which /jobs/remote/<country> lists earn visits before adding countries. Grow them by finding employers who hire across regions, never by loosening what counts as open to a country.
+
 ## 22 December 2026 · Google Search Console OAuth
 
 Use the Google OAuth client for Search Console performance. Keep the site-wide indexing snapshot separate. Confirm the last successful sync and any access warnings in Admin before comparing visitor and search totals.

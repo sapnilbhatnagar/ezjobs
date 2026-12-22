@@ -7,7 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { gunzipSync, gzipSync } from "node:zlib";
 import type { SourcedJob } from "../../server/atsAdapters.ts";
 import { boardPlaces } from "../../server/jobPlaces.ts";
-import { LIGHT_DAYS, lightRole, type Light } from "../../server/jobLight.ts";
+import { LIGHT_DAYS, LIGHT_READING, lightRole, type Light } from "../../server/jobLight.ts";
 import { readers, WIDE, wideSlug, type Reader, type Wide } from "../../server/wideReaders.ts";
 import { loadState, saveState } from "./store.ts";
 
@@ -16,10 +16,10 @@ export const PACE: Record<Wide, { rate: number; workers: number }> = {
   oracle: { rate: 5, workers: 8 }, successfactors: { rate: 4, workers: 8 }, rippling: { rate: 4, workers: 4 },
   bamboohr: { rate: 4, workers: 6 }, pinpoint: { rate: 3, workers: 4 }, workday: { rate: 0.5, workers: 1 },
 };
-export type Board = { at: number; ok: boolean; fails: number; /** As the site states it, then as the open directory lists it. */ name?: string; listed?: string; total?: number; lights: Light[]; skip?: string[]; /** When robots.txt last allowed this site. */ robots?: number };
+export type Board = { at: number; ok: boolean; fails: number; /** The rules it was read under. */ v?: number; /** As the site states it, then as the open directory lists it. */ name?: string; listed?: string; total?: number; lights: Light[]; skip?: string[]; /** When robots.txt last allowed this site. */ robots?: number };
 export type State = Map<string, Board>;
 const HOUR = 3600000, UA = "EzJobs/1.0 (employer catalogue)";
-export const due = (b: Board) => b.at + (b.ok ? (b.lights.length ? 20 : 168) : Math.min(720, 72 * 2 ** Math.min(b.fails, 4))) * HOUR;
+export const due = (b: Board) => b.at + (b.ok ? (b.lights.length || b.v !== LIGHT_READING ? 20 : 168) : Math.min(720, 72 * 2 ** Math.min(b.fails, 4))) * HOUR;
 
 /** Whether a site's robots.txt lets a general client read a path. The longest matching rule wins. */
 export function permits(robots: string, path: string) {
@@ -104,7 +104,7 @@ export async function sweep(lane: Wide, boards: Map<string, string>, state: Stat
           if (!(await allowed(slug))) { stats.refused++; state.set(slug, { at: now, ok: false, fails: 9, lights: [] }); continue; }
           robots = now;
         }
-        const kept = new Map((old?.lights ?? []).map((l) => [l.id, l])), skip = new Set(old?.skip ?? []);
+        const kept = new Map((old?.lights ?? []).map((l) => [l.id, l])), skip = new Set(old?.v === LIGHT_READING ? old.skip : []);
         const strip = (id: string) => lane + ":" + id;
         const result = await readers[lane](slug, {
           now, known: (id) => (kept.has(id) ? "kept" : skip.has(id) ? "skip" : undefined),
@@ -118,7 +118,7 @@ export async function sweep(lane: Wide, boards: Map<string, string>, state: Stat
         const skipped = [...(result.skipped ?? []), ...out];
         stats.read++;
         if (lights.size) { stats.hiring++; stats.roles += lights.size; }
-        state.set(slug, { at: now, ok: true, fails: 0, robots, name: result.employer?.trim() || old?.name, listed: boards.get(slug), total: result.total ?? result.jobs.length, lights: [...lights.values()], ...(skipped.length ? { skip: skipped } : {}) });
+        state.set(slug, { at: now, ok: true, fails: 0, v: LIGHT_READING, robots, name: result.employer?.trim() || old?.name, listed: boards.get(slug), total: result.total ?? result.jobs.length, lights: [...lights.values()], ...(skipped.length ? { skip: skipped } : {}) });
       } catch (error) {
         const why = (error as Error).message;
         if (why === "time") return;

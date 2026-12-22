@@ -1,5 +1,13 @@
 # EzJobs progress
 
+## 22 December 2026 · Jobs from the whole world and remote lists by country
+
+The place reader dropped every advert outside Europe and the United States, and every remote role naming a region. On 20,146 adverts read from 748 public boards that lost about one eligible role in five. It now reads 142 more countries from GeoNames and lists remote roles in the employer's words when they name a region or no place. On the same sample eligible roles rose from 3,051 to about 3,700. The live effect starts after the next sweeps at 21:37 and 02:53 UTC.
+
+New lists at /jobs/remote/<country> answer "which remote jobs can I do from here". A role counts when its employer names that country, a region holding it or the whole world. Adverts saying only "remote" never count, and an advert that narrows its own claim is left out. Statements open to the whole world are rare, and few employers name Africa or EMEA, so those lists start small. A list appears at eight roles and four employers. RemJobs has the same kind of page for about 150 countries. Its page structure and search terms were studied, and none of its text or listings was used.
+
+The old and new code gave the same 27,128 catalogue roles on one saved snapshot, with no address lost and 57 gained. 929 tests and both type checks passed.
+
 ## 22 December 2026 · Google Search Console OAuth
 
 Configured the production EzJobs Admin Google OAuth app with a single callback and the read-only Search Console scope. Added a browser-bound consent flow with PKCE, confirmed staff checks, encrypted offline access and a separate private cache of the latest successful totals. Build and 879 tests passed. The 26 static sitemap addresses and 31,928 Directory addresses were checked before release.

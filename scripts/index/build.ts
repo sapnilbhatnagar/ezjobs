@@ -7,9 +7,11 @@ import { reviewBoard } from "../../server/indexReview.ts";
 import { companyId, employerName, shortName } from "../../server/intake.ts";
 import { ENGLISH as EN, PAYS, RELOCATION as MOVE, SOUGHT, VISA as V, LIGHT_DAYS, type Light } from "../../server/jobLight.ts";
 import { boardPlaces, cities, placesOf, states, type Spot } from "../../server/jobPlaces.ts";
-import { bucketOf, CURRENCIES, encode, ENGLISH, flagsOf, FREE, LISTED, PAID, PRICED, READ, RELOCATION, SENIOR, SPONSOR, TEAMS, VISA, type Columns, type Head, type PageRow, type RecordRow } from "../../shared/jobIndex/codec.ts";
+import { reachOf, roams } from "../../server/remoteReach.ts";
+import { bucketOf, CURRENCIES, encode, ENGLISH, flagsOf, FREE, LISTED, PAID, PRICED, READ, RELOCATION, SENIOR, SPONSOR, TEAMS, VISA, workOf, type Columns, type Head, type PageRow, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { sharedHost } from "../../shared/hiringHosts.ts";
-import { listsOf, MINIMUM, parsePage, slugOf } from "../../shared/jobIndex/pages.ts";
+import { AREAS, listsOf, MINIMUM, parsePage, slugOf } from "../../shared/jobIndex/pages.ts";
+import { ACROSS_EUROPE, ANYWHERE, EUROPE, isLand, REACH_SHIFT, STAND_INS } from "../../shared/jobIndex/reach.ts";
 import { classify, families, level, senior, titleTeam } from "../../shared/jobIndex/titles.ts";
 import { placeName } from "../../shared/placeName.ts";
 import { isOpenRole } from "../../src/lib/accessRules.ts";
@@ -41,7 +43,7 @@ export interface Input {
 type Draft = { posted: number; key: string; catalogue: number; company: number; label: string; title: string; families: number[]; flags: number; pay?: Light["pay"]; places: number[]; record?: RecordRow };
 
 const world = new Intl.DisplayNames(["en"], { type: "region" });
-const landName = (code: string) => COUNTRIES[code]?.name ?? world.of(code) ?? code;
+const landName = (code: string) => STAND_INS[code]?.[1] ?? COUNTRIES[code]?.name ?? world.of(code) ?? code;
 /** The employer's wording, with codes written out and postcodes left off. */
 export function readableLabel(label: string, country: string) {
   const text = label.replace(/\s+/g, " ").replace(/\s*\+\s*\d+ more.*$/i, "").replace(/,\s*(?=,|$)/g, "").replace(/(?:,\s*[A-Z]{0,2}[\d][\dA-Z -]{2,9})+$/, "").replace(/,\s*(?:US|USA)$/i, ", United States").replace(/,\s*([A-Z]{2})$/, (whole, code) => (code === country && code !== "US" ? ", " + landName(code) : whole)).trim();
@@ -72,7 +74,7 @@ export function build(input: Input) {
   };
   const country = (code: string) => {
     let at = countryAt.get(code);
-    if (at === undefined) { at = countries.length; countryAt.set(code, at); countries.push([code, slugOf(landName(code)), landName(code)]); }
+    if (at === undefined) { at = countries.length; countryAt.set(code, at); countries.push([code, STAND_INS[code]?.[0] ?? slugOf(landName(code)), landName(code)]); }
     return at;
   };
   const place = (code: string, slug: string, name: string, region = "", lat = 0, lng = 0) => {
@@ -94,7 +96,7 @@ export function build(input: Input) {
   const own_ = new Map([...input.registered].map((b) => [b.toLowerCase(), b])), exact = new Map<string, Draft>();
 
   // The live catalogue first: its roles keep their own addresses and are never replaced.
-  const known = new Map(input.cities.map((c) => [c.id, c]));
+  const known = new Map(input.cities.map((c) => [c.id, c])), nowhere = boardPlaces([]);
   for (const [id, title, company_id, name, team, workplace, published, precision, scope, min, max, currency, substantive, ids, listed, label] of input.catalogue) {
     const posted = Math.floor(Date.parse(published) / 1000);
     // An employer's test advert can be titled with a single letter.
@@ -117,7 +119,8 @@ export function build(input: Input) {
     const pay: Light["pay"] = currency === "GBP" && min ? [min, max ?? min, "GBP"] : text?.pay;
     drafts.push({
       posted, key: "", catalogue: catalogueIds.length, company: firm, label: scope === "regional" && label && at.every((p) => !places[p][1]) ? placeName(label).slice(0, 140) : "", title, families: classify(title) ?? [], places: at,
-      flags: flagsOf(precision === "exact" ? 0 : precision === "day" ? 1 : 2, Math.max(0, work), Math.max(0, TEAMS.indexOf(team as "Design")), level(title)) | (senior(title) ? SENIOR : 0) | (free ? FREE : 0) | (substantive !== false ? LISTED : 0) | (text ? offers(text.flags, true) : 0),
+      flags: flagsOf(precision === "exact" ? 0 : precision === "day" ? 1 : 2, Math.max(0, work), Math.max(0, TEAMS.indexOf(team as "Design")), level(title)) | (senior(title) ? SENIOR : 0) | (free ? FREE : 0) | (substantive !== false ? LISTED : 0) | (text ? offers(text.flags, true) : 0) |
+        (work === 1 && label ? reachOf(label, (part) => placesOf(part, null, nowhere).length > 0, "") << REACH_SHIFT : 0),
       pay,
       // A free role shows its whole advert and its address. A locked one keeps its preview only.
       record: !text ? undefined : free ? (text.url && text.stated ? [text.url, text.text, "", { ...text.stated, ...(pay ? { pay } : {}) }] : undefined) : ["", text.text, ""],
@@ -146,15 +149,19 @@ export function build(input: Input) {
       const number = system && system + l.id.slice(l.id.lastIndexOf(":") + 1);
       if (number && requisitions.has(number)) continue;
       const title = l.title.slice(0, 200), kinds = classify(title), spots = placesOf(l.label, l.country, evidence);
-      if (!kinds || !spots.length) continue;
+      const remote = l.work === 1, open = remote ? l.open ?? 0 : 0;
+      if (!kinds || (!spots.length && !(remote && roams(l.label)))) continue;
       if (number) requisitions.add(number);
       const at = [...new Set(spots.map(spot))];
+      // A remote role that names a region, or nothing, is listed in the employer's words without a country.
+      const acrossEurope = !!(open & EUROPE) && !spots.some((s) => AREAS.europe.lands.has(s.country));
+      if (acrossEurope) at.push(place(ACROSS_EUROPE, "", "")); else if (!at.length) at.push(place(ANYWHERE, "", ""));
       // The catalogue reads its own boards more often, so there one title in one country is one role.
       // Its copy stays and learns what the advert says about language, visas and pay.
       const twin = own ? exact.get(fingerprint(source, l.id)) : undefined;
       const live = twin ?? at.map((p) => (own ? abroad.get(once(firm, title, "c" + places[p][0])) : undefined) ?? taken.get(once(firm, title, p))).find((d) => d?.catalogue);
       if (live) {
-        live.flags |= offers(said(board, l.flags), l.text); live.pay ??= l.pay;
+        live.flags |= offers(said(board, l.flags), l.text) | (workOf(live.flags) === 1 ? open << REACH_SHIFT : 0); live.pay ??= l.pay;
         // The preview lets Cloudflare write the role's page. A free role shows its whole advert, which comes with its text.
         if (l.text) for (const d of twin ? [twin] : [live, ...at.map((p) => taken.get(once(firm, title, p)))]) if (d?.catalogue && !(d.flags & FREE)) d.record ??= ["", l.long || l.text, ""];
         continue;
@@ -162,13 +169,13 @@ export function build(input: Input) {
       // One vacancy advertised in several towns counts once and is listed in each of them. Oracle's
       // short text is often the same for every advert, so there only the same towns count as one.
       const one = title.toLowerCase() + "|" + (l.body && !board.startsWith("oracle:") ? l.body : at.join()), same = merged.get(one);
-      if (same) { for (const p of at) if (same.places.length < 16 && !same.places.includes(p)) same.places.push(p); if (same.label) same.label = ""; same.posted = Math.max(same.posted, l.posted); continue; }
+      if (same) { for (const p of at) if (same.places.length < 16 && !same.places.includes(p)) same.places.push(p); if (same.places.every((p) => isLand(countries[places[p][0]][0]))) same.label = ""; same.posted = Math.max(same.posted, l.posted); continue; }
       const free = at.filter((p) => !taken.has(once(firm, title, p)));
       if (!free.length) continue;
       const hash = createHash("sha256").update(board + ":" + l.id).digest("hex").slice(0, 12), id = `${verdict.company}-x${hash}`;
       merged.set(one, {
-        posted: l.posted, key: hash, catalogue: 0, company: firm, label: spots.every((s) => s.city >= 0) ? "" : readableLabel(l.label, spots[0].country), title, families: kinds, places: free, pay: l.pay,
-        flags: flagsOf(l.day ? 1 : 0, l.work ?? 0, Math.max(0, TEAMS.indexOf(titleTeam(title, kinds) as "Design")), level(title)) | (senior(title) ? SENIOR : 0) | offers(said(board, l.flags), l.text) | (isOpenRole(id, verdict.company) ? FREE : 0),
+        posted: l.posted, key: hash, catalogue: 0, company: firm, label: !acrossEurope && spots.length && spots.every((s) => s.city >= 0) ? "" : spots.length ? readableLabel(l.label, spots[0].country) : l.label.trim() ? readableLabel(l.label, ANYWHERE) : "Remote", title, families: kinds, places: free, pay: l.pay,
+        flags: flagsOf(l.day ? 1 : 0, l.work ?? 0, Math.max(0, TEAMS.indexOf(titleTeam(title, kinds) as "Design")), level(title)) | (senior(title) ? SENIOR : 0) | offers(said(board, l.flags), l.text) | (open << REACH_SHIFT) | (isOpenRole(id, verdict.company) ? FREE : 0),
         record: [l.url, l.text, l.label],
       });
     }
@@ -217,6 +224,8 @@ export function build(input: Input) {
   return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles: n, catalogue: fromCatalogue, wide: n - fromCatalogue, boards, companies: companies.length, places: places.length, pages: head.pages.length, held, queue, siteless: [...siteless].filter(([firm]) => !companies[firm][3]).map(([, e]) => e) } };
 }
 
+/** Countries that send EzJobs and sites like it the most visitors looking for remote work. */
+const ASKED = new Set(["india", "nigeria", "kenya", "egypt"]);
 /** Counts every list once, then keeps those that are large and varied enough to publish. */
 export function publicPages(head: Head, c: Columns): PageRow[] {
   const lists = new Map<string, { jobs: number; firms: Set<number>; newest: number }>();
@@ -239,6 +248,11 @@ export function publicPages(head: Head, c: Columns): PageRow[] {
     if (jobs < least || firms.size < employers || (parent && spec.kind !== "all" && parent.jobs === jobs)) continue;
     // A list that is nearly all of its parent answers the same question twice.
     if (parent && jobs >= parent.jobs * 0.93 && !["country", "city", "company"].includes(spec.kind)) continue;
+    // Where nearly every remote role open to a country is based there, its own remote list already answers this.
+    // And where hardly any role names the country, its list would only repeat the one for its whole region.
+    const based = spec.home ? lists.get(`/jobs/${spec.home}/remote`)?.jobs ?? 0 : 0;
+    if (spec.home && spec.home !== "worldwide" && based < 3 && !ASKED.has(spec.home)) continue;
+    if (spec.home && (lists.get(path.replace(`/jobs/remote/${spec.home}`, `/jobs/${spec.home}/remote`))?.jobs ?? 0) >= jobs * 0.93) continue;
     if (!kept.has(spec.parent)) continue;
     kept.add(path);
     out.push([path, jobs, firms.size, newest]);

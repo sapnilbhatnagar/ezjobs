@@ -2,6 +2,7 @@
 // shape, so the browser can merge both. Only roles the live catalogue does not hold are returned.
 import { CITY_ALIASES } from "../../server/cityAliases.ts";
 import { levelOf, PRECISION, precisionOf, SENIOR, SPONSOR, teamOf, TEAMS, WORK, workOf, FREE, type RecordRow } from "../../shared/jobIndex/codec.ts";
+import { isLand } from "../../shared/jobIndex/reach.ts";
 import type { Filter, JobIndex } from "../../shared/jobIndex/engine.ts";
 import { fold, searchWords } from "../../shared/jobIndex/words.ts";
 import { postedParam, POSTED_WINDOWS } from "../../shared/postingWindows.ts";
@@ -107,7 +108,7 @@ export async function roleList(ix: JobIndex, filter: Filter | typeof EMPTY, p: U
 export function placeList(ix: JobIndex) {
   const { places, countries } = ix.wideCounts();
   return {
-    countries: ix.head.countries.flatMap(([code, , name], i) => (countries[i] ? [{ code, name, roles: countries[i] }] : [])),
+    countries: ix.head.countries.flatMap(([code, , name], i) => (countries[i] && isLand(code) ? [{ code, name, roles: countries[i] }] : [])),
     // Smaller towns are found by typing their name in the search field.
     cities: ix.head.places.flatMap(([land, slug, , , lat, lng], i) => (slug && places[i] >= 5 ? [{ id: slug, label: ix.placeName(i, false), country_code: ix.head.countries[land][0], lat, lng, roles: places[i] }] : []))
       .sort((a, b) => b.roles - a.roles).slice(0, 600),

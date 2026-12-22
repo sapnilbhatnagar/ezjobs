@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { clean, previewText } from "../../server/discovery.ts";
 import { payInText, PAYS, SOUGHT, statesPay, textFlags, type Light } from "../../server/jobLight.ts";
-import { boardPlaces, cities, placesOf, states } from "../../server/jobPlaces.ts";
+import { boardPlaces, cities, COVERED, placesOf, states } from "../../server/jobPlaces.ts";
 import { COUNTRIES } from "../../server/countries.ts";
 import type { PostingPlace } from "../../shared/jobPosting.ts";
 import type { Stated } from "../../shared/jobIndex/codec.ts";
@@ -43,10 +43,11 @@ function written(part: string): PostingPlace | null {
 export function statedPlaces(label: string, listed: string | null | undefined, workplace: string, text: string): Pick<Stated, "places" | "remote"> {
   const spots = placesOf(label, listed, alone), parts = label.split(/[;\n•·]/).map((p) => p.trim()).filter(Boolean), nowhere = { places: [] as PostingPlace[] };
   const known = (s: (typeof spots)[number], own = ""): PostingPlace => (s.city >= 0 ? [cities[s.country][s.city][1], s.region, s.country] : [own, s.region, s.country]);
-  if (!spots.length || spots.length > 10 || spots.length < parts.length) {
-    // The list of known places covers Europe and the United States. Elsewhere each office must name its own country.
+  const inside = (s: (typeof spots)[number]) => COVERED.includes(s.country);
+  if (!spots.length || spots.length > 10 || spots.length < parts.length || (workplace !== "Remote" && !spots.every(inside))) {
+    // Europe and the United States have a reviewed list of places. Elsewhere each office must name its own country.
     if (workplace === "Remote" || !parts.length || label.length > 500) return nowhere;
-    const offices = label.split(/[;\n•·]|\s\/\s/).map((p) => p.trim()).filter(Boolean).map((p) => { const at = placesOf(p, null, alone); return at.length === 1 ? known(at[0]) : written(p); });
+    const offices = label.split(/[;\n•·]|\s\/\s/).map((p) => p.trim()).filter(Boolean).map((p) => { const at = placesOf(p, null, alone); return at.length === 1 && inside(at[0]) ? known(at[0]) : written(p); });
     return offices.length <= 10 && offices.every((p) => p !== null) ? { places: [...new Map(offices.map((p) => [p!.join("|"), p!])).values()] } : nowhere;
   }
   if (workplace === "Remote") {

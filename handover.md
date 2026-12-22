@@ -26,6 +26,8 @@ Themes. scripts/nightTheme.ts names every fixed colour and src/lib/nightColours.
 
 Free roles. LISTED_SHARE in src/lib/accessRules.ts sets the share of employers whose catalogue roles are free. A wider share must divide the earlier one, so 1 is the only wider step from 2. A newly free role shows as a preview on its Cloudflare page until a publish has read its whole advert, up to 6,000 roles a run. After the 17:11 UTC publish on 22 December, sample newly free pages for the apply link and JobPosting, and check the texts figures in its log. Watch pass sales and free applications for two weeks before widening it again.
 
+World places and remote lists. server/jobPlaces.ts asks the reviewed list for Europe and the United States first, then gazetteer-world.json. server/remoteReach.ts decides which regions a remote role is open to. shared/jobIndex/reach.ts holds the countries with their own list. LIGHT_READING in server/jobLight.ts makes every site be read again in full once, so raise it only when more adverts qualify. After the 21:37 and 02:53 UTC reads check the new country lists, the visa statistics for newly added countries and the size of the index. Then link the live remote lists from llms.txt and the homepage.
+
 Compression. Any new page type served through the index Worker needs Vary: Accept-Encoding. Test by asking for a page with br first and then with no compression.
 
 Daily search submission. world-index.yml runs at 06:12 UTC and again at 11:12 only if no submission succeeded in the past 20 hours.

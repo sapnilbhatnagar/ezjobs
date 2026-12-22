@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { directory, due, pack, permits, unpack, type Board } from "../scripts/index/sweep.ts";
 import { upload } from "../scripts/index/upload.ts";
 import { approvedBoards } from "../scripts/index/publish.ts";
+import { LIGHT_READING } from "./jobLight.ts";
 import { readers, relativeDay, siteDate, siteRows, wideSlug, type Reader } from "./wideReaders.ts";
 
 const now = Date.parse("2026-12-22T09:00:00Z"), hour = 3600000;
@@ -97,7 +98,9 @@ describe("keeping state", () => {
   it("returns to hiring sites daily, quiet ones weekly and broken ones ever more rarely", () => {
     const b = (more: Partial<Board>) => (due({ at: 0, ok: true, fails: 0, lights: [], ...more }) / hour);
     expect(b({ lights: [{} as never] })).toBe(20);
-    expect(b({})).toBe(168);
+    expect(b({ v: LIGHT_READING })).toBe(168);
+    // Read under older rules, a quiet site may now have roles that qualify.
+    expect(b({})).toBe(20);
     expect([0, 1, 9].map((fails) => b({ ok: false, fails }))).toEqual([72, 144, 720]);
     const state = new Map([["acme", { at: 1, ok: true, fails: 0, lights: [] }]]);
     expect(unpack(pack(state))).toEqual(state);

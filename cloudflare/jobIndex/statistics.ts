@@ -5,6 +5,7 @@ import { breadcrumbs, clean, esc, frame, origin } from "../../server/discovery.t
 import { ENGLISH, levelOf, PAID, PRICED, READ, RELOCATION, SPONSOR, VISA, workOf } from "../../shared/jobIndex/codec.ts";
 import type { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { ENGLISH_PAGES } from "../../shared/jobIndex/pages.ts";
+import { isLand } from "../../shared/jobIndex/reach.ts";
 import { families } from "../../shared/jobIndex/titles.ts";
 
 const HOME = "/jobs/statistics", num = (n: number) => n.toLocaleString("en-GB");
@@ -50,7 +51,7 @@ interface Study { slug: string; name: string; /** As people search for it. */ ti
 const bias = "EzJobs reads professional roles from employers’ own career pages. International employers are more likely to use those systems than small local firms, so this is not a sample of every advert in a country.";
 
 function countries(ix: JobIndex, t: Tally, least: (c: Count) => boolean, by: (c: Count) => number, tail: string) {
-  return t.lands.map((c, i) => ({ c, i })).filter(({ c }) => least(c)).sort((a, b) => by(b.c) - by(a.c) || b.c.n - a.c.n).map(({ c, i }) => {
+  return t.lands.map((c, i) => ({ c, i })).filter(({ c, i }) => isLand(ix.head.countries[i][0]) && least(c)).sort((a, b) => by(b.c) - by(a.c) || b.c.n - a.c.n).map(({ c, i }) => {
     const [code, slug, name] = ix.head.countries[i], path = [`/jobs/${slug}${tail}`, `/jobs/${slug}`].find((p) => ix.pages.has(p));
     return { c, code, name, path };
   });
@@ -157,7 +158,7 @@ export function statistics(ix: JobIndex, path: string): string | null {
     const all = Object.values(studies).flatMap((s) => s(ix, t) ?? []);
     if (!all.length) return null;
     const title = `Job market statistics from ${num(ix.head.companies.length)} employers’ career pages`, summary = `${num(t.all.n)} open jobs at ${num(ix.head.companies.length)} employers: how many are remote, in English, open to graduates or offer visa sponsorship. Updated ${date(now)}.`;
-    return frame(path, `${title} | ${date(now, { month: "long", year: "numeric" })}`, summary, `<section>${link("/jobs", "Job directory")}<h1>${esc(title)}</h1><p>${esc(`EzJobs counts ${num(t.all.n)} open professional roles at ${num(ix.head.companies.length)} employers in ${num(t.lands.filter((c) => c.n).length)} countries, as of ${date(now)}. The figures below come from those adverts and change with every update.`)}</p></section>
+    return frame(path, `${title} | ${date(now, { month: "long", year: "numeric" })}`, summary, `<section>${link("/jobs", "Job directory")}<h1>${esc(title)}</h1><p>${esc(`EzJobs counts ${num(t.all.n)} open professional roles at ${num(ix.head.companies.length)} employers in ${num(t.lands.filter((c, i) => c.n && isLand(ix.head.countries[i][0])).length)} countries, as of ${date(now)}. The figures below come from those adverts and change with every update.`)}</p></section>
  ${all.map((s) => `<section class="hiring-summary-block"><h2>${esc(s.question)}</h2><p>${esc(s.answer)}</p><p>${link(`${HOME}/${s.slug}`, "See the full table")}</p></section>`).join("")}`,
       [{ "@context": "https://schema.org", "@type": "CollectionPage", name: title, url: origin + path, description: summary, dateModified: day, publisher, hasPart: all.map((s) => ({ "@type": "WebPage", name: s.question, url: `${origin}${HOME}/${s.slug}` })) }, { "@context": "https://schema.org", ...breadcrumbs([["/jobs", "Job directory"], [path, "Statistics"]]) }]);
   }

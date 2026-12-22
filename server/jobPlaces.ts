@@ -8,9 +8,11 @@ import { boardEvidence, placeCountry, TARGETS, type Evidence } from "./placeCoun
 type City = [slug: string, name: string, region: string, people: number, lat: number, lng: number, also: string[]];
 const data = JSON.parse(readFileSync(new URL("../shared/jobIndex/gazetteer.json", import.meta.url), "utf8")) as
   { regions: Record<string, string>; cities: Record<string, City[]>; elsewhere: Record<string, [people: number, country: string]> };
-export const cities = data.cities;
+/** Larger towns in the rest of the world, read only when the reviewed list above finds nothing. */
+const wider = JSON.parse(readFileSync(new URL("../shared/jobIndex/gazetteer-world.json", import.meta.url), "utf8")) as Record<string, City[]>;
+export const cities: Record<string, City[]> = { ...wider, ...data.cities };
 export const states = data.regions;
-/** The countries the index covers: the founder's five priority markets, then the rest of Europe. */
+/** The countries read first and in most detail: the founder's five priority markets, then the rest of Europe. */
 export const COVERED: readonly string[] = ["GB", "IE", "DE", "NL", "US", ...TARGETS.filter((c) => !["GB", "IE", "DE", "NL"].includes(c))];
 const covered = new Set(COVERED);
 
@@ -29,8 +31,8 @@ const countryNames = new Map<string, string>();
 const world = new Intl.DisplayNames(["en"], { type: "region", fallback: "none" });
 for (const a of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") for (const b of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
   const name = world.of(a + b);
-  // Retired codes share a name with their successor ("FX" is also "France"), so a covered code wins.
-  if (name && !["EU", "UN", "ZZ", "XA", "XB", "QO", "EZ", "UK"].includes(a + b) && (covered.has(a + b) || !countryNames.has(fold(name)))) countryNames.set(fold(name), a + b);
+  // Retired codes share a name with their successor ("FX" is also "France"), so a code with known towns wins.
+  if (name && !["EU", "UN", "ZZ", "XA", "XB", "QO", "EZ", "UK"].includes(a + b) && (cities[a + b] || !countryNames.has(fold(name)))) countryNames.set(fold(name), a + b);
 }
 for (const [code, names] of Object.entries({
   GB: "uk|u.k.|gb|gbr|great britain|britain|england|scotland|wales|northern ireland|united kingdom (uk)|vereinigtes konigreich|royaume-uni|verenigd koninkrijk",
@@ -42,8 +44,25 @@ for (const [code, names] of Object.entries({
   CZ: "cze|czech republic|cesko|ceska republika|tschechien", RO: "rou|rumanien", HU: "hun|magyarorszag|ungarn", GR: "grc|griechenland", LU: "lux", BG: "bgr", SK: "svk", SI: "svn", HR: "hrv|kroatien", EE: "est", LV: "lva", LT: "ltu", CY: "cyp", MT: "mlt",
   IN: "ind", CA: "can", AU: "aus", AE: "uae|dubai", SG: "sgp",
 })) for (const name of names.split("|")) countryNames.set(name, code);
+for (const [code, names] of Object.entries({
+  BR: "brasil|bra", KR: "korea|republic of korea|kor", TR: "turkey|tur", HK: "hong kong|hong kong sar|hkg", MO: "macau|macao", VN: "viet nam|vnm", MX: "mex", JP: "jpn", PH: "phl|the philippines", NZ: "nzl", ZA: "zaf|rsa", IL: "isr", CN: "chn|mainland china",
+  AR: "arg", CO: "col", CL: "chl", PE: "per", CR: "cri", NG: "nga", KE: "ken", EG: "egy", PK: "pak", ID: "idn", MY: "mys", TH: "tha", TW: "twn", SA: "ksa|sau", CI: "ivory coast|cote d'ivoire", UA: "ukr", RS: "srb", AE: "united arab emirates (uae)|are",
+})) for (const name of names.split("|")) countryNames.set(name, code);
 const stateNames = new Map(Object.entries(data.regions).map(([code, name]) => [fold(name), code]));
 stateNames.set("washington state", "WA").set("new york state", "NY").delete("georgia");
+
+const cityState = new Set(["SG", "HK", "AE"]), widerByName = new Map<string, [country: string, index: number][]>();
+for (const [country, list] of Object.entries(wider))
+  list.forEach(([, name, , , , , also], i) => {
+    for (const n of new Set([fold(name), ...also])) {
+      // "Panama" and "Kuwait" mean the country.
+      if (countryNames.has(n) && !cityState.has(country)) continue;
+      const at = widerByName.get(n);
+      if (at) at.push([country, i]); else widerByName.set(n, [[country, i]]);
+    }
+  });
+/** Provinces by their short codes, several of which are also American states. */
+const provinces: Record<string, string[]> = { CA: ["ON", "QC", "BC", "AB", "MB", "SK", "NS", "NB", "NL"], AU: ["NSW", "VIC", "QLD", "WA", "SA", "ACT", "TAS"] };
 
 const NOISE = /\b(?:(?:fully |100% )?remote|hybrid|on[ -]?site|office|offices|hq|headquarters?|home ?office|home[ -]?based|work from home|wfh|vor ort|metropolitan|metro|greater|area|region|flexible|flex|full[ -]?time|based|in|within|anywhere|any|city of|nationwide|national|location|locations|campus|field|virtual|thuiswerken|mobiles arbeiten|us time ?zones?)\b/g;
 const tidy = (field: string) => fold(field).replace(NOISE, " ").replace(/^[\s,.:;/–-]+|[\s,:;/–-]+$/g, "").replace(/\s+/g, " ").trim();
@@ -143,6 +162,48 @@ function part(text: string, stated: string | null, evidence: Evidence & { us: bo
   return stated && covered.has(stated) && !VAGUE.test(text) ? [{ country: stated, city: -1, region: "" }] : [];
 }
 
+/** A place outside Europe and the United States. Asked only when the reviewed list has no answer. */
+function partElsewhere(text: string, stated: string | null, evidence: Evidence): Spot[] {
+  const fields = text.replace(/\bnew[ -]+south[ -]+wales\b/gi, "NSW").split(/\s*[,()|:]\s*|\s+[-–]\s+/).map((f) => f.trim()).filter(Boolean), countries = new Set<string>(), hints = new Set<string>(), named: string[] = [];
+  let american = false;
+  for (const f of fields) {
+    const t = tidy(f), code = f.toUpperCase();
+    if (!t) continue;
+    if (/^[A-Z]{2,3}$/.test(f)) {
+      const own = Object.entries(provinces).filter(([, list]) => list.includes(code)).map(([c]) => c);
+      for (const c of own) hints.add(c);
+      if (code.length === 2 && wider[code]) hints.add(code);
+      if (code in states && !own.length && !wider[code]) american = true;
+      if (own.length || code.length === 2) continue;
+    }
+    // Georgia is far more often the American state.
+    const country = t === "georgia" ? undefined : countryNames.get(t) ?? Object.entries(COUNTRIES).find(([c, x]) => c !== "GE" && !/\bnew mexico\b/i.test(f) && x.words.test(f) && !widerByName.has(t))?.[0];
+    if (country) { if (covered.has(country)) return []; countries.add(country); if (widerByName.has(t)) named.push(t); else { const rest = tidy(f.replace(COUNTRIES[country]?.words ?? /$^/, " ")); if (rest !== t && widerByName.has(rest)) named.push(rest); } continue; }
+    if (stateNames.has(t) && !widerByName.has(t)) return [];
+    if (widerByName.has(t)) named.push(t);
+  }
+  const spots: Spot[] = [];
+  // "Montréal, Québec" is one city in its province.
+  for (const name of named.some((n) => n !== "quebec") ? named.filter((n) => n !== "quebec") : named) {
+    const all = widerByName.get(name)!, sure = (list: [string, number][]) => dominant(list, 0, 2);
+    let pick: [string, number] | null = null;
+    if (countries.size) pick = sure(all.filter(([c]) => countries.has(c)));
+    else if (stated) pick = sure(all.filter(([c]) => c === stated));
+    else if (all.some(([c]) => hints.has(c))) pick = sure(all.filter(([c]) => hints.has(c)));
+    else if (!american) {
+      // On its own, only a city known everywhere: "Toronto", "Bangalore", "Melbourne". Florida has a Melbourne too.
+      const rival = Math.max(0, ...(byName.get(name) ?? []).map(([c, i]) => cities[c][i][3]));
+      pick = (rival ? null : sure(all.filter(([c]) => evidence.abroad.has(c)))) ?? dominant(all);
+      if (pick && !(rival === 0 && evidence.abroad.has(pick[0])) && cities[pick[0]][pick[1]][3] < Math.max(400000, rival * 20)) pick = null;
+    }
+    if (pick) spots.push({ country: pick[0], city: pick[1], region: "" });
+  }
+  // "Bangalore, Karnataka" and "Mexico City, Mexico" name one place. Three or more names are a list.
+  if (spots.length) return spots.length === 2 && fields.length <= 3 && spots[0].country === spots[1].country ? spots.slice(0, 1) : spots;
+  if (countries.size) return [...countries].map((country) => ({ country, city: -1, region: "" }));
+  return stated && !covered.has(stated) && world.of(stated) && !american && !named.length && !VAGUE.test(text) ? [{ country: stated, city: -1, region: "" }] : [];
+}
+
 export type Board = Evidence & { us: boolean };
 export function boardPlaces(labels: string[]): Board {
   const e = boardEvidence(labels);
@@ -151,12 +212,14 @@ export function boardPlaces(labels: string[]): Board {
 /** Every certain place a label names, in the employer's order. Empty when none is certain. */
 export function placesOf(label: string | null | undefined, stated: string | null | undefined, board: Board): Spot[] {
   const country = stated && /^[A-Z]{2}$/.test(stated) ? stated : null;
-  if (!label?.trim()) return country && covered.has(country) ? [{ country, city: -1, region: "" }] : [];
+  if (!label?.trim()) return country && world.of(country) ? [{ country, city: -1, region: "" }] : [];
   if (label.length > 500 || NEGATED.test(label)) return [];
   const found = new Map<string, Spot>();
   const parts = label.split(/[;\n•·]|\s*\/\s*|\s+(?:or|oder|and|und|&|ou)\s+/i).map((p) => p.trim()).filter(Boolean);
-  for (const [i, p] of parts.entries())
-    for (const s of part(p, i === 0 || parts.length === 1 ? country : null, board)) if (found.size < 12) found.set(key(s), s);
+  for (const [i, p] of parts.entries()) {
+    const own = i === 0 || parts.length === 1 ? country : null, near = part(p, own, board);
+    for (const s of near.length ? near : partElsewhere(p, own, board)) if (found.size < 12) found.set(key(s), s);
+  }
   // "Reading & Leeds" and "Bosnia and Herzegovina" are both safe: an unknown half adds nothing.
   const all = [...found.values()];
   // A country beside one of its own cities adds nothing.

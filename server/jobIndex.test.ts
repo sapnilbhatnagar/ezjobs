@@ -248,3 +248,39 @@ describe("access", () => {
     expect(ix.findLive("greenhouse-nobody-000000000000000000000000")).toBeNull();
   });
 });
+
+describe("remote roles by where the applicant lives", () => {
+  const remote = (id: string, title: string, label: string, open?: number) => light(id, title, label, { work: 1, ...(open ? { open } : {}) });
+  const firms = ["Acme", "Brightworks", "Corvid", "Elmtree"], world = new JobIndex(build({
+    feeds: new Map<string, Feed>(firms.map((name, n) => ["lever:" + name.toLowerCase(), { names: [name], lights: [
+      remote(`${n}1`, "Software Engineer", "Remote - EMEA", 2 | 4 | 8), remote(`${n}2`, "Data Analyst", "Remote, Worldwide", 1), remote(`${n}3`, "Product Manager", "Lagos, Nigeria"),
+      remote(`${n}4`, "Account Executive", "Remote - US"), remote(`${n}5`, "Recruiter", "Remote"), light(`${n}6`, "Accountant", "Lagos, Nigeria", { work: 3 }), remote(`${n}7`, "Copywriter", "Bengaluru, India"),
+    ] }])), catalogue: [], cities: [], registered: new Set(), now,
+  }).file);
+  const titles = (path: string) => [...new Set(world.select(parsePage(path, world)!.filter).map((i) => world.title(i)))].sort();
+  it("lists what is open to a country, its region or everyone, and nothing else", () => {
+    expect(titles("/jobs/remote/nigeria")).toEqual(["Data Analyst", "Product Manager", "Software Engineer"]);
+    expect(titles("/jobs/remote/kenya")).toEqual(["Data Analyst", "Software Engineer"]);
+    expect(titles("/jobs/remote/india")).toEqual(["Copywriter", "Data Analyst"]);
+    expect(titles("/jobs/remote/worldwide")).toEqual(["Data Analyst"]);
+    expect(titles("/jobs/europe/remote")).toEqual(["Software Engineer"]);
+  });
+  it("counts each published list exactly as its page does", () => {
+    const at = [...world.pages].filter(([path]) => path.startsWith("/jobs/remote/"));
+    expect(at.map(([path]) => path)).toEqual(expect.arrayContaining(["/jobs/remote/nigeria", "/jobs/remote/kenya", "/jobs/remote/india"]));
+    for (const [path, [jobs]] of at) expect(world.select(parsePage(path, world)!.filter)).toHaveLength(jobs);
+  });
+  it("says where each claim comes from", () => {
+    const page = render(world, "/jobs/remote/nigeria")!;
+    expect(page).toContain("12 remote jobs you can do from Nigeria");
+    expect(page).toContain("4 name Nigeria as the location, 4 are open to a wider region that includes Nigeria and 4 are open to people anywhere in the world.");
+    expect(page).toContain('href="/jobs/remote/kenya"');
+  });
+  it("keeps the employer's words for a role without a country, and never offers one as a place", () => {
+    const i = Array.from({ length: world.head.roles }, (_, n) => n).find((n) => world.title(n) === "Recruiter")!;
+    expect(world.label(i)).toBe("Remote");
+    expect(rolePage(world, i, ["https://careers.example.com/x", "Preview", "Remote"])).toContain("Recruiter");
+    expect(placeList(world).countries.map((c) => c.code).sort()).toEqual(["IN", "NG", "US"]);
+    for (const path of ["/jobs/no-country", "/jobs/across-europe", "/jobs/remote/atlantis"]) expect(parsePage(path, world)).toBeNull();
+  });
+});
