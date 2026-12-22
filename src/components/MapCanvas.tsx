@@ -1,4 +1,5 @@
 import { backendConfigured } from "../lib/backend";
+import { rolePath } from "../lib/shortlist";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -1178,7 +1179,7 @@ export default function MapCanvas({
                   key={job.id}
                   className={`role-chip ${open ? "" : "locked"} ${isNew(job) ? "is-new" : ""}`}
                   style={style}
-                  onClick={() => open ? focusRoles.onOpen(job) : window.location.assign("/job/" + encodeURIComponent(job.id))}
+                  onClick={() => open ? focusRoles.onOpen(job) : window.location.assign(rolePath(job.id))}
                   aria-label={open ? `View ${job.title} at ${company.name}` : `Preview ${job.title} at ${company.name}`}
                 >
                   <span className="role-chip-top">

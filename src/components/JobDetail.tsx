@@ -19,7 +19,7 @@ import {
 import { type Company, type Job, salaryLabel } from "../data/companies";
 import { useWorkspace } from "../lib/Workspace";
 import { AppLink } from "../lib/navigation";
-import { priorityFor, priorityOptions } from "../lib/shortlist";
+import { priorityFor, priorityOptions, rolePath } from "../lib/shortlist";
 import BrandMark from "./BrandMark";
 import { useRoleDetail } from "../lib/useCatalogue";
 import ApplicationPlan from "./ApplicationPlan";
@@ -73,7 +73,7 @@ export default function JobDetail({
   const pay = salaryLabel(job, company.city);
   const closed = job.status === "closed" || full?.status === "closed";
   const [copy, setCopy] = useState("Copy link");
-  const link = "https://www.ezjobs.company/job/" + encodeURIComponent(job.id);
+  const link = "https://www.ezjobs.company" + rolePath(job.id);
   const [added, setAdded] = useState(false);
   useEffect(() => {
     setCopy("Copy link");

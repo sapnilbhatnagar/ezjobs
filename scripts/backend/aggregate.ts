@@ -139,7 +139,7 @@ async function sweep(rootsPath: string, dir: string, minutes: number, only?: str
         await delay(slot - Date.now());
         const old = seen.get(board), last = previous.get(board), light = kept.get(slug);
         // "Unchanged" is only useful for a board whose last answer is still held here, all of it.
-        const held = old?.lights !== undefined && (!old.leads || last) && (!old.lights || light);
+        const held = old?.lights !== undefined && (!old.leads || last) && (!old.lights || light?.lights.every((l) => !l.text || l.long !== undefined));
         let limited = false;
         const jobs = await read(provider, slug, () => { limited = true; }, held ? old.etag : undefined).catch(() => null);
         const now = Date.now();
@@ -168,7 +168,7 @@ async function sweep(rootsPath: string, dir: string, minutes: number, only?: str
           continue;
         }
         const result = readBoard(board, jobs, now), places = boardPlaces(jobs.map((j) => j.location ?? ""));
-        const roles = new Map(jobs.flatMap((j) => { const l = lightRole(j, provider, places, now); return l ? [[l.id, l] as const] : []; }));
+        const roles = new Map(jobs.flatMap((j) => { const l = lightRole(j, provider, places, now, true); return l ? [[l.id, l] as const] : []; }));
         if (roles.size) {
           let employer = result.employer || light?.name;
           if (!employer && UNNAMED.has(provider)) {

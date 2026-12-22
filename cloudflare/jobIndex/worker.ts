@@ -1,6 +1,6 @@
 // The job index on Cloudflare. One Durable Object keeps the whole index in memory and answers
 // searches and Directory pages from it. A second one keeps the reader's private working state.
-//   Public:  /jobs..., /job/{id} and /jobs-sitemap*.xml (served through www.ezjobs.company),
+//   Public:  /jobs..., /job/{id} (also /role/{id} there, for roles only in this index) and /jobs-sitemap*.xml (through www.ezjobs.company),
 //            /roles, /role/{id}, /places and /status
 //   Builder: /private/... and /build/..., only for the scheduled workflow on main
 import { DurableObject } from "cloudflare:workers";
@@ -48,6 +48,8 @@ const json = (body: unknown, status = 200, cache = "no-store") => new Response(J
 // Pages change when a new index lands, a few times a day. Vercel keeps a copy close to readers and
 // goes on serving the last good one while it asks for the next.
 const pageCache = { "Cache-Control": "public, max-age=0, must-revalidate", "Vercel-CDN-Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=86400" };
+// A role can close between two indexes, so its page is not kept for a day.
+const roleCache = { ...pageCache, "Vercel-CDN-Cache-Control": "public, s-maxage=3600, stale-while-revalidate=3600, stale-if-error=21600" };
 
 const held = new Map<string, { body: ArrayBuffer; headers: Headers; until: number }>();
 let weight = 0;
@@ -97,7 +99,7 @@ export default {
     const page = path.startsWith("/job");
     let answer: Response;
     try { answer = await store("serve").fetch(key); } catch { answer = new Response("Unavailable", { status: 503, headers: { ...open, "Retry-After": "60", "Cache-Control": "no-store" } }); }
-    // Without an index the site's own Directory answers, from the live catalogue.
+    // Without an index, or without this role in it, the site's own pages answer from the live catalogue.
     if (answer.status === 503 && page) {
       const part = /^\/jobs-sitemap-(\d+)\.xml$/.exec(path)?.[1];
       return fetch(site + "/api/discovery?page=" + (part ? "/jobs/sitemap/" + part : path), { redirect: "manual" });
@@ -174,8 +176,12 @@ export class Store extends DurableObject<Env> {
         const r = await this.record(path.slice(6));
         return r?.record ? new Response(JSON.stringify(publicRole(r.ix, r.row, r.record, full)), { headers: { ...open, "Content-Type": "application/json", "Cache-Control": "public, max-age=60", "x-keep": "600" } }) : json({ error: "This posting is no longer available." }, 404);
       }
-      const role = path.startsWith("/job/") ? await this.record(path.slice(5)) : null;
-      if (role?.record) return new Response(rolePage(role.ix, role.row, role.record), { headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex", ...pageCache, "x-keep": "900" } });
+      if (path.startsWith("/job/")) {
+        const id = path.slice(5), wide = indexId.test(id), row = wide ? ix.find(id) : ix.findLive(id), record = row === null ? null : await this.#stored(ix, row);
+        if (row !== null && record) return new Response(rolePage(ix, row, record), { headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", ...(wide ? { "X-Robots-Tag": "noindex" } : {}), ...roleCache, "x-keep": "900" } });
+        // The site writes the page of a free role, of one this index has not seen yet and of one without a preview here.
+        if (!wide) return new Response("Ask the site", { status: 503, headers: { ...open, "Cache-Control": "no-store" } });
+      }
       const file = /^\/jobs-sitemap(?:-(\d+))?\.xml$/.exec(path), body = file ? sitemap(ix, file[1] === undefined ? undefined : Number(file[1])) : render(ix, path);
       const headers = { "Content-Type": file ? "application/xml; charset=utf-8" : "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "X-EzJobs-Version": ix.head.version };
       if (!body) return new Response(directoryNotice("/jobs", false), { status: 404, headers: { ...headers, "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex", "Cache-Control": "public, max-age=0", "Vercel-CDN-Cache-Control": "public, s-maxage=600" } });

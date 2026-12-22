@@ -10,19 +10,31 @@ const site = /\b(?:test|sandbox|demo|staging|uat|dev\d*|internal|referr\w*|alumn
 /** Held after the names were read on 22 December 2026: staffing firms, talent marketplaces, funds that
  * list their portfolio, trainee schemes and sites whose title is not an employer. */
 export const heldByName = new Set([
-  "8vc", "academic-work-sweden", "actual-talent", "agil-arbetskraft", "aim-executive", "alliance-solutions-group", "andara-economy", "andara-professionals", "apprenticely", "asap-work",
-  "ash-people", "auren-personas", "bemannia", "birn-partners", "brinch-and-partners", "capitol-view-transitional-care-center", "caraffi", "careers-in-travel-destination-planners",
-  "centerline-drivers", "centurion-search", "charlotte-rannaud-recrutement", "clean-energy-jobs-program", "cruit-as", "dc", "din-rekryteringspartner-i-umea", "distro", "dore-partnership",
-  "eiro-personals", "embedding-vc", "epyc-clh-ca", "equip-by-job-and-talent", "european-sales-group", "ewor", "ford-model-e-u-s", "forum-ventures", "future-people", "g2i", "gigstep",
-  "gire-sverige", "global-partner", "grail-talent", "hammer-and-hanborg-sverige", "hansson-and-partners", "harnham", "hatch-it", "hayes-locums", "headkount", "hrspecialist-italia",
-  "intelligent-employment", "job-and-talent", "job-and-talent-france", "job-and-talent-powered-by-multitempo", "jobs-by-nordics", "jobs-in-fitness", "kfx-hr-partner", "latamcent", "lhi-group",
-  "ljung-kompetensforsorjning", "lufthavnsvikar", "m13", "master-search-solutions", "mero-rekrytering", "mgroup-consultoria-en-rrhh", "mint-people", "oc-agency", "oggi-lavoro-spa", "one",
-  "opsales", "pear-vc", "prime-executive-office", "private-destinations", "ps-partner", "qureos", "rbanw", "rebel-talent", "reclut", "red-clover-hr", "rede-people-as", "rubino-rekrytering",
-  "ryz-labs", "saas", "sales", "sd-worx-jobs-and-professionals", "search-leaders", "search4s-dustgoat", "seniorstyrken", "sententia-rekrytering-and-konsult", "set-up", "skagerak-consulting",
-  "skill-kompetenspartner", "source-multiplier", "sperton-global-as", "staffmatch", "staples-canada", "stella-rekrytering-and-ledarskap", "sway-sourcing", "talent-matchmakers", "talentin",
-  "talentx", "temporing", "the-global-talent-co", "the-people-brand", "trainee-i-molderegionen-tim", "trainee-trondelag", "uniq-competence", "westaff-sweden", "will-rh", "wippii-work",
-  "workster", "workyn-recrutement", "world-wide-professional-solutions", "xamera", "zrg-partners",
+  "10x-value-partners", "2026-summer-intern-program", "8vc", "academic-work-sweden", "access-holdings", "actual-talent", "agil-arbetskraft", "aim-executive", "alliance-defending-freedom-private",
+  "alliance-solutions-group", "alphabe-insight", "amplhire", "andara-economy", "andara-professionals", "apprenticely", "arthur-grand-technologies", "asap-work", "ascend-partner-firms", "ash-people",
+  "assist-office-support-services", "attain-talent", "auren-personas", "axiom-talent-platform", "bc-tech-pro", "bemannia", "birn-partners", "brinch-and-partners", "buzzclan",
+  "capital-development-services", "capitol-view-transitional-care-center", "caraffi", "careers-in-travel-destination-planners", "centerline-drivers", "centurion-search", "chabez-tech",
+  "charlotte-rannaud-recrutement", "cielo-projects", "cip-marketing", "clean-energy-jobs-program", "climate-corps", "commercial-real-estate-company", "connected-internal", "cook-systems", "cruit-as",
+  "cystems-logic", "dc", "derex-technologies", "din-rekryteringspartner-i-umea", "distro", "dore-partnership", "early-talent-and-internships", "eiro-personals", "elitebrain", "embedding-vc",
+  "en-online-birds", "energize-colleges", "enterprise-solutions", "epyc-clh-ca", "equip-by-job-and-talent", "esource-corp", "european-sales-group", "ewor", "fora-interview-calendar",
+  "ford-model-e-u-s", "form3-via-otta", "forum-ventures", "future-people", "g2i", "gigstep", "ginas-tech", "gire-sverige", "global-partner", "goldstone-partners", "grail-talent",
+  "hammer-and-hanborg-sverige", "hansson-and-partners", "harnham", "hatch-it", "hayes-locums", "headkount", "hr-campus-ag-2", "hr-dpt", "hrspecialist-italia", "hto-emp", "human-equation",
+  "indie-campers-linkedin", "intelligent-employment", "iprh-conseil", "jcw-group", "job-and-talent", "job-and-talent-france", "job-and-talent-powered-by-multitempo", "jobs-by-nordics",
+  "jobs-in-fitness", "kfx-hr-partner", "kohr-consulting", "latamcent", "lenmar-consulting", "lhi-group", "lincoln-property-company-through-linkedin", "linda-werner-and-associates",
+  "linkedin-job-wrapping", "ljung-kompetensforsorjning", "lucid-software-extra", "lufthavnsvikar", "luminous-technology-group", "m13", "magna-tech-website", "master-search-solutions",
+  "mero-rekrytering", "method-search-consultants", "mgroup-consultoria-en-rrhh", "mint-people", "myhr-llc", "network-firms", "next-step-systems", "numa-management-associates", "oc-agency",
+  "oggi-lavoro-spa", "one", "opsales", "parallel-partners", "pear-vc", "phillytech-co", "phizenix", "pinterest-job-advertisements", "prime-executive-office", "private", "private-destinations",
+  "pro-spectus", "prosidian-consulting", "ps-partner", "qureos", "rbanw", "rebel-talent", "reclut", "red-clover-hr", "rede-consulting-services", "rede-people-as", "referrals-only",
+  "res-consultant-group", "rithum-linkedin-board", "rubino-rekrytering", "ryz-labs", "s-conley", "saas", "sales", "sanmar-internal", "sbt-global", "sd-worx-jobs-and-professionals", "search-leaders",
+  "search4s-dustgoat", "seniorstyrken", "sententia-rekrytering-and-konsult", "set-up", "skagerak-consulting", "skill-kompetenspartner", "smartsheet-job-ads", "sns-one", "source-multiplier",
+  "space-programs", "sperton-global-as", "staffmatch", "staples-canada", "startekk", "steinhem-direct-search", "stella-rekrytering-and-ledarskap", "strategic-hr-client-job-openings", "sway-sourcing",
+  "syncreon-consulting", "talent-connection", "talent-factor", "talent-matchmakers", "talentin", "talentx", "techno", "techtrueup", "teklysium", "temporing", "teneo-external-feed-for-linkedin",
+  "the-global-talent-co", "the-inside-job", "the-jungle", "the-panaro-group", "the-people-brand", "third-party-job-posts", "track-management", "trainee-i-molderegionen-tim", "trainee-trondelag",
+  "travoom", "trekki", "trinity-park-talent-opportunities", "umt-internal", "uniq-competence", "us-internships-public", "wayout-consulting", "we-are-rosie", "westaff-sweden", "will-rh", "wippii-work",
+  "workster", "workyn-recrutement", "world-wide-professional-solutions", "xamera", "xceedsearch-com", "xyant-technology", "zrg-partners",
 ]);
+/** Boards that borrow a well-known company's name, or use one that others share. */
+const heldByAddress = new Set(["smartrecruiters:meta1", "smartrecruiters:walmart30", "smartrecruiters:tmsllc"]);
 
 const tidy = (name: string | undefined) => name
   ?.replace(/\s+(?:job opportunities|career (?:site|section|page|opportunities|centre|center)|careers? (?:portal|website|home)|candidate experience(?: site)?|external career site|- recommended jobs|recommended jobs|vacancies)$/i, "")
@@ -48,7 +60,7 @@ export function reviewBoard(board: string, names: (string | undefined)[], lights
   if (company.length < 2) return { held: "employer name missing" };
   if (site.test(slug.replace(/[-_/.]/g, " ")) || /\b(?:referrals?|employees?)$/i.test(name)) return { held: "not a public employer board" };
   if (/\bnhs\b/i.test(name + " " + slug)) return { held: "excluded employer" };
-  if (heldByName.has(company) || reviewedOut.has(company)) return { held: "held by name" };
+  if (heldByName.has(company) || reviewedOut.has(company) || heldByAddress.has(board.toLowerCase())) return { held: "held by name" };
   if (agencies.test(name) || agencies.test(slug.replace(/^(?:recruit\w*|talent)\./, "").replace(/[-_]/g, " "))) return { held: "recruiter or client work" };
   const read = lights.filter((l) => l.text), client = read.filter((l) => l.flags & CLIENT).length;
   if (client >= 2 && client * 3 >= read.length) return { held: "recruiter or client work" };

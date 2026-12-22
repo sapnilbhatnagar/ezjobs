@@ -126,11 +126,33 @@ ${head({title: studyTitle + " | EzJobs", description, route: studyPath, image: c
 <script type="application/ld+json">${jsonLd(studySchema)}</script></head><body>${navigation()}
 <main class="guide-page" id="main">${breadcrumbs([["Home", "/"], ["Guides", "/guides"], ["UK work patterns", null]])}
 <article>${study}</article></main>${footer()}</body></html>`);
-const indexSchema={'@context':'https://schema.org','@graph':[organization,breadcrumbSchema([['Home','/'],['Guides','/guides']]),{'@type':'CollectionPage',name:'London job guides',url:origin+'/guides',description:indexDescription,hasPart:[...guides,{title:studyTitle,route:studyPath}].map(g=>({'@type':'Article',headline:g.title,url:absolute(g.route)}))}]};
-await fs.writeFile(path.join(output,'guides.html'),`<!doctype html><html lang="en-GB"><head>${head({title:'London Job Guides | EzJobs',description:indexDescription,route:'/guides',image:guides[0].image})}<script type="application/ld+json">${jsonLd(indexSchema)}</script></head><body>${navigation()}<main id="main" class="guide-page">${breadcrumbs([['Home','/'],['Guides',null]])}<header class="guide-index-hero"><p class="guide-eyebrow">A closer look at London</p><h1>London job guides</h1><p>${escape(indexDescription)}</p><p>Browse <a href="${londonJobs}">current jobs in London</a>, explore <a href="${londonMap}">employers on the London map</a> or compare <a href="/jobs/united-kingdom">jobs across the UK</a>.</p><p>UK research · <a href="${studyPath}">${studyTitle}</a></p></header><section class="guide-card-grid" aria-label="All ${guides.length} guides">${guides.map((g,i)=>card(g,i===0)).join('')}</section></main>${footer()}</body></html>`);
-const urls=['/','/map','/about','/pricing','/jobs','/guides',studyPath,...guides.map(g=>g.route)];
+// Pages that answer one question for any reader, not only in London.
+const answers = JSON.parse(await fs.readFile(path.join(source, 'answers.json'), 'utf8'));
+for (const a of answers) {
+  let body = await fs.readFile(path.join(source, a.bodyFile), 'utf8');
+  for (const [name, value] of Object.entries(a.values)) if (!value) throw Error(`Missing ${name}: ${a.route}`); else body = body.replaceAll(`{{${name}}}`, escape(value));
+  if (body.includes('{{')) throw Error(`Unfilled value: ${a.route}`);
+  const image = a.image ?? { src: '/og-image.jpg', alt: 'EzJobs' };
+  const faq = a.faq.map(([question, answer]) => `<h3>${escape(question)}</h3><p>${escape(answer)}</p>`).join('');
+  const schema = { '@context': 'https://schema.org', '@graph': [organization,
+    { '@type': 'Article', '@id': absolute(a.route) + '#article', headline: a.title, description: a.description, image: absolute(image.src), datePublished: a.date, dateModified: a.modified ?? a.date, author: { '@id': organization['@id'] }, publisher: { '@id': organization['@id'] }, mainEntityOfPage: absolute(a.route) },
+    { '@type': 'FAQPage', '@id': absolute(a.route) + '#faq', mainEntity: a.faq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
+    breadcrumbSchema([['Home', '/'], ['Guides', '/guides'], [a.title, a.route]])] };
+  await fs.writeFile(path.join(output, a.route + '.html'), `<!doctype html><html lang="en-GB"><head>
+${head({ title: a.titleTag, description: a.description, route: a.route, image })}
+<script type="application/ld+json">${jsonLd(schema)}</script></head><body>${navigation()}
+<main class="guide-page" id="main">${breadcrumbs([['Home', '/'], ['Guides', '/guides'], [a.indexTitle, null]])}
+<article><header class="guide-hero"><p class="guide-eyebrow">${escape(a.eyebrow)}</p><h1>${escape(a.title)}</h1><p class="guide-standfirst">${escape(a.standfirst)}</p>
+<div class="guide-byline"><span>By EzJobs</span><time datetime="${a.modified ?? a.date}">${new Date(a.modified ?? a.date).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}</time></div></header>
+<div class="guide-reading-layout"><div class="guide-prose">${body}<h2 id="questions">Common questions</h2>${faq}</div>
+<aside class="guide-toc"><a class="guide-button" href="${a.cta[1]}">${escape(a.cta[0])}</a>${a.links.map(([label, to]) => `<p><a href="${to}">${escape(label)}</a></p>`).join('')}</aside></div></article></main>${footer()}</body></html>`);
+}
+const indexSchema={'@context':'https://schema.org','@graph':[organization,breadcrumbSchema([['Home','/'],['Guides','/guides']]),{'@type':'CollectionPage',name:'London job guides',url:origin+'/guides',description:indexDescription,hasPart:[...guides,{title:studyTitle,route:studyPath},...answers].map(g=>({'@type':'Article',headline:g.title,url:absolute(g.route)}))}]};
+await fs.writeFile(path.join(output,'guides.html'),`<!doctype html><html lang="en-GB"><head>${head({title:'London Job Guides | EzJobs',description:indexDescription,route:'/guides',image:guides[0].image})}<script type="application/ld+json">${jsonLd(indexSchema)}</script></head><body>${navigation()}<main id="main" class="guide-page">${breadcrumbs([['Home','/'],['Guides',null]])}<header class="guide-index-hero"><p class="guide-eyebrow">A closer look at London</p><h1>London job guides</h1><p>${escape(indexDescription)}</p><p>Browse <a href="${londonJobs}">current jobs in London</a>, explore <a href="${londonMap}">employers on the London map</a> or compare <a href="/jobs/united-kingdom">jobs across the UK</a>.</p><p>UK research · <a href="${studyPath}">${studyTitle}</a></p>${answers.map(a=>`<p>${escape(a.eyebrow)} · <a href="${a.route}">${escape(a.title)}</a></p>`).join("")}</header><section class="guide-card-grid" aria-label="All ${guides.length} guides">${guides.map((g,i)=>card(g,i===0)).join('')}</section></main>${footer()}</body></html>`);
+const urls=['/','/map','/about','/pricing','/jobs','/guides',studyPath,...answers.map(a=>a.route),...guides.map(g=>g.route)];
 const modifiedByPath = new Map(guides.map(g => [g.route, g.modified ?? manifest.modified]));
 modifiedByPath.set(studyPath, studyDate);
+for (const a of answers) modifiedByPath.set(a.route, a.modified ?? a.date);
 modifiedByPath.set("/guides", [...modifiedByPath.values()].sort().at(-1));
 // Last substantive edits to these documents, independent of the build clock.
 for (const path of ["/", "/map", "/about"]) modifiedByPath.set(path, "2026-12-21");
@@ -142,14 +164,14 @@ await fs.writeFile(path.join(output, 'sitemap.xml'),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   sourceUrls.join("\n") + '\n</urlset>\n');
 // Search and answer crawlers all follow the first group. A crawler named below reads only its own group, so that
-// group repeats the private paths. Job pages close within weeks: crawlers that train models read the lists and
+// group repeats the private paths. /role/ holds previews that no search engine should list. Job pages close within weeks: crawlers that train models read the lists and
 // guides instead, and a link database reads the main pages. vercel.json sends them here from the rest.
 const privatePaths=['/api/','/admin','/account','/tracker',...['city','country','job','q','employer'].map(k=>'/?*'+k+'=')];
 const group=(agents,allow,disallow)=>[...agents.map(a=>'User-agent: '+a),...allow.map(p=>'Allow: '+p),...disallow.map(p=>'Disallow: '+p)].join('\n');
 await fs.writeFile(path.join(output,'robots.txt'),[
-  group(['*'],['/','/guides','/guides/'],privatePaths),
-  group(['GPTBot','meta-externalagent'],['/','/guides','/guides/'],['/job/',...privatePaths]),
+  group(['*'],['/','/guides','/guides/'],['/role/',...privatePaths]),
+  group(['GPTBot','meta-externalagent'],['/','/guides','/guides/'],['/job/','/role/',...privatePaths]),
   group(['AhrefsBot'],['/$','/about$','/guides','/jobs$'],['/']),
   `Sitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/jobs-sitemap.xml\n`,
 ].join('\n\n'));
-console.log(`Built /guides, ${guides.length} London guides, the UK study, sitemap.xml and robots.txt.`);
+console.log(`Built /guides, ${guides.length} London guides, the UK study, ${answers.length} answers, sitemap.xml and robots.txt.`);

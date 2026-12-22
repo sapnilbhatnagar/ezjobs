@@ -11,8 +11,8 @@ export async function readDirectoryUrls(read) {
   const urls = [];
   const files = locations(root);
   if (new Set(files).size !== files.length || files.length > 50000) throw Error("Invalid sitemap index");
-  // The directory distributes larger snapshots across sixteen base partitions.
-  for (let i = 0; i < 16; i++) {
+  // The job index fills numbered files from 0. The live catalogue, its stand-in, always has sixteen base partitions.
+  for (let i = 0; i < Math.min(files.length, 16); i++) {
     if (!files.includes(origin + "/jobs-sitemap-" + i + ".xml")) throw Error("Missing sitemap partition " + i);
   }
   for (const url of files) {

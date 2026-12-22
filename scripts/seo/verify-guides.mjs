@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 const origin = (process.env.SEO_ORIGIN || 'http://127.0.0.1:4176').replace(/\/$/,'');
 const canonicalOrigin='https://www.ezjobs.company';
 const manifest=JSON.parse(await fs.readFile('content/guides/manifest.json','utf8'));
+const answers = JSON.parse(await fs.readFile('content/guides/answers.json', 'utf8'));
 const decode=s=>s.replace(/&(?:amp|lt|gt|quot|#39|#x27|nbsp);/g,e=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'",'&#x27;':"'",'&nbsp;':' '})[e]);
 const text=s=>decode(s.replace(/<[^>]*>/g,' ')).replace(/\s+/g,' ').trim();
 const report={origin,at:new Date().toISOString(),pages:[],checks:[],images:[],internalLinks:[]};
@@ -96,11 +97,11 @@ for (const [route, {title,description}] of Object.entries(productMeta)) {
     assert.ok(copy.includes('£'+plan.price.toFixed(2)),route+' price '+plan.label);
 }
 report.checks.push('Homepage, Map, Pricing and About have unique source titles, canonical links, matching descriptions and social tags. Job search routes explain dates and pricing without JavaScript.');
-const sitemap=await get('/sitemap.xml');assert.match(sitemap.response.headers.get('content-type')||'',/(application|text)\/xml/);assert.match(sitemap.body,/^<\?xml/);assert.equal((sitemap.body.match(/<url>/g)||[]).length,manifest.guides.length+7);for(const route of ['/','/about','/pricing','/map','/jobs','/guides',...manifest.guides.map(g=>g.route)])assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+route}</loc>`));assert.equal((sitemap.body.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)||[]).length,manifest.guides.length+5);
+const sitemap=await get('/sitemap.xml');assert.match(sitemap.response.headers.get('content-type')||'',/(application|text)\/xml/);assert.match(sitemap.body,/^<\?xml/);assert.equal((sitemap.body.match(/<url>/g)||[]).length,manifest.guides.length+7+answers.length);for(const route of ['/','/about','/pricing','/map','/jobs','/guides',...manifest.guides.map(g=>g.route)])assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+route}</loc>`));assert.equal((sitemap.body.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)||[]).length,manifest.guides.length+5+answers.length);
 for (const route of ['/', '/map', '/about']) {
   assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+route}</loc><lastmod>2026-12-21</lastmod>`));
 }
-report.checks.push(`Sitemap is XML with all ${manifest.guides.length+7} URLs and guide lastmod dates.`);
+report.checks.push(`Sitemap is XML with all ${manifest.guides.length+7+answers.length} URLs and guide lastmod dates.`);
 const {body: study} = await get(studyPath);
 assert.ok(index.body.includes(`href="${studyPath}"`));
 assert.ok(study.includes(`<h1>${studyTitle}</h1>`));
@@ -115,6 +116,18 @@ assert.equal(article.image, canonicalOrigin + "/guide-assets/uk-work-patterns.pn
 assert.equal(meta(study, "og:image", "property"), article.image);
 resources.add("/guide-assets/uk-work-patterns.png");
 assert.equal(article.datePublished, studyDate);
+for (const a of answers) {
+  const { body } = await get(a.route), page = text(body);
+  assert.ok(body.includes(`<title>${a.titleTag}</title>`) && body.includes(`rel="canonical" href="${canonicalOrigin + a.route}"`), a.route);
+  assert.equal((body.match(/<h1/g) ?? []).length, 1, a.route);
+  assert.ok(page.includes(a.title) && page.includes(a.standfirst) && !body.includes('{{'), a.route);
+  const faq = JSON.parse(body.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'].find((item) => item['@type'] === 'FAQPage');
+  for (const { name, acceptedAnswer } of faq.mainEntity) assert.ok(page.includes(name) && page.includes(acceptedAnswer.text), name);
+  assert.ok(index.body.includes(`href="${a.route}"`) && sitemap.body.includes(`<loc>${canonicalOrigin + a.route}</loc><lastmod>${a.modified ?? a.date}</lastmod>`), a.route);
+  assert.equal(landingPage(a.route), a.route);
+  for (const [, href] of body.matchAll(/href="(\/[^"#?]*)/g)) if (href.startsWith('/guides/')) links.add(href);
+}
+report.checks.push(`${answers.length} answer pages match their visible questions, schema, sitemap dates and tracking.`);
 for (const guide of manifest.guides) {
   const date = guide.modified ?? manifest.modified;
   assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+guide.route}</loc><lastmod>${date}</lastmod>`), 'Last modification for '+guide.route);

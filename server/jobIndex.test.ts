@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { EMPTY, placeList, roleList, searchFilter } from "../cloudflare/jobIndex/api.ts";
 import { render, rolePage, sitemap } from "../cloudflare/jobIndex/render.ts";
 import { boardNames, build, type CatalogueRow, type Feed } from "../scripts/index/build.ts";
-import { decode, FREE, type RecordRow } from "../shared/jobIndex/codec.ts";
+import { decode, FREE, hexId, LISTED, type RecordRow } from "../shared/jobIndex/codec.ts";
 import { JobIndex } from "../shared/jobIndex/engine.ts";
 import { listsOf, parsePage } from "../shared/jobIndex/pages.ts";
 import { isOpenRole } from "../src/lib/accessRules.ts";
@@ -99,6 +99,10 @@ describe("review", () => {
     expect(reviewBoard("lever:acme", ["Acme"], lights.map((l) => ({ ...l, body: "same" })))).toEqual({ held: "repeated advert text" });
     expect(reviewBoard("lever:trust", ["Leeds Teaching Hospitals NHS Trust"], lights)).toHaveProperty("held");
   });
+  it("holds a board whose name belongs to another company, whoever else uses that name", () => {
+    expect(reviewBoard("smartrecruiters:Walmart30", ["Walmart"], lights)).toEqual({ held: "held by name" });
+    expect(reviewBoard("workday:walmart/WalmartExternal/wd5", ["Walmart"], lights)).toHaveProperty("name", "Walmart");
+  });
   it("keeps a real four-letter employer and rejects an Oracle site that only knows its code", () => {
     expect(reviewBoard("oracle:abcd.fa.ocs.oraclecloud.com/CX_1", ["KUKA", undefined], lights)).toMatchObject({ name: "KUKA" });
     expect(reviewBoard("oracle:iaavbk.fa.ocs.oraclecloud.com/CX_1", ["Iaavbk"], lights)).toEqual({ held: "employer name missing" });
@@ -133,6 +137,11 @@ describe("pages", () => {
     }
   });
   it.each(["/jobs/atlantis", "/jobs/germany/page/1", "/jobs/germany/page/99", "/jobs/germany/role/astronaut", "/jobs/company/nobody", "/jobs//germany", "/jobs/companies/zz"])("has no page at %s", (path) => expect(render(ix, path)).toBeNull());
+  it("links a role from the wider index at its own closed address and a live one at its public address", () => {
+    const html = render(ix, "/jobs")!, links = [...html.matchAll(/<a([^>]*) href="\/(job|role)\/([^"]+)"/g)].map(([, more, kind, id]) => ({ nofollow: more.includes("nofollow"), kind, wide: /-x[0-9a-f]{12}$/.test(id) }));
+    expect(new Set(links.map((l) => l.kind)).size).toBe(2);
+    for (const l of links) { expect(l.kind).toBe(l.wide ? "role" : "job"); expect(l.nofollow).toBe(l.wide); }
+  });
   it("lists only published pages and the catalogue's own role pages in the sitemap", () => {
     expect(sitemap(ix)).toContain("jobs-sitemap-0.xml");
     const all = [0, 1, 2].map((n) => sitemap(ix, n) ?? "").join("");
@@ -213,10 +222,29 @@ describe("access", () => {
       expect(html.includes("careers.example.com")).toBe(!!(ix.c.flags[i] & FREE));
       expect(html).toContain('content="noindex"');
       expect(html).toContain("data-role-preview");
+      expect(html).toContain(`<link rel="canonical" href="https://www.ezjobs.company/role/${ix.id(i)}">`);
     }
   });
-  it("stores one record for every role outside the catalogue", () => {
-    const records = [...result.packs.values()].flatMap((z) => Object.keys(JSON.parse(gunzipSync(z).toString())));
-    expect(records.length).toBe(result.report.wide);
+  it("stores one record for every role outside the catalogue, and a preview without an address for locked live ones", () => {
+    const records = [...result.packs.values()].flatMap((z) => Object.entries(JSON.parse(gunzipSync(z).toString()) as Record<string, RecordRow>)), wide = new Set(rows().filter((i) => ix.isWide(i)).map((i) => hexId(ix.c.idHigh[i], ix.c.idLow[i])));
+    expect(records.filter(([key]) => wide.has(key)).length).toBe(result.report.wide);
+    const previews = records.filter(([key]) => !wide.has(key));
+    expect(previews.length).toBeGreaterThan(0);
+    for (const [, [url, text, label]] of previews) { expect(url + label).toBe(""); expect(text).not.toBe(""); }
+  });
+  it("writes the page of a locked live role for search engines and leaves a free one to the site", () => {
+    const kept = rows().filter((i) => !ix.isWide(i));
+    expect(kept.some((i) => ix.c.idLow[i])).toBe(true);
+    for (const i of kept) {
+      const id = ix.id(i);
+      expect(ix.findLive(id)).toBe(i);
+      expect(ix.find(id)).toBeNull();
+      if (ix.c.flags[i] & FREE) expect([ix.c.idHigh[i], ix.c.idLow[i]]).toEqual([0, 0]);
+      const html = rolePage(ix, i, ["", "Preview text.", ""]);
+      expect(html.includes('content="noindex"')).toBe(!(ix.c.flags[i] & LISTED));
+      expect(html).toContain(`<link rel="canonical" href="https://www.ezjobs.company/job/${id}">`);
+      expect(rolePage(ix, i, ["", "", ""])).toContain('content="noindex"');
+    }
+    expect(ix.findLive("greenhouse-nobody-000000000000000000000000")).toBeNull();
   });
 });

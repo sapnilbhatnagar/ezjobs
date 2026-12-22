@@ -204,12 +204,13 @@ const payText = (pay: ReturnType<JobIndex["pay"]>) => (pay ? `${symbols[pay.curr
 function card(ix: JobIndex, i: number) {
   const r = ix.listed(i), pay = payText(r.pay);
   // Search engines are pointed at lists. The page of a role from the wider index is for people.
-  return `<li><a${ix.isWide(i) ? ' rel="nofollow"' : ""} href="/job/${r.id}"><strong>${esc(clean(r.title))}</strong>\n <span>${esc(clean(r.name))}</span><small>${r.free ? "Free to apply" : "Preview"} · ${esc(clean(r.place))}${r.work !== "Not stated" ? " · " + r.work : ""}${pay ? " · " + esc(pay) : ""} · ${r.precision === "unknown" ? "Spotted" : "Posted"} ${short(r.posted)}</small></a></li>`;
+  return `<li><a${ix.isWide(i) ? ' rel="nofollow"' : ""} href="${ix.isWide(i) ? "/role/" : "/job/"}${r.id}"><strong>${esc(clean(r.title))}</strong>\n <span>${esc(clean(r.name))}</span><small>${r.free ? "Free to apply" : "Preview"} · ${esc(clean(r.place))}${r.work !== "Not stated" ? " · " + r.work : ""}${pay ? " · " + esc(pay) : ""} · ${r.precision === "unknown" ? "Spotted" : "Posted"} ${short(r.posted)}</small></a></li>`;
 }
 
-/** The free preview of one role from the wider index. The advert's address is only on a free role. */
+/** The free preview of one role. A live catalogue role stays in search engines. A role from the wider index is for
+ *  people only, and its advert's address is shown when it is free. */
 export function rolePage(ix: JobIndex, i: number, [url, text]: RecordRow) {
-  const r = ix.listed(i), g = ix.c.flags[i], path = "/job/" + r.id, title = clean(`${r.title} at ${r.name}`), place = clean(r.place), when = `${r.precision === "unknown" ? "Spotted" : "Posted"} ${long(r.posted)}`;
+  const wide = ix.isWide(i), r = ix.listed(i), g = ix.c.flags[i], path = (wide ? "/role/" : "/job/") + r.id, title = clean(`${r.title} at ${r.name}`), place = clean(r.place), when = `${r.precision === "unknown" ? "Spotted" : "Posted"} ${long(r.posted)}`;
   const facts = [TEAMS[teamOf(g)], r.work !== "Not stated" && r.work, g & SENIOR ? "Senior" : ["", "Internship", "Internship", "Graduate"][levelOf(g)], payText(r.pay)].filter(Boolean) as string[];
   const browse = new Map<string, string>(), add = (at: string) => { const spec = ix.pages.has(at) && parsePage(at, ix); if (spec) browse.set(at, upper(spec.title)); };
   const family = ix.c.family[i] ? families[ix.c.family[i] - 1] : undefined;
@@ -230,11 +231,11 @@ export function rolePage(ix: JobIndex, i: number, [url, text]: RecordRow) {
  <strong>${esc(clean(r.name))}</strong><p>${esc(place)} · ${when}</p>
  <p>${esc(facts.join(" · "))}</p>${g & SPONSOR ? "<p>This employer is on the UK register of licensed sponsors. A licence does not mean this role is sponsored.</p>" : ""}
  ${r.free ? `<div class="links"><a class="action" href="${esc(url)}" rel="noopener noreferrer" target="_blank">Apply on employer site</a>
- <a href="/?job=${r.id}">Save or prioritise</a></div>` : `<p>Free preview · A pass includes the apply link and every other role.</p>
+ <a href="/?job=${r.id}">Save or prioritise</a></div>` : `<p>Free preview · A pass includes the ${wide ? "" : "full description and "}apply link${wide ? " and every other role" : ""}.</p>
  <div class="links"><a class="action" href="/?job=${r.id}">Unlock with a pass</a><a href="/pricing">From £${PRICING[0].price.toFixed(2)} a week</a></div>`}</section>
- ${text ? `<article><h2>Job preview</h2><div data-role-preview>${text.split(/\n+/).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join("")}</div><p>The full description is on the employer’s own page.</p></article>` : ""}
+ ${text ? `<article><h2>Job preview</h2><div data-role-preview>${text.split(/\n+/).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join("")}</div>${wide ? "<p>The full description is on the employer’s own page.</p>" : ""}</article>` : ""}
  ${similar.length ? `<h2>More ${esc(family!.name)} jobs</h2><ul class="cards">${similar.map((n) => card(ix, n)).join("")}</ul>` : ""}<section><h2>Keep searching</h2><div class="links">${[...browse].map(([at, name]) => link(at, name)).join(" ")} ${link("/", "Search all roles")}</div></section>`,
-    { "@context": "https://schema.org", "@type": "WebPage", name: title, description: summary, breadcrumb: breadcrumbs([["/jobs", "Job directory"], [path, title]]), url: origin + path }, false);
+    { "@context": "https://schema.org", "@type": "WebPage", name: title, description: summary, breadcrumb: breadcrumbs([["/jobs", "Job directory"], [path, title]]), url: origin + path }, !wide && !!(g & LISTED) && !!text);
 }
 
 /** Every employer with a page, by first letter, so each one is two links from the Directory. */

@@ -29,7 +29,7 @@ import type { CompanySummary } from "../lib/catalogueTypes";
 import { logoDomains } from "../data/logoDomains";
 import { companyInsights } from "../lib/companyInsights";
 import { ago, isNew, postedLabel } from "../lib/freshness";
-import { priorityFor, type Priority } from "../lib/shortlist";
+import { priorityFor, rolePath, type Priority } from "../lib/shortlist";
 import BrandMark from "./BrandMark";
 import "../company-panel.css";
 
@@ -347,7 +347,7 @@ export default function CompanyPanel({
                     <button
                       className="cp-role-title locked-title"
                       aria-label={`Preview ${job.title} at ${company.name}`}
-                      onClick={() => window.location.assign("/job/" + encodeURIComponent(job.id))}
+                      onClick={() => window.location.assign(rolePath(job.id))}
                     >
                       {job.title}
                     </button>

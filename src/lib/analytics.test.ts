@@ -189,4 +189,5 @@ it("preserves only approved markets and strips individual role identifiers", () 
   expect(landing("/jobs/netherlands/amsterdam")).toBe("/jobs/netherlands/amsterdam");
   expect(landing("/jobs/germany?email=private")).toBe("/jobs");
   expect(landing("/job/private")).toBe("/job");
+  expect(landing("/role/private-x0123456789ab")).toBe("/job");
 });

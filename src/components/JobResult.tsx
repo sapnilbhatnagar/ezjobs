@@ -4,7 +4,7 @@ import { IconButton } from "@mui/material";
 import Tooltip from "./Tooltip";
 import BrandMark from "./BrandMark";
 import { salaryLabel, workplaceLabel, type Company, type Job } from "../data/companies";
-import { priorityLabel, type Priority } from "../lib/shortlist";
+import { priorityLabel, rolePath, type Priority } from "../lib/shortlist";
 export default function JobResult({
   company,
   job,
@@ -76,7 +76,7 @@ export default function JobResult({
       </div>
       <button
         className="job-result-main"
-        onClick={locked && !lockedCompany ? () => window.location.assign("/job/" + encodeURIComponent(job.id)) : onOpen}
+        onClick={locked && !lockedCompany ? () => window.location.assign(rolePath(job.id)) : onOpen}
         aria-label={
           locked && !lockedCompany ? `Preview ${job.title} at ${company.name}` : locked
             ? `Locked role at ${lockedCompany ?? company.name}. See plans to unlock`

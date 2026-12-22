@@ -1,6 +1,7 @@
 import { featuredMarkets } from "../../shared/searchPilot";
 import { DEFAULT_POSTED, POSTED_WINDOWS as POSTED, parsePosted, postedParam, type PostedWindow } from "../../shared/postingWindows";
 import { countryMatch, mapHref as atlasHref, placeKey } from "../lib/cityAtlas";
+import { rolePath } from "../lib/shortlist";
 import { jobDepartment, jobTeams } from "../../shared/jobTeams";
 import { placeName } from "../../shared/placeName";
 // A sticky filter rail, location search and the latest roles in a list or grid.
@@ -1013,7 +1014,7 @@ function RoleCard({
         <div className="jl-card-title">
           <h3>
             {!open ? (
-              <AppLink href={`/job/${job.id}`} title="Preview this role">{job.title}</AppLink>
+              <AppLink href={rolePath(job.id)} title="Preview this role">{job.title}</AppLink>
             ) : (
               <button type="button" title="View job details" onPointerEnter={warmDetail} onFocus={warmDetail} onClick={(e) => onOpen(e.currentTarget)}>
                 {job.title}

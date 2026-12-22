@@ -14,6 +14,7 @@ export type Light = {
   posted: number; day?: 1;
   work?: 1 | 2 | 3;
   text: string;
+  long?: string;
   flags: number;
   /** A fingerprint of the whole advert, to spot one advert repeated under many titles. */
   body: string;
@@ -97,20 +98,23 @@ export function inScope(j: Pick<SourcedJob, "title" | "location" | "postedAt" | 
   return title.length > 2 && title.length <= 240 && classify(title) !== null && placesOf(j.location, j.country, board).length > 0;
 }
 
-export function lightRole(j: SourcedJob, provider: string, board: Board, now: number): Light | null {
+/** "long" also keeps the preview the site shows for its own roles, which is twice the length. */
+export function lightRole(j: SourcedJob, provider: string, board: Board, now: number, long = false): Light | null {
   if (!inScope(j, board, now) || !j.externalId || /:(?:null|undefined)?$/.test(j.externalId)) return null;
   let url: URL;
   try { url = new URL(j.url ?? ""); } catch { return null; }
   if (url.protocol !== "https:" || url.username || url.port || !/[a-z0-9-]+\.[a-z]{2,}$/i.test(url.hostname) || url.href.length > 700) return null;
-  const text = (j.jdText ?? "").trim(), place = `${j.workplace ?? ""} ${j.location ?? ""}`;
+  const text = (j.jdText ?? "").trim(), whole = text + "\n" + (j.moreText ?? ""), place = `${j.workplace ?? ""} ${j.location ?? ""}`;
   const work = /\bhybrid\b/i.test(place) ? 2 : j.remote === true || /\bremote\b/i.test(place) ? 1 : /on[ -]?site/i.test(place) ? 3 : undefined;
-  const salary = pay(j) ?? (text ? payInText(text, [...new Set(placesOf(j.location, j.country, board).map((s) => s.country))]) : undefined);
+  const countries = [...new Set(placesOf(j.location, j.country, board).map((s) => s.country))];
+  // Ashby states pay as "£92K – £126K • Offers Equity". Each part stands on its own line.
+  const salary = pay(j) ?? payInText((j.salaryText ?? "").replace(/•/g, "\n"), countries) ?? payInText(whole, countries);
   return {
     id: j.externalId.startsWith(provider + ":") ? j.externalId.slice(provider.length + 1) : j.externalId,
     title: j.title.replace(/\s+/g, " ").trim(), label: (j.location ?? "").replace(/\s+/g, " ").trim().slice(0, 300), url: url.href,
     ...(j.country && /^[A-Z]{2}$/.test(j.country) ? { country: j.country } : {}),
     posted: Math.floor(Math.min(Date.parse(j.postedAt!), now) / 1000), ...(j.postedPrecision === "day" ? { day: 1 as const } : {}),
-    ...(work ? { work: work as 1 | 2 | 3 } : {}), text: text ? shortPreview(text) : "", flags: text ? textFlags(text) : 0,
+    ...(work ? { work: work as 1 | 2 | 3 } : {}), text: text ? shortPreview(text) : "", ...(long && text ? { long: previewText(text) } : {}), flags: text ? textFlags(whole) : 0,
     body: text ? createHash("sha256").update(text.replace(/\s+/g, " ")).digest("hex").slice(0, 12) : "", ...(salary ? { pay: salary } : {}),
   };
 }

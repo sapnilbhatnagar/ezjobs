@@ -129,7 +129,12 @@ export function build(input: Input) {
       // The catalogue reads its own boards more often, so there one title in one country is one role.
       // Its copy stays and learns what the advert says about language, visas and pay.
       const live = at.map((p) => (own ? abroad.get(once(firm, title, "c" + places[p][0])) : undefined) ?? taken.get(once(firm, title, p))).find((d) => d?.catalogue);
-      if (live) { live.flags |= offers(l); live.pay ??= l.pay; continue; }
+      if (live) {
+        live.flags |= offers(l); live.pay ??= l.pay;
+        // The preview lets Cloudflare write the role's page. A free role shows its whole advert, so the site writes that one.
+        if (l.text) for (const d of [live, ...at.map((p) => taken.get(once(firm, title, p)))]) if (d?.catalogue && !(d.flags & FREE)) d.record ??= ["", l.long || l.text, ""];
+        continue;
+      }
       // One vacancy advertised in several towns counts once and is listed in each of them. Oracle's
       // short text is often the same for every advert, so there only the same towns count as one.
       const one = title.toLowerCase() + "|" + (l.body && !board.startsWith("oracle:") ? l.body : at.join()), same = merged.get(one);
@@ -155,6 +160,7 @@ export function build(input: Input) {
     for (const [firm, towns] of home) if (input.sponsors(companies[firm][1], [...towns])) companies[firm][2] = 1;
   }
 
+  for (const d of drafts) if (d.catalogue && d.record) d.key = createHash("sha256").update(catalogueIds[d.catalogue - 1]).digest("hex").slice(0, 12);
   drafts.sort((a, b) => b.posted - a.posted || (a.key < b.key ? -1 : a.key > b.key ? 1 : a.catalogue - b.catalogue));
   const n = drafts.length, labels: string[] = [], labelAt = new Map<string, number>(), encoder = new TextEncoder(), titles = drafts.map((d) => encoder.encode(d.title));
   const c: Columns = {

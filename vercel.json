@@ -4,7 +4,7 @@
   "outputDirectory": "dist",
   "redirects": [
     {
-      "source": "/job/:id",
+      "source": "/:kind(job|role)/:id",
       "has": [{"type": "header", "key": "user-agent", "value": ".*(?:AhrefsBot|GPTBot|meta-externalagent).*"}],
       "destination": "/robots.txt",
       "permanent": false
@@ -31,30 +31,30 @@
     {"source": "/guide-assets/startup-jobs-in-shoreditch-4-640.webp", "destination": "/guide-assets/startup-jobs-in-canary-wharf-6-640.webp"},
     {
       "source": "/jobs",
-      "destination": "/api/discovery?page=/jobs"
+      "destination": "https://ezjobs-index.sapnilbhatnagar07.workers.dev/jobs"
     },
     {
       "source": "/jobs/:path*",
-      "destination": "/api/discovery?page=/jobs/:path*"
-    },
-    {
-      "source": "/job/:id([a-z0-9][a-z0-9-]*-x[0-9a-f]{12})",
-      "destination": "https://ezjobs-index.sapnilbhatnagar07.workers.dev/job/:id"
+      "destination": "https://ezjobs-index.sapnilbhatnagar07.workers.dev/jobs/:path*"
     },
     {
       "source": "/job/:id",
-      "destination": "/api/discovery?page=/job/:id"
+      "destination": "https://ezjobs-index.sapnilbhatnagar07.workers.dev/job/:id"
+    },
+    {
+      "source": "/role/:id",
+      "destination": "https://ezjobs-index.sapnilbhatnagar07.workers.dev/job/:id"
     },
     {
       "source": "/jobs-sitemap.xml",
-      "destination": "/api/discovery?page=/jobs-sitemap.xml"
+      "destination": "https://ezjobs-index.sapnilbhatnagar07.workers.dev/jobs-sitemap.xml"
     },
     {
       "source": "/jobs-sitemap-:part(0|[1-9][0-9]{0,4}).xml",
-      "destination": "/api/discovery?page=/jobs/sitemap/:part"
+      "destination": "https://ezjobs-index.sapnilbhatnagar07.workers.dev/jobs-sitemap-:part.xml"
     },
     {
-      "source": "/((?!_vercel/|assets/|fonts/|media/about/|(?:about|pricing|map)(?:[.]html$|$)|directory[.](?:css)$|directory-app[.]js$|481407189f7e4325845d303a1b2652a0[.]txt$|llms[.]txt$|jobs(?:/|$)|job/|jobs-sitemap(?:-[0-9]+)?[.]xml$|api/|guide-assets/|guides(?:/|\\.html$|$)|sitemap\\.xml$|robots\\.txt$).*)",
+      "source": "/((?!_vercel/|assets/|fonts/|media/about/|(?:about|pricing|map)(?:[.]html$|$)|directory[.](?:css)$|directory-app[.]js$|481407189f7e4325845d303a1b2652a0[.]txt$|llms[.]txt$|jobs(?:/|$)|job/|role/|jobs-sitemap(?:-[0-9]+)?[.]xml$|api/|guide-assets/|guides(?:/|\\.html$|$)|sitemap\\.xml$|robots\\.txt$).*)",
       "destination": "/index"
     }
   ],
@@ -104,6 +104,18 @@
   ],
   "cleanUrls": true,
   "headers": [
+    {
+      "source": "/:list(job|jobs|role)/:path*",
+      "headers": [
+        { "key": "x-vercel-enable-rewrite-caching", "value": "1" }
+      ]
+    },
+    {
+      "source": "/:file(jobs-sitemap.*[.]xml)",
+      "headers": [
+        { "key": "x-vercel-enable-rewrite-caching", "value": "1" }
+      ]
+    },
     {
       "source": "/:page(login|tracker|admin|account)/:path*",
       "headers": [

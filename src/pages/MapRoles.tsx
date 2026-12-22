@@ -7,6 +7,7 @@ import { track } from "../lib/analytics";
 import { asCompanies, type CatalogueRole } from "../lib/catalogueTypes";
 import { directoryPage } from "../lib/directoryPage";
 import { postedLabel } from "../lib/freshness";
+import { rolePath } from "../lib/shortlist";
 import { useCatalogue } from "../lib/useCatalogue";
 import type { City, Filters, Firm } from "../lib/atlasData";
 import { browseMarkets } from "../../shared/browseMarkets";
@@ -130,7 +131,7 @@ export default function MapRoles({
           open,
           place,
           tags,
-          path: "/job/" + encodeURIComponent(role.id),
+          path: rolePath(role.id),
         };
       }),
     [roles.items, city?.id, label, access],

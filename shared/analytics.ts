@@ -21,7 +21,7 @@ export function analyticsPlan(plan: string): "week" | "month" | "quarter" | unde
 /** URLs can contain auth codes, notes, email addresses and precise map positions. */
 export function analyticsPage(path: string) {
   if (["/", "/map", "/tracker", "/about", "/pricing", "/login", "/account", "/account/reset", "/admin", "/privacy"].includes(path)) return path;
-  if(path==="/job"||path.startsWith("/job/")) return "/job";
+  if(path==="/job"||/^\/(?:job|role)\//.test(path)) return "/job";
   if(path==="/jobs"||path.startsWith("/jobs/"))return "/jobs";
   return path === "/guides" || path.startsWith("/guides/") ? "/guides" : "/other";
 }

@@ -9,6 +9,7 @@ const metadata =
   'title,link[rel="canonical"],meta[name="description"],meta[name="robots"],meta[property^="og:"],meta[name^="twitter:"],script[type="application/ld+json"]';
 
 export default function DirectoryContent({ path }: { path: string }) {
+  const role = /^\/(?:job|role)\//.test(path);
   const container = useRef<HTMLDivElement>(null);
   const [error, setError] = useState(false);
   useLayoutEffect(() => {
@@ -22,7 +23,7 @@ export default function DirectoryContent({ path }: { path: string }) {
     let unsubscribe: (() => void) | undefined;
     function show(content: HTMLElement) {
       host.replaceChildren(content);
-      if (path.startsWith("/job/") && content.querySelector(".action")) {
+      if (role && content.querySelector(".action")) {
         let recorded = false;
         const preview = () => {
           if (recorded || controller.signal.aborted || getAnalyticsConsent() !== "accepted") return;
@@ -88,7 +89,7 @@ export default function DirectoryContent({ path }: { path: string }) {
           className="directory-view"
           onClick={(e) => {
             const link = (e.target as Element).closest("a");
-            if (link?.matches("a.action") && path.startsWith("/job/")) {
+            if (link?.matches("a.action") && role) {
               if (link.target === "_blank") track("employer_visit", { surface: "directory" });
               else if (link.search.startsWith("?job=")) track("locked_role_clicked", { surface: "directory" });
             }
@@ -106,7 +107,7 @@ export default function DirectoryContent({ path }: { path: string }) {
               return;
             if (
               link.pathname === "/" ||
-              /^\/jobs?\//.test(link.pathname) ||
+              /^\/(?:jobs?|role)\//.test(link.pathname) ||
               link.pathname === "/jobs"
             ) {
               e.preventDefault();

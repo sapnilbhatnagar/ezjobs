@@ -134,6 +134,11 @@ export class JobIndex {
     for (let i = 0; i < this.head.roles; i++) if (idLow[i] === low && idHigh[i] === high && !this.c.catalogue[i] && this.companyOf(i)[0] === m[1]) return i;
     return null;
   }
+  /** The row of a live catalogue role, for its public page. */
+  findLive(id: string) {
+    const at = this.head.catalogue.indexOf(id), i = at < 0 ? -1 : this.c.catalogue.indexOf(at + 1);
+    return i < 0 ? null : i;
+  }
   /** What a public list shows. The advert's address is never part of it. */
   listed(i: number) {
     const g = this.c.flags[i], [slug, name] = this.companyOf(i), pay = this.pay(i);

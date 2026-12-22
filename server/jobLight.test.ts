@@ -56,6 +56,27 @@ describe("what an advert says", () => {
 
 describe("light records", () => {
   const job = { externalId: "lever:abc", title: "Software Engineer", location: "Austin, TX", url: "https://jobs.lever.co/acme/abc", postedAt: "2026-12-20T10:00:00Z", jdText: "We are hiring. ".repeat(20) } as never;
+  it("reads the pay Ashby keeps in its own field", () => {
+    const pay = (salaryText: string, location: string) => lightRole({ ...(job as object), location, salaryText } as never, "ashby", none, now)?.pay;
+    expect(pay("£92K – £126K • Offers Equity", "London, UK")).toEqual([92000, 126000, "GBP"]);
+    expect(pay("$150K – $200K • Offers Commission • Offers Bonus", "New York, NY")).toEqual([150000, 200000, "USD"]);
+    expect(pay("$30 – $40 per hour", "New York, NY")).toBeUndefined();
+    expect(pay("£92K – £126K", "New York, NY")).toBeUndefined();
+  });
+  it("reads pay and visa rules from sections kept apart from the description", () => {
+    const more = { ...(job as object), jdText: "We will work with you and the team on software that our customers use for their work.", moreText: "What we offer\nThe salary range is $135,000 - $200,000 per year.\nWe are not able to offer visa sponsorship." } as never;
+    expect(lightRole(more, "lever", none, now)).toMatchObject({ pay: [135000, 200000, "USD"], text: expect.not.stringContaining("salary") });
+    expect(lightRole(more, "lever", none, now)!.flags & VISA).toBe(0);
+  });
+  it("keeps the site's own preview only when asked", () => {
+    const more = { ...(job as object), jdText: "What you will do. " + "You will build and run services for customers across Europe.\n".repeat(40) } as never;
+    const long = lightRole(more, "greenhouse", none, now, true)!, brief = lightRole(more, "greenhouse", none, now)!;
+    expect(brief.long).toBeUndefined();
+    expect(long.text).toBe(brief.text);
+    expect(long.text.length).toBeLessThanOrEqual(420);
+    expect(long.long!.length).toBeGreaterThan(420);
+    expect(long.long!.length).toBeLessThanOrEqual(850);
+  });
   it("keeps a dated professional role in a covered place", () => expect(lightRole(job, "lever", none, now)).toMatchObject({ id: "abc", title: "Software Engineer", posted: Date.parse("2026-12-20T10:00:00Z") / 1000 }));
   it.each([["an old date", { postedAt: "2026-11-01T00:00:00Z" }], ["no date", { postedAt: undefined }], ["a future date", { postedAt: "2027-01-10T00:00:00Z" }], ["an unknown place", { location: "Atlantis" }], ["frontline work", { title: "Forklift Driver" }],
     ["an insecure link", { url: "http://jobs.lever.co/acme/abc" }], ["a link with credentials", { url: "https://a:b@jobs.lever.co/x" }]])("rejects %s", (_, change) => expect(lightRole({ ...(job as object), ...change } as never, "lever", none, now)).toBeNull());

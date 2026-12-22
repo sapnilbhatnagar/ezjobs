@@ -47,6 +47,8 @@ export interface SourcedJob {
   employmentType?: string | null;
   /** ISO country code, only when the feed states it as its own field. */
   country?: string | null;
+  /** Sections the feed keeps apart from the description. Only the job index reads them. */
+  moreText?: string;
 }
 
 /** An incomplete response can contribute rows but cannot close missing jobs. */
@@ -426,6 +428,11 @@ async function lever(slug: string): Promise<SourcedJob[] | null> {
         return stripHtml(
           (j.descriptionPlain as string) ?? (j.description as string),
         );
+      },
+      // Lever employers put requirements, visa rules and pay here.
+      get moreText() {
+        const lists = Array.isArray(j.lists) ? (j.lists as { text?: string; content?: string }[]) : [];
+        return [...lists.map((l) => `${l.text ?? ""}\n${stripHtml(l.content) ?? ""}`), stripHtml((j.additionalPlain as string) ?? (j.additional as string)) ?? ""].join("\n").trim();
       },
       postedAt: j.createdAt
         ? new Date(j.createdAt as number).toISOString()

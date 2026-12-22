@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CatalogueRole } from "./catalogueTypes";
 import { indexPage, indexQuery, interleave, joinPlaces, keepLocally, keptRoles, ranking, savedIndexRoles, sumPages, type RankedRole, type Source } from "./jobIndex";
 
-import { isIndexRole, isJobId } from "./shortlist";
+import { isIndexRole, isJobId, rolePath } from "./shortlist";
 
 const at = (id: string, hours: number, more: Partial<RankedRole> = {}) => ({ id, title: id, published_at: new Date(Date.parse("2026-12-22T12:00:00Z") - hours * 3600000).toISOString(), salary_min: null, excerpt: "", ...more }) as RankedRole;
 const list = (rows: RankedRole[], next: Source["next"] = null): Source => ({ rows, next });
@@ -50,6 +50,7 @@ describe("joining two lists", () => {
 describe("asking the index", () => {
   it("recognises only its own ids", () => {
     expect([wide, "greenhouse-acme-123", "a-x0123456789AB", "x0123456789ab"].map(isIndexRole)).toEqual([true, false, false, false]);
+    expect([wide, "greenhouse-acme-123"].map(rolePath)).toEqual(["/role/" + wide, "/job/greenhouse-acme-123"]);
     expect(isJobId(wide)).toBe(true);
   });
   it("sends understood options only, in the index's own form", () => {
