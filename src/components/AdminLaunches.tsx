@@ -49,7 +49,8 @@ function Row({ item, saved }: { item: Launch; saved: (next: Launch) => void }) {
       {statuses.map(s => <option key={s} value={s}>{labels[s]}</option>)}
     </select></td>
     <td><input type="date" aria-label={"Launch date for " + item.name} value={draft.date} onChange={e => edit({ ...draft, date: e.target.value })} /></td>
-    <td><textarea rows={2} maxLength={300} aria-label={"Next step for " + item.name} value={draft.note} onChange={e => edit({ ...draft, note: e.target.value })} />
+    <td>{item.status === "live" && <a href={item.url} target="_blank" rel="noreferrer">{item.url.replace(/^https:\/\/(www\.)?/, "")}</a>}</td>
+    <td><input maxLength={300} title={draft.note} aria-label={"Note for " + item.name} value={draft.note} onChange={e => edit({ ...draft, note: e.target.value })} />
       {changed && <button type="button" disabled={busy} onClick={save}>{busy ? "Saving" : "Save"}</button>}
       {error && <span role="alert">{error}</span>}
     </td>
@@ -68,7 +69,7 @@ export function LaunchTable({ items, saved }: { items: Launch[]; saved: (next: L
         <button key={s} aria-pressed={filter === s} onClick={() => setFilter(s)}>{labels[s]} · {count(s)}</button>)}
     </div>
     <section className="admin-card marketing launches"><div className="admin-table-wrap"><table className="admin-table">
-      <thead><tr><th>Site</th><th>Status</th><th>Launch date</th><th>Next step</th></tr></thead>
+      <thead><tr><th>Site</th><th>Status</th><th>Launch date</th><th>EzJobs page</th><th>Note</th></tr></thead>
       <tbody>{shown.map(i => <Row key={i.id + i.revision} item={i} saved={saved} />)}</tbody>
     </table></div></section>
   </>;

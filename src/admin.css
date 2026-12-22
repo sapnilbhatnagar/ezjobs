@@ -329,9 +329,11 @@
 .marketing label { display:grid; gap:5px; margin:14px 0 0; min-width:0; color:var(--muted); font-size:12px; font-weight:550; }
 .marketing :is(input,textarea,select) { width:100%; min-width:0; padding:9px 11px; border:1px solid var(--line); border-radius:8px; color:var(--workspace-ink); background:var(--bg); font:400 14px/1.5 var(--font-display); }
 .marketing textarea { resize:vertical; }
-.launches td:first-child { width:20%; }
+.launches td:first-child { width:18%; }
 .launches td:nth-child(2) { width:160px; }
 .launches td:nth-child(3) { width:165px; }
+.launches td:nth-child(4) { width:26%; overflow-wrap:anywhere; }
+.launches td:nth-child(4) a { text-decoration:underline; }
 .launches td button { margin-top:6px; }
 .launches a { color:var(--workspace-ink); text-underline-offset:3px; }
 .marketing input[readonly] { font-size:13px; color:var(--muted); }

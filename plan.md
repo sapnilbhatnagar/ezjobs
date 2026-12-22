@@ -2,7 +2,7 @@
 
 ## 22 December 2026 · Launch dates
 
-Next dates are in Admin, Launches. Check each listing on its date, record its link and compare referrals after seven days. Keep the Featured on row to seven links and skip sites that give a free listing no counting link.
+Next dates are in Admin, Launches. Check each listing on its date, record its link and compare referrals after seven days. Keep the Featured on row to six links and skip sites that give a free listing no counting link.
 
 ## 22 December 2026 · Remote lists by country
 
