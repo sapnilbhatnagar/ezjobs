@@ -12,6 +12,8 @@ import {
   displayFont,
   surfaces,
 } from "./lib/designTokens";
+import { useNight } from "./lib/night";
+import { themed } from "./lib/nightColours";
 import SiteApp from "./SiteApp";
 import { initialiseAnalytics } from "./lib/analytics";
 import "./styles.css";
@@ -34,15 +36,16 @@ function SelectDots({ className }: { className?: string }) {
   );
 }
 
-const theme = createTheme({
+const themeFor = (night: boolean) => createTheme({
   palette: {
+    mode: night ? "dark" : "light",
     primary: {
-      main: actions.primary,
-      dark: actions.hover,
+      main: themed(night, actions.primary, "text"),
+      dark: themed(night, actions.hover, "text"),
       contrastText: actions.on,
     },
-    background: { default: surfaces.canvas, paper: surfaces.paper },
-    text: { primary: surfaces.ink, secondary: surfaces.secondary },
+    background: { default: night ? "#191816" : surfaces.canvas, paper: themed(night, surfaces.paper, "surface") },
+    text: { primary: themed(night, surfaces.ink, "text"), secondary: themed(night, surfaces.secondary, "text") },
   },
   typography: {
     fontSize: 15,
@@ -61,10 +64,10 @@ const theme = createTheme({
       styleOverrides: {
         paper: {
           borderRadius: 28,
-          background: "rgba(255,255,255,.94)",
+          background: themed(night, "rgba(255,255,255,.94)", "surface"),
           backdropFilter: "blur(32px) saturate(1.7)",
-          border: "1px solid rgba(255,255,255,.8)",
-          boxShadow: "0 24px 90px rgba(24,24,22,.16),inset 0 1px 0 #fff",
+          border: `1px solid ${themed(night, "rgba(255,255,255,.8)", "line")}`,
+          boxShadow: `0 24px 90px rgba(24,24,22,.16),inset 0 1px 0 ${themed(night, "#fff", "shadow")}`,
         },
       },
     },
@@ -72,22 +75,33 @@ const theme = createTheme({
       styleOverrides: {
         paper: {
           borderRadius: 20,
-          background: "rgba(255,255,255,.94)",
+          background: themed(night, "rgba(255,255,255,.94)", "surface"),
           backdropFilter: "blur(30px) saturate(1.8)",
-          boxShadow: "0 12px 40px #20202024, inset 0 1px 0 #fff",
-          border: "1px solid #ffffffbb",
+          boxShadow: `0 12px 40px #20202024, inset 0 1px 0 ${themed(night, "#fff", "shadow")}`,
+          border: `1px solid ${themed(night, "#ffffffbb", "line")}`,
           minWidth: 190,
         },
       },
     },
   },
 });
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <ThemeProvider theme={theme}>
-      <GlobalStyles styles={{ ":root": cssDesignTokens }} />
+const themes = { day: themeFor(false), night: themeFor(true) };
+const tokens = {
+  day: <GlobalStyles styles={{ ":root": cssDesignTokens(false) }} />,
+  night: <GlobalStyles styles={{ ":root": cssDesignTokens(true) }} />,
+};
+function Root() {
+  const mode = useNight() ? "night" : "day";
+  return (
+    <ThemeProvider theme={themes[mode]}>
+      {tokens[mode]}
       <CssBaseline />
       <SiteApp />
     </ThemeProvider>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")!).render(
+  <React.StrictMode>
+    <Root />
   </React.StrictMode>,
 );

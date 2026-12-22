@@ -96,7 +96,7 @@ const report = {
   guideJsGzip: guide.reduce((sum, file) => sum + file.gzip, 0),
   budgets: {
     initialJsGzip: 180 * 1024,
-    initialCssGzip: 33 * 1024, // 19 October 2026: themes, tracker ordering, list insights and globe controls.
+    initialCssGzip: 38 * 1024, // 22 December 2026: the dark theme names every colour and gives it a night value.
     // 20 October 2026: paid access adds lazy Pricing, Paywall and Admin routes (about 7 KB) and the map tour.
     // 20 October 2026 (later): animated landing scenes, plan art and testimonials, about 3 KB in lazy chunks.
     // 20 October 2026 (evening): search understanding (queryIntent, about 3 KB) and the landing map backdrop.

@@ -182,6 +182,7 @@
   --jl-muted-fill: color-mix(in srgb, var(--folio-bg) 60%, white);
   color: var(--jl-t1);
 }
+[data-theme="night"] :is(.jl-body, .jl-picker .MuiDialog-paper) { --jl-muted-fill: #302e2a; }
 .jl-body :is(button, input), .jl-picker :is(button, input) { font-family: var(--jl-display); }
 .jl-body :focus-visible, .jl-picker :focus-visible, #jl-latest:focus {
   outline: 2px solid var(--jl-fill);

@@ -1,3 +1,4 @@
+import { themeScript } from "../shared/theme.ts";
 import { studyPath } from "../shared/workPatterns.ts";
 import { DEFAULT_POSTED } from "../shared/postingWindows.ts";
 import { sharedHost } from "../shared/hiringHosts.ts";
@@ -218,7 +219,7 @@ export function frame(
   index = true,
 ) {
   const json = JSON.stringify(schema).replaceAll("<", "\\u003c");
-  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=1280">
+  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=1280">${themeScript}
  ${index ? "" : '<meta name="robots" content="noindex">'}<title>${esc(title)} | EzJobs</title><meta name="description" content="${esc(summary)}"><link rel="canonical" href="${origin + path}">
  <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:url" content="${origin + path}">
  <meta property="og:site_name" content="EzJobs"><meta property="og:image" content="${origin}/og-image.jpg?v=gold-2"><meta property="og:image:alt" content="EzJobs. Jobs worldwide from employer career pages"><meta name="twitter:card" content="summary_large_image">

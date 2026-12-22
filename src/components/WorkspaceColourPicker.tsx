@@ -68,7 +68,7 @@ export default function WorkspaceColourPicker({
           <header>
             <div>
               <h2 id={`${id}-title`}>Make it yours</h2>
-              <p>One accent for your actions. Everything around it stays white.</p>
+              <p>One accent for your actions. Everything around it stays neutral.</p>
             </div>
             <IconButton
               aria-label="Close workspace colours"

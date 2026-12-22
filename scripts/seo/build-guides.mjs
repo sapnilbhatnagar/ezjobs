@@ -1,3 +1,7 @@
+import postcss from 'postcss';
+import { nightTheme } from '../nightTheme.ts';
+import { nightColour } from '../../src/lib/nightColours.ts';
+import { themeScript } from '../../shared/theme.ts';
 import { studyCounts, studyPath, studyTitle, studyDate } from '../../shared/workPatterns.ts';
 import { buildAbout } from "./build-about.mjs";
 import { product } from "../../src/lib/about.ts";
@@ -11,7 +15,7 @@ const source = path.join(root, 'content/guides');
 const output = path.join(root, 'dist');
 const origin = 'https://www.ezjobs.company';
 const brand = workspacePalettes.find(p => p.id === defaultPalette);
-const brandStyle = `<style>:root{--workspace-fill:${brand.fill};--workspace-soft:${brand.soft};--workspace-ink:${brand.ink};--workspace-on:${brand.on}}</style>`;
+const brandStyle = `<style>:root{--workspace-fill:${brand.fill};--workspace-soft:${brand.soft};--workspace-ink:${brand.ink};--workspace-on:${brand.on}}:root[data-theme=night]{--workspace-soft:${nightColour(brand.soft, 'surface')};--workspace-ink:${nightColour(brand.ink, 'text')}}</style>`;
 const manifest = JSON.parse(await fs.readFile(path.join(source, 'manifest.json'), 'utf8'));
 const guides = manifest.guides;
 const londonJobs = '/jobs/united-kingdom/london';
@@ -60,12 +64,17 @@ if (!process.argv.includes('--dev')) {
   visit(entry);
   analyticsAssets = [...styles].map(file => `<link rel="stylesheet" href="/${file}">`).join('') + `<script type="module" src="/${entry.file}"></script>`;
 }
+// These two sheets are served as they are, so they get their night values here.
+if (!process.argv.includes('--dev')) for (const file of ['directory.css', 'guide-assets/guides.css']) {
+  const sheet = path.join(output, file), css = await fs.readFile(sheet, 'utf8');
+  await fs.writeFile(sheet, (await postcss([nightTheme]).process(css, { from: sheet })).css);
+}
 const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 const absolute = (route) => new URL(route, origin).href;
 const organization = { '@type': 'Organization', '@id': origin + '/#organization', name: 'EzJobs', description: product, url: origin + '/', logo: origin + '/icon-512.png', address: { '@type': 'PostalAddress', addressLocality: 'London', addressCountry: 'GB' } };
 function head({title, description, route, image}) {
   const imageUrl = absolute(image.src);
-  return `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>${escape(title)}</title>
+  return `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">${themeScript}<title>${escape(title)}</title>
 <meta name="description" content="${escape(description)}"><link rel="canonical" href="${absolute(route)}">
 <meta property="og:type" content="${route === '/guides' ? 'website' : 'article'}"><meta property="og:site_name" content="EzJobs"><meta property="og:locale" content="en_GB"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${absolute(route)}"><meta property="og:image" content="${imageUrl}"><meta property="og:image:alt" content="${escape(image.alt)}"><meta property="og:image:width" content="${image.width}"><meta property="og:image:height" content="${image.height}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}"><meta name="twitter:image" content="${imageUrl}"><meta name="twitter:image:alt" content="${escape(image.alt)}">

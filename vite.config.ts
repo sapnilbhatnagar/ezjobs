@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { nightTheme } from "./scripts/nightTheme.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 // Production serves these documents as static files with clean URLs. Keep local dev/preview equivalent.
 function guideDocuments(req: IncomingMessage, res: ServerResponse, next: () => void, transform?: (url: string, html: string) => Promise<string>) {
@@ -19,6 +20,7 @@ export default defineConfig(({ mode }) => ({
     // The linked project has the Other preset in its dashboard settings.
     "import.meta.env.VITE_VERCEL_ENV": JSON.stringify(process.env.VERCEL_ENV ?? process.env.VITE_VERCEL_ENV ?? ""),
   },
+  css: { postcss: { plugins: [nightTheme] } },
   plugins: [
     react(),
     {

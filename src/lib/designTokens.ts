@@ -1,3 +1,4 @@
+import { themed, type ColourJob } from "./nightColours";
 import { defaultPalette, workspacePalettes } from "./workspacePalettes";
 const brand = workspacePalettes.find((p) => p.id === defaultPalette)!;
 
@@ -25,24 +26,26 @@ export const motion = {
 export const systemFont =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif';
 export const displayFont = `AdminSans, ${systemFont}`;
-export const cssDesignTokens = {
+export const cssDesignTokens = (night: boolean) => {
+  const at = (colour: string, job: ColourJob) => themed(night, colour, job);
+  return {
   "--workspace-accent": brand.accent,
   "--workspace-fill": brand.fill,
   "--workspace-on": brand.on,
-  "--workspace-ink": brand.ink,
-  "--workspace-deep": brand.deep,
-  "--workspace-soft": brand.soft,
+  "--workspace-ink": at(brand.ink, "text"),
+  "--workspace-deep": at(brand.deep, "text"),
+  "--workspace-soft": at(brand.soft, "surface"),
   "--workspace-glow": brand.glow,
-  "--workspace-edge": brand.edge,
-  "--accent": actions.primary,
-  "--accent-dark": actions.hover,
-  "--canvas": surfaces.canvas,
-  "--surface": surfaces.paper,
-  "--surface-subtle": surfaces.subtle,
-  "--tile-edge": surfaces.edge,
-  "--tile-selected-edge": surfaces.selectedEdge,
-  "--text-main": surfaces.ink,
-  "--text-secondary": surfaces.secondary,
+  "--workspace-edge": at(brand.edge, "line"),
+  "--accent": at(actions.primary, "text"),
+  "--accent-dark": at(actions.hover, "text"),
+  "--canvas": "var(--folio-bg)",
+  "--surface": at(surfaces.paper, "surface"),
+  "--surface-subtle": "var(--folio-bg)",
+  "--tile-edge": at(surfaces.edge, "line"),
+  "--tile-selected-edge": at(surfaces.selectedEdge, "line"),
+  "--text-main": at(surfaces.ink, "text"),
+  "--text-secondary": at(surfaces.secondary, "text"),
   "--font-display": displayFont,
   "--motion-fast": `${motion.fast.duration}ms`,
   "--motion-spatial-fast": motion.fast.ease,
@@ -50,4 +53,5 @@ export const cssDesignTokens = {
   "--motion-spatial-default": motion.standard.ease,
   "--motion-effects": `${motion.effects.duration}ms`,
   "--motion-effects-ease": motion.effects.ease,
-} as const;
+  };
+};

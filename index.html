@@ -11,6 +11,7 @@
       // Start only public data needed on this route. The exact allowlist in
       // publicRead consumes each response once. Never forward a URL or cookie.
       document.documentElement.classList.add("js");
+      try { if (localStorage.getItem("ezjobs.theme") === "night") document.documentElement.dataset.theme = "night"; } catch { /* Day theme. */ }
       const route = location.pathname;
       const atlas = route === "/map" && !location.hash &&
         [...new URLSearchParams(location.search).keys()].every(key =>
@@ -53,6 +54,8 @@
       .product-brief a { color: #735022; text-underline-offset: 3px; }
       .product-brief nav { display: flex; flex-wrap: wrap; gap: 1rem; }
       .product-brief h1 { font: 2.4rem/1.1 Georgia, serif; }
+      [data-theme=night] body { background: #191816; }
+      [data-theme=night] :is(.boot, .boot a) { color: #f2eee7; }
       .js .product-brief, .boot { display: none; }
       .js .boot { min-height: 100vh; display: grid; place-items: center; align-content: center;
         gap: 12px; font: 500 15px system-ui, sans-serif; color: #292a24; }

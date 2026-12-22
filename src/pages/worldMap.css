@@ -438,6 +438,7 @@ body .jl.atlas {background:var(--folio-bg);height:100dvh}
 .atlas-filters button:last-child {background:#826438;color:#fffaf0}
 .atlas-view .maplibregl-ctrl-group {background:var(--folio-paper);border-radius:10px;overflow:hidden}
 .atlas-view .maplibregl-ctrl-group button {width:34px;height:34px}
+[data-theme="night"] .atlas-view .maplibregl-ctrl-group .maplibregl-ctrl-icon {filter:invert(1)}
 .atlas-view .maplibregl-ctrl-attrib {font:11px/1.45 AdminSans,sans-serif}
 .atlas-layout :focus-visible {outline:2px solid #c59853;outline-offset:2px}
 .atlas-view .atlas-pins :focus-visible {outline-color:#fff}

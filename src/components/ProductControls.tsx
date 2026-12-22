@@ -3,10 +3,11 @@
 // in one order, at one size, with one stylesheet.
 import { useState, useEffect } from "react";
 import { Popover } from "@mui/material";
-import { Menu } from "lucide-react";
+import { Menu, Moon, Sun } from "lucide-react";
 import { AppLink } from "../lib/navigation";
 import { useAuth } from "../lib/Auth";
 import { useAccess } from "../lib/Access";
+import { setNight, useNight } from "../lib/night";
 import { PRICING } from "../lib/accessRules";
 import WorkspaceNav from "./WorkspaceNav";
 import WorkspaceColourPicker from "./WorkspaceColourPicker";
@@ -44,6 +45,7 @@ export default function ProductControls({
 }) {
   const access = useAccess();
   const { user } = useAuth();
+  const night = useNight();
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -93,6 +95,11 @@ export default function ProductControls({
         clusterStyle={clusterStyle}
         onClusterStyleChange={onClusterStyle}
       />}
+      {current !== "admin" && (
+        <button type="button" className="theme-toggle" onClick={() => setNight(!night)} title={night ? "Use light theme" : "Use dark theme"} aria-label={night ? "Use light theme" : "Use dark theme"}>
+          {night ? <Sun size={16} /> : <Moon size={16} />}
+        </button>
+      )}
       <SoundToggle />
       {!user && (
         <AppLink className="pc-sign" href="/login">

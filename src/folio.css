@@ -17,7 +17,19 @@
   font-display: swap;
 }
 
-/* The same parchment, bronze and typography as the admin paper theme. */
+/* The same parchment, bronze and typography as the admin paper theme, and its night values. */
+:root { color-scheme: light; }
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --folio-bg: #191816;
+  --folio-ink: #f2eee7;
+  --folio-muted: #bdb5a8;
+  --folio-gold: #c4a574;
+  --folio-soft: #40382d;
+  --folio-paper: #23221f;
+  --folio-line: #393731;
+  --folio-glass: #21201eeb;
+}
 :root {
   --folio-bg: #efe7da;
   --folio-ink: #292a24;
@@ -247,7 +259,7 @@ body .jl {
   body
   :is(.jl-top, .pricing-header, .app-header)
   .product-controls.product-controls
-  > :is(.sound-toggle, .palette-toggle, .pc-menu, .account-pill) {
+  > :is(.sound-toggle, .theme-toggle, .palette-toggle, .pc-menu, .account-pill) {
   min-width: 31px;
   width: 31px;
   min-height: 31px !important;

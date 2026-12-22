@@ -6,6 +6,8 @@ import {
   type CSSProperties,
 } from "react";
 import { createTheme, useTheme } from "@mui/material";
+import { useNight } from "./night";
+import { themed } from "./nightColours";
 import {
   PALETTE_KEY,
   readClusterStyle,
@@ -41,6 +43,7 @@ export function useWorkspaceAppearance() {
     };
   }, []);
   const palette = workspacePalettes.find((p) => p.id === paletteId)!;
+  const night = useNight();
   const theme = useMemo(
     () =>
       createTheme(parentTheme, {
@@ -48,13 +51,13 @@ export function useWorkspaceAppearance() {
           // Text buttons and links read the main colour, so a light fill hands MUI its deep
           // shade; contained buttons are painted with the fill in materials.css.
           primary: {
-            main: palette.ink,
-            dark: palette.deep,
+            main: themed(night, palette.ink, "text"),
+            dark: themed(night, palette.deep, "text"),
             contrastText: palette.on,
           },
         },
       }),
-    [parentTheme, palette],
+    [parentTheme, palette, night],
   );
   const choosePalette = useCallback((id: WorkspacePalette) => {
     const url = new URL(location.href);
@@ -81,14 +84,14 @@ export function useWorkspaceAppearance() {
   }, []);
   const style = {
     "--workspace-accent": palette.accent,
-    "--workspace-deep": palette.deep,
-    "--workspace-soft": palette.soft,
-    "--workspace-edge": palette.edge,
+    "--workspace-deep": themed(night, palette.deep, "text"),
+    "--workspace-soft": themed(night, palette.soft, "surface"),
+    "--workspace-edge": themed(night, palette.edge, "line"),
     "--workspace-glow": palette.glow,
     "--workspace-fill": palette.fill,
     "--workspace-on": palette.on,
     // Accent-coloured text and outlines use the deep shade when the fill is light.
-    "--workspace-ink": palette.ink,
+    "--workspace-ink": themed(night, palette.ink, "text"),
   } as CSSProperties;
   // Dialogs, menus and popovers render in a portal outside the page, so the palette also lives on
   // the document root; without it they fell back to Iris whatever theme was chosen.
@@ -96,7 +99,7 @@ export function useWorkspaceAppearance() {
     const root = document.documentElement.style;
     for (const [key, value] of Object.entries(style))
       root.setProperty(key, String(value));
-  }, [paletteId]);
+  }, [paletteId, night]);
   return {
     paletteId,
     palette,
