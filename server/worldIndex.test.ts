@@ -129,6 +129,7 @@ it("binds worker access to the immutable main branch identity", () => {
     run_attempt: "2",
   };
   expect(workflowVersion(claims)).toBe("1-2");
+  expect(workflowVersion({ ...claims, workflow_ref: claims.workflow_ref.replace("world-index", "job-index") })).toBe("1-2");
   for (const patch of [
     { sub: "repo:sapnilbhatnagar/ezjobs:ref:refs/heads/main" },
     { event_name: "pull_request" },
@@ -188,6 +189,7 @@ it("stores sweep evidence privately under its own lane and refuses anything else
 it("reads explicit international regions without turning remote labels into countries", () => {
   expect(worldCountries("Seoul, South Korea")).toEqual(["KR"]);
   expect(worldCountries("Prague, Czech Republic")).toEqual(["CZ"]);
+  expect(worldCountries("Paris, France")).toEqual(["FR"]);
   expect(worldCountries("CAN: Vancouver; NZ: Wellington")).toEqual([
     "CA",
     "NZ",

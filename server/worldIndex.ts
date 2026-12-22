@@ -68,7 +68,8 @@ for (const a of "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
       name = labels.of(code);
     if (
       name &&
-      !["GE", "EU", "UN", "ZZ", "XA", "XB", "QO", "EZ"].includes(code)
+      // "FX" is a retired code that also reads "France", which made every "Paris, France" ambiguous.
+      !["GE", "EU", "UN", "ZZ", "XA", "XB", "QO", "EZ", "FX"].includes(code)
     )
       fieldNames.set(name.toLowerCase(), code);
   }

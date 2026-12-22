@@ -1,0 +1,236 @@
+// The job index on Cloudflare. One Durable Object keeps the whole index in memory and answers
+// searches and Directory pages from it. A second one keeps the reader's private working state.
+//   Public:  /jobs..., /job/{id} and /jobs-sitemap*.xml (served through www.ezjobs.company),
+//            /roles, /role/{id} and /status
+//   Builder: /private/... and /build/..., only for the scheduled workflow on main
+import { DurableObject } from "cloudflare:workers";
+import { createRemoteJWKSet, jwtVerify } from "jose";
+import { directoryNotice } from "../../server/discovery.ts";
+import { bucketOf, hexId, indexId, type RecordRow } from "../../shared/jobIndex/codec.ts";
+import { JobIndex } from "../../shared/jobIndex/engine.ts";
+import { publicRole, roleList, searchFilter } from "./api.ts";
+import { render, rolePage, sitemap } from "./render.ts";
+
+/** Both Supabase values are the public ones every browser already uses. */
+interface Env { STORE: DurableObjectNamespace<Store>; SUPABASE_URL?: string; SUPABASE_PUBLISHABLE_KEY?: string }
+const site = "https://www.ezjobs.company", self = "https://ezjobs-index.sapnilbhatnagar07.workers.dev";
+const issuer = "https://token.actions.githubusercontent.com", keys = createRemoteJWKSet(new URL(issuer + "/.well-known/jwks"));
+const workflows = new Set(["job-index.yml", "world-index.yml"].map((f) => `sapnilbhatnagar/ezjobs/.github/workflows/${f}@refs/heads/main`));
+/** Only the scheduled workflows on main hold this identity. GitHub issues it for a few minutes. */
+async function builder(req: Request) {
+  const token = /^Bearer ([\w.-]+)$/.exec(req.headers.get("authorization") ?? "")?.[1];
+  if (!token) return false;
+  try {
+    const { payload: p } = await jwtVerify(token, keys, { issuer, audience: self, algorithms: ["RS256"], maxTokenAge: "10m" });
+    return p.repository_id === "1423663525" && p.repository === "sapnilbhatnagar/ezjobs" && p.ref === "refs/heads/main" && workflows.has(String(p.workflow_ref)) &&
+      (p.event_name === "schedule" || p.event_name === "workflow_dispatch");
+  } catch { return false; }
+}
+/** Asks Supabase about the caller's pass with the caller's own token. Any doubt means no pass. */
+const passes = new Map<string, { active: boolean; until: number }>();
+async function hasPass(req: Request, env: Env) {
+  const token = req.headers.get("authorization") ?? "", known = passes.get(token);
+  if (!/^Bearer [A-Za-z0-9._-]{20,8192}$/.test(token) || !env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) return false;
+  if (known && known.until > Date.now()) return known.active;
+  try {
+    const res = await fetch(env.SUPABASE_URL + "/rest/v1/rpc/ezjobs_entitlement", { method: "POST", body: "{}", signal: AbortSignal.timeout(5000), headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, authorization: token, "content-type": "application/json" } });
+    if (!res.ok) return false;
+    const active = ((await res.json()) as { active?: boolean }).active === true;
+    if (passes.size > 500) passes.clear();
+    passes.set(token, { active, until: Date.now() + 60000 });
+    return active;
+  } catch { return false; }
+}
+/** Set only here, after the check above. The same header on an incoming request is ignored. */
+const PASS = "x-ezjobs-pass";
+const open = { "Access-Control-Allow-Origin": site, "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex" };
+const json = (body: unknown, status = 200, cache = "no-store") => new Response(JSON.stringify(body), { status, headers: { ...open, "Content-Type": "application/json", "Cache-Control": cache } });
+// Pages change when a new index lands, a few times a day. Vercel keeps a copy close to readers and
+// goes on serving the last good one while it asks for the next.
+const pageCache = { "Cache-Control": "public, max-age=0, must-revalidate", "Vercel-CDN-Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=86400" };
+
+const held = new Map<string, { body: ArrayBuffer; headers: Headers; until: number }>();
+let weight = 0;
+function near(key: string) {
+  const hit = held.get(key);
+  if (!hit) return;
+  if (hit.until > Date.now()) return new Response(hit.body, { headers: hit.headers });
+  weight -= hit.body.byteLength; held.delete(key);
+}
+function stay(key: string, body: ArrayBuffer, headers: Headers, seconds: number) {
+  if (body.byteLength > 200_000) return;
+  if (weight > 12_000_000) { held.clear(); weight = 0; }
+  weight += body.byteLength - (held.get(key)?.body.byteLength ?? 0);
+  held.set(key, { body, headers, until: Date.now() + seconds * 1000 });
+}
+/** "x-keep" is a note between the store and this handler. It never leaves. */
+function hand(answer: Response, state: string) {
+  const out = new Response(answer.body, answer);
+  out.headers.delete("x-keep"); out.headers.set("X-EzJobs-Index", state);
+  // The shared cache rewrites this header for itself. Readers get the store's own rule back.
+  if (/s-maxage/.test(out.headers.get("Cache-Control") ?? "")) out.headers.set("Cache-Control", out.headers.has("Vercel-CDN-Cache-Control") ? pageCache["Cache-Control"] : "public, max-age=60");
+  return out;
+}
+
+export default {
+  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(req.url), path = url.pathname, read = req.method === "GET" || req.method === "HEAD";
+    const store = (name: string) => env.STORE.get(env.STORE.idFromName(name), { locationHint: "weur" });
+    if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain" } });
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...open, "Access-Control-Allow-Methods": "GET", "Access-Control-Allow-Headers": "authorization", "Access-Control-Max-Age": "86400" } });
+    if (path.startsWith("/private/") || path.startsWith("/build/")) {
+      if (!(await builder(req))) return json({ error: "Not authorised" }, 401);
+      return store(path.startsWith("/private/") ? "private" : "serve").fetch(req);
+    }
+    if (!read) return json({ error: "Invalid method" }, 405);
+    if (!/^\/(?:jobs(?:\/[a-z0-9-]{1,80}){0,8}|jobs-sitemap(?:-\d{1,5})?\.xml|roles|(?:job|role)\/[a-z0-9-]{1,180}|status)$/.test(path)) return json({ error: "Not found" }, 404);
+    const list = path === "/roles", key = new Request(url.origin + path + (list ? "?" + [...url.searchParams].sort().map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&") : ""));
+    if (list && url.search.length > 1200) return json({ error: "Check the search options." }, 400);
+    if ((list || path.startsWith("/role/")) && url.searchParams.get("access") === "full") {
+      const full = await hasPass(req, env), ask = new Request(key, full ? { headers: { [PASS]: "1" } } : undefined), private_ = await store("serve").fetch(ask);
+      const answer = new Response(private_.body, private_);
+      answer.headers.set("Cache-Control", "private, no-store"); answer.headers.delete("x-keep");
+      return answer;
+    }
+    const kept = near(key.url) ?? (await caches.default.match(key));
+    if (kept) return hand(kept, "HIT");
+    const page = path.startsWith("/job");
+    let answer: Response;
+    try { answer = await store("serve").fetch(key); } catch { answer = new Response("Unavailable", { status: 503, headers: { ...open, "Retry-After": "60", "Cache-Control": "no-store" } }); }
+    // Without an index the site's own Directory answers, from the live catalogue.
+    if (answer.status === 503 && page) {
+      const part = /^\/jobs-sitemap-(\d+)\.xml$/.exec(path)?.[1];
+      return fetch(site + "/api/discovery?page=" + (part ? "/jobs/sitemap/" + part : path), { redirect: "manual" });
+    }
+    if (answer.status === 200) {
+      const seconds = Number(answer.headers.get("x-keep"));
+      if (seconds) {
+        // workers.dev may ignore the shared cache, so a small copy also stays in this instance.
+        const body = await answer.arrayBuffer(), headers = new Headers(answer.headers), copy = new Headers(headers);
+        copy.set("Cache-Control", "public, s-maxage=" + seconds);
+        ctx.waitUntil(caches.default.put(key, new Response(body, { headers: copy })).catch(() => {}));
+        stay(key.url, body, headers, seconds);
+        return hand(new Response(body, { headers }), "MISS");
+      }
+    }
+    return answer;
+  },
+};
+
+const PART = /^\/(private\/[a-z0-9-]{1,60}|build\/index)\/([a-z0-9]{4,40})\/(\d{1,3})$/;
+export class Store extends DurableObject<Env> {
+  #sql = this.ctx.storage.sql;
+  #index?: Promise<JobIndex | null>;
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    this.#sql.exec("CREATE TABLE IF NOT EXISTS parts(name TEXT, version TEXT, part INTEGER, data BLOB, PRIMARY KEY(name,version,part)) WITHOUT ROWID");
+    this.#sql.exec("CREATE TABLE IF NOT EXISTS heads(name TEXT PRIMARY KEY, value TEXT) WITHOUT ROWID");
+    this.#sql.exec("CREATE TABLE IF NOT EXISTS packs(bucket INTEGER PRIMARY KEY, data BLOB)");
+  }
+  #head<T>(name: string) { const row = this.#sql.exec<{ value: string }>("SELECT value FROM heads WHERE name=?", name).toArray()[0]; return row ? (JSON.parse(row.value) as T) : null; }
+  async #load(version: string) {
+    const parts = this.#sql.exec<{ data: ArrayBuffer }>("SELECT data FROM parts WHERE name='build/index' AND version=? ORDER BY part", version).toArray().map((r) => r.data);
+    if (!parts.length) return null;
+    return new JobIndex(new Uint8Array(await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()));
+  }
+  index() {
+    return this.#index ??= (async () => { const head = this.#head<{ version: string }>("build"); return head ? this.#load(head.version) : null; })().catch((error) => { this.#index = undefined; throw error; });
+  }
+  async #stored(ix: JobIndex, i: number): Promise<RecordRow | null> {
+    const pack = this.#sql.exec<{ data: ArrayBuffer }>("SELECT data FROM packs WHERE bucket=?", bucketOf(ix.c.idLow[i])).toArray()[0];
+    if (!pack) return null;
+    const rows = (await new Response(new Blob([pack.data]).stream().pipeThrough(new DecompressionStream("gzip"))).json()) as Record<string, RecordRow>;
+    return rows[hexId(ix.c.idHigh[i], ix.c.idLow[i])] ?? null;
+  }
+  async record(id: string) {
+    const ix = await this.index(), row = ix?.find(id);
+    return ix && row !== undefined && row !== null ? { ix, row, record: await this.#stored(ix, row) } : null;
+  }
+  async fetch(req: Request): Promise<Response> {
+    const url = new URL(req.url), path = url.pathname;
+    try {
+      if (path.startsWith("/private/") || path.startsWith("/build/")) return await this.#write(req, path);
+      const ix = await this.index(), full = req.headers.get(PASS) === "1";
+      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, employers: ix.head.companies.length, pages: ix.pages.size } : { roles: 0 }, 200, "public, max-age=60");
+      // The site falls back to its own Directory while there is no index here.
+      if (!ix) return new Response("No index yet", { status: 503, headers: { ...open, "Retry-After": "300", "Cache-Control": "no-store" } });
+      if (path === "/roles" && url.searchParams.has("ids")) {
+        let ids: unknown;
+        try { ids = JSON.parse(url.searchParams.get("ids")!); } catch { ids = null; }
+        if (!Array.isArray(ids) || ids.length > 20 || ids.some((id) => typeof id !== "string" || !indexId.test(id))) return json({ error: "Check the search options." }, 400);
+        const found = [];
+        for (const id of ids as string[]) { const r = await this.record(id); if (r?.record) found.push(publicRole(r.ix, r.row, r.record, full)); }
+        return new Response(JSON.stringify(found), { headers: { ...open, "Content-Type": "application/json", "Cache-Control": "public, max-age=60", "x-keep": "300" } });
+      }
+      if (path === "/roles") {
+        const filter = searchFilter(ix, url.searchParams);
+        if (!filter) return json({ error: "Check the search options." }, 400);
+        const body = await roleList(ix, filter, url.searchParams, async (rows) => { const out = new Map<number, RecordRow>(); for (const i of rows) { const r = ix.isWide(i) ? await this.#stored(ix, i) : null; if (r) out.set(i, r); } return out; }, full);
+        if (!body) return json({ error: "Check the search options." }, 400);
+        return new Response(JSON.stringify(body), { headers: { ...open, "Content-Type": "application/json", "Cache-Control": "public, max-age=60", "x-keep": "300" } });
+      }
+      if (path.startsWith("/role/")) {
+        const r = await this.record(path.slice(6));
+        return r?.record ? new Response(JSON.stringify(publicRole(r.ix, r.row, r.record, full)), { headers: { ...open, "Content-Type": "application/json", "Cache-Control": "public, max-age=60", "x-keep": "600" } }) : json({ error: "This posting is no longer available." }, 404);
+      }
+      const role = path.startsWith("/job/") ? await this.record(path.slice(5)) : null;
+      if (role?.record) return new Response(rolePage(role.ix, role.row, role.record), { headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex", ...pageCache, "x-keep": "900" } });
+      const file = /^\/jobs-sitemap(?:-(\d+))?\.xml$/.exec(path), body = file ? sitemap(ix, file[1] === undefined ? undefined : Number(file[1])) : render(ix, path);
+      const headers = { "Content-Type": file ? "application/xml; charset=utf-8" : "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "X-EzJobs-Version": ix.head.version };
+      if (!body) return new Response(directoryNotice("/jobs", false), { status: 404, headers: { ...headers, "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex", "Cache-Control": "public, max-age=0", "Vercel-CDN-Cache-Control": "public, s-maxage=600" } });
+      return new Response(body, { headers: { ...headers, ...pageCache, "x-keep": "900" } });
+    } catch (error) {
+      console.warn(JSON.stringify({ event: "index_failure", path: path.slice(0, 80), message: (error as Error).message.slice(0, 120) }));
+      return new Response("Unavailable", { status: 503, headers: { ...open, "Retry-After": "60", "Cache-Control": "no-store" } });
+    }
+  }
+  async #write(req: Request, path: string): Promise<Response> {
+    const part = PART.exec(path);
+    if (part) {
+      const [, name, version, n] = part;
+      if (req.method === "GET") { const row = this.#sql.exec<{ data: ArrayBuffer }>("SELECT data FROM parts WHERE name=? AND version=? AND part=?", name, version, Number(n)).toArray()[0]; return row ? new Response(row.data) : json({ error: "Missing" }, 404); }
+      if (req.method !== "PUT") return json({ error: "Invalid method" }, 405);
+      const data = await req.arrayBuffer();
+      if (!data.byteLength || data.byteLength > 1_900_000) return json({ error: "Invalid part" }, 400);
+      this.#sql.exec("INSERT OR REPLACE INTO parts VALUES(?,?,?,?)", name, version, Number(n), data);
+      return json({ ok: true });
+    }
+    const named = /^\/(private\/[a-z0-9-]{1,60})$/.exec(path)?.[1];
+    if (named && req.method === "GET") { const head = this.#head(named); return head ? json(head) : json({ error: "Missing" }, 404); }
+    if (named && req.method === "PUT") {
+      const { parts, version } = (await req.json()) as { parts: number; version: string };
+      const have = this.#sql.exec<{ n: number }>("SELECT count(*) n FROM parts WHERE name=? AND version=?", named, version).one().n;
+      if (have !== parts) return json({ error: "Incomplete" }, 409);
+      this.#sql.exec("INSERT OR REPLACE INTO heads VALUES(?,?)", named, JSON.stringify({ parts, version }));
+      // Only this name's older copies go. The new one is complete by now.
+      this.#sql.exec("DELETE FROM parts WHERE name=? AND version<>?", named, version);
+      return json({ ok: true });
+    }
+    if (path === "/build/packs" && req.method === "PUT") {
+      const data = await req.arrayBuffer(), view = new DataView(data);
+      let packs = 0;
+      for (let at = 0; at < data.byteLength; ) { const bucket = view.getUint32(at, true), size = view.getUint32(at + 4, true); this.#sql.exec("INSERT OR REPLACE INTO packs VALUES(?,?)", bucket, data.slice(at + 8, at + 8 + size)); at += 8 + size; packs++; }
+      return json({ packs });
+    }
+    if (path === "/build/commit" && req.method === "POST") {
+      const next = (await req.json()) as { version: string; parts: number; roles: number };
+      const have = this.#sql.exec<{ n: number }>("SELECT count(*) n FROM parts WHERE name='build/index' AND version=?", next.version).one().n;
+      if (have !== next.parts) return json({ error: "Incomplete" }, 409);
+      // Two whole indexes may not fit in memory together. Requests wait a moment while the old one is
+      // let go and the new one opened. A file that does not load never replaces a good one.
+      const before = this.#head<{ version: string }>("build");
+      const ix = await this.ctx.blockConcurrencyWhile(async () => {
+        this.#index = undefined;
+        const opened = await this.#load(next.version).catch(() => null);
+        if (!opened || opened.head.roles !== next.roles) return null;
+        this.#sql.exec("INSERT OR REPLACE INTO heads VALUES('build',?)", JSON.stringify({ ...next, before: before?.version }));
+        this.#index = Promise.resolve(opened);
+        return opened;
+      });
+      if (!ix) return json({ error: "Unreadable index" }, 422);
+      this.#sql.exec("DELETE FROM parts WHERE name='build/index' AND version<>? AND version<>?", next.version, before?.version ?? "");
+      return json({ ok: true, roles: ix.head.roles, pages: ix.pages.size });
+    }
+    return json({ error: "Not found" }, 404);
+  }
+}

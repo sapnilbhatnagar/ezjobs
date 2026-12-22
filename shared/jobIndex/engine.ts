@@ -1,0 +1,125 @@
+// Search over the job index in memory. A pass over every role takes a few milliseconds, so there
+// is no second structure to keep in step.
+import { CURRENCIES, decode, ENGLISH, FREE, hexId, indexId, levelOf, PRECISION, precisionOf, SENIOR, SPONSOR, TEAMS, teamOf, VISA, WORK, workOf, type Columns, type Head } from "./codec.ts";
+import { families } from "./titles.ts";
+
+export interface Filter {
+  country?: number; places?: Set<number>; region?: string; family?: number; team?: number; work?: number; level?: number; company?: number;
+  english?: boolean; visa?: boolean; sponsor?: boolean; senior?: boolean;
+  /** Only roles that are not in the live catalogue, for merging the two lists. */
+  wide?: boolean;
+  /** Seconds. "dated" also leaves out roles without a posting date. */
+  since?: number; dated?: boolean; words?: string[]; prefixes?: string[]; minPay?: number;
+}
+export const fold = (text: string) => text.replace(/ß/g, "ss").replace(/[øØ]/g, "o").replace(/[łŁ]/g, "l").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const letter = /[a-z0-9]/;
+const decoder = new TextDecoder();
+
+export class JobIndex {
+  head: Head;
+  c: Columns;
+  readonly byCompany = new Map<string, number>();
+  readonly byPlace = new Map<string, number>();
+  readonly byCountry = new Map<string, number>();
+  readonly byCode = new Map<string, number>();
+  readonly pages = new Map<string, [jobs: number, employers: number, newest: number]>();
+  /** Titles in one lower-case string, so a word is found with a single scan. */
+  #titles = "";
+  #starts: Uint32Array;
+  constructor(file: Uint8Array) {
+    const { head, columns } = decode(file);
+    if (head.families !== families.length) throw Error("Index and title list disagree");
+    this.head = head;
+    this.c = columns;
+    head.companies.forEach(([slug], i) => this.byCompany.set(slug, i));
+    head.countries.forEach(([code, slug], i) => { this.byCountry.set(slug, i); this.byCode.set(code, i); });
+    head.places.forEach(([country, slug], i) => { if (slug) this.byPlace.set(head.countries[country][1] + "/" + slug, i); });
+    for (const [path, ...counts] of head.pages) this.pages.set(path, counts);
+    this.#starts = new Uint32Array(head.roles + 1);
+    const parts: string[] = [];
+    let at = 0;
+    for (let i = 0; i < head.roles; i++) { const t = fold(this.title(i)) + "\n"; this.#starts[i] = at; at += t.length; parts.push(t); }
+    this.#starts[head.roles] = at;
+    this.#titles = parts.join("");
+  }
+  title(i: number) { return decoder.decode(this.c.title.subarray(this.c.titleAt[i], this.c.titleAt[i + 1])); }
+  companyOf(i: number) { return this.head.companies[this.c.company[i]]; }
+  isWide(i: number) { return !this.c.catalogue[i]; }
+  id(i: number) { return this.c.catalogue[i] ? this.head.catalogue[this.c.catalogue[i] - 1] : `${this.companyOf(i)[0]}-x${hexId(this.c.idHigh[i], this.c.idLow[i])}`; }
+  placesOf(i: number) { return this.c.place.subarray(this.c.placeAt[i], this.c.placeAt[i + 1]); }
+  placeName(p: number, withCountry = true) {
+    const [country, , name, region] = this.head.places[p], land = this.head.countries[country][2];
+    if (!name || name === land) return region && withCountry ? `${this.head.regions[region] ?? region}, ${land}` : land;
+    return name + (region && this.head.countries[country][0] === "US" && name !== "Washington, DC" ? ", " + region : "") + (withCountry ? ", " + land : "");
+  }
+  /** The employer's wording when a town could not be confirmed, otherwise the confirmed towns. */
+  label(i: number) {
+    if (this.c.label[i]) return this.head.labels[this.c.label[i] - 1];
+    const all = [...this.placesOf(i)], shown = all.slice(0, 3).map((p) => this.placeName(p));
+    return shown.join("; ") + (all.length > 3 ? ` and ${all.length - 3} more` : "");
+  }
+  pay(i: number) { return this.c.payMin[i] ? { min: this.c.payMin[i] * 100, max: this.c.payMax[i] * 100, currency: CURRENCIES[this.c.currency[i]] } : null; }
+
+  /** Rows whose title holds a word starting with the term. */
+  #titleHits(term: string) {
+    const hits = new Uint8Array(this.head.roles), text = this.#titles, starts = this.#starts;
+    let row = 0;
+    for (let at = text.indexOf(term); at >= 0; ) {
+      if (at === 0 || !letter.test(text[at - 1]) || !letter.test(term[0])) {
+        while (starts[row + 1] <= at) row++;
+        hits[row] = 1;
+        at = text.indexOf(term, starts[row + 1]);
+      } else at = text.indexOf(term, at + 1);
+    }
+    return hits;
+  }
+  /** One flag for each company or place whose name has a word starting with the term. */
+  #nameHits(names: string[], term: string) {
+    const hits = new Uint8Array(names.length);
+    names.forEach((n, i) => { for (let at = n.indexOf(term); at >= 0; at = n.indexOf(term, at + 1)) if (at === 0 || !letter.test(n[at - 1])) { hits[i] = 1; break; } });
+    return hits;
+  }
+  #companyNames?: string[];
+  #placeNames?: string[];
+  select(f: Filter): number[] {
+    const { posted, flags, company, family, family2, placeAt, place, payMax, catalogue } = this.c, n = this.head.roles, out: number[] = [];
+    this.#companyNames ??= this.head.companies.map(([, name]) => fold(name));
+    this.#placeNames ??= this.head.places.map((_, i) => fold(this.placeName(i)));
+    const words = (f.words ?? []).slice(0, 8).map((w) => ({ title: this.#titleHits(w), company: this.#nameHits(this.#companyNames!, w), place: this.#nameHits(this.#placeNames!, w) }));
+    const prefixes = (f.prefixes ?? []).map((p) => this.#titleHits(p));
+    const wanted = f.places ?? (f.country !== undefined || f.region ? new Set(this.head.places.flatMap(([country, , , region], i) => ((f.country === undefined || country === f.country) && (!f.region || region === f.region) ? [i] : []))) : undefined);
+    let mask = 0;
+    if (f.english) mask |= ENGLISH;
+    if (f.visa) mask |= VISA;
+    if (f.sponsor) mask |= SPONSOR;
+    if (f.senior) mask |= SENIOR;
+    for (let i = 0; i < n; i++) {
+      if (f.since && posted[i] < f.since) break;
+      const g = flags[i];
+      if ((g & mask) !== mask || (f.wide && catalogue[i]) || (f.dated && precisionOf(g) === 2) || (f.team && teamOf(g) !== f.team) || (f.work !== undefined && workOf(g) !== f.work) || (f.level && levelOf(g) !== f.level) ||
+        (f.company !== undefined && company[i] !== f.company) || (f.family && family[i] !== f.family && family2[i] !== f.family) || (f.minPay && payMax[i] * 100 < f.minPay)) continue;
+      const from = placeAt[i], to = placeAt[i + 1];
+      if (wanted) { let found = false; for (let p = from; p < to && !found; p++) found = wanted.has(place[p]); if (!found) continue; }
+      if (prefixes.length && !prefixes.some((p) => p[i])) continue;
+      if (words.length && !words.every((w) => { if (w.title[i] || w.company[company[i]]) return true; for (let p = from; p < to; p++) if (w.place[place[p]]) return true; return false; })) continue;
+      out.push(i);
+    }
+    return out;
+  }
+  /** The row of a wide role's public id, or null when it is no longer listed. */
+  find(id: string) {
+    const m = indexId.exec(id);
+    if (!m) return null;
+    const high = parseInt(m[2].slice(0, 4), 16), low = parseInt(m[2].slice(4), 16), { idHigh, idLow } = this.c;
+    for (let i = 0; i < this.head.roles; i++) if (idLow[i] === low && idHigh[i] === high && !this.c.catalogue[i] && this.companyOf(i)[0] === m[1]) return i;
+    return null;
+  }
+  /** What a public list shows. The advert's address is never part of it. */
+  listed(i: number) {
+    const g = this.c.flags[i], [slug, name] = this.companyOf(i), pay = this.pay(i);
+    return {
+      id: this.id(i), title: this.title(i), company: slug, name, place: this.label(i), posted: this.c.posted[i], precision: PRECISION[precisionOf(g)], work: WORK[workOf(g)],
+      team: TEAMS[teamOf(g)], senior: !!(g & SENIOR), free: !!(g & FREE), sponsor: !!(g & SPONSOR), pay,
+    };
+  }
+}

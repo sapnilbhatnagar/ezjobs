@@ -42,7 +42,7 @@ jobs:
   sweep:
     if: github.repository == 'sapnilbhatnagar/ezjobs' && github.ref == 'refs/heads/main' && (inputs.task == 'sweep' || github.event.schedule == '53 2 * * *')
     runs-on: ubuntu-latest
-    timeout-minutes: 65
+    timeout-minutes: 125
     strategy:
       fail-fast: false
       matrix:
@@ -65,7 +65,7 @@ jobs:
           key: board-roots-${{ hashFiles('scripts/backend/directory-inputs.sh', 'scripts/backend/collect-directories.py') }}
       - if: steps.roots.outputs.cache-hit != 'true'
         run: bash scripts/backend/directory-inputs.sh roots.json
-      - run: node scripts/backend/aggregate.ts cloud roots.json ${{ matrix.lane }} --minutes 45
+      - run: node scripts/backend/aggregate.ts cloud roots.json ${{ matrix.lane }} --minutes 100
   marketing:
     if: github.repository == 'sapnilbhatnagar/ezjobs' && github.ref == 'refs/heads/main' && (inputs.task == 'marketing' || github.event.schedule == '12 6 * * *')
     runs-on: ubuntu-latest

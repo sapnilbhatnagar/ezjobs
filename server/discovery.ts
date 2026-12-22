@@ -40,16 +40,16 @@ const slug = (value: string) =>
     .replace(/^-|-$/g, "");
 const fresh = (time: string, at = Date.now(), days = 21) =>
   Date.parse(time) >= at - days * 86400000 && Date.parse(time) <= at;
-const esc = (value: string) =>
+export const esc = (value: string) =>
   value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
-const clean = (value: string) =>
+export const clean = (value: string) =>
   value.replace(/[\u2190-\u21ff✓✔✅]/g, "").replaceAll("—", ", ");
-const anchor = (url: string, label: string) =>
+export const anchor = (url: string, label: string) =>
   `<a href="${esc(url)}">${esc(label)}</a>`;
 const postedDate = new Intl.DateTimeFormat("en-GB", {
   month: "short",
@@ -207,7 +207,7 @@ export function sitemap(d: Directory, shard?: number) {
   return xml + `<urlset ${ns}>` + selected.map(path =>
     `<url><loc>${origin + path}</loc></url>`).join("\n") + "</urlset>";
 }
-function frame(
+export function frame(
   path: string,
   title: string,
   summary: string,
@@ -270,7 +270,7 @@ function cards(d: Directory, jobs: Entry[]) {
     )
     .join("")}</ul>`;
 }
-function breadcrumbs(items: [string, string][]) {
+export function breadcrumbs(items: [string, string][]) {
   return {
     "@type": "BreadcrumbList",
     itemListElement: items.map(([path, name], index) => ({

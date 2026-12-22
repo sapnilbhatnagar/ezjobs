@@ -19,6 +19,10 @@
   "include": [
     "api",
     "server",
-    "scripts/backend/*.ts"
+    "scripts/backend/*.ts",
+    "scripts/index/*.ts",
+    "shared/jobIndex/*.ts",
+    "cloudflare/jobIndex/render.ts",
+    "cloudflare/jobIndex/api.ts"
   ]
 }

@@ -1,0 +1,41 @@
+// Builds an index on this machine from local sweeps, for review and development. Reads the public
+// catalogue snapshot once and keeps it beside the sweeps. Nothing is uploaded.
+//   node --env-file=.env.local scripts/index/local.ts <state folder> <directory folder> <output folder> [aggregate folder]
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { serviceRpc } from "../../server/serviceRpc.ts";
+import { WIDE, type Wide } from "../../server/wideReaders.ts";
+import { sweepLanes } from "../../server/worldStorage.ts";
+import { boardNames, build, type CatalogueCity, type CatalogueRow, type Feed } from "./build.ts";
+import { directory, unpack } from "./sweep.ts";
+
+const [state, csvs, out, agg = state] = process.argv.slice(2);
+mkdirSync(out, { recursive: true });
+const saved = state + "/catalogue.json";
+// SKIP_CATALOGUE=1 leaves the database alone when it is busy.
+if (!existsSync(saved) && !process.env.SKIP_CATALOGUE) {
+  const rows: CatalogueRow[] = [], p_asof = new Date().toISOString();
+  for (let last: CatalogueRow | undefined; ; ) {
+    const batch = await serviceRpc<CatalogueRow[]>("ezjobs_directory_rows", { p_asof, p_before: last?.[6] ?? null, p_after: last?.[0] ?? null }, 9000);
+    rows.push(...batch);
+    if (batch.length < 12000) break;
+    last = batch.at(-1);
+  }
+  const cities = await serviceRpc<CatalogueCity[]>("ezjobs_directory_cities", {}, 9000);
+  writeFileSync(saved, JSON.stringify({ rows, cities }));
+}
+const { rows, cities } = (existsSync(saved) ? JSON.parse(readFileSync(saved, "utf8")) : { rows: [], cities: [] }) as { rows: CatalogueRow[]; cities: CatalogueCity[] };
+const registry = state + "/registry.json";
+if (!existsSync(registry) && !process.env.SKIP_CATALOGUE) writeFileSync(registry, JSON.stringify(await serviceRpc("ezjobs_world_registry", {})));
+const registered = new Set((existsSync(registry) ? (JSON.parse(readFileSync(registry, "utf8")) as { provider: string; slug: string }[]) : []).map((b) => (b.provider + ":" + b.slug).toLowerCase()));
+const feeds = new Map<string, Feed>(), lanes = [...WIDE, ...sweepLanes];
+for (const lane of lanes) {
+  const file = [`${state}/${lane}.gz`, `${agg}/${lane}/lights-${lane}.gz`].find((f) => existsSync(f));
+  if (!file) continue;
+  const boards = unpack(readFileSync(file)), listed = WIDE.includes(lane as Wide) ? directory(lane as Wide, readFileSync(`${csvs}/${lane}.csv`, "utf8")) : undefined;
+  for (const [slug, b] of boards) if (b.lights.length) feeds.set(lane + ":" + slug, { lights: b.lights, names: boardNames(lane, { ...b, listed: listed?.get(slug) ?? b.listed }) });
+}
+const started = Date.now(), result = build({ feeds, catalogue: rows, cities, registered, now: Date.now() });
+writeFileSync(out + "/index.bin", result.file);
+writeFileSync(out + "/packs.json", JSON.stringify([...result.packs].map(([b, z]) => [b, z.toString("base64")])));
+const { held, queue, ...numbers } = result.report;
+console.log(JSON.stringify({ ...numbers, bytes: result.file.length, packs: result.packs.size, packBytes: [...result.packs.values()].reduce((s, z) => s + z.length, 0), ms: Date.now() - started, held: Object.fromEntries(Object.entries(held).map(([k, v]) => [k, v.length])), queue: queue.length }));

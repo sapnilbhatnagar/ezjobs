@@ -5,6 +5,7 @@ import { marketingRun } from "../server/marketing.ts";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { json, readObject } from "../server/http.ts";
+import { serviceRpc } from "../server/serviceRpc.ts";
 import {
   commitIndex,
   discovery,
@@ -36,8 +37,10 @@ export function workflowVersion(p: Record<string, unknown>) {
     p.repository_id !== "1423663525" ||
     p.repository !== repo ||
     p.ref !== "refs/heads/main" ||
-    p.workflow_ref !==
-      repo + "/.github/workflows/world-index.yml@refs/heads/main" ||
+    ![
+      repo + "/.github/workflows/world-index.yml@refs/heads/main",
+      repo + "/.github/workflows/job-index.yml@refs/heads/main",
+    ].includes(String(p.workflow_ref)) ||
     p.sub !==
       "repo:sapnilbhatnagar@197299592/ezjobs@1423663525:ref:refs/heads/main" ||
     (p.event_name !== "schedule" && p.event_name !== "workflow_dispatch") ||
@@ -78,6 +81,15 @@ export default async function handler(
         return json(res, 200, { ok: true });
       }
       return json(res, 405, { error: "Invalid method" });
+    }
+    // The public Directory snapshot, for the job index. Read only, and only what the database has
+    // already prepared: an unavailable snapshot is an answer, never a reason for a heavier query.
+    const rows = query.get("catalogue");
+    if (rows !== null) {
+      const version = query.get("version");
+      if (req.method !== "GET" || !/^[0-4]$/.test(rows) || (version !== null && !/^[\dT:.+Z-]{20,40}$/.test(version)))
+        return json(res, 400, { error: "Invalid request" });
+      return json(res, 200, await serviceRpc("ezjobs_directory_snapshot", { p_version: version, p_part: Number(rows) }, 9000));
     }
     const lane = query.get("sweep");
     if (lane !== null) {

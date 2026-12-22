@@ -1,0 +1,77 @@
+# Reads employer career sites at a polite pace and publishes the job index. Uses only GitHub's
+# standard runners, which cost nothing on a public repository. The first job stops everything if
+# the repository ever becomes private, so a scheduled run can never create a bill.
+name: Job index
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        type: choice
+        default: all
+        options: [all, publish]
+      minutes:
+        description: Reading time for each hiring system
+        default: "100"
+  schedule:
+    - cron: "37 21 * * *"
+    - cron: "11 1,5,9,13,17 * * *"
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: ezjobs-job-index-${{ inputs.task || github.event.schedule }}
+  cancel-in-progress: false
+jobs:
+  free:
+    if: github.repository == 'sapnilbhatnagar/ezjobs' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      public: ${{ steps.check.outputs.public }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "public=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private | not')" >> "$GITHUB_OUTPUT"
+  read:
+    needs: free
+    if: needs.free.outputs.public == 'true' && (inputs.task == 'all' || github.event.schedule == '37 21 * * *')
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [oracle, successfactors, rippling, bamboohr, pinpoint, workday]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      # Data only, pinned to one reviewed copy. Nothing in it is executed.
+      - run: |
+          set -euo pipefail
+          curl --proto '=https' --proto-redir '=https' --max-redirs 5 --max-time 90 --retry 2 --max-filesize 65000000 --fail --silent --show-error --location 'https://codeload.github.com/kalil0321/ats-scrapers/tar.gz/083a74c910fa3fc1a28cf94702293afe56724cb3' --output "$RUNNER_TEMP/boards.tar.gz"
+          tar -xzf "$RUNNER_TEMP/boards.tar.gz" -C "$RUNNER_TEMP" --wildcards --no-same-owner --strip-components=1 '*/ats-companies/${{ matrix.lane }}.csv'
+      - run: node --max-old-space-size=6000 scripts/index/sweep.ts cloud ${{ matrix.lane }} "$RUNNER_TEMP/ats-companies/${{ matrix.lane }}.csv" --minutes "${{ inputs.minutes || '120' }}"
+  publish:
+    needs: [free, read]
+    if: always() && needs.free.outputs.public == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    concurrency:
+      group: ezjobs-job-index-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - run: node --max-old-space-size=8000 scripts/index/publish.ts
+        env:
+          INDEX_NEW_BOARDS: ${{ vars.INDEX_NEW_BOARDS }}

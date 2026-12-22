@@ -1,4 +1,5 @@
-// The aggregator. Reads every known public employer board and keeps private review evidence.
+// The aggregator. Reads every known public employer board once and keeps two private results:
+// review evidence for the catalogue, and a light record of each professional role for the job index.
 //   node scripts/backend/aggregate.ts sweep  <roots.json> <state dir> [--minutes 50] [--only personio,ashby]
 //   node scripts/backend/aggregate.ts report <state dir>
 //   node scripts/backend/aggregate.ts cloud  <roots.json> <lane> [--minutes 45]   scheduled run on GitHub
@@ -11,9 +12,13 @@ import { createInterface } from "node:readline";
 import { setTimeout as delay } from "node:timers/promises";
 import { completeBoard, fetchBoard, greenhouseJob, greenhouseRead, validBoardSlug, type BoardJobs, type Provider } from "../../server/atsAdapters.ts";
 import { candidateCountry, readBoard, type BoardRead } from "../../server/intake.ts";
+import { inScope, LIGHT_DAYS, lightRole } from "../../server/jobLight.ts";
+import { boardPlaces } from "../../server/jobPlaces.ts";
 import { boardEvidence } from "../../server/placeCountry.ts";
 import { hydrateRoleDetail } from "../../server/roleDetail.ts";
 import { sweepLanes } from "../../server/worldStorage.ts";
+import { loadState, saveState } from "../index/store.ts";
+import { pack, unpack, type State } from "../index/sweep.ts";
 import { heldBoard } from "./bulkFeeds.ts";
 import { request } from "./worldRequest.ts";
 
@@ -30,13 +35,16 @@ export const LANES: Partial<Record<Provider, { rate: number; workers: number }>>
   smartrecruiters: { rate: 4, workers: 4 },
 };
 const HOUR = 3600000;
-export type Seen = { at: number; ok: boolean; leads: number; fails: number; etag?: string };
+/** "lights" counts the roles kept for the job index. Missing means the board was last read before the index existed. */
+export type Seen = { at: number; ok: boolean; leads: number; fails: number; lights?: number; etag?: string };
 
 /** When a board deserves another read: hiring ones daily, quiet ones weekly, dead ones monthly. */
 export function dueAt(s: Seen) {
   if (!s.ok) return s.at + Math.min(720, 72 * 2 ** Math.min(s.fails, 4)) * HOUR;
-  return s.at + (s.leads ? 20 : 168) * HOUR;
+  if (s.lights === undefined) return s.at + 20 * HOUR;
+  return s.at + (s.leads || s.lights ? 20 : 168) * HOUR;
 }
+const hiring = (s?: Seen) => (s ? s.leads + (s.lights ?? 0.25) : 0.5);
 export function queue(provider: Provider, slugs: string[], seen: Map<string, Seen>, now: number) {
   const unique = new Map<string, string>();
   for (const slug of slugs)
@@ -46,7 +54,7 @@ export function queue(provider: Provider, slugs: string[], seen: Map<string, See
     .map((slug) => ({ slug, old: seen.get(provider + ":" + slug) }))
     .filter((b) => !b.old || dueAt(b.old) <= now)
     // Boards with roles last time first, then unread ones, then the quiet ones.
-    .sort((a, b) => (b.old?.leads ?? 0.5) - (a.old?.leads ?? 0.5) || Number(local.test(b.slug)) - Number(local.test(a.slug)))
+    .sort((a, b) => hiring(b.old) - hiring(a.old) || Number(local.test(b.slug)) - Number(local.test(a.slug)))
     .map((b) => b.slug);
 }
 
@@ -69,8 +77,8 @@ async function read(provider: Provider, slug: string, limited: () => void, etag?
   if (provider === "greenhouse" && !etag) {
     const list = (await greenhouseRead(slug, undefined, signal, limited)) as { jobs?: Record<string, unknown>[] } | null;
     if (!Array.isArray(list?.jobs)) return null;
-    const jobs = list.jobs.map(greenhouseJob), evidence = boardEvidence(jobs.map((j) => j.location ?? "")), now = Date.now();
-    if (!jobs.some((j) => candidateCountry(j, evidence, now))) return jobs;
+    const jobs = list.jobs.map(greenhouseJob), labels = jobs.map((j) => j.location ?? ""), evidence = boardEvidence(labels), places = boardPlaces(labels), now = Date.now();
+    if (!jobs.some((j) => candidateCountry(j, evidence, now) || inScope(j, places, now))) return jobs;
   }
   const jobs = await fetchBoard(provider, slug, signal, etag, limited, "offline-discovery");
   return jobs && provider === "smartrecruiters" ? readSample(slug, jobs, limited) : jobs;
@@ -97,26 +105,29 @@ export async function readSample(slug: string, jobs: BoardJobs, limited: () => v
   return jobs;
 }
 
+const lightFile = (dir: string, provider: string) => `${dir}/lights-${provider}.gz`;
 async function sweep(rootsPath: string, dir: string, minutes: number, only?: string[]) {
   mkdirSync(dir, { recursive: true });
+  const lights = new Map<string, State>(Object.keys(LANES).map((p) => [p, existsSync(lightFile(dir, p)) ? unpack(readFileSync(lightFile(dir, p))) : new Map()]));
   const roots = JSON.parse(readFileSync(rootsPath, "utf8")) as Record<string, string[]>;
   const statePath = dir + "/seen.json";
   const seen = new Map<string, Seen>(existsSync(statePath) ? Object.entries(JSON.parse(readFileSync(statePath, "utf8"))) : []);
   const previous = await latestReads(dir);
   const deadline = Date.now() + minutes * 60000;
-  const stats: Record<string, { read: number; failed: number; same: number; hiring: number; roles: number; limits: number; left: number }> = {};
+  const stats: Record<string, { read: number; failed: number; same: number; hiring: number; roles: number; index: number; limits: number; left: number }> = {};
   const save = () => {
     writeFileSync(statePath + ".tmp", JSON.stringify(Object.fromEntries(seen)), { mode: 0o600 });
     renameSync(statePath + ".tmp", statePath);
     writeFileSync(dir + "/progress.json", JSON.stringify({ at: new Date().toISOString(), stats }, null, 1));
   };
+  const saveLights = () => { for (const [provider, state] of lights) if (state.size && (!only || only.includes(provider))) writeFileSync(lightFile(dir, provider), pack(state)); };
   const timer = setInterval(save, 15000);
-  process.once("SIGTERM", () => { save(); process.exit(0); });
+  process.once("SIGTERM", () => { save(); saveLights(); process.exit(0); });
   await Promise.all(Object.entries(LANES).map(async ([name, lane]) => {
     if (only && !only.includes(name)) return;
-    const provider = name as Provider;
+    const provider = name as Provider, kept = lights.get(provider)!;
     const todo = queue(provider, roots[provider] ?? [], seen, Date.now());
-    const s = (stats[provider] = { read: 0, failed: 0, same: 0, hiring: 0, roles: 0, limits: 0, left: todo.length });
+    const s = (stats[provider] = { read: 0, failed: 0, same: 0, hiring: 0, roles: 0, index: 0, limits: 0, left: todo.length });
     let next = 0, gap = 1000 / lane.rate, slot = Date.now(), pausedUntil = 0, strikes = 0;
     async function worker() {
       while (next < todo.length && Date.now() < deadline) {
@@ -124,9 +135,11 @@ async function sweep(rootsPath: string, dir: string, minutes: number, only?: str
         slot = Math.max(slot + gap, Date.now(), pausedUntil);
         if (slot > deadline) return;
         await delay(slot - Date.now());
-        const old = seen.get(board), last = previous.get(board);
+        const old = seen.get(board), last = previous.get(board), light = kept.get(slug);
+        // "Unchanged" is only useful for a board whose last answer is still held here, all of it.
+        const held = old?.lights !== undefined && (!old.leads || last) && (!old.lights || light);
         let limited = false;
-        const jobs = await read(provider, slug, () => { limited = true; }, last ? old?.etag : undefined).catch(() => null);
+        const jobs = await read(provider, slug, () => { limited = true; }, held ? old.etag : undefined).catch(() => null);
         const now = Date.now();
         s.left = todo.length - next;
         if (limited) {
@@ -140,17 +153,23 @@ async function sweep(rootsPath: string, dir: string, minutes: number, only?: str
         strikes = 0;
         if (!jobs || !completeBoard(jobs)) {
           s.failed++;
-          seen.set(board, { at: now, ok: false, leads: 0, fails: (old?.fails ?? 0) + 1 });
+          const fails = (old?.fails ?? 0) + 1;
+          seen.set(board, { at: now, ok: false, leads: 0, fails });
+          if (light && fails < 3) light.fails = fails; else kept.delete(slug);
           continue;
         }
         s.read++;
-        if (jobs.notModified && last) {
+        if (jobs.notModified && held) {
           s.same++;
           seen.set(board, { ...old!, at: now });
+          if (light) { light.at = now; light.lights = light.lights.filter((l) => l.posted * 1000 >= now - LIGHT_DAYS * 24 * HOUR); s.index += light.lights.length; }
           continue;
         }
-        const result = readBoard(board, jobs, now);
-        seen.set(board, { at: now, ok: true, leads: result.leads.length, fails: 0, etag: result.leads.length ? jobs.etag : undefined });
+        const result = readBoard(board, jobs, now), places = boardPlaces(jobs.map((j) => j.location ?? ""));
+        const roles = new Map(jobs.flatMap((j) => { const l = lightRole(j, provider, places, now); return l ? [[l.id, l] as const] : []; }));
+        if (roles.size) kept.set(slug, { at: now, ok: true, fails: 0, name: result.employer, total: jobs.length, lights: [...roles.values()] }); else kept.delete(slug);
+        s.index += roles.size;
+        seen.set(board, { at: now, ok: true, leads: result.leads.length, lights: roles.size, fails: 0, etag: result.leads.length || roles.size ? jobs.etag : undefined });
         if (result.leads.length) { s.hiring++; s.roles += result.leads.length; }
         if (result.leads.length || last) appendFileSync(dir + "/reads.jsonl", JSON.stringify(result) + "\n");
       }
@@ -159,6 +178,7 @@ async function sweep(rootsPath: string, dir: string, minutes: number, only?: str
   }));
   clearInterval(timer);
   save();
+  saveLights();
   console.log(JSON.stringify(stats, null, 1));
 }
 
@@ -178,7 +198,12 @@ async function cloud(roots: string, lane: string, minutes: number) {
   const dir = "test-results/aggregate/" + lane;
   const { data } = (await request("?sweep=" + lane)) as { data: string | null };
   if (data) unpackState(dir, Buffer.from(data, "base64"));
+  const lights = await loadState("lane-" + lane);
+  mkdirSync(dir, { recursive: true });
+  if (lights) writeFileSync(lightFile(dir, lane), lights);
   await sweep(roots, dir, minutes, [lane]);
+  // The index first: a count without its roles only costs one extra read of that board tomorrow.
+  if (existsSync(lightFile(dir, lane))) await saveState("lane-" + lane, readFileSync(lightFile(dir, lane)));
   await request("?sweep=" + lane, { data: (await packState(dir)).toString("base64") });
 }
 function pull(dir: string) {

@@ -1,0 +1,186 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { EMPTY, roleList, searchFilter } from "../cloudflare/jobIndex/api.ts";
+import { render, rolePage, sitemap } from "../cloudflare/jobIndex/render.ts";
+import { boardNames, build, type CatalogueRow, type Feed } from "../scripts/index/build.ts";
+import { decode, FREE, type RecordRow } from "../shared/jobIndex/codec.ts";
+import { JobIndex } from "../shared/jobIndex/engine.ts";
+import { listsOf, parsePage } from "../shared/jobIndex/pages.ts";
+import { isOpenRole } from "../src/lib/accessRules.ts";
+import { ENGLISH, VISA, type Light } from "./jobLight.ts";
+import { reviewBoard } from "./indexReview.ts";
+import { gunzipSync } from "node:zlib";
+
+const now = Date.parse("2026-12-22T09:00:00Z"), day = 86400;
+const cities = [{ id: "london", label: "London", country: "United Kingdom", country_code: "GB" }, { id: "berlin", label: "Berlin", country: "Germany", country_code: "DE" }];
+const light = (id: string, title: string, label: string, more: Partial<Light> = {}): Light => ({ id, title, label, url: "https://careers.example.com/" + id, posted: now / 1000 - 3600 * ((Number(id) % 100) + 1), text: "About the role. You will do good work here.", flags: ENGLISH, body: "body-" + id, ...more });
+const live = (id: string, title: string, company: string, places: string[], more: Partial<Record<number, unknown>> = {}): CatalogueRow =>
+  Object.assign([id, title, "greenhouse-" + company.toLowerCase(), company, "Engineering", "Hybrid", new Date(now - 2 * day * 1000).toISOString(), "exact", "city", 60000, 80000, "GBP", true, places] as CatalogueRow, more);
+const towns = ["Berlin, Germany", "Munich, Germany", "Hamburg, Germany"], names = ["Acme", "Brightworks", "Corvid", "Delta Systems", "Elmtree", "Foundry"];
+const feeds = new Map<string, Feed>(names.map((name, n) => ["lever:" + name.toLowerCase().replace(" ", ""), { names: [name], lights: Array.from({ length: 6 }, (_, i) => light(`${n}${i}`, ["Software Engineer", "Data Analyst", "Account Executive"][i % 3] + (i > 2 ? " II" : ""), towns[(n + i) % 3])) }]));
+feeds.get("lever:acme")!.lights.push(
+  light("901", "Product Manager", "London, UK"), light("902", "Office Manager", "Berlin, Germany", { body: "same" }), light("903", "Office Manager", "Munich, Germany", { body: "same" }),
+  light("904", "Warehouse Operative", "Berlin, Germany"), light("905", "Tax Manager", "Berlin, Germany", { posted: now / 1000 - 30 * day }), light("906", "Support Engineer", "Austin, TX", { flags: ENGLISH | VISA, pay: [90000, 120000, "USD"], work: 1 }));
+feeds.set("lever:live-already", { names: ["Livery"], lights: [light("801", "Software Engineer", "London, UK", { flags: ENGLISH | VISA }), light("802", "Software Engineer", "Leeds, UK"), light("803", "Tax Manager", "London, UK")] });
+const catalogue = [live("greenhouse-livery-1", "Software Engineer", "Livery", ["london"]), live("greenhouse-old-1", "Software Engineer", "Oldco", ["london"], { 6: new Date(now - 40 * day * 1000).toISOString() })];
+let result: ReturnType<typeof build>, ix: JobIndex;
+beforeAll(() => {
+  result = build({ feeds, catalogue, cities, registered: new Set(["lever:live-already"]), now, sponsors: (name, places) => name === "Acme" && places.includes("london") });
+  ix = new JobIndex(result.file);
+});
+const rows = () => Array.from({ length: ix.head.roles }, (_, i) => i);
+const find = (title: string, company: string) => rows().filter((i) => ix.title(i) === title && ix.companyOf(i)[1] === company);
+
+describe("building", () => {
+  it("survives the trip through the file, newest first", () => {
+    const { head, columns } = decode(result.file);
+    expect(head.roles).toBe(result.report.roles);
+    expect([...columns.posted]).toEqual([...columns.posted].sort((a, b) => b - a));
+    expect(() => decode(result.file.slice(0, result.file.length - 64))).toThrow();
+  });
+  it("counts one vacancy in two towns once and lists it in both", () => {
+    const [i, ...rest] = find("Office Manager", "Acme");
+    expect(rest).toEqual([]);
+    expect(ix.label(i)).toBe("Berlin, Germany; Munich, Germany");
+  });
+  it("leaves out frontline work and anything older than 21 days", () => {
+    expect(find("Warehouse Operative", "Acme")).toEqual([]);
+    expect(find("Tax Manager", "Acme")).toEqual([]);
+    expect(rows().some((i) => ix.companyOf(i)[1] === "Oldco")).toBe(false);
+  });
+  it("keeps the catalogue's copy of a role, teaches it what the advert says and adds only what is missing", () => {
+    const [i, ...rest] = find("Software Engineer", "Livery");
+    expect(rest).toEqual([]);
+    expect(ix.id(i)).toBe("greenhouse-livery-1");
+    expect(ix.select({ visa: true, company: ix.byCompany.get("livery") })).toEqual([i]);
+    expect(find("Tax Manager", "Livery")).toHaveLength(1);
+  });
+  it("holds boards that are not on an approved list and reports them", () => {
+    const some = build({ feeds, catalogue: [], cities, registered: new Set(), approved: new Set(["lever:acme"]), now });
+    expect(some.report.boards).toBe(1);
+    expect(some.report.queue.map((q) => q.board)).toContain("lever:corvid");
+  });
+  it("marks a licensed sponsor only on its UK roles", () => {
+    const sponsored = ix.select({ sponsor: true }).map((i) => ix.title(i));
+    expect(sponsored).toEqual(["Product Manager"]);
+  });
+  it("prefers the open directory's name where the site only states a code", () => {
+    expect(boardNames("oracle", { name: "External Careers", listed: "Oracle" })[0]).toBe("Oracle");
+    expect(boardNames("lever", { name: "Acme" })[0]).toBe("Acme");
+  });
+});
+
+describe("review", () => {
+  const lights = Array.from({ length: 14 }, (_, i) => light(String(i), "Engineer " + i, "Berlin, Germany"));
+  it("passes an employer and holds agencies, test sites and one advert under many titles", () => {
+    expect(reviewBoard("lever:acme", ["Acme"], lights)).toEqual({ name: "Acme", company: "acme" });
+    expect(reviewBoard("lever:best", ["Best Recruitment"], lights)).toHaveProperty("held");
+    expect(reviewBoard("lever:acme-sandbox", ["Acme"], lights)).toHaveProperty("held");
+    expect(reviewBoard("lever:acme", ["Acme"], lights.map((l) => ({ ...l, body: "same" })))).toEqual({ held: "repeated advert text" });
+    expect(reviewBoard("lever:trust", ["Leeds Teaching Hospitals NHS Trust"], lights)).toHaveProperty("held");
+  });
+  it("keeps a real four-letter employer and rejects an Oracle site that only knows its code", () => {
+    expect(reviewBoard("oracle:abcd.fa.ocs.oraclecloud.com/CX_1", ["KUKA", undefined], lights)).toMatchObject({ name: "KUKA" });
+    expect(reviewBoard("oracle:iaavbk.fa.ocs.oraclecloud.com/CX_1", ["Iaavbk"], lights)).toEqual({ held: "employer name missing" });
+  });
+});
+
+describe("pages", () => {
+  it("reads back every address the builder can count", () => {
+    const all = new Set(rows().flatMap((i) => listsOf(i, ix.c, ix.head)));
+    expect(all.size).toBeGreaterThan(40);
+    for (const path of all) {
+      const spec = parsePage(path, ix);
+      expect(spec, path).not.toBeNull();
+      // The page shows exactly the roles that were counted for it.
+      const counted = rows().filter((i) => listsOf(i, ix.c, ix.head).includes(path));
+      expect(ix.select(spec!.filter), path).toEqual(counted);
+      expect(all.has(spec!.parent), path + " under " + spec!.parent).toBe(true);
+    }
+  });
+  it("publishes only lists with a published parent", () => {
+    expect(ix.pages.size).toBeGreaterThan(5);
+    for (const path of ix.pages.keys()) { const { parent } = parsePage(path, ix)!; expect(parent === "/jobs" || ix.pages.has(parent), path).toBe(true); }
+  });
+  it("renders every list with working links, the same count everywhere and no employer address", () => {
+    for (const path of ["/jobs", "/jobs/companies", ...ix.pages.keys()]) {
+      const html = render(ix, path)!;
+      expect(html, path).toBeTruthy();
+      expect(html).not.toContain("careers.example.com");
+      expect(html).not.toMatch(/[\u2013\u2014\u2190-\u21ff\u2713\u2714]/);
+      for (const [, link] of html.matchAll(/href="(\/jobs[^"#?]*)"/g)) expect(render(ix, link), path + " links to " + link).toBeTruthy();
+      if (ix.pages.has(path)) { const jobs = ix.pages.get(path)![0]; expect(html).toMatch(new RegExp(`<h1>${jobs} `)); expect(html).toContain(`"numberOfItems":${jobs}`); }
+    }
+  });
+  it.each(["/jobs/atlantis", "/jobs/germany/page/1", "/jobs/germany/page/99", "/jobs/germany/role/astronaut", "/jobs/company/nobody", "/jobs//germany", "/jobs/companies/zz"])("has no page at %s", (path) => expect(render(ix, path)).toBeNull());
+  it("lists only published pages and the catalogue's own role pages in the sitemap", () => {
+    expect(sitemap(ix)).toContain("jobs-sitemap-0.xml");
+    const all = [0, 1, 2].map((n) => sitemap(ix, n) ?? "").join("");
+    expect(all).toContain("/job/greenhouse-livery-1<");
+    expect(all).not.toMatch(/\/job\/[^<]*-x[0-9a-f]{12}</);
+    for (const path of ix.pages.keys()) expect(all).toContain(`https://www.ezjobs.company${path}<`);
+    expect(sitemap(ix, 99)).toBeNull();
+  });
+});
+
+const ask = (query: string) => { const p = new URLSearchParams(query), f = searchFilter(ix, p); return f && roleList(ix, f, p, async (rows) => new Map(rows.map((i) => [i, ["https://careers.example.com/x", "Preview", "Berlin"] as RecordRow])), false, now / 1000); };
+describe("search", () => {
+  it("never repeats a role the live catalogue already returned", async () => {
+    const page = (await ask("city=world&limit=100"))!;
+    expect(page.total).toBe(result.report.wide);
+    expect(page.items.every((r) => /-x[0-9a-f]{12}$/.test((r as { id: string }).id))).toBe(true);
+  });
+  it("pages through every role once, in order, by date and by pay", async () => {
+    for (const sort of ["recent", "salary"]) {
+      const seen: string[] = [];
+      for (let cursor: unknown = null, n = 0; n < 40; n++) {
+        const page = (await ask(`city=world&limit=7&sort=${sort}${cursor ? "&cursor=" + encodeURIComponent(JSON.stringify(cursor)) : ""}`))!;
+        seen.push(...page.items.map((r) => (r as { id: string }).id));
+        if (!(cursor = page.next_cursor)) break;
+      }
+      expect(new Set(seen).size).toBe(seen.length);
+      expect(seen.length).toBe(result.report.wide);
+    }
+  });
+  it("filters by place, words, role, team, level of pay and visa", async () => {
+    const total = async (q: string) => (await ask(q))!.total;
+    expect(await total("city=berlin&country=DE")).toBe(ix.select({ wide: true, places: new Set([ix.byPlace.get("germany/berlin")!]) }).length);
+    expect(await total("city=country:DE")).toBe(ix.select({ wide: true, country: ix.byCode.get("DE") }).length);
+    expect(await total("query=acme+product")).toBe(1);
+    expect(await total("query=" + encodeURIComponent("München"))).toBe(0);
+    expect(await total("query=munich")).toBeGreaterThan(0);
+    expect(await total("roles=" + encodeURIComponent('["data anal"]'))).toBe(12);
+    expect(await total("min_salary=100000")).toBe(1);
+    expect(await total("workplace=Remote")).toBe(1);
+  });
+  it("answers nothing, not everything, for a question it cannot answer", async () => {
+    for (const q of ["sector=ai", "located_only=true", "west=1&south=1&east=2&north=2", "city=atlantis", "company=nobody", "query=%22%22"]) expect(searchFilter(ix, new URLSearchParams(q)), q).toBe(EMPTY);
+    for (const q of ["city=../x", "roles=nope", "since=yesterday", "query=" + "x".repeat(200)]) expect(searchFilter(ix, new URLSearchParams(q)), q).toBeNull();
+    for (const q of ["limit=0", "limit=500", "posted_days=9", "sort=random", "cursor=1"]) expect(await ask(q), q).toBeNull();
+  });
+  it("counts the same windows and work arrangements as the live catalogue", async () => {
+    const { facets, total } = (await ask("facets=true")) as { total: number; facets: { posted: Record<string, number>; work: Record<string, number>; hours: Record<string, number> } };
+    expect(facets.posted["45"]).toBe(total);
+    expect(facets.posted["1"]).toBeLessThanOrEqual(facets.posted["7"]);
+    expect(facets.work[""]).toBe(total);
+    expect(Object.values(facets.hours).reduce((a, b) => a + b, 0)).toBe(total);
+  });
+});
+
+describe("access", () => {
+  it("uses the shared rule and shows an employer link only on a free role", async () => {
+    const page = (await ask("limit=100"))!, items = page.items as { id: string; locked?: boolean; source_url: string; company: { id: string } }[];
+    for (const r of items) { const free = isOpenRole(r.id, r.company.id); expect(!r.locked, r.id).toBe(free); expect(!!r.source_url, r.id).toBe(free); }
+  });
+  it("keeps the employer link off a locked role's public page", () => {
+    for (const i of rows().filter((i) => ix.isWide(i))) {
+      const html = rolePage(ix, i, ["https://careers.example.com/secret", "Preview text.", "Berlin"]);
+      expect(html.includes("careers.example.com")).toBe(!!(ix.c.flags[i] & FREE));
+      expect(html).toContain('content="noindex"');
+      expect(html).toContain("data-role-preview");
+    }
+  });
+  it("stores one record for every role outside the catalogue", () => {
+    const records = [...result.packs.values()].flatMap((z) => Object.keys(JSON.parse(gunzipSync(z).toString())));
+    expect(records.length).toBe(result.report.wide);
+  });
+});

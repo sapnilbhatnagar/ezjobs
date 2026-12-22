@@ -1,0 +1,84 @@
+// The scheduled build: everything the lanes have read, plus the live catalogue, into one new index.
+//   node scripts/index/publish.ts            on GitHub, from the scheduled workflow on main
+// A build that has lost a large part of the last one is a fault, not news. It stops and keeps the old index.
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { gunzipSync, gzipSync } from "node:zlib";
+import { setTimeout as delay } from "node:timers/promises";
+import { currentFile, matchCompany, registerRows, sponsorNorm, type Candidate } from "../../server/sponsorRegister.ts";
+import { WIDE } from "../../server/wideReaders.ts";
+import { sweepLanes } from "../../server/worldStorage.ts";
+import { request } from "../backend/worldRequest.ts";
+import { boardNames, build, type CatalogueCity, type CatalogueRow, type Feed } from "./build.ts";
+import { INDEX, loadState, saveState, store } from "./store.ts";
+import { unpack } from "./sweep.ts";
+import { upload, type Hashes } from "./upload.ts";
+
+const json = <T>(data: Uint8Array) => JSON.parse(gunzipSync(data).toString("utf8")) as T;
+const keep = (name: string, value: unknown) => saveState(name, gzipSync(JSON.stringify(value), { level: 6 }));
+type Catalogue = { at: number; rows: CatalogueRow[]; cities: CatalogueCity[]; boards: string[] };
+
+/** The database publishes its own snapshot on a timer. Wait for one rather than ask for a heavier read. */
+async function catalogue(): Promise<Catalogue> {
+  const last = await loadState("catalogue"), kept = last ? json<Catalogue>(last) : null;
+  for (let attempt = 0; attempt < 14; attempt++) {
+    try {
+      const rows: CatalogueRow[] = [];
+      let cities: CatalogueCity[] = [], version = "";
+      for (let part = 0, parts = 1; part < parts; part++) {
+        const page = (await request(`?catalogue=${part}${version ? "&version=" + encodeURIComponent(version) : ""}`)) as { version: string; parts: number; cities: CatalogueCity[] | null; rows: CatalogueRow[] } | null;
+        if (!page?.rows?.length) throw Error("not ready");
+        version = page.version; parts = page.parts; cities = page.cities ?? cities; rows.push(...page.rows);
+      }
+      const { boards } = (await request("?discovery=1")) as { boards: { provider: string; slug: string }[] };
+      if (!cities.length || (kept && rows.length < kept.rows.length * 0.6)) throw Error("incomplete");
+      const fresh = { at: Date.now(), rows, cities, boards: boards.map((b) => (b.provider + ":" + b.slug).toLowerCase()) };
+      await keep("catalogue", fresh);
+      return fresh;
+    } catch { await delay(60000); }
+  }
+  if (kept && Date.now() - kept.at < 36 * 3600000) return kept;
+  throw Error("No recent catalogue snapshot. The current index stays.");
+}
+
+/** UK employers with a sponsor licence, matched by name and town exactly as the catalogue does. */
+async function sponsors() {
+  try {
+    const { url } = await currentFile(), res = await fetch(url, { signal: AbortSignal.timeout(60000) });
+    if (!res.ok) throw Error("unreadable");
+    const rows = registerRows(await res.text());
+    if (rows.length < 50000) throw Error("too small");
+    const byWord = new Map<string, Candidate[]>();
+    rows.forEach((r, id) => { for (const word of new Set([r.norm.split(" ")[0], r.trading?.split(" ")[0]])) if (word) { const at = byWord.get(word); if (at) at.push({ id, ...r }); else byWord.set(word, [{ id, ...r }]); } });
+    return (name: string, cities: string[]) => !!matchCompany({ id: "", name, cities }, byWord.get(sponsorNorm(name).split(" ")[0]) ?? []);
+  } catch (error) {
+    console.log("Sponsor register not read, so no licence labels this time:", (error as Error).message);
+    return undefined;
+  }
+}
+
+export const approvedBoards = (text: string) => new Set(text.split(/\r?\n/).map((l) => l.replace(/\s+#.*$/, "").trim().toLowerCase()).filter((l) => l && !l.startsWith("#")));
+
+if (import.meta.main) {
+  const list = new URL("./approved.txt", import.meta.url), approved = existsSync(list) ? approvedBoards(readFileSync(list, "utf8")) : new Set<string>();
+  const feeds = new Map<string, Feed>(), read: Record<string, number> = {};
+  for (const lane of [...WIDE, ...sweepLanes]) {
+    const saved = await loadState("lane-" + lane);
+    if (!saved) continue;
+    for (const [slug, b] of unpack(saved)) if (b.lights.length) feeds.set(lane + ":" + slug, { lights: b.lights, names: boardNames(lane, b) });
+    read[lane] = [...feeds.keys()].filter((k) => k.startsWith(lane + ":")).length;
+  }
+  const live = await catalogue();
+  const result = build({
+    feeds, catalogue: live.rows, cities: live.cities, registered: new Set(live.boards), now: Date.now(), sponsors: await sponsors(),
+    // The founder can let clean new boards in without a manual read by setting INDEX_NEW_BOARDS to "publish".
+    ...(process.env.INDEX_NEW_BOARDS === "publish" ? {} : { approved }),
+  });
+  const status = (await (await fetch(INDEX + "/status")).json()) as { roles: number }, { held, queue, ...numbers } = result.report;
+  if (status.roles && numbers.roles < status.roles * 0.6) throw Error(`This build has ${numbers.roles} roles and the live index has ${status.roles}. The live index stays.`);
+  const saved = await loadState("packs"), { hashes, ...sent } = await upload(result, saved ? json<Hashes>(saved) : {}, store);
+  await keep("packs", hashes);
+  await keep("queue", queue);
+  const report = { ...numbers, sent, boardsRead: read, held: Object.fromEntries(Object.entries(held).map(([why, boards]) => [why, boards.length])), waitingForReview: { boards: queue.length, roles: queue.reduce((s, q) => s + q.roles, 0) } };
+  console.log(JSON.stringify(report, null, 1));
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### Job index\n```json\n" + JSON.stringify(report, null, 1) + "\n```\n");
+}
