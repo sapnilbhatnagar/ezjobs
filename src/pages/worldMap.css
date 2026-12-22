@@ -465,6 +465,8 @@ body .jl.atlas {background:var(--folio-bg);height:100dvh}
 /* Keep the world graticule and carry its gold lines down to street scale. */
 .atlas-grid {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#e9c993;stroke-opacity:.26;stroke-width:.8}
 .atlas-grid[data-paper=true] {stroke:#82602a;stroke-opacity:.22}
+.atlas-leaders {stroke:#e9c993;stroke-opacity:.8;stroke-width:1;fill:#e9bf7e}
+.atlas-grid[data-paper=true] .atlas-leaders {stroke:#82602a;stroke-opacity:.8;fill:#a97b35}
 .atlas-job-pin {position:absolute;left:0;top:0;width:1px;height:1px;z-index:2;pointer-events:none}
 .atlas-job-pin::after {
   content:"";position:absolute;inset:-6px auto auto -6px;width:12px;height:12px;

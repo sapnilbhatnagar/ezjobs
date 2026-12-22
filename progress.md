@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 22 December 2026 · Every country visible on Job Maps
+
+At world zoom London's label hid Amsterdam, Berlin and Dublin, so Germany and the Netherlands looked empty. All 13 countries with city pins now keep a label. Checked on the flat map with the sidebar open and closed, the globe, the paper map and one country.
+
 ## 22 December 2026 · Jobs from the whole world and remote lists by country
 
 The place reader dropped every advert outside Europe and the United States, and every remote role naming a region. On 20,146 adverts read from 748 public boards that lost about one eligible role in five. It now reads 142 more countries from GeoNames and lists remote roles in the employer's words when they name a region or no place. On the same sample eligible roles rose from 3,051 to about 3,700. The live effect starts after the next sweeps at 21:37 and 02:53 UTC.

@@ -108,7 +108,16 @@ describe("Worldwide job map", () => {
         ],
         400,
         200,
-      ),
+      ).map((p) => p.kind),
     ).toEqual(["label", "dot", "hidden", "hidden"]);
+  });
+  it("labels every country in a crowded Europe without covering a neighbour", () => {
+    // The live markets as the world view projects them on a laptop, largest first.
+    const europe: [string, number, number][] = [["GB", 459, 208], ["DE", 500, 202], ["ES", 448, 263], ["NL", 475, 203], ["FR", 467, 222], ["IE", 440, 198], ["PT", 432, 270], ["GB", 452, 197], ["DE", 495, 223]];
+    const points = europe.map(([land, x, y]) => ({ land, x, y, width: 120 })), places = pinLayout(points, 1100, 700);
+    expect(places.slice(0, 7).map((p) => p.kind)).toEqual(Array(7).fill("label"));
+    const boxes = places.slice(0, 7).map((p, i) => ({ x: points[i].x + p.dx, y: points[i].y + p.dy }));
+    boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => expect(Math.abs(a.x - b.x) >= 120 || Math.abs(a.y - b.y) >= 30).toBe(true)));
+    boxes.forEach((a, i) => points.slice(0, 7).forEach((p, n) => { if (n !== i) expect(Math.abs(a.x - p.x) < 60 && Math.abs(a.y - p.y) < 15).toBe(false); }));
   });
 });

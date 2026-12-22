@@ -30,6 +30,9 @@ const motion = (ms: number) =>
 export type MarketHandle = { inspect: (id: string) => void };
 const noMarkets: never[] = [];
 const count = (n: number) => n.toLocaleString("en-GB");
+/** Close to the drawn width of a city label, so labels can be placed without measuring each one. */
+const labelWidth = (c: { label: string; roles: number; companies: number }, metric: "roles" | "companies") =>
+  Math.min(100, c.label.length * 7) + count(c[metric]).length * 6.6 + 48;
 export default function MarketCanvas({
   city,
   posted,
@@ -65,7 +68,8 @@ export default function MarketCanvas({
   useImperativeHandle(ref, () => ({ inspect }), []);
   const host = useRef<HTMLDivElement>(null),
     pins = useRef<HTMLDivElement>(null);
-  const grid = useRef<SVGPathElement>(null);
+  const grid = useRef<SVGPathElement>(null),
+    leaders = useRef<SVGPathElement>(null);
   const marker = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<Atlas>();
   const [ready, setReady] = useState(false),
@@ -369,7 +373,9 @@ export default function MarketCanvas({
           ? { x: -200, y: -200 }
           : map.project(ll);
       });
-      const kinds = city ? null : pinLayout(coords, width, height);
+      const kinds = city ? null : pinLayout(coords.map((c, i) => ({ ...c, land: markets[i].country_code, width: labelWidth(markets[i], metric) })), width, height);
+      // A label moved off its city keeps a line back to the true point.
+      let lines = "";
       coords.forEach(({ x, y }, i) => {
         const child = el.children[i] as HTMLElement;
         if (!child) return;
@@ -383,15 +389,17 @@ export default function MarketCanvas({
               (Math.abs(target.x - x) < 174 &&
                 y > target.y - 135 &&
                 y < target.y + 35)));
-        const kind = outside ? "hidden" : (kinds?.[i] ?? "group");
+        const spot = kinds?.[i], kind = outside ? "hidden" : (spot?.kind ?? "group"), left = Math.round(x + (spot?.dx ?? 0)), top = Math.round(y + (spot?.dy ?? 0));
         if (child.dataset.kind !== kind) child.dataset.kind = kind;
         if (outside) return;
-        const position = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)`;
+        if (spot && (spot.dx || spot.dy)) lines += `M${Math.round(x) - 3} ${Math.round(y)}a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M${Math.round(x)} ${Math.round(y)}L${left} ${top}`;
+        const position = `translate(${left}px,${top}px) translate(-50%,-50%)`;
         if (positions[i] !== position) {
           child.style.transform = position;
           positions[i] = position;
         }
       });
+      if (leaders.current && leaders.current.getAttribute("d") !== lines) leaders.current.setAttribute("d", lines);
     };
     draw();
     // Tile arrivals do not move pins. Globe projection transitions do.
@@ -402,7 +410,7 @@ export default function MarketCanvas({
       map.off(event, draw);
       map.off("resize", draw);
     };
-  }, [map, ready, locations, city, sphere, jobPin]);
+  }, [map, ready, locations, markets, metric, city, sphere, jobPin]);
   const max = Math.max(1, ...markets.map((c) => c[metric]));
   const active = markets.find((m) => m.id === hover);
   return (
@@ -410,6 +418,7 @@ export default function MarketCanvas({
       <div className="atlas-host" data-ready={ready} ref={host} />
       <svg aria-hidden="true" className="atlas-grid" data-paper={paper}>
         <path ref={grid} />
+        <path ref={leaders} className="atlas-leaders" />
       </svg>
       <div className="atlas-pins" ref={pins} data-paper={paper}>
         {ready &&
