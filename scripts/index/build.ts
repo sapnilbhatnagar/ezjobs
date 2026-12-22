@@ -119,7 +119,7 @@ export function build(input: Input) {
     const pay: Light["pay"] = currency === "GBP" && min ? [min, max ?? min, "GBP"] : text?.pay;
     drafts.push({
       posted, key: "", catalogue: catalogueIds.length, company: firm, label: scope === "regional" && label && at.every((p) => !places[p][1]) ? placeName(label).slice(0, 140) : "", title, families: classify(title) ?? [], places: at,
-      flags: flagsOf(precision === "exact" ? 0 : precision === "day" ? 1 : 2, Math.max(0, work), Math.max(0, TEAMS.indexOf(team as "Design")), level(title)) | (senior(title) ? SENIOR : 0) | (free ? FREE : 0) | (substantive !== false ? LISTED : 0) | (text ? offers(text.flags, true) : 0) |
+      flags: flagsOf(precision === "exact" ? 0 : precision === "day" ? 1 : 2, Math.max(0, work), Math.max(0, TEAMS.indexOf(team as "Design")), level(title)) | (senior(title) ? SENIOR : 0) | (free ? FREE : 0) | (substantive !== false || text ? LISTED : 0) | (text ? offers(text.flags, true) : 0) |
         (work === 1 && label ? reachOf(label, (part) => placesOf(part, null, nowhere).length > 0, "") << REACH_SHIFT : 0),
       pay,
       // A free role shows its whole advert and its address. A locked one keeps its preview only.

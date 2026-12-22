@@ -7,6 +7,7 @@ import { clean, previewText } from "../../server/discovery.ts";
 import { payInText, PAYS, SOUGHT, statesPay, textFlags, type Light } from "../../server/jobLight.ts";
 import { boardPlaces, cities, COVERED, placesOf, states } from "../../server/jobPlaces.ts";
 import { COUNTRIES } from "../../server/countries.ts";
+import { hydrateRoleDetail } from "../../server/roleDetail.ts";
 import type { PostingPlace } from "../../shared/jobPosting.ts";
 import type { Stated } from "../../shared/jobIndex/codec.ts";
 import { isOpenRole } from "../../src/lib/accessRules.ts";
@@ -92,15 +93,26 @@ export function wanted(kept: Texts, rows: CatalogueRow[], covered: Set<string>, 
   return due.sort((a, b) => turn(a) - turn(b) || Date.parse(b[6]) - Date.parse(a[6]));
 }
 
-export async function readTexts(kept: Texts, rows: CatalogueRow[], covered: Set<string>, ask: (ids: string[]) => Promise<Row[]>, { batches = 60, size = 100, pause = 1500, slow = 3500, now = Date.now() } = {}) {
+/** SmartRecruiters lists jobs without their text, and the database has no room for all of it. Read the advert from
+ *  the employer's own feed, only when its number, title and date still match. Null means the feed asked for a rest. */
+export async function employerText([, url, reference]: Row, row: CatalogueRow): Promise<string | null> {
+  let limited = false;
+  const role = await hydrateRoleDetail({ title: row[1], published_at: row[6], source_url: url, source_job_id: reference, source_board: url.split("/")[3] }, { onRateLimit: () => { limited = true; } });
+  return limited ? null : typeof role?.description === "string" ? role.description : "";
+}
+
+export async function readTexts(kept: Texts, rows: CatalogueRow[], covered: Set<string>, ask: (ids: string[]) => Promise<Row[]>, { batches = 60, size = 100, pause = 1500, slow = 3500, now = Date.now(), fill = employerText, minutes = 10, together = 4 } = {}) {
   const byId = new Map(rows.map((r) => [r[0], r])), texts: Texts = Object.fromEntries(Object.entries(kept).filter(([id]) => byId.has(id))), due = wanted(texts, rows, covered, now);
-  let read = 0, stopped = "";
+  const blank: [Row, CatalogueRow][] = [];
+  let read = 0, stopped = "", filled = 0, rest = false;
   for (let n = 0; n < batches && n * size < due.length && !stopped; n++) {
     if (n) await delay(pause);
     const started = Date.now();
     try {
       for (const row of await ask(due.slice(n * size, (n + 1) * size).map((r) => r[0]))) {
-        const known = byId.get(row[0]), text = known && roleText(row, known, now);
+        const known = byId.get(row[0]);
+        if (known && !row[5]?.trim() && row[1].startsWith("https://jobs.smartrecruiters.com/")) { blank.push([row, known]); continue; }
+        const text = known && roleText(row, known, now);
         if (text) { texts[row[0]] = text; read++; }
         // The site writes a free role it cannot copy whole, so an old preview must not stand in for it.
         else if (known && isOpenRole(known[0], known[2])) delete texts[row[0]];
@@ -108,5 +120,16 @@ export async function readTexts(kept: Texts, rows: CatalogueRow[], covered: Set<
       if (Date.now() - started > slow) stopped = "slow answer";
     } catch (error) { stopped = (error as Error).message.slice(0, 80); }
   }
-  return { texts, read, left: due.length - read, stopped };
+  const until = Date.now() + minutes * 60000;
+  for (let n = 0; n < blank.length && !rest && Date.now() < until; n += together) {
+    if (n) await delay(Math.min(pause, 1000));
+    await Promise.all(blank.slice(n, n + together).map(async ([row, known]) => {
+      const found = await fill(row, known);
+      if (found === null) rest = true;
+      const text = found && found.trim().length >= 200 ? roleText([row[0], row[1], row[2], row[3], row[4], found], known, now) : null;
+      if (text) { texts[row[0]] = text; read++; filled++; }
+      else if (isOpenRole(known[0], known[2]) && !texts[row[0]]?.url) delete texts[row[0]];
+    }));
+  }
+  return { texts, read, filled, left: due.length - read, stopped: stopped || (rest ? "employer feed asked for a rest" : "") };
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rolePage } from "../../cloudflare/jobIndex/render.ts";
-import type { RecordRow } from "../../shared/jobIndex/codec.ts";
+import { LISTED, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { isOpenRole } from "../../src/lib/accessRules.ts";
 import { gunzipSync } from "node:zlib";
@@ -80,6 +80,15 @@ describe("reading", () => {
     expect(asked).toBe(2);
     expect(out).toMatchObject({ read: 10, left: 50, stopped: "Index service error 503" });
     expect(Object.keys(out.texts)).not.toContain("gone");
+  });
+  it("reads an advert the database lacks from the employer's feed, lists its page and stops when asked to rest", async () => {
+    const bare = rows.slice(0, 12).map((r) => Object.assign([...r] as CatalogueRow, { 12: false })), ask = async (ids: string[]) => ids.map((i) => Object.assign(answer(rows.find((r) => r[0] === i)!), { 1: "https://jobs.smartrecruiters.com/Acme/1", 5: "" }));
+    let asked = 0;
+    const out = await readTexts({}, bare, new Set(), ask, { pause: 0, now, fill: async () => (asked++ < 4 ? advert : null) });
+    expect(asked).toBe(8);
+    expect(out).toMatchObject({ read: 4, filled: 4, left: 8, stopped: "employer feed asked for a rest" });
+    const built = build({ feeds: new Map(), catalogue: bare, cities: [{ id: "leeds", label: "Leeds", country: "United Kingdom", country_code: "GB" }], registered: new Set([board]), texts: out.texts, now }), ix = new JobIndex(built.file);
+    for (const r of bare) expect(!!(ix.c.flags[ix.findLive(r[0])!] & LISTED)).toBe(!!out.texts[r[0]]);
   });
   it("stops after a slow answer", async () => expect(await readTexts({}, rows, new Set(), async () => { await new Promise((r) => setTimeout(r, 30)); return []; }, { size: 10, pause: 0, slow: 10, now })).toMatchObject({ read: 0, stopped: "slow answer" }));
 });
