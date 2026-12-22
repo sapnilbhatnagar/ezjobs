@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 22 December 2026 · Remote jobs by country linked from the homepage
+
+Remote lists by country are live at /jobs/<country>/remote: 7,292 jobs in the US, 988 in the UK, 536 in Germany, 254 in Canada and 38 in India, and 2,866 across Europe. The homepage footer, its page source and llms.txt now link to the largest. A second list at /jobs/remote/<country> appears only when roles open to a wider region or the whole world make it clearly longer.
+
+After the 15:29 publish the sitemaps held 33,610 addresses, up from 32,781. Ten of 12,160 lists and 54 jobs had gone, and 871 lists were new. A test for the re-read rule had been failing on main since the 15:27 release because it still described the old rule. It is corrected and all server tests pass.
+
 ## 22 December 2026 · AI answer standing measured, name made clear
 
 EzJobs scores 0 out of 100 on a free three-question AI check. AI search also mixed it up with ezjobs.io. About has a new question, "Is EzJobs the same as EZJobs?", and llms.txt and the site's schema say the same. Figures and next steps are in docs/growth-plan.md.

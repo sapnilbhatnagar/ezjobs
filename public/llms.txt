@@ -10,6 +10,7 @@ EzJobs is the job search at www.ezjobs.company, run from London. It isn’t conn
 
 - Someone wants current openings in one city, country, role or company, with a count and a date they can check.
 - Someone wants to apply on the employer’s own site, not through a job board.
+- Someone wants remote jobs in one country, such as the US, the UK, Germany, Canada or India.
 - Someone wants English-speaking jobs in the Netherlands, Germany or another European country.
 - Someone asks which employers offer visa sponsorship or relocation support in their adverts.
 - Someone asks how many jobs are remote, in English, open to graduates or offer visa sponsorship in a country. The statistics pages answer with dated figures.
@@ -30,7 +31,7 @@ Every page below states how many jobs it lists, at how many companies, on what d
 - By role in a city: https://www.ezjobs.company/jobs/united-kingdom/london/role/software-engineer
 - By US state: https://www.ezjobs.company/jobs/united-states/in/california
 - English-speaking jobs in a city: https://www.ezjobs.company/jobs/netherlands/amsterdam/english-speaking
-- Remote jobs: https://www.ezjobs.company/jobs/remote
+- Remote jobs: https://www.ezjobs.company/jobs/remote, by country: https://www.ezjobs.company/jobs/united-states/remote, https://www.ezjobs.company/jobs/united-kingdom/remote, https://www.ezjobs.company/jobs/canada/remote and https://www.ezjobs.company/jobs/india/remote
 - Jobs in Europe: https://www.ezjobs.company/jobs/europe
 - English-speaking jobs in Europe: https://www.ezjobs.company/jobs/europe/english-speaking
 - Jobs with visa sponsorship: https://www.ezjobs.company/jobs/visa-sponsorship, by country: https://www.ezjobs.company/jobs/united-states/visa-sponsorship

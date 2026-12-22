@@ -20,7 +20,8 @@ export const featuredMarkets = [
 // The lists people search for most, linked from the homepage. Large enough that none should ever empty.
 export const popularSearches = [
   ["/jobs/united-kingdom", "Jobs in the UK"], ["/jobs/united-states", "Jobs in the US"], ["/jobs/ireland", "Jobs in Ireland"], ["/jobs/netherlands", "Jobs in the Netherlands"], ["/jobs/europe", "Jobs in Europe"],
-  ["/jobs/remote", "Remote jobs"], ["/jobs/europe/english-speaking", "English-speaking jobs in Europe"], ["/jobs/visa-sponsorship", "Jobs with visa sponsorship"], ["/jobs/relocation-support", "Jobs with relocation support"],
+  ["/jobs/remote", "Remote jobs"], ["/jobs/united-states/remote", "Remote jobs in the US"], ["/jobs/united-kingdom/remote", "Remote jobs in the UK"], ["/jobs/europe/remote", "Remote jobs in Europe"], ["/jobs/germany/remote", "Remote jobs in Germany"], ["/jobs/canada/remote", "Remote jobs in Canada"], ["/jobs/india/remote", "Remote jobs in India"],
+  ["/jobs/europe/english-speaking", "English-speaking jobs in Europe"], ["/jobs/visa-sponsorship", "Jobs with visa sponsorship"], ["/jobs/relocation-support", "Jobs with relocation support"],
   ["/jobs/internships", "Internships"], ["/jobs/graduate-jobs", "Graduate jobs"], ["/jobs/role/software-engineer", "Software engineer jobs"], ["/jobs/role/product-manager", "Product manager jobs"], ["/jobs/role/project-manager", "Project manager jobs"],
   ["/jobs/companies", "All employers"], ["/jobs/statistics", "Job market statistics"],
 ] as const;
