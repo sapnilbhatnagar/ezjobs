@@ -56,7 +56,7 @@ export function visibleCities<
     );
 }
 
-export interface PinPoint { x: number; y: number; /** The country it stands for, and the width of its label. */ land?: string; width?: number }
+export interface PinPoint { x: number; y: number; /** The country it stands for, and the width of its label. */ land?: string; width?: number; /** Never named, only marked. */ dot?: boolean }
 export interface PinPlace { kind: "label" | "dot" | "hidden"; /** Where the label sits, from the point it names. */ dx: number; dy: number }
 type Line = [number, number, number, number];
 type Box = { x: number; y: number; w: number; h: number };
@@ -87,7 +87,7 @@ const LARGEST = 4;
 export function pinLayout(points: PinPoint[], width: number, height: number): PinPlace[] {
   const inside = ({ x, y, w, h }: Box) => x >= w && x <= width - w && y >= h && y <= height - h;
   const seen = new Set<string>(), leads = points.flatMap((p, i) => {
-    if (p.land === undefined || !inside({ ...p, w: 7, h: 7 }) || (seen.has(p.land) && i >= LARGEST)) return [];
+    if (p.dot || p.land === undefined || !inside({ ...p, w: 7, h: 7 }) || (seen.has(p.land) && i >= LARGEST)) return [];
     seen.add(p.land);
     return [i];
   });
@@ -106,6 +106,7 @@ export function pinLayout(points: PinPoint[], width: number, height: number): Pi
         }
       return [i, all.sort((a, b) => a[0] - b[0])] as const;
     }));
+    const rank = new Map(leads.map((i, n) => [i, n]));
     const by = (key: (p: PinPoint) => number) => [...leads].sort((a, b) => key(points[a]) - key(points[b]));
     const orders = [leads, by((p) => p.x), by((p) => -p.x), by((p) => p.y), by((p) => -p.y)];
     for (let turn = 0; turn < orders.length; turn++) {
@@ -121,7 +122,8 @@ export function pinLayout(points: PinPoint[], width: number, height: number): Pi
           boxes.push(box);
           if (moved) ties.push(tie);
           at.set(i, [Math.round(dx), Math.round(dy)]);
-          score += 1000 - cost;
+          // Points come largest first. Losing a large market costs more than losing several small ones.
+          score += 1000 * (1 + 6 / (1 + rank.get(i)!)) - cost;
           break;
         }
       }
@@ -131,10 +133,11 @@ export function pinLayout(points: PinPoint[], width: number, height: number): Pi
     }
   }
   const dots: Box[] = [];
-  return points.map(({ x, y, width: full = 140 }, i): PinPlace => {
+  return points.map(({ x, y, width: full = 140, dot }, i): PinPlace => {
     const spot = placed.get(i);
     if (spot) return { kind: "label", dx: spot[0], dy: spot[1] };
     for (const [w, h, kind] of [[full / 2, HALF, "label"], [7, 7, "dot"]] as const) {
+      if (dot && kind === "label") continue;
       const box = { x, y, w, h };
       if (!inside(box) || [...labels, ...dots].some((b) => meets(box, b)) || lines.some((l) => crosses(l, box))) continue;
       (kind === "label" ? labels : dots).push(box);

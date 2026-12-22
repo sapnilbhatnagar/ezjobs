@@ -12,11 +12,15 @@ import type { MarketHandle } from "./MarketCanvas";
 import type { CatalogueRole } from "../lib/catalogueTypes";
 import {
   aggregate,
+  countryLabel,
+  indexTowns,
   rolePin,
   emptyFilters,
+  withIndex,
   type AtlasData,
   type Filters,
 } from "../lib/atlasData";
+import { indexAtlas, indexPlaces, type IndexAtlas, type Places } from "../lib/jobIndex";
 import { countryMatch, mapHref, placeKey, visibleCities } from "../lib/cityAtlas";
 import {
   DEFAULT_POSTED,
@@ -51,6 +55,7 @@ const format = (n: number) => n.toLocaleString("en-GB");
 const jobs = (n: number) => format(n) + (n === 1 ? " job" : " jobs");
 const companies = (n: number) =>
   format(n) + (n === 1 ? " employer" : " employers");
+const noLands: never[] = [];
 const blank: AtlasData = { cities: [], firms: [], points: [], groups: [] };
 const photos =
   "berlin london new-york paris san-francisco singapore sydney tokyo toronto".split(
@@ -66,6 +71,8 @@ export default function WorldMap() {
   const [data, setData] = useState(blank),
     [error, setError] = useState(false),
     [retry, setRetry] = useState(0);
+  const [places, setPlaces] = useState<Places | null>(),
+    [extra, setExtra] = useState<{ key: string; data: IndexAtlas | null }>();
   const params = new URLSearchParams(location.search);
   const market = params.get("market") || "";
   const posted = parsePosted(params.get("posted"));
@@ -99,7 +106,17 @@ export default function WorldMap() {
     origin.current = null;
   }
   const focus = params.get("focus");
-  const city = data.cities.find((c) => c.id === focus);
+  const cities = useMemo(() => [...data.cities, ...(data === blank ? [] : indexTowns(data.cities, places ?? null))], [data, places]);
+  // Adding the towns must not hand back a new object for a city already open.
+  const open = useRef<(typeof cities)[number]>(undefined);
+  const found = cities.find((c) => c.id === focus);
+  if (open.current?.id !== found?.id) open.current = found;
+  const city = open.current;
+  useEffect(() => {
+    let active = true;
+    void indexPlaces().then((all) => { if (active) setPlaces(all); });
+    return () => { active = false; };
+  }, []);
   useEffect(() => {
     const ac = new AbortController();
     setError(false);
@@ -137,22 +154,45 @@ export default function WorldMap() {
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
   }, [panel, selected]);
-  const { markets, employers, points, total, broadCount, activeCountries } =
-    useMemo(
-      () => aggregate(data, filters, city?.id || "", posted),
-      [data, filters, city, posted],
-    );
+  const showFirms = !!city || hiring;
+  const scope =
+    city?.id || (filters.country ? "country:" + filters.country : "world");
+  // The index has no industry or Y Combinator tags, so those filters use the catalogue alone.
+  const joined = !filters.yc && !filters.industry;
+  const question = JSON.stringify([scope, city?.country_code, filters.team, filters.workplace, posted, joined, showFirms]);
+  const named = data !== blank && (!focus || !!city || places !== undefined);
+  useEffect(() => {
+    if (!named) return;
+    if (!joined) { setExtra({ key: question, data: null }); return; }
+    const ac = new AbortController();
+    indexAtlas({
+      city: scope, country: city?.country_code, team: filters.team, workplace: filters.workplace,
+      posted_days: posted === DEFAULT_POSTED ? undefined : posted, employers: showFirms || undefined,
+    }, ac.signal)
+      .catch(() => null)
+      .then((answer) => { if (!ac.signal.aborted) setExtra({ key: question, data: answer }); });
+    return () => ac.abort();
+  }, [question, named]);
+  // Show both counts together. A number that jumps a moment later reads as a mistake.
+  const ready = named && extra?.key === question;
+  const latest = useMemo(
+    () => withIndex(aggregate(data, filters, city?.id || "", posted), cities, extra?.key === question ? extra.data : null),
+    [data, filters, city, posted, cities, extra, question],
+  );
+  const settled = useRef(latest);
+  if (ready) settled.current = latest;
+  const { markets, lands, employers, points, total, companies: hiringFirms, unpinned } = settled.current;
   const countries = useMemo(() => {
     const labels = new Map(data.cities.map((c) => [c.country_code, c.country]));
-    const names = new Intl.DisplayNames("en", { type: "region" });
+    for (const { code } of places?.countries ?? []) if (!labels.has(code)) labels.set(code, countryLabel(code));
     for (const group of data.groups)
       for (const id of group[4]) {
         if (!/^country:[A-Z]{2}$/.test(id)) continue;
         const code = id.slice(8);
-        if (!labels.has(code)) labels.set(code, names.of(code) ?? code);
+        if (!labels.has(code)) labels.set(code, countryLabel(code));
       }
     return labels;
-  }, [data]);
+  }, [data, places]);
   useEffect(() => {
     if (data === blank || city) return;
     const country = countries.has(market) ? market : "";
@@ -161,7 +201,6 @@ export default function WorldMap() {
     setQuery("");
     setSelected("");
   }, [market, data, countries, city]);
-  const showFirms = !!city || hiring;
   const searchPlaces = showFirms ? "" : query;
   const term = placeKey(searchPlaces);
   const countryResults = !term
@@ -173,12 +212,7 @@ export default function WorldMap() {
       );
   const matches = useMemo(
     () =>
-      visibleCities(
-        markets.map((c) => ({ ...c, companies: c.companies.size })),
-        searchPlaces,
-        "",
-        order,
-      ),
+      visibleCities(markets, searchPlaces, "", order),
     [markets, searchPlaces, order],
   );
   const firms = useMemo(() => {
@@ -196,8 +230,6 @@ export default function WorldMap() {
     ? employers.find((f) => f.id === selected)
     : undefined;
   const active = Object.values(filters).filter(Boolean).length + Number(posted !== DEFAULT_POSTED);
-  const scope =
-    city?.id || (filters.country ? "country:" + filters.country : "world");
   const jobPin = useMemo(() => role && rolePin(role, data.cities, scope), [role, data.cities, scope]);
   const list = new URLSearchParams();
   if (city) list.set("city", city.id);
@@ -287,20 +319,20 @@ export default function WorldMap() {
                     <div style={photo(city.id)} className="atlas-cover">
                       <h1>{city.label}</h1>
                       <span>
-                        {jobs(total)} · {companies(employers.length)} · {dateLabel}
+                        {ready ? jobs(total) + " · " + companies(hiringFirms) : "Counting jobs"} · {dateLabel}
                       </span>
                     </div>
                     <small>
-                      {broadCount
-                        ? jobs(broadCount) + " without pins"
+                      {ready && unpinned
+                        ? jobs(unpinned) + " without pins"
                         : "Browse employers below"}
                     </small>
-                    <AppLink
+                    {!city.indexOnly && <AppLink
                       className="atlas-local"
                       href={mapHref("city=" + city.id, posted)}
                     >
                       Open local workspace
-                    </AppLink>
+                    </AppLink>}
                   </>
                 ) : (
                   <>
@@ -309,9 +341,9 @@ export default function WorldMap() {
                     </div>
                     <h1>{countries.get(filters.country) ?? "Job map"}</h1>
                     <div className="atlas-numbers" hidden={data === blank}>
-                      {jobs(total)} · {companies(employers.length)} ·{" "}
-                      {activeCountries.size}{" "}
-                      {activeCountries.size === 1 ? "country" : "countries"}
+                      {ready ? <>{jobs(total)} · {companies(hiringFirms)} ·{" "}
+                      {lands.length}{" "}
+                      {lands.length === 1 ? "country" : "countries"}</> : "Counting jobs"}
                     </div>
                     <div className="atlas-tabs">
                       {["Cities", "Hiring now"].map((label, i) => (
@@ -330,11 +362,11 @@ export default function WorldMap() {
                     </div>
                   </>
                 )}
-                {data !== blank && (
+                {ready && (
                   <div className="atlas-sort">
                     <b>
                       {showFirms
-                        ? companies(firms.length)
+                        ? companies(query.trim() ? firms.length : hiringFirms)
                         : matches.length +
                           (matches.length === 1 ? " city" : " cities")}
                     </b>
@@ -361,7 +393,7 @@ export default function WorldMap() {
                   <button onClick={() => setRetry(retry + 1)}>
                     Retry loading jobs
                   </button>
-                ) : data === blank ? (
+                ) : !ready ? (
                   <p>Loading markets…</p>
                 ) : !showFirms &&
                   total > 0 &&
@@ -390,7 +422,7 @@ export default function WorldMap() {
                         <span>
                           {f.name}
                           <small>
-                            {city && f.roles === f.broad
+                            {city && f.roles > 0 && f.roles === f.broad
                               ? "Country-wide"
                               : f.sectors.join(" · ") || "Hiring now"}
                           </small>
@@ -419,7 +451,7 @@ export default function WorldMap() {
                         </span>
                       </button>
                     ))}
-                    {matches.map((c, i) => (
+                    {matches.slice(0, Math.max(50, limit)).map((c, i) => (
                       <AppLink
                         className={i ? "atlas-row" : "atlas-cover"}
                         style={i ? {} : photo(c.id)}
@@ -439,6 +471,11 @@ export default function WorldMap() {
                         </span>
                       </AppLink>
                     ))}
+                    {Math.max(50, limit) < matches.length && (
+                      <button onClick={() => setLimit(Math.max(50, limit) + 50)}>
+                        More cities
+                      </button>
+                    )}
                   </>
                 )}
               </div>
@@ -468,7 +505,7 @@ export default function WorldMap() {
                 height="1536"
                 fetchPriority="high"
               />
-              {matches.map((c) => {
+              {matches.slice(0, 120).map((c) => {
                 const { x, y } = project(c, 0);
                 return (
                   <AppLink
@@ -489,6 +526,7 @@ export default function WorldMap() {
                 ref={canvas}
                 {...{ city, selected, choose, reset, posted }}
                 markets={matches}
+                lands={filters.country || searchPlaces ? noLands : lands}
                 metric={order}
                 setMetric={setOrder}
                 panelOpen={panel}
@@ -595,6 +633,7 @@ export default function WorldMap() {
             </div>
             {!city &&
               filters.country &&
+              ready &&
               !markets.length &&
               total > 0 &&
               !panel &&
@@ -602,7 +641,7 @@ export default function WorldMap() {
                 <div className="atlas-unmapped">
                   <h2>{countries.get(filters.country)}</h2>
                   <span>
-                    {jobs(total)} across {companies(employers.length)}
+                    {jobs(total)} across {companies(hiringFirms)}
                   </span>
                   <p>
                     These listings have no confirmed city pins. Browse employers
@@ -654,7 +693,7 @@ export default function WorldMap() {
                   Y Combinator · verified subset
                 </button>
                 <small role="status">
-                  {jobs(total)} at {companies(employers.length)}
+                  {ready ? jobs(total) + " at " + companies(hiringFirms) : "Counting jobs"}
                 </small>
                 <button onClick={() => change(emptyFilters, DEFAULT_POSTED)}>
                   Clear filters

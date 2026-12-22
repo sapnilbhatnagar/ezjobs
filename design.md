@@ -18,7 +18,7 @@ Use the gold dots in /ezjobs-mark.svg for the site, admin, graphics, and scalabl
 
 ## 22 December 2026 · City labels on the world map
 
-Each country's largest city, and the four largest cities overall, keep a label at world zoom. Where neighbours are close the label moves outward to a free spot with a thin gold line to its true point. Lines never cross each other or pass through another city. Smaller cities show a dot and gain a label as the map zooms.
+At world zoom a city with at least an eighth of the largest city's roles keeps its name, largest first. A country without such a city shows its own name and total, and opens that country. Everything else is a dot. Closer in, cities take over from country names. One country opens on its main cities. Where neighbours are close the label moves outward to a free spot with a thin gold line to its true point. Lines never cross each other or pass through another city. Smaller cities show a dot and gain a label as the map zooms.
 
 ## 21 December 2026 · Job Maps and hiring comparisons
 

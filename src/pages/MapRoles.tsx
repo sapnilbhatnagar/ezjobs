@@ -107,6 +107,9 @@ export default function MapRoles({
         },
     true,
     0,
+    undefined,
+    city?.indexOnly ? "index" : "both",
+    city?.country_code,
   );
   const rows = useMemo(
     () =>

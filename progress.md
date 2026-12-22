@@ -1,5 +1,13 @@
 # EzJobs progress
 
+## 22 December 2026 · Job Maps and Job List show the same numbers
+
+Job List counted the live catalogue plus the job index. Job Maps counted the catalogue alone, so London read 4,232 on the map and 6,213 in the list. The index Worker now has /atlas, which counts roles and employers by city, country and employer for the same filters. The map adds those counts to its own, and shows "Counting jobs" until both are in. The city page at /map?city= and the employer panels include index jobs too. Index jobs have no office address, so the city view counts them as "without pins". If the index does not answer, the map shows the catalogue alone. Industry and Y Combinator filters also use the catalogue alone.
+
+A search for London no longer counts London, Ontario. The same rule covers eleven other shared names such as Cambridge, Birmingham and Paris.
+
+The world map names big cities, and shows the country where its cities are small.
+
 ## 22 December 2026 · Launch sites, and why Google skipped some jobs
 
 EzJobs is live on CurlShip, Peerlist and ScrollLaunch, and queued free on TinyLaunch, Uneed, Noonlaunch, PitchWall, PeerPush, Launching Next and Startup Ranking. The homepage footer now links the launch sites that need it. That put EzJobs live on Twelve Tools, made the ScrollLaunch link count for search engines and passed the Nick Launches check. BetterLaunch is booked free for 8 February 2027. Nothing was paid. Admin has a new Launches page listing 51 sites with status, date and next step.

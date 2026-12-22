@@ -27,7 +27,7 @@ async function read<T>(path: string, signal?: AbortSignal, token?: string, budge
 }
 
 /** Only the options the index understands leave the browser. Everything else returns no roles there. */
-const known = ["city", "country", "query", "roles", "team", "workplace", "company", "min_salary", "senior_only", "sponsor_only", "since", "posted_days", "sort", "facets", "limit", "cursor", "sector", "stage", "located_only", "access"];
+const known = ["city", "country", "query", "roles", "team", "workplace", "company", "min_salary", "senior_only", "sponsor_only", "since", "posted_days", "sort", "facets", "limit", "cursor", "sector", "stage", "located_only", "access", "employers"];
 export function indexQuery(params: Record<string, unknown>) {
   const query = new URLSearchParams();
   for (const key of known) {
@@ -133,13 +133,22 @@ export function sumPages(live: CataloguePage | null, wide: CataloguePage | null)
   };
 }
 
+/** What the index adds to the map for one place and set of filters. */
+export interface IndexAtlas {
+  total: number; companies: number;
+  cities: [id: string, country: string, roles: number, companies: number][];
+  countries: [code: string, lat: number | null, lng: number | null, roles: number, companies: number][];
+  employers: [id: string, name: string, site: string, roles: number][];
+}
+export const indexAtlas = (params: Record<string, unknown>, signal?: AbortSignal) => read<IndexAtlas>("/atlas?" + indexQuery(params), signal, undefined, 6000);
+
 /** Towns and countries the index covers, joined to the catalogue's own cities. */
-interface Places { countries: { code: string; name: string; roles: number }[]; cities: { id: string; label: string; country_code: string; lat: number; lng: number; roles: number }[] }
+export interface Places { countries: { code: string; name: string; roles: number }[]; cities: { id: string; label: string; country_code: string; lat: number; lng: number; roles: number }[] }
 let places: Promise<Places | null> | undefined;
 export function indexPlaces() {
   return places ??= read<Places>("/places").catch(() => { places = undefined; return null; });
 }
-type Scope = Pick<Geography, "country" | "country_code" | "roles"> & { id: string; /** Not on the map yet. */ indexOnly?: boolean };
+type Scope = Pick<Geography, "country" | "country_code" | "roles"> & { id: string };
 export function joinPlaces(own: { cities: Geography[]; regional: Scope[] }, extra: Places) {
   const names = new Map(extra.countries.map((c) => [c.code, c.name])), known = new Map(own.cities.map((c) => [c.id, c])), more = new Map<string, number>(), added = new Map<string, Geography>();
   for (const c of extra.cities) {
@@ -152,7 +161,7 @@ export function joinPlaces(own: { cities: Geography[]; regional: Scope[] }, extr
   return {
     cities: [...own.cities.map((c) => (more.has(c.id) ? { ...c, roles: (c.roles ?? 0) + more.get(c.id)! } : c)), ...added.values()].sort((a, b) => (b.roles ?? 0) - (a.roles ?? 0)),
     // A country with mapped cities is counted by its cities, as before.
-    regional: [...own.regional.filter((c) => !names.has(c.country_code)), ...extra.countries.filter((c) => !mapped.has(c.code)).map((c) => ({ id: "country:" + c.code, country: c.name, country_code: c.code, roles: (regions.get(c.code)?.roles ?? 0) + c.roles, indexOnly: !regions.has(c.code) })),
+    regional: [...own.regional.filter((c) => !names.has(c.country_code)), ...extra.countries.filter((c) => !mapped.has(c.code)).map((c) => ({ id: "country:" + c.code, country: c.name, country_code: c.code, roles: (regions.get(c.code)?.roles ?? 0) + c.roles })),
       ...own.regional.filter((c) => names.has(c.country_code) && mapped.has(c.country_code))],
   };
 }

@@ -36,6 +36,13 @@ export const CITY_ALIASES: Record<string, readonly string[]> = {
   malaga: ["Malaga"],
 };
 
+/** Catalogue cities that share their name with a town in another country. A search that does not say
+ *  which country means these, so London never counts roles in London, Ontario. */
+export const CITY_HOME: Record<string, string> = {
+  london: "GB", birmingham: "GB", bristol: "GB", cambridge: "GB", manchester: "GB", reading: "GB",
+  dublin: "IE", amsterdam: "NL", paris: "FR", boston: "US", hyderabad: "IN", sydney: "AU",
+};
+
 /** Cities whose name is also an everyday word ("Split", "Reading"): a listing counts for them only
  *  when it also names the country ("Split, Croatia"), never "hybrid, split across offices". */
 export const NEEDS_COUNTRY = new Set(["split", "reading"]);

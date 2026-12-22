@@ -50,7 +50,7 @@ it("keeps country-only coverage precise and moves to the market view", () => {
   expect(html).toContain("Jobs in New Zealand");
   expect(html).toContain('href="/map?market=NZ"');
   expect(html).toContain("Waikato, New Zealand");
-  expect(html).not.toContain("mapped cities");
+  expect(html).not.toContain("</strong> cities");
   expect(html).toContain("Regional listings · No city pins");
   expect(html).toContain('href="https://example.org/job"');
 });

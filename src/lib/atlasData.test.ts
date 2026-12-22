@@ -1,5 +1,5 @@
-import { it, expect } from "vitest";
-import { aggregate, rolePin, emptyFilters, type AtlasData } from "./atlasData";
+import { describe, it, expect } from "vitest";
+import { aggregate, indexTowns, mapLabels, rolePin, emptyFilters, withIndex, type AtlasData } from "./atlasData";
 import { isWorldMap } from "./cityAtlas";
 import { LAST_HOUR, POSTED_WINDOWS } from "../../shared/postingWindows";
 const data: AtlasData = {
@@ -111,9 +111,9 @@ it("counts regional listings without inflating a city or creating a point", () =
 it("counts active countries even when none of their roles has a city", () => {
   const a: AtlasData = { ...data, groups: [...data.groups, ["local", "Sales", "Remote", true, ["country:NZ"], 2]] };
   const result = aggregate(a, { ...emptyFilters, country: "NZ" }, "");
-  expect(result.activeCountries).toEqual(new Set(["NZ"]));
+  expect([...result.lands.keys()]).toEqual(["NZ"]);
   expect(result).toMatchObject({ total: 2, markets: [], points: [], broadCount: 2 });
-  expect(aggregate(a, emptyFilters, "").activeCountries).toEqual(new Set(["GB", "FR", "NZ"]));
+  expect([...aggregate(a, emptyFilters, "").lands.keys()]).toEqual(["GB", "FR", "NZ"]);
 });
 
 it("focuses only the selected role's matching mapped city", () => {
@@ -131,4 +131,35 @@ it("focuses only the selected role's matching mapped city", () => {
     expect(rolePin({...role, location_scope}, data.cities, "world")).toBeUndefined();
   for (const invalid of [{lat:91}, {lng:NaN}, {location_precision:"regional"}])
     expect(rolePin({...role, offices:[{...office, ...invalid}]}, data.cities, "world")).toBeUndefined();
+});
+
+describe("with the job index", () => {
+  const places = { countries: [], cities: [
+    { id: "leeds", label: "Leeds", country_code: "GB", lat: 53.8, lng: -1.5, roles: 6 },
+    { id: "paris", label: "Paris, TX", country_code: "US", lat: 33.7, lng: -95.6, roles: 5 },
+  ] };
+  const cities = [...data.cities, ...indexTowns(data.cities, places)];
+  const extra = {
+    total: 20, companies: 3,
+    cities: [["london", "GB", 9, 1], ["leeds", "GB", 6, 2], ["paris", "US", 5, 1]] as [string, string, number, number][],
+    countries: [["GB", 53.8, -1.5, 15, 2], ["PL", 52.2, 21, 5, 1]] as [string, number, number, number, number][],
+    employers: [["local", "Local", "", 4], ["acme", "Acme", "https://acme.example", 2]] as [string, string, string, number][],
+  };
+  const joined = withIndex(aggregate(data, emptyFilters, ""), cities, extra);
+  it("adds the index to each city, country and employer once", () => {
+    expect(joined).toMatchObject({ total: 25, companies: 5 });
+    expect(joined.markets.map((c) => [c.id, c.roles, c.companies])).toEqual([["london", 14, 3], ["leeds", 6, 2], ["manchester", 5, 2], ["paris", 2, 1]]);
+    expect(joined.lands.map((l) => [l.code, l.roles, l.companies])).toEqual([["GB", 20, 4], ["FR", 2, 1], ["PL", 5, 1]]);
+    expect(joined.employers.map((f) => [f.id, f.roles])).toEqual([["local", 7], ["stripe-com", 2], ["acme", 2]]);
+    expect(withIndex(aggregate(data, emptyFilters, ""), cities, null)).toMatchObject({ total: 5, companies: 2 });
+  });
+  it("names large cities, and the country where its cities are small", () => {
+    const market = (id: string, label: string, country_code: string, roles: number) => ({ id, label, country: "", country_code, lat: 1, lng: 1, roles, companies: 1 });
+    const markets = [market("new-york", "New York", "US", 800), market("austin", "Austin, TX", "US", 100), market("omaha", "Omaha, NE", "US", 20), market("warsaw", "Warsaw", "PL", 40), market("krakow", "Kraków", "PL", 30)];
+    const lands = [{ code: "US", name: "United States", lat: 1, lng: 1, roles: 950, companies: 9 }, { code: "PL", name: "Poland", lat: 1, lng: 1, roles: 90, companies: 4 }];
+    const far = mapLabels(markets, lands, "roles", false);
+    expect(far.filter((l) => !l.small).map((l) => l.label)).toEqual(["New York", "Austin", "Poland"]);
+    expect(far.filter((l) => l.small).map((l) => l.label)).toEqual(["Warsaw", "Kraków", "Omaha"]);
+    expect(mapLabels(markets, lands, "roles", true).map((l) => l.label)).toEqual(["New York", "Austin", "Warsaw", "Kraków", "Omaha"]);
+  });
 });

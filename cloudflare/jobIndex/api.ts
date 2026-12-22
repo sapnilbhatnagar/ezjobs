@@ -1,6 +1,6 @@
 // The Job List's second source. Takes the same options as /api/catalogue and answers in the same
 // shape, so the browser can merge both. Only roles the live catalogue does not hold are returned.
-import { CITY_ALIASES } from "../../server/cityAliases.ts";
+import { CITY_ALIASES, CITY_HOME } from "../../server/cityAliases.ts";
 import { levelOf, PRECISION, precisionOf, SENIOR, SPONSOR, teamOf, TEAMS, WORK, workOf, FREE, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { isLand } from "../../shared/jobIndex/reach.ts";
 import type { Filter, JobIndex } from "../../shared/jobIndex/engine.ts";
@@ -27,7 +27,7 @@ export function searchFilter(ix: JobIndex, p: URLSearchParams): Filter | typeof 
   if (query.length > 160 || !/^(?:[a-z0-9-]{1,80}|country:[A-Z]{2})$/.test(city)) return null;
   if (unanswered.some((key) => p.has(key)) || p.get("located_only") === "true") return EMPTY;
   if (city.startsWith("country:")) { const land = ix.byCode.get(city.slice(8)); if (land === undefined) return EMPTY; f.country = land; }
-  else if (city !== "world") { f.places = cityPlaces(ix, city, p.get("country") ?? undefined); if (!f.places.size) return EMPTY; }
+  else if (city !== "world") { f.places = cityPlaces(ix, city, p.get("country") ?? CITY_HOME[city]); if (!f.places.size) return EMPTY; }
   if (p.has("roles")) {
     let roles: unknown;
     try { roles = JSON.parse(p.get("roles")!); } catch { return null; }
@@ -104,15 +104,87 @@ export async function roleList(ix: JobIndex, filter: Filter | typeof EMPTY, p: U
   };
 }
 
+/** Each place's town. A suburb counts as the catalogue city that covers it, as in a city search. */
+const towns = new WeakMap<JobIndex, { of: Int32Array; places: number[] }>();
+function townsOf(ix: JobIndex) {
+  const ready = towns.get(ix);
+  if (ready) return ready;
+  const of = new Int32Array(ix.head.places.length).fill(-1), places: number[] = [], at = new Map<string, number>();
+  ix.head.places.forEach(([land, slug], i) => {
+    if (!slug) return;
+    const key = land + "/" + slug;
+    if (!at.has(key)) { at.set(key, places.length); places.push(i); }
+    of[i] = at.get(key)!;
+  });
+  for (const id of Object.keys(CITY_ALIASES)) ix.head.countries.forEach(([code], land) => {
+    const town = at.get(land + "/" + id);
+    if (town !== undefined) for (const place of cityPlaces(ix, id, code)) of[place] = town;
+  });
+  const out = { of, places };
+  towns.set(ix, out);
+  return out;
+}
+
+/** What the map adds to the catalogue's own counts, for the same question the Job List asks. */
+export function atlasCounts(ix: JobIndex, p: URLSearchParams, now = Date.now() / 1000) {
+  const filter = searchFilter(ix, p), window = p.get("posted_days"), chosen = window ? POSTED_WINDOWS.find((w) => postedParam(w.days) === window) : undefined, work = p.get("workplace") ?? "";
+  if (!filter || (window && !chosen)) return null;
+  const out = { total: 0, companies: 0, cities: [] as [id: string, country: string, roles: number, companies: number][], countries: [] as [code: string, lat: number | null, lng: number | null, roles: number, companies: number][], employers: [] as [id: string, name: string, site: string, roles: number][] };
+  if (filter === EMPTY || (work && !WORK.slice(1).includes(work as "Remote"))) return out;
+  const { posted, flags, company } = ix.c, { of, places } = townsOf(ix), most = !chosen || chosen.days >= 45 ? 7 : bands.indexOf(chosen.days < 1 ? 0 : chosen.days), firms = ix.head.companies.length;
+  const roles = new Uint32Array(places.length), lands = new Uint32Array(ix.head.countries.length), byFirm = new Map<number, number>();
+  // One number for each town or country and employer. Employers the catalogue already counts there are left out.
+  const inTown = new Set<number>(), liveTown = new Set<number>(), inLand = new Set<number>(), liveLand = new Set<number>(), live = new Set<number>(), held = new Set<number>();
+  for (const i of ix.select({ ...filter, wide: false })) {
+    const wide = ix.isWide(i), firm = company[i], age = now - posted[i], b = band(age, precisionOf(flags[i]));
+    if (wide && (b < 0 || age < 0 || b > most || (work && WORK[workOf(flags[i])] !== work))) continue;
+    const here = new Set<number>(), there = new Set<number>();
+    for (const place of ix.placesOf(i)) {
+      const land = ix.head.places[place][0];
+      if (filter.country !== undefined && land !== filter.country) continue;
+      there.add(land);
+      if (of[place] >= 0) here.add(of[place]);
+    }
+    if (wide) { out.total++; byFirm.set(firm, (byFirm.get(firm) ?? 0) + 1); } else live.add(firm);
+    for (const town of here) { (wide ? inTown : liveTown).add(town * firms + firm); if (wide) roles[town]++; else held.add(town); }
+    for (const land of there) { (wide ? inLand : liveLand).add(land * firms + firm); if (wide) lands[land]++; }
+  }
+  const count = (all: Set<number>, known: Set<number>, size: number) => { const n = new Uint32Array(size); for (const key of all) if (!known.has(key)) n[Math.floor(key / firms)]++; return n; };
+  for (const firm of byFirm.keys()) if (!live.has(firm)) out.companies++;
+  if (p.get("employers") === "true") out.employers = [...byFirm].sort((a, b) => b[1] - a[1]).map(([firm, n]) => { const [slug, name, , site] = ix.head.companies[firm]; return [slug, name, site ?? "", n]; });
+  if (filter.places) return out;
+  const townFirms = count(inTown, liveTown, places.length), landFirms = count(inLand, liveLand, lands.length), busiest = new Map<number, number>(), listed = new Set(placeList(ix).cities.map((c) => c.country_code + "/" + c.id));
+  for (let town = 0; town < places.length; town++) {
+    if (!roles[town]) continue;
+    const [land, slug] = ix.head.places[places[town]], code = ix.head.countries[land][0], best = busiest.get(land);
+    if (best === undefined || roles[town] > roles[best]) busiest.set(land, town);
+    if (held.has(town) || listed.has(code + "/" + slug)) out.cities.push([slug, code, roles[town], townFirms[town]]);
+  }
+  ix.head.countries.forEach(([code], land) => {
+    if (!lands[land] || !isLand(code)) return;
+    const at = busiest.has(land) ? ix.head.places[places[busiest.get(land)!]] : undefined;
+    out.countries.push([code, at?.[4] ?? null, at?.[5] ?? null, lands[land], landFirms[land]]);
+  });
+  return out;
+}
+
 /** Towns and countries with roles outside the live catalogue, for the location picker. */
-export function placeList(ix: JobIndex) {
-  const { places, countries } = ix.wideCounts();
-  return {
+type PlaceList = { countries: { code: string; name: string; roles: number }[]; cities: { id: string; label: string; country_code: string; lat: number; lng: number; roles: number }[] };
+const lists = new WeakMap<JobIndex, PlaceList>();
+export function placeList(ix: JobIndex): PlaceList {
+  const ready = lists.get(ix);
+  if (ready) return ready;
+  const { places, countries } = ix.wideCounts(), code = (land: number) => ix.head.countries[land][0];
+  // A city with suburbs is counted as its own search counts it.
+  const roles = places.map((n, i) => { const [land, slug] = ix.head.places[i]; return slug && CITY_ALIASES[slug] ? ix.select({ wide: true, places: cityPlaces(ix, slug, code(land)) }).length : n; });
+  const list: PlaceList = {
     countries: ix.head.countries.flatMap(([code, , name], i) => (countries[i] && isLand(code) ? [{ code, name, roles: countries[i] }] : [])),
     // Smaller towns are found by typing their name in the search field.
-    cities: ix.head.places.flatMap(([land, slug, , , lat, lng], i) => (slug && places[i] >= 5 ? [{ id: slug, label: ix.placeName(i, false), country_code: ix.head.countries[land][0], lat, lng, roles: places[i] }] : []))
+    cities: ix.head.places.flatMap(([land, slug, , , lat, lng], i) => (slug && roles[i] >= 5 ? [{ id: slug, label: ix.placeName(i, false), country_code: code(land), lat, lng, roles: roles[i] }] : []))
       .sort((a, b) => b.roles - a.roles).slice(0, 600),
   };
+  lists.set(ix, list);
+  return list;
 }
 
 /** One role in the catalogue's shape. The advert's address appears only for a free role, or when

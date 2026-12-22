@@ -21,22 +21,26 @@ import { addGraticule, colourAtlas, detailGrid } from "../lib/geo/atlasStyle";
 import { AppLink } from "../lib/navigation";
 import { mapHref, pinLayout } from "../lib/cityAtlas";
 import type { PostedWindow } from "../../shared/postingWindows";
-import type { City, aggregate, rolePin } from "../lib/atlasData";
+import { countryLabel, mapLabels, type City, type Land, type Market, type aggregate, type rolePin, type withIndex } from "../lib/atlasData";
 import { Globe2, Map as MapIcon, Moon, Sun, X } from "lucide-react";
-type Result = ReturnType<typeof aggregate>;
-type Point = Result["points"][number];
+type Point = ReturnType<typeof aggregate>["points"][number];
 const motion = (ms: number) =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms;
 export type MarketHandle = { inspect: (id: string) => void };
 const noMarkets: never[] = [];
+/** From here in, cities take over from country names. */
+const NEAR = 3.1;
+/** How many labels may move aside to keep their name. The rest are named only where there is room. */
+const LEADS = 36;
 const count = (n: number) => n.toLocaleString("en-GB");
 /** Close to the drawn width of a city label, so labels can be placed without measuring each one. */
 const labelWidth = (c: { label: string; roles: number; companies: number }, metric: "roles" | "companies") =>
-  Math.min(100, c.label.length * 7) + count(c[metric]).length * 6.6 + 48;
+  Math.min(150, c.label.length * 7) + count(c[metric]).length * 6.6 + 48;
 export default function MarketCanvas({
   city,
   posted,
   markets,
+  lands,
   points,
   employers,
   jobPin,
@@ -50,9 +54,11 @@ export default function MarketCanvas({
 }: {
   city?: City;
   posted: PostedWindow;
-  markets: (City & { roles: number; companies: number })[];
+  markets: Market[];
+  /** Countries to name from afar. Empty inside one country or a search. */
+  lands: Land[];
   points: Point[];
-  employers: Result["employers"];
+  employers: ReturnType<typeof withIndex>["employers"];
   jobPin?: ReturnType<typeof rolePin>;
   selected: string;
   choose: (id: string, trigger?: HTMLElement) => void;
@@ -92,6 +98,7 @@ export default function MarketCanvas({
     "overview" | "loading" | "ready" | "slow"
   >("overview");
   const [closeUp, setCloseUp] = useState(false);
+  const [near, setNear] = useState(false);
   const initialView = useRef(true);
   useEffect(() => {
     let m: Atlas;
@@ -150,9 +157,10 @@ export default function MarketCanvas({
       if (!controller.signal.aborted) setDetail("slow");
     };
     const zoom = () => {
-      const near = map.getZoom() >= detailZoom;
-      setCloseUp(near);
-      if (!near || started) return;
+      const close = map.getZoom() >= detailZoom;
+      setCloseUp(close);
+      setNear(map.getZoom() >= NEAR);
+      if (!close || started) return;
       started = true;
       timer = window.setTimeout(unavailable, 4000);
       addDetail(map, controller.signal)
@@ -226,9 +234,12 @@ export default function MarketCanvas({
       });
     } else if (markets.length) {
       const bounds = new LngLatBounds();
-      markets.forEach((c) => bounds.extend([c.lng, c.lat]));
+      // One country opens on its main cities. A far town such as Honolulu is a drag away.
+      const country = markets.length > 12 && markets.every((c) => c.country_code === markets[0].country_code);
+      const floor = country ? Math.max(...markets.map((c) => c.roles)) / 20 : 0;
+      markets.forEach((c) => c.roles >= floor && bounds.extend([c.lng, c.lat]));
       map.fitBounds(bounds, {
-        padding: { left: 86, right: 86, top: 94, bottom: 100 },
+        padding: { left: 100, right: 100, top: 94, bottom: 100 },
         maxZoom: 7,
         duration,
       });
@@ -353,7 +364,8 @@ export default function MarketCanvas({
     ),
     [groups, selected, hover],
   );
-  const locations = city ? leads : markets;
+  const labels = useMemo(() => (city ? [] : mapLabels(markets, lands, metric, near)), [city, markets, lands, metric, near]);
+  const locations = city ? leads : labels;
   useEffect(() => {
     if (!map || !ready) return;
     const coordinates = locations.map(
@@ -373,7 +385,7 @@ export default function MarketCanvas({
           ? { x: -200, y: -200 }
           : map.project(ll);
       });
-      const kinds = city ? null : pinLayout(coords.map((c, i) => ({ ...c, land: markets[i].country_code, width: labelWidth(markets[i], metric) })), width, height);
+      const kinds = city ? null : pinLayout(coords.map((c, i) => ({ ...c, land: i < LEADS ? labels[i].land : undefined, width: labelWidth(labels[i], metric), dot: labels[i].small })), width, height);
       // A label moved off its city keeps a line back to the true point.
       let lines = "";
       coords.forEach(({ x, y }, i) => {
@@ -410,9 +422,9 @@ export default function MarketCanvas({
       map.off(event, draw);
       map.off("resize", draw);
     };
-  }, [map, ready, locations, markets, metric, city, sphere, jobPin]);
-  const max = Math.max(1, ...markets.map((c) => c[metric]));
-  const active = markets.find((m) => m.id === hover);
+  }, [map, ready, locations, labels, metric, city, sphere, jobPin]);
+  const max = Math.max(1, ...labels.map((c) => c[metric]));
+  const active = labels.find((m) => m.id === hover);
   return (
     <>
       <div className="atlas-host" data-ready={ready} ref={host} />
@@ -490,11 +502,11 @@ export default function MarketCanvas({
                   </button>
                 );
               })
-            : markets.map((c) => (
+            : labels.map((c) => (
                 <AppLink
                   key={c.id}
                   data-active={hover === c.id}
-                  href={mapHref("focus=" + c.id, posted)}
+                  href={mapHref(c.country ? "market=" + c.land : "focus=" + c.id, posted)}
                   onMouseEnter={() => inspect(c.id)}
                   onMouseLeave={() => inspect("")}
                   onFocus={() => inspect(c.id)}
@@ -571,7 +583,7 @@ export default function MarketCanvas({
       {!city && ready && active && (
         <div className="atlas-insight">
           <strong>
-            {active.label}, {active.country}
+            {active.country ? active.label : active.label + ", " + countryLabel(active.land)}
           </strong>
           <span>
             {count(active.roles)} jobs · {count(active.companies)} employers

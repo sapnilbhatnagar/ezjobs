@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { EMPTY, placeList, roleList, searchFilter } from "../cloudflare/jobIndex/api.ts";
+import { atlasCounts, EMPTY, placeList, roleList, searchFilter } from "../cloudflare/jobIndex/api.ts";
 import { render, rolePage, sitemap } from "../cloudflare/jobIndex/render.ts";
 import { boardNames, build, type CatalogueRow, type Feed } from "../scripts/index/build.ts";
 import { decode, FREE, hexId, LISTED, type RecordRow } from "../shared/jobIndex/codec.ts";
@@ -196,6 +196,26 @@ describe("search", () => {
     expect(countries.map((c) => c.code)).toContain("DE");
     for (const c of cities) expect((await ask(`city=${c.id}&country=${c.country_code}`))!.total, c.id).toBe(c.roles);
     for (const c of countries) expect((await ask(`city=country:${c.code}`))!.total, c.code).toBe(c.roles);
+  });
+  it("gives the map the same totals as the Job List for every place and filter", async () => {
+    const atlas = (q: string) => atlasCounts(ix, new URLSearchParams(q), now / 1000)!;
+    for (const more of ["", "&workplace=Remote", "&team=Engineering", "&posted_days=3"]) {
+      const world = atlas("city=world" + more), all = (await ask("city=world" + more))!;
+      expect([world.total, world.companies]).toEqual([all.total, all.companies]);
+      for (const [id, code, roles, companies] of world.cities) { const list = (await ask(`city=${id}&country=${code}${more}`))!; expect([roles, companies], id + more).toEqual([list.total, list.companies]); }
+      for (const [code, , , roles, companies] of world.countries) { const list = (await ask(`city=country:${code}${more}`))!; expect([roles, companies], code + more).toEqual([list.total, list.companies]); }
+    }
+    const berlin = atlas("city=berlin&country=DE&employers=true");
+    expect(berlin.employers.reduce((sum, e) => sum + e[3], 0)).toBe(berlin.total);
+    expect(berlin.total).toBeGreaterThan(0);
+    expect(atlas("city=country:DE").cities.every((c) => c[1] === "DE")).toBe(true);
+    expect(atlas("sector=ai")).toMatchObject({ total: 0, cities: [] });
+    expect(atlasCounts(ix, new URLSearchParams("posted_days=9"))).toBeNull();
+  });
+  it("means the catalogue's London when no country is given", () => {
+    const away = build({ feeds: new Map<string, Feed>([["lever:maple", { names: ["Maple"], lights: [light("701", "Tax Manager", "London, Ontario, Canada"), light("702", "Office Manager", "London, UK")] }]]), catalogue: [], cities, registered: new Set(), now }), both = new JobIndex(away.file);
+    const count = (q: string) => both.select(searchFilter(both, new URLSearchParams(q)) as object).length;
+    expect([count("city=london"), count("city=london&country=CA"), count("")]).toEqual([1, 1, 2]);
   });
   it("answers nothing, not everything, for a question it cannot answer", async () => {
     for (const q of ["sector=ai", "located_only=true", "west=1&south=1&east=2&north=2", "city=atlantis", "company=nobody", "query=%22%22"]) expect(searchFilter(ix, new URLSearchParams(q)), q).toBe(EMPTY);

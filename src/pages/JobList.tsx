@@ -319,8 +319,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
   const live = useMemo(() => cities.filter((c) => (c.roles ?? 0) > 0), [cities]);
   const liveCountries = useMemo(() => Array.from(
     new Map([...live, ...regional].map((c) => [c.country_code, c.country])),
-    ([code, name]) => ({ code, name, regionalRoles: regional.find(r => r.country_code === code)?.roles,
-      onMap: live.some(c => c.country_code === code && !c.unmapped) || !!regional.find(r => r.country_code === code && !r.indexOnly) }),
+    ([code, name]) => ({ code, name, regionalRoles: regional.find(r => r.country_code === code)?.roles }),
   ).sort((a, b) => a.name.localeCompare(b.name)), [live, regional]);
   const pending = results.loading && !results.items.length;
   const unavailable = !!results.error && !results.items.length;
@@ -348,8 +347,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
   const country = state.scope.startsWith("country:")
     ? liveCountries.find((c) => c.code === state.scope.slice(8))
     : undefined;
-  const mapped = useMemo(() => live.filter((c) => !c.unmapped), [live]);
-  const mapHref = atlasHref(city ? city.unmapped ? "" : "focus=" + city.id : country && country.onMap ? "market=" + country.code : "", state.posted);
+  const mapHref = atlasHref(city ? "focus=" + city.id : country ? "market=" + country.code : "", state.posted);
   const postedLabelText = POSTED.find(o => o.days === state.posted)!.label;
   useEffect(() => setMapHref(mapHref), [setMapHref, mapHref]);
   const placeName =
@@ -371,7 +369,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
     state.scope === "country:GB" ||
     city?.country_code === "GB";
   const nearby = country ? live.filter(c => c.country_code === country.code) : live;
-  const placeCities = city ? 1 : mapped.filter(c => !country || c.country_code === country.code).length;
+  const placeCities = city ? 1 : live.filter(c => !country || c.country_code === country.code).length;
 
   const filtered = !!(
     state.q ||
@@ -649,7 +647,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                     {!filtered && (country || state.scope === "world") && placeCities > 1 && (
                       <>
                         {" "}
-                        · <strong>{placeCities}</strong> mapped cities
+                        · <strong>{placeCities}</strong> cities
                         {!country && liveCountries.length > 1 && (
                           <> · {liveCountries.length} countries</>
                         )}
@@ -1188,7 +1186,7 @@ function PlacePicker({
         >
           <strong>Everywhere</strong>
           <small>
-            {cities.filter((c) => !c.unmapped).length} mapped cities · {countries.length} countries
+            {cities.length} cities · {countries.length} countries
           </small>
         </button>}
         {groups.map((g) => (

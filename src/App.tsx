@@ -274,6 +274,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     label: cityId.replaceAll("-", " ").replace(/\b[a-z]/g, c => c.toUpperCase()),
     currency: "",
   };
+  const country = geographies.cities.find((c) => c.id === cityId)?.country_code;
   const [query, setQuery] = useState(initialState.query);
   const [filters, setFilters] = useState<Filters>(initialState.filters);
   const {
@@ -390,6 +391,10 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       ...(searchBounds ? { ...searchBounds, located_only: true } : {}),
     },
     exploring,
+    150,
+    undefined,
+    "both",
+    country,
   );
   const mapCatalogue = useMapCatalogue(
     {
@@ -435,6 +440,10 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       v: feed.refreshKey,
     },
     !!selected && !overlaid,
+    150,
+    undefined,
+    "both",
+    country,
   );
   const catalogue = backendConfigured
     ? mergeCompanies(

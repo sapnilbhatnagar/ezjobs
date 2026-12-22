@@ -100,5 +100,5 @@ it("adds the index's towns to the picker without claiming they are on the map", 
     cities: [{ id: "berlin", label: "Berlin", country_code: "DE", lat: 1, lng: 1, roles: 4 }, { id: "austin", label: "Austin, TX", country_code: "US", lat: 1, lng: 1, roles: 40 }],
   });
   expect(cities.map((c) => [c.id, c.roles, !!c.unmapped])).toEqual([["austin", 40, true], ["berlin", 14, false]]);
-  expect(regional).toEqual([{ id: "country:SE", country: "Sweden", country_code: "SE", roles: 12, indexOnly: false }, { id: "country:US", country: "United States", country_code: "US", roles: 50, indexOnly: true }]);
+  expect(regional).toEqual([{ id: "country:SE", country: "Sweden", country_code: "SE", roles: 12 }, { id: "country:US", country: "United States", country_code: "US", roles: 50 }]);
 });

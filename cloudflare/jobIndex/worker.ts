@@ -1,14 +1,14 @@
 // The job index on Cloudflare. One Durable Object keeps the whole index in memory and answers
 // searches and Directory pages from it. A second one keeps the reader's private working state.
 //   Public:  /jobs..., /job/{id} (also /role/{id} there, for roles only in this index) and /jobs-sitemap*.xml (through www.ezjobs.company),
-//            /roles, /role/{id}, /places and /status
+//            /roles, /role/{id}, /atlas, /places and /status
 //   Builder: /private/... and /build/..., only for the scheduled workflow on main
 import { DurableObject } from "cloudflare:workers";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { directoryNotice } from "../../server/discovery.ts";
 import { bucketOf, hexId, indexId, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
-import { placeList, publicRole, roleList, searchFilter } from "./api.ts";
+import { atlasCounts, placeList, publicRole, roleList, searchFilter } from "./api.ts";
 import { render, rolePage, sitemap } from "./render.ts";
 
 /** Both Supabase values are the public ones every browser already uses. */
@@ -88,8 +88,8 @@ export default {
       return store(path.startsWith("/private/") ? "private" : "serve").fetch(req);
     }
     if (!read) return json({ error: "Invalid method" }, 405);
-    if (!/^\/(?:jobs(?:\/[a-z0-9-]{1,80}){0,8}|jobs-sitemap(?:-\d{1,5})?\.xml|roles|places|(?:job|role)\/[a-z0-9-]{1,180}|status)$/.test(path)) return json({ error: "Not found" }, 404);
-    const list = path === "/roles", key = new Request(url.origin + path + (list ? "?" + [...url.searchParams].sort().map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&") : ""));
+    if (!/^\/(?:jobs(?:\/[a-z0-9-]{1,80}){0,8}|jobs-sitemap(?:-\d{1,5})?\.xml|roles|atlas|places|(?:job|role)\/[a-z0-9-]{1,180}|status)$/.test(path)) return json({ error: "Not found" }, 404);
+    const list = path === "/roles" || path === "/atlas", key = new Request(url.origin + path + (list ? "?" + [...url.searchParams].sort().map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&") : ""));
     if (list && url.search.length > 1200) return json({ error: "Check the search options." }, 400);
     if ((list || path.startsWith("/role/")) && url.searchParams.get("access") === "full") {
       const full = await hasPass(req, env), ask = new Request(key, full ? { headers: { [PASS]: "1" } } : undefined), private_ = await store("serve").fetch(ask);
@@ -160,6 +160,11 @@ export class Store extends DurableObject<Env> {
       // The site falls back to its own Directory while there is no index here.
       if (!ix) return new Response("No index yet", { status: 503, headers: { ...open, "Retry-After": "300", "Cache-Control": "no-store" } });
       if (path === "/places") return new Response(JSON.stringify(placeList(ix)), { headers: { ...open, "Content-Type": "application/json", "Cache-Control": "public, max-age=300", "x-keep": "1800" } });
+      if (path === "/atlas") {
+        const body = atlasCounts(ix, url.searchParams);
+        if (!body) return json({ error: "Check the search options." }, 400);
+        return new Response(JSON.stringify(body), { headers: { ...open, "Content-Type": "application/json", "Cache-Control": "public, max-age=60", "x-keep": "300" } });
+      }
       if (path === "/roles" && url.searchParams.has("ids")) {
         let ids: unknown;
         try { ids = JSON.parse(url.searchParams.get("ids")!); } catch { ids = null; }

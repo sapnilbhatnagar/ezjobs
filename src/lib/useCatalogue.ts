@@ -277,7 +277,7 @@ export interface Geography {
 }
 // Public locations only. Share one request across route transitions and
 // respect the catalogue's 15 second browser freshness window.
-type CountryScope = Pick<Geography, "country" | "country_code" | "roles"> & { id: string; indexOnly?: boolean };
+type CountryScope = Pick<Geography, "country" | "country_code" | "roles"> & { id: string };
 type Locations = { cities: Geography[]; regional: CountryScope[] };
 let locations: { data: Locations; until: number } | undefined;
 let loadingLocations: Promise<Locations> | undefined;

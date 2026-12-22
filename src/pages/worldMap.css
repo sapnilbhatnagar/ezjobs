@@ -418,6 +418,7 @@ body .jl.atlas {background:var(--folio-bg);height:100dvh}
 .atlas-unmapped a {display:inline-block;padding:9px 13px;background:var(--folio-soft);border-radius:8px;font-weight:600}
 .atlas-pins a {background:#23221fef;border:1px solid #ead7b470;color:#fffbf1;gap:6px;
   padding:5px 9px;box-shadow:0 1px 6px #16120555}
+.atlas-pins a strong {max-width:150px}
 .atlas-pins a span {color:#e8c58b;font-weight:600}
 .atlas-pins a i {display:block;aspect-ratio:1;max-width:12px;border-radius:50%;background:#e9bf7e;box-shadow:0 0 0 3px #daac5a24}
 .atlas-pins [data-kind=dot] {width:18px;height:18px;justify-content:center;background:transparent;border:0;box-shadow:none;overflow:visible}
