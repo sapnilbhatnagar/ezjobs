@@ -1,5 +1,26 @@
 # EzJobs handover
 
+## 22 December 2026 · Checkpoint, resume here
+
+Paused at the founder's request. Everything finished is on main and live. Working files are in the ignored folder test-results/checkpoint-2026-12-22.
+
+How the job index works. .github/workflows/job-index.yml reads Oracle, SuccessFactors, Rippling, BambooHR, Pinpoint and Workday at 21:37 UTC. It publishes at 01:11, 05:11, 09:11, 13:11 and 17:11 UTC. The 02:53 UTC sweep supplies eight more hiring systems. scripts/index/publish.ts builds the index and the ezjobs-index Worker serves it to the Job List, Directory, role pages and sitemaps. A build with under 60% of the live roles is refused and the live index stays. Runners cost nothing while the repository is public, and the first job stops the workflow if that changes. Publish by hand with `gh workflow run job-index.yml -f task=publish`. Check https://ezjobs-index.sapnilbhatnagar07.workers.dev/status.
+
+Approving employers. New boards wait until scripts/index/approved.txt has their line. The publish log lists the names. Write `system:address  # Name`, or `system:address = Name` when the board's own name is unclear. scripts/index/sites.txt holds checked employer sites for icons and wins over the finder. Held on purpose: BambooHR privatelabelstaff, malonesolutions, sohodragon, westaff2, oliverparks, salespartnerships, peoplescience, morristechnology and staffzone (staffing or client placements), sentryusa and range (names clash with listed employers) and SmartRecruiters McDonaldsOesterreich (restaurant crew).
+
+Resume in this order.
+
+1. Check the publish started by hand at 01:51 UTC (run 50948520628), the first with the 454 new boards and the icon finder. Then check the 05:11 UTC publish: role and employer counts, a few live previews and the Workday results. The live index at 01:55 UTC was version 2cdf271cc19acf52 with 84,197 roles at 5,557 employers.
+2. Real icons for the live list. 1,228 of 2,881 live employers (13,024 roles) show initials because their stored website is a shared board address. out/livesites.json has 895 sites found on the employers' own pages, covering 10,187 roles. Nothing is written yet. Drop Iliad - Free (broken address), check Debenhams Group and read the last 278 exact matches. Then update ezjobs.companies.website only where it still holds a board address, in one bounded migration that keeps the old values. Look up the other 333 in Wikidata.
+3. Measure Vercel CPU, CDN requests, Cloudflare requests and database stalls over a full day.
+4. Build the pay transparency data page from adverts with full text.
+5. Prepare outreach and listing drafts. Send nothing without the founder's yes.
+6. Resume the 48 reviewed Germany and Amsterdam employers if database health and space allow.
+7. Rerun npm run verify:schemas. The outside validator refused requests (HTTP 405).
+8. Remove the ezjobs-lab Worker and the extra worktree used for testing.
+
+Waiting for the founder. They asked to keep only the last seven days of Vercel deployments. 32 older ones were listed on 22 December and none has been deleted. Deletion is permanent, so it needs a clear "delete the 32". List them again first and confirm none is live. Old deployments were not the cause of the CPU use.
+
 ## 21 December 2026 · Asset checks
 
 Run node scripts/brand/icons.mjs to regenerate the six icons from scripts/brand/mark.mjs. Legacy icon names and four old guide image paths resolve via vercel.json. The November and December prototypes use design-prototypes/shared for their font and reels. The two dated prototype servers were checked locally. The About videos are in public/media/about. Verify the production build with npm run check:performance and the local guide checks. The deleted city board was separate from both interactive map views.

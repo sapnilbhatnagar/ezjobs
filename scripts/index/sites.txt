@@ -1,5 +1,6 @@
-# Employers' own sites, one on each line: the employer's address in the index, then its site. Claude opened each one on
-# 22 December 2026 and matched its title to the employer. These win over what the finder reads.
+# Employers' own sites, one on each line: the employer's address in the index, then its site. On 22 December
+# 2026 Claude opened each one. 280 titles named the employer. 54 sites refused automated readers or showed no name, so
+# those addresses are unconfirmed. These win over what the finder reads.
 abm-us = abm.com
 acco-engineered-systems = accoes.com
 acosta = acosta.group

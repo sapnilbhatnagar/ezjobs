@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 22 December 2026 · Domain authority baseline
+
+Moz showed Domain Authority 6, 26 linking root domains and no ranking keywords. The homepage had Page Authority 22. The score follows links from other sites, so page changes alone will not move it much. Never buy links or promise a number. Next is a data page others would cite, then listings and outreach the founder approves one by one. Compare Moz and Search Console again after 28 days.
+
+RemJobs stated 1,485,805 open roles in 226 countries and 125,941 from the last seven days. The 87,248 roles on EzJobs are about 6% of that total. Neither count is checked for duplicates or eligibility.
+
 ## 21 December 2026 · Search and AI referral baseline
 
 Search Console reported 93 impressions and four clicks for 16 to 19 December. Three clicks went to the homepage and one to a job. The indexing report showed 183 indexed and 32 excluded URLs. Both sitemap submissions showed success. The consented 14-day channel report showed three Google visitors and none attributed to ChatGPT or Claude. Differing periods, consent and missing referrers prevent a direct reconciliation.

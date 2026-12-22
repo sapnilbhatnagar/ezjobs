@@ -1,5 +1,17 @@
 # EzJobs progress
 
+## 22 December 2026 · Job index, crawler load and search copy
+
+More jobs. The Job List showed 87,248 open roles at 5,587 companies at 01:25 UTC. Before the index the list had 31,131 roles at 2,932 companies. The index reads employer career sites on a schedule and keeps its roles out of Postgres. 454 more reviewed boards joined, and store, hotel, care and depot floor titles are left out.
+
+Icons. A finder reads each new employer's own site from its careers page or Wikidata, and 334 were added by hand. 280 of those showed the employer's name in the page title. The other 54 refused automated readers or showed no name, so they are unconfirmed. In the local build 97% of index-only roles have a site to take an icon from, up from about half. 1,228 live employers still show initials.
+
+Vercel and database. Crawlers opening role pages caused most of the load. AhrefsBot made 185,400 of 229,000 requests in 24 hours. Link-data and training crawlers are now sent away from role pages, and the index Worker serves the Directory and role pages. Requests reaching Vercel fell from about 240 to 40 a minute. Active CPU was 3h 53m of the 4h allowance at 01:00 UTC. It covers 30 days, so it falls slowly. Open roles are confirmed every 18 hours and the Directory fallback is rebuilt hourly after a short stall at 01:21 UTC. Migrations 202612220020, 202612220050 and 202612220130 are applied.
+
+Search. Added the job site comparison and career page guides, one product sentence across the site, a current llms.txt and README, and corrected the pass wording.
+
+Checks at 01:51 UTC. 769 tests, both type checks, the build, the database tests, the page checks and the performance check passed. The outside schema validator refused requests (HTTP 405), so that check is open.
+
 ## 21 December 2026 · Remove unused files and code
 
 Compared with 12eb213, public dropped from 193 files (42.24 MB) to 155 (20.14 MB). The local build fell from 47.41 MB to 25.26 MB. Removed old city illustrations, launch and overview exports, the obsolete city board and its tests, discarded styles and unused login code. Moved prototype reels and fonts outside public. Reused identical icons and guide images. The current About tours remain.
