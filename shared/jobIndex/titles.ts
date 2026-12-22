@@ -3,8 +3,9 @@
 // Order matters: a specific family always comes before the general one that also matches.
 import { professionalRole } from "../jobScope.ts";
 
-export interface Family { slug: string; name: string; group: string }
-const table: [slug: string, name: string, group: string, match: RegExp][] = [
+export interface Family { slug: string; name: string; group: string; /** Spelled another way in the UK and Ireland. */ british?: string }
+type Row = [slug: string, name: string, group: string, match: RegExp, british?: string];
+const table: Row[] = [
   // Software, data and IT
   ["machine-learning-engineer", "machine learning engineer", "Data and AI", /\bmachine learning\b|\bml\b(?! ?[0-9])|\bmlops\b|deep learning|computer vision|\bnlp\b/i],
   ["ai-engineer", "AI engineer", "Data and AI", /\b(?:ai|genai|llm|agentic)\b.{0,24}\b(?:engineer|developer|architect|scientist|specialist|researcher|entwickler)|\bki[- ]?(?:engineer|entwickler|spezialist)|artificial intelligence|\bprompt engineer/i],
@@ -130,7 +131,7 @@ const table: [slug: string, name: string, group: string, match: RegExp][] = [
   ["lecturer", "lecturer and professor", "Science and research", /\bprofessor|\blecturer|\bteaching fellow|\bfaculty\b/i],
   // Business and management
   ["scrum-master", "scrum master", "Projects and consulting", /\bscrum|\bagile (?:coach|delivery|project)|\bdelivery (?:manager|lead)|\brelease train/i],
-  ["program-manager", "programme manager", "Projects and consulting", /\bprogram(?:me)? (?:manager|director|lead|management|coordinator|officer|analyst|specialist)|\bpmo\b|\bprogrammmanag/i],
+  ["program-manager", "program manager", "Projects and consulting", /\bprogram(?:me)? (?:manager|director|lead|management|coordinator|officer|analyst|specialist)|\bpmo\b|\bprogrammmanag/i, "programme manager"],
   ["project-manager", "project manager", "Projects and consulting", /\bproject (?:manager|management|director|lead|coordinator|officer|controls?|administrator|planner|analyst|assistant|associate|specialist)|\bproje[kc]t(?:manage|leit|leid|koordinat|assist|referent|co[öo]rdinat)|\bchef de projet|\bproject\s*manager/i],
   ["business-analyst", "business analyst", "Projects and consulting", /\bbusiness (?:systems? |process |data )?analy(?:st|sis)|\bsystems? analyst|\bbusiness-?analist|\bprocess (?:analyst|manager|improvement)|\brequirements (?:engineer|manager|analyst)/i],
   ["change-manager", "change and transformation", "Projects and consulting", /\bchange (?:manager|management|lead|consultant|specialist)|\btransformation\b/i],
@@ -141,7 +142,79 @@ const table: [slug: string, name: string, group: string, match: RegExp][] = [
   ["operations-manager", "operations manager", "Operations and supply chain", /\boperations? (?:manager|director|lead)\b|\b(?:manager|head|director|vp|vice president)(?:,| of| -)? (?:\w+ )?operations\b|\bcoo\b|\bbetriebsleit/i],
   ["consultant", "consultant", "Projects and consulting", /\bconsultant|\bconsulting|\bberater|\badviseur|\badvisory|\bunternehmensberat/i],
 ];
-export const families: readonly Family[] = table.map(([slug, name, group]) => ({ slug, name, group }));
+// The published index stores a role's place in this list, so later families only ever join at the end.
+// A role keeps the groups it had and gains at most one of these when it already has two.
+const narrow: Row[] = [
+  ["data-entry", "data entry", "People and administration", /\bdata[- ]?(?:entry|input|capture)\b|\bdatenerfass|\bsaisie de donn/i],
+  ["copywriter", "copywriter and content writer", "Marketing", /\bcopy ?writ|\bcontent (?:writer|editor)|\bweb editor/i],
+  ["technical-writer", "technical writer", "Marketing", /\btechnical (?:writ|author|editor|documentation|communicat)|\bdocumentation (?:specialist|manager|engineer|writer)/i],
+  ["medical-writer", "medical writer", "Science and research", /\bmedical writ|\bregulatory writ|\bscientific writ/i],
+  ["video-editor", "video editor and producer", "Marketing", /\bvideo (?:edit|produc|creator|content|specialist|market|journalist)|\bvideograph|\bfilm (?:editor|producer|maker)|\bmotion graphic/i],
+  ["translator", "translator", "Marketing", /\btranslat(?:ors?|ions?|ing)\b|\binterpreter|\blinguist|\blocali[sz]ation|\bübersetz|\btraduct|\bvertaler/i],
+  ["bookkeeper", "bookkeeper", "Finance and legal", /\bbook-?keep/i],
+  ["financial-controller", "financial controller", "Finance and legal", /\b(?:financ(?:e|ial)|group|plant|assistant|corporate|regional|divisional|deputy|business|international|site|fp&a|senior|sr\.?|accounting) controller\b|^(?:the |senior |sr\.? |jr\.? |junior )?controller\b|\bcontroller(?: \(|,| -)/i],
+  ["fpa", "FP&A", "Finance and legal", /\bfp ?(?:&|and) ?a\b|\bfinancial planning (?:and|&) analysis/i],
+  ["treasury", "treasury", "Finance and legal", /\btreasur/i],
+  ["credit-control", "credit control and collections", "Finance and legal", /\bcredit control|\bcollections? (?:specialist|analyst|manager|associate|officer|agent|representative|supervisor)|\bdebt (?:recover|collect)|\bmahnwesen/i],
+  ["fraud-and-aml", "fraud and AML", "Finance and legal", /\baml\b|\bkyc\b|\bfraud\b|\bfinancial crime|\banti[- ]money|\bsanctions\b|\bgeldw[äa]sche/i],
+  ["loan-officer", "mortgage and loan officer", "Finance and legal", /\bmortgage\b|\bloan (?:officer|originat|process|advis|underwrit|specialist|servic|administrat|closer|operations)|\blending\b/i],
+  ["internal-audit", "internal audit", "Finance and legal", /\binternal audit|\binterne revision/i],
+  ["investor-relations", "investor relations", "Finance and legal", /\binvestor relations/i],
+  ["pricing-analyst", "pricing", "Finance and legal", /\bpricing\b/i],
+  ["privacy", "privacy and data protection", "Finance and legal", /\bprivacy\b|\bdata protection|\bgdpr\b|\bdatenschutz/i],
+  ["estimator", "estimator", "Construction and property", /\bestimat(?:or|ing)\b|\bkalkulator/i],
+  ["interior-designer", "interior designer", "Construction and property", /\binterior (?:design|architect)|\binnenarchitekt/i],
+  ["urban-planner", "town and urban planner", "Construction and property", /\b(?:urban|town|city|transport(?:ation)?|regional|spatial) (?:planner|planning)|\bplanning (?:officer|policy)|\bstadtplan/i],
+  ["geologist", "geologist and geoscience", "Engineering", /\bgeolog(?:ist|y)|\bhydrogeolog|\bgeoscien|\bgeophysic/i],
+  ["chief-of-staff", "chief of staff", "Projects and consulting", /\bchief of staff/i],
+  ["technical-program-manager", "technical program manager", "Projects and consulting", /\btechnical (?:delivery )?program(?:me)? (?:manager|lead|director)|\btpm\b/i, "technical programme manager"],
+  ["medical-science-liaison", "medical science liaison", "Science and research", /\bmedical science liaison|\bmsl\b/i],
+  ["biostatistician", "biostatistician", "Science and research", /\bbiostatist|\bstatistical programm/i],
+  ["medical-coding", "medical billing and coding", "People and administration", /\bmedical (?:bill|cod(?:er|ing))|\b(?:inpatient|outpatient|certified|risk adjustment|facility|profee|pro-fee|hcc|hospital|clinical|physician|surgery|ed|remote) (?:medical )?coder\b|\bcoding (?:specialist|auditor|compliance|quality)|\bcoder\b.{0,12}\b(?:inpatient|outpatient|certified|profee|remote)/i],
+  ["growth-marketing", "growth marketing", "Marketing", /\bgrowth (?:market|manager|lead|hack|specialist|associate|director|strateg)|\bhead of growth|\bdemand gen/i],
+  ["partnerships", "partnerships", "Sales and customers", /\bpartnerships?\b|\bpartner (?:manager|development|success|market|account|sales|enable)|\balliances?\b/i],
+  ["sales-development-representative", "sales development representative", "Sales and customers", /\bsdr\b|\bbdr\b|\bsales development rep|\bbusiness development rep|\bsales development (?:associate|specialist|intern|manager|lead)/i],
+  ["sales-engineer", "sales engineer", "Software and IT", /\bsales engineer|\bpre-?sales|\bvertriebsingenieur/i],
+  ["forward-deployed-engineer", "forward deployed engineer", "Software and IT", /\bforward[- ]deployed/i],
+  ["cpp-developer", "C++ developer", "Software and IT", /c\+\+/i],
+  ["javascript-developer", "JavaScript and React developer", "Software and IT", /\bjavascript|\btypescript|\bnode(?:\.?js)?\b(?= )|\breact(?:\.?js)?\b(?! native)|\bvue(?:\.?js| (?:developer|engineer))\b|\bnext\.?js/i],
+  ["golang-developer", "Go developer", "Software and IT", /\bgolang\b|\bgo (?:developer|engineer|backend|software)|\((?:go|golang)\)/i],
+  ["data-governance", "data governance", "Data and AI", /\bdata (?:governance|management|steward|quality|migration|catalog)/i],
+  ["instructional-designer", "instructional designer", "People and administration", /\binstructional (?:design|technolog)|\blearning (?:experience )?design|\be-?learning|\bcurriculum (?:design|develop)/i],
+  ["hr-business-partner", "HR business partner", "People and administration", /\bhrbp\b|\b(?:hr|human resources|people)(?: strategic)?(?: business)? partner/i],
+  ["compensation-and-benefits", "compensation and benefits", "People and administration", /\bcompensation (?:and|&|analyst|manager|specialist|partner|director|consultant)|\bbenefits (?:manager|analyst|specialist|administrator|coordinator|director|consultant)|\btotal rewards?|\breward (?:manager|analyst|specialist|partner|advisor|lead)/i],
+  ["fundraising", "fundraising and grants", "Marketing", /\bfundrais|\bgrants? (?:writer|manager|officer|specialist|administrator|coordinator|accountant)|\bphilanthrop|\b(?:major|planned) giving|\bmajor gifts|\bdonor /i],
+  ["buyer", "buyer", "Operations and supply chain", /\bbuyer\b|\beink[äa]ufer|\binkoper|\bacheteu/i],
+  ["demand-planner", "supply and demand planner", "Operations and supply chain", /\b(?:demand|supply|materials?|production|inventory|merchandise|replenishment|capacity) (?:&|and)? ?(?:\w+ )?plann(?:er|ing)/i],
+  ["general-manager", "general manager", "Operations and supply chain", /\bgeneral manager|\bgesch[äa]ftsf[üu]hrer|\bcountry manager|\bdirecteur\S* général/i],
+  ["librarian", "librarian and archivist", "Science and research", /\blibrarian|\barchivist|\bbibliothe(?:k|c)ar/i],
+];
+// Broader than the ones above, for titles that match nothing closer.
+const broad: Row[] = [
+  ["test-engineer", "test engineer", "Engineering", /\btest(?:ing)? (?:and \w+ |& \w+ |automation |systems? |development |equipment )?engineer|\b(?:validation|verification) (?:and \w+ |& \w+ )?(?:engineer|specialist|lead|manager)|\btestingenieur|\bv&v\b/i],
+  ["product-engineer", "product engineer", "Engineering", /\bproduct (?:development |support |application |sustaining )?engineer/i],
+  ["integration-engineer", "integration engineer", "Software and IT", /\bintegrations? (?:engineer|developer|specialist|architect|analyst|lead|manager)/i],
+  ["support-specialist", "support specialist and engineer", "Sales and customers", /\bsupport (?:specialist|coordinator|analyst|associate|representative|engineer|agent|lead|manager|consultant|officer)/i],
+  ["operations-coordinator", "operations specialist and coordinator", "Operations and supply chain", /\boperations? (?:specialist|coordinator|associate|analyst|supervisor|officer|assistant|administrator|executive|engineer|support|intern)/i],
+  ["commercial-manager", "commercial manager", "Sales and customers", /\bcommercial (?:manager|director|lead|analyst|executive|officer|finance|operations|excellence|specialist)|\bhead of commercial|\bchief commercial/i],
+  ["area-manager", "area and branch manager", "Operations and supply chain", /\b(?:branch|area|district|regional|cluster) manager/i],
+  ["marketing-coordinator", "marketing executive and coordinator", "Marketing", /\bmarketing (?:executive|coordinator|assistant|associate|specialist|officer|intern\w*|analyst|administrator)|\bjunior marketing|\bmarketing\b.{0,20}\b(?:intern|werkstudent\w*|praktik\w*)\b/i],
+];
+// Fields and platforms people also search by. They sit beside the role, so a project manager at a data centre is both.
+const fields: Row[] = [
+  ["bim", "BIM", "Construction and property", /\bbim\b|\brevit\b|\bvdc\b/i],
+  ["gis", "GIS", "Data and AI", /\bgis\b|\bgeospatial|\bcartograph|\bgeoinformat/i],
+  ["nuclear", "nuclear", "Engineering", /\bnuclear\b(?! (?:medicine|med\b|pharm))|\breactor (?:engineer|operat|physic|design)/i],
+  ["data-center", "data center", "Engineering", /\bdata[- ]?cent(?:er|re)s?\b/i, "data centre"],
+  ["blockchain", "crypto and web3", "Software and IT", /\bblockchain|\bcrypto(?:currenc\w*)?\b|\bweb ?3\b|\bsolidity|\bsmart contract|\bdefi\b/i],
+  ["servicenow", "ServiceNow", "Software and IT", /\bservice ?now\b/i],
+  ["erp", "ERP", "Software and IT", /\berp\b|\bnetsuite|\bdynamics (?:365|ax|nav)|\bd365\b|\boracle (?:erp|fusion|cloud|ebs|hcm|financials|apps|applications)|\bworkday\b(?! studio)/i],
+];
+const first = table.length;
+table.push(...narrow, ...broad, ...fields);
+export const families: readonly Family[] = table.map(([slug, name, group, , british]) => ({ slug, name, group, ...(british ? { british } : {}) }));
+/** The role as people in this country write it. */
+export const roleName = (family: number, code?: string) => (code === "GB" || code === "IE" ? families[family].british : undefined) ?? families[family].name;
 export const familyBySlug = new Map(families.map((f, i) => [f.slug, i]));
 
 // Hands-on, clinical, classroom, shop and vehicle work. The product covers professional roles, and
@@ -229,7 +302,7 @@ export function indexable(title: string) {
 
 const general = /\b(?:manager|director|analyst|engineer(?:in)?|ingenieur|developer|specialist|spezialist|coordinator|officer|adviso?er|advisor|associate|lead|leiter|head|partner|president|expert|planner|supervisor|administrator|assistant|referent|architect|designer|scientist|executive|researcher|intern|internship|praktikant\w*|praktikum|werkstudent\w*|working student|trainee|graduate|stagiair\w*|stage|student|chief|owner|producer|writer|strategist|counsel|clerk|representative|teamlead\w*|manage?r|medewerker|mitarbeiter\w*|kaufmann|kauffrau)\b/i;
 const seen = new Map<string, number[] | null>();
-/** Up to two families, most specific first. An empty list is a professional role without a family of
+/** Up to two families from the first list, most specific first, then a later one. An empty list is a professional role without a family of
  *  its own. Null leaves the role out of the index. */
 export function classify(title: string): number[] | null {
   const key = title.toLowerCase().replace(/\s+/g, " ").trim();
@@ -238,8 +311,9 @@ export function classify(title: string): number[] | null {
   found = null;
   if (indexable(key)) {
     const hits: number[] = [], plain = plainer(key);
-    for (let i = 0; i < table.length && hits.length < 2; i++) if (table[i][3].test(key)) hits.push(i);
+    for (let i = 0; i < first && hits.length < 2; i++) if (table[i][3].test(key)) hits.push(i);
     for (const [i, match] of abroadAt) if (hits.length < 2 && !hits.includes(i) && match.test(plain)) hits.push(i);
+    for (let i = first; i < table.length && hits.length < 3; i++) if (table[i][3].test(key)) hits.push(i);
     if (hits.length || general.test(key) || skilled.test(plain)) found = hits;
   }
   if (seen.size > 400_000) seen.clear();

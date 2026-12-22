@@ -141,7 +141,9 @@ function part(text: string, stated: string | null, evidence: Evidence & { us: bo
     else {
       const near = all.filter(([c]) => (c === "US" ? evidence.us : evidence.explicit.has(c)));
       const [people, where] = data.elsewhere[name] ?? [0, ""];
-      if (near.length && new Set(near.map(([c]) => c)).size === 1) pick = dominant(near, evidence.abroad.has(where) ? people : 0);
+      // American offices alone do not settle "Melbourne" or "Vancouver", which more often mean Australia and Canada.
+      const larger = near[0]?.[0] === "US" && ["AU", "CA", "NZ"].includes(where) && people >= 3 * Math.max(...near.map(([c, i]) => cities[c][i][3]));
+      if (near.length && new Set(near.map(([c]) => c)).size === 1) pick = dominant(near, larger || evidence.abroad.has(where) ? people : 0);
       else {
         // The reviewed European list knows which bare names mean one city on an employer's board.
         const settled = placeCountry(name);

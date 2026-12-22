@@ -7,6 +7,9 @@ export const REACH_SHIFT = 19;
 export const ACROSS_EUROPE = "EU", ANYWHERE = "ZZ";
 export const STAND_INS: Record<string, [slug: string, name: string]> = { [ACROSS_EUROPE]: ["across-europe", "Europe"], [ANYWHERE]: ["no-country", "No country stated"] };
 export const isLand = (code: string) => !Object.hasOwn(STAND_INS, code);
+const euro = new Set(["DE", "NL", "IE", "FR", "ES", "PT", "IT", "AT", "BE", "FI", "GR", "LU", "EE", "LV", "LT", "SK", "SI", "HR", "CY", "MT", "BG"]);
+/** The currency people in a country are paid in, as the index numbers them. Pay in another one says little about its market. */
+export const currencyOf = (code: string) => ({ GB: 1, US: 3, CH: 4 } as Record<string, number>)[code] ?? (euro.has(code) ? 2 : 0);
 
 export interface Home { code: string; name: string; /** Regions that include it, besides the whole world. */ in: number }
 /** Countries outside Europe and the United States whose people look for remote work from home. */

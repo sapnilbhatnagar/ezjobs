@@ -1,6 +1,7 @@
 // Search over the job index in memory. A pass over every role takes a few milliseconds, so there
 // is no second structure to keep in step.
-import { CURRENCIES, ENGLISH, FREE, hexId, indexId, levelOf, PRECISION, precisionOf, reachBits, RELOCATION, SENIOR, SPONSOR, TEAMS, teamOf, VISA, WORK, workOf, type Columns, type Head, type Opened } from "./codec.ts";
+import { CURRENCIES, ENGLISH, familiesOf, FREE, hexId, indexId, levelOf, PRECISION, precisionOf, reachBits, RELOCATION, SENIOR, SPONSOR, TEAMS, teamOf, VISA, WORK, workOf, type Columns, type Head, type Opened } from "./codec.ts";
+import { subjectsOf } from "./subjects.ts";
 import { families } from "./titles.ts";
 import { FRESH_DAYS } from "../postingWindows.ts";
 import { fold } from "./words.ts";
@@ -14,6 +15,12 @@ export interface Filter {
   wide?: boolean;
   /** Seconds. "dated" also leaves out roles without a posting date. */
   since?: number; dated?: boolean; words?: string[]; prefixes?: string[]; minPay?: number;
+  /** Words the title itself has to hold. */
+  titled?: string[];
+  /** A subject of internships and first jobs (subjects.ts). */
+  subject?: string;
+  /** Yearly pay that starts at this much or more, in one currency. */
+  pay?: { currency: number; least: number };
 }
 const letter = /[a-z0-9]/;
 /** Lower case without accents, one byte for each character. A search never looks for a letter outside this range,
@@ -31,12 +38,14 @@ export class JobIndex {
   readonly byCountry = new Map<string, number>();
   readonly byCode = new Map<string, number>();
   readonly pages = new Map<string, [jobs: number, employers: number, newest: number]>();
+  readonly salaries = new Map<string, [adverts: number, employers: number, newest: number]>();
   /** The start of the days the Directory counts, in seconds. The Job List and the map go back further. */
   readonly fresh: number;
   /** Lower-case titles, built by the first search that needs them, because most pages never do. */
   #text?: { text: string; starts: Uint32Array }[];
   constructor({ head, columns }: Opened) {
-    if (head.families !== families.length) throw Error("Index and title list disagree");
+    // Families only join at the end of the list, so an index built before the latest ones still reads correctly.
+    if (head.families > families.length) throw Error("Index and title list disagree");
     this.head = head;
     this.c = columns;
     this.fresh = head.at - FRESH_DAYS * 86400;
@@ -44,8 +53,9 @@ export class JobIndex {
     head.countries.forEach(([code, slug], i) => { this.byCountry.set(slug, i); this.byCode.set(code, i); });
     head.places.forEach(([country, slug], i) => { if (slug) this.byPlace.set(head.countries[country][1] + "/" + slug, i); });
     for (const [path, ...counts] of head.pages) this.pages.set(path, counts);
+    for (const [path, ...counts] of head.salaries ?? []) this.salaries.set(path, counts);
     // The same figures again, which nothing reads from here on.
-    head.pages = [];
+    head.pages = []; head.salaries = [];
   }
   #folded() {
     if (this.#text) return this.#text;
@@ -120,11 +130,11 @@ export class JobIndex {
   #companyNames?: string[];
   #placeNames?: string[];
   select(f: Filter): number[] {
-    const { posted, flags, company, family, family2, placeAt, place, payMax, catalogue, titleOf } = this.c, n = this.head.roles, out: number[] = [];
+    const { posted, flags, company, family, family2, family3, placeAt, place, payMin, payMax, currency, catalogue, titleOf } = this.c, n = this.head.roles, out: number[] = [];
     this.#companyNames ??= this.head.companies.map(([, name]) => fold(name));
     this.#placeNames ??= this.head.places.map((_, i) => fold(this.placeName(i)));
     const words = (f.words ?? []).slice(0, 8).map((w) => ({ title: this.#titleHits(w), company: this.#nameHits(this.#companyNames!, w), place: this.#nameHits(this.#placeNames!, w) }));
-    const prefixes = (f.prefixes ?? []).map((p) => this.#titleHits(p));
+    const prefixes = (f.prefixes ?? []).map((p) => this.#titleHits(p)), titled = f.titled?.length ? this.titled(f.titled) : undefined;
     const wanted = f.places ?? (f.country !== undefined || f.region || f.lands ? new Set(this.head.places.flatMap(([country, , , region], i) => ((f.country === undefined || country === f.country) && (!f.lands || f.lands.has(country)) && (!f.region || region === f.region) ? [i] : []))) : undefined);
     let mask = 0;
     if (f.english) mask |= ENGLISH;
@@ -136,7 +146,8 @@ export class JobIndex {
       if (f.since && posted[i] < f.since) break;
       const g = flags[i];
       if ((g & mask) !== mask || (f.wide && catalogue[i]) || (f.dated && precisionOf(g) === 2) || (f.team && teamOf(g) !== f.team) || (f.work !== undefined && workOf(g) !== f.work) || (f.level && levelOf(g) !== f.level) ||
-        (f.company !== undefined && company[i] !== f.company) || (f.family && family[i] !== f.family && family2[i] !== f.family) || (f.minPay && payMax[i] * 100 < f.minPay)) continue;
+        (f.company !== undefined && company[i] !== f.company) || (f.family && family[i] !== f.family && family2[i] !== f.family && family3[i] !== f.family) || (f.minPay && payMax[i] * 100 < f.minPay) || (f.pay && (currency[i] !== f.pay.currency || payMin[i] * 100 < f.pay.least)) || (titled && !titled(i))) continue;
+      if (f.subject && !subjectsOf(fold(this.title(i)), familiesOf(this.c, i)).includes(f.subject)) continue;
       const from = placeAt[i], to = placeAt[i + 1];
       if (f.open && !(reachBits(g) & f.open.reach)) { let found = false; if (f.open.country !== undefined) for (let p = from; p < to && !found; p++) found = this.head.places[place[p]][0] === f.open.country; if (!found) continue; }
       if (wanted) { let found = false; for (let p = from; p < to && !found; p++) found = wanted.has(place[p]); if (!found) continue; }
@@ -147,7 +158,7 @@ export class JobIndex {
     return out;
   }
   /** What the Directory counts and shows. */
-  recent(f: Filter) { return this.select({ ...f, since: this.fresh }); }
+  recent(f: Filter) { return this.select({ ...f, since: Math.max(f.since ?? 0, this.fresh) }); }
   /** The row of a wide role's public id, or null when it is no longer listed. */
   find(id: string) {
     const m = indexId.exec(id);

@@ -210,7 +210,7 @@ export function interpretQuery(raw: string): QueryIntent {
   }
   if (intent.workplace) intent.understood.push(intent.workplace);
   if (intent.senior) intent.understood.push("Senior");
-  if (intent.minSalary) intent.understood.push(`£${intent.minSalary / 1000}k+`);
+  if (intent.minSalary) intent.understood.push(`${/[$€]/.exec(raw)?.[0] ?? "£"}${intent.minSalary / 1000}k+`);
   intent.keywords = rest.join(" ").slice(0, 120);
   if (intent.keywords && intent.understood.length) intent.understood.push(`“${intent.keywords}”`);
   // Nothing understood: search the words as typed, across whole postings, as before.

@@ -96,7 +96,7 @@ function pay(j: SourcedJob): Light["pay"] {
 // ranges are too far apart to describe one job.
 const amount = String.raw`(\d{2,3}[.,]\d{3}(?!\d)|\d{2,3}(?:\.\d)?\s?k\b)`;
 const ranges = new RegExp(String.raw`(?:([£€$]|\b(?:USD|EUR|GBP|CHF))\s?)?${amount}(?:[.,]\d{2}(?!\d))?\s?([£€$]|(?:USD|EUR|GBP|CHF)\b)?\s*(?:-|–|—|to|and|bis|tot)\s*(?:[£€$]|\b(?:USD|EUR|GBP|CHF))?\s?${amount}(?:[.,]\d{2}(?!\d))?\s?([£€$]|(?:USD|EUR|GBP|CHF)\b)?`, "gi");
-const notBase = /\b(?:ote|on[- ]target|bonus|commission|equity|sign[- ]?on|stipend|reimburse\w*|allowance|401\(?k|revenue|funding|raised|budget|customers?|employees|users|portfolio|hour(?:ly)?|hr|per day|daily|month(?:ly)?|week(?:ly)?|monat|stunde)\b/i;
+const notBase = /\b(?:ote|on[- ]target|bonus(?:es)?|commissions?|total (?:cash|comp\w*|target|earnings)|first[- ]year|equity|sign[- ]?on|stipend|reimburse\w*|allowance|401\(?k|revenue|funding|raised|budget|customers?|employees|users|portfolio|hour(?:ly)?|hr|per day|daily|month(?:ly)?|week(?:ly)?|monat|stunde)\b/i;
 const unit: Record<string, string> = { "£": "GBP", "€": "EUR", $: "USD" };
 const home: Record<string, (country: string) => boolean> = { GBP: (c) => c === "GB", USD: (c) => c === "US", CHF: (c) => c === "CH", EUR: (c) => !["GB", "US", "CH"].includes(c) };
 export function payInText(text: string, countries: string[]): Light["pay"] {

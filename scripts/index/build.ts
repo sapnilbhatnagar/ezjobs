@@ -12,6 +12,7 @@ import { bucketOf, CURRENCIES, encode, ENGLISH, flagsOf, FREE, LISTED, PAID, PRI
 import { sharedHost } from "../../shared/hiringHosts.ts";
 import { AREAS, listsOf, MINIMUM, parsePage, slugOf } from "../../shared/jobIndex/pages.ts";
 import { ACROSS_EUROPE, ANYWHERE, EUROPE, isLand, REACH_SHIFT, STAND_INS } from "../../shared/jobIndex/reach.ts";
+import { salaryPages } from "../../shared/jobIndex/salaries.ts";
 import { classify, families, level, senior, titleTeam } from "../../shared/jobIndex/titles.ts";
 import { placeName } from "../../shared/placeName.ts";
 import { FRESH_DAYS } from "../../shared/postingWindows.ts";
@@ -203,7 +204,7 @@ export function build(input: Input) {
   for (const d of drafts) if (!titleAt.has(d.title)) titleAt.set(d.title, titleAt.size);
   const titles = [...titleAt.keys()].map((t) => encoder.encode(t));
   const c: Columns = {
-    posted: new Uint32Array(n), idHigh: new Uint16Array(n), idLow: new Uint32Array(n), catalogue: new Uint32Array(n), company: new Uint32Array(n), label: new Uint32Array(n), family: new Uint8Array(n), family2: new Uint8Array(n),
+    posted: new Uint32Array(n), idHigh: new Uint16Array(n), idLow: new Uint32Array(n), catalogue: new Uint32Array(n), company: new Uint32Array(n), label: new Uint32Array(n), family: new Uint8Array(n), family2: new Uint8Array(n), family3: new Uint8Array(n),
     flags: new Uint32Array(n), payMin: new Uint16Array(n), payMax: new Uint16Array(n), currency: new Uint8Array(n), placeAt: new Uint32Array(n + 1), place: new Uint16Array(drafts.reduce((s, d) => s + d.places.length, 0)),
     titleAt: new Uint32Array(titles.length + 1), title: new Uint8Array(titles.reduce((s, t) => s + t.length, 0)), titleOf: new Uint32Array(n),
   };
@@ -215,7 +216,7 @@ export function build(input: Input) {
     c.posted[i] = d.posted; c.catalogue[i] = d.catalogue; c.company[i] = d.company;
     if (d.key) { c.idHigh[i] = parseInt(d.key.slice(0, 4), 16); c.idLow[i] = parseInt(d.key.slice(4), 16); }
     if (d.label) { let at = labelAt.get(d.label); if (!at) { labels.push(d.label); at = labels.length; labelAt.set(d.label, at); } c.label[i] = at; }
-    c.family[i] = (d.families[0] ?? -1) + 1; c.family2[i] = (d.families[1] ?? -1) + 1;
+    c.family[i] = (d.families[0] ?? -1) + 1; c.family2[i] = (d.families[1] ?? -1) + 1; c.family3[i] = (d.families[2] ?? -1) + 1;
     c.flags[i] = d.flags | (companies[d.company][2] && d.places.some((x) => countries[places[x][0]][0] === "GB") ? SPONSOR : 0);
     if (d.pay) { c.payMin[i] = Math.round(d.pay[0] / 100); c.payMax[i] = Math.round(d.pay[1] / 100); c.currency[i] = Math.max(0, CURRENCIES.indexOf(d.pay[2] as "GBP")); }
     c.placeAt[i] = p; for (const x of d.places) c.place[p++] = x;
@@ -226,9 +227,10 @@ export function build(input: Input) {
 
   const head: Head = { version: "", at: Math.floor(now / 1000), roles: n, families: families.length, companies, places, countries, regions: states, labels, catalogue: catalogueIds, pages: [] };
   head.pages = publicPages(head, c);
+  head.salaries = salaryPages(head, c);
   const zipped = new Map([...packs].map(([bucket, rows]) => [bucket, gzipSync(JSON.stringify(Object.fromEntries(Object.entries(rows).sort(([a], [b]) => (a < b ? -1 : 1)))), { level: 9 })]));
   head.version = createHash("sha256").update(c.posted).update(c.idLow).update(c.title).update(String(head.at)).digest("hex").slice(0, 16);
-  return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles: n, catalogue: fromCatalogue, wide: n - fromCatalogue, boards, companies: companies.length, places: places.length, pages: head.pages.length, held, queue, siteless: [...siteless].filter(([firm]) => !companies[firm][3]).map(([, e]) => e) } };
+  return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles: n, catalogue: fromCatalogue, wide: n - fromCatalogue, boards, companies: companies.length, places: places.length, pages: head.pages.length, salaries: head.salaries.length, held, queue, siteless: [...siteless].filter(([firm]) => !companies[firm][3]).map(([, e]) => e) } };
 }
 
 /** Countries that send EzJobs and sites like it the most visitors looking for remote work. */

@@ -9,6 +9,8 @@ export const COLUMNS = {
   placeAt: Uint32Array, place: Uint16Array, titleAt: Uint32Array, title: Uint8Array,
   /** Which title a role has. Many adverts share one, and each is kept once. */
   titleOf: Uint32Array,
+  /** A narrower or broader name for the same role, or its field. Files from before this column have none. */
+  family3: Uint8Array,
 } as const;
 export type Columns = { [K in keyof typeof COLUMNS]: InstanceType<(typeof COLUMNS)[K]> };
 export type Company = [slug: string, name: string, /** 1 when on the UK register of licensed sponsors. */ sponsor: 0 | 1, /** Where its mark is found: its own site, or the board that shows its logo. */ site?: string];
@@ -21,6 +23,8 @@ export interface Head {
   /** Guards against a reader and a builder that disagree about the title families. */
   families: number;
   companies: Company[]; places: Place[]; countries: Country[]; regions: Record<string, string>; labels: string[]; catalogue: string[]; pages: PageRow[];
+  /** Salary pages, with the adverts and employers behind each. */
+  salaries?: PageRow[];
 }
 export const FORMAT = 2;
 export const BUCKETS = 4096;
@@ -77,10 +81,13 @@ export async function open(file: AsyncIterable<Uint8Array>): Promise<Opened> {
   let at = 0;
   const columns = Object.fromEntries(names.map((n, i) => { const column = new COLUMNS[n](body.buffer as ArrayBuffer, at, sizes[i]); at += size(i); return [n, column]; })) as unknown as { -readonly [K in keyof Columns]: Columns[K] };
   columns.titleOf ??= Uint32Array.from({ length: head.roles }, (_, i) => i);
+  columns.family3 ??= new Uint8Array(head.roles);
   if (columns.posted.length !== head.roles) throw Error("Incomplete index");
   return { head, columns };
 }
 export const decode = (file: Uint8Array) => open((async function* () { yield file; })());
+/** Every family of a role, numbered from one, the closest first. */
+export const familiesOf = (c: Columns, i: number) => [c.family[i], c.family2[i], c.family3[i]].filter(Boolean);
 export const hexId = (high: number, low: number) => high.toString(16).padStart(4, "0") + low.toString(16).padStart(8, "0");
 /** "acme-x0123456789ab": the employer, then this advert. Catalogue ids never end this way. */
 export const indexId = /^([a-z0-9][a-z0-9-]{0,79})-x([0-9a-f]{12})$/;

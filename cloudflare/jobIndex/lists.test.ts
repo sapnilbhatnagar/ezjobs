@@ -1,0 +1,145 @@
+import { createHash } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { build, type Feed } from "../../scripts/index/build.ts";
+import type { Light } from "../../server/jobLight.ts";
+import { decode, encode, familiesOf } from "../../shared/jobIndex/codec.ts";
+import { JobIndex } from "../../shared/jobIndex/engine.ts";
+import { parsePage } from "../../shared/jobIndex/pages.ts";
+import { subjectsOf } from "../../shared/jobIndex/subjects.ts";
+import { classify, families, roleName } from "../../shared/jobIndex/titles.ts";
+import { fold } from "../../shared/jobIndex/words.ts";
+import { figures } from "./salaries.ts";
+import { render, sitemap } from "./render.ts";
+import { statisticsPaths } from "./statistics.ts";
+
+const now = Date.parse("2026-12-22T09:00:00Z"), feeds = new Map<string, Feed>();
+let id = 0;
+const light = (title: string, label: string, country: string, more: Partial<Light> = {}): Light => ({ id: String(++id), title, label, country, url: `https://jobs.example.com/${id}`, posted: now / 1000 - (id % 40) * 3600, work: "", flags: 0, ...more }) as Light;
+for (let firm = 0; firm < 30; firm++) feeds.set(`lever:firm${firm}`, { names: [`Firm ${String.fromCharCode(65 + (firm % 26))}${firm}`], lights: [
+  ...["Software Engineer", "Senior Software Engineer", "Product Manager", "Data Analyst"].flatMap((title, n) => ["New York, NY", "Austin, TX"].map((town, t) => light(`${title} ${firm}`, town, "US", { pay: [100000 + firm * 1000 + n * 5000 - t * 8000, 140000 + firm * 1000 + n * 5000 - t * 8000, "USD"] }))),
+  ...["Programme Manager", "Accountant", "Solicitor", "Recruiter"].map((title, n) => light(`${title} ${firm}`, "London, UK", "GB", { pay: [55000 + firm * 500 + n * 3000, 65000 + firm * 500 + n * 3000, "GBP"] })),
+  light(`Software Engineer ${firm}`, "Berlin, Germany", "DE", { pay: [65000, 85000, "EUR"] }),
+  light(`Finance Intern ${firm} - Summer 2027`, "New York, NY", "US", { pay: [40000, 45000, "USD"] }),
+  light(`Design Intern ${firm} - Summer 2027`, "New York, NY", "US"),
+  light(`Marketing Intern ${firm}`, "London, UK", "GB"),
+  light(`Legal Intern ${firm}`, "London, UK", "GB"),
+  light(`Research Intern ${firm}`, "Austin, TX", "US"),
+  light(`Payroll Officer ${firm} (Part-time)`, "Manchester, UK", "GB"),
+  light(`Support Engineer ${firm}`, "United States", "US", { work: "Remote" }),
+] });
+// One employer that would drown out the rest if every advert counted.
+feeds.set("lever:giant", { names: ["Giant"], lights: Array.from({ length: 220 }, (_, n) => n < 200 ? light(`Software Engineer, Team ${n}`, "New York, NY", "US", { pay: [300000, 400000, "USD"] }) : light(`Accountant, Team ${n}`, "Berlin, Germany", "DE")) });
+feeds.set("lever:harbour", { names: ["Harbour"], lights: [light("Account Executive", "Melbourne", ""), light("Designer", "Austin, TX", "US"), light("Recruiter", "Melbourne, FL", ""), light("Brand Manager", "Vancouver", "")] });
+const result = build({ feeds, catalogue: [], cities: [], registered: new Set(), now }), ix = new JobIndex(await decode(result.file));
+const page = (path: string) => { const html = render(ix, path); expect(html, path).not.toBeNull(); return html!; };
+const heading = (path: string) => /<h1>(.*?)<\/h1>/.exec(page(path))![1];
+const data = (html: string) => JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1]) as Record<string, any>[];
+
+describe("role groups", () => {
+  it("never renumbers a group, because published files hold the numbers", () => {
+    expect(createHash("sha256").update(families.slice(0, 124).map((f) => f.slug).join(",")).digest("hex").slice(0, 16)).toBe("f0acd54a73a31547");
+    expect(new Set(families.map((f) => f.slug)).size).toBe(families.length);
+  });
+  it("keeps the two groups a title had and adds a later one third", () => {
+    const named = (title: string) => (classify(title) ?? []).map((k) => families[k].slug);
+    expect(named("Senior Software Engineer")).toEqual(["software-engineer"]);
+    expect(named("Data Center Project Manager")).toEqual(["project-manager", "data-center"]);
+    expect(named("Sales Development Representative").at(-1)).toBe("sales-development-representative");
+    expect(named("Translational Medicine Lead")).not.toContain("translator");
+  });
+  it("spells a role as its country does", () => {
+    const at = families.findIndex((f) => f.slug === "program-manager");
+    expect([roleName(at, "GB"), roleName(at, "IE"), roleName(at, "US"), roleName(at)]).toEqual(["programme manager", "programme manager", "program manager", "program manager"]);
+    expect(heading("/jobs/united-kingdom/role/program-manager")).toBe("30 programme manager jobs in the UK");
+  });
+  it("opens a file written before the third group and the salary list existed", async () => {
+    const { head, columns } = await decode(result.file), { family3: _, ...rest } = columns, { salaries: __, ...older } = head;
+    const file = encode({ ...older }, { ...columns, family3: new Uint8Array(0) }), opened = new JobIndex(await decode(file));
+    expect(Object.keys(rest)).toHaveLength(Object.keys(columns).length - 1);
+    expect(opened.salaries.size).toBe(0);
+    expect(familiesOf(opened.c, 0).every((k) => k > 0)).toBe(true);
+    expect(render(opened, "/jobs/salaries")).toBeNull();
+  });
+});
+
+describe("places that share a name", () => {
+  it("does not take Melbourne or Vancouver for an American town without a state", () => {
+    const at = (title: string) => { const i = Array.from({ length: ix.head.roles }, (_, n) => n).find((n) => ix.title(n) === title && ix.companyOf(n)[1] === "Harbour"); return i === undefined ? [] : [...ix.placesOf(i)].map((p) => ix.head.countries[ix.head.places[p][0]][0]); };
+    expect(at("Account Executive")).toEqual(["AU"]);
+    expect(at("Recruiter")).toEqual(["US"]);
+    expect(at("Brand Manager")).not.toContain("US");
+  });
+});
+
+describe("lists by intake, subject, hours, age and pay", () => {
+  it("answers each question under its own address", () => {
+    expect(heading("/jobs/internships/summer-2027")).toBe("60 summer 2027 internships");
+    expect(heading("/jobs/united-states/internships/summer-2027/finance")).toBe("30 summer 2027 finance internships in the US");
+    expect(heading("/jobs/united-kingdom/internships/marketing")).toBe("30 marketing internships in the UK");
+    expect(heading("/jobs/united-kingdom/part-time")).toBe("30 part-time jobs in the UK");
+    expect(heading("/jobs/posted-today")).toMatch(/^\d+ jobs posted today$/);
+    expect(heading("/jobs/united-states/over-100k")).toMatch(/^\d+ jobs paying over \$100,000 in the US$/);
+    expect(heading("/jobs/company/giant/united-states")).toBe("200 jobs at Giant in the US");
+  });
+  it("counts only what the address says", () => {
+    const rows = (path: string) => ix.recent(parsePage(path, ix)!.filter);
+    expect(rows("/jobs/united-states/over-100k").every((i) => ix.c.payMin[i] >= 1000 && ix.c.currency[i] === 3)).toBe(true);
+    expect(rows("/jobs/posted-today").every((i) => ix.c.posted[i] >= ix.head.at - 86400)).toBe(true);
+    expect(rows("/jobs/united-kingdom/part-time").every((i) => /part-time/i.test(ix.title(i)))).toBe(true);
+  });
+  it("knows no other addresses", () => {
+    for (const path of ["/jobs/united-states/over-90k", "/jobs/germany/over-100k", "/jobs/internships/summer-1999", "/jobs/internships/role/accountant", "/jobs/internships/nonsense", "/jobs/company/giant/internships/finance", "/jobs/united-states/new-york/over-100k"]) expect(render(ix, path), path).toBeNull();
+  });
+  it("reads a subject from the words of a title as well as its role", () => {
+    const subjects = (title: string) => subjectsOf(fold(title), (classify(title) ?? []).map((k) => k + 1));
+    expect(subjects("Marketing Intern")).toEqual(["marketing"]);
+    expect(subjects("Stage assistant chef de projet")).toEqual(["project-management"]);
+    expect(subjects("Trainee Autovermietung")).toEqual([]);
+  });
+});
+
+describe("salary pages", () => {
+  it("states the typical pay first, in the country's own currency", () => {
+    const us = page("/jobs/salaries/united-states/software-engineer"), uk = page("/jobs/salaries/united-kingdom");
+    expect(us).toMatch(/<h1>Software engineer salary in the US<\/h1><p>Employers typically offer \$[\d,]+ to \$[\d,]+ a year/);
+    expect(us).not.toMatch(/[£€]\d/);
+    expect(uk).toMatch(/£[\d,]+ to £[\d,]+/);
+    expect(uk).not.toMatch(/[$€]\d/);
+  });
+  it("lets no single employer decide a figure", () => {
+    const rows = Array.from({ length: ix.head.roles }, (_, i) => i).filter((i) => /^Software Engineer/.test(ix.title(i)) && ix.c.currency[i] === 3);
+    const f = figures(ix, rows);
+    expect(rows.length).toBeGreaterThan(200);
+    expect(f.high).toBeLessThan(200000);
+  });
+  it("counts neither internships nor lists too small to mean something", () => {
+    expect([...ix.salaries.keys()].some((p) => /intern/.test(p))).toBe(false);
+    // Thirty adverts are too few for a country, and one role in one city must differ from the page above it.
+    expect(render(ix, "/jobs/salaries/germany")).toBeNull();
+    expect(render(ix, "/jobs/salaries/united-kingdom/london/accountant")).toBeNull();
+    expect(render(ix, "/jobs/salaries/france")).toBeNull();
+    expect(render(ix, "/jobs/salaries/united-states/software-engineer/page/2")).toBeNull();
+  });
+});
+
+describe("every page", () => {
+  const known = new Set([...ix.pages.keys(), ...ix.salaries.keys(), ...statisticsPaths(ix), "/jobs", "/jobs/salaries", "/jobs/companies", ...[..."abcdefghijklmnopqrstuvwxyz"].map((l) => "/jobs/companies/" + l)]);
+  const all = [...known].filter((p) => render(ix, p) !== null);
+  it("has one heading, links only to pages that exist and shows the same answers to people and machines", () => {
+    expect(all.length).toBeGreaterThan(80);
+    for (const path of all.filter((p) => !p.endsWith("/csv"))) {
+      const html = page(path), text = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
+      expect(html.match(/<h1>/g), path).toHaveLength(1);
+      expect(text, path).not.toMatch(/undefined|NaN|\[object|—|→|✓/);
+      for (const [, href] of html.matchAll(/href="(\/jobs[^"#?]*)"/g)) expect(known.has(href.replace(/\/page\/\d+$/, "")), `${path} links to ${href}`).toBe(true);
+      const shown = text.replace(/\s+/g, " ");
+      const faq = [data(html)].flat().find((d) => d["@type"] === "FAQPage");
+      for (const q of faq?.mainEntity ?? []) expect(shown, path).toContain(q.name.replaceAll("&", "&amp;").replaceAll("'", "&#39;"));
+    }
+  });
+  it("is in the sitemap once", () => {
+    const files = sitemap(ix)!.match(/<sitemap>/g)!.length, listed = Array.from({ length: files }, (_, n) => [...sitemap(ix, n)!.matchAll(/<loc>https:\/\/www\.ezjobs\.company([^<]+)/g)].map((m) => m[1])).flat();
+    expect(new Set(listed).size).toBe(listed.length);
+    for (const path of all.filter((p) => !p.endsWith("/csv"))) expect(listed, path).toContain(path);
+  });
+});

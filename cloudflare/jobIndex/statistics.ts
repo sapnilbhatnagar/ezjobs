@@ -2,7 +2,7 @@
 // question in its first sentence, says how it was counted and offers its table as a file, so other sites
 // can quote it and link to it. A page appears only when enough adverts stand behind it.
 import { breadcrumbs, clean, esc, frame, origin } from "../../server/discovery.ts";
-import { ENGLISH, levelOf, PAID, PRICED, READ, RELOCATION, SPONSOR, VISA, workOf } from "../../shared/jobIndex/codec.ts";
+import { familiesOf, ENGLISH, levelOf, PAID, PRICED, READ, RELOCATION, SPONSOR, VISA, workOf } from "../../shared/jobIndex/codec.ts";
 import type { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { ENGLISH_PAGES } from "../../shared/jobIndex/pages.ts";
 import { isLand } from "../../shared/jobIndex/reach.ts";
@@ -31,7 +31,7 @@ export function tally(ix: JobIndex): Tally {
       seen.add(lands[land]);
       if (slug) { let town = towns.get(p); if (!town) towns.set(p, town = none()); seen.add(town); }
     }
-    for (const f of [ix.c.family[i], ix.c.family2[i]]) if (f) seen.add(roles[f - 1]);
+    for (const f of familiesOf(ix.c, i)) seen.add(roles[f - 1]);
     for (const c of seen) {
       c.n++; c.work[workOf(g)]++;
       if (levelOf(g)) c.junior++;
