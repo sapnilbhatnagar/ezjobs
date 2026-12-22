@@ -3,7 +3,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { PRICING } from "../../src/lib/accessRules.ts";
-import { featuredMarkets } from "../../shared/searchPilot.ts";
+import { featuredMarkets, popularSearches } from "../../shared/searchPilot.ts";
 import { productMeta } from "../../src/lib/productMeta.ts";
 
 const period = { weekly: "week", monthly: "month", quarterly: "3 months" };
@@ -21,8 +21,8 @@ export async function buildProduct(output, index, escape) {
   const prices = PRICING.map(plan =>
     `<li>${escape(plan.label)} · £${plan.price.toFixed(2)} every ${period[plan.id]}</li>`
   ).join("");
-  const markets = featuredMarkets.map(([href, label]) =>
-    `<a href="${href}">${escape(label)}</a>`).join(" ");
+  const anchors = (list) => list.map(([href, label]) => `<a href="${href}">${escape(label)}</a>`).join(" ");
+  const markets = anchors(featuredMarkets), popular = anchors(popularSearches);
   const intro = {
     "/": `<h1>Jobs worldwide from employer career pages</h1>
       <p>Start with the <a href="/jobs">job directory</a> to browse by location, employer or team. Check <a href="/jobs/remote">remote jobs</a> for restrictions on where you can work.</p>
@@ -45,6 +45,7 @@ export async function buildProduct(output, index, escape) {
       <nav aria-label="EzJobs">${nav}</nav>
       ${body}
       ${route === "/pricing" ? "" : `<h2>Recent hiring by location</h2><nav aria-label="Recent jobs">${markets}</nav>
+      ${route === "/" ? `<h2>Popular job searches</h2><nav aria-label="Popular job searches">${popular}</nav>` : ""}
       <p>The Directory covers the past 21 days. Each collection shows the employers with the most listings, free application availability and dates from employer career feeds.</p>`}
       <h2>How to read a listing</h2>
       <p>Job List and Job Maps show up to 45 days of jobs. Roles first spotted without an employer date appear for up to 21 days. <strong>Posted</strong> gives the employer’s original date. <strong>Spotted</strong> gives the date EzJobs first saw a role when the employer supplied no date.</p>

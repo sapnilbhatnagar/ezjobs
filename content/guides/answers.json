@@ -100,5 +100,57 @@
         "Yes, when you can. The employer’s own page shows whether the role is still open, and your application goes straight into its hiring system."
       ]
     ]
+  },
+  {
+    "route": "/guides/work-visa-salary-thresholds",
+    "eyebrow": "Checked on 22 December 2026",
+    "title": "What salary do you need for a work visa in the UK, Germany, the Netherlands or Ireland?",
+    "indexTitle": "Work visa salary thresholds",
+    "titleTag": "Work visa salary thresholds 2027: UK, Germany, Netherlands",
+    "description": "The minimum salary for a UK Skilled Worker visa, EU Blue Card in Germany, Dutch highly skilled migrant permit and Irish work permit, now and in 2027.",
+    "standfirst": "The UK asks for at least £41,700 a year. From January 2027, Germany’s standard EU Blue Card needs €53,100 a year and the Netherlands needs €6,168 a month from age 30. Ireland’s Critical Skills permit starts at €40,904. Lower amounts apply to some jobs and recent graduates.",
+    "date": "2026-12-22",
+    "bodyFile": "work-visa-salary-thresholds.html",
+    "values": {},
+    "cta": [
+      "Jobs that offer visa support",
+      "/jobs/visa-sponsorship"
+    ],
+    "links": [
+      [
+        "Jobs with relocation support",
+        "/jobs/relocation-support"
+      ],
+      [
+        "English-speaking jobs in Europe",
+        "/jobs/europe/english-speaking"
+      ],
+      [
+        "How many jobs offer visa support",
+        "/jobs/statistics/visa-sponsorship"
+      ],
+      [
+        "Visa sponsorship jobs in London",
+        "/guides/visa-sponsorship-jobs-london"
+      ]
+    ],
+    "faq": [
+      [
+        "What is the minimum salary for a UK Skilled Worker visa?",
+        "It’s usually £41,700 a year or the going rate for your occupation, whichever is higher. Some people qualify from £33,400, such as those with a relevant science or technology PhD. The immigration salary list, which also gave a lower amount, closes on 31 December 2026."
+      ],
+      [
+        "What is the EU Blue Card salary in Germany in 2027?",
+        "It’s €53,100 a year as standard and €48,108.60 for shortage jobs, recent graduates and IT specialists without a degree. We calculated both from the percentages in German law and the 2027 pension ceiling."
+      ],
+      [
+        "What salary does a highly skilled migrant need in the Netherlands in 2027?",
+        "It’s €6,168 a month from age 30, €4,523 under 30 and €3,241 on the reduced amount for recent graduates. These are gross amounts without holiday pay."
+      ],
+      [
+        "Does a sponsor licence mean the company will sponsor me?",
+        "No. It means the employer is allowed to sponsor workers. Ask whether it will sponsor the role you want before you spend time on the application."
+      ]
+    ]
   }
 ]

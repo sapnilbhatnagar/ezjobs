@@ -1,4 +1,4 @@
-import { featuredMarkets } from "../../shared/searchPilot";
+import { featuredMarkets, popularSearches } from "../../shared/searchPilot";
 import { DEFAULT_POSTED, POSTED_WINDOWS as POSTED, parsePosted, postedParam, type PostedWindow } from "../../shared/postingWindows";
 import { countryMatch, mapHref as atlasHref, placeKey } from "../lib/cityAtlas";
 import { rolePath } from "../lib/shortlist";
@@ -897,7 +897,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
             </section>
             <footer className="jl-foot">
               <AppLink href="/jobs">Browse jobs by location and team</AppLink>
-              {featuredMarkets.map(([path, name]) => <AppLink key={path} href={path}>{name}</AppLink>)}
+              {[...featuredMarkets, ...popularSearches].map(([path, name]) => <AppLink key={path} href={path}>{name}</AppLink>)}
               <AppLink href="/about">How EzJobs works</AppLink>
               <AppLink href="/pricing">Pricing</AppLink>
               <AppLink href="/privacy">Privacy</AppLink>

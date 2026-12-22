@@ -8,6 +8,8 @@ on:
         options: [index, discovery, sweep, marketing]
   schedule:
     - cron: "12 6 * * *"
+    # GitHub sometimes skips a schedule. This one does nothing when today's submission went through.
+    - cron: "12 11 * * *"
     - cron: "23 4,16 * * *"
     - cron: "23 1,7,13,19 * * *"
     - cron: "53 2 * * *"
@@ -16,7 +18,7 @@ permissions:
   id-token: write
 jobs:
   collect:
-    if: github.repository == 'sapnilbhatnagar/ezjobs' && github.ref == 'refs/heads/main' && inputs.task != 'marketing' && github.event.schedule != '12 6 * * *' && inputs.task != 'sweep' && github.event.schedule != '53 2 * * *'
+    if: github.repository == 'sapnilbhatnagar/ezjobs' && github.ref == 'refs/heads/main' && inputs.task != 'marketing' && github.event.schedule != '12 6 * * *' && github.event.schedule != '12 11 * * *' && inputs.task != 'sweep' && github.event.schedule != '53 2 * * *'
     concurrency:
       group: ezjobs-world-index
       cancel-in-progress: false
@@ -67,17 +69,33 @@ jobs:
         run: bash scripts/backend/directory-inputs.sh roots.json
       - run: node scripts/backend/aggregate.ts cloud roots.json ${{ matrix.lane }} --minutes 100
   marketing:
-    if: github.repository == 'sapnilbhatnagar/ezjobs' && github.ref == 'refs/heads/main' && (inputs.task == 'marketing' || github.event.schedule == '12 6 * * *')
+    if: github.repository == 'sapnilbhatnagar/ezjobs' && github.ref == 'refs/heads/main' && (inputs.task == 'marketing' || github.event.schedule == '12 6 * * *' || github.event.schedule == '12 11 * * *')
     runs-on: ubuntu-latest
     timeout-minutes: 6
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
     concurrency:
       group: ezjobs-daily-marketing
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      - id: recent
+        if: github.event.schedule == '12 11 * * *'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '20 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          for run in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/world-index.yml/runs?created=%3E$since&per_page=40" --jq '.workflow_runs[].id'); do
+            if [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" --jq 'any(.jobs[]; .name == "marketing" and .conclusion == "success")')" = true ]; then echo "done=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          done
+      - if: steps.recent.outputs.done != 'true'
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - if: steps.recent.outputs.done != 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node scripts/seo/daily.mjs
+      - if: steps.recent.outputs.done != 'true'
+        run: node scripts/seo/daily.mjs

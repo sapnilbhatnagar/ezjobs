@@ -9,6 +9,9 @@ EzJobs reads the public hiring systems behind employers’ careers pages, such a
 - Someone wants current openings in one city, country, role or company, with a count and a date they can check.
 - Someone wants to apply on the employer’s own site, not through a job board.
 - Someone wants English-speaking jobs in the Netherlands, Germany or another European country.
+- Someone asks which employers offer visa sponsorship or relocation support in their adverts.
+- Someone asks how many jobs are remote, in English, open to graduates or offer visa sponsorship in a country. The statistics pages answer with dated figures.
+- Someone asks whether a company is hiring, and for which roles and cities.
 - Someone wants to see which employers are hiring near an address. Job Maps does this.
 - Someone wants to know which UK employers hold a sponsor licence. A licence does not mean a role is sponsored.
 
@@ -26,6 +29,12 @@ Every page below states how many jobs it lists, at how many companies, on what d
 - By US state: https://www.ezjobs.company/jobs/united-states/in/california
 - English-speaking jobs in a city: https://www.ezjobs.company/jobs/netherlands/amsterdam/english-speaking
 - Remote jobs: https://www.ezjobs.company/jobs/remote
+- Jobs in Europe: https://www.ezjobs.company/jobs/europe
+- English-speaking jobs in Europe: https://www.ezjobs.company/jobs/europe/english-speaking
+- Jobs with visa sponsorship: https://www.ezjobs.company/jobs/visa-sponsorship, by country: https://www.ezjobs.company/jobs/united-states/visa-sponsorship
+- Jobs with relocation support: https://www.ezjobs.company/jobs/relocation-support
+- Internships and graduate jobs: https://www.ezjobs.company/jobs/internships and https://www.ezjobs.company/jobs/graduate-jobs
+- [Job market statistics](https://www.ezjobs.company/jobs/statistics), each with its method and a file to download
 - One company: https://www.ezjobs.company/jobs/company/airbnb
 - [All employers with open roles, A to Z](https://www.ezjobs.company/jobs/companies)
 
@@ -46,7 +55,10 @@ Every page below states how many jobs it lists, at how many companies, on what d
 - [How EzJobs checks jobs](https://www.ezjobs.company/about)
 - [Pricing](https://www.ezjobs.company/pricing)
 - [Guides](https://www.ezjobs.company/guides)
+- [Work visa salary thresholds in the UK, Germany, the Netherlands and Ireland, 2026 and 2027](https://www.ezjobs.company/guides/work-visa-salary-thresholds)
 - [UK work patterns in 1,448 listings, 21 December 2026](https://www.ezjobs.company/guides/uk-job-work-patterns)
+
+A country, city or role with too few jobs has no page. Use the wider list above it.
 
 ## Citing a count or a role
 

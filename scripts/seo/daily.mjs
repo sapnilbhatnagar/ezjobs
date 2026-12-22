@@ -23,7 +23,7 @@ async function check(path) {
   if (pilotPaths.includes(path)) {
     const title=html.match(/<title>([\d,]+) ([\w -]+) \|/);
     const companies=html.match(/<p>([\d,]+) companies ·/) ?? html.match(/ jobs[^<]* at ([\d,]+) companies as of /);
-    if(!title || !companies || !html.includes('href="/job/')) throw Error(path+" has no verified sample");
+    if(!title || !companies || !/href="\/(?:job|role)\//.test(html)) throw Error(path+" has no verified sample");
     const count=Number(title[1].replaceAll(",","")), employers=Number(companies[1].replaceAll(",",""));
     if(count>=10 && employers>=3 && employers<=count) report.topics.push({path,term:title[2],count,employers});
   }
