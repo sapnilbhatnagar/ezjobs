@@ -52,6 +52,20 @@ describe("directory entries", () => {
     for (const link of ["http://acme.bamboohr.com", "https://acme.bamboohr.com:8443/", "https://a.b.bamboohr.com/", "https://bamboohr.com.evil.example/", "https://user@acme.bamboohr.com/", "nonsense"]) expect(wideSlug("bamboohr", link), link).toBeNull();
     expect(wideSlug("successfactors", "https://career5.successfactors.eu/career")).toBeNull();
   });
+  it("knows the newer systems by their addresses", () => {
+    const at = (lane: Parameters<typeof wideSlug>[0], link: string) => wideSlug(lane, link);
+    expect(at("breezy", "https://acme.breezy.hr/")).toBe("acme");
+    expect(at("jazzhr", "https://acme.applytojob.com/apply")).toBe("acme");
+    expect(at("eightfold", "https://acme.eightfold.ai/careers")).toBe("acme");
+    expect(at("softgarden", "https://acme.career.softgarden.de/")).toBe("acme");
+    expect(at("jobvite", "https://jobs.jobvite.com/acme-careers/jobs")).toBe("acme-careers");
+    expect(at("gem", "https://jobs.gem.com/acme")).toBe("acme");
+    expect(at("homerun", "https://jobs.acme.example/")).toBe("jobs.acme.example");
+    expect(at("paylocity", "https://recruiting.paylocity.com/recruiting/jobs/All/18F42FE0-93D1-4d2c-8af4-7a6f6a5ed3a1/Acme")).toBe("18f42fe0-93d1-4d2c-8af4-7a6f6a5ed3a1");
+    expect(at("adp", "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=323017e4-7f2e-49e2-bca0-e798b69a8e90&ccId=19000101_000001")).toBe("323017e4-7f2e-49e2-bca0-e798b69a8e90/19000101_000001");
+    expect(directory("phenom", "url,name,company_code,locale,country\nhttps://jobs.acme.example,Acme,ACME,en_gb,gb\nhttps://x.example,Bad,B,english,gb")).toEqual(new Map([["jobs.acme.example/gb/en_gb", "Acme"]]));
+    for (const [lane, link] of [["paylocity", "https://recruiting.paylocity.com/"], ["adp", "https://workforcenow.adp.com/x?cid=1"], ["gem", "https://evil.example/acme"], ["breezy", "https://a.b.breezy.hr/"], ["homerun", "https://10.0.0.1/"]] as const) expect(at(lane, link), link).toBeNull();
+  });
   it("reads quoted names and keeps the first of two entries for one site", () => {
     expect([...directory("bamboohr", 'name,slug,url\n"Acme, Inc.",acme,https://acme.bamboohr.com/careers\nAgain,acme,https://acme.bamboohr.com/careers\nBad,x,ftp://x')]).toEqual([["acme", "Acme, Inc."]]);
   });
@@ -88,7 +102,66 @@ describe("readers", () => {
     expect(out).toMatchObject({ employer: "Acme", kept: ["c"], skipped: ["b", "d"] });
     expect(out.jobs[0]).toMatchObject({ workplace: "Remote", salaryMin: 50000, salaryCurrency: "GBP" });
   });
+  /** An advert page with the data employers publish for search engines. */
+  const advert = (more: object) => `<html><script type="application/ld+json">{bad json</script><script type="application/ld+json">${JSON.stringify({ "@type": "JobPosting", title: "Data Analyst", description: "<p>Build reports.</p>", datePosted: "2026-12-01", hiringOrganization: { name: "Acme &amp; Co", sameAs: "https://www.acme.example/about" }, ...more })}</script></html>`;
+  it("reads JazzHR's list and each new advert's own data", async () => {
+    const row = (id: string, title: string, place: string) => `<li class="list-group-item"><h3><a href="https://acme.applytojob.com/apply/${id}/${title.replaceAll(" ", "-")}">${title}</a></h3><ul><li><i class="fa fa-map-marker"></i> ${place}</li></ul></li>`;
+    const pay = { currency: "USD", value: { unitText: "YEAR", minValue: 50000, maxValue: 80000 } }, address = (addressLocality: string, addressRegion: string) => ({ "@type": "Place", address: { addressLocality, addressRegion } });
+    const { r, asked } = reader({ "/apply/aaa": advert({ jobLocation: address("Boston", "MA"), baseSalary: pay }), "/apply/bbb": advert({ jobLocation: address("", ""), jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: "IN" } }), ".com/apply": row("aaa", "Data Analyst", "Boston, MA") + row("bbb", "Product Manager", "") + row("ccc", "Line Cook", "Boston, MA") });
+    const out = (await readers.jazzhr("acme", r))!;
+    expect(out).toMatchObject({ employer: "Acme & Co", site: "www.acme.example", skipped: ["ccc"] });
+    expect(asked).toHaveLength(3);
+    expect(out.jobs[0]).toMatchObject({ externalId: "jazzhr:aaa", location: "Boston, MA", salaryMin: 50000, salaryMax: 80000, postedPrecision: "day", jdText: "Build reports." });
+    // "Remote" with the country people must live in. The office is not where the work is.
+    expect(out.jobs[1]).toMatchObject({ title: "Product Manager", location: "India", country: "IN", remote: true });
+  });
+  it("keeps the older of a list's refresh date and the advert's own", async () => {
+    const id = "18f42fe0-93d1-4d2c-8af4-7a6f6a5ed3a1", job = (JobId: number, PublishedDate: string, more = {}) => ({ JobId, JobTitle: "Data Analyst", PublishedDate, IsRemote: false, IsInternal: false, JobLocation: { City: "Boston", State: "MA", Country: "USA" }, ...more });
+    const list = { Jobs: [job(1, "2026-12-21T10:00:00-06:00"), job(2, "2026-12-05T10:00:00-06:00"), job(3, "2025-01-01T10:00:00-06:00"), job(4, "2026-12-20T10:00:00-06:00", { IsInternal: true })] };
+    const { r, asked } = reader({ ["All/" + id]: `<script>window.pageData = ${JSON.stringify(list)};</script>`, "Details/1": advert({ datePosted: "2026-11-20" }), "Details/2": advert({ datePosted: "2026-12-10" }) });
+    const out = (await readers.paylocity(id, r))!;
+    expect(asked).toHaveLength(3);
+    expect(out).toMatchObject({ employer: "Acme & Co", total: 4 });
+    expect(out.jobs.map((j) => [j.externalId, j.postedAt!.slice(0, 10), j.country, j.location])).toEqual([["paylocity:1", "2026-11-20", "US", "Boston, MA"], ["paylocity:2", "2026-12-05", "US", "Boston, MA"]]);
+  });
+  it("reads a Phenom site to its last page and marks its opening lines as only a part", async () => {
+    const job = (n: number, postedDate: string, more = {}) => ({ jobSeqNo: "ACME" + n, title: "Data Analyst", postedDate, cityStateCountry: "Leeds, England, United Kingdom", descriptionTeaser: "Build reports", ...more }), bodies: any[] = [];
+    const pages = [[job(1, "2026-12-20T00:00:00.000+0000"), job(2, "2025-06-01T00:00:00.000+0000")], [job(3, "2026-12-01T00:00:00.000+0000", { multi_location: ["Leeds, United Kingdom", "Paris, France"], workplaceType: "Hybrid" })]];
+    const r: Reader = { now, known: () => undefined, get: async (_, init) => { bodies.push(init!.json); return { text: "", json: () => ({ refineSearch: { totalHits: 102, data: { jobs: pages[bodies.length - 1] } } }) }; } };
+    const out = (await readers.phenom("jobs.acme.example/gb/en_gb", r))!;
+    expect(bodies.map((b) => [b.from, b.country, b.lang])).toEqual([[0, "gb", "en_gb"], [100, "gb", "en_gb"]]);
+    expect(out.jobs.map((j) => [j.externalId, j.url, j.location, j.workplace, j.partial])).toEqual([["phenom:ACME1", "https://jobs.acme.example/gb/en/job/ACME1", "Leeds, England, United Kingdom", null, true], ["phenom:ACME3", "https://jobs.acme.example/gb/en/job/ACME3", "Leeds, United Kingdom; Paris, France", "Hybrid", true]]);
+  });
+  it("reads softgarden's whole feed from the employer's own address", async () => {
+    let followed: unknown;
+    const item = (value: number, datePosted: string, name = "Acme GmbH") => ({ item: { "@type": "JobPosting", title: "Buchhalter (m/w/d)", datePosted, url: "https://karriere.acme.example/jobs/" + value, identifier: { value }, description: "<p>Text</p>", hiringOrganization: { name }, jobLocation: { address: { addressLocality: "Waldeck", addressRegion: "Hessen", addressCountry: "DE" } } } });
+    const r: Reader = { now, known: () => undefined, get: async (_, init) => { followed = init?.follow; return { text: "", json: () => ({ dataFeedElement: [item(1, "2026-12-01T15:07:26.176+01:00", "Acme Nord"), item(2, "2026-12-02T15:07:26.176+01:00"), item(3, "2025-12-02T15:07:26.176+01:00")] }) }; } };
+    const out = (await readers.softgarden("acme", r))!;
+    expect(followed).toBe(true);
+    expect(out).toMatchObject({ employer: "Acme GmbH", total: 3 });
+    expect(out.jobs[0]).toMatchObject({ externalId: "softgarden:1", location: "Waldeck, Hessen, DE", country: "DE", postedPrecision: "exact" });
+    expect(out.jobs).toHaveLength(2);
+  });
+  it("reads ADP, Breezy, Gem, Eightfold, Jobvite and Homerun", async () => {
+    const requisition = { itemID: "9_1", requisitionTitle: "Data Analyst", postDate: "2026-12-18T10:00:00-05:00", requisitionLocations: [{ nameCode: { shortName: " Holland, OH, US" }, address: { cityName: "Holland", countrySubdivisionLevel1: { codeValue: "OH" } } }], customFieldGroup: { stringFields: [{ nameCode: { codeValue: "ExternalJobID" }, stringValue: "594" }, { nameCode: { codeValue: "SalaryRange" }, stringValue: "80000.00 to 150000.00 (USD) Annually" }] } };
+    const adp = (await readers.adp("323017e4-7f2e-49e2-bca0-e798b69a8e90/19000101_000001", reader({ "/9_1?": { requisitionDescription: "<p>Text</p>" }, "$skip=0": { jobRequisitions: [requisition], meta: { totalNumber: 1 } } }).r))!;
+    expect(adp.jobs[0]).toMatchObject({ externalId: "adp:594", location: "Holland, OH", country: "US", salaryMin: 80000, salaryMax: 150000, salaryCurrency: "USD", jdText: "Text" });
+    const breezy = (await readers.breezy("acme", reader({ "/json": [{ id: "b1", name: "Data Analyst", url: "https://acme.breezy.hr/p/b1", published_date: "2026-12-20T10:00:00.000Z", company: { name: "Acme" }, location: { city: "Laramie", state: { name: "Wyoming" }, country: { id: "US", name: "United States" }, is_remote: true } }], "/p/b1": advert({ datePosted: "2026-12-11" }) }).r))!;
+    expect(breezy).toMatchObject({ employer: "Acme" });
+    expect(breezy.jobs[0]).toMatchObject({ location: "Laramie, Wyoming, United States", country: "US", remote: true, postedAt: "2026-12-11T00:00:00.000Z" });
+    const gem = (await readers.gem("acme", reader({ job_posts: [{ id: "g1", title: "Data Analyst", first_published_at: "2026-12-10T10:00:00Z", location: { name: "Prague, Czechia" }, location_type: "hybrid", absolute_url: "https://jobs.gem.com/acme/g1", content: "<p>Text</p>" }, { id: "g2", title: "Old", first_published_at: "2025-12-10T10:00:00Z" }] }).r))!;
+    expect(gem.jobs).toHaveLength(1);
+    expect(gem.jobs[0]).toMatchObject({ externalId: "gem:g1", workplace: "Hybrid", location: "Prague, Czechia" });
+    const eight = (await readers.eightfold("acme", reader({ "start=0": { count: 1, positions: [{ id: 7, name: "Data Analyst", locations: ["San Jose, CA, USA"], t_create: now / 1000 - 9 * 86400, t_update: now / 1000 - 86400, work_location_option: "remote" }] }, "jobs/7": { job_description: "<p>Text</p>" } }).r))!;
+    expect(eight.jobs[0]).toMatchObject({ externalId: "eightfold:7", workplace: "Remote", postedAt: new Date(now - 9 * 86400000).toISOString() });
+    const jobvite = (await readers.jobvite("acme", reader({ "/acme/jobs": '<td class="jv-job-list-name"><a href="/acme/job/oBd?x=1">Data Analyst</a></td>', "/job/oBd": advert({ jobLocation: { address: { addressLocality: "Chicago", addressRegion: "Illinois", addressCountry: "United States" } }, hiringOrganization: "Acme" }) }).r))!;
+    expect(jobvite).toMatchObject({ employer: "Acme" });
+    expect(jobvite.jobs[0]).toMatchObject({ externalId: "jobvite:oBd", url: "https://jobs.jobvite.com/acme/job/oBd", location: "Chicago, Illinois, United States" });
+    const homerun = (await readers.homerun("jobs.acme.example", reader({ "example/data": advert({ jobLocation: { address: { addressLocality: "Amsterdam", addressCountry: "NL" } } }), "acme.example/": `<job-list v-bind="${JSON.stringify({ content: { vacancies: [{ id: 5, title: "Data Analyst", url: "https://jobs.acme.example/data/nl" }, { id: 6, title: "Data Analyst", url: "https://elsewhere.example/x" }], departments: [] } }).replaceAll('"', "&quot;")}">` }).r))!;
+    expect(homerun.jobs.map((j) => [j.externalId, j.location])).toEqual([["homerun:5", "Amsterdam, NL"]]);
+  });
   it("returns nothing for a missing site, which is not the same as an empty one", async () => {
+    for (const lane of ["phenom", "paylocity", "adp", "jazzhr", "softgarden", "breezy", "eightfold", "jobvite", "gem", "homerun"] as const) expect(await readers[lane]("x/y/en_gb", reader({}).r), lane).toBeNull();
     for (const lane of ["oracle", "rippling", "bamboohr", "pinpoint", "successfactors"] as const) expect(await readers[lane]("x/y", reader({}).r), lane).toBeNull();
     expect(await readers.bamboohr("acme", reader({ "careers/list": { result: [] } }).r)).toMatchObject({ jobs: [] });
   });

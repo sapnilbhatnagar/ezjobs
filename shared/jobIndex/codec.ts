@@ -7,6 +7,8 @@ export const COLUMNS = {
   posted: Uint32Array, idHigh: Uint16Array, idLow: Uint32Array, catalogue: Uint32Array, company: Uint32Array, label: Uint32Array,
   family: Uint8Array, family2: Uint8Array, flags: Uint32Array, payMin: Uint16Array, payMax: Uint16Array, currency: Uint8Array,
   placeAt: Uint32Array, place: Uint16Array, titleAt: Uint32Array, title: Uint8Array,
+  /** Which title a role has. Many adverts share one, and each is kept once. */
+  titleOf: Uint32Array,
 } as const;
 export type Columns = { [K in keyof typeof COLUMNS]: InstanceType<(typeof COLUMNS)[K]> };
 export type Company = [slug: string, name: string, /** 1 when on the UK register of licensed sponsors. */ sponsor: 0 | 1, /** Where its mark is found: its own site, or the board that shows its logo. */ site?: string];
@@ -20,7 +22,7 @@ export interface Head {
   families: number;
   companies: Company[]; places: Place[]; countries: Country[]; regions: Record<string, string>; labels: string[]; catalogue: string[]; pages: PageRow[];
 }
-export const FORMAT = 1;
+export const FORMAT = 2;
 export const BUCKETS = 4096;
 export const bucketOf = (idLow: number) => idLow % BUCKETS;
 
@@ -52,20 +54,33 @@ export function encode(head: Head, columns: Columns) {
   for (const n of names) { const c = columns[n]; out.set(new Uint8Array(c.buffer, c.byteOffset, c.byteLength), at); at += pad(c.byteLength); }
   return out;
 }
-export function decode(file: Uint8Array): { head: Head; columns: Columns } {
-  // Number columns need an aligned start, which a slice of a larger buffer may not have.
-  const bytes = file.byteOffset % 8 ? file.slice() : file, length = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true);
-  const { format, sizes, head } = JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + length))) as { format: number; sizes: number[]; head: Head };
-  if (format !== FORMAT) throw Error("Unknown index format");
-  let at = pad(8 + length);
-  const columns = Object.fromEntries((Object.keys(COLUMNS) as (keyof Columns)[]).map((n, i) => {
-    const Type = COLUMNS[n], size = sizes[i] * Type.BYTES_PER_ELEMENT, column = new Type(bytes.buffer as ArrayBuffer, bytes.byteOffset + at, sizes[i]);
-    at += pad(size);
-    return [n, column];
-  })) as unknown as Columns;
-  if (at > bytes.byteLength || columns.posted.length !== head.roles) throw Error("Incomplete index");
+export type Opened = { head: Head; columns: Columns };
+/** Reads the file while it arrives, each part straight into its place, so it is never in memory twice. */
+export async function open(file: AsyncIterable<Uint8Array>): Promise<Opened> {
+  const parts = file[Symbol.asyncIterator]();
+  let left = new Uint8Array(0) as Uint8Array;
+  const fill = async (size: number) => {
+    const into = new Uint8Array(size);
+    for (let at = 0; at < size; ) {
+      if (!left.length) { const next = await parts.next(); if (next.done) throw Error("Incomplete index"); left = next.value; continue; }
+      const take = left.subarray(0, size - at);
+      into.set(take, at); at += take.length; left = left.subarray(take.length);
+    }
+    return into;
+  };
+  const length = new DataView((await fill(8)).buffer).getUint32(0, true);
+  const { format, sizes, head } = JSON.parse(new TextDecoder().decode((await fill(pad(8 + length) - 8)).subarray(0, length))) as { format: number; sizes: number[]; head: Head };
+  // The format before this one kept every role's title, in the order of the roles.
+  if (format !== FORMAT && format !== 1) throw Error("Unknown index format");
+  const names = (Object.keys(COLUMNS) as (keyof Columns)[]).slice(0, sizes.length), size = (i: number) => pad(sizes[i] * COLUMNS[names[i]].BYTES_PER_ELEMENT);
+  const body = await fill(names.reduce((sum, _, i) => sum + size(i), 0));
+  let at = 0;
+  const columns = Object.fromEntries(names.map((n, i) => { const column = new COLUMNS[n](body.buffer as ArrayBuffer, at, sizes[i]); at += size(i); return [n, column]; })) as unknown as { -readonly [K in keyof Columns]: Columns[K] };
+  columns.titleOf ??= Uint32Array.from({ length: head.roles }, (_, i) => i);
+  if (columns.posted.length !== head.roles) throw Error("Incomplete index");
   return { head, columns };
 }
+export const decode = (file: Uint8Array) => open((async function* () { yield file; })());
 export const hexId = (high: number, low: number) => high.toString(16).padStart(4, "0") + low.toString(16).padStart(8, "0");
 /** "acme-x0123456789ab": the employer, then this advert. Catalogue ids never end this way. */
 export const indexId = /^([a-z0-9][a-z0-9-]{0,79})-x([0-9a-f]{12})$/;

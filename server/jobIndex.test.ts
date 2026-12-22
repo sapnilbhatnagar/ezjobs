@@ -2,11 +2,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { atlasCounts, EMPTY, placeList, roleList, searchFilter } from "../cloudflare/jobIndex/api.ts";
 import { render, rolePage, sitemap } from "../cloudflare/jobIndex/render.ts";
 import { boardNames, build, type CatalogueRow, type Feed } from "../scripts/index/build.ts";
-import { decode, FREE, hexId, LISTED, type RecordRow } from "../shared/jobIndex/codec.ts";
+import { decode, FREE, hexId, LISTED, open, PRICED, READ, type RecordRow } from "../shared/jobIndex/codec.ts";
 import { JobIndex } from "../shared/jobIndex/engine.ts";
 import { listsOf, parsePage } from "../shared/jobIndex/pages.ts";
 import { isOpenRole } from "../src/lib/accessRules.ts";
-import { ENGLISH, VISA, type Light } from "./jobLight.ts";
+import { ENGLISH, PART, SOUGHT, VISA, type Light } from "./jobLight.ts";
 import { reviewBoard } from "./indexReview.ts";
 import { gunzipSync } from "node:zlib";
 
@@ -23,19 +23,23 @@ feeds.get("lever:acme")!.lights.push(
 feeds.set("lever:live-already", { names: ["Livery"], lights: [light("801", "Software Engineer", "London, UK", { flags: ENGLISH | VISA }), light("802", "Software Engineer", "Leeds, UK"), light("803", "Tax Manager", "London, UK")] });
 const catalogue = [live("greenhouse-livery-1", "Software Engineer", "Livery", ["london"]), live("greenhouse-old-1", "Software Engineer", "Oldco", ["london"], { 6: new Date(now - 40 * day * 1000).toISOString() })];
 let result: ReturnType<typeof build>, ix: JobIndex;
-beforeAll(() => {
+beforeAll(async () => {
   result = build({ feeds, catalogue, cities, registered: new Set(["lever:live-already"]), now, sponsors: (name, places) => name === "Acme" && places.includes("london") });
-  ix = new JobIndex(result.file);
+  ix = new JobIndex(await decode(result.file));
 });
 const rows = () => Array.from({ length: ix.head.roles }, (_, i) => i);
 const find = (title: string, company: string) => rows().filter((i) => ix.title(i) === title && ix.companyOf(i)[1] === company);
 
 describe("building", () => {
-  it("survives the trip through the file, newest first", () => {
-    const { head, columns } = decode(result.file);
+  it("survives the trip through the file, newest first and each title once", async () => {
+    const { head, columns } = await decode(result.file);
     expect(head.roles).toBe(result.report.roles);
     expect([...columns.posted]).toEqual([...columns.posted].sort((a, b) => b - a));
-    expect(() => decode(result.file.slice(0, result.file.length - 64))).toThrow();
+    expect(columns.titleAt.length - 1).toBe(new Set(rows().map((i) => ix.title(i))).size);
+    await expect(decode(result.file.slice(0, result.file.length - 64))).rejects.toThrow("Incomplete index");
+    // It arrives in pieces of any size.
+    const pieces = (async function* () { for (let at = 0; at < result.file.length; at += 1013) yield result.file.subarray(at, at + 1013); })();
+    expect((await open(pieces)).columns).toEqual(columns);
   });
   it("counts one vacancy in two towns once and lists it in both", () => {
     const [i, ...rest] = find("Office Manager", "Acme");
@@ -59,19 +63,34 @@ describe("building", () => {
     expect(some.report.boards).toBe(1);
     expect(some.report.queue.map((q) => q.board)).toContain("lever:corvid");
   });
-  it("shows one requisition once when a hiring system publishes it on several sites", () => {
+  it("shows one requisition once when a hiring system publishes it on several sites", async () => {
     const site = (n: string, ids: string[]) => ids.map((id) => light(`${n}:${id}`, "Engineer " + id, "Leeds, UK", { posted: now / 1000 - 3600 }));
     const ford = build({ catalogue: [], cities, registered: new Set(), now, feeds: new Map([
       ["oracle:efds.fa.em5.oraclecloud.com/Model-e", { names: ["Ford Model-e"], lights: site("Model-e", ["1", "2"]) }],
       ["oracle:efds.fa.em5.oraclecloud.com/CX_1", { names: ["Ford"], lights: site("CX_1", ["1", "2", "3"]) }],
       ["oracle:other.fa.em5.oraclecloud.com/CX_1", { names: ["Rival"], lights: site("CX_1", ["1"]) }],
     ]) });
-    const index = new JobIndex(ford.file);
+    const index = new JobIndex(await decode(ford.file));
     expect(Array.from({ length: index.head.roles }, (_, i) => index.companyOf(i)[1] + " " + index.title(i)).sort()).toEqual(["Ford Engineer 1", "Ford Engineer 2", "Ford Engineer 3", "Rival Engineer 1"]);
   });
-  it("uses the name a person confirmed", () => {
+  it("keeps an older role for the Job List only while the employer's list confirms it, and never counts it in the Directory", async () => {
+    const aged = (id: string, days: number, more: Partial<Light> = {}) => light(id, "Tax Manager " + id, "Leeds, UK", { posted: now / 1000 - days * day, ...more }), hour = 3600000;
+    const older = new JobIndex(await decode(build({ catalogue: [], cities, registered: new Set(["lever:own"]), now, feeds: new Map<string, Feed>([
+      ["lever:acme", { names: ["Acme"], at: now - 20 * hour, lights: [aged("1", 2), aged("2", 5), aged("3", 6), aged("4", 30), aged("5", 40, { text: "" }), aged("6", 46)] }],
+      ["lever:corvid", { names: ["Corvid"], at: now - 60 * hour, lights: [aged("7", 3), aged("8", 30)] }],
+      ["lever:own", { names: ["Own"], at: now - 2 * hour, lights: [aged("9", 30)] }],
+    ]) }).file));
+    expect(Array.from({ length: older.head.roles }, (_, i) => older.title(i).slice(-1))).toEqual(["1", "7", "2", "3", "4"]);
+    expect(older.recent({}).map((i) => older.title(i).slice(-1))).toEqual(["1", "7", "2", "3"]);
+    expect(render(older, "/jobs")).toContain("There are 4 ");
+  });
+  it("counts an advert it read only in part for neither pay nor visas", async () => {
+    const part = new JobIndex(await decode(build({ catalogue: [], cities, registered: new Set(), now, feeds: new Map<string, Feed>([["phenom:jobs.acme.example/gb/en_gb", { names: ["Acme"], lights: [light("1", "Tax Manager", "Leeds, UK", { flags: ENGLISH | PART }), light("2", "Tax Adviser", "Leeds, UK", { flags: ENGLISH | SOUGHT })] }]]) }).file));
+    expect([0, 1].map((i) => [!!(part.c.flags[i] & READ), !!(part.c.flags[i] & PRICED)])).toEqual([[false, false], [true, true]]);
+  });
+  it("uses the name a person confirmed", async () => {
     const named = build({ catalogue: [], cities, registered: new Set(), now, approved: new Map([["oracle:eqid.fa.ocs.oraclecloud.com/cx_1", "M&S"]]), feeds: new Map([["oracle:eqid.fa.ocs.oraclecloud.com/CX_1", { names: ["MS"], lights: [light("CX_1:7", "Tax Manager", "London, UK", { posted: now / 1000 - 3600 })] }]]) });
-    expect(new JobIndex(named.file).companyOf(0)[1]).toBe("M&S");
+    expect(new JobIndex(await decode(named.file)).companyOf(0)[1]).toBe("M&S");
   });
   it("marks a licensed sponsor only on its UK roles", () => {
     const sponsored = ix.select({ sponsor: true }).map((i) => ix.title(i));
@@ -212,8 +231,8 @@ describe("search", () => {
     expect(atlas("sector=ai")).toMatchObject({ total: 0, cities: [] });
     expect(atlasCounts(ix, new URLSearchParams("posted_days=9"))).toBeNull();
   });
-  it("means the catalogue's London when no country is given", () => {
-    const away = build({ feeds: new Map<string, Feed>([["lever:maple", { names: ["Maple"], lights: [light("701", "Tax Manager", "London, Ontario, Canada"), light("702", "Office Manager", "London, UK")] }]]), catalogue: [], cities, registered: new Set(), now }), both = new JobIndex(away.file);
+  it("means the catalogue's London when no country is given", async () => {
+    const away = build({ feeds: new Map<string, Feed>([["lever:maple", { names: ["Maple"], lights: [light("701", "Tax Manager", "London, Ontario, Canada"), light("702", "Office Manager", "London, UK")] }]]), catalogue: [], cities, registered: new Set(), now }), both = new JobIndex(await decode(away.file));
     const count = (q: string) => both.select(searchFilter(both, new URLSearchParams(q)) as object).length;
     expect([count("city=london"), count("city=london&country=CA"), count("")]).toEqual([1, 1, 2]);
   });
@@ -269,14 +288,14 @@ describe("access", () => {
   });
 });
 
-describe("remote roles by where the applicant lives", () => {
+describe("remote roles by where the applicant lives", async () => {
   const remote = (id: string, title: string, label: string, open?: number) => light(id, title, label, { work: 1, ...(open ? { open } : {}) });
-  const firms = ["Acme", "Brightworks", "Corvid", "Elmtree"], world = new JobIndex(build({
+  const firms = ["Acme", "Brightworks", "Corvid", "Elmtree"], world = new JobIndex(await decode(build({
     feeds: new Map<string, Feed>(firms.map((name, n) => ["lever:" + name.toLowerCase(), { names: [name], lights: [
       remote(`${n}1`, "Software Engineer", "Remote - EMEA", 2 | 4 | 8), remote(`${n}2`, "Data Analyst", "Remote, Worldwide", 1), remote(`${n}3`, "Product Manager", "Lagos, Nigeria"),
       remote(`${n}4`, "Account Executive", "Remote - US"), remote(`${n}5`, "Recruiter", "Remote"), light(`${n}6`, "Accountant", "Lagos, Nigeria", { work: 3 }), remote(`${n}7`, "Copywriter", "Bengaluru, India"),
     ] }])), catalogue: [], cities: [], registered: new Set(), now,
-  }).file);
+  }).file));
   const titles = (path: string) => [...new Set(world.select(parsePage(path, world)!.filter).map((i) => world.title(i)))].sort();
   it("lists what is open to a country, its region or everyone, and nothing else", () => {
     expect(titles("/jobs/remote/nigeria")).toEqual(["Data Analyst", "Product Manager", "Software Engineer"]);

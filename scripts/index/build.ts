@@ -5,7 +5,7 @@ import { gzipSync } from "node:zlib";
 import { COUNTRIES } from "../../server/countries.ts";
 import { reviewBoard } from "../../server/indexReview.ts";
 import { companyId, employerName, shortName } from "../../server/intake.ts";
-import { ENGLISH as EN, PAYS, RELOCATION as MOVE, SOUGHT, VISA as V, LIGHT_DAYS, type Light } from "../../server/jobLight.ts";
+import { ENGLISH as EN, PAYS, PART, RELOCATION as MOVE, SOUGHT, VISA as V, LIGHT_DAYS, type Light } from "../../server/jobLight.ts";
 import { boardPlaces, cities, placesOf, states, type Spot } from "../../server/jobPlaces.ts";
 import { reachOf, roams } from "../../server/remoteReach.ts";
 import { bucketOf, CURRENCIES, encode, ENGLISH, flagsOf, FREE, LISTED, PAID, PRICED, READ, RELOCATION, SENIOR, SPONSOR, TEAMS, VISA, workOf, type Columns, type Head, type PageRow, type RecordRow } from "../../shared/jobIndex/codec.ts";
@@ -14,13 +14,15 @@ import { AREAS, listsOf, MINIMUM, parsePage, slugOf } from "../../shared/jobInde
 import { ACROSS_EUROPE, ANYWHERE, EUROPE, isLand, REACH_SHIFT, STAND_INS } from "../../shared/jobIndex/reach.ts";
 import { classify, families, level, senior, titleTeam } from "../../shared/jobIndex/titles.ts";
 import { placeName } from "../../shared/placeName.ts";
+import { FRESH_DAYS } from "../../shared/postingWindows.ts";
 import { isOpenRole } from "../../src/lib/accessRules.ts";
 import { agrees, registered, type Siteless, type Sites } from "./sites.ts";
 import { ending, fingerprint, type Texts } from "./texts.ts";
 
-export type Feed = { names: (string | undefined)[]; lights: Light[] };
+/** "at" is when the employer's own list last confirmed these roles, and "site" the website its adverts name. */
+export type Feed = { names: (string | undefined)[]; lights: Light[]; at?: number; site?: string };
 /** The better of the site's own name and the open directory's, by hiring system. */
-export const boardNames = (lane: string, b: { name?: string; listed?: string }) => (["oracle", "successfactors", "bamboohr"].includes(lane) ? [b.listed, b.name] : [b.name, b.listed]);
+export const boardNames = (lane: string, b: { name?: string; listed?: string }) => (["oracle", "successfactors", "bamboohr", "jobvite", "homerun"].includes(lane) ? [b.listed, b.name] : [b.name, b.listed]);
 export type CatalogueRow = [id: string, title: string, company_id: string, name: string, team: string, workplace: string, published_at: string, precision: string, scope: string,
   min: number | null, max: number | null, currency: string | null, substantive: boolean, cities: string[], country?: string, label?: string];
 export type CatalogueCity = { id: string; label: string; country: string; country_code: string };
@@ -52,19 +54,19 @@ export function readableLabel(label: string, country: string) {
 }
 
 /** The page an employer's logo is read from, or nothing when only its initials are certain. */
-export function employerSite(board: string, link: string, name: string) {
+export function employerSite(board: string, link: string, name: string, stated?: string) {
   const [, lane, slug] = /^([a-z]+):(.+)$/.exec(board)!;
   if (lane === "ashby") return "https://jobs.ashbyhq.com/" + slug;
   if (lane === "greenhouse") return "https://job-boards.greenhouse.io/" + slug;
   if (lane === "bamboohr") return `https://${slug.toLowerCase()}.bamboohr.com/careers`;
   if (lane === "lever") return slug.startsWith("eu/") ? "https://jobs.eu.lever.co/" + slug.slice(3) : "https://jobs.lever.co/" + slug;
-  const host = new URL(link).hostname;
+  const host = stated ?? new URL(link).hostname;
   // A careers subdomain often has no icon of its own.
   return sharedHost.test(host) ? "" : "https://" + (agrees(host, name) ? registered(host) : host);
 }
 
 export function build(input: Input) {
-  const { now } = input, oldest = Math.floor(now / 1000) - LIGHT_DAYS * 86400;
+  const { now } = input, since = (days: number) => Math.floor(now / 1000) - days * 86400, oldest = since(LIGHT_DAYS), fresh = since(FRESH_DAYS);
   const companies: Head["companies"] = [], companyAt = new Map<string, number>(), countries: Head["countries"] = [], countryAt = new Map<string, number>();
   const places: Head["places"] = [], placeAt = new Map<string, number>(), held: Record<string, string[]> = {}, queue: { board: string; name: string; roles: number }[] = [];
   const company = (id: string, name: string) => {
@@ -91,7 +93,7 @@ export function build(input: Input) {
   // that was understood carry no SOUGHT mark, and the next daily read replaces them.
   const misread = new Set(["successfactors:careers.bv.com", "lever:allegiantair", "greenhouse:archer56", "greenhouse:kodiak", "ashby:osmo", "greenhouse:butternutbox", "greenhouse:gibsondunn"]);
   const said = (board: string, flags: number) => (flags & SOUGHT || !misread.has(board.toLowerCase()) ? flags : flags & ~V);
-  const offers = (flags: number, read: unknown) => (flags & EN ? ENGLISH : 0) | (flags & V ? VISA : 0) | (flags & MOVE ? RELOCATION : 0) | (read ? READ | (flags & SOUGHT ? PRICED : 0) | (flags & PAYS ? PAID : 0) : 0);
+  const offers = (flags: number, read: unknown) => (flags & EN ? ENGLISH : 0) | (flags & V ? VISA : 0) | (flags & MOVE ? RELOCATION : 0) | (read ? (flags & PART ? 0 : READ) | (flags & SOUGHT ? PRICED : 0) | (flags & PAYS ? PAID : 0) : 0);
   // A catalogue id ends with a fingerprint of the board and the advert, so the same advert is recognised exactly.
   const own_ = new Map([...input.registered].map((b) => [b.toLowerCase(), b])), exact = new Map<string, Draft>();
 
@@ -100,7 +102,7 @@ export function build(input: Input) {
   for (const [id, title, company_id, name, team, workplace, published, precision, scope, min, max, currency, substantive, ids, listed, label] of input.catalogue) {
     const posted = Math.floor(Date.parse(published) / 1000);
     // An employer's test advert can be titled with a single letter.
-    if (!(posted >= oldest) || posted * 1000 > now || !/\p{L}{2}/u.test(title)) continue;
+    if (!(posted >= fresh) || posted * 1000 > now || !/\p{L}{2}/u.test(title)) continue;
     const spots = new Set<number>();
     for (const c of ids.map((i) => known.get(i)).filter((c): c is CatalogueCity => !!c)) {
       if (scope === "country" || c.id.startsWith("country:")) { spots.add(place(c.country_code, "", "")); continue; }
@@ -137,9 +139,11 @@ export function build(input: Input) {
   const requisitions = new Set<string>();
   // The largest boards first, so a small copy of the same employer never displaces it.
   for (const [board, feed] of [...input.feeds].sort((a, b) => b[1].lights.length - a[1].lights.length || (a[0] < b[0] ? -1 : 1))) {
-    const lights = feed.lights.filter((l) => l.posted >= oldest);
+    const source = own_.get(board.toLowerCase()), own = source !== undefined, confirmed = feed.at !== undefined && now - feed.at <= 36 * 3600000;
+    // Older than three weeks, a role needs the employer's list to have named it in the last day and a half, and a
+    // description. The catalogue shows its own boards' older roles itself.
+    const lights = feed.lights.filter((l) => l.posted >= fresh || (l.posted >= oldest && confirmed && !own && !!l.text));
     if (!lights.length) continue;
-    const source = own_.get(board.toLowerCase()), own = source !== undefined;
     const verdict = reviewBoard(board, feed.names, lights, input.approved?.get(board.toLowerCase()));
     if ("held" in verdict) { (held[verdict.held] ??= []).push(board); continue; }
     if (!own && input.approved && !input.approved.has(board.toLowerCase())) { queue.push({ board, name: verdict.name, roles: lights.length }); continue; }
@@ -181,7 +185,7 @@ export function build(input: Input) {
     }
     if (!merged.size) continue;
     const found = input.sites?.[verdict.company]?.site;
-    companies[firm][3] ||= (found && "https://" + found) || employerSite(board, lights[0].url, verdict.name) || undefined;
+    companies[firm][3] ||= (found && "https://" + found) || employerSite(board, lights[0].url, verdict.name, feed.site) || undefined;
     if (!companies[firm][3] && !siteless.has(firm)) siteless.set(firm, { id: verdict.company, name: verdict.name, board, link: lights[0].url, lands: [...new Set([...merged.values()].flatMap((d) => d.places.map((p) => countries[places[p][0]][0])))] });
     boards++;
     for (const d of merged.values()) { take(d); drafts.push(d); }
@@ -195,15 +199,18 @@ export function build(input: Input) {
 
   for (const d of drafts) if (d.catalogue && d.record) d.key = createHash("sha256").update(catalogueIds[d.catalogue - 1]).digest("hex").slice(0, 12);
   drafts.sort((a, b) => b.posted - a.posted || (a.key < b.key ? -1 : a.key > b.key ? 1 : a.catalogue - b.catalogue));
-  const n = drafts.length, labels: string[] = [], labelAt = new Map<string, number>(), encoder = new TextEncoder(), titles = drafts.map((d) => encoder.encode(d.title));
+  const n = drafts.length, labels: string[] = [], labelAt = new Map<string, number>(), encoder = new TextEncoder(), titleAt = new Map<string, number>();
+  for (const d of drafts) if (!titleAt.has(d.title)) titleAt.set(d.title, titleAt.size);
+  const titles = [...titleAt.keys()].map((t) => encoder.encode(t));
   const c: Columns = {
     posted: new Uint32Array(n), idHigh: new Uint16Array(n), idLow: new Uint32Array(n), catalogue: new Uint32Array(n), company: new Uint32Array(n), label: new Uint32Array(n), family: new Uint8Array(n), family2: new Uint8Array(n),
     flags: new Uint32Array(n), payMin: new Uint16Array(n), payMax: new Uint16Array(n), currency: new Uint8Array(n), placeAt: new Uint32Array(n + 1), place: new Uint16Array(drafts.reduce((s, d) => s + d.places.length, 0)),
-    titleAt: new Uint32Array(n + 1), title: new Uint8Array(titles.reduce((s, t) => s + t.length, 0)),
+    titleAt: new Uint32Array(titles.length + 1), title: new Uint8Array(titles.reduce((s, t) => s + t.length, 0)), titleOf: new Uint32Array(n),
   };
   if (places.length > 65535) throw Error("Too many places for the index");
   const packs = new Map<number, Record<string, RecordRow>>();
-  let p = 0, t = 0;
+  let p = 0;
+  titles.forEach((t, i) => { c.title.set(t, c.titleAt[i]); c.titleAt[i + 1] = c.titleAt[i] + t.length; });
   drafts.forEach((d, i) => {
     c.posted[i] = d.posted; c.catalogue[i] = d.catalogue; c.company[i] = d.company;
     if (d.key) { c.idHigh[i] = parseInt(d.key.slice(0, 4), 16); c.idLow[i] = parseInt(d.key.slice(4), 16); }
@@ -212,10 +219,10 @@ export function build(input: Input) {
     c.flags[i] = d.flags | (companies[d.company][2] && d.places.some((x) => countries[places[x][0]][0] === "GB") ? SPONSOR : 0);
     if (d.pay) { c.payMin[i] = Math.round(d.pay[0] / 100); c.payMax[i] = Math.round(d.pay[1] / 100); c.currency[i] = Math.max(0, CURRENCIES.indexOf(d.pay[2] as "GBP")); }
     c.placeAt[i] = p; for (const x of d.places) c.place[p++] = x;
-    c.titleAt[i] = t; c.title.set(titles[i], t); t += titles[i].length;
+    c.titleOf[i] = titleAt.get(d.title)!;
     if (d.record) { const bucket = bucketOf(c.idLow[i]); let pack = packs.get(bucket); if (!pack) packs.set(bucket, pack = {}); pack[d.key] = d.record; }
   });
-  c.placeAt[n] = p; c.titleAt[n] = t;
+  c.placeAt[n] = p;
 
   const head: Head = { version: "", at: Math.floor(now / 1000), roles: n, families: families.length, companies, places, countries, regions: states, labels, catalogue: catalogueIds, pages: [] };
   head.pages = publicPages(head, c);
@@ -228,8 +235,9 @@ export function build(input: Input) {
 const ASKED = new Set(["india", "nigeria", "kenya", "egypt"]);
 /** Counts every list once, then keeps those that are large and varied enough to publish. */
 export function publicPages(head: Head, c: Columns): PageRow[] {
-  const lists = new Map<string, { jobs: number; firms: Set<number>; newest: number }>();
-  for (let i = 0; i < head.roles; i++)
+  const lists = new Map<string, { jobs: number; firms: Set<number>; newest: number }>(), fresh = head.at - FRESH_DAYS * 86400;
+  // Newest first, so the first older role ends the count.
+  for (let i = 0; i < head.roles && c.posted[i] >= fresh; i++)
     for (const path of listsOf(i, c, head)) {
       const list = lists.get(path);
       if (list) { list.jobs++; list.firms.add(c.company[i]); } else lists.set(path, { jobs: 1, firms: new Set([c.company[i]]), newest: c.posted[i] });

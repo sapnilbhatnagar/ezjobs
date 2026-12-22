@@ -1,7 +1,8 @@
 // Search over the job index in memory. A pass over every role takes a few milliseconds, so there
 // is no second structure to keep in step.
-import { CURRENCIES, decode, ENGLISH, FREE, hexId, indexId, levelOf, PRECISION, precisionOf, reachBits, RELOCATION, SENIOR, SPONSOR, TEAMS, teamOf, VISA, WORK, workOf, type Columns, type Head } from "./codec.ts";
+import { CURRENCIES, ENGLISH, FREE, hexId, indexId, levelOf, PRECISION, precisionOf, reachBits, RELOCATION, SENIOR, SPONSOR, TEAMS, teamOf, VISA, WORK, workOf, type Columns, type Head, type Opened } from "./codec.ts";
 import { families } from "./titles.ts";
+import { FRESH_DAYS } from "../postingWindows.ts";
 import { fold } from "./words.ts";
 
 export interface Filter {
@@ -15,6 +16,11 @@ export interface Filter {
   since?: number; dated?: boolean; words?: string[]; prefixes?: string[]; minPay?: number;
 }
 const letter = /[a-z0-9]/;
+/** Lower case without accents, one byte for each character. A search never looks for a letter outside this range,
+ *  and one longer character would double what every title takes in memory. */
+const narrow = (text: string) => (/^[\x00-\x7f]*$/.test(text) ? text.toLowerCase() : String.fromCharCode(...Array.from(fold(text), (c) => (c < "\x80" ? c.charCodeAt(0) : 183))));
+/** Titles in one piece of text, so a word in them is found with a single scan. */
+const PIECE = 8192;
 const decoder = new TextDecoder();
 
 export class JobIndex {
@@ -25,28 +31,36 @@ export class JobIndex {
   readonly byCountry = new Map<string, number>();
   readonly byCode = new Map<string, number>();
   readonly pages = new Map<string, [jobs: number, employers: number, newest: number]>();
-  /** Titles in one lower-case string, so a word is found with a single scan. Built by the first search
-   *  that needs it, because most pages never do. */
-  #text?: { titles: string; starts: Uint32Array };
-  constructor(file: Uint8Array) {
-    const { head, columns } = decode(file);
+  /** The start of the days the Directory counts, in seconds. The Job List and the map go back further. */
+  readonly fresh: number;
+  /** Lower-case titles, built by the first search that needs them, because most pages never do. */
+  #text?: { text: string; starts: Uint32Array }[];
+  constructor({ head, columns }: Opened) {
     if (head.families !== families.length) throw Error("Index and title list disagree");
     this.head = head;
     this.c = columns;
+    this.fresh = head.at - FRESH_DAYS * 86400;
     head.companies.forEach(([slug], i) => this.byCompany.set(slug, i));
     head.countries.forEach(([code, slug], i) => { this.byCountry.set(slug, i); this.byCode.set(code, i); });
     head.places.forEach(([country, slug], i) => { if (slug) this.byPlace.set(head.countries[country][1] + "/" + slug, i); });
     for (const [path, ...counts] of head.pages) this.pages.set(path, counts);
+    // The same figures again, which nothing reads from here on.
+    head.pages = [];
   }
   #folded() {
     if (this.#text) return this.#text;
-    const starts = new Uint32Array(this.head.roles + 1), parts: string[] = [];
-    let at = 0;
-    for (let i = 0; i < this.head.roles; i++) { const t = fold(this.title(i)) + "\n"; starts[i] = at; at += t.length; parts.push(t); }
-    starts[this.head.roles] = at;
-    return this.#text = { titles: parts.join(""), starts };
+    const count = this.c.titleAt.length - 1, pieces: { text: string; starts: Uint32Array }[] = [];
+    for (let first = 0; first < count; first += PIECE) {
+      const size = Math.min(PIECE, count - first), starts = new Uint32Array(size + 1), lines: string[] = [];
+      let at = 0;
+      for (let t = 0; t < size; t++) { const line = narrow(this.#words(first + t)) + "\n"; starts[t] = at; at += line.length; lines.push(line); }
+      starts[size] = at;
+      pieces.push({ text: lines.join(""), starts });
+    }
+    return this.#text = pieces;
   }
-  title(i: number) { return decoder.decode(this.c.title.subarray(this.c.titleAt[i], this.c.titleAt[i + 1])); }
+  #words(t: number) { return decoder.decode(this.c.title.subarray(this.c.titleAt[t], this.c.titleAt[t + 1])); }
+  title(i: number) { return this.#words(this.c.titleOf[i]); }
   companyOf(i: number) { return this.head.companies[this.c.company[i]]; }
   isWide(i: number) { return !this.c.catalogue[i]; }
   id(i: number) { return this.c.catalogue[i] ? this.head.catalogue[this.c.catalogue[i] - 1] : `${this.companyOf(i)[0]}-x${hexId(this.c.idHigh[i], this.c.idLow[i])}`; }
@@ -64,23 +78,25 @@ export class JobIndex {
   }
   pay(i: number) { return this.c.payMin[i] ? { min: this.c.payMin[i] * 100, max: this.c.payMax[i] * 100, currency: CURRENCIES[this.c.currency[i]] } : null; }
 
-  /** Rows whose title holds a word starting with the term. */
+  /** Titles that hold a word starting with the term. */
   #titleHits(term: string) {
-    const hits = new Uint8Array(this.head.roles), { titles: text, starts } = this.#folded();
-    let row = 0;
-    for (let at = text.indexOf(term); at >= 0; ) {
-      if (at === 0 || !letter.test(text[at - 1]) || !letter.test(term[0])) {
-        while (starts[row + 1] <= at) row++;
-        hits[row] = 1;
-        at = text.indexOf(term, starts[row + 1]);
-      } else at = text.indexOf(term, at + 1);
-    }
+    const hits = new Uint8Array(this.c.titleAt.length - 1);
+    this.#folded().forEach(({ text, starts }, n) => {
+      let row = 0;
+      for (let at = text.indexOf(term); at >= 0; ) {
+        if (at === 0 || !letter.test(text[at - 1]) || !letter.test(term[0])) {
+          while (starts[row + 1] <= at) row++;
+          hits[n * PIECE + row] = 1;
+          at = text.indexOf(term, starts[row + 1]);
+        } else at = text.indexOf(term, at + 1);
+      }
+    });
     return hits;
   }
   /** Rows whose own title holds every word. A search shows them before matches on the employer or town. */
   titled(words: string[]) {
-    const all = words.map((w) => this.#titleHits(w));
-    return (i: number) => all.every((hits) => hits[i] === 1);
+    const all = words.map((w) => this.#titleHits(w)), { titleOf } = this.c;
+    return (i: number) => all.every((hits) => hits[titleOf[i]] === 1);
   }
   /** Roles the live catalogue does not hold, counted for each town and country. */
   #wideCounts?: { places: Uint32Array; countries: Uint32Array };
@@ -104,7 +120,7 @@ export class JobIndex {
   #companyNames?: string[];
   #placeNames?: string[];
   select(f: Filter): number[] {
-    const { posted, flags, company, family, family2, placeAt, place, payMax, catalogue } = this.c, n = this.head.roles, out: number[] = [];
+    const { posted, flags, company, family, family2, placeAt, place, payMax, catalogue, titleOf } = this.c, n = this.head.roles, out: number[] = [];
     this.#companyNames ??= this.head.companies.map(([, name]) => fold(name));
     this.#placeNames ??= this.head.places.map((_, i) => fold(this.placeName(i)));
     const words = (f.words ?? []).slice(0, 8).map((w) => ({ title: this.#titleHits(w), company: this.#nameHits(this.#companyNames!, w), place: this.#nameHits(this.#placeNames!, w) }));
@@ -124,12 +140,14 @@ export class JobIndex {
       const from = placeAt[i], to = placeAt[i + 1];
       if (f.open && !(reachBits(g) & f.open.reach)) { let found = false; if (f.open.country !== undefined) for (let p = from; p < to && !found; p++) found = this.head.places[place[p]][0] === f.open.country; if (!found) continue; }
       if (wanted) { let found = false; for (let p = from; p < to && !found; p++) found = wanted.has(place[p]); if (!found) continue; }
-      if (prefixes.length && !prefixes.some((p) => p[i])) continue;
-      if (words.length && !words.every((w) => { if (w.title[i] || w.company[company[i]]) return true; for (let p = from; p < to; p++) if (w.place[place[p]]) return true; return false; })) continue;
+      if (prefixes.length && !prefixes.some((p) => p[titleOf[i]])) continue;
+      if (words.length && !words.every((w) => { if (w.title[titleOf[i]] || w.company[company[i]]) return true; for (let p = from; p < to; p++) if (w.place[place[p]]) return true; return false; })) continue;
       out.push(i);
     }
     return out;
   }
+  /** What the Directory counts and shows. */
+  recent(f: Filter) { return this.select({ ...f, since: this.fresh }); }
   /** The row of a wide role's public id, or null when it is no longer listed. */
   find(id: string) {
     const m = indexId.exec(id);

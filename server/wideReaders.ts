@@ -5,17 +5,19 @@ import { stripHtml, workdayParts, type BoardJobs, type SourcedJob } from "./atsA
 import { classify } from "../shared/jobIndex/titles.ts";
 import { boardPlaces, placesOf } from "./jobPlaces.ts";
 import { LIGHT_DAYS } from "./jobLight.ts";
+import { sharedHost } from "../shared/hiringHosts.ts";
 
 export interface Reader {
-  /** Waits for the lane's next turn. Resolves to null on a missing page and throws "limited" on a 429. */
-  get(url: string, init?: RequestInit & { json?: unknown }): Promise<{ text: string; json(): any } | null>;
+  /** Waits for the lane's next turn. Resolves to null on a missing page and throws "limited" on a 429.
+   *  "follow" also accepts an answer from the employer's own address. */
+  get(url: string, init?: RequestInit & { json?: unknown; follow?: boolean }): Promise<{ text: string; json(): any } | null>;
   now: number;
   /** Adverts already read: false when it was out of scope, or the date and text flags kept. */
   known(id: string): "skip" | "kept" | undefined;
 }
-export const WIDE = ["oracle", "successfactors", "rippling", "bamboohr", "pinpoint", "workday"] as const;
+export const WIDE = ["oracle", "successfactors", "rippling", "bamboohr", "pinpoint", "workday", "phenom", "paylocity", "adp", "jazzhr", "softgarden", "breezy", "eightfold", "jobvite", "gem", "homerun"] as const;
 export type Wide = (typeof WIDE)[number];
-type Result = { jobs: SourcedJob[]; employer?: string; /** Adverts read and found out of scope. */ skipped?: string[]; /** Still listed, unchanged since the last read. */ kept?: string[]; total?: number };
+type Result = { jobs: SourcedJob[]; employer?: string; /** The host of the employer's own website, where its adverts state it. */ site?: string; /** Adverts read and found out of scope. */ skipped?: string[]; /** Still listed, unchanged since the last read. */ kept?: string[]; total?: number };
 
 const blank = { workplace: null, remote: null, salaryText: null, salaryMin: null, salaryMax: null } as const;
 const oldest = (now: number) => now - (LIGHT_DAYS + 1) * 86400000;
@@ -24,6 +26,36 @@ const entity = (text: string) => text.replace(/&#(\d+);/g, (_, n) => String.from
   .replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&apos;", "'").replaceAll("&nbsp;", " ").replaceAll("&hellip;", "…").replaceAll("&amp;", "&");
 const inner = (html: string) => entity(html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 const nothing = boardPlaces([]);
+/** The advert's own JobPosting data, which employers publish for search engines. */
+function posting(html: string): any {
+  for (const [, block] of html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)) try {
+    const v = JSON.parse(block), found = [v?.["@graph"] ?? v].flat().find((x: any) => x?.["@type"] === "JobPosting");
+    if (found) return found;
+  } catch { /* another block may be valid */ }
+  return null;
+}
+const land = (c: any): string => (typeof c === "string" ? c : typeof c?.name === "string" ? c.name : "").trim(), world = new Intl.DisplayNames(["en"], { type: "region" });
+/** Who publishes the advert, and that employer's own website when it is stated. */
+function publisher(d: any) {
+  const who = d?.hiringOrganization, name = inner(land(who)) || undefined;
+  try { const { hostname, protocol } = new URL(who.sameAs || who.url); return { employer: name, site: /^https?:$/.test(protocol) && !notSites.test(hostname) && !sharedHost.test(hostname) ? hostname : undefined }; } catch { return { employer: name }; }
+}
+const notSites = /(?:^|\.)(?:linkedin|facebook|instagram|twitter|x|youtube|indeed|glassdoor|google|bit|linktr)\.(?:com|ly|ee)$/;
+/** A role from that data. "own" is what the employer's list states more clearly. */
+function posted(id: string, url: string, d: any, own: Partial<SourcedJob> = {}): SourcedJob | null {
+  if (!(Date.parse(d?.datePosted) > 0)) return null;
+  const at = [d.jobLocation].flat().map((l: any) => l?.address ?? {}), codes = new Set(at.map((a: any) => land(a.addressCountry)).filter((c) => /^[A-Z]{2}$/.test(c))), pay = d.baseSalary?.value ?? {}, low = Number(pay.minValue ?? pay.value);
+  // Where a remote advert names the countries people must live in, that is its place, not the office behind it.
+  const remote = d.jobLocationType === "TELECOMMUTE", from = remote ? [d.applicantLocationRequirements].flat().map(land).filter(Boolean) : [], abroad = from.length > 0 && !from.some((c) => codes.has(c)) && (codes.size > 0 || !at.some((a: any) => a.addressLocality || a.addressRegion || typeof a === "string"));
+  const label = abroad ? from.slice(0, 8).map((c) => (/^[A-Z]{2}$/.test(c) ? world.of(c) : c)).join("; ") : [...new Set(at.map((a: any) => (typeof a === "string" ? a : [a.addressLocality, a.addressRegion, land(a.addressCountry)].filter((x) => typeof x === "string" && x.trim()).join(", "))).filter(Boolean))].slice(0, 8).join("; ");
+  return {
+    ...blank, externalId: id, title: inner(String(d.title ?? "")), location: label || null, country: abroad ? (from.length === 1 && /^[A-Z]{2}$/.test(from[0]) ? from[0] : undefined) : codes.size === 1 ? [...codes][0] : undefined, remote: remote || null, url,
+    jdText: stripHtml(d.description), postedAt: new Date(d.datePosted).toISOString(), postedPrecision: /T\d/.test(d.datePosted) ? "exact" : "day",
+    ...(low > 0 && /^year/i.test(String(pay.unitText)) ? { salaryMin: low, salaryMax: Number(pay.maxValue) || low, salaryCurrency: d.baseSalary.currency, salaryInterval: "year" } : {}), ...own,
+  };
+}
+/** Some lists print the day an advert was last refreshed. The older of the two dates is when it was posted. */
+const older = (j: SourcedJob | null, listed: unknown): SourcedJob | null => (j && Date.parse(String(listed)) < Date.parse(j.postedAt!) ? { ...j, postedAt: new Date(String(listed)).toISOString(), postedPrecision: "exact" } : j);
 /** Whether an advert is worth reading: the right kind of work, in a place that may be covered. */
 const promising = (title: string, label: string | null, country?: string | null) =>
   classify(title) !== null && (placesOf(label, country, nothing).length > 0 || (!country && (!label || label.length < 40)));
@@ -42,7 +74,7 @@ async function oracle(slug: string, r: Reader): Promise<Result | null> {
       jobs.push({
         ...blank, externalId: "oracle:" + site + ":" + j.Id, title: String(j.Title ?? ""), location: [j.PrimaryLocation, ...others].filter(Boolean).join("; ") || null,
         country: j.PrimaryLocationCountry ?? undefined, workplace: /HYBRID/i.test(place) ? "Hybrid" : /REMOTE/i.test(place) ? "Remote" : /ON_?SITE/i.test(place) ? "On-site" : null,
-        url: `${origin}/hcmUI/CandidateExperience/en/sites/${site}/job/${encodeURIComponent(String(j.Id))}`, jdText: stripHtml(j.ShortDescriptionStr), postedAt: day(j.PostedDate), postedPrecision: "day",
+        url: `${origin}/hcmUI/CandidateExperience/en/sites/${site}/job/${encodeURIComponent(String(j.Id))}`, jdText: stripHtml(j.ShortDescriptionStr), partial: true, postedAt: day(j.PostedDate), postedPrecision: "day",
       });
     }
     if (list.length < 200 || Date.parse(jobs.at(-1)?.postedAt ?? "") < oldest(r.now)) break;
@@ -207,21 +239,176 @@ async function workday(slug: string, r: Reader): Promise<Result | null> {
   return { jobs, total };
 }
 
-export const readers: Record<Wide, (slug: string, r: Reader) => Promise<Result | null>> = { oracle, successfactors, rippling, bamboohr, pinpoint, workday };
+const nations: Record<string, string> = { USA: "US", CAN: "CA", GBR: "GB", IRL: "IE", DEU: "DE", NLD: "NL", MEX: "MX", IND: "IN", AUS: "AU" };
+async function paylocity(slug: string, r: Reader): Promise<Result | null> {
+  const site = "https://recruiting.paylocity.com/recruiting/jobs/", page = await r.get(site + "All/" + slug);
+  let list: any[] | undefined;
+  try { list = JSON.parse(/window\.pageData\s*=\s*(\{[\s\S]*?\});?\s*<\/script>/.exec(page?.text ?? "")![1]).Jobs; } catch { /* no list on the page */ }
+  if (!Array.isArray(list)) return null;
+  const recent = list.filter((j) => !j.IsInternal && Date.parse(j.PublishedDate) >= oldest(r.now)), country = (j: any) => nations[j.JobLocation?.Country];
+  const place = (j: any): [string | null, string | undefined] => [[j.JobLocation?.City, j.JobLocation?.State].filter(Boolean).join(", ") || j.LocationName || null, country(j)];
+  let employer: string | undefined;
+  const result = await eachNew(r, new Map(recent.map((j) => [String(j.JobId), j])), (j) => j.JobTitle ?? "", place, async (id, j) => {
+    const url = site + "Details/" + id, d = posting((await r.get(url))?.text ?? "");
+    employer ??= publisher(d).employer;
+    return older(posted("paylocity:" + id, url, d, { title: j.JobTitle, location: place(j)[0], country: country(j), remote: j.IsRemote === true || null }), j.PublishedDate);
+  });
+  return { ...result, employer, total: list.length };
+}
+
+async function breezy(slug: string, r: Reader): Promise<Result | null> {
+  const list = (await r.get(`https://${slug}.breezy.hr/json`))?.json() as any[] | undefined;
+  if (!Array.isArray(list)) return null;
+  const recent = list.filter((j) => Date.parse(j.published_date) >= oldest(r.now)), at = (j: any): any[] => (j.locations?.length ? j.locations : [j.location]).filter(Boolean);
+  const place = (j: any): [string | null, string | undefined] => [[...new Set(at(j).map((l) => [l.city, l.state?.name, l.country?.name].filter(Boolean).join(", ") || l.name).filter(Boolean))].slice(0, 8).join("; ") || null, at(j).length === 1 ? at(j)[0].country?.id : undefined];
+  const result = await eachNew(r, new Map(recent.map((j) => [String(j.id), j])), (j) => j.name ?? "", place, async (id, j) => {
+    const [location, country] = place(j);
+    return older(posted("breezy:" + id, j.url, posting((await r.get(j.url))?.text ?? ""), { title: j.name, location, country, remote: j.location?.is_remote === true || null, salaryText: j.salary || null }), j.published_date);
+  });
+  return { ...result, employer: list[0]?.company?.name, total: list.length };
+}
+
+async function gem(slug: string, r: Reader): Promise<Result | null> {
+  const list = (await r.get(`https://api.gem.com/job_board/v0/${slug}/job_posts/`))?.json() as any[] | undefined;
+  if (!Array.isArray(list)) return null;
+  return { total: list.length, jobs: list.filter((j) => Date.parse(j.first_published_at) >= oldest(r.now)).map((j) => ({
+    ...blank, externalId: "gem:" + j.id, title: String(j.title ?? ""), location: j.location?.name || (j.offices ?? []).map((o: any) => o?.location?.name || o?.name).filter(Boolean).slice(0, 6).join("; ") || null,
+    workplace: { remote: "Remote", hybrid: "Hybrid", in_office: "On-site" }[String(j.location_type) as "remote"] ?? null, url: j.absolute_url, jdText: stripHtml(j.content), postedAt: j.first_published_at, postedPrecision: "exact" as const,
+  })) };
+}
+
+/** Phenom sites list each advert with its first lines, in the order they were entered and not posted. */
+async function phenom(slug: string, r: Reader): Promise<Result | null> {
+  const [host, country, locale] = slug.split("/"), origin = "https://" + host, jobs: SourcedJob[] = [];
+  let total = 0;
+  for (let from = 0; from < 5000; from += 100) {
+    const found = (await r.get(origin + "/widgets", { method: "POST", json: { lang: locale, deviceType: "desktop", country, pageName: "search-results", ddoKey: "refineSearch", sortBy: "Most recent", subsearch: "", from, jobs: true, counts: false, all_fields: [], size: 100, clearAll: false, jdsource: "facets", isSliderEnable: false, pageId: "page20", siteType: "external", keywords: "", global: true, selected_fields: {} } }))?.json()?.refineSearch;
+    const list = found?.data?.jobs as any[] | undefined;
+    if (!Array.isArray(list)) { if (from) break; return null; }
+    total = Number(found.totalHits) || total;
+    for (const j of list) {
+      if (!j.jobSeqNo || !(Date.parse(j.postedDate) >= oldest(r.now))) continue;
+      const several = (j.multi_location ?? []).filter((x: unknown) => typeof x === "string"), kind = [j.workplaceType, j.workType, j.remote, j.remoteType, j.jobWorkType].filter((x) => typeof x === "string").join(" ");
+      jobs.push({
+        ...blank, externalId: "phenom:" + j.jobSeqNo, title: String(j.title ?? ""), location: (several.length > 1 ? several.slice(0, 8).join("; ") : j.cityStateCountry || several[0] || j.location) || null,
+        workplace: /hybrid/i.test(kind) ? "Hybrid" : /\bremote\b/i.test(kind) ? "Remote" : null, url: `${origin}/${country}/${locale.split("_")[0]}/job/${encodeURIComponent(j.jobSeqNo)}`, jdText: stripHtml(j.descriptionTeaser), partial: true,
+        postedAt: new Date(j.postedDate).toISOString(), postedPrecision: "day",
+      });
+    }
+    if (from + 100 >= total || !list.length) break;
+  }
+  return { jobs, total };
+}
+
+async function adp(slug: string, r: Reader): Promise<Result | null> {
+  const [cid, ccId] = slug.split("/"), base = "https://workforcenow.adp.com/mascsr/default/careercenter/public/events/staffing/v1/job-requisitions", ask = `cid=${cid}&ccId=${ccId}&lang=en_US&locale=en_US`, all: any[] = [];
+  for (let skip = 0, total = 1; skip < total && skip < 1000; skip += 100) {
+    const page = (await r.get(`${base}?${ask}&$top=100&$skip=${skip}`))?.json();
+    if (!Array.isArray(page?.jobRequisitions)) { if (skip) break; return null; }
+    all.push(...page.jobRequisitions); total = Number(page.meta?.totalNumber) || 0;
+    if (!page.jobRequisitions.length) break;
+  }
+  const field = (j: any, name: string) => j.customFieldGroup?.stringFields?.find((f: any) => f.nameCode?.codeValue === name)?.stringValue as string | undefined;
+  const place = (j: any): [string | null, string | undefined] => {
+    const at = (j.requisitionLocations ?? []) as any[], codes = new Set(at.map((l) => /, ([A-Z]{2})$/.exec(l.nameCode?.shortName ?? "")?.[1]).filter(Boolean));
+    return [[...new Set(at.map((l) => [l.address?.cityName, l.address?.countrySubdivisionLevel1?.codeValue].filter(Boolean).join(", ") || l.nameCode?.shortName).filter(Boolean))].slice(0, 8).join("; ") || null, codes.size === 1 ? [...codes][0] : undefined];
+  };
+  const recent = new Map(all.filter((j) => field(j, "ExternalJobID") && Date.parse(j.postDate) >= oldest(r.now)).map((j) => [field(j, "ExternalJobID")!, j]));
+  const result = await eachNew(r, recent, (j) => j.requisitionTitle ?? "", place, async (id, j) => {
+    const d = (await r.get(`${base}/${j.itemID}?${ask}`))?.json(), [location, country] = place(j), pay = /^([\d.]+)(?: to ([\d.]+))? \(([A-Z]{3})\) Annually/.exec(field(j, "SalaryRange") ?? "");
+    return d && { ...blank, externalId: "adp:" + id, title: j.requisitionTitle, location, country, url: `https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=${cid}&ccId=${ccId}&jobId=${id}&lang=en_US`, jdText: stripHtml(d.requisitionDescription), postedAt: day(j.postDate), postedPrecision: "day",
+      ...(pay ? { salaryMin: Number(pay[1]), salaryMax: Number(pay[2] ?? pay[1]), salaryCurrency: pay[3], salaryInterval: "year" } : {}) };
+  });
+  return { ...result, total: all.length };
+}
+
+async function eightfold(slug: string, r: Reader): Promise<Result | null> {
+  const base = `https://${slug}.eightfold.ai/api/apply/v2/jobs`, all = new Map<string, any>();
+  let total = 0;
+  for (let start = 0; start < 1500; start += 10) {
+    const page = (await r.get(`${base}?start=${start}&num=10&sort_by=timestamp`))?.json(), list = page?.positions as any[] | undefined;
+    if (!Array.isArray(list)) { if (start) break; return null; }
+    total = Number(page.count) || total;
+    for (const j of list) if (j.t_create * 1000 >= oldest(r.now)) all.set(String(j.id), j);
+    // Sorted by the last change, so a page of old adverts can still be followed by a new one.
+    if (start + 10 >= total || !list.some((j) => j.t_update * 1000 >= oldest(r.now))) break;
+  }
+  const place = (j: any): [string | null, undefined] => [(j.locations?.length ? j.locations : [j.location]).filter(Boolean).slice(0, 8).join("; ") || null, undefined];
+  const result = await eachNew(r, all, (j) => j.name ?? "", place, async (id, j) => {
+    const d = (await r.get(`${base}/${id}`))?.json(), kind = String(j.work_location_option ?? "");
+    return d && { ...blank, externalId: "eightfold:" + id, title: j.name, location: place(j)[0], workplace: kind === "hybrid" ? "Hybrid" : kind === "remote" ? "Remote" : kind === "onsite" ? "On-site" : null, url: j.canonicalPositionUrl || `https://${slug}.eightfold.ai/careers/job/${id}`, jdText: stripHtml(d.job_description), postedAt: new Date(j.t_create * 1000).toISOString(), postedPrecision: "exact" };
+  });
+  return { ...result, total };
+}
+
+/** Lists of links to adverts that carry their own data. */
+async function linked(lane: string, r: Reader, rows: { id: string; url: string; title: string; label: string | null }[]): Promise<Result> {
+  let who: { employer?: string; site?: string } | undefined;
+  const result = await eachNew(r, new Map(rows.map((x) => [x.id, x])), (x) => x.title, (x) => [x.label, undefined], async (id, x) => {
+    const d = posting((await r.get(x.url))?.text ?? "");
+    if (d) who ??= publisher(d);
+    return posted(lane + ":" + id, x.url, d, x.title ? { title: x.title } : {});
+  });
+  return { ...result, ...who };
+}
+async function jazzhr(slug: string, r: Reader): Promise<Result | null> {
+  const page = await r.get(`https://${slug}.applytojob.com/apply`);
+  if (!page) return null;
+  const rows = page.text.split(/<li class=["']list-group-item["']/).slice(1).flatMap((b) => {
+    const link = /<a[^>]+href="(https:\/\/[a-z0-9-]+\.applytojob\.com\/apply\/([A-Za-z0-9]+)\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/.exec(b);
+    return link ? [{ id: link[2], url: entity(link[1]), title: inner(link[3]), label: inner(/fa-map-marker[^>]*>\s*<\/i>([\s\S]*?)<\/li>/.exec(b)?.[1] ?? "") || null }] : [];
+  });
+  return linked("jazzhr", r, rows);
+}
+async function jobvite(slug: string, r: Reader): Promise<Result | null> {
+  const page = await r.get(`https://jobs.jobvite.com/${slug}/jobs`);
+  if (!page) return null;
+  // The list's own town often stands behind a department, so the advert's data decides the place.
+  return linked("jobvite", r, [...page.text.matchAll(/<a[^>]+href="(\/[^"/]+\/job\/([A-Za-z0-9]+))[^"]*"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({ id: m[2], url: "https://jobs.jobvite.com" + m[1], title: inner(m[3]), label: null })));
+}
+async function homerun(host: string, r: Reader): Promise<Result | null> {
+  const page = await r.get(`https://${host}/`), list = /"vacancies":(\[[\s\S]*?\]),"departments"/.exec((page?.text ?? "").replaceAll("&quot;", '"'))?.[1];
+  let rows: any[] | undefined;
+  try { rows = JSON.parse(list ?? ""); } catch { /* no list on the page */ }
+  return Array.isArray(rows) ? linked("homerun", r, rows.filter((x) => String(x.url).startsWith(`https://${host}/`)).map((x) => ({ id: String(x.id), url: x.url, title: inner(String(x.title ?? "")), label: null }))) : null;
+}
+/** softgarden publishes every open advert whole, in one feed made for search engines. Employers with
+ *  their own address are sent on to it, and the feed is there under the same name. */
+async function softgarden(slug: string, r: Reader): Promise<Result | null> {
+  const list = (await r.get(`https://${slug}.career.softgarden.de/jobs.feed.json`, { follow: true }))?.json()?.dataFeedElement as any[] | undefined;
+  if (!Array.isArray(list)) return null;
+  const jobs = list.map((x) => x?.item).filter((d) => d?.url && d.identifier?.value && Date.parse(d.datePosted) >= oldest(r.now)).map((d) => posted("softgarden:" + d.identifier.value, d.url, d)).filter((j) => j !== null);
+  const names = list.map((x) => land(x?.item?.hiringOrganization)).filter(Boolean), often = (n: string) => names.filter((x) => x === n).length;
+  return { jobs, total: list.length, employer: [...new Set(names)].sort((a, b) => often(b) - often(a))[0] };
+}
+
+export const readers: Record<Wide, (slug: string, r: Reader) => Promise<Result | null>> = { oracle, successfactors, rippling, bamboohr, pinpoint, workday, phenom, paylocity, adp, jazzhr, softgarden, breezy, eightfold, jobvite, gem, homerun };
 /** The address a directory entry points at, reduced to what a reader needs. Anything else is refused. */
 export function wideSlug(system: string, link: string): string | null {
   let url: URL;
   try { url = new URL(link); } catch { return null; }
   const host = url.hostname.toLowerCase();
   if (url.protocol !== "https:" || url.port || url.username) return null;
+  const ownHost = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(host) ? host : null;
   const sub = (suffix: string) => (host.endsWith(suffix) && /^[a-z0-9-]{1,80}$/.test(host.slice(0, -suffix.length)) ? host.slice(0, -suffix.length) : null);
   switch (system) {
     case "oracle": return host.endsWith(".oraclecloud.com") ? host + "/" + (/\/sites\/([A-Za-z0-9_-]{1,60})/.exec(url.pathname)?.[1] ?? "CX_1") : null;
-    case "successfactors": return /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(host) && !host.endsWith(".successfactors.com") && !host.endsWith(".successfactors.eu") ? host : null;
+    case "successfactors": return /\.successfactors\.(?:com|eu)$/.test(host) ? null : ownHost;
     case "rippling": return host === "ats.rippling.com" ? /^\/(?:[a-z]{2}-[A-Z]{2}\/)?([A-Za-z0-9_-]{1,120})(?:\/|$)/.exec(url.pathname)?.[1] ?? null : null;
     case "bamboohr": return sub(".bamboohr.com");
     case "pinpoint": return sub(".pinpointhq.com");
     case "workday": { const m = /^([a-z0-9-]+)\.(wd\d+)\.myworkdayjobs\.com$/.exec(host), site = url.pathname.split("/").filter((s) => s && !/^[a-z]{2}(?:-[A-Z]{2})?$/.test(s))[0]; return m && site && /^[A-Za-z0-9_-]{1,120}$/.test(site) ? `${m[1]}/${site}/${m[2]}` : null; }
+    case "breezy": return sub(".breezy.hr");
+    case "jazzhr": return sub(".applytojob.com");
+    case "eightfold": return sub(".eightfold.ai");
+    case "softgarden": return sub(".career.softgarden.de");
+    case "gem": return host === "jobs.gem.com" ? /^\/([A-Za-z0-9_-]{1,120})\/?$/.exec(url.pathname)?.[1] ?? null : null;
+    case "jobvite": return host === "jobs.jobvite.com" ? /^\/([A-Za-z0-9_-]{1,120})(?:\/|$)/.exec(url.pathname)?.[1] ?? null : null;
+    case "paylocity": return host === "recruiting.paylocity.com" ? /\/All\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/i.exec(url.pathname)?.[1].toLowerCase() ?? null : null;
+    case "adp": { const cid = url.searchParams.get("cid") ?? "", ccId = url.searchParams.get("ccId") || "19000101_000001"; return host === "workforcenow.adp.com" && /^[0-9a-f-]{36}$/i.test(cid) && /^\w{1,60}$/.test(ccId) ? cid + "/" + ccId : null; }
+    case "homerun": return ownHost;
+    // The site's country and language follow the address: "https://jobs.acme.com/#gb/en_gb".
+    case "phenom": { const at = /^#([a-z]{2}|global)\/([a-z]{2}_[a-z]{2,6})$/.exec(url.hash); return at && ownHost ? `${host}/${at[1]}/${at[2]}` : null; }
     default: return null;
   }
 }

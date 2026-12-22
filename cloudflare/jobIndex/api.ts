@@ -51,7 +51,7 @@ export function searchFilter(ix: JobIndex, p: URLSearchParams): Filter | typeof 
 }
 
 /** The same age bands as the catalogue. Undated roles only count from 21 days. */
-const bands = [0, 1, 3, 7, 14, 21, 30, 45], limits = [HOUR, DAY, 3 * DAY, 7 * DAY, 14 * DAY, 21 * DAY];
+const bands = [0, 1, 3, 7, 14, 21, 30, 45], limits = [HOUR, DAY, 3 * DAY, 7 * DAY, 14 * DAY, 21 * DAY, 30 * DAY, 45 * DAY];
 function band(age: number, precision: number) {
   if (precision === 2) return age <= limits[5] ? 5 : -1;
   for (let i = precision === 0 ? 0 : 1; i < limits.length; i++) if (age <= limits[i]) return i;

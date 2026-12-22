@@ -18,13 +18,13 @@ interface Count { n: number; read: number; english: number; visa: number; move: 
 const none = (): Count => ({ n: 0, read: 0, english: 0, visa: 0, move: 0, priced: 0, paid: 0, work: [0, 0, 0, 0], junior: 0 });
 interface Tally { all: Count; lands: Count[]; towns: Map<number, Count>; roles: Count[]; visaFirms: number; sponsored: number; sponsors: number }
 const made = new WeakMap<JobIndex, Tally>();
-/** One pass over every role. A role in two towns of one country counts once there. */
+/** One pass over the Directory's roles. A role in two towns of one country counts once there. */
 export function tally(ix: JobIndex): Tally {
   const known = made.get(ix);
   if (known) return known;
   const all = none(), lands = ix.head.countries.map(none), towns = new Map<number, Count>(), roles = families.map(none), visa = new Set<number>(), sponsors = new Set<number>();
   let sponsored = 0;
-  for (let i = 0; i < ix.head.roles; i++) {
+  for (let i = 0; i < ix.head.roles && ix.c.posted[i] >= ix.fresh; i++) {
     const g = ix.c.flags[i], read = !!(g & READ), seen = new Set<Count>([all]);
     for (const p of ix.placesOf(i)) {
       const [land, slug] = ix.head.places[p];

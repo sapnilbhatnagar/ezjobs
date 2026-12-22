@@ -1,6 +1,7 @@
 // The job index: roles from employers and career sites outside the live catalogue. It answers in the
 // catalogue's own shape. Each list is complete without the other, so one can fail on its own.
 import { searchWords, titleHas } from "../../shared/jobIndex/words";
+import { FRESH_DAYS } from "../../shared/postingWindows";
 import { getBackend, ServiceError } from "./backend";
 import type { CataloguePage, CatalogueRole } from "./catalogueTypes";
 import { isIndexRole } from "./shortlist";
@@ -92,8 +93,9 @@ export async function savedIndexRoles(ids: string[], access?: "full", signal?: A
   return ids.flatMap((id) => {
     const role = found.get(id) ?? kept[id];
     if (!role) return [];
-    // The index holds an advert for 21 days. One that leaves sooner was taken down by the employer.
-    const gone = answered && !found.has(id) && Date.now() - Date.parse(role.published_at) < 21 * DAY;
+    // For 21 days a role leaves the index only when its employer takes it down. An older one also leaves
+    // when the employer's list was not confirmed lately, so its absence says nothing.
+    const gone = answered && !found.has(id) && Date.now() - Date.parse(role.published_at) < FRESH_DAYS * DAY;
     return [gone ? { ...role, status: "closed" as const } : role];
   });
 }

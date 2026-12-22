@@ -37,7 +37,7 @@ for (const lane of lanes) {
   const boards = unpack(readFileSync(file)), csv = existsSync(`${csvs}/${lane}.csv`) ? readFileSync(`${csvs}/${lane}.csv`, "utf8") : "";
   // On GitHub, Ashby and Lever names come from each board's own page. Here the directory's name stands in.
   const listed = WIDE.includes(lane as Wide) ? directory(lane as Wide, csv) : new Map([...csv.matchAll(/^(?:"((?:[^"]|"")*)"|([^,\n]*)),([^,\n]*),/gm)].map((m) => [m[3], (m[1] ?? m[2]).trim()]));
-  for (const [slug, b] of boards) if (b.lights.length) feeds.set(lane + ":" + slug, { lights: b.lights, names: boardNames(lane, { ...b, listed: listed?.get(slug) ?? b.listed }) });
+  for (const [slug, b] of boards) if (b.lights.length) feeds.set(lane + ":" + slug, { lights: b.lights, names: boardNames(lane, { ...b, listed: listed?.get(slug) ?? b.listed }), at: b.ok ? b.at : undefined, site: b.site });
 }
 const texts: Texts = existsSync(state + "/texts.json") ? JSON.parse(readFileSync(state + "/texts.json", "utf8")) : {};
 const sites: Sites = { ...(existsSync(state + "/sites.json") ? JSON.parse(readFileSync(state + "/sites.json", "utf8")) : {}), ...reviewedSites(readFileSync(new URL("./sites.txt", import.meta.url), "utf8")) };

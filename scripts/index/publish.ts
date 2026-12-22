@@ -67,7 +67,7 @@ if (import.meta.main) {
   for (const lane of [...WIDE, ...sweepLanes]) {
     const saved = await loadState("lane-" + lane);
     if (!saved) continue;
-    for (const [slug, b] of unpack(saved)) if (b.lights.length) feeds.set(lane + ":" + slug, { lights: b.lights, names: boardNames(lane, b) });
+    for (const [slug, b] of unpack(saved)) if (b.lights.length) feeds.set(lane + ":" + slug, { lights: b.lights, names: boardNames(lane, b), at: b.ok ? b.at : undefined, site: b.site });
     read[lane] = [...feeds.keys()].filter((k) => k.startsWith(lane + ":")).length;
   }
   const live = await catalogue(), found = await loadState("sites"), reviewed = reviewedSites(readFileSync(new URL("./sites.txt", import.meta.url), "utf8"));

@@ -6,7 +6,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { directoryNotice } from "../../server/discovery.ts";
-import { bucketOf, hexId, indexId, type RecordRow } from "../../shared/jobIndex/codec.ts";
+import { bucketOf, hexId, indexId, open as openIndex, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { atlasCounts, placeList, publicRole, roleList, searchFilter } from "./api.ts";
 import { render, rolePage, sitemap } from "./render.ts";
@@ -134,12 +134,23 @@ export class Store extends DurableObject<Env> {
   }
   #head<T>(name: string) { const row = this.#sql.exec<{ value: string }>("SELECT value FROM heads WHERE name=?", name).toArray()[0]; return row ? (JSON.parse(row.value) as T) : null; }
   async #load(version: string) {
-    const parts = this.#sql.exec<{ data: ArrayBuffer }>("SELECT data FROM parts WHERE name='build/index' AND version=? ORDER BY part", version).toArray().map((r) => r.data);
-    if (!parts.length) return null;
-    return new JobIndex(new Uint8Array(await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()));
+    const read = (part: number) => this.#sql.exec<{ data: ArrayBuffer }>("SELECT data FROM parts WHERE name='build/index' AND version=? AND part=?", version, part).toArray()[0]?.data;
+    let next = 0;
+    if (!read(0)) return null;
+    const parts = new ReadableStream<Uint8Array>({ pull: (out) => { const data = read(next++); if (data) out.enqueue(new Uint8Array(data)); else out.close(); } });
+    return new JobIndex(await openIndex(parts.pipeThrough(new DecompressionStream("gzip")) as unknown as AsyncIterable<Uint8Array>));
   }
-  index() {
-    return this.#index ??= (async () => { const head = this.#head<{ version: string }>("build"); return head ? this.#load(head.version) : null; })().catch((error) => { this.#index = undefined; throw error; });
+  index() { return this.#index ??= this.#open().catch((error) => { this.#index = undefined; throw error; }); }
+  /** A file that has stopped this object three times gives way to the one before it, until the next build. */
+  async #open() {
+    const head = this.#head<{ version: string; before?: string }>("build");
+    if (!head) return null;
+    const last = this.#head<{ version: string; tries: number }>("opening"), tries = last?.version === head.version ? last.tries : 0, version = tries >= 3 && head.before ? head.before : head.version;
+    this.#sql.exec("INSERT OR REPLACE INTO heads VALUES('opening',?)", JSON.stringify({ version: head.version, tries: tries + 1 }));
+    await this.ctx.storage.sync();
+    const ix = await this.#load(version);
+    if (version === head.version) this.#sql.exec("DELETE FROM heads WHERE name='opening'");
+    return ix;
   }
   async #stored(ix: JobIndex, i: number): Promise<RecordRow | null> {
     const pack = this.#sql.exec<{ data: ArrayBuffer }>("SELECT data FROM packs WHERE bucket=?", bucketOf(ix.c.idLow[i])).toArray()[0];
@@ -156,7 +167,7 @@ export class Store extends DurableObject<Env> {
     try {
       if (path.startsWith("/private/") || path.startsWith("/build/")) return await this.#write(req, path);
       const ix = await this.index(), full = req.headers.get(PASS) === "1";
-      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, employers: ix.head.companies.length, pages: ix.pages.size } : { roles: 0 }, 200, "public, max-age=60");
+      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.head.companies.length, pages: ix.pages.size } : { roles: 0 }, 200, "public, max-age=60");
       // The site falls back to its own Directory while there is no index here.
       if (!ix) return new Response("No index yet", { status: 503, headers: { ...open, "Retry-After": "300", "Cache-Control": "no-store" } });
       if (path === "/places") return new Response(JSON.stringify(placeList(ix)), { headers: { ...open, "Content-Type": "application/json", "Cache-Control": "public, max-age=300", "x-keep": "1800" } });
@@ -232,19 +243,22 @@ export class Store extends DurableObject<Env> {
       const next = (await req.json()) as { version: string; parts: number; roles: number };
       const have = this.#sql.exec<{ n: number }>("SELECT count(*) n FROM parts WHERE name='build/index' AND version=?", next.version).one().n;
       if (have !== next.parts) return json({ error: "Incomplete" }, 409);
-      // Two whole indexes may not fit in memory together. Requests wait a moment while the old one is
-      // let go and the new one opened. A file that does not load never replaces a good one.
-      const before = this.#head<{ version: string }>("build");
+      // Two whole indexes may not fit in memory together. Requests wait a moment while the old one is let go and
+      // the new one opened. The switch is saved first: an object that runs out of room on the way starts again with
+      // only the new file, and the builder's next try finds it open. A file that does not load is put back.
+      const now = this.#head<{ version: string; before?: string }>("build"), before = now?.version === next.version ? now.before : now?.version;
+      const turn = (head: object) => this.#sql.exec("INSERT OR REPLACE INTO heads VALUES('build',?)", JSON.stringify(head));
       const ix = await this.ctx.blockConcurrencyWhile(async () => {
         this.#index = undefined;
+        turn({ ...next, before });
+        await this.ctx.storage.sync();
         const opened = await this.#load(next.version).catch(() => null);
-        if (!opened || opened.head.roles !== next.roles) return null;
-        this.#sql.exec("INSERT OR REPLACE INTO heads VALUES('build',?)", JSON.stringify({ ...next, before: before?.version }));
+        if (!opened || opened.head.roles !== next.roles) { if (before) turn({ version: before }); return null; }
         this.#index = Promise.resolve(opened);
         return opened;
       });
       if (!ix) return json({ error: "Unreadable index" }, 422);
-      this.#sql.exec("DELETE FROM parts WHERE name='build/index' AND version<>? AND version<>?", next.version, before?.version ?? "");
+      this.#sql.exec("DELETE FROM parts WHERE name='build/index' AND version<>? AND version<>?", next.version, before ?? "");
       return json({ ok: true, roles: ix.head.roles, pages: ix.pages.size });
     }
     return json({ error: "Not found" }, 404);

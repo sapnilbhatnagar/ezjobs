@@ -7,6 +7,7 @@ import { previewText } from "./discovery.ts";
 import { placesOf, type Board } from "./jobPlaces.ts";
 import { reachOf, roams } from "./remoteReach.ts";
 import { WORLD } from "../shared/jobIndex/reach.ts";
+import { DEFAULT_POSTED } from "../shared/postingWindows.ts";
 
 export type Light = {
   id: string; title: string; label: string; url: string;
@@ -24,10 +25,11 @@ export type Light = {
   body: string;
   pay?: [min: number, max: number, currency: string];
 };
-export const ENGLISH = 1, VISA = 2, RELOCATION = 4, CLIENT = 8, /** States pay in any form. */ PAYS = 16, /** Somebody looked for pay. */ SOUGHT = 32;
-export const LIGHT_DAYS = 21;
+export const ENGLISH = 1, VISA = 2, RELOCATION = 4, CLIENT = 8, /** States pay in any form. */ PAYS = 16, /** Somebody looked for pay. */ SOUGHT = 32, /** Only the advert's opening lines were read. */ PART = 64;
+/** As long as the Job List and the map show. The Directory and its figures count FRESH_DAYS of these. */
+export const LIGHT_DAYS = DEFAULT_POSTED;
 /** Raise this when more adverts qualify than before. A site last read under an older number is read again in full. */
-export const LIGHT_READING = 2;
+export const LIGHT_READING = 3;
 const workOf = (j: Pick<SourcedJob, "location" | "workplace" | "remote">) => {
   const place = `${j.workplace ?? ""} ${j.location ?? ""}`;
   return /\bhybrid\b/i.test(place) ? 2 : j.remote === true || /\bremote\b/i.test(place) ? 1 : /on[ -]?site/i.test(place) ? 3 : undefined;
@@ -171,7 +173,7 @@ export function lightRole(j: SourcedJob, provider: string, board: Board, now: nu
     ...(j.country && /^[A-Z]{2}$/.test(j.country) ? { country: j.country } : {}),
     posted: Math.floor(Math.min(Date.parse(j.postedAt!), now) / 1000), ...(j.postedPrecision === "day" ? { day: 1 as const } : {}),
     ...(work ? { work: work as 1 | 2 | 3 } : {}), ...(open ? { open } : {}), text: text ? shortPreview(text) : "", ...(long && text ? { long: previewText(text) } : {}),
-    flags: text ? textFlags(whole, countries) | SOUGHT | (salary || j.salaryMin || statesPay("Salary: " + (j.salaryText ?? "")) || statesPay(whole) ? PAYS : 0) : 0,
+    flags: text ? textFlags(whole, countries) | (j.partial ? PART : SOUGHT) | (salary || j.salaryMin || statesPay("Salary: " + (j.salaryText ?? "")) || statesPay(whole) ? PAYS : 0) : 0,
     body: text ? createHash("sha256").update(text.replace(/\s+/g, " ")).digest("hex").slice(0, 12) : "", ...(salary ? { pay: salary } : {}),
   };
 }

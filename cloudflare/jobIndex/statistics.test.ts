@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { build, type Feed } from "../../scripts/index/build.ts";
 import { ENGLISH, PAYS, SOUGHT, VISA, type Light } from "../../server/jobLight.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
+import { decode } from "../../shared/jobIndex/codec.ts";
 import { render, sitemap } from "./render.ts";
 import { statistics, statisticsPaths, tally } from "./statistics.ts";
 
@@ -16,7 +17,7 @@ towns.forEach(([town, country], c) => {
     lights: Array.from({ length: 90 }, (_, n): Light => ({ id: `${c}-${firm}-${n}`, title: `${titles[n % 5]} ${firm}${n}`, label: `${town}`, country, url: `https://${country.toLowerCase()}${firm}.example.com/${n}`, posted: now / 1000 - n * 900, work: ((n % 3) + 1) as 1 | 2 | 3, text: `Role ${n} at firm ${firm} in ${town}.`, flags: (n % 3 ? 0 : ENGLISH) | (n % 10 ? 0 : VISA) | SOUGHT | (n % 2 ? PAYS : 0), body: `${c}-${firm}-${n}` })),
   });
 });
-const result = build({ feeds, catalogue: [], cities: [], registered: new Set(), now }), ix = new JobIndex(result.file);
+const result = build({ feeds, catalogue: [], cities: [], registered: new Set(), now }), ix = new JobIndex(await decode(result.file));
 
 describe("figures about the market", () => {
   it("counts every role once in the whole, and once in each country", () => {

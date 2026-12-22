@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { rolePage } from "../../cloudflare/jobIndex/render.ts";
 import { LISTED, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
+import { decode } from "../../shared/jobIndex/codec.ts";
 import { isOpenRole } from "../../src/lib/accessRules.ts";
 import { gunzipSync } from "node:zlib";
 import { build, type CatalogueRow, type Feed } from "./build.ts";
@@ -28,7 +29,7 @@ describe("a role's text", () => {
     const preview: Texts = { [free[0][0]]: { at: now / 1000 - 60, text: "Old preview", flags: 0 } };
     const due = wanted(preview, rows, new Set(), now).map((r) => r[0]);
     expect(due.indexOf(free[0][0])).toBe(free.length - 1);
-    const built = build({ feeds: new Map(), catalogue: rows, cities: [{ id: "leeds", label: "Leeds", country: "United Kingdom", country_code: "GB" }], registered: new Set([board]), texts: preview, now }), ix = new JobIndex(built.file);
+    const built = build({ feeds: new Map(), catalogue: rows, cities: [{ id: "leeds", label: "Leeds", country: "United Kingdom", country_code: "GB" }], registered: new Set([board]), texts: preview, now }), ix = new JobIndex(await decode(built.file));
     expect(ix.listed(ix.findLive(free[0][0])!).free).toBe(false);
     expect(ix.listed(ix.findLive(free[1][0])!).free).toBe(true);
     const out = await readTexts(preview, rows, new Set(), async (ids) => ids.map((i) => Object.assign(answer(rows.find((r) => r[0] === i)!), i === free[0][0] ? { 5: "a ".repeat(15000) } : {})), { pause: 0, now });
@@ -87,7 +88,7 @@ describe("reading", () => {
     const out = await readTexts({}, bare, new Set(), ask, { pause: 0, now, fill: async () => (asked++ < 4 ? advert : null) });
     expect(asked).toBe(8);
     expect(out).toMatchObject({ read: 4, filled: 4, left: 8, stopped: "employer feed asked for a rest" });
-    const built = build({ feeds: new Map(), catalogue: bare, cities: [{ id: "leeds", label: "Leeds", country: "United Kingdom", country_code: "GB" }], registered: new Set([board]), texts: out.texts, now }), ix = new JobIndex(built.file);
+    const built = build({ feeds: new Map(), catalogue: bare, cities: [{ id: "leeds", label: "Leeds", country: "United Kingdom", country_code: "GB" }], registered: new Set([board]), texts: out.texts, now }), ix = new JobIndex(await decode(built.file));
     for (const r of bare) expect(!!(ix.c.flags[ix.findLive(r[0])!] & LISTED)).toBe(!!out.texts[r[0]]);
   });
   it("stops after a slow answer", async () => expect(await readTexts({}, rows, new Set(), async () => { await new Promise((r) => setTimeout(r, 30)); return []; }, { size: 10, pause: 0, slow: 10, now })).toMatchObject({ read: 0, stopped: "slow answer" }));
@@ -95,7 +96,7 @@ describe("reading", () => {
 
 it("writes a free live role in full with Google's job data, and a locked one without its address", async () => {
   const { texts } = await readTexts({}, rows, new Set(), async (ids) => ids.map((i) => answer(rows.find((r) => r[0] === i)!)), { pause: 0, now });
-  const built = build({ feeds: new Map(), catalogue: rows, cities: [{ id: "leeds", label: "Leeds", country: "United Kingdom", country_code: "GB" }], registered: new Set([board]), texts, now }), ix = new JobIndex(built.file);
+  const built = build({ feeds: new Map(), catalogue: rows, cities: [{ id: "leeds", label: "Leeds", country: "United Kingdom", country_code: "GB" }], registered: new Set([board]), texts, now }), ix = new JobIndex(await decode(built.file));
   const records = Object.assign({}, ...[...built.packs.values()].map((z) => JSON.parse(gunzipSync(z).toString()))) as Record<string, RecordRow>;
   expect(Object.keys(records)).toHaveLength(rows.length);
   const page = (r: CatalogueRow) => { const i = ix.findLive(r[0])!; return rolePage(ix, i, records[ix.c.idHigh[i].toString(16).padStart(4, "0") + ix.c.idLow[i].toString(16).padStart(8, "0")]); };

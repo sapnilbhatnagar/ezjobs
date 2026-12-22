@@ -38,11 +38,11 @@ jobs:
     needs: free
     if: needs.free.outputs.public == 'true' && (inputs.task == 'all' || github.event.schedule == '37 21 * * *')
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
-        lane: [oracle, successfactors, rippling, bamboohr, pinpoint, workday]
+        lane: [oracle, successfactors, rippling, bamboohr, pinpoint, workday, phenom, paylocity, adp, jazzhr, softgarden, breezy, eightfold, jobvite, gem, homerun]
     steps:
       - uses: actions/checkout@v4
         with:

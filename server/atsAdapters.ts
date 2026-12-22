@@ -49,6 +49,8 @@ export interface SourcedJob {
   country?: string | null;
   /** Sections the feed keeps apart from the description. Only the job index reads them. */
   moreText?: string;
+  /** The feed gives the opening lines only, so what they leave out may still be in the advert. */
+  partial?: boolean;
 }
 
 /** An incomplete response can contribute rows but cannot close missing jobs. */

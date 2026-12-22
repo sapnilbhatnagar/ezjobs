@@ -216,7 +216,7 @@ export function render(ix: JobIndex, path: string): string | null {
   if ((paged && page === 1) || (base !== "/jobs" && !ix.pages.has(base))) return null;
   const spec = parsePage(base, ix);
   if (!spec) return null;
-  const rows = ix.select(spec.filter), total = rows.length, pages = Math.ceil(total / PAGE);
+  const rows = ix.recent(spec.filter), total = rows.length, pages = Math.ceil(total / PAGE);
   if (!total || page > pages) return null;
   const f = facts(ix, rows), now = ix.head.at, shown = rows.slice((page - 1) * PAGE, page * PAGE);
   const firm = spec.kind === "company" ? clean(spec.what.slice(8)) : "", heading = `${num(total)} ${spec.title}`, title = `${firm ? `${firm} jobs: ${some(total, "open role")}` : heading} | ${paged ? "Page " + page : month(now)}`;
@@ -271,7 +271,7 @@ function card(ix: JobIndex, i: number) {
 /** What the index knows around one role: the employer's other openings, and the same work in the same country. */
 function around(ix: JobIndex, i: number) {
   const out: string[] = [], c = ix.c, now = ix.head.at, [slug, name, sponsor] = ix.companyOf(i), firm = clean(name), home = ix.placesOf(i)[0], land = ix.head.places[home][0], [code, landSlug, landName] = ix.head.countries[land], where = inCountry(code, landName);
-  const others = ix.select({ company: c.company[i] }).filter((n) => n !== i), family = c.family[i] ? families[c.family[i] - 1] : undefined;
+  const others = ix.recent({ company: c.company[i] }).filter((n) => n !== i), family = c.family[i] ? families[c.family[i] - 1] : undefined;
   if (others.length) {
     const f = facts(ix, [i, ...others]), page = "/jobs/company/" + slug, towns = f.towns.slice(0, 3).map(([p, n]) => `${num(n)} in ${ix.head.places[p][2]}`);
     out.push(`<section><h2>${esc(`Is ${firm} hiring for other roles?`)}</h2><p>${esc(`Yes. ${firm} has ${some(others.length, "other open role")} on EzJobs.${f.towns.length > 1 ? ` The most are ${list(towns)}.` : ""}`)}${ix.pages.has(page) ? ` ${link(page, `See all ${num(others.length + 1)} jobs at ${firm}`)}.` : ""}</p>
@@ -280,7 +280,7 @@ function around(ix: JobIndex, i: number) {
   if (sponsor && code === "GB") out.push(`<section><h2>${esc(`Does ${firm} sponsor work visas?`)}</h2><p>${esc(`${firm} is on the UK register of licensed sponsors, the employers allowed to sponsor work visas.`)} A licence does not mean this role is sponsored. ${ix.pages.has("/jobs/united-kingdom/licensed-sponsors") ? link("/jobs/united-kingdom/licensed-sponsors", "See jobs at licensed sponsors") + "." : ""}</p></section>`);
   // A role that names no country has no local market to compare with.
   if (!family || !isLand(code)) return out;
-  const market = ix.select({ family: c.family[i], country: land }), f = facts(ix, market), page = `/jobs/${landSlug}/role/${family.slug}`, currency = ({ GB: 1, US: 3, CH: 4 } as Record<string, number>)[code] ?? 2, pay = [...(f.pay.get(currency) ?? [])].sort((x, y) => x - y);
+  const market = ix.recent({ family: c.family[i], country: land }), f = facts(ix, market), page = `/jobs/${landSlug}/role/${family.slug}`, currency = ({ GB: 1, US: 3, CH: 4 } as Record<string, number>)[code] ?? 2, pay = [...(f.pay.get(currency) ?? [])].sort((x, y) => x - y);
   if (market.length > 4) out.push(`<section><h2>${esc(`How many ${family.name} jobs are there ${where}?`)}</h2><p>${esc(`EzJobs lists ${num(market.length)} at ${some(f.firms.length, "company", "companies")}, posted in the last 21 days, as of ${long(now)}.`)}${pay.length >= 12 ? " " + esc(`${num(pay.length)} of them state an annual salary, and the median starting point is ${money(pay[Math.floor((pay.length - 1) / 2)], ["", "GBP", "EUR", "USD", "CHF"][currency])}.`) : ""}${ix.pages.has(page) ? ` ${link(page, `See ${family.name} jobs ${where}`)}.` : ""}</p></section>`);
   return out;
 }
@@ -308,7 +308,7 @@ export function rolePage(ix: JobIndex, i: number, [url, text, , stated]: RecordR
     add(base);
   }
   const here = new Set(places), seen = new Set([ix.c.company[i]]), similar: number[] = [];
-  if (family) for (const at of [here, undefined]) for (const n of ix.select({ family: ix.c.family[i], places: at, ...(at ? {} : { country: ix.head.places[places[0]][0] }), ...(isLand(ix.head.countries[ix.head.places[places[0]][0]][0]) ? {} : { places: undefined, country: undefined, work: 1 }) })) {
+  if (family) for (const at of [here, undefined]) for (const n of ix.recent({ family: ix.c.family[i], places: at, ...(at ? {} : { country: ix.head.places[places[0]][0] }), ...(isLand(ix.head.countries[ix.head.places[places[0]][0]][0]) ? {} : { places: undefined, country: undefined, work: 1 }) })) {
     if (similar.length >= 6) break;
     if (!seen.has(ix.c.company[n])) { seen.add(ix.c.company[n]); similar.push(n); }
   }

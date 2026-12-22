@@ -11,12 +11,18 @@ import { LIGHT_DAYS, LIGHT_READING, lightRole, type Light } from "../../server/j
 import { readers, WIDE, wideSlug, type Reader, type Wide } from "../../server/wideReaders.ts";
 import { loadState, saveState } from "./store.ts";
 
-/** Requests a second across a whole lane, and how many sites are open at once. */
-export const PACE: Record<Wide, { rate: number; workers: number }> = {
-  oracle: { rate: 5, workers: 8 }, successfactors: { rate: 4, workers: 8 }, rippling: { rate: 4, workers: 4 },
-  bamboohr: { rate: 4, workers: 6 }, pinpoint: { rate: 3, workers: 4 }, workday: { rate: 0.5, workers: 1 },
+/** Requests a second across a whole lane, and how many sites are open at once. "each" is the least number
+ *  of seconds between two requests to one server, for systems that run on many. */
+export const PACE: Record<Wide, { rate: number; workers: number; each?: number }> = {
+  oracle: { rate: 5, workers: 8 }, successfactors: { rate: 4, workers: 8, each: 0.4 }, rippling: { rate: 4, workers: 4 },
+  bamboohr: { rate: 4, workers: 6 }, pinpoint: { rate: 3, workers: 4 }, workday: { rate: 3, workers: 8, each: 1.5 }, phenom: { rate: 3, workers: 6, each: 1 },
+  paylocity: { rate: 4, workers: 6 }, adp: { rate: 3, workers: 4 }, jazzhr: { rate: 4, workers: 6 }, softgarden: { rate: 3, workers: 4 }, breezy: { rate: 4, workers: 6 },
+  eightfold: { rate: 3, workers: 4 }, jobvite: { rate: 3, workers: 4 }, gem: { rate: 2, workers: 2 }, homerun: { rate: 2, workers: 3, each: 1 },
 };
-export type Board = { at: number; ok: boolean; fails: number; /** The rules it was read under. */ v?: number; /** As the site states it, then as the open directory lists it. */ name?: string; listed?: string; total?: number; lights: Light[]; skip?: string[]; /** When robots.txt last allowed this site. */ robots?: number };
+/** The server a request reaches. One that refuses is left alone without holding up the others. Workday
+ *  puts thousands of employers on a few data centres, and "wd12" in the address names one. */
+const serverOf = (lane: Wide, host: string) => (lane === "workday" ? host.split(".")[1] : PACE[lane].each ? host : "");
+export type Board = { at: number; ok: boolean; fails: number; /** The rules it was read under. */ v?: number; /** As the site states it, then as the open directory lists it. */ name?: string; listed?: string; site?: string; total?: number; lights: Light[]; skip?: string[]; /** When robots.txt last allowed this site. */ robots?: number };
 export type State = Map<string, Board>;
 const HOUR = 3600000, UA = "EzJobs/1.0 (employer catalogue)";
 /** A site read under older rules is due at once. */
@@ -45,39 +51,52 @@ const probes: Record<Wide, (slug: string) => string[]> = {
   oracle: (s) => [`https://${s.split("/")[0]}/hcmRestApi/resources/latest/recruitingCEJobRequisitions`], successfactors: (s) => [`https://${s}/search/?q=`, `https://${s}/sitemal.xml`],
   rippling: () => ["https://api.rippling.com/platform/api/ats/v2/board/"], bamboohr: (s) => [`https://${s}.bamboohr.com/careers/list`],
   pinpoint: (s) => [`https://${s}.pinpointhq.com/postings.json`, `https://${s}.pinpointhq.com/en/postings/`], workday: (s) => { const [t, , h] = s.split("/"); return [`https://${t}.${h}.myworkdayjobs.com/wday/cxs/`]; },
+  phenom: (s) => { const [h, c, l] = s.split("/"); return [`https://${h}/widgets`, `https://${h}/${c}/${l.split("_")[0]}/job/`]; }, paylocity: () => ["https://recruiting.paylocity.com/recruiting/jobs/All/", "https://recruiting.paylocity.com/recruiting/jobs/Details/"],
+  adp: () => ["https://workforcenow.adp.com/mascsr/default/careercenter/public/events/staffing/v1/job-requisitions"], jazzhr: (s) => [`https://${s}.applytojob.com/apply`], softgarden: (s) => [`https://${s}.career.softgarden.de/jobs.feed.json`],
+  breezy: (s) => [`https://${s}.breezy.hr/json`, `https://${s}.breezy.hr/p/`], eightfold: (s) => [`https://${s}.eightfold.ai/api/apply/v2/jobs`], jobvite: () => ["https://jobs.jobvite.com/"],
+  // Gem documents this feed for public use at api.gem.com/job_board/v0/reference. The rules for its pages stand on this host.
+  gem: () => ["https://jobs.gem.com/"], homerun: (s) => [`https://${s}/`],
 };
 
 export function directory(lane: Wide, csv: string) {
   const boards = new Map<string, string>();
   for (const line of csv.split(/\r?\n/).slice(1)) {
-    const m = /^(?:"((?:[^"]|"")*)"|([^,]*)),([^,]*),(\S+)$/.exec(line.trim());
-    const slug = m && wideSlug(lane, m[4].replace(/^"|"$/g, ""));
-    if (slug && !boards.has(slug)) boards.set(slug, (m[1] ?? m[2] ?? "").replaceAll('""', '"').trim());
+    const cells = [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => (m[1]?.replaceAll('""', '"') ?? m[2]).trim());
+    const [name, link] = lane === "phenom" ? [cells[1], `${cells[0]}/#${cells[4]}/${cells[3]}`] : [cells[0], cells[2]], slug = wideSlug(lane, link ?? "");
+    if (slug && !boards.has(slug)) boards.set(slug, name);
   }
   return boards;
 }
 
 export async function sweep(lane: Wide, boards: Map<string, string>, state: State, minutes: number, limit = Infinity) {
   const pace = PACE[lane], deadline = Date.now() + minutes * 60000, stats = { due: 0, read: 0, failed: 0, refused: 0, requests: 0, limits: 0, hiring: 0, roles: 0 };
-  let gap = 1000 / pace.rate, slot = Date.now(), pausedUntil = 0, strikes = 0;
+  let slot = Date.now();
+  const least = pace.each ? pace.each * 1000 : 1000 / pace.rate, servers = new Map<string, { gap: number; slot: number; until: number; strikes: number }>();
+  const server = (host: string) => { const key = serverOf(lane, host); let s = servers.get(key); if (!s) servers.set(key, s = { gap: least, slot: 0, until: 0, strikes: 0 }); return s; };
+  // Two refusals in a row close one server of many for this pass. A system on one address gets a few long pauses first.
+  const closed = (s: { until: number; strikes: number }) => (pace.each ? s.strikes > 1 || s.until > Date.now() : s.strikes > 4);
   const shared = new Map<string, Promise<boolean>>();
   async function fetchPolitely(url: string, init: Parameters<Reader["get"]>[1] = {}) {
-    slot = Math.max(slot + gap, Date.now(), pausedUntil);
-    if (slot > deadline) throw Error("time");
-    await delay(slot - Date.now());
+    const wanted = new URL(url).hostname, s = server(wanted);
+    if (closed(s)) throw Error("limited");
+    slot = Math.max(slot + 1000 / pace.rate, Date.now());
+    const turn = s.slot = Math.max(s.slot + s.gap, slot, s.until);
+    if (turn > deadline) throw Error("time");
+    await delay(turn - Date.now());
+    if (closed(s)) throw Error("limited");
     stats.requests++;
-    const { json, ...rest } = init, wanted = new URL(url).hostname;
+    const { json, follow, ...rest } = init;
     const res = await fetch(url, { ...rest, body: json ? JSON.stringify(json) : undefined, signal: AbortSignal.timeout(25000), headers: { "User-Agent": UA, Accept: "application/json, text/html;q=0.9, */*;q=0.5", ...(json ? { "Content-Type": "application/json" } : {}) } });
     if (res.status === 429 || res.status === 503) {
       stats.limits++;
-      gap = Math.min(gap * 1.6, 30000);
-      pausedUntil = Math.max(pausedUntil, Date.now() + Math.min(Math.max(Number(res.headers.get("retry-after")) || 0, 45 * 2 ** strikes++), 1200) * 1000);
+      s.gap = Math.min(s.gap * 1.6, 30000);
+      s.until = Math.max(s.until, Date.now() + Math.min(Math.max(Number(res.headers.get("retry-after")) || 0, 45 * 2 ** s.strikes++), 1200) * 1000);
       await res.body?.cancel().catch(() => {});
       throw Error("limited");
     }
-    strikes = 0;
-    gap = Math.max(1000 / pace.rate, gap * 0.999);
-    if (!res.ok || new URL(res.url).hostname !== wanted) { await res.body?.cancel().catch(() => {}); return { status: res.status, text: "" }; }
+    s.strikes = 0;
+    s.gap = Math.max(least, s.gap * 0.999);
+    if (!res.ok || (new URL(res.url).hostname !== wanted && !follow)) { await res.body?.cancel().catch(() => {}); return { status: res.status, text: "" }; }
     const chunks: Uint8Array[] = [];
     let size = 0;
     for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) { size += chunk.byteLength; if (size > 48_000_000) return { status: 413, text: "" }; chunks.push(chunk); }
@@ -85,7 +104,7 @@ export async function sweep(lane: Wide, boards: Map<string, string>, state: Stat
   }
   const allowed = async (slug: string) => {
     const paths = probes[lane](slug), origin = new URL(paths[0]).origin;
-    const check = shared.get(origin) ?? fetchPolitely(origin + "/robots.txt").then((r) => r.status >= 400 && r.status !== 413 ? r.status !== 401 && r.status !== 403 : paths.every((p) => { const u = new URL(p); return permits(r.text, u.pathname + u.search); }));
+    const check = shared.get(origin) ?? fetchPolitely(origin + "/robots.txt", { follow: lane === "softgarden" }).then((r) => r.status >= 400 && r.status !== 413 ? r.status !== 401 && r.status !== 403 : paths.every((p) => { const u = new URL(p); return permits(r.text, u.pathname + u.search); }));
     shared.set(origin, check);
     return check;
   };
@@ -97,8 +116,8 @@ export async function sweep(lane: Wide, boards: Map<string, string>, state: Stat
   await Promise.all(Array.from({ length: pace.workers }, async () => {
     while (next < todo.length && Date.now() < deadline) {
       const { slug, old } = todo[next++], now = Date.now();
-      // Two long pauses in a row mean this system does not want more reads today.
-      if (strikes > 4) return;
+      // Several long pauses in a row mean this system does not want more reads today.
+      if (!pace.each && closed(server(""))) return;
       try {
         let robots = old?.robots ?? 0;
         if (now - robots > 14 * 24 * HOUR) {
@@ -119,7 +138,7 @@ export async function sweep(lane: Wide, boards: Map<string, string>, state: Stat
         const skipped = [...(result.skipped ?? []), ...out];
         stats.read++;
         if (lights.size) { stats.hiring++; stats.roles += lights.size; }
-        state.set(slug, { at: now, ok: true, fails: 0, v: LIGHT_READING, robots, name: result.employer?.trim() || old?.name, listed: boards.get(slug), total: result.total ?? result.jobs.length, lights: [...lights.values()], ...(skipped.length ? { skip: skipped } : {}) });
+        state.set(slug, { at: now, ok: true, fails: 0, v: LIGHT_READING, robots, name: result.employer?.trim() || old?.name, listed: boards.get(slug), site: result.site ?? old?.site, total: result.total ?? result.jobs.length, lights: [...lights.values()], ...(skipped.length ? { skip: skipped } : {}) });
       } catch (error) {
         const why = (error as Error).message;
         if (why === "time") return;
