@@ -39,5 +39,5 @@ export const launchSites: [url: string, name: string][] = [
   ["https://www.foundrlist.com/", "FoundrList"],
   ["https://fazier.com/", "Fazier"],
   ["https://twelve.tools/", "Twelve Tools"],
-  ["https://startupbase.io/", "StartupBase"],
+  ["https://startupbase.io/products/ezjobs", "StartupBase"],
 ];
