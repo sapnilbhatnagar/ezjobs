@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 22 December 2026 · Header button names what the pass gives
+
+The header button now reads "Unlock all roles from £3.99" instead of "Unlock for £3.99/week". The three plans and their periods still show before checkout. It fits on one line from 1,100 pixels wide.
+
 ## 22 December 2026 · 2,310 more employers for the job index
 
 Read the names of all 2,900 boards waiting after the 15:05 publish and opened the adverts of about 330 unclear ones. Approved 2,310 boards with about 8,100 recent roles, led by AECOM, FirstEnergy, Personio, Dura Vermeer and Florida Blue. Skipped 415 second copies of the same Personio board and left about 175 out, mostly recruiters advertising for other companies. Personio names a board after its first legal entity, so 80 boards state their employer in the approved list.

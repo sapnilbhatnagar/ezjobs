@@ -78,7 +78,7 @@ export default function ProductControls({
             access.openPaywall();
           }}
         >
-          Unlock for £{PRICING[0].price.toFixed(2)}/week
+          Unlock all roles from £{PRICING[0].price.toFixed(2)}
         </button>
       )}
     </>
