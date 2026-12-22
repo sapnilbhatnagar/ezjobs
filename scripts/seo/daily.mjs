@@ -31,8 +31,10 @@ async function check(path) {
 }
 try {
   const rules=await read("/robots.txt");
+  // Search and answer crawlers follow the first group. The others may close job pages.
+  const open=rules.split(/\n\s*\n/)[0];
   if(!rules.includes("Sitemap: "+site+"/sitemap.xml") || !rules.includes("Sitemap: "+site+"/jobs-sitemap.xml") ||
-      !/^Allow: \/\s*$/m.test(rules) || /^Disallow:\s*\/(?:\s*$|jobs?|guides)/m.test(rules))
+      !/^User-agent: \*\s*$/m.test(open) || !/^Allow: \/\s*$/m.test(open) || /^Disallow:\s*\/(?:\s*$|jobs?|guides)/m.test(open))
     throw Error("Review public robots rules");
   const main=await read("/sitemap.xml");
   if(!main.includes("<loc>"+site+studyPath+"</loc>") || !main.trimEnd().endsWith("</urlset>"))

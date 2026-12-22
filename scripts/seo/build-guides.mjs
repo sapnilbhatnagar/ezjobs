@@ -141,6 +141,15 @@ const sourceUrls = urls.map(route => {
 await fs.writeFile(path.join(output, 'sitemap.xml'),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   sourceUrls.join("\n") + '\n</urlset>\n');
-// A separate group per search bot would override the wildcard's private exclusions.
-await fs.writeFile(path.join(output,'robots.txt'),`User-agent: *\nAllow: /\nAllow: /guides\nAllow: /guides/\nDisallow: /api/\nDisallow: /admin\nDisallow: /account\nDisallow: /tracker\nDisallow: /?*city=\nDisallow: /?*country=\nDisallow: /?*job=\nDisallow: /?*q=\nDisallow: /?*employer=\n\nSitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/jobs-sitemap.xml\n`);
+// Search and answer crawlers all follow the first group. A crawler named below reads only its own group, so that
+// group repeats the private paths. Job pages close within weeks: crawlers that train models read the lists and
+// guides instead, and a link database reads the main pages. vercel.json sends them here from the rest.
+const privatePaths=['/api/','/admin','/account','/tracker',...['city','country','job','q','employer'].map(k=>'/?*'+k+'=')];
+const group=(agents,allow,disallow)=>[...agents.map(a=>'User-agent: '+a),...allow.map(p=>'Allow: '+p),...disallow.map(p=>'Disallow: '+p)].join('\n');
+await fs.writeFile(path.join(output,'robots.txt'),[
+  group(['*'],['/','/guides','/guides/'],privatePaths),
+  group(['GPTBot','meta-externalagent'],['/','/guides','/guides/'],['/job/',...privatePaths]),
+  group(['AhrefsBot'],['/$','/about$','/guides','/jobs$'],['/']),
+  `Sitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/jobs-sitemap.xml\n`,
+].join('\n\n'));
 console.log(`Built /guides, ${guides.length} London guides, the UK study, sitemap.xml and robots.txt.`);

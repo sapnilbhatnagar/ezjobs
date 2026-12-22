@@ -2,6 +2,20 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/job/:id",
+      "has": [{"type": "header", "key": "user-agent", "value": ".*(?:AhrefsBot|GPTBot|meta-externalagent).*"}],
+      "destination": "/robots.txt",
+      "permanent": false
+    },
+    {
+      "source": "/jobs/:path+",
+      "has": [{"type": "header", "key": "user-agent", "value": ".*AhrefsBot.*"}],
+      "destination": "/robots.txt",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {"source": "/favicon.svg", "destination": "/ezjobs-mark.svg"},
     {"source": "/admin-mark.svg", "destination": "/ezjobs-mark.svg"},

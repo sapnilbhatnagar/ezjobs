@@ -215,13 +215,13 @@ do $$declare lease uuid; snapshot jsonb:='[{"id":"greenhouse-incremental-123","s
  snapshot:=jsonb_set(snapshot,'{0,published_at}',to_jsonb(now()-interval '1 day'));
  lease:=(public.ezjobs_claim_sources(1)->0->>'lease')::uuid;
  perform public.ezjobs_reconcile_source('test:incremental',lease,snapshot,1,now(),gen_random_uuid());
- update ezjobs.jobs set updated_at=now()-interval '1 day',fetched_at=now()-interval '6 hours' where id='greenhouse-incremental-123' returning updated_at into previous;
+ update ezjobs.jobs set updated_at=now()-interval '1 day',fetched_at=now()-interval '18 hours' where id='greenhouse-incremental-123' returning updated_at into previous;
  insert into ezjobs.job_offices(job_id,office_id) values('greenhouse-incremental-123','berlin-monzo');
  update ezjobs.sources set next_poll_at=now() where id='test:incremental';lease:=(public.ezjobs_claim_sources(1)->0->>'lease')::uuid;
  perform public.ezjobs_reconcile_source('test:incremental',lease,snapshot,1,now(),gen_random_uuid());
  perform test_assert((select updated_at=previous and fetched_at=now() from ezjobs.jobs where id='greenhouse-incremental-123'),'Unchanged source content only refreshes freshness evidence');
  perform test_assert(not exists(select 1 from ezjobs.job_offices where job_id='greenhouse-incremental-123' and office_id='berlin-monzo'),'Removed locations cannot remain attached to a role');
- previous:=greatest(date_trunc('day',now(),'UTC'),now()-interval '1 hour');
+ previous:=now()-interval '17 hours';
  update ezjobs.jobs set fetched_at=previous where id='greenhouse-incremental-123';
  update ezjobs.sources set next_poll_at=now() where id='test:incremental';lease:=(public.ezjobs_claim_sources(1)->0->>'lease')::uuid;
  perform public.ezjobs_reconcile_source('test:incremental',lease,snapshot,1,now(),gen_random_uuid());
