@@ -4,7 +4,7 @@
 
 Moz showed Domain Authority 6, 26 linking root domains and no ranking keywords. The homepage had Page Authority 22. The score follows links from other sites, so page changes alone will not move it much. Never buy links or promise a number. Next is a data page others would cite, then listings and outreach the founder approves one by one. Compare Moz and Search Console again after 28 days.
 
-RemJobs stated 1,485,805 open roles in 226 countries and 125,941 from the last seven days. The 87,248 roles on EzJobs are about 6% of that total. Neither count is checked for duplicates or eligibility.
+RemJobs stated 1,485,805 open roles in 226 countries and 125,941 from the last seven days. The 86,511 roles on EzJobs are about 6% of that total. Neither count is checked for duplicates or eligibility.
 
 ## 21 December 2026 · Search and AI referral baseline
 

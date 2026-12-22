@@ -2,7 +2,7 @@
 
 ## 22 December 2026 · Job index, crawler load and search copy
 
-More jobs. The Job List showed 87,248 open roles at 5,587 companies at 01:25 UTC. Before the index the list had 31,131 roles at 2,932 companies. The index reads employer career sites on a schedule and keeps its roles out of Postgres. 454 more reviewed boards joined, and store, hotel, care and depot floor titles are left out.
+More jobs. The Job List showed 86,511 open roles at 5,889 companies at 01:57 UTC. It was 87,248 at 5,587 at 01:25 UTC, before the store and depot floor titles came out. Before the index the list had 31,131 roles at 2,932 companies. The index reads employer career sites on a schedule and keeps its roles out of Postgres. 454 more reviewed boards were approved.
 
 Icons. A finder reads each new employer's own site from its careers page or Wikidata, and 334 were added by hand. 280 of those showed the employer's name in the page title. The other 54 refused automated readers or showed no name, so they are unconfirmed. In the local build 97% of index-only roles have a site to take an icon from, up from about half. 1,228 live employers still show initials.
 

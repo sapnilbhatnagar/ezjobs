@@ -10,7 +10,7 @@ Approving employers. New boards wait until scripts/index/approved.txt has their 
 
 Resume in this order.
 
-1. Check the publish started by hand at 01:51 UTC (run 50948520628), the first with the 454 new boards and the icon finder. Then check the 05:11 UTC publish: role and employer counts, a few live previews and the Workday results. The live index at 01:55 UTC was version 2cdf271cc19acf52 with 84,197 roles at 5,557 employers.
+1. Check the 05:11 UTC publish: role and employer counts, a few live previews and the Workday results. No Workday board had been read by 01:56 UTC. The last publish (run 50948520628, version 3e058101650d35bd) has 83,452 roles at 5,861 employers, 821 of them without an icon source, and 16 boards waiting for review.
 2. Real icons for the live list. 1,228 of 2,881 live employers (13,024 roles) show initials because their stored website is a shared board address. out/livesites.json has 895 sites found on the employers' own pages, covering 10,187 roles. Nothing is written yet. Drop Iliad - Free (broken address), check Debenhams Group and read the last 278 exact matches. Then update ezjobs.companies.website only where it still holds a board address, in one bounded migration that keeps the old values. Look up the other 333 in Wikidata.
 3. Measure Vercel CPU, CDN requests, Cloudflare requests and database stalls over a full day.
 4. Build the pay transparency data page from adverts with full text.
