@@ -62,10 +62,11 @@ it("loads an opened report once and defers scheduled reads until the tab is visi
 });
 
 it("labels Google snapshots, dates and denied access separately from visitor totals", () => {
-  const html = renderToStaticMarkup(<GoogleReport data={{ status:"denied",
+  const html = renderToStaticMarkup(<GoogleReport data={{ status:"denied", canConnect:true, lastSync:null,
     totals:{start:"2026-12-16",end:"2026-12-20",clicks:3,impressions:100,ctr:3,position:5},
     coverage:{date:"2026-12-18",indexed:4,excluded:3} }} />);
   expect(html).toContain("Google denied automatic access");
+  expect(html).toContain("Reconnect Google Search Console");
   expect(html).toContain("Saved report");
   expect(html).toContain("Snapshot from 18 Dec 2026");
   expect(html).toContain("3.0%");

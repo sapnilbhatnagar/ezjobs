@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 22 December 2026 · Google Search Console OAuth
+
+In Admin, Google Search shows the dates covered and the last successful sync. Offer Connect Google Search Console if disconnected, or Reconnect on access failure. Keep the last known results visible with their date when a refresh fails.
+
 ## 22 December 2026 · Admin visitor and search reports
 
 Admin Overview leads with visitor totals and a separate Google Search panel. Visitor windows include today in UTC. The last event, the Google performance period and the indexing snapshot each have their own date. A failed read or missing permission must be visible even when a saved report is available.

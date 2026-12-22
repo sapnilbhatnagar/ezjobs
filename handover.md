@@ -1,8 +1,12 @@
 # EzJobs handover
 
+## 22 December 2026 · Google Search Console OAuth
+
+GSC_OAUTH takes precedence over the earlier service account. Use /admin#google on www.ezjobs.company to connect the Google account with access to the verified www property. The only callback is https://www.ezjobs.company/api/admin?view=google-return. The production variable contains the web client credentials and a separate wrapping key. Changing that key requires consent again. The private bucket keeps the encrypted grant separate from the latest successful aggregate. Never log the callback query or grant. Performance refreshes when the report opens and every 15 minutes while visible. Use the dated indexing snapshot procedure below for the separate Pages report.
+
 ## 22 December 2026 · Admin visitor and search reports
 
-Admin Overview, Google and Search pages read /api/admin?view=search with the existing admin check. The production GSC_SERVICE_ACCOUNT is for ezjobs-search-reader in gdrive-integration-with-mcp. Google authenticated it but the www property rejected the new email. Retry adding it as Restricted only. Once accepted, refresh Overview and check for final Google data. No new key or deployment needed. The API reads up to 28 prior Pacific dates. Google supplies no site-wide Pages total there. Record real counts with `node --env-file=.env.local scripts/seo/index-coverage.mjs YYYY-MM-DD indexed excluded`. Append `start end clicks impressions position` to update the performance fallback. All dates are ISO dates. Use the verified www reports only.
+Admin Overview, Google and Search pages read /api/admin?view=search with the existing admin check. The production GSC_SERVICE_ACCOUNT is for ezjobs-search-reader in gdrive-integration-with-mcp. Google authenticated it but the www property rejected the new email. This approach has been superseded by OAuth. The API reads up to 28 prior Pacific dates. Google supplies no site-wide Pages total there. Record real counts with `node --env-file=.env.local scripts/seo/index-coverage.mjs YYYY-MM-DD indexed excluded`. Append `start end clicks impressions position` to update the performance fallback. All dates are ISO dates. Use the verified www reports only.
 
 Visitors and Acquisition count distinct PostHog IDs with page views. The service-only analytics staff RPC excludes confirmed admins by signed-in ID. Signed-out visits may still count. Results before this change include staff and use different visitor definitions.
 

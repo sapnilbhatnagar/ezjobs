@@ -3,7 +3,7 @@ import { searchReport, searchTotals } from "./searchConsole";
 import { readSearchSnapshot } from "./worldStorage";
 import { generateKeyPairSync } from "node:crypto";
 
-vi.mock("./worldStorage", () => ({ readSearchSnapshot: vi.fn() }));
+vi.mock("./worldStorage", () => ({ readSearchSnapshot: vi.fn(), readGoogleResults: vi.fn(async () => null), saveGoogleResults: vi.fn(async () => null) }));
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.resetAllMocks(); });
 
 const rows = [
@@ -21,7 +21,7 @@ it("keeps the dated report separate from an empty or disconnected result", async
   vi.mocked(readSearchSnapshot).mockResolvedValue(null);
   const request = vi.fn();
   vi.stubGlobal("fetch", request);
-  expect(await searchReport()).toEqual({status: "disconnected", totals: null, coverage: null});
+  expect(await searchReport()).toMatchObject({status: "disconnected", totals: null, coverage: null});
   expect(request).not.toHaveBeenCalled();
 });
 it("uses read-only access and falls back only on failure", async () => {
@@ -42,9 +42,9 @@ it("uses read-only access and falls back only on failure", async () => {
   expect(request.mock.calls[1][0]).toContain(encodeURIComponent("https://www.ezjobs.company/"));
   expect(JSON.parse(String(request.mock.calls[1][1].body))).toMatchObject({rowLimit:28,dimensions:["date"],dataState:"final"});
   result = Response.json({rows:[]});
-  expect(await searchReport()).toEqual({ status:"connected", totals:null, coverage });
+  expect(await searchReport()).toMatchObject({ status:"connected", totals:null, coverage });
   result = Response.json({rows});
-  expect(await searchReport()).toEqual({status:"connected",totals:searchTotals(rows),coverage});
+  expect(await searchReport()).toMatchObject({status:"connected",totals:searchTotals(rows),coverage});
   result = new Response("",{status:500});
   expect(await searchReport()).toMatchObject({status:"unavailable",totals:{clicks:1}});
 });

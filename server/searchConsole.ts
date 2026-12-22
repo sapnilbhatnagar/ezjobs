@@ -1,14 +1,15 @@
 import { SignJWT, importPKCS8 } from "jose";
-import { readSearchSnapshot } from "./worldStorage.ts";
+import { readGoogleResults, saveGoogleResults, readSearchSnapshot } from "./worldStorage.ts";
 
-const tokenUrl = "https://oauth2.googleapis.com/token";
+import { googleAccess, googleScope, tokenUrl } from "./searchOAuth.ts";
+
 const site = encodeURIComponent("https://www.ezjobs.company/");
-const scope = "https://www.googleapis.com/auth/webmasters.readonly";
+
 
 async function accessToken(credentials: string, signal: AbortSignal) {
   const { client_email, private_key } = JSON.parse(credentials);
   const key = await importPKCS8(private_key, "RS256");
-  const assertion = await new SignJWT({ scope }).setProtectedHeader({ alg: "RS256" })
+  const assertion = await new SignJWT({ scope: googleScope }).setProtectedHeader({ alg: "RS256" })
     .setIssuer(client_email).setAudience(tokenUrl).setIssuedAt().setExpirationTime("5m").sign(key);
   const response = await fetch(tokenUrl, {
     method: "POST", signal,
@@ -42,9 +43,7 @@ export function searchTotals(rows: Day[]) {
   };
 }
 
-export async function performanceReport(credentials: string) {
-  const signal = AbortSignal.timeout(9000);
-  const token = await accessToken(credentials, signal);
+export async function fetchGoogleTotals(token: string, signal: AbortSignal) {
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Los_Angeles" }).format(new Date());
   const date = (days: number) => new Date(Date.parse(today) - days * 86400000).toISOString().slice(0, 10);
   const response = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${site}/searchAnalytics/query`, {
@@ -59,18 +58,45 @@ export async function performanceReport(credentials: string) {
   return searchTotals(body.rows ?? []);
 }
 
+type GoogleTotals = ReturnType<typeof searchTotals>;
+type Sync = { at: string; totals: GoogleTotals };
+
+function savedSync(value: unknown): Sync | null {
+  if (!value || typeof value !== "object" || !("at" in value) || typeof value.at !== "string" ||
+      !Number.isFinite(Date.parse(value.at)) || !("totals" in value)) return null;
+  if (value.totals === null) return { at: value.at, totals: null };
+  const { start, end, clicks, impressions, ctr, position } = value.totals as NonNullable<GoogleTotals>;
+  if (![start, end].every(day => /^\d{4}-\d{2}-\d{2}$/.test(day)) ||
+      ![clicks, impressions].every(Number.isSafeInteger) ||
+      ![ctr, position].every(v => v === null || Number.isFinite(v))) return null;
+  return { at: value.at, totals: { start, end, clicks, impressions, ctr, position } };
+}
+
+async function sync() {
+  const signal = AbortSignal.timeout(9500);
+  try {
+    const credentials = process.env.GSC_SERVICE_ACCOUNT;
+    const token = process.env.GSC_OAUTH ? await googleAccess(signal)
+      : credentials ? await accessToken(credentials, signal) : null;
+    if (!token) return { status: "disconnected" as const };
+    const totals = await fetchGoogleTotals(token, signal);
+    const report = { totals, at: new Date().toISOString() };
+    await saveGoogleResults(report).catch(() => null);
+    return { status: "connected" as const, report };
+  } catch (error) {
+    if (error instanceof Error && error.message === "google_search_403") return { status: "denied" as const };
+    if (error instanceof Error && error.message === "google_expired") return { status: "expired" as const };
+    return { status: "unavailable" as const };
+  }
+}
+
 export async function searchReport() {
-  const credentials = process.env.GSC_SERVICE_ACCOUNT;
-  const [performance, snapshot] = await Promise.all([
-    credentials ? performanceReport(credentials)
-      .then(totals => ({ status: "connected" as const, totals }))
-      .catch((error) => error.message === "google_search_403" ? { status: "denied" as const } : { status: "unavailable" as const }) : { status: "disconnected" as const },
-    readSearchSnapshot().catch(() => null),
-  ]);
+  const [performance, snapshot] = await Promise.all([sync(), readSearchSnapshot().catch(() => null)]);
+  const last = performance.status === "connected" ? performance.report :
+    await readGoogleResults().then(savedSync).catch(() => null);
   const fallback = snapshot?.performance;
-  const totals = performance.status === "connected" ? performance.totals :
-    fallback ? { ...fallback, ctr: 100 * fallback.clicks / fallback.impressions } : null;
+  const totals = last ? last.totals : fallback ? { ...fallback, ctr: 100 * fallback.clicks / fallback.impressions } : null;
   const coverage = snapshot ? { date: snapshot.date, indexed: snapshot.indexed, excluded: snapshot.excluded } : null;
-  return { status: performance.status, totals, coverage };
+  return { status: performance.status, totals, coverage, lastSync: last?.at ?? null, canConnect: !!process.env.GSC_OAUTH };
 }
 export type SearchReport = Awaited<ReturnType<typeof searchReport>>;

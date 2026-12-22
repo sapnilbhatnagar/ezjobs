@@ -688,6 +688,57 @@ function PageChecks({ results }: { results: Awaited<ReturnType<typeof pages>> })
 const searchDate = (value: string) => new Date(value).toLocaleDateString("en-GB", {
   day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
 });
+function GoogleConnection({ reconnect }: { reconnect: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  async function connect() {
+    setBusy(true);
+    setProblem("");
+    try {
+      const { auth } = await getBackend();
+      const token = (await auth.getSession()).data.session?.access_token;
+      if (!token) throw Error();
+      const response = await fetch("/api/admin?view=google-connect", {
+        method: "POST", signal: AbortSignal.timeout(15000),
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!response.ok) throw Error();
+      const { url } = await response.json();
+      if (new URL(url).origin !== "https://accounts.google.com") throw Error();
+      window.location.assign(url);
+    } catch {
+      setBusy(false);
+      setProblem("Could not open Google. Check your admin session and try again.");
+    }
+  }
+  return (
+    <>
+      <p>
+        <button className="admin-action" disabled={busy} onClick={connect}>
+          {busy ? "Opening Google" : reconnect ? "Reconnect Google Search Console" : "Connect Google Search Console"}
+        </button>
+        {" · "}Read-only access. Choose a Google account with access to www.ezjobs.company.
+      </p>
+      {problem && <p role="alert">{problem}</p>}
+    </>
+  );
+}
+
+function GoogleReturn() {
+  const [result] = useState(() => typeof location === "undefined" ? null :
+    new URLSearchParams(location.search).get("searchConnection"));
+  useEffect(() => {
+    if (!result) return;
+    const url = new URL(location.href);
+    url.searchParams.delete("searchConnection");
+    history.replaceState(history.state, "", url);
+  }, [result]);
+  if (result === "denied") return <p role="alert">That Google account cannot read the EzJobs property. Choose another account.</p>;
+  if (result === "failed") return <p role="alert">Google could not finish connecting. Start again from this browser.</p>;
+  if (result === "cancelled") return <p role="status">Connection cancelled. Your previous settings are unchanged.</p>;
+  return null;
+}
+
 export function GoogleReport({ data }: { data: SearchReport }) {
   const { status, totals, coverage } = data;
   return (
@@ -706,10 +757,13 @@ export function GoogleReport({ data }: { data: SearchReport }) {
       )}
       <p role="status">
         {status === "connected" ? (totals ? "Final Google data" : "No final Google data in the past 28 days")
+          : status === "expired" ? "Google access expired. Reconnect to resume updates."
           : status === "denied" ? "Google denied automatic access"
           : status === "disconnected" ? "Automatic updates disconnected" : "Automatic update unavailable"}
         {totals && <> · {status !== "connected" && "Saved report · "}{searchDate(totals.start)} to {searchDate(totals.end)}</>}
       </p>
+      {data.lastSync && <p>Last successful sync <time dateTime={data.lastSync}>{date(data.lastSync)} UTC</time></p>}
+      {data.canConnect && status !== "connected" && <GoogleConnection reconnect={status !== "disconnected"} />}
       <p>
         <a className="admin-action" href="https://search.google.com/search-console/index?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F"
           target="_blank" rel="noreferrer">Indexing</a>
@@ -789,6 +843,7 @@ export default function AdminGrowth({ view }: { view: string }) {
         </div>
       )}
       {overview && analytics?.status === "connected" && <VisitorTotals data={analytics.summary} />}
+      {google.enabled && <GoogleReturn />}
       {google.enabled && google.data && <GoogleReport data={google.data} />}
       {overview && health.data && <Overview data={health.data} />}
       {overview && traffic.data && (

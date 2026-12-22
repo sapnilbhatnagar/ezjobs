@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 22 December 2026 · Google Search Console OAuth
+
+Use the Google OAuth client for Search Console performance. Keep the site-wide indexing snapshot separate. Confirm the last successful sync and any access warnings in Admin before comparing visitor and search totals.
+
 ## 22 December 2026 · Admin visitor and search reports
 
 Use Admin Overview to compare consented visits with Google web search. Verify the restricted service account in Search Console when Google recognises its email. Continue recording site-wide indexing totals from Indexing, Pages.

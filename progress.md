@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 22 December 2026 · Google Search Console OAuth
+
+Configured the production EzJobs Admin Google OAuth app with a single callback and the read-only Search Console scope. Added a browser-bound consent flow with PKCE, confirmed staff checks, encrypted offline access and a separate private cache of the latest successful totals. Build and 879 tests passed. The 26 static sitemap addresses and 31,928 Directory addresses were checked before release.
+
 ## 22 December 2026 · Admin visitor and search reports
 
 Added the shared PostHog audience filter and service-only confirmed staff lookup. Verified the public key is denied. A dedicated Google identity without project roles authenticates, but Search Console rejected its restricted user entry with “email not found”. Saved verified performance for 16 to 20 December and indexing for 18 December in private storage. Production has the sensitive server variable. Build, 875 tests and both type checks passed. Checked 26 static URLs and 31,928 Directory URLs with no public route changes.

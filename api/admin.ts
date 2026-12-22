@@ -4,7 +4,8 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { json, readObject } from "../server/http.ts";
 import { sameOrigin, sessionUser, userRpc } from "../server/session.ts";
 import { stripe, StripeError } from "../server/stripe.ts";
-import { searchReport } from "../server/searchConsole.ts";
+import { startGoogle, finishGoogle } from "../server/searchOAuth.ts";
+import { fetchGoogleTotals, searchReport } from "../server/searchConsole.ts";
 import { visitorSummary } from "../server/posthogRead.ts";
 import { invoiceCheck } from "../server/invoiceCheck.ts";
 import { growthSummary, searchLandings } from "../server/growth.ts";
@@ -57,6 +58,7 @@ export default async function handler(
   }
   // All read-only reports require the same confirmed administrator session.
   const view = new URL(req.url ?? "/", "https://x.invalid").searchParams.get("view");
+  if (req.method === "GET" && view === "google-return") return finishGoogle(req, res, fetchGoogleTotals);
   const reports = { search: searchReport, reddit: redditCheck, visitors: visitorSummary, growth: growthSummary, invoices: invoiceCheck, landings: searchLandings };
   if (req.method === "GET" && view && Object.hasOwn(reports, view)) {
     if (!sameOrigin(req)) return json(res, 403, { error: "Open EzJobs to continue." });
@@ -84,6 +86,14 @@ export default async function handler(
     ) {
       json(res, 403, { error: "Administrator access only." });
       return;
+    }
+    if (view === "google-connect") {
+      if (req.method !== "POST") return json(res, 405, { error: "Use POST." });
+      try {
+        return json(res, 200, await startGoogle(req, res, user.id));
+      } catch {
+        return json(res, 503, { error: "Google connection unavailable." });
+      }
     }
     if (view === "indexnow") {
       if (req.method !== "POST") return json(res, 405, { error: "Use POST." });

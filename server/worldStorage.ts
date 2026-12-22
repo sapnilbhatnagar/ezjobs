@@ -50,13 +50,13 @@ async function storage(
       ...(upsert ? { "x-upsert": "true" } : {}),
     },
     body: data ? new Uint8Array(data) : undefined,
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(key === googleGrant || key === googleResults || key === coverageKey ? 3500 : 12000),
   });
   if (!res.ok) {
     const answer = await res.json().catch(() => ({}));
     if (
       method === "GET" &&
-      (key === coverageKey || key === redditKey || key === "current.json" || key === "discovery.json" || key.startsWith("sweep/")) &&
+      (key === googleGrant || key === googleResults || key === coverageKey || key === redditKey || key === "current.json" || key === "discovery.json" || key.startsWith("sweep/")) &&
       (answer.statusCode === "404" || answer.error === "not_found")
     )
       return null;
@@ -64,6 +64,23 @@ async function storage(
   }
   return Buffer.from(await res.arrayBuffer());
 }
+// Keep the encrypted grant separate from disposable reports. A delayed report
+// write must never overwrite a newer grant from the consent flow.
+const googleGrant = "marketing/search-grant.json";
+const googleResults = "marketing/search-results.json";
+export async function readGoogleGrant() {
+  const data = await storage("GET", googleGrant);
+  return data ? JSON.parse(data.toString()).sealed as string : null;
+}
+export const saveGoogleGrant = (sealed: string) =>
+  storage("POST", googleGrant, Buffer.from(JSON.stringify({sealed})), true);
+export async function readGoogleResults(): Promise<unknown> {
+  const data = await storage("GET", googleResults);
+  return data ? JSON.parse(data.toString()) : null;
+}
+export const saveGoogleResults = (data: object) =>
+  storage("POST", googleResults, Buffer.from(JSON.stringify(data)), true);
+
 // Search Console supplies site-wide indexing totals separately from Search Analytics.
 const coverageKey = "marketing/index-coverage.json";
 type SearchSnapshot = {

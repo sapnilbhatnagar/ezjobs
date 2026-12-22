@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 22 December 2026 · Google Search Console OAuth
+
+Admin Google Search uses read-only OAuth to read final Web performance for the verified www property. On failure compare the last successful sync with the report dates before using the saved figures. Keep the separate page indexing count dated.
+
 ## 22 December 2026 · Admin visitor and search reports
 
 Compare Google clicks with consented referrals separately in Admin Overview. Google Web Search uses final data for up to 28 prior Pacific dates when connected, or a clearly dated saved report when unavailable. Visitor totals use distinct IDs with page views and exclude signed-in administrators, admin routes and consent tests. Earlier totals include internal traffic. The indexing report dated 18 December showed 183 pages indexed and 32 not indexed.
