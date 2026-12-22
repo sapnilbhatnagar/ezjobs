@@ -23,6 +23,7 @@
     "scripts/index/*.ts",
     "shared/jobIndex/*.ts",
     "cloudflare/jobIndex/render.ts",
-    "cloudflare/jobIndex/api.ts"
+    "cloudflare/jobIndex/api.ts",
+    "cloudflare/jobIndex/announce.ts"
   ]
 }

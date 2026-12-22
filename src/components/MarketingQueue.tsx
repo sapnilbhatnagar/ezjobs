@@ -179,13 +179,13 @@ export default function MarketingQueue({analytics,redditOnly=false,scanAt}:{anal
       {!redditOnly && <section className="admin-card">
         <div className="panel-title"><h2>Daily search checks</h2><a href="#growth-pages" className="admin-action">Landing page traffic</a></div>
         {report ? <>
-          <p>{show(report.total)} Directory URLs · {number(report.added)} added · {number(report.removed)} removed · {report.checked.length} public pages passed · IndexNow received {number(report.received)} URLs.</p>
+          <p>{show(report.total)} Directory URLs · {number(report.added)} added · {number(report.removed)} removed · {report.checked.length} public pages passed · IndexNow accepted {number(report.received)} URLs yesterday.</p>
           <p>Visitor counts require consent. Only Google and Bing can confirm indexing. Topics below come from current listings. Open a topic to find recent discussions on Reddit.</p>
           <div className="admin-tools topic-links">
             {report.topics.map(t=><a className="admin-action" key={t.path} target="_blank" rel="noreferrer" href={"https://www.reddit.com/search/?sort=new&q="+encodeURIComponent(t.term)}>{t.term} · {t.count} jobs</a>)}
           </div>
           {data.days.length>1 && <div className="admin-table-wrap"><table className="admin-table">
-            <thead><tr><th>Run · UTC</th><th>URL count</th><th>Added</th><th>Removed</th><th>IndexNow receipts</th><th>Issues</th></tr></thead>
+            <thead><tr><th>Run · UTC</th><th>URL count</th><th>Added</th><th>Removed</th><th>IndexNow, day before</th><th>Issues</th></tr></thead>
             <tbody>{data.days.map(({day,report:r})=><tr key={day}><td>{day}</td><td>{show(r.total)}</td><td>{r.added}</td><td>{r.removed}</td><td>{r.received}</td><td>{r.problems.length}</td></tr>)}</tbody>
           </table></div>}
         </> : <p>Waiting for the first scheduled check. Visitor counts require consent.</p>}

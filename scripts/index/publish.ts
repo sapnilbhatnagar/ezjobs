@@ -58,11 +58,14 @@ async function sponsors() {
   }
 }
 
+const boardLines = (text: string) => text.split(/\r?\n/).map((l) => l.replace(/(?:^|\s+)#.*$/, "").trim()).filter(Boolean);
+/** Boards read and left out, on lines that start with "-". */
+export const leftOut = (text: string) => new Set(boardLines(text).filter((l) => l.startsWith("-")).map((l) => l.slice(1).toLowerCase()));
 /** One board on each line, "lane:address", with "= Name" where the site does not state its employer clearly. */
-export const approvedBoards = (text: string) => new Map(text.split(/\r?\n/).map((l) => l.replace(/(?:^|\s+)#.*$/, "").trim()).filter(Boolean).map((l): [string, string | undefined] => { const [board, name] = l.split(/\s+=\s+/); return [board.toLowerCase(), name]; }));
+export const approvedBoards = (text: string) => new Map(boardLines(text).filter((l) => !l.startsWith("-")).map((l): [string, string | undefined] => { const [board, name] = l.split(/\s+=\s+/); return [board.toLowerCase(), name]; }));
 
 if (import.meta.main) {
-  const list = new URL("./approved.txt", import.meta.url), approved = existsSync(list) ? approvedBoards(readFileSync(list, "utf8")) : new Map<string, string | undefined>();
+  const list = new URL("./approved.txt", import.meta.url), listed = existsSync(list) ? readFileSync(list, "utf8") : "", approved = approvedBoards(listed), out = leftOut(listed);
   const feeds = new Map<string, Feed>(), read: Record<string, number> = {};
   for (const lane of [...WIDE, ...sweepLanes]) {
     const saved = await loadState("lane-" + lane);
@@ -86,14 +89,15 @@ if (import.meta.main) {
     const sites = await findSites(result.report.siteless, input.sites!, 480);
     if (Object.keys(sites).length > Object.keys(input.sites!).length) { result = build({ ...input, sites }); await keep("sites", sites); }
   } catch (error) { console.log("Employer sites not read this time:", (error as Error).message); }
-  const status = (await (await fetch(INDEX + "/status")).json()) as { roles: number }, { held, queue, siteless, ...numbers } = result.report;
+  const status = (await (await fetch(INDEX + "/status")).json()) as { roles: number }, { held, queue: unread, siteless, ...numbers } = result.report;
+  const queue = unread.filter((q) => !out.has(q.board.toLowerCase()));
   if (status.roles && numbers.roles < status.roles * 0.6) throw Error(`This build has ${numbers.roles} roles and the live index has ${status.roles}. The live index stays.`);
   const saved = await loadState("packs"), { hashes, ...sent } = await upload(result, saved ? json<Hashes>(saved) : {}, store);
   await keep("packs", hashes);
   await keep("queue", queue);
   const report = { ...numbers, withoutIcon: siteless.length, texts: reading, sent, boardsRead: read, held: Object.fromEntries(Object.entries(held).map(([why, boards]) => [why, boards.length])), waitingForReview: { boards: queue.length, roles: queue.reduce((s, q) => s + q.roles, 0) } };
   console.log(JSON.stringify(report, null, 1));
-  // To let one in, read who it is and paste its line into approved.txt.
+  // To let one in, read who it is and paste its line into approved.txt. To leave it out for good, start the line with "-".
   if (queue.length) console.log("Waiting for a read:\n" + queue.sort((a, b) => b.roles - a.roles).map((q) => `${q.board}  # ${q.name} (${q.roles})`).join("\n"));
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### Job index\n```json\n" + JSON.stringify(report, null, 1) + "\n```\n");
 }

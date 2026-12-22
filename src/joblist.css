@@ -576,8 +576,11 @@
 }
 .jl-warning p { margin: 0; }
 .jl-warning button { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.jl-foot { display: flex; flex-wrap: wrap; gap: 18px; padding: 20px 2px; font-size: 13px; color: var(--jl-t2); }
-.jl-foot p { display: flex; flex-wrap: wrap; gap: 6px 18px; flex-basis: 100%; margin: 0; font-size: 12px; }
+.jl-foot { display: grid; gap: 14px; margin-top: 28px; padding: 26px 2px 20px; border-top: 1px solid var(--jl-line); font-size: 13px; color: var(--jl-t2); }
+.jl-foot > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 28px 24px; margin-bottom: 12px; }
+.jl-foot nav { display: grid; align-content: start; gap: 7px; }
+.jl-foot h2 { margin: 0 0 3px; font: 600 13px/1.4 var(--jl-display); color: var(--jl-t1); }
+.jl-foot p { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; font-size: 12px; }
 
 /* Keep the location search visible while browsing the complete country list. */
 .jl-picker .MuiDialog-paper {

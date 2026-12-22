@@ -400,9 +400,8 @@ const initial = (name: string) => /^[a-z]/.exec(slugOf(name))?.[0] ?? "0-9";
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n', ns = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"', FILE = 5000;
 /** Every job page gained its employer and market sections on this day, so search engines should read them again. */
 const REWRITTEN = Date.UTC(2026, 11, 22) / 1000;
-/** The sitemap index, or one file of it: lists, then jobs anyone can read in full, then previews, then salaries. Each kind keeps to its
- *  own files, so Search Console reports on them separately and job files hold nothing but jobs. */
-export function sitemap(ix: JobIndex, file?: number): string | null {
+/** Every public address with the day it last changed, in the four kinds the sitemap keeps apart. */
+export function addresses(ix: JobIndex) {
   const lists = [...ix.pages].map(([path, [, , newest]]) => [path, newest] as [string, number]);
   if (!ix.pages.has("/jobs")) lists.unshift(["/jobs", ix.head.at]);
   lists.push(...statisticsPaths(ix).map((p) => [p, ix.head.at] as [string, number]), ["/jobs/companies", ix.head.at], ...letters(ix).map((l) => ["/jobs/companies/" + l, ix.head.at] as [string, number]));
@@ -410,6 +409,12 @@ export function sitemap(ix: JobIndex, file?: number): string | null {
   for (let i = 0; i < ix.head.roles; i++) if (!ix.isWide(i) && ix.c.flags[i] & LISTED) (ix.c.flags[i] & FREE ? whole : previews).push(["/job/" + ix.id(i), Math.max(ix.c.posted[i], REWRITTEN)]);
   const wages = [...ix.salaries].map(([path, [, , newest]]) => [path, newest] as [string, number]);
   if (wages.length) wages.push([SALARIES, ix.head.at]);
+  return { lists, whole, previews, wages };
+}
+/** The sitemap index, or one file of it: lists, then jobs anyone can read in full, then previews, then salaries. Each kind keeps to its
+ *  own files, so Search Console reports on them separately and job files hold nothing but jobs. */
+export function sitemap(ix: JobIndex, file?: number): string | null {
+  const { lists, whole, previews, wages } = addresses(ix);
   const files = [lists, whole, previews, wages].flatMap((all) => { all.sort((a, b) => (a[0] < b[0] ? -1 : 1)); return Array.from({ length: Math.ceil(all.length / FILE) }, (_, n) => all.slice(n * FILE, (n + 1) * FILE)); });
   if (file === undefined) return xml + `<sitemapindex ${ns}>` + files.map((_, n) => `<sitemap><loc>${origin}/jobs-sitemap-${n}.xml</loc><lastmod>${new Date(ix.head.at * 1000).toISOString()}</lastmod></sitemap>`).join("\n") + "</sitemapindex>";
   return files[file] ? xml + `<urlset ${ns}>` + files[file].map(([path, at]) => `<url><loc>${origin + path}</loc><lastmod>${new Date(at * 1000).toISOString().slice(0, 10)}</lastmod></url>`).join("\n") + "</urlset>" : null;

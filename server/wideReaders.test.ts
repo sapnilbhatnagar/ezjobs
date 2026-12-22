@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { directory, due, pack, permits, unpack, type Board } from "../scripts/index/sweep.ts";
 import { upload } from "../scripts/index/upload.ts";
-import { approvedBoards } from "../scripts/index/publish.ts";
+import { approvedBoards, leftOut } from "../scripts/index/publish.ts";
 import { LIGHT_READING } from "./jobLight.ts";
 import { readers, relativeDay, siteDate, siteRows, wideSlug, type Reader } from "./wideReaders.ts";
 
@@ -68,6 +68,11 @@ describe("directory entries", () => {
   });
   it("reads quoted names and keeps the first of two entries for one site", () => {
     expect([...directory("bamboohr", 'name,slug,url\n"Acme, Inc.",acme,https://acme.bamboohr.com/careers\nAgain,acme,https://acme.bamboohr.com/careers\nBad,x,ftp://x')]).toEqual([["acme", "Acme, Inc."]]);
+  });
+  it("keeps boards that were read and left out apart from approved ones", () => {
+    const list = "lever:Acme  # Acme\n-lever:Agency  # Agency";
+    expect([...approvedBoards(list).keys()]).toEqual(["lever:acme"]);
+    expect([...leftOut(list)]).toEqual(["lever:agency"]);
   });
   it("reads approved boards, their confirmed names, and ignores notes", () => expect([...approvedBoards("# read by name\nlever:Acme  # Acme\n\nrippling:beta\noracle:x.oraclecloud.com/CX_1 = M&S\n")]).toEqual([["lever:acme", undefined], ["rippling:beta", undefined], ["oracle:x.oraclecloud.com/cx_1", "M&S"]]));
 });

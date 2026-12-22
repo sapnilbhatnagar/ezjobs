@@ -8,6 +8,7 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 import { directoryNotice } from "../../server/discovery.ts";
 import { bucketOf, hexId, indexId, open as openIndex, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
+import { announce, BATCH, count, type Counted, EVERY, largestLists, learned, news, publicAddresses } from "./announce.ts";
 import { atlasCounts, placeList, publicRole, roleList, searchFilter } from "./api.ts";
 import { render, rolePage, sitemap } from "./render.ts";
 
@@ -123,6 +124,9 @@ export default {
 };
 
 const PART = /^\/(private\/[a-z0-9-]{1,60}|build\/index)\/([a-z0-9]{4,40})\/(\d{1,3})$/;
+/** How far the current queue has been delivered, how much went out and the day the large lists were last queued. */
+type Told = Counted & { sent: number; queued: number; listed: string; last?: string; failed?: string };
+const gzip = async (lines: string[]) => new Response(new Blob([lines.join("\n")]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
 export class Store extends DurableObject<Env> {
   #sql = this.ctx.storage.sql;
   #index?: Promise<JobIndex | null>;
@@ -132,6 +136,8 @@ export class Store extends DurableObject<Env> {
     this.#sql.exec("CREATE TABLE IF NOT EXISTS heads(name TEXT PRIMARY KEY, value TEXT) WITHOUT ROWID");
     this.#sql.exec("CREATE TABLE IF NOT EXISTS packs(bucket INTEGER PRIMARY KEY, data BLOB)");
   }
+  /** For the admin report: pages IndexNow accepted today, and those still waiting for their turn. */
+  #announced() { const s = this.#head<Told>("announce"); return s ? { ...count(s, new Date().toISOString().slice(0, 10), 0), waiting: s.queued - s.sent, last: s.last ?? null, failed: s.failed ?? null } : null; }
   #head<T>(name: string) { const row = this.#sql.exec<{ value: string }>("SELECT value FROM heads WHERE name=?", name).toArray()[0]; return row ? (JSON.parse(row.value) as T) : null; }
   async #load(version: string) {
     const read = (part: number) => this.#sql.exec<{ data: ArrayBuffer }>("SELECT data FROM parts WHERE name='build/index' AND version=? AND part=?", version, part).toArray()[0]?.data;
@@ -158,6 +164,32 @@ export class Store extends DurableObject<Env> {
     const rows = (await new Response(new Blob([pack.data]).stream().pipeThrough(new DecompressionStream("gzip"))).json()) as Record<string, RecordRow>;
     return rows[hexId(ix.c.idHigh[i], ix.c.idLow[i])] ?? null;
   }
+  async #lines(name: string): Promise<string[] | null> {
+    const row = this.#sql.exec<{ data: ArrayBuffer }>("SELECT data FROM parts WHERE name=? AND version='0' AND part=0", name).toArray()[0];
+    return row ? (await new Response(new Blob([row.data]).stream().pipeThrough(new DecompressionStream("gzip"))).text()).split("\n").filter(Boolean) : null;
+  }
+  async #keepLines(name: string, lines: string[]) { this.#sql.exec("INSERT OR REPLACE INTO parts VALUES(?,'0',0,?)", name, await gzip(lines)); }
+  #tell(state: Told) { this.#sql.exec("INSERT OR REPLACE INTO heads VALUES('announce',?)", JSON.stringify(state)); }
+  /** After a new index: works out what changed since the last notice and starts delivering it. */
+  async #plan(ix: JobIndex, before: string[]) {
+    const now = publicAddresses(ix), state = this.#head<Told>("announce"), today = new Date().toISOString().slice(0, 10);
+    const known = learned((await this.#lines("announce/told")) ?? before, (await this.#lines("announce/queue")) ?? [], state?.sent ?? 0), queue = news(known, now, state?.listed === today ? [] : largestLists(ix));
+    await this.#keepLines("announce/told", [...known]);
+    await this.#keepLines("announce/queue", queue);
+    this.#tell({ day: "", today: 0, yesterday: 0, ...state, sent: 0, queued: queue.length, listed: today });
+    if (queue.length && (await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + EVERY);
+  }
+  async alarm() {
+    const state = this.#head<Told>("announce"), queue = state && (await this.#lines("announce/queue"));
+    const batch = queue?.slice(state!.sent, state!.sent + BATCH) ?? [];
+    if (!state || !batch.length) return;
+    const answer = await announce(batch);
+    // A new index may have arrived while this was on its way. Its own plan starts again from the start.
+    const now = this.#head<Told>("announce")!, same = now.queued === state.queued && now.sent === state.sent;
+    if (answer.failed) this.#tell({ ...now, failed: answer.failed });
+    else if (same) this.#tell({ ...state, ...count(state, new Date().toISOString().slice(0, 10), batch.length), sent: state.sent + batch.length, last: new Date().toISOString(), failed: undefined });
+    if (answer.failed || !same || state.sent + batch.length < queue!.length) await this.ctx.storage.setAlarm(Date.now() + answer.wait);
+  }
   async record(id: string) {
     const ix = await this.index(), row = ix?.find(id);
     return ix && row !== undefined && row !== null ? { ix, row, record: await this.#stored(ix, row) } : null;
@@ -167,7 +199,7 @@ export class Store extends DurableObject<Env> {
     try {
       if (path.startsWith("/private/") || path.startsWith("/build/")) return await this.#write(req, path);
       const ix = await this.index(), full = req.headers.get(PASS) === "1";
-      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.head.companies.length, pages: ix.pages.size } : { roles: 0 }, 200, "public, max-age=60");
+      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.head.companies.length, pages: ix.pages.size, salaries: ix.salaries.size, announced: this.#announced() } : { roles: 0 }, 200, "public, max-age=60");
       // The site falls back to its own Directory while there is no index here.
       if (!ix) return new Response("No index yet", { status: 503, headers: { ...open, "Retry-After": "300", "Cache-Control": "no-store" } });
       if (path === "/places") return new Response(JSON.stringify(placeList(ix)), { headers: { ...open, "Content-Type": "application/json", "Cache-Control": "public, max-age=300", "x-keep": "1800" } });
@@ -248,6 +280,8 @@ export class Store extends DurableObject<Env> {
       // only the new file, and the builder's next try finds it open. A file that does not load is put back.
       const now = this.#head<{ version: string; before?: string }>("build"), before = now?.version === next.version ? now.before : now?.version;
       const turn = (head: object) => this.#sql.exec("INSERT OR REPLACE INTO heads VALUES('build',?)", JSON.stringify(head));
+      // Until the first notice is planned, only the job pages already live count as announced. Lists and salary pages are named once.
+      const known = this.#head("announce") ? [] : await this.index().then((old) => (old ? publicAddresses(old).filter((path) => path.startsWith("/job/")) : []), () => []);
       const ix = await this.ctx.blockConcurrencyWhile(async () => {
         this.#index = undefined;
         turn({ ...next, before });
@@ -259,6 +293,8 @@ export class Store extends DurableObject<Env> {
       });
       if (!ix) return json({ error: "Unreadable index" }, 422);
       this.#sql.exec("DELETE FROM parts WHERE name='build/index' AND version<>? AND version<>?", next.version, before ?? "");
+      // Telling search engines never decides whether an index counts as published.
+      await this.#plan(ix, known).catch((error) => console.warn(JSON.stringify({ event: "announce_failure", message: (error as Error).message.slice(0, 120) })));
       return json({ ok: true, roles: ix.head.roles, pages: ix.pages.size });
     }
     return json({ error: "Not found" }, 404);

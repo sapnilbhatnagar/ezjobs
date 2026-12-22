@@ -1,4 +1,3 @@
-import { featuredMarkets, launchSites, popularSearches } from "../../shared/searchPilot";
 import { DEFAULT_POSTED, POSTED_WINDOWS as POSTED, parsePosted, postedParam, type PostedWindow } from "../../shared/postingWindows";
 import { countryMatch, mapHref as atlasHref, placeKey } from "../lib/cityAtlas";
 import { rolePath } from "../lib/shortlist";
@@ -59,6 +58,7 @@ import "../joblist.css";
 
 const loadDetail = () => import("../components/JobDetail");
 const JobDetail = lazy(loadDetail);
+const SiteLinks = lazy(() => import("../components/SiteLinks"));
 const warmDetail = () => { void loadDetail().catch(() => {}); };
 
 const WORKPLACES = ["Remote", "Hybrid", "On-site"] as const;
@@ -893,15 +893,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                 </p>
               )}
             </section>
-            <footer className="jl-foot">
-              <AppLink href="/jobs">Browse jobs by location and team</AppLink>
-              {[...featuredMarkets, ...popularSearches].map(([path, name]) => <AppLink key={path} href={path}>{name}</AppLink>)}
-              <AppLink href="/about">How EzJobs works</AppLink>
-              <AppLink href="/pricing">Pricing</AppLink>
-              <AppLink href="/privacy">Privacy</AppLink>
-              <a href="/guides">Guides</a>
-              <p>EzJobs on launch sites {launchSites.map(([href, name]) => <a key={href} href={href} target="_blank" rel="noopener">{name}</a>)}</p>
-            </footer>
+            <Suspense fallback={null}><SiteLinks /></Suspense>
           </main>
         </div>
 

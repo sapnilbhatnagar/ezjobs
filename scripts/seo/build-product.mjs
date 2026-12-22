@@ -1,9 +1,12 @@
-// Render the public briefs from the built Vite document. These pages never
-// fetch inventory or embed personal state, application URLs or checkout links.
+// Render the public briefs from the built Vite document. These pages never embed personal state,
+// application URLs or checkout links. The one figure they carry is the index's own dated total.
 import fs from "node:fs/promises";
 import path from "node:path";
 import { PRICING } from "../../src/lib/accessRules.ts";
-import { featuredMarkets, launchSites, popularSearches } from "../../shared/searchPilot.ts";
+import { featuredMarkets } from "../../shared/searchPilot.ts";
+import { launchSites, searchGroups } from "../../shared/siteLinks.ts";
+import { INDEX } from "../../server/keepRole.ts";
+import { distinct, product } from "../../src/lib/about.ts";
 import { productMeta } from "../../src/lib/productMeta.ts";
 
 const period = { weekly: "week", monthly: "month", quarterly: "3 months" };
@@ -16,17 +19,29 @@ const links = {
   "/about": "About EzJobs",
 };
 
+/** How much the index holds today, or nothing when it does not answer: a build never waits for it or guesses. */
+async function size() {
+  try {
+    const { fresh, employers, at } = await (await fetch(INDEX + "/status", { signal: AbortSignal.timeout(8000) })).json();
+    if (!(fresh > 1000 && employers > 100)) return "";
+    const day = new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    return ` As of ${day}, it lists ${fresh.toLocaleString("en-GB")} open professional roles at ${employers.toLocaleString("en-GB")} employers, all posted in the last 21 days.`;
+  } catch { return ""; }
+}
+
 export async function buildProduct(output, index, escape) {
   const home = productMeta["/"];
   const prices = PRICING.map(plan =>
     `<li>${escape(plan.label)} · £${plan.price.toFixed(2)} every ${period[plan.id]}</li>`
   ).join("");
   const anchors = (list) => list.map(([href, label]) => `<a href="${href}">${escape(label)}</a>`).join(" ");
-  const markets = anchors(featuredMarkets), popular = anchors(popularSearches);
+  const markets = anchors(featuredMarkets), groups = searchGroups.map(([title, list]) => `<h2>${escape(title)}</h2><nav aria-label="${escape(title)}">${anchors(list)}</nav>`).join("\n      ");
   const intro = {
     "/": `<h1>Jobs worldwide from employer career pages</h1>
-      <p>Start with the <a href="/jobs">job directory</a> to browse by location, employer or team. Check <a href="/jobs/remote">remote jobs</a> for restrictions on where you can work.</p>
-      <p>With JavaScript enabled, search Job List by title, employer or skill. Filter by workplace and date, then open a role to review its requirements.</p>`,
+      <p>${escape(product)}${await size()}</p>
+      <p>Start with the <a href="/jobs">job directory</a> to browse by location, employer or team. With JavaScript enabled, search Job List by title, employer or skill, filter by workplace and date, then open a role to review its requirements.</p>
+      <h2>Which remote jobs can I do from my country?</h2>
+      <p><a href="/jobs/remote">Remote jobs</a> often name the countries they are open to. EzJobs reads that from each advert and groups the roles by where you live, for example <a href="/jobs/united-kingdom/remote">the UK</a>, <a href="/jobs/united-states/remote">the US</a>, <a href="/jobs/canada/remote">Canada</a> or <a href="/jobs/india/remote">India</a>.</p>`,
     "/map": `<h1>Explore hiring with Job Maps</h1>
       <p>Choose a city, zoom in with the numbered pins and select an employer to see its jobs. Use Find jobs to search by job title or keyword. You can read job previews without leaving the map. The interactive map requires JavaScript.</p>
       <h2>What do the numbers mean?</h2>
@@ -44,13 +59,13 @@ export async function buildProduct(output, index, escape) {
     const brief = `<main class="product-brief">
       <nav aria-label="EzJobs">${nav}</nav>
       ${body}
-      ${route === "/pricing" ? "" : `<h2>Recent hiring by location</h2><nav aria-label="Recent jobs">${markets}</nav>
-      ${route === "/" ? `<h2>Popular job searches</h2><nav aria-label="Popular job searches">${popular}</nav>` : ""}
+      ${route === "/pricing" ? "" : `${route === "/" ? groups : `<h2>Recent hiring by location</h2><nav aria-label="Recent jobs">${markets}</nav>`}
       <p>The Directory covers the past 21 days. Each collection shows the employers with the most listings, free application availability and dates from employer career feeds.</p>`}
       <h2>How to read a listing</h2>
       <p>Job List and Job Maps show up to 45 days of jobs. Roles first spotted without an employer date appear for up to 21 days. <strong>Posted</strong> gives the employer’s original date. <strong>Spotted</strong> gives the date EzJobs first saw a role when the employer supplied no date.</p>
-      ${route === "/pricing" ? "" : `<p>Preview every role for free. Selected jobs include a free application link. The <a href="/pricing">£${PRICING[0].price.toFixed(2)} weekly pass</a> opens every employer link and renews every week until you cancel.</p>`}
-      ${route === "/" ? `<p>EzJobs on launch sites ${launchSites.map(([href, name]) => `<a href="${href}" target="_blank" rel="noopener">${name}</a>`).join(" ")}</p>` : ""}
+      ${route === "/pricing" ? "" : `<h2>Is EzJobs free?</h2><p>Preview every role for free. Selected jobs include a free application link. The <a href="/pricing">£${PRICING[0].price.toFixed(2)} weekly pass</a> opens every employer link and renews every week until you cancel.</p>`}
+      ${route === "/" ? `<h2>Is EzJobs the same as EZJobs?</h2><p>No. ${escape(distinct)}</p>
+      <p>EzJobs on launch sites ${launchSites.map(([href, name]) => `<a href="${href}" target="_blank" rel="noopener">${name}</a>`).join(" ")}</p>` : ""}
     </main>`;
     const site = "https://www.ezjobs.company/";
     const schema = {

@@ -5,7 +5,8 @@ import { request, workflow } from "../backend/worldRequest.ts";
 import { site } from "../../shared/marketing.ts";
 import { studyPath } from "../../shared/workPatterns.ts";
 import { pilotPaths } from "../../shared/searchPilot.ts";
-import { directoryChanges, batchLimit, notifyIndexNow, verifyKey } from "../../server/indexNow.ts";
+import { directoryChanges, verifyKey } from "../../server/indexNow.ts";
+import { INDEX } from "../../server/keepRole.ts";
 import { readDirectoryUrls } from "./directory-urls.mjs";
 
 const remote = body => request("?marketing=1", body);
@@ -53,24 +54,16 @@ try {
     const {snapshot}=await remote();
     const old=JSON.parse(gunzipSync(Buffer.from(snapshot,"base64")).toString());
     if(!old.length) throw Error("Missing last accepted snapshot");
-    const {added,removed,previous,current}=directoryChanges(old,urls);
+    const {added,removed}=directoryChanges(old,urls);
     report.added=added.length;
     report.removed=removed.length;
-    const changes=[...added,...removed];
-    if(changes.length) {
-      if(report.problems.length) throw Error("Delivery held until page checks pass");
-      await verifyKey();
-      for(let i=0;i<changes.length;i+=batchLimit) {
-        const batch=changes.slice(i,i+batchLimit);
-        await notifyIndexNow(batch);
-        report.received+=batch.length;
-        for(const url of batch) {
-          if(current.has(url)) previous.add(url);
-          else previous.delete(url);
-        }
-        await remote({snapshot:gzipSync(JSON.stringify([...previous])).toString("base64")});
-      }
-    }
+    // The job index tells IndexNow about changed pages itself, a few every five minutes, as Bing asks.
+    // This run checks the key and that flow, and keeps today's list to compare with tomorrow's.
+    await verifyKey();
+    const {announced}=await (await fetch(INDEX+"/status",{signal:AbortSignal.timeout(11000)})).json();
+    report.received=announced?.yesterday??0;
+    if(announced?.failed) report.problems.push("IndexNow: "+announced.failed);
+    if(added.length || removed.length) await remote({snapshot:gzipSync(JSON.stringify(urls)).toString("base64")});
   }
 } catch(e) {
   report.problems.push(e.message.slice(0,160));
