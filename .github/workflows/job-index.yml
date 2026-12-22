@@ -19,7 +19,8 @@ permissions:
   contents: read
   id-token: write
 concurrency:
-  group: ezjobs-job-index-${{ inputs.task || github.event.schedule }}
+  # Never the publish job's own group: GitHub cancels a run that waits for itself.
+  group: ezjobs-job-index-run-${{ inputs.task || github.event.schedule }}
   cancel-in-progress: false
 jobs:
   free:
