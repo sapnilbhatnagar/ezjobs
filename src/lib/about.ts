@@ -1,5 +1,8 @@
 import { PRICING } from "./accessRules.ts";
 
+/** The same sentence describes EzJobs everywhere: here, in the site's schema, llms.txt, the README and on GitHub. */
+export const product =
+  "EzJobs lists professional jobs read straight from employers’ own career sites, with posting dates, a map and links to apply directly.";
 export const aboutTitle =
   "About EzJobs | Job search, maps and application tracking";
 export const aboutIntro =
@@ -33,8 +36,12 @@ export const aboutTours = [
 
 export const aboutAnswers = [
   [
+    "What is EzJobs?",
+    `${product} Employers don’t pay to appear and EzJobs doesn’t repost from other job boards.`,
+  ],
+  [
     "Where do the jobs come from?",
-    "We check public hiring systems that companies use to run their careers pages. We group duplicate listings and remove roles when the employer’s feed confirms they’ve closed. The employer’s page has the final word on availability.",
+    "We read the public hiring systems behind employers’ careers pages, such as Greenhouse, Lever, SmartRecruiters and Oracle. We group duplicate listings and remove roles when the employer’s feed confirms they’ve closed. The employer’s page has the final word on availability.",
   ],
   [
     "What does Spotted mean?",
@@ -46,11 +53,15 @@ export const aboutAnswers = [
   ],
   [
     "What can I do for free?",
-    `You can preview every role and explore the map for free. Selected roles also let you save, track and apply for free. The £${PRICING[0].price.toFixed(2)} weekly pass opens every job description, application link and tracking option. It renews every week until you cancel.`,
+    `You can preview every role and explore the map for free. Selected roles also let you save, track and apply for free. The £${PRICING[0].price.toFixed(2)} weekly pass opens every employer link and tracking option. You read the full description on EzJobs or on the employer’s page. It renews every week until you cancel.`,
   ],
   [
     "Does opening a job mark it as applied?",
     "You decide when to mark a role as Applied. Opening the employer’s page leaves your stage unchanged. Guest saves stay in this browser. Sign in to sync your applications across devices.",
+  ],
+  [
+    "Which open data does EzJobs use?",
+    "Town names and coordinates come from GeoNames (geonames.org), licensed under CC BY 4.0. Some employer websites come from Wikidata. Sponsor licence labels come from the UK government’s register of licensed sponsors, under the Open Government Licence v3.0.",
   ],
 ] as const;
 
@@ -65,6 +76,7 @@ export const aboutSchema = {
     "@type": "Organization",
     "@id": origin + "/#organization",
     name: "EzJobs",
+    description: product,
     url: origin + "/",
   },
   video: aboutTours.map(({ id, title, text }) => ({

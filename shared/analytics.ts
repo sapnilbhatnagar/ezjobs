@@ -46,6 +46,8 @@ export const guidePaths = [
   "/guides/startup-jobs-in-shoreditch",
   "/guides/startup-jobs-in-stratford",
   studyPath,
+  "/guides/job-search-sites-compared",
+  "/guides/find-jobs-on-company-career-pages",
 ];
 export function landingPage(path: string) {
   return trackedCollections.includes(path) || guidePaths.includes(path) ? path : analyticsPage(path);

@@ -8,6 +8,8 @@ it("requests only the public tenant or domain without job paths or tracking para
     "/api/logo?board=" + encodeURIComponent("https://jobs.ashbyhq.com/test-board"),
   );
   expect(logoSource("https://www.example.org/jobs?ref=track")).toBe("/api/logo?domain=example.org");
+  expect(logoSource("https://a3.bamboohr.com/careers")).toBe("/api/logo?board=" + encodeURIComponent("https://a3.bamboohr.com/careers"));
+  expect(logoSource("https://acme.teamtailor.com/jobs/1")).toBeNull();
   const html = renderToStaticMarkup(
     <BrandMark company={{ name: "Example", website: "https://example.org/jobs", color: "#fff", mark: "E" }} />,
   );

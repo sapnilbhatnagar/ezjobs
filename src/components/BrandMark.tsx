@@ -35,7 +35,7 @@ export function logoHost(website: string): string | null {
     return null;
   }
 }
-const BOARD = /^https:\/\/(jobs\.ashbyhq\.com|jobs\.(eu\.)?lever\.co|(job-)?boards(\.eu)?\.greenhouse\.io)\/[A-Za-z0-9._-]+/;
+const BOARD = /^https:\/\/([a-z0-9-]+\.bamboohr\.com|jobs\.ashbyhq\.com|jobs\.(eu\.)?lever\.co|(job-)?boards(\.eu)?\.greenhouse\.io)\/[A-Za-z0-9._-]+/;
 /** Where a company's logo comes from: its job board when its website is one, else its own domain. */
 export function logoSource(website: string, name = ""): string | null {
   const reviewed = logoDomains[name];

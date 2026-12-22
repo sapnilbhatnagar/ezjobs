@@ -153,6 +153,23 @@ it("fetches a verified image from fixed logo services and caches it anonymously"
   expect(fetch.mock.calls[0][0]).toBe("https://www.google.com/s2/favicons?domain=example.com&sz=128");
 });
 
+it("reads the logo an employer's own board states, from that system's hosts only", async () => {
+  vi.stubGlobal("caches", { default: { match: () => undefined, put: () => undefined } });
+  const png = () => new Response(new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13]));
+  const stated = (logoUrl) => vi.fn(async (url) => String(url).endsWith("/careers/company-info") ? Response.json({ result: { logoUrl } }) : png());
+  let fetch = stated("https://images7.bamboohr.com/1/logos/cropped.jpg?v=2");
+  vi.stubGlobal("fetch", fetch);
+  expect((await read("/api/logo?board=" + encodeURIComponent("https://a3.bamboohr.com/careers"))).status).toBe(200);
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual(["https://a3.bamboohr.com/careers/company-info", "https://images7.bamboohr.com/1/logos/cropped.jpg?v=2"]);
+  fetch = stated("https://images7.bamboohr.com.example.org/logo.png");
+  vi.stubGlobal("fetch", fetch);
+  expect((await read("/api/logo?board=" + encodeURIComponent("https://a4.bamboohr.com/careers"))).status).toBe(404);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  fetch = vi.fn(async (url) => String(url).startsWith("https://jobs.eu.lever.co/") ? new Response('<img alt="Acme logo" src="https://lever-client-logos.s3.amazonaws.com/acme.png">') : png());
+  vi.stubGlobal("fetch", fetch);
+  expect((await read("/api/logo?board=" + encodeURIComponent("https://jobs.eu.lever.co/acme"))).status).toBe(200);
+});
+
 it("rejects nested URLs, extra options, mixed requests and private headers", async () => {
   const fetch = vi.fn();
   vi.stubGlobal("fetch", fetch);

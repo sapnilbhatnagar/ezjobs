@@ -2,11 +2,19 @@
 
 [Open EzJobs](https://www.ezjobs.company)
 
-London-first job discovery and application planning. React, TypeScript, Material UI and Vite, with an isolated Supabase backend and bounded Vercel APIs. White glass surfaces, Iris controls, expressive tactile motion and optional gesture-triggered sound follow the design contract in [design.md](design.md).
+EzJobs lists professional jobs read straight from employers' own career sites, with posting dates, a map and links to apply directly.
+
+- [Search all roles](https://www.ezjobs.company/), or start from [jobs by country, city, role and company](https://www.ezjobs.company/jobs)
+- [Job Maps](https://www.ezjobs.company/map): which employers are hiring in a city
+- [How listings are checked](https://www.ezjobs.company/about) and [guides](https://www.ezjobs.company/guides)
+
+The site is React, TypeScript and Vite on Vercel, with Supabase for accounts and the live catalogue. Scheduled GitHub Actions read thousands of employer career sites and build one compact index, which a Cloudflare Worker searches and turns into public pages.
 
 | Route            | Capability                                                                                                |
 | ---------------- | --------------------------------------------------------------------------------------------------------- |
-| `/`              | Animated landing page with illustrative product previews linked to current searches                       |
+| `/`              | Job List: search, filters, saved roles and priorities across every employer                               |
+| `/jobs`          | Directory: public lists by country, city, role, team and company, and a preview of each role              |
+| `/about`         | How listings are checked, with short walkthroughs                                                         |
 | `/login`         | Email/password accounts, recovery, browser-shortlist import and account data controls                     |
 | `/account/reset` | Password recovery completion                                                                              |
 | `/map`           | Current employer roles, company locations, search, filters, saved roles, priorities and full descriptions |
@@ -14,7 +22,7 @@ London-first job discovery and application planning. React, TypeScript, Material
 
 A Top pick creates one application record. Apply on the employer portal, then explicitly mark Applied. Visiting the portal never changes application stage. Account work syncs across browsers; guest work stays in local storage until explicitly imported. Source location precision is disclosed: a city-level hiring location is not a verified street address. iOS/Android companions are planned for discovery, filtering, saving and prioritisation.
 
-The reviewed registry contains 385 London source entries across eight public ATS providers. The latest verified collection has 4,223 live roles across 353 employers at 354 map locations; coverage and availability change with employer feeds. Failed/partial feeds do not close existing roles. See [the NextMove review](docs/nextmove-aggregation-review.md) for source evidence and database decisions.
+The current count of roles, employers and countries is on [the Directory](https://www.ezjobs.company/jobs), with its date.
 
 ## Run and verify
 

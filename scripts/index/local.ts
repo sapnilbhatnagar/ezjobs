@@ -6,6 +6,8 @@ import { serviceRpc } from "../../server/serviceRpc.ts";
 import { WIDE, type Wide } from "../../server/wideReaders.ts";
 import { sweepLanes } from "../../server/worldStorage.ts";
 import { boardNames, build, type CatalogueCity, type CatalogueRow, type Feed } from "./build.ts";
+import { approvedBoards } from "./publish.ts";
+import { reviewedSites, type Sites } from "./sites.ts";
 import { directory, unpack } from "./sweep.ts";
 
 const [state, csvs, out, agg = state] = process.argv.slice(2);
@@ -36,10 +38,13 @@ for (const lane of lanes) {
   const listed = WIDE.includes(lane as Wide) ? directory(lane as Wide, csv) : new Map([...csv.matchAll(/^(?:"((?:[^"]|"")*)"|([^,\n]*)),([^,\n]*),/gm)].map((m) => [m[3], (m[1] ?? m[2]).trim()]));
   for (const [slug, b] of boards) if (b.lights.length) feeds.set(lane + ":" + slug, { lights: b.lights, names: boardNames(lane, { ...b, listed: listed?.get(slug) ?? b.listed }) });
 }
-const started = Date.now(), result = build({ feeds, catalogue: rows, cities, registered, now: Date.now() });
+const sites: Sites = { ...(existsSync(state + "/sites.json") ? JSON.parse(readFileSync(state + "/sites.json", "utf8")) : {}), ...reviewedSites(readFileSync(new URL("./sites.txt", import.meta.url), "utf8")) };
+const started = Date.now(), approved = approvedBoards(readFileSync(new URL("./approved.txt", import.meta.url), "utf8")), result = build({ feeds, catalogue: rows, cities, registered, sites, approved, now: Date.now() });
 writeFileSync(out + "/index.bin", result.file);
 writeFileSync(out + "/packs.json", JSON.stringify([...result.packs].map(([b, z]) => [b, z.toString("base64")])));
-const { held, queue, ...numbers } = result.report;
+const { held, queue, siteless, ...numbers } = result.report;
 // QUEUE=1 lists every board that passes the rules, for a person to read.
 if (process.env.QUEUE) writeFileSync(out + "/queue.json", JSON.stringify(build({ feeds, catalogue: rows, cities, registered, approved: new Map(), now: Date.now() }).report.queue));
-console.log(JSON.stringify({ ...numbers, bytes: result.file.length, packs: result.packs.size, packBytes: [...result.packs.values()].reduce((s, z) => s + z.length, 0), ms: Date.now() - started, held: Object.fromEntries(Object.entries(held).map(([k, v]) => [k, v.length])), queue: queue.length }));
+writeFileSync(out + "/siteless.json", JSON.stringify(siteless));
+writeFileSync(out + "/waiting.json", JSON.stringify(queue));
+console.log(JSON.stringify({ ...numbers, siteless: siteless.length, waiting: queue.length, bytes: result.file.length, packs: result.packs.size, packBytes: [...result.packs.values()].reduce((s, z) => s + z.length, 0), ms: Date.now() - started, held: Object.fromEntries(Object.entries(held).map(([k, v]) => [k, v.length])), queue: queue.length }));

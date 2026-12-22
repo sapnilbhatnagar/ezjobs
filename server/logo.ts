@@ -34,19 +34,22 @@ export const LOGO_MAX_BYTES = 1_500_000;
 // Many employers list their job board as their website (Greenhouse, Ashby,
 // Lever). The board itself names the company's logo or real site, so it is
 // read from there. Only these boards and their own image hosts are fetched.
-type BoardKind = "ashby" | "lever" | "greenhouse";
+type BoardKind = "ashby" | "lever" | "greenhouse" | "bamboohr";
 const BOARDS: [BoardKind, RegExp][] = [
   ["ashby", /^jobs\.ashbyhq\.com$/],
   ["lever", /^jobs\.(?:eu\.)?lever\.co$/],
   ["greenhouse", /^(?:job-boards|boards)(?:\.eu)?\.greenhouse\.io$/],
+  ["bamboohr", /^[a-z0-9][a-z0-9-]{0,62}\.bamboohr\.com$/],
 ];
 // Lever now serves logos from regional buckets (lever-client-logos.s3.us-west-2.amazonaws.com).
-const IMAGE_HOSTS = [/^app\.ashbyhq\.com$/, /^lever-client-logos\.s3(?:\.[a-z0-9-]+)?\.amazonaws\.com$/, /^[a-z0-9-]+\.cdn\.greenhouse\.io$/];
+const IMAGE_HOSTS = [/^app\.ashbyhq\.com$/, /^lever-client-logos\.s3(?:\.[a-z0-9-]+)?\.amazonaws\.com$/, /^[a-z0-9-]+\.cdn\.greenhouse\.io$/, /^[a-z0-9-]+\.bamboohr\.com$/];
 const NOT_A_COMPANY_SITE = /(^|\.)(greenhouse\.io|linkedin\.com|twitter\.com|x\.com|facebook\.com|instagram\.com|glassdoor\.[a-z.]+|youtube\.com|google\.com|bit\.ly)$/;
 
 export interface Board {
   kind: BoardKind;
   token: string;
+  /** Lever keeps European employers on their own host. */
+  host: string;
 }
 export function parseBoard(website: string): Board | null {
   let url: URL;
@@ -57,8 +60,9 @@ export function parseBoard(website: string): Board | null {
   }
   if (url.protocol !== "https:") return null;
   const kind = BOARDS.find(([, host]) => host.test(url.hostname.toLowerCase()))?.[0];
-  const token = url.pathname.split("/").filter(Boolean)[0] ?? "";
-  return kind && /^[A-Za-z0-9._-]{1,80}$/.test(token) ? { kind, token } : null;
+  // BambooHR gives each employer a subdomain. The others give it a path.
+  const token = kind === "bamboohr" ? url.hostname.toLowerCase().split(".")[0] : url.pathname.split("/").filter(Boolean)[0] ?? "";
+  return kind && /^[A-Za-z0-9._-]{1,80}$/.test(token) ? { kind, token, host: url.hostname.toLowerCase() } : null;
 }
 const imageAllowed = (src: string) => {
   try {
@@ -86,8 +90,12 @@ export async function resolveBoard(board: Board): Promise<{ image?: string; doma
       const domain = site ? logoDomain(site) : null;
       return domain && !NOT_A_COMPANY_SITE.test(domain) ? { domain } : {};
     }
+    if (board.kind === "bamboohr") {
+      const image = (JSON.parse(await textOf(`https://${token}.bamboohr.com/careers/company-info`)) as { result?: { logoUrl?: string } }).result?.logoUrl;
+      return image && imageAllowed(image) ? { image } : {};
+    }
     if (board.kind === "lever") {
-      const html = await textOf(`https://jobs.lever.co/${token}`);
+      const html = await textOf(`https://${board.host}/${token}`);
       const image = /<img[^>]+alt="[^"]*logo"[^>]+src="(https:[^"]+)"/i.exec(html)?.[1];
       return image && imageAllowed(image) ? { image } : {};
     }

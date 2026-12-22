@@ -12,6 +12,7 @@ import { listsOf, MINIMUM, parsePage, slugOf } from "../../shared/jobIndex/pages
 import { classify, families, level, senior, titleTeam } from "../../shared/jobIndex/titles.ts";
 import { placeName } from "../../shared/placeName.ts";
 import { isOpenRole } from "../../src/lib/accessRules.ts";
+import { agrees, registered, type Siteless, type Sites } from "./sites.ts";
 
 export type Feed = { names: (string | undefined)[]; lights: Light[] };
 /** The better of the site's own name and the open directory's, by hiring system. */
@@ -29,6 +30,8 @@ export interface Input {
   approved?: Map<string, string | undefined>;
   /** Whether an employer with roles in these UK places is on the register of licensed sponsors. */
   sponsors?: (name: string, places: string[]) => boolean;
+  /** Employers' own websites, found earlier, for the ones whose hiring system does not show their logo. */
+  sites?: Sites;
   now: number;
 }
 type Draft = { posted: number; key: string; catalogue: number; company: number; label: string; title: string; families: number[]; flags: number; pay?: Light["pay"]; places: number[]; record?: RecordRow };
@@ -45,13 +48,15 @@ export function readableLabel(label: string, country: string) {
 /** Shared hiring systems. An advert anywhere else is on the employer's own site. */
 const sharedHost = /(?:^|\.)(?:greenhouse\.io|ashbyhq\.com|lever\.co|smartrecruiters\.com|workable\.com|recruitee\.com|teamtailor\.com|personio\.(?:de|com)|bamboohr\.com|myworkday(?:jobs|site)\.com|oraclecloud\.com|rippling\.com|pinpointhq\.com|successfactors\.(?:com|eu)|sapsf\.\w+|jobs2web\.com|cloud\.sap)$/;
 /** The page an employer's logo is read from, or nothing when only its initials are certain. */
-export function employerSite(board: string, link: string) {
+export function employerSite(board: string, link: string, name: string) {
   const [, lane, slug] = /^([a-z]+):(.+)$/.exec(board)!;
   if (lane === "ashby") return "https://jobs.ashbyhq.com/" + slug;
   if (lane === "greenhouse") return "https://job-boards.greenhouse.io/" + slug;
+  if (lane === "bamboohr") return `https://${slug.toLowerCase()}.bamboohr.com/careers`;
   if (lane === "lever") return slug.startsWith("eu/") ? "https://jobs.eu.lever.co/" + slug.slice(3) : "https://jobs.lever.co/" + slug;
   const host = new URL(link).hostname;
-  return sharedHost.test(host) ? "" : "https://" + host;
+  // A careers subdomain often has no icon of its own.
+  return sharedHost.test(host) ? "" : "https://" + (agrees(host, name) ? registered(host) : host);
 }
 
 export function build(input: Input) {
@@ -107,6 +112,7 @@ export function build(input: Input) {
   const fromCatalogue = drafts.length;
 
   let boards = 0;
+  const siteless = new Map<number, Siteless>();
   // Oracle and Workday systems can publish one requisition on several sites. The largest site keeps it.
   const requisitions = new Set<string>();
   // The largest boards first, so a small copy of the same employer never displaces it.
@@ -149,7 +155,9 @@ export function build(input: Input) {
       });
     }
     if (!merged.size) continue;
-    companies[firm][3] ||= employerSite(board, lights[0].url) || undefined;
+    const found = input.sites?.[verdict.company]?.site;
+    companies[firm][3] ||= (found && "https://" + found) || employerSite(board, lights[0].url, verdict.name) || undefined;
+    if (!companies[firm][3] && !siteless.has(firm)) siteless.set(firm, { id: verdict.company, name: verdict.name, board, link: lights[0].url, lands: [...new Set([...merged.values()].flatMap((d) => d.places.map((p) => countries[places[p][0]][0])))] });
     boards++;
     for (const d of merged.values()) { take(d); drafts.push(d); }
   }
@@ -188,7 +196,7 @@ export function build(input: Input) {
   head.pages = publicPages(head, c);
   const zipped = new Map([...packs].map(([bucket, rows]) => [bucket, gzipSync(JSON.stringify(Object.fromEntries(Object.entries(rows).sort(([a], [b]) => (a < b ? -1 : 1)))), { level: 9 })]));
   head.version = createHash("sha256").update(c.posted).update(c.idLow).update(c.title).update(String(head.at)).digest("hex").slice(0, 16);
-  return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles: n, catalogue: fromCatalogue, wide: n - fromCatalogue, boards, companies: companies.length, places: places.length, pages: head.pages.length, held, queue } };
+  return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles: n, catalogue: fromCatalogue, wide: n - fromCatalogue, boards, companies: companies.length, places: places.length, pages: head.pages.length, held, queue, siteless: [...siteless].filter(([firm]) => !companies[firm][3]).map(([, e]) => e) } };
 }
 
 /** Counts every list once, then keeps those that are large and varied enough to publish. */

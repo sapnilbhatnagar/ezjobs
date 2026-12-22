@@ -1,5 +1,6 @@
 import { studyCounts, studyPath, studyTitle, studyDate } from '../../shared/workPatterns.ts';
 import { buildAbout } from "./build-about.mjs";
+import { product } from "../../src/lib/about.ts";
 import { defaultPalette, workspacePalettes } from '../../src/lib/workspacePalettes.ts';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -61,7 +62,7 @@ if (!process.argv.includes('--dev')) {
 }
 const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 const absolute = (route) => new URL(route, origin).href;
-const organization = { '@type': 'Organization', '@id': origin + '/#organization', name: 'EzJobs', url: origin + '/', logo: origin + '/icon-512.png', address: { '@type': 'PostalAddress', addressLocality: 'London', addressCountry: 'GB' } };
+const organization = { '@type': 'Organization', '@id': origin + '/#organization', name: 'EzJobs', description: product, url: origin + '/', logo: origin + '/icon-512.png', address: { '@type': 'PostalAddress', addressLocality: 'London', addressCountry: 'GB' } };
 function head({title, description, route, image}) {
   const imageUrl = absolute(image.src);
   return `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><title>${escape(title)}</title>

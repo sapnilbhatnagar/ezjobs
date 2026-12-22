@@ -40,7 +40,7 @@ export default function Paywall({
           <h2 id="paywall-title">{access.active ? "Your pass is active." : "Confirming your payment"}</h2>
           <p>
             {access.active
-              ? "You can now read every full description and open each employer’s application page."
+              ? "You can now open every employer’s application page. Read the full description here or there."
               : "We’re confirming your payment. Your roles should open in a few seconds."}
           </p>
           <button className="pricing-cta wide" onClick={onClose}>
@@ -70,7 +70,7 @@ export default function Paywall({
           {reason
             ? `Unlock ${reason}. `
             : "Preview every job for free. "}
-          The weekly pass costs £{PRICING[0].price} and includes every full description. Passes renew until you cancel in your account.
+          The weekly pass costs £{PRICING[0].price} and opens all of them. Read each full description here or on the employer’s page. Passes renew until you cancel in your account.
         </p>
         <PricingTiles compact />
         {access.error && (

@@ -1,1 +1,104 @@
-[]
+[
+  {
+    "route": "/guides/job-search-sites-compared",
+    "eyebrow": "Compared on 22 December 2026",
+    "title": "Which job search sites read employers’ own career pages?",
+    "indexTitle": "HiringCafe, RemJobs, Indeed and EzJobs compared",
+    "titleTag": "HiringCafe, RemJobs, Indeed and EzJobs compared | December 2026",
+    "description": "HiringCafe, RemJobs and EzJobs read jobs from employers’ career sites. Compare where each site gets its jobs, how many it lists and what you pay.",
+    "standfirst": "HiringCafe, RemJobs and EzJobs collect jobs from employers’ own career sites. Indeed and Google use other sources as well. HiringCafe and RemJobs list many more jobs than EzJobs. Here’s how their size, price and coverage compare.",
+    "date": "2026-12-22",
+    "bodyFile": "job-search-sites-compared.html",
+    "values": {
+      "size": "87,248 open roles at 5,587 companies worldwide"
+    },
+    "cta": [
+      "Browse jobs on EzJobs",
+      "/jobs"
+    ],
+    "links": [
+      [
+        "How to search career pages yourself",
+        "/guides/find-jobs-on-company-career-pages"
+      ],
+      [
+        "Jobs in the UK",
+        "/jobs/united-kingdom"
+      ],
+      [
+        "Jobs in Germany",
+        "/jobs/germany"
+      ],
+      [
+        "Remote jobs",
+        "/jobs/remote"
+      ]
+    ],
+    "faq": [
+      [
+        "Is HiringCafe free?",
+        "Yes. We searched HiringCafe without paying on 22 December 2026. It says you can apply without creating an account."
+      ],
+      [
+        "Is RemJobs free?",
+        "You can search RemJobs for free. Full descriptions and application links need a membership. It cost $6 a week, $20 a month or $40 for three months on 22 December 2026."
+      ],
+      [
+        "Is EzJobs free?",
+        "You can preview every role for free, and some roles include a free application link. The £3.99 weekly pass opens every application link. It renews each week until you cancel."
+      ],
+      [
+        "What is an alternative to LinkedIn for finding jobs?",
+        "Try a site that reads employers’ career pages, such as HiringCafe, RemJobs or EzJobs. They collect roles from the employer’s own site, whether or not the employer posts them on LinkedIn."
+      ]
+    ]
+  },
+  {
+    "route": "/guides/find-jobs-on-company-career-pages",
+    "eyebrow": "Job search guide",
+    "title": "How to find jobs on company career pages without opening each one",
+    "indexTitle": "Find jobs on company career pages",
+    "titleTag": "How to find jobs on company career pages | EzJobs",
+    "description": "Search Greenhouse, Workday, Lever, Ashby and other hiring systems with Google, or search many career sites at once. Includes searches you can copy.",
+    "standfirst": "Many employers publish vacancies through a hiring system such as Greenhouse, Workday or SmartRecruiters. Search those systems and you’ll see openings at hundreds of companies at once, including roles you may not find on a job board.",
+    "date": "2026-12-22",
+    "bodyFile": "find-jobs-on-company-career-pages.html",
+    "values": {},
+    "cta": [
+      "Search career sites on EzJobs",
+      "/jobs"
+    ],
+    "links": [
+      [
+        "Job search sites compared",
+        "/guides/job-search-sites-compared"
+      ],
+      [
+        "UK jobs with no work pattern listed",
+        "/guides/uk-job-work-patterns"
+      ],
+      [
+        "Visa sponsorship jobs in London",
+        "/guides/visa-sponsorship-jobs-london"
+      ],
+      [
+        "Jobs by country and city",
+        "/jobs"
+      ]
+    ],
+    "faq": [
+      [
+        "What is an applicant tracking system?",
+        "It’s the software an employer uses to publish vacancies and receive applications. Greenhouse, Workday, Lever, Ashby and SmartRecruiters are examples. A careers page often runs on one of them."
+      ],
+      [
+        "How do I search Greenhouse jobs?",
+        "Type site:job-boards.greenhouse.io into Google, followed by your job title in quotation marks and a place. Limit the results to the past week so that you see fewer closed jobs."
+      ],
+      [
+        "Should I apply on the company’s website?",
+        "Yes, when you can. The employer’s own page shows whether the role is still open, and your application goes straight into its hiring system."
+      ]
+    ]
+  }
+]

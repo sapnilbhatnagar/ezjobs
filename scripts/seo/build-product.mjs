@@ -33,7 +33,7 @@ export async function buildProduct(output, index, escape) {
       <p>World view counts jobs or employers. Numbers on city pins count employers in a group. City locations are approximate. A job can appear in several cities. Area searches use only offices with a known location.</p>
       <p>Jobs advertised across a region or country can appear without a pin. Browse <a href="/jobs">jobs by location</a> or check <a href="/jobs/remote">remote jobs</a> for eligibility.</p>`,
     "/pricing": `<h1>Choose your job search pass</h1>
-      <p>Preview every job for free. Selected roles also include free saving, tracking and direct applications. A pass unlocks all descriptions and employer application links.</p>
+      <p>Preview every job for free. Selected roles also include free saving, tracking and direct applications. A pass opens every employer application link. Read each full description here or on the employer’s page.</p>
       <ul>${prices}</ul>
       <p>Each pass renews at the full pass price until you cancel. Enable JavaScript to choose a pass and continue to Stripe checkout.</p>`,
   };
@@ -48,7 +48,7 @@ export async function buildProduct(output, index, escape) {
       <p>The Directory covers the past 21 days. Each collection shows the employers with the most listings, free application availability and dates from employer career feeds.</p>`}
       <h2>How to read a listing</h2>
       <p>Job List and Job Maps show up to 45 days of jobs. Roles first spotted without an employer date appear for up to 21 days. <strong>Posted</strong> gives the employer’s original date. <strong>Spotted</strong> gives the date EzJobs first saw a role when the employer supplied no date.</p>
-      ${route === "/pricing" ? "" : `<p>Preview every role for free. Selected jobs include a free application link. The <a href="/pricing">£${PRICING[0].price.toFixed(2)} weekly pass</a> opens all descriptions and employer links and renews every week until you cancel.</p>`}
+      ${route === "/pricing" ? "" : `<p>Preview every role for free. Selected jobs include a free application link. The <a href="/pricing">£${PRICING[0].price.toFixed(2)} weekly pass</a> opens every employer link and renews every week until you cancel.</p>`}
     </main>`;
     const site = "https://www.ezjobs.company/";
     const schema = {

@@ -11,7 +11,8 @@ describe("job titles", () => {
     ["Senior Software Engineer (m/w/d)", "software-engineer"], ["Head of Product Marketing", "product-marketing-manager"], ["Product Manager, Payments", "product-manager"],
     ["Data Engineer II", "data-engineer"], ["Head of Marketing, EMEA", "marketing-manager"], ["Operations Manager", "operations-manager"], ["Registered Accountant", "accountant"],
   ])("files %s under %s", (title, slug) => expect(kinds(title)).toContain(slug));
-  it.each(["Warehouse Operative", "Registered Nurse", "Line Cook", "LKW Fahrer (m/w/d)", "Verkäufer in Teilzeit", "Schoonmaker", "Retail Sales Associate - Part Time"])("leaves out %s", (title) => expect(indexable(title)).toBe(false));
+  it.each(["Warehouse Operative", "Registered Nurse", "Line Cook", "LKW Fahrer (m/w/d)", "Verkäufer in Teilzeit", "Schoonmaker", "Retail Sales Associate - Part Time", "Part Sales Manager – Full Time", "STORE/PRICE INTEGRITY LEAD CLERK", "Customer Assistant - Nights", "Produce Manager", "Front End Entry Level", "Resident Assistant, Memory Care", "HR Business Partner (INTERNAL ONLY)"])("leaves out %s", (title) => expect(indexable(title)).toBe(false));
+  it.each(["Frontend Manager", "Front End Engineering Manager", "Store Planner", "General Assistant Manager", "Internal Communications Manager", "Residential Assistant Property Manager", "Merchandising Manager"])("keeps %s", (title) => expect(indexable(title)).toBe(true));
   it("reads level and seniority from the title only", () => {
     expect(["Marketing Intern", "Werkstudent Finance", "Graduate Engineer", "Engineer"].map(level)).toEqual([1, 2, 3, 0]);
     expect([senior("Senior Engineer"), senior("Engineer")]).toEqual([true, false]);

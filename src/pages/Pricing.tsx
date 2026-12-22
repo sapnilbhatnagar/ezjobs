@@ -37,7 +37,7 @@ export default function Pricing() {
               <h1 id="pricing-title">Choose your job search pass</h1>
               <p>
                 Preview every job and apply to selected roles for free.
-                A pass opens every full description and employer link.
+                A pass opens every employer link. Read each full description here or on the employer’s page.
                 Passes renew until you cancel.
               </p>
             </div>

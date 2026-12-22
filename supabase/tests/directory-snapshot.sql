@@ -22,7 +22,9 @@ begin
  perform ezjobs.refresh_directory();
  perform test_assert(previous=(select ctid from ezjobs.directory_parts where part=0),'Unchanged part not rewritten');
  perform test_assert(public.ezjobs_directory_snapshot(now()-interval '1 min',1) is null,'No mixed generations');
- update ezjobs.directory_version set built=now()-interval '7 minutes';
+ update ezjobs.directory_version set built=now()-interval '70 minutes';
+ perform test_assert(public.ezjobs_directory_snapshot(null,0) is not null,'Keep an hourly snapshot');
+ update ezjobs.directory_version set built=now()-interval '76 minutes';
  perform test_assert(public.ezjobs_directory_snapshot(null,0) is null,'Ignore expired snapshot');
 end $$;
 rollback;

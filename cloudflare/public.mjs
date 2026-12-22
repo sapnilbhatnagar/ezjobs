@@ -108,7 +108,7 @@ export default {
       if (searchParams.size !== 1 ||
           !(domain && logoDomain(domain) === domain ||
             board && board.length <= 180 && parseBoard(board) &&
-            /^https:\/\/[a-z.-]+\/[a-zA-Z0-9._-]+$/.test(board))) return failure(400);
+            /^https:\/\/[a-z0-9.-]+\/[a-zA-Z0-9._-]+$/.test(board))) return failure(400);
     }
     const key = new Request(req.url);
     try {

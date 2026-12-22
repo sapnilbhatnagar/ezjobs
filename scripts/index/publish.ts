@@ -8,7 +8,8 @@ import { currentFile, matchCompany, registerRows, sponsorNorm, type Candidate } 
 import { WIDE } from "../../server/wideReaders.ts";
 import { sweepLanes } from "../../server/worldStorage.ts";
 import { request } from "../backend/worldRequest.ts";
-import { boardNames, build, type CatalogueCity, type CatalogueRow, type Feed } from "./build.ts";
+import { boardNames, build, type CatalogueCity, type CatalogueRow, type Feed, type Input } from "./build.ts";
+import { findSites, reviewedSites, type Sites } from "./sites.ts";
 import { INDEX, loadState, saveState, store } from "./store.ts";
 import { unpack } from "./sweep.ts";
 import { upload, type Hashes } from "./upload.ts";
@@ -68,18 +69,24 @@ if (import.meta.main) {
     for (const [slug, b] of unpack(saved)) if (b.lights.length) feeds.set(lane + ":" + slug, { lights: b.lights, names: boardNames(lane, b) });
     read[lane] = [...feeds.keys()].filter((k) => k.startsWith(lane + ":")).length;
   }
-  const live = await catalogue();
-  const result = build({
-    feeds, catalogue: live.rows, cities: live.cities, registered: new Set(live.boards), now: Date.now(), sponsors: await sponsors(),
+  const live = await catalogue(), found = await loadState("sites"), reviewed = reviewedSites(readFileSync(new URL("./sites.txt", import.meta.url), "utf8"));
+  const input: Input = {
+    feeds, catalogue: live.rows, cities: live.cities, registered: new Set(live.boards), now: Date.now(), sponsors: await sponsors(), sites: { ...(found ? json<Sites>(found) : {}), ...reviewed },
     // The founder can let clean new boards in without a manual read by setting INDEX_NEW_BOARDS to "publish".
     ...(process.env.INDEX_NEW_BOARDS === "publish" ? {} : { approved }),
-  });
-  const status = (await (await fetch(INDEX + "/status")).json()) as { roles: number }, { held, queue, ...numbers } = result.report;
+  };
+  let result = build(input);
+  // New employers get their own icon in the same run. Failing to find one never stops a build.
+  try {
+    const sites = await findSites(result.report.siteless, input.sites!, 480);
+    if (Object.keys(sites).length > Object.keys(input.sites!).length) { result = build({ ...input, sites }); await keep("sites", sites); }
+  } catch (error) { console.log("Employer sites not read this time:", (error as Error).message); }
+  const status = (await (await fetch(INDEX + "/status")).json()) as { roles: number }, { held, queue, siteless, ...numbers } = result.report;
   if (status.roles && numbers.roles < status.roles * 0.6) throw Error(`This build has ${numbers.roles} roles and the live index has ${status.roles}. The live index stays.`);
   const saved = await loadState("packs"), { hashes, ...sent } = await upload(result, saved ? json<Hashes>(saved) : {}, store);
   await keep("packs", hashes);
   await keep("queue", queue);
-  const report = { ...numbers, sent, boardsRead: read, held: Object.fromEntries(Object.entries(held).map(([why, boards]) => [why, boards.length])), waitingForReview: { boards: queue.length, roles: queue.reduce((s, q) => s + q.roles, 0) } };
+  const report = { ...numbers, withoutIcon: siteless.length, sent, boardsRead: read, held: Object.fromEntries(Object.entries(held).map(([why, boards]) => [why, boards.length])), waitingForReview: { boards: queue.length, roles: queue.reduce((s, q) => s + q.roles, 0) } };
   console.log(JSON.stringify(report, null, 1));
   // To let one in, read who it is and paste its line into approved.txt.
   if (queue.length) console.log("Waiting for a read:\n" + queue.sort((a, b) => b.roles - a.roles).map((q) => `${q.board}  # ${q.name} (${q.roles})`).join("\n"));
