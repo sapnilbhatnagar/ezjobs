@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 22 December 2026 · Launches
+
+Admin, Launches reads ezjobs.launches through ezjobs_admin_launches and saves with ezjobs_admin_launch_save. Add a site with `supabase db query --linked`, never in a migration, because this repository is public. Use free plans only and never enter a card. Several sites reset to a paid plan when their form reloads, so check for $0 before confirming. The founder does votes, comments, codes and robot checks. Badge sites wait for the founder's decision. public/.well-known/scrolllaunch-verify.txt proves ownership to ScrollLaunch and must stay.
+
+Missing adverts. scripts/index/texts.ts reads SmartRecruiters adverts the database lacks for up to 10 minutes a publish, four at a time, and stops when the feed asks. The publish log shows the number as filled. After several publishes, check the 4 noindex addresses in Search Console, Pages, and press Validate fix there.
+
 ## 22 December 2026 · Google Search Console OAuth
 
 GSC_OAUTH takes precedence over the earlier service account. Use /admin#google on www.ezjobs.company to connect the Google account with access to the verified www property. The only callback is https://www.ezjobs.company/api/admin?view=google-return. The production variable contains the web client credentials and a separate wrapping key. Changing that key requires consent again. The private bucket keeps the encrypted grant separate from the latest successful aggregate. Never log the callback query or grant. Performance refreshes when the report opens and every 15 minutes while visible. Use the dated indexing snapshot procedure below for the separate Pages report.
@@ -80,7 +86,7 @@ Do no bulk work until searches and sign-in have been steady for at least 30 minu
 
 Migration 133 lowered page reads for the worldwide and UK lists but raised the London list from 21,815 to about 45,000. Fix that next.
 
-Waiting work: 11 new employers unread, about 6,900 SmartRecruiters roles without a stored description, and a Germany and Amsterdam shortlist of 223 employers in the ignored files test-results/sr/shortlist.json and test-results/cloud/shortlist.json. Their application pages have not been checked. Publish them with publish-boards.ts apply <dir> --roles N --boards <dir>/shortlist.json --apply, which takes five employers at a time in list order.
+Waiting work: 11 new employers unread, and a Germany and Amsterdam shortlist of 223 employers in the ignored files test-results/sr/shortlist.json and test-results/cloud/shortlist.json. Their application pages have not been checked. Publish them with publish-boards.ts apply <dir> --roles N --boards <dir>/shortlist.json --apply, which takes five employers at a time in list order.
 
 ## Reddit invitations · 21 December 2026
 

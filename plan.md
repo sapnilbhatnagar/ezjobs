@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 22 December 2026 · Launch dates
+
+Next dates are in Admin, Launches. Check each listing on its date, record its link and compare referrals after seven days. Decide whether a small Featured on area belongs on the site before using sites that need a badge.
+
 ## 22 December 2026 · Remote lists by country
 
 Watch which /jobs/remote/<country> lists earn visits before adding countries. Grow them by finding employers who hire across regions, never by loosening what counts as open to a country.

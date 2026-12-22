@@ -1,5 +1,13 @@
 # EzJobs progress
 
+## 22 December 2026 · Launch sites, and why Google skipped some jobs
+
+EzJobs is live on CurlShip, Peerlist and ScrollLaunch, and queued free on TinyLaunch, Uneed, Noonlaunch, PitchWall, PeerPush, Launching Next and Startup Ranking. Nothing was paid. Admin has a new Launches page listing 51 sites with status, date and next step.
+
+Google reported three new reasons for not indexing pages. Two are intended: /?q= searches are blocked, and /map?view=jobs points to the main map. The third was a real gap. 6,938 open SmartRecruiters jobs had no advert text, so their pages told Google to skip them, and they took up the front of the text reading queue on every publish. The publish step now reads those adverts from the employer's public feed and keeps them with the index, so the database does not grow.
+
+A closed job's page took up to 7 seconds and often answered 503. The database searched every open job for similar roles before finding the job was gone. The query now takes under 1 ms, down from 759 ms, and gives the same result for open jobs.
+
 ## 22 December 2026 · Remote jobs by country linked from the homepage
 
 Remote lists by country are live at /jobs/<country>/remote: 7,292 jobs in the US, 988 in the UK, 536 in Germany, 254 in Canada and 38 in India, and 2,866 across Europe. The homepage footer, its page source and llms.txt now link to the largest. A second list at /jobs/remote/<country> appears only when roles open to a wider region or the whole world make it clearly longer.
