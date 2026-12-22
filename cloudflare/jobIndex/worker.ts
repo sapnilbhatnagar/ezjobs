@@ -183,7 +183,8 @@ export class Store extends DurableObject<Env> {
         if (!wide) return new Response("Ask the site", { status: 503, headers: { ...open, "Cache-Control": "no-store" } });
       }
       const file = /^\/jobs-sitemap(?:-(\d+))?\.xml$/.exec(path), body = file ? sitemap(ix, file[1] === undefined ? undefined : Number(file[1])) : render(ix, path);
-      const headers = { "Content-Type": file ? "application/xml; charset=utf-8" : "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "X-EzJobs-Version": ix.head.version };
+      const sheet = /^\/jobs\/statistics\/[a-z0-9-]+\/csv$/.test(path);
+      const headers = { "Content-Type": file ? "application/xml; charset=utf-8" : sheet ? "text/csv; charset=utf-8" : "text/html; charset=utf-8", ...(sheet ? { "X-Robots-Tag": "noindex" } : {}), "X-Content-Type-Options": "nosniff", "X-EzJobs-Version": ix.head.version };
       if (!body) return new Response(directoryNotice("/jobs", false), { status: 404, headers: { ...headers, "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex", "Cache-Control": "public, max-age=0", "Vercel-CDN-Cache-Control": "public, s-maxage=600" } });
       return new Response(body, { headers: { ...headers, ...pageCache, "x-keep": "900" } });
     } catch (error) {

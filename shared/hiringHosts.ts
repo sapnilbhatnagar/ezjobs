@@ -1,0 +1,2 @@
+/** Shared hiring systems. An advert or address anywhere else is on the employer's own site. */
+export const sharedHost = /(?:^|\.)(?:greenhouse\.io|ashbyhq\.com|lever\.co|smartrecruiters\.com|workable\.com|recruitee\.com|teamtailor\.com|personio\.(?:de|com)|bamboohr\.com|myworkday(?:jobs|site)\.com|oraclecloud\.com|rippling\.com|pinpointhq\.com|successfactors\.(?:com|eu)|sapsf\.\w+|jobs2web\.com|cloud\.sap)$/;

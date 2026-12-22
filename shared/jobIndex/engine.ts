@@ -1,12 +1,12 @@
 // Search over the job index in memory. A pass over every role takes a few milliseconds, so there
 // is no second structure to keep in step.
-import { CURRENCIES, decode, ENGLISH, FREE, hexId, indexId, levelOf, PRECISION, precisionOf, SENIOR, SPONSOR, TEAMS, teamOf, VISA, WORK, workOf, type Columns, type Head } from "./codec.ts";
+import { CURRENCIES, decode, ENGLISH, FREE, hexId, indexId, levelOf, PRECISION, precisionOf, RELOCATION, SENIOR, SPONSOR, TEAMS, teamOf, VISA, WORK, workOf, type Columns, type Head } from "./codec.ts";
 import { families } from "./titles.ts";
 import { fold } from "./words.ts";
 
 export interface Filter {
-  country?: number; places?: Set<number>; region?: string; family?: number; team?: number; work?: number; level?: number; company?: number;
-  english?: boolean; visa?: boolean; sponsor?: boolean; senior?: boolean;
+  country?: number; /** Any of several countries. */ lands?: Set<number>; places?: Set<number>; region?: string; family?: number; team?: number; work?: number; level?: number; company?: number;
+  english?: boolean; visa?: boolean; relocation?: boolean; sponsor?: boolean; senior?: boolean;
   /** Only roles that are not in the live catalogue, for merging the two lists. */
   wide?: boolean;
   /** Seconds. "dated" also leaves out roles without a posting date. */
@@ -107,10 +107,11 @@ export class JobIndex {
     this.#placeNames ??= this.head.places.map((_, i) => fold(this.placeName(i)));
     const words = (f.words ?? []).slice(0, 8).map((w) => ({ title: this.#titleHits(w), company: this.#nameHits(this.#companyNames!, w), place: this.#nameHits(this.#placeNames!, w) }));
     const prefixes = (f.prefixes ?? []).map((p) => this.#titleHits(p));
-    const wanted = f.places ?? (f.country !== undefined || f.region ? new Set(this.head.places.flatMap(([country, , , region], i) => ((f.country === undefined || country === f.country) && (!f.region || region === f.region) ? [i] : []))) : undefined);
+    const wanted = f.places ?? (f.country !== undefined || f.region || f.lands ? new Set(this.head.places.flatMap(([country, , , region], i) => ((f.country === undefined || country === f.country) && (!f.lands || f.lands.has(country)) && (!f.region || region === f.region) ? [i] : []))) : undefined);
     let mask = 0;
     if (f.english) mask |= ENGLISH;
     if (f.visa) mask |= VISA;
+    if (f.relocation) mask |= RELOCATION;
     if (f.sponsor) mask |= SPONSOR;
     if (f.senior) mask |= SENIOR;
     for (let i = 0; i < n; i++) {

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { classify, families, familyBySlug, indexable, level, senior, titleTeam } from "../shared/jobIndex/titles.ts";
 import { boardPlaces } from "./jobPlaces.ts";
-import { ENGLISH, isEnglish, lightRole, payInText, shortPreview, textFlags, VISA } from "./jobLight.ts";
+import type { SourcedJob } from "./atsAdapters.ts";
+import { ENGLISH, isEnglish, lightRole, payInText, shortPreview, textFlags, VISA, PAYS, SOUGHT, statesPay } from "./jobLight.ts";
 
 const now = Date.parse("2026-12-22T09:00:00Z"), none = boardPlaces([]);
 const kinds = (title: string) => (classify(title) ?? ["left out"]).map((k) => (typeof k === "number" ? families[k].slug : k));
@@ -48,6 +49,25 @@ describe("what an advert says", () => {
     ["OTE $200,000 - $250,000", ["US"]], ["$25,000 - $40,000 sign-on bonus", ["US"]], ["We manage a budget of $50,000 - $90,000", ["US"]], ["$120,000 - $150,000", ["GB"]], ["Pay is $45,000 - $300,000", ["US"]],
     ["Pay $20 - $30 per hour", ["US"]], ["We grew from 10,000 to 50,000 customers", ["US"]], ["$120,000 - $150,000", []],
   ])("does not guess pay from: %s", (text, countries) => expect(payInText(text, countries)).toBeUndefined());
+  it.each([
+    "Hourly Pay: $35- $50 in the US", "Salary: €70-90k (base)", "45 000 kr/mån", "Pay Range:\n18 573 zł—23 216 zł PLN", "Up to £60,000 depending on experience", "ab 18,50 € pro Stunde",
+    "RAL 30.000 - 35.000 €", "Rémunération : 45 K€ à 55 K€", "£450 per day outside IR35", "Internship stipend: €750 per month", "Compensation Range: $290k - $350k OTE", "Salary: £45,000 + discretionary bonus",
+  ])("sees pay in %s", (text) => expect(statesPay(text)).toBe(true));
+  it.each([
+    "We raised $20m in venture funding", "over $500M in total funding", "£500 learning budget per year", "bis zu 600€ Bonus im Monat", "1.000 EUR Weiterbildungsbudget pro Jahr", "managing a $5,000,000 portfolio per year",
+    "401k match up to $5,000 per year", "160€/month for food or nursery", "Benefits im Wert von bis zu 900 € pro Jahr", "each earning a $250,000 equity grant", "deals typically $100K–$300K", "Competitive salary", "Salary: competitive + annual bonus up to €10,000",
+  ])("sees no pay in %s", (text) => expect(statesPay(text)).toBe(false));
+  it.each([
+    "Visa Sponsorship Available: No", "Visa Sponsorship Available\nNo\nMinimum Requirements", "Certain positions may be eligible for visa sponsorship.", "If applicable, we may provide visa sponsorship.",
+    "Für diese Rolle können wir leider kein Visa Sponsorship anbieten.", "We are not able to provide\nemployment visa sponsorship for this position.", "Each posting states whether visa sponsorship is available.",
+    "Own UK HR compliance, right to work checks and visa sponsorship.", "Partner with legal counsel on visa sponsorship and global mobility.", "Making travel arrangements, visa support where needed.",
+  ])("does not read an offer into %s", (text) => expect(textFlags(text) & VISA).toBe(0));
+  it.each(["We can sponsor visas.", "This position supports immigration sponsorship.", "Visa sponsorship: Yes, we sponsor visas.", "Relocation support and visa sponsorship where applicable", "We sponsor your work visa and cover relocation"])("reads an offer in %s", (text) => expect(textFlags(text) & VISA).toBe(VISA));
+  it("keeps an offer for one country to roles in that country", () => {
+    const text = "We can sponsor visas to Germany; for any other country, you need to have existing right to work.";
+    expect(textFlags(text, ["DE"]) & VISA).toBe(VISA);
+    expect(textFlags(text, ["US"]) & VISA).toBe(0);
+  });
   it("ends a preview at a sentence", () => {
     const text = shortPreview("What you will do. " + "You will build and run services for customers across Europe. ".repeat(20));
     expect(text.length).toBeLessThanOrEqual(420);
@@ -68,6 +88,13 @@ describe("light records", () => {
     const more = { ...(job as object), jdText: "We will work with you and the team on software that our customers use for their work.", moreText: "What we offer\nThe salary range is $135,000 - $200,000 per year.\nWe are not able to offer visa sponsorship." } as never;
     expect(lightRole(more, "lever", none, now)).toMatchObject({ pay: [135000, 200000, "USD"], text: expect.not.stringContaining("salary") });
     expect(lightRole(more, "lever", none, now)!.flags & VISA).toBe(0);
+  });
+  it("notes whether pay was looked for and found", () => {
+    const flags = (more: Partial<SourcedJob>) => lightRole({ ...(job as SourcedJob), ...more }, "lever", none, now)!.flags & (PAYS | SOUGHT);
+    expect(flags({ jdText: "We build software for hospitals." })).toBe(SOUGHT);
+    expect(flags({ jdText: "We build software. Salary: 45 000 kr/mån." })).toBe(SOUGHT | PAYS);
+    expect(flags({ jdText: "We build software for hospitals.", salaryText: "SEK 45K – SEK 60K" })).toBe(SOUGHT | PAYS);
+    expect(flags({ jdText: "" })).toBe(0);
   });
   it("keeps the site's own preview only when asked", () => {
     const more = { ...(job as object), jdText: "What you will do. " + "You will build and run services for customers across Europe.\n".repeat(40) } as never;

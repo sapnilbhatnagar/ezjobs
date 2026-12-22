@@ -12,6 +12,7 @@ import { boardNames, build, type CatalogueCity, type CatalogueRow, type Feed, ty
 import { findSites, reviewedSites, type Sites } from "./sites.ts";
 import { INDEX, loadState, saveState, store } from "./store.ts";
 import { unpack } from "./sweep.ts";
+import { coveredBy, readTexts, type Row, type Texts } from "./texts.ts";
 import { upload, type Hashes } from "./upload.ts";
 
 const json = <T>(data: Uint8Array) => JSON.parse(gunzipSync(data).toString("utf8")) as T;
@@ -32,7 +33,7 @@ async function catalogue(): Promise<Catalogue> {
       }
       const { boards } = (await request("?discovery=1")) as { boards: { provider: string; slug: string }[] };
       if (!cities.length || (kept && rows.length < kept.rows.length * 0.6)) throw Error("incomplete");
-      const fresh = { at: Date.now(), rows, cities, boards: boards.map((b) => (b.provider + ":" + b.slug).toLowerCase()) };
+      const fresh = { at: Date.now(), rows, cities, boards: boards.map((b) => b.provider + ":" + b.slug) };
       await keep("catalogue", fresh);
       return fresh;
     } catch { await delay(60000); }
@@ -70,8 +71,12 @@ if (import.meta.main) {
     read[lane] = [...feeds.keys()].filter((k) => k.startsWith(lane + ":")).length;
   }
   const live = await catalogue(), found = await loadState("sites"), reviewed = reviewedSites(readFileSync(new URL("./sites.txt", import.meta.url), "utf8"));
+  // Cloudflare writes the page of each role whose text is here, so a crawler never waits for the database.
+  const registered = new Set(live.boards), savedTexts = await loadState("texts");
+  const { texts, ...reading } = await readTexts(savedTexts ? json<Texts>(savedTexts) : {}, live.rows, coveredBy(feeds, registered, live.rows), async (ids) => ((await request("?texts=1", { ids })) as { rows: Row[] }).rows);
+  if (reading.read) await keep("texts", texts);
   const input: Input = {
-    feeds, catalogue: live.rows, cities: live.cities, registered: new Set(live.boards), now: Date.now(), sponsors: await sponsors(), sites: { ...(found ? json<Sites>(found) : {}), ...reviewed },
+    feeds, catalogue: live.rows, cities: live.cities, registered, texts, now: Date.now(), sponsors: await sponsors(), sites: { ...(found ? json<Sites>(found) : {}), ...reviewed },
     // The founder can let clean new boards in without a manual read by setting INDEX_NEW_BOARDS to "publish".
     ...(process.env.INDEX_NEW_BOARDS === "publish" ? {} : { approved }),
   };
@@ -86,7 +91,7 @@ if (import.meta.main) {
   const saved = await loadState("packs"), { hashes, ...sent } = await upload(result, saved ? json<Hashes>(saved) : {}, store);
   await keep("packs", hashes);
   await keep("queue", queue);
-  const report = { ...numbers, withoutIcon: siteless.length, sent, boardsRead: read, held: Object.fromEntries(Object.entries(held).map(([why, boards]) => [why, boards.length])), waitingForReview: { boards: queue.length, roles: queue.reduce((s, q) => s + q.roles, 0) } };
+  const report = { ...numbers, withoutIcon: siteless.length, texts: reading, sent, boardsRead: read, held: Object.fromEntries(Object.entries(held).map(([why, boards]) => [why, boards.length])), waitingForReview: { boards: queue.length, roles: queue.reduce((s, q) => s + q.roles, 0) } };
   console.log(JSON.stringify(report, null, 1));
   // To let one in, read who it is and paste its line into approved.txt.
   if (queue.length) console.log("Waiting for a read:\n" + queue.sort((a, b) => b.roles - a.roles).map((q) => `${q.board}  # ${q.name} (${q.roles})`).join("\n"));

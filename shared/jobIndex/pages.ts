@@ -3,18 +3,22 @@
 // published at all, so a search engine never meets an empty or near-empty page.
 import { families, familyBySlug } from "./titles.ts";
 import type { Filter } from "./engine.ts";
-import { levelOf, TEAMS, teamOf, workOf, ENGLISH, SPONSOR, VISA, type Columns, type Head } from "./codec.ts";
+import { levelOf, TEAMS, teamOf, workOf, ENGLISH, RELOCATION, SPONSOR, VISA, type Columns, type Head } from "./codec.ts";
 
-export type Kind = "all" | "country" | "state" | "city" | "team" | "remote" | "remoteTeam" | "hybrid" | "local" | "role" | "level" | "english" | "visa" | "sponsors" | "company";
+export type Kind = "all" | "country" | "state" | "city" | "team" | "remote" | "remoteTeam" | "hybrid" | "local" | "role" | "level" | "english" | "visa" | "relocation" | "sponsors" | "company" | "area";
 /** Minimum roles and employers. Lists that already existed keep the size they had. */
 export const MINIMUM: Record<Kind, [jobs: number, employers: number]> = {
   all: [1, 1], country: [3, 2], state: [15, 5], city: [5, 3], team: [10, 2], remote: [5, 2], remoteTeam: [15, 5], hybrid: [25, 5], local: [15, 2],
-  role: [10, 4], level: [10, 4], english: [10, 4], visa: [5, 3], sponsors: [25, 10], company: [5, 1],
+  role: [10, 4], level: [10, 4], english: [10, 4], visa: [5, 3], relocation: [15, 5], sponsors: [25, 10], company: [5, 1], area: [50, 20],
 };
 const levelSlugs = ["", "internships", "working-student-jobs", "graduate-jobs"];
 const levelNames = ["", "internships", "working student jobs", "graduate and entry level jobs"];
 /** Countries where an advert in English is worth a page of its own. */
 export const ENGLISH_PAGES = new Set(["DE", "NL", "FR", "ES", "PT", "IT", "CH", "AT", "BE", "SE", "DK", "NO", "FI", "PL", "CZ", "HU", "RO", "GR", "LU", "EE", "LV", "LT", "BG", "SK", "SI", "HR"]);
+/** Groups of countries people search by name. "In English" there means where another language is usual. */
+export const AREAS: Record<string, { name: string; lands: ReadonlySet<string> }> = {
+  europe: { name: "Europe", lands: new Set([...ENGLISH_PAGES, "GB", "IE", "CY", "MT", "IS", "LI", "MC", "AD", "SM", "AL", "BA", "ME", "MK", "RS", "XK", "UA", "MD"]) },
+};
 const teamSlugs = TEAMS.map((t) => t.toLowerCase());
 export const slugOf = (text: string) => text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const stateSlug = (name: string) => slugOf(name);
@@ -30,7 +34,12 @@ export function listsOf(i: number, c: Columns, head: Head): string[] {
     if (kinds.remote && work === 1) { out.push(`${base}/remote`); for (const r of roles) out.push(`${base}/remote/role/${r}`); }
     if (kinds.english && g & ENGLISH) { out.push(`${base}/english-speaking`); for (const r of roles) out.push(`${base}/english-speaking/role/${r}`); }
   };
+  const offers = (base: string) => {
+    if (g & VISA) { out.push(base + "/visa-sponsorship"); for (const r of roles) out.push(`${base}/visa-sponsorship/role/${r}`); }
+    if (g & RELOCATION) { out.push(base + "/relocation-support"); for (const r of roles) out.push(`${base}/relocation-support/role/${r}`); }
+  };
   add("/jobs", { team: team ? `/jobs/team/${team}` : undefined, remote: true });
+  offers("/jobs");
   if (work === 1 && team) out.push(`/jobs/remote/${team}`);
   out.push("/jobs/company/" + head.companies[c.company[i]][0]);
   const countries = new Set<number>(), states = new Set<string>();
@@ -40,7 +49,7 @@ export function listsOf(i: number, c: Columns, head: Head): string[] {
       countries.add(country);
       out.push(base);
       add(base, { team: team ? `${base}/team/${team}` : undefined, remote: true, english: ENGLISH_PAGES.has(code) });
-      if (g & VISA) out.push(base + "/visa-sponsorship");
+      offers(base);
       if (code === "GB" && g & SPONSOR) { out.push(base + "/licensed-sponsors"); for (const r of roles) out.push(`${base}/licensed-sponsors/role/${r}`); }
     }
     if (code === "US" && region && head.regions[region] && !states.has(region)) {
@@ -55,6 +64,13 @@ export function listsOf(i: number, c: Columns, head: Head): string[] {
     add(at, { team: team ? `${at}/${team}` : undefined, english: ENGLISH_PAGES.has(code) });
     if (work === 2) out.push(at + "/hybrid");
   }
+  const codes = [...countries].map((n) => head.countries[n][0]);
+  for (const [slug, { lands }] of Object.entries(AREAS)) {
+    if (!codes.some((c) => lands.has(c))) continue;
+    out.push("/jobs/" + slug);
+    add("/jobs/" + slug, { team: team ? `/jobs/${slug}/team/${team}` : undefined, remote: true, english: codes.some((c) => lands.has(c) && ENGLISH_PAGES.has(c)) });
+    offers("/jobs/" + slug);
+  }
   return [...new Set(out)];
 }
 export interface Spec {
@@ -65,26 +81,31 @@ export interface Spec {
   where: string;
   /** What is being counted, without the place: "data analyst jobs". */
   what: string;
-  parent: string; country?: number; place?: number; family?: number;
+  parent: string; country?: number; place?: number; family?: number; area?: string;
   /** The same list in the Job List. */
   search: string;
 }
-const the = new Set(["US", "GB", "NL", "AE", "CZ", "PH"]);
-export const inCountry = (code: string, name: string) => "in " + (the.has(code) && name !== "Czechia" ? "the " : "") + name;
+// As people type them into a search box.
+const brief: Record<string, string> = { GB: "the UK", US: "the US", AE: "the UAE", NL: "the Netherlands", PH: "the Philippines" };
+export const inCountry = (code: string, name: string) => "in " + (brief[code] ?? name);
 
 /** What an address asks for, or null when it is not a list this site knows. */
 export function parsePage(path: string, ix: { head: Head; byCountry: Map<string, number>; byPlace: Map<string, number>; byCompany: Map<string, number> }): Spec | null {
   const parts = path.split("/").slice(1);
   if (parts.shift() !== "jobs" || parts.length > 6 || parts.some((p) => !/^[a-z0-9-]{1,80}$/.test(p))) return null;
   const filter: Filter = {}, query = new URLSearchParams();
-  let kind: Kind = "all", what = "jobs", where = "", country: number | undefined, place: number | undefined, family: number | undefined, base = "/jobs";
+  let kind: Kind = "all", what = "jobs", where = "", country: number | undefined, place: number | undefined, family: number | undefined, area: string | undefined, base = "/jobs";
   if (parts[0] === "company") {
     const company = ix.byCompany.get(parts[1] ?? "");
     if (company === undefined || parts.length !== 2) return null;
     const name = ix.head.companies[company][1];
     return { path, kind: "company", filter: { company }, what: "jobs at " + name, where: "", title: "jobs at " + name, parent: "/jobs", search: "/?q=" + encodeURIComponent(name) };
   }
-  if (parts.length && ix.byCountry.has(parts[0])) {
+  const inArea = (slug: string, also?: ReadonlySet<string>) => new Set(ix.head.countries.flatMap(([code], i) => (AREAS[slug].lands.has(code) && (!also || also.has(code)) ? [i] : [])));
+  if (parts.length && Object.hasOwn(AREAS, parts[0])) {
+    area = parts.shift()!;
+    kind = "area"; filter.lands = inArea(area); where = "in " + AREAS[area].name; base += "/" + area;
+  } else if (parts.length && ix.byCountry.has(parts[0])) {
     country = ix.byCountry.get(parts.shift()!)!;
     const [code, slug, name] = ix.head.countries[country];
     kind = "country"; filter.country = country; where = inCountry(code, name); base += "/" + slug;
@@ -112,8 +133,13 @@ export function parsePage(path: string, ix: { head: Head; byCountry: Map<string,
       const team = teamSlugs.indexOf(parts.shift()!, 1);
       filter.team = team; kind = "remoteTeam"; what = `remote ${teamSlugs[team]} jobs`; query.set("department", TEAMS[team]); parent = base; base += "/" + teamSlugs[team];
     }
-  } else if (parts[0] === "english-speaking" && country !== undefined && kind !== "state") {
+  } else if (parts[0] === "english-speaking" && (country !== undefined || area) && kind !== "state") {
     parts.shift(); base += "/english-speaking"; filter.english = true; kind = "english"; what = "English-speaking jobs"; words("English");
+    if (area) filter.lands = inArea(area, ENGLISH_PAGES);
+  } else if ((parts[0] === "visa-sponsorship" || parts[0] === "relocation-support") && (kind === "all" || kind === "area" || kind === "country")) {
+    kind = parts[0] === "visa-sponsorship" ? "visa" : "relocation"; base += "/" + parts.shift();
+    if (kind === "visa") filter.visa = true; else filter.relocation = true;
+    what = kind === "visa" ? "jobs with visa sponsorship" : "jobs with relocation support";
   } else if (parts[0] === "licensed-sponsors" && country !== undefined && kind === "country") {
     parts.shift(); base += "/licensed-sponsors"; filter.sponsor = true; kind = "sponsors"; what = "jobs at licensed visa sponsors"; query.set("visa", "1");
   }
@@ -127,18 +153,17 @@ export function parsePage(path: string, ix: { head: Head; byCountry: Map<string,
     base += "/role/" + families[family].slug;
     filter.family = family + 1; kind = "role";
     const name = families[family].name;
-    what = (special === "remote" ? "remote " : special === "english" ? "English-speaking " : "") + name + (special === "sponsors" ? " jobs at licensed visa sponsors" : " jobs");
+    what = (special === "remote" ? "remote " : special === "english" ? "English-speaking " : "") + name + (special === "sponsors" ? " jobs at licensed visa sponsors" : special === "visa" ? " jobs with visa sponsorship" : special === "relocation" ? " jobs with relocation support" : " jobs");
     words(name);
   } else if (parts.length === 1) {
     const last = parts.shift()!, level = levelSlugs.indexOf(last, 1);
     parent = home;
     base += "/" + last;
     if (level > 0 && special === kind && base === home + "/" + last) { filter.level = level; kind = "level"; what = levelNames[level]; words(level === 1 ? "internship" : level === 2 ? "werkstudent" : "graduate"); }
-    else if (last === "visa-sponsorship" && kind === "country") { filter.visa = true; kind = "visa"; what = "jobs with visa sponsorship"; }
     else if (last === "hybrid" && kind === "city") { filter.work = 2; kind = "hybrid"; what = "hybrid jobs"; query.set("work", "Hybrid"); }
     else if (kind === "city" && teamSlugs.includes(last, 1)) { filter.team = teamSlugs.indexOf(last, 1); kind = "local"; what = TEAMS[filter.team] + " jobs"; query.set("department", TEAMS[filter.team]); }
     else return null;
-  } else if (parts[0] === "team" && parts.length === 2 && (kind === "all" || kind === "country")) {
+  } else if (parts[0] === "team" && parts.length === 2 && (kind === "all" || kind === "country" || kind === "area")) {
     const team = teamSlugs.indexOf(parts[1], 1);
     if (team < 1) return null;
     parts.length = 0;
@@ -146,6 +171,6 @@ export function parsePage(path: string, ix: { head: Head; byCountry: Map<string,
     filter.team = team; kind = "team"; what = TEAMS[team] + " jobs"; query.set("department", TEAMS[team]);
   } else if (nested && base !== home && parent !== base) parent = kind === "remoteTeam" ? parent : home;
   if (parts.length || base !== path) return null;
-  const q = query.toString();
-  return { path, kind, filter, what, where, title: [what, where].filter(Boolean).join(" ") || "jobs worldwide", parent, country, place, family, search: q ? "/?" + q : "/" };
+  const q = area ? "" : query.toString();
+  return { path, kind, filter, what, where, title: [what, where].filter(Boolean).join(" ") || "jobs worldwide", parent, country, place, family, area, search: q ? "/?" + q : "/" };
 }

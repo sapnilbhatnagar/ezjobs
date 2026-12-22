@@ -5,14 +5,16 @@ import { gzipSync } from "node:zlib";
 import { COUNTRIES } from "../../server/countries.ts";
 import { reviewBoard } from "../../server/indexReview.ts";
 import { companyId, employerName, shortName } from "../../server/intake.ts";
-import { ENGLISH as EN, RELOCATION as MOVE, VISA as V, LIGHT_DAYS, type Light } from "../../server/jobLight.ts";
+import { ENGLISH as EN, PAYS, RELOCATION as MOVE, SOUGHT, VISA as V, LIGHT_DAYS, type Light } from "../../server/jobLight.ts";
 import { boardPlaces, cities, placesOf, states, type Spot } from "../../server/jobPlaces.ts";
-import { bucketOf, CURRENCIES, encode, ENGLISH, flagsOf, FREE, LISTED, RELOCATION, SENIOR, SPONSOR, TEAMS, VISA, type Columns, type Head, type PageRow, type RecordRow } from "../../shared/jobIndex/codec.ts";
+import { bucketOf, CURRENCIES, encode, ENGLISH, flagsOf, FREE, LISTED, PAID, PRICED, READ, RELOCATION, SENIOR, SPONSOR, TEAMS, VISA, type Columns, type Head, type PageRow, type RecordRow } from "../../shared/jobIndex/codec.ts";
+import { sharedHost } from "../../shared/hiringHosts.ts";
 import { listsOf, MINIMUM, parsePage, slugOf } from "../../shared/jobIndex/pages.ts";
 import { classify, families, level, senior, titleTeam } from "../../shared/jobIndex/titles.ts";
 import { placeName } from "../../shared/placeName.ts";
 import { isOpenRole } from "../../src/lib/accessRules.ts";
 import { agrees, registered, type Siteless, type Sites } from "./sites.ts";
+import { ending, fingerprint, type Texts } from "./texts.ts";
 
 export type Feed = { names: (string | undefined)[]; lights: Light[] };
 /** The better of the site's own name and the open directory's, by hiring system. */
@@ -24,8 +26,10 @@ export interface Input {
   /** Keyed "system:address". */
   feeds: Map<string, Feed>;
   catalogue: CatalogueRow[]; cities: CatalogueCity[];
-  /** Boards the catalogue already reads itself, "system:address" in lower case. */
+  /** Boards the catalogue already reads itself, "system:address" as the catalogue spells them. */
   registered: Set<string>;
+  /** Texts of the catalogue's own roles, read once each. See texts.ts. */
+  texts?: Texts;
   /** Boards cleared for the index, with a name where a person had to state it. Without a list every board that passes review is used. */
   approved?: Map<string, string | undefined>;
   /** Whether an employer with roles in these UK places is on the register of licensed sponsors. */
@@ -45,8 +49,6 @@ export function readableLabel(label: string, country: string) {
   return (/^(?:location|ubicación|standort|lieu|ort)$/i.test(text) ? "" : placeName(text).slice(0, 140)) || landName(country);
 }
 
-/** Shared hiring systems. An advert anywhere else is on the employer's own site. */
-const sharedHost = /(?:^|\.)(?:greenhouse\.io|ashbyhq\.com|lever\.co|smartrecruiters\.com|workable\.com|recruitee\.com|teamtailor\.com|personio\.(?:de|com)|bamboohr\.com|myworkday(?:jobs|site)\.com|oraclecloud\.com|rippling\.com|pinpointhq\.com|successfactors\.(?:com|eu)|sapsf\.\w+|jobs2web\.com|cloud\.sap)$/;
 /** The page an employer's logo is read from, or nothing when only its initials are certain. */
 export function employerSite(board: string, link: string, name: string) {
   const [, lane, slug] = /^([a-z]+):(.+)$/.exec(board)!;
@@ -83,7 +85,13 @@ export function build(input: Input) {
   const drafts: Draft[] = [], taken = new Map<string, Draft>(), abroad = new Map<string, Draft>(), catalogueIds: string[] = [];
   const once = (firm: number, title: string, at: number | string) => firm + "|" + title.toLowerCase().replace(/\s+/g, " ") + "|" + at;
   const take = (d: Draft) => { for (const p of d.places) { taken.set(once(d.company, d.title, p), d); if (d.catalogue) abroad.set(once(d.company, d.title, "c" + places[p][0]), d); } };
-  const offers = (l: Light) => (l.flags & EN ? ENGLISH : 0) | (l.flags & V ? VISA : 0) | (l.flags & MOVE ? RELOCATION : 0);
+  // These boards say "Visa Sponsorship Available: No", or only that some roles may qualify. Readings from before
+  // that was understood carry no SOUGHT mark, and the next daily read replaces them.
+  const misread = new Set(["successfactors:careers.bv.com", "lever:allegiantair", "greenhouse:archer56", "greenhouse:kodiak", "ashby:osmo", "greenhouse:butternutbox", "greenhouse:gibsondunn"]);
+  const said = (board: string, flags: number) => (flags & SOUGHT || !misread.has(board.toLowerCase()) ? flags : flags & ~V);
+  const offers = (flags: number, read: unknown) => (flags & EN ? ENGLISH : 0) | (flags & V ? VISA : 0) | (flags & MOVE ? RELOCATION : 0) | (read ? READ | (flags & SOUGHT ? PRICED : 0) | (flags & PAYS ? PAID : 0) : 0);
+  // A catalogue id ends with a fingerprint of the board and the advert, so the same advert is recognised exactly.
+  const own_ = new Map([...input.registered].map((b) => [b.toLowerCase(), b])), exact = new Map<string, Draft>();
 
   // The live catalogue first: its roles keep their own addresses and are never replaced.
   const known = new Map(input.cities.map((c) => [c.id, c]));
@@ -101,13 +109,19 @@ export function build(input: Input) {
     if (!spots.size) continue;
     const shown = shortName(employerName(name) ?? name), firm = company(companyId(shown) || companyId(company_id), shown), at = [...spots];
     catalogueIds.push(id);
-    const work = ["Not stated", "Remote", "Hybrid", "On-site"].indexOf(workplace);
+    const work = ["Not stated", "Remote", "Hybrid", "On-site"].indexOf(workplace), free = isOpenRole(id, company_id), text = input.texts?.[id];
+    if (text?.site && !sharedHost.test(new URL(text.site).hostname)) companies[firm][3] ||= text.site;
+    const pay: Light["pay"] = currency === "GBP" && min ? [min, max ?? min, "GBP"] : text?.pay;
     drafts.push({
       posted, key: "", catalogue: catalogueIds.length, company: firm, label: scope === "regional" && label && at.every((p) => !places[p][1]) ? placeName(label).slice(0, 140) : "", title, families: classify(title) ?? [], places: at,
-      flags: flagsOf(precision === "exact" ? 0 : precision === "day" ? 1 : 2, Math.max(0, work), Math.max(0, TEAMS.indexOf(team as "Design")), level(title)) | (senior(title) ? SENIOR : 0) | (isOpenRole(id, company_id) ? FREE : 0) | (substantive !== false ? LISTED : 0),
-      pay: currency === "GBP" && min ? [min, max ?? min, "GBP"] : undefined,
+      flags: flagsOf(precision === "exact" ? 0 : precision === "day" ? 1 : 2, Math.max(0, work), Math.max(0, TEAMS.indexOf(team as "Design")), level(title)) | (senior(title) ? SENIOR : 0) | (free ? FREE : 0) | (substantive !== false ? LISTED : 0) | (text ? offers(text.flags, true) : 0),
+      pay,
+      // A free role shows its whole advert and its address. A locked one keeps its preview only.
+      record: !text ? undefined : free ? (text.url && text.stated ? [text.url, text.text, "", { ...text.stated, ...(pay ? { pay } : {}) }] : undefined) : ["", text.text, ""],
     });
-    take(drafts.at(-1)!);
+    const draft = drafts.at(-1)!, mark = ending(id);
+    if (mark) exact.set(mark, draft);
+    take(draft);
   }
   const fromCatalogue = drafts.length;
 
@@ -119,7 +133,7 @@ export function build(input: Input) {
   for (const [board, feed] of [...input.feeds].sort((a, b) => b[1].lights.length - a[1].lights.length || (a[0] < b[0] ? -1 : 1))) {
     const lights = feed.lights.filter((l) => l.posted >= oldest);
     if (!lights.length) continue;
-    const own = input.registered.has(board.toLowerCase());
+    const source = own_.get(board.toLowerCase()), own = source !== undefined;
     const verdict = reviewBoard(board, feed.names, lights, input.approved?.get(board.toLowerCase()));
     if ("held" in verdict) { (held[verdict.held] ??= []).push(board); continue; }
     if (!own && input.approved && !input.approved.has(board.toLowerCase())) { queue.push({ board, name: verdict.name, roles: lights.length }); continue; }
@@ -134,11 +148,12 @@ export function build(input: Input) {
       const at = [...new Set(spots.map(spot))];
       // The catalogue reads its own boards more often, so there one title in one country is one role.
       // Its copy stays and learns what the advert says about language, visas and pay.
-      const live = at.map((p) => (own ? abroad.get(once(firm, title, "c" + places[p][0])) : undefined) ?? taken.get(once(firm, title, p))).find((d) => d?.catalogue);
+      const twin = own ? exact.get(fingerprint(source, l.id)) : undefined;
+      const live = twin ?? at.map((p) => (own ? abroad.get(once(firm, title, "c" + places[p][0])) : undefined) ?? taken.get(once(firm, title, p))).find((d) => d?.catalogue);
       if (live) {
-        live.flags |= offers(l); live.pay ??= l.pay;
-        // The preview lets Cloudflare write the role's page. A free role shows its whole advert, so the site writes that one.
-        if (l.text) for (const d of [live, ...at.map((p) => taken.get(once(firm, title, p)))]) if (d?.catalogue && !(d.flags & FREE)) d.record ??= ["", l.long || l.text, ""];
+        live.flags |= offers(said(board, l.flags), l.text); live.pay ??= l.pay;
+        // The preview lets Cloudflare write the role's page. A free role shows its whole advert, which comes with its text.
+        if (l.text) for (const d of twin ? [twin] : [live, ...at.map((p) => taken.get(once(firm, title, p)))]) if (d?.catalogue && !(d.flags & FREE)) d.record ??= ["", l.long || l.text, ""];
         continue;
       }
       // One vacancy advertised in several towns counts once and is listed in each of them. Oracle's
@@ -150,7 +165,7 @@ export function build(input: Input) {
       const hash = createHash("sha256").update(board + ":" + l.id).digest("hex").slice(0, 12), id = `${verdict.company}-x${hash}`;
       merged.set(one, {
         posted: l.posted, key: hash, catalogue: 0, company: firm, label: spots.every((s) => s.city >= 0) ? "" : readableLabel(l.label, spots[0].country), title, families: kinds, places: free, pay: l.pay,
-        flags: flagsOf(l.day ? 1 : 0, l.work ?? 0, Math.max(0, TEAMS.indexOf(titleTeam(title, kinds) as "Design")), level(title)) | (senior(title) ? SENIOR : 0) | offers(l) | (isOpenRole(id, verdict.company) ? FREE : 0),
+        flags: flagsOf(l.day ? 1 : 0, l.work ?? 0, Math.max(0, TEAMS.indexOf(titleTeam(title, kinds) as "Design")), level(title)) | (senior(title) ? SENIOR : 0) | offers(said(board, l.flags), l.text) | (isOpenRole(id, verdict.company) ? FREE : 0),
         record: [l.url, l.text, l.label],
       });
     }

@@ -16,11 +16,11 @@ async function read(path) {
       path,
     );
     assert.ok(!text.includes("Company #"));
-    const schema = JSON.parse(
+    const schema = [JSON.parse(
       text.match(
         /<script type="application\/ld\+json">([^]*?)<\/script>/,
       )?.[1] || "null",
-    );
+    )].flat()[0];
     assert.ok(schema?.url === origin + path);
     if (path.startsWith("/job/"))
       if (text.includes("Unlock with a pass")) {
@@ -36,7 +36,7 @@ assert.equal(pages.length, new Set(pages).size);
 const jobs = pages.filter((p) => p.startsWith("/job/"));
 assert.ok(jobs.length > 0);
 const hub = await read("/jobs");
-assert.ok(hub.includes('href="/job/'));
+assert.match(hub, /href="\/(?:job|role)\//);
 const paths = [
   "/jobs/remote",
   pages.find(p => p.startsWith("/jobs/remote/")),

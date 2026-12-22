@@ -1,5 +1,7 @@
 // The job index as one compact file: a short JSON header, then plain number columns with one entry
 // per role, newest first. The builder writes it on GitHub, Cloudflare keeps it in memory.
+import type { PostingPlace } from "../jobPosting.ts";
+
 export const COLUMNS = {
   posted: Uint32Array, idHigh: Uint16Array, idLow: Uint32Array, catalogue: Uint32Array, company: Uint32Array, label: Uint32Array,
   family: Uint8Array, family2: Uint8Array, flags: Uint32Array, payMin: Uint16Array, payMax: Uint16Array, currency: Uint8Array,
@@ -26,6 +28,9 @@ export const PRECISION = ["exact", "day", "unknown"] as const;
 export const WORK = ["Not stated", "Remote", "Hybrid", "On-site"] as const;
 export const TEAMS = ["", "Engineering", "Design", "Product", "Marketing", "Operations"] as const;
 export const SENIOR = 1 << 9, ENGLISH = 1 << 10, VISA = 1 << 11, RELOCATION = 1 << 12, SPONSOR = 1 << 13, FREE = 1 << 14, LISTED = 1 << 15;
+/** READ: the advert's text was read, so a missing language or visa flag means it says nothing.
+ *  PAID and PRICED do the same for pay in any form: it states some, and somebody looked. */
+export const READ = 1 << 16, PAID = 1 << 17, PRICED = 1 << 18;
 export const precisionOf = (f: number) => f & 3;
 export const workOf = (f: number) => (f >> 2) & 3;
 export const teamOf = (f: number) => (f >> 4) & 7;
@@ -61,5 +66,8 @@ export function decode(file: Uint8Array): { head: Head; columns: Columns } {
 export const hexId = (high: number, low: number) => high.toString(16).padStart(4, "0") + low.toString(16).padStart(8, "0");
 /** "acme-x0123456789ab": the employer, then this advert. Catalogue ids never end this way. */
 export const indexId = /^([a-z0-9][a-z0-9-]{0,79})-x([0-9a-f]{12})$/;
+/** What only a free role of the live catalogue carries: its whole advert is the text, and these are the
+ *  offices, countries for remote work, reference and exact pay the employer states. */
+export interface Stated { places: PostingPlace[]; remote?: string[]; reference?: string; pay?: [min: number, max: number, currency: string] }
 /** The role's full record: advert address, preview and the employer's own location wording. */
-export type RecordRow = [url: string, text: string, label: string];
+export type RecordRow = [url: string, text: string, label: string, stated?: Stated];

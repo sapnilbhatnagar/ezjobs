@@ -5,7 +5,7 @@
 - Identify the requested outcome and how to verify it. Check assumptions against current code and evidence. Ask only when an unresolved decision materially changes the result.
 - Make the smallest complete change. Preserve unrelated work. Skip speculative features, unrelated cleanup and new abstractions without a current need.
 - Search by symbol or heading first. Read relevant sections, limit log output and reuse verified results. For simple questions, answer directly. For longer work, report meaningful findings briefly.
-- Run focused checks first. Expand coverage for shared behavior or production risk. Report what changed, what passed and any gaps.
+- Run focused checks first, and run checks that do not depend on each other in parallel. Expand coverage for shared behavior or production risk. Report what changed, what passed and any gaps.
 - Keep plan.md, design.md, progress.md and handover.md current when their content changes. Put history there. Keep this file limited to durable rules. For growth work consult docs/growth-plan.md.
 - Push completed work to sapnilbhatnagar/ezjobs and verify the connected Vercel deployment. Use https://www.ezjobs.company for production. Never restore the retired Vercel domain.
 
@@ -16,6 +16,8 @@
 - Job List and Job Maps default to 45 days, newest first. Beyond 21 days require an exact date, recent employer feed confirmation and a stored description. Keep the Directory and fresh inventory metrics on 21 days. Prefer original posting dates and label first-seen dates as Spotted. Preserve saved and tracked history. Avoid disrupting open details during refresh.
 - Preview every eligible role publicly. Preserve existing free applications and paid access checks. The £3.99 weekly pass renews until cancelled. Use src/lib/accessRules.ts for pricing and eligibility. Stripe webhooks govern billing. Keep sample data out of production records and metrics.
 - Top pick creates one application. Changing priority or removing a save preserves it. Only confirmed tracker removal deletes it and keeps the role saved as Interested. Employer visits never imply submission. Guests use local storage, signed-in users sync.
+- Keep public page addresses, robots rules and answer pages stable, because search engines and AI assistants send people to them. Before a release, check that no address in the live sitemaps is lost by a code change.
+- Before publishing a claim read from adverts, such as visa support or pay, read the real wording behind it, starting with the employers that contribute most.
 - Preserve location precision. City-only pins are approximate. Require located_only for area searches. A sponsor licence never guarantees sponsorship. Keep NHS Jobs excluded and require review of discovered boards.
 
 ## Operations

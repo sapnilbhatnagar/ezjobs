@@ -91,6 +91,14 @@ export default async function handler(
         return json(res, 400, { error: "Invalid request" });
       return json(res, 200, await serviceRpc("ezjobs_directory_snapshot", { p_version: version, p_part: Number(rows) }, 9000));
     }
+    // Role texts for the pages the job index writes, by id and at most 200 at a time.
+    if (query.get("texts") === "1") {
+      if (req.method !== "POST") return json(res, 405, { error: "Invalid method" });
+      const { ids } = await readObject(req, 40000);
+      if (!Array.isArray(ids) || !ids.length || ids.length > 200 || ids.some((id) => typeof id !== "string" || !/^[a-z0-9-]{1,180}$/.test(id)))
+        return json(res, 400, { error: "Invalid request" });
+      return json(res, 200, { rows: await serviceRpc("ezjobs_role_texts", { p_ids: ids }, 6000) });
+    }
     const lane = query.get("sweep");
     if (lane !== null) {
       if (!sweepLanes.includes(lane)) return json(res, 400, { error: "Invalid lane" });

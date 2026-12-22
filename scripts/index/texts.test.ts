@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import { rolePage } from "../../cloudflare/jobIndex/render.ts";
+import type { RecordRow } from "../../shared/jobIndex/codec.ts";
+import { JobIndex } from "../../shared/jobIndex/engine.ts";
+import { isOpenRole } from "../../src/lib/accessRules.ts";
+import { gunzipSync } from "node:zlib";
+import { build, type CatalogueRow, type Feed } from "./build.ts";
+import { coveredBy, fingerprint, readTexts, roleText, statedPlaces, wanted, type Row, type Texts } from "./texts.ts";
+
+const now = Date.parse("2026-12-22T09:00:00Z"), board = "greenhouse:Acme", advert = "About the role. You will build data tools with our team in Leeds and you will own them. ".repeat(14) + "https://acme.example/apply THE LAST LINE";
+const id = (n: number) => `greenhouse-acme-${fingerprint(board, String(n))}`;
+const row = (n: number, more: Partial<Record<number, unknown>> = {}) => Object.assign([id(n), "Data Analyst " + n, "acme", "Acme", "Engineering", "Hybrid", new Date(now - n * 3600000).toISOString(), "exact", "city", null, null, null, true, ["leeds"], "GB", "Leeds, UK"] as CatalogueRow, more);
+const rows = Array.from({ length: 60 }, (_, n) => row(n + 1)), free = rows.filter((r) => isOpenRole(r[0], r[2])), locked = rows.filter((r) => !isOpenRole(r[0], r[2]));
+const answer = (r: CatalogueRow): Row => [r[0], "https://careers.acme.example/" + r[0], "R-" + r[1].split(" ").at(-1), "Leeds, UK", "https://www.acme.example", advert];
+
+describe("a role's text", () => {
+  it("keeps the whole advert of a free role and only a preview of a locked one", () => {
+    expect(free.length).toBeGreaterThan(0);
+    const whole = roleText(answer(free[0]), free[0], now)!, part = roleText(answer(locked[0]), locked[0], now)!;
+    expect(whole).toMatchObject({ url: "https://careers.acme.example/" + free[0][0], stated: { places: [["Leeds", "", "GB"]] } });
+    expect(whole.text).toContain("THE LAST LINE");
+    expect(part.text.length).toBeLessThan(advert.length / 3);
+    expect(JSON.stringify(part)).not.toMatch(/careers\.acme|THE LAST LINE|R-\d/);
+  });
+  it("leaves a cut advert to the site", () => expect(roleText(Object.assign(answer(free[0]), { 5: "a ".repeat(15000) }), free[0], now)).toBeNull());
+});
+
+it.each([
+  ["Leeds, UK", "GB", "Hybrid", { places: [["Leeds", "", "GB"]] }],
+  ["Milano, Italy; Verona, Italy", "IT", "Hybrid", { places: [["Milan", "", "IT"], ["Verona", "", "IT"]] }],
+  ["Tampa, Florida, United States", "US", "Not stated", { places: [["Tampa", "FL", "US"]] }],
+  ["BETTON, fr", "FR", "Not stated", { places: [["Betton", "", "FR"]] }],
+  ["South East, gb", "GB", "Not stated", { places: [["", "", "GB"]] }],
+  ["Netherlands - Remote", "NL", "Remote", { places: [], remote: ["Netherlands"] }],
+  // An office, an unknown country and a hybrid role are not open to a whole country.
+  ["Warsaw, pl", "PL", "Remote", { places: [] }],
+  ["Canada; Atlantis; Germany", "DE", "Remote", { places: [] }],
+  ["Germany (Remote or hybrid)", "DE", "Remote", { places: [] }],
+])("reads the places in %s", (label, country, work, expected) => expect(statedPlaces(label, country, work, "")).toEqual(expected));
+
+describe("reading", () => {
+  it("asks for free roles first and skips previews the daily read already brought", () => {
+    const feeds = new Map<string, Feed>([["greenhouse:acme", { names: ["Acme"], lights: [{ id: "1", title: "x", label: "", url: "", posted: 0, text: "a", long: "a", flags: 0, body: "" }] }]]);
+    const covered = coveredBy(feeds, new Set([board]), rows);
+    expect([...covered]).toEqual([id(1)]);
+    const due = wanted({}, rows, covered, now).map((r) => r[0]);
+    expect(due.slice(0, free.length).sort()).toEqual(free.map((r) => r[0]).sort());
+    expect(due.includes(id(1))).toBe(isOpenRole(id(1), "acme"));
+    const kept: Texts = Object.fromEntries(rows.map((r) => [r[0], { at: now / 1000 - 8 * 86400, text: "x", flags: 0 }]));
+    expect(wanted(kept, rows, new Set(), now).length).toBe(free.length);
+  });
+  it("stops at the first refusal, keeps what it has and forgets closed roles", async () => {
+    let asked = 0;
+    const out = await readTexts({ gone: { at: 0, text: "x", flags: 0 } }, rows, new Set(), async (ids) => { if (asked++) throw Error("Index service error 503"); return ids.map((i) => answer(rows.find((r) => r[0] === i)!)); }, { size: 10, pause: 0, now });
+    expect(asked).toBe(2);
+    expect(out).toMatchObject({ read: 10, left: 50, stopped: "Index service error 503" });
+    expect(Object.keys(out.texts)).not.toContain("gone");
+  });
+  it("stops after a slow answer", async () => expect(await readTexts({}, rows, new Set(), async () => { await new Promise((r) => setTimeout(r, 30)); return []; }, { size: 10, pause: 0, slow: 10, now })).toMatchObject({ read: 0, stopped: "slow answer" }));
+});
+
+it("writes a free live role in full with Google's job data, and a locked one without its address", async () => {
+  const { texts } = await readTexts({}, rows, new Set(), async (ids) => ids.map((i) => answer(rows.find((r) => r[0] === i)!)), { pause: 0, now });
+  const built = build({ feeds: new Map(), catalogue: rows, cities: [{ id: "leeds", label: "Leeds", country: "United Kingdom", country_code: "GB" }], registered: new Set([board]), texts, now }), ix = new JobIndex(built.file);
+  const records = Object.assign({}, ...[...built.packs.values()].map((z) => JSON.parse(gunzipSync(z).toString()))) as Record<string, RecordRow>;
+  expect(Object.keys(records)).toHaveLength(rows.length);
+  const page = (r: CatalogueRow) => { const i = ix.findLive(r[0])!; return rolePage(ix, i, records[ix.c.idHigh[i].toString(16).padStart(4, "0") + ix.c.idLow[i].toString(16).padStart(8, "0")]); };
+  const whole = page(free[0]), part = page(locked[0]);
+  const data = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(whole)![1]);
+  expect(data[0]).toMatchObject({ "@type": "JobPosting", hiringOrganization: { name: "Acme", sameAs: "https://www.acme.example" }, jobLocation: { address: { addressLocality: "Leeds" } } });
+  expect(data[0].description).toContain("THE LAST LINE");
+  expect(data[1]["@type"]).toBe("BreadcrumbList");
+  expect(whole).toContain("Apply on employer site");
+  expect(whole).toMatch(/<title>Data Analyst \d+ at Acme, Leeds \| EzJobs<\/title>/);
+  expect(whole).toContain("Is Acme hiring for other roles?");
+  expect(part).not.toMatch(/JobPosting|careers\.acme|THE LAST LINE|R-\d/);
+  expect(part).not.toContain('content="noindex"');
+});

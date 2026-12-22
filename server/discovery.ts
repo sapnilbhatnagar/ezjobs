@@ -1,5 +1,7 @@
 import { studyPath } from "../shared/workPatterns.ts";
 import { DEFAULT_POSTED } from "../shared/postingWindows.ts";
+import { sharedHost } from "../shared/hiringHosts.ts";
+import { jobPosting } from "../shared/jobPosting.ts";
 import { jobDepartment } from "../shared/jobTeams.ts";
 import { placeName } from "../shared/placeName.ts";
 import { pilotPaths } from "../shared/searchPilot.ts";
@@ -212,7 +214,7 @@ export function frame(
   title: string,
   summary: string,
   body: string,
-  schema: object,
+  schema: object | object[],
   index = true,
 ) {
   const json = JSON.stringify(schema).replaceAll("<", "\\u003c");
@@ -564,42 +566,25 @@ export function detail(d: Directory, j: Entry, r: CatalogueRole) {
     .filter(Boolean)
     .map((line) => "<p>" + esc(line) + "</p>")
     .join("");
-  const city = d.places.get(j.cities[0])!;
   const path = jobUrl(j);
   const index = fresh(r.published_at) && !j.repeated_listing && j.substantive !== false && !!text;
-  // JobPosting applies only to complete, freely readable individual postings. Never infer
-  // remote eligibility, an employer deadline, or an exact address from a map marker.
+  // Google's job data applies only to complete, freely readable postings. Never infer remote
+  // eligibility, an employer deadline, or an exact address from a map marker.
+  const offices = j.cities.map((id) => d.places.get(id)!);
+  const named = offices.length > 0 && r.location_scope === "city" && offices.every((c) =>
+    !c.id.startsWith("country:") && r.location_label?.toLowerCase().includes(c.label.toLowerCase()));
+  const website = /^https:\/\/[^/]+/.exec(r.company.website ?? "")?.[0];
   const schema =
-    index &&
-    free &&
-    r.posted_precision === "exact" &&
-    text.length >= 300 &&
-    r.workplace !== "Remote" &&
-    r.location_scope === "city" &&
-    j.cities.length === 1 &&
-    city && !city.id.startsWith("country:") &&
-    r.location_label?.toLowerCase().includes(city.label.toLowerCase())
-      ? {
-          "@context": "https://schema.org",
-          "@type": "JobPosting",
-          title: clean(r.title),
-          description,
-          datePosted: r.published_at,
-          hiringOrganization: {
-            "@type": "Organization",
-            name: clean(r.company.name),
-          },
-          jobLocation: {
-            "@type": "Place",
-            address: {
-              "@type": "PostalAddress",
-              addressLocality: city.label,
-              addressCountry: city.country_code,
-            },
-          },
-          url: origin + path,
-        }
-      : {
+    (index && free && r.posted_precision === "exact" && r.workplace !== "Remote" && named
+      ? jobPosting({
+          title: clean(r.title), employer: clean(r.company.name), description, length: text.length,
+          site: website && !sharedHost.test(new URL(website).hostname) ? r.company.website : undefined,
+          posted: r.published_at, url: origin + path,
+          places: offices.map((c) => [c.label, "", c.country_code]),
+          pay: r.salary_min && r.currency === "GBP"
+            ? { min: r.salary_min, max: r.salary_max ?? r.salary_min, currency: r.currency } : null,
+        })
+      : null) ?? {
           "@context": "https://schema.org",
           "@type": "WebPage",
           name: title,

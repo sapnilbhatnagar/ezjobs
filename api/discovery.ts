@@ -155,9 +155,11 @@ export default async function handler(
       if (!job) return missing();
       const html = detail(d, job, data.role);
       if (!html) return missing();
+      // As long as the job index keeps its own role pages. A copy that outlives a short database
+      // stall also keeps readers and crawlers on a real page.
       res.setHeader(
         "Cache-Control",
-        "public, max-age=0, s-maxage=180, stale-while-revalidate=30",
+        "public, max-age=0, s-maxage=3600, stale-while-revalidate=3600, stale-if-error=21600",
       );
       res.end(req.method === "HEAD" ? undefined : html);
       return;

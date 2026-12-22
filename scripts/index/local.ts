@@ -9,6 +9,7 @@ import { boardNames, build, type CatalogueCity, type CatalogueRow, type Feed } f
 import { approvedBoards } from "./publish.ts";
 import { reviewedSites, type Sites } from "./sites.ts";
 import { directory, unpack } from "./sweep.ts";
+import type { Texts } from "./texts.ts";
 
 const [state, csvs, out, agg = state] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
@@ -28,7 +29,7 @@ if (!existsSync(saved) && !process.env.SKIP_CATALOGUE) {
 const { rows, cities } = (existsSync(saved) ? JSON.parse(readFileSync(saved, "utf8")) : { rows: [], cities: [] }) as { rows: CatalogueRow[]; cities: CatalogueCity[] };
 const registry = state + "/registry.json";
 if (!existsSync(registry) && !process.env.SKIP_CATALOGUE) writeFileSync(registry, JSON.stringify(await serviceRpc("ezjobs_world_registry", {})));
-const registered = new Set((existsSync(registry) ? (JSON.parse(readFileSync(registry, "utf8")) as { provider: string; slug: string }[]) : []).map((b) => (b.provider + ":" + b.slug).toLowerCase()));
+const registered = new Set((existsSync(registry) ? (JSON.parse(readFileSync(registry, "utf8")) as { provider: string; slug: string }[]) : []).map((b) => b.provider + ":" + b.slug));
 const feeds = new Map<string, Feed>(), lanes = [...WIDE, ...sweepLanes];
 for (const lane of lanes) {
   const file = [`${state}/${lane}.gz`, `${agg}/${lane}/lights-${lane}.gz`].find((f) => existsSync(f));
@@ -38,8 +39,9 @@ for (const lane of lanes) {
   const listed = WIDE.includes(lane as Wide) ? directory(lane as Wide, csv) : new Map([...csv.matchAll(/^(?:"((?:[^"]|"")*)"|([^,\n]*)),([^,\n]*),/gm)].map((m) => [m[3], (m[1] ?? m[2]).trim()]));
   for (const [slug, b] of boards) if (b.lights.length) feeds.set(lane + ":" + slug, { lights: b.lights, names: boardNames(lane, { ...b, listed: listed?.get(slug) ?? b.listed }) });
 }
+const texts: Texts = existsSync(state + "/texts.json") ? JSON.parse(readFileSync(state + "/texts.json", "utf8")) : {};
 const sites: Sites = { ...(existsSync(state + "/sites.json") ? JSON.parse(readFileSync(state + "/sites.json", "utf8")) : {}), ...reviewedSites(readFileSync(new URL("./sites.txt", import.meta.url), "utf8")) };
-const started = Date.now(), approved = approvedBoards(readFileSync(new URL("./approved.txt", import.meta.url), "utf8")), result = build({ feeds, catalogue: rows, cities, registered, sites, approved, now: Date.now() });
+const started = Date.now(), approved = approvedBoards(readFileSync(new URL("./approved.txt", import.meta.url), "utf8")), result = build({ feeds, catalogue: rows, cities, registered, texts, sites, approved, now: Date.now() });
 writeFileSync(out + "/index.bin", result.file);
 writeFileSync(out + "/packs.json", JSON.stringify([...result.packs].map(([b, z]) => [b, z.toString("base64")])));
 const { held, queue, siteless, ...numbers } = result.report;
