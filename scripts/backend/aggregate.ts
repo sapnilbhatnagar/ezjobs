@@ -40,10 +40,11 @@ const UNNAMED = new Set(["ashby", "lever"]);
 /** "lights" counts the roles kept for the job index. Missing means the board was last read before the index existed. */
 export type Seen = { at: number; ok: boolean; leads: number; fails: number; lights?: number; etag?: string; /** The rules it was read under. */ v?: number };
 
-/** When a board deserves another read: hiring ones daily, quiet ones weekly, dead ones monthly. */
+/** When a board deserves another read: hiring ones daily, quiet ones weekly, dead ones monthly.
+ *  A board read under older rules, or before its roles were kept, is due at once. */
 export function dueAt(s: Seen) {
   if (!s.ok) return s.at + Math.min(720, 72 * 2 ** Math.min(s.fails, 4)) * HOUR;
-  if (s.lights === undefined || s.v !== LIGHT_READING) return s.at + 20 * HOUR;
+  if (s.lights === undefined || s.v !== LIGHT_READING) return s.at;
   return s.at + (s.leads || s.lights ? 20 : 168) * HOUR;
 }
 const hiring = (s?: Seen) => (s ? s.leads + (s.lights ?? 0.25) : 0.5);

@@ -16,8 +16,8 @@ it("reads hiring boards daily, quiet ones weekly and backs off from dead ones", 
   expect(dueAt(seen()) - now).toBe(168 * HOUR);
   // Roles for the job index count too, and a board read before the index existed is due the next day.
   expect(dueAt(seen({ lights: 12 })) - now).toBe(20 * HOUR);
-  expect(dueAt(seen({ lights: undefined })) - now).toBe(20 * HOUR);
-  expect(dueAt(seen({ v: undefined })) - now).toBe(20 * HOUR);
+  expect(dueAt(seen({ lights: undefined })) - now).toBe(0);
+  expect(dueAt(seen({ v: undefined })) - now).toBe(0);
   expect(dueAt(seen({ ok: false, fails: 1 })) - now).toBe(144 * HOUR);
   expect(dueAt(seen({ ok: false, fails: 9 })) - now).toBe(720 * HOUR);
 });

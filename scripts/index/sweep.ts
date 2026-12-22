@@ -19,7 +19,8 @@ export const PACE: Record<Wide, { rate: number; workers: number }> = {
 export type Board = { at: number; ok: boolean; fails: number; /** The rules it was read under. */ v?: number; /** As the site states it, then as the open directory lists it. */ name?: string; listed?: string; total?: number; lights: Light[]; skip?: string[]; /** When robots.txt last allowed this site. */ robots?: number };
 export type State = Map<string, Board>;
 const HOUR = 3600000, UA = "EzJobs/1.0 (employer catalogue)";
-export const due = (b: Board) => b.at + (b.ok ? (b.lights.length || b.v !== LIGHT_READING ? 20 : 168) : Math.min(720, 72 * 2 ** Math.min(b.fails, 4))) * HOUR;
+/** A site read under older rules is due at once. */
+export const due = (b: Board) => b.at + (b.ok ? (b.v !== LIGHT_READING ? 0 : b.lights.length ? 20 : 168) : Math.min(720, 72 * 2 ** Math.min(b.fails, 4))) * HOUR;
 
 /** Whether a site's robots.txt lets a general client read a path. The longest matching rule wins. */
 export function permits(robots: string, path: string) {

@@ -40,7 +40,7 @@ Resume in this order.
 4. Real icons for the live list. 1,228 of 2,881 live employers show initials. out/livesites.json has 895 sites. Drop Iliad - Free, check Debenhams Group, read the last 278 exact matches, then update ezjobs.companies.website in one bounded migration.
 5. On 1 January 2027 update the visa salary guide: German official notice, UK shortage list and any Irish amounts.
 6. Outreach drafts. Send nothing without the founder's yes.
-7. The 48 reviewed Germany and Amsterdam employers, if health and space allow. 938 more boards wait for review.
+7. The 48 reviewed Germany and Amsterdam employers, if health and space allow. The 2,900 boards waiting at the 15:05 UTC publish on 22 December are all read: 2,310 approved, about 175 left out on purpose, mostly recruiters. They stay in the publish log's waiting list, so read only names that are new. Skip `personio:com/x` when `personio:x` is approved, because both are one board.
 8. Rerun npm run verify:schemas. The outside validator refused requests (HTTP 405).
 9. Remove the ezjobs-lab Worker and the extra worktree used for testing.
 
