@@ -41,7 +41,7 @@ const clientWork =
 const excluded = /\bnhs\b/i;
 // Read by name on 21 December 2026: staffing firms, talent marketplaces and boards whose title is
 // not an employer. Add to this list rather than publishing something that needs an explanation.
-const reviewedOut = new Set([
+export const reviewedOut = new Set([
   "engage-technical-solutions", "oddwork", "incluso", "gojob", "highlightta", "vertalents", "hiire", "remote-people",
   "cooper-moss-rutland", "dl-remote", "justera-group", "fieldside", "matchlab", "the-growth-foundation", "newxel",
   "poland-and-central-eastern-europe", "nordic-investin-group", "zen-educate",

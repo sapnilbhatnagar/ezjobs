@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { EMPTY, roleList, searchFilter } from "../cloudflare/jobIndex/api.ts";
+import { EMPTY, placeList, roleList, searchFilter } from "../cloudflare/jobIndex/api.ts";
 import { render, rolePage, sitemap } from "../cloudflare/jobIndex/render.ts";
 import { boardNames, build, type CatalogueRow, type Feed } from "../scripts/index/build.ts";
 import { decode, FREE, type RecordRow } from "../shared/jobIndex/codec.ts";
@@ -55,9 +55,23 @@ describe("building", () => {
     expect(find("Tax Manager", "Livery")).toHaveLength(1);
   });
   it("holds boards that are not on an approved list and reports them", () => {
-    const some = build({ feeds, catalogue: [], cities, registered: new Set(), approved: new Set(["lever:acme"]), now });
+    const some = build({ feeds, catalogue: [], cities, registered: new Set(), approved: new Map([["lever:acme", undefined]]), now });
     expect(some.report.boards).toBe(1);
     expect(some.report.queue.map((q) => q.board)).toContain("lever:corvid");
+  });
+  it("shows one requisition once when a hiring system publishes it on several sites", () => {
+    const site = (n: string, ids: string[]) => ids.map((id) => light(`${n}:${id}`, "Engineer " + id, "Leeds, UK", { posted: now / 1000 - 3600 }));
+    const ford = build({ catalogue: [], cities, registered: new Set(), now, feeds: new Map([
+      ["oracle:efds.fa.em5.oraclecloud.com/Model-e", { names: ["Ford Model-e"], lights: site("Model-e", ["1", "2"]) }],
+      ["oracle:efds.fa.em5.oraclecloud.com/CX_1", { names: ["Ford"], lights: site("CX_1", ["1", "2", "3"]) }],
+      ["oracle:other.fa.em5.oraclecloud.com/CX_1", { names: ["Rival"], lights: site("CX_1", ["1"]) }],
+    ]) });
+    const index = new JobIndex(ford.file);
+    expect(Array.from({ length: index.head.roles }, (_, i) => index.companyOf(i)[1] + " " + index.title(i)).sort()).toEqual(["Ford Engineer 1", "Ford Engineer 2", "Ford Engineer 3", "Rival Engineer 1"]);
+  });
+  it("uses the name a person confirmed", () => {
+    const named = build({ catalogue: [], cities, registered: new Set(), now, approved: new Map([["oracle:eqid.fa.ocs.oraclecloud.com/cx_1", "M&S"]]), feeds: new Map([["oracle:eqid.fa.ocs.oraclecloud.com/CX_1", { names: ["MS"], lights: [light("CX_1:7", "Tax Manager", "London, UK", { posted: now / 1000 - 3600 })] }]]) });
+    expect(new JobIndex(named.file).companyOf(0)[1]).toBe("M&S");
   });
   it("marks a licensed sponsor only on its UK roles", () => {
     const sponsored = ix.select({ sponsor: true }).map((i) => ix.title(i));
@@ -71,6 +85,13 @@ describe("building", () => {
 
 describe("review", () => {
   const lights = Array.from({ length: 14 }, (_, i) => light(String(i), "Engineer " + i, "Berlin, Germany"));
+  it("does not mistake a career site's address for an agency, or a page title for an employer", () => {
+    expect(reviewBoard("successfactors:recruitment.tenaris.com", ["Tenaris"], lights)).toEqual({ name: "Tenaris", company: "tenaris" });
+    expect(reviewBoard("oracle:abcd.fa.us2.oraclecloud.com/CX_1", ["Candidate Experience Site - Campus"], lights)).toEqual({ held: "employer name missing" });
+    expect(reviewBoard("oracle:edzz.fa.em3.oraclecloud.com/CX_6001", ["UoB Employee"], lights)).toEqual({ held: "not a public employer board" });
+    expect(reviewBoard("lever:acme", ["Acme"], lights.map((l) => ({ ...l, title: "Sales Representative" })))).toEqual({ held: "repeated advert titles" });
+    expect(reviewBoard("lever:acme", ["Acme"], lights.map((l) => ({ ...l, title: "Sales Representative" })), "Acme")).toEqual({ name: "Acme", company: "acme" });
+  });
   it("passes an employer and holds agencies, test sites and one advert under many titles", () => {
     expect(reviewBoard("lever:acme", ["Acme"], lights)).toEqual({ name: "Acme", company: "acme" });
     expect(reviewBoard("lever:best", ["Best Recruitment"], lights)).toHaveProperty("held");
@@ -151,6 +172,21 @@ describe("search", () => {
     expect(await total("roles=" + encodeURIComponent('["data anal"]'))).toBe(12);
     expect(await total("min_salary=100000")).toBe(1);
     expect(await total("workplace=Remote")).toBe(1);
+  });
+  it("shows title matches before matches on the employer or town, as the live search does", async () => {
+    const { items } = (await ask("query=data&limit=100"))!, first = (items as { title: string }[]).map((r) => /data/i.test(r.title));
+    expect(first).toEqual([...first].sort((a, b) => Number(b) - Number(a)));
+    expect(first.filter(Boolean)).toHaveLength(12);
+  });
+  it("leaves out employers the live catalogue already counts", async () => {
+    expect((await ask("query=livery"))!).toMatchObject({ total: 1, companies: 0 });
+    expect((await ask("query=corvid"))!).toMatchObject({ total: 6, companies: 1 });
+  });
+  it("lists towns for the location picker with counts that match their search", async () => {
+    const { cities, countries } = placeList(ix);
+    expect(countries.map((c) => c.code)).toContain("DE");
+    for (const c of cities) expect((await ask(`city=${c.id}&country=${c.country_code}`))!.total, c.id).toBe(c.roles);
+    for (const c of countries) expect((await ask(`city=country:${c.code}`))!.total, c.code).toBe(c.roles);
   });
   it("answers nothing, not everything, for a question it cannot answer", async () => {
     for (const q of ["sector=ai", "located_only=true", "west=1&south=1&east=2&north=2", "city=atlantis", "company=nobody", "query=%22%22"]) expect(searchFilter(ix, new URLSearchParams(q)), q).toBe(EMPTY);

@@ -57,7 +57,8 @@ export function discover({
     return age !== null && age < filters.posted * 86400000;
   };
   return catalogue
-    .filter((c) => c.city === city && (!bounds || withinBounds(c, bounds)))
+    // A saved role without a mapped city has no other city to be found under.
+    .filter((c) => (c.city === city || (savedOnly && !c.city)) && (!bounds || withinBounds(c, bounds)))
     .map((c) => ({
       ...c,
       jobs: c.jobs.filter(

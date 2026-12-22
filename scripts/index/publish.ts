@@ -56,10 +56,11 @@ async function sponsors() {
   }
 }
 
-export const approvedBoards = (text: string) => new Set(text.split(/\r?\n/).map((l) => l.replace(/\s+#.*$/, "").trim().toLowerCase()).filter((l) => l && !l.startsWith("#")));
+/** One board on each line, "lane:address", with "= Name" where the site does not state its employer clearly. */
+export const approvedBoards = (text: string) => new Map(text.split(/\r?\n/).map((l) => l.replace(/(?:^|\s+)#.*$/, "").trim()).filter(Boolean).map((l): [string, string | undefined] => { const [board, name] = l.split(/\s+=\s+/); return [board.toLowerCase(), name]; }));
 
 if (import.meta.main) {
-  const list = new URL("./approved.txt", import.meta.url), approved = existsSync(list) ? approvedBoards(readFileSync(list, "utf8")) : new Set<string>();
+  const list = new URL("./approved.txt", import.meta.url), approved = existsSync(list) ? approvedBoards(readFileSync(list, "utf8")) : new Map<string, string | undefined>();
   const feeds = new Map<string, Feed>(), read: Record<string, number> = {};
   for (const lane of [...WIDE, ...sweepLanes]) {
     const saved = await loadState("lane-" + lane);
@@ -80,5 +81,7 @@ if (import.meta.main) {
   await keep("queue", queue);
   const report = { ...numbers, sent, boardsRead: read, held: Object.fromEntries(Object.entries(held).map(([why, boards]) => [why, boards.length])), waitingForReview: { boards: queue.length, roles: queue.reduce((s, q) => s + q.roles, 0) } };
   console.log(JSON.stringify(report, null, 1));
+  // To let one in, read who it is and paste its line into approved.txt.
+  if (queue.length) console.log("Waiting for a read:\n" + queue.sort((a, b) => b.roles - a.roles).map((q) => `${q.board}  # ${q.name} (${q.roles})`).join("\n"));
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### Job index\n```json\n" + JSON.stringify(report, null, 1) + "\n```\n");
 }

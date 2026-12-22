@@ -25,6 +25,7 @@ import { useAuth } from "./Auth";
 import Spinner from "../components/Spinner";
 const CloudWorkspace = lazy(() => import("./CloudWorkspace"));
 import { useInteractionSound } from "./useInteractionSound";
+import { keepLocally } from "./jobIndex";
 export interface Workspace {
   conflicts?: Record<string, boolean>;
   conflictRevisions?: Record<string, number>;
@@ -119,6 +120,7 @@ function GuestWorkspaceProvider({ children }: { children: ReactNode }) {
         "ezjobs.tracker-order",
         JSON.stringify(trackerOrder),
       );
+      keepLocally([...saved, ...applications.map((a) => a.jobId)]);
     } catch {
       setStorageNotice(
         "This browser could not save your changes. Keep this tab open to retain this session.",

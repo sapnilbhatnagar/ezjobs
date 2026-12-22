@@ -195,7 +195,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
   const access = useAccess();
   const sound = useInteractionSound();
   const { saved, setSaved } = useWorkspace();
-  const { cities, regional, loaded, error: geoError } = useGeographies();
+  const { cities, regional, loaded, error: geoError } = useGeographies("both");
   // Keep drafts in the field. Typing should not re-render every visible role.
   const search = useRef<HTMLInputElement>(null);
   const delay = useRef<number | undefined>(undefined);
@@ -306,18 +306,20 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
   // A quiet refresh can share a public first page. A requested refresh
   // explicitly asks the origin for the latest version.
   if (feed.manual) options.v = feed.refreshKey;
+  const city = cities.find((c) => c.id === state.scope);
   // The search field already waits for typing to settle.
   const results = useCatalogue({
     ...options,
     facets: true,
     since: sinceOnly ? since : undefined,
-  }, true, 0, feed.refreshKey);
+  }, true, 0, feed.refreshKey, city?.unmapped ? "index" : "both", city?.country_code);
 
   // The place: every public city, a country, or one city.
   const live = useMemo(() => cities.filter((c) => (c.roles ?? 0) > 0), [cities]);
   const liveCountries = useMemo(() => Array.from(
     new Map([...live, ...regional].map((c) => [c.country_code, c.country])),
-    ([code, name]) => ({ code, name, regionalRoles: regional.find(r => r.country_code === code)?.roles }),
+    ([code, name]) => ({ code, name, regionalRoles: regional.find(r => r.country_code === code)?.roles,
+      onMap: live.some(c => c.country_code === code && !c.unmapped) || !!regional.find(r => r.country_code === code && !r.indexOnly) }),
   ).sort((a, b) => a.name.localeCompare(b.name)), [live, regional]);
   const pending = results.loading && !results.items.length;
   const unavailable = !!results.error && !results.items.length;
@@ -342,11 +344,11 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
       (sum, [hour, qty]) => Number(hour) >= from ? sum + qty : sum, 0,
     );
   }, [counts, sinceOnly, results.total]);
-  const city = cities.find((c) => c.id === state.scope);
   const country = state.scope.startsWith("country:")
     ? liveCountries.find((c) => c.code === state.scope.slice(8))
     : undefined;
-  const mapHref = atlasHref(city ? "focus=" + city.id : country ? "market=" + country.code : "", state.posted);
+  const mapped = useMemo(() => live.filter((c) => !c.unmapped), [live]);
+  const mapHref = atlasHref(city ? city.unmapped ? "" : "focus=" + city.id : country && country.onMap ? "market=" + country.code : "", state.posted);
   const postedLabelText = POSTED.find(o => o.days === state.posted)!.label;
   useEffect(() => setMapHref(mapHref), [setMapHref, mapHref]);
   const placeName =
@@ -368,7 +370,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
     state.scope === "country:GB" ||
     city?.country_code === "GB";
   const nearby = country ? live.filter(c => c.country_code === country.code) : live;
-  const placeCities = city ? 1 : nearby.length;
+  const placeCities = city ? 1 : mapped.filter(c => !country || c.country_code === country.code).length;
 
   const filtered = !!(
     state.q ||
@@ -680,7 +682,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
               {state.scope !== "world" && (
                 <button onClick={() => pickPlace("world")}>Everywhere</button>
               )}
-              {country && !placeCities && <span>Regional listings · No city pins</span>}
+              {country && !placeCities && !nearby.length && <span>Regional listings · No city pins</span>}
               {nearby.slice(0, 5)
                 .map((c) => (
                   <button
@@ -825,6 +827,12 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                 </div>
               )}
 
+              {results.partial && (
+                <div className="jl-warning" role="status">
+                  <p>Some roles could not be loaded. Showing the rest.</p>
+                  <button type="button" onClick={results.retry}>Try again</button>
+                </div>
+              )}
               {results.error && !results.moreError && (
                 <div className={unavailable ? "jl-empty" : "jl-warning"} role="alert">
                   <p>{unavailable ? results.error : "Couldn’t refresh these roles. Showing the previous results."}</p>
@@ -1024,7 +1032,7 @@ function RoleCard({
         {work && <li>{work}</li>}
         {pay && <li className="jl-pay">{pay}</li>}
         {/* A UK sponsor licence says nothing about roles abroad: UK roles only. */}
-        {company.sponsor && cityCountry(cityId) === "United Kingdom" && (
+        {company.sponsor && (cityId ? cityCountry(cityId) === "United Kingdom" : role.listing_country === "GB") && (
           <li
             className="jl-visa"
             title="On the Home Office register of licensed sponsors. A licence does not mean this role is sponsored."
@@ -1178,7 +1186,7 @@ function PlacePicker({
         >
           <strong>Everywhere</strong>
           <small>
-            {cities.length} mapped cities · {countries.length} countries
+            {cities.filter((c) => !c.unmapped).length} mapped cities · {countries.length} countries
           </small>
         </button>}
         {groups.map((g) => (
@@ -1201,7 +1209,7 @@ function PlacePicker({
                   </button>
                 </li>
               )}
-              {g.cities.map((c) => (
+              {g.cities.filter((c, i) => query || !c.unmapped || i < 8).map((c) => (
                 <li key={c.id}>
                   <button
                     type="button"

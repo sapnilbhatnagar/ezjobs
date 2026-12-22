@@ -9,13 +9,13 @@ import { visitorsFirst } from "./visitors-first.ts";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
-import { decodeXml } from "../../server/atsAdapters.ts";
 import { placeInCity } from "../../server/cityMapLayout.ts";
 import { regionalTenants } from "../../server/greenhouseRegions.ts";
 import { companyId, distinctLeads, mirrored, mostlyService, review, type BoardRead, type Lead } from "../../server/intake.ts";
 import { TARGETS, targetRank } from "../../server/placeCountry.ts";
 import { clean, LISTED_DAYS, matchesLocation, type Source } from "../../server/sourceWorker.ts";
 import { allReads } from "./aggregate.ts";
+import { employerPage } from "./employerPage.ts";
 
 export type City = Source["locations"][number] & { lat: number; lng: number };
 type Registered = { id: string; company_id: string; enabled: boolean; regions: Record<string, string>; cities: string[] };
@@ -51,13 +51,6 @@ export function coverage(leads: Lead[], cities: City[], company: string, open: S
   return { locations: [...locations.values()], regions, covered };
 }
 
-async function employerPage(provider: string, slug: string) {
-  const url = provider === "lever" ? `https://jobs.${slug.startsWith("eu/") ? "eu." : ""}lever.co/${slug.replace(/^eu\//, "")}` : `https://jobs.ashbyhq.com/${slug}`;
-  const r = await fetch(url, { signal: AbortSignal.timeout(12000), headers: { "User-Agent": "EzJobs/1.0 (employer catalogue)" } });
-  if (!r.ok) { await r.body?.cancel(); return ""; }
-  const html = (await r.text()).slice(0, 200000);
-  return decodeXml(/<title[^>]*>([^<]*)<\/title>/i.exec(html)?.[1] ?? "").trim();
-}
 async function resolveNames(dir: string, reads: BoardRead[]) {
   const path = dir + "/names.json";
   const names: Record<string, string> = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};

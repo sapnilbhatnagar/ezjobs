@@ -2,13 +2,13 @@
 // shape, so the browser can merge both. Only roles the live catalogue does not hold are returned.
 import { CITY_ALIASES } from "../../server/cityAliases.ts";
 import { levelOf, PRECISION, precisionOf, SENIOR, SPONSOR, teamOf, TEAMS, WORK, workOf, FREE, type RecordRow } from "../../shared/jobIndex/codec.ts";
-import { fold, type Filter, type JobIndex } from "../../shared/jobIndex/engine.ts";
+import type { Filter, JobIndex } from "../../shared/jobIndex/engine.ts";
+import { fold, searchWords } from "../../shared/jobIndex/words.ts";
 import { postedParam, POSTED_WINDOWS } from "../../shared/postingWindows.ts";
 
 const HOUR = 3600, DAY = 86400;
 /** Questions this index cannot answer truthfully get no roles, never unfiltered ones. */
 const unanswered = ["sector", "stage", "west", "south", "east", "north"];
-const stop = new Set(["a", "an", "and", "at", "for", "in", "of", "on", "or", "the", "to", "with", "job", "jobs"]);
 export const EMPTY = Symbol("no roles");
 
 /** A catalogue city also covers its suburbs and other spellings, as its own search does. */
@@ -33,12 +33,8 @@ export function searchFilter(ix: JobIndex, p: URLSearchParams): Filter | typeof 
     if (!Array.isArray(roles) || roles.length > 16 || roles.some((r) => typeof r !== "string" || !/^[a-z0-9][a-z0-9 &-]{0,40}$/.test(r))) return null;
     f.prefixes = roles;
   }
-  // Quotes and exclusions follow the live search: "exact words" match as typed, -word leaves a role out.
-  const words = [...fold(query).matchAll(/(-?)"([^"]+)"|(\S+)/g)].flatMap((m) => {
-    const raw = m[2] ?? m[3]; if (m[1] || raw.startsWith("-")) return [];
-    const word = raw.replace(/^[^a-z0-9]+|[^a-z0-9+#]+$/g, ""); return word && (m[2] || !stop.has(word)) ? [word] : [];
-  });
-  if (words.length) f.words = words.slice(0, 8);
+  const words = searchWords(query);
+  if (words.length) f.words = words;
   else if (query.trim() && !f.prefixes) return EMPTY;
   const team = p.get("team");
   if (team) { const at = TEAMS.indexOf(team as "Design"); if (at < 1) return EMPTY; f.team = at; }
@@ -82,8 +78,12 @@ export async function roleList(ix: JobIndex, filter: Filter | typeof EMPTY, p: U
     rows.push(i); firms.add(company[i]);
     if (precision !== 2) { if (age <= DAY) today++; const hour = Math.floor(posted[i] / HOUR); hours[hour] = (hours[hour] ?? 0) + 1; }
   }
-  const total = rows.length, score = (i: number) => (sort === "salary" ? payMin[i] * 100 || -1 : posted[i]);
-  if (sort === "salary") rows.sort((a, b) => score(b) - score(a) || posted[b] - posted[a] || (ix.id(a) < ix.id(b) ? -1 : 1));
+  // The same order as the live search: by pay, or title matches first and then newest.
+  const titled = sort === "recent" && filter.words?.length ? ix.titled(filter.words) : null;
+  const total = rows.length, score = (i: number) => (sort === "salary" ? payMin[i] * 100 || -1 : posted[i] + (titled?.(i) ? 1e10 : 0));
+  if (sort === "salary" || titled) rows.sort((a, b) => score(b) - score(a) || posted[b] - posted[a] || (ix.id(a) < ix.id(b) ? -1 : 1));
+  // Employers the live catalogue already counts for this question are not counted twice.
+  if (firms.size) for (const i of ix.select({ ...filter, wide: false })) if (!ix.isWide(i)) firms.delete(company[i]);
   if (p.has("cursor")) {
     let cursor: { score: number; id: string };
     try { cursor = JSON.parse(p.get("cursor")!); } catch { return null; }
@@ -97,16 +97,27 @@ export async function roleList(ix: JobIndex, filter: Filter | typeof EMPTY, p: U
   // A free role's card has its application link, so only those need their stored record.
   const kept = await records(page.filter((i) => full || flags[i] & FREE));
   return {
-    items: page.map((i) => ({ ...publicRole(ix, i, kept.get(i) ?? null, full), excerpt: "" })), total, companies: firms.size, today,
+    items: page.map((i) => ({ ...publicRole(ix, i, kept.get(i) ?? null, full), excerpt: "", rank: score(i) })), total, companies: firms.size, today,
     next_cursor: rows.length > limit && last !== undefined ? { score: score(last), id: ix.id(last) } : null,
     facets: facets ? { posted: Object.fromEntries(bands.map((d, i) => [d ? String(d) : "hour", (sum += byBand[i])])), work: byWork, hours } : undefined,
+  };
+}
+
+/** Towns and countries with roles outside the live catalogue, for the location picker. */
+export function placeList(ix: JobIndex) {
+  const { places, countries } = ix.wideCounts();
+  return {
+    countries: ix.head.countries.flatMap(([code, , name], i) => (countries[i] ? [{ code, name, roles: countries[i] }] : [])),
+    // Smaller towns are found by typing their name in the search field.
+    cities: ix.head.places.flatMap(([land, slug, , , lat, lng], i) => (slug && places[i] >= 5 ? [{ id: slug, label: ix.placeName(i, false), country_code: ix.head.countries[land][0], lat, lng, roles: places[i] }] : []))
+      .sort((a, b) => b.roles - a.roles).slice(0, 600),
   };
 }
 
 /** One role in the catalogue's shape. The advert's address appears only for a free role, or when
  * the caller has already proved a pass. */
 export function publicRole(ix: JobIndex, i: number, record: RecordRow | null, full: boolean) {
-  const g = ix.c.flags[i], [slug, name] = ix.companyOf(i), pay = ix.pay(i), open = full || !!(g & FREE), country = ix.head.countries[ix.head.places[ix.placesOf(i)[0]][0]][0];
+  const g = ix.c.flags[i], [slug, name, , site] = ix.companyOf(i), pay = ix.pay(i), open = full || !!(g & FREE), country = ix.head.countries[ix.head.places[ix.placesOf(i)[0]][0]][0];
   return {
     id: ix.id(i), title: ix.title(i), team: TEAMS[teamOf(g)], department: "", workplace: WORK[workOf(g)] as string,
     seniority: g & SENIOR ? "Senior" : ["Not stated", "Internship", "Internship", "Graduate"][levelOf(g)],
@@ -114,7 +125,7 @@ export function publicRole(ix: JobIndex, i: number, record: RecordRow | null, fu
     published_at: iso(ix.c.posted[i]), posted_precision: PRECISION[precisionOf(g)], location_scope: "regional", listing_country: country, location_label: ix.label(i),
     source_url: open && record ? record[0] : "", fetched_at: iso(ix.head.at), status: "open", excerpt: record?.[1] ?? "", description: null, ...(open ? {} : { locked: true }),
     company: {
-      id: slug, name, website: "", careers_url: null, sponsor: g & SPONSOR ? { name, town: null, rating: null, routes: null } : null,
+      id: slug, name, website: site ?? "", careers_url: null, sponsor: g & SPONSOR ? { name, town: null, rating: null, routes: null } : null,
       industry: "", stage: "", size: "", description: "", brand_color: "#f0f0ed", brand_ink: "#303634", mark: initials(name),
     },
     offices: [],

@@ -9,6 +9,8 @@ import {
   type CompanySummary,
 } from "./catalogueTypes";
 import { exampleJobIds, rememberCities, type Company } from "../data/companies";
+import { indexPage, indexPlaces, indexRole, interleave, joinPlaces, ranking, savedIndexRoles, sumPages, type RankedRole, type Source } from "./jobIndex";
+import { isIndexRole } from "./shortlist";
 export interface SearchOptions {
   city: string;
   query?: string;
@@ -40,6 +42,10 @@ export interface SearchOptions {
   /** The catalogue version the view was refreshed to; a new value asks past every cache. */
   v?: number;
 }
+async function accessToken() {
+  const { auth } = await getBackend();
+  return (await auth.getSession()).data.session?.access_token;
+}
 async function catalogue<T>(
   params: Record<string, unknown>,
   signal?: AbortSignal,
@@ -52,25 +58,63 @@ async function catalogue<T>(
         key === "posted_days" && value === LAST_HOUR ? "hour" :
           typeof value === "object" ? JSON.stringify(value) : String(value),
       );
-  const headers: Record<string, string> = {};
-  if (params.access === "full") {
-    const { auth } = await getBackend();
-    const token = (await auth.getSession()).data.session?.access_token;
-    if (token) headers.Authorization = `Bearer ${token}`;
-  }
+  const headers: Record<string, string> = {}, token = params.access === "full" ? await accessToken() : undefined;
+  if (token) headers.Authorization = `Bearer ${token}`;
   const response = await publicRead(query.toString(), signal, headers);
   if (response.status === 402) throw Error("locked");
   if (!response.ok)
     throw Error("The catalogue could not be loaded. Please retry.");
   return response.json() as Promise<T>;
 }
+/** Which lists a view reads. "both" also joins the job index, "index" is for a town only it covers. */
+export type Sources = "live" | "both" | "index";
+interface Joined { items: RankedRole[]; live: Source; wide: Source }
+const none: Source = { rows: [], next: null };
+const more = (list: Joined | null) => !!list && [list.live, list.wide].some((s) => s.rows.length || s.next);
+/** Waits for the index as long as the live list takes, and a little longer. */
+async function firstPage(options: SearchOptions, sources: Sources, country: string | undefined, signal: AbortSignal) {
+  const limit = options.limit ?? 40, ask = { ...options, limit }, read = () => catalogue<CataloguePage>(ask, signal);
+  const wide = sources === "live" ? null : indexPage({ ...ask, country }, signal, accessToken).catch(() => null);
+  let live: CataloguePage | null = null, partial = false;
+  if (sources !== "index") try {
+    // One slow moment should not end in an error. Try once more before saying so.
+    live = await read().catch(async (failure: Error) => {
+      if (signal.aborted || failure.message === "locked") throw failure;
+      await new Promise((done) => setTimeout(done, 1500));
+      signal.throwIfAborted();
+      return read();
+    });
+  } catch (failure) {
+    if (signal.aborted || !(await wide)?.items.length) throw failure;
+    partial = true;
+  }
+  const other = !wide ? null : live ? await Promise.race([wide, new Promise<null>((done) => setTimeout(done, 1200, null))]) : await wide;
+  if (sources === "index" && !other) throw Error("unavailable");
+  const joined = interleave({ rows: live?.items ?? [], next: live?.next_cursor ?? null }, { rows: other?.items ?? [], next: other?.next_cursor ?? null }, limit, ranking(options.sort, options.query));
+  return { joined, partial, summary: live?.company_summary ?? null, ...sumPages(live, other) };
+}
+async function nextPage(options: SearchOptions, country: string | undefined, at: Joined, signal?: AbortSignal): Promise<Joined> {
+  const limit = options.limit ?? 40, ask = { ...options, limit };
+  const fill = async (source: Source, read: (cursor: Source["next"]) => Promise<CataloguePage | null>): Promise<Source> => {
+    if (!source.next || source.rows.length >= limit) return source;
+    const page = await read(source.next);
+    return { rows: [...source.rows, ...(page?.items ?? [])], next: page?.next_cursor ?? null };
+  };
+  const [live, wide] = await Promise.all([
+    fill(at.live, (cursor) => catalogue<CataloguePage>({ ...ask, cursor }, signal)),
+    // The live list goes on without the index.
+    fill(at.wide, (cursor) => indexPage({ ...ask, country, cursor }, signal, accessToken)).catch(() => ({ ...at.wide, next: null })),
+  ]);
+  return interleave(live, wide, limit, ranking(options.sort, options.query));
+}
 const emptyItems: CatalogueRole[] = [];
 const emptyCompanies: Company[] = [];
 const emptyMeta = { companies: null, today: null, facets: undefined };
-export function useCatalogue(options: SearchOptions, enabled = true, debounceMs = 150, refreshKey?: number) {
+export function useCatalogue(options: SearchOptions, enabled = true, debounceMs = 150, refreshKey?: number, sources: Sources = "live", country?: string) {
   const [items, setItems] = useState<CatalogueRole[]>([]),
     [total, setTotal] = useState(0),
-    [cursor, setCursor] = useState<CataloguePage["next_cursor"]>(null),
+    [cursor, setCursor] = useState<Joined | null>(null),
+    [partial, setPartial] = useState(false),
     [summary, setSummary] = useState<CompanySummary | null>(null),
     [meta, setMeta] = useState<{ companies: number | null; today: number | null; facets?: CataloguePage["facets"] }>({ companies: null, today: null }),
     [loading, setLoading] = useState(backendConfigured && enabled),
@@ -82,6 +126,7 @@ export function useCatalogue(options: SearchOptions, enabled = true, debounceMs 
     abort = useRef<AbortController | null>(null),
     loadingMore = useRef(false);
   opts.current = options;
+  // Which lists to read follows from the options. Learning it later must not reload the same question.
   const key = JSON.stringify(options);
   const filters = JSON.stringify({ ...options, v: undefined });
   const [displayed, setDisplayed] = useState("");
@@ -106,23 +151,15 @@ export function useCatalogue(options: SearchOptions, enabled = true, debounceMs 
       setSummary(null);
     }
     const timer = setTimeout(() => {
-      const read = () =>
-        catalogue<CataloguePage>({ ...options, limit: options.limit ?? 40 }, controller.signal);
-      // One slow moment should not end in an error. Try once more before saying so.
-      void read()
-        .catch(async (failure: Error) => {
-          if (controller.signal.aborted || failure.message === "locked") throw failure;
-          await new Promise((done) => setTimeout(done, 1500));
-          controller.signal.throwIfAborted();
-          return read();
-        })
+      void firstPage(options, sources, country, controller.signal)
         .then((page) => {
           if (version.current === generation && !controller.signal.aborted) {
             setDisplayed(filters);
-            setItems(page.items);
+            setItems(page.joined.items);
             setTotal(page.total);
-            setCursor(page.next_cursor);
-            setSummary(page.company_summary ?? null);
+            setCursor(page.joined);
+            setSummary(page.summary);
+            setPartial(page.partial);
             setMeta({ companies: page.companies ?? null, today: page.today ?? null, facets: page.facets });
           }
         })
@@ -142,25 +179,21 @@ export function useCatalogue(options: SearchOptions, enabled = true, debounceMs 
     };
   }, [key, retry, enabled, debounceMs, refreshKey]);
   const loadMore = useCallback(async () => {
-    if (!enabled || displayed !== filters || !cursor || loadingMore.current || loading) return;
+    if (!enabled || displayed !== filters || !cursor || !more(cursor) || loadingMore.current || loading) return;
     const generation = version.current;
     loadingMore.current = true;
     setMoreError(false);
     setLoading(true);
     setError("");
     try {
-      const page = await catalogue<CataloguePage>(
-        { ...opts.current, limit: opts.current.limit ?? 40, cursor },
-        abort.current?.signal,
-      );
+      const page = await nextPage(opts.current, country, cursor, abort.current?.signal);
       if (generation === version.current) {
         setItems((current) => [
           ...new Map(
             [...current, ...page.items].map((j) => [j.id, j]),
           ).values(),
         ]);
-        setCursor(page.next_cursor);
-        setTotal(page.total);
+        setCursor(page);
       }
     } catch {
       if (generation === version.current) {
@@ -173,7 +206,7 @@ export function useCatalogue(options: SearchOptions, enabled = true, debounceMs 
         loadingMore.current = false;
       }
     }
-  }, [cursor, loading, enabled, displayed, filters]);
+  }, [cursor, loading, enabled, displayed, filters, country]);
   // Effects run after paint. Never paint the old query or access tier under
   // new controls, even for the frame before the old request is cancelled.
   const current = enabled && displayed === filters;
@@ -185,7 +218,9 @@ export function useCatalogue(options: SearchOptions, enabled = true, debounceMs 
     summary: current ? summary : null,
     /** Companies behind the matching roles, and roles posted in the last 24 hours. */
     meta: current ? meta : emptyMeta,
-    hasMore: current && !!cursor,
+    hasMore: current && more(cursor),
+    /** The live catalogue did not answer, so these are the job index's roles alone. */
+    partial: current && partial,
     loading: enabled && (loading || (!!displayed && !current)),
     error: enabled && (!displayed || current) ? error : "",
     moreError: current && moreError,
@@ -194,7 +229,8 @@ export function useCatalogue(options: SearchOptions, enabled = true, debounceMs 
   };
 }
 export async function fetchRole(id: string, access?: "full", signal?: AbortSignal) {
-  const role = await catalogue<CatalogueRole | null>({ id, access }, signal);
+  // A role someone saved stays in the catalogue after the index has dropped it.
+  const role = (isIndexRole(id) && await indexRole(id, access, signal, accessToken)) || await catalogue<CatalogueRole | null>({ id, access }, signal);
   return role ? (asCompanies([role])[0] ?? null) : null;
 }
 export function useRoleDetail(
@@ -236,10 +272,12 @@ export interface Geography {
   /** Fresh roles and hiring companies in the city now. */
   roles?: number;
   companies?: number;
+  /** A town only the job index covers. It has no pins on the map. */
+  unmapped?: boolean;
 }
 // Public locations only. Share one request across route transitions and
 // respect the catalogue's 15 second browser freshness window.
-type CountryScope = Pick<Geography, "country" | "country_code" | "roles"> & { id: string };
+type CountryScope = Pick<Geography, "country" | "country_code" | "roles"> & { id: string; indexOnly?: boolean };
 type Locations = { cities: Geography[]; regional: CountryScope[] };
 let locations: { data: Locations; until: number } | undefined;
 let loadingLocations: Promise<Locations> | undefined;
@@ -256,7 +294,7 @@ function loadLocations() {
     })
     .finally(() => { loadingLocations = undefined; });
 }
-export function useGeographies() {
+export function useGeographies(sources: Sources = "live") {
   const initial = locations && locations.until > Date.now() ? locations.data : undefined;
   const [data, setLocations] = useState<Locations>(initial ?? { cities: [], regional: [] }),
     [error, setError] = useState(""),
@@ -267,6 +305,8 @@ export function useGeographies() {
     loadLocations()
       .then((v) => {
         if (active) setLocations(v);
+        // The index only adds to the picker, so it waits until the first roles are in.
+        if (active && sources !== "live") void indexPlaces().then((extra) => { if (active && extra) setLocations(joinPlaces(v, extra)); });
       })
       .catch(() => {
         if (active)
@@ -307,15 +347,17 @@ export function useSavedCatalogue(
     setLoading(true);
     void (async () => {
       const roles: CatalogueRole[] = [];
-      for (let at = 0; at < wanted.length && at < 2000; at += 100) {
+      const live = wanted.filter((id) => !isIndexRole(id)), indexed = wanted.filter(isIndexRole);
+      for (let at = 0; at < live.length && at < 2000; at += 100) {
         roles.push(
           ...(await catalogue<CatalogueRole[]>({
-            ids: wanted.slice(at, at + 100),
+            ids: live.slice(at, at + 100),
             access,
           }, controller.signal)),
         );
         if (!active) return;
       }
+      if (indexed.length) roles.push(...(await savedIndexRoles(indexed, access, controller.signal, accessToken)));
       if (active) {
         setTier(access);
         setCompanies(asCompanies(roles));

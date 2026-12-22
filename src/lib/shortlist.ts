@@ -21,9 +21,11 @@ const validIds = new Set(
 );
 // Guest storage, handoff links and the tracker accept the same catalogue IDs.
 // This is a format check. The API still decides job visibility and access.
+/** A role from the job index: the employer, then a short fingerprint of the advert. */
+export const isIndexRole = (id: string) => /^[a-z0-9][a-z0-9-]*-x[0-9a-f]{12}$/.test(id);
 export const isJobId = (id: unknown): id is string =>
   typeof id === "string" &&
-  (validIds.has(id) ||
+  (validIds.has(id) || isIndexRole(id) ||
     /^(greenhouse|ashby|lever|workable|smartrecruiters|workday|recruitee|breezy|teamtailor|bamboohr|personio)-[a-z0-9_-]{1,160}$/.test(id));
 const isPriority = (value: unknown): value is Priority =>
   value === "top" || value === "interested" || value === "later";

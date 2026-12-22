@@ -25,8 +25,8 @@ export interface Input {
   catalogue: CatalogueRow[]; cities: CatalogueCity[];
   /** Boards the catalogue already reads itself, "system:address" in lower case. */
   registered: Set<string>;
-  /** Boards cleared for the index. Without a list every board that passes review is used. */
-  approved?: Set<string>;
+  /** Boards cleared for the index, with a name where a person had to state it. Without a list every board that passes review is used. */
+  approved?: Map<string, string | undefined>;
   /** Whether an employer with roles in these UK places is on the register of licensed sponsors. */
   sponsors?: (name: string, places: string[]) => boolean;
   now: number;
@@ -38,7 +38,20 @@ const landName = (code: string) => COUNTRIES[code]?.name ?? world.of(code) ?? co
 /** The employer's wording, with codes written out and postcodes left off. */
 export function readableLabel(label: string, country: string) {
   const text = label.replace(/\s+/g, " ").replace(/\s*\+\s*\d+ more.*$/i, "").replace(/,\s*(?=,|$)/g, "").replace(/(?:,\s*[A-Z]{0,2}[\d][\dA-Z -]{2,9})+$/, "").replace(/,\s*(?:US|USA)$/i, ", United States").replace(/,\s*([A-Z]{2})$/, (whole, code) => (code === country && code !== "US" ? ", " + landName(code) : whole)).trim();
-  return placeName(text).slice(0, 140) || landName(country);
+  // A column heading in place of a town says nothing.
+  return (/^(?:location|ubicación|standort|lieu|ort)$/i.test(text) ? "" : placeName(text).slice(0, 140)) || landName(country);
+}
+
+/** Shared hiring systems. An advert anywhere else is on the employer's own site. */
+const sharedHost = /(?:^|\.)(?:greenhouse\.io|ashbyhq\.com|lever\.co|smartrecruiters\.com|workable\.com|recruitee\.com|teamtailor\.com|personio\.(?:de|com)|bamboohr\.com|myworkday(?:jobs|site)\.com|oraclecloud\.com|rippling\.com|pinpointhq\.com|successfactors\.(?:com|eu)|sapsf\.\w+|jobs2web\.com|cloud\.sap)$/;
+/** The page an employer's logo is read from, or nothing when only its initials are certain. */
+export function employerSite(board: string, link: string) {
+  const [, lane, slug] = /^([a-z]+):(.+)$/.exec(board)!;
+  if (lane === "ashby") return "https://jobs.ashbyhq.com/" + slug;
+  if (lane === "greenhouse") return "https://job-boards.greenhouse.io/" + slug;
+  if (lane === "lever") return slug.startsWith("eu/") ? "https://jobs.eu.lever.co/" + slug.slice(3) : "https://jobs.lever.co/" + slug;
+  const host = new URL(link).hostname;
+  return sharedHost.test(host) ? "" : "https://" + host;
 }
 
 export function build(input: Input) {
@@ -94,18 +107,24 @@ export function build(input: Input) {
   const fromCatalogue = drafts.length;
 
   let boards = 0;
+  // Oracle and Workday systems can publish one requisition on several sites. The largest site keeps it.
+  const requisitions = new Set<string>();
   // The largest boards first, so a small copy of the same employer never displaces it.
   for (const [board, feed] of [...input.feeds].sort((a, b) => b[1].lights.length - a[1].lights.length || (a[0] < b[0] ? -1 : 1))) {
     const lights = feed.lights.filter((l) => l.posted >= oldest);
     if (!lights.length) continue;
     const own = input.registered.has(board.toLowerCase());
-    const verdict = reviewBoard(board, feed.names, lights);
+    const verdict = reviewBoard(board, feed.names, lights, input.approved?.get(board.toLowerCase()));
     if ("held" in verdict) { (held[verdict.held] ??= []).push(board); continue; }
     if (!own && input.approved && !input.approved.has(board.toLowerCase())) { queue.push({ board, name: verdict.name, roles: lights.length }); continue; }
     const evidence = boardPlaces(lights.map((l) => l.label)), firm = company(verdict.company, verdict.name), merged = new Map<string, Draft>();
+    const system = /^(?:oracle|workday):[^/]+\//.exec(board)?.[0];
     for (const l of lights) {
+      const number = system && system + l.id.slice(l.id.lastIndexOf(":") + 1);
+      if (number && requisitions.has(number)) continue;
       const title = l.title.slice(0, 200), kinds = classify(title), spots = placesOf(l.label, l.country, evidence);
       if (!kinds || !spots.length) continue;
+      if (number) requisitions.add(number);
       const at = [...new Set(spots.map(spot))];
       // The catalogue reads its own boards more often, so there one title in one country is one role.
       // Its copy stays and learns what the advert says about language, visas and pay.
@@ -125,6 +144,7 @@ export function build(input: Input) {
       });
     }
     if (!merged.size) continue;
+    companies[firm][3] ||= employerSite(board, lights[0].url) || undefined;
     boards++;
     for (const d of merged.values()) { take(d); drafts.push(d); }
   }

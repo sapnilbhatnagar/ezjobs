@@ -31,11 +31,15 @@ const feeds = new Map<string, Feed>(), lanes = [...WIDE, ...sweepLanes];
 for (const lane of lanes) {
   const file = [`${state}/${lane}.gz`, `${agg}/${lane}/lights-${lane}.gz`].find((f) => existsSync(f));
   if (!file) continue;
-  const boards = unpack(readFileSync(file)), listed = WIDE.includes(lane as Wide) ? directory(lane as Wide, readFileSync(`${csvs}/${lane}.csv`, "utf8")) : undefined;
+  const boards = unpack(readFileSync(file)), csv = existsSync(`${csvs}/${lane}.csv`) ? readFileSync(`${csvs}/${lane}.csv`, "utf8") : "";
+  // On GitHub, Ashby and Lever names come from each board's own page. Here the directory's name stands in.
+  const listed = WIDE.includes(lane as Wide) ? directory(lane as Wide, csv) : new Map([...csv.matchAll(/^(?:"((?:[^"]|"")*)"|([^,\n]*)),([^,\n]*),/gm)].map((m) => [m[3], (m[1] ?? m[2]).trim()]));
   for (const [slug, b] of boards) if (b.lights.length) feeds.set(lane + ":" + slug, { lights: b.lights, names: boardNames(lane, { ...b, listed: listed?.get(slug) ?? b.listed }) });
 }
 const started = Date.now(), result = build({ feeds, catalogue: rows, cities, registered, now: Date.now() });
 writeFileSync(out + "/index.bin", result.file);
 writeFileSync(out + "/packs.json", JSON.stringify([...result.packs].map(([b, z]) => [b, z.toString("base64")])));
 const { held, queue, ...numbers } = result.report;
+// QUEUE=1 lists every board that passes the rules, for a person to read.
+if (process.env.QUEUE) writeFileSync(out + "/queue.json", JSON.stringify(build({ feeds, catalogue: rows, cities, registered, approved: new Map(), now: Date.now() }).report.queue));
 console.log(JSON.stringify({ ...numbers, bytes: result.file.length, packs: result.packs.size, packBytes: [...result.packs.values()].reduce((s, z) => s + z.length, 0), ms: Date.now() - started, held: Object.fromEntries(Object.entries(held).map(([k, v]) => [k, v.length])), queue: queue.length }));

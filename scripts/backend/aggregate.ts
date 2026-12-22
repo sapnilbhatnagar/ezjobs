@@ -20,6 +20,7 @@ import { sweepLanes } from "../../server/worldStorage.ts";
 import { loadState, saveState } from "../index/store.ts";
 import { pack, unpack, type State } from "../index/sweep.ts";
 import { heldBoard } from "./bulkFeeds.ts";
+import { employerPage } from "./employerPage.ts";
 import { request } from "./worldRequest.ts";
 
 // Requests per second and parallel reads for each hiring system. These sit well under what each
@@ -35,6 +36,7 @@ export const LANES: Partial<Record<Provider, { rate: number; workers: number }>>
   smartrecruiters: { rate: 4, workers: 4 },
 };
 const HOUR = 3600000;
+const UNNAMED = new Set(["ashby", "lever"]);
 /** "lights" counts the roles kept for the job index. Missing means the board was last read before the index existed. */
 export type Seen = { at: number; ok: boolean; leads: number; fails: number; lights?: number; etag?: string };
 
@@ -167,7 +169,16 @@ async function sweep(rootsPath: string, dir: string, minutes: number, only?: str
         }
         const result = readBoard(board, jobs, now), places = boardPlaces(jobs.map((j) => j.location ?? ""));
         const roles = new Map(jobs.flatMap((j) => { const l = lightRole(j, provider, places, now); return l ? [[l.id, l] as const] : []; }));
-        if (roles.size) kept.set(slug, { at: now, ok: true, fails: 0, name: result.employer, total: jobs.length, lights: [...roles.values()] }); else kept.delete(slug);
+        if (roles.size) {
+          let employer = result.employer || light?.name;
+          if (!employer && UNNAMED.has(provider)) {
+            // One extra page, read once for each hiring board at the lane's own pace.
+            slot = Math.max(slot + gap, Date.now());
+            await delay(slot - Date.now());
+            employer = (await employerPage(provider, slug).catch(() => "")) || undefined;
+          }
+          kept.set(slug, { at: now, ok: true, fails: 0, name: employer, total: jobs.length, lights: [...roles.values()] });
+        } else kept.delete(slug);
         s.index += roles.size;
         seen.set(board, { at: now, ok: true, leads: result.leads.length, lights: roles.size, fails: 0, etag: result.leads.length || roles.size ? jobs.etag : undefined });
         if (result.leads.length) { s.hiring++; s.roles += result.leads.length; }

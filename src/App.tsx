@@ -1271,7 +1271,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                       <strong>
                         {roleCount} {roleCount === 1 ? "role" : "roles"}
                       </strong>{" "}
-                      saved in {city.label}
+                      saved in {city.label}{results.some((c) => !c.city) && " and places without a pin"}
                     </>
                   ) : backendConfigured && !remote.items.length && (remote.loading || remote.error) ? (
                     <strong>{remote.error ? "Role counts unavailable" : "Finding jobs…"}</strong>

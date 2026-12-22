@@ -1,11 +1,28 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { json, readObject } from "../server/http.ts";
+import { keepRole } from "../server/keepRole.ts";
+import { sameOrigin, sessionUser } from "../server/session.ts";
+/** POST {"keep": id} stores one job index role for the signed-in person who is saving it. */
+async function keep(req: IncomingMessage, res: ServerResponse) {
+  if (!sameOrigin(req)) return json(res, 403, { error: "Open your EzJobs account to continue." });
+  try {
+    const { keep: id } = await readObject(req), user = await sessionUser(req);
+    if (!user) return json(res, 401, { error: "Sign in to save roles." });
+    const { status, error } = await keepRole(id, user.id, user.authorization);
+    return json(res, status, error ? { error } : { kept: true });
+  } catch (error) {
+    const message = (error as Error).message;
+    if (message.endsWith("_PT429")) return json(res, 429, { error: "Too many roles were saved today. Try again tomorrow." });
+    return json(res, error instanceof SyntaxError || message === "invalid_body" ? 400 : 503, { error: "This role could not be saved. Please retry." });
+  }
+}
 export default async function handler(
   req: IncomingMessage,
   res: ServerResponse,
 ) {
+  if (req.method === "POST") return keep(req, res);
   if (req.method !== "DELETE") {
-    json(res, 405, { error: "Use DELETE." });
+    json(res, 405, { error: "Use POST or DELETE." });
     return;
   }
   const url = process.env.SUPABASE_URL,

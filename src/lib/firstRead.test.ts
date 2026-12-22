@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { expect, it, vi } from "vitest";
 import { isWorldMap } from "./cityAtlas";
+import { indexEdge, indexQuery } from "./jobIndex";
 import { publicEdge } from "./publicRead";
 
 const script = readFileSync("index.html", "utf8").match(
@@ -10,6 +11,7 @@ const script = readFileSync("index.html", "utf8").match(
 
 it.each([
   "/",
+  "/?country=de",
   "/?q=personal",
   "/?job=1",
   "/login",
@@ -40,14 +42,13 @@ it.each([
     setTimeout: vi.fn(),
   });
   expect(add).toHaveBeenCalledWith("js");
-  const names = isWorldMap(location.pathname, location.search, location.hash)
-    ? ["map"]
-    : path === "/"
-      ? ["recent", "cities"]
+  const list = { "/": ["recent", "world"], "/?country=de": ["germany", "country:DE"] }[path];
+  const urls = isWorldMap(location.pathname, location.search, location.hash)
+    ? [publicEdge + "/map"]
+    : list
+      ? [publicEdge + "/" + list[0], indexEdge + "/roles?" + indexQuery({ city: list[1], sort: "recent", facets: true, limit: 40 }), publicEdge + "/cities"]
       : [];
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual(
-    names.map((name) => publicEdge + "/" + name),
-  );
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual(urls);
   for (const [url, init] of fetch.mock.calls) {
     expect(init).toMatchObject({
       credentials: "omit",

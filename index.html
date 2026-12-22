@@ -23,12 +23,14 @@
         : params.has("country")
           ? new Map([["GB", "uk"], ["DE", "germany"], ["NL", "netherlands"]]).get(params.get("country").toUpperCase())
           : "recent";
-      const reads = atlas ? ["map"] : list && market ? [market, "cities"] : [];
+      const place = { recent: "world", london: "london", uk: "country:GB", germany: "country:DE", netherlands: "country:NL" }[market];
+      const index = "roles?city=" + encodeURIComponent(place) + "&sort=recent&facets=true&limit=40";
+      const reads = atlas ? ["map"] : list && market ? [market, index, "cities"] : [];
       if (reads.length && typeof AbortSignal.timeout === "function") {
         window.ezJobsStarted = typeof performance === "undefined" ? 0 : performance.now();
         const first = window.ezJobsFirst = new Map();
         for (const name of reads) {
-          first.set(name, fetch("https://ezjobs-public.sapnilbhatnagar07.workers.dev/" + name, {
+          first.set(name, fetch("https://ezjobs-" + (name === index ? "index" : "public") + ".sapnilbhatnagar07.workers.dev/" + name, {
             priority: name === "cities" ? "low" : "high",
             credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
             signal: AbortSignal.timeout(2000),

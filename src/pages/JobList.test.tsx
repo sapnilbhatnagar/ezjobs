@@ -35,7 +35,7 @@ function render(search: string, patch: Partial<ReturnType<typeof useCatalogue>> 
   vi.mocked(useCatalogue).mockReturnValue({
     loading: false, error: "", moreError: false, summary: null, items: [], total: 0,
     companies: [], meta: { companies: null, today: null }, retry: vi.fn(),
-    hasMore: false, loadMore: vi.fn(), ...patch,
+    hasMore: false, partial: false, loadMore: vi.fn(), ...patch,
   });
   return renderToStaticMarkup(<JobList />);
 }
@@ -53,6 +53,19 @@ it("keeps country-only coverage precise and moves to the market view", () => {
   expect(html).not.toContain("mapped cities");
   expect(html).toContain("Regional listings · No city pins");
   expect(html).toContain('href="https://example.org/job"');
+});
+
+it("shows the rest of the list and says so when the live catalogue does not answer", () => {
+  const html = render("", { items: [role], companies: asCompanies([role]), total: 1, partial: true });
+  expect(html).toContain("Some roles could not be loaded. Showing the rest.");
+  expect(html).toContain("Regional counsel");
+});
+
+it("labels a UK sponsor licence on a UK role without a mapped office, and nowhere else", () => {
+  const sponsored = { ...role, company: { ...role.company, sponsor: { name: "Employer", town: null, rating: null, routes: null } } };
+  const card = (listing_country: string) => { const item = { ...sponsored, listing_country }; return render("", { items: [item], companies: asCompanies([item]), total: 1 }); };
+  expect(card("GB")).toContain("Sponsor licence");
+  expect(card("NZ")).not.toContain("Sponsor licence");
 });
 
 it("links locked titles to public previews without exposing application links", () => {

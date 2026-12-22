@@ -24,6 +24,10 @@
       "destination": "/api/discovery?page=/jobs/:path*"
     },
     {
+      "source": "/job/:id([a-z0-9][a-z0-9-]*-x[0-9a-f]{12})",
+      "destination": "https://ezjobs-index.sapnilbhatnagar07.workers.dev/job/:id"
+    },
+    {
       "source": "/job/:id",
       "destination": "/api/discovery?page=/job/:id"
     },

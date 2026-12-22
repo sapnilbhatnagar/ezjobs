@@ -2,6 +2,7 @@
 // is no second structure to keep in step.
 import { CURRENCIES, decode, ENGLISH, FREE, hexId, indexId, levelOf, PRECISION, precisionOf, SENIOR, SPONSOR, TEAMS, teamOf, VISA, WORK, workOf, type Columns, type Head } from "./codec.ts";
 import { families } from "./titles.ts";
+import { fold } from "./words.ts";
 
 export interface Filter {
   country?: number; places?: Set<number>; region?: string; family?: number; team?: number; work?: number; level?: number; company?: number;
@@ -11,7 +12,6 @@ export interface Filter {
   /** Seconds. "dated" also leaves out roles without a posting date. */
   since?: number; dated?: boolean; words?: string[]; prefixes?: string[]; minPay?: number;
 }
-export const fold = (text: string) => text.replace(/ß/g, "ss").replace(/[øØ]/g, "o").replace(/[łŁ]/g, "l").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const letter = /[a-z0-9]/;
 const decoder = new TextDecoder();
 
@@ -23,9 +23,9 @@ export class JobIndex {
   readonly byCountry = new Map<string, number>();
   readonly byCode = new Map<string, number>();
   readonly pages = new Map<string, [jobs: number, employers: number, newest: number]>();
-  /** Titles in one lower-case string, so a word is found with a single scan. */
-  #titles = "";
-  #starts: Uint32Array;
+  /** Titles in one lower-case string, so a word is found with a single scan. Built by the first search
+   *  that needs it, because most pages never do. */
+  #text?: { titles: string; starts: Uint32Array };
   constructor(file: Uint8Array) {
     const { head, columns } = decode(file);
     if (head.families !== families.length) throw Error("Index and title list disagree");
@@ -35,12 +35,14 @@ export class JobIndex {
     head.countries.forEach(([code, slug], i) => { this.byCountry.set(slug, i); this.byCode.set(code, i); });
     head.places.forEach(([country, slug], i) => { if (slug) this.byPlace.set(head.countries[country][1] + "/" + slug, i); });
     for (const [path, ...counts] of head.pages) this.pages.set(path, counts);
-    this.#starts = new Uint32Array(head.roles + 1);
-    const parts: string[] = [];
+  }
+  #folded() {
+    if (this.#text) return this.#text;
+    const starts = new Uint32Array(this.head.roles + 1), parts: string[] = [];
     let at = 0;
-    for (let i = 0; i < head.roles; i++) { const t = fold(this.title(i)) + "\n"; this.#starts[i] = at; at += t.length; parts.push(t); }
-    this.#starts[head.roles] = at;
-    this.#titles = parts.join("");
+    for (let i = 0; i < this.head.roles; i++) { const t = fold(this.title(i)) + "\n"; starts[i] = at; at += t.length; parts.push(t); }
+    starts[this.head.roles] = at;
+    return this.#text = { titles: parts.join(""), starts };
   }
   title(i: number) { return decoder.decode(this.c.title.subarray(this.c.titleAt[i], this.c.titleAt[i + 1])); }
   companyOf(i: number) { return this.head.companies[this.c.company[i]]; }
@@ -62,7 +64,7 @@ export class JobIndex {
 
   /** Rows whose title holds a word starting with the term. */
   #titleHits(term: string) {
-    const hits = new Uint8Array(this.head.roles), text = this.#titles, starts = this.#starts;
+    const hits = new Uint8Array(this.head.roles), { titles: text, starts } = this.#folded();
     let row = 0;
     for (let at = text.indexOf(term); at >= 0; ) {
       if (at === 0 || !letter.test(text[at - 1]) || !letter.test(term[0])) {
@@ -72,6 +74,24 @@ export class JobIndex {
       } else at = text.indexOf(term, at + 1);
     }
     return hits;
+  }
+  /** Rows whose own title holds every word. A search shows them before matches on the employer or town. */
+  titled(words: string[]) {
+    const all = words.map((w) => this.#titleHits(w));
+    return (i: number) => all.every((hits) => hits[i] === 1);
+  }
+  /** Roles the live catalogue does not hold, counted for each town and country. */
+  #wideCounts?: { places: Uint32Array; countries: Uint32Array };
+  wideCounts() {
+    if (this.#wideCounts) return this.#wideCounts;
+    const places = new Uint32Array(this.head.places.length), countries = new Uint32Array(this.head.countries.length);
+    for (let i = 0; i < this.head.roles; i++) {
+      if (!this.isWide(i)) continue;
+      const lands = new Set<number>();
+      for (const p of this.placesOf(i)) { places[p]++; lands.add(this.head.places[p][0]); }
+      for (const land of lands) countries[land]++;
+    }
+    return this.#wideCounts = { places, countries };
   }
   /** One flag for each company or place whose name has a word starting with the term. */
   #nameHits(names: string[], term: string) {

@@ -54,7 +54,7 @@ describe("directory entries", () => {
   it("reads quoted names and keeps the first of two entries for one site", () => {
     expect([...directory("bamboohr", 'name,slug,url\n"Acme, Inc.",acme,https://acme.bamboohr.com/careers\nAgain,acme,https://acme.bamboohr.com/careers\nBad,x,ftp://x')]).toEqual([["acme", "Acme, Inc."]]);
   });
-  it("reads approved boards and ignores notes", () => expect([...approvedBoards("# read by name\nlever:Acme  # Acme\n\nrippling:beta\n")]).toEqual(["lever:acme", "rippling:beta"]));
+  it("reads approved boards, their confirmed names, and ignores notes", () => expect([...approvedBoards("# read by name\nlever:Acme  # Acme\n\nrippling:beta\noracle:x.oraclecloud.com/CX_1 = M&S\n")]).toEqual([["lever:acme", undefined], ["rippling:beta", undefined], ["oracle:x.oraclecloud.com/cx_1", "M&S"]]));
 });
 
 describe("readers", () => {
@@ -69,6 +69,9 @@ describe("readers", () => {
   it("reads a SuccessFactors list, joins its feed by advert and leaves out old adverts", async () => {
     const row = (id: number, date: string) => `<tr class="data-row"><td><a href="/job/Berlin-Data-Analyst/${id}/">Data &amp; BI Analyst</a><span class="jobLocation">Berlin, DE +2 more&hellip;</span><span class="jobDate">${date}</span></td></tr>`;
     expect(siteRows(row(7, "Dec 20, 2026"))).toEqual([{ path: "/job/Berlin-Data-Analyst/7/", title: "Data & BI Analyst", label: "Berlin, DE", date: Date.UTC(2026, 11, 20) }]);
+    // A tile states "Location" as a heading, then the town.
+    const field = (name: string, heading: string, value: string) => `<div id="job-9-desktop-section-${name}" class="section-field ${name}"><span id="job-9-desktop-section-${name}-label" class="section-label"> ${heading} </span> <div id="job-9-desktop-section-${name}-value">${value} </div></div>`;
+    expect(siteRows(`<ul><li class="job-tile job-id-9"><a class="jobTitle-link" href="/job/San-Francisco-Analyst/9/">Analyst</a>${field("location", "Location", "San Francisco, US")}${field("date", "Date", "Dec 21, 2026")}</li></ul>`)).toEqual([{ path: "/job/San-Francisco-Analyst/9/", title: "Analyst", label: "San Francisco, US", date: Date.UTC(2026, 11, 21) }]);
     const { r } = reader({ "startrow=0": "<html>" + row(7, "Dec 20, 2026") + row(8, "Jan 5, 2026"), "sitemal.xml": "<item><g:id>7</g:id><description><![CDATA[<p>Build reports.</p>]]></description><g:location>Berlin, DE, 10115</g:location><g:employer>Acme SE</g:employer></item>" });
     const out = (await readers.successfactors("careers.acme.example", r))!;
     expect(out.employer).toBe("Acme SE");

@@ -1,6 +1,7 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import handler from "../api/account";
+import { careersPage } from "./keepRole";
 const owner = "10000000-0000-4000-8000-000000000001";
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -138,5 +139,49 @@ describe("self-service account deletion", () => {
     );
     expect(fetch.mock.calls[0][1].headers.apikey).toBe("public-key");
     expect(fetch.mock.calls[2][1].headers.apikey).toBe("server-key");
+  });
+});
+
+describe("saving a role from the job index", () => {
+  const id = "acme-x0123456789ab", person = { id: owner, email: "a@example.invalid" };
+  const role = { id, title: "Data Analyst", listing_country: "DE", source_url: "https://jobs.lever.co/acme/123", company: { id: "acme", name: "Acme", mark: "AC", website: "" } };
+  const post = (body: unknown = { keep: id }, extra: Record<string, unknown> = {}) => call(body, { method: "POST", ...extra });
+  const network = (index: Response, stored: Response = Response.json({ kept: true })) => vi.fn(async (url: string, _init?: RequestInit) =>
+    url.endsWith("/auth/v1/user") ? Response.json(person) : url.includes("workers.dev") ? index : stored);
+  it("reads the role from the index with the caller's own sign-in and stores it for them alone", async () => {
+    const fetch = network(Response.json(role));
+    vi.stubGlobal("fetch", fetch);
+    expect((await post()).statusCode).toBe(200);
+    const [, index, store] = fetch.mock.calls;
+    expect(index[0]).toBe(`https://ezjobs-index.sapnilbhatnagar07.workers.dev/role/${id}?access=full`);
+    expect((index[1]!.headers as Record<string, string>).Authorization).toBe("Bearer synthetic-test-token-123456789");
+    expect(JSON.parse(store[1]!.body as string)).toMatchObject({ p_user: owner, p_role: { id, country_name: "Germany", company: { id: "acme", website: "https://jobs.lever.co/acme" } } });
+  });
+  it.each([
+    ["a locked role", Response.json({ ...role, locked: true, source_url: "" }), 402],
+    ["a role that has gone", new Response("{}", { status: 404 }), 404],
+    ["an index that is down", new Response("", { status: 503 }), 503],
+    ["an answer for another role", Response.json({ ...role, id: "other-x0123456789ab" }), 503],
+  ])("stores nothing for %s", async (_what, index, status) => {
+    const fetch = network(index);
+    vi.stubGlobal("fetch", fetch);
+    expect((await post()).statusCode).toBe(status);
+    expect(fetch.mock.calls.some(([url]) => url.includes("/rpc/"))).toBe(false);
+  });
+  it("refuses strangers, other sites and other identities before reading the index", async () => {
+    const fetch = vi.fn(async () => new Response("{}", { status: 401 }));
+    vi.stubGlobal("fetch", fetch);
+    expect((await post()).statusCode).toBe(401);
+    expect((await post(undefined, { headers: { "content-type": "application/json", host: "ezjobs.example", origin: "https://evil.example" } })).statusCode).toBe(403);
+    vi.stubGlobal("fetch", network(Response.json(role)));
+    for (const bad of ["greenhouse-acme-1", "../x", 5]) expect((await post({ keep: bad })).statusCode).toBe(400);
+  });
+  it("explains the daily limit", async () => {
+    vi.stubGlobal("fetch", network(Response.json(role), Response.json({ code: "PT429" }, { status: 429 })));
+    expect((await post()).statusCode).toBe(429);
+  });
+  it("links a company to its own careers page, never to a hiring system's home page", () => {
+    expect(["https://jobs.lever.co/acme/1", "https://ats.rippling.com/en-GB/acme/jobs/1", "https://careers.acme.example/job/1", "https://acme.bamboohr.com/careers/9"].map(careersPage))
+      .toEqual(["https://jobs.lever.co/acme", "https://ats.rippling.com/acme", "https://careers.acme.example", "https://acme.bamboohr.com"]);
   });
 });

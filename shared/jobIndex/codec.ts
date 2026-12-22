@@ -6,7 +6,7 @@ export const COLUMNS = {
   placeAt: Uint32Array, place: Uint16Array, titleAt: Uint32Array, title: Uint8Array,
 } as const;
 export type Columns = { [K in keyof typeof COLUMNS]: InstanceType<(typeof COLUMNS)[K]> };
-export type Company = [slug: string, name: string, /** 1 when on the UK register of licensed sponsors. */ sponsor: 0 | 1];
+export type Company = [slug: string, name: string, /** 1 when on the UK register of licensed sponsors. */ sponsor: 0 | 1, /** Where its mark is found: its own site, or the board that shows its logo. */ site?: string];
 /** City -1 rows stand for a whole country. */
 export type Place = [country: number, slug: string, name: string, region: string, lat: number, lng: number];
 export type Country = [code: string, slug: string, name: string];

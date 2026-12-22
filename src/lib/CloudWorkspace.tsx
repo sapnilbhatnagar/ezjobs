@@ -6,6 +6,7 @@ import {
   type SetStateAction,
 } from "react";
 import { rpc } from "./backend";
+import { keepInAccount } from "./jobIndex";
 import { MutationQueue } from "./MutationQueue";
 import { asCompanies, type CatalogueRole } from "./catalogueTypes";
 import type { Company, Job } from "../data/companies";
@@ -23,6 +24,7 @@ import {
   type Priorities,
   type Priority,
   priorityFor,
+  isIndexRole,
 } from "./shortlist";
 import { useInteractionSound } from "./useInteractionSound";
 import { WorkspaceContext } from "./Workspace";
@@ -134,6 +136,8 @@ export default function CloudWorkspace({
         setNotice(
           (error as { code?: string }).code === "PT409"
             ? "This application changed on another device. Your latest account data has been loaded. Copy any draft text before reopening the role."
+            : ["P0002", "42501", "22023"].includes((error as { code?: string }).code ?? "")
+            ? (error as Error).message
             : "Your changes have not synced yet. Keep this tab open and retry.",
         );
       else setNotice("");
@@ -190,6 +194,7 @@ export default function CloudWorkspace({
   function saveOne(id: string, priority: Priority, saved: boolean) {
     const request = crypto.randomUUID();
     return enqueue(async () => {
+      if (saved && isIndexRole(id)) await keepInAccount(id);
       const result = await rpc<{ version: number | null }>("ezjobs_set_saved", {
         p_job_id: id,
         p_priority: priority,
@@ -402,6 +407,8 @@ export default function CloudWorkspace({
               records = readApplications();
             let imported = 0,
               skipped = 0;
+            // A role that is no longer listed is skipped by the import and stays in this browser.
+            for (const id of saved.filter(isIndexRole)) await keepInAccount(id).catch(() => {});
             for (let at = 0; at < saved.length; at += 100) {
               const items = saved.slice(at, at + 100).map((id) => ({
                 id,

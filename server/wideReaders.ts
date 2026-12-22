@@ -72,7 +72,8 @@ export function siteRows(html: string) {
   for (const b of blocks) {
     const link = /<a[^>]+href="(\/[^"]*\/job\/[^"]+|\/job\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/.exec(b);
     if (!link) continue;
-    const label = /class="[^"]*(?:jobLocation|section-field location|jobFacility-?location)[^"]*"[^>]*>([\s\S]*?)<\/(?:span|div)>/i.exec(b)?.[1] ?? /id="job-\d+-desktop-section-(?:location|city)-value"[^>]*>([\s\S]*?)<\/div>/i.exec(b)?.[1] ?? "";
+    // Tiles print a heading beside the value, so the value's own element is read first.
+    const label = /id="job-\d+-\w+-section-(?:location|city)-value"[^>]*>([\s\S]*?)<\/div>/i.exec(b)?.[1] ?? /class="[^"]*(?:jobLocation|section-field location|jobFacility-?location)[^"]*"[^>]*>([\s\S]*?)<\/(?:span|div)>/i.exec(b)?.[1] ?? "";
     const date = /class="[^"]*jobDate[^"]*"[^>]*>([\s\S]*?)<\/span>/i.exec(b)?.[1] ?? /id="job-\d+-desktop-section-date-value"[^>]*>([\s\S]*?)<\/div>/i.exec(b)?.[1] ?? "";
     rows.push({ path: entity(link[1]), title: inner(link[2]), label: inner(label).replace(/\s*\+\s*\d+ more.*$/i, ""), date: siteDate(inner(date)) });
   }
