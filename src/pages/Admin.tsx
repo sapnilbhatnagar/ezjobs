@@ -6,6 +6,7 @@ import {
   ChartNoAxesColumn,
   LayoutDashboard,
   Megaphone,
+  Rocket,
   Coins,
   Sun,
   Moon,
@@ -34,6 +35,7 @@ import "../admin.css";
 
 const AdminSources = lazy(() => import("../components/AdminSources"));
 const AdminCities = lazy(() => import("../components/AdminCities"));
+const AdminLaunches = lazy(() => import("../components/AdminLaunches"));
 const menu: { group: string; items: [string, string, LucideIcon][] }[] = [
   {
     group: "Workspace",
@@ -49,6 +51,7 @@ const menu: { group: string; items: [string, string, LucideIcon][] }[] = [
     group: "Acquisition",
     items: [
       ["marketing", "Marketing", Megaphone],
+      ["launches", "Launches", Rocket],
       ...Object.entries(channels).map(([id, c]): [string, string, LucideIcon] => [id, c.name, c.icon]),
       ["growth-pages", "Search pages", PanelsTopLeft],
     ],
@@ -194,6 +197,8 @@ function Workspace({ light, toggle }: { light: boolean; toggle: () => void }) {
               <Coupons />
             ) : active === "activity" ? (
               <AdminVisitors />
+            ) : active === "launches" ? (
+              <AdminLaunches />
             ) : active === "cities" ? (
               <AdminCities />
             ) : active === "job-sources" ? (

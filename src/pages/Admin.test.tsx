@@ -24,7 +24,7 @@ it("gates the workspace during verification and after a denial", () => {
   expect(html).not.toContain("Admin sections");
 });
 
-it.each(["growth", "marketing", "reddit", "chatgpt", "claude", "google", "bing", "growth-pages", "operations", "activity", "members", "payments", "coupons", "cities", "job-sources"])(
+it.each(["growth", "marketing", "launches", "reddit", "chatgpt", "claude", "google", "bing", "growth-pages", "operations", "activity", "members", "payments", "coupons", "cities", "job-sources"])(
   "opens only the requested section for #%s",
   (id) => {
     vi.stubGlobal("location", { hash: "#" + id });
@@ -37,7 +37,7 @@ it.each(["growth", "marketing", "reddit", "chatgpt", "claude", "google", "bing",
     expect(html.includes("Search members by email")).toBe(id === "members");
     expect(html.includes("Create coupon")).toBe(id === "coupons");
     expect(html.includes("Check Stripe")).toBe(["members","payments"].includes(id));
-    expect(html.includes("Refreshes every 15 min")).toBe(!["marketing","coupons","members","activity","payments","cities","job-sources"].includes(id));
+    expect(html.includes("Refreshes every 15 min")).toBe(!["marketing","launches","coupons","members","activity","payments","cities","job-sources"].includes(id));
     expect(html).not.toMatch(/Work log|Sample data|activity-feed/);
   },
 );
