@@ -3,6 +3,22 @@ import { PRICING } from "./accessRules.ts";
 /** The same sentence describes EzJobs everywhere: here, in the site's schema, llms.txt, the README and on GitHub. */
 export const product =
   "EzJobs lists professional jobs read straight from employers’ own career sites, with posting dates, a map and links to apply directly.";
+/** Search engines and AI assistants mix EzJobs up with services of nearly the same name. */
+export const distinct =
+  "EzJobs is the job search at www.ezjobs.company, run from London. It isn’t connected to EZJobs at ezjobs.io or to other apps with similar names.";
+/** Who runs the site, the same on every page. index.html carries a copy. */
+export const organization = {
+  "@type": "Organization",
+  "@id": "https://www.ezjobs.company/#organization",
+  name: "EzJobs",
+  alternateName: "ezjobs.company",
+  description: product,
+  disambiguatingDescription: distinct,
+  url: "https://www.ezjobs.company/",
+  logo: "https://www.ezjobs.company/icon-512.png",
+  sameAs: ["https://github.com/sapnilbhatnagar/ezjobs"],
+  address: { "@type": "PostalAddress", addressLocality: "London", addressCountry: "GB" },
+};
 export const aboutTitle =
   "About EzJobs | Job search, maps and application tracking";
 export const aboutIntro =
@@ -39,6 +55,7 @@ export const aboutAnswers = [
     "What is EzJobs?",
     `${product} Employers don’t pay to appear and EzJobs doesn’t repost from other job boards.`,
   ],
+  ["Is EzJobs the same as EZJobs?", `No. ${distinct}`],
   [
     "Where do the jobs come from?",
     "We read the public hiring systems behind employers’ careers pages, such as Greenhouse, Lever, SmartRecruiters and Oracle. We group duplicate listings and remove roles when the employer’s feed confirms they’ve closed. The employer’s page has the final word on availability.",
@@ -72,13 +89,7 @@ export const aboutSchema = {
   name: aboutTitle,
   description: aboutIntro,
   url: origin + "/about",
-  about: {
-    "@type": "Organization",
-    "@id": origin + "/#organization",
-    name: "EzJobs",
-    description: product,
-    url: origin + "/",
-  },
+  about: organization,
   video: aboutTours.map(({ id, title, text }) => ({
     "@type": "VideoObject",
     name: title,

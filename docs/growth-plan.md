@@ -22,6 +22,22 @@ Moz showed Domain Authority 6, 26 linking root domains and no ranking keywords. 
 
 RemJobs stated 1,485,805 open roles in 226 countries and 125,941 from the last seven days. The 86,511 roles on EzJobs are about 6% of that total. Neither count is checked for duplicates or eligibility.
 
+## 22 December 2026 · Where EzJobs stands in AI answers
+
+The free check at aura.tinyfish.ai scored EzJobs 0 out of 100. It asks ChatGPT one question for each of three searches: jobs from career pages, remote job search and company job listings. EzJobs was named in none of the three answers and on none of the 30 pages its search returned. For the first question ChatGPT named ParseJobs, Job Coyote and CareerBeyond. This is one run of three questions, so read it as a starting point.
+
+Eight searches of our own for typical questions did not return ezjobs.company either. Two asked for EzJobs by name and returned ezjobs.io, a G2 listing and our GitHub page. The answers to general questions leaned on "best job sites" articles from FlexJobs, Built In, Robert Half and others, and on sites with one list per country such as builtin.com/jobs/remote/as/india.
+
+Crawlers do reach the site. In the day to 15:45 UTC Vercel counted 2,000 Googlebot requests, 272 from ChatGPT's search crawler, 68 from Bing, 14 from Perplexity and 7 pages opened by ChatGPT for a person asking.
+
+What follows from this:
+
+1. The missing part is other sites naming EzJobs. Aura gives half credit for a mention on someone else's page. Listings and articles need the founder's approval before any contact.
+2. The name was being confused. About, llms.txt and the site's schema now say which EzJobs this is.
+3. One list per country answers the questions people ask. The remote lists by country do this.
+
+SuperEO asks for a work email before it runs, so its audit was not used. Its example runs 20 buyer questions on four AI services and lists blocked crawlers and outdated prices first. Repeat the Aura check on 5 January 2027.
+
 ## 21 December 2026 · Search and AI referral baseline
 
 Search Console reported 93 impressions and four clicks for 16 to 19 December. Three clicks went to the homepage and one to a job. The indexing report showed 183 indexed and 32 excluded URLs. Both sitemap submissions showed success. The consented 14-day channel report showed three Google visitors and none attributed to ChatGPT or Claude. Differing periods, consent and missing referrers prevent a direct reconciliation.
