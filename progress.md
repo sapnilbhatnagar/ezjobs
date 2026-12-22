@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 22 December 2026 · 2,310 more employers for the job index
+
+Read the names of all 2,900 boards waiting after the 15:05 publish and opened the adverts of about 330 unclear ones. Approved 2,310 boards with about 8,100 recent roles, led by AECOM, FirstEnergy, Personio, Dura Vermeer and Florida Blue. Skipped 415 second copies of the same Personio board and left about 175 out, mostly recruiters advertising for other companies. Personio names a board after its first legal entity, so 80 boards state their employer in the approved list.
+
 ## 22 December 2026 · Every country visible on Job Maps
 
 At world zoom London's label hid Amsterdam, Berlin and Dublin, so Germany and the Netherlands looked empty. All 13 countries with city pins now keep a label. Checked on the flat map with the sidebar open and closed, the globe, the paper map and one country.
