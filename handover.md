@@ -2,7 +2,7 @@
 
 ## 22 December 2026 · Launches
 
-Admin, Launches reads ezjobs.launches through ezjobs_admin_launches and saves with ezjobs_admin_launch_save. Add a site with `supabase db query --linked`, never in a migration, because this repository is public. Use free plans only and never enter a card. Several sites reset to a paid plan when their form reloads, so check for $0 before confirming. The founder does votes, comments, codes and robot checks. Badge sites wait for the founder's decision. public/.well-known/scrolllaunch-verify.txt proves ownership to ScrollLaunch and must stay.
+Admin, Launches reads ezjobs.launches through ezjobs_admin_launches and saves with ezjobs_admin_launch_save. Add a site with `supabase db query --linked`, never in a migration, because this repository is public. Use free plans only and never enter a card. Several sites reset to a paid plan when their form reloads, so check for $0 before confirming. The founder does votes, comments, codes and robot checks. The founder approved a small Featured on area: `launchSites` in shared/searchPilot.ts writes seven plain text links into the homepage footer and its built HTML. ScrollLaunch, Nick Launches and Twelve Tools accept a text link. Keep the links while the listings run, because the sites check again. public/.well-known/scrolllaunch-verify.txt proves ownership to ScrollLaunch and must stay.
 
 Missing adverts. scripts/index/texts.ts reads SmartRecruiters adverts the database lacks for up to 10 minutes a publish, four at a time, and stops when the feed asks. The publish log shows the number as filled. After several publishes, check the 4 noindex addresses in Search Console, Pages, and press Validate fix there.
 

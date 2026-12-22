@@ -2,7 +2,7 @@
 
 ## 22 December 2026 · Launch dates
 
-Next dates are in Admin, Launches. Check each listing on its date, record its link and compare referrals after seven days. Decide whether a small Featured on area belongs on the site before using sites that need a badge.
+Next dates are in Admin, Launches. Check each listing on its date, record its link and compare referrals after seven days. Keep the Featured on row to seven links and skip sites that give a free listing no counting link.
 
 ## 22 December 2026 · Remote lists by country
 

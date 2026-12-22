@@ -2,7 +2,7 @@
 
 ## 22 December 2026 · Launch sites, and why Google skipped some jobs
 
-EzJobs is live on CurlShip, Peerlist and ScrollLaunch, and queued free on TinyLaunch, Uneed, Noonlaunch, PitchWall, PeerPush, Launching Next and Startup Ranking. Nothing was paid. Admin has a new Launches page listing 51 sites with status, date and next step.
+EzJobs is live on CurlShip, Peerlist and ScrollLaunch, and queued free on TinyLaunch, Uneed, Noonlaunch, PitchWall, PeerPush, Launching Next and Startup Ranking. The homepage footer now links the launch sites that need it. That put EzJobs live on Twelve Tools, made the ScrollLaunch link count for search engines and passed the Nick Launches check. BetterLaunch is booked free for 8 February 2027. Nothing was paid. Admin has a new Launches page listing 51 sites with status, date and next step.
 
 Google reported three new reasons for not indexing pages. Two are intended: /?q= searches are blocked, and /map?view=jobs points to the main map. The third was a real gap. 6,938 open SmartRecruiters jobs had no advert text, so their pages told Google to skip them, and they took up the front of the text reading queue on every publish. The publish step now reads those adverts from the employer's public feed and keeps them with the index, so the database does not grow.
 
