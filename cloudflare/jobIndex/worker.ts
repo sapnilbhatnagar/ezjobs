@@ -69,6 +69,9 @@ function stay(key: string, body: ArrayBuffer, headers: Headers, seconds: number)
 function hand(answer: Response, state: string) {
   const out = new Response(answer.body, answer);
   out.headers.delete("x-keep"); out.headers.set("X-EzJobs-Index", state);
+  // Cloudflare compresses on the way out. Without this, Vercel keeps one compressed copy and gives
+  // it to readers that cannot unpack it, which includes some answer engines.
+  if (!/accept-encoding/i.test(out.headers.get("Vary") ?? "")) out.headers.append("Vary", "Accept-Encoding");
   // The shared cache rewrites this header for itself. Readers get the store's own rule back.
   if (/s-maxage/.test(out.headers.get("Cache-Control") ?? "")) out.headers.set("Cache-Control", out.headers.has("Vercel-CDN-Cache-Control") ? pageCache["Cache-Control"] : "public, max-age=60");
   return out;
