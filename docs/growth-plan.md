@@ -32,7 +32,7 @@ Crawlers do reach the site. In the day to 15:45 UTC Vercel counted 2,000 Googleb
 
 What follows from this:
 
-1. The missing part is other sites naming EzJobs. Aura gives half credit for a mention on someone else's page. Listings and articles need the founder's approval before any contact.
+1. The missing part is other sites naming EzJobs. Aura gives half credit for a mention on someone else's page. Eight approved pitches and listing requests went out on 22 December. Measure by listings published, not messages sent.
 2. The name was being confused. About, llms.txt and the site's schema now say which EzJobs this is.
 3. One list per country answers the questions people ask. The remote lists by country do this.
 
