@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { COUNTRIES } from "../../server/countries.ts";
-import { reviewBoard } from "../../server/indexReview.ts";
+import { branchJob, reviewBoard } from "../../server/indexReview.ts";
 import { companyId, employerName, shortName } from "../../server/intake.ts";
 import { ENGLISH as EN, PAYS, PART, RELOCATION as MOVE, SOUGHT, VISA as V, LIGHT_DAYS, type Light } from "../../server/jobLight.ts";
 import { boardPlaces, cities, placesOf, states, type Spot } from "../../server/jobPlaces.ts";
@@ -155,7 +155,7 @@ export function build(input: Input) {
       if (number && requisitions.has(number)) continue;
       const title = l.title.slice(0, 200), kinds = classify(title), spots = placesOf(l.label, l.country, evidence);
       const remote = l.work === 1, open = remote ? l.open ?? 0 : 0;
-      if (!kinds || (!spots.length && !(remote && roams(l.label)))) continue;
+      if (!kinds || branchJob(verdict.company, title) || (!spots.length && !(remote && roams(l.label)))) continue;
       if (number) requisitions.add(number);
       const at = [...new Set(spots.map(spot))];
       // A remote role that names a region, or nothing, is listed in the employer's words without a country.

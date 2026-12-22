@@ -15,7 +15,7 @@ import { loadState, saveState } from "./store.ts";
  *  of seconds between two requests to one server, for systems that run on many. */
 export const PACE: Record<Wide, { rate: number; workers: number; each?: number }> = {
   oracle: { rate: 5, workers: 8 }, successfactors: { rate: 4, workers: 8, each: 0.4 }, rippling: { rate: 4, workers: 4 },
-  bamboohr: { rate: 4, workers: 6 }, pinpoint: { rate: 3, workers: 4 }, workday: { rate: 3, workers: 8, each: 1.5 }, phenom: { rate: 3, workers: 6, each: 1 },
+  bamboohr: { rate: 4, workers: 6 }, pinpoint: { rate: 3, workers: 4 }, workday: { rate: 0.6, workers: 6, each: 4 }, phenom: { rate: 3, workers: 6, each: 1 },
   paylocity: { rate: 4, workers: 6 }, adp: { rate: 3, workers: 4 }, jazzhr: { rate: 4, workers: 6 }, softgarden: { rate: 3, workers: 4 }, breezy: { rate: 4, workers: 6 },
   eightfold: { rate: 3, workers: 4 }, jobvite: { rate: 3, workers: 4 }, gem: { rate: 2, workers: 2 }, homerun: { rate: 2, workers: 3, each: 1 },
 };
@@ -90,6 +90,8 @@ export async function sweep(lane: Wide, boards: Map<string, string>, state: Stat
     if (res.status === 429 || res.status === 503) {
       stats.limits++;
       s.gap = Math.min(s.gap * 1.6, 30000);
+      // A robot check is a clear no. It is never answered, and that server is left alone for the rest of the pass.
+      if (res.headers.get("cf-mitigated") === "challenge") s.strikes = 9;
       s.until = Math.max(s.until, Date.now() + Math.min(Math.max(Number(res.headers.get("retry-after")) || 0, 45 * 2 ** s.strikes++), 1200) * 1000);
       await res.body?.cancel().catch(() => {});
       throw Error("limited");
@@ -173,7 +175,8 @@ if (import.meta.main) {
       const stats = await sweep(lane, boards, state, Math.min(left, 30), flag("limit", Infinity));
       await saveState("lane-" + lane, pack(state));
       console.log(lane, JSON.stringify(stats));
-      if (!stats.due || stats.read + stats.failed + stats.refused >= stats.due) break;
+      // Half an hour that brought only refusals means the system has had enough for today.
+      if (!stats.due || stats.read + stats.failed + stats.refused >= stats.due || (stats.limits && !stats.read)) break;
     }
   }
 }

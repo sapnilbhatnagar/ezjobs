@@ -36,6 +36,20 @@ export const heldByName = new Set([
 /** Boards that borrow a well-known company's name, or use one that others share. */
 const heldByAddress = new Set(["smartrecruiters:meta1", "smartrecruiters:walmart30", "smartrecruiters:tmsllc"]);
 
+/** Shops, restaurants and fuel stops, read on 22 December 2026. Their branches use titles that are office jobs elsewhere. */
+const chains = new Set([
+  "academy-sports-outdoors", "advance-auto-parts", "at-home", "aubuchon-company", "birkenstock", "crocs", "cvs-health", "din-tai-fung", "dutch-bros-coffee",
+  "five-below", "five-guys", "fleet-farm", "floor-and-decor", "giant-eagle", "h-and-m-group", "hertz", "hugo-boss", "kwik-trip", "lowe-s", "maurices", "michaels", "national-vision", "new-balance",
+  "p-f-chang-s", "petco", "purpose-financial", "raising-cane-s", "rally-house", "sally-beauty-holdings", "samsonite", "sendik-s-food-market", "sephora", "skechers",
+  "spencer-s-and-spirit-halloween", "texas-roadhouse", "the-tile-shop", "warby-parker", "whataburger",
+]);
+const branch = new RegExp([
+  String.raw`\b(?:full|part)[- ]?time\b|\b[fp]t\b|\bin[- ]training\b|\b(?:interim|bilingual)? ?support lead\b|\bmerchandising service|\bservice associate|\bpro ?services|\bconnected customer|\bfreight\b`,
+  String.raw`\b(?:animal|aquatics|clinic (?:advis[eo]r|lead)|playcare|vetco|vet assistant|grooming|framing|car wash|key carrier|beauty|optical|tile|front[- ]end|back[- ]end (?:clerk|dep)|department|dept)\b`,
+  String.raw`^(?:(?:senior|sr\.?|night|weekend|overnight|interim)\s+)*(?:(?:assistant|asst\.?|general|store|sales|merchandis(?:e|ing)|customer (?:experience|service)|food|kitchen|shift|floor|front of house|restaurant|operations|branch|center|market delivery|team|frame)\s+)+(?:manager|supervisor|lead|specialist|associate|assistant|coworker)s?(?:$|\s*[-–,/(|:]|\s+\d)|^(?:manager|assistant|associate)$|^customer service(?:$|\s*- )`,
+].join("|"), "i");
+export const branchJob = (company: string, title: string) => chains.has(company) && branch.test(title.trim());
+
 const tidy = (name: string | undefined) => name
   ?.replace(/\s+(?:job opportunities|career (?:site|section|page|opportunities|centre|center)|careers? (?:portal|website|home)|candidate experience(?: site)?|external career site|- recommended jobs|recommended jobs|vacancies)$/i, "")
   .replace(/^(?:careers? (?:at|with)|jobs? (?:at|with)|work(?:ing)? (?:at|for)|join|welcome to)\s+/i, "").replace(/\s+[-|–]\s*$/, "").trim();

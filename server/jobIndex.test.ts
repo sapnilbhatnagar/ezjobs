@@ -7,7 +7,7 @@ import { JobIndex } from "../shared/jobIndex/engine.ts";
 import { listsOf, parsePage } from "../shared/jobIndex/pages.ts";
 import { isOpenRole } from "../src/lib/accessRules.ts";
 import { ENGLISH, PART, SOUGHT, VISA, type Light } from "./jobLight.ts";
-import { reviewBoard } from "./indexReview.ts";
+import { branchJob, reviewBoard } from "./indexReview.ts";
 import { gunzipSync } from "node:zlib";
 
 const now = Date.parse("2026-12-22T09:00:00Z"), day = 86400;
@@ -117,6 +117,11 @@ describe("review", () => {
     expect(reviewBoard("lever:acme-sandbox", ["Acme"], lights)).toHaveProperty("held");
     expect(reviewBoard("lever:acme", ["Acme"], lights.map((l) => ({ ...l, body: "same" })))).toEqual({ held: "repeated advert text" });
     expect(reviewBoard("lever:trust", ["Leeds Teaching Hospitals NHS Trust"], lights)).toHaveProperty("held");
+  });
+  it("leaves a chain's shop floor out and keeps its office", () => {
+    for (const title of ["Full Time - Sales Specialist - Millwork - Day", "Assistant Manager - 1392", "Support Lead Part Time", "Grooming Salon Manager"]) expect(branchJob("lowe-s", title), title).toBe(true);
+    for (const title of ["Sr Finance Manager - Marketing FP&A", "Manager, Software Engineering - MarTech", "Senior Data Analyst", "District Manager"]) expect(branchJob("petco", title), title).toBe(false);
+    expect(branchJob("deloitte", "Assistant Manager - Audit")).toBe(false);
   });
   it("holds a board whose name belongs to another company, whoever else uses that name", () => {
     expect(reviewBoard("smartrecruiters:Walmart30", ["Walmart"], lights)).toEqual({ held: "held by name" });
