@@ -164,7 +164,7 @@ Migration 116 applied and verified. The CLI's optional Docker migration cache re
 
 ## 20 December 2026 · UK employer discovery
 
-Use the sole Agent37 US shared instance ezjobs-uk-discovery. The blank EU VM was retired. Auto top-up is off. See growth plan for commands. Production now includes the London cohort of Mistral AI, Financial Times, Pay.UK, LHV Bank, Octopus Money, Atominvest, Flow Engineering, CodeRabbit and Rightmove. Do not replay the manifest. Separate UK lead review from the production scheduler. Preserve billing and founder holds.
+On 22 December the founder chose to leave the Agent37 instance off. It stopped on 21 December at 19:07 for an unknown reason. The GitHub sweeps replaced its employer search, and the Reddit invitation scan is paused, so an overdue scan in Admin is expected. Do not start it or add funds without a new request. Earlier setup: the sole Agent37 US shared instance is ezjobs-uk-discovery. The blank EU VM was retired. Auto top-up is off. See growth plan for commands. Production now includes the London cohort of Mistral AI, Financial Times, Pay.UK, LHV Bank, Octopus Money, Atominvest, Flow Engineering, CodeRabbit and Rightmove. Do not replay the manifest. Separate UK lead review from the production scheduler. Preserve billing and founder holds.
 
 ## 20 December 2026 · Agent37 trial and London coverage
 

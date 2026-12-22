@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 22 December 2026 · Free job pages checked, 128,467 jobs
+
+The 15:26 UTC publish with the newly approved employers raised the index from 120,895 to 128,467 jobs from 13,164 employers. In a sample of 150 job pages, 73 free pages all had an apply link and no locked page gave Google job data. One address returned 404. Of 24 apply links, 23 answered and one site refused the check. In a second sample 103 of 118 free pages carried Google job data. The others mostly have a remote label tied to an office or a place the label leaves unclear, so they stay out by design.
+
 ## 22 December 2026 · Header button names what the pass gives
 
 The header button now reads "Unlock all roles from £3.99" instead of "Unlock for £3.99/week". The three plans and their periods still show before checkout. It fits on one line from 1,100 pixels wide.
