@@ -48,6 +48,7 @@ export const guidePaths = [
   studyPath,
   "/guides/job-search-sites-compared",
   "/guides/find-jobs-on-company-career-pages",
+  "/guides/work-visa-salary-thresholds",
 ];
 export function landingPage(path: string) {
   return trackedCollections.includes(path) || guidePaths.includes(path) ? path : analyticsPage(path);
