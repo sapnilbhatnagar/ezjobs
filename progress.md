@@ -1,5 +1,13 @@
 # EzJobs progress
 
+## 23 December 2026 · Domain on Cloudflare, real 404s and startup lists
+
+www.ezjobs.company now goes through Cloudflare on the free plan. Job pages, role pages and the assistants' connector are answered there without touching Vercel, which had used 888,000 of its 1,000,000 free requests in 30 days, mostly on crawlers. Eighteen kinds of address gave the same bytes before and after, the payment webhook and sign-in checks answered as before, and all 77 addresses in the sitemap and on the main pages return 200.
+
+Any made-up address used to return the homepage with status 200, which search engines read as copies of it. It now returns a real "Page not found" with status 404. The six app addresses, such as /login and /tracker, still open the app.
+
+Lists of startup jobs by place, role and funding round are ready, with a table of who is hiring and a page of figures. They appear once somebody has read the names of the employers. Lists of technology jobs name up to 40 companies in a table. All 1,107 tests pass.
+
 ## 23 December 2026 · Tech first, older open jobs and tech job pages
 
 Job List and Job Maps open on technology and startup jobs. That is every role at a technology employer, plus technology roles such as software engineer at any other. "All industries" beside it shows everything, with its count. Nothing was deleted. The founder had asked why roofing, housing and barn jobs filled the list. On the live catalogue the tech view holds 19,891 of 30,806 roles.

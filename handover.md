@@ -2,7 +2,7 @@
 
 ## 23 December 2026 · Resume here
 
-Checkpoint at 14:30 UTC. Everything finished is on main and the ezjobs-index Worker is deployed from it. Both free Cloudflare limits ran out during the day, so job pages answer 429 until 00:00 UTC and the site shows the live catalogue alone. Right after midnight: publish by hand, check /status, release the homepage footer group "Tech jobs" with the llms.txt lines, and watch the first index with older jobs. .github/workflows/job-index.yml holds a one-off read at 00:09 UTC on 24 December. Remove that schedule and its condition afterwards.
+Checkpoint at 17:20 UTC. Everything finished is on main and the ezjobs-index Worker is deployed from it. Both free Cloudflare limits ran out during the day, so job pages answer 429 until 00:00 UTC and the site shows the live catalogue alone. Right after midnight: publish by hand, check /status, release the homepage footer group "Tech jobs" with the llms.txt lines, and watch the first index with older jobs. .github/workflows/job-index.yml holds a one-off read at 00:09 UTC on 24 December. Remove that schedule and its condition afterwards.
 
 Tech first. One parameter, tech_only=true, means the technology view in the database, the index Worker and the site. The site's own address says industry=all for the wide view. An employer is technology when scripts/index/tech.txt says so, and otherwise when its adverts and titles do (techEmployer). A role is technology when its employer is, or its title is (shared/techTitles.ts). To correct one employer, add its slug to tech.txt. The live catalogue keeps its answer in ezjobs.browse_facts.tech_title and ezjobs.tech_companies (migration 202612231300). The first request of the Job List has a fixed text, `city=world&tech_only=true&sort=recent&facets=true&limit=40`, and the saved first pages depend on it.
 
@@ -28,7 +28,9 @@ Hiring report. cloudflare/jobIndex/reports.ts writes /jobs/hiring-report and one
 
 Free limits and crawlers. Cloudflare gives 100,000 Worker requests a day for all Workers together, copies from its cache included, and 100,000 store requests. Both reset at 00:00 UTC. Above them every Worker answers 429 with "error code: 1027". Vercel gives 1,000,000 requests and 4 hours of computing time over the last 30 days, and can pause every project above that. CRAWLERS in worker.ts gives each bulk crawler its own share of new pages a day, ALL_PAGES caps everyone, and /status shows both. A crawler over its share gets a 503 with a time to come back. Search and answer crawlers (Googlebot, bingbot, OAI-SearchBot, ChatGPT-User, Claude-SearchBot, PerplexityBot) have no share of their own. "cache" in cloudflare/jobIndex/wrangler.jsonc keeps finished answers in front of the Worker, and keep() says for how long. The cache stands in front of the sign-in checks, so any private answer must say no-store. A new deployment starts with an empty cache.
 
-Moving the domain to Cloudflare. The Worker can already answer www.ezjobs.company itself, but no route points to it. After the founder's yes: add the site on the free plan without a card, copy the records (the apex and * ALIAS and three CAA lines, no mail records), encryption Full (strict), let /.well-known/acme-challenge/ and /.well-known/vercel/ through untouched, keep AI crawlers allowed, managed robots.txt, Bot Fight Mode and email obfuscation off, then routes for /jobs*, /job/*, /role/* and /mcp*. Test before changing the name servers at Vercel. Raise the crawler shares afterwards.
+The domain runs through Cloudflare. Since 17:10 UTC on 23 December the name servers of ezjobs.company are Cloudflare's, on the free plan. www is proxied and ezjobs.company alone still points straight at Vercel, which redirects it to www. The ezjobs-index Worker answers /jobs*, /job/*, /role/* and /mcp* itself, so those visits no longer count on Vercel. The routes stop at the daily limit ("fail closed"): sent on to Vercel, the same crawlers could pause the whole site. vercel.json keeps its rewrites for them as the way back. Three settings matter: encryption Full (strict), a cache rule that never keeps /.well-known/ or /api/, and browser cache time "respect existing headers". A redirect rule sends GPTBot, Meta's bulk reader and Ahrefs from single job pages to robots.txt, as vercel.json did, before they cost a Worker request. Change the two together. Bot Fight Mode, managed robots.txt, Bot Preference Sync and page insights are off. Routes, rules and records are changed in the dashboard. docs/operations.md says how to go back.
+
+Startup lists. Built and deployed, but silent: no employer is called a startup until scripts/index/startups.txt exists. The publish log lists the names under "Startups by their own adverts". Read the largest, put `-slug  # Name` in that file for the wrong ones and `slug  # Name` for missing ones, then publish. That brings /startups and its funding rounds after places, roles and remote, and /jobs/statistics/startup-jobs.
 
 Telling search engines. cloudflare/jobIndex/announce.ts sends 60 changed addresses every five minutes to IndexNow and waits an hour after a refusal. It was refused once on 23 December after 300 addresses. If that repeats, slow it down.
 
@@ -45,8 +47,7 @@ Connection stalls. On 22 December about one connection in four to 216.198.79.65,
 Resume in this order.
 
 1. Finish the release described at the top, then remove the one-off schedule. shared/siteLinks.ts and public/llms.txt hold the "Tech jobs" links, uncommitted on purpose. Commit them once an index with /tech lists is live.
-   Startup pages come next. server/startups.ts reads whether an advert calls its employer a startup or names its round. In a sample of 578 employers it found 59, nearly all right. Each advert keeps the answer (saidOf in server/jobLight.ts) and the builder puts the stage in the fifth field of head.companies. Nothing shows it yet. Read the largest names first, then add lists ending in /startups, built like /tech, with a table of the startups hiring in each place.
-2. Ask the founder about moving the domain to Cloudflare. At 888,000 of 1,000,000 requests the free Vercel limit is days away. If there is no yes by 27 December, lower the shares in CRAWLERS, never those of Google, Bing or ChatGPT search.
+2. Read the startup names in the first publish log after the reads of 24 December, write startups.txt and publish. Then watch Cloudflare's Worker requests and Vercel's for a day and raise the shares in CRAWLERS if there is room.
 3. Read the new waiting names after the first reads with older jobs. Boards that hold only older jobs appear there too.
 4. Fill ezjobs.browse_facts.tech_title for rows that are still null, at most 1,500 at a time, after 30 steady minutes.
 5. Compare the live sitemaps with the saved list. Check that Job List and Job Maps count 45 days and the Directory 21.
@@ -59,7 +60,7 @@ Resume in this order.
 12. Rerun npm run verify:schemas. The outside validator refused requests (HTTP 405).
 13. Remove the ezjobs-lab Worker and the extra worktree used for testing, after the founder confirms.
 
-Waiting for the founder. A yes to moving the domain to Cloudflare, with a sign-in there. The key for Google's Indexing API, which accepts 200 job pages a day. The launch steps that need a sign-in, and a date for Product Hunt. Deleting the 32 Vercel deployments older than seven days is permanent and needs a clear "delete the 32".
+Waiting for the founder. The key for Google's Indexing API, which accepts 200 job pages a day. The launch steps that need a sign-in, and a date for Product Hunt. Deleting the 32 Vercel deployments older than seven days is permanent and needs a clear "delete the 32".
 
 ## 22 December 2026 · Launches
 
