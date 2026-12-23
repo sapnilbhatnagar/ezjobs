@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 23 December 2026 · Logos of the sites that list EzJobs
+
+A small "Featured on TrustMRR, CodeHype" badge stands above the Job List title, and the homepage footer shows the sites that list EzJobs with their own logos. Launches still ahead have a line of their own, so nothing claims a listing that does not exist yet. The Job List now downloads only the icons it uses, which made its first download 3 KB smaller.
+
 ## 23 December 2026 · Job pages sent straight to Google
 
 Google now hears about new job pages from us instead of finding them by itself. Its Indexing API is free and takes 200 a day. Up to now Google learned about jobs only from the sitemap, and by 18 December it had indexed 183 pages. The jobs go out newest first, technology only, one per employer in turn, and closed ones are reported too. A rehearsal with 115,385 jobs sent exactly 200 and none twice. The first real ones follow the first index of 24 December. All 1,111 tests pass.

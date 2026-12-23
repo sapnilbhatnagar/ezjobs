@@ -27,7 +27,9 @@ import DirectoryContent from "./DirectoryContent";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
 import ViewWelcome from "../components/ViewWelcome";
+import ListedOn from "../components/ListedOn";
 import ProductControls from "../components/ProductControls";
+import { launchingOn, listedOn } from "../../shared/listedOn";
 import { useAccess } from "../lib/Access";
 import { useWorkspace } from "../lib/Workspace";
 import {
@@ -59,6 +61,8 @@ import "../joblist.css";
 const loadDetail = () => import("../components/JobDetail");
 const JobDetail = lazy(loadDetail);
 const SiteLinks = lazy(() => import("../components/SiteLinks"));
+// Always the same element, so the footer is not drawn again with every change of the list.
+const listings = <><ListedOn label="EzJobs is listed on" sites={listedOn} /><ListedOn label="Next launches" sites={launchingOn} /></>;
 const warmDetail = () => { void loadDetail().catch(() => {}); };
 
 const WORKPLACES = ["Remote", "Hybrid", "On-site"] as const;
@@ -641,6 +645,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                     {ago(feed.pulse.collected_at)}
                   </span>
                 )}
+                <ListedOn label="Featured on" sites={listedOn.slice(0, 2)} />
               </div>
               <div className="jl-view">
                 <div className="jl-sort" role="group" aria-label="Industry">
@@ -930,7 +935,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                 </p>
               )}
             </section>
-            <Suspense fallback={null}><SiteLinks /></Suspense>
+            <Suspense fallback={null}><SiteLinks>{listings}</SiteLinks></Suspense>
           </main>
         </div>
 

@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { nightTheme } from "./scripts/nightTheme.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
+// Icons the Job List shows. The admin, tracker and map load the others.
+const firstIcons = /\/icons\/(?:bell|bird|bookmark|briefcase|briefcase-business|cat|coffee|dog|fish|earth|laptop|layout-grid|library|lightbulb|list|lock|map|map-pin|menu|minus|moon|mountain|origami|palette|panels-top-left|plus|rabbit|rocket|search|sliders-horizontal|sprout|squirrel|sun|turtle|user-round|volume-2|volume-x|x)\.js$/;
 // Production serves these documents as static files with clean URLs. Keep local dev/preview equivalent.
 function guideDocuments(req: IncomingMessage, res: ServerResponse, next: () => void, transform?: (url: string, html: string) => Promise<string>) {
   const route = new URL(req.url ?? "/", "http://localhost").pathname.replace(/\/$/, "");
@@ -71,7 +73,8 @@ export default defineConfig(({ mode }) => ({
       output: {
         experimentalMinChunkSize: 4096,
         manualChunks(id) {
-          if (id.includes("node_modules/lucide-react/")) return "icons";
+          // The Job List downloads its own icons only. check-performance.mjs fails when it needs one from the other group.
+          if (id.includes("node_modules/lucide-react/")) return !id.includes("/icons/") || firstIcons.test(id) ? "icons" : "toolIcons";
           if (id.includes("node_modules/posthog-js/")) return "analytics";
           if (id.includes("node_modules/@vercel/analytics/")) return "analytics-vercel";
           // The shell needs theme and dialog primitives. Rich form fields

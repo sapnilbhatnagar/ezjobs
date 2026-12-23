@@ -67,6 +67,7 @@ assert.ok(world, "Expected a lazy world map");
 const atlas = dependencies(world);
 assert.ok(!atlas.some(file => file.name.startsWith("maplibre-gl")), "City search must work before the map engine loads");
 assert.ok(!dependencies("src/pages/JobList.tsx").some(file => file.name.startsWith("formControls-")), "Role editing controls must load on demand");
+assert.ok(!dependencies("src/pages/JobList.tsx").some(file => file.name.startsWith("toolIcons-")), "Add the icons the Job List uses to firstIcons in vite.config.ts");
 assert.doesNotMatch(html, /<link[^>]*href="\/api\/catalogue/, "Avoid duplicate origin preloads");
 const fonts = await Promise.all(["geist", "texturina", "newsreader"].map(font => fs.stat(`public/fonts/admin/${font}.woff2`)));
 const report = {
@@ -95,7 +96,7 @@ const report = {
   fontBytes: Math.max(...fonts.map(font => font.size)),
   guideJsGzip: guide.reduce((sum, file) => sum + file.gzip, 0),
   budgets: {
-    initialJsGzip: 180 * 1024,
+    initialJsGzip: 178 * 1024, // 23 December 2026: 180 until the icons of the other pages left the first download.
     initialCssGzip: 38 * 1024, // 22 December 2026: the dark theme names every colour and gives it a night value.
     // 20 October 2026: paid access adds lazy Pricing, Paywall and Admin routes (about 7 KB) and the map tour.
     // 20 October 2026 (later): animated landing scenes, plan art and testimonials, about 3 KB in lazy chunks.
@@ -127,7 +128,8 @@ const report = {
     // inside its own budget.
     // 7 December 2026 (later): profile avatars, the shared account pill and one product switch and
     // phone tab bar across Job List, Job Map and Tracker: 355,784 bytes.
-    allAppJsGzip: 350 * 1024,
+    // 23 December 2026: two groups of icons compress a little worse than one, 358,770 bytes. The first download lost 3 KB.
+    allAppJsGzip: 351 * 1024,
     mapEngineJsGzip: 290 * 1024,
     analyticsJsGzip: 55 * 1024,
     mapboxEngineJsGzip: 560 * 1024,

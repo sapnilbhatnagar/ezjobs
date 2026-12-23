@@ -1,10 +1,10 @@
-import { memo } from "react";
-import { launchSites, searchGroups } from "../../shared/siteLinks";
+import { memo, type ReactNode } from "react";
+import { searchGroups } from "../../shared/siteLinks";
 import { AppLink } from "../lib/navigation";
 
 /** Every kind of list the Directory holds, in groups. The same links are in the page before JavaScript runs,
  *  so this part loads after the jobs. */
-export default memo(function SiteLinks() {
+export default memo(function SiteLinks({ children }: { children?: ReactNode }) {
   return (
     <footer className="jl-foot">
       <div>
@@ -23,7 +23,7 @@ export default memo(function SiteLinks() {
         <AppLink href="/pricing">Pricing</AppLink>
         <AppLink href="/privacy">Privacy</AppLink>
       </p>
-      <p>EzJobs on launch sites {launchSites.map(([href, name]) => <a key={href} href={href} target="_blank" rel="noopener">{name}</a>)}</p>
+      {children}
     </footer>
   );
 });
