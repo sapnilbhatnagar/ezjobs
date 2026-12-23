@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 23 December 2026 · Where EzJobs is listed
+
+A small pill beside "Job board" reads "Featured on" with the logos and names of TrustMRR and CodeHype, as the founder asked. The homepage footer ends with two lines, "EzJobs is listed on" and "Next launches", each site with its own logo and its name. Logos keep their own colours in both themes, 18 pixels in the footer and 16 in the pill. These are the real logos, so the rule about arrow logos does not apply to them.
+
 ## 23 December 2026 · Tech first, six months and footer groups
 
 Job List and the map open on "Tech and startup jobs worldwide". A two-part switch beside the heading reads "Tech and startups" and "All industries", each with its count, and the heading becomes "Jobs worldwide" for the second. An empty tech search offers "Show N roles in all industries".
