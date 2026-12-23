@@ -14,7 +14,8 @@ Runtime `90368f6` adds account data controls and protected health to the London 
 ezjobs.company is registered through Vercel and uses Cloudflare's name servers. It has two records: `ezjobs.company` A 76.76.21.21, DNS only, and `www` CNAME cname.vercel-dns.com, proxied. There are no mail records.
 
 - To take Cloudflare out of the way, set `www` to DNS only. It works within minutes and Vercel's rewrites serve the job pages again, at Vercel's cost.
-- To leave Cloudflare, press "Restore Original Nameservers" on the domain's page at Vercel. That can take a day.
+- To leave Cloudflare, first delete the two `www` A records in Vercel's DNS (`vercel dns ls ezjobs.company`), then press "Restore Original Nameservers" on the domain's page at Vercel. That can take a day.
+- Those two records point the old name servers at Cloudflare as well. Without them, a network that still remembered the old name servers mixed Vercel's address with Cloudflare's connection record, and Chrome could not open www at all (ERR_QUIC_PROTOCOL_ERROR or ERR_CONNECTION_CLOSED) while curl could. After any DNS change, test with a real browser on the network's own DNS, not only with curl.
 - Vercel's own certificate for www runs to 17 February 2027 and renews over http. `/.well-known/acme-challenge/` must stay without redirect or cache. Check in the last week of January that it renewed.
 - Cloudflare's certificate renews by itself.
 - An answer with `server: cloudflare` and no `x-vercel-id` came from the Worker.

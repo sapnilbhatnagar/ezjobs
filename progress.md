@@ -1,8 +1,12 @@
 # EzJobs progress
 
+## 23 December 2026 · Some browsers could not open the site after the domain move
+
+From the move at about 17:00 UTC, networks that still remembered the old name servers could mix the old address with the new connection record. Chrome then failed to open www. Cloudflare's, Google's, Quad9's and OpenDNS's own DNS were correct the whole time. At 17:55 UTC the old name servers were given Cloudflare's address too, and saved copies run out within 30 minutes. It was found because a real browser was used for the last check, after curl had passed.
+
 ## 23 December 2026 · Logos of the sites that list EzJobs
 
-A small "Featured on TrustMRR, CodeHype" badge stands above the Job List title, and the homepage footer shows the sites that list EzJobs with their own logos. Launches still ahead have a line of their own, so nothing claims a listing that does not exist yet. The Job List now downloads only the icons it uses, which made its first download 3 KB smaller.
+A small "Featured in TrustMRR, CodeHype" badge stands above the Job List title, and the homepage footer ends with the same line for every site that lists EzJobs, each with its own logo. Launches still ahead follow after "and soon". The Job List now downloads only the icons it uses, which made its first download 3 KB smaller.
 
 ## 23 December 2026 · Job pages sent straight to Google
 

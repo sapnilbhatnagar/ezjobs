@@ -16,7 +16,6 @@ export default memo(function SiteLinks({ children }: { children?: ReactNode }) {
           </nav>
         ))}
       </div>
-      <p>EzJobs reads jobs straight from employers’ own career pages. Previews are free.</p>
       <p>
         <AppLink href="/jobs">Browse jobs by location and team</AppLink>
         <AppLink href="/about">How EzJobs works</AppLink>

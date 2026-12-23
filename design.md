@@ -2,7 +2,7 @@
 
 ## 23 December 2026 · Where EzJobs is listed
 
-A small pill beside "Job board" reads "Featured on" with the logos and names of TrustMRR and CodeHype, as the founder asked. The homepage footer ends with two lines, "EzJobs is listed on" and "Next launches", each site with its own logo and its name. Logos keep their own colours in both themes, 18 pixels in the footer and 16 in the pill. These are the real logos, so the rule about arrow logos does not apply to them.
+A small pill beside "Job board" reads "Featured in" with the logos and names of TrustMRR and CodeHype, as the founder asked. The homepage footer ends with one line: "Featured in" and the sites that have a page about EzJobs, then "and soon" and the launches still ahead. TrustMRR is a mention without a link. Logos keep their own colours in both themes, 18 pixels in the footer and 16 in the pill. These are the real logos, so the rule about arrow logos does not apply to them.
 
 ## 23 December 2026 · Tech first, six months and footer groups
 

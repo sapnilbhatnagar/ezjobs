@@ -1,12 +1,16 @@
 import type { CSSProperties } from "react";
 import type { Listing } from "../../shared/listedOn";
 
-/** A short line of sites with their own logos, for example "Featured on TrustMRR CodeHype". */
-export default function ListedOn({ label, sites }: { label: string; sites: Listing[] }) {
+/** "Featured in" and the sites with their own logos. Launches still ahead follow after "and soon". */
+export default function ListedOn({ sites, soon = [] }: { sites: Listing[]; soon?: Listing[] }) {
+  const show = (listings: Listing[]) => listings.map(([href, name, icon]) => {
+    const logo = { "--icon": icon } as CSSProperties;
+    return href ? <a key={name} href={href} target="_blank" rel="noopener" style={logo}>{name}</a> : <span key={name} style={logo}>{name}</span>;
+  });
   return (
     <p className="jl-listed">
-      {label}{" "}
-      {sites.map(([href, name, icon]) => <a key={href} href={href} target="_blank" rel="noopener" style={{ "--icon": icon } as CSSProperties}>{name}</a>)}
+      Featured in {show(sites)}
+      {soon.length > 0 && <>and soon {show(soon)}</>}
     </p>
   );
 }

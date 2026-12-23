@@ -60,6 +60,7 @@ export async function buildProduct(output, index, escape) {
       <ul>${prices}</ul>
       <p>Each pass renews at the full pass price until you cancel. Enable JavaScript to choose a pass and continue to Stripe checkout.</p>`,
   };
+  const sites = (listings) => listings.map(([href, name]) => href ? `<a href="${href}" target="_blank" rel="noopener">${name}</a>` : name).join(" ");
   for (const [route, body] of Object.entries(intro)) {
     const page = productMeta[route];
     const nav = Object.entries(links).filter(([href]) => href !== route)
@@ -73,7 +74,7 @@ export async function buildProduct(output, index, escape) {
       <p>Job List and Job Maps open on the last 45 days of jobs. Last 6 months adds older ones that are still open. Roles first spotted without an employer date appear for up to 21 days. <strong>Posted</strong> gives the employer’s original date. <strong>Spotted</strong> gives the date EzJobs first saw a role when the employer supplied no date.</p>
       ${route === "/pricing" ? "" : `<h2>Is EzJobs free?</h2><p>Preview every role for free. Selected jobs include a free application link. The <a href="/pricing">£${PRICING[0].price.toFixed(2)} weekly pass</a> opens every employer link and renews every week until you cancel.</p>`}
       ${route === "/" ? `<h2>Is EzJobs the same as EZJobs?</h2><p>No. ${escape(distinct)}</p>
-      ${[["EzJobs is listed on", listedOn], ["Next launches", launchingOn]].map(([label, sites]) => `<p>${label} ${sites.map(([href, name]) => `<a href="${href}" target="_blank" rel="noopener">${name}</a>`).join(" ")}</p>`).join("\n      ")}` : ""}
+      <p>Featured in ${sites(listedOn)} and soon ${sites(launchingOn)}</p>` : ""}
     </main>`;
     const site = "https://www.ezjobs.company/";
     const schema = {

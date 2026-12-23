@@ -255,7 +255,7 @@ export default function Landing() {
             <AppLink href="/privacy">Privacy and cookies</AppLink>
           </nav>
           <div>
-            <a href="https://trustmrr.com/startup/ezjobs">TrustMRR</a>
+            <span>TrustMRR</span>
             <a href="https://www.codehype.ai/product/ezjobs?utm_source=codehype_badge">
               CodeHype
             </a>
