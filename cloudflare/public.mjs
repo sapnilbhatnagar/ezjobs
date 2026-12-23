@@ -70,6 +70,8 @@ async function refresh(env, [source, ttl, city], key, spare) {
     throw Object.assign(Error("Upstream refused"), { name: "upstream-" + upstream.status });
   // Read it whole, so a body that breaks off never replaces a good copy.
   const body = await upstream.arrayBuffer();
+  // One can also stop early without an error, while the function behind it is being replaced.
+  if (![93, 125].includes(new Uint8Array(body).at(-1))) throw Error("Incomplete answer");
   const copy = (seconds) =>
     new Response(body, {
       headers: {

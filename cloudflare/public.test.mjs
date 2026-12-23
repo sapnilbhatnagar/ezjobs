@@ -73,6 +73,9 @@ it("uses anonymous RPCs and caches only successful public responses", async () =
     ["ezjobs_search", { p_options: { city: "world", tech_only: true, query: "", sort: "recent", limit: 40, facets: true } }],
   ]);
   store.clear();
+  fetch.mockResolvedValueOnce(new Response('{"items":[{"id":"a"},{"id"', { headers: { "Content-Type": "application/json", "X-EzJobs-View": "recent" } }));
+  expect((await read("/recent")).status).toBe(503);
+  expect(store.size).toBe(0);
   fetch.mockResolvedValueOnce(
     Response.json({}, { headers: { "X-EzJobs-View": "recent", "Cache-Control": "private" } }),
   );
