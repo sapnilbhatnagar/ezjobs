@@ -256,9 +256,7 @@ export default function Landing() {
           </nav>
           <div>
             <span>TrustMRR</span>
-            <a href="https://www.codehype.ai/product/ezjobs?utm_source=codehype_badge">
-              CodeHype
-            </a>
+            <span>CodeHype</span>
           </div>
         </footer>
       </div>

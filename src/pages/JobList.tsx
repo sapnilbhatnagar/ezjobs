@@ -29,7 +29,6 @@ import BrandMark from "../components/BrandMark";
 import ViewWelcome from "../components/ViewWelcome";
 import ListedOn from "../components/ListedOn";
 import ProductControls from "../components/ProductControls";
-import { launchingOn, listedOn } from "../../shared/listedOn";
 import { useAccess } from "../lib/Access";
 import { useWorkspace } from "../lib/Workspace";
 import {
@@ -62,7 +61,7 @@ const loadDetail = () => import("../components/JobDetail");
 const JobDetail = lazy(loadDetail);
 const SiteLinks = lazy(() => import("../components/SiteLinks"));
 // Always the same element, so it is not drawn again with every change of the list.
-const listings = <ListedOn sites={listedOn} soon={launchingOn} />;
+const listings = <ListedOn />;
 const warmDetail = () => { void loadDetail().catch(() => {}); };
 
 const WORKPLACES = ["Remote", "Hybrid", "On-site"] as const;

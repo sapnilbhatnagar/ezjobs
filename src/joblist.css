@@ -592,10 +592,8 @@
 .jl-foot p { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; font-size: 12px; }
 /* Sites that list EzJobs, each with its own logo from one shared picture. */
 .jl-listed { grid-column: 1/-1; justify-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 5px; padding: 4px 13px; border: 1px solid var(--jl-line); border-radius: 16px; background: var(--folio-paper); color: var(--jl-t2); font-size: 11.5px; }
-.jl-listed :is(a, span) { display: inline-flex; align-items: center; gap: 5px; color: var(--jl-t1); font-weight: 560; }
-.jl-listed :is(a, span)::before { content: ""; width: 16px; height: 16px; border-radius: 4px; background: url("./listed-on.webp") calc(var(--icon) * -16px) 0 / auto 16px; }
-@media (max-width: 1320px) { .jl-listed { gap: 4px 8px; padding: 4px 10px; font-size: 11px; } .jl-listed :is(a, span) { gap: 4px; } }
-.jl-listed a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.jl-listed span { display: inline-flex; align-items: center; gap: 5px; color: var(--jl-t1); font-weight: 560; }
+.jl-listed span::before { content: ""; width: 16px; height: 16px; border-radius: 4px; background: url("./listed-on.webp") calc(var(--icon) * -16px) 0 / auto 16px; }
 
 /* Keep the location search visible while browsing the complete country list. */
 .jl-picker .MuiDialog-paper {
