@@ -5,6 +5,7 @@ import { themeScript } from '../../shared/theme.ts';
 import { studyCounts, studyPath, studyTitle, studyDate } from '../../shared/workPatterns.ts';
 import { buildAbout } from "./build-about.mjs";
 import { organization } from "../../src/lib/about.ts";
+import { frame } from "../../server/discovery.ts";
 import { defaultPalette, workspacePalettes } from '../../src/lib/workspacePalettes.ts';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -187,3 +188,10 @@ await fs.writeFile(path.join(output,'robots.txt'),[
   `Sitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/jobs-sitemap.xml\n`,
 ].join('\n\n'));
 console.log(`Built /guides, ${guides.length} London guides, the UK study, ${answers.length} answers, sitemap.xml and robots.txt.`);
+// Vercel serves this with status 404 for every address nothing else answers, so a made-up address
+// never reads as another copy of the homepage.
+const lost = "This page does not exist, or it has moved. Search current jobs or start from one of these pages.";
+await fs.writeFile(path.join(output, '404.html'), frame('/', 'Page not found', lost,
+  `<article><h1>Page not found</h1><p>${lost}</p><div class="links"><a href="/">Search jobs</a><a href="/jobs">Directory</a><a href="/map">Job Maps</a><a href="/guides">Guides</a></div></article>`,
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Page not found' }, false)
+  .replace(/<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>|<script type="module"[^>]*><\/script>/g, ''));

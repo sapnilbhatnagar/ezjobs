@@ -32,6 +32,12 @@ for (const route of ["/", "/login", "/map", "/tracker", "/account/reset"]) {
     assert.ok(body.includes(asset), "Deployment asset mismatch: " + route);
 }
 checks.push("All five public routes serve the verified frontend build");
+for (const route of ["/no-such-page", "/.well-known/no-such-file"]) {
+  const { response, body } = await get(route);
+  assert.equal(response.status, 404);
+  assert.ok(body.includes("Page not found"));
+}
+checks.push("An address nothing answers returns 404");
 let result = await get("/api/catalogue?city=london&limit=40");
 assert.equal(result.response.status, 200);
 const roles = JSON.parse(result.body);
