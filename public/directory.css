@@ -10,55 +10,60 @@
 body {
   margin: 0;
 }
+/* The product's top bar (src/folio.css), until the app has loaded and on pages without it. */
 .directory-fallback {
   position: sticky;
-  top: 0;
+  top: 7px;
   z-index: 20;
 }
 #root:not(:empty) + .directory-fallback {
   display: none;
 }
 .directory-fallback nav {
-  height: 56px;
+  height: 42px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 16px;
-  background: white;
-  border-bottom: 1px solid #e6e7ec;
-  font:
-    500 13px AdminSans,
-    sans-serif;
+  gap: 3px;
+  margin: 7px 13px;
+  padding: 0 12px 0 16px;
+  overflow: hidden;
+  background: #fffaf0eb;
+  border: 1px solid #68533b42;
+  border-radius: 24px;
+  box-shadow: inset 0 1px 0 #fff9, 0 5px 16px #4229060a;
+  font: 14px/1.2 Georgia, serif;
+  -webkit-font-smoothing: antialiased;
 }
 .directory-fallback a {
-  color: #444a56;
-  text-decoration: none;
-}
-.directory-fallback a:first-child {
   display: flex;
   align-items: center;
+  height: 30px;
+  padding: 0 14.4px;
+  border-radius: 16px;
+  color: #292a24;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.directory-fallback a:first-child {
   gap: 8px;
-  font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.035em;
-  color: #10131a;
+  margin-right: 28px;
+  padding: 4px 0 0;
+  font: 640 24px/1 AdminBrand, Georgia, serif;
+  letter-spacing: -0.045em;
 }
-.directory-fallback a[href="/jobs"] {
-  background: #533c1d;
-  color: white;
-  border-radius: 24px;
-  padding: 8px 12px;
+.directory-fallback img {
+  margin-top: -4px;
 }
-@media (max-width: 500px) {
-  .directory-fallback nav {
-    gap: 8px;
-    padding-inline: 10px;
-    font-size: 12px;
-  }
-  .directory-fallback a:first-child {
-    font-size: 0;
-    gap: 0;
-  }
+.directory-fallback a[aria-current] {
+  background: #e5d6be;
+  color: #46341c;
+}
+.directory-fallback a[href="/guides"] {
+  margin-left: auto;
+}
+.directory-fallback a[href="/guides"] ~ a,
+.directory-fallback a[href="/guides"] {
+  padding: 0 8px;
 }
 #directory-content {
   min-height: calc(100dvh - 56px);
@@ -180,8 +185,6 @@ body {
 }
 
 body:has(.directory-fallback) { background:#efe7da }
-.directory-fallback nav {background:#fffaf0;border-color:#d6c8b6}
-.directory-fallback a:first-child {font:640 24px AdminBrand,Georgia,serif}
 #directory-content main {width:min(100% - 72px,1160px)}
 #directory-content .cards li:hover {border-color:#998263}
 #directory-content .cards a {height:100%;gap:6px}

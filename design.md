@@ -6,7 +6,7 @@ One pill at the top of the Job List reads "Featured in" with the logos and names
 
 ## 23 December 2026 · One top bar and a shorter profile menu
 
-The guide pages carry the product's own top bar: same places, order, fonts, sizes and controls, in plain HTML so they stay fast. scripts/seo/guideHeader.ts writes it and src/guideHeader.ts makes theme, sound, colour and account work with the choices saved in the app. A change to ProductControls needs the same change there, and a test compares the order. A member's account opens in the app at /#account.
+The guide pages carry the product's own top bar: same places, order, fonts, sizes and controls, in plain HTML so they stay fast. scripts/seo/guideHeader.ts writes it and src/guideHeader.ts makes theme, sound, colour and account work with the choices saved in the app. A change to ProductControls needs the same change there, and a test compares the order. A member's account opens in the app at /#account. Job pages show a plain version of the same bar until the app has loaded, and "Page not found" keeps it (public/directory.css, server/discovery.ts).
 
 The profile menu holds the email, the avatar, the plan and four or five short rows. No sentences, and nothing the top bar already offers. The plan is one line: free with See passes, a pass with days left, renewal date and Manage billing, or the administrator's switch. Keyboard shortcuts appear only on the map, where they work.
 

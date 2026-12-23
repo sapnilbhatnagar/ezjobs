@@ -227,7 +227,7 @@ export function frame(
  <link rel="license" href="/lucide-license.txt"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=gold-2"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=gold-2"><link rel="icon" sizes="any" type="image/svg+xml" href="/ezjobs-mark.svg?v=gold-2"><link rel="preload" href="/fonts/admin/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/directory.css"><script type="module" src="/directory-app.js"></script>
  <script type="application/ld+json">${json}</script></head><body>
  <div id="root"></div>
- <header class="directory-fallback"><nav><a href="/"><img alt="" src="/ezjobs-mark.svg?v=gold-2" width="22" height="22">EzJobs</a><a href="/">Job List</a><a href="/map">Job Maps</a><a href="/tracker">Job Tracker</a><a href="/jobs">Directory</a><a href="/pricing">Pricing</a></nav></header>
+ <header class="directory-fallback"><nav><a href="/"><img alt="" src="/ezjobs-mark.svg?v=gold-2" width="22" height="22">EzJobs</a><a href="/">Job List</a><a href="/map">Job Maps</a><a href="/tracker">Job Tracker</a><a href="/jobs"${/^\/jobs?(\/|$)/.test(path) ? ' aria-current="page"' : ""}>Directory</a><a href="/guides">Guides</a><a href="/about">About</a><a href="/pricing">Pricing</a></nav></header>
  <div id="directory-content"><main>${body}</main><footer><a href="/">Search all roles</a> <a href="/guides">Guides</a> <a href="/privacy">Privacy</a></footer></div></body></html>`;
 }
 // Keep the real navigation available even when the catalogue cannot answer.
