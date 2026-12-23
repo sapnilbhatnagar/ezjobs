@@ -5,9 +5,10 @@ import { gzipSync } from "node:zlib";
 import { COUNTRIES } from "../../server/countries.ts";
 import { branchJob, reviewBoard } from "../../server/indexReview.ts";
 import { companyId, employerName, shortName } from "../../server/intake.ts";
-import { ENGLISH as EN, PAYS, PART, RELOCATION as MOVE, SOUGHT, toldOf, VISA as V, LIGHT_DAYS, type Light } from "../../server/jobLight.ts";
+import { ENGLISH as EN, PAYS, PART, RELOCATION as MOVE, saidOf, SOUGHT, toldOf, VISA as V, LIGHT_DAYS, type Light } from "../../server/jobLight.ts";
 import { boardPlaces, cities, placesOf, states, type Spot } from "../../server/jobPlaces.ts";
 import { reachOf, roams } from "../../server/remoteReach.ts";
+import { startupSays, startupStage, type Said } from "../../server/startups.ts";
 import { techEmployer, techWords } from "../../server/techEmployer.ts";
 import { bucketOf, CURRENCIES, encode, ENGLISH, flagsOf, FREE, LISTED, PAID, PRICED, READ, RELOCATION, SENIOR, SPONSOR, TEAMS, TECH, VISA, workOf, type Columns, type Head, type PageRow, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { sharedHost } from "../../shared/hiringHosts.ts";
@@ -100,8 +101,8 @@ export function build(input: Input) {
   };
   const spot = (s: Spot) => { if (s.city < 0) return place(s.country, "", "", s.region); const [slug, name, region, , lat, lng] = cities[s.country][s.city]; return place(s.country, slug, name, region, lat, lng); };
   const drafts: Draft[] = [], taken = new Map<string, Draft | undefined>(), abroad = new Map<string, Draft>(), catalogueIds: string[] = [];
-  /** What an employer hires through, and how many technology words each of its adverts uses. */
-  const traits = new Map<number, { systems: Set<string>; words: number[] }>(), traitsOf = (firm: number) => traits.get(firm) ?? traits.set(firm, { systems: new Set(), words: [] }).get(firm)!;
+  /** What an employer hires through, how many technology words each of its adverts uses, and what it says about being a startup. */
+  const traits = new Map<number, { systems: Set<string>; words: number[]; said: Said[] }>(), traitsOf = (firm: number) => traits.get(firm) ?? traits.set(firm, { systems: new Set(), words: [], said: [] }).get(firm)!;
   const once = (firm: number, title: string, at: number | string) => firm + "|" + title.toLowerCase().replace(/\s+/g, " ") + "|" + at;
   const take = (d: Draft) => { for (const p of d.places) { taken.set(once(d.company, d.title, p), d); if (d.catalogue) abroad.set(once(d.company, d.title, "c" + places[p][0]), d); } };
   // These boards say "Visa Sponsorship Available: No", or only that some roles may qualify. Readings from before
@@ -188,7 +189,12 @@ export function build(input: Input) {
       if (!verdict || "held" in verdict) continue;
       const evidence = boardPlaces((late ? feed.lights : lights).map((l) => l.label)), firm = company(verdict.company, verdict.name), merged = new Map<string, Draft>(), about = traitsOf(firm);
       about.systems.add(board.slice(0, board.indexOf(":")));
-      for (const l of lights) if (l.text) about.words.push(toldOf(l.flags) ?? techWords(l.long || l.text));
+      for (const l of lights) if (l.text) {
+        about.words.push(toldOf(l.flags) ?? techWords(l.long || l.text));
+        // An advert read before anyone looked counts only when its opening lines say it.
+        const mark = saidOf(l.flags) ?? (startupSays(l.long || l.text) || undefined);
+        if (mark !== undefined) about.said.push(mark);
+      }
       const system = /^(?:oracle|workday):[^/]+\//.exec(board)?.[0];
       for (const l of lights) {
         const number = system && system + l.id.slice(l.id.lastIndexOf(":") + 1);
@@ -246,6 +252,7 @@ export function build(input: Input) {
   const hiring = new Map<number, string[]>(), technical = new Map<string, boolean>();
   for (const d of drafts) { (hiring.get(d.company) ?? hiring.set(d.company, []).get(d.company)!).push(d.title); if (!technical.has(d.title)) technical.set(d.title, techTitle(d.title)); }
   const techFirms = new Set([...hiring].filter(([firm, titles]) => input.tech?.get(companies[firm][0]) ?? techEmployer({ name: companies[firm][1], titles, ...traitsOf(firm) })).map(([firm]) => firm));
+  for (const firm of hiring.keys()) { const stage = startupStage(traitsOf(firm).said); if (stage) companies[firm][4] = stage; }
 
   for (const d of drafts) if (d.catalogue && d.record) d.key = createHash("sha256").update(catalogueIds[d.catalogue - 1]).digest("hex").slice(0, 12);
   drafts.sort((a, b) => b.posted - a.posted || (a.key < b.key ? -1 : a.key > b.key ? 1 : a.catalogue - b.catalogue));
@@ -282,7 +289,7 @@ export function build(input: Input) {
   head.salaries = salaryPages(head, c, input.published);
   const zipped = new Map([...packs].map(([bucket, rows]) => [bucket, gzipSync(JSON.stringify(Object.fromEntries(Object.entries(rows).sort(([a], [b]) => (a < b ? -1 : 1)))), { level: 9 })]));
   head.version = createHash("sha256").update(c.posted).update(c.idLow).update(c.title).update(String(head.at)).digest("hex").slice(0, 16);
-  return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles, older: n - roles, ...(cut ? { cut } : {}), catalogue: fromCatalogue, wide: roles - fromCatalogue, technology: { employers: [...techFirms].filter((firm) => firm < firms).length, roles: c.flags.subarray(0, roles).reduce((sum, g) => sum + (g & TECH ? 1 : 0), 0) }, boards: boards.size, companies: firms, places: places.length, pages: head.pages.length, salaries: head.salaries.length, held, queue, siteless: [...siteless].filter(([firm]) => !companies[firm][3]).map(([, e]) => e) } };
+  return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles, older: n - roles, ...(cut ? { cut } : {}), catalogue: fromCatalogue, wide: roles - fromCatalogue, technology: { employers: [...techFirms].filter((firm) => firm < firms).length, roles: c.flags.subarray(0, roles).reduce((sum, g) => sum + (g & TECH ? 1 : 0), 0) }, startups: companies.filter((row) => row[4]).length, boards: boards.size, companies: firms, places: places.length, pages: head.pages.length, salaries: head.salaries.length, held, queue, siteless: [...siteless].filter(([firm]) => !companies[firm][3]).map(([, e]) => e) } };
 }
 
 /** Countries that send EzJobs and sites like it the most visitors looking for remote work. */

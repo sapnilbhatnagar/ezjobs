@@ -44,7 +44,8 @@ Connection stalls. On 22 December about one connection in four to 216.198.79.65,
 
 Resume in this order.
 
-1. Finish the release described at the top, then remove the one-off schedule.
+1. Finish the release described at the top, then remove the one-off schedule. shared/siteLinks.ts and public/llms.txt hold the "Tech jobs" links, uncommitted on purpose. Commit them once an index with /tech lists is live.
+   Startup pages come next. server/startups.ts reads whether an advert calls its employer a startup or names its round. In a sample of 578 employers it found 59, nearly all right. Each advert keeps the answer (saidOf in server/jobLight.ts) and the builder puts the stage in the fifth field of head.companies. Nothing shows it yet. Read the largest names first, then add lists ending in /startups, built like /tech, with a table of the startups hiring in each place.
 2. Ask the founder about moving the domain to Cloudflare. At 888,000 of 1,000,000 requests the free Vercel limit is days away. If there is no yes by 27 December, lower the shares in CRAWLERS, never those of Google, Bing or ChatGPT search.
 3. Read the new waiting names after the first reads with older jobs. Boards that hold only older jobs appear there too.
 4. Fill ezjobs.browse_facts.tech_title for rows that are still null, at most 1,500 at a time, after 30 steady minutes.

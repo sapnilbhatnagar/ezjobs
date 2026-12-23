@@ -6,6 +6,7 @@ import type { SourcedJob } from "./atsAdapters.ts";
 import { previewText } from "./discovery.ts";
 import { placesOf, type Board } from "./jobPlaces.ts";
 import { reachOf, roams } from "./remoteReach.ts";
+import { startupSays, type Said } from "./startups.ts";
 import { techWords } from "./techEmployer.ts";
 import { WORLD } from "../shared/jobIndex/reach.ts";
 import { OLDEST_POSTED } from "../shared/postingWindows.ts";
@@ -29,7 +30,10 @@ export type Light = {
 export const ENGLISH = 1, VISA = 2, RELOCATION = 4, CLIENT = 8, /** States pay in any form. */ PAYS = 16, /** Somebody looked for pay. */ SOUGHT = 32, /** Only the advert's opening lines were read. */ PART = 64;
 /** From here on, one more than the number of technology words in the whole advert, six at most. Nothing means nobody counted. */
 export const TOLD_SHIFT = 7;
-export const toldOf = (flags: number) => (flags >> TOLD_SHIFT ? (flags >> TOLD_SHIFT) - 1 : undefined);
+export const toldOf = (flags: number) => { const n = (flags >> TOLD_SHIFT) & 7; return n ? n - 1 : undefined; };
+/** Three bits further on, one more than what the whole advert says about the employer being a startup. Nothing means nobody looked. */
+export const SAID_SHIFT = 10;
+export const saidOf = (flags: number) => { const n = (flags >> SAID_SHIFT) & 7; return n ? ((n - 1) as Said) : undefined; };
 /** The oldest advert worth reading. The Job List and the map show DEFAULT_POSTED days of these unless asked for more. */
 export const LIGHT_DAYS = OLDEST_POSTED;
 /** Raise this when more adverts qualify than before. A site last read under an older number is read again in full. */
@@ -177,7 +181,7 @@ export function lightRole(j: SourcedJob, provider: string, board: Board, now: nu
     ...(j.country && /^[A-Z]{2}$/.test(j.country) ? { country: j.country } : {}),
     posted: Math.floor(Math.min(Date.parse(j.postedAt!), now) / 1000), ...(j.postedPrecision === "day" ? { day: 1 as const } : {}),
     ...(work ? { work: work as 1 | 2 | 3 } : {}), ...(open ? { open } : {}), text: text ? shortPreview(text) : "", ...(long && text ? { long: previewText(text) } : {}),
-    flags: text ? textFlags(whole, countries) | (j.partial ? PART : SOUGHT) | (salary || j.salaryMin || statesPay("Salary: " + (j.salaryText ?? "")) || statesPay(whole) ? PAYS : 0) | ((Math.min(6, techWords(whole)) + 1) << TOLD_SHIFT) : 0,
+    flags: text ? textFlags(whole, countries) | (j.partial ? PART : SOUGHT) | (salary || j.salaryMin || statesPay("Salary: " + (j.salaryText ?? "")) || statesPay(whole) ? PAYS : 0) | ((Math.min(6, techWords(whole)) + 1) << TOLD_SHIFT) | ((startupSays(whole) + 1) << SAID_SHIFT) : 0,
     body: text ? createHash("sha256").update(text.replace(/\s+/g, " ")).digest("hex").slice(0, 12) : "", ...(salary ? { pay: salary } : {}),
   };
 }
