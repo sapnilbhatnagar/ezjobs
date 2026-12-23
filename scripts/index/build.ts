@@ -48,6 +48,8 @@ export interface Input {
   tech?: Map<string, boolean>;
   /** Lists and salary pages of the last index. Each stays until it is clearly too small. */
   published?: ReadonlySet<string>;
+  /** Jobs the index can hold. */
+  most?: number;
   now: number;
 }
 type Draft = { posted: number; key: string; /** Where it was read. */ board?: string; catalogue: number; company: number; label: string; title: string; families: number[]; flags: number; pay?: Light["pay"]; places: number[]; record?: RecordRow };
@@ -72,6 +74,9 @@ export function employerSite(board: string, link: string, name: string, stated?:
   // A careers subdomain often has no icon of its own.
   return sharedHost.test(host) ? "" : "https://" + (agrees(host, name) ? registered(host) : host);
 }
+
+/** Jobs the index can hold: Cloudflare gives it 128 MB, and this many take about 95 with room for searches. */
+const MOST = 700_000;
 
 export function build(input: Input) {
   const { now } = input, since = (days: number) => Math.floor(now / 1000) - days * 86400, oldest = since(LIGHT_DAYS), usual = since(DEFAULT_POSTED), fresh = since(FRESH_DAYS);
@@ -244,6 +249,9 @@ export function build(input: Input) {
 
   for (const d of drafts) if (d.catalogue && d.record) d.key = createHash("sha256").update(catalogueIds[d.catalogue - 1]).digest("hex").slice(0, 12);
   drafts.sort((a, b) => b.posted - a.posted || (a.key < b.key ? -1 : a.key > b.key ? 1 : a.catalogue - b.catalogue));
+  // Beyond that the oldest adverts go first.
+  const cut = Math.max(0, drafts.length - (input.most ?? MOST));
+  drafts.length -= cut; roles = Math.min(roles, drafts.length);
   const n = drafts.length, labels: string[] = [], labelAt = new Map<string, number>(), encoder = new TextEncoder(), titleAt = new Map<string, number>();
   for (const d of drafts) if (!titleAt.has(d.title)) titleAt.set(d.title, titleAt.size);
   const titles = [...titleAt.keys()].map((t) => encoder.encode(t));
@@ -274,7 +282,7 @@ export function build(input: Input) {
   head.salaries = salaryPages(head, c, input.published);
   const zipped = new Map([...packs].map(([bucket, rows]) => [bucket, gzipSync(JSON.stringify(Object.fromEntries(Object.entries(rows).sort(([a], [b]) => (a < b ? -1 : 1)))), { level: 9 })]));
   head.version = createHash("sha256").update(c.posted).update(c.idLow).update(c.title).update(String(head.at)).digest("hex").slice(0, 16);
-  return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles, older: n - roles, catalogue: fromCatalogue, wide: roles - fromCatalogue, technology: { employers: [...techFirms].filter((firm) => firm < firms).length, roles: c.flags.subarray(0, roles).reduce((sum, g) => sum + (g & TECH ? 1 : 0), 0) }, boards: boards.size, companies: firms, places: places.length, pages: head.pages.length, salaries: head.salaries.length, held, queue, siteless: [...siteless].filter(([firm]) => !companies[firm][3]).map(([, e]) => e) } };
+  return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles, older: n - roles, ...(cut ? { cut } : {}), catalogue: fromCatalogue, wide: roles - fromCatalogue, technology: { employers: [...techFirms].filter((firm) => firm < firms).length, roles: c.flags.subarray(0, roles).reduce((sum, g) => sum + (g & TECH ? 1 : 0), 0) }, boards: boards.size, companies: firms, places: places.length, pages: head.pages.length, salaries: head.salaries.length, held, queue, siteless: [...siteless].filter(([firm]) => !companies[firm][3]).map(([, e]) => e) } };
 }
 
 /** Countries that send EzJobs and sites like it the most visitors looking for remote work. */

@@ -124,6 +124,14 @@ describe("building", () => {
     // Its own page opens by address, for a person who saved it.
     expect(wide.items.every((r) => full.ix.find(r.id) !== null)).toBe(true);
   });
+  it("lets the oldest adverts go when there is no room for all", async () => {
+    const lights = [100, 3, 60, 20, 150].map((days, n) => light(String(n), "Tax Manager " + days, "Leeds, UK", { posted: now / 1000 - days * day })), make = (most?: number) => build({ catalogue: [], cities, registered: new Set(), now, most, feeds: new Map<string, Feed>([["lever:acme", { names: ["Acme"], at: now, lights }]]) });
+    const all = make(), some = make(3), ix = new JobIndex(await decode(some.file));
+    expect([all.report.older, all.report, some.report]).toEqual([3, expect.not.objectContaining({ cut: expect.anything() }), expect.objectContaining({ roles: 2, older: 1, cut: 2 })]);
+    expect(ix.select({ older: true }).map((i) => ix.title(i))).toEqual(["Tax Manager 3", "Tax Manager 20", "Tax Manager 60"]);
+    expect([...some.packs.values()].length).toBeLessThanOrEqual(3);
+    expect(some.head.pages).toEqual(all.head.pages);
+  });
   it("counts an advert it read only in part for neither pay nor visas", async () => {
     const part = new JobIndex(await decode(build({ catalogue: [], cities, registered: new Set(), now, feeds: new Map<string, Feed>([["phenom:jobs.acme.example/gb/en_gb", { names: ["Acme"], lights: [light("1", "Tax Manager", "Leeds, UK", { flags: ENGLISH | PART }), light("2", "Tax Adviser", "Leeds, UK", { flags: ENGLISH | SOUGHT })] }]]) }).file));
     expect([0, 1].map((i) => [!!(part.c.flags[i] & READ), !!(part.c.flags[i] & PRICED)])).toEqual([[false, false], [true, true]]);
