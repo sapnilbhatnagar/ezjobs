@@ -9,6 +9,11 @@ on:
         type: choice
         default: all
         options: [all, publish]
+      lane:
+        description: Read one hiring system only
+        type: choice
+        default: all
+        options: [all, oracle, successfactors, rippling, bamboohr, pinpoint, workday, phenom, paylocity, adp, jazzhr, softgarden, breezy, eightfold, jobvite, gem, homerun]
       minutes:
         description: Reading time for each hiring system
         default: "100"
@@ -20,7 +25,7 @@ permissions:
   id-token: write
 concurrency:
   # Never the publish job's own group: GitHub cancels a run that waits for itself.
-  group: ezjobs-job-index-run-${{ inputs.task || github.event.schedule }}
+  group: ezjobs-job-index-run-${{ inputs.task || github.event.schedule }}-${{ inputs.lane || 'all' }}
   cancel-in-progress: false
 jobs:
   free:
@@ -42,7 +47,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [oracle, successfactors, rippling, bamboohr, pinpoint, workday, phenom, paylocity, adp, jazzhr, softgarden, breezy, eightfold, jobvite, gem, homerun]
+        lane: ${{ fromJSON(inputs.lane && inputs.lane != 'all' && format('["{0}"]', inputs.lane) || '["oracle","successfactors","rippling","bamboohr","pinpoint","workday","phenom","paylocity","adp","jazzhr","softgarden","breezy","eightfold","jobvite","gem","homerun"]') }}
+    # A run by hand never overlaps the nightly read of the same system.
+    concurrency:
+      group: ezjobs-job-index-read-${{ matrix.lane }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,7 +65,7 @@ jobs:
           set -euo pipefail
           curl --proto '=https' --proto-redir '=https' --max-redirs 5 --max-time 90 --retry 2 --max-filesize 65000000 --fail --silent --show-error --location 'https://codeload.github.com/kalil0321/ats-scrapers/tar.gz/083a74c910fa3fc1a28cf94702293afe56724cb3' --output "$RUNNER_TEMP/boards.tar.gz"
           tar -xzf "$RUNNER_TEMP/boards.tar.gz" -C "$RUNNER_TEMP" --wildcards --no-same-owner --strip-components=1 '*/ats-companies/${{ matrix.lane }}.csv'
-      - run: node --max-old-space-size=6000 scripts/index/sweep.ts cloud ${{ matrix.lane }} "$RUNNER_TEMP/ats-companies/${{ matrix.lane }}.csv" --minutes "${{ inputs.minutes || '120' }}"
+      - run: node --max-old-space-size=6000 scripts/index/sweep.ts cloud ${{ matrix.lane }} "$RUNNER_TEMP/ats-companies/${{ matrix.lane }}.csv" --minutes "${{ inputs.minutes || (contains(fromJSON('["workday","paylocity","jazzhr"]'), matrix.lane) && '320') || '120' }}"
   publish:
     needs: [free, read]
     if: always() && needs.free.outputs.public == 'true'

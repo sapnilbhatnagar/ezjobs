@@ -32,8 +32,8 @@ const list: Subject[] = [
   { slug: "sustainability", name: "sustainability", roles: ["sustainability", "renewable-energy"], title: /\bsustainab|\benvironment|\besg\b|\bclimate|\bnachhaltig|\brenewable/ },
 ];
 const at = new Map(families.map((f, i) => [f.slug, i + 1]));
-/** Families numbered as the index numbers them, from one. */
-const covers = new Map(list.map((s) => [s.slug, new Set([...(s.roles ?? []).map((r) => at.get(r)!), ...families.flatMap((f, i) => (s.groups?.includes(f.group) ? [i + 1] : []))])]));
+/** Families of each subject, numbered as the index numbers them, from one. */
+export const covers: ReadonlyMap<string, ReadonlySet<number>> = new Map(list.map((s) => [s.slug, new Set([...(s.roles ?? []).map((r) => at.get(r)!), ...families.flatMap((f, i) => (s.groups?.includes(f.group) ? [i + 1] : []))])]));
 export const subjects: ReadonlyMap<string, { slug: string; name: string }> = new Map(list.map((s) => [s.slug, s]));
 /** Every subject of a title in lower case without accents. */
 export const subjectsOf = (title: string, numbers: number[]) => list.filter((s) => numbers.some((n) => covers.get(s.slug)!.has(n)) || s.title.test(title)).map((s) => s.slug);

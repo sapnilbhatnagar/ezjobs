@@ -1,7 +1,7 @@
 // The job index on Cloudflare. One Durable Object keeps the whole index in memory and answers
 // searches and Directory pages from it. A second one keeps the reader's private working state.
 //   Public:  /jobs..., /job/{id} (also /role/{id} there, for roles only in this index) and /jobs-sitemap*.xml (through www.ezjobs.company),
-//            /roles, /role/{id}, /atlas, /places and /status
+//            /roles, /role/{id}, /atlas, /places and /status, and /mcp for assistants (assistant.ts)
 //   Builder: /private/... and /build/..., only for the scheduled workflow on main
 import { DurableObject } from "cloudflare:workers";
 import { createRemoteJWKSet, jwtVerify } from "jose";
@@ -10,6 +10,7 @@ import { bucketOf, hexId, indexId, open as openIndex, type RecordRow } from "../
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { announce, BATCH, count, type Counted, EVERY, largestLists, learned, news, publicAddresses } from "./announce.ts";
 import { atlasCounts, placeList, publicRole, roleList, searchFilter } from "./api.ts";
+import { assistant, connectPage } from "./assistant.ts";
 import { render, rolePage, sitemap } from "./render.ts";
 
 /** Both Supabase values are the public ones every browser already uses. */
@@ -78,18 +79,40 @@ function hand(answer: Response, state: string) {
   return out;
 }
 
+/** Assistants ask here from any site or app. Nothing behind it is private, and nothing can be changed. */
+const anyone = { "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex", "Cache-Control": "no-store" };
+const refused = (status: number, message: string, more = {}) => new Response(JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32000, message } }), { status, headers: { ...anyone, "Content-Type": "application/json", ...more } });
+/** Questions from one address in the current minute, and how many all assistants may ask in a day: the free plan serves the whole site. */
+const asking = new Map<string, number>(), EACH_MINUTE = 120, EACH_DAY = 20_000;
+let minute = 0;
+async function connector(req: Request, serve: DurableObjectStub<Store>) {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...anyone, "Access-Control-Allow-Methods": "GET, POST", "Access-Control-Allow-Headers": "Content-Type, Accept, Authorization, MCP-Protocol-Version, Mcp-Method, Mcp-Name, Mcp-Session-Id", "Access-Control-Max-Age": "86400" } });
+  if (req.method !== "POST") return refused(405, "Send a POST request", { Allow: "POST" });
+  const now = Math.floor(Date.now() / 60_000), from = (req.headers.has("x-vercel-id") && req.headers.get("x-forwarded-for")?.split(",")[0].trim()) || req.headers.get("cf-connecting-ip") || "", n = (now === minute && asking.get(from)) || 0;
+  if (now !== minute) { minute = now; asking.clear(); }
+  if (n >= EACH_MINUTE) return refused(429, "Too many questions in one minute", { "Retry-After": "60" });
+  asking.set(from, n + 1);
+  if (Number(req.headers.get("content-length")) > 65_536) return refused(413, "The message is too long");
+  const body = await req.text();
+  if (body.length > 65_536) return refused(413, "The message is too long");
+  const headers = new Headers(["mcp-protocol-version", "mcp-method", "mcp-name"].flatMap((name) => { const value = req.headers.get(name); return value === null ? [] : [[name, value] as [string, string]]; }));
+  try { return await serve.fetch(self + "/mcp", { method: "POST", body, headers }); } catch { return refused(503, "EzJobs is updating. Try again in a minute.", { "Retry-After": "60" }); }
+}
+
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url), path = url.pathname, read = req.method === "GET" || req.method === "HEAD";
     const store = (name: string) => env.STORE.get(env.STORE.idFromName(name), { locationHint: "weur" });
     if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain" } });
+    // A person opens /mcp as a page. Everything else there is an assistant.
+    if (path === "/mcp" && !(read && !/text\/event-stream/.test(req.headers.get("accept") ?? ""))) return connector(req, store("serve"));
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...open, "Access-Control-Allow-Methods": "GET", "Access-Control-Allow-Headers": "authorization", "Access-Control-Max-Age": "86400" } });
     if (path.startsWith("/private/") || path.startsWith("/build/")) {
       if (!(await builder(req))) return json({ error: "Not authorised" }, 401);
       return store(path.startsWith("/private/") ? "private" : "serve").fetch(req);
     }
     if (!read) return json({ error: "Invalid method" }, 405);
-    if (!/^\/(?:jobs(?:\/[a-z0-9-]{1,80}){0,8}|jobs-sitemap(?:-\d{1,5})?\.xml|roles|atlas|places|(?:job|role)\/[a-z0-9-]{1,180}|status)$/.test(path)) return json({ error: "Not found" }, 404);
+    if (!/^\/(?:jobs(?:\/[a-z0-9-]{1,80}){0,8}|jobs-sitemap(?:-\d{1,5})?\.xml|roles|atlas|places|(?:job|role)\/[a-z0-9-]{1,180}|mcp|status)$/.test(path)) return json({ error: "Not found" }, 404);
     const list = path === "/roles" || path === "/atlas", key = new Request(url.origin + path + (list ? "?" + [...url.searchParams].sort().map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&") : ""));
     if (list && url.search.length > 1200) return json({ error: "Check the search options." }, 400);
     if ((list || path.startsWith("/role/")) && url.searchParams.get("access") === "full") {
@@ -130,6 +153,8 @@ const gzip = async (lines: string[]) => new Response(new Blob([lines.join("\n")]
 export class Store extends DurableObject<Env> {
   #sql = this.ctx.storage.sql;
   #index?: Promise<JobIndex | null>;
+  /** Questions from assistants, saved once a minute at most. */
+  #asked?: Counted; #saved = 0;
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.#sql.exec("CREATE TABLE IF NOT EXISTS parts(name TEXT, version TEXT, part INTEGER, data BLOB, PRIMARY KEY(name,version,part)) WITHOUT ROWID");
@@ -138,6 +163,11 @@ export class Store extends DurableObject<Env> {
   }
   /** For the admin report: pages IndexNow accepted today, and those still waiting for their turn. */
   #announced() { const s = this.#head<Told>("announce"); return s ? { ...count(s, new Date().toISOString().slice(0, 10), 0), waiting: s.queued - s.sent, last: s.last ?? null, failed: s.failed ?? null } : null; }
+  #assistants(more = 0) {
+    this.#asked = count(this.#asked ?? this.#head<Counted>("assistants") ?? { day: "", today: 0, yesterday: 0 }, new Date().toISOString().slice(0, 10), more);
+    if (more && Date.now() - this.#saved > 60_000) { this.#saved = Date.now(); this.#sql.exec("INSERT OR REPLACE INTO heads VALUES('assistants',?)", JSON.stringify(this.#asked)); }
+    return this.#asked;
+  }
   #head<T>(name: string) { const row = this.#sql.exec<{ value: string }>("SELECT value FROM heads WHERE name=?", name).toArray()[0]; return row ? (JSON.parse(row.value) as T) : null; }
   async #load(version: string) {
     const read = (part: number) => this.#sql.exec<{ data: ArrayBuffer }>("SELECT data FROM parts WHERE name='build/index' AND version=? AND part=?", version, part).toArray()[0]?.data;
@@ -199,9 +229,16 @@ export class Store extends DurableObject<Env> {
     try {
       if (path.startsWith("/private/") || path.startsWith("/build/")) return await this.#write(req, path);
       const ix = await this.index(), full = req.headers.get(PASS) === "1";
-      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.head.companies.length, pages: ix.pages.size, salaries: ix.salaries.size, announced: this.#announced() } : { roles: 0 }, 200, "public, max-age=60");
+      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.head.companies.length, pages: ix.pages.size, salaries: ix.salaries.size, announced: this.#announced(), assistants: this.#assistants() } : { roles: 0 }, 200, "public, max-age=60");
       // The site falls back to its own Directory while there is no index here.
       if (!ix) return new Response("No index yet", { status: 503, headers: { ...open, "Retry-After": "300", "Cache-Control": "no-store" } });
+      if (path === "/mcp" && req.method === "POST") {
+        if (this.#assistants().today >= EACH_DAY) return refused(429, "EzJobs has answered its share of questions for today. Search at " + site, { "Retry-After": "3600" });
+        const reply = await assistant(ix, await req.text(), req.headers, (row) => this.#stored(ix, row));
+        if (reply.used) this.#assistants(1);
+        return new Response(reply.body === undefined ? null : JSON.stringify(reply.body), { status: reply.status, headers: { ...anyone, ...(reply.body === undefined ? {} : { "Content-Type": "application/json" }) } });
+      }
+      if (path === "/mcp") return new Response(connectPage(ix), { headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", ...pageCache, "x-keep": "3600" } });
       if (path === "/places") return new Response(JSON.stringify(placeList(ix)), { headers: { ...open, "Content-Type": "application/json", "Cache-Control": "public, max-age=300", "x-keep": "1800" } });
       if (path === "/atlas") {
         const body = atlasCounts(ix, url.searchParams);

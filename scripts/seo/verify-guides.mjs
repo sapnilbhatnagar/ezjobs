@@ -97,11 +97,11 @@ for (const [route, {title,description}] of Object.entries(productMeta)) {
     assert.ok(copy.includes('£'+plan.price.toFixed(2)),route+' price '+plan.label);
 }
 report.checks.push('Homepage, Map, Pricing and About have unique source titles, canonical links, matching descriptions and social tags. Job search routes explain dates and pricing without JavaScript.');
-const sitemap=await get('/sitemap.xml');assert.match(sitemap.response.headers.get('content-type')||'',/(application|text)\/xml/);assert.match(sitemap.body,/^<\?xml/);assert.equal((sitemap.body.match(/<url>/g)||[]).length,manifest.guides.length+7+answers.length);for(const route of ['/','/about','/pricing','/map','/jobs','/guides',...manifest.guides.map(g=>g.route)])assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+route}</loc>`));assert.equal((sitemap.body.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)||[]).length,manifest.guides.length+5+answers.length);
+const sitemap=await get('/sitemap.xml');assert.match(sitemap.response.headers.get('content-type')||'',/(application|text)\/xml/);assert.match(sitemap.body,/^<\?xml/);assert.equal((sitemap.body.match(/<url>/g)||[]).length,manifest.guides.length+8+answers.length);for(const route of ['/','/about','/pricing','/map','/jobs','/guides',...manifest.guides.map(g=>g.route)])assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+route}</loc>`));assert.equal((sitemap.body.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)||[]).length,manifest.guides.length+5+answers.length);
 for (const route of ['/', '/map', '/about']) {
   assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+route}</loc><lastmod>2026-12-21</lastmod>`));
 }
-report.checks.push(`Sitemap is XML with all ${manifest.guides.length+7+answers.length} URLs and guide lastmod dates.`);
+report.checks.push(`Sitemap is XML with all ${manifest.guides.length+8+answers.length} URLs and guide lastmod dates.`);
 const {body: study} = await get(studyPath);
 assert.ok(index.body.includes(`href="${studyPath}"`));
 assert.ok(study.includes(`<h1>${studyTitle}</h1>`));

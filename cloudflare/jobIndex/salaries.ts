@@ -30,7 +30,7 @@ const list = (items: string[]) => (items.length < 2 ? items.join("") : items.sli
 const range = (f: Figures) => (f.high > f.low + 499 ? `${money(f.low, f.currency)} to ${money(f.high, f.currency)}` : money(f.mid, f.currency));
 
 /** Rows with yearly pay in the country's own currency, optionally for one role, town or state. */
-function paid(ix: JobIndex, want: { country?: number; place?: number; region?: string; family?: number; company?: number }) {
+export function paid(ix: JobIndex, want: { country?: number; place?: number; region?: string; family?: number; company?: number }) {
   const { c, head } = ix, out: number[] = [], currency = want.country === undefined ? 0 : currencyOf(head.countries[want.country][0]);
   for (let i = 0; i < head.roles; i++) {
     if (!paysYearly(i, c) || (currency && c.currency[i] !== currency) || (want.company !== undefined && c.company[i] !== want.company) || (want.family && !familiesOf(c, i).includes(want.family))) continue;

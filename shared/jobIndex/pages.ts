@@ -16,7 +16,7 @@ export const MINIMUM: Record<Kind, [jobs: number, employers: number]> = {
   season: [8, 4], subject: [10, 4], part: [10, 5], today: [25, 10], pay: [25, 8], firm: [8, 1],
 };
 const DAY = 86400;
-const levelSlugs = ["", "internships", "working-student-jobs", "graduate-jobs"];
+export const levelSlugs = ["", "internships", "working-student-jobs", "graduate-jobs"];
 const levelNames = ["", "internships", "working student jobs", "graduate and entry level jobs"];
 /** Countries where an advert in English is worth a page of its own. */
 export const ENGLISH_PAGES = new Set(["DE", "NL", "FR", "ES", "PT", "IT", "CH", "AT", "BE", "SE", "DK", "NO", "FI", "PL", "CZ", "HU", "RO", "GR", "LU", "EE", "LV", "LT", "BG", "SK", "SI", "HR"]);
@@ -26,7 +26,7 @@ export const AREAS: Record<string, { name: string; lands: ReadonlySet<string> }>
 };
 const teamSlugs = TEAMS.map((t) => t.toLowerCase());
 /** How a title says part-time, without accents. */
-const PART_TIME = ["part-time", "part time", "parttime", "teilzeit", "deeltijd", "temps partiel", "tempo parcial", "media jornada", "deltid"];
+export const PART_TIME = ["part-time", "part time", "parttime", "teilzeit", "deeltijd", "temps partiel", "tempo parcial", "media jornada", "deltid"];
 const partTime = new RegExp(`(?<![a-z0-9])(?:${PART_TIME.join("|")})`);
 /** Yearly pay people search by, in thousands of the country's own currency. */
 const PAY_LINES: Record<string, number[]> = { US: [100, 150, 200], GB: [50, 70, 100], IE: [60, 100], DE: [60, 80], NL: [60, 80] };

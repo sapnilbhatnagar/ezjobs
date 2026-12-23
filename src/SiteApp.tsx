@@ -27,7 +27,8 @@ const path = location.pathname;
 const world = isWorldMap(path, location.search, location.hash);
 const WorldMap = page(world, () => import("./pages/WorldMap"));
 const Landing = page(path === "/about", () => import("./pages/Landing"));
-const JobList = page(path === "/" || /^\/(?:jobs?|role)(?:\/|$)/.test(path), () => import("./pages/JobList"));
+// Pages the server writes: job lists, one role, and how assistants connect.
+const JobList = page(path === "/" || /^\/(?:jobs?|role|mcp)(?:\/|$)/.test(path), () => import("./pages/JobList"));
 const ResetPassword = page(path === "/account/reset", () => import("./pages/ResetPassword"));
 const Login = page(path === "/login" || path === "/account", () => import("./pages/Login"));
 const Discovery = page(path === "/map" && !world, () => import("./App"));
@@ -48,7 +49,7 @@ function Workspace() {
 }
 function Routes() {
   const { route, world } = useRoute();
-  const directory = /^\/jobs(?:\/|$)|^\/(?:job|role)\//.test(route);
+  const directory = /^\/jobs(?:\/|$)|^\/(?:job|role)\/|^\/mcp$/.test(route);
   const legacy =
     route === "/" &&
     (new URLSearchParams(location.hash.slice(1)).has("shortlist") ||

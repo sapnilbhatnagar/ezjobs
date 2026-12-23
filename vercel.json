@@ -46,6 +46,10 @@
       "destination": "https://ezjobs-index.sapnilbhatnagar07.workers.dev/job/:id"
     },
     {
+      "source": "/mcp",
+      "destination": "https://ezjobs-index.sapnilbhatnagar07.workers.dev/mcp"
+    },
+    {
       "source": "/jobs-sitemap.xml",
       "destination": "https://ezjobs-index.sapnilbhatnagar07.workers.dev/jobs-sitemap.xml"
     },
@@ -54,7 +58,7 @@
       "destination": "https://ezjobs-index.sapnilbhatnagar07.workers.dev/jobs-sitemap-:part.xml"
     },
     {
-      "source": "/((?!_vercel/|assets/|fonts/|media/about/|(?:about|pricing|map)(?:[.]html$|$)|directory[.](?:css)$|directory-app[.]js$|481407189f7e4325845d303a1b2652a0[.]txt$|llms[.]txt$|jobs(?:/|$)|job/|role/|jobs-sitemap(?:-[0-9]+)?[.]xml$|api/|guide-assets/|guides(?:/|\\.html$|$)|sitemap\\.xml$|robots\\.txt$).*)",
+      "source": "/((?!_vercel/|assets/|fonts/|media/about/|(?:about|pricing|map)(?:[.]html$|$)|directory[.](?:css)$|directory-app[.]js$|481407189f7e4325845d303a1b2652a0[.]txt$|llms[.]txt$|mcp$|jobs(?:/|$)|job/|role/|jobs-sitemap(?:-[0-9]+)?[.]xml$|api/|guide-assets/|guides(?:/|\\.html$|$)|sitemap\\.xml$|robots\\.txt$).*)",
       "destination": "/index"
     }
   ],

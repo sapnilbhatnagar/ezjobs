@@ -40,7 +40,7 @@ export const searchGroups: [title: string, links: [path: string, label: string][
     ["/jobs/salaries/united-kingdom/london", "Salaries in London"],
   ]],
   ["More lists", [
-    ["/jobs/posted-today", "Jobs posted today"], ["/jobs/part-time", "Part-time jobs"], [us + "/part-time", "Part-time jobs in the US"], [us + "/over-100k", "US jobs paying over $100,000"], ["/jobs/companies", "All employers"], ["/jobs/statistics", "Job market statistics"], ["/guides", "Guides"],
+    ["/jobs/posted-today", "Jobs posted today"], ["/jobs/part-time", "Part-time jobs"], [us + "/part-time", "Part-time jobs in the US"], [us + "/over-100k", "US jobs paying over $100,000"], ["/jobs/companies", "All employers"], ["/jobs/statistics", "Job market statistics"], ["/mcp", "Search jobs from ChatGPT and Claude"], ["/guides", "Guides"],
   ]],
 ];
 

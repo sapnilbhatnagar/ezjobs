@@ -13,7 +13,7 @@ const unanswered = ["sector", "stage", "west", "south", "east", "north"];
 export const EMPTY = Symbol("no roles");
 
 /** A catalogue city also covers its suburbs and other spellings, as its own search does. */
-function cityPlaces(ix: JobIndex, id: string, country?: string) {
+export function cityPlaces(ix: JobIndex, id: string, country?: string) {
   const near = (CITY_ALIASES[id] ?? []).map((name) => { const [town, region] = name.split(","); return [fold(town.trim()), region?.trim()] as const; });
   const own = ix.head.places.filter(([, slug]) => slug === id), lands = new Set((country ? own.filter(([land]) => ix.head.countries[land][0] === country) : own).map(([land]) => land));
   const out = new Set<number>();
