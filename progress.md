@@ -1,5 +1,15 @@
 # EzJobs progress
 
+## 23 December 2026 · Job pages down for half a day, and what stops it happening again
+
+From about 09:45 UTC the job index could not answer. Crawlers for Claude, ChatGPT, Meta and ShapBot had read about 150,000 pages in a day, each built from scratch, and used up the 100,000 requests Cloudflare gives free each day. Job List fell back to the 31,000 roles in the live catalogue, and lists such as `/jobs/role/software-engineer` answered 404 on the site.
+
+Cloudflare now keeps every finished page and hands it out again without asking the index, for up to 12 hours for a list and 3 for a role. If the index cannot answer, the kept copy goes on being served for three days. A page with no copy answers 503 with a time to come back, never 404. Bulk crawlers get 45,000 new pages a day between them, and all pages together 85,000, so searches, the map and publishing always have room. `/status` shows the day's count as `built`.
+
+robots.txt leaves Google, Bing, ChatGPT search, Claude search and Perplexity as they were. Crawlers that fetch the whole site at once skip the numbered pages of a list, which made up more than half of the addresses they found. ClaudeBot, which collects training text, reads lists and guides and waits 30 seconds between pages.
+
+Vercel counts every visit too, and 887,000 of its free 1,000,000 a month were used by noon. Answering the job pages from Cloudflare directly would end that. It needs the founder's yes, because it moves the domain's name servers.
+
 ## 23 December 2026 · Three answer pages
 
 Added `/guides/companies-that-sponsor-work-visas` (the official employer list for each country, checked on 23 December), `/guides/hiringcafe-alternatives` and `/guides/is-ezjobs-legit`, with question and answer data, homepage links under "Guides", entries in `llms.txt`, and a link from every visa list. `/guides/job-search-sites-compared` has today's counts. Build, tests, types, performance and the search checks passed.

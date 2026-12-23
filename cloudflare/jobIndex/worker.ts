@@ -48,37 +48,27 @@ async function hasPass(req: Request, env: Env) {
 const PASS = "x-ezjobs-pass";
 const open = { "Access-Control-Allow-Origin": site, "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex" };
 const json = (body: unknown, status = 200, cache = "no-store") => new Response(JSON.stringify(body), { status, headers: { ...open, "Content-Type": "application/json", "Cache-Control": cache } });
-// Pages change when a new index lands, a few times a day. Vercel keeps a copy close to readers and
-// goes on serving the last good one while it asks for the next.
-const pageCache = { "Cache-Control": "public, max-age=0, must-revalidate", "Vercel-CDN-Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=86400" };
-// A role can close between two indexes, so its page is not kept for a day.
-const roleCache = { ...pageCache, "Vercel-CDN-Cache-Control": "public, s-maxage=3600, stale-while-revalidate=3600, stale-if-error=21600" };
+// Pages change when a new index lands, a few times a day. Cloudflare keeps every finished answer in front of this Worker
+// ("cache" in wrangler.jsonc) and hands it out again without waking the store. Vercel keeps a second copy close to readers.
+// Both go on serving the last good copy while they ask for the next one, and while the index cannot answer.
+// "Vary" keeps a compressed copy away from readers that cannot unpack it, which includes some answer engines.
+const HOUR = 3600, DAY = 86400;
+const keep = (fresh: number, stale: number, outage: number) => ({ Vary: "Accept-Encoding", "Cloudflare-CDN-Cache-Control": `public, max-age=${fresh}, stale-while-revalidate=${stale}, stale-if-error=${outage}` });
+const pageCache = { ...keep(12 * HOUR, 12 * HOUR, 3 * DAY), "Cache-Control": "public, max-age=0, must-revalidate", "Vercel-CDN-Cache-Control": "public, s-maxage=3600, stale-while-revalidate=21600, stale-if-error=259200" };
+// A role can close between two indexes, so its page is not kept for long.
+const roleCache = { ...pageCache, ...keep(3 * HOUR, 3 * HOUR, DAY), "Vercel-CDN-Cache-Control": "public, s-maxage=3600, stale-while-revalidate=3600, stale-if-error=21600" };
+/** Answers for the site's own lists and map. */
+const answerCache = (seconds: number) => ({ ...open, ...keep(seconds, seconds, DAY), "Content-Type": "application/json", "Cache-Control": "public, max-age=60" });
 
-const held = new Map<string, { body: ArrayBuffer; headers: Headers; until: number }>();
-let weight = 0;
-function near(key: string) {
-  const hit = held.get(key);
-  if (!hit) return;
-  if (hit.until > Date.now()) return new Response(hit.body, { headers: hit.headers });
-  weight -= hit.body.byteLength; held.delete(key);
-}
-function stay(key: string, body: ArrayBuffer, headers: Headers, seconds: number) {
-  if (body.byteLength > 200_000) return;
-  if (weight > 12_000_000) { held.clear(); weight = 0; }
-  weight += body.byteLength - (held.get(key)?.body.byteLength ?? 0);
-  held.set(key, { body, headers, until: Date.now() + seconds * 1000 });
-}
-/** "x-keep" is a note between the store and this handler. It never leaves. */
-function hand(answer: Response, state: string) {
-  const out = new Response(answer.body, answer);
-  out.headers.delete("x-keep"); out.headers.set("X-EzJobs-Index", state);
-  // Cloudflare compresses on the way out. Without this, Vercel keeps one compressed copy and gives
-  // it to readers that cannot unpack it, which includes some answer engines.
-  if (!/accept-encoding/i.test(out.headers.get("Vary") ?? "")) out.headers.append("Vary", "Accept-Encoding");
-  // The shared cache rewrites this header for itself. Readers get the store's own rule back.
-  if (/s-maxage/.test(out.headers.get("Cache-Control") ?? "")) out.headers.set("Cache-Control", out.headers.has("Vercel-CDN-Cache-Control") ? pageCache["Cache-Control"] : "public, max-age=60");
-  return out;
-}
+/** Crawlers that read the whole site in one go. The ones behind Google, Bing, ChatGPT search, Claude and Perplexity are not here. */
+const crawler = /GPTBot|ClaudeBot|meta-(?:externalagent|webindexer)|ShapBot|Bytespider|CCBot|Amazonbot|AhrefsBot|SemrushBot|DotBot|MJ12bot|PetalBot|backlinks/i;
+/** New pages the store builds in a day. The free plan gives it 100,000 requests for everything, and people's searches,
+ *  the map and publishing need their part. Copies already made do not count. */
+const CRAWLER_PAGES = 45_000, ALL_PAGES = 85_000, CRAWLER = "x-ezjobs-crawler", REST = "x-ezjobs-rest";
+/** Until when this instance stops asking for new pages: for those crawlers, and for everyone. */
+const rest = { crawlers: 0, all: 0 }, midnight = () => Math.ceil(Date.now() / 86400_000) * 86400_000;
+/** 503 with Retry-After keeps a page's place in search while the index cannot write it. */
+const resting = (until = Date.now() + 3600_000) => new Response(directoryNotice("/jobs", true), { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store", "Retry-After": String(Math.ceil((until - Date.now()) / 1000)) } });
 
 /** Assistants ask here from any site or app. Nothing behind it is private, and nothing can be changed. */
 const anyone = { "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex", "Cache-Control": "no-store" };
@@ -101,7 +91,7 @@ async function connector(req: Request, serve: DurableObjectStub<Store>) {
 }
 
 export default {
-  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url), path = url.pathname, read = req.method === "GET" || req.method === "HEAD";
     const store = (name: string) => env.STORE.get(env.STORE.idFromName(name), { locationHint: "weur" });
     if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain" } });
@@ -110,7 +100,10 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...open, "Access-Control-Allow-Methods": "GET", "Access-Control-Allow-Headers": "authorization", "Access-Control-Max-Age": "86400" } });
     if (path.startsWith("/private/") || path.startsWith("/build/")) {
       if (!(await builder(req))) return json({ error: "Not authorised" }, 401);
-      return store(path.startsWith("/private/") ? "private" : "serve").fetch(req);
+      const answer = await store(path.startsWith("/private/") ? "private" : "serve").fetch(req), out = new Response(answer.body, answer);
+      // Kept copies are handed out before the check above, so nothing from the builder's side may become one.
+      out.headers.set("Cache-Control", "private, no-store");
+      return out;
     }
     if (!read) return json({ error: "Invalid method" }, 405);
     if (!/^\/(?:jobs(?:\/[a-z0-9-]{1,80}){0,8}|jobs-sitemap(?:-\d{1,5})?\.xml|roles|atlas|places|(?:job|role)\/[a-z0-9-]{1,180}|mcp|status)$/.test(path)) return json({ error: "Not found" }, 404);
@@ -119,31 +112,27 @@ export default {
     if ((list || path.startsWith("/role/")) && url.searchParams.get("access") === "full") {
       const full = await hasPass(req, env), ask = new Request(key, full ? { headers: { [PASS]: "1" } } : undefined), private_ = await store("serve").fetch(ask);
       const answer = new Response(private_.body, private_);
-      answer.headers.set("Cache-Control", "private, no-store"); answer.headers.delete("x-keep");
+      answer.headers.set("Cache-Control", "private, no-store"); answer.headers.delete("Cloudflare-CDN-Cache-Control");
       return answer;
     }
-    const kept = near(key.url) ?? (await caches.default.match(key));
-    if (kept) return hand(kept, "HIT");
-    const page = path.startsWith("/job");
+    const page = path.startsWith("/job"), crawls = page && crawler.test(req.headers.get("user-agent") ?? ""), until = page ? Math.max(rest.all, crawls ? rest.crawlers : 0) : 0;
+    if (until > Date.now()) return resting(until);
     let answer: Response;
-    try { answer = await store("serve").fetch(key); } catch { answer = new Response("Unavailable", { status: 503, headers: { ...open, "Retry-After": "60", "Cache-Control": "no-store" } }); }
-    // Without an index, or without this role in it, the site's own pages answer from the live catalogue.
-    if (answer.status === 503 && page) {
-      const part = /^\/jobs-sitemap-(\d+)\.xml$/.exec(path)?.[1];
-      return fetch(site + "/api/discovery?page=" + (part ? "/jobs/sitemap/" + part : path), { redirect: "manual" });
+    try { answer = await store("serve").fetch(crawls ? new Request(key, { headers: { [CRAWLER]: "1" } }) : key); } catch (error) {
+      console.warn(JSON.stringify({ event: "store_unreachable", message: String((error as Error)?.message ?? error).slice(0, 200) }));
+      answer = new Response("Unavailable", { status: 503, headers: { ...open, "Retry-After": "60", "Cache-Control": "no-store" } });
     }
-    if (answer.status === 200) {
-      const seconds = Number(answer.headers.get("x-keep"));
-      if (seconds) {
-        // workers.dev may ignore the shared cache, so a small copy also stays in this instance.
-        const body = await answer.arrayBuffer(), headers = new Headers(answer.headers), copy = new Headers(headers);
-        copy.set("Cache-Control", "public, s-maxage=" + seconds);
-        ctx.waitUntil(caches.default.put(key, new Response(body, { headers: copy })).catch(() => {}));
-        stay(key.url, body, headers, seconds);
-        return hand(new Response(body, { headers }), "MISS");
-      }
-    }
-    return answer;
+    if (answer.headers.has(REST)) return resting(rest[crawls ? "crawlers" : "all"] = midnight());
+    // Only a role this index has not seen yet is written by the site. When the index itself cannot answer, asking the
+    // site for every page would spend its own allowance, so visitors get a short page and search engines come back later.
+    if (answer.status !== 503 || !page) return answer;
+    if (!answer.headers.has("x-ask-site")) return resting();
+    const told = await fetch(site + "/api/discovery?page=" + path, { redirect: "manual" });
+    if (told.status !== 404 && told.status !== 410) return told;
+    // Crawlers ask for closed roles again and again. The site needs to say so once.
+    const closed = new Response(told.body, told);
+    closed.headers.set("Cloudflare-CDN-Cache-Control", `public, max-age=${6 * HOUR}`);
+    return closed;
   },
 };
 
@@ -154,8 +143,8 @@ const gzip = async (lines: string[]) => new Response(new Blob([lines.join("\n")]
 export class Store extends DurableObject<Env> {
   #sql = this.ctx.storage.sql;
   #index?: Promise<JobIndex | null>;
-  /** Questions from assistants, saved once a minute at most. */
-  #asked?: Counted; #saved = 0;
+  /** Questions from assistants and pages built, by day. Saved once a minute at most. */
+  #counts = new Map<string, Counted>(); #saved = new Map<string, number>();
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.#sql.exec("CREATE TABLE IF NOT EXISTS parts(name TEXT, version TEXT, part INTEGER, data BLOB, PRIMARY KEY(name,version,part)) WITHOUT ROWID");
@@ -164,10 +153,11 @@ export class Store extends DurableObject<Env> {
   }
   /** For the admin report: pages IndexNow accepted today, and those still waiting for their turn. */
   #announced() { const s = this.#head<Told>("announce"); return s ? { ...count(s, new Date().toISOString().slice(0, 10), 0), waiting: s.queued - s.sent, last: s.last ?? null, failed: s.failed ?? null } : null; }
-  #assistants(more = 0) {
-    this.#asked = count(this.#asked ?? this.#head<Counted>("assistants") ?? { day: "", today: 0, yesterday: 0 }, new Date().toISOString().slice(0, 10), more);
-    if (more && Date.now() - this.#saved > 60_000) { this.#saved = Date.now(); this.#sql.exec("INSERT OR REPLACE INTO heads VALUES('assistants',?)", JSON.stringify(this.#asked)); }
-    return this.#asked;
+  #count(name: "assistants" | "pages", more = 0) {
+    const now = count(this.#counts.get(name) ?? this.#head<Counted>(name) ?? { day: "", today: 0, yesterday: 0 }, new Date().toISOString().slice(0, 10), more);
+    this.#counts.set(name, now);
+    if (more && Date.now() - (this.#saved.get(name) ?? 0) > 60_000) { this.#saved.set(name, Date.now()); this.#sql.exec("INSERT OR REPLACE INTO heads VALUES(?,?)", name, JSON.stringify(now)); }
+    return now;
   }
   #head<T>(name: string) { const row = this.#sql.exec<{ value: string }>("SELECT value FROM heads WHERE name=?", name).toArray()[0]; return row ? (JSON.parse(row.value) as T) : null; }
   /** Every finished week of the hiring report. A week is counted again for three days, then stays as it is. */
@@ -240,21 +230,22 @@ export class Store extends DurableObject<Env> {
     try {
       if (path.startsWith("/private/") || path.startsWith("/build/")) return await this.#write(req, path);
       const ix = await this.index(), full = req.headers.get(PASS) === "1";
-      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.head.companies.length, pages: ix.pages.size, salaries: ix.salaries.size, announced: this.#announced(), assistants: this.#assistants() } : { roles: 0 }, 200, "public, max-age=60");
+      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.head.companies.length, pages: ix.pages.size, salaries: ix.salaries.size, announced: this.#announced(), assistants: this.#count("assistants"), built: this.#count("pages") } : { roles: 0 });
       // The site falls back to its own Directory while there is no index here.
       if (!ix) return new Response("No index yet", { status: 503, headers: { ...open, "Retry-After": "300", "Cache-Control": "no-store" } });
+      if (path.startsWith("/job") && this.#count("pages", 1).today > (req.headers.has(CRAWLER) ? CRAWLER_PAGES : ALL_PAGES)) return new Response("Enough for today", { status: 503, headers: { ...open, [REST]: "1", "Cache-Control": "no-store" } });
       if (path === "/mcp" && req.method === "POST") {
-        if (this.#assistants().today >= EACH_DAY) return refused(429, "EzJobs has answered its share of questions for today. Search at " + site, { "Retry-After": "3600" });
+        if (this.#count("assistants").today >= EACH_DAY) return refused(429, "EzJobs has answered its share of questions for today. Search at " + site, { "Retry-After": "3600" });
         const reply = await assistant(ix, await req.text(), req.headers, (row) => this.#stored(ix, row));
-        if (reply.used) this.#assistants(1);
+        if (reply.used) this.#count("assistants", 1);
         return new Response(reply.body === undefined ? null : JSON.stringify(reply.body), { status: reply.status, headers: { ...anyone, ...(reply.body === undefined ? {} : { "Content-Type": "application/json" }) } });
       }
-      if (path === "/mcp") return new Response(connectPage(ix), { headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", ...pageCache, "x-keep": "3600" } });
-      if (path === "/places") return new Response(JSON.stringify(placeList(ix)), { headers: { ...open, "Content-Type": "application/json", "Cache-Control": "public, max-age=300", "x-keep": "1800" } });
+      if (path === "/mcp") return new Response(connectPage(ix), { headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" } });
+      if (path === "/places") return new Response(JSON.stringify(placeList(ix)), { headers: { ...answerCache(1800), "Cache-Control": "public, max-age=300" } });
       if (path === "/atlas") {
         const body = atlasCounts(ix, url.searchParams);
         if (!body) return json({ error: "Check the search options." }, 400);
-        return new Response(JSON.stringify(body), { headers: { ...open, "Content-Type": "application/json", "Cache-Control": "public, max-age=60", "x-keep": "300" } });
+        return new Response(JSON.stringify(body), { headers: answerCache(300) });
       }
       if (path === "/roles" && url.searchParams.has("ids")) {
         let ids: unknown;
@@ -262,30 +253,30 @@ export class Store extends DurableObject<Env> {
         if (!Array.isArray(ids) || ids.length > 20 || ids.some((id) => typeof id !== "string" || !indexId.test(id))) return json({ error: "Check the search options." }, 400);
         const found = [];
         for (const id of ids as string[]) { const r = await this.record(id); if (r?.record) found.push(publicRole(r.ix, r.row, r.record, full)); }
-        return new Response(JSON.stringify(found), { headers: { ...open, "Content-Type": "application/json", "Cache-Control": "public, max-age=60", "x-keep": "300" } });
+        return new Response(JSON.stringify(found), { headers: answerCache(300) });
       }
       if (path === "/roles") {
         const filter = searchFilter(ix, url.searchParams);
         if (!filter) return json({ error: "Check the search options." }, 400);
         const body = await roleList(ix, filter, url.searchParams, async (rows) => { const out = new Map<number, RecordRow>(); for (const i of rows) { const r = ix.isWide(i) ? await this.#stored(ix, i) : null; if (r) out.set(i, r); } return out; }, full);
         if (!body) return json({ error: "Check the search options." }, 400);
-        return new Response(JSON.stringify(body), { headers: { ...open, "Content-Type": "application/json", "Cache-Control": "public, max-age=60", "x-keep": "300" } });
+        return new Response(JSON.stringify(body), { headers: answerCache(300) });
       }
       if (path.startsWith("/role/")) {
         const r = await this.record(path.slice(6));
-        return r?.record ? new Response(JSON.stringify(publicRole(r.ix, r.row, r.record, full)), { headers: { ...open, "Content-Type": "application/json", "Cache-Control": "public, max-age=60", "x-keep": "600" } }) : json({ error: "This posting is no longer available." }, 404);
+        return r?.record ? new Response(JSON.stringify(publicRole(r.ix, r.row, r.record, full)), { headers: answerCache(600) }) : json({ error: "This posting is no longer available." }, 404);
       }
       if (path.startsWith("/job/")) {
         const id = path.slice(5), wide = indexId.test(id), row = wide ? ix.find(id) : ix.findLive(id), record = row === null ? null : await this.#stored(ix, row);
-        if (row !== null && record) return new Response(rolePage(ix, row, record), { headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", ...(wide ? { "X-Robots-Tag": "noindex" } : {}), ...roleCache, "x-keep": "900" } });
+        if (row !== null && record) return new Response(rolePage(ix, row, record), { headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", ...(wide ? { "X-Robots-Tag": "noindex" } : {}), ...roleCache } });
         // The site writes the page of a free role, of one this index has not seen yet and of one without a preview here.
-        if (!wide) return new Response("Ask the site", { status: 503, headers: { ...open, "Cache-Control": "no-store" } });
+        if (!wide) return new Response("Ask the site", { status: 503, headers: { ...open, "x-ask-site": "1", "Cache-Control": "no-store" } });
       }
       const file = /^\/jobs-sitemap(?:-(\d+))?\.xml$/.exec(path), body = file ? sitemap(ix, file[1] === undefined ? undefined : Number(file[1]), reportPaths(this.#weeks(ix))) : path === REPORT || path.startsWith(REPORT + "/") ? reports(ix, this.#weeks(ix), path) : render(ix, path);
       const sheet = /^\/jobs\/statistics\/[a-z0-9-]+\/csv$/.test(path);
       const headers = { "Content-Type": file ? "application/xml; charset=utf-8" : sheet ? "text/csv; charset=utf-8" : "text/html; charset=utf-8", ...(sheet ? { "X-Robots-Tag": "noindex" } : {}), "X-Content-Type-Options": "nosniff", "X-EzJobs-Version": ix.head.version };
-      if (!body) return new Response(directoryNotice("/jobs", false), { status: 404, headers: { ...headers, "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex", "Cache-Control": "public, max-age=0", "Vercel-CDN-Cache-Control": "public, s-maxage=600" } });
-      return new Response(body, { headers: { ...headers, ...pageCache, "x-keep": "900" } });
+      if (!body) return new Response(directoryNotice("/jobs", false), { status: 404, headers: { ...headers, "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex", ...keep(HOUR, HOUR, DAY), "Cache-Control": "public, max-age=0", "Vercel-CDN-Cache-Control": "public, s-maxage=600" } });
+      return new Response(body, { headers: { ...headers, ...pageCache } });
     } catch (error) {
       console.warn(JSON.stringify({ event: "index_failure", path: path.slice(0, 80), message: (error as Error).message.slice(0, 120) }));
       return new Response("Unavailable", { status: 503, headers: { ...open, "Retry-After": "60", "Cache-Control": "no-store" } });

@@ -5,6 +5,8 @@
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": false },
+  // Cloudflare keeps finished answers and hands them out again without running the Worker. worker.ts says for how long.
+  "cache": { "enabled": true },
   "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }]
 }

@@ -1,0 +1,89 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("cloudflare:workers", () => ({ DurableObject: class { constructor(public ctx: unknown, public env: unknown) {} } }));
+vi.mock("jose", () => ({ createRemoteJWKSet: () => ({}), jwtVerify: async (token: string) => {
+  if (token !== "from-github") throw Error("Unknown");
+  return { payload: { repository_id: "1423663525", repository: "sapnilbhatnagar/ezjobs", ref: "refs/heads/main", workflow_ref: "sapnilbhatnagar/ezjobs/.github/workflows/job-index.yml@refs/heads/main", event_name: "schedule" } };
+} }));
+
+const index = "https://ezjobs-index.sapnilbhatnagar07.workers.dev", person = "Mozilla/5.0 (Macintosh)", training = "Mozilla/5.0 (compatible; GPTBot/1.4; +https://openai.com/gptbot)", search = "Mozilla/5.0 (compatible; OAI-SearchBot/1.3; +https://openai.com/searchbot)";
+type Answer = (req: Request) => Response | Promise<Response>;
+/** A fresh Worker, because each one remembers when to stop asking. */
+async function worker(store: Answer) {
+  vi.resetModules();
+  const asked: Request[] = [], { default: handler, Store } = await import("./worker.ts");
+  const env = { STORE: { idFromName: (name: string) => name, get: () => ({ fetch: async (at: string | Request, init?: RequestInit) => { const req = new Request(at, init); asked.push(req); return store(req); } }) } } as never;
+  return { asked, Store, ask: (path: string, agent = person, headers: Record<string, string> = {}) => handler.fetch(new Request(index + path, { headers: { "user-agent": agent, ...headers } }), env) };
+}
+const site = vi.fn<typeof fetch>();
+beforeEach(() => { site.mockReset(); vi.stubGlobal("fetch", site); vi.spyOn(console, "warn").mockImplementation(() => {}); });
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+describe("when the index cannot answer", () => {
+  it("asks search engines to come back and leaves the site alone", async () => {
+    const { ask } = await worker(() => { throw Error("Exceeded allowed volume of requests in Durable Objects free tier."); });
+    for (const path of ["/jobs", "/jobs/role/software-engineer", "/jobs/salaries", "/jobs-sitemap.xml", "/job/greenhouse-acme-1"]) {
+      const answer = await ask(path);
+      expect(answer.status, path).toBe(503);
+      expect(Number(answer.headers.get("retry-after")), path).toBeGreaterThan(600);
+      expect(answer.headers.get("cache-control"), path).toBe("no-store");
+      expect(answer.headers.get("x-robots-tag"), path).toBeNull();
+    }
+    expect((await ask("/roles?limit=25")).status).toBe(503);
+    expect(site).not.toHaveBeenCalled();
+  });
+  it("lets the site write a role this index has not seen, and keeps a closed one closed", async () => {
+    const { ask } = await worker(() => new Response("Ask the site", { status: 503, headers: { "x-ask-site": "1" } }));
+    site.mockResolvedValueOnce(new Response("A new role", { headers: { "Cache-Control": "public, s-maxage=3600" } }));
+    expect(await (await ask("/job/greenhouse-acme-1")).text()).toBe("A new role");
+    site.mockResolvedValueOnce(new Response("Closed", { status: 404 }));
+    const closed = await ask("/job/greenhouse-acme-2");
+    expect(closed.status).toBe(404);
+    expect(closed.headers.get("cloudflare-cdn-cache-control")).toBe("public, max-age=21600");
+    expect(site.mock.calls.map(([at]) => String(at))).toEqual(["1", "2"].map((n) => "https://www.ezjobs.company/api/discovery?page=/job/greenhouse-acme-" + n));
+  });
+});
+
+describe("the day's share", () => {
+  const spent: Answer = (req) => req.headers.has("x-ezjobs-crawler") ? new Response("Enough for today", { status: 503, headers: { "x-ezjobs-rest": "1" } }) : new Response("A page");
+  it("stops bulk crawlers and goes on serving people and search", async () => {
+    const { ask, asked } = await worker(spent);
+    const first = await ask("/jobs/spain", training);
+    expect(first.status).toBe(503);
+    expect(Number(first.headers.get("retry-after"))).toBeLessThanOrEqual(86400);
+    expect((await ask("/jobs/france", training)).status).toBe(503);
+    expect(asked).toHaveLength(1);
+    for (const agent of [person, search]) expect((await ask("/jobs/france", agent)).status, agent).toBe(200);
+  });
+  it("cannot be claimed from outside", async () => {
+    const { ask, asked } = await worker(() => new Response("A page"));
+    await ask("/jobs/spain", person, { "x-ezjobs-crawler": "1", "x-ezjobs-pass": "1" });
+    expect([...asked[0].headers.keys()]).toEqual([]);
+  });
+  it("counts pages and nothing else", async () => {
+    const { Store } = await worker(() => new Response()), today = new Date().toISOString().slice(0, 10);
+    const sql = { exec: (query: string, name?: string) => ({ toArray: () => (query.startsWith("SELECT value") && name === "pages" ? [{ value: JSON.stringify({ day: today, today: 45_000, yesterday: 9 }) }] : []) }) };
+    const store = new Store({ storage: { sql } } as never, {} as never);
+    vi.spyOn(store, "index").mockResolvedValue({ head: { version: "v", at: 1798000000, roles: 0, catalogue: [], companies: [] }, pages: new Map(), salaries: new Map(), recent: () => [] } as never);
+    const ask = (path: string, crawler = false) => store.fetch(new Request(index + path, crawler ? { headers: { "x-ezjobs-crawler": "1" } } : undefined));
+    expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 45_000, yesterday: 9 } });
+    const refused = await ask("/jobs/nowhere", true), person = await ask("/jobs/nowhere");
+    expect([refused.status, refused.headers.has("x-ezjobs-rest")]).toEqual([503, true]);
+    expect([person.status, person.headers.has("x-ezjobs-rest")]).toEqual([404, false]);
+    expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 45_002 } });
+  });
+});
+
+describe("kept copies", () => {
+  it("never include anything from the builder's side", async () => {
+    const { ask } = await worker(() => new Response("state", { headers: { "Cache-Control": "public, max-age=60" } }));
+    expect((await ask("/private/lane-lever")).status).toBe(401);
+    const answer = await ask("/private/lane-lever", person, { authorization: "Bearer from-github" });
+    expect([answer.status, answer.headers.get("cache-control")]).toEqual([200, "private, no-store"]);
+  });
+  it("never include an answer for one pass holder", async () => {
+    const { ask } = await worker(() => new Response("[]", { headers: { "Cache-Control": "public, max-age=60", "Cloudflare-CDN-Cache-Control": "public, max-age=300" } }));
+    const answer = await ask("/roles?access=full");
+    expect([answer.headers.get("cache-control"), answer.headers.get("cloudflare-cdn-cache-control")]).toEqual(["private, no-store", null]);
+  });
+});

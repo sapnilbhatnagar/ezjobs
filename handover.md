@@ -18,6 +18,8 @@ Assistants. www.ezjobs.company/mcp lets ChatGPT, Claude and other assistants sea
 
 Hiring report. cloudflare/jobIndex/reports.ts writes /jobs/hiring-report and one page for each week. A week is recounted for three days after it ends and never changes after that.
 
+Free limits and crawlers. Cloudflare gives 100,000 Worker requests and 100,000 store requests a day, reset at 00:00 UTC. Vercel gives 1,000,000 requests and 4 hours of computing time over the last 30 days, and can pause every project above that. On 23 December crawlers used up the store's share in under ten hours. "cache" in cloudflare/jobIndex/wrangler.jsonc keeps finished answers in front of the Worker, and keep() in worker.ts says for how long. CRAWLER_PAGES and ALL_PAGES there are the daily shares, and /status shows the count as built. The cache stands in front of the sign-in checks, so any private answer must say no-store. A new deployment starts with an empty cache.
+
 Telling search engines. cloudflare/jobIndex/announce.ts sends 60 changed addresses every five minutes to IndexNow and waits an hour after a refusal. It was refused once on 23 December after 300 addresses. If that repeats, slow it down.
 
 Role texts. Each publish reads up to 60 batches of 100 stored adverts through api/world.ts?texts=1 and stops at the first slow or refused answer. The publish log shows the numbers as filled and left.
@@ -32,9 +34,9 @@ Connection stalls. On 22 December about one connection in four to 216.198.79.65,
 
 Resume in this order.
 
-1. When the SuccessFactors read has published, ask the Worker for `/roles?city=country:GA` and the same for AZ, BW, BB, SH, GP, MH and NE. They must hold no American or German jobs. This has to be live before 00:00 UTC on 24 December, when the hiring report for 14 to 20 December stops changing.
-2. After the three long reads publish, read the new waiting names with the rules above, approve and publish again.
-3. New answer pages in content/guides/answers.json: whether EzJobs is legitimate, alternatives to HiringCafe, and how to find companies that sponsor visas with the official registers. Check every fact at its source. Refresh the numbers in /guides/job-search-sites-compared.
+1. Ask the founder about moving the domain's name servers to Cloudflare, so that job pages no longer pass through Vercel. Then copy the DNS records, keep AI crawlers allowed, set encryption to Full (strict) and add Worker routes for /jobs*, /job/*, /role/* and /mcp.
+2. Job List and Job Maps open on tech roles and tech employers, with every other job behind "All industries". Weak titles such as barn assistant stay out.
+3. Read the new waiting names from the Paylocity, JazzHR and BambooHR reads with the rules above, approve and publish.
 4. A salary checker on the salary pages.
 5. Compare the live sitemaps with the list saved before the release. Check that Job List and Job Maps count 45 days and the Directory 21.
 6. Update docs/posting-sources.md, docs/search-and-scale.md and design.md for the new systems, page types and footer groups.

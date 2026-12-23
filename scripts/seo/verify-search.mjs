@@ -17,13 +17,13 @@ async function read(path, token = "public") {
   return response.text();
 }
 const robots = await read("/robots.txt");
-// The first group covers every search and answer crawler. Only training and link-data crawlers have their own.
+// The first group covers search engines and the crawlers behind answers. Crawlers that fetch the whole site at once have their own.
 const groups = robots.split(/\n\s*\n/).filter(g => /^User-agent:/i.test(g));
 const agents = (g) => [...g.matchAll(/^User-agent:\s*(\S+)/gim)].map(m => m[1]);
-assert.deepEqual(groups.map(agents), [["*"], ["GPTBot", "meta-externalagent"], ["AhrefsBot"]]);
+assert.deepEqual(groups.map(agents), [["*"], ["GPTBot", "ClaudeBot", "meta-externalagent"], ["meta-webindexer", "ShapBot"], ["AhrefsBot"]]);
 assert.match(groups[0], /^Allow: \/\s*$/m);
 const closed = (g) => [...g.matchAll(/^Disallow:\s*(\S+)/gim)].map(m => m[1]);
-for (const route of ["/role/", "/api/", "/admin", "/account", "/tracker"]) assert.ok(groups.slice(0, 2).every(g => closed(g).includes(route)));
+for (const route of ["/role/", "/api/", "/admin", "/account", "/tracker"]) assert.ok(groups.slice(0, 3).every(g => closed(g).includes(route)));
 assert.ok(closed(groups[0]).every(path => ["/role/", "/api/", "/admin", "/account", "/tracker"].includes(path)
   || path.startsWith("/?*")), "Review new robots exclusions");
 for (const file of ["sitemap.xml", "jobs-sitemap.xml"]) assert.ok(robots.includes("Sitemap: " + origin + "/" + file));

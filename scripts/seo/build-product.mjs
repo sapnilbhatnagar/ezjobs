@@ -19,14 +19,19 @@ const links = {
   "/about": "About EzJobs",
 };
 
-/** How much the index holds today, or nothing when it does not answer: a build never waits for it or guesses. */
+const listed = /As of \d{1,2} \w+ \d{4}, it lists [\d,]+ open professional roles at [\d,]+ employers, all posted in the last 21 days\./;
+/** How much the index holds today. When it does not answer, the sentence already on the site stays, because it carries its own
+ *  date. A build never waits for either or guesses. */
 async function size() {
+  const read = async (at) => (await fetch(at, { signal: AbortSignal.timeout(8000) })).text();
   try {
-    const { fresh, employers, at } = await (await fetch(INDEX + "/status", { signal: AbortSignal.timeout(8000) })).json();
-    if (!(fresh > 1000 && employers > 100)) return "";
-    const day = new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-    return ` As of ${day}, it lists ${fresh.toLocaleString("en-GB")} open professional roles at ${employers.toLocaleString("en-GB")} employers, all posted in the last 21 days.`;
-  } catch { return ""; }
+    const { fresh, employers, at } = JSON.parse(await read(INDEX + "/status"));
+    if (fresh > 1000 && employers > 100) {
+      const day = new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+      return ` As of ${day}, it lists ${fresh.toLocaleString("en-GB")} open professional roles at ${employers.toLocaleString("en-GB")} employers, all posted in the last 21 days.`;
+    }
+  } catch { /* The site's own sentence follows. */ }
+  try { const said = listed.exec(await read("https://www.ezjobs.company/")); return said ? " " + said[0] : ""; } catch { return ""; }
 }
 
 export async function buildProduct(output, index, escape) {

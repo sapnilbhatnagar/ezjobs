@@ -172,14 +172,17 @@ const sourceUrls = urls.map(route => {
 await fs.writeFile(path.join(output, 'sitemap.xml'),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   sourceUrls.join("\n") + '\n</urlset>\n');
-// Search and answer crawlers all follow the first group. A crawler named below reads only its own group, so that
-// group repeats the private paths. /role/ holds previews that no search engine should list. Job pages close within weeks: crawlers that train models read the lists and
-// guides instead, and a link database reads the main pages. vercel.json sends them here from the rest.
+// Search engines and the crawlers behind ChatGPT, Claude and Perplexity answers follow the first group, which leaves every
+// public page open. A crawler named below reads only its own group, so that group repeats the private paths. /role/ holds
+// previews that no search engine should list. Job pages close within weeks: crawlers that train models read the lists and
+// guides instead, and a link database reads the main pages. vercel.json sends the older ones here from the rest. Crawlers that
+// fetch the whole site in a night also skip the numbered pages of a list, which once used up the free daily allowance.
 const privatePaths=['/api/','/admin','/account','/tracker',...['city','country','job','q','employer'].map(k=>'/?*'+k+'=')];
-const group=(agents,allow,disallow)=>[...agents.map(a=>'User-agent: '+a),...allow.map(p=>'Allow: '+p),...disallow.map(p=>'Disallow: '+p)].join('\n');
+const group=(agents,allow,disallow,delay)=>[...agents.map(a=>'User-agent: '+a),...allow.map(p=>'Allow: '+p),...disallow.map(p=>'Disallow: '+p),...(delay?['Crawl-delay: '+delay]:[])].join('\n'), numbered='/jobs/*/page/';
 await fs.writeFile(path.join(output,'robots.txt'),[
   group(['*'],['/','/guides','/guides/'],['/role/',...privatePaths]),
-  group(['GPTBot','meta-externalagent'],['/','/guides','/guides/'],['/job/','/role/',...privatePaths]),
+  group(['GPTBot','ClaudeBot','meta-externalagent'],['/','/guides','/guides/'],['/job/','/role/',numbered,...privatePaths],30),
+  group(['meta-webindexer','ShapBot'],['/','/guides','/guides/'],['/role/',numbered,...privatePaths]),
   group(['AhrefsBot'],['/$','/about$','/guides','/jobs$'],['/']),
   `Sitemap: ${origin}/sitemap.xml\nSitemap: ${origin}/jobs-sitemap.xml\n`,
 ].join('\n\n'));
