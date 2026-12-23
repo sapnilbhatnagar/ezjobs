@@ -112,6 +112,6 @@ describe("light records", () => {
     expect(long.long!.length).toBeLessThanOrEqual(850);
   });
   it("keeps a dated professional role in a covered place", () => expect(lightRole(job, "lever", none, now)).toMatchObject({ id: "abc", title: "Software Engineer", posted: Date.parse("2026-12-20T10:00:00Z") / 1000 }));
-  it.each([["an old date", { postedAt: "2026-11-01T00:00:00Z" }], ["no date", { postedAt: undefined }], ["a future date", { postedAt: "2027-01-10T00:00:00Z" }], ["an unknown place", { location: "Atlantis" }], ["frontline work", { title: "Forklift Driver" }],
+  it.each([["an old date", { postedAt: "2026-06-01T00:00:00Z" }], ["no date", { postedAt: undefined }], ["a future date", { postedAt: "2027-01-10T00:00:00Z" }], ["an unknown place", { location: "Atlantis" }], ["frontline work", { title: "Forklift Driver" }],
     ["an insecure link", { url: "http://jobs.lever.co/acme/abc" }], ["a link with credentials", { url: "https://a:b@jobs.lever.co/x" }]])("rejects %s", (_, change) => expect(lightRole({ ...(job as object), ...change } as never, "lever", none, now)).toBeNull());
 });

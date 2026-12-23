@@ -16,7 +16,7 @@ import { ACROSS_EUROPE, ANYWHERE, EUROPE, isLand, REACH_SHIFT, STAND_INS } from 
 import { salaryPages } from "../../shared/jobIndex/salaries.ts";
 import { classify, families, level, senior, titleTeam } from "../../shared/jobIndex/titles.ts";
 import { placeName } from "../../shared/placeName.ts";
-import { FRESH_DAYS } from "../../shared/postingWindows.ts";
+import { DEFAULT_POSTED, FRESH_DAYS } from "../../shared/postingWindows.ts";
 import { techTitle } from "../../shared/techTitles.ts";
 import { isOpenRole } from "../../src/lib/accessRules.ts";
 import { agrees, registered, type Siteless, type Sites } from "./sites.ts";
@@ -50,7 +50,7 @@ export interface Input {
   published?: ReadonlySet<string>;
   now: number;
 }
-type Draft = { posted: number; key: string; catalogue: number; company: number; label: string; title: string; families: number[]; flags: number; pay?: Light["pay"]; places: number[]; record?: RecordRow };
+type Draft = { posted: number; key: string; /** Where it was read. */ board?: string; catalogue: number; company: number; label: string; title: string; families: number[]; flags: number; pay?: Light["pay"]; places: number[]; record?: RecordRow };
 
 const world = new Intl.DisplayNames(["en"], { type: "region" });
 const landName = (code: string) => STAND_INS[code]?.[1] ?? COUNTRIES[code]?.name ?? world.of(code) ?? code;
@@ -74,7 +74,7 @@ export function employerSite(board: string, link: string, name: string, stated?:
 }
 
 export function build(input: Input) {
-  const { now } = input, since = (days: number) => Math.floor(now / 1000) - days * 86400, oldest = since(LIGHT_DAYS), fresh = since(FRESH_DAYS);
+  const { now } = input, since = (days: number) => Math.floor(now / 1000) - days * 86400, oldest = since(LIGHT_DAYS), usual = since(DEFAULT_POSTED), fresh = since(FRESH_DAYS);
   const companies: Head["companies"] = [], companyAt = new Map<string, number>(), countries: Head["countries"] = [], countryAt = new Map<string, number>();
   const places: Head["places"] = [], placeAt = new Map<string, number>(), held: Record<string, string[]> = {}, queue: { board: string; name: string; roles: number }[] = [];
   const company = (id: string, name: string) => {
@@ -94,7 +94,7 @@ export function build(input: Input) {
     return at;
   };
   const spot = (s: Spot) => { if (s.city < 0) return place(s.country, "", "", s.region); const [slug, name, region, , lat, lng] = cities[s.country][s.city]; return place(s.country, slug, name, region, lat, lng); };
-  const drafts: Draft[] = [], taken = new Map<string, Draft>(), abroad = new Map<string, Draft>(), catalogueIds: string[] = [];
+  const drafts: Draft[] = [], taken = new Map<string, Draft | undefined>(), abroad = new Map<string, Draft>(), catalogueIds: string[] = [];
   /** What an employer hires through, and how many technology words each of its adverts uses. */
   const traits = new Map<number, { systems: Set<string>; words: number[] }>(), traitsOf = (firm: number) => traits.get(firm) ?? traits.set(firm, { systems: new Set(), words: [] }).get(firm)!;
   const once = (firm: number, title: string, at: number | string) => firm + "|" + title.toLowerCase().replace(/\s+/g, " ") + "|" + at;
@@ -109,18 +109,22 @@ export function build(input: Input) {
 
   // The live catalogue first: its roles keep their own addresses and are never replaced.
   const known = new Map(input.cities.map((c) => [c.id, c])), nowhere = boardPlaces([]);
-  for (const [id, title, company_id, name, team, workplace, published, precision, scope, min, max, currency, substantive, ids, listed, label] of input.catalogue) {
-    const posted = Math.floor(Date.parse(published) / 1000);
-    // An employer's test advert can be titled with a single letter.
-    if (!(posted >= fresh) || posted * 1000 > now || !/\p{L}{2}/u.test(title)) continue;
+  const catalogueSpots = (scope: string, ids: string[], listed?: string, label?: string) => {
     const spots = new Set<number>();
     for (const c of ids.map((i) => known.get(i)).filter((c): c is CatalogueCity => !!c)) {
       if (scope === "country" || c.id.startsWith("country:")) { spots.add(place(c.country_code, "", "")); continue; }
       const match = cities[c.country_code]?.find(([slug]) => slug === c.id);
       spots.add(place(c.country_code, c.id, c.label, match?.[2] ?? "", match?.[4] ?? 0, match?.[5] ?? 0));
     }
-    if (!spots.size && listed) for (const s of placesOf(label, listed, boardPlaces([]))) if (s.country === listed) spots.add(spot(s));
+    if (!spots.size && listed) for (const s of placesOf(label, listed, nowhere)) if (s.country === listed) spots.add(spot(s));
     if (!spots.size && listed) spots.add(place(listed, "", ""));
+    return spots;
+  };
+  for (const [id, title, company_id, name, team, workplace, published, precision, scope, min, max, currency, substantive, ids, listed, label] of input.catalogue) {
+    const posted = Math.floor(Date.parse(published) / 1000);
+    // An employer's test advert can be titled with a single letter.
+    if (!(posted >= fresh) || posted * 1000 > now || !/\p{L}{2}/u.test(title)) continue;
+    const spots = catalogueSpots(scope, ids, listed, label);
     if (!spots.size) continue;
     const shown = shortName(employerName(name) ?? name), firm = company(companyId(shown) || companyId(company_id), shown), at = [...spots];
     catalogueIds.push(id);
@@ -144,64 +148,87 @@ export function build(input: Input) {
   }
   const fromCatalogue = drafts.length;
 
-  let boards = 0;
-  const siteless = new Map<number, Siteless>();
+  const siteless = new Map<number, Siteless>(), boards = new Set<string>(), verdicts = new Map<string, ReturnType<typeof reviewBoard> | undefined>(), newer = new Map<string, Map<string, Draft>>();
   // Oracle and Workday systems can publish one requisition on several sites. The largest site keeps it.
   const requisitions = new Set<string>();
   // The largest boards first, so a small copy of the same employer never displaces it.
-  for (const [board, feed] of [...input.feeds].sort((a, b) => b[1].lights.length - a[1].lights.length || (a[0] < b[0] ? -1 : 1))) {
-    const source = own_.get(board.toLowerCase()), own = source !== undefined, confirmed = feed.at !== undefined && now - feed.at <= 36 * 3600000;
-    // Older than three weeks, a role needs the employer's list to have named it in the last day and a half, and a
-    // description. The catalogue shows its own boards' older roles itself.
-    const lights = feed.lights.filter((l) => l.posted >= fresh || (l.posted >= oldest && confirmed && !own && !!l.text));
-    if (!lights.length) continue;
-    const verdict = reviewBoard(board, feed.names, lights, input.approved?.get(board.toLowerCase()));
-    if ("held" in verdict) { (held[verdict.held] ??= []).push(board); continue; }
-    if (!own && input.approved && !input.approved.has(board.toLowerCase())) { queue.push({ board, name: verdict.name, roles: lights.length }); continue; }
-    const evidence = boardPlaces(lights.map((l) => l.label)), firm = company(verdict.company, verdict.name), merged = new Map<string, Draft>(), about = traitsOf(firm);
-    about.systems.add(board.slice(0, board.indexOf(":")));
-    for (const l of lights) if (l.text) about.words.push(toldOf(l.flags) ?? techWords(l.long || l.text));
-    const system = /^(?:oracle|workday):[^/]+\//.exec(board)?.[0];
-    for (const l of lights) {
-      const number = system && system + l.id.slice(l.id.lastIndexOf(":") + 1);
-      if (number && requisitions.has(number)) continue;
-      const title = l.title.slice(0, 200), kinds = classify(title), spots = placesOf(l.label, l.country, evidence);
-      const remote = l.work === 1, open = remote ? l.open ?? 0 : 0;
-      if (!kinds || branchJob(verdict.company, title) || (!spots.length && !(remote && roams(l.label)))) continue;
-      if (number) requisitions.add(number);
-      const at = [...new Set(spots.map(spot))];
-      // A remote role that names a region, or nothing, is listed in the employer's words without a country.
-      const acrossEurope = !!(open & EUROPE) && !spots.some((s) => AREAS.europe.lands.has(s.country));
-      if (acrossEurope) at.push(place(ACROSS_EUROPE, "", "")); else if (!at.length) at.push(place(ANYWHERE, "", ""));
-      // The catalogue reads its own boards more often, so there one title in one country is one role.
-      // Its copy stays and learns what the advert says about language, visas and pay.
-      const twin = own ? exact.get(fingerprint(source, l.id)) : undefined;
-      const live = twin ?? at.map((p) => (own ? abroad.get(once(firm, title, "c" + places[p][0])) : undefined) ?? taken.get(once(firm, title, p))).find((d) => d?.catalogue);
-      if (live) {
-        live.flags |= offers(said(board, l.flags), l.text) | (workOf(live.flags) === 1 ? open << REACH_SHIFT : 0); live.pay ??= l.pay;
-        // The preview lets Cloudflare write the role's page. A free role shows its whole advert, which comes with its text.
-        if (l.text) for (const d of twin ? [twin] : [live, ...at.map((p) => taken.get(once(firm, title, p)))]) if (d?.catalogue && !(d.flags & FREE)) d.record ??= ["", l.long || l.text, ""];
-        continue;
+  const feeds = [...input.feeds].map(([board, feed]) => ({ board, feed, size: feed.lights.filter((l) => l.posted >= usual).length })).sort((a, b) => b.size - a.size || (a.board < b.board ? -1 : 1));
+  let roles = 0, firms = 0;
+  // First what every page and list shows, as if there were nothing older. Then the older adverts that are still
+  // open, so that none of them takes the place of a newer one.
+  for (const late of [false, true]) {
+    if (late) {
+      roles = drafts.length; firms = companies.length;
+      // The catalogue shows these itself.
+      for (const [, title, company_id, name, , , published, , scope, , , , , ids, listed, label] of input.catalogue) {
+        const posted = Math.floor(Date.parse(published) / 1000), own = shortName(employerName(name) ?? name), firm = companyAt.get(companyId(own) || companyId(company_id));
+        if (firm === undefined || posted >= fresh || posted < usual) continue;
+        for (const p of catalogueSpots(scope, ids, listed, label)) if (!taken.has(once(firm, title, p))) taken.set(once(firm, title, p), undefined);
       }
-      // One vacancy advertised in several towns counts once and is listed in each of them. Oracle's
-      // short text is often the same for every advert, so there only the same towns count as one.
-      const one = title.toLowerCase() + "|" + (l.body && !board.startsWith("oracle:") ? l.body : at.join()), same = merged.get(one);
-      if (same) { for (const p of at) if (same.places.length < 16 && !same.places.includes(p)) same.places.push(p); if (same.places.every((p) => isLand(countries[places[p][0]][0]))) same.label = ""; same.posted = Math.max(same.posted, l.posted); continue; }
-      const free = at.filter((p) => !taken.has(once(firm, title, p)));
-      if (!free.length) continue;
-      const hash = createHash("sha256").update(board + ":" + l.id).digest("hex").slice(0, 12), id = `${verdict.company}-x${hash}`;
-      merged.set(one, {
-        posted: l.posted, key: hash, catalogue: 0, company: firm, label: !acrossEurope && spots.length && spots.every((s) => s.city >= 0) ? "" : spots.length ? readableLabel(l.label, spots[0].country) : l.label.trim() ? readableLabel(l.label, ANYWHERE) : "Remote", title, families: kinds, places: free, pay: l.pay,
-        flags: flagsOf(l.day ? 1 : 0, l.work ?? 0, Math.max(0, TEAMS.indexOf(titleTeam(title, kinds) as "Design")), level(title)) | (senior(title) ? SENIOR : 0) | offers(said(board, l.flags), l.text) | (open << REACH_SHIFT) | (isOpenRole(id, verdict.company) ? FREE : 0),
-        record: [l.url, l.text, l.label],
-      });
     }
-    if (!merged.size) continue;
-    const found = input.sites?.[verdict.company]?.site;
-    companies[firm][3] ||= (found && "https://" + found) || employerSite(board, lights[0].url, verdict.name, feed.site) || undefined;
-    if (!companies[firm][3] && !siteless.has(firm)) siteless.set(firm, { id: verdict.company, name: verdict.name, board, link: lights[0].url, lands: [...new Set([...merged.values()].flatMap((d) => d.places.map((p) => countries[places[p][0]][0])))] });
-    boards++;
-    for (const d of merged.values()) { take(d); drafts.push(d); }
+    for (const { board, feed } of feeds) {
+      const source = own_.get(board.toLowerCase()), own = source !== undefined, confirmed = feed.at !== undefined && now - feed.at <= 36 * 3600000;
+      // Older than three weeks, a role needs the employer's list to have named it in the last day and a half, and a
+      // description. The catalogue shows its own boards' roles itself for as long as the Job List goes back.
+      const lights = feed.lights.filter((l) => (late ? l.posted < usual && l.posted >= oldest && confirmed && !!l.text : l.posted >= fresh || (l.posted >= usual && confirmed && !own && !!l.text)));
+      if (!lights.length) continue;
+      if (late) lights.sort((a, b) => b.posted - a.posted);
+      let verdict = verdicts.get(board);
+      if (!verdicts.has(board)) {
+        verdict = reviewBoard(board, feed.names, lights, input.approved?.get(board.toLowerCase()));
+        if ("held" in verdict) { (held[verdict.held] ??= []).push(board); verdict = undefined; }
+        else if (!own && input.approved && !input.approved.has(board.toLowerCase())) { queue.push({ board, name: verdict.name, roles: lights.length }); verdict = undefined; }
+        verdicts.set(board, verdict);
+      }
+      if (!verdict || "held" in verdict) continue;
+      const evidence = boardPlaces((late ? feed.lights : lights).map((l) => l.label)), firm = company(verdict.company, verdict.name), merged = new Map<string, Draft>(), about = traitsOf(firm);
+      about.systems.add(board.slice(0, board.indexOf(":")));
+      for (const l of lights) if (l.text) about.words.push(toldOf(l.flags) ?? techWords(l.long || l.text));
+      const system = /^(?:oracle|workday):[^/]+\//.exec(board)?.[0];
+      for (const l of lights) {
+        const number = system && system + l.id.slice(l.id.lastIndexOf(":") + 1);
+        if (number && requisitions.has(number)) continue;
+        const title = l.title.slice(0, 200), kinds = classify(title), spots = placesOf(l.label, l.country, evidence);
+        const remote = l.work === 1, open = remote ? l.open ?? 0 : 0;
+        if (!kinds || branchJob(verdict.company, title) || (!spots.length && !(remote && roams(l.label)))) continue;
+        if (number) requisitions.add(number);
+        const at = [...new Set(spots.map(spot))];
+        // A remote role that names a region, or nothing, is listed in the employer's words without a country.
+        const acrossEurope = !!(open & EUROPE) && !spots.some((s) => AREAS.europe.lands.has(s.country));
+        if (acrossEurope) at.push(place(ACROSS_EUROPE, "", "")); else if (!at.length) at.push(place(ANYWHERE, "", ""));
+        // The catalogue reads its own boards more often, so there one title in one country is one role.
+        // Its copy stays and learns what the advert says about language, visas and pay.
+        const twin = own ? exact.get(fingerprint(source, l.id)) : undefined;
+        const live = twin ?? at.map((p) => (own ? abroad.get(once(firm, title, "c" + places[p][0])) : undefined) ?? taken.get(once(firm, title, p))).find((d) => d?.catalogue);
+        if (live) {
+          live.flags |= offers(said(board, l.flags), l.text) | (workOf(live.flags) === 1 ? open << REACH_SHIFT : 0); live.pay ??= l.pay;
+          // The preview lets Cloudflare write the role's page. A free role shows its whole advert, which comes with its text.
+          if (l.text) for (const d of twin ? [twin] : [live, ...at.map((p) => taken.get(once(firm, title, p)))]) if (d?.catalogue && !(d.flags & FREE)) d.record ??= ["", l.long || l.text, ""];
+          continue;
+        }
+        // One vacancy advertised in several towns counts once and is listed in each of them. Oracle's
+        // short text is often the same for every advert, so there only the same towns count as one.
+        const one = title.toLowerCase() + "|" + (l.body && !board.startsWith("oracle:") ? l.body : at.join()), same = merged.get(one);
+        // The same words as a newer advert on this site: still that one vacancy.
+        if (late && newer.get(board)?.has(one)) continue;
+        if (same) { for (const p of at) if (same.places.length < 16 && !same.places.includes(p)) same.places.push(p); if (same.places.every((p) => isLand(countries[places[p][0]][0]))) same.label = ""; same.posted = Math.max(same.posted, l.posted); continue; }
+        const free = at.filter((p) => { const key = once(firm, title, p); return !taken.has(key) || taken.get(key)?.board === board; });
+        if (!free.length) continue;
+        const hash = createHash("sha256").update(board + ":" + l.id).digest("hex").slice(0, 12), id = `${verdict.company}-x${hash}`;
+        merged.set(one, {
+          posted: l.posted, key: hash, board, catalogue: 0, company: firm, label: !acrossEurope && spots.length && spots.every((s) => s.city >= 0) ? "" : spots.length ? readableLabel(l.label, spots[0].country) : l.label.trim() ? readableLabel(l.label, ANYWHERE) : "Remote", title, families: kinds, places: free, pay: l.pay,
+          flags: flagsOf(l.day ? 1 : 0, l.work ?? 0, Math.max(0, TEAMS.indexOf(titleTeam(title, kinds) as "Design")), level(title)) | (senior(title) ? SENIOR : 0) | offers(said(board, l.flags), l.text) | (open << REACH_SHIFT) | (isOpenRole(id, verdict.company) ? FREE : 0),
+          record: [l.url, l.text, l.label],
+        });
+      }
+      if (!merged.size) continue;
+      const found = input.sites?.[verdict.company]?.site;
+      companies[firm][3] ||= (found && "https://" + found) || employerSite(board, lights[0].url, verdict.name, feed.site) || undefined;
+      if (!companies[firm][3] && !siteless.has(firm)) siteless.set(firm, { id: verdict.company, name: verdict.name, board, link: lights[0].url, lands: [...new Set([...merged.values()].flatMap((d) => d.places.map((p) => countries[places[p][0]][0])))] });
+      boards.add(board);
+      if (!late) newer.set(board, merged);
+      for (const d of merged.values()) { take(d); drafts.push(d); }
+    }
   }
 
   if (input.sponsors) {
@@ -242,12 +269,12 @@ export function build(input: Input) {
   });
   c.placeAt[n] = p;
 
-  const head: Head = { version: "", at: Math.floor(now / 1000), roles: n, families: families.length, companies, places, countries, regions: states, labels, catalogue: catalogueIds, pages: [] };
+  const head: Head = { version: "", at: Math.floor(now / 1000), roles, older: n - roles, hiring: firms, families: families.length, companies, places, countries, regions: states, labels, catalogue: catalogueIds, pages: [] };
   head.pages = publicPages(head, c, input.published);
   head.salaries = salaryPages(head, c, input.published);
   const zipped = new Map([...packs].map(([bucket, rows]) => [bucket, gzipSync(JSON.stringify(Object.fromEntries(Object.entries(rows).sort(([a], [b]) => (a < b ? -1 : 1)))), { level: 9 })]));
   head.version = createHash("sha256").update(c.posted).update(c.idLow).update(c.title).update(String(head.at)).digest("hex").slice(0, 16);
-  return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles: n, catalogue: fromCatalogue, wide: n - fromCatalogue, technology: { employers: techFirms.size, roles: c.flags.reduce((sum, g) => sum + (g & TECH ? 1 : 0), 0) }, boards, companies: companies.length, places: places.length, pages: head.pages.length, salaries: head.salaries.length, held, queue, siteless: [...siteless].filter(([firm]) => !companies[firm][3]).map(([, e]) => e) } };
+  return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles, older: n - roles, catalogue: fromCatalogue, wide: roles - fromCatalogue, technology: { employers: [...techFirms].filter((firm) => firm < firms).length, roles: c.flags.subarray(0, roles).reduce((sum, g) => sum + (g & TECH ? 1 : 0), 0) }, boards: boards.size, companies: firms, places: places.length, pages: head.pages.length, salaries: head.salaries.length, held, queue, siteless: [...siteless].filter(([firm]) => !companies[firm][3]).map(([, e]) => e) } };
 }
 
 /** Countries that send EzJobs and sites like it the most visitors looking for remote work. */

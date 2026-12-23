@@ -11,7 +11,7 @@ import { payName, SALARIES } from "../../shared/jobIndex/salaries.ts";
 import { covers, subjects } from "../../shared/jobIndex/subjects.ts";
 import { classify, families, levels } from "../../shared/jobIndex/titles.ts";
 import { fold, searchWords, titleHas } from "../../shared/jobIndex/words.ts";
-import { DEFAULT_POSTED } from "../../shared/postingWindows.ts";
+import { DEFAULT_POSTED, OLDEST_POSTED } from "../../shared/postingWindows.ts";
 import { cityPlaces } from "./api.ts";
 import { figures, paid } from "./salaries.ts";
 
@@ -19,7 +19,7 @@ import { figures, paid } from "./salaries.ts";
 export const MODERN = "2026-07-28", OLDER = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const known = [MODERN, ...OLDER], VERSION = "io.modelcontextprotocol/protocolVersion", INFO = "io.modelcontextprotocol/serverInfo";
 const server = { name: "ezjobs", title: "EzJobs", version: "1.0.0", websiteUrl: origin }, capabilities = { tools: {} }, cached = { ttlMs: 3600_000, cacheScope: "public" };
-const instructions = `EzJobs lists professional jobs read from employers' own career pages, posted in the last ${DEFAULT_POSTED} days, in every country. It leaves out shift, manual and frontline work, including most nursing, driving and shop jobs. ` +
+const instructions = `EzJobs lists professional jobs read from employers' own career pages, posted in the last ${DEFAULT_POSTED} days, in every country. Older ones that are still open come up when nothing newer fits, or when posted_within_days asks for them. It leaves out shift, manual and frontline work, including most nursing, driving and shop jobs. ` +
   "Use search to find openings, fetch to read one job and salary for the pay employers state in open adverts. Give people the url of each job you mention. " +
   "\"application\" says whether its apply link is free on EzJobs or needs a paid EzJobs pass. \"posted\" is the employer's own date. \"spotted\" is the day EzJobs first saw a job without a date. " +
   "\"offers_visa_sponsorship\" is read from the advert. When it is missing the advert does not offer it. If results look wrong, check \"read_as\" and pass country, city or remote directly.";
@@ -38,7 +38,7 @@ export const tools = [
       tech_only: { type: "boolean", description: "Only technology roles at any employer and every role at technology companies and startups, including sales, marketing and operations." },
       english_speaking: { type: "boolean", description: "Only adverts written in English. Useful in countries where another language is usual." },
       level: { type: "string", enum: ["internship", "working student", "graduate", "senior"], description: "Career level stated in the title." },
-      posted_within_days: { type: "integer", minimum: 1, maximum: DEFAULT_POSTED, description: `Newest jobs only. ${DEFAULT_POSTED} days if left out.` },
+      posted_within_days: { type: "integer", minimum: 1, maximum: OLDEST_POSTED, description: `${DEFAULT_POSTED} days if left out. Up to ${OLDEST_POSTED} also finds older jobs that are still open.` },
       minimum_salary: { type: "number", minimum: 0, description: "Yearly pay in the job's own currency. Leaves out adverts that do not state pay." },
       limit: { type: "integer", minimum: 1, maximum: 25, description: "10 if left out." },
     }, ["query"]),
@@ -176,7 +176,7 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
   // "Summer 2027" is worth putting first, not a reason to leave the rest out: many titles do not name the intake.
   const intake = level ? take(/\b(?:(spring|summer|fall|autumn|winter) )?(20[2-3]\d)\b/)?.slice(1).filter(Boolean) ?? [] : [];
   if (level) says(/\b(?:schemes?|programmes?|programs?)\b/);
-  const said = Number(a.posted_within_days) || (take(/\btoday\b|\b(?:last|past) (?:24 hours|day)\b/) ? 1 : take(/\b(?:this|last|past) week\b/) ? 7 : take(/\b(?:this|last|past) month\b/) ? 30 : Number(take(/\b(?:last|past) (\d{1,2}) days\b/)?.[1] ?? 0)), days = said > 0 ? Math.min(DEFAULT_POSTED, Math.max(1, Math.floor(said))) : 0;
+  const said = Number(a.posted_within_days) || (take(/\btoday\b|\b(?:last|past) (?:24 hours|day)\b/) ? 1 : take(/\b(?:this|last|past) week\b/) ? 7 : take(/\b(?:this|last|past) month\b/) ? 30 : Number(take(/\b(?:last|past) (\d{1,3}) days\b/)?.[1] ?? 0)), days = said > 0 ? Math.min(OLDEST_POSTED, Math.max(1, Math.floor(said))) : 0;
   const least = Math.max(0, Number(a.minimum_salary) || 1000 * Number(take(/(?:\b(?:over|above|at least|minimum|min|paying)\s+)*[$£€]?\s?(\d{2,3})(?:k|,000| 000)\b\+?/)?.[1] ?? 0));
   const country = string(a.country, 60), city = string(a.city, 80);
   // "at Stripe", or a question that is only an employer's name. Read before the place: Bank of America is no country.
@@ -194,7 +194,7 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
 
   const f: Filter = { ...(tech ? { tech } : {}), ...(visa ? { visa } : {}), ...(english ? { english } : {}), ...(senior ? { senior } : {}), ...(level ? { level } : {}), ...(company === undefined ? {} : { company }), ...(part ? { prefixes: PART_TIME } : {}), ...(least ? { minPay: least } : {}) };
   if (remote || hybrid || office) f.work = remote ? 1 : hybrid ? 2 : 3;
-  if (days) { f.since = ix.head.at - days * 86400; f.dated = days < 21; }
+  if (days) { f.since = ix.head.at - days * 86400; f.dated = days < 21; f.older = days > DEFAULT_POSTED; }
   const placeFilter = (w: Where): Filter => {
     if (w.town !== undefined) { const [land, slug] = ix.head.places[w.town]; return { places: cityPlaces(ix, slug, ix.head.countries[land][0]) }; }
     if (w.state) return { country: ix.byCode.get("US"), region: w.state };
@@ -215,9 +215,11 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
     const alike = !group ? [] : ix.select(kind === undefined ? g : { ...g, family: kind + 1 }).filter((i) => !seen.has(i) && kin(i));
     return { direct, alike: [...alike.filter((i) => some.some((hit) => hit(i))), ...alike.filter((i) => !some.some((hit) => hit(i)))] };
   };
-  let area = where, note = "", levelled: number = level, { direct, alike } = look({ ...f, ...placeFilter(where) });
+  let area = where, note = "", reach = days, levelled: number = level, { direct, alike } = look({ ...f, ...placeFilter(where) });
   const none = () => !direct.length && !alike.length, wider: Where | undefined = where.town !== undefined ? { country: ix.head.countries[ix.head.places[where.town][0]][0] } : where.state ? { country: "US" } : undefined;
   if (none() && least) { ({ direct, alike } = look({ ...f, minPay: undefined, ...placeFilter(where) })); if (!none()) note = `No open advert there states pay from ${num(least)}. Many leave pay out. These fit everything else.`; }
+  // An older advert in the right place helps more than a new one somewhere else. The employer still lists it.
+  if (none() && !days && ix.head.older) { ({ direct, alike } = look({ ...f, older: true, ...placeFilter(where) })); if (!none()) { note = `Nothing was posted in the last ${DEFAULT_POSTED} days. These are older and still open on the employer's own site.`; reach = OLDEST_POSTED; } }
   if (none() && wider) { ({ direct, alike } = look({ ...f, ...placeFilter(wider) })); if (!none()) { note = `Nothing in ${placed(ix, where)} fits. These are in all of ${placed(ix, wider)}.`; area = wider; } }
   if (none() && company !== undefined) { ({ direct, alike } = look({ company, words: undefined })); if (!none()) { note = `Nothing at ${clean(ix.head.companies[company][1])} fits all of this. These are its newest jobs.`; area = {}; } }
   if (none() && level) {
@@ -241,7 +243,7 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
   const params = new URLSearchParams(), role = kind === undefined ? undefined : families[kind], own = role ? searchWords(role.name) : [], exact = !!role && words.every((w) => own.includes(w));
   if (f.work) params.set("work", WORK[f.work]);
   if (senior) params.set("senior", "1");
-  if (days) params.set("posted", String(days));
+  if (reach) params.set("posted", String(reach > DEFAULT_POSTED ? OLDEST_POSTED : reach));
   const town = area.town === undefined ? undefined : ix.head.places[area.town], code = town ? ix.head.countries[town[0]][0] : area.state ? "US" : area.country;
   if (code) params.set("country", code);
   if (town) params.set("city", town[1]);
@@ -249,12 +251,12 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
   if (typed) params.set("q", typed);
   if (!tech) params.set("industry", "all");
   const page = company !== undefined ? (rest || f.work || levelled || code || area.europe ? undefined : `${origin}/jobs/company/${ix.head.companies[company][0]}`)
-    : tech || senior || hybrid || office || days || least ? undefined
+    : tech || senior || hybrid || office || reach || least ? undefined
       : [intake.length ? "/" + intake.join("-") : "", ""].map((when) => rest && !exact && !field ? undefined : listFor(ix, area, { remote, english, visa, part, level: levelled, intake: when }, field ? undefined : role?.slug, field ?? (levelled && role ? [...covers].find(([, set]) => set.has(kind! + 1))?.[0] : undefined))).find(Boolean)
         // The site's own search cannot ask for these two, so the whole list is closer than a search without them.
         ?? (visa || english ? listFor(ix, area, { remote: false, english, visa: visa && !english, part: false, level: 0, intake: "" }) : undefined);
   const read = [rest || (company === undefined ? "all jobs" : ""), company !== undefined && "at " + clean(ix.head.companies[company][1]), tech && "tech and startups", part && "part-time", remote && "remote", hybrid && "hybrid", office && "on-site", levelled && levels[levelled], levelled && intake.length > 0 && `${intake.join(" ")} first`, senior && "senior",
-    visa && "visa sponsorship offered", english && "advert in English", least > 0 && !/states pay/.test(note) && `pay from ${num(least)}`, placed(ix, area), `last ${days || DEFAULT_POSTED} days`].filter(Boolean).join(" · ");
+    visa && "visa sponsorship offered", english && "advert in English", least > 0 && !/states pay/.test(note) && `pay from ${num(least)}`, placed(ix, area), `last ${reach || DEFAULT_POSTED} days`].filter(Boolean).join(" · ");
   return {
     results: [...shown].sort((x, y) => x - y).map((n) => described(ix, rows[n])), total: field ? rows.length : direct.length || alike.length, ...(!field && direct.length && alike.length ? { similar: alike.length } : {}), read_as: read,
     ...(note ? { note } : {}), see_all_url: page ?? `${origin}/${params.size ? "?" + params : ""}`, updated: new Date(ix.head.at * 1000).toISOString(),
@@ -329,7 +331,7 @@ export async function assistant(ix: JobIndex, raw: string, headers: Headers, loa
 
 /** What a person sees at the same address. */
 export function connectPage(ix: JobIndex) {
-  const url = origin + "/mcp", title = "Job search MCP server for ChatGPT and Claude", total = num(ix.head.roles), firms = num(ix.head.companies.length);
+  const url = origin + "/mcp", title = "Job search MCP server for ChatGPT and Claude", total = num(ix.head.roles), firms = num(ix.employers);
   const summary = `Search ${total} live jobs from inside ChatGPT, Claude, Cursor and other assistants. One free address, no key and no account.`;
   const questions: [string, string][] = [
     ["What can I ask?", `Try “Find remote product manager jobs I can do from Germany”, “Which internships in London were posted this week?”, “Show startup sales jobs in New York”, “Show US data analyst jobs that offer visa sponsorship” or “What do software engineers earn in New York?”.`],

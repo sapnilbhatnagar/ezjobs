@@ -3,6 +3,8 @@ export const LAST_HOUR = 0.041666666666666664;
 export const DEFAULT_POSTED = 45;
 /** The Directory, its statistics and every published count cover this many days. */
 export const FRESH_DAYS = 21;
+/** The oldest open adverts the job index holds. Only a search that asks for them shows any older than DEFAULT_POSTED. */
+export const OLDEST_POSTED = 180;
 export const POSTED_WINDOWS = [
   { days: DEFAULT_POSTED, label: "Last 45 days" },
   { days: 30, label: "Last 30 days" },

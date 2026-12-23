@@ -19,7 +19,13 @@ export type Place = [country: number, slug: string, name: string, region: string
 export type Country = [code: string, slug: string, name: string];
 export type PageRow = [path: string, jobs: number, employers: number, newest: number];
 export interface Head {
-  version: string; at: number; roles: number;
+  version: string; at: number;
+  /** Posted in the last 45 days. Every page, list and figure is made of these. */
+  roles: number;
+  /** Adverts that are older and still open. They follow the others in every column, and only a search that asks for them shows any. */
+  older?: number;
+  /** Employers with one of the "roles". They come first in the list of companies. */
+  hiring?: number;
   /** Guards against a reader and a builder that disagree about the title families. */
   families: number;
   companies: Company[]; places: Place[]; countries: Country[]; regions: Record<string, string>; labels: string[]; catalogue: string[]; pages: PageRow[];
@@ -82,9 +88,10 @@ export async function open(file: AsyncIterable<Uint8Array>): Promise<Opened> {
   const body = await fill(names.reduce((sum, _, i) => sum + size(i), 0));
   let at = 0;
   const columns = Object.fromEntries(names.map((n, i) => { const column = new COLUMNS[n](body.buffer as ArrayBuffer, at, sizes[i]); at += size(i); return [n, column]; })) as unknown as { -readonly [K in keyof Columns]: Columns[K] };
-  columns.titleOf ??= Uint32Array.from({ length: head.roles }, (_, i) => i);
-  columns.family3 ??= new Uint8Array(head.roles);
-  if (columns.posted.length !== head.roles) throw Error("Incomplete index");
+  const rows = head.roles + (head.older ?? 0);
+  columns.titleOf ??= Uint32Array.from({ length: rows }, (_, i) => i);
+  columns.family3 ??= new Uint8Array(rows);
+  if (columns.posted.length !== rows) throw Error("Incomplete index");
   return { head, columns };
 }
 export const decode = (file: Uint8Array) => open((async function* () { yield file; })());

@@ -5,7 +5,7 @@ import { levelOf, PRECISION, precisionOf, SENIOR, SPONSOR, teamOf, TEAMS, TECH, 
 import { isLand } from "../../shared/jobIndex/reach.ts";
 import type { Filter, JobIndex } from "../../shared/jobIndex/engine.ts";
 import { fold, searchWords } from "../../shared/jobIndex/words.ts";
-import { postedParam, POSTED_WINDOWS } from "../../shared/postingWindows.ts";
+import { DEFAULT_POSTED, OLDEST_POSTED } from "../../shared/postingWindows.ts";
 
 const HOUR = 3600, DAY = 86400;
 /** Questions this index cannot answer truthfully get no roles, never unfiltered ones. */
@@ -51,8 +51,10 @@ export function searchFilter(ix: JobIndex, p: URLSearchParams): Filter | typeof 
   return f;
 }
 
-/** The same age bands as the catalogue. Undated roles only count from 21 days. */
-const bands = [0, 1, 3, 7, 14, 21, 30, 45], limits = [HOUR, DAY, 3 * DAY, 7 * DAY, 14 * DAY, 21 * DAY, 30 * DAY, 45 * DAY];
+/** The same age bands as the catalogue, and one for what only this index holds. Undated roles only count from 21 days. */
+const bands = [0, 1, 3, 7, 14, 21, 30, DEFAULT_POSTED, OLDEST_POSTED], limits = bands.map((days) => days * DAY || HOUR), USUAL = bands.indexOf(DEFAULT_POSTED);
+/** The oldest band a question asks for: the usual 45 days when it names none, and -1 when there is no such choice. */
+const bandAsked = (p: URLSearchParams) => { const days = p.get("posted_days"); return days ? bands.findIndex((d) => (d ? String(d) : "hour") === days) : USUAL; };
 function band(age: number, precision: number) {
   if (precision === 2) return age <= limits[5] ? 5 : -1;
   for (let i = precision === 0 ? 0 : 1; i < limits.length; i++) if (age <= limits[i]) return i;
@@ -63,16 +65,16 @@ const iso = (s: number) => new Date(s * 1000).toISOString();
 export type Records = (rows: number[]) => Promise<Map<number, RecordRow>>;
 /** One page of roles. "full" is true only after a pass has been checked. */
 export async function roleList(ix: JobIndex, filter: Filter | typeof EMPTY, p: URLSearchParams, records: Records, full = false, now = Date.now() / 1000) {
-  const limit = Number(p.get("limit") ?? 40), window = p.get("posted_days"), chosen = window ? POSTED_WINDOWS.find((w) => postedParam(w.days) === window) : undefined, sort = p.get("sort") ?? "recent";
-  if (!Number.isInteger(limit) || limit < 1 || limit > 100 || (window && !chosen) || !["recent", "salary"].includes(sort)) return null;
+  const limit = Number(p.get("limit") ?? 40), most = bandAsked(p), sort = p.get("sort") ?? "recent";
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100 || most < 0 || !["recent", "salary"].includes(sort)) return null;
   const work = p.get("workplace") ?? "", facets = p.get("facets") === "true" && !p.has("cursor");
   const empty = { items: [] as unknown[], total: 0, companies: 0, today: 0, next_cursor: null as null | { score: number; id: string }, facets: undefined as unknown };
   if (filter === EMPTY || (work && !WORK.slice(1).includes(work as "Remote"))) return empty;
-  const { posted, flags, company, payMin } = ix.c, most = !window || !chosen || chosen.days >= 45 ? 7 : bands.indexOf(chosen.days < 1 ? 0 : chosen.days);
-  const byBand = new Array<number>(8).fill(0), byWork: Record<string, number> = { "": 0, Remote: 0, Hybrid: 0, "On-site": 0 }, hours: Record<number, number> = {}, firms = new Set<number>(), industry = { tech: 0, all: 0 };
+  const { posted, flags, company, payMin } = ix.c, older = most > USUAL;
+  const byBand = new Array<number>(bands.length).fill(0), byWork: Record<string, number> = { "": 0, Remote: 0, Hybrid: 0, "On-site": 0 }, hours: Record<number, number> = {}, firms = new Set<number>(), industry = { tech: 0, all: 0 };
   let rows: number[] = [], today = 0;
-  // The first page also says how many roles there are with and without the technology choice.
-  for (const i of ix.select(facets ? { ...filter, tech: false } : filter)) {
+  // The first page also says how many roles every date choice has, with and without the technology choice.
+  for (const i of ix.select(facets ? { ...filter, tech: false, older: true } : { ...filter, older })) {
     const precision = precisionOf(flags[i]), age = now - posted[i], b = band(age, precision), kind = WORK[workOf(flags[i])], fits = !work || kind === work, tech = !!(flags[i] & TECH);
     if (b < 0 || age < 0) continue;
     if (fits && b <= most) { industry.all++; if (tech) industry.tech++; }
@@ -86,7 +88,7 @@ export async function roleList(ix: JobIndex, filter: Filter | typeof EMPTY, p: U
   // The same order as the live search: by pay, or title matches first and then newest.
   const titled = sort === "recent" && filter.words?.length ? ix.titled(filter.words) : null;
   const total = rows.length, score = (i: number) => (sort === "salary" ? payMin[i] * 100 || -1 : posted[i] + (titled?.(i) ? 1e10 : 0));
-  if (sort === "salary" || titled) rows.sort((a, b) => score(b) - score(a) || posted[b] - posted[a] || (ix.id(a) < ix.id(b) ? -1 : 1));
+  if (sort === "salary" || titled) rows.sort((a, b) => score(b) - score(a) || a - b);
   // Employers the live catalogue already counts for this question are not counted twice.
   if (firms.size) for (const i of ix.select({ ...filter, wide: false })) if (!ix.isWide(i)) firms.delete(company[i]);
   if (p.has("cursor")) {
@@ -131,15 +133,15 @@ function townsOf(ix: JobIndex) {
 
 /** What the map adds to the catalogue's own counts, for the same question the Job List asks. */
 export function atlasCounts(ix: JobIndex, p: URLSearchParams, now = Date.now() / 1000) {
-  const filter = searchFilter(ix, p), window = p.get("posted_days"), chosen = window ? POSTED_WINDOWS.find((w) => postedParam(w.days) === window) : undefined, work = p.get("workplace") ?? "";
-  if (!filter || (window && !chosen)) return null;
+  const filter = searchFilter(ix, p), most = bandAsked(p), work = p.get("workplace") ?? "";
+  if (!filter || most < 0) return null;
   const out = { total: 0, companies: 0, cities: [] as [id: string, country: string, roles: number, companies: number][], countries: [] as [code: string, lat: number | null, lng: number | null, roles: number, companies: number][], employers: [] as [id: string, name: string, site: string, roles: number][] };
   if (filter === EMPTY || (work && !WORK.slice(1).includes(work as "Remote"))) return out;
-  const { posted, flags, company } = ix.c, { of, places } = townsOf(ix), most = !chosen || chosen.days >= 45 ? 7 : bands.indexOf(chosen.days < 1 ? 0 : chosen.days), firms = ix.head.companies.length;
+  const { posted, flags, company } = ix.c, { of, places } = townsOf(ix), firms = ix.head.companies.length;
   const roles = new Uint32Array(places.length), lands = new Uint32Array(ix.head.countries.length), byFirm = new Map<number, number>();
   // One number for each town or country and employer. Employers the catalogue already counts there are left out.
   const inTown = new Set<number>(), liveTown = new Set<number>(), inLand = new Set<number>(), liveLand = new Set<number>(), live = new Set<number>(), held = new Set<number>();
-  for (const i of ix.select({ ...filter, wide: false })) {
+  for (const i of ix.select({ ...filter, wide: false, older: most > USUAL })) {
     const wide = ix.isWide(i), firm = company[i], age = now - posted[i], b = band(age, precisionOf(flags[i]));
     if (wide && (b < 0 || age < 0 || b > most || (work && WORK[workOf(flags[i])] !== work))) continue;
     const here = new Set<number>(), there = new Set<number>();

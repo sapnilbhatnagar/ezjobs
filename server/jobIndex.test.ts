@@ -85,6 +85,45 @@ describe("building", () => {
     expect(older.recent({}).map((i) => older.title(i).slice(-1))).toEqual(["1", "7", "2", "3"]);
     expect(render(older, "/jobs")).toContain("There are 4 ");
   });
+  it("keeps older open adverts behind the others, where only a search that asks for them finds one", async () => {
+    const hour = 3600000, aged = (id: string, title: string, days: number, more: Partial<Light> = {}) => light(id, title, "Leeds, UK", { posted: now / 1000 - days * day, ...more });
+    const make = async (old: boolean) => {
+      const keep = (all: Light[]) => all.filter((l) => old || l.posted >= now / 1000 - 45 * day);
+      const made = build({ cities, now, registered: new Set(["lever:own"]), tech: new Map([["acme", true]]),
+        catalogue: [live("greenhouse-own-1", "Data Analyst", "Own", ["london"], { 6: new Date(now - 30 * day * 1000).toISOString() }), live("greenhouse-own-2", "Tax Manager", "Own", ["london"])],
+        feeds: new Map<string, Feed>([
+          ["lever:acme", { names: ["Acme"], at: now - 20 * hour, lights: keep([aged("1", "Tax Manager", 150, { body: "tax" }), aged("2", "Tax Manager", 3, { body: "tax" }), aged("3", "Office Manager", 40), aged("4", "Office Manager", 60), aged("5", "Data Analyst", 90, { body: "data" }), aged("6", "Data Analyst", 80, { body: "data" }), aged("7", "Recruiter", 70, { text: "" }), aged("8", "Recruiter", 181)]) }],
+          ["lever:corvid", { names: ["Corvid"], at: now - 60 * hour, lights: keep([aged("11", "Product Manager", 4), aged("12", "Recruiter", 60)]) }],
+          ["lever:own", { names: ["Own"], at: now - 2 * hour, lights: keep([aged("21", "Product Manager", 30), aged("22", "Product Manager", 61), { ...aged("23", "Data Analyst", 60), label: "London, UK" }, { ...aged("24", "Tax Manager", 60), label: "London, UK" }]) }],
+          ["ashby:acme", { names: ["Acme"], at: now - 20 * hour, lights: keep([aged("51", "Office Manager", 50), aged("52", "Payroll Manager", 50)]) }],
+          ["lever:quiet", { names: ["Quiet"], at: now - 2 * hour, lights: keep([aged("31", "Tax Manager", 100)]) }],
+          ["lever:agency", { names: ["Best Recruitment"], at: now, lights: keep([aged("41", "Tax Manager", 100)]) }],
+        ]) });
+      return { ...made, ix: new JobIndex(await decode(made.file)) };
+    };
+    const plain = await make(false), full = await make(true), say = (x: JobIndex, i: number) => `${x.companyOf(i)[1]}: ${x.title(i)} ${Math.round((now / 1000 - x.c.posted[i]) / day)}`, all = (x: JobIndex, n: number) => Array.from({ length: n }, (_, i) => say(x, i));
+    expect(all(full.ix, full.head.roles)).toEqual(["Own: Tax Manager 2", "Acme: Tax Manager 3", "Corvid: Product Manager 4", "Acme: Office Manager 40"]);
+    // Another text on the same site is another vacancy. The same text, another site's copy and one the catalogue shows are not repeated.
+    expect(all(full.ix, full.ix.c.posted.length).slice(full.head.roles)).toEqual(["Acme: Payroll Manager 50", "Acme: Office Manager 60", "Own: Product Manager 61", "Acme: Data Analyst 80", "Quiet: Tax Manager 100"]);
+    // Nothing else moves: the same roles, figures and lists as without them.
+    expect(all(plain.ix, plain.head.roles)).toEqual(all(full.ix, full.head.roles));
+    expect([plain.head.older, full.head.older, full.report.older, plain.ix.employers, full.ix.employers, full.head.companies.length]).toEqual([0, 5, 5, 3, 3, 4]);
+    expect(full.report).toMatchObject({ roles: plain.report.roles, wide: plain.report.wide, technology: plain.report.technology, companies: plain.report.companies });
+    expect([full.head.pages, full.head.salaries, placeList(full.ix)]).toEqual([plain.head.pages, plain.head.salaries, placeList(plain.ix)]);
+    const list = async (x: JobIndex, q: string) => (await roleList(x, searchFilter(x, new URLSearchParams(q))!, new URLSearchParams(q), async () => new Map(), false, now / 1000)) as { total: number; companies: number; items: { id: string }[]; facets?: { posted: Record<string, number>; industry: object; work: object } };
+    expect({ ...(await list(full.ix, "facets=true")), facets: 0 }).toEqual({ ...(await list(plain.ix, "facets=true")), facets: 0 });
+    const usual = (await list(full.ix, "facets=true")).facets!, wide = await list(full.ix, "facets=true&posted_days=180");
+    expect([usual.posted["45"], usual.posted["180"], usual.industry, usual.work]).toEqual([3, 8, { tech: 2, all: 3 }, { "": 3, Remote: 0, Hybrid: 0, "On-site": 0 }]);
+    expect([wide.total, wide.facets!.posted["45"], wide.facets!.industry]).toEqual([8, 3, { tech: 5, all: 8 }]);
+    expect((await list(full.ix, "tech_only=true&posted_days=180")).total).toBe(5);
+    // A second page goes on past the usual days.
+    const first = (await list(full.ix, "limit=4&posted_days=180")) as Awaited<ReturnType<typeof list>> & { next_cursor: object };
+    expect((await list(full.ix, "limit=4&posted_days=180&cursor=" + encodeURIComponent(JSON.stringify(first.next_cursor)))).items).toHaveLength(4);
+    const map = (q: string) => atlasCounts(full.ix, new URLSearchParams(q), now / 1000)!;
+    expect([map("city=world").total, map("city=world&posted_days=180").total]).toEqual([3, 8]);
+    // Its own page opens by address, for a person who saved it.
+    expect(wide.items.every((r) => full.ix.find(r.id) !== null)).toBe(true);
+  });
   it("counts an advert it read only in part for neither pay nor visas", async () => {
     const part = new JobIndex(await decode(build({ catalogue: [], cities, registered: new Set(), now, feeds: new Map<string, Feed>([["phenom:jobs.acme.example/gb/en_gb", { names: ["Acme"], lights: [light("1", "Tax Manager", "Leeds, UK", { flags: ENGLISH | PART }), light("2", "Tax Adviser", "Leeds, UK", { flags: ENGLISH | SOUGHT })] }]]) }).file));
     expect([0, 1].map((i) => [!!(part.c.flags[i] & READ), !!(part.c.flags[i] & PRICED)])).toEqual([[false, false], [true, true]]);
@@ -278,6 +317,22 @@ describe("search", () => {
     expect(facets.posted["1"]).toBeLessThanOrEqual(facets.posted["7"]);
     expect(facets.work[""]).toBe(total);
     expect(Object.values(facets.hours).reduce((a, b) => a + b, 0)).toBe(total);
+  });
+});
+
+describe("words in titles", () => {
+  it("finds the same titles however many searches came before, with accents, signs and phrases", async () => {
+    const all = ["Ingénieur Logiciel", "Software Engineer – Payments", "C++ Developer", "Part-time Office Manager", "Part Time Tax Manager", "ソフトウェア Engineer", "Reengineering Consultant", "Büroleiter"];
+    const own = new JobIndex(await decode(build({ catalogue: [], cities, registered: new Set(), now, feeds: new Map<string, Feed>([["lever:acme", { names: ["Acme"], lights: all.map((title, i) => light(String(i), title, "Berlin, Germany")) }]]) }).file));
+    const found = (...words: string[]) => own.select({ words }).map((i) => own.title(i)).sort();
+    for (let round = 0; round < 3; round++) {
+      expect(found("engineer")).toEqual(["Software Engineer – Payments", "ソフトウェア Engineer"].filter((t) => own.select({}).some((i) => own.title(i) === t)));
+      expect([found("ingenieur"), found("payments", "engineer"), found("c++"), found("part time"), found("buroleiter"), found("gineer"), found("エンジニア")]).toEqual([["Ingénieur Logiciel"], ["Software Engineer – Payments"], ["C++ Developer"], ["Part Time Tax Manager"], ["Büroleiter"], [], []]);
+      // More words than are remembered, one of them used again each time.
+      for (let i = 0; i < 60; i++) expect(found("engineer", "zz" + i)).toEqual([]);
+      expect(own.select({ prefixes: ["office", "tax"] })).toHaveLength(2);
+      expect(own.select({ titled: ["manager"] })).toHaveLength(2);
+    }
   });
 });
 

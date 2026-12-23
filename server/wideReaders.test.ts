@@ -81,7 +81,7 @@ describe("directory entries", () => {
 describe("readers", () => {
   it("reads Oracle newest first and stops at the first page that is too old", async () => {
     const list = (from: string, n: number) => ({ items: [{ TotalJobsCount: 900, requisitionList: Array.from({ length: n }, (_, i) => ({ Id: from + i, Title: "Data Analyst", PostedDate: from, PrimaryLocation: "Leeds, United Kingdom", PrimaryLocationCountry: "GB", secondaryLocations: [{ Name: "London, United Kingdom" }], WorkplaceTypeCode: "ORA_HYBRID" })) }] });
-    const { r, asked } = reader({ "offset=0": list("2026-12-20", 200), "offset=200": list("2026-10-01", 200), "/sites/CX_1": '<meta property="og:site_name" content="Acme &amp; Co">' });
+    const { r, asked } = reader({ "offset=0": list("2026-12-20", 200), "offset=200": list("2026-05-01", 200), "/sites/CX_1": '<meta property="og:site_name" content="Acme &amp; Co">' });
     const out = (await readers.oracle("acme.fa.em2.oraclecloud.com/CX_1", r))!;
     expect(asked.filter((u) => u.includes("offset="))).toHaveLength(2);
     expect(out).toMatchObject({ employer: "Acme & Co", total: 900 });

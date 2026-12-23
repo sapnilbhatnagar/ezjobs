@@ -25,6 +25,19 @@ const old = (method: string, params: object = {}) => say({ jsonrpc: "2.0", id: 7
 const modern = (method: string, params: Record<string, unknown> = {}, headers: Record<string, string> = {}) => say({ jsonrpc: "2.0", id: "a", method, params: { ...params, _meta: { "io.modelcontextprotocol/protocolVersion": MODERN } } }, { "MCP-Protocol-Version": MODERN, "Mcp-Method": method, ...(method === "tools/call" ? { "Mcp-Name": String(params.name) } : {}), ...headers }) as Promise<any>;
 const call = async (name: string, args: object) => (await old("tools/call", { name, arguments: args })).body.result;
 
+describe("older adverts", () => {
+  it("offers one that is still open when nothing newer is there, and says so", async () => {
+    const made = build({ catalogue: [], cities: [], registered: new Set(), now, feeds: new Map<string, Feed>([["lever:stone", { names: ["Stone"], at: now, lights: [light("Geologist", "Perth, Australia", "AU", { posted: now / 1000 - 90 * 86400 }), light("Geologist", "Oslo, Norway", "NO"), light("Mining Engineer", "Perth, Australia", "AU")] }]]) }), own = new JobIndex(await decode(made.file));
+    const find = (query: string, more: object = {}) => search(own, { query, ...more });
+    expect(find("geologist in Perth, Australia")).toMatchObject({ total: 1, read_as: "geologist · Perth, Australia · last 180 days", note: expect.stringContaining("still open"), see_all_url: expect.stringContaining("posted=180") });
+    expect(find("mining engineer in Perth, Australia")).toMatchObject({ total: 1, read_as: "mining engineer · Perth, Australia · last 45 days" });
+    expect(find("geologist")).toMatchObject({ total: 1, read_as: "geologist · last 45 days" });
+    expect(find("geologist", { posted_within_days: 120 }).total).toBe(2);
+    expect(find("geologist posted in the last 100 days").total).toBe(2);
+    expect(find("geologist in Perth, Australia", { posted_within_days: 30 }).results).toEqual([]);
+  });
+});
+
 describe("reading a question", () => {
   it("takes the place, the arrangement, the level and the offer out of plain words", () => {
     expect(ask("remote product manager jobs in Germany").read_as).toBe("product manager · remote · Germany · last 45 days");

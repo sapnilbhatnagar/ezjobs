@@ -8,7 +8,7 @@ import { placesOf, type Board } from "./jobPlaces.ts";
 import { reachOf, roams } from "./remoteReach.ts";
 import { techWords } from "./techEmployer.ts";
 import { WORLD } from "../shared/jobIndex/reach.ts";
-import { DEFAULT_POSTED } from "../shared/postingWindows.ts";
+import { OLDEST_POSTED } from "../shared/postingWindows.ts";
 
 export type Light = {
   id: string; title: string; label: string; url: string;
@@ -30,10 +30,10 @@ export const ENGLISH = 1, VISA = 2, RELOCATION = 4, CLIENT = 8, /** States pay i
 /** From here on, one more than the number of technology words in the whole advert, six at most. Nothing means nobody counted. */
 export const TOLD_SHIFT = 7;
 export const toldOf = (flags: number) => (flags >> TOLD_SHIFT ? (flags >> TOLD_SHIFT) - 1 : undefined);
-/** As long as the Job List and the map show. The Directory and its figures count FRESH_DAYS of these. */
-export const LIGHT_DAYS = DEFAULT_POSTED;
+/** The oldest advert worth reading. The Job List and the map show DEFAULT_POSTED days of these unless asked for more. */
+export const LIGHT_DAYS = OLDEST_POSTED;
 /** Raise this when more adverts qualify than before. A site last read under an older number is read again in full. */
-export const LIGHT_READING = 3;
+export const LIGHT_READING = 4;
 const workOf = (j: Pick<SourcedJob, "location" | "workplace" | "remote">) => {
   const place = `${j.workplace ?? ""} ${j.location ?? ""}`;
   return /\bhybrid\b/i.test(place) ? 2 : j.remote === true || /\bremote\b/i.test(place) ? 1 : /on[ -]?site/i.test(place) ? 3 : undefined;
