@@ -32,9 +32,10 @@ export const tools = [
     name: "search", title: "Search live jobs", annotations,
     description: "Find open jobs by title, skill, employer or place. Read from employers' own career pages and refreshed several times a day. A plain question works, for example \"remote product manager jobs in Germany\".",
     inputSchema: object({
-      query: text("Job title, skill or employer. It may also name a place, remote work, visa sponsorship, internships or how recent the job is."),
+      query: text("Job title, skill or employer. It may also name a place, remote work, tech or startups, visa sponsorship, internships or how recent the job is."),
       country: text("Country name or two-letter code, for example DE. With remote, finds jobs people there can do from home."), city: text("City name, for example Berlin."),
       remote: { type: "boolean", description: "Only remote jobs." }, visa_sponsorship: { type: "boolean", description: "Only jobs whose advert offers visa sponsorship." },
+      tech_only: { type: "boolean", description: "Only technology roles at any employer and every role at technology companies and startups, including sales, marketing and operations." },
       english_speaking: { type: "boolean", description: "Only adverts written in English. Useful in countries where another language is usual." },
       level: { type: "string", enum: ["internship", "working student", "graduate", "senior"], description: "Career level stated in the title." },
       posted_within_days: { type: "integer", minimum: 1, maximum: DEFAULT_POSTED, description: `Newest jobs only. ${DEFAULT_POSTED} days if left out.` },
@@ -142,7 +143,7 @@ function described(ix: JobIndex, i: number) {
 }
 
 /** Words for a whole field of work, by the name its list uses. */
-const fields: Record<string, string> = { hr: "human-resources", people: "human-resources", recruitment: "human-resources", legal: "law", tech: "software-engineering", software: "software-engineering", "software development": "software-engineering", programming: "software-engineering", coding: "software-engineering", cybersecurity: "cyber-security", "information security": "cyber-security", data: "data-science", ai: "data-science", analytics: "data-science", accountancy: "accounting", banking: "finance", "financial services": "finance", science: "research", logistics: "supply-chain", strategy: "consulting", product: "product-management" };
+const fields: Record<string, string> = { hr: "human-resources", people: "human-resources", recruitment: "human-resources", legal: "law", software: "software-engineering", "software development": "software-engineering", programming: "software-engineering", coding: "software-engineering", cybersecurity: "cyber-security", "information security": "cyber-security", data: "data-science", ai: "data-science", analytics: "data-science", accountancy: "accounting", banking: "finance", "financial services": "finance", science: "research", logistics: "supply-chain", strategy: "consulting", product: "product-management" };
 const fieldOf = (words: string) => fields[words] ?? (subjects.has(slugOf(words)) ? slugOf(words) : [...subjects.values()].find((s) => simple(s.name) === words)?.slug);
 
 /** The public list that holds exactly these jobs, if the site has one. */
@@ -167,6 +168,8 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
   const says = (re: RegExp) => { let hit = false; while (take(re)) hit = true; return hit; };
   const visa = says(/\b(?:visa (?:sponsor\w*|support)|sponsor\w* (?:a |my |for )?visas?|(?:visa )?sponsorship|h-?1-?b(?: visas?)?|work permits?)\b/) || a.visa_sponsorship === true;
   const english = says(/\b(?:for )?english[- ]speak(?:ing|ers?)\b|\bin english\b/) || a.english_speaking === true, part = says(/\bpart[- ]time\b/);
+  // "Tech jobs", "sales in tech" and "at a startup" mean the view Job List opens on. "Tech lead" and "information technology" keep their words.
+  const tech = says(/^ *tech(?:nology)? *$|\b(?:(?:in|at|for|with) (?:an? |the )?)?(?:tech(?:nology)? )?(?:startups?|start[- ]ups?)\b|\b(?:in|at) (?:a |the )?tech(?:nology)?(?= *$| (?:in|near|around|within|from|with|that|for|posted)\b)|(?:\b(?:in|at|for|with) (?:an? |the )?)?(?<!\b(?:information|financial|health|medical|education|legal|climate|clean|food|property|marketing|hr|ad) )\btech(?:nology)?(?: (?:compan(?:y|ies)|firms?|industry|sector|employers?)\b|(?= (?:jobs?|roles?|positions?|openings?|vacancies|careers?|internships?|sales|marketing|recruit\w*)\b))/) || a.tech_only === true;
   const remote = says(/\b(?:fully )?(?:remote(?:ly)?|work(?:ing)? from (?:home|anywhere)|wfh|from home)\b/) || a.remote === true, hybrid = !remote && says(/\bhybrid\b/), office = !remote && !hybrid && says(/\bon[- ]?site\b|\bin[- ]office\b/);
   const level = says(/\bintern(?:ship)?s?\b/) || a.level === "internship" ? 1 : says(/\bworking students?\b|\bwerkstudent\w*/) || a.level === "working student" ? 2 : says(/\b(?:graduates?|new grads?|entry[- ]level|early careers?|juniors?)\b/) || a.level === "graduate" ? 3 : 0;
   const senior = !level && (says(/\b(?:senior|sr)\b/) || a.level === "senior");
@@ -189,7 +192,7 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
   if (company === undefined && rest && !field && !classify(rest) && firmOf(rest) !== undefined) { company = firmOf(rest); rest = ""; }
   const words = searchWords(rest), kind = rest ? classify(rest)?.[0] : undefined, group = kind !== undefined ? new Set([kind + 1]) : field ? covers.get(field)! : undefined;
 
-  const f: Filter = { ...(visa ? { visa } : {}), ...(english ? { english } : {}), ...(senior ? { senior } : {}), ...(level ? { level } : {}), ...(company === undefined ? {} : { company }), ...(part ? { prefixes: PART_TIME } : {}), ...(least ? { minPay: least } : {}) };
+  const f: Filter = { ...(tech ? { tech } : {}), ...(visa ? { visa } : {}), ...(english ? { english } : {}), ...(senior ? { senior } : {}), ...(level ? { level } : {}), ...(company === undefined ? {} : { company }), ...(part ? { prefixes: PART_TIME } : {}), ...(least ? { minPay: least } : {}) };
   if (remote || hybrid || office) f.work = remote ? 1 : hybrid ? 2 : 3;
   if (days) { f.since = ix.head.at - days * 86400; f.dated = days < 21; }
   const placeFilter = (w: Where): Filter => {
@@ -244,12 +247,13 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
   if (town) params.set("city", town[1]);
   const typed = [rest, company !== undefined && ix.head.companies[company][1], part && '"part time"', levelled && ["", "internship", "werkstudent", "graduate"][levelled], ...(levelled ? intake : []), area.state && ix.head.regions[area.state]].filter(Boolean).join(" ");
   if (typed) params.set("q", typed);
+  if (!tech) params.set("industry", "all");
   const page = company !== undefined ? (rest || f.work || levelled || code || area.europe ? undefined : `${origin}/jobs/company/${ix.head.companies[company][0]}`)
-    : senior || hybrid || office || days || least ? undefined
+    : tech || senior || hybrid || office || days || least ? undefined
       : [intake.length ? "/" + intake.join("-") : "", ""].map((when) => rest && !exact && !field ? undefined : listFor(ix, area, { remote, english, visa, part, level: levelled, intake: when }, field ? undefined : role?.slug, field ?? (levelled && role ? [...covers].find(([, set]) => set.has(kind! + 1))?.[0] : undefined))).find(Boolean)
         // The site's own search cannot ask for these two, so the whole list is closer than a search without them.
         ?? (visa || english ? listFor(ix, area, { remote: false, english, visa: visa && !english, part: false, level: 0, intake: "" }) : undefined);
-  const read = [rest || (company === undefined ? "all jobs" : ""), company !== undefined && "at " + clean(ix.head.companies[company][1]), part && "part-time", remote && "remote", hybrid && "hybrid", office && "on-site", levelled && levels[levelled], levelled && intake.length > 0 && `${intake.join(" ")} first`, senior && "senior",
+  const read = [rest || (company === undefined ? "all jobs" : ""), company !== undefined && "at " + clean(ix.head.companies[company][1]), tech && "tech and startups", part && "part-time", remote && "remote", hybrid && "hybrid", office && "on-site", levelled && levels[levelled], levelled && intake.length > 0 && `${intake.join(" ")} first`, senior && "senior",
     visa && "visa sponsorship offered", english && "advert in English", least > 0 && !/states pay/.test(note) && `pay from ${num(least)}`, placed(ix, area), `last ${days || DEFAULT_POSTED} days`].filter(Boolean).join(" · ");
   return {
     results: [...shown].sort((x, y) => x - y).map((n) => described(ix, rows[n])), total: field ? rows.length : direct.length || alike.length, ...(!field && direct.length && alike.length ? { similar: alike.length } : {}), read_as: read,
@@ -328,7 +332,7 @@ export function connectPage(ix: JobIndex) {
   const url = origin + "/mcp", title = "Job search MCP server for ChatGPT and Claude", total = num(ix.head.roles), firms = num(ix.head.companies.length);
   const summary = `Search ${total} live jobs from inside ChatGPT, Claude, Cursor and other assistants. One free address, no key and no account.`;
   const questions: [string, string][] = [
-    ["What can I ask?", `Try “Find remote product manager jobs I can do from Germany”, “Which internships in London were posted this week?”, “Show US data analyst jobs that offer visa sponsorship” or “What do software engineers earn in New York?”.`],
+    ["What can I ask?", `Try “Find remote product manager jobs I can do from Germany”, “Which internships in London were posted this week?”, “Show startup sales jobs in New York”, “Show US data analyst jobs that offer visa sponsorship” or “What do software engineers earn in New York?”.`],
     ["Where do the jobs come from?", `From the career pages of ${firms} employers. The list is refreshed several times a day, and EzJobs does not repost from other job boards. Each answer links to the job on EzJobs and gives the employer’s posting date, or the day EzJobs first saw it.`],
     ["Is it free?", "Yes. Searching, previews and salary figures are free and need no key. Many jobs include a free link to apply on the employer’s own site. The rest need an EzJobs pass, and each answer says which."],
     ["What does EzJobs see?", "The search your assistant sends, such as a job title and a place. EzJobs does not receive your conversation or your name, and keeps only a daily count of searches."],
@@ -340,7 +344,7 @@ export function connectPage(ix: JobIndex) {
  <article><h2>Add it to Claude</h2><p>Open the Connectors page in Claude, choose Add, then Add custom connector. Paste the address and continue. Turn EzJobs on under Connectors in a chat. Free accounts can add one custom connector.</p><p>In Claude Code, run this command:</p>${code("claude mcp add --transport http ezjobs " + url)}
  <h2>Add it to ChatGPT</h2><p>Open Plugins in ChatGPT on the web, select the plus button, then Add custom MCP server. Paste the address and select Create as a plugin. Some plans and workspaces do not allow custom servers.</p>
  <h2>Add it to Cursor and other apps</h2><p>Most apps read this setting:</p>${code(JSON.stringify({ mcpServers: { ezjobs: { url } } }, null, 2))}
- <h2>What it can do</h2><p><strong>search</strong> finds open jobs by title, skill, employer, place, remote work, level, pay, age and visa sponsorship offered in the advert. <strong>fetch</strong> reads one job. <strong>salary</strong> gives the pay employers state in open adverts, with the number of adverts behind it.</p>
+ <h2>What it can do</h2><p><strong>search</strong> finds open jobs by title, skill, employer, place, remote work, level, pay, age and visa sponsorship offered in the advert, or only in tech and startups. <strong>fetch</strong> reads one job. <strong>salary</strong> gives the pay employers state in open adverts, with the number of adverts behind it.</p>
  ${questions.map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join("\n ")}
  <div class="links"><a href="/">Search jobs yourself</a><a href="/jobs">Browse the directory</a><a href="${SALARIES}">Salaries from live adverts</a></div></article>`,
   [{ "@context": "https://schema.org", "@type": "WebAPI", name: "EzJobs job search for assistants", description: summary, url, documentation: url, isAccessibleForFree: true, provider: { "@type": "Organization", name: "EzJobs", url: origin } },

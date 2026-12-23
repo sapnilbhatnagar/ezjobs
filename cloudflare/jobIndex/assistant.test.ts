@@ -15,7 +15,7 @@ for (let firm = 0; firm < 26; firm++) feeds.set(`lever:firm${firm}`, { names: [`
 ] });
 feeds.set("lever:payments", { names: ["Bank of America"], lights: [light("Account Executive", "New York, NY", "US"), light("Risk Analyst", "New York, NY", "US"), light("Recruiter", "London, UK", "GB")] });
 feeds.set("lever:label", { names: ["Labelworks"], lights: [light("Label Manager, Product Lifecycle", "Berlin, Germany", "DE", { work: 1, posted: now / 1000 - 60 })] });
-const result = build({ feeds, catalogue: [], cities: [], registered: new Set(), now }), ix = new JobIndex(await decode(result.file));
+const result = build({ feeds, catalogue: [], cities: [], registered: new Set(), now, tech: new Map(["bank-of-america", "labelworks", "firm-a"].map((firm) => [firm, false])) }), ix = new JobIndex(await decode(result.file));
 const ask = (query: string, more: object = {}) => search(ix, { query, ...more });
 const titles = (query: string, more: object = {}) => ask(query, more).results.map((r) => r.title);
 
@@ -75,9 +75,19 @@ describe("reading a question", () => {
   });
   it("sends people to the public list when there is one, and to the same search when there is not", () => {
     expect(ask("jobs in London").see_all_url).toBe("https://www.ezjobs.company/jobs/united-kingdom/london");
-    expect(ask("data analyst jobs in Dublin").see_all_url).toBe("https://www.ezjobs.company/?country=IE&city=dublin&q=data+analyst");
-    expect(ask("senior accountant in London this week").see_all_url).toBe("https://www.ezjobs.company/?senior=1&posted=7&country=GB&city=london&q=accountant");
+    expect(ask("data analyst jobs in Dublin").see_all_url).toBe("https://www.ezjobs.company/?country=IE&city=dublin&q=data+analyst&industry=all");
+    expect(ask("senior accountant in London this week").see_all_url).toBe("https://www.ezjobs.company/?senior=1&posted=7&country=GB&city=london&q=accountant&industry=all");
     for (const q of ["jobs in London", "internships in the UK", "graduate jobs", "remote jobs", "software engineer in the US", "summer 2027 internships", "software engineer in Texas"]) { const at = new URL(ask(q).see_all_url); if (at.pathname !== "/") expect(ix.pages.has(at.pathname), at.pathname).toBe(true); }
+  });
+  it("reads tech and startups as the view Job List opens on", () => {
+    // 25 of the 26 firms are technology. At the other employers only a technology title counts.
+    for (const q of ["account executive at a startup", "account executive roles at tech companies", "account executive in tech"]) expect(ask(q), q).toMatchObject({ total: 25, read_as: "account executive · tech and startups · last 45 days", see_all_url: "https://www.ezjobs.company/?q=account+executive" });
+    expect(ask("account executive").total).toBe(27);
+    expect(ask("account executive", { tech_only: true }).total).toBe(25);
+    expect(ask("tech jobs in London")).toMatchObject({ total: 50, read_as: "all jobs · tech and startups · London, United Kingdom · last 45 days", see_all_url: "https://www.ezjobs.company/?country=GB&city=london" });
+    expect(ask("software engineer at tech companies in the US").total).toBe(26);
+    // A title or a field that only contains the word keeps it.
+    for (const q of ["tech lead", "technology consultant", "information technology jobs", "climate tech jobs"]) expect(ask(q).read_as, q).not.toContain("startups");
   });
   it("explains a place it does not know instead of answering for the whole world", async () => {
     expect(await call("search", { query: "accountant", country: "Atlantis" })).toMatchObject({ isError: true, content: [{ text: 'EzJobs lists no jobs in "Atlantis". Use a country name in English or its two-letter code.' }] });
