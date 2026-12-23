@@ -13,7 +13,7 @@ const DAILY = 300;
 /** The public half of the key. IndexNow reads the same value from the site's own address. */
 const key = "481407189f7e4325845d303a1b2652a0", host = new URL(origin).host;
 
-const TECH_WORK = new Set([...families.filter((f) => TECH_GROUPS.has(f.group)).map((f) => f.slug), "software-engineering", "data-science", "cyber-security", "information-technology", "product-management"]);
+const TECH_WORK = new Set(["tech", ...families.filter((f) => TECH_GROUPS.has(f.group)).map((f) => f.slug), "software-engineering", "data-science", "cyber-security", "information-technology", "product-management"]);
 /** Tells technology pages from the rest: jobs by their own mark, employers by most of their jobs, lists by the role or subject in the address. */
 export function techPages(ix: JobIndex) {
   const jobs = new Set<string>(), balance = new Map<string, number>();

@@ -2,13 +2,14 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { build, type Feed } from "../../scripts/index/build.ts";
 import type { Light } from "../../server/jobLight.ts";
-import { decode, encode, familiesOf } from "../../shared/jobIndex/codec.ts";
+import { decode, encode, familiesOf, TECH } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { parsePage } from "../../shared/jobIndex/pages.ts";
 import { subjectsOf } from "../../shared/jobIndex/subjects.ts";
 import { classify, families, roleName } from "../../shared/jobIndex/titles.ts";
 import { fold } from "../../shared/jobIndex/words.ts";
 import { figures } from "./salaries.ts";
+import { search } from "./assistant.ts";
 import { nearest, render, sitemap } from "./render.ts";
 import { REPORT } from "./reports.ts";
 import { statisticsPaths } from "./statistics.ts";
@@ -81,6 +82,43 @@ describe("places that share a name", () => {
     expect(at("Account Executive")).toEqual(["AU"]);
     expect(at("Recruiter")).toEqual(["US"]);
     expect(at("Brand Manager")).not.toContain("US");
+  });
+});
+
+describe("lists of technology jobs", async () => {
+  // Twelve employers outside technology, where only the title counts, and one technology company.
+  const firms = Array.from({ length: 12 }, (_, n) => `Plain ${String.fromCharCode(65 + n)}`), jobs = ["Software Engineer", "Accountant", "Recruiter"];
+  const mixed = new Map<string, Feed>(firms.map((name, n) => ["lever:plain" + n, { names: [name], lights: [
+    ...jobs.flatMap((title) => [light(`${title} ${n}`, "New York, NY", "US"), light(`${title} ${n}`, "London, UK", "GB"), light(`${title} ${n}, Home`, "United States", "US", { work: 1 })]),
+    light(`Software Engineer Intern ${n} - Summer 2027`, "New York, NY", "US"), light(`Finance Intern ${n} - Summer 2027`, "New York, NY", "US"), light(`Marketing Intern ${n}`, "New York, NY", "US"),
+  ] }]));
+  mixed.set("lever:chips", { names: ["Chips"], lights: [light("Office Coordinator", "New York, NY", "US")] });
+  const ix = new JobIndex(await decode(build({ feeds: mixed, catalogue: [], cities: [], registered: new Set(), now, tech: new Map([...firms.map((name): [string, boolean] => [name.toLowerCase().replace(" ", "-"), false]), ["chips", true]]) }).file));
+  const rows = (path: string) => ix.recent(parsePage(path, ix)!.filter), head = (path: string) => /<h1>(.*?)<\/h1>/.exec(render(ix, path)!)![1], links = (path: string) => [...render(ix, path)!.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]+)</g)].map((m) => m[2] + " " + m[1]);
+  it("answers each question under its own address", () => {
+    expect(["/jobs/tech", "/jobs/united-states/new-york/tech", "/jobs/united-kingdom/london/tech", "/jobs/united-states/remote/tech", "/jobs/internships/summer-2027/tech"].map(head)).toEqual(["49 tech jobs", "25 tech jobs in New York", "12 tech jobs in London", "12 remote tech jobs in the US", "12 summer 2027 tech internships"]);
+    const title = (path: string) => parsePage(path, ix)!.title;
+    expect(["/jobs/europe/tech", "/jobs/united-states/visa-sponsorship/tech", "/jobs/united-kingdom/licensed-sponsors/tech", "/jobs/united-states/graduate-jobs/tech", "/jobs/united-kingdom/graduate-jobs/2027/tech", "/jobs/remote/canada/tech", "/jobs/united-states/in/new-york/tech"].map(title)).toEqual([
+      "tech jobs in Europe", "tech jobs with visa sponsorship in the US", "tech jobs at licensed visa sponsors in the UK", "entry level tech jobs in the US", "2027 graduate tech jobs in the UK", "remote tech jobs you can do from Canada", "tech jobs in New York State"]);
+  });
+  it("holds exactly the technology jobs of the list above it", () => {
+    const lists = [...ix.pages.keys()].filter((at) => at.endsWith("/tech"));
+    expect(lists.length).toBeGreaterThan(8);
+    for (const path of lists) {
+      const marked = rows(path.slice(0, -5)).filter((i) => ix.c.flags[i] & TECH);
+      expect([rows(path), ix.pages.get(path)![0], parsePage(path, ix)!.parent], path).toEqual([marked, marked.length, path.slice(0, -5)]);
+    }
+  });
+  it("is offered by the list above it and by the connector, and opens the view Job List starts with", () => {
+    expect(links("/jobs/united-states/new-york")).toEqual(expect.arrayContaining(["Filter these jobs /?country=US&amp;q=New+York&amp;industry=all", "Tech jobs in New York (25) /jobs/united-states/new-york/tech"]));
+    expect(links("/jobs/united-states")).toContain("Remote tech jobs in the US (12) /jobs/united-states/remote/tech");
+    expect(links("/jobs/united-states/new-york/tech")).toEqual(expect.arrayContaining(["Filter these jobs /?country=US&amp;q=New+York", "Jobs in New York /jobs/united-states/new-york", "The UK (12) /jobs/united-kingdom/tech"]));
+    const asked = (query: string) => search(ix, { query }).see_all_url.replace("https://www.ezjobs.company", "");
+    expect(["tech jobs in New York", "remote tech jobs in the US", "summer 2027 tech internships"].map(asked)).toEqual(["/jobs/united-states/new-york/tech", "/jobs/united-states/remote/tech", "/jobs/internships/summer-2027/tech"]);
+    expect(asked("recruiter at a startup in London")).not.toContain("/tech");
+  });
+  it("knows no list below it or below lists that have none", () => {
+    for (const path of ["/jobs/tech/role/accountant", "/jobs/tech/tech", "/jobs/part-time/tech", "/jobs/company/chips/tech", "/jobs/internships/finance/tech", "/jobs/remote/engineering/tech"]) expect([parsePage(path, ix), nearest(ix, path)], path).toEqual([null, null]);
   });
 });
 

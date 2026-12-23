@@ -6,14 +6,14 @@ import { families, familyBySlug, roleName } from "./titles.ts";
 import type { Filter } from "./engine.ts";
 import { ACROSS_EUROPE, currencyOf, HOMES, isLand, WORLD } from "./reach.ts";
 import { fold } from "./words.ts";
-import { familiesOf, levelOf, precisionOf, TEAMS, teamOf, workOf, reachBits, ENGLISH, RELOCATION, SPONSOR, VISA, type Columns, type Head } from "./codec.ts";
+import { familiesOf, levelOf, precisionOf, TEAMS, teamOf, workOf, reachBits, ENGLISH, RELOCATION, SPONSOR, TECH, VISA, type Columns, type Head } from "./codec.ts";
 
-export type Kind = "all" | "country" | "state" | "city" | "team" | "remote" | "remoteTeam" | "hybrid" | "local" | "role" | "level" | "english" | "visa" | "relocation" | "sponsors" | "company" | "area" | "open" | "season" | "subject" | "part" | "today" | "pay" | "firm";
+export type Kind = "all" | "country" | "state" | "city" | "team" | "remote" | "remoteTeam" | "hybrid" | "local" | "role" | "level" | "english" | "visa" | "relocation" | "sponsors" | "company" | "area" | "open" | "season" | "subject" | "part" | "today" | "pay" | "firm" | "tech";
 /** Minimum roles and employers. Lists that already existed keep the size they had. */
 export const MINIMUM: Record<Kind, [jobs: number, employers: number]> = {
   all: [1, 1], country: [3, 2], state: [15, 5], city: [5, 3], team: [10, 2], remote: [5, 2], remoteTeam: [15, 5], hybrid: [25, 5], local: [15, 2],
   role: [10, 4], level: [10, 4], english: [10, 4], visa: [5, 3], relocation: [15, 5], sponsors: [25, 10], company: [5, 1], area: [50, 20], open: [8, 4],
-  season: [8, 4], subject: [10, 4], part: [10, 5], today: [25, 10], pay: [25, 8], firm: [8, 1],
+  season: [8, 4], subject: [10, 4], part: [10, 5], today: [25, 10], pay: [25, 8], firm: [8, 1], tech: [10, 4],
 };
 /** Search engines and assistants keep sending people to a list they know, so one in the last index stays until it falls below
  *  this share of its minimum. */
@@ -46,21 +46,24 @@ export const stateSlug = (name: string) => slugOf(name);
 /** Every list one role belongs to. The builder counts these, then applies the minimums. */
 export function listsOf(i: number, c: Columns, head: Head): string[] {
   const g = c.flags[i], team = teamSlugs[teamOf(g)], work = workOf(g), level = levelOf(g), out = ["/jobs"];
-  const roles = familiesOf(c, i).map((f) => families[f - 1].slug);
+  const named = familiesOf(c, i).map((f) => "/role/" + families[f - 1].slug);
   const t = c.titleOf[i], title = fold(decoder.decode(c.title.subarray(c.titleAt[t], c.titleAt[t + 1]))), part = partTime.test(title), today = precisionOf(g) !== 2 && c.posted[i] >= head.at - DAY;
   const intakes = level === 1 || level === 3 ? seasons(title, new Date(head.at * 1000).getUTCFullYear()).filter((s) => level === 1 || /^\d/.test(s)) : [], studied = level ? subjectsOf(title, familiesOf(c, i)).map((s) => "/" + s) : [];
+  // Jobs at technology companies and technology work anywhere else, as a list of its own in every place.
+  const roles = [...named, ...(g & TECH ? ["/tech"] : [])];
+  if (level && g & TECH) studied.push("/tech");
   const add = (base: string, kinds: { team?: string; remote?: boolean; english?: boolean }) => {
-    for (const r of roles) out.push(`${base}/role/${r}`);
+    for (const r of roles) out.push(base + r);
     if (level) for (const at of ["", ...intakes.map((s) => "/" + s)]) for (const s of ["", ...studied]) out.push(`${base}/${levelSlugs[level]}${at}${s}`);
     if (part) out.push(base + "/part-time");
     if (today) out.push(base + "/posted-today");
     if (kinds.team) out.push(kinds.team);
-    if (kinds.remote && work === 1) { out.push(`${base}/remote`); for (const r of roles) out.push(`${base}/remote/role/${r}`); }
-    if (kinds.english && g & ENGLISH) { out.push(`${base}/english-speaking`); for (const r of roles) out.push(`${base}/english-speaking/role/${r}`); }
+    if (kinds.remote && work === 1) { out.push(`${base}/remote`); for (const r of roles) out.push(`${base}/remote${r}`); }
+    if (kinds.english && g & ENGLISH) { out.push(`${base}/english-speaking`); for (const r of roles) out.push(`${base}/english-speaking${r}`); }
   };
   const offers = (base: string) => {
-    if (g & VISA) { out.push(base + "/visa-sponsorship"); for (const r of roles) out.push(`${base}/visa-sponsorship/role/${r}`); }
-    if (g & RELOCATION) { out.push(base + "/relocation-support"); for (const r of roles) out.push(`${base}/relocation-support/role/${r}`); }
+    if (g & VISA) { out.push(base + "/visa-sponsorship"); for (const r of roles) out.push(`${base}/visa-sponsorship${r}`); }
+    if (g & RELOCATION) { out.push(base + "/relocation-support"); for (const r of roles) out.push(`${base}/relocation-support${r}`); }
   };
   add("/jobs", { team: team ? `/jobs/team/${team}` : undefined, remote: true });
   offers("/jobs");
@@ -79,7 +82,7 @@ export function listsOf(i: number, c: Columns, head: Head): string[] {
     for (let p = c.placeAt[i]; p < c.placeAt[i + 1]; p++) here.add(head.countries[head.places[c.place[p]][0]][0]);
     const open = Object.entries(HOMES).filter(([, h]) => reach & (WORLD | h.in) || here.has(h.code)).map(([slug]) => slug);
     if (reach & WORLD) open.push("worldwide");
-    for (const slug of open) { out.push(`/jobs/remote/${slug}`); for (const r of roles) out.push(`/jobs/remote/${slug}/role/${r}`); }
+    for (const slug of open) { out.push(`/jobs/remote/${slug}`); for (const r of roles) out.push(`/jobs/remote/${slug}${r}`); }
   }
   for (let p = c.placeAt[i]; p < c.placeAt[i + 1]; p++) {
     const [country, city, , region] = head.places[c.place[p]], [code, land] = head.countries[country], base = "/jobs/" + land;
@@ -90,13 +93,13 @@ export function listsOf(i: number, c: Columns, head: Head): string[] {
       if (c.currency[i] === currencyOf(code)) for (const k of PAY_LINES[code] ?? []) if (c.payMin[i] >= k * 10) out.push(`${base}/over-${k}k`);
       add(base, { team: team ? `${base}/team/${team}` : undefined, remote: true, english: ENGLISH_PAGES.has(code) });
       offers(base);
-      if (code === "GB" && g & SPONSOR) { out.push(base + "/licensed-sponsors"); for (const r of roles) out.push(`${base}/licensed-sponsors/role/${r}`); }
+      if (code === "GB" && g & SPONSOR) { out.push(base + "/licensed-sponsors"); for (const r of roles) out.push(`${base}/licensed-sponsors${r}`); }
     }
     if (code === "US" && region && head.regions[region] && !states.has(region)) {
       states.add(region);
       const at = `${base}/in/${stateSlug(head.regions[region])}`;
       out.push(at);
-      for (const r of roles) out.push(`${at}/role/${r}`);
+      for (const r of roles) out.push(at + r);
     }
     // Hong Kong is a city and its own market, so it has one list. Luxembourg and Singapore keep the two they always had.
     if (!city || (city === land && code === "HK")) continue;
@@ -207,7 +210,7 @@ export function parsePage(path: string, ix: { head: Head; byCountry: Map<string,
       const home = homeland === "worldwide" ? undefined : HOMES[homeland];
       filter.open = { reach: WORLD | (home?.in ?? 0), country: home && ix.byCountry.get(homeland) };
       where = "you can do from " + (home ? (brief[home.code] ?? home.name) : "anywhere in the world");
-    } else if (!where && parts.length === 1) extra();
+    } else if (!where && parts.length === 1 && next !== "tech") extra();
   } else if (parts[0] === "english-speaking" && (country !== undefined || area) && kind !== "state") {
     parts.shift(); base += "/english-speaking"; filter.english = true; kind = "english"; what = "English-speaking jobs"; words("English");
     if (area) filter.lands = inArea(area, ENGLISH_PAGES);
@@ -236,7 +239,12 @@ export function parsePage(path: string, ix: { head: Head; byCountry: Map<string,
     parts.shift(); base += "/licensed-sponsors"; filter.sponsor = true; kind = "sponsors"; what = "jobs at licensed visa sponsors"; query.set("visa", "1");
   }
   const special = kind;
-  if (parts[0] === "role") {
+  if (parts[0] === "tech" && parts.length === 1 && kind !== "subject") {
+    parts.pop();
+    parent = base; base += "/tech"; filter.tech = true; kind = "tech";
+    // "remote tech jobs", "tech jobs with visa sponsorship", "summer 2027 tech internships".
+    what = (filter.level === 3 && !filter.titled && code === "US" ? "entry level jobs" : what).replace(/(?=(?:jobs|internships)\b)/, "tech ");
+  } else if (parts[0] === "role") {
     // Internships and first jobs are listed by subject instead.
     if (filter.level) return null;
     family = familyBySlug.get(parts[1] ?? "");

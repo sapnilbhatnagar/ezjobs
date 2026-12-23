@@ -147,7 +147,7 @@ const fields: Record<string, string> = { hr: "human-resources", people: "human-r
 const fieldOf = (words: string) => fields[words] ?? (subjects.has(slugOf(words)) ? slugOf(words) : [...subjects.values()].find((s) => simple(s.name) === words)?.slug);
 
 /** The public list that holds exactly these jobs, if the site has one. */
-function listFor(ix: JobIndex, w: Where, o: { remote: boolean; english: boolean; visa: boolean; part: boolean; level: number; intake: string }, role?: string, field?: string) {
+function listFor(ix: JobIndex, w: Where, o: { remote: boolean; english: boolean; visa: boolean; part: boolean; level: number; intake: string; tech: boolean }, role?: string, field?: string) {
   const land = w.country === undefined ? undefined : ix.head.countries[ix.byCode.get(w.country)!][1], town = w.town === undefined ? undefined : ix.head.places[w.town];
   if ([o.remote, o.english, o.visa, o.part, o.level > 0].filter(Boolean).length > 1) return;
   const base = town ? `/jobs/${ix.head.countries[town[0]][1]}/${town[1]}` : w.state ? "/jobs/united-states/in/" + stateSlug(ix.head.regions[w.state]) : land ? "/jobs/" + land : w.europe ? "/jobs/europe" : "/jobs";
@@ -155,7 +155,7 @@ function listFor(ix: JobIndex, w: Where, o: { remote: boolean; english: boolean;
   // Internships and first jobs are listed by field. A field on its own has no list.
   if (o.level ? role && !field : field) return;
   // Remote jobs open to people in a country have a list of their own, wider than jobs based there.
-  const home = o.remote && !town && w.country ? Object.keys(HOMES).find((slug) => HOMES[slug].code === w.country) : undefined, rest = o.level ? (field ? "/" + field : "") : role ? "/role/" + role : "";
+  const home = o.remote && !town && w.country ? Object.keys(HOMES).find((slug) => HOMES[slug].code === w.country) : undefined, rest = o.tech ? "/tech" : o.level ? (field ? "/" + field : "") : role ? "/role/" + role : "";
   const path = [home && "/jobs/remote/" + home, base + kind].find((at) => at && ix.pages.has(at + rest));
   return path && origin + path + rest;
 }
@@ -251,10 +251,10 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
   if (typed) params.set("q", typed);
   if (!tech) params.set("industry", "all");
   const page = company !== undefined ? (rest || f.work || levelled || code || area.europe ? undefined : `${origin}/jobs/company/${ix.head.companies[company][0]}`)
-    : tech || senior || hybrid || office || reach || least ? undefined
-      : [intake.length ? "/" + intake.join("-") : "", ""].map((when) => rest && !exact && !field ? undefined : listFor(ix, area, { remote, english, visa, part, level: levelled, intake: when }, field ? undefined : role?.slug, field ?? (levelled && role ? [...covers].find(([, set]) => set.has(kind! + 1))?.[0] : undefined))).find(Boolean)
+    : (tech && (rest || field)) || senior || hybrid || office || reach || least ? undefined
+      : [intake.length ? "/" + intake.join("-") : "", ""].map((when) => rest && !exact && !field ? undefined : listFor(ix, area, { remote, english, visa, part, level: levelled, intake: when, tech }, field ? undefined : role?.slug, field ?? (levelled && role ? [...covers].find(([, set]) => set.has(kind! + 1))?.[0] : undefined))).find(Boolean)
         // The site's own search cannot ask for these two, so the whole list is closer than a search without them.
-        ?? (visa || english ? listFor(ix, area, { remote: false, english, visa: visa && !english, part: false, level: 0, intake: "" }) : undefined);
+        ?? (visa || english ? listFor(ix, area, { remote: false, english, visa: visa && !english, part: false, level: 0, intake: "", tech }) : undefined);
   const read = [rest || (company === undefined ? "all jobs" : ""), company !== undefined && "at " + clean(ix.head.companies[company][1]), tech && "tech and startups", part && "part-time", remote && "remote", hybrid && "hybrid", office && "on-site", levelled && levels[levelled], levelled && intake.length > 0 && `${intake.join(" ")} first`, senior && "senior",
     visa && "visa sponsorship offered", english && "advert in English", least > 0 && !/states pay/.test(note) && `pay from ${num(least)}`, placed(ix, area), `last ${reach || DEFAULT_POSTED} days`].filter(Boolean).join(" · ");
   return {
