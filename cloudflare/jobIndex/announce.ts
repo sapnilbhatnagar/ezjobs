@@ -13,8 +13,8 @@ const key = "481407189f7e4325845d303a1b2652a0", host = new URL(origin).host;
 
 /** Every public address of an index, the most useful first: jobs anyone can read in full, lists, salaries, previews.
  *  Lists and salary pages with the most adverts behind them lead. */
-export function publicAddresses(ix: JobIndex) {
-  const { lists, whole, previews, wages } = addresses(ix), size = ([path]: [string, number]) => (ix.pages.get(path) ?? ix.salaries.get(path))?.[0] ?? Infinity;
+export function publicAddresses(ix: JobIndex, more: [string, number][] = []) {
+  const { lists, whole, previews, wages } = addresses(ix, more), size = ([path]: [string, number]) => (ix.pages.get(path) ?? ix.salaries.get(path))?.[0] ?? Infinity;
   const bySize = (rows: [string, number][]) => rows.map((row) => [row[0], size(row)] as const).sort((a, b) => (a[1] === b[1] ? 0 : b[1] - a[1]));
   return [...whole, ...bySize(lists), ...bySize(wages), ...previews].map(([path]) => path);
 }

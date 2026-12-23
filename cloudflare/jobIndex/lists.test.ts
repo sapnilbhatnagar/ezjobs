@@ -10,6 +10,7 @@ import { classify, families, roleName } from "../../shared/jobIndex/titles.ts";
 import { fold } from "../../shared/jobIndex/words.ts";
 import { figures } from "./salaries.ts";
 import { render, sitemap } from "./render.ts";
+import { REPORT } from "./reports.ts";
 import { statisticsPaths } from "./statistics.ts";
 
 const now = Date.parse("2026-12-22T09:00:00Z"), feeds = new Map<string, Feed>();
@@ -123,7 +124,7 @@ describe("salary pages", () => {
 });
 
 describe("every page", () => {
-  const known = new Set([...ix.pages.keys(), ...ix.salaries.keys(), ...statisticsPaths(ix), "/jobs", "/jobs/salaries", "/jobs/companies", ...[..."abcdefghijklmnopqrstuvwxyz"].map((l) => "/jobs/companies/" + l)]);
+  const known = new Set([...ix.pages.keys(), ...ix.salaries.keys(), ...statisticsPaths(ix), "/jobs", REPORT, "/jobs/salaries", "/jobs/companies", ...[..."abcdefghijklmnopqrstuvwxyz"].map((l) => "/jobs/companies/" + l)]);
   const all = [...known].filter((p) => render(ix, p) !== null);
   it("has one heading, links only to pages that exist and shows the same answers to people and machines", () => {
     expect(all.length).toBeGreaterThan(80);

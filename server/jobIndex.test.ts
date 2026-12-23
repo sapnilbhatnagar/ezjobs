@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { atlasCounts, EMPTY, placeList, roleList, searchFilter } from "../cloudflare/jobIndex/api.ts";
 import { render, rolePage, sitemap } from "../cloudflare/jobIndex/render.ts";
+import { REPORT } from "../cloudflare/jobIndex/reports.ts";
 import { boardNames, build, type CatalogueRow, type Feed } from "../scripts/index/build.ts";
 import { decode, FREE, hexId, LISTED, open, PRICED, READ, type RecordRow } from "../shared/jobIndex/codec.ts";
 import { JobIndex } from "../shared/jobIndex/engine.ts";
@@ -156,7 +157,8 @@ describe("pages", () => {
       expect(html, path).toBeTruthy();
       expect(html).not.toContain("careers.example.com");
       expect(html).not.toMatch(/[\u2013\u2014\u2190-\u21ff\u2713\u2714]/);
-      for (const [, link] of html.matchAll(/href="(\/jobs[^"#?]*)"/g)) expect(render(ix, link), path + " links to " + link).toBeTruthy();
+      // The Worker writes the hiring report itself, from the weeks it keeps.
+      for (const [, link] of html.matchAll(/href="(\/jobs[^"#?]*)"/g)) expect(link === REPORT || render(ix, link), path + " links to " + link).toBeTruthy();
       if (ix.pages.has(path)) { const jobs = ix.pages.get(path)![0]; expect(html).toMatch(new RegExp(`<h1>${jobs} `)); expect(html).toContain(`"numberOfItems":${jobs}`); }
     }
   });

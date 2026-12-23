@@ -12,6 +12,7 @@ import { announce, BATCH, count, type Counted, EVERY, largestLists, learned, new
 import { atlasCounts, placeList, publicRole, roleList, searchFilter } from "./api.ts";
 import { assistant, connectPage } from "./assistant.ts";
 import { render, rolePage, sitemap } from "./render.ts";
+import { lastWeek, REPORT, reportPaths, reports, type Week, weekOf } from "./reports.ts";
 
 /** Both Supabase values are the public ones every browser already uses. */
 interface Env { STORE: DurableObjectNamespace<Store>; SUPABASE_URL?: string; SUPABASE_PUBLISHABLE_KEY?: string }
@@ -169,6 +170,16 @@ export class Store extends DurableObject<Env> {
     return this.#asked;
   }
   #head<T>(name: string) { const row = this.#sql.exec<{ value: string }>("SELECT value FROM heads WHERE name=?", name).toArray()[0]; return row ? (JSON.parse(row.value) as T) : null; }
+  /** Every finished week of the hiring report. A week is counted again for three days, then stays as it is. */
+  #weeks(ix: JobIndex) {
+    const read = () => this.#sql.exec<{ value: string }>("SELECT value FROM heads WHERE name>='report/' AND name<'report0' ORDER BY name DESC").toArray().map((row) => JSON.parse(row.value) as Week), all = read();
+    if (!all.length) this.#report(ix);
+    return all.length ? all : read();
+  }
+  #report(ix: JobIndex) {
+    const { from, name, open } = lastWeek(ix.head.at);
+    if (open || !this.#head("report/" + name)) this.#sql.exec("INSERT OR REPLACE INTO heads VALUES(?,?)", "report/" + name, JSON.stringify(weekOf(ix, from)));
+  }
   async #load(version: string) {
     const read = (part: number) => this.#sql.exec<{ data: ArrayBuffer }>("SELECT data FROM parts WHERE name='build/index' AND version=? AND part=?", version, part).toArray()[0]?.data;
     let next = 0;
@@ -202,7 +213,7 @@ export class Store extends DurableObject<Env> {
   #tell(state: Told) { this.#sql.exec("INSERT OR REPLACE INTO heads VALUES('announce',?)", JSON.stringify(state)); }
   /** After a new index: works out what changed since the last notice and starts delivering it. */
   async #plan(ix: JobIndex, before: string[]) {
-    const now = publicAddresses(ix), state = this.#head<Told>("announce"), today = new Date().toISOString().slice(0, 10);
+    const now = publicAddresses(ix, reportPaths(this.#weeks(ix))), state = this.#head<Told>("announce"), today = new Date().toISOString().slice(0, 10);
     const known = learned((await this.#lines("announce/told")) ?? before, (await this.#lines("announce/queue")) ?? [], state?.sent ?? 0), queue = news(known, now, state?.listed === today ? [] : largestLists(ix));
     await this.#keepLines("announce/told", [...known]);
     await this.#keepLines("announce/queue", queue);
@@ -270,7 +281,7 @@ export class Store extends DurableObject<Env> {
         // The site writes the page of a free role, of one this index has not seen yet and of one without a preview here.
         if (!wide) return new Response("Ask the site", { status: 503, headers: { ...open, "Cache-Control": "no-store" } });
       }
-      const file = /^\/jobs-sitemap(?:-(\d+))?\.xml$/.exec(path), body = file ? sitemap(ix, file[1] === undefined ? undefined : Number(file[1])) : render(ix, path);
+      const file = /^\/jobs-sitemap(?:-(\d+))?\.xml$/.exec(path), body = file ? sitemap(ix, file[1] === undefined ? undefined : Number(file[1]), reportPaths(this.#weeks(ix))) : path === REPORT || path.startsWith(REPORT + "/") ? reports(ix, this.#weeks(ix), path) : render(ix, path);
       const sheet = /^\/jobs\/statistics\/[a-z0-9-]+\/csv$/.test(path);
       const headers = { "Content-Type": file ? "application/xml; charset=utf-8" : sheet ? "text/csv; charset=utf-8" : "text/html; charset=utf-8", ...(sheet ? { "X-Robots-Tag": "noindex" } : {}), "X-Content-Type-Options": "nosniff", "X-EzJobs-Version": ix.head.version };
       if (!body) return new Response(directoryNotice("/jobs", false), { status: 404, headers: { ...headers, "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex", "Cache-Control": "public, max-age=0", "Vercel-CDN-Cache-Control": "public, s-maxage=600" } });
@@ -330,6 +341,7 @@ export class Store extends DurableObject<Env> {
       });
       if (!ix) return json({ error: "Unreadable index" }, 422);
       this.#sql.exec("DELETE FROM parts WHERE name='build/index' AND version<>? AND version<>?", next.version, before ?? "");
+      try { this.#report(ix); } catch (error) { console.warn(JSON.stringify({ event: "report_failure", message: (error as Error).message.slice(0, 120) })); }
       // Telling search engines never decides whether an index counts as published.
       await this.#plan(ix, known).catch((error) => console.warn(JSON.stringify({ event: "announce_failure", message: (error as Error).message.slice(0, 120) })));
       return json({ ok: true, roles: ix.head.roles, pages: ix.pages.size });

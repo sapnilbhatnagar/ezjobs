@@ -13,6 +13,7 @@ import { jobPosting } from "../../shared/jobPosting.ts";
 import { studyPath } from "../../shared/workPatterns.ts";
 import { PRICING } from "../../src/lib/accessRules.ts";
 import { salaries, salaryLink } from "./salaries.ts";
+import { REPORT } from "./reports.ts";
 import { statistics, statisticsLink, statisticsLinks, statisticsPaths } from "./statistics.ts";
 
 const PAGE = 60, DAY = 86400;
@@ -294,7 +295,7 @@ export function render(ix: JobIndex, path: string): string | null {
  ${groups.map(([id, name, items]) => `<section id="${id}" tabindex="-1"><h2>${esc(name)}</h2><div class="links">${items.map(([p, label]) => chip(ix, p, label)).join(" ")}</div></section>`).join("")}
  ${paged || firm ? "" : `<section><h2>Browse by employer</h2><div class="links">${link("/jobs/companies", "All employers with open roles")}</div></section>`}
  ${paged || base !== "/jobs" || !ix.salaries.size ? "" : `<section><h2>Salaries</h2><div class="links">${salaryLinks(ix)}</div></section>`}
- ${paged || base !== "/jobs" ? "" : `<section><h2>Job market statistics</h2><div class="links">${statisticsLinks(ix).join(" ")}</div></section>`}`, schema);
+ ${paged || base !== "/jobs" ? "" : `<section><h2>Job market statistics</h2><div class="links">${[`<a href="${REPORT}">Weekly hiring report</a>`, ...statisticsLinks(ix)].join(" ")}</div></section>`}`, schema);
 }
 
 /** The salary pages with the most adverts behind them. */
@@ -401,8 +402,8 @@ const xml = '<?xml version="1.0" encoding="UTF-8"?>\n', ns = 'xmlns="http://www.
 /** Every job page gained its employer and market sections on this day, so search engines should read them again. */
 const REWRITTEN = Date.UTC(2026, 11, 22) / 1000;
 /** Every public address with the day it last changed, in the four kinds the sitemap keeps apart. */
-export function addresses(ix: JobIndex) {
-  const lists = [...ix.pages].map(([path, [, , newest]]) => [path, newest] as [string, number]);
+export function addresses(ix: JobIndex, more: [string, number][] = []) {
+  const lists = [...[...ix.pages].map(([path, [, , newest]]) => [path, newest] as [string, number]), ...more];
   if (!ix.pages.has("/jobs")) lists.unshift(["/jobs", ix.head.at]);
   lists.push(...statisticsPaths(ix).map((p) => [p, ix.head.at] as [string, number]), ["/jobs/companies", ix.head.at], ...letters(ix).map((l) => ["/jobs/companies/" + l, ix.head.at] as [string, number]));
   const whole: [string, number][] = [], previews: [string, number][] = [];
@@ -413,8 +414,8 @@ export function addresses(ix: JobIndex) {
 }
 /** The sitemap index, or one file of it: lists, then jobs anyone can read in full, then previews, then salaries. Each kind keeps to its
  *  own files, so Search Console reports on them separately and job files hold nothing but jobs. */
-export function sitemap(ix: JobIndex, file?: number): string | null {
-  const { lists, whole, previews, wages } = addresses(ix);
+export function sitemap(ix: JobIndex, file?: number, more: [string, number][] = []): string | null {
+  const { lists, whole, previews, wages } = addresses(ix, more);
   const files = [lists, whole, previews, wages].flatMap((all) => { all.sort((a, b) => (a[0] < b[0] ? -1 : 1)); return Array.from({ length: Math.ceil(all.length / FILE) }, (_, n) => all.slice(n * FILE, (n + 1) * FILE)); });
   if (file === undefined) return xml + `<sitemapindex ${ns}>` + files.map((_, n) => `<sitemap><loc>${origin}/jobs-sitemap-${n}.xml</loc><lastmod>${new Date(ix.head.at * 1000).toISOString()}</lastmod></sitemap>`).join("\n") + "</sitemapindex>";
   return files[file] ? xml + `<urlset ${ns}>` + files[file].map(([path, at]) => `<url><loc>${origin + path}</loc><lastmod>${new Date(at * 1000).toISOString().slice(0, 10)}</lastmod></url>`).join("\n") + "</urlset>" : null;

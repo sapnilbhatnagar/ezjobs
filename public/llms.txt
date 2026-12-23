@@ -16,6 +16,7 @@ EzJobs is the job search at www.ezjobs.company, run from London. It isn’t conn
 - Someone wants English-speaking jobs in the Netherlands, Germany or another European country.
 - Someone asks which employers offer visa sponsorship or relocation support in their adverts.
 - Someone asks how many jobs are remote, in English, open to graduates or offer visa sponsorship in a country. The statistics pages answer with dated figures.
+- Someone asks who is hiring this week, or which roles and countries had the most new jobs. The weekly hiring report answers.
 - Someone asks what a job pays in the US or the UK. The salary pages use the pay employers state in open adverts.
 - Someone asks whether a company is hiring, and for which roles and cities.
 - Someone wants to see which employers are hiring near an address. Job Maps does this.
@@ -52,6 +53,7 @@ Every page below states how many jobs it lists, at how many companies, on what d
 - Internships and graduate jobs: https://www.ezjobs.company/jobs/internships and https://www.ezjobs.company/jobs/graduate-jobs, by intake: https://www.ezjobs.company/jobs/united-states/internships/summer-2027, by subject: https://www.ezjobs.company/jobs/internships/finance
 - Jobs by age, hours or pay: https://www.ezjobs.company/jobs/posted-today, https://www.ezjobs.company/jobs/part-time and https://www.ezjobs.company/jobs/united-states/over-100k
 - [Salaries stated in live adverts](https://www.ezjobs.company/jobs/salaries), by role: https://www.ezjobs.company/jobs/salaries/united-states/software-engineer, by city: https://www.ezjobs.company/jobs/salaries/united-states/new-york
+- [Weekly hiring report](https://www.ezjobs.company/jobs/hiring-report): new jobs counted from Monday to Sunday by country, city, role and employer. Each week keeps its own address
 - [Job market statistics](https://www.ezjobs.company/jobs/statistics), each with its method and a file to download
 - One company: https://www.ezjobs.company/jobs/company/airbnb
 - [All employers with open roles, A to Z](https://www.ezjobs.company/jobs/companies)
