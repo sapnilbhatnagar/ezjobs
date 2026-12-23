@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 23 December 2026 · Search visits and links
+
+Links are the main gap: 26 sites link to EzJobs against 148 for RemJobs. Earn them through the launch listings, the weekly hiring report and the assistant connector. Never buy them. Next come three answer pages and a salary checker, because both answer questions people already type. The order of work is at the top of handover.md.
+
 ## 22 December 2026 · Launch dates
 
 Next dates are in Admin, Launches. Check each listing on its date, record its link and compare referrals after seven days. Keep the Featured on row to six links and skip sites that give a free listing no counting link.

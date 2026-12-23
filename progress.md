@@ -1,5 +1,15 @@
 # EzJobs progress
 
+## 23 December 2026 · 290,680 jobs, assistants can search them, places read correctly
+
+Open jobs went from 163,334 to 290,680 and employers to 22,933. The index reads ten more hiring systems, and 5,097 employers were approved after reading every waiting name. There are 26,919 job lists and 2,177 salary pages, each for one exact search, and the homepage links to every kind.
+
+ChatGPT, Claude and other assistants can search the jobs at /mcp. A hiring report is published each week at /jobs/hiring-report with the week's new jobs by country, role and employer.
+
+SuccessFactors sites gave the state where the country was expected, so "Atlanta, GA" was read as Gabon and "Stuttgart, BW" as Botswana, or the job was dropped. On 28 live sites the corrected reader finds 2,562 jobs where the old one found 2,040. "Berlin" and "Paris" on an American employer's list no longer become towns in Ohio and Texas, and "Columbus, IN" is in Indiana.
+
+Moz on 23 December: domain authority 6 with 26 linking sites and no ranking keywords. RemJobs has 10 with 148 linking sites and 36 keywords.
+
 ## 22 December 2026 · Job Maps and Job List show the same numbers
 
 Job List counted the live catalogue plus the job index. Job Maps counted the catalogue alone, so London read 4,232 on the map and 6,213 in the list. The index Worker now has /atlas, which counts roles and employers by city, country and employer for the same filters. The map adds those counts to its own, and shows "Counting jobs" until both are in. The city page at /map?city= and the employer panels include index jobs too. Index jobs have no office address, so the city view counts them as "without pins". If the index does not answer, the map shows the catalogue alone. Industry and Y Combinator filters also use the catalogue alone.

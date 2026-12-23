@@ -1,5 +1,54 @@
 # EzJobs handover
 
+## 23 December 2026 · Resume here
+
+Checkpoint at 01:15 UTC. main holds everything finished so far. The live index has 290,680 roles at 22,933 employers, 26,919 job lists and 2,177 salary pages. Four reads were running: Paylocity, JazzHR and BambooHR until about 06:05 UTC, and SuccessFactors for up to two hours with the new place rules. Each publishes when it ends.
+
+How the job index works. .github/workflows/job-index.yml reads 16 hiring systems at 21:37 UTC: Oracle, SuccessFactors, Rippling, BambooHR, Pinpoint, Workday, Phenom, Paylocity, ADP, JazzHR, softgarden, Breezy, Eightfold, Jobvite, Gem and Homerun. world-index.yml reads eight more at 02:53 UTC. Publishing runs at 01:11, 05:11, 09:11, 13:11 and 17:11 UTC and after each read, always with the newest approved list. scripts/index/publish.ts builds the index and the ezjobs-index Worker serves it to the Job List, Directory, role pages, job lists, salary pages and sitemaps. A build with under 60% of the live roles is refused and the live index stays. Runners cost nothing while the repository is public, and the first job stops the workflow if that changes. Publish by hand with `gh workflow run job-index.yml -f task=publish`. Read one system by hand with `-f task=all -f lane=successfactors -f minutes=120`. Check https://ezjobs-index.sapnilbhatnagar07.workers.dev/status.
+
+Reading a system again. RULES in scripts/index/sweep.ts makes one system's sites due at once, so raise its number when only that reader changed. LIGHT_READING in server/jobLight.ts does the same for every system. Raise it only when more adverts qualify everywhere.
+
+Places. server/jobPlaces.ts asks the reviewed list for Europe and the United States first, then gazetteer-world.json. The last code in a label is the country and the codes before it are regions. A name several places share needs support from the rest of the board, and a role with no certain place is left out. Before changing a rule, compare old and new readings on stored roles and look at every change. server/remoteReach.ts decides which regions a remote role is open to.
+
+Approving employers. New boards wait until scripts/index/approved.txt has their line. The publish log lists the names. Start a line with "-" to leave a board out for good. Write `system:address  # Name`, or `system:address = Name` when the board's own name is unclear or the employer also appears on another system under another name. Both parts of the file stay sorted. Leave out staffing and recruiting firms, talent networks, commission-only agencies, franchises, tests, private boards and names that do not say who is hiring. Held on purpose: BambooHR morristechnology, peoplescience and sentryusa, and SmartRecruiters McDonaldsOesterreich. scripts/index/sites.txt holds checked employer sites for icons and wins over the finder.
+
+Workday. It answers with a rate limit and a robot check. Do not work around it or retry by hand. The nightly read takes it slowly, and about 4,700 employers remain.
+
+Assistants. www.ezjobs.company/mcp lets ChatGPT, Claude and other assistants search the jobs. cloudflare/jobIndex/assistant.ts answers them and /status counts the questions. Submitting it to a registry needs the founder's yes.
+
+Hiring report. cloudflare/jobIndex/reports.ts writes /jobs/hiring-report and one page for each week. A week is recounted for three days after it ends and never changes after that.
+
+Telling search engines. cloudflare/jobIndex/announce.ts sends 60 changed addresses every five minutes to IndexNow and waits an hour after a refusal. It was refused once on 23 December after 300 addresses. If that repeats, slow it down.
+
+Role texts. Each publish reads up to 60 batches of 100 stored adverts through api/world.ts?texts=1 and stops at the first slow or refused answer. The publish log shows the numbers as filled and left.
+
+Free roles. LISTED_SHARE in src/lib/accessRules.ts sets the share of employers whose catalogue roles are free. It is half, and all is the only wider step. Google had indexed 183 pages by 18 December, far fewer than the pages already free, so opening more would not bring visits yet. Watch pass sales and free applications before changing it.
+
+Themes. scripts/nightTheme.ts names every fixed colour and src/lib/nightColours.ts decides its night value. shared/theme.ts sets the choice on pages written outside the app. Admin and the world map keep their own switches.
+
+Compression. Any new page type served through the index Worker needs Vary: Accept-Encoding. Test by asking for a page with br first and then with no compression.
+
+Connection stalls. On 22 December about one connection in four to 216.198.79.65, one of the addresses Vercel gives www.ezjobs.company, stalled for 7 seconds or more from the founder's network. Retest from a second network before acting. Do not imitate crawlers against production, and leave the DDoS protection on.
+
+Resume in this order.
+
+1. When the SuccessFactors read has published, ask the Worker for `/roles?city=country:GA` and the same for AZ, BW, BB, SH, GP, MH and NE. They must hold no American or German jobs. This has to be live before 00:00 UTC on 24 December, when the hiring report for 14 to 20 December stops changing.
+2. After the three long reads publish, read the new waiting names with the rules above, approve and publish again.
+3. New answer pages in content/guides/answers.json: whether EzJobs is legitimate, alternatives to HiringCafe, and how to find companies that sponsor visas with the official registers. Check every fact at its source. Refresh the numbers in /guides/job-search-sites-compared.
+4. A salary checker on the salary pages.
+5. Compare the live sitemaps with the list saved before the release. Check that Job List and Job Maps count 45 days and the Directory 21.
+6. Update docs/posting-sources.md, docs/search-and-scale.md and design.md for the new systems, page types and footer groups.
+7. Remove the list named misread in scripts/index/build.ts once every board has been read since 22 December.
+8. Measure Vercel CPU, Cloudflare requests and database size over a full day.
+9. Real icons for the live list. 1,228 of 2,881 live employers showed initials. Update ezjobs.companies.website in one bounded migration.
+10. On 1 January 2027 update the visa salary guide: German official notice, UK shortage list and any Irish amounts.
+11. Outreach. Eight messages were sent on 22 December. Check for replies and new listings from 29 December. Send no follow-up without the founder's yes. The Careers & Enterprise form needs the founder. Reddit is parked until the founder reopens it.
+12. The 48 reviewed Germany and Amsterdam employers, if database health and space allow.
+13. Rerun npm run verify:schemas. The outside validator refused requests (HTTP 405).
+14. Remove the ezjobs-lab Worker and the extra worktree used for testing, after the founder confirms.
+
+Waiting for the founder. The key for Google's Indexing API, which accepts 200 job pages a day. The launch steps that need a sign-in, and a date for Product Hunt. Deleting the 32 Vercel deployments older than seven days is permanent and needs a clear "delete the 32".
+
 ## 22 December 2026 · Launches
 
 Admin, Launches shows the EzJobs page once a site is live, so set its url then. Keep notes under 45 characters. It reads ezjobs.launches through ezjobs_admin_launches and saves with ezjobs_admin_launch_save. Add a site with `supabase db query --linked`, never in a migration, because this repository is public. Use free plans only and never enter a card. Several sites reset to a paid plan when their form reloads, so check for $0 before confirming. The founder does votes, comments, codes and robot checks. The founder approved a small Featured on area: `launchSites` in shared/siteLinks.ts writes six plain text links into the homepage footer and its built HTML. ScrollLaunch, Nick Launches and Twelve Tools accept a text link; StartupBase wants its picture badge, so it is not linked. Keep the links while the listings run, because the sites check again. public/.well-known/scrolllaunch-verify.txt proves ownership to ScrollLaunch and must stay.
@@ -15,44 +64,6 @@ GSC_OAUTH takes precedence over the earlier service account. Use /admin#google o
 Admin Overview, Google and Search pages read /api/admin?view=search with the existing admin check. The production GSC_SERVICE_ACCOUNT is for ezjobs-search-reader in gdrive-integration-with-mcp. Google authenticated it but the www property rejected the new email. This approach has been superseded by OAuth. The API reads up to 28 prior Pacific dates. Google supplies no site-wide Pages total there. Record real counts with `node --env-file=.env.local scripts/seo/index-coverage.mjs YYYY-MM-DD indexed excluded`. Append `start end clicks impressions position` to update the performance fallback. All dates are ISO dates. Use the verified www reports only.
 
 Visitors and Acquisition count distinct PostHog IDs with page views. The service-only analytics staff RPC excludes confirmed admins by signed-in ID. Signed-out visits may still count. Results before this change include staff and use different visitor definitions.
-
-## 22 December 2026 · Resume here
-
-The visa correction, new search pages, visa salary guide and dark theme are on main. Working files are in the ignored folder test-results/checkpoint-2026-12-22.
-
-How the job index works. .github/workflows/job-index.yml reads Oracle, SuccessFactors, Rippling, BambooHR, Pinpoint and Workday at 21:37 UTC. It publishes at 01:11, 05:11, 09:11, 13:11 and 17:11 UTC. The 02:53 UTC sweep supplies eight more hiring systems. scripts/index/publish.ts builds the index and the ezjobs-index Worker serves it to the Job List, Directory, role pages and sitemaps. A build with under 60% of the live roles is refused and the live index stays. Runners cost nothing while the repository is public, and the first job stops the workflow if that changes. Publish by hand with `gh workflow run job-index.yml -f task=publish`. Check https://ezjobs-index.sapnilbhatnagar07.workers.dev/status.
-
-Approving employers. New boards wait until scripts/index/approved.txt has their line. The publish log lists the names. Start a line with "-" to leave a board out for good. Write `system:address  # Name`, or `system:address = Name` when the board's own name is unclear. scripts/index/sites.txt holds checked employer sites for icons and wins over the finder. Held on purpose: BambooHR privatelabelstaff, malonesolutions, sohodragon, westaff2, oliverparks, salespartnerships, peoplescience, morristechnology and staffzone (staffing or client placements), sentryusa and range (names clash with listed employers) and SmartRecruiters McDonaldsOesterreich (restaurant crew).
-
-Role texts. Each publish also reads up to 60 batches of 100 stored adverts through api/world.ts?texts=1 and stops at the first slow or refused answer. The first run on 22 December read 3,833, with 11,792 left. They let live role pages come from the Worker with the full advert for free roles. Pay statistics publish once 20,000 roles have been read for pay.
-
-Visa wording. server/jobLight.ts judges each sentence. Boards read before 22 December keep old readings until their next sweep, so scripts/index/build.ts has a temporary list named misread. Remove it once every lane has been read with the new code.
-
-Themes. scripts/nightTheme.ts names every fixed colour and src/lib/nightColours.ts decides its night value. shared/theme.ts sets the choice on pages written outside the app. Admin and the world map keep their own switches.
-
-Free roles. LISTED_SHARE in src/lib/accessRules.ts sets the share of employers whose catalogue roles are free. A wider share must divide the earlier one, so 1 is the only wider step from 2. A newly free role shows as a preview on its Cloudflare page until a publish has read its whole advert, up to 6,000 roles a run. After the 17:11 UTC publish on 22 December, sample newly free pages for the apply link and JobPosting, and check the texts figures in its log. Watch pass sales and free applications for two weeks before widening it again.
-
-World places and remote lists. server/jobPlaces.ts asks the reviewed list for Europe and the United States first, then gazetteer-world.json. server/remoteReach.ts decides which regions a remote role is open to. shared/jobIndex/reach.ts holds the countries with their own list. LIGHT_READING in server/jobLight.ts makes every site be read again in full once, so raise it only when more adverts qualify. After the 21:37 and 02:53 UTC reads check the new country lists, the visa statistics for newly added countries and the size of the index. Then link the live remote lists from llms.txt and the homepage.
-
-Compression. Any new page type served through the index Worker needs Vary: Accept-Encoding. Test by asking for a page with br first and then with no compression.
-
-Daily search submission. world-index.yml runs at 06:12 UTC and again at 11:12 only if no submission succeeded in the past 20 hours.
-
-Connection stalls. On 22 December about one connection in four to 216.198.79.65, one of the addresses Vercel gives www.ezjobs.company, stalled for 7 seconds or more from the founder's network. Other addresses connected at once, pages answered in 20 to 150 ms and Vercel reported no incident. Retest from a second network before acting. Vercel also answered 403 with a browser check there from 15:43 UTC, after a 150-page sample and requests sent with crawler names. Real crawlers were still served. Do not imitate crawlers against production, and leave the DDoS protection on.
-
-Resume in this order.
-
-1. After 14:20 UTC on 22 December, compare the live sitemaps with the list saved before the release. A sample of 500 old addresses found four gone: two employers below the page minimum and two jobs.
-2. Read how many texts the next publishes add, and check the visa and statistics counts again.
-3. Measure Vercel CPU, Cloudflare requests and database stalls over a full day.
-4. Real icons for the live list. 1,228 of 2,881 live employers show initials. out/livesites.json has 895 sites. Drop Iliad - Free, check Debenhams Group, read the last 278 exact matches, then update ezjobs.companies.website in one bounded migration.
-5. On 1 January 2027 update the visa salary guide: German official notice, UK shortage list and any Irish amounts.
-6. Outreach drafts. Send nothing without the founder's yes. On 22 December the founder approved the outreach drafts and eight were sent: five by email and three through site forms. Their notes in Admin, Marketing say so. Check for replies and new listings from 29 December, and do not send follow-ups without a yes. The Careers & Enterprise form needs a CAPTCHA and a permission box, so the founder must submit it. Reddit is parked: on 22 December the founder reported that Reddit blocks the posts automatically. Do not propose Reddit posts until they reopen it.
-7. The 48 reviewed Germany and Amsterdam employers, if health and space allow. The 2,900 boards waiting at the 15:05 UTC publish on 22 December are all read: 2,310 approved, about 175 left out on purpose, mostly recruiters. They stay in the publish log's waiting list, so read only names that are new. Skip `personio:com/x` when `personio:x` is approved, because both are one board.
-8. Rerun npm run verify:schemas. The outside validator refused requests (HTTP 405).
-9. Remove the ezjobs-lab Worker and the extra worktree used for testing.
-
-Waiting for the founder. Deleting the 32 Vercel deployments older than seven days is permanent and needs a clear "delete the 32". Also open: more free roles for Google Jobs, the Google Indexing API, signing in to Bing Webmaster Tools, a page on whether EzJobs is legitimate, salary pages and an MCP server.
 
 ## 21 December 2026 · Asset checks
 
