@@ -196,13 +196,16 @@ async function bamboohr(slug: string, r: Reader): Promise<Result | null> {
     const l = i.atsLocation?.country ? i.atsLocation : i.location ?? {};
     return [[l.city, l.state ?? l.province, i.atsLocation?.country].filter(Boolean).join(", ") || null, null];
   };
-  return eachNew(r, new Map(list.map((i) => [String(i.id), i])), (i) => i.jobOpeningName ?? "", place, async (id, i) => {
+  const result = await eachNew(r, new Map(list.map((i) => [String(i.id), i])), (i) => i.jobOpeningName ?? "", place, async (id, i) => {
     const d = (await r.get(`https://${slug}.bamboohr.com/careers/${id}/detail`))?.json()?.result?.jobOpening;
     if (!d) return null;
     const at = d.location ?? {}, label = [at.city, at.state, at.addressCountry].filter(Boolean).join(", ") || place(i)[0];
     return { ...blank, externalId: "bamboohr:" + id, title: d.jobOpeningName ?? i.jobOpeningName, location: label, workplace: { 1: "Remote", 2: "Hybrid" }[String(d.locationType) as "1"] ?? (String(d.locationType) === "0" ? "On-site" : null), remote: i.isRemote === true || null,
       url: `https://${slug}.bamboohr.com/careers/${id}`, jdText: stripHtml(d.description), postedAt: day(d.datePosted), postedPrecision: "day" as const };
   });
+  // The open directory often knows only the address. The site states the employer's name.
+  const employer = result.jobs.length ? (await r.get(`https://${slug}.bamboohr.com/careers/company-info`))?.json()?.result?.name : undefined;
+  return { ...result, employer: typeof employer === "string" ? inner(employer) : undefined };
 }
 
 async function pinpoint(slug: string, r: Reader): Promise<Result | null> {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { boardNames } from "../scripts/index/build.ts";
 import { directory, due, pack, permits, unpack, type Board } from "../scripts/index/sweep.ts";
 import { upload } from "../scripts/index/upload.ts";
 import { approvedBoards, leftOut } from "../scripts/index/publish.ts";
@@ -176,6 +177,11 @@ describe("readers", () => {
     for (const lane of ["phenom", "paylocity", "adp", "jazzhr", "softgarden", "breezy", "eightfold", "jobvite", "gem", "homerun"] as const) expect(await readers[lane]("x/y/en_gb", reader({}).r), lane).toBeNull();
     for (const lane of ["oracle", "rippling", "bamboohr", "pinpoint", "successfactors"] as const) expect(await readers[lane]("x/y", reader({}).r), lane).toBeNull();
     expect(await readers.bamboohr("acme", reader({ "careers/list": { result: [] } }).r)).toMatchObject({ jobs: [] });
+  });
+  it("takes the employer's name from a BambooHR site that has something new", async () => {
+    const pages = { "careers/list": { result: [{ id: 7, jobOpeningName: "Data Analyst", location: { city: "Leeds" }, atsLocation: { country: "United Kingdom", city: "Leeds" } }] }, "careers/7/detail": { result: { jobOpening: { jobOpeningName: "Data Analyst", description: "<p>Work with data.</p>", datePosted: "2026-12-20", location: { city: "Leeds", addressCountry: "United Kingdom" } } } }, "careers/company-info": { result: { name: "Acme &amp; Sons " } } };
+    expect(await readers.bamboohr("acmeltd", reader(pages).r)).toMatchObject({ employer: "Acme & Sons", jobs: [{ externalId: "bamboohr:7" }] });
+    expect([boardNames("bamboohr", { listed: "acmeltd", name: "Acme & Sons" })[0], boardNames("bamboohr", { listed: "Acme", name: "Acme & Sons" })[0]]).toEqual(["Acme & Sons", "Acme"]);
   });
 });
 

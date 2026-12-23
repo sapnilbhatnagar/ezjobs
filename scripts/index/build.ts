@@ -24,8 +24,9 @@ import { ending, fingerprint, type Texts } from "./texts.ts";
 
 /** "at" is when the employer's own list last confirmed these roles, and "site" the website its adverts name. */
 export type Feed = { names: (string | undefined)[]; lights: Light[]; at?: number; site?: string };
-/** The better of the site's own name and the open directory's, by hiring system. */
-export const boardNames = (lane: string, b: { name?: string; listed?: string }) => (["oracle", "successfactors", "bamboohr", "jobvite", "homerun"].includes(lane) ? [b.listed, b.name] : [b.name, b.listed]);
+/** The better of the site's own name and the open directory's, by hiring system. "acmeinc" is an address, not a name. */
+export const boardNames = (lane: string, b: { name?: string; listed?: string }) =>
+  ["oracle", "successfactors", "bamboohr", "jobvite", "homerun"].includes(lane) && !(lane === "bamboohr" && /^[a-z0-9-]*$/.test(b.listed ?? "")) ? [b.listed, b.name] : [b.name, b.listed];
 export type CatalogueRow = [id: string, title: string, company_id: string, name: string, team: string, workplace: string, published_at: string, precision: string, scope: string,
   min: number | null, max: number | null, currency: string | null, substantive: boolean, cities: string[], country?: string, label?: string];
 export type CatalogueCity = { id: string; label: string; country: string; country_code: string };
