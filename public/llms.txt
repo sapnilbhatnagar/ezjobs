@@ -75,8 +75,12 @@ Every page below states how many jobs it lists, at how many companies, on what d
 - [How EzJobs checks jobs](https://www.ezjobs.company/about)
 - [Pricing](https://www.ezjobs.company/pricing)
 - [Guides](https://www.ezjobs.company/guides)
+- [Companies that sponsor work visas: the official lists by country, checked 23 December 2026](https://www.ezjobs.company/guides/companies-that-sponsor-work-visas)
 - [Work visa salary thresholds in the UK, Germany, the Netherlands and Ireland, 2026 and 2027](https://www.ezjobs.company/guides/work-visa-salary-thresholds)
 - [UK work patterns in 1,448 listings, 21 December 2026](https://www.ezjobs.company/guides/uk-job-work-patterns)
+- [HiringCafe alternatives compared, 23 December 2026](https://www.ezjobs.company/guides/hiringcafe-alternatives)
+- [HiringCafe, RemJobs, Indeed and EzJobs compared](https://www.ezjobs.company/guides/job-search-sites-compared)
+- [Is EzJobs legit? What it does, costs and its limits](https://www.ezjobs.company/guides/is-ezjobs-legit)
 
 A country, city or role with too few jobs has no page. Use the wider list above it.
 

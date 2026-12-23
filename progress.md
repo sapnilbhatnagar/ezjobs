@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 23 December 2026 · Three answer pages
+
+Added `/guides/companies-that-sponsor-work-visas` (the official employer list for each country, checked on 23 December), `/guides/hiringcafe-alternatives` and `/guides/is-ezjobs-legit`, with question and answer data, homepage links under "Guides", entries in `llms.txt`, and a link from every visa list. `/guides/job-search-sites-compared` has today's counts. Build, tests, types, performance and the search checks passed.
+
 ## 23 December 2026 · 290,680 jobs, assistants can search them, places read correctly
 
 Open jobs went from 163,334 to 290,680 and employers to 22,933. The index reads ten more hiring systems, and 5,097 employers were approved after reading every waiting name. There are 26,919 job lists and 2,177 salary pages, each for one exact search, and the homepage links to every kind.

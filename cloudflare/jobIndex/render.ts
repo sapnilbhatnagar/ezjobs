@@ -137,6 +137,7 @@ function answers(ix: JobIndex, spec: Spec, rows: number[], f: ReturnType<typeof 
     const path = firm ? null : near("/visa-sponsorship");
     ask(firm ? `Does ${firm} sponsor work visas?` : "Do any of these offer visa sponsorship?", `<p>At least ${num(f.visa)} adverts offer visa sponsorship or support in their own words${path ? `. ${link(path, "See those roles")}` : ""}. Most adverts say nothing either way. Confirm with the employer before you rely on it.</p>${compare("visa-sponsorship", "Compare visa sponsorship by country")}`);
   }
+  if (spec.kind === "visa" || spec.kind === "sponsors") ask("Where are the official lists of employers that sponsor visas?", `<p>Several governments publish the employers that can sponsor workers or have received permits for them. <a href="/guides/companies-that-sponsor-work-visas">See the official list for each country</a>.</p>`);
   if (!firm && !spec.filter.relocation && f.move >= 5) {
     const path = near("/relocation-support");
     ask("Do any of these help with moving?", `<p>At least ${num(f.move)} adverts offer relocation support, such as a package or help with moving${path ? `. ${link(path, "See those roles")}` : ""}.</p>`);

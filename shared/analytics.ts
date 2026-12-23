@@ -49,6 +49,9 @@ export const guidePaths = [
   "/guides/job-search-sites-compared",
   "/guides/find-jobs-on-company-career-pages",
   "/guides/work-visa-salary-thresholds",
+  "/guides/companies-that-sponsor-work-visas",
+  "/guides/hiringcafe-alternatives",
+  "/guides/is-ezjobs-legit",
 ];
 export function landingPage(path: string) {
   return trackedCollections.includes(path) || guidePaths.includes(path) ? path : analyticsPage(path);

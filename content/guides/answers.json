@@ -10,13 +10,17 @@
     "date": "2026-12-22",
     "bodyFile": "job-search-sites-compared.html",
     "values": {
-      "size": "157,191 open roles at 13,306 companies worldwide"
+      "size": "290,680 open roles at 22,933 companies worldwide on 23 December 2026"
     },
     "cta": [
       "Browse jobs on EzJobs",
       "/jobs"
     ],
     "links": [
+      [
+        "HiringCafe alternatives",
+        "/guides/hiringcafe-alternatives"
+      ],
       [
         "How to search career pages yourself",
         "/guides/find-jobs-on-company-career-pages"
@@ -50,6 +54,163 @@
       [
         "What is an alternative to LinkedIn for finding jobs?",
         "Try a site that reads employers’ career pages, such as HiringCafe, RemJobs or EzJobs. They collect roles from the employer’s own site, whether or not the employer posts them on LinkedIn."
+      ]
+    ],
+    "modified": "2026-12-23"
+  },
+  {
+    "route": "/guides/companies-that-sponsor-work-visas",
+    "eyebrow": "Checked on 23 December 2026",
+    "title": "Where can you find companies that sponsor work visas?",
+    "indexTitle": "Companies that sponsor work visas",
+    "titleTag": "Companies that sponsor work visas: official lists by country",
+    "description": "Official lists of employers that sponsor work visas in the UK, the Netherlands, Denmark, New Zealand, the US, Ireland and Canada, and how to use them.",
+    "standfirst": "The UK, the Netherlands, Denmark and New Zealand publish the employers approved to sponsor workers. The US, Ireland and Canada publish employers that have applied for or received permits. Start with the official list for your country, then look for adverts that offer visa support.",
+    "date": "2026-12-23",
+    "bodyFile": "companies-that-sponsor-work-visas.html",
+    "values": {},
+    "cta": [
+      "Jobs that offer visa support",
+      "/jobs/visa-sponsorship"
+    ],
+    "links": [
+      [
+        "What salary you need for a work visa",
+        "/guides/work-visa-salary-thresholds"
+      ],
+      [
+        "How many jobs offer visa support",
+        "/jobs/statistics/visa-sponsorship"
+      ],
+      [
+        "Jobs with relocation support",
+        "/jobs/relocation-support"
+      ],
+      [
+        "Visa sponsorship jobs in London",
+        "/guides/visa-sponsorship-jobs-london"
+      ]
+    ],
+    "faq": [
+      [
+        "How do I find companies that sponsor visas in the UK?",
+        "Search the Home Office register of licensed sponsors for the employer’s legal name and look for the Skilled Worker route. Then check that the job you want is open and ask the employer whether it will sponsor that role."
+      ],
+      [
+        "Does a sponsor licence mean a company will sponsor me?",
+        "No. A licence means the employer is allowed to sponsor workers. It decides for each job, so ask before you apply."
+      ],
+      [
+        "Is there a list of companies that sponsor visas in Germany?",
+        "We couldn’t find an official one. An EU Blue Card depends on your job, pay and qualifications, so check the salary you need and ask the employer."
+      ],
+      [
+        "How many jobs offer visa sponsorship?",
+        "Few adverts say so. On 23 December 2026, 278 of the 131,068 open adverts EzJobs read offered visa sponsorship or support, which is about 0.2%. Most adverts don’t mention visas at all."
+      ]
+    ]
+  },
+  {
+    "route": "/guides/hiringcafe-alternatives",
+    "eyebrow": "Compared on 23 December 2026",
+    "title": "What are the best alternatives to HiringCafe?",
+    "indexTitle": "HiringCafe alternatives",
+    "titleTag": "HiringCafe alternatives: 5 job search sites compared | EzJobs",
+    "description": "RemJobs, EzJobs, Jobright, Simplify and Career Vault compared with HiringCafe: what each is good for, how many jobs it shows and what you pay.",
+    "standfirst": "RemJobs is the closest match, because it also reads companies’ own careers pages. EzJobs covers professional roles with a map and employers’ posting dates. Jobright and Simplify help you fill in applications, and Career Vault lists remote jobs only.",
+    "date": "2026-12-23",
+    "bodyFile": "hiringcafe-alternatives.html",
+    "values": {
+      "size": "290,680 open jobs at 22,933 employers, none older than 45 days"
+    },
+    "cta": [
+      "Search jobs on EzJobs",
+      "/"
+    ],
+    "links": [
+      [
+        "HiringCafe, RemJobs, Indeed and EzJobs compared",
+        "/guides/job-search-sites-compared"
+      ],
+      [
+        "How to search career pages yourself",
+        "/guides/find-jobs-on-company-career-pages"
+      ],
+      [
+        "Is EzJobs legit?",
+        "/guides/is-ezjobs-legit"
+      ],
+      [
+        "Remote jobs",
+        "/jobs/remote"
+      ]
+    ],
+    "faq": [
+      [
+        "Is there a free alternative to HiringCafe?",
+        "HiringCafe itself is free. You can search RemJobs and EzJobs for free. EzJobs also includes the application link on some roles, and a pass for the rest costs £3.99 a week."
+      ],
+      [
+        "Which site is most like HiringCafe?",
+        "RemJobs, because it also collects jobs from companies’ own careers pages and covers many countries. EzJobs works the same way for professional roles and adds a map."
+      ],
+      [
+        "Which HiringCafe alternative is best for remote jobs?",
+        "Career Vault lists remote jobs only. RemJobs and EzJobs both have a remote filter, and EzJobs has separate lists of remote jobs for each country."
+      ]
+    ]
+  },
+  {
+    "route": "/guides/is-ezjobs-legit",
+    "eyebrow": "Updated on 23 December 2026",
+    "title": "Is EzJobs legit?",
+    "indexTitle": "Is EzJobs legit?",
+    "titleTag": "Is EzJobs legit? What it does, what it costs and its limits",
+    "description": "EzJobs is a job search site run from London. See where its jobs come from, what it costs, how to cancel, where it falls short and how to check for yourself.",
+    "standfirst": "EzJobs is a real job search site, run from London. It reads openings from employers’ own hiring systems and sends you to the employer to apply. You can preview every role for free. A pass that opens every application link costs £3.99 a week and renews until you cancel.",
+    "date": "2026-12-23",
+    "bodyFile": "is-ezjobs-legit.html",
+    "values": {
+      "prices": "£3.99 a week, £11.99 a month or £27.99 for three months"
+    },
+    "cta": [
+      "Search jobs on EzJobs",
+      "/"
+    ],
+    "links": [
+      [
+        "About EzJobs",
+        "/about"
+      ],
+      [
+        "Prices",
+        "/pricing"
+      ],
+      [
+        "Privacy and cookies",
+        "/privacy"
+      ],
+      [
+        "HiringCafe, RemJobs, Indeed and EzJobs compared",
+        "/guides/job-search-sites-compared"
+      ]
+    ],
+    "faq": [
+      [
+        "Is EzJobs free?",
+        "You can preview every role for free, and some roles include a free application link. A pass that opens every application link costs £3.99 a week, £11.99 a month or £27.99 for three months."
+      ],
+      [
+        "Is EzJobs the same as EZJobs?",
+        "No. EzJobs is the job search at www.ezjobs.company. It isn’t connected to EZJobs at ezjobs.io or to other apps with similar names."
+      ],
+      [
+        "Does EzJobs apply to jobs for me?",
+        "No. You apply on the employer’s own site or hiring system. EzJobs can keep track of the applications you’ve sent."
+      ],
+      [
+        "How do I cancel an EzJobs pass?",
+        "Open your account menu, choose Manage billing and cancel there. Your pass stays open until the end of the time you’ve paid for."
       ]
     ]
   },
