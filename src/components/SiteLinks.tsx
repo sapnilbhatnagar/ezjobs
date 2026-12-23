@@ -1,10 +1,10 @@
-import { memo, type ReactNode } from "react";
+import { memo } from "react";
 import { searchGroups } from "../../shared/siteLinks";
 import { AppLink } from "../lib/navigation";
 
 /** Every kind of list the Directory holds, in groups. The same links are in the page before JavaScript runs,
  *  so this part loads after the jobs. */
-export default memo(function SiteLinks({ children }: { children?: ReactNode }) {
+export default memo(function SiteLinks() {
   return (
     <footer className="jl-foot">
       <div>
@@ -22,7 +22,6 @@ export default memo(function SiteLinks({ children }: { children?: ReactNode }) {
         <AppLink href="/pricing">Pricing</AppLink>
         <AppLink href="/privacy">Privacy</AppLink>
       </p>
-      {children}
     </footer>
   );
 });

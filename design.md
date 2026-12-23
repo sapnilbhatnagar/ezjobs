@@ -2,7 +2,13 @@
 
 ## 23 December 2026 · Where EzJobs is listed
 
-A small pill beside "Job board" reads "Featured in" with the logos and names of TrustMRR and CodeHype, as the founder asked. The homepage footer ends with one line: "Featured in" and the sites that have a page about EzJobs, then "and soon" and the launches still ahead. TrustMRR is a mention without a link. Logos keep their own colours in both themes, 18 pixels in the footer and 16 in the pill. These are the real logos, so the rule about arrow logos does not apply to them.
+One pill at the top of the Job List reads "Featured in" with the logos and names of every site that has a page about EzJobs, then "and soon" and the launches still ahead. It replaces the "Job board" line, and the footer no longer repeats it. "Live, checked" stands on the right, under Explore on map. TrustMRR is a mention without a link. Logos keep their own colours in both themes at 16 pixels, and the row stays on one line from 1,200 pixels up. These are the real logos, so the rule about arrow logos does not apply to them.
+
+## 23 December 2026 · One top bar and a shorter profile menu
+
+The guide pages carry the product's own top bar: same places, order, fonts, sizes and controls, in plain HTML so they stay fast. scripts/seo/guideHeader.ts writes it and src/guideHeader.ts makes theme, sound, colour and account work with the choices saved in the app. A change to ProductControls needs the same change there, and a test compares the order. A member's account opens in the app at /#account.
+
+The profile menu holds the email, the avatar, the plan and four or five short rows. No sentences, and nothing the top bar already offers. The plan is one line: free with See passes, a pass with days left, renewal date and Manage billing, or the administrator's switch. Keyboard shortcuts appear only on the map, where they work.
 
 ## 23 December 2026 · Tech first, six months and footer groups
 

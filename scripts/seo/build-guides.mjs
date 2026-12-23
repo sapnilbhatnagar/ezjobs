@@ -1,4 +1,5 @@
 import postcss from 'postcss';
+import { guideHeader, guideHeaderState } from './guideHeader.ts';
 import { nightTheme } from '../nightTheme.ts';
 import { nightColour } from '../../src/lib/nightColours.ts';
 import { themeScript } from '../../shared/theme.ts';
@@ -74,13 +75,13 @@ const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 const absolute = (route) => new URL(route, origin).href;
 function head({title, description, route, image}) {
   const imageUrl = absolute(image.src);
-  return `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">${themeScript}<title>${escape(title)}</title>
+  return `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">${themeScript}${guideHeaderState}<title>${escape(title)}</title>
 <meta name="description" content="${escape(description)}"><link rel="canonical" href="${absolute(route)}">
 <meta property="og:type" content="${route === '/guides' ? 'website' : 'article'}"><meta property="og:site_name" content="EzJobs"><meta property="og:locale" content="en_GB"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${absolute(route)}"><meta property="og:image" content="${imageUrl}"><meta property="og:image:alt" content="${escape(image.alt)}"><meta property="og:image:width" content="${image.width}"><meta property="og:image:height" content="${image.height}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}"><meta name="twitter:image" content="${imageUrl}"><meta name="twitter:image:alt" content="${escape(image.alt)}">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=gold-2"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=gold-2"><link rel="icon" sizes="any" href="/ezjobs-mark.svg?v=gold-2" type="image/svg+xml"><link rel="preload" href="/fonts/admin/geist.woff2" as="font" type="font/woff2" crossorigin>${brandStyle}<link rel="stylesheet" href="/guide-assets/guides.css?v=gold-2">${analyticsAssets}`;
 }
-function navigation() { return `<a class="guide-skip" href="#main">Skip to content</a><header class="guide-nav"><div class="guide-nav-inner"><a class="guide-brand" href="/" aria-label="EzJobs home"><img src="/ezjobs-mark.svg?v=gold-2" width="30" height="30" alt="" style="display:inline-block;vertical-align:-8px;margin-right:9px;border-radius:8px">EzJobs</a><nav aria-label="Main navigation"><a href="/">Job List</a><a href="/map">Job Maps</a><a href="/tracker">Job Tracker</a><a href="/jobs">Directory</a><a href="/guides" aria-current="page">Guides</a></nav></div></header>`; }
+const navigation = () => `<a class="guide-skip" href="#main">Skip to content</a>${guideHeader}`;
 function footer() { return `<footer class="guide-footer"><a class="guide-brand" href="/" aria-label="EzJobs home"><img src="/ezjobs-mark.svg?v=gold-2" width="30" height="30" alt="" style="display:inline-block;vertical-align:-8px;margin-right:9px;border-radius:8px">EzJobs</a><nav aria-label="Footer navigation"><a href="/guides">All guides</a><a href="/">Job List</a><a href="/map">Job Maps</a><a href="/tracker">Job Tracker</a><a href="/jobs">Directory</a><a href="/pricing">Pricing</a><a href="/login">Your account</a><a href="/privacy">Privacy and cookies</a></nav></footer>`; }
 function breadcrumbs(items) { return `<nav class="guide-breadcrumbs" aria-label="Breadcrumb"><ol>${items.map(([name,url],i)=>`<li>${i?'<span aria-hidden="true">/</span>':''}${url?`<a href="${escape(url)}">${escape(name)}</a>`:`<span aria-current="page">${escape(name)}</span>`}</li>`).join('')}</ol></nav>`; }
 function breadcrumbSchema(items) { return { '@type':'BreadcrumbList', itemListElement: items.map(([name,url],i)=>({ '@type':'ListItem', position:i+1, name, item:absolute(url) })) }; }

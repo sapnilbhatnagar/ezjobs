@@ -1,12 +1,11 @@
 // The account pill at the top right of the Job List and the Tracker (7 December 2026), matching the
 // map's: the chosen avatar (or the initial on the workspace colour) and the plan, opening the
 // account menu.
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { UserRound } from "lucide-react";
 import { useAccess } from "../lib/Access";
 import { useAuth } from "../lib/Auth";
 import { AvatarFace, useAvatar } from "../lib/avatars";
-import { navigate } from "../lib/navigation";
 
 const AccountMenu = lazy(() => import("./AccountMenu"));
 
@@ -21,6 +20,13 @@ export default function AccountPill({
   const { avatar } = useAvatar();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const pill = useRef<HTMLButtonElement>(null);
+  // The guide pages have no menu of their own for members, so they open this one.
+  useEffect(() => {
+    if (location.hash !== "#account") return;
+    history.replaceState(history.state, "", location.pathname + location.search);
+    setAnchor(pill.current);
+  }, []);
   useEffect(() => {
     if (anchor) setLoaded(true);
   }, [anchor]);
@@ -28,6 +34,7 @@ export default function AccountPill({
   return (
     <>
       <button
+        ref={pill}
         type="button"
         className="account-pill"
         onClick={(e) => setAnchor(e.currentTarget)}
@@ -50,7 +57,7 @@ export default function AccountPill({
           <AccountMenu
             anchor={anchor}
             onClose={() => setAnchor(null)}
-            onShortcuts={onShortcuts ?? (() => navigate("/map?shortcuts=1"))}
+            onShortcuts={onShortcuts}
           />
         </Suspense>
       )}

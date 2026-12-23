@@ -61,7 +61,7 @@ import "../joblist.css";
 const loadDetail = () => import("../components/JobDetail");
 const JobDetail = lazy(loadDetail);
 const SiteLinks = lazy(() => import("../components/SiteLinks"));
-// Always the same element, so the footer is not drawn again with every change of the list.
+// Always the same element, so it is not drawn again with every change of the list.
 const listings = <ListedOn sites={listedOn} soon={launchingOn} />;
 const warmDetail = () => { void loadDetail().catch(() => {}); };
 
@@ -637,16 +637,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
 
           <main id="jl-main" className="jl-main" tabIndex={-1}>
             <section className="jl-head" aria-labelledby="jl-title">
-              <div className="jl-eyebrow">
-                <Globe2 size={14} aria-hidden="true" /> Job board
-                {feed.pulse?.collected_at && (
-                  <span className="jl-live">
-                    <i aria-hidden="true" /> Live, checked{" "}
-                    {ago(feed.pulse.collected_at)}
-                  </span>
-                )}
-                <ListedOn sites={listedOn.slice(0, 2)} />
-              </div>
+              {listings}
               <div className="jl-view">
                 <div className="jl-sort" role="group" aria-label="Industry">
                   {[false, true].map((all) => {
@@ -695,6 +686,12 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                   </>
                 )}
               </p>
+              {feed.pulse?.collected_at && (
+                <span className="jl-live">
+                  <i aria-hidden="true" /> Live, checked{" "}
+                  {ago(feed.pulse.collected_at)}
+                </span>
+              )}
             </section>
             <form className="jl-search" role="search" onSubmit={submit}>
               <div className="jl-field">
@@ -935,7 +932,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                 </p>
               )}
             </section>
-            <Suspense fallback={null}><SiteLinks>{listings}</SiteLinks></Suspense>
+            <Suspense fallback={null}><SiteLinks /></Suspense>
           </main>
         </div>
 

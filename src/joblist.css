@@ -233,7 +233,7 @@
   padding: 6px 12px 24px;
 }
 .jl-group { margin: 0; border: 0; padding: 0 0 12px; }
-.jl-label, .jl-eyebrow, .jl-picker-body h3 {
+.jl-label, .jl-picker-body h3 {
   color: var(--jl-fill);
   font-size: 10.5px;
   font-weight: 620;
@@ -308,15 +308,18 @@
   grid-template-columns: minmax(0,1fr) auto;
   gap: 5px 14px;
 }
-.jl-eyebrow, .jl-live, .jl-count, .jl-head h1 { grid-column: 1; }
-.jl-eyebrow, .jl-live { display: flex; align-items: center; gap: 7px; }
+.jl-count, .jl-head h1 { grid-column: 1; }
 .jl-live {
-  margin-left: 9px;
+  display: flex;
+  align-items: center;
+  align-self: start;
+  justify-self: end;
+  gap: 7px;
+  grid-column: 2;
+  grid-row: 3;
+  margin-top: 5px;
   color: var(--jl-t2);
   font-size: 12px;
-  text-transform: none;
-  font-weight: 460;
-  letter-spacing: 0;
 }
 .jl-live i {
   width: 6px;
@@ -346,7 +349,7 @@
   line-height: 1.3;
   text-decoration: none;
 }
-.jl-view { grid-column: 2; grid-row: 1/4; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.jl-view { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 .jl-view .jl-sort span { margin-left: 6px; color: var(--jl-t2); font-weight: 480; font-variant-numeric: tabular-nums; }
 .jl-explore { min-height: 36px; }
 .jl-explore svg { color: var(--jl-fill); }
@@ -588,13 +591,11 @@
 .jl-foot h2 { margin: 0 0 3px; font: 600 13px/1.4 var(--jl-display); color: var(--jl-t1); }
 .jl-foot p { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; font-size: 12px; }
 /* Sites that list EzJobs, each with its own logo from one shared picture. */
-.jl-listed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; color: var(--jl-t2); font-size: 12px; }
-.jl-listed :is(a, span) { display: inline-flex; align-items: center; gap: 6px; color: var(--jl-t1); font-weight: 560; }
-.jl-listed :is(a, span)::before { content: ""; width: 18px; height: 18px; border-radius: 5px; background: url("./listed-on.webp") calc(var(--icon) * -18px) 0 / auto 18px; }
+.jl-listed { grid-column: 1/-1; justify-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 5px; padding: 4px 13px; border: 1px solid var(--jl-line); border-radius: 16px; background: var(--folio-paper); color: var(--jl-t2); font-size: 11.5px; }
+.jl-listed :is(a, span) { display: inline-flex; align-items: center; gap: 5px; color: var(--jl-t1); font-weight: 560; }
+.jl-listed :is(a, span)::before { content: ""; width: 16px; height: 16px; border-radius: 4px; background: url("./listed-on.webp") calc(var(--icon) * -16px) 0 / auto 16px; }
+@media (max-width: 1320px) { .jl-listed { gap: 4px 8px; padding: 4px 10px; font-size: 11px; } .jl-listed :is(a, span) { gap: 4px; } }
 .jl-listed a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.jl-foot .jl-listed { gap: 8px 18px; }
-.jl-eyebrow .jl-listed { margin-left: 9px; padding: 3px 11px; border: 1px solid var(--jl-line); border-radius: 999px; background: var(--folio-paper); font-size: 11.5px; font-weight: 460; letter-spacing: 0; text-transform: none; }
-.jl-eyebrow .jl-listed :is(a, span)::before { width: 16px; height: 16px; border-radius: 4px; background-position-x: calc(var(--icon) * -16px); background-size: auto 16px; }
 
 /* Keep the location search visible while browsing the complete country list. */
 .jl-picker .MuiDialog-paper {

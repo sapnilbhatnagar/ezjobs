@@ -115,3 +115,12 @@ body .account-menu .account-menu-list button:hover {background:#f5f5f7}
 body .account-menu .account-auth {display:grid;grid-template-columns:1fr auto;gap:8px}
 body .account-menu .MuiButton-root {border-radius:999px}
 body .account-menu button:focus-visible {outline:2px solid var(--workspace-ink);outline-offset:2px}
+/* The plan is one line, with the time left or the switch for administrators below it. */
+body .account-menu .account-plan {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:14px 0 0;padding:8px 8px 8px 12px}
+body .account-menu .account-plan-head {display:flex;align-items:center;gap:8px}
+body .account-menu .account-plan-head strong {font:600 13px/1.4 var(--font-display);letter-spacing:0}
+body .account-menu .account-plan-meter {flex-basis:100%;order:3}
+body .account-menu .account-plan .MuiButton-root {min-height:32px;padding:4px 14px}
+body .account-menu .account-plan .account-notice {flex-basis:100%}
+body .account-menu .account-auth {margin-top:10px}
+body .account-menu .account-menu-list {margin-top:10px;padding-top:6px}

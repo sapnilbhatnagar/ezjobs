@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { Button, Dialog, IconButton, Popover } from "@mui/material";
 import {
-  CircleHelp,
+  Cookie,
   DoorOpen,
   FileJson,
   Keyboard,
-  LayoutList,
   Shield,
-  Sparkles,
   UserRound,
   X,
 } from "lucide-react";
@@ -26,7 +24,7 @@ const longDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 
 /** The account lives where people look for it: under the avatar, over the map (after NextMove).
- *  Plan, time left, upgrade, administrator view, data and sign out, without leaving the map. */
+ *  Plan, time left, upgrade, administrator view, data and sign out. Short labels only: explanations belong on their own pages. */
 export default function AccountMenu({
   anchor,
   onClose,
@@ -34,7 +32,8 @@ export default function AccountMenu({
 }: {
   anchor: HTMLElement | null;
   onClose: () => void;
-  onShortcuts: () => void;
+  /** Only the map has shortcuts to show. */
+  onShortcuts?: () => void;
 }) {
   const auth = useAuth();
   const access = useAccess();
@@ -77,9 +76,7 @@ export default function AccountMenu({
     <>
       <div className="account-plan-head">
         <span className="plan-chip active">Administrator</span>
-        <strong>{access.preview_free ? "Seeing the Free view" : "Every company and role is open"}</strong>
       </div>
-      <p>Administrators are never billed. Switch views to check exactly what a free member sees.</p>
       <div className="admin-segment" role="group" aria-label="Your view">
         {(
           [
@@ -102,9 +99,6 @@ export default function AccountMenu({
           </button>
         ))}
       </div>
-      <Button variant="outlined" startIcon={<Shield size={16} />} onClick={() => go("/admin")}>
-        Admin portal
-      </Button>
     </>
   ) : pass ? (
     <>
@@ -112,7 +106,7 @@ export default function AccountMenu({
         <span className="plan-chip active">{pass.label} pass</span>
         <strong>
           {daysLeft === null
-            ? "Every company and role is open"
+            ? "Active"
             : daysLeft === 0
               ? "Last day of your pass"
               : `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`}
@@ -130,11 +124,7 @@ export default function AccountMenu({
           <span style={{ width: `${Math.min(100, (daysLeft / pass.days) * 100)}%` }} />
         </div>
       )}
-      <p>
-        {Number.isFinite(end)
-          ? `${ending ? "Ends" : "Renews"} ${longDate(access.current_period_end!)}. ${ending ? "Renew any time to keep every company open." : "Cancel any time in billing."}`
-          : "Every company, role and employer link is open."}
-      </p>
+      {Number.isFinite(end) && <p>{ending ? "Ends" : "Renews"} {longDate(access.current_period_end!)}</p>}
       <Button variant="outlined" disabled={!!access.busy} onClick={() => void access.manageBilling()}>
         {access.busy === "portal" ? <Spinner size={16} label="Opening billing" /> : "Manage billing"}
       </Button>
@@ -142,19 +132,16 @@ export default function AccountMenu({
   ) : (
     <>
       <div className="account-plan-head">
-        <span className="plan-chip">Free</span>
-        <strong>Preview every job</strong>
+        <span className="plan-chip">Free plan</span>
       </div>
-      <p>Apply to thousands of roles for free. The £{PRICING[0].price} weekly pass opens every employer link and renews until you cancel.</p>
       <Button
-        variant={user ? "contained" : "outlined"}
-        startIcon={<Sparkles size={16} />}
+        variant="outlined"
         onClick={() => {
           onClose();
           access.openPaywall();
         }}
       >
-        View passes
+        See passes
       </Button>
     </>
   );
@@ -187,12 +174,7 @@ export default function AccountMenu({
             )}
           </button>
           <div>
-            <strong title={user?.email}>{user ? user.email : "Exploring as a guest"}</strong>
-            <span>
-              {user
-                ? `Member since ${new Date(user.created_at).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}`
-                : "Your shortlist stays in this browser"}
-            </span>
+            <strong title={user?.email}>{user ? user.email : "Guest"}</strong>
             <button type="button" className="avatar-edit" aria-controls={picking ? "account-avatars" : undefined}
               aria-expanded={picking} onClick={() => setPicking(v => !v)}>
               {picking ? "Done" : "Change avatar"}
@@ -259,22 +241,23 @@ export default function AccountMenu({
           </div>
         )}
         <nav className="account-menu-list" aria-label="Account">
-          <button onClick={() => go("/tracker")}>
-            <LayoutList size={18} /> Your tracker
-          </button>
-          <button
-            onClick={() => {
-              onClose();
-              onShortcuts();
-            }}
-          >
-            <Keyboard size={18} /> Keyboard shortcuts
-          </button>
-          <button onClick={() => go("/about")}>
-            <CircleHelp size={18} /> About EzJobs
-          </button>
+          {access.admin && (
+            <button onClick={() => go("/admin")}>
+              <Shield size={18} /> Admin portal
+            </button>
+          )}
+          {onShortcuts && (
+            <button
+              onClick={() => {
+                onClose();
+                onShortcuts();
+              }}
+            >
+              <Keyboard size={18} /> Keyboard shortcuts
+            </button>
+          )}
           <button onClick={() => go("/privacy")}>
-            <Shield size={18} /> Privacy and cookies
+            <Cookie size={18} /> Privacy and cookies
           </button>
           {user && (
             <>
