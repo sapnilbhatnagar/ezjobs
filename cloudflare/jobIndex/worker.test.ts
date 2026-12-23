@@ -65,7 +65,7 @@ describe("the day's share", () => {
     const { Store } = await worker(() => new Response()), today = new Date().toISOString().slice(0, 10);
     const sql = { exec: (query: string, name?: string) => ({ toArray: () => (query.startsWith("SELECT value") && name?.startsWith("pages") ? [{ value: JSON.stringify({ day: today, today: name === "pages" ? 45_000 : name === "pages/meta" ? 3 : 4_000, yesterday: 9 }) }] : []) }) };
     const store = new Store({ storage: { sql } } as never, {} as never);
-    vi.spyOn(store, "index").mockResolvedValue({ head: { version: "v", at: 1798000000, roles: 0, catalogue: [], companies: [] }, pages: new Map(), salaries: new Map(), recent: () => [] } as never);
+    vi.spyOn(store, "index").mockResolvedValue({ head: { version: "v", at: 1798000000, roles: 0, catalogue: [], companies: [], countries: [] }, byCountry: new Map(), byPlace: new Map(), byCompany: new Map(), pages: new Map(), salaries: new Map(), recent: () => [] } as never);
     const ask = (path: string, crawler = "") => store.fetch(new Request(index + path, crawler ? { headers: { "x-ezjobs-crawler": crawler } } : undefined));
     expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 45_000, yesterday: 9 } });
     const refused = await ask("/jobs/nowhere", "gptbot"), other = await ask("/jobs/nowhere", "meta"), person = await ask("/jobs/nowhere");

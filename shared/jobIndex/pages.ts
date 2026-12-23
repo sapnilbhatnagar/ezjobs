@@ -15,6 +15,9 @@ export const MINIMUM: Record<Kind, [jobs: number, employers: number]> = {
   role: [10, 4], level: [10, 4], english: [10, 4], visa: [5, 3], relocation: [15, 5], sponsors: [25, 10], company: [5, 1], area: [50, 20], open: [8, 4],
   season: [8, 4], subject: [10, 4], part: [10, 5], today: [25, 10], pay: [25, 8], firm: [8, 1],
 };
+/** Search engines and assistants keep sending people to a list they know, so one in the last index stays until it falls below
+ *  this share of its minimum. */
+export const STAYS = 0.6;
 const DAY = 86400;
 export const levelSlugs = ["", "internships", "working-student-jobs", "graduate-jobs"];
 const levelNames = ["", "internships", "working student jobs", "graduate and entry level jobs"];

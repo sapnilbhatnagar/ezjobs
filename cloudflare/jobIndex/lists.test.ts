@@ -9,7 +9,7 @@ import { subjectsOf } from "../../shared/jobIndex/subjects.ts";
 import { classify, families, roleName } from "../../shared/jobIndex/titles.ts";
 import { fold } from "../../shared/jobIndex/words.ts";
 import { figures } from "./salaries.ts";
-import { render, sitemap } from "./render.ts";
+import { nearest, render, sitemap } from "./render.ts";
 import { REPORT } from "./reports.ts";
 import { statisticsPaths } from "./statistics.ts";
 
@@ -89,7 +89,7 @@ describe("lists by intake, subject, hours, age and pay", () => {
     expect(rows("/jobs/united-kingdom/part-time").every((i) => /part-time/i.test(ix.title(i)))).toBe(true);
   });
   it("knows no other addresses", () => {
-    for (const path of ["/jobs/united-states/over-90k", "/jobs/germany/over-100k", "/jobs/internships/summer-1999", "/jobs/internships/role/accountant", "/jobs/internships/nonsense", "/jobs/company/giant/internships/finance", "/jobs/united-states/new-york/over-100k"]) expect(render(ix, path), path).toBeNull();
+    for (const path of ["/jobs/united-states/over-90k", "/jobs/germany/over-100k", "/jobs/internships/summer-1999", "/jobs/internships/role/accountant", "/jobs/internships/nonsense", "/jobs/company/giant/internships/finance"]) expect([render(ix, path), nearest(ix, path)], path).toEqual([null, null]);
   });
   it("reads a subject from the words of a title as well as its role", () => {
     const subjects = (title: string) => subjectsOf(fold(title), (classify(title) ?? []).map((k) => k + 1));
@@ -142,5 +142,35 @@ describe("every page", () => {
     const files = sitemap(ix)!.match(/<sitemap>/g)!.length, listed = Array.from({ length: files }, (_, n) => [...sitemap(ix, n)!.matchAll(/<loc>https:\/\/www\.ezjobs\.company([^<]+)/g)].map((m) => m[1])).flat();
     expect(new Set(listed).size).toBe(listed.length);
     for (const path of all.filter((p) => !p.endsWith("/csv"))) expect(listed, path).toContain(path);
+  });
+});
+
+describe("a list too short to publish", () => {
+  it("shows the few jobs it has to whoever follows an old link, and asks search engines to leave it out", () => {
+    for (const path of ["/jobs/united-states/melbourne", "/jobs/united-states/new-york/over-100k"]) {
+      expect(ix.pages.has(path), path).toBe(false);
+      expect(page(path), path).toContain('<meta name="robots" content="noindex">');
+    }
+    expect(page("/jobs/united-states/melbourne")).toContain("<strong>Recruiter</strong>");
+    expect(page("/jobs/united-kingdom/london")).not.toContain("noindex");
+  });
+  it("sends people on when it has none: to the same list in the whole country, or else to the one above", () => {
+    const to = (path: string) => { expect(render(ix, path), path).toBeNull(); return nearest(ix, path); };
+    expect(to("/jobs/united-kingdom/manchester/role/recruiter")).toBe("/jobs/united-kingdom/role/recruiter");
+    expect(to("/jobs/united-kingdom/manchester/internships")).toBe("/jobs/united-kingdom/internships");
+    expect(to("/jobs/united-kingdom/manchester/engineering")).toBe("/jobs/united-kingdom/manchester");
+    expect(to("/jobs/united-states/austin/role/recruiter")).toBe("/jobs/united-states/austin");
+    expect(to("/jobs/germany/visa-sponsorship/role/accountant")).toBe("/jobs/germany");
+    expect(to("/jobs/united-kingdom/london/page/99")).toBe("/jobs/united-kingdom/london");
+    expect(to("/jobs/company/harbour/internships")).toBe("/?q=Harbour&industry=all");
+    expect(to("/jobs/salaries/united-states/austin/recruiter")).toBe("/jobs/salaries/united-states/austin");
+    expect(to("/jobs/salaries/atlantis")).toBeNull();
+  });
+  it("stays published until it falls below 60% of what a new one needs", () => {
+    const elsewhere: [string, Feed][] = ["London, UK", "Berlin, Germany"].map((town, n) => [`lever:else${n}`, { names: [`Else Firm ${n}`], lights: [light("Designer", town, n ? "DE" : "GB")] }]);
+    const firms = (recruiters: number) => new Map<string, Feed>([...elsewhere, ...Array.from({ length: 12 }, (_, n): [string, Feed] => [`lever:leeds${n}`, { names: [`Leeds Firm ${n}`], lights: ["Accountant", "Solicitor", ...(n < recruiters ? ["Recruiter"] : [])].map((title) => light(`${title} ${n}`, "Leeds, UK", "GB")) }])]);
+    const lists = (recruiters: number, published?: Set<string>) => build({ feeds: firms(recruiters), catalogue: [], cities: [], registered: new Set(), now, published }).head.pages.map(([path]) => path);
+    const list = "/jobs/united-kingdom/leeds/role/recruiter", before = new Set([list]);
+    expect([lists(10), lists(7), lists(7, before), lists(5, before)].map((all) => all.includes(list))).toEqual([true, false, true, false]);
   });
 });

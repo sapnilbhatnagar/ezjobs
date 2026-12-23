@@ -8,6 +8,7 @@ import { HOMES, isLand, WORLD } from "../../shared/jobIndex/reach.ts";
 import { payName, SALARIES } from "../../shared/jobIndex/salaries.ts";
 import { subjects } from "../../shared/jobIndex/subjects.ts";
 import { families, familyBySlug, roleName } from "../../shared/jobIndex/titles.ts";
+import { everyIndustry } from "../../shared/browseMarkets.ts";
 import { sharedHost } from "../../shared/hiringHosts.ts";
 import { jobPosting } from "../../shared/jobPosting.ts";
 import { studyPath } from "../../shared/workPatterns.ts";
@@ -243,16 +244,41 @@ const cautions: Partial<Record<Spec["kind"], string>> = {
 const marks: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
 /** An answer as plain text, with its links and figures separated the way a reader sees them. */
 const plain = (html: string) => html.replace(/<\/(?:a|span)>\s*(?=<(?:a|span)\b)/g, ", ").replace(/<\/p>/g, " ").replace(/<[^>]+>/g, "").replace(/&(?:amp|lt|gt|quot|#39);/g, (m) => marks[m]).replace(/\s+/g, " ").trim();
-/** One Directory page, or null when the address is not a published list. */
+/** Where a visitor goes from a list or salary page that has nothing to show today: the same one for the whole country, then the
+ *  one above it. Null for an address this site does not know. */
+export function nearest(ix: JobIndex, path: string): string | null {
+  const base = path.replace(/\/page\/[1-9]\d{0,3}$/, "");
+  if (base.startsWith(SALARIES + "/")) {
+    const [land, ...rest] = base.slice(SALARIES.length + 1).split("/"), at = `${SALARIES}/${land}`, last = rest.at(-1);
+    if (land === "company") return ix.pages.has("/jobs/company/" + last) ? "/jobs/company/" + last : null;
+    return [rest.length > 1 && `${at}/${last}`, rest.length > 1 && `${at}/${rest.slice(0, -1).join("/")}`, at].find((x): x is string => !!x && ix.salaries.has(x)) ?? null;
+  }
+  const spec = parsePage(base, ix), has = (at: string) => at === "/jobs" || ix.pages.has(at);
+  if (!spec) return null;
+  if (base !== path && (has(base) || ix.recent(spec.filter).length)) return base;
+  if (spec.kind === "company") return everyIndustry(spec.search);
+  if (spec.country !== undefined && (spec.place !== undefined || spec.filter.region)) {
+    const land = "/jobs/" + ix.head.countries[spec.country][1], own = base.slice(land.length).replace(/^(?:\/in)?\/[^/]+/, ""), wide = land + (spec.kind === "local" ? "/team" : "") + own;
+    if (own && ix.pages.has(wide)) return wide;
+  }
+  for (let at = spec.parent; ; ) {
+    if (has(at)) return at;
+    const up = parsePage(at, ix);
+    if (!up || up.kind === "company") return up ? everyIndustry(up.search) : "/jobs";
+    at = up.parent;
+  }
+}
+/** One Directory page, or null when there is nothing to show at the address. */
 export function render(ix: JobIndex, path: string): string | null {
   const paged = /^(.*)\/page\/([1-9]\d{0,3})$/.exec(path), base = paged?.[1] ?? path, page = paged ? Number(paged[2]) : 1;
   if (base === "/jobs/companies" || base.startsWith("/jobs/companies/")) return paged ? null : companies(ix, base);
   if (base === "/jobs/statistics" || base.startsWith("/jobs/statistics/")) return paged ? null : statistics(ix, base);
   if (base === SALARIES || base.startsWith(SALARIES + "/")) return paged ? null : salaries(ix, base, (i) => card(ix, i));
-  if ((paged && page === 1) || (base !== "/jobs" && !ix.pages.has(base))) return null;
+  if (paged && page === 1) return null;
   const spec = parsePage(base, ix);
   if (!spec) return null;
-  const rows = ix.recent(spec.filter), total = rows.length, pages = Math.ceil(total / PAGE);
+  // A list too short to publish still answers whoever follows an old link to it. Search engines leave it out.
+  const listed = base === "/jobs" || ix.pages.has(base), rows = ix.recent(spec.filter), total = rows.length, pages = Math.ceil(total / PAGE);
   if (!total || page > pages) return null;
   const f = facts(ix, rows), now = ix.head.at, shown = rows.slice((page - 1) * PAGE, page * PAGE);
   const firm = spec.kind === "company" ? clean(spec.what.slice(8)) : "", heading = `${num(total)} ${spec.title}`, called = firm ? `${firm} jobs: ${some(total, "open role")}` : heading, title = called + (paged ? " | Page " + page : called.length > 50 ? "" : " | " + month(now));
@@ -275,7 +301,7 @@ export function render(ix: JobIndex, path: string): string | null {
   for (let n = page + 2; n <= Math.min(pages, page + 8); n++) steps.push(link(at(n), "Page " + n));
   const pagination = pages > 1 ? `<nav class="links" aria-label="Results pages">${steps.filter(Boolean).join(" ")}</nav>` : "";
   const groups = paged ? [] : related(ix, spec), questions = paged ? [] : answers(ix, spec, rows, f);
-  const map = !paged && spec.kind === "country" ? link(`/map?market=${ix.head.countries[spec.country!][0]}&posted=21`, "Explore the area on Job Maps") : "";
+  const map = !paged && spec.kind === "country" ? link(everyIndustry(`/map?market=${ix.head.countries[spec.country!][0]}&posted=21`), "Explore the area on Job Maps") : "";
   const access = f.free ? `${some(f.free, "role")} ${f.free === 1 ? "includes" : "include"} a free application link. A pass opens the rest.` : "Application links need a pass.";
   const counted = `<details><summary>How EzJobs counts these jobs · <time datetime="${new Date(now * 1000).toISOString()}">${short(now)} UTC</time></summary><p>Each vacancy counts once, even when it names several places. Listings come from employers’ own career pages and were posted in the last 21 days. ${f.spotted ? `${num(f.spotted)} had no posting date and ${f.spotted === 1 ? "is" : "are"} marked Spotted with the day we first saw them. ` : ""}Recruitment agencies and frontline roles are left out. <a href="/about">How we check listings</a></p></details>`;
   const faq = questions.flatMap((q) => { const [, ask, body] = /^<h2>(.*?)<\/h2>([\s\S]*)$/.exec(q)!, text = plain(body); return text.length > 20 ? [{ "@type": "Question", name: plain(ask), acceptedAnswer: { "@type": "Answer", text } }] : []; });
@@ -289,14 +315,14 @@ export function render(ix: JobIndex, path: string): string | null {
  <h1>${esc(heading)}</h1>
  <p>${esc(answer)}${recent.length ? " " + esc(upper(recent.join(" and "))) + "." : ""}</p>
  ${cautions[spec.kind] ? `<p>${cautions[spec.kind]}</p>` : ""}${base === "/jobs/united-kingdom" || base === "/jobs/united-kingdom/london/hybrid" ? `<p>${link(studyPath, "How to check UK jobs with no work pattern listed")}</p>` : ""}
- <a class="action" href="${esc(spec.search)}">${spec.search === "/" ? "Search all roles" : "Filter these jobs"}</a> ${map}
+ <a class="action" href="${esc(everyIndustry(spec.search))}" rel="nofollow">${spec.search === "/" ? "Search all roles" : "Filter these jobs"}</a> ${map}
  ${groups.length > 1 ? `<nav class="directory-jumps" aria-label="Browse job groups">${groups.map(([id, name]) => link("#" + id, name)).join("")}</nav>` : ""}</section>
  <h2>${paged ? "More roles" : "Latest roles"}</h2><ul class="cards">${cards}</ul>${pagination}
  ${paged ? "" : `<section class="hiring-summary">${questions.join("")}<p>${esc(access)}</p>${counted}</section>`}
  ${groups.map(([id, name, items]) => `<section id="${id}" tabindex="-1"><h2>${esc(name)}</h2><div class="links">${items.map(([p, label]) => chip(ix, p, label)).join(" ")}</div></section>`).join("")}
  ${paged || firm ? "" : `<section><h2>Browse by employer</h2><div class="links">${link("/jobs/companies", "All employers with open roles")}</div></section>`}
  ${paged || base !== "/jobs" || !ix.salaries.size ? "" : `<section><h2>Salaries</h2><div class="links">${salaryLinks(ix)}</div></section>`}
- ${paged || base !== "/jobs" ? "" : `<section><h2>Job market statistics</h2><div class="links">${[`<a href="${REPORT}">Weekly hiring report</a>`, ...statisticsLinks(ix)].join(" ")}</div></section>`}`, schema);
+ ${paged || base !== "/jobs" ? "" : `<section><h2>Job market statistics</h2><div class="links">${[`<a href="${REPORT}">Weekly hiring report</a>`, ...statisticsLinks(ix)].join(" ")}</div></section>`}`, schema, listed);
 }
 
 /** The salary pages with the most adverts behind them. */

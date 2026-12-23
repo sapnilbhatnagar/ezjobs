@@ -79,8 +79,10 @@ if (import.meta.main) {
   const registered = new Set(live.boards), savedTexts = await loadState("texts");
   const { texts, ...reading } = await readTexts(savedTexts ? json<Texts>(savedTexts) : {}, live.rows, coveredBy(feeds, registered, live.rows), async (ids) => ((await request("?texts=1", { ids })) as { rows: Row[] }).rows);
   if (reading.read) await keep("texts", texts);
+  const lists = await loadState("lists");
   const input: Input = {
     feeds, catalogue: live.rows, cities: live.cities, registered, texts, now: Date.now(), sponsors: await sponsors(), sites: { ...(found ? json<Sites>(found) : {}), ...reviewed },
+    published: new Set(lists ? json<string[]>(lists) : []),
     tech: reviewedTech(readFileSync(new URL("./tech.txt", import.meta.url), "utf8")),
     // The founder can let clean new boards in without a manual read by setting INDEX_NEW_BOARDS to "publish".
     ...(process.env.INDEX_NEW_BOARDS === "publish" ? {} : { approved }),
@@ -96,6 +98,7 @@ if (import.meta.main) {
   if (status.roles && numbers.roles < status.roles * 0.6) throw Error(`This build has ${numbers.roles} roles and the live index has ${status.roles}. The live index stays.`);
   const saved = await loadState("packs"), { hashes, ...sent } = await upload(result, saved ? json<Hashes>(saved) : {}, store);
   await keep("packs", hashes);
+  await keep("lists", [...result.head.pages, ...(result.head.salaries ?? [])].map(([path]) => path));
   await keep("queue", queue);
   const report = { ...numbers, withoutIcon: siteless.length, texts: reading, sent, boardsRead: read, held: Object.fromEntries(Object.entries(held).map(([why, boards]) => [why, boards.length])), waitingForReview: { boards: queue.length, roles: queue.reduce((s, q) => s + q.roles, 0) } };
   console.log(JSON.stringify(report, null, 1));

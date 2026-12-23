@@ -11,7 +11,7 @@ import { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { announce, BATCH, count, type Counted, EVERY, largestLists, learned, news, publicAddresses } from "./announce.ts";
 import { atlasCounts, placeList, publicRole, roleList, searchFilter } from "./api.ts";
 import { assistant, connectPage } from "./assistant.ts";
-import { render, rolePage, sitemap } from "./render.ts";
+import { nearest, render, rolePage, sitemap } from "./render.ts";
 import { lastWeek, REPORT, reportPaths, reports, type Week, weekOf } from "./reports.ts";
 
 /** Both Supabase values are the public ones every browser already uses. */
@@ -286,6 +286,8 @@ export class Store extends DurableObject<Env> {
       const file = /^\/jobs-sitemap(?:-(\d+))?\.xml$/.exec(path), body = file ? sitemap(ix, file[1] === undefined ? undefined : Number(file[1]), reportPaths(this.#weeks(ix))) : path === REPORT || path.startsWith(REPORT + "/") ? reports(ix, this.#weeks(ix), path) : render(ix, path);
       const sheet = /^\/jobs\/statistics\/[a-z0-9-]+\/csv$/.test(path);
       const headers = { "Content-Type": file ? "application/xml; charset=utf-8" : sheet ? "text/csv; charset=utf-8" : "text/html; charset=utf-8", ...(sheet ? { "X-Robots-Tag": "noindex" } : {}), "X-Content-Type-Options": "nosniff", "X-EzJobs-Version": ix.head.version };
+      const instead = body || file || sheet ? null : nearest(ix, path);
+      if (instead) return new Response(null, { status: 302, headers: { Location: site + instead, "X-EzJobs-Version": ix.head.version, ...keep(HOUR, HOUR, DAY), "Cache-Control": "public, max-age=0", "Vercel-CDN-Cache-Control": "public, s-maxage=600" } });
       if (!body) return new Response(directoryNotice("/jobs", false), { status: 404, headers: { ...headers, "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex", ...keep(HOUR, HOUR, DAY), "Cache-Control": "public, max-age=0", "Vercel-CDN-Cache-Control": "public, s-maxage=600" } });
       return new Response(body, { headers: { ...headers, ...pageCache } });
     } catch (error) {

@@ -1,7 +1,7 @@
 // Which salary pages exist. Each one answers "what does this job pay here?" from the yearly pay
 // employers state in their own adverts, and is published only when enough of them stand behind it.
 import { familiesOf, levelOf, type Columns, type Head, type PageRow } from "./codec.ts";
-import { slugOf } from "./pages.ts";
+import { slugOf, STAYS } from "./pages.ts";
 import { currencyOf, isLand } from "./reach.ts";
 import { families, familyBySlug, roleName } from "./titles.ts";
 
@@ -37,7 +37,7 @@ function* addresses(i: number, c: Columns, head: Head): Generator<[path: string,
   }
 }
 /** Counts every salary page once, then keeps those with enough adverts from enough employers. */
-export function salaryPages(head: Head, c: Columns): PageRow[] {
+export function salaryPages(head: Head, c: Columns, published?: ReadonlySet<string>): PageRow[] {
   const found = new Map<string, { kind: Kind; above: string; adverts: number; firms: Set<number>; newest: number }>();
   for (let i = 0; i < head.roles; i++) {
     if (!paysYearly(i, c)) continue;
@@ -51,9 +51,9 @@ export function salaryPages(head: Head, c: Columns): PageRow[] {
   }
   const out: PageRow[] = [], kept = new Set([SALARIES]);
   for (const [path, s] of [...found].sort((a, b) => a[0].split("/").length - b[0].split("/").length)) {
-    const [adverts, firms] = LEAST[s.kind];
+    const stays = published?.has(path), [adverts, firms] = LEAST[s.kind].map((n) => (stays ? Math.ceil(n * STAYS) : n));
     // A page that repeats nearly all of the one above it would answer the same question twice.
-    if (s.adverts < adverts || s.firms.size < firms || !kept.has(s.above) || (s.kind !== "company" && s.adverts >= (found.get(s.above)?.adverts ?? Infinity) * 0.93)) continue;
+    if (s.adverts < adverts || s.firms.size < firms || !kept.has(s.above) || (s.kind !== "company" && s.adverts >= (found.get(s.above)?.adverts ?? Infinity) * (stays ? 1 : 0.93))) continue;
     kept.add(path);
     out.push([path, s.adverts, s.firms.size, s.newest]);
   }

@@ -11,7 +11,7 @@ import { reachOf, roams } from "../../server/remoteReach.ts";
 import { techEmployer, techWords } from "../../server/techEmployer.ts";
 import { bucketOf, CURRENCIES, encode, ENGLISH, flagsOf, FREE, LISTED, PAID, PRICED, READ, RELOCATION, SENIOR, SPONSOR, TEAMS, TECH, VISA, workOf, type Columns, type Head, type PageRow, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { sharedHost } from "../../shared/hiringHosts.ts";
-import { AREAS, listsOf, MINIMUM, parsePage, slugOf } from "../../shared/jobIndex/pages.ts";
+import { AREAS, listsOf, MINIMUM, parsePage, slugOf, STAYS } from "../../shared/jobIndex/pages.ts";
 import { ACROSS_EUROPE, ANYWHERE, EUROPE, isLand, REACH_SHIFT, STAND_INS } from "../../shared/jobIndex/reach.ts";
 import { salaryPages } from "../../shared/jobIndex/salaries.ts";
 import { classify, families, level, senior, titleTeam } from "../../shared/jobIndex/titles.ts";
@@ -45,6 +45,8 @@ export interface Input {
   sites?: Sites;
   /** Employers read by name: technology or not (tech.txt). Everyone else is judged by their adverts. */
   tech?: Map<string, boolean>;
+  /** Lists and salary pages of the last index. Each stays until it is clearly too small. */
+  published?: ReadonlySet<string>;
   now: number;
 }
 type Draft = { posted: number; key: string; catalogue: number; company: number; label: string; title: string; families: number[]; flags: number; pay?: Light["pay"]; places: number[]; record?: RecordRow };
@@ -240,8 +242,8 @@ export function build(input: Input) {
   c.placeAt[n] = p;
 
   const head: Head = { version: "", at: Math.floor(now / 1000), roles: n, families: families.length, companies, places, countries, regions: states, labels, catalogue: catalogueIds, pages: [] };
-  head.pages = publicPages(head, c);
-  head.salaries = salaryPages(head, c);
+  head.pages = publicPages(head, c, input.published);
+  head.salaries = salaryPages(head, c, input.published);
   const zipped = new Map([...packs].map(([bucket, rows]) => [bucket, gzipSync(JSON.stringify(Object.fromEntries(Object.entries(rows).sort(([a], [b]) => (a < b ? -1 : 1)))), { level: 9 })]));
   head.version = createHash("sha256").update(c.posted).update(c.idLow).update(c.title).update(String(head.at)).digest("hex").slice(0, 16);
   return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles: n, catalogue: fromCatalogue, wide: n - fromCatalogue, technology: { employers: techFirms.size, roles: c.flags.reduce((sum, g) => sum + (g & TECH ? 1 : 0), 0) }, boards, companies: companies.length, places: places.length, pages: head.pages.length, salaries: head.salaries.length, held, queue, siteless: [...siteless].filter(([firm]) => !companies[firm][3]).map(([, e]) => e) } };
@@ -250,7 +252,7 @@ export function build(input: Input) {
 /** Countries that send EzJobs and sites like it the most visitors looking for remote work. */
 const ASKED = new Set(["india", "nigeria", "kenya", "egypt"]);
 /** Counts every list once, then keeps those that are large and varied enough to publish. */
-export function publicPages(head: Head, c: Columns): PageRow[] {
+export function publicPages(head: Head, c: Columns, published?: ReadonlySet<string>): PageRow[] {
   const lists = new Map<string, { jobs: number; firms: Set<number>; newest: number }>(), fresh = head.at - FRESH_DAYS * 86400;
   // Newest first, so the first older role ends the count.
   for (let i = 0; i < head.roles && c.posted[i] >= fresh; i++)
@@ -268,15 +270,15 @@ export function publicPages(head: Head, c: Columns): PageRow[] {
     if (jobs < 3) continue;
     const spec = parsePage(path, ix);
     if (!spec) throw Error("Unreadable list address " + path);
-    const [least, employers] = MINIMUM[spec.kind], parent = lists.get(spec.parent);
+    const stays = published?.has(path), [least, employers] = MINIMUM[spec.kind].map((n) => (stays ? Math.ceil(n * STAYS) : n)), parent = lists.get(spec.parent);
     if (jobs < least || firms.size < employers || (parent && spec.kind !== "all" && parent.jobs === jobs)) continue;
     // A list that is nearly all of its parent answers the same question twice.
-    if (parent && jobs >= parent.jobs * 0.93 && !["country", "city", "company"].includes(spec.kind)) continue;
+    if (!stays && parent && jobs >= parent.jobs * 0.93 && !["country", "city", "company"].includes(spec.kind)) continue;
     // Where nearly every remote role open to a country is based there, its own remote list already answers this.
     // And where hardly any role names the country, its list would only repeat the one for its whole region.
     const based = spec.home ? lists.get(`/jobs/${spec.home}/remote`)?.jobs ?? 0 : 0;
     if (spec.home && spec.home !== "worldwide" && based < 3 && !ASKED.has(spec.home)) continue;
-    if (spec.home && (lists.get(path.replace(`/jobs/remote/${spec.home}`, `/jobs/${spec.home}/remote`))?.jobs ?? 0) >= jobs * 0.93) continue;
+    if (!stays && spec.home && (lists.get(path.replace(`/jobs/remote/${spec.home}`, `/jobs/${spec.home}/remote`))?.jobs ?? 0) >= jobs * 0.93) continue;
     if (!kept.has(spec.parent)) continue;
     kept.add(path);
     out.push([path, jobs, firms.size, newest]);
