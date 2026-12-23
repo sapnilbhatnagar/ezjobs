@@ -1,5 +1,13 @@
 # EzJobs design system
 
+## 23 December 2026 · Tech first, six months and footer groups
+
+Job List and the map open on "Tech and startup jobs worldwide". A two-part switch beside the heading reads "Tech and startups" and "All industries", each with its count, and the heading becomes "Jobs worldwide" for the second. An empty tech search offers "Show N roles in all industries".
+
+The date filter starts with "Last 6 months" above "Last 45 days", which stays the default. When six months hold more, a plain text button on its own line under the count reads "Show N roles from the last 6 months". The same button closes the list and stands in the empty state. The line keeps its height when there is nothing to offer, so the search box does not move.
+
+Lists in the Directory show their technology version as a chip beside "Filter these jobs". The homepage footer has ten groups in two rows of five and starts with "Tech jobs". Each link needs at least 80 jobs when it is added.
+
 ## 22 December 2026 · Google Search Console OAuth
 
 In Admin, Google Search shows the dates covered and the last successful sync. Offer Connect Google Search Console if disconnected, or Reconnect on access failure. Keep the last known results visible with their date when a refresh fails.

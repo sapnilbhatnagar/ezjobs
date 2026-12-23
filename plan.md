@@ -1,5 +1,15 @@
 # EzJobs implementation plan
 
+## 23 December 2026 · Tech first
+
+Compare the first two weeks of the tech view with the two before: searches, saves, passes and how often people choose All industries. If hardly anyone does, consider leaving other work out of what is sent to search engines, not out of the index.
+
+Watch in Search Console and Bing whether pages ending in /tech earn impressions before adding more kinds of page. "Startup jobs" pages need a reliable sign that an employer is a startup, and there is none yet.
+
+Older open jobs double the total. If they bring searches and saves, show the six-month total in the homepage text. If the index reaches its ceiling of 700,000 jobs, the oldest go first.
+
+The free Vercel limit decides how much crawlers may read. Moving job pages to Cloudflare removes that limit and is the next step once the founder agrees.
+
 ## 23 December 2026 · Search visits and links
 
 Links are the main gap: 26 sites link to EzJobs against 148 for RemJobs. Earn them through the launch listings, the weekly hiring report and the assistant connector. Never buy them. Next come three answer pages and a salary checker, because both answer questions people already type. The order of work is at the top of handover.md.

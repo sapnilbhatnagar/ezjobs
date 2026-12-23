@@ -1,5 +1,15 @@
 # EzJobs growth plan | 17 December 2026
 
+## 23 December 2026 · Tech first, and what crawlers may read
+
+The founder wants tech, startups, and sales, marketing, account management and operations at tech companies in front. This narrows the choice of 19 December, professional roles across all industries: those stay in the index behind "All industries", and technology pages are linked and announced first. Before approving an employer, a clear name still decides, whatever its industry.
+
+New search pages. Every list has a technology version at its address followed by /tech. They answer searches such as "tech jobs in London", "remote tech jobs", "summer 2027 tech internships" and "tech jobs with visa sponsorship". /jobs/statistics/tech-jobs gives assistants and writers dated figures to quote.
+
+Fair comparison with RemJobs. From 14 to 20 December EzJobs counted 87,266 new professional jobs. RemJobs showed 125,070 in its last seven days, in every profession. Its 1.48 million counts jobs of any age. With older open jobs EzJobs should reach about 650,000.
+
+Crawlers. RemJobs asks the same crawlers to stay out of the same kinds of page as our robots.txt does. [OpenAI](https://developers.openai.com/api/docs/bots) says one crawl can serve both training and ChatGPT search, so GPTBot keeps the largest share of new pages. Nothing in robots.txt or the shares touches Google, Bing, ChatGPT search, Claude search or Perplexity. Keep it so.
+
 ## 22 December 2026 · Google Search Console OAuth
 
 Admin Google Search uses read-only OAuth to read final Web performance for the verified www property. On failure compare the last successful sync with the report dates before using the saved figures. Keep the separate page indexing count dated.

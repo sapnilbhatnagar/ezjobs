@@ -1,5 +1,24 @@
 # Search coverage and the path to 1.4 million fresh jobs
 
+## Limits measured on 23 December 2026
+
+| Limit | Free each | Where it stood |
+| --- | --- | --- |
+| Cloudflare Worker requests, copies from the cache included | 100,000 a day | Used up at 13:30 UTC |
+| Cloudflare store requests | 100,000 a day | Used up at 09:45 UTC |
+| Memory of the store | 128 MB | 71 MB loaded and 80 MB after searches with 593,000 jobs |
+| Vercel requests, copies included | 1,000,000 in 30 days | 888,000 at 13:39 UTC |
+| Vercel computing | 4 hours in 30 days | 3 hours 56 minutes |
+| Database | 500 MB, own ceiling 450 MB | 443.5 MB |
+
+Crawlers caused the first four. A page costs a store request only when Cloudflare holds no copy, and always costs a Worker request. While www passes through Vercel, it costs a Vercel request too. The daily shares per crawler are in cloudflare/jobIndex/worker.ts. The index holds at most 700,000 jobs.
+
+## Pages and who sees them
+
+- Lists stay published until they fall below 60% of what a new one needs. A shorter list still answers with noindex, and an empty one leads to the nearest list with 302. Unknown addresses answer 404.
+- Catalogue jobs have public pages at /job/. Jobs from the wider index open at /role/, which robots.txt and noindex keep out of search.
+- IndexNow receives 60 addresses every five minutes, technology pages first.
+
 ## Compare like dates
 
 At 19:15 UTC on 20 December 2026 the public snapshot contained 10,260 fresh jobs, 3,957 dated within seven days, 561 employers and 661 enabled feeds. [RemJobs](https://www.remjobs.works/) showed roughly 1.49 million across 226 countries with the date filter on “Any time” and about 146,000 in the last seven days. The seven-day gap was about 37 times. Neither duplication, geographic scope, age handling nor professional filters are established as equivalent. Compare weekly additions, close detection and unique live applications separately. Keep the EzJobs 21-day limit.

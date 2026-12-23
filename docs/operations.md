@@ -1,5 +1,12 @@
 # EzJobs operated-beta runbook
 
+## Job pages answer 429 or 503
+
+- 429 with "error code: 1027" comes from Cloudflare: the free requests of the day are used up. They return at 00:00 UTC. Nothing can be done for free before that. The Job List and the map go on with the live catalogue.
+- 503 with a long Retry-After is a crawler over its own share, or all pages over ALL_PAGES. Read `crawlers` and `built` at /status of the ezjobs-index Worker.
+- 503 with Retry-After 60 and `index_failure` in the Worker's log is a fault. An index that stops the store three times gives way to the one before it.
+- Reads and publishes that fail during an outage need no repair. The next scheduled run catches up. To hurry it, run `gh workflow run job-index.yml -f task=publish` after midnight UTC.
+
 Runtime `90368f6` adds account data controls and protected health to the London release. The dedicated Supabase project is `jwazxgxywjnlldufrowx`; migrations001–017 are applied. NextMove is unchanged. Current verification remains a beta milestone, with sustained capacity and external alerting still to be established.
 
 ## Health and collection

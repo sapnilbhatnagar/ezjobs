@@ -1,14 +1,28 @@
 # EzJobs progress
 
+## 23 December 2026 · Tech first, older open jobs and tech job pages
+
+Job List and Job Maps open on technology and startup jobs. That is every role at a technology employer, plus technology roles such as software engineer at any other. "All industries" beside it shows everything, with its count. Nothing was deleted. The founder had asked why roofing, housing and barn jobs filled the list. On the live catalogue the tech view holds 19,891 of 30,806 roles.
+
+A "Last 6 months" choice adds roles posted 45 to 180 days ago that the employer still lists. On 385 sampled boards, employers had about as many of those as of the last 45 days. They need a date, a description and an employer list that named them in the last 36 hours. Lists, pages, map pins and every published figure still count 45 days or 21 days as before. The first ones arrive with the reads of 24 December.
+
+Every place now has a list of its technology jobs: "tech jobs in London", "remote tech jobs in the UK", "tech internships", "tech jobs with visa sponsorship". On a third of the index that is 604 new pages, with no existing address lost. /jobs/statistics/tech-jobs compares countries and cities and offers its table as a file.
+
+9,479 more employers were approved, which brought about 34,000 more jobs. BambooHR sites now give the employer's own name.
+
+An index of 593,000 jobs takes 71 MB when loaded and 80 MB after searches, of 128 MB. Searches read titles as stored, which saved 19 MB and gave the same 22 million matches as before in 1,972 comparisons. The builder stops at 700,000 jobs and drops the oldest first. All 1,095 tests pass.
+
 ## 23 December 2026 · Job pages down for half a day, and what stops it happening again
 
 From about 09:45 UTC the job index could not answer. Crawlers for Claude, ChatGPT, Meta and ShapBot had read about 150,000 pages in a day, each built from scratch, and used up the 100,000 requests Cloudflare gives free each day. Job List fell back to the 31,000 roles in the live catalogue, and lists such as `/jobs/role/software-engineer` answered 404 on the site.
 
-Cloudflare now keeps every finished page and hands it out again without asking the index, for up to 12 hours for a list and 3 for a role. If the index cannot answer, the kept copy goes on being served for three days. A page with no copy answers 503 with a time to come back, never 404. Bulk crawlers get 45,000 new pages a day between them, and all pages together 85,000, so searches, the map and publishing always have room. `/status` shows the day's count as `built`.
+Cloudflare now keeps every finished page and hands it out again without asking the index, for up to 12 hours for a list and 3 for a role. If the index cannot answer, the kept copy goes on being served for three days. A page with no copy answers 503 with a time to come back, never 404. Each bulk crawler has its own share of new pages a day: 4,000 for GPTBot, 1,000 each for ClaudeBot and Meta, and 500 for all others together. All pages together stop at 85,000, so searches, the map and publishing always have room. `/status` shows the day's counts as `crawlers` and `built`.
 
 robots.txt leaves Google, Bing, ChatGPT search, Claude search and Perplexity as they were. Crawlers that fetch the whole site at once skip the numbered pages of a list, which made up more than half of the addresses they found. ClaudeBot, which collects training text, reads lists and guides and waits 30 seconds between pages.
 
-Vercel counts every visit too, and 887,000 of its free 1,000,000 a month were used by noon. Answering the job pages from Cloudflare directly would end that. It needs the founder's yes, because it moves the domain's name servers.
+Cloudflare also counts the answers it hands out from its own copies: all Workers of the account together stopped at 100,000 requests at about 13:30 UTC, and answered 429 until midnight UTC.
+
+Vercel counts every visit too. By 13:39 UTC 888,000 of its free 1,000,000 a month and 3 hours 56 minutes of its 4 hours of computing were used. Answering the job pages from Cloudflare directly would end that. It needs the founder's yes, because it moves the domain's name servers.
 
 ## 23 December 2026 · Three answer pages
 

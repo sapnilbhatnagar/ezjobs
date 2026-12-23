@@ -2,7 +2,15 @@
 
 ## 23 December 2026 · Resume here
 
-Checkpoint at 01:15 UTC. main holds everything finished so far. The live index has 290,680 roles at 22,933 employers, 26,919 job lists and 2,177 salary pages. Four reads were running: Paylocity, JazzHR and BambooHR until about 06:05 UTC, and SuccessFactors for up to two hours with the new place rules. Each publishes when it ends.
+Checkpoint at 14:30 UTC. Everything finished is on main and the ezjobs-index Worker is deployed from it. Both free Cloudflare limits ran out during the day, so job pages answer 429 until 00:00 UTC and the site shows the live catalogue alone. Right after midnight: publish by hand, check /status, release the homepage footer group "Tech jobs" with the llms.txt lines, and watch the first index with older jobs. .github/workflows/job-index.yml holds a one-off read at 00:09 UTC on 24 December. Remove that schedule and its condition afterwards.
+
+Tech first. One parameter, tech_only=true, means the technology view in the database, the index Worker and the site. The site's own address says industry=all for the wide view. An employer is technology when scripts/index/tech.txt says so, and otherwise when its adverts and titles do (techEmployer). A role is technology when its employer is, or its title is (shared/techTitles.ts). To correct one employer, add its slug to tech.txt. The live catalogue keeps its answer in ezjobs.browse_facts.tech_title and ezjobs.tech_companies (migration 202612231300). The first request of the Job List has a fixed text, `city=world&tech_only=true&sort=recent&facets=true&limit=40`, and the saved first pages depend on it.
+
+Older open jobs. OLDEST_POSTED in shared/postingWindows.ts is 180 days. The builder makes two passes: first exactly the usual index, then older adverts behind it. `head.roles` stays the 45-day count that every list, page, map and figure uses, and `head.older` counts the rest. Only posted_days=180 and an address of one role reach them. The live catalogue goes back 45 days, so api/catalogue.ts and the street map never ask for more. Workday says only "30+ days ago", so it brings none. MOST in scripts/index/build.ts is the ceiling, and the publish log shows what was left out as cut.
+
+Tech job pages. A list address followed by /tech holds its technology jobs (kind "tech" in shared/jobIndex/pages.ts): after a place, a state, remote, English-speaking, visa sponsorship, relocation, licensed sponsors, internships and graduate jobs. It needs 10 jobs at 4 employers. Deploy the Worker before publishing an index with a new kind of page, because an older Worker cannot read its address.
+
+Rehearsal. Before a Worker release, run the real worker.ts with wrangler dev --local, load an index through a test entry that replaces fetch, and read a few hundred pages. Nothing in it may reach the outside: the store sends IndexNow notices by itself.
 
 How the job index works. .github/workflows/job-index.yml reads 16 hiring systems at 21:37 UTC: Oracle, SuccessFactors, Rippling, BambooHR, Pinpoint, Workday, Phenom, Paylocity, ADP, JazzHR, softgarden, Breezy, Eightfold, Jobvite, Gem and Homerun. world-index.yml reads eight more at 02:53 UTC. Publishing runs at 01:11, 05:11, 09:11, 13:11 and 17:11 UTC and after each read, always with the newest approved list. scripts/index/publish.ts builds the index and the ezjobs-index Worker serves it to the Job List, Directory, role pages, job lists, salary pages and sitemaps. A build with under 60% of the live roles is refused and the live index stays. Runners cost nothing while the repository is public, and the first job stops the workflow if that changes. Publish by hand with `gh workflow run job-index.yml -f task=publish`. Read one system by hand with `-f task=all -f lane=successfactors -f minutes=120`. Check https://ezjobs-index.sapnilbhatnagar07.workers.dev/status.
 
@@ -18,7 +26,9 @@ Assistants. www.ezjobs.company/mcp lets ChatGPT, Claude and other assistants sea
 
 Hiring report. cloudflare/jobIndex/reports.ts writes /jobs/hiring-report and one page for each week. A week is recounted for three days after it ends and never changes after that.
 
-Free limits and crawlers. Cloudflare gives 100,000 Worker requests and 100,000 store requests a day, reset at 00:00 UTC. Vercel gives 1,000,000 requests and 4 hours of computing time over the last 30 days, and can pause every project above that. On 23 December crawlers used up the store's share in under ten hours. "cache" in cloudflare/jobIndex/wrangler.jsonc keeps finished answers in front of the Worker, and keep() in worker.ts says for how long. CRAWLER_PAGES and ALL_PAGES there are the daily shares, and /status shows the count as built. The cache stands in front of the sign-in checks, so any private answer must say no-store. A new deployment starts with an empty cache.
+Free limits and crawlers. Cloudflare gives 100,000 Worker requests a day for all Workers together, copies from its cache included, and 100,000 store requests. Both reset at 00:00 UTC. Above them every Worker answers 429 with "error code: 1027". Vercel gives 1,000,000 requests and 4 hours of computing time over the last 30 days, and can pause every project above that. CRAWLERS in worker.ts gives each bulk crawler its own share of new pages a day, ALL_PAGES caps everyone, and /status shows both. A crawler over its share gets a 503 with a time to come back. Search and answer crawlers (Googlebot, bingbot, OAI-SearchBot, ChatGPT-User, Claude-SearchBot, PerplexityBot) have no share of their own. "cache" in cloudflare/jobIndex/wrangler.jsonc keeps finished answers in front of the Worker, and keep() says for how long. The cache stands in front of the sign-in checks, so any private answer must say no-store. A new deployment starts with an empty cache.
+
+Moving the domain to Cloudflare. The Worker can already answer www.ezjobs.company itself, but no route points to it. After the founder's yes: add the site on the free plan without a card, copy the records (the apex and * ALIAS and three CAA lines, no mail records), encryption Full (strict), let /.well-known/acme-challenge/ and /.well-known/vercel/ through untouched, keep AI crawlers allowed, managed robots.txt, Bot Fight Mode and email obfuscation off, then routes for /jobs*, /job/*, /role/* and /mcp*. Test before changing the name servers at Vercel. Raise the crawler shares afterwards.
 
 Telling search engines. cloudflare/jobIndex/announce.ts sends 60 changed addresses every five minutes to IndexNow and waits an hour after a refusal. It was refused once on 23 December after 300 addresses. If that repeats, slow it down.
 
@@ -34,22 +44,21 @@ Connection stalls. On 22 December about one connection in four to 216.198.79.65,
 
 Resume in this order.
 
-1. Ask the founder about moving the domain's name servers to Cloudflare, so that job pages no longer pass through Vercel. Then copy the DNS records, keep AI crawlers allowed, set encryption to Full (strict) and add Worker routes for /jobs*, /job/*, /role/* and /mcp.
-2. Job List and Job Maps open on tech roles and tech employers, with every other job behind "All industries". Weak titles such as barn assistant stay out.
-3. Read the new waiting names from the Paylocity, JazzHR and BambooHR reads with the rules above, approve and publish.
-4. A salary checker on the salary pages.
-5. Compare the live sitemaps with the list saved before the release. Check that Job List and Job Maps count 45 days and the Directory 21.
-6. Update docs/posting-sources.md, docs/search-and-scale.md and design.md for the new systems, page types and footer groups.
-7. Remove the list named misread in scripts/index/build.ts once every board has been read since 22 December.
-8. Measure Vercel CPU, Cloudflare requests and database size over a full day.
-9. Real icons for the live list. 1,228 of 2,881 live employers showed initials. Update ezjobs.companies.website in one bounded migration.
-10. On 1 January 2027 update the visa salary guide: German official notice, UK shortage list and any Irish amounts.
-11. Outreach. Eight messages were sent on 22 December. Check for replies and new listings from 29 December. Send no follow-up without the founder's yes. The Careers & Enterprise form needs the founder. Reddit is parked until the founder reopens it.
-12. The 48 reviewed Germany and Amsterdam employers, if database health and space allow.
-13. Rerun npm run verify:schemas. The outside validator refused requests (HTTP 405).
-14. Remove the ezjobs-lab Worker and the extra worktree used for testing, after the founder confirms.
+1. Finish the release described at the top, then remove the one-off schedule.
+2. Ask the founder about moving the domain to Cloudflare. At 888,000 of 1,000,000 requests the free Vercel limit is days away. If there is no yes by 27 December, lower the shares in CRAWLERS, never those of Google, Bing or ChatGPT search.
+3. Read the new waiting names after the first reads with older jobs. Boards that hold only older jobs appear there too.
+4. Fill ezjobs.browse_facts.tech_title for rows that are still null, at most 1,500 at a time, after 30 steady minutes.
+5. Compare the live sitemaps with the saved list. Check that Job List and Job Maps count 45 days and the Directory 21.
+6. Remove the list named misread in scripts/index/build.ts once every board has been read since 22 December.
+7. Measure Vercel requests and CPU, Cloudflare requests and database size over a full day.
+8. Real icons for the live list. 1,228 of 2,881 live employers showed initials. Update ezjobs.companies.website in one bounded migration.
+9. On 1 January 2027 update the visa salary guide: German official notice, UK shortage list and any Irish amounts.
+10. Outreach. Eight messages were sent on 22 December. Check for replies and new listings from 29 December. Send no follow-up without the founder's yes. The Careers & Enterprise form needs the founder. Reddit is parked until the founder reopens it.
+11. The 48 reviewed Germany and Amsterdam employers, if database health and space allow.
+12. Rerun npm run verify:schemas. The outside validator refused requests (HTTP 405).
+13. Remove the ezjobs-lab Worker and the extra worktree used for testing, after the founder confirms.
 
-Waiting for the founder. The key for Google's Indexing API, which accepts 200 job pages a day. The launch steps that need a sign-in, and a date for Product Hunt. Deleting the 32 Vercel deployments older than seven days is permanent and needs a clear "delete the 32".
+Waiting for the founder. A yes to moving the domain to Cloudflare, with a sign-in there. The key for Google's Indexing API, which accepts 200 job pages a day. The launch steps that need a sign-in, and a date for Product Hunt. Deleting the 32 Vercel deployments older than seven days is permanent and needs a clear "delete the 32".
 
 ## 22 December 2026 · Launches
 
