@@ -45,32 +45,33 @@ describe("when the index cannot answer", () => {
 });
 
 describe("the day's share", () => {
-  const spent: Answer = (req) => req.headers.has("x-ezjobs-crawler") ? new Response("Enough for today", { status: 503, headers: { "x-ezjobs-rest": "1" } }) : new Response("A page");
-  it("stops bulk crawlers and goes on serving people and search", async () => {
+  const spent: Answer = (req) => req.headers.get("x-ezjobs-crawler") === "gptbot" ? new Response("Enough for today", { status: 503, headers: { "x-ezjobs-rest": "gptbot" } }) : new Response("A page");
+  it("stops a bulk crawler that had its share and goes on serving people, search and the other crawlers", async () => {
     const { ask, asked } = await worker(spent);
     const first = await ask("/jobs/spain", training);
     expect(first.status).toBe(503);
     expect(Number(first.headers.get("retry-after"))).toBeLessThanOrEqual(86400);
     expect((await ask("/jobs/france", training)).status).toBe(503);
     expect(asked).toHaveLength(1);
-    for (const agent of [person, search]) expect((await ask("/jobs/france", agent)).status, agent).toBe(200);
+    for (const agent of [person, search, "ClaudeBot/1.0"]) expect((await ask("/jobs/france", agent)).status, agent).toBe(200);
+    expect(asked.map((req) => req.headers.get("x-ezjobs-crawler"))).toEqual(["gptbot", null, null, "claudebot"]);
   });
   it("cannot be claimed from outside", async () => {
     const { ask, asked } = await worker(() => new Response("A page"));
-    await ask("/jobs/spain", person, { "x-ezjobs-crawler": "1", "x-ezjobs-pass": "1" });
+    await ask("/jobs/spain", person, { "x-ezjobs-crawler": "gptbot", "x-ezjobs-pass": "1" });
     expect([...asked[0].headers.keys()]).toEqual([]);
   });
   it("counts pages and nothing else", async () => {
     const { Store } = await worker(() => new Response()), today = new Date().toISOString().slice(0, 10);
-    const sql = { exec: (query: string, name?: string) => ({ toArray: () => (query.startsWith("SELECT value") && name === "pages" ? [{ value: JSON.stringify({ day: today, today: 45_000, yesterday: 9 }) }] : []) }) };
+    const sql = { exec: (query: string, name?: string) => ({ toArray: () => (query.startsWith("SELECT value") && name?.startsWith("pages") ? [{ value: JSON.stringify({ day: today, today: name === "pages" ? 45_000 : name === "pages/meta" ? 3 : 4_000, yesterday: 9 }) }] : []) }) };
     const store = new Store({ storage: { sql } } as never, {} as never);
     vi.spyOn(store, "index").mockResolvedValue({ head: { version: "v", at: 1798000000, roles: 0, catalogue: [], companies: [] }, pages: new Map(), salaries: new Map(), recent: () => [] } as never);
-    const ask = (path: string, crawler = false) => store.fetch(new Request(index + path, crawler ? { headers: { "x-ezjobs-crawler": "1" } } : undefined));
+    const ask = (path: string, crawler = "") => store.fetch(new Request(index + path, crawler ? { headers: { "x-ezjobs-crawler": crawler } } : undefined));
     expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 45_000, yesterday: 9 } });
-    const refused = await ask("/jobs/nowhere", true), person = await ask("/jobs/nowhere");
-    expect([refused.status, refused.headers.has("x-ezjobs-rest")]).toEqual([503, true]);
-    expect([person.status, person.headers.has("x-ezjobs-rest")]).toEqual([404, false]);
-    expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 45_002 } });
+    const refused = await ask("/jobs/nowhere", "gptbot"), other = await ask("/jobs/nowhere", "meta"), person = await ask("/jobs/nowhere");
+    expect([refused.status, refused.headers.get("x-ezjobs-rest")]).toEqual([503, "gptbot"]);
+    for (const answer of [other, person]) expect([answer.status, answer.headers.has("x-ezjobs-rest")]).toEqual([404, false]);
+    expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 45_003 }, crawlers: { gptbot: { today: 4_001 }, meta: { today: 4 }, claudebot: { today: 4_000 } } });
   });
 });
 

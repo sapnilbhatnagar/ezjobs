@@ -60,13 +60,19 @@ const roleCache = { ...pageCache, ...keep(3 * HOUR, 3 * HOUR, DAY), "Vercel-CDN-
 /** Answers for the site's own lists and map. */
 const answerCache = (seconds: number) => ({ ...open, ...keep(seconds, seconds, DAY), "Content-Type": "application/json", "Cache-Control": "public, max-age=60" });
 
-/** Crawlers that read the whole site in one go. The ones behind Google, Bing, ChatGPT search, Claude and Perplexity are not here. */
-const crawler = /GPTBot|ClaudeBot|meta-(?:externalagent|webindexer)|ShapBot|Bytespider|CCBot|Amazonbot|AhrefsBot|SemrushBot|DotBot|MJ12bot|PetalBot|backlinks/i;
-/** New pages the store builds in a day. The free plan gives it 100,000 requests for everything, and people's searches,
- *  the map and publishing need their part. Copies already made do not count. */
-const CRAWLER_PAGES = 45_000, ALL_PAGES = 85_000, CRAWLER = "x-ezjobs-crawler", REST = "x-ezjobs-rest";
-/** Until when this instance stops asking for new pages: for those crawlers, and for everyone. */
-const rest = { crawlers: 0, all: 0 }, midnight = () => Math.ceil(Date.now() / 86400_000) * 86400_000;
+/** Crawlers that read the whole site in one go, and the new pages each gets in a day. Copies already made do not count.
+ *  The ones behind Google, Bing, ChatGPT search, Claude search and Perplexity are not here and have no share. GPTBot gets
+ *  the most, because OpenAI may use its pages for ChatGPT search too. The shares are small while www passes through
+ *  Vercel, whose free plan counts every visit. */
+const CRAWLERS: [name: string, agent: RegExp, pages: number][] = [
+  ["gptbot", /GPTBot/i, 4_000], ["claudebot", /ClaudeBot/i, 1_000], ["meta", /meta-(?:externalagent|webindexer)/i, 1_000],
+  ["others", /ShapBot|Bytespider|CCBot|Amazonbot|AhrefsBot|SemrushBot|DotBot|MJ12bot|PetalBot|backlinks/i, 500],
+];
+/** New pages the store builds in a day for everyone together. The free plan gives it 100,000 requests for everything, and
+ *  people's searches, the map and publishing need their part. */
+const ALL_PAGES = 85_000, CRAWLER = "x-ezjobs-crawler", REST = "x-ezjobs-rest";
+/** Until when this instance stops asking for new pages: for one crawler, and for everyone. */
+const rest = new Map<string, number>(), midnight = () => Math.ceil(Date.now() / 86400_000) * 86400_000;
 /** 503 with Retry-After keeps a page's place in search while the index cannot write it. */
 const resting = (until = Date.now() + 3600_000) => new Response(directoryNotice("/jobs", true), { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store", "Retry-After": String(Math.ceil((until - Date.now()) / 1000)) } });
 
@@ -115,14 +121,16 @@ export default {
       answer.headers.set("Cache-Control", "private, no-store"); answer.headers.delete("Cloudflare-CDN-Cache-Control");
       return answer;
     }
-    const page = path.startsWith("/job"), crawls = page && crawler.test(req.headers.get("user-agent") ?? ""), until = page ? Math.max(rest.all, crawls ? rest.crawlers : 0) : 0;
+    const page = path.startsWith("/job"), agent = req.headers.get("user-agent") ?? "", crawls = page ? CRAWLERS.find(([, name]) => name.test(agent))?.[0] : undefined;
+    const until = page ? Math.max(rest.get("all") ?? 0, rest.get(crawls ?? "") ?? 0) : 0;
     if (until > Date.now()) return resting(until);
     let answer: Response;
-    try { answer = await store("serve").fetch(crawls ? new Request(key, { headers: { [CRAWLER]: "1" } }) : key); } catch (error) {
+    try { answer = await store("serve").fetch(crawls ? new Request(key, { headers: { [CRAWLER]: crawls } }) : key); } catch (error) {
       console.warn(JSON.stringify({ event: "store_unreachable", message: String((error as Error)?.message ?? error).slice(0, 200) }));
       answer = new Response("Unavailable", { status: 503, headers: { ...open, "Retry-After": "60", "Cache-Control": "no-store" } });
     }
-    if (answer.headers.has(REST)) return resting(rest[crawls ? "crawlers" : "all"] = midnight());
+    const spent = answer.headers.get(REST);
+    if (spent) { rest.set(spent, midnight()); return resting(midnight()); }
     // Only a role this index has not seen yet is written by the site. When the index itself cannot answer, asking the
     // site for every page would spend its own allowance, so visitors get a short page and search engines come back later.
     if (answer.status !== 503 || !page) return answer;
@@ -153,7 +161,7 @@ export class Store extends DurableObject<Env> {
   }
   /** For the admin report: pages IndexNow accepted today, and those still waiting for their turn. */
   #announced() { const s = this.#head<Told>("announce"); return s ? { ...count(s, new Date().toISOString().slice(0, 10), 0), waiting: s.queued - s.sent, last: s.last ?? null, failed: s.failed ?? null } : null; }
-  #count(name: "assistants" | "pages", more = 0) {
+  #count(name: "assistants" | "pages" | `pages/${string}`, more = 0) {
     const now = count(this.#counts.get(name) ?? this.#head<Counted>(name) ?? { day: "", today: 0, yesterday: 0 }, new Date().toISOString().slice(0, 10), more);
     this.#counts.set(name, now);
     if (more && Date.now() - (this.#saved.get(name) ?? 0) > 60_000) { this.#saved.set(name, Date.now()); this.#sql.exec("INSERT OR REPLACE INTO heads VALUES(?,?)", name, JSON.stringify(now)); }
@@ -230,10 +238,13 @@ export class Store extends DurableObject<Env> {
     try {
       if (path.startsWith("/private/") || path.startsWith("/build/")) return await this.#write(req, path);
       const ix = await this.index(), full = req.headers.get(PASS) === "1";
-      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.head.companies.length, pages: ix.pages.size, salaries: ix.salaries.size, announced: this.#announced(), assistants: this.#count("assistants"), built: this.#count("pages") } : { roles: 0 });
+      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.head.companies.length, pages: ix.pages.size, salaries: ix.salaries.size, announced: this.#announced(), assistants: this.#count("assistants"), built: this.#count("pages"), crawlers: Object.fromEntries(CRAWLERS.map(([name, , pages]) => [name, { ...this.#count(`pages/${name}`), share: pages }])) } : { roles: 0 });
       // The site falls back to its own Directory while there is no index here.
       if (!ix) return new Response("No index yet", { status: 503, headers: { ...open, "Retry-After": "300", "Cache-Control": "no-store" } });
-      if (path.startsWith("/job") && this.#count("pages", 1).today > (req.headers.has(CRAWLER) ? CRAWLER_PAGES : ALL_PAGES)) return new Response("Enough for today", { status: 503, headers: { ...open, [REST]: "1", "Cache-Control": "no-store" } });
+      if (path.startsWith("/job")) {
+        const by = CRAWLERS.find(([name]) => name === req.headers.get(CRAWLER)), spent = this.#count("pages", 1).today > ALL_PAGES ? "all" : by && this.#count(`pages/${by[0]}`, 1).today > by[2] ? by[0] : "";
+        if (spent) return new Response("Enough for today", { status: 503, headers: { ...open, [REST]: spent, "Cache-Control": "no-store" } });
+      }
       if (path === "/mcp" && req.method === "POST") {
         if (this.#count("assistants").today >= EACH_DAY) return refused(429, "EzJobs has answered its share of questions for today. Search at " + site, { "Retry-After": "3600" });
         const reply = await assistant(ix, await req.text(), req.headers, (row) => this.#stored(ix, row));
