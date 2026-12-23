@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { build, type Feed } from "../../scripts/index/build.ts";
 import { ENGLISH, PAYS, SOUGHT, VISA, type Light } from "../../server/jobLight.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
-import { decode } from "../../shared/jobIndex/codec.ts";
+import { decode, TECH } from "../../shared/jobIndex/codec.ts";
 import { render, sitemap } from "./render.ts";
 import { statistics, statisticsPaths, tally } from "./statistics.ts";
 
@@ -53,6 +53,13 @@ describe("figures about the market", () => {
     expect(html).toContain("Please link to this page as the source");
     expect(data[0]).toMatchObject({ "@type": "Dataset", isAccessibleForFree: true, distribution: [{ contentUrl: "https://www.ezjobs.company/jobs/statistics/english-speaking-jobs/csv" }] });
     expect(data[0].description.length).toBeGreaterThan(50);
+  });
+  it("counts technology jobs as the lists do", () => {
+    const html = statistics(ix, "/jobs/statistics/tech-jobs")!, marked = Array.from({ length: ix.head.roles }, (_, i) => i).filter((i) => ix.c.flags[i] & TECH).length;
+    expect(html).toContain(`Of the ${marked.toLocaleString("en-GB")} open tech jobs EzJobs counts, `);
+    const berlin = ix.recent({ tech: true, places: new Set([ix.byPlace.get("germany/berlin")!]) }).length;
+    expect(html.replaceAll("</a>", "")).toContain(`Berlin, Germany</th><td>${berlin.toLocaleString("en-GB")}</td>`);
+    expect(html).toContain(">Data analyst<");
   });
   it("gives the same rows as a file", () => {
     const sheet = statistics(ix, "/jobs/statistics/english-speaking-jobs/csv")!, lines = sheet.trim().split("\n");

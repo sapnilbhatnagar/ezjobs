@@ -2,11 +2,11 @@
 // question in its first sentence, says how it was counted and offers its table as a file, so other sites
 // can quote it and link to it. A page appears only when enough adverts stand behind it.
 import { breadcrumbs, clean, esc, frame, origin } from "../../server/discovery.ts";
-import { familiesOf, ENGLISH, levelOf, PAID, PRICED, READ, RELOCATION, SPONSOR, VISA, workOf } from "../../shared/jobIndex/codec.ts";
+import { familiesOf, ENGLISH, levelOf, PAID, PRICED, READ, RELOCATION, SPONSOR, TECH, VISA, workOf } from "../../shared/jobIndex/codec.ts";
 import type { JobIndex } from "../../shared/jobIndex/engine.ts";
-import { ENGLISH_PAGES } from "../../shared/jobIndex/pages.ts";
+import { ENGLISH_PAGES, inCountry } from "../../shared/jobIndex/pages.ts";
 import { isLand } from "../../shared/jobIndex/reach.ts";
-import { families } from "../../shared/jobIndex/titles.ts";
+import { families, TECH_GROUPS } from "../../shared/jobIndex/titles.ts";
 
 const HOME = "/jobs/statistics", num = (n: number) => n.toLocaleString("en-GB");
 const date = (s: number, options: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) => new Date(s * 1000).toLocaleDateString("en-GB", { ...options, timeZone: "UTC" });
@@ -14,8 +14,10 @@ const upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1), link = (pat
 const percent = (part: number, whole: number) => { const p = whole ? (100 * part) / whole : 0; return (p > 0 && p < 10 ? p.toFixed(1).replace(/\.0$/, "") : String(Math.round(p))) + "%"; };
 const list = (items: string[]) => (items.length < 2 ? items.join("") : items.slice(0, -1).join(", ") + " and " + items.at(-1));
 
-interface Count { n: number; read: number; english: number; visa: number; move: number; priced: number; paid: number; work: [number, number, number, number]; junior: number }
-const none = (): Count => ({ n: 0, read: 0, english: 0, visa: 0, move: 0, priced: 0, paid: 0, work: [0, 0, 0, 0], junior: 0 });
+interface Count { n: number; read: number; english: number; visa: number; move: number; priced: number; paid: number; work: [number, number, number, number]; junior: number;
+  /** Technology jobs: all of them, those that state a work arrangement, the remote ones, and those of the last 7 days. */
+  tech: [all: number, stated: number, remote: number, week: number] }
+const none = (): Count => ({ n: 0, read: 0, english: 0, visa: 0, move: 0, priced: 0, paid: 0, work: [0, 0, 0, 0], junior: 0, tech: [0, 0, 0, 0] });
 interface Tally { all: Count; lands: Count[]; towns: Map<number, Count>; roles: Count[]; visaFirms: number; sponsored: number; sponsors: number }
 const made = new WeakMap<JobIndex, Tally>();
 /** One pass over the Directory's roles. A role in two towns of one country counts once there. */
@@ -25,7 +27,7 @@ export function tally(ix: JobIndex): Tally {
   const all = none(), lands = ix.head.countries.map(none), towns = new Map<number, Count>(), roles = families.map(none), visa = new Set<number>(), sponsors = new Set<number>();
   let sponsored = 0;
   for (let i = 0; i < ix.head.roles && ix.c.posted[i] >= ix.fresh; i++) {
-    const g = ix.c.flags[i], read = !!(g & READ), seen = new Set<Count>([all]);
+    const g = ix.c.flags[i], work = workOf(g), read = !!(g & READ), seen = new Set<Count>([all]);
     for (const p of ix.placesOf(i)) {
       const [land, slug] = ix.head.places[p];
       seen.add(lands[land]);
@@ -33,7 +35,8 @@ export function tally(ix: JobIndex): Tally {
     }
     for (const f of familiesOf(ix.c, i)) seen.add(roles[f - 1]);
     for (const c of seen) {
-      c.n++; c.work[workOf(g)]++;
+      c.n++; c.work[work]++;
+      if (g & TECH) { c.tech[0]++; if (work) c.tech[1]++; if (work === 1) c.tech[2]++; if (ix.c.posted[i] >= ix.head.at - 7 * 86400) c.tech[3]++; }
       if (levelOf(g)) c.junior++;
       if (read) { c.read++; if (g & ENGLISH) c.english++; if (g & VISA) c.visa++; if (g & RELOCATION) c.move++; }
       if (g & PRICED) { c.priced++; if (g & PAID) c.paid++; }
@@ -62,6 +65,21 @@ function rolesBy(ix: JobIndex, t: Tally, least: (c: Count) => boolean, by: (c: C
 }
 
 const studies: Record<string, (ix: JobIndex, t: Tally) => Study | null> = {
+  "tech-jobs": (ix, t) => {
+    const rows = countries(ix, t, (c) => c.tech[0] >= 50, (c) => c.tech[0], "/tech"), { all } = t, remote = (c: Count) => (c.tech[1] >= 50 ? percent(c.tech[2], c.tech[1]) : "Too few to say");
+    if (all.tech[0] < 1000 || rows.length < 8) return null;
+    const towns = [...t.towns].filter(([, c]) => c.tech[0] >= 50).sort((a, b) => b[1].tech[0] - a[1].tech[0]).slice(0, 40), town = (p: number) => ix.head.places[p][2], kinds = new Set(families.filter((f) => TECH_GROUPS.has(f.group)).map((f) => upper(f.name)));
+    return {
+      slug: "tech-jobs", title: "Tech jobs by country and city: open jobs and remote share", name: "Open tech jobs by country and city", where: "Worldwide", question: "Which countries and cities have the most tech jobs?",
+      answer: `Of the ${num(all.tech[0])} open tech jobs EzJobs counts, ${num(rows[0].c.tech[0])} are ${inCountry(rows[0].code, rows[0].name)}, ahead of ${list(rows.slice(1, 4).map((r) => `${inCountry(r.code, r.name).slice(3)} (${num(r.c.tech[0])})`))}, as of ${date(ix.head.at)}.${towns.length > 2 ? ` The cities with the most are ${list(towns.slice(0, 3).map(([p, c]) => `${town(p)} (${num(c.tech[0])})`))}.` : ""} ${percent(all.tech[2], all.tech[1])} of the tech jobs that state a work arrangement are remote.`,
+      notes: ["Tech jobs are roles of every kind at technology companies and startups, and technology roles such as software engineer at any other employer. The employer’s own adverts and the job title decide.", "The share compares them with every professional role EzJobs lists in the same place. A job in two countries counts once in each, and once in the total.", bias],
+      tables: [
+        { caption: "Open tech jobs by country", head: ["Country", "Tech jobs", "New in 7 days", "Share of all roles", "Remote"], rows: rows.map(({ c, name, path }) => ({ name, path, values: [c.tech[0], c.tech[3], percent(c.tech[0], c.n), remote(c)] })) },
+        { caption: "Cities with the most tech jobs", head: ["City", "Tech jobs", "New in 7 days", "Share of all roles", "Remote"], rows: towns.map(([p, c]) => { const [land, slug, name] = ix.head.places[p], base = `/jobs/${ix.head.countries[land][1]}/${slug}`; return { name: `${name}, ${ix.head.countries[land][2]}`, path: [base + "/tech", base].find((x) => ix.pages.has(x)), values: [c.tech[0], c.tech[3], percent(c.tech[0], c.n), remote(c)] }; }) },
+        { caption: "Technology roles with the most open jobs", head: ["Role", "Open jobs", "Remote", "Hybrid", "On-site"], rows: rolesBy(ix, t, (c) => c.n - c.work[0] >= 50, (c) => c.n, "", families.length).filter((r) => kinds.has(r.name)).slice(0, 30).map(({ c, name, path }) => ({ name, path, values: [c.n, ...[1, 2, 3].map((w) => percent(c.work[w], c.n - c.work[0]))] })) },
+      ], measures: ["Open tech jobs", "Tech jobs posted in the last 7 days", "Tech share of all open professional roles", "Share of tech jobs that are remote"],
+    };
+  },
   "english-speaking-jobs": (ix, t) => {
     const rows = countries(ix, t, (c) => c.read >= 100, (c) => c.english, "/english-speaking").filter((r) => ENGLISH_PAGES.has(r.code) && r.c.english);
     if (rows.length < 8) return null;
@@ -157,7 +175,7 @@ export function statistics(ix: JobIndex, path: string): string | null {
   if (path === HOME) {
     const all = Object.values(studies).flatMap((s) => s(ix, t) ?? []);
     if (!all.length) return null;
-    const title = `Job market statistics from ${num(ix.employers)} employers’ career pages`, summary = `${num(t.all.n)} open jobs at ${num(ix.employers)} employers: how many are remote, in English, open to graduates or offer visa sponsorship. Updated ${date(now)}.`;
+    const title = `Job market statistics from ${num(ix.employers)} employers’ career pages`, summary = `${num(t.all.n)} open jobs at ${num(ix.employers)} employers: how many are in tech, remote, in English, open to graduates or offer visa sponsorship. Updated ${date(now)}.`;
     return frame(path, `${title} | ${date(now, { month: "long", year: "numeric" })}`, summary, `<section>${link("/jobs", "Job directory")}<h1>${esc(title)}</h1><p>${esc(`EzJobs counts ${num(t.all.n)} open professional roles at ${num(ix.employers)} employers in ${num(t.lands.filter((c, i) => c.n && isLand(ix.head.countries[i][0])).length)} countries, as of ${date(now)}. The figures below come from those adverts and change with every update.`)}</p></section>
  ${all.map((s) => `<section class="hiring-summary-block"><h2>${esc(s.question)}</h2><p>${esc(s.answer)}</p><p>${link(`${HOME}/${s.slug}`, "See the full table")}</p></section>`).join("")}`,
       [{ "@context": "https://schema.org", "@type": "CollectionPage", name: title, url: origin + path, description: summary, dateModified: day, publisher, hasPart: all.map((s) => ({ "@type": "WebPage", name: s.question, url: `${origin}${HOME}/${s.slug}` })) }, { "@context": "https://schema.org", ...breadcrumbs([["/jobs", "Job directory"], [path, "Statistics"]]) }]);

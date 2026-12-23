@@ -109,7 +109,7 @@ function answers(ix: JobIndex, spec: Spec, rows: number[], f: ReturnType<typeof 
       const [land, slug, name] = ix.head.places[p], base = `/jobs/${ix.head.countries[land][1]}/${slug}`, path = [base + (tail || special), base].find((x) => ix.pages.has(x));
       return path ? link(path, `${name} (${num(n)})`) : `<span>${esc(name)} (${num(n)})</span>`;
     });
-    ask(firm ? `Where is ${firm} hiring?` : `Which cities have the most ${plural}?`, `<div class="links">${shown.join(" ")}</div>`);
+    ask(firm ? `Where is ${firm} hiring?` : `Which cities have the most ${plural}?`, `<div class="links">${shown.join(" ")}</div>${spec.kind === "tech" ? compare("tech-jobs", "Compare tech jobs by country and city") : ""}`);
   }
   if (!role && f.kinds.length > 1) {
     const shown = f.kinds.slice(0, 12).map(([k, n]) => { const path = (spec.home ? [`${spec.path}/role/${families[k].slug}`].find((p) => ix.pages.has(p)) : undefined) ?? inside(special + "/role/" + families[k].slug) ?? inside("/role/" + families[k].slug); return path && !firm ? link(path, `${upper(families[k].name)} (${num(n)})`) : `<span>${esc(upper(families[k].name))} (${num(n)})</span>`; });
