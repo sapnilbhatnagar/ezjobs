@@ -251,8 +251,8 @@ export function build(input: Input) {
   // The Job List and the map open on technology employers and on technology work at any other one.
   const hiring = new Map<number, string[]>(), technical = new Map<string, boolean>();
   for (const d of drafts) { (hiring.get(d.company) ?? hiring.set(d.company, []).get(d.company)!).push(d.title); if (!technical.has(d.title)) technical.set(d.title, techTitle(d.title)); }
-  const techFirms = new Set([...hiring].filter(([firm, titles]) => input.tech?.get(companies[firm][0]) ?? techEmployer({ name: companies[firm][1], titles, ...traitsOf(firm) })).map(([firm]) => firm));
   for (const firm of hiring.keys()) { const stage = startupStage(traitsOf(firm).said); if (stage) companies[firm][4] = stage; }
+  const techFirms = new Set([...hiring].filter(([firm, titles]) => input.tech?.get(companies[firm][0]) ?? (!!companies[firm][4] || techEmployer({ name: companies[firm][1], titles, ...traitsOf(firm) }))).map(([firm]) => firm));
 
   for (const d of drafts) if (d.catalogue && d.record) d.key = createHash("sha256").update(catalogueIds[d.catalogue - 1]).digest("hex").slice(0, 12);
   drafts.sort((a, b) => b.posted - a.posted || (a.key < b.key ? -1 : a.key > b.key ? 1 : a.catalogue - b.catalogue));
@@ -289,7 +289,7 @@ export function build(input: Input) {
   head.salaries = salaryPages(head, c, input.published);
   const zipped = new Map([...packs].map(([bucket, rows]) => [bucket, gzipSync(JSON.stringify(Object.fromEntries(Object.entries(rows).sort(([a], [b]) => (a < b ? -1 : 1)))), { level: 9 })]));
   head.version = createHash("sha256").update(c.posted).update(c.idLow).update(c.title).update(String(head.at)).digest("hex").slice(0, 16);
-  return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles, older: n - roles, ...(cut ? { cut } : {}), catalogue: fromCatalogue, wide: roles - fromCatalogue, technology: { employers: [...techFirms].filter((firm) => firm < firms).length, roles: c.flags.subarray(0, roles).reduce((sum, g) => sum + (g & TECH ? 1 : 0), 0) }, startups: companies.filter((row) => row[4]).length, boards: boards.size, companies: firms, places: places.length, pages: head.pages.length, salaries: head.salaries.length, held, queue, siteless: [...siteless].filter(([firm]) => !companies[firm][3]).map(([, e]) => e) } };
+  return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles, older: n - roles, ...(cut ? { cut } : {}), catalogue: fromCatalogue, wide: roles - fromCatalogue, technology: { employers: [...techFirms].filter((firm) => firm < firms).length, roles: c.flags.subarray(0, roles).reduce((sum, g) => sum + (g & TECH ? 1 : 0), 0) }, startups: companies.flatMap(([slug, name, , , stage], firm) => (stage ? [{ slug, name, stage, roles: hiring.get(firm)?.length ?? 0 }] : [])).sort((x, y) => y.roles - x.roles), boards: boards.size, companies: firms, places: places.length, pages: head.pages.length, salaries: head.salaries.length, held, queue, siteless: [...siteless].filter(([firm]) => !companies[firm][3]).map(([, e]) => e) } };
 }
 
 /** Countries that send EzJobs and sites like it the most visitors looking for remote work. */

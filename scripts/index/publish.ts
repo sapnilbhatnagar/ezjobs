@@ -4,6 +4,7 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { setTimeout as delay } from "node:timers/promises";
+import { STAGES } from "../../server/startups.ts";
 import { reviewedTech } from "../../server/techEmployer.ts";
 import { currentFile, matchCompany, registerRows, sponsorNorm, type Candidate } from "../../server/sponsorRegister.ts";
 import { WIDE } from "../../server/wideReaders.ts";
@@ -93,15 +94,16 @@ if (import.meta.main) {
     const sites = await findSites(result.report.siteless, input.sites!, 480);
     if (Object.keys(sites).length > Object.keys(input.sites!).length) { result = build({ ...input, sites }); await keep("sites", sites); }
   } catch (error) { console.log("Employer sites not read this time:", (error as Error).message); }
-  const status = (await (await fetch(INDEX + "/status")).json()) as { roles: number }, { held, queue: unread, siteless, ...numbers } = result.report;
+  const status = (await (await fetch(INDEX + "/status")).json()) as { roles: number }, { held, queue: unread, siteless, startups, ...numbers } = result.report;
   const queue = unread.filter((q) => !out.has(q.board.toLowerCase()));
   if (status.roles && numbers.roles < status.roles * 0.6) throw Error(`This build has ${numbers.roles} roles and the live index has ${status.roles}. The live index stays.`);
   const saved = await loadState("packs"), { hashes, ...sent } = await upload(result, saved ? json<Hashes>(saved) : {}, store);
   await keep("packs", hashes);
   await keep("lists", [...result.head.pages, ...(result.head.salaries ?? [])].map(([path]) => path));
   await keep("queue", queue);
-  const report = { ...numbers, withoutIcon: siteless.length, texts: reading, sent, boardsRead: read, held: Object.fromEntries(Object.entries(held).map(([why, boards]) => [why, boards.length])), waitingForReview: { boards: queue.length, roles: queue.reduce((s, q) => s + q.roles, 0) } };
+  const report = { ...numbers, startups: startups.length, withoutIcon: siteless.length, texts: reading, sent, boardsRead: read, held: Object.fromEntries(Object.entries(held).map(([why, boards]) => [why, boards.length])), waitingForReview: { boards: queue.length, roles: queue.reduce((s, q) => s + q.roles, 0) } };
   console.log(JSON.stringify(report, null, 1));
+  if (startups.length) console.log("Startups by their own adverts:\n" + startups.slice(0, 600).map((s) => `${s.slug}  # ${s.name} (${STAGES[s.stage] || "startup"}, ${s.roles})`).join("\n"));
   // To let one in, read who it is and paste its line into approved.txt. To leave it out for good, start the line with "-".
   if (queue.length) console.log("Waiting for a read:\n" + queue.sort((a, b) => b.roles - a.roles).map((q) => `${q.board}  # ${q.name} (${q.roles})`).join("\n"));
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### Job index\n```json\n" + JSON.stringify(report, null, 1) + "\n```\n");
