@@ -45,7 +45,7 @@ it("uses anonymous RPCs and caches only successful public responses", async () =
       put: (r, v) => store.set(r.url, v),
     },
   });
-  for (const path of ["/pulse", "/cities", "/map", "/recent"]) {
+  for (const path of ["/pulse", "/cities", "/map", "/recent", "/tech-recent"]) {
     const res = await read(path);
     expect(res.status).toBe(200);
     expect(res.headers.has("set-cookie")).toBe(false);
@@ -59,7 +59,7 @@ it("uses anonymous RPCs and caches only successful public responses", async () =
       expect(await cached.text()).toBe(expected);
     }
   }
-  expect(fetch).toHaveBeenCalledTimes(4);
+  expect(fetch).toHaveBeenCalledTimes(5);
   expect(fetch.mock.calls[0][1].body).toBe('{"p_city":"world"}');
   expect(fetch.mock.calls[1][1].headers.apikey).toBe("public");
   for (const [url, options] of fetch.mock.calls.slice(2)) {
@@ -70,6 +70,7 @@ it("uses anonymous RPCs and caches only successful public responses", async () =
   expect(rpc.mock.calls).toEqual([
     ["ezjobs_atlas", {}],
     ["ezjobs_search", { p_options: { city: "world", query: "", sort: "recent", limit: 40, facets: true } }],
+    ["ezjobs_search", { p_options: { city: "world", tech_only: true, query: "", sort: "recent", limit: 40, facets: true } }],
   ]);
   store.clear();
   fetch.mockResolvedValueOnce(

@@ -25,6 +25,13 @@ it("refuses a missing, expired or wrong-view signature before calling Supabase",
   expect((await handleBrowse(request(), "b".repeat(64), rpc)).status).toBe(401);
   expect(rpc).not.toHaveBeenCalled();
 });
+it("asks for technology roles only in the views named for them", async () => {
+  const rpc = vi.fn(async () => null);
+  for (const view of ["tech-uk", "uk"]) await handleBrowse(request(view), key, rpc);
+  const uk = { city: "country:GB", query: "", sort: "recent", limit: 40, facets: true };
+  expect(rpc.mock.calls).toEqual([["ezjobs_search", { p_options: { ...uk, tech_only: true } }], ["ezjobs_search", { p_options: uk }]]);
+  expect((await handleBrowse(request("tech-map"), key, rpc)).status).toBe(401);
+});
 it("never caches a malformed or full response and ignores caller options", async () => {
   const full = { id: "role", company: { id: "org" }, description: "private details" };
   for (const payload of [null, {}, { items: [{ job: full }] }, { items: [full] },

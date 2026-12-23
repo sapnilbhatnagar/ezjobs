@@ -1,7 +1,7 @@
 // The Job List's second source. Takes the same options as /api/catalogue and answers in the same
 // shape, so the browser can merge both. Only roles the live catalogue does not hold are returned.
 import { CITY_ALIASES, CITY_HOME } from "../../server/cityAliases.ts";
-import { levelOf, PRECISION, precisionOf, SENIOR, SPONSOR, teamOf, TEAMS, WORK, workOf, FREE, type RecordRow } from "../../shared/jobIndex/codec.ts";
+import { levelOf, PRECISION, precisionOf, SENIOR, SPONSOR, teamOf, TEAMS, TECH, WORK, workOf, FREE, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { isLand } from "../../shared/jobIndex/reach.ts";
 import type { Filter, JobIndex } from "../../shared/jobIndex/engine.ts";
 import { fold, searchWords } from "../../shared/jobIndex/words.ts";
@@ -43,6 +43,7 @@ export function searchFilter(ix: JobIndex, p: URLSearchParams): Filter | typeof 
   if (company) { const at = ix.byCompany.get(company); if (at === undefined) return EMPTY; f.company = at; }
   if (p.get("senior_only") === "true") f.senior = true;
   if (p.get("sponsor_only") === "true") f.sponsor = true;
+  if (p.get("tech_only") === "true") f.tech = true;
   const pay = Number(p.get("min_salary") ?? 0);
   if (!Number.isFinite(pay)) return null;
   if (pay > 0) f.minPay = pay;
@@ -68,11 +69,14 @@ export async function roleList(ix: JobIndex, filter: Filter | typeof EMPTY, p: U
   const empty = { items: [] as unknown[], total: 0, companies: 0, today: 0, next_cursor: null as null | { score: number; id: string }, facets: undefined as unknown };
   if (filter === EMPTY || (work && !WORK.slice(1).includes(work as "Remote"))) return empty;
   const { posted, flags, company, payMin } = ix.c, most = !window || !chosen || chosen.days >= 45 ? 7 : bands.indexOf(chosen.days < 1 ? 0 : chosen.days);
-  const byBand = new Array<number>(8).fill(0), byWork: Record<string, number> = { "": 0, Remote: 0, Hybrid: 0, "On-site": 0 }, hours: Record<number, number> = {}, firms = new Set<number>();
+  const byBand = new Array<number>(8).fill(0), byWork: Record<string, number> = { "": 0, Remote: 0, Hybrid: 0, "On-site": 0 }, hours: Record<number, number> = {}, firms = new Set<number>(), industry = { tech: 0, all: 0 };
   let rows: number[] = [], today = 0;
-  for (const i of ix.select(filter)) {
-    const precision = precisionOf(flags[i]), age = now - posted[i], b = band(age, precision), kind = WORK[workOf(flags[i])], fits = !work || kind === work;
+  // The first page also says how many roles there are with and without the technology choice.
+  for (const i of ix.select(facets ? { ...filter, tech: false } : filter)) {
+    const precision = precisionOf(flags[i]), age = now - posted[i], b = band(age, precision), kind = WORK[workOf(flags[i])], fits = !work || kind === work, tech = !!(flags[i] & TECH);
     if (b < 0 || age < 0) continue;
+    if (fits && b <= most) { industry.all++; if (tech) industry.tech++; }
+    if (filter.tech && !tech) continue;
     if (fits) byBand[b]++;
     if (b <= most) { byWork[""]++; if (kind in byWork) byWork[kind]++; }
     if (!fits || b > most) continue;
@@ -100,7 +104,7 @@ export async function roleList(ix: JobIndex, filter: Filter | typeof EMPTY, p: U
   return {
     items: page.map((i) => ({ ...publicRole(ix, i, kept.get(i) ?? null, full), excerpt: "", rank: score(i) })), total, companies: firms.size, today,
     next_cursor: rows.length > limit && last !== undefined ? { score: score(last), id: ix.id(last) } : null,
-    facets: facets ? { posted: Object.fromEntries(bands.map((d, i) => [d ? String(d) : "hour", (sum += byBand[i])])), work: byWork, hours } : undefined,
+    facets: facets ? { posted: Object.fromEntries(bands.map((d, i) => [d ? String(d) : "hour", (sum += byBand[i])])), work: byWork, hours, industry } : undefined,
   };
 }
 
@@ -169,18 +173,19 @@ export function atlasCounts(ix: JobIndex, p: URLSearchParams, now = Date.now() /
 }
 
 /** Towns and countries with roles outside the live catalogue, for the location picker. */
-type PlaceList = { countries: { code: string; name: string; roles: number }[]; cities: { id: string; label: string; country_code: string; lat: number; lng: number; roles: number }[] };
+type PlaceList = { countries: { code: string; name: string; roles: number; tech: number }[]; cities: { id: string; label: string; country_code: string; lat: number; lng: number; roles: number; tech: number }[] };
 const lists = new WeakMap<JobIndex, PlaceList>();
 export function placeList(ix: JobIndex): PlaceList {
   const ready = lists.get(ix);
   if (ready) return ready;
-  const { places, countries } = ix.wideCounts(), code = (land: number) => ix.head.countries[land][0];
+  const { places, countries, techPlaces, techCountries } = ix.wideCounts(), code = (land: number) => ix.head.countries[land][0];
   // A city with suburbs is counted as its own search counts it.
-  const roles = places.map((n, i) => { const [land, slug] = ix.head.places[i]; return slug && CITY_ALIASES[slug] ? ix.select({ wide: true, places: cityPlaces(ix, slug, code(land)) }).length : n; });
+  const count = (own: Uint32Array, tech?: true) => own.map((n, i) => { const [land, slug] = ix.head.places[i]; return slug && CITY_ALIASES[slug] ? ix.select({ wide: true, tech, places: cityPlaces(ix, slug, code(land)) }).length : n; });
+  const roles = count(places), tech = count(techPlaces, true);
   const list: PlaceList = {
-    countries: ix.head.countries.flatMap(([code, , name], i) => (countries[i] && isLand(code) ? [{ code, name, roles: countries[i] }] : [])),
+    countries: ix.head.countries.flatMap(([code, , name], i) => (countries[i] && isLand(code) ? [{ code, name, roles: countries[i], tech: techCountries[i] }] : [])),
     // Smaller towns are found by typing their name in the search field.
-    cities: ix.head.places.flatMap(([land, slug, , , lat, lng], i) => (slug && roles[i] >= 5 ? [{ id: slug, label: ix.placeName(i, false), country_code: code(land), lat, lng, roles: roles[i] }] : []))
+    cities: ix.head.places.flatMap(([land, slug, , , lat, lng], i) => (slug && roles[i] >= 5 ? [{ id: slug, label: ix.placeName(i, false), country_code: code(land), lat, lng, roles: roles[i], tech: tech[i] }] : []))
       .sort((a, b) => b.roles - a.roles).slice(0, 600),
   };
   lists.set(ix, list);

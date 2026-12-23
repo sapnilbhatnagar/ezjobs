@@ -19,6 +19,8 @@ on:
         default: "100"
   schedule:
     - cron: "37 21 * * *"
+    # Once, on 24 December 2026: the read on the evening before could not reach its storage. Remove afterwards.
+    - cron: "9 0 24 12 *"
     - cron: "11 1,5,9,13,17 * * *"
 permissions:
   contents: read
@@ -41,7 +43,7 @@ jobs:
         run: echo "public=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private | not')" >> "$GITHUB_OUTPUT"
   read:
     needs: free
-    if: needs.free.outputs.public == 'true' && (inputs.task == 'all' || github.event.schedule == '37 21 * * *')
+    if: needs.free.outputs.public == 'true' && (inputs.task == 'all' || contains(fromJSON('["37 21 * * *","9 0 24 12 *"]'), github.event.schedule))
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:

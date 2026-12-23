@@ -226,6 +226,9 @@ async function apply(dir: string, budget: number, technologyOnly: boolean, commi
     const [{ r }] = query<{ r: { added: string[]; extended: string[]; skipped: { board: string; reason: string }[] } }>(`select ezjobs.intake_boards(convert_from(decode('${hex}','hex'),'UTF8')::jsonb) r`);
     total.added += r.added.length; total.extended += r.extended.length; total.skipped.push(...r.skipped);
     for (const id of [...r.added, ...r.extended]) done.add(id);
+    // The Job List and the map open on these employers.
+    const technology = part.filter((e) => e.technology).map((e) => "'" + e.company.replace(/'/g, "''") + "'");
+    if (technology.length) query(`insert into ezjobs.tech_companies select id from ezjobs.companies where id in (${technology.join(",")}) on conflict do nothing returning company_id`);
     writeFileSync(donePath, JSON.stringify([...done]));
   });
   console.log(JSON.stringify(total, null, 1));

@@ -4,6 +4,7 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { setTimeout as delay } from "node:timers/promises";
+import { reviewedTech } from "../../server/techEmployer.ts";
 import { currentFile, matchCompany, registerRows, sponsorNorm, type Candidate } from "../../server/sponsorRegister.ts";
 import { WIDE } from "../../server/wideReaders.ts";
 import { sweepLanes } from "../../server/worldStorage.ts";
@@ -80,6 +81,7 @@ if (import.meta.main) {
   if (reading.read) await keep("texts", texts);
   const input: Input = {
     feeds, catalogue: live.rows, cities: live.cities, registered, texts, now: Date.now(), sponsors: await sponsors(), sites: { ...(found ? json<Sites>(found) : {}), ...reviewed },
+    tech: reviewedTech(readFileSync(new URL("./tech.txt", import.meta.url), "utf8")),
     // The founder can let clean new boards in without a manual read by setting INDEX_NEW_BOARDS to "publish".
     ...(process.env.INDEX_NEW_BOARDS === "publish" ? {} : { approved }),
   };

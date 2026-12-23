@@ -122,7 +122,7 @@ export default async function handler(
           if (!Number.isFinite(value)) throw Error("invalid");
           options[key] = value;
         }
-      for (const key of ["facets", "senior_only", "posted_week", "located_only", "sponsor_only"])
+      for (const key of ["facets", "senior_only", "posted_week", "located_only", "sponsor_only", "tech_only"])
         if (input.has(key)) options[key] = input.get(key) === "true";
       if (input.has("posted_days")) {
         const key = input.get("posted_days");

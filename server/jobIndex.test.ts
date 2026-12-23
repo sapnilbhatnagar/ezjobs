@@ -3,11 +3,11 @@ import { atlasCounts, EMPTY, placeList, roleList, searchFilter } from "../cloudf
 import { render, rolePage, sitemap } from "../cloudflare/jobIndex/render.ts";
 import { REPORT } from "../cloudflare/jobIndex/reports.ts";
 import { boardNames, build, type CatalogueRow, type Feed } from "../scripts/index/build.ts";
-import { decode, FREE, hexId, LISTED, open, PRICED, READ, type RecordRow } from "../shared/jobIndex/codec.ts";
+import { decode, FREE, hexId, LISTED, open, PRICED, READ, TECH, type RecordRow } from "../shared/jobIndex/codec.ts";
 import { JobIndex } from "../shared/jobIndex/engine.ts";
 import { listsOf, parsePage } from "../shared/jobIndex/pages.ts";
 import { isOpenRole } from "../src/lib/accessRules.ts";
-import { ENGLISH, PART, SOUGHT, VISA, type Light } from "./jobLight.ts";
+import { ENGLISH, PART, SOUGHT, TOLD_SHIFT, VISA, type Light } from "./jobLight.ts";
 import { branchJob, reviewBoard } from "./indexReview.ts";
 import { gunzipSync } from "node:zlib";
 
@@ -25,7 +25,7 @@ feeds.set("lever:live-already", { names: ["Livery"], lights: [light("801", "Soft
 const catalogue = [live("greenhouse-livery-1", "Software Engineer", "Livery", ["london"]), live("greenhouse-old-1", "Software Engineer", "Oldco", ["london"], { 6: new Date(now - 40 * day * 1000).toISOString() })];
 let result: ReturnType<typeof build>, ix: JobIndex;
 beforeAll(async () => {
-  result = build({ feeds, catalogue, cities, registered: new Set(["lever:live-already"]), now, sponsors: (name, places) => name === "Acme" && places.includes("london") });
+  result = build({ feeds, catalogue, cities, registered: new Set(["lever:live-already"]), now, tech: new Map([["corvid", false], ["foundry", false]]), sponsors: (name, places) => name === "Acme" && places.includes("london") });
   ix = new JobIndex(await decode(result.file));
 });
 const rows = () => Array.from({ length: ix.head.roles }, (_, i) => i);
@@ -88,6 +88,17 @@ describe("building", () => {
   it("counts an advert it read only in part for neither pay nor visas", async () => {
     const part = new JobIndex(await decode(build({ catalogue: [], cities, registered: new Set(), now, feeds: new Map<string, Feed>([["phenom:jobs.acme.example/gb/en_gb", { names: ["Acme"], lights: [light("1", "Tax Manager", "Leeds, UK", { flags: ENGLISH | PART }), light("2", "Tax Adviser", "Leeds, UK", { flags: ENGLISH | SOUGHT })] }]]) }).file));
     expect([0, 1].map((i) => [!!(part.c.flags[i] & READ), !!(part.c.flags[i] & PRICED)])).toEqual([[false, false], [true, true]]);
+  });
+  it("marks technology employers and technology work at any other, and lets a person's answer win", async () => {
+    const plain = "We look after homes. You will run the office and answer the phone.", board = (name: string, more: Partial<Light> = {}): Feed => ({ names: [name], lights: ["Software Engineer", "Office Manager", "Tax Manager"].map((title, i) => light(String(i + 1), title, "Leeds, UK", { text: plain, ...more })) });
+    const made = async (tech?: Map<string, boolean>) => {
+      const { file, report } = build({ catalogue: [], cities, registered: new Set(), now, tech, feeds: new Map([["workday:homes/one", board("Homes Group")], ["ashby:orbit", board("Orbit", { flags: ENGLISH | (5 << TOLD_SHIFT) })]]) });
+      const own = new JobIndex(await decode(file));
+      return { report, marked: Array.from({ length: own.head.roles }, (_, i) => i).filter((i) => own.c.flags[i] & TECH).map((i) => own.companyOf(i)[1] + ": " + own.title(i)).sort() };
+    };
+    const all = (name: string) => ["Office Manager", "Software Engineer", "Tax Manager"].map((title) => name + ": " + title);
+    expect(await made()).toMatchObject({ report: { technology: { employers: 1, roles: 4 } }, marked: ["Homes Group: Software Engineer", ...all("Orbit")] });
+    expect((await made(new Map([["homes-group", true], ["orbit", false]]))).marked).toEqual([...all("Homes Group"), "Orbit: Software Engineer"]);
   });
   it("uses the name a person confirmed", async () => {
     const named = build({ catalogue: [], cities, registered: new Set(), now, approved: new Map([["oracle:eqid.fa.ocs.oraclecloud.com/cx_1", "M&S"]]), feeds: new Map([["oracle:eqid.fa.ocs.oraclecloud.com/CX_1", { names: ["MS"], lights: [light("CX_1:7", "Tax Manager", "London, UK", { posted: now / 1000 - 3600 })] }]]) });
@@ -220,12 +231,13 @@ describe("search", () => {
   it("lists towns for the location picker with counts that match their search", async () => {
     const { cities, countries } = placeList(ix);
     expect(countries.map((c) => c.code)).toContain("DE");
-    for (const c of cities) expect((await ask(`city=${c.id}&country=${c.country_code}`))!.total, c.id).toBe(c.roles);
-    for (const c of countries) expect((await ask(`city=country:${c.code}`))!.total, c.code).toBe(c.roles);
+    for (const c of cities) expect([(await ask(`city=${c.id}&country=${c.country_code}`))!.total, (await ask(`city=${c.id}&country=${c.country_code}&tech_only=true`))!.total], c.id).toEqual([c.roles, c.tech]);
+    for (const c of countries) expect([(await ask(`city=country:${c.code}`))!.total, (await ask(`city=country:${c.code}&tech_only=true`))!.total], c.code).toEqual([c.roles, c.tech]);
+    expect(countries.some((c) => c.tech > 0 && c.tech < c.roles)).toBe(true);
   });
   it("gives the map the same totals as the Job List for every place and filter", async () => {
     const atlas = (q: string) => atlasCounts(ix, new URLSearchParams(q), now / 1000)!;
-    for (const more of ["", "&workplace=Remote", "&team=Engineering", "&posted_days=3"]) {
+    for (const more of ["", "&workplace=Remote", "&team=Engineering", "&posted_days=3", "&tech_only=true", "&tech_only=true&posted_days=3"]) {
       const world = atlas("city=world" + more), all = (await ask("city=world" + more))!;
       expect([world.total, world.companies]).toEqual([all.total, all.companies]);
       for (const [id, code, roles, companies] of world.cities) { const list = (await ask(`city=${id}&country=${code}${more}`))!; expect([roles, companies], id + more).toEqual([list.total, list.companies]); }
@@ -247,6 +259,18 @@ describe("search", () => {
     for (const q of ["sector=ai", "located_only=true", "west=1&south=1&east=2&north=2", "city=atlantis", "company=nobody", "query=%22%22"]) expect(searchFilter(ix, new URLSearchParams(q)), q).toBe(EMPTY);
     for (const q of ["city=../x", "roles=nope", "since=yesterday", "query=" + "x".repeat(200)]) expect(searchFilter(ix, new URLSearchParams(q)), q).toBeNull();
     for (const q of ["limit=0", "limit=500", "posted_days=9", "sort=random", "cursor=1"]) expect(await ask(q), q).toBeNull();
+  });
+  it("counts technology roles and every industry's in both views", async () => {
+    type Page = { total: number; items: { id: string }[]; facets: { industry: { tech: number; all: number }; posted: Record<string, number>; work: Record<string, number> } };
+    for (const more of ["", "&workplace=Remote", "&posted_days=3", "&city=country:DE", "&query=manager"]) {
+      const wide = (await ask("facets=true" + more)) as Page, tech = (await ask("facets=true&tech_only=true" + more)) as Page;
+      expect(tech.facets.industry, more).toEqual({ tech: tech.total, all: wide.total });
+      expect(wide.facets.industry, more).toEqual(tech.facets.industry);
+      if (!more) expect([tech.facets.posted["45"], tech.facets.work[""]]).toEqual([tech.total, tech.total]);
+    }
+    const some = (await ask("tech_only=true&limit=100")) as Page;
+    expect(some.total).toBeGreaterThan(0);
+    expect(some.total).toBeLessThan(result.report.wide);
   });
   it("counts the same windows and work arrangements as the live catalogue", async () => {
     const { facets, total } = (await ask("facets=true")) as { total: number; facets: { posted: Record<string, number>; work: Record<string, number>; hours: Record<string, number> } };

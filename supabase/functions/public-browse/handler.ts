@@ -1,4 +1,4 @@
-import { browseMarkets } from "../../../shared/browseMarkets.ts";
+import { browseViews } from "../../../shared/browseMarkets.ts";
 import { redactRole } from "../../../src/lib/accessRules.ts";
 import { signed } from "../_shared/signed.ts";
 
@@ -13,14 +13,14 @@ const failure = (status: number) =>
  * headers, role detail RPCs, or caller-selected limits. */
 export async function handleBrowse(request: Request, key: string | undefined, read: Read) {
   const view = request.headers.get("x-ezjobs-view");
-  const city = browseMarkets.get(view ?? "");
-  if (!view || (view !== "map" && !city) || !signed(request, key, view + ":"))
+  const scope = browseViews.get(view ?? "");
+  if (!view || (view !== "map" && !scope) || !signed(request, key, view + ":"))
     return failure(401);
   try {
     const page = view === "map"
       ? await read("ezjobs_atlas", {})
       : await read("ezjobs_search", {
-          p_options: { city, query: "", sort: "recent", limit: 40, facets: true },
+          p_options: { ...scope, query: "", sort: "recent", limit: 40, facets: true },
         });
     if (!record(page)) return failure(503);
     const fields = view === "map"

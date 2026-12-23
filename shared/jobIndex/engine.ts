@@ -1,6 +1,6 @@
 // Search over the job index in memory. A pass over every role takes a few milliseconds, so there
 // is no second structure to keep in step.
-import { CURRENCIES, ENGLISH, familiesOf, FREE, hexId, indexId, levelOf, PRECISION, precisionOf, reachBits, RELOCATION, SENIOR, SPONSOR, TEAMS, teamOf, VISA, WORK, workOf, type Columns, type Head, type Opened } from "./codec.ts";
+import { CURRENCIES, ENGLISH, familiesOf, FREE, hexId, indexId, levelOf, PRECISION, precisionOf, reachBits, RELOCATION, SENIOR, SPONSOR, TEAMS, teamOf, TECH, VISA, WORK, workOf, type Columns, type Head, type Opened } from "./codec.ts";
 import { subjectsOf } from "./subjects.ts";
 import { families } from "./titles.ts";
 import { FRESH_DAYS } from "../postingWindows.ts";
@@ -8,7 +8,7 @@ import { fold } from "./words.ts";
 
 export interface Filter {
   country?: number; /** Any of several countries. */ lands?: Set<number>; places?: Set<number>; region?: string; family?: number; team?: number; work?: number; level?: number; company?: number;
-  english?: boolean; visa?: boolean; relocation?: boolean; sponsor?: boolean; senior?: boolean;
+  english?: boolean; visa?: boolean; relocation?: boolean; sponsor?: boolean; senior?: boolean; tech?: boolean;
   /** Remote roles somebody in this country can apply to: open to one of these regions, or based in the country. */
   open?: { reach: number; country?: number };
   /** Only roles that are not in the live catalogue, for merging the two lists. */
@@ -109,17 +109,18 @@ export class JobIndex {
     return (i: number) => all.every((hits) => hits[titleOf[i]] === 1);
   }
   /** Roles the live catalogue does not hold, counted for each town and country. */
-  #wideCounts?: { places: Uint32Array; countries: Uint32Array };
+  #wideCounts?: Record<"places" | "countries" | "techPlaces" | "techCountries", Uint32Array>;
   wideCounts() {
     if (this.#wideCounts) return this.#wideCounts;
-    const places = new Uint32Array(this.head.places.length), countries = new Uint32Array(this.head.countries.length);
+    const size = [this.head.places.length, this.head.countries.length], places = new Uint32Array(size[0]), countries = new Uint32Array(size[1]), techPlaces = new Uint32Array(size[0]), techCountries = new Uint32Array(size[1]);
     for (let i = 0; i < this.head.roles; i++) {
       if (!this.isWide(i)) continue;
+      const tech = this.c.flags[i] & TECH ? 1 : 0;
       const lands = new Set<number>();
-      for (const p of this.placesOf(i)) { places[p]++; lands.add(this.head.places[p][0]); }
-      for (const land of lands) countries[land]++;
+      for (const p of this.placesOf(i)) { places[p]++; techPlaces[p] += tech; lands.add(this.head.places[p][0]); }
+      for (const land of lands) { countries[land]++; techCountries[land] += tech; }
     }
-    return this.#wideCounts = { places, countries };
+    return this.#wideCounts = { places, countries, techPlaces, techCountries };
   }
   /** One flag for each company or place whose name has a word starting with the term. */
   #nameHits(names: string[], term: string) {
@@ -142,6 +143,7 @@ export class JobIndex {
     if (f.relocation) mask |= RELOCATION;
     if (f.sponsor) mask |= SPONSOR;
     if (f.senior) mask |= SENIOR;
+    if (f.tech) mask |= TECH;
     for (let i = 0; i < n; i++) {
       if (f.since && posted[i] < f.since) break;
       const g = flags[i];

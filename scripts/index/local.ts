@@ -3,6 +3,7 @@
 //   node --env-file=.env.local scripts/index/local.ts <state folder> <directory folder> <output folder> [aggregate folder]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { serviceRpc } from "../../server/serviceRpc.ts";
+import { reviewedTech } from "../../server/techEmployer.ts";
 import { WIDE, type Wide } from "../../server/wideReaders.ts";
 import { sweepLanes } from "../../server/worldStorage.ts";
 import { boardNames, build, type CatalogueCity, type CatalogueRow, type Feed } from "./build.ts";
@@ -41,7 +42,7 @@ for (const lane of lanes) {
 }
 const texts: Texts = existsSync(state + "/texts.json") ? JSON.parse(readFileSync(state + "/texts.json", "utf8")) : {};
 const sites: Sites = { ...(existsSync(state + "/sites.json") ? JSON.parse(readFileSync(state + "/sites.json", "utf8")) : {}), ...reviewedSites(readFileSync(new URL("./sites.txt", import.meta.url), "utf8")) };
-const started = Date.now(), approved = approvedBoards(readFileSync(new URL("./approved.txt", import.meta.url), "utf8")), result = build({ feeds, catalogue: rows, cities, registered, texts, sites, approved, now: Date.now() });
+const started = Date.now(), approved = approvedBoards(readFileSync(new URL("./approved.txt", import.meta.url), "utf8")), result = build({ feeds, catalogue: rows, cities, registered, texts, sites, approved, tech: reviewedTech(readFileSync(new URL("./tech.txt", import.meta.url), "utf8")), now: Date.now() });
 writeFileSync(out + "/index.bin", result.file);
 writeFileSync(out + "/packs.json", JSON.stringify([...result.packs].map(([b, z]) => [b, z.toString("base64")])));
 const { held, queue, siteless, ...numbers } = result.report;

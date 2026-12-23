@@ -6,10 +6,11 @@ declare scope text; opts jsonb; page jsonb; generic jsonb; filters jsonb; places
 begin
  places:=public.ezjobs_geographies();
  update ezjobs.browse_progress set ready=false where singleton;
- perform test_assert(places=public.ezjobs_geographies(),'Compact city and regional counts match live');
+ -- Only the fast list knows how many of a city's roles are technology.
+ perform test_assert((select coalesce(jsonb_agg(e-'tech' order by n),'[]') from jsonb_array_elements(places) with ordinality x(e,n))=public.ezjobs_geographies(),'Compact city and regional counts match live');
  update ezjobs.browse_progress set ready=true where singleton;
  foreach scope in array array['world','london','country:GB','country:DE','nowhere'] loop
-   for filters in select value from jsonb_array_elements('[{},{"posted_days":21},{"posted_days":"hour"},{"workplace":"Remote"},{"posted_days":30,"facets":false}]') loop
+   for filters in select value from jsonb_array_elements('[{},{"posted_days":21},{"posted_days":"hour"},{"workplace":"Remote"},{"tech_only":true},{"tech_only":true,"workplace":"Hybrid","posted_days":14},{"posted_days":30,"facets":false}]') loop
      opts:=jsonb_build_object('city',scope,'facets',true,'limit',1)||filters;
      page:=public.ezjobs_search(opts);
      generic:=public.ezjobs_search(opts||'{"located_only":false}');

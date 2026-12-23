@@ -1,4 +1,4 @@
-import { browseMarkets } from "../shared/browseMarkets.ts";
+import { browseMarkets, browseViews } from "../shared/browseMarkets.ts";
 import { getLogo, logoCache, logoDomain, parseBoard } from "../server/logo.ts";
 
 // Fixed public reads. Never forward browser cookies, bearer headers, query
@@ -8,7 +8,7 @@ const site = "https://www.ezjobs.company";
 const routes = new Map([
   ["/cities", ["ezjobs_geographies", 60]],
   ["/map", ["map", 60]],
-  ...Array.from(browseMarkets.keys(), (view) => ["/" + view, [view, 30]]),
+  ...Array.from(browseViews.keys(), (view) => ["/" + view, [view, 30]]),
 ]);
 for (const [view, city] of browseMarkets)
   routes.set(view === "recent" ? "/pulse" : "/pulse/" + view, ["ezjobs_pulse", 30, city]);

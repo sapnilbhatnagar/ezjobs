@@ -1,0 +1,2425 @@
+Employers read by name on 23 December 2026. A line is "address  # Name" for a technology company or startup, and "-address  # Name"
+for any other employer. The address is the last part of /jobs/company/. Everyone else is judged by server/techEmployer.ts.
+
+-1-800-got-junk  # 1-800-GOT-JUNK?
+-1komma5  # 1KOMMA5°
+-1komma5-technology  # 1KOMMA5° Technology
+-401-auto  # 401 Auto
+-aaon  # AAON
+-abb  # ABB
+-abbott  # Abbott
+-abbvie  # AbbVie
+-abc-imaging  # ABC Imaging
+-abercrombie-and-fitch  # Abercrombie & Fitch
+-abgi  # ABGi
+-abm-us  # ABM US
+-aca-group  # ACA Group
+-academy-sports-outdoors  # Academy Sports + Outdoors
+-acadia-pharmaceuticals  # Acadia Pharmaceuticals
+-acco-engineered-systems  # ACCO Engineered Systems
+-accora  # Accora
+-accorcorpo  # AccorCorpo
+-accordion  # Accordion
+-acosta  # Acosta
+-acquire-intelligence  # Acquire Intelligence
+-actemium  # Actemium
+-acushnet  # Acushnet
+-acwa-power  # ACWA Power
+-adapt-community-network  # ADAPT Community Network
+-adapthealth  # AdaptHealth
+-adidas  # adidas
+-adler-and-allan  # Adler & Allan
+-adnoc  # ADNOC
+-adt  # ADT
+-advance-auto-parts  # Advance Auto Parts
+-advanced-energy  # Advanced Energy
+-adventist-health  # Adventist Health
+-aecom  # AECOM
+-aecon  # Aecon
+-aeg-worldwide  # AEG Worldwide
+-aegis-therapies  # Aegis Therapies
+-afc-claims  # AFC Claims
+-afl  # AFL
+-aflac  # Aflac
+-afry  # AFRY
+-aftral  # AFTRAL
+-ag1  # AG1
+-agfa  # Agfa
+-agibank  # Agibank
+-agiliti  # Agiliti
+-air-canada  # Air Canada
+-air-communities  # AIR Communities
+-akzonobel  # AkzoNobel
+-albertsons-companies  # Albertsons Companies
+-aldi-hofer  # ALDI HOFER
+-aldi-stores  # ALDI Stores
+-aledade-pbc  # Aledade PBC
+-alfanar  # alfanar
+-alfasigma  # Alfasigma
+-alghanim-industries  # Alghanim Industries
+-alicorp  # Alicorp
+-alight  # Alight
+-alimentiv  # Alimentiv
+-alixpartners  # AlixPartners
+-alldent-zahnzentrum  # AllDent Zahnzentrum
+-allianz  # Allianz
+-allied-irish-bank  # Allied Irish Bank
+-alloheim-senioren-residenzen  # Alloheim Senioren-Residenzen
+-alo  # ALO
+-alpadia-language-schools  # ALPADIA Language Schools
+-alstom  # Alstom
+-altar-d-state  # Altar'd State
+-alter-domus-participations  # Alter Domus Participations
+-alternative-heat  # Alternative Heat
+-amca  # Amca
+-amcor  # Amcor
+-american-bureau-of-shipping  # American Bureau of Shipping
+-american-eagle-outfitters  # American Eagle Outfitters
+-american-express  # American Express
+-american-institutes-for-research  # American Institutes for Research
+-american-iron-and-metal  # American Iron and Metal
+-american-tower-global  # American Tower Global
+-americold  # Americold
+-ametek  # AMETEK
+-amneal  # Amneal
+-amplifon  # Amplifon
+-amrest  # AmRest
+-amtrak  # Amtrak
+-andersen  # Andersen
+-andritz  # ANDRITZ
+-anglo-american-de-beers-group  # Anglo American / De Beers Group
+-anglogold-ashanti  # AngloGold Ashanti
+-anton-paar  # Anton Paar
+-anz  # ANZ
+-apex-clean-energy  # Apex Clean Energy
+-apex-companies  # Apex Companies
+-apl-logistics  # APL Logistics
+-apm-group  # APM Group
+-apotex  # Apotex
+-applied-industrial-technologies  # Applied Industrial Technologies
+-applus-renewable-energy-unit  # Applus+ Renewable Energy Unit
+-aprio  # Aprio
+-aptar-group  # Aptar Group
+-arca-continental  # Arca Continental
+-arcadis  # Arcadis
+-arcelormittal  # ArcelorMittal
+-arcis-golf  # Arcis Golf
+-arco-companies  # ARCO Companies
+-arconic  # Arconic
+-ardagh-group  # Ardagh Group
+-ardaghgroup  # ArdaghGroup
+-arizona-public-service  # Arizona Public Service
+-arjo  # Arjo
+-arkema  # Arkema
+-arla-foods  # Arla Foods
+-armstrong-fluid-technology  # Armstrong Fluid Technology
+-armstrong-insurance-services  # ARMStrong Insurance Services
+-arrow-international  # Arrow International
+-arsipa  # Arsipa
+-artecare  # ArteCare
+-artelia  # Artelia
+-artus  # ARTUS
+-ascendis-pharma  # Ascendis Pharma
+-ascension  # Ascension
+-asos  # ASOS
+-assa-abloy  # ASSA ABLOY
+-associa  # Associa
+-assystem  # ASSYSTEM
+-astemo  # Astemo
+-asurion  # Asurion
+-at-and-s  # AT&S
+-atco  # ATCO
+-atlantic-health-system  # Atlantic Health System
+-ats  # ATS
+-atsg  # ATSG
+-auberge-collection  # Auberge Collection
+-auckland-council  # Auckland Council
+-audemars-piguet  # Audemars Piguet
+-aumovio  # Aumovio
+-ausnet-services  # AusNet Services
+-auto-club-enterprises-aaa  # Auto Club Enterprises (AAA)
+-autoliv-group  # Autoliv Group
+-autonation  # AutoNation
+-autozone  # AutoZone
+-avantium  # Avantium
+-avery-dennison  # Avery Dennison
+-avient  # Avient
+-avl  # AVL
+-axel-springer-news-media-national  # Axel Springer News Media National
+-axogen  # Axogen
+-axpo-group  # Axpo Group
+-axsome-therapeutics  # Axsome Therapeutics
+-ayming  # Ayming
+-b-and-o  # B&O
+-bachem  # Bachem
+-bae-systems  # BAE Systems
+-baker-construction-enterprises  # Baker Construction Enterprises
+-baker-hughes  # Baker Hughes
+-ball-corporation  # Ball Corporation
+-bank-of-england  # Bank of England
+-banorte  # Banorte
+-banpu  # Banpu
+-bapcor  # Bapcor
+-baptist-health  # Baptist Health
+-baptist-memorial-health-care  # Baptist Memorial Health Care
+-barilla-group  # Barilla Group
+-baringa  # Baringa
+-barmeniagothaer  # BarmeniaGothaer
+-barrick-mining-corporation  # Barrick Mining Corporation
+-barriere  # Barrière
+-barton-malow  # Barton Malow
+-base-power  # Base Power
+-basf-catalysts  # BASF Catalysts
+-bauerfeind  # Bauerfeind
+-bausch-lomb  # Bausch + Lomb
+-bayada-home-health-care  # BAYADA Home Health Care
+-baylor  # Baylor
+-baylor-scott-and-white-health  # Baylor Scott & White Health
+-baywa  # BayWa
+-bcd-travel  # BCD Travel
+-bcg  # BCG
+-bdo  # BDO
+-bdo-australia  # BDO Australia
+-bdo-usa  # BDO USA
+-beca  # Beca
+-bechtel  # Bechtel
+-bee-talents  # Bee Talents
+-bekaert  # Bekaert
+-belfius  # Belfius
+-bell-canada  # Bell Canada
+-berkshire-hathaway-energy  # Berkshire Hathaway Energy
+-bertelsmann  # Bertelsmann
+-bertelsmann-se-and-co-kgaa  # Bertelsmann SE & Co. KGaA
+-besix  # BESIX
+-bestseller  # BESTSELLER
+-bet365  # bet365
+-beta-group  # BETA Group
+-beumer-group  # BEUMER Group
+-bge  # BGE
+-bgis  # BGIS
+-bhp  # BHP
+-biffa-waste-services  # Biffa Waste Services
+-billiontoone  # BillionToOne
+-biomarin-pharmaceutical  # BioMarin Pharmaceutical
+-biomerieux  # bioMérieux
+-biontech  # Biontech
+-bip  # BIP
+-bird-construction  # Bird Construction
+-birmingham-city-council  # Birmingham City Council
+-bischof-klein  # Bischof + Klein
+-black-and-veatch-family-of-companies  # Black & Veatch Family of Companies
+-blp  # BLP
+-blue-cross-blue-shield-of-michigan  # Blue Cross Blue Shield of Michigan
+-bmo  # BMO
+-bnsf-railway  # BNSF Railway
+-bny  # BNY
+-bon-secours-mercy-health  # Bon Secours Mercy Health
+-bonduelle  # Bonduelle
+-bosch-group  # Bosch Group
+-bosch-home-comfort  # Bosch Home Comfort
+-boscov-s  # Boscov's
+-boskalis  # Boskalis
+-boulanger  # BOULANGER
+-bourns  # Bourns
+-bouygues  # Bouygues
+-boyd-gaming  # Boyd Gaming
+-bozzuto  # Bozzuto
+-brandix  # Brandix
+-brembo  # Brembo
+-breuninger  # Breuninger
+-briggs-and-stratton-basco  # Briggs & Stratton (BASCO)
+-brinker-international  # Brinker International
+-brookdale-senior-living  # Brookdale Senior Living
+-brookshire-s  # Brookshire's
+-brose  # Brose
+-broward-health  # Broward Health
+-brp  # BRP
+-brunswick-group  # Brunswick Group
+-btg-pactual  # BTG Pactual
+-btig  # BTIG
+-budget-thuis  # Budget Thuis
+-bunge  # Bunge
+-bunzl-nordic  # Bunzl Nordic
+-burckhardt-compression  # Burckhardt Compression
+-bureau-veritas  # Bureau Veritas
+-burjline-builders  # Burjline Builders
+-burson  # Burson
+-busch-group  # Busch Group
+-butternut-box  # Butternut Box
+-bwxt  # BWXT
+-cadmus  # Cadmus
+-caesars-entertainment  # Caesars Entertainment
+-caf  # CAF
+-campari-group  # Campari Group
+-canada-life  # Canada Life
+-canada-post  # Canada Post
+-canal-group  # CANAL+ Group
+-canon  # Canon
+-canon-australia  # Canon Australia
+-cantor-fitzgerald-bgc  # Cantor Fitzgerald/BGC
+-capital-one  # Capital One
+-cargill  # Cargill
+-carilion-clinic  # Carilion Clinic
+-caris-life-sciences  # Caris Life Sciences
+-carlisle  # Carlisle
+-carlsberg  # Carlsberg
+-carnival-corporation  # Carnival Corporation
+-carrington  # Carrington
+-carvana  # Carvana
+-castrol  # Castrol
+-catalent  # Catalent
+-catholic-relief-services  # Catholic Relief Services
+-cbiz  # CBIZ
+-cbre  # CBRE
+-cedars-sinai  # Cedars-Sinai
+-celeros-flow-technology  # Celeros Flow Technology
+-celestica  # Celestica
+-cemex-central-s-a-de-c-v  # Cemex Central, S.A. de C.V.
+-cencora  # Cencora
+-centimark-corporation  # CentiMark Corporation
+-centio  # Centio
+-central-bedfordshire-council  # Central Bedfordshire Council
+-centre-for-effective-altruism  # Centre for Effective Altruism
+-centrus-energy  # Centrus Energy
+-cepal-hellas-financial-services  # Cepal Hellas Financial Services
+-cern  # CERN
+-certania-beteiligungen  # CERTANIA Beteiligungen
+-cetera-financial-group  # Cetera Financial Group
+-chain-iq-group  # Chain IQ Group
+-chalhoub-group  # Chalhoub Group
+-chalmers-industriteknik  # Chalmers Industriteknik
+-charles-river-laboratories  # Charles River Laboratories
+-charlie-health  # Charlie Health
+-charlotte-tilbury  # Charlotte Tilbury
+-chart-industries  # Chart Industries
+-chenmed  # ChenMed
+-cherokee-federal  # Cherokee Federal
+-cherry-bekaert  # Cherry Bekaert
+-chewy  # Chewy
+-chiesi  # Chiesi
+-children-s-healthcare-of-atlanta  # Children's Healthcare of Atlanta
+-children-s-hospital-of-philadelphia  # Children’s Hospital of Philadelphia
+-children-s-minnesota  # Children's Minnesota
+-choctaw-nation-of-oklahoma  # Choctaw Nation of Oklahoma
+-christian-brothers-automotive  # Christian Brothers Automotive
+-chubb  # Chubb
+-cigna-group  # Cigna Group
+-cigus  # cigus
+-cima  # CIMA+
+-cincinnati-children-s-hospital-medical-center  # Cincinnati Children's Hospital Medical Center
+-cintas  # Cintas
+-cipla  # Cipla
+-citation-group  # Citation Group
+-citizens  # Citizens
+-city-and-county-healthcare-group  # City and County Healthcare Group
+-city-and-county-of-san-francisco  # City and County of San Francisco
+-city-of-atlanta  # City of Atlanta
+-city-of-new-york  # City of New York
+-city-of-philadelphia  # City of Philadelphia
+-civitta  # Civitta
+-civmec-construction-and-engineering  # Civmec Construction & Engineering
+-clarins  # Clarins
+-clarity-pr  # Clarity PR
+-clean-harbors  # Clean Harbors
+-clece  # CLECE
+-clifford-chance  # Clifford Chance
+-clubcorp  # ClubCorp
+-clune-construction  # Clune Construction
+-cmco  # Cmco
+-co-op  # Co-op
+-coats  # Coats
+-codan  # Codan
+-coface  # Coface
+-cofco-international  # COFCO International
+-cogep  # COGEP
+-coherent-corp-us  # Coherent Corp. US
+-coles-group  # Coles Group
+-colliers  # Colliers
+-colliers-international-emea  # Colliers International EMEA
+-coloplast  # Coloplast
+-colorado-state-university  # Colorado State University
+-colsubsidio  # Colsubsidio
+-columbia-bank  # Columbia Bank
+-comfrt  # Comfrt
+-commerce-bank  # Commerce Bank
+-commonwealth-fusion-systems  # Commonwealth Fusion Systems
+-community-fibre  # Community Fibre
+-community-health-systems  # Community Health Systems
+-community-options  # Community Options
+-compass-group  # Compass Group
+-compass-health-network  # Compass Health Network
+-compass-pathways  # Compass Pathways
+-computershare  # Computershare
+-con-edison  # Con Edison
+-conagra-brands  # Conagra Brands
+-conduent  # Conduent
+-cone-health  # Cone Health
+-constanter-philanthropy-services  # Constanter Philanthropy Services
+-constellium  # Constellium
+-continental  # Continental
+-contitech  # ContiTech
+-control-risks  # Control Risks
+-coopercompanies  # CooperCompanies
+-copart  # Copart
+-corcept-therapeutics  # Corcept Therapeutics
+-cordes-consulting  # Cordes Consulting
+-core-one  # Core One
+-corecivic  # CoreCivic
+-coreso  # Coreso
+-corewell-health  # Corewell Health
+-cornell-university  # Cornell University
+-cornerstone-building-brands  # Cornerstone Building Brands
+-corning  # Corning
+-costain-group  # Costain Group
+-cosun  # Cosun
+-coty  # Coty
+-covea  # Covéa
+-covista  # Covista
+-cpp-investments  # CPP Investments
+-cranial-technologies  # Cranial Technologies
+-crawford  # Crawford
+-crb  # CRB
+-credit-agricole  # Crédit Agricole
+-creditplus-bank  # Creditplus Bank
+-crif  # CRIF
+-crocs  # Crocs
+-crowe  # Crowe
+-crown-gabelstapler  # Crown Gabelstapler
+-crown-lift-trucks  # Crown Lift Trucks
+-csu  # CSU
+-csz-ingenieurconsult  # CSZ Ingenieurconsult
+-cube-care  # Cube Care
+-culina-group  # Culina Group
+-cummins  # Cummins
+-curia  # Curia
+-cvs-health  # CVS Health
+-daa  # daa
+-dabella  # DaBella
+-dachser  # DACHSER
+-daimler-truck  # Daimler Truck
+-dallas-county  # Dallas County
+-dana  # Dana
+-danaher  # Danaher
+-danske-spil  # Danske Spil
+-darling-ingredients  # Darling Ingredients
+-dart-container-corporation  # Dart Container Corporation
+-datwyler  # Datwyler
+-david-weekley-homes  # David Weekley Homes
+-davidson-college  # Davidson College
+-dc-thomson  # DC Thomson
+-dcc  # DCC
+-de-lijn  # De Lijn
+-deangelo-contracting-services  # DeAngelo Contracting Services
+-decima-international  # Decima International
+-delek-us  # Delek US
+-dello  # Dello
+-deloitte  # Deloitte
+-deloitte-netherlands  # Deloitte Netherlands
+-deloitte-nz  # Deloitte NZ
+-deloitte-south-asia  # Deloitte South Asia
+-deloitte-spain  # Deloitte Spain
+-delta-electronics  # Delta Electronics
+-dentsply-sirona  # Dentsply Sirona
+-deutsche-borse  # Deutsche Börse
+-deutsche-glasfaser  # Deutsche Glasfaser
+-deutsches-zentrum-fur-astrophysik-dza  # Deutsches Zentrum für Astrophysik (DZA)
+-dexterra  # Dexterra
+-dh-pace  # DH Pace
+-dhl  # DHL
+-diasorin  # DiaSorin
+-discovery  # Discovery
+-dittmar-and-indrenius  # Dittmar & Indrenius
+-dll-group  # DLL Group
+-dnv  # DNV
+-dof  # DOF
+-dohle-handelsgruppe-service  # Dohle Handelsgruppe Service
+-dohler  # Döhler
+-dollar-general  # Dollar General
+-dominion-energy  # Dominion Energy
+-doosan  # Doosan
+-dorman-products  # Dorman Products
+-dp-world  # DP World
+-dr  # DR
+-dr-oetker  # Dr. Oetker
+-dr-reddy-s-laboratories  # Dr Reddy's Laboratories
+-draexlmaier-group  # DRAEXLMAIER Group
+-drees-and-sommer  # Drees & Sommer
+-dressel-immobilien  # Dressel Immobilien
+-drw  # DRW
+-dsv  # DSV
+-dtcc  # DTCC
+-dtu  # DTU
+-duke-health  # Duke Health
+-duke-university  # Duke University
+-dungarvin  # Dungarvin
+-dupont  # DuPont
+-dura-vermeer  # Dura Vermeer
+-durham-county  # Durham County
+-e-on  # E.ON
+-east-sussex-county-council  # East Sussex County Council
+-east-tennessee-state-university  # East Tennessee State University
+-eastern-bank  # Eastern Bank
+-eastman  # Eastman
+-ebsco  # EBSCO
+-ecm-engineering-conception-maintenance  # ECM - Engineering Conception Maintenance
+-ecolab  # Ecolab
+-ecu-health  # ECU Health
+-edf-uk  # EDF UK
+-edge-group  # EDGE Group
+-edgewell-personal-care-brands  # Edgewell Personal Care Brands
+-edp  # EDP
+-ef-hult  # EF / Hult
+-egis-group  # Egis Group
+-eichholtz  # Eichholtz
+-ekium  # Ekium
+-electrolux-group  # Electrolux Group
+-eleda  # Eleda
+-eli-lilly  # Eli Lilly
+-elin  # ELIN
+-elior-north-america  # Elior North America
+-emd-group  # EMD Group
+-emeis-deutschland  # emeis Deutschland
+-emerson  # Emerson
+-emirates-nbd  # Emirates NBD
+-encompass-health  # Encompass Health
+-endeavour-group  # Endeavour Group
+-endress-hauser  # Endress+Hauser
+-enermech  # EnerMech
+-enersys  # EnerSys
+-enertrag  # ENERTRAG
+-enervie-sudwestfalen-energie-und-wasser  # ENERVIE - Südwestfalen Energie und Wasser
+-engelhart  # Engelhart
+-engineers-gate  # Engineers Gate
+-eni  # Eni
+-enovos-international  # Enovos International
+-enpal  # Enpal
+-entain  # Entain
+-envidan-denmark  # Envidan Denmark
+-envipco  # Envipco
+-eos-fitness  # EōS Fitness
+-epson  # Epson
+-epta  # Epta
+-eqt-group  # EQT Group
+-equinox  # Equinox
+-equipmentshare  # EquipmentShare
+-equus  # Equus
+-ergomed  # Ergomed
+-erickson-senior-living  # Erickson Senior Living
+-eriks  # ERIKS
+-esb  # ESB
+-estes-express-lines  # Estes Express Lines
+-esv-erfurter-schaltschrankbau  # ESV Erfurter Schaltschrankbau
+-etavis  # ETAVIS
+-etex  # Etex
+-etihad-airways  # Etihad Airways
+-euroclear  # Euroclear
+-eurofins  # Eurofins
+-euromonitor-international  # Euromonitor International
+-eutelsat  # Eutelsat
+-eversana  # EVERSANA
+-evolution  # Evolution
+-evolution-mining  # Evolution Mining
+-evoriel  # EVORIEL
+-excellus-bcbs  # Excellus BCBS
+-exp  # EXP
+-expeditors  # Expeditors
+-experience-senior-living  # Experience Senior Living
+-express-wash-concepts  # Express Wash Concepts
+-exxonmobil  # ExxonMobil
+-exyte  # Exyte
+-f-and-f  # F&F
+-fairlife  # fairlife
+-fairstead-esc  # Fairstead ESC
+-fanatics  # Fanatics
+-fanatics-commerce  # Fanatics Commerce
+-farrans  # Farrans
+-fcc-asrgroup  # FCC Asrgroup
+-fedex-freight  # FedEx Freight
+-fega-and-schmitt  # FEGA & Schmitt
+-felix  # Félix
+-ferrero  # Ferrero
+-fideres  # Fideres
+-fife-council  # Fife Council
+-financial-times  # Financial Times
+-finders-seekers-client  # Finders Seekers' Client
+-fingerpaint  # fingerpaint
+-fir-e-v-an-der-rwth-aachen  # FIR e. V. an der RWTH Aachen
+-first-abu-dhabi-bank  # First Abu Dhabi Bank
+-first-horizon-bank  # First Horizon Bank
+-first-national-bank-of-omaha  # First National Bank of Omaha
+-firstenergy  # FirstEnergy
+-firstsource  # Firstsource
+-fitch  # Fitch
+-fitness-and-lifestyle-group  # Fitness and Lifestyle Group
+-fives  # Fives
+-flagship-pioneering  # Flagship Pioneering
+-flagstar-bank  # Flagstar Bank
+-floor-and-decor  # Floor & Decor
+-flora-food-group  # Flora Food Group
+-flow-traders  # Flow Traders
+-fmc-corporation  # FMC Corporation
+-ford  # Ford
+-formenergy  # Formenergy
+-formue  # Formue
+-fortive  # Fortive
+-fortrea  # Fortrea
+-fortune-brands  # Fortune Brands
+-forvia  # Forvia
+-forvis-mazars-uk  # Forvis Mazars UK
+-foundever  # Foundever
+-four-seasons-hotels-and-resorts  # Four Seasons Hotels and Resorts
+-foxelli-group  # Foxelli Group
+-franciscan-health  # Franciscan Health
+-franke  # Franke
+-frasers-group  # Frasers Group
+-freeport-mcmoran  # Freeport-McMoRan
+-fritz-and-muller  # Fritz&Muller
+-frost-bank  # Frost Bank
+-fti-consulting  # FTI Consulting
+-future-publishing  # Future Publishing
+-gallagher-group  # Gallagher Group
+-galliford-try  # Galliford Try
+-gallo  # Gallo
+-gardaworld  # GardaWorld
+-gci  # GCI
+-ge-aerospace  # GE Aerospace
+-ge-healthcare  # GE HealthCare
+-gedu  # GEDU
+-gem-technologies  # GEM Technologies
+-general-matter  # General Matter
+-genmab  # Genmab
+-gentherm  # Gentherm
+-gerdau  # Gerdau
+-gerresheimer  # Gerresheimer
+-gesis-leibniz-institut-fur-sozialwissenschaften  # GESIS - Leibniz-Institut für Sozialwissenschaften
+-getinge  # Getinge
+-gfk-ingenieure  # GFK Ingenieure
+-ghd  # GHD
+-giant-eagle  # Giant Eagle
+-givaudan  # Givaudan
+-gkn-aerospace  # GKN Aerospace
+-gm-financial-united-states  # GM Financial United States
+-gmr  # GMR
+-godrej-group  # Godrej Group
+-goldman-sachs  # Goldman Sachs
+-goldmantax  # Goldmantax
+-goldwind  # Goldwind
+-goodstart-early-learning  # Goodstart Early Learning
+-government-of-jersey  # Government of Jersey
+-gp-fund-solutions  # GP Fund Solutions
+-grail  # GRAIL
+-grainger  # Grainger
+-granlund  # Granlund
+-grant-thornton  # Grant Thornton
+-great-eastern  # Great Eastern
+-greene-king  # Greene King
+-greenpoint-technologies  # Greenpoint Technologies
+-greenstep  # Greenstep
+-greiner  # Greiner
+-grenke  # grenke
+-griffith-university  # Griffith University
+-grifols  # Grifols
+-grn-gesundheitszentren-rhein-neckar  # GRN Gesundheitszentren Rhein-Neckar
+-groupe-adf  # GROUPE ADF
+-groupe-lr-technologies  # Groupe LR Technologies
+-groupe-pomona  # Groupe Pomona
+-groupe-snef  # Groupe Snef
+-groupe-tf1  # Groupe TF1
+-groupement-mousquetaires  # Groupement Mousquetaires
+-grt-us-holding  # GRT US Holding
+-gruma-nutzfahrzeuge  # GRUMA Nutzfahrzeuge
+-grunenthal  # Grünenthal
+-grupo-bancolombia  # Grupo Bancolombia
+-grupo-mariposa  # Grupo Mariposa
+-gsk  # GSK
+-guidepoint  # Guidepoint
+-guidewell  # GuideWell
+-gulf  # Gulf
+-guntner  # Güntner
+-gxo  # GXO
+-h-and-m-group  # H&M Group
+-h-e-b-mexico  # H-E-B México
+-halliburton  # Halliburton
+-halter  # Halter
+-hampshire-county-council  # Hampshire County Council
+-hapag-lloyd  # Hapag-Lloyd
+-hargrove-engineers-and-constructors  # Hargrove Engineers & Constructors
+-harley-davidson  # Harley-Davidson
+-harmony-senior-services  # Harmony Senior Services
+-harvard-university  # Harvard University
+-hasbro  # Hasbro
+-hatch  # Hatch
+-havertys  # Havertys
+-hawaiian-electric  # Hawaiian Electric
+-hd-supply  # HD Supply
+-health-city  # HEALTH CITY
+-healthpartners  # HealthPartners
+-hearst  # Hearst
+-hei-hotels  # HEI Hotels
+-heimstaden  # Heimstaden
+-heinemann  # Heinemann
+-hellofresh  # HelloFresh
+-helsingin-yliopisto  # Helsingin yliopisto
+-henry-ford-health  # Henry Ford Health
+-hermes  # Hermès
+-hero  # Hero
+-hertz  # Hertz
+-hii  # HII
+-hii-technical-solutions-corporation  # HII Technical Solutions Corporation
+-hikma  # Hikma
+-hill-international  # Hill International
+-hilltop-holdings  # Hilltop Holdings
+-hilton  # Hilton
+-hilton-grand-vacations  # Hilton Grand Vacations
+-hinkley-point-c-jobs-service  # Hinkley Point C Jobs Service
+-hipp  # HiPP
+-hire-hangar  # Hire Hangar
+-hkust  # HKUST
+-hoag  # Hoag
+-holder-construction  # Holder Construction
+-hologic  # Hologic
+-holt-group  # HOLT Group
+-honda  # Honda
+-honeywell  # Honeywell
+-honeywell-aerospace  # Honeywell Aerospace
+-hormann-intralogistics-solutions  # HÖRMANN Intralogistics Solutions
+-hormann-kommunikation-and-netze  # HÖRMANN Kommunikation & Netze
+-hormel-foods  # Hormel Foods
+-hornbach  # HORNBACH
+-howmet-aerospace  # Howmet Aerospace
+-hoyer  # HOYER
+-hrconseil  # HRConseil
+-hub-group  # Hub Group
+-hub-international  # HUB International
+-hubbell  # Hubbell
+-huber-suhner  # Huber + Suhner
+-hugo-boss  # Hugo Boss
+-humana  # Humana
+-humanitas  # Humanitas
+-hunter-douglas  # Hunter Douglas
+-hutchinson  # Hutchinson
+-hyundai  # Hyundai
+-icf  # ICF
+-ichor  # Ichor
+-icl  # ICL
+-idaho-national-laboratory  # Idaho National Laboratory
+-idexx  # IDEXX
+-ignitis-group  # Ignitis group
+-igt  # IGT
+-ihg  # IHG
+-ikano-retail  # Ikano Retail
+-iliad-free  # Iliad - Free
+-imc-trading  # IMC Trading
+-inchcape  # Inchcape
+-indegene  # INDEGENE
+-indiana-university-health  # Indiana University Health
+-industrial-electric-mfg  # Industrial Electric Mfg.
+-industrious  # Industrious
+-informa-group-plc  # Informa Group Plc.
+-ingerop  # Ingérop
+-inova  # Inova
+-inpost  # InPost
+-inshared-nederland  # InShared Nederland
+-insperity  # Insperity
+-institut-mines-telecom  # Institut Mines-Télécom
+-integris-health  # INTEGRIS Health
+-inter-ikea-group  # Inter IKEA Group
+-international-organization-for-migration  # International Organization for Migration
+-international-paper  # International Paper
+-international-sos  # International SOS
+-international-sos-government-medical-services  # International SOS Government Medical Services
+-intertek-global  # Intertek Global
+-intuitive  # Intuitive
+-iota-group  # IOTA GROUP
+-ipsos  # Ipsos
+-iq-eq  # IQ-EQ
+-iqony  # Iqony
+-irvine-company  # Irvine Company
+-isio  # Isio
+-iss  # ISS
+-iss-group-holdings  # ISS Group Holdings
+-itw  # ITW
+-ivc-evidensia  # IVC Evidensia
+-j-d-irving  # J.D. Irving
+-j-s-held  # J.S. Held
+-jack-link-s-protein-snacks  # Jack Link's Protein Snacks
+-jack-morton-worldwide  # Jack Morton Worldwide
+-jackson-health-system  # Jackson Health System
+-jacobs-douwe-egberts  # JACOBS DOUWE EGBERTS
+-jacuzzi-group  # Jacuzzi Group
+-james-hardie  # James Hardie
+-jane-street  # Jane Street
+-jbs-australia  # JBS Australia
+-jbt-marel  # JBT Marel
+-jcc-greater-boston  # JCC Greater Boston
+-jefferies  # Jefferies
+-jeld-wen  # JELD-WEN
+-jellyfish  # Jellyfish
+-jenoptik  # Jenoptik
+-jensen-hughes  # Jensen Hughes
+-jet-aviation  # Jet Aviation
+-jetset-pilates  # JETSET Pilates
+-jiostar  # JioStar
+-jj-keller  # JJ Keller
+-jm-huber  # JM Huber
+-joe-and-the-juice-denmark  # Joe & the Juice / Denmark
+-johanniter  # Johanniter
+-john-deere  # John Deere
+-john-keells-holdings  # John Keells Holdings
+-johnsonville  # Johnsonville
+-jump-trading  # Jump Trading
+-jysk  # JYSK
+-kailera-therapeutics  # Kailera Therapeutics
+-kairos-power  # Kairos Power
+-kanadevia-inova  # Kanadevia Inova
+-kbra  # KBRA
+-keenfinity  # Keenfinity
+-kenco  # Kenco
+-kennametal  # Kennametal
+-kenniscentrum-sociaal-domein  # Kenniscentrum Sociaal Domein
+-kent  # Kent
+-kepler-group  # Kepler Group
+-kerzner-international  # Kerzner International
+-kiewit  # Kiewit
+-kinougarde-completude  # Kinougarde-Complétude
+-kipp  # KIPP
+-kiss-beauty-group  # KISS Beauty Group
+-kkr  # KKR
+-klick  # Klick
+-klimaatroute  # Klimaatroute
+-klockner-pentaplast  # Klöckner Pentaplast
+-kmart-group  # Kmart Group
+-kmg-prestige  # KMG Prestige
+-knauf-group  # Knauf Group
+-knights-of-columbus  # Knights of Columbus
+-knorr-bremse  # Knorr-Bremse
+-koc-holding  # Koç Holding
+-koesio  # Koesio
+-konecranes  # Konecranes
+-korber-group  # Körber Group
+-koro  # KoRo
+-kostal-group  # KOSTAL Group
+-kpff-consulting-engineers  # KPFF Consulting Engineers
+-kpmg  # Kpmg
+-kpmg-australia  # KPMG Australia
+-kpmg-global-services-hungary  # KPMG Global Services Hungary
+-kpmg-nederland  # KPMG Nederland
+-kpmg-spain  # KPMG Spain
+-kpmg-uk  # KPMG UK
+-kpn  # KPN
+-kroll  # Kroll
+-krones  # Krones
+-kronospan  # Kronospan
+-kuehne-nagel  # Kuehne+Nagel
+-kurita-water  # Kurita Water
+-kurppa-hosk  # Kurppa Hosk
+-kwik-trip  # Kwik Trip
+-kws-saat  # KWS Saat
+-kymera-therapeutics  # Kymera Therapeutics
+-kyocera-avx  # KYOCERA AVX
+-l-osteria  # L'Osteria
+-la28  # LA28
+-laboratoire-guerbet  # Laboratoire Guerbet
+-lagardere  # Lagardère
+-lakeshore-learning-materials  # Lakeshore Learning Materials
+-lancashire-county-council  # Lancashire County Council
+-land-o-lakes  # Land O'Lakes
+-landesbank-baden-wurttemberg  # Landesbank Baden-Württemberg
+-landis-gyr  # Landis+Gyr
+-landmark-properties  # Landmark Properties
+-langan-engineering-and-environmental-services  # Langan Engineering & Environmental Services
+-lanwt  # LANWT
+-lanxess  # LANXESS
+-larkin-lane-films-budapest-kft  # Larkin Lane Films Budapest Kft.
+-lawrence-livermore-national-laboratory  # Lawrence Livermore National Laboratory
+-lcmc-health  # LCMC Health
+-learning-care-group  # Learning Care Group
+-legal-and-general  # Legal and General
+-legend-biotech  # Legend Biotech
+-leggett-and-platt  # Leggett & Platt
+-legrand-group  # Legrand Group
+-leicestershire-county-council  # Leicestershire County Council
+-lely  # Lely
+-leo-pharma  # LEO Pharma
+-leonardo-drs  # Leonardo DRS
+-leonardo-uk  # Leonardo UK
+-leoni  # LEONI
+-lesaffre  # Lesaffre
+-lgc-group  # LGC Group
+-lgi-homes  # LGI Homes
+-life-care-services  # Life Care Services
+-lifepoint-health  # Lifepoint Health
+-linamar  # Linamar
+-lincoln-electric  # Lincoln Electric
+-lincoln-property-company  # Lincoln Property Company
+-lineage  # Lineage
+-lithuanian-railways  # Lithuanian Railways
+-livanova  # LivaNova
+-lloyd-s-register  # Lloyd's Register
+-loenbro  # Loenbro
+-logisnext-europe  # Logisnext Europe
+-loma-linda  # Loma Linda
+-lookers  # Lookers
+-lotusworks  # LotusWorks
+-louis-dreyfus-company  # Louis Dreyfus Company
+-lovehoney-group  # Lovehoney Group
+-lowe-s  # Lowe's
+-lrg  # LRG
+-lubrizol-corporation  # Lubrizol Corporation
+-luca-finance-and-management-school  # Luca Finance & Management School
+-lumc  # LUMC
+-luminis-health  # Luminis Health
+-luminor-group  # Luminor Group
+-lundbeck  # Lundbeck
+-lupin  # Lupin
+-luster-national  # Luster National
+-lyondellbasell  # LyondellBasell
+-m-and-i-klinikgruppe-enzensberg  # m&i-Klinikgruppe Enzensberg
+-m-and-s  # M&S
+-m3usa  # M3USA
+-maa  # MAA
+-mace  # Mace
+-macy-s  # Macy's
+-magellan  # Magellan
+-majid-al-futtaim  # Majid Al Futtaim
+-management-and-training-corporation  # Management & Training Corporation
+-manchester-airports-group  # Manchester Airports Group
+-manitowoc  # Manitowoc
+-map  # MAP
+-mapei  # Mapei
+-mapfre  # MAPFRE
+-marina-bay-sands  # Marina Bay Sands
+-marriott  # Marriott
+-mars  # Mars
+-marsh  # Marsh
+-marshall-wace  # Marshall Wace
+-marvin-group  # Marvin Group
+-mashreq  # Mashreq
+-mattel  # Mattel
+-mauser-packaging-solutions  # Mauser Packaging Solutions
+-max-mara-fashion-group  # Max Mara Fashion Group
+-mayo-clinic  # Mayo Clinic
+-mazars  # MAZARS
+-mccain-foods  # McCain Foods
+-mcdermott  # McDermott
+-mcleod-health  # McLeod Health
+-mcwane  # McWane
+-medibank  # Medibank
+-memorial-sloan-kettering-cancer-center  # Memorial Sloan Kettering Cancer Center
+-menasha  # Menasha
+-merakey  # Merakey
+-mercer-advisors  # Mercer Advisors
+-merchandising-consultants-associates  # Merchandising Consultants Associates
+-merck  # Merck
+-mercy  # Mercy
+-merz-aesthetics  # Merz Aesthetics
+-met-group  # MET Group
+-metaline  # Metaline
+-metcash  # Metcash
+-metro  # METRO
+-metyis  # Metyis
+-michael-baker-international  # Michael Baker International
+-michaels  # Michaels
+-michels-corporation  # Michels Corporation
+-milliken-and-company  # Milliken & Company
+-minimed  # MiniMed
+-minnesota-judicial-branch  # Minnesota Judicial Branch
+-minor-hotels-europe-and-americas  # Minor Hotels Europe & Americas
+-minor-international  # Minor International
+-minterellison  # MinterEllison
+-mission-critical-group  # Mission Critical Group
+-miter-brands  # MITER Brands
+-mitsubishi-heavy-industries  # Mitsubishi Heavy Industries
+-mizuho  # Mizuho
+-mohawk-valley-health-system  # Mohawk Valley Health System
+-molina-healthcare  # Molina Healthcare
+-molson-coors  # Molson Coors
+-monarch-investment-and-management-group  # Monarch Investment and Management Group
+-mondi  # Mondi
+-monks  # Monks
+-monster-energy  # Monster Energy
+-moonlake-immunotherapeutics-us  # MoonLake Immunotherapeutics US
+-moore-mkw  # Moore MKW
+-morgan-and-morgan-p-a  # Morgan & Morgan, P.A.
+-morrisons  # Morrisons
+-mortenson  # Mortenson
+-mount-sinai-health-system  # Mount Sinai Health System
+-mouser  # Mouser
+-msc-cruises  # MSC Cruises
+-msd  # MSD
+-msx-international  # MSX International
+-mufg-investor-services  # MUFG Investor Services
+-mufg-pension-and-market-services  # MUFG Pension & Market Services
+-munson-healthcare  # Munson Healthcare
+-mv-transportation  # MV Transportation
+-nabi  # Nabi
+-nabors  # Nabors
+-nagel-group  # Nagel-Group
+-nakilat  # Nakilat
+-nassco  # NASSCO
+-natera  # Natera
+-national-car-parks  # National Car Parks
+-national-university-health-system  # National University Health System
+-nationwide-building-society  # Nationwide Building Society
+-natixis-in-portugal  # Natixis in Portugal
+-navantia-uk  # NAVANTIA UK
+-navy-federal-credit-union  # Navy Federal Credit Union
+-nba  # NBA
+-nbcuniversal  # NBCUniversal
+-nbt-bank  # NBT Bank
+-ncc  # NCC
+-nedbank  # Nedbank
+-nemak  # Nemak
+-nemours  # Nemours
+-neovia-logistics  # Neovia Logistics
+-neste  # Neste
+-nestle  # Nestlé
+-network-connex  # Network Connex
+-network-plus  # Network Plus
+-new-york-life-insurance  # New York Life Insurance
+-neways-electronics-international  # Neways Electronics International
+-newcastle-university  # Newcastle University
+-newmont  # Newmont
+-nexio-projects  # Nexio Projects
+-next  # Next
+-nexteer-automotive-corporation  # Nexteer Automotive Corporation
+-nextera-energy  # NextEra Energy
+-niagara-bottling  # Niagara Bottling
+-nielseniq  # NielsenIQ
+-nmdc  # NMDC
+-norce-research-as  # NORCE Research AS
+-nordex  # Nordex
+-norfolk-county-council  # Norfolk County Council
+-north-american-lighting  # North American Lighting
+-northwell  # Northwell
+-northwestern-memorial-healthcare  # Northwestern Memorial Healthcare
+-nov  # NOV
+-novo-nordisk  # Novo Nordisk
+-novocure  # Novocure
+-novogradac-and-company-llp  # Novogradac & Company LLP
+-novotech-global  # Novotech Global
+-nrg-energy  # NRG Energy
+-nucor  # Nucor
+-o-i  # O-I
+-oak-ridge-national-laboratory  # Oak Ridge National Laboratory
+-oca-global  # OCA Global
+-ocbc  # OCBC
+-oceaneering  # Oceaneering
+-ocorian  # Ocorian
+-octapharma  # Octapharma
+-octapharma-plasma  # Octapharma Plasma
+-octopus-energy-group  # Octopus Energy Group
+-office-depot  # Office Depot
+-officeworks  # Officeworks
+-ofi  # ofi
+-oge  # OGE
+-ogilvy  # Ogilvy
+-oklo  # Oklo
+-oliver  # OLIVER
+-olsson  # Olsson
+-omexom  # Omexom
+-omicron  # OMICRON
+-omv  # OMV
+-one-acre-fund  # One Acre Fund
+-onni-group  # Onni Group
+-ontarget-communications  # OnTarget Communications
+-openroad-auto-group  # OpenRoad Auto Group
+-optiver  # Optiver
+-optiveum  # OPTIVEUM
+-orange  # Orange
+-orbia  # Orbia
+-organon  # Organon
+-orica  # Orica
+-orkla  # Orkla
+-orsted  # Ørsted
+-ouihelp  # Ouihelp
+-outwood  # Outwood
+-oxford-instruments  # Oxford Instruments
+-oxford-nanopore-technologies  # Oxford Nanopore Technologies
+-p-l-marketing  # P.L. Marketing
+-pa-consulting  # PA Consulting
+-paccar  # PACCAR
+-pace-analytical  # Pace Analytical
+-pacific-gas-and-electric-company  # Pacific Gas and Electric Company
+-pacificorp  # PacifiCorp
+-panteia  # Panteia
+-paramed  # ParaMed
+-paramount  # Paramount
+-parkview-health  # Parkview Health
+-parsons  # Parsons
+-partnerre  # PartnerRe
+-parts-europe  # Parts Europe
+-pccw  # PCCW
+-pcl  # PCL
+-pearson  # Pearson
+-pella-windows-and-doors  # Pella Windows & Doors
+-peloton  # Peloton
+-penske  # Penske
+-pentair  # Pentair
+-perenti  # Perenti
+-perle  # Perle
+-perrigo  # Perrigo
+-perry-homes  # Perry Homes
+-petco  # Petco
+-petronas  # PETRONAS
+-pfeiffer-and-may  # PFEIFFER & MAY
+-phibro-animal-health  # Phibro Animal Health
+-philip-morris-international  # Philip Morris International
+-philips  # Philips
+-pike-corporation  # Pike Corporation
+-pilot-company  # Pilot Company
+-piramal-pharma  # Piramal Pharma
+-plasmidsaurus  # Plasmidsaurus
+-playfly-sports  # Playﬂy Sports
+-pnc  # PNC
+-point72  # Point72
+-polene-paris  # Polène Paris
+-pollmeier-massivholz  # Pollmeier Massivholz
+-popular  # Popular
+-port-authority-of-ny-and-nj  # Port Authority of NY & NJ
+-posten-og-bring  # Posten og Bring
+-power-digital  # Power Digital
+-power-international-holding  # Power International Holding
+-ppg  # PPG
+-precision-medicine-group  # Precision Medicine Group
+-premier-research  # Premier Research
+-presbyterian-manors-of-mid-america  # Presbyterian Manors of Mid-America
+-prijsvrij-vakanties  # Prijsvrij Vakanties
+-primark  # Primark
+-primoris-services-corporation  # Primoris Services Corporation
+-procter-and-gamble  # Procter & Gamble
+-promach  # ProMach
+-prosiebensat-1  # ProSiebenSat.1
+-protector-forsikring-norge  # Protector Forsikring Norge
+-providence  # Providence
+-psi-cro  # PSI CRO
+-pttep  # PTTEP
+-public-library-of-science  # Public Library of Science
+-puget-sound-energy  # Puget Sound Energy
+-pwc  # PwC
+-pwc-acceleration-centers  # PwC Acceleration Centers
+-pwc-canada  # PwC Canada
+-pwc-cee  # PwC CEE
+-pwc-italy  # PwC Italy
+-pwc-uk  # PwC UK
+-pwc-us  # PwC US
+-pye-barker-fire-and-safety  # Pye-Barker Fire & Safety
+-pyramid-global-hospitality  # Pyramid Global Hospitality
+-qantas-group  # Qantas Group
+-qbd-group  # QbD Group
+-qbe  # QBE
+-qiddiya-investment-company  # Qiddiya Investment Company
+-qima  # QIMA
+-qnity-electronics  # Qnity Electronics
+-qube-research-and-technologies  # Qube Research & Technologies
+-quest-defense-systems-and-solutions  # Quest Defense Systems & Solutions
+-quest-diagnostics  # Quest Diagnostics
+-quince  # Quince
+-quintairos-prieto-wood-and-boyer-p-a  # Quintairos, Prieto, Wood & Boyer, P.A.
+-quion-groep  # Quion Groep
+-qxo  # QXO
+-r-l-carriers  # R+L Carriers
+-r-v-allgemeine-versicherung  # R+V Allgemeine Versicherung
+-radiance-technologies  # Radiance Technologies
+-radiant-industries  # Radiant Industries
+-railworks  # Railworks
+-raley-s  # Raley's
+-ralliant  # Ralliant
+-ramboll  # Ramboll
+-rand-europe  # Rand Europe
+-ravago  # Ravago
+-rbc  # RBC
+-rbglobal  # RBGlobal
+-re-build  # RE:BUILD
+-re-spec  # RE/SPEC
+-real-chemistry  # Real Chemistry
+-reckitt  # Reckitt
+-red-bull  # Red Bull
+-red-bull-technology  # Red Bull Technology
+-redcare-pharmacy  # Redcare Pharmacy
+-regent  # Regent
+-regions-bank  # Regions Bank
+-rehau  # REHAU
+-rehlko  # Rehlko
+-reimagined-parking  # Reimagined Parking
+-reiser-immo-projekt  # Reiser Immo-Projekt
+-reitmans  # Reitmans
+-rejlers-sweden  # Rejlers SWEDEN
+-relais-and-chateaux  # Relais & Châteaux
+-releaf  # Releaf
+-rentokil-initial  # Rentokil Initial
+-renuity  # Renuity
+-reolink  # Reolink
+-repa-group  # REPA GROUP
+-repligen  # Repligen
+-republic-services  # Republic Services
+-resideo  # Resideo
+-restaurant-brands-international  # Restaurant Brands International
+-revolution-medicines  # Revolution Medicines
+-rewag  # REWAG
+-rewe-international-dienstleistungsgesellschaft  # REWE International Dienstleistungsgesellschaft
+-rexel  # REXEL
+-rh  # RH
+-rheem  # Rheem
+-rhi-magnesita  # RHI Magnesita
+-ricoh  # Ricoh
+-rijksoverheid  # Rijksoverheid
+-rina  # RINA
+-riveron  # Riveron
+-riverside-group  # Riverside Group
+-roadsurfer  # Roadsurfer
+-roche  # Roche
+-rogers  # Rogers
+-roland-berger  # Roland Berger
+-rotork  # Rotork
+-royal-agrifirm-group  # Royal Agrifirm Group
+-rpg-group  # RPG Group
+-rpm-international  # RPM International
+-rr-donnelley  # RR Donnelley
+-rsm-australia  # RSM Australia
+-rte  # RTE
+-ryanair-group-holdings  # Ryanair Group Holdings
+-rydge  # Rydge
+-sacyr  # SACYR
+-saddle-creek-logistics-services  # Saddle Creek Logistics Services
+-sainsbury-s  # Sainsbury's
+-saks-global  # Saks Global
+-sally-beauty-holdings  # Sally Beauty Holdings
+-salomon  # Salomon
+-samsonite  # Samsonite
+-samy  # SAMY
+-sana-klinikum-lichtenberg  # Sana Klinikum Lichtenberg
+-santen  # Santen
+-sappi  # Sappi
+-save-the-children-international  # Save the Children International
+-savencia  # Savencia
+-savills-spain  # Savills Spain
+-sbm-management-services  # SBM Management Services
+-sbm-offshore-group  # SBM Offshore Group
+-scania  # Scania
+-schibsted  # Schibsted
+-schindler  # Schindler
+-schonfeld  # Schonfeld
+-schott  # SCHOTT
+-schreder  # Schréder
+-schroders  # Schroders
+-schulerhilfe  # Schülerhilfe
+-schwabisch-hall  # Schwäbisch Hall
+-sciens-building-solutions  # Sciens Building Solutions
+-scor  # SCOR
+-scotiabank  # Scotiabank
+-scottish-government  # Scottish Government
+-scout-motors  # Scout Motors
+-sd-worx  # SD Worx
+-sd-worx-group  # SD Worx Group
+-sdu  # SDU
+-seattle-children-s  # Seattle Children's
+-seb  # SEB
+-securitas  # Securitas
+-securitas-security-services  # Securitas Security Services
+-sedgman  # Sedgman
+-sedgwick-county  # Sedgwick County
+-self-help-credit-union  # Self-Help Credit Union
+-semcoglas-holding  # Semcoglas Holding
+-seneca-holdings  # Seneca Holdings
+-senior  # Senior
+-senior-lifestyle  # Senior Lifestyle
+-sephora  # Sephora
+-serco  # Serco
+-service-experts  # Service Experts
+-serviceplan-gruppe  # SERVICEPLAN Gruppe
+-ses  # SES
+-severn-trent  # Severn Trent
+-sgl  # SGL
+-sgs  # SGS
+-sharkninja  # SharkNinja
+-shaw  # Shaw
+-shawbrook  # Shawbrook
+-sherwin-williams  # Sherwin-Williams
+-shiseido  # Shiseido
+-shriners-children-s  # Shriners Children's
+-sia  # Sia
+-sicpa  # SICPA
+-siemens-healthineers  # Siemens Healthineers
+-sig-sales-warenverraumung  # SIG Sales Warenverräumung
+-sika  # Sika
+-sinc  # SINC
+-sinclair-broadcast-group  # Sinclair Broadcast Group
+-singapore-public-service  # Singapore Public Service
+-singapore-university-of-technology-and-design  # Singapore University of Technology and Design
+-singtel  # Singtel
+-sixt  # SIXT
+-skechers  # Skechers
+-skf  # SKF
+-sky-zone  # Sky Zone
+-skynrg  # SkyNRG
+-smart-sante-conseil  # Smart Santé Conseil
+-smbc  # SMBC
+-smcp  # SMCP
+-smiths-group  # Smiths Group
+-smrt-corporation  # SMRT Corporation
+-sobi  # Sobi
+-socomec  # Socomec
+-socotec  # SOCOTEC
+-socotec-uk-and-ireland  # SOCOTEC UK & Ireland
+-sodexo  # Sodexo
+-sodexo-canada  # Sodexo Canada
+-sodiaal  # Sodiaal
+-sofidel  # Sofidel
+-soho-house-and-co  # Soho House & Co.
+-solstice-advanced-materials  # Solstice Advanced Materials
+-somfy-group  # SOMFY Group
+-sonepar  # Sonepar
+-sonic-automotive  # Sonic Automotive
+-sony-music  # Sony Music
+-sony-music-entertainment  # Sony Music Entertainment
+-sosi  # SOSi
+-south-lanarkshire-council  # South Lanarkshire Council
+-south32  # South32
+-southern-company  # Southern Company
+-spectrum-retirement-communities  # Spectrum Retirement Communities
+-spektrum  # Spektrum
+-spie-batignolles  # Spie batignolles
+-spire-healthcare  # Spire Healthcare
+-sps-north-america  # SPS North America
+-spx  # SPX
+-squarepoint-capital  # Squarepoint Capital
+-ssm-health  # SSM Health
+-st-engineering-north-america  # ST Engineering North America
+-standard-aero  # Standard Aero
+-standard-bank-group  # Standard Bank Group
+-stanford  # Stanford
+-stanford-health-care  # Stanford Health Care
+-stantec  # Stantec
+-staples  # Staples
+-starhub  # StarHub
+-startek  # Startek
+-state-of-arkansas  # State of Arkansas
+-state-of-florida  # State of Florida
+-state-of-illinois  # State of Illinois
+-state-of-nebraska  # State of Nebraska
+-state-of-north-carolina  # State of North Carolina
+-state-of-vermont  # State of Vermont
+-state-street  # State Street
+-statkraft  # Statkraft
+-staubli  # Stäubli
+-stepstone-group  # StepStone Group
+-steris  # STERIS
+-stiltz-homelifts  # Stiltz Homelifts
+-stow-group  # STOW Group
+-stratus-team  # Stratus Team
+-straumann-group  # Straumann Group
+-stroer-se-and-co-kgaa-stroer-gruppe  # Ströer SE & Co. KGaA (Ströer Gruppe)
+-suffolk-county-council  # Suffolk County Council
+-suitsupply  # Suitsupply
+-sumitomo-electric-group  # Sumitomo Electric Group
+-summit-fire-and-security  # Summit Fire & Security
+-sun-chemical  # Sun Chemical
+-sun-communities  # Sun Communities
+-sun-king  # Sun King
+-sun-pharma  # Sun Pharma
+-sunday-natural  # Sunday Natural
+-sunfire  # Sunfire
+-sungrow  # Sungrow
+-sungrow-deutschland  # Sungrow Deutschland
+-sunrise-senior-living  # Sunrise Senior Living
+-suntory-beverage-and-food  # Suntory Beverage & Food
+-suntory-global-spirits  # Suntory Global Spirits
+-surgery-partners  # Surgery Partners
+-surmodics  # Surmodics
+-sutherland  # Sutherland
+-sutter-health  # Sutter Health
+-sveriges-a-kassor  # Sveriges a-kassor
+-swarco  # SWARCO
+-sweco-nederland  # Sweco Nederland
+-swiss-re  # Swiss Re
+-syensqo  # Syensqo
+-syncreon  # syncreon
+-syneos-health  # Syneos Health
+-syngenta-group  # Syngenta Group
+-synovus  # Synovus
+-syntegon  # SYNTEGON
+-t1-energy  # T1 Energy
+-tactile-medical  # Tactile Medical
+-tallgrass  # Tallgrass
+-tandem-diabetes-care  # Tandem Diabetes Care
+-tapestry  # Tapestry
+-tata-motors  # Tata Motors
+-tbc-corporation  # TBC Corporation
+-team-lewis  # TEAM LEWIS
+-techint  # Techint
+-technip-energies  # Technip Energies
+-technipfmc  # TechnipFMC
+-technology-service-corporation  # Technology Service Corporation
+-techo-bloc  # Techo-Bloc
+-tecnologico-de-monterrey  # Tecnológico de Monterrey
+-tecta-america  # Tecta America
+-telefonica-global  # Telefónica Global
+-telenor  # Telenor
+-telus  # TELUS
+-tempur-sealy  # Tempur Sealy
+-tenaris  # Tenaris
+-tennant-company  # Tennant Company
+-tenneco  # Tenneco
+-tenova  # Tenova
+-terracon  # Terracon
+-terumo-americas  # Terumo Americas
+-terumo-bct  # Terumo BCT
+-terumo-europe  # Terumo-Europe
+-tessenderlo-group  # Tessenderlo Group
+-texas-capital  # Texas Capital
+-texas-children-s  # Texas Children's
+-teza-technologies  # Teza Technologies
+-tforce-freight  # TForce Freight
+-thai-oil  # Thai Oil
+-thales  # Thales
+-thalia-bucher  # Thalia Bücher
+-the-aa  # The AA
+-the-ardonagh-group  # The Ardonagh Group
+-the-body-shop  # The Body Shop
+-the-christman-company  # The Christman Company
+-the-church-of-jesus-christ-of-latter-day-saints  # The Church of Jesus Christ of Latter-day Saints
+-the-citco-group  # The Citco Group
+-the-city-of-edinburgh-council  # The City of Edinburgh Council
+-the-fedcap-group  # The Fedcap Group
+-the-hershey-company  # The Hershey Company
+-the-kroger-co  # The Kroger Co.
+-the-nature-conservancy  # The Nature Conservancy
+-the-new-york-times  # The New York Times
+-the-nielsen-company  # The Nielsen Company
+-the-quality-group  # The Quality Group
+-the-realreal  # The RealReal
+-the-scion-group  # The Scion Group
+-the-social-hub  # The Social Hub
+-the-walt-disney-company  # The Walt Disney Company
+-the-wonderful-company  # The Wonderful Company
+-thermo-fisher-scientific  # Thermo Fisher Scientific
+-thg  # THG
+-third-bridge  # Third Bridge
+-thornton-tomasetti  # Thornton Tomasetti
+-thyssenkrupp-materials-north-america  # thyssenkrupp Materials North America
+-tiffany  # Tiffany
+-timmons-group  # Timmons Group
+-tinuiti  # Tinuiti
+-tokio-marine-hcc  # Tokio Marine HCC
+-tomra  # Tomra
+-toogeza  # Toogeza
+-townsquare-ignite  # Townsquare Ignite
+-townsquare-interactive  # Townsquare Interactive
+-townsquare-media  # Townsquare Media
+-toyota  # Toyota
+-tradebe  # Tradebe
+-trane-technologies  # Trane Technologies
+-transgrid  # Transgrid
+-transgrid-energy  # TransGrid Energy
+-translink  # Translink
+-transperfect  # TransPerfect
+-travelex  # Travelex
+-trihealth  # TriHealth
+-trinet  # TriNet
+-trinity-property-consultants  # Trinity Property Consultants
+-triple-point  # Triple Point
+-truist  # Truist
+-trupanion  # Trupanion
+-tsi  # TSI
+-tufts-medicine  # Tufts Medicine
+-tui  # TUI
+-tulane  # Tulane
+-turner-and-townsend  # Turner & Townsend
+-tvg-medulla  # TVG-Medulla
+-tyson-and-mendes-llp  # Tyson & Mendes LLP
+-uab-medicine  # UAB Medicine
+-uap  # UAP
+-uc-health  # UC Health
+-ucb  # UCB
+-uchicago-medicine  # UChicago Medicine
+-ucsf  # UCSF
+-uhs-united-health-services  # UHS (United Health Services)
+-uk-research-and-innovation  # UK Research and Innovation
+-ul-solutions  # UL Solutions
+-umdasch-group  # Umdasch Group
+-umicore  # Umicore
+-uncommon-schools  # Uncommon Schools
+-undp  # UNDP
+-unesco  # UNESCO
+-unfpa  # UNFPA
+-uniper  # Uniper
+-uniqa-group  # UNIQA Group
+-united-airlines  # United Airlines
+-united-talent-agency  # United Talent Agency
+-universitat-wien  # Universität Wien
+-universitatsspital-zurich  # Universitätsspital Zürich
+-university-health-network  # University Health Network
+-university-of-british-columbia  # University of British Columbia
+-university-of-edinburgh  # University of Edinburgh
+-university-of-maine-system  # University of Maine System
+-university-of-miami  # University of Miami
+-university-of-missouri-health-care  # University of Missouri Health Care
+-university-of-notre-dame  # University of Notre Dame
+-university-of-south-florida  # University of South Florida
+-university-of-sydney  # University of Sydney
+-university-of-tennessee  # University of Tennessee
+-university-of-virginia  # University of Virginia
+-university-of-wyoming  # University of Wyoming
+-upchurch  # Upchurch
+-upl  # UPL
+-ups  # UPS
+-urus-group  # URUS Group
+-us-foods  # US Foods
+-ut-health-san-antonio  # UT Health San Antonio
+-utac  # UTAC
+-uthealth-houston  # UTHealth Houston
+-uva-health  # UVA Health
+-uw-health  # UW Health
+-v-group  # V.Group
+-valar-atomics  # Valar Atomics
+-van-lanschot-kempen  # Van Lanschot Kempen
+-van-mossel-automotive-group-netherlands  # Van Mossel Automotive Group Netherlands
+-vanderbilt-university  # Vanderbilt University
+-vanderweil  # Vanderweil
+-vantive  # Vantive
+-vattenfall  # Vattenfall
+-vaudoise-assurances  # Vaudoise Assurances
+-vdk-groep  # VDK Groep
+-veolia-australia-and-new-zealand  # Veolia Australia and New Zealand
+-veralto  # Veralto
+-veramed  # Veramed
+-verisure  # Verisure
+-veritiv  # Veritiv
+-verizon  # Verizon
+-versuni  # Versuni
+-vertanical  # VERTANICAL
+-vertiv  # Vertiv
+-verve-search  # Verve Search
+-veterinary-emergency-group-veg  # Veterinary Emergency Group (VEG)
+-videotron  # Videotron
+-viessmann-generations-group  # Viessmann Generations Group
+-vilgain  # Vilgain
+-village-green  # Village Green
+-vinci  # Vinci
+-vinci-energies  # VINCI Energies
+-vinci-energies-deutschland-building-solutions  # VINCI Energies Deutschland Building Solutions
+-viohalco  # Viohalco
+-virgin-galactic  # Virgin Galactic
+-virginia-department-of-transportation  # Virginia Department of Transportation
+-virginia-local-departments-of-social-services  # Virginia Local Departments of Social Services
+-virtu-financial  # Virtu Financial
+-vitamin-well-group  # Vitamin Well Group
+-vitas-healthcare  # VITAS Healthcare
+-vitesco-technologies  # Vitesco Technologies
+-vlisco-netherlands  # Vlisco Netherlands
+-vml  # VML
+-vodafone  # Vodafone
+-vodafone-idea  # Vodafone Idea
+-voleon  # Voleon
+-volkswagen-group  # Volkswagen Group
+-volvo-cars  # Volvo Cars
+-vorwerk  # Vorwerk
+-vp-verbund-pflegehilfe  # VP Verbund Pflegehilfe
+-vulcan-materials-company  # Vulcan Materials Company
+-w-r-grace  # W. R. Grace
+-wabtec  # Wabtec
+-walsh-group  # Walsh Group
+-warby-parker  # Warby Parker
+-warner-bros-discovery  # Warner Bros. Discovery
+-wartsila-oyj-abp  # Wärtsilä Oyj Abp.
+-waste-connections  # Waste Connections
+-wawanesa-insurance  # Wawanesa Insurance
+-wbs-gruppe  # WBS GRUPPE
+-weatherford  # Weatherford
+-webuild  # Webuild
+-weis-markets  # Weis Markets
+-welbehealth  # WelbeHealth
+-wellmark  # Wellmark
+-wellspan-health  # WellSpan Health
+-wellstar-health-system  # Wellstar Health System
+-wesco  # Wesco
+-west-pharmaceutical-services  # West Pharmaceutical Services
+-western-sydney-university  # Western Sydney University
+-westgate-resorts  # Westgate Resorts
+-westinghouse-electric-company  # Westinghouse Electric Company
+-westpac-group  # Westpac Group
+-whataburger  # Whataburger
+-williams-sonoma  # Williams-Sonoma
+-willscot  # WillScot
+-wiltshire-council  # Wiltshire Council
+-winnipeg-regional-health-authority  # Winnipeg Regional Health Authority
+-winton  # Winton
+-wm  # WM
+-wm-se  # WM SE
+-wns-global-services  # WNS Global Services
+-wood  # Wood
+-woolpert  # Woolpert
+-woongjin  # Woongjin
+-worknest-secure  # Worknest Secure
+-world-finance  # World Finance
+-worldwide-flight-services  # Worldwide Flight Services
+-wpp  # WPP
+-wpp-media  # WPP Media
+-wsh-group  # WSH Group
+-wsp  # WSP
+-wsp-central-europe  # WSP Central Europe
+-wtw  # WTW
+-wunderman-thompson  # Wunderman Thompson
+-xnrgy-climate-systems  # XNRGY Climate Systems
+-xp-power  # XP Power
+-xpo-logistics  # XPO Logistics
+-yale-university  # Yale University
+-yanfeng  # Yanfeng
+-yara-international  # Yara International
+-yazaki  # Yazaki
+-yell  # Yell
+-yellowstone-local  # Yellowstone Local
+-yepoda  # Yepoda
+-ymca-of-greater-boston  # YMCA of Greater Boston
+-yorkshire-water  # Yorkshire Water
+-yum  # Yum!
+-zachry-group  # Zachry Group
+-zeeco  # Zeeco
+-zimmer-biomet  # Zimmer Biomet
+-zorg-en-zekerheid  # Zorg en Zekerheid
+-zurich-insurance  # Zurich Insurance
+-zuru  # ZURU
+1inch  # 1inch
+1x  # 1X
+2k  # 2K
+3stepit  # 3stepIT
+42dot  # 42dot
+abbyy  # ABBYY
+abeam-consulting  # ABeam Consulting
+about-you-se-and-co  # ABOUT YOU SE & Co.
+abtrace  # Abtrace
+accedia  # Accedia
+accenture-federal-services  # Accenture Federal Services
+accesspay  # AccessPay
+achieve  # Achieve
+adaptyv  # Adaptyv
+adesso  # adesso
+adform  # Adform
+adobe  # Adobe
+adyen  # Adyen
+adzuna  # Adzuna
+affirm  # Affirm
+afin-bank  # Afin Bank
+aftership  # AfterShip
+agero  # Agero
+agile-defense  # Agile Defense
+agile-space-industries  # Agile Space Industries
+agoda  # Agoda
+ahead  # Ahead
+airbnb  # Airbnb
+aircall-io  # Aircall.io
+airs-medical  # AIRS Medical
+airwallex  # Airwallex
+aixtron  # AIXTRON
+ajax-systems  # Ajax Systems
+akamai  # Akamai
+alan  # Alan
+alarm-com  # Alarm.com
+alertmedia  # AlertMedia
+algolia  # Algolia
+alithya  # Alithya
+all-space  # ALL.SPACE
+allgeier-inovar  # Allgeier inovar
+allica-bank  # Allica Bank
+allye-energy  # Allye Energy
+alpaca  # Alpaca
+alpega  # Alpega
+alphasense  # AlphaSense
+alten  # ALTEN
+alten-technology-usa  # ALTEN Technology USA
+anaplan  # Anaplan
+anduril-industries  # Anduril Industries
+anthropic  # Anthropic
+anymind-group  # AnyMind Group
+apolitical  # Apolitical
+appfire  # Appfire
+appian-corporation  # Appian Corporation
+appinio  # Appinio
+appsflyer  # AppsFlyer
+appspace  # Appspace
+appxite  # AppXite
+arcesium  # Arcesium
+arctic-shores  # Arctic Shores
+argano  # Argano
+arista-networks  # Arista Networks
+arqit  # Arqit
+arrow-electronics  # Arrow Electronics
+asana  # Asana
+ascom  # Ascom
+asm  # ASM
+aspenview-technology-partners  # Aspenview Technology Partners
+astera-labs  # Astera Labs
+asure-software  # Asure Software
+ataccama  # Ataccama
+atari  # Atari
+athenahealth  # athenahealth
+atlas-hxm  # Atlas HXM
+atomos  # Atomos
+atos  # Atos
+autodoc  # Autodoc
+avaloq  # Avaloq
+avanza  # Avanza
+avaya-corporation  # Avaya Corporation
+avepoint  # AvePoint
+averna  # Averna
+avetta  # Avetta
+aviatrix  # Aviatrix
+axi  # Axi
+axians-deutschland  # Axians Deutschland
+axians-portugal-group  # Axians Portugal Group
+axle-energy  # Axle Energy
+axon  # Axon
+babel-street  # Babel Street
+bannerflow  # Bannerflow
+baobab-insurance  # Baobab Insurance
+barco  # Barco
+bearingpoint-austria  # BearingPoint Austria
+bearingpoint-uk  # BearingPoint UK
+belay-technologies  # Belay Technologies
+benq-europe  # BenQ Europe
+bigblue  # Bigblue
+binance  # Binance
+birlasoft  # Birlasoft
+black-box  # Black Box
+blacklane  # BLACKLANE
+blackline  # BlackLine
+blend360  # Blend360
+block  # Block
+bloomreach  # Bloomreach
+blueoptima  # BlueOptima
+bluprintx  # Bluprintx
+bookboost  # Bookboost
+boosta  # Boosta
+boozt  # Boozt
+box  # Box
+brandwatch  # Brandwatch
+braze  # Braze
+brex  # Brex
+brightanalytics  # BrightAnalytics
+brighthire  # BrightHire
+brillio  # Brillio
+bunq  # bunq
+bybit  # Bybit
+c6-bank  # C6 Bank
+cai  # CAI
+cambridge-gan-devices  # Cambridge GaN Devices
+cameramatics  # CameraMatics
+candescent  # Candescent
+canva  # Canva
+capco  # Capco
+capgemini  # Capgemini
+capital-com  # Capital.com
+captech-consulting  # CapTech Consulting
+careerjet  # Careerjet
+careology  # Careology
+caronsale  # CarOnSale
+carsales  # carsales
+cartrawler  # CarTrawler
+carvertical  # carVertical
+carwow  # Carwow
+cato-networks  # Cato Networks
+cd-projekt-red  # CD PROJEKT RED
+cdon-group  # CDON Group
+celonis  # Celonis
+cerebras-systems  # Cerebras Systems
+cermati-com  # Cermati.com
+certivity  # Certivity
+cesiumastro  # CesiumAstro
+chainalysis  # Chainalysis
+chainguard  # Chainguard
+chaos-industries  # CHAOS Industries
+check-point-software-technologies  # Check Point Software Technologies
+checkout-com  # Checkout.com
+cherry  # Cherry
+chronograph  # Chronograph
+ci-and-t  # CI&T
+ciklum  # Ciklum
+cisco  # Cisco
+cision  # Cision
+citech  # CITECH
+clear  # CLEAR
+clear-junction  # Clear Junction
+clickhouse  # ClickHouse
+climeworks  # Climeworks
+cloudflare  # Cloudflare
+cm-com  # CM.com
+coda  # Coda
+codurance  # Codurance
+coforge  # Coforge
+cognite-ai-for-industry  # Cognite - AI for Industry
+cognition  # Cognition
+cohere  # Cohere
+cohere-health  # Cohere Health
+coinbase  # Coinbase
+colt-technology-services  # Colt Technology Services
+combine  # Combine
+commscope  # CommScope
+commure  # Commure
+commvault  # Commvault
+comparaja  # ComparaJá
+computacenter  # Computacenter
+connecteam  # Connecteam
+consort-group  # Consort Group
+consumer-edge  # Consumer Edge
+conveo-ai  # Conveo.ai
+convera  # Convera
+coreweave  # CoreWeave
+corsair  # CORSAIR
+costar-group  # CoStar Group
+coupang  # Coupang
+coveo  # Coveo
+coverflex  # Coverflex
+cowboy-space-corp  # Cowboy Space Corp.
+crealogix  # CREALOGIX
+cricut  # Cricut
+crusoe  # Crusoe
+crypto-com  # Crypto.com
+cutover  # Cutover
+cymulate  # Cymulate
+cyncly  # Cyncly
+cyted-health  # Cyted Health
+d-edge  # D-EDGE
+dandy  # Dandy
+data-systems-analysts  # Data Systems Analysts
+databricks-uk  # Databricks UK
+datadog  # Datadog
+datavant  # Datavant
+dayone  # DayOne
+ddn  # DDN
+decathlon-digital  # Decathlon Digital
+delinea  # Delinea
+deliveroo  # Deliveroo
+delivery-hero  # Delivery Hero
+dell  # Dell
+delta-capita  # Delta Capita
+dept  # Dept
+destinus  # Destinus
+devoteam  # Devoteam
+diamond-foundry  # Diamond Foundry
+dib-travel  # Dib Travel
+diebold-nixdorf  # Diebold Nixdorf
+digital-asset  # Digital Asset
+digital-realty-global  # Digital Realty Global
+digitickets  # DigiTickets
+disco  # DISCO
+dispel  # Dispel
+divergent  # Divergent
+docebo  # Docebo
+doctolib  # Doctolib
+doctor-care-anywhere  # Doctor Care Anywhere
+doit  # DoiT
+dojo  # Dojo
+doktor-se  # Doktor.se
+dolby  # Dolby
+donnelley-financial-solutions  # Donnelley Financial Solutions
+doodle  # Doodle
+doordash  # DoorDash
+doordash-usa  # DoorDash USA
+dragos  # Dragos
+drieam  # Drieam
+dropbox  # Dropbox
+dun-and-bradstreet  # Dun & Bradstreet
+duolingo  # Duolingo
+dynatrace  # Dynatrace
+easyvista  # EASYVISTA
+ebanx  # EBANX
+ebay  # eBay
+ebury  # Ebury
+ecare  # Ecare
+echodyne  # Echodyne
+ecovadis  # EcoVadis
+edgeconnex  # EdgeConneX
+einhundert-energie  # einhundert Energie
+ekimetrics  # Ekimetrics
+elastic  # Elastic
+elca  # ELCA
+elevenlabs  # ElevenLabs
+eliseai  # EliseAI
+elunic  # elunic
+endava  # Endava
+energy-exemplar  # Energy Exemplar
+enhesa  # Enhesa
+ensono  # Ensono
+equativ  # Equativ
+eraneos-germany  # Eraneos Germany
+esendex  # Esendex
+esker  # Esker
+esprit-ict  # Esprit ICT
+esri  # Esri
+ethos  # Ethos
+ethos-life  # Ethos Life
+etops-sk  # Etops SK
+eucalyptus  # Eucalyptus
+european-dynamics  # EUROPEAN DYNAMICS
+everience  # EVERIENCE
+everpure  # Everpure
+everway  # Everway
+exinity  # Exinity
+exl  # EXL
+expedia-group  # Expedia Group
+experian  # Experian
+factset  # FactSet
+faculty  # Faculty
+faire  # Faire
+famly  # Famly
+fanduel  # FanDuel
+fastly  # Fastly
+fe-fundinfo  # FE fundinfo
+femtasy  # femtasy
+fever  # Fever
+fictiv  # Fictiv
+figma  # Figma
+figure  # Figure
+finnplay  # Finnplay
+firstup  # Firstup
+fis  # FIS
+fiserv  # Fiserv
+five9  # Five9
+fivetran  # Fivetran
+flexport  # Flexport
+flextrade  # FlexTrade
+flink  # Flink
+flix  # Flix
+flow-engineering  # Flow Engineering
+fluidstack  # Fluidstack
+flusso  # Flusso
+formlabs  # Formlabs
+forterro  # Forterro
+fortinet  # Fortinet
+freshworks  # Freshworks
+frontgrade  # Frontgrade
+funnel  # Funnel
+funxtion  # Funxtion
+fuse-energy  # Fuse Energy
+fusion-consulting  # Fusion Consulting
+fyul  # FYUL
+gainwell-technologies  # Gainwell Technologies
+galaxy  # Galaxy
+gbst  # GBST
+gen-digital  # Gen Digital
+generix-group  # Generix Group
+genius-sports  # Genius Sports
+genpact  # Genpact
+geotab  # Geotab
+getnet  # Getnet
+getyourguide  # GetYourGuide
+gft  # GFT
+gft-technologies  # GFT Technologies
+giacom  # Giacom
+gitlab  # GitLab
+glean  # Glean
+global-switch  # Global Switch
+gofluent  # goFLUENT
+gopuff  # Gopuff
+govtech  # GovTech
+grab  # Grab
+grafana-labs  # Grafana Labs
+graphcore  # Graphcore
+groupon  # Groupon
+grvty  # GRVTY
+guidepoint-security  # GuidePoint Security
+gusto  # Gusto
+gwi  # GWI
+hack-the-box  # Hack The Box
+hadrian  # Hadrian
+handshake  # Handshake
+hansen-technologies  # Hansen Technologies
+harmattan-ai  # Harmattan AI
+harvey  # Harvey
+headway  # Headway
+helsing  # Helsing
+hewlett-packard-enterprise  # Hewlett Packard Enterprise
+hexaware  # HEXAWARE
+heycater  # heycater!
+higgsfield  # Higgsfield
+highwire  # Highwire
+hims-and-hers  # Hims & Hers
+hinge-health  # Hinge Health
+hippo-insurance  # Hippo Insurance
+hisolutions  # HiSolutions
+hitachi-solutions  # Hitachi Solutions
+homa  # Homa
+hopper  # Hopper
+horizon3-ai  # Horizon3.ai
+hownow  # HowNow
+hr-path  # HR Path
+huawei-europe  # Huawei Europe
+huawei-research-center-germany  # Huawei Research Center Germany
+hudl  # Hudl
+human-interest  # Human Interest
+humanforest  # HumanForest
+huntress-labs  # Huntress Labs
+icapital  # iCapital
+iceye  # ICEYE
+idemia  # IDEMIA
+ifood  # iFood
+ifs  # IFS
+illumio  # Illumio
+ilof  # iLoF
+iloq  # iLOQ
+indeed-flex  # Indeed Flex
+indie  # indie
+indie-campers  # Indie Campers
+indrive  # inDrive
+inetum  # Inetum
+infoblox  # Infoblox
+inform  # INFORM
+infosum  # InfoSum
+ingenico  # Ingenico
+init  # ]init[
+inlumi  # inlumi
+innofactor  # Innofactor
+innovaccer-analytics  # Innovaccer Analytics
+innovadis  # Innovadis
+instacart  # Instacart
+instructure  # Instructure
+intelerad  # Intelerad
+intercom  # Intercom
+intermedia-intelligent-communications  # Intermedia Intelligent Communications
+investorflow  # InvestorFlow
+ionq  # IonQ
+ip-dynamics  # IP Dynamics
+isar-aerospace  # Isar Aerospace
+island  # Island
+iterative-health  # Iterative Health
+iwoca  # iwoca
+jagex  # Jagex
+jamf  # Jamf
+jerry-ai  # Jerry.ai
+jfrog  # JFrog
+jobber  # Jobber
+kaseya  # Kaseya
+keeper-security  # Keeper Security
+keepit  # Keepit
+ketch  # Ketch
+keyloop  # Keyloop
+keywords-studios  # Keywords Studios
+kitt  # Kitt
+klaviyo  # Klaviyo
+knightec-group-sweden  # Knightec Group Sweden
+knowbe4  # KnowBe4
+knowmad-mood  # knowmad mood
+kong  # Kong
+konrad  # Konrad
+kontron-group  # Kontron Group
+kraken  # Kraken
+kwalee  # Kwalee
+laka  # Laka
+lam-research  # Lam Research
+lambda  # Lambda
+landmark-technologies  # Landmark Technologies
+langchain  # LangChain
+learned  # Learned
+lectra  # Lectra
+legora  # Legora
+level-zero-health  # Level Zero Health
+lexroom  # Lexroom
+lg-cns  # LG CNS
+lg-electronics  # LG Electronics
+life360  # Life360
+lightcast  # Lightcast
+lighthouse  # Lighthouse
+lightspeed  # Lightspeed
+lightspeed-commerce  # Lightspeed Commerce
+lightyear  # Lightyear
+lingaro  # Lingaro
+linkedin  # LinkedIn
+livescore-group  # LiveScore Group
+locala  # Locala
+log-my-care  # Log my Care
+logic20-20  # Logic20/20
+logicalis-spain  # Logicalis Spain
+lucid-motors  # Lucid Motors
+lumen-technologies  # Lumen Technologies
+lyft  # Lyft
+m-kopa  # M-KOPA
+machinify  # Machinify
+maintainx  # MaintainX
+mait  # MAIT
+malomatia  # Malomatia
+mastercard  # Mastercard
+match-group  # Match Group
+maxflow-bv-crazygames  # Maxflow BV / CrazyGames
+mcmakler  # McMakler
+medefer  # Medefer
+medius  # Medius
+meritis  # Meritis
+mesoneer  # mesoneer
+mews  # Mews
+mirantis  # Mirantis
+miratech  # Miratech
+mistplay  # Mistplay
+mistral  # Mistral
+mistral-ai  # Mistral AI
+mitre  # MITRE
+mittwald-cm-service  # Mittwald CM Service
+mks2-technologies  # MKS2 Technologies
+modo-energy  # Modo Energy
+modulai  # Modulai
+mollie  # Mollie
+monday-com  # monday.com
+mongodb  # MongoDB
+monolithic-power-systems  # Monolithic Power Systems
+monzo  # Monzo
+moo  # MOO
+moomoo  # moomoo
+motional  # Motional
+motive  # Motive
+mozilla  # Mozilla
+multiminds  # MultiMinds
+muon-space  # Muon Space
+n-ix  # N-iX
+n8n  # n8n
+nagarro  # Nagarro
+naturalmotion  # NaturalMotion
+ncc-group  # NCC Group
+ncs  # NCS
+ncs-australia  # NCS Australia
+nebius  # Nebius
+necsws  # NECSWS
+neko-health  # Neko Health
+nemetschek-se2  # Nemetschek SE2
+neo4j  # Neo4j
+netcompany  # Netcompany
+netskope  # Netskope
+newtec  # NewTec
+nexer-group  # Nexer Group
+nexgen-cloud  # NexGen Cloud
+nexi  # Nexi
+nexthink  # Nexthink
+nexton  # NEXTON
+nice  # NICE
+nintendo  # Nintendo
+nintex  # Nintex
+nmbrs  # Nmbrs
+nokia  # Nokia
+nord-security  # Nord Security
+nordnet  # Nordnet
+northwood-space  # Northwood Space
+notion  # Notion
+npaw  # NPAW
+ntt-data  # NTT DATA
+nttdata  # Nttdata
+nubank  # Nubank
+ocado-group  # Ocado Group
+oci-informatique  # OCI INFORMATIQUE
+octopus-money  # Octopus Money
+octus  # Octus
+odin-vision  # Odin Vision
+oepfelbaum-it-management  # Oepfelbaum IT Management
+okta  # Okta
+okx  # OKX
+olx  # OLX
+omnicell  # Omnicell
+one-utility-bill  # One Utility Bill
+onebrief  # Onebrief
+onetrust  # OneTrust
+onsemi  # onsemi
+openai  # OpenAI
+opengov  # OpenGov
+opentext  # OpenText
+openx  # OpenX
+opera  # Opera
+opswat  # OPSWAT
+optics11  # Optics11
+optima-partners  # Optima Partners
+optimizely  # Optimizely
+oracle  # Oracle
+orderyoyo  # OrderYOYO
+orion-innovation  # Orion Innovation
+oscar-health  # Oscar Health
+oura  # Oura
+outfit7  # Outfit7
+owner-com  # Owner.com
+oxford-quantum-circuits  # Oxford Quantum Circuits
+paraglide  # Paraglide
+parkbee  # ParkBee
+path-robotics  # Path Robotics
+payhawk  # Payhawk
+payoneer  # Payoneer
+payter  # Payter
+paytm  # Paytm
+payward  # Payward
+pennylane  # Pennylane
+pensionbee  # PensionBee
+peregrine-technologies  # Peregrine Technologies
+perficient  # Perficient
+periferia-it  # Periferia IT
+perk  # Perk
+perkbox  # Perkbox
+perplexity  # Perplexity
+personio-se-and-co  # Personio SE & Co.
+phamily  # Phamily
+photon  # Photon
+picnic  # Picnic
+pindrop  # Pindrop
+ping-identity  # Ping Identity
+pinterest  # Pinterest
+plaid  # Plaid
+planet  # Planet
+planful  # Planful
+platform24  # Platform24
+playstation-global  # PlayStation Global
+playtech  # Playtech
+poppulo  # Poppulo
+poppy  # Poppy
+praktika  # Praktika
+prenuvo  # Prenuvo
+preply  # Preply
+procore  # Procore
+profound  # Profound
+pubmatic  # PubMatic
+pugpig  # Pugpig
+pure-storage  # Pure Storage
+qad  # QAD
+qflow-group  # Qflow Group
+qred-bank  # Qred Bank
+qts-data-centers  # QTS Data Centers
+quadient  # Quadient
+qualtrics  # Qualtrics
+quantexa  # Quantexa
+quantinuum  # Quantinuum
+quantum-surgical  # Quantum Surgical
+quantum-systems  # Quantum-Systems
+quest-global  # Quest Global
+queue-it  # Queue-it
+quinstreet  # QuinStreet
+quorso  # Quorso
+qwoted  # Qwoted
+rainmaker-technology-corporation  # Rainmaker Technology Corporation
+ramp  # Ramp
+reachdesk  # Reachdesk
+real-time-innovations  # Real-Time Innovations
+recorded-future  # Recorded Future
+recyda  # Recyda
+reddit  # Reddit
+regpit  # Regpit
+relativity-space  # Relativity Space
+relex-solutions  # RELEX Solutions
+renesas-electronics  # Renesas Electronics
+restaurant365  # Restaurant365
+revalize  # Revalize
+revinate  # Revinate
+riot-games  # Riot Games
+rippling  # Rippling
+risk-ledger  # Risk Ledger
+rithum  # Rithum
+rivian-and-volkswagen-group-technologies  # Rivian and Volkswagen Group Technologies
+robinhood  # Robinhood
+roblox  # Roblox
+rocket-lab-corporation  # Rocket Lab Corporation
+rohlik  # Rohlik
+rover-com  # Rover.com
+rubrik  # Rubrik
+saic  # SAIC
+salesforce  # Salesforce
+samlino-group  # Samlino Group
+samsara  # Samsara
+samsung-research-america  # Samsung Research America
+sano-genetics  # Sano Genetics
+sap  # SAP
+sap-fioneer  # SAP Fioneer
+saronic  # Saronic
+sateliot  # Sateliot
+scalable  # Scalable
+scalian  # Scalian
+scandit  # Scandit
+schwarz-it  # Schwarz IT
+scopely  # Scopely
+sdg-group  # SDG Group
+second-foundation  # Second Foundation
+sectigo  # Sectigo
+seeburger  # SEEBURGER
+seedtag  # Seedtag
+seek  # SEEK
+seesaw  # Seesaw
+selina-finance  # Selina Finance
+sensio  # Sensio
+sentinelone  # SentinelOne
+septeo  # Septeo
+sequra  # SeQura
+shi  # SHI
+shipping-technology  # Shipping Technology
+showpad  # Showpad
+shuffle  # Shuffle
+sierra  # Sierra
+sieve  # Sieve
+sigma-software  # Sigma Software
+similarweb  # Similarweb
+siteminder  # SiteMinder
+sk-hynix-america  # SK hynix America
+skillonnet  # SkillOnNet
+skydio  # Skydio
+smarsh  # Smarsh
+smartkarma  # Smartkarma
+smx  # SMX
+snowflake  # Snowflake
+snyk  # Snyk
+socure  # Socure
+sofi  # SoFi
+software-mind  # Software Mind
+sokin  # Sokin
+solarwinds  # SolarWinds
+solidigm  # Solidigm
+solvinity  # Solvinity
+sonar  # Sonar
+sophos  # Sophos
+sopra-steria  # Sopra Steria
+spacex  # SpaceX
+sport-alliance  # Sport Alliance
+sportradar  # Sportradar
+sporty-group  # Sporty Group
+spread-group  # Spread Group
+spring-health  # Spring Health
+sps-commerce  # SPS Commerce
+spt-labtech  # SPT Labtech
+sqli  # SQLI
+stackadapt  # StackAdapt
+stats-perform  # Stats Perform
+stay22  # Stay22
+storable  # Storable
+storio-group  # Storio group
+stratolaunch  # Stratolaunch
+streem-energy  # Streem Energy
+strict  # Strict
+stripe  # Stripe
+stuut  # Stuut
+sumup  # SumUp
+suvoda  # Suvoda
+sweep  # SWEEP
+swissquote  # Swissquote
+sword-technologies-n-v-s-a  # Sword Technologies N.V./S.A.
+sybo  # SYBO
+syndio  # Syndio
+syntronic  # Syntronic
+systematic  # Systematic
+t-systems-iberia  # T-Systems Iberia
+tailscale  # Tailscale
+talan  # Talan
+talkdesk  # Talkdesk
+tandem-bank  # Tandem Bank
+tanium  # Tanium
+td-synnex  # TD SYNNEX
+teads  # Teads
+team-blue-global  # team.blue Global
+teamviewer-germany  # TeamViewer Germany
+tecalliance  # TecAlliance
+technica-engineering  # Technica Engineering
+tecknuovo  # Tecknuovo
+tekever  # Tekever
+telefonica-tech  # Telefonica Tech
+televic-rail  # Televic Rail
+temporal  # Temporal
+tenable  # Tenable
+texas-instruments  # Texas Instruments
+thatch  # Thatch
+the-adaptavist-group  # The Adaptavist Group
+the-exploration-company  # The Exploration Company
+the-knot-worldwide  # The Knot Worldwide
+the-trade-desk  # The Trade Desk
+think-academy-us  # Think Academy US
+thinkwise  # Thinkwise
+thoughtworks  # Thoughtworks
+threecolts  # Threecolts
+tide  # Tide
+tieto  # Tieto
+timeleft  # Timeleft
+tines  # Tines
+toast  # Toast
+too-good-to-go  # Too Good To Go
+topdesk  # TOPdesk
+torq  # Torq
+toss  # Toss
+total  # Total
+tradingview  # TradingView
+travelport  # Travelport
+travix  # Travix
+trevipay  # TreviPay
+tripactions  # TripActions
+trm-labs  # TRM Labs
+true-anomaly  # True Anomaly
+trusted-shops  # Trusted Shops
+trusteq  # TRUSTEQ
+trustpilot  # Trustpilot
+tsmc  # TSMC
+ttp  # TTP
+turnitin  # Turnitin
+tussell  # Tussell
+tv4  # TV4
+twilio  # Twilio
+twoday-finland  # Twoday Finland
+twoday-norway  # Twoday Norway
+uber-freight  # Uber Freight
+ubisoft  # Ubisoft
+uipath  # UiPath
+ums-skeldar  # UMS Skeldar
+unframe  # Unframe
+unit4  # Unit4
+unleash  # Unleash
+upslide  # UpSlide
+valtech  # Valtech
+varda-space-industries  # Varda Space Industries
+vast  # Vast
+vcluster-labs  # vCluster Labs
+veeam-software  # Veeam Software
+veeva-systems  # Veeva Systems
+verifone  # Verifone
+verisk  # Verisk
+verkada  # Verkada
+version-1  # Version 1
+vertuoza  # Vertuoza
+via  # Via
+viseven  # Viseven
+visma-enterprise-as  # Visma Enterprise AS
+voi-technology  # Voi Technology
+volue  # Volue
+voyager-technologies  # Voyager Technologies
+vr-payment  # VR-Payment
+vusiongroup  # VusionGroup
+wave  # Wave
+wavenet  # Wavenet
+wavestone  # Wavestone
+wavestone-germany  # Wavestone Germany
+waymo  # Waymo
+wellhub  # Wellhub
+western-digital  # Western Digital
+wex  # WEX
+wgsn  # WGSN
+whop  # Whop
+wing-assistant  # Wing Assistant
+wise  # Wise
+wiser-solutions  # Wiser Solutions
+withcoverage  # WithCoverage
+wix  # Wix
+wolfspeed  # Wolfspeed
+wolt  # Wolt
+wowcher  # Wowcher
+writer  # Writer
+xebia  # Xebia
+xefi  # XEFI
+xero  # Xero
+xometry  # Xometry
+xtb  # XTB
+xurrent  # Xurrent
+yellowtail-conclusion  # Yellowtail Conclusion
+yondr-group  # Yondr Group
+youlend  # YouLend
+youngones  # YoungOnes
+yubico  # Yubico
+zapp  # Zapp
+zelis  # Zelis
+zenobe  # Zenobē
+zenoti  # Zenoti
+zensar  # Zensar
+zeta-global  # Zeta Global
+zip-co  # Zip Co
+zipline  # Zipline
+zocdoc  # Zocdoc
+zoominfo  # Zoominfo
+zooplus  # zooplus
+zoox  # Zoox
+zopa-bank  # Zopa Bank
+zscaler  # Zscaler
+zuora  # Zuora
+zuto  # Zuto

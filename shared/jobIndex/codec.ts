@@ -40,6 +40,8 @@ export const SENIOR = 1 << 9, ENGLISH = 1 << 10, VISA = 1 << 11, RELOCATION = 1 
 export const READ = 1 << 16, PAID = 1 << 17, PRICED = 1 << 18;
 /** Bits 19 to 25: the regions a remote role is open to (reach.ts). */
 export const reachBits = (f: number) => (f >>> REACH_SHIFT) & 127;
+/** At a technology employer, or technology work at any other. */
+export const TECH = 1 << 26;
 export const precisionOf = (f: number) => f & 3;
 export const workOf = (f: number) => (f >> 2) & 3;
 export const teamOf = (f: number) => (f >> 4) & 7;

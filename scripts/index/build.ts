@@ -5,10 +5,11 @@ import { gzipSync } from "node:zlib";
 import { COUNTRIES } from "../../server/countries.ts";
 import { branchJob, reviewBoard } from "../../server/indexReview.ts";
 import { companyId, employerName, shortName } from "../../server/intake.ts";
-import { ENGLISH as EN, PAYS, PART, RELOCATION as MOVE, SOUGHT, VISA as V, LIGHT_DAYS, type Light } from "../../server/jobLight.ts";
+import { ENGLISH as EN, PAYS, PART, RELOCATION as MOVE, SOUGHT, toldOf, VISA as V, LIGHT_DAYS, type Light } from "../../server/jobLight.ts";
 import { boardPlaces, cities, placesOf, states, type Spot } from "../../server/jobPlaces.ts";
 import { reachOf, roams } from "../../server/remoteReach.ts";
-import { bucketOf, CURRENCIES, encode, ENGLISH, flagsOf, FREE, LISTED, PAID, PRICED, READ, RELOCATION, SENIOR, SPONSOR, TEAMS, VISA, workOf, type Columns, type Head, type PageRow, type RecordRow } from "../../shared/jobIndex/codec.ts";
+import { techEmployer, techWords } from "../../server/techEmployer.ts";
+import { bucketOf, CURRENCIES, encode, ENGLISH, flagsOf, FREE, LISTED, PAID, PRICED, READ, RELOCATION, SENIOR, SPONSOR, TEAMS, TECH, VISA, workOf, type Columns, type Head, type PageRow, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { sharedHost } from "../../shared/hiringHosts.ts";
 import { AREAS, listsOf, MINIMUM, parsePage, slugOf } from "../../shared/jobIndex/pages.ts";
 import { ACROSS_EUROPE, ANYWHERE, EUROPE, isLand, REACH_SHIFT, STAND_INS } from "../../shared/jobIndex/reach.ts";
@@ -16,6 +17,7 @@ import { salaryPages } from "../../shared/jobIndex/salaries.ts";
 import { classify, families, level, senior, titleTeam } from "../../shared/jobIndex/titles.ts";
 import { placeName } from "../../shared/placeName.ts";
 import { FRESH_DAYS } from "../../shared/postingWindows.ts";
+import { techTitle } from "../../shared/techTitles.ts";
 import { isOpenRole } from "../../src/lib/accessRules.ts";
 import { agrees, registered, type Siteless, type Sites } from "./sites.ts";
 import { ending, fingerprint, type Texts } from "./texts.ts";
@@ -41,6 +43,8 @@ export interface Input {
   sponsors?: (name: string, places: string[]) => boolean;
   /** Employers' own websites, found earlier, for the ones whose hiring system does not show their logo. */
   sites?: Sites;
+  /** Employers read by name: technology or not (tech.txt). Everyone else is judged by their adverts. */
+  tech?: Map<string, boolean>;
   now: number;
 }
 type Draft = { posted: number; key: string; catalogue: number; company: number; label: string; title: string; families: number[]; flags: number; pay?: Light["pay"]; places: number[]; record?: RecordRow };
@@ -88,6 +92,8 @@ export function build(input: Input) {
   };
   const spot = (s: Spot) => { if (s.city < 0) return place(s.country, "", "", s.region); const [slug, name, region, , lat, lng] = cities[s.country][s.city]; return place(s.country, slug, name, region, lat, lng); };
   const drafts: Draft[] = [], taken = new Map<string, Draft>(), abroad = new Map<string, Draft>(), catalogueIds: string[] = [];
+  /** What an employer hires through, and how many technology words each of its adverts uses. */
+  const traits = new Map<number, { systems: Set<string>; words: number[] }>(), traitsOf = (firm: number) => traits.get(firm) ?? traits.set(firm, { systems: new Set(), words: [] }).get(firm)!;
   const once = (firm: number, title: string, at: number | string) => firm + "|" + title.toLowerCase().replace(/\s+/g, " ") + "|" + at;
   const take = (d: Draft) => { for (const p of d.places) { taken.set(once(d.company, d.title, p), d); if (d.catalogue) abroad.set(once(d.company, d.title, "c" + places[p][0]), d); } };
   // These boards say "Visa Sponsorship Available: No", or only that some roles may qualify. Readings from before
@@ -115,6 +121,7 @@ export function build(input: Input) {
     if (!spots.size) continue;
     const shown = shortName(employerName(name) ?? name), firm = company(companyId(shown) || companyId(company_id), shown), at = [...spots];
     catalogueIds.push(id);
+    traitsOf(firm).systems.add(id.slice(0, id.indexOf("-")));
     const work = ["Not stated", "Remote", "Hybrid", "On-site"].indexOf(workplace), text = input.texts?.[id];
     // A role that became free shows as a preview until its whole advert has been read.
     const free = isOpenRole(id, company_id) && (!text || !!text.url);
@@ -148,7 +155,9 @@ export function build(input: Input) {
     const verdict = reviewBoard(board, feed.names, lights, input.approved?.get(board.toLowerCase()));
     if ("held" in verdict) { (held[verdict.held] ??= []).push(board); continue; }
     if (!own && input.approved && !input.approved.has(board.toLowerCase())) { queue.push({ board, name: verdict.name, roles: lights.length }); continue; }
-    const evidence = boardPlaces(lights.map((l) => l.label)), firm = company(verdict.company, verdict.name), merged = new Map<string, Draft>();
+    const evidence = boardPlaces(lights.map((l) => l.label)), firm = company(verdict.company, verdict.name), merged = new Map<string, Draft>(), about = traitsOf(firm);
+    about.systems.add(board.slice(0, board.indexOf(":")));
+    for (const l of lights) if (l.text) about.words.push(toldOf(l.flags) ?? techWords(l.long || l.text));
     const system = /^(?:oracle|workday):[^/]+\//.exec(board)?.[0];
     for (const l of lights) {
       const number = system && system + l.id.slice(l.id.lastIndexOf(":") + 1);
@@ -198,6 +207,11 @@ export function build(input: Input) {
     for (const [firm, towns] of home) if (input.sponsors(companies[firm][1], [...towns])) companies[firm][2] = 1;
   }
 
+  // The Job List and the map open on technology employers and on technology work at any other one.
+  const hiring = new Map<number, string[]>(), technical = new Map<string, boolean>();
+  for (const d of drafts) { (hiring.get(d.company) ?? hiring.set(d.company, []).get(d.company)!).push(d.title); if (!technical.has(d.title)) technical.set(d.title, techTitle(d.title)); }
+  const techFirms = new Set([...hiring].filter(([firm, titles]) => input.tech?.get(companies[firm][0]) ?? techEmployer({ name: companies[firm][1], titles, ...traitsOf(firm) })).map(([firm]) => firm));
+
   for (const d of drafts) if (d.catalogue && d.record) d.key = createHash("sha256").update(catalogueIds[d.catalogue - 1]).digest("hex").slice(0, 12);
   drafts.sort((a, b) => b.posted - a.posted || (a.key < b.key ? -1 : a.key > b.key ? 1 : a.catalogue - b.catalogue));
   const n = drafts.length, labels: string[] = [], labelAt = new Map<string, number>(), encoder = new TextEncoder(), titleAt = new Map<string, number>();
@@ -217,7 +231,7 @@ export function build(input: Input) {
     if (d.key) { c.idHigh[i] = parseInt(d.key.slice(0, 4), 16); c.idLow[i] = parseInt(d.key.slice(4), 16); }
     if (d.label) { let at = labelAt.get(d.label); if (!at) { labels.push(d.label); at = labels.length; labelAt.set(d.label, at); } c.label[i] = at; }
     c.family[i] = (d.families[0] ?? -1) + 1; c.family2[i] = (d.families[1] ?? -1) + 1; c.family3[i] = (d.families[2] ?? -1) + 1;
-    c.flags[i] = d.flags | (companies[d.company][2] && d.places.some((x) => countries[places[x][0]][0] === "GB") ? SPONSOR : 0);
+    c.flags[i] = d.flags | (companies[d.company][2] && d.places.some((x) => countries[places[x][0]][0] === "GB") ? SPONSOR : 0) | (techFirms.has(d.company) || technical.get(d.title) ? TECH : 0);
     if (d.pay) { c.payMin[i] = Math.round(d.pay[0] / 100); c.payMax[i] = Math.round(d.pay[1] / 100); c.currency[i] = Math.max(0, CURRENCIES.indexOf(d.pay[2] as "GBP")); }
     c.placeAt[i] = p; for (const x of d.places) c.place[p++] = x;
     c.titleOf[i] = titleAt.get(d.title)!;
@@ -230,7 +244,7 @@ export function build(input: Input) {
   head.salaries = salaryPages(head, c);
   const zipped = new Map([...packs].map(([bucket, rows]) => [bucket, gzipSync(JSON.stringify(Object.fromEntries(Object.entries(rows).sort(([a], [b]) => (a < b ? -1 : 1)))), { level: 9 })]));
   head.version = createHash("sha256").update(c.posted).update(c.idLow).update(c.title).update(String(head.at)).digest("hex").slice(0, 16);
-  return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles: n, catalogue: fromCatalogue, wide: n - fromCatalogue, boards, companies: companies.length, places: places.length, pages: head.pages.length, salaries: head.salaries.length, held, queue, siteless: [...siteless].filter(([firm]) => !companies[firm][3]).map(([, e]) => e) } };
+  return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles: n, catalogue: fromCatalogue, wide: n - fromCatalogue, technology: { employers: techFirms.size, roles: c.flags.reduce((sum, g) => sum + (g & TECH ? 1 : 0), 0) }, boards, companies: companies.length, places: places.length, pages: head.pages.length, salaries: head.salaries.length, held, queue, siteless: [...siteless].filter(([firm]) => !companies[firm][3]).map(([, e]) => e) } };
 }
 
 /** Countries that send EzJobs and sites like it the most visitors looking for remote work. */

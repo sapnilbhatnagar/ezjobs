@@ -12,7 +12,7 @@ import { createInterface } from "node:readline";
 import { setTimeout as delay } from "node:timers/promises";
 import { completeBoard, fetchBoard, greenhouseJob, greenhouseRead, validBoardSlug, type BoardJobs, type Provider } from "../../server/atsAdapters.ts";
 import { candidateCountry, readBoard, type BoardRead } from "../../server/intake.ts";
-import { inScope, LIGHT_DAYS, LIGHT_READING, lightRole } from "../../server/jobLight.ts";
+import { inScope, LIGHT_DAYS, LIGHT_READING, lightRole, toldOf } from "../../server/jobLight.ts";
 import { boardPlaces } from "../../server/jobPlaces.ts";
 import { boardEvidence } from "../../server/placeCountry.ts";
 import { hydrateRoleDetail } from "../../server/roleDetail.ts";
@@ -140,7 +140,7 @@ async function sweep(rootsPath: string, dir: string, minutes: number, only?: str
         await delay(slot - Date.now());
         const old = seen.get(board), last = previous.get(board), light = kept.get(slug);
         // "Unchanged" is only useful for a board whose last answer is still held here, all of it.
-        const held = old?.lights !== undefined && old.v === LIGHT_READING && (!old.leads || last) && (!old.lights || light?.lights.every((l) => !l.text || l.long !== undefined));
+        const held = old?.lights !== undefined && old.v === LIGHT_READING && (!old.leads || last) && (!old.lights || light?.lights.every((l) => !l.text || (l.long !== undefined && toldOf(l.flags) !== undefined)));
         let limited = false;
         const jobs = await read(provider, slug, () => { limited = true; }, held ? old.etag : undefined).catch(() => null);
         const now = Date.now();
