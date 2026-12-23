@@ -122,6 +122,61 @@ describe("lists of technology jobs", async () => {
   });
 });
 
+describe("lists of startups", async () => {
+  // Ten employers name a round or call themselves a startup, and ten say nothing.
+  const says = ["We raised a $12M Series A led by a well known fund.", "Orbit is a fast-growing AI startup."], text = (firm: number, title: string) => (firm < 10 && title === "Software Engineer" ? says[firm % 2] : "We build bridges.");
+  const some = new Map<string, Feed>(Array.from({ length: 20 }, (_, n) => ["lever:mixed" + n, { names: [`Mixed ${String.fromCharCode(65 + n)}`], lights: [
+    ...["Software Engineer", "Accountant"].flatMap((title) => [["New York, NY", "US"], ["London, UK", "GB"]].map(([town, land]) => light(title, town, land, { text: text(n, title) }))),
+    light("Software Engineer, Home", "United States", "US", { work: 1, text: text(n, "Software Engineer") }), light("Marketing Intern", "New York, NY", "US", { text: "" }),
+    light("Accountant", "Manchester, UK", "GB", { text: "" }),
+  ] }]));
+  const made = build({ feeds: some, catalogue: [], cities: [], registered: new Set(), now, startups: new Map() }), ix = new JobIndex(await decode(made.file)), title = (path: string) => parsePage(path, ix)!.title, shown = (path: string) => render(ix, path)!;
+  it("reads who is a startup from the adverts", () => {
+    expect(made.report.startups).toHaveLength(10);
+    expect(made.report.startups.map((s) => s.stage).sort()).toEqual([1, 1, 1, 1, 1, 3, 3, 3, 3, 3]);
+    const known = (startups?: Map<string, boolean>) => { const { report, head } = build({ feeds: some, catalogue: [], cities: [], registered: new Set(), now, startups }); return [report.startups.length, head.companies.filter((row) => row[4]).length, head.pages.filter(([path]) => path.includes("/startups")).length > 0]; };
+    // Without the list of names somebody read, the builder only reports what it found.
+    expect(known()).toEqual([10, 0, false]);
+    expect(known(new Map([["mixed-a", false], ["mixed-t", true]]))).toEqual([10, 10, true]);
+  });
+  it("answers each question under its own address", () => {
+    expect(["/jobs/startups", "/jobs/united-kingdom/london/startups", "/jobs/united-states/remote/startups", "/jobs/role/software-engineer/startups", "/jobs/united-kingdom/london/role/accountant/startups", "/jobs/internships/startups", "/jobs/startups/series-a", "/jobs/europe/licensed-sponsors/startups"].map((path) => parsePage(path, ix)?.title)).toEqual([
+      "startup jobs", "startup jobs in London", "remote startup jobs in the US", "software engineer jobs at startups", "accountant jobs at startups in London", "startup internships", "jobs at Series A startups", undefined]);
+    expect(["/jobs/united-kingdom/visa-sponsorship/startups", "/jobs/remote/canada/startups", "/jobs/germany/startups"].filter((path) => ix.byCountry.has(path.split("/")[2])).map(title)).toEqual(["startup jobs with visa sponsorship in the UK"]);
+  });
+  it("holds exactly the startups of the list above it", () => {
+    const lists = [...ix.pages.keys()].filter((path) => path.includes("/startups"));
+    expect(lists).toEqual(expect.arrayContaining(["/jobs/startups", "/jobs/startups/series-a", "/jobs/united-states/new-york/startups", "/jobs/united-kingdom/london/role/software-engineer/startups", "/jobs/united-states/remote/startups"]));
+    for (const path of lists) {
+      const spec = parsePage(path, ix)!, own = spec.filter.startup, above = ix.recent(parsePage(spec.parent, ix)!.filter).filter((i) => (own === true ? ix.companyOf(i)[4] : ix.companyOf(i)[4] === own));
+      expect([ix.recent(spec.filter), ix.pages.get(path)![0]], path).toEqual([above, above.length]);
+    }
+  });
+  it("names the startups and the round each one states, and is linked from its place, role and employers", () => {
+    const html = shown("/jobs/united-kingdom/london/startups");
+    expect(html).toContain("Which startups are hiring in London?");
+    expect(html).toMatch(/Mixed A<\/a>.*?<td class="words">Series A<\/td><td>2<\/td>/);
+    expect(html).toContain('href="/jobs/united-kingdom/london/role/software-engineer/startups"');
+    expect(shown("/jobs/united-kingdom/london")).toContain("Startup jobs in London (20)");
+    expect(shown("/jobs/united-kingdom/london/role/software-engineer")).toContain('href="/jobs/united-kingdom/london/role/software-engineer/startups"');
+    expect(shown("/jobs/company/mixed-a")).toContain("Yes. Its own job adverts name Series A funding.");
+    expect(shown("/jobs/company/mixed-b")).toContain("Yes. It calls itself a startup in its own job adverts.");
+    expect(shown("/jobs/company/mixed-t")).not.toContain("a startup?");
+  });
+  it("links only to lists that exist", () => {
+    const known = new Set([...ix.pages.keys(), ...ix.salaries.keys(), ...statisticsPaths(ix), "/jobs", REPORT, "/jobs/salaries", "/jobs/companies"]);
+    for (const path of ix.pages.keys()) for (const [, href] of shown(path).matchAll(/href="(\/jobs[^"#?]*)"/g)) expect(known.has(href.replace(/\/page\/\d+$/, "")) || href.startsWith("/jobs/companies/"), `${path} links to ${href}`).toBe(true);
+  });
+  it("knows no other addresses", () => {
+    for (const path of ["/jobs/startups/series-z", "/jobs/startups/startups", "/jobs/startups/role/accountant", "/jobs/tech/startups", "/jobs/internships/startups/seed", "/jobs/company/mixed-a/startups"]) expect(parsePage(path, ix), path).toBeNull();
+  });
+  it("is what an assistant finds, or technology jobs when no startup fits", () => {
+    const ask = (query: string) => { const a = search(ix, { query }); return [a.total, a.see_all_url.replace("https://www.ezjobs.company", "")]; };
+    expect(ask("startup jobs in London")).toEqual([20, "/jobs/united-kingdom/london/startups"]);
+    expect(ask("software engineer at a startup in London")).toEqual([10, "/jobs/united-kingdom/london/role/software-engineer/startups"]);
+  });
+});
+
 describe("lists by intake, subject, hours, age and pay", () => {
   it("answers each question under its own address", () => {
     expect(heading("/jobs/internships/summer-2027")).toBe("60 summer 2027 internships");

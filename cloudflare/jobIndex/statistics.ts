@@ -2,9 +2,10 @@
 // question in its first sentence, says how it was counted and offers its table as a file, so other sites
 // can quote it and link to it. A page appears only when enough adverts stand behind it.
 import { breadcrumbs, clean, esc, frame, origin } from "../../server/discovery.ts";
+import { STAGES } from "../../server/startups.ts";
 import { familiesOf, ENGLISH, levelOf, PAID, PRICED, READ, RELOCATION, SPONSOR, TECH, VISA, workOf } from "../../shared/jobIndex/codec.ts";
 import type { JobIndex } from "../../shared/jobIndex/engine.ts";
-import { ENGLISH_PAGES, inCountry } from "../../shared/jobIndex/pages.ts";
+import { ENGLISH_PAGES, inCountry, ROUNDS } from "../../shared/jobIndex/pages.ts";
 import { isLand } from "../../shared/jobIndex/reach.ts";
 import { families, TECH_GROUPS } from "../../shared/jobIndex/titles.ts";
 
@@ -16,18 +17,21 @@ const list = (items: string[]) => (items.length < 2 ? items.join("") : items.sli
 
 interface Count { n: number; read: number; english: number; visa: number; move: number; priced: number; paid: number; work: [number, number, number, number]; junior: number;
   /** Technology jobs: all of them, those that state a work arrangement, the remote ones, and those of the last 7 days. */
-  tech: [all: number, stated: number, remote: number, week: number] }
-const none = (): Count => ({ n: 0, read: 0, english: 0, visa: 0, move: 0, priced: 0, paid: 0, work: [0, 0, 0, 0], junior: 0, tech: [0, 0, 0, 0] });
-interface Tally { all: Count; lands: Count[]; towns: Map<number, Count>; roles: Count[]; visaFirms: number; sponsored: number; sponsors: number }
+  tech: [all: number, stated: number, remote: number, week: number];
+  /** Jobs at startups: all of them, the remote ones, those of the last 7 days, and the startups behind them. */
+  startup: [all: number, remote: number, week: number]; startups?: Set<number> }
+const none = (): Count => ({ n: 0, read: 0, english: 0, visa: 0, move: 0, priced: 0, paid: 0, work: [0, 0, 0, 0], junior: 0, tech: [0, 0, 0, 0], startup: [0, 0, 0] });
+interface Tally { all: Count; /** Startups and their jobs by the stage they name. */ stages: [firms: Set<number>, jobs: number][]; lands: Count[]; towns: Map<number, Count>; roles: Count[]; visaFirms: number; sponsored: number; sponsors: number }
 const made = new WeakMap<JobIndex, Tally>();
 /** One pass over the Directory's roles. A role in two towns of one country counts once there. */
 export function tally(ix: JobIndex): Tally {
   const known = made.get(ix);
   if (known) return known;
-  const all = none(), lands = ix.head.countries.map(none), towns = new Map<number, Count>(), roles = families.map(none), visa = new Set<number>(), sponsors = new Set<number>();
+  const all = none(), lands = ix.head.countries.map(none), towns = new Map<number, Count>(), roles = families.map(none), visa = new Set<number>(), sponsors = new Set<number>(), stages: Tally["stages"] = STAGES.map(() => [new Set(), 0]);
   let sponsored = 0;
   for (let i = 0; i < ix.head.roles && ix.c.posted[i] >= ix.fresh; i++) {
-    const g = ix.c.flags[i], work = workOf(g), read = !!(g & READ), seen = new Set<Count>([all]);
+    const g = ix.c.flags[i], work = workOf(g), read = !!(g & READ), seen = new Set<Count>([all]), stage = ix.companyOf(i)[4], week = ix.c.posted[i] >= ix.head.at - 7 * 86400;
+    if (stage) { stages[stage][0].add(ix.c.company[i]); stages[stage][1]++; }
     for (const p of ix.placesOf(i)) {
       const [land, slug] = ix.head.places[p];
       seen.add(lands[land]);
@@ -36,7 +40,8 @@ export function tally(ix: JobIndex): Tally {
     for (const f of familiesOf(ix.c, i)) seen.add(roles[f - 1]);
     for (const c of seen) {
       c.n++; c.work[work]++;
-      if (g & TECH) { c.tech[0]++; if (work) c.tech[1]++; if (work === 1) c.tech[2]++; if (ix.c.posted[i] >= ix.head.at - 7 * 86400) c.tech[3]++; }
+      if (g & TECH) { c.tech[0]++; if (work) c.tech[1]++; if (work === 1) c.tech[2]++; if (week) c.tech[3]++; }
+      if (stage) { c.startup[0]++; if (work === 1) c.startup[1]++; if (week) c.startup[2]++; (c.startups ??= new Set()).add(ix.c.company[i]); }
       if (levelOf(g)) c.junior++;
       if (read) { c.read++; if (g & ENGLISH) c.english++; if (g & VISA) c.visa++; if (g & RELOCATION) c.move++; }
       if (g & PRICED) { c.priced++; if (g & PAID) c.paid++; }
@@ -44,7 +49,7 @@ export function tally(ix: JobIndex): Tally {
     if (read && g & VISA) visa.add(ix.c.company[i]);
     if (g & SPONSOR) { sponsored++; sponsors.add(ix.c.company[i]); }
   }
-  const done = { all, lands, towns, roles, visaFirms: visa.size, sponsored, sponsors: sponsors.size };
+  const done = { all, stages, lands, towns, roles, visaFirms: visa.size, sponsored, sponsors: sponsors.size };
   made.set(ix, done);
   return done;
 }
@@ -78,6 +83,23 @@ const studies: Record<string, (ix: JobIndex, t: Tally) => Study | null> = {
         { caption: "Cities with the most tech jobs", head: ["City", "Tech jobs", "New in 7 days", "Share of all roles", "Remote"], rows: towns.map(([p, c]) => { const [land, slug, name] = ix.head.places[p], base = `/jobs/${ix.head.countries[land][1]}/${slug}`; return { name: `${name}, ${ix.head.countries[land][2]}`, path: [base + "/tech", base].find((x) => ix.pages.has(x)), values: [c.tech[0], c.tech[3], percent(c.tech[0], c.n), remote(c)] }; }) },
         { caption: "Technology roles with the most open jobs", head: ["Role", "Open jobs", "Remote", "Hybrid", "On-site"], rows: rolesBy(ix, t, (c) => c.n - c.work[0] >= 50, (c) => c.n, "", families.length).filter((r) => kinds.has(r.name)).slice(0, 30).map(({ c, name, path }) => ({ name, path, values: [c.n, ...[1, 2, 3].map((w) => percent(c.work[w], c.n - c.work[0]))] })) },
       ], measures: ["Open tech jobs", "Tech jobs posted in the last 7 days", "Tech share of all open professional roles", "Share of tech jobs that are remote"],
+    };
+  },
+  "startup-jobs": (ix, t) => {
+    const { all } = t, rows = countries(ix, t, (c) => c.startup[0] >= 10 && c.startups!.size >= 4, (c) => c.startup[0], "/startups"), values = (c: Count) => [c.startup[0], c.startups!.size, c.startup[2], c.startup[1]];
+    if (all.startup[0] < 500 || rows.length < 5) return null;
+    const towns = [...t.towns].filter(([, c]) => c.startup[0] >= 10 && c.startups!.size >= 4).sort((a, b) => b[1].startup[0] - a[1].startup[0]).slice(0, 40), town = (p: number) => ix.head.places[p][2], total = all.startups!.size;
+    const work = t.roles.map((c, i) => ({ c, f: families[i] })).filter(({ c }) => c.startup[0] >= 10).sort((a, b) => b.c.startup[0] - a.c.startup[0]).slice(0, 25), top = work.slice(0, 3).map(({ f }) => f.name);
+    return {
+      slug: "startup-jobs", title: "Startup jobs by country, city and funding round", name: "Open jobs at startups by country, city and funding round", where: "Worldwide", question: "Where are startups hiring the most?",
+      answer: `${num(total)} startups have ${num(all.startup[0])} open jobs on EzJobs as of ${date(ix.head.at)}. ${num(rows[0].c.startup[0])} of the jobs are ${inCountry(rows[0].code, rows[0].name)}, ahead of ${list(rows.slice(1, 4).map((r) => `${inCountry(r.code, r.name).slice(3)} (${num(r.c.startup[0])})`))}.${towns.length > 2 ? ` The cities with the most are ${list(towns.slice(0, 3).map(([p, c]) => `${town(p)} (${num(c.startup[0])})`))}.` : ""}${top.length > 2 ? ` Startups hire most for ${list(top)} roles.` : ""}`,
+      notes: ["A startup here is an employer whose own job adverts call it a startup or name a funding round it raised. Startups that say neither are missing, so the true number is higher.", "The round is the latest one those adverts name. A newer round that no advert mentions is not counted.", bias],
+      tables: [
+        { caption: "Startup jobs by country", head: ["Country", "Startup jobs", "Startups hiring", "New in 7 days", "Remote"], rows: rows.map(({ c, name, path }) => ({ name, path, values: values(c) })) },
+        { caption: "Cities with the most startup jobs", head: ["City", "Startup jobs", "Startups hiring", "New in 7 days", "Remote"], rows: towns.map(([p, c]) => { const [land, slug, name] = ix.head.places[p], base = `/jobs/${ix.head.countries[land][1]}/${slug}`; return { name: `${name}, ${ix.head.countries[land][2]}`, path: [base + "/startups", base].find((x) => ix.pages.has(x)), values: values(c) }; }) },
+        { caption: "Startups by the funding round they name", head: ["Round", "Startups hiring", "Open jobs", "Open jobs for each startup"], rows: t.stages.flatMap(([firms, jobs], stage) => { const round = Object.entries(ROUNDS).find(([, [n]]) => n === stage)?.[0], path = `/jobs/startups/${round}`; return firms.size ? [{ name: STAGES[stage] || "No round named", path: ix.pages.has(path) ? path : undefined, values: [firms.size, jobs, (jobs / firms.size).toFixed(1)] }] : []; }) },
+        { caption: "What startups hire for", head: ["Role", "Startup jobs", "Share of all jobs in the role"], rows: work.map(({ c, f }) => ({ name: upper(f.name), path: [`/jobs/role/${f.slug}/startups`, `/jobs/role/${f.slug}`].find((x) => ix.pages.has(x)), values: [c.startup[0], percent(c.startup[0], c.n)] })) },
+      ], measures: ["Open jobs at startups", "Startups with open jobs", "Startup jobs posted in the last 7 days", "Open jobs by funding round"],
     };
   },
   "english-speaking-jobs": (ix, t) => {

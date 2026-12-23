@@ -8,12 +8,12 @@ import { ACROSS_EUROPE, currencyOf, HOMES, isLand, WORLD } from "./reach.ts";
 import { fold } from "./words.ts";
 import { familiesOf, levelOf, precisionOf, TEAMS, teamOf, workOf, reachBits, ENGLISH, RELOCATION, SPONSOR, TECH, VISA, type Columns, type Head } from "./codec.ts";
 
-export type Kind = "all" | "country" | "state" | "city" | "team" | "remote" | "remoteTeam" | "hybrid" | "local" | "role" | "level" | "english" | "visa" | "relocation" | "sponsors" | "company" | "area" | "open" | "season" | "subject" | "part" | "today" | "pay" | "firm" | "tech";
+export type Kind = "all" | "country" | "state" | "city" | "team" | "remote" | "remoteTeam" | "hybrid" | "local" | "role" | "level" | "english" | "visa" | "relocation" | "sponsors" | "company" | "area" | "open" | "season" | "subject" | "part" | "today" | "pay" | "firm" | "tech" | "startup";
 /** Minimum roles and employers. Lists that already existed keep the size they had. */
 export const MINIMUM: Record<Kind, [jobs: number, employers: number]> = {
   all: [1, 1], country: [3, 2], state: [15, 5], city: [5, 3], team: [10, 2], remote: [5, 2], remoteTeam: [15, 5], hybrid: [25, 5], local: [15, 2],
   role: [10, 4], level: [10, 4], english: [10, 4], visa: [5, 3], relocation: [15, 5], sponsors: [25, 10], company: [5, 1], area: [50, 20], open: [8, 4],
-  season: [8, 4], subject: [10, 4], part: [10, 5], today: [25, 10], pay: [25, 8], firm: [8, 1], tech: [10, 4],
+  season: [8, 4], subject: [10, 4], part: [10, 5], today: [25, 10], pay: [25, 8], firm: [8, 1], tech: [10, 4], startup: [8, 4],
 };
 /** Search engines and assistants keep sending people to a list they know, so one in the last index stays until it falls below
  *  this share of its minimum. */
@@ -27,6 +27,9 @@ export const ENGLISH_PAGES = new Set(["DE", "NL", "FR", "ES", "PT", "IT", "CH", 
 export const AREAS: Record<string, { name: string; lands: ReadonlySet<string> }> = {
   europe: { name: "Europe", lands: new Set([...ENGLISH_PAGES, "GB", "IE", "CY", "MT", "IS", "LI", "MC", "AD", "SM", "AL", "BA", "ME", "MK", "RS", "XK", "UA", "MD", ACROSS_EUROPE]) },
 };
+/** Funding rounds with a list of their own, by the stage an employer's adverts name (STAGES in server/startups.ts). */
+export const ROUNDS: Record<string, [stage: number, name: string]> = { seed: [2, "seed-stage"], "series-a": [3, "Series A"], "series-b": [4, "Series B"], "series-c": [5, "Series C"], "late-stage": [6, "late-stage"] };
+const roundOf = new Map(Object.entries(ROUNDS).map(([slug, [stage]]) => [stage, slug]));
 const teamSlugs = TEAMS.map((t) => t.toLowerCase());
 /** How a title says part-time, without accents. */
 export const PART_TIME = ["part-time", "part time", "parttime", "teilzeit", "deeltijd", "temps partiel", "tempo parcial", "media jornada", "deltid"];
@@ -50,10 +53,14 @@ export function listsOf(i: number, c: Columns, head: Head): string[] {
   const t = c.titleOf[i], title = fold(decoder.decode(c.title.subarray(c.titleAt[t], c.titleAt[t + 1]))), part = partTime.test(title), today = precisionOf(g) !== 2 && c.posted[i] >= head.at - DAY;
   const intakes = level === 1 || level === 3 ? seasons(title, new Date(head.at * 1000).getUTCFullYear()).filter((s) => level === 1 || /^\d/.test(s)) : [], studied = level ? subjectsOf(title, familiesOf(c, i)).map((s) => "/" + s) : [];
   // Jobs at technology companies and technology work anywhere else, as a list of its own in every place.
-  const roles = [...named, ...(g & TECH ? ["/tech"] : [])];
-  if (level && g & TECH) studied.push("/tech");
+  const stage = head.companies[c.company[i]][4] ?? 0, round = roundOf.get(stage), young = stage ? ["/startups"] : [];
+  const roles = [...named, ...(g & TECH ? ["/tech"] : []), ...young];
+  if (level) studied.push(...(g & TECH ? ["/tech"] : []), ...young);
   const add = (base: string, kinds: { team?: string; remote?: boolean; english?: boolean }) => {
     for (const r of roles) out.push(base + r);
+    // "Software engineer jobs at startups in London", from home as well, and "jobs at Series A startups in London".
+    if (stage) for (const r of named) out.push(`${base}${r}/startups`, ...(kinds.remote && work === 1 ? [`${base}/remote${r}/startups`] : []));
+    if (round) out.push(`${base}/startups/${round}`);
     if (level) for (const at of ["", ...intakes.map((s) => "/" + s)]) for (const s of ["", ...studied]) out.push(`${base}/${levelSlugs[level]}${at}${s}`);
     if (part) out.push(base + "/part-time");
     if (today) out.push(base + "/posted-today");
@@ -132,6 +139,8 @@ export interface Spec {
   /** The same list in the Job List. */
   search: string;
 }
+/** The lists that also have one for startups. */
+const YOUNG = new Set<Kind>(["all", "country", "state", "city", "area", "remote", "open", "english", "visa", "relocation", "sponsors", "level", "season", "role"]);
 // As people type them into a search box.
 const brief: Record<string, string> = { GB: "the UK", US: "the US", AE: "the UAE", NL: "the Netherlands", PH: "the Philippines" };
 export const inCountry = (code: string, name: string) => "in " + (brief[code] ?? name);
@@ -149,6 +158,14 @@ export function townName(ix: { head: Head }, place: number) {
 export function parsePage(path: string, ix: { head: Head; byCountry: Map<string, number>; byPlace: Map<string, number>; byCompany: Map<string, number> }): Spec | null {
   const parts = path.split("/").slice(1);
   if (parts.shift() !== "jobs" || parts.length > 6 || parts.some((p) => !/^[a-z0-9-]{1,80}$/.test(p))) return null;
+  // A list of startups is the list above it, kept to employers that call themselves one.
+  const cut = parts.lastIndexOf("startups");
+  if (cut >= 0 && parts[0] !== "company") {
+    const round = Object.hasOwn(ROUNDS, parts[cut + 1] ?? "") ? ROUNDS[parts[cut + 1]] : undefined, at = "/jobs" + parts.slice(0, cut).map((p) => "/" + p).join(""), above = parsePage(at, ix);
+    if (!above || !YOUNG.has(above.kind) || parts.length !== cut + (round ? 2 : 1) || (round && (above.family !== undefined || above.filter.level))) return null;
+    const what = round || above.family !== undefined ? `${above.what} at ${round ? round[1] + " " : ""}startups` : above.what.replace(/(?=(?:jobs|internships)\b)/, "startup ");
+    return { ...above, path, kind: "startup", filter: { ...above.filter, startup: round ? round[0] : true }, what, title: [what, above.where].filter(Boolean).join(" "), parent: round ? at + "/startups" : at };
+  }
   const filter: Filter = {}, query = new URLSearchParams();
   let kind: Kind = "all", what = "jobs", where = "", country: number | undefined, place: number | undefined, family: number | undefined, area: string | undefined, homeland: string | undefined, base = "/jobs";
   if (parts[0] === "company") {

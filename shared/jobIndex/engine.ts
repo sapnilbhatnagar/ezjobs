@@ -9,6 +9,8 @@ import { fold } from "./words.ts";
 export interface Filter {
   country?: number; /** Any of several countries. */ lands?: Set<number>; places?: Set<number>; region?: string; family?: number; team?: number; work?: number; level?: number; company?: number;
   english?: boolean; visa?: boolean; relocation?: boolean; sponsor?: boolean; senior?: boolean; tech?: boolean;
+  /** Employers that call themselves a startup, or only those at one stage. */
+  startup?: true | number;
   /** Remote roles somebody in this country can apply to: open to one of these regions, or based in the country. */
   open?: { reach: number; country?: number };
   /** Only roles that are not in the live catalogue, for merging the two lists. */
@@ -173,6 +175,7 @@ export class JobIndex {
     const words = asked.map((w, n) => ({ title: hits[n], company: this.#nameHits(this.#companyNames!, w), place: this.#nameHits(this.#placeNames!, w) }));
     const prefixes = hits.slice(asked.length, asked.length + (f.prefixes?.length ?? 0)), titled = f.titled?.length ? this.titled(f.titled) : undefined;
     const wanted = f.places ?? (f.country !== undefined || f.region || f.lands ? new Set(this.head.places.flatMap(([country, , , region], i) => ((f.country === undefined || country === f.country) && (!f.lands || f.lands.has(country)) && (!f.region || region === f.region) ? [i] : []))) : undefined);
+    const young = f.startup === undefined ? undefined : Uint8Array.from(this.head.companies, ([, , , , stage]) => Number(f.startup === true ? !!stage : stage === f.startup));
     let mask = 0;
     if (f.english) mask |= ENGLISH;
     if (f.visa) mask |= VISA;
@@ -184,7 +187,7 @@ export class JobIndex {
       if (f.since && posted[i] < f.since) break;
       const g = flags[i];
       if ((g & mask) !== mask || (f.wide && catalogue[i]) || (f.dated && precisionOf(g) === 2) || (f.team && teamOf(g) !== f.team) || (f.work !== undefined && workOf(g) !== f.work) || (f.level && levelOf(g) !== f.level) ||
-        (f.company !== undefined && company[i] !== f.company) || (f.family && family[i] !== f.family && family2[i] !== f.family && family3[i] !== f.family) || (f.minPay && payMax[i] * 100 < f.minPay) || (f.pay && (currency[i] !== f.pay.currency || payMin[i] * 100 < f.pay.least)) || (titled && !titled(i))) continue;
+        (f.company !== undefined && company[i] !== f.company) || (young && !young[company[i]]) || (f.family && family[i] !== f.family && family2[i] !== f.family && family3[i] !== f.family) || (f.minPay && payMax[i] * 100 < f.minPay) || (f.pay && (currency[i] !== f.pay.currency || payMin[i] * 100 < f.pay.least)) || (titled && !titled(i))) continue;
       if (f.subject && !subjectsOf(fold(this.title(i)), familiesOf(this.c, i)).includes(f.subject)) continue;
       const from = placeAt[i], to = placeAt[i + 1];
       if (f.open && !(reachBits(g) & f.open.reach)) { let found = false; if (f.open.country !== undefined) for (let p = from; p < to && !found; p++) found = this.head.places[place[p]][0] === f.open.country; if (!found) continue; }

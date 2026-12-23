@@ -85,6 +85,7 @@ if (import.meta.main) {
     feeds, catalogue: live.rows, cities: live.cities, registered, texts, now: Date.now(), sponsors: await sponsors(), sites: { ...(found ? json<Sites>(found) : {}), ...reviewed },
     published: new Set(lists ? json<string[]>(lists) : []),
     tech: reviewedTech(readFileSync(new URL("./tech.txt", import.meta.url), "utf8")),
+    ...(existsSync(new URL("./startups.txt", import.meta.url)) ? { startups: reviewedTech(readFileSync(new URL("./startups.txt", import.meta.url), "utf8")) } : {}),
     // The founder can let clean new boards in without a manual read by setting INDEX_NEW_BOARDS to "publish".
     ...(process.env.INDEX_NEW_BOARDS === "publish" ? {} : { approved }),
   };

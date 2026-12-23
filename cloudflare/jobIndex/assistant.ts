@@ -36,6 +36,7 @@ export const tools = [
       country: text("Country name or two-letter code, for example DE. With remote, finds jobs people there can do from home."), city: text("City name, for example Berlin."),
       remote: { type: "boolean", description: "Only remote jobs." }, visa_sponsorship: { type: "boolean", description: "Only jobs whose advert offers visa sponsorship." },
       tech_only: { type: "boolean", description: "Only technology roles at any employer and every role at technology companies and startups, including sales, marketing and operations." },
+      startups_only: { type: "boolean", description: "Only employers that call themselves a startup, or name a funding round, in their own adverts." },
       english_speaking: { type: "boolean", description: "Only adverts written in English. Useful in countries where another language is usual." },
       level: { type: "string", enum: ["internship", "working student", "graduate", "senior"], description: "Career level stated in the title." },
       posted_within_days: { type: "integer", minimum: 1, maximum: OLDEST_POSTED, description: `${DEFAULT_POSTED} days if left out. Up to ${OLDEST_POSTED} also finds older jobs that are still open.` },
@@ -147,15 +148,15 @@ const fields: Record<string, string> = { hr: "human-resources", people: "human-r
 const fieldOf = (words: string) => fields[words] ?? (subjects.has(slugOf(words)) ? slugOf(words) : [...subjects.values()].find((s) => simple(s.name) === words)?.slug);
 
 /** The public list that holds exactly these jobs, if the site has one. */
-function listFor(ix: JobIndex, w: Where, o: { remote: boolean; english: boolean; visa: boolean; part: boolean; level: number; intake: string; tech: boolean }, role?: string, field?: string) {
+function listFor(ix: JobIndex, w: Where, o: { remote: boolean; english: boolean; visa: boolean; part: boolean; level: number; intake: string; tech: boolean; startup: boolean }, role?: string, field?: string) {
   const land = w.country === undefined ? undefined : ix.head.countries[ix.byCode.get(w.country)!][1], town = w.town === undefined ? undefined : ix.head.places[w.town];
   if ([o.remote, o.english, o.visa, o.part, o.level > 0].filter(Boolean).length > 1) return;
   const base = town ? `/jobs/${ix.head.countries[town[0]][1]}/${town[1]}` : w.state ? "/jobs/united-states/in/" + stateSlug(ix.head.regions[w.state]) : land ? "/jobs/" + land : w.europe ? "/jobs/europe" : "/jobs";
   const kind = o.remote ? "/remote" : o.english ? "/english-speaking" : o.visa ? "/visa-sponsorship" : o.part ? "/part-time" : o.level ? "/" + levelSlugs[o.level] + o.intake : "";
   // Internships and first jobs are listed by field. A field on its own has no list.
-  if (o.level ? role && !field : field) return;
+  if ((o.level ? role && !field : field) || (o.startup && field)) return;
   // Remote jobs open to people in a country have a list of their own, wider than jobs based there.
-  const home = o.remote && !town && w.country ? Object.keys(HOMES).find((slug) => HOMES[slug].code === w.country) : undefined, rest = o.tech ? "/tech" : o.level ? (field ? "/" + field : "") : role ? "/role/" + role : "";
+  const home = o.remote && !town && w.country ? Object.keys(HOMES).find((slug) => HOMES[slug].code === w.country) : undefined, rest = (o.tech ? "/tech" : o.level ? (field ? "/" + field : "") : role ? "/role/" + role : "") + (o.startup ? "/startups" : "");
   const path = [home && "/jobs/remote/" + home, base + kind].find((at) => at && ix.pages.has(at + rest));
   return path && origin + path + rest;
 }
@@ -168,8 +169,10 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
   const says = (re: RegExp) => { let hit = false; while (take(re)) hit = true; return hit; };
   const visa = says(/\b(?:visa (?:sponsor\w*|support)|sponsor\w* (?:a |my |for )?visas?|(?:visa )?sponsorship|h-?1-?b(?: visas?)?|work permits?)\b/) || a.visa_sponsorship === true;
   const english = says(/\b(?:for )?english[- ]speak(?:ing|ers?)\b|\bin english\b/) || a.english_speaking === true, part = says(/\bpart[- ]time\b/);
+  // "Startup jobs" and "at a startup" mean employers that say so themselves.
+  let startup = ix.head.companies.some((row) => row[4]) && (says(/\b(?:(?:in|at|for|with) (?:an? |the )?)?(?:tech(?:nology)? )?(?:startups?|start[- ]ups?)\b/) || a.startups_only === true);
   // "Tech jobs", "sales in tech" and "at a startup" mean the view Job List opens on. "Tech lead" and "information technology" keep their words.
-  const tech = says(/^ *tech(?:nology)? *$|\b(?:(?:in|at|for|with) (?:an? |the )?)?(?:tech(?:nology)? )?(?:startups?|start[- ]ups?)\b|\b(?:in|at) (?:a |the )?tech(?:nology)?(?= *$| (?:in|near|around|within|from|with|that|for|posted)\b)|(?:\b(?:in|at|for|with) (?:an? |the )?)?(?<!\b(?:information|financial|health|medical|education|legal|climate|clean|food|property|marketing|hr|ad) )\btech(?:nology)?(?: (?:compan(?:y|ies)|firms?|industry|sector|employers?)\b|(?= (?:jobs?|roles?|positions?|openings?|vacancies|careers?|internships?|sales|marketing|recruit\w*)\b))/) || a.tech_only === true;
+  const tech = says(/^ *tech(?:nology)? *$|\b(?:(?:in|at|for|with) (?:an? |the )?)?(?:tech(?:nology)? )?(?:startups?|start[- ]ups?)\b|\b(?:in|at) (?:a |the )?tech(?:nology)?(?= *$| (?:in|near|around|within|from|with|that|for|posted)\b)|(?:\b(?:in|at|for|with) (?:an? |the )?)?(?<!\b(?:information|financial|health|medical|education|legal|climate|clean|food|property|marketing|hr|ad) )\btech(?:nology)?(?: (?:compan(?:y|ies)|firms?|industry|sector|employers?)\b|(?= (?:jobs?|roles?|positions?|openings?|vacancies|careers?|internships?|sales|marketing|recruit\w*)\b))/) || startup || a.tech_only === true || a.startups_only === true;
   const remote = says(/\b(?:fully )?(?:remote(?:ly)?|work(?:ing)? from (?:home|anywhere)|wfh|from home)\b/) || a.remote === true, hybrid = !remote && says(/\bhybrid\b/), office = !remote && !hybrid && says(/\bon[- ]?site\b|\bin[- ]office\b/);
   const level = says(/\bintern(?:ship)?s?\b/) || a.level === "internship" ? 1 : says(/\bworking students?\b|\bwerkstudent\w*/) || a.level === "working student" ? 2 : says(/\b(?:graduates?|new grads?|entry[- ]level|early careers?|juniors?)\b/) || a.level === "graduate" ? 3 : 0;
   const senior = !level && (says(/\b(?:senior|sr)\b/) || a.level === "senior");
@@ -192,7 +195,7 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
   if (company === undefined && rest && !field && !classify(rest) && firmOf(rest) !== undefined) { company = firmOf(rest); rest = ""; }
   const words = searchWords(rest), kind = rest ? classify(rest)?.[0] : undefined, group = kind !== undefined ? new Set([kind + 1]) : field ? covers.get(field)! : undefined;
 
-  const f: Filter = { ...(tech ? { tech } : {}), ...(visa ? { visa } : {}), ...(english ? { english } : {}), ...(senior ? { senior } : {}), ...(level ? { level } : {}), ...(company === undefined ? {} : { company }), ...(part ? { prefixes: PART_TIME } : {}), ...(least ? { minPay: least } : {}) };
+  const f: Filter = { ...(startup ? { startup } : tech ? { tech } : {}), ...(visa ? { visa } : {}), ...(english ? { english } : {}), ...(senior ? { senior } : {}), ...(level ? { level } : {}), ...(company === undefined ? {} : { company }), ...(part ? { prefixes: PART_TIME } : {}), ...(least ? { minPay: least } : {}) };
   if (remote || hybrid || office) f.work = remote ? 1 : hybrid ? 2 : 3;
   if (days) { f.since = ix.head.at - days * 86400; f.dated = days < 21; f.older = days > DEFAULT_POSTED; }
   const placeFilter = (w: Where): Filter => {
@@ -221,6 +224,7 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
   // An older advert in the right place helps more than a new one somewhere else. The employer still lists it.
   if (none() && !days && ix.head.older) { ({ direct, alike } = look({ ...f, older: true, ...placeFilter(where) })); if (!none()) { note = `Nothing was posted in the last ${DEFAULT_POSTED} days. These are older and still open on the employer's own site.`; reach = OLDEST_POSTED; } }
   if (none() && wider) { ({ direct, alike } = look({ ...f, ...placeFilter(wider) })); if (!none()) { note = `Nothing in ${placed(ix, where)} fits. These are in all of ${placed(ix, wider)}.`; area = wider; } }
+  if (none() && startup) { delete f.startup; f.tech = true; ({ direct, alike } = look({ ...f, ...placeFilter(where) })); if (!none()) { note = "No employer there that calls itself a startup fits. These are technology jobs."; startup = false; } }
   if (none() && company !== undefined) { ({ direct, alike } = look({ company, words: undefined })); if (!none()) { note = `Nothing at ${clean(ix.head.companies[company][1])} fits all of this. These are its newest jobs.`; area = {}; } }
   if (none() && level) {
     ({ direct, alike } = look({ ...f, level: undefined, ...placeFilter(where) }));
@@ -251,11 +255,11 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
   if (typed) params.set("q", typed);
   if (!tech) params.set("industry", "all");
   const page = company !== undefined ? (rest || f.work || levelled || code || area.europe ? undefined : `${origin}/jobs/company/${ix.head.companies[company][0]}`)
-    : (tech && (rest || field)) || senior || hybrid || office || reach || least ? undefined
-      : [intake.length ? "/" + intake.join("-") : "", ""].map((when) => rest && !exact && !field ? undefined : listFor(ix, area, { remote, english, visa, part, level: levelled, intake: when, tech }, field ? undefined : role?.slug, field ?? (levelled && role ? [...covers].find(([, set]) => set.has(kind! + 1))?.[0] : undefined))).find(Boolean)
+    : (tech && !startup && (rest || field)) || senior || hybrid || office || reach || least ? undefined
+      : [intake.length ? "/" + intake.join("-") : "", ""].map((when) => rest && !exact && !field ? undefined : listFor(ix, area, { remote, english, visa, part, level: levelled, intake: when, tech: tech && !startup, startup }, field ? undefined : role?.slug, field ?? (levelled && role ? [...covers].find(([, set]) => set.has(kind! + 1))?.[0] : undefined))).find(Boolean)
         // The site's own search cannot ask for these two, so the whole list is closer than a search without them.
-        ?? (visa || english ? listFor(ix, area, { remote: false, english, visa: visa && !english, part: false, level: 0, intake: "", tech }) : undefined);
-  const read = [rest || (company === undefined ? "all jobs" : ""), company !== undefined && "at " + clean(ix.head.companies[company][1]), tech && "tech and startups", part && "part-time", remote && "remote", hybrid && "hybrid", office && "on-site", levelled && levels[levelled], levelled && intake.length > 0 && `${intake.join(" ")} first`, senior && "senior",
+        ?? (visa || english ? listFor(ix, area, { remote: false, english, visa: visa && !english, part: false, level: 0, intake: "", tech: tech && !startup, startup }) : undefined);
+  const read = [rest || (company === undefined ? "all jobs" : ""), company !== undefined && "at " + clean(ix.head.companies[company][1]), startup ? "at startups" : tech && "tech and startups", part && "part-time", remote && "remote", hybrid && "hybrid", office && "on-site", levelled && levels[levelled], levelled && intake.length > 0 && `${intake.join(" ")} first`, senior && "senior",
     visa && "visa sponsorship offered", english && "advert in English", least > 0 && !/states pay/.test(note) && `pay from ${num(least)}`, placed(ix, area), `last ${reach || DEFAULT_POSTED} days`].filter(Boolean).join(" · ");
   return {
     results: [...shown].sort((x, y) => x - y).map((n) => described(ix, rows[n])), total: field ? rows.length : direct.length || alike.length, ...(!field && direct.length && alike.length ? { similar: alike.length } : {}), read_as: read,

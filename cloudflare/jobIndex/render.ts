@@ -5,6 +5,7 @@ import { ENGLISH, familiesOf, FREE, levelOf, LISTED, precisionOf, reachBits, REL
 import type { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { AREAS, ENGLISH_PAGES, inCountry, parsePage, slugOf, stateSlug, type Spec } from "../../shared/jobIndex/pages.ts";
 import { HOMES, isLand, WORLD } from "../../shared/jobIndex/reach.ts";
+import { STAGES } from "../../server/startups.ts";
 import { payName, SALARIES } from "../../shared/jobIndex/salaries.ts";
 import { subjects } from "../../shared/jobIndex/subjects.ts";
 import { families, familyBySlug, roleName, TECH_GROUPS } from "../../shared/jobIndex/titles.ts";
@@ -68,9 +69,11 @@ const chip = (ix: JobIndex, path: string, label: string) => link(path, `${label}
 /** The role a list is about, spelled as its country spells it. */
 const roleOf = (ix: JobIndex, spec: Spec) => (spec.family === undefined ? null : { ...families[spec.family], name: roleName(spec.family, spec.country === undefined ? undefined : ix.head.countries[spec.country][0]) });
 /** Lists by level, intake, subject, hours, age or pay. The rest of their address is the same in every place. */
-const byKind = new Set<Spec["kind"]>(["level", "season", "subject", "part", "today", "pay", "tech"]);
-/** What stays the same when a list of one role, or of technology jobs, is followed to another place. */
-const ending = (spec: Spec, role: { slug: string } | null) => (role ? "/role/" + role.slug : spec.kind === "tech" && !spec.filter.level ? "/tech" : "");
+const byKind = new Set<Spec["kind"]>(["level", "season", "subject", "part", "today", "pay", "tech", "startup"]);
+/** The end of a startup list's address: "/startups", or "/startups/series-a". */
+const young = (spec: Spec) => (spec.kind === "startup" ? spec.path.slice(spec.path.lastIndexOf("/startups")) : "");
+/** What stays the same when a list of one role, of technology jobs or of startups is followed to another place. */
+const ending = (spec: Spec, role: { slug: string } | null) => (role ? "/role/" + role.slug : spec.kind === "tech" && !spec.filter.level ? "/tech" : "") + (spec.filter.level ? "" : young(spec));
 
 function answers(ix: JobIndex, spec: Spec, rows: number[], f: ReturnType<typeof facts>) {
   const total = rows.length;
@@ -89,7 +92,19 @@ function answers(ix: JobIndex, spec: Spec, rows: number[], f: ReturnType<typeof 
   if (firm) ask(`Is ${firm} hiring?`, `<p>${esc(`Yes. ${firm} has ${some(total, "open professional role")} on EzJobs${f.week ? `, and ${num(f.week)} ${f.week === 1 ? "was" : "were"} posted in the last 7 days` : ""}. Counted on ${long(ix.head.at)}.`)}</p>`);
   // The list's own tail, so a visa list leads to visa jobs in a city and not to all of them.
   const special = spec.home ? "/remote" : byKind.has(spec.kind) ? spec.path.slice(placePath(ix, spec).length) : ["english", "visa", "relocation", "remote", "sponsors"].includes(spec.kind) ? "/" + spec.path.split("/").at(-1) : "", plural = spec.kind === "sponsors" ? "jobs" : spec.what;
-  if (!firm && f.firms.length > 1) {
+  if (firm && ix.head.companies[spec.filter.company!][4]) {
+    const stage = STAGES[ix.head.companies[spec.filter.company!][4]!], up = inside("/startups");
+    ask(`Is ${firm} a startup?`, `<p>${esc(stage ? `Yes. Its own job adverts name ${stage === "Seed" ? "seed" : stage} funding.` : "Yes. It calls itself a startup in its own job adverts.")}${up ? ` ${link(up, "See other startups that are hiring")}.` : ""}</p>`);
+  }
+  if ((spec.kind === "startup" || spec.kind === "tech") && f.firms.length > 1) {
+    // One row for each employer, because "which startups are hiring in London" asks for names.
+    const startups = spec.kind === "startup", called = startups ? "startups" : "companies", stages = startups && !(Number(spec.filter.startup) > 1);
+    const kinds = new Map<number, Map<number, number>>();
+    for (const i of rows) { const k = familiesOf(ix.c, i)[0]; if (k) bump(kinds.get(ix.c.company[i]) ?? kinds.set(ix.c.company[i], new Map()).get(ix.c.company[i])!, k - 1); }
+    const lines = f.firms.slice(0, 40).map(([id, n]) => { const [slug, name, , , stage] = ix.head.companies[id], path = "/jobs/company/" + slug; return `<tr><th scope="row">${ix.pages.has(path) ? link(path, clean(name)) : esc(clean(name))}</th>${stages ? `<td class="words">${STAGES[stage ?? 0] || "Not stated"}</td>` : ""}<td>${num(n)}</td><td class="words">${esc(upper(rank(kinds.get(id) ?? new Map()).slice(0, 2).map(([k]) => roleName(k, spec.country === undefined ? undefined : ix.head.countries[spec.country][0])).join(", ")) || "Other")}</td></tr>`; }).join("");
+    ask(role ? `Which startups are hiring for ${role.name} roles${place ? " " + place : ""}?` : !startups ? `Which companies have the most ${spec.what}${place ? " " + place : ""}?` : `Which startups ${spec.filter.level ? `have ${spec.what.replace("startup ", "")}` : spec.filter.visa ? "offer visa sponsorship" : spec.filter.english ? "advertise jobs in English" : spec.filter.work === 1 ? "are hiring remotely" : "are hiring"}${place ? " " + place : ""}?`,
+      `<p>${esc(`${num(f.firms.length)} ${called} have an open role here.${f.firms.length > 40 ? " These 40 have the most." : ""}`)}</p><div class="market-comparison"><table><thead><tr>${[startups ? "Startup" : "Company", ...(stages ? ["Funding its adverts name"] : []), startups ? "Open jobs" : "Tech jobs", "Hiring most for"].map((h) => `<th scope="col"${/^[FH]/.test(h) ? ' class="words"' : ""}>${h}</th>`).join("")}</tr></thead><tbody>${lines}</tbody></table></div>`);
+  } else if (!firm && f.firms.length > 1) {
     const shown = f.firms.slice(0, 10).map(([id, n]) => { const [slug, name] = ix.head.companies[id], path = "/jobs/company/" + slug; return ix.pages.has(path) ? link(path, `${clean(name)} (${num(n)})`) : `<span>${esc(clean(name))} (${num(n)})</span>`; });
     ask(role ? `Which companies are hiring for ${role.name} roles${place ? " " + place : ""}?` : byKind.has(spec.kind) ? `Which employers have the most ${spec.what}${place ? " " + place : ""}?` : `Which employers ${spec.kind === "visa" ? "offer visa sponsorship" : spec.kind === "relocation" ? "offer relocation support" : spec.kind === "english" ? "advertise jobs in English" : spec.kind === "remote" || spec.kind === "open" ? "are hiring remotely" : place ? "are hiring" : "are hiring the most"}${place ? " " + place : ""}?`,
       `<p>${esc(`${num(f.firms.length)} employers have an open role here. The most listings come from these.`)}</p><div class="links">${shown.join(" ")}</div>`);
@@ -109,10 +124,10 @@ function answers(ix: JobIndex, spec: Spec, rows: number[], f: ReturnType<typeof 
       const [land, slug, name] = ix.head.places[p], base = `/jobs/${ix.head.countries[land][1]}/${slug}`, path = [base + (tail || special), base].find((x) => ix.pages.has(x));
       return path ? link(path, `${name} (${num(n)})`) : `<span>${esc(name)} (${num(n)})</span>`;
     });
-    ask(firm ? `Where is ${firm} hiring?` : `Which cities have the most ${plural}?`, `<div class="links">${shown.join(" ")}</div>${spec.kind === "tech" ? compare("tech-jobs", "Compare tech jobs by country and city") : ""}`);
+    ask(firm ? `Where is ${firm} hiring?` : `Which cities have the most ${plural}?`, `<div class="links">${shown.join(" ")}</div>${spec.kind === "tech" ? compare("tech-jobs", "Compare tech jobs by country and city") : spec.kind === "startup" ? compare("startup-jobs", "Compare startup jobs by country, city and round") : ""}`);
   }
   if (!role && f.kinds.length > 1) {
-    const shown = f.kinds.slice(0, 12).map(([k, n]) => { const path = (spec.home ? [`${spec.path}/role/${families[k].slug}`].find((p) => ix.pages.has(p)) : undefined) ?? inside(special + "/role/" + families[k].slug) ?? inside("/role/" + families[k].slug); return path && !firm ? link(path, `${upper(families[k].name)} (${num(n)})`) : `<span>${esc(upper(families[k].name))} (${num(n)})</span>`; });
+    const shown = f.kinds.slice(0, 12).map(([k, n]) => { const own = "/role/" + families[k].slug, path = (spec.kind === "startup" ? inside(special.slice(0, -young(spec).length) + own + "/startups") : null) ?? (spec.home ? [spec.path + own].find((p) => ix.pages.has(p)) : undefined) ?? inside(special + "/role/" + families[k].slug) ?? inside("/role/" + families[k].slug); return path && !firm ? link(path, `${upper(families[k].name)} (${num(n)})`) : `<span>${esc(upper(families[k].name))} (${num(n)})</span>`; });
     ask(firm ? `What roles are open at ${firm}?` : `What kinds of ${plural} are open${place ? " " + place : ""}?`, `<div class="links">${shown.join(" ")}</div>`);
   }
   // Pay in one currency, from enough adverts to mean something for this list.
@@ -163,10 +178,10 @@ function related(ix: JobIndex, spec: Spec) {
   }
   // A list by level, intake, subject, hours, age or pay leads to its own subjects and intakes, then to the same list elsewhere.
   if (byKind.has(spec.kind)) {
-    const own = spec.path.slice(base.length), steps = own.split("/").slice(1), intake = steps.find((x) => /^(?:[a-z]+-)?20\d\d$/.test(x)), subject = spec.filter.subject ?? (spec.kind === "tech" ? "tech" : undefined), level = steps[0], under = [...ix.pages].filter(([path]) => path.startsWith(`${base}/${level}/`));
+    const own = spec.path.slice(base.length), steps = own.split("/").slice(1), intake = steps.find((x) => /^(?:[a-z]+-)?20\d\d$/.test(x)), subject = spec.filter.subject ?? (spec.kind === "tech" ? "tech" : spec.kind === "startup" ? "startups" : undefined), level = steps[0], under = [...ix.pages].filter(([path]) => path.startsWith(`${base}/${level}/`));
     const label = (path: string) => upper(parsePage(path, ix)!.title), parentPath = `${base}/${level}${intake ? "/" + intake : ""}`;
     if (spec.filter.level) {
-      add("subjects", "By subject", under.filter(([path]) => path !== spec.path && path.startsWith(parentPath + "/") && (subjects.has(path.slice(parentPath.length + 1)) || path === parentPath + "/tech")).map(([path, [jobs]]) => [path, label(path), jobs]));
+      add("subjects", "By subject", under.filter(([path]) => path !== spec.path && path.startsWith(parentPath + "/") && (subjects.has(path.slice(parentPath.length + 1)) || path === parentPath + "/tech" || path === parentPath + "/startups")).map(([path, [jobs]]) => [path, label(path), jobs]));
       add("intakes", "By intake", under.filter(([path]) => { const [when, on, ...rest] = path.slice(base.length + level.length + 2).split("/"); return path !== spec.path && /20\d\d$/.test(when) && on === subject && !rest.length; }).map(([path, [jobs]]) => [path, label(path), jobs]));
     }
     add("same", "The same list elsewhere", [...ix.pages].filter(([path]) => path !== spec.path && path.endsWith(own) && !path.startsWith("/jobs/company/") && !path.startsWith("/jobs/remote/")).flatMap(([path, [jobs]]): [string, string, number][] => { const other = parsePage(path, ix)!; return other.kind === spec.kind && path === placePath(ix, other) + own ? [[path, upper(other.where.replace(/^in /, "") || "Worldwide"), jobs]] : []; }), 80, (path) => Number(path.startsWith(base + "/")));
@@ -176,6 +191,8 @@ function related(ix: JobIndex, spec: Spec) {
   for (const [path, [jobs]] of ix.pages) {
     if (path === spec.path || path === "/jobs" || path.startsWith("/jobs/company/")) continue;
     const p = path.split("/"), last = p.at(-1)!, isRole = p.at(-2) === "role";
+    // A role at startups belongs to that role and to the startups of the place. Other pages reach it through those.
+    if (p.includes("role") && last === "startups") { if (role && path === `${base}/role/${role.slug}/startups`) more.push([path, upper(parsePage(path, ix)!.title), jobs]); continue; }
     if (role && isRole && last === role.slug) {
       // The same role in every other place, near ones first.
       const other = parsePage(path, ix)!;
@@ -194,7 +211,7 @@ function related(ix: JobIndex, spec: Spec) {
     } else if (isRole && p.length - 2 === parts) roles.push([path, named(last), jobs]);
     else if (kind === "city" && depth === 1 && spec.place === undefined) cities.push([path, ix.head.places[ix.byPlace.get(p[2] + "/" + last)!][2], jobs]);
     else if (p[3] === "in" && p.length === 5) places.push([path, Object.values(ix.head.regions).find((n) => stateSlug(n) === last) ?? upper(last), jobs]);
-    else if (depth === 1 || (depth === 2 && (p[parts] === "team" || (last === "tech" && notPlaces.has(p[parts]))))) here.push([path, upper(parsePage(path, ix)!.title), jobs]);
+    else if (depth === 1 || (depth === 2 && (p[parts] === "team" || p[parts] === "startups" || ((last === "tech" || last === "startups") && notPlaces.has(p[parts]))))) here.push([path, upper(parsePage(path, ix)!.title), jobs]);
   }
   // A country leads up to the same list for the whole of Europe.
   if (spec.country !== undefined) for (const [slug, { lands }] of Object.entries(AREAS)) {
@@ -207,26 +224,26 @@ function related(ix: JobIndex, spec: Spec) {
       const at = [`/jobs/remote/${slug}${tail}`, ...(slug === "worldwide" ? [] : [`/jobs/${slug}/remote${tail}`])].find((p) => ix.pages.has(p) && p !== spec.path);
       return at ? [[at, slug === "worldwide" ? "Anywhere in the world" : HOMES[slug].name, ix.pages.get(at)![0]]] : [];
     });
-    add("from", `Remote ${role ? role.name + " " : spec.kind === "tech" ? "tech " : ""}jobs by where you live`, homes);
+    add("from", `Remote ${role ? role.name + " " : spec.kind === "tech" ? "tech " : spec.kind === "startup" ? "startup " : ""}jobs by where you live`, homes);
   }
   add("role-places", role ? `${upper(role.name)} jobs by place` : "", role ? cities : []);
   add("by-country", "By country", countries);
   add("by-city", spec.country === undefined ? "Largest cities" : "By city", role ? [] : cities, spec.country === undefined ? 80 : 400);
   add("by-state", "By state", places);
   // "Remote jobs in Germany" leads to each remote role in Germany, and so does "Remote tech jobs in Germany".
-  if (!role && ["remote", "open", "english", "sponsors", "visa", "relocation", "tech"].includes(spec.kind)) {
-    const whole = spec.path.replace(/\/tech$/, "") + "/role/", under = [...ix.pages].filter(([path]) => path.startsWith(whole)).map(([path, [jobs]]) => [path, named(path.split("/").at(-1)!), jobs] as [string, string, number]);
+  if (!role && ["remote", "open", "english", "sponsors", "visa", "relocation", "tech", "startup"].includes(spec.kind)) {
+    const at = young(spec) && "/startups", whole = spec.path.replace(/\/(?:tech|startups(?:\/.*)?)$/, "") + "/role/", under = [...ix.pages].filter(([path]) => path.startsWith(whole) && path.endsWith(at) && (at || !path.endsWith("/startups"))).map(([path, [jobs]]) => [path, named(path.slice(whole.length).split("/")[0]), jobs] as [string, string, number]);
     const wider = under.length || !spec.home ? under : [...ix.pages].filter(([path]) => path.startsWith("/jobs/remote/role/")).map(([path, [jobs]]) => [path, "Remote " + roleName(familyBySlug.get(path.split("/").at(-1)!)!), jobs] as [string, string, number]);
     if (wider.length) roles.splice(0, roles.length, ...wider);
   }
   // Roles of the same kind lead, then technology, because the site opens on it.
-  add("by-role", role ? `Other roles ${spec.where || "worldwide"}` : "By role", roles, 140, (path) => { const { group } = families[familyBySlug.get(path.slice(path.lastIndexOf("/") + 1))!]; return group === role?.group ? 2 : TECH_GROUPS.has(group) ? 1 : 0; });
+  add("by-role", role ? `Other roles ${spec.where || "worldwide"}` : "By role", roles, 140, (path) => { const { group } = families[familyBySlug.get(path.split("/role/")[1].split("/")[0])!]; return group === role?.group ? 2 : TECH_GROUPS.has(group) ? 1 : 0; });
   add("more", "More ways to browse", [...here, ...more], 160);
   add("elsewhere", role ? `${upper(role.name)} jobs elsewhere` : "", elsewhere, 40);
   // Someone who asked where they can work from needs their own list, its roles and the lists beside it.
   return spec.home ? groups.filter(([id]) => id === "from" || (id === "by-role" && !role)) : groups;
 }
-const notPlaces = new Set(["remote", "team", "role", "company", "companies", "english-speaking", "licensed-sponsors", "visa-sponsorship", "relocation-support", "internships", "graduate-jobs", "working-student-jobs", "part-time", "posted-today", "tech"]), payLine = /^over-\d+k$/;
+const notPlaces = new Set(["remote", "team", "role", "company", "companies", "english-speaking", "licensed-sponsors", "visa-sponsorship", "relocation-support", "internships", "graduate-jobs", "working-student-jobs", "part-time", "posted-today", "tech", "startups"]), payLine = /^over-\d+k$/;
 function placeKind(p: string[]) { if (p.some((x) => payLine.test(x))) return "other"; const n = p.includes("role") ? p.indexOf("role") : p.length; return n === 3 && AREAS[p[2]] ? "area" : n === 3 && !notPlaces.has(p[2]) ? "country" : n === 4 && !AREAS[p[2]] && !notPlaces.has(p[2]) && !notPlaces.has(p[3]) ? "city" : n === 5 && p[3] === "in" ? "state" : "other"; }
 
 const cautions: Partial<Record<Spec["kind"], string>> = {
@@ -243,6 +260,7 @@ const cautions: Partial<Record<Spec["kind"], string>> = {
   today: "Posted in the 24 hours before the last update. The list is rebuilt several times a day.",
   pay: "The yearly pay stated in each advert starts at this figure or higher. Adverts that leave pay out are not listed.",
   tech: "Tech jobs here are roles of every kind at technology companies and startups, and technology roles such as software engineer at any other employer.",
+  startup: "Startups here are employers whose own adverts call them a startup or name a funding round they raised. The round is the latest one those adverts name.",
 };
 
 const marks: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
@@ -307,7 +325,7 @@ export function render(ix: JobIndex, path: string): string | null {
   const groups = paged ? [] : related(ix, spec), questions = paged ? [] : answers(ix, spec, rows, f);
   const map = !paged && spec.kind === "country" ? link(everyIndustry(`/map?market=${ix.head.countries[spec.country!][0]}&posted=21`), "Explore the area on Job Maps") : "";
   // The site opens on technology, so a list of every industry offers its technology jobs first.
-  const tech = !paged && ix.pages.has(base + "/tech") ? chip(ix, base + "/tech", upper(parsePage(base + "/tech", ix)!.title)) : "";
+  const tech = paged ? "" : ["/tech", "/startups"].map((own) => (ix.pages.has(base + own) ? chip(ix, base + own, upper(parsePage(base + own, ix)!.title)) : "")).join(" ").trim();
   const access = f.free ? `${some(f.free, "role")} ${f.free === 1 ? "includes" : "include"} a free application link. A pass opens the rest.` : "Application links need a pass.";
   const counted = `<details><summary>How EzJobs counts these jobs · <time datetime="${new Date(now * 1000).toISOString()}">${short(now)} UTC</time></summary><p>Each vacancy counts once, even when it names several places. Listings come from employers’ own career pages and were posted in the last 21 days. ${f.spotted ? `${num(f.spotted)} had no posting date and ${f.spotted === 1 ? "is" : "are"} marked Spotted with the day we first saw them. ` : ""}Recruitment agencies and frontline roles are left out. <a href="/about">How we check listings</a></p></details>`;
   const faq = questions.flatMap((q) => { const [, ask, body] = /^<h2>(.*?)<\/h2>([\s\S]*)$/.exec(q)!, text = plain(body); return text.length > 20 ? [{ "@type": "Question", name: plain(ask), acceptedAnswer: { "@type": "Answer", text } }] : []; });
@@ -321,7 +339,7 @@ export function render(ix: JobIndex, path: string): string | null {
  <h1>${esc(heading)}</h1>
  <p>${esc(answer)}${recent.length ? " " + esc(upper(recent.join(" and "))) + "." : ""}</p>
  ${cautions[spec.kind] ? `<p>${cautions[spec.kind]}</p>` : ""}${base === "/jobs/united-kingdom" || base === "/jobs/united-kingdom/london/hybrid" ? `<p>${link(studyPath, "How to check UK jobs with no work pattern listed")}</p>` : ""}
- <a class="action" href="${esc(spec.filter.tech ? spec.search : everyIndustry(spec.search))}" rel="nofollow">${spec.search === "/" ? "Search all roles" : "Filter these jobs"}</a> ${tech} ${map}
+ <a class="action" href="${esc(spec.filter.tech || spec.filter.startup ? spec.search : everyIndustry(spec.search))}" rel="nofollow">${spec.filter.startup ? "Search tech and startup jobs" : spec.search === "/" ? "Search all roles" : "Filter these jobs"}</a> ${tech} ${map}
  ${groups.length > 1 ? `<nav class="directory-jumps" aria-label="Browse job groups">${groups.map(([id, name]) => link("#" + id, name)).join("")}</nav>` : ""}</section>
  <h2>${paged ? "More roles" : "Latest roles"}</h2><ul class="cards">${cards}</ul>${pagination}
  ${paged ? "" : `<section class="hiring-summary">${questions.join("")}<p>${esc(access)}</p>${counted}</section>`}
@@ -375,7 +393,7 @@ export function rolePage(ix: JobIndex, i: number, [url, text, , stated]: RecordR
   if (workOf(g) === 1 && reachBits(g) & WORLD) add("/jobs/remote/worldwide");
   for (const p of places.slice(0, 3)) {
     const [land, slug] = ix.head.places[p], base = "/jobs/" + ix.head.countries[land][1];
-    if (slug) { if (family) add(`${base}/${slug}/role/${family.slug}`); if (g & TECH) add(`${base}/${slug}/tech`); add(`${base}/${slug}`); }
+    if (slug) { if (family) add(`${base}/${slug}/role/${family.slug}`); if (g & TECH) add(`${base}/${slug}/tech`); if (ix.companyOf(i)[4]) add(`${base}/${slug}/startups`); add(`${base}/${slug}`); }
     if (family) add(`${base}/role/${family.slug}`);
     if (g & ENGLISH && ENGLISH_PAGES.has(ix.head.countries[land][0])) add(base + "/english-speaking");
     if (g & VISA) add(base + "/visa-sponsorship");

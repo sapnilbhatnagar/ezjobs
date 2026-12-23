@@ -61,6 +61,18 @@ describe("figures about the market", () => {
     expect(html.replaceAll("</a>", "")).toContain(`Berlin, Germany</th><td>${berlin.toLocaleString("en-GB")}</td>`);
     expect(html).toContain(">Data analyst<");
   });
+  it("counts startups, their jobs and the round each names", async () => {
+    const said = ["We raised a $12M Series A led by a well known fund.", "Orbit is a fast-growing AI startup."], some = new Map<string, Feed>(), kinds = ["Software Engineer", "Account Executive", "Product Designer"];
+    towns.slice(0, 6).forEach(([town, country], c) => { for (let firm = 0; firm < 9; firm++) some.set(`lever:${country.toLowerCase()}${firm}`, { names: [`${town} Firm ${firm}`], lights: Array.from({ length: 15 }, (_, n) => ({ id: `${c}-${firm}-${n}`, title: `${kinds[n % 3]} ${n}`, label: `${town}`, country, url: `https://x.example.com/${c}/${firm}/${n}`, posted: now / 1000 - n * 900, work: (n % 3) + 1, flags: 0, body: `${c}-${firm}-${n}`, text: `${firm < 8 ? said[firm % 2] : "We build bridges."} Role ${n} at ${town} ${firm}.` }) as Light) }); });
+    const made = new JobIndex(await decode(build({ feeds: some, catalogue: [], cities: [], registered: new Set(), now, startups: new Map() }).file)), html = statistics(made, "/jobs/statistics/startup-jobs")!, cells = html.replace(/<a [^>]*>|<\/a>/g, "");
+    expect(html).toContain("48 startups have 720 open jobs on EzJobs as of 22 December 2026.");
+    expect(cells).toContain('Berlin, Germany</th><td>120</td><td>8</td><td>120</td><td>40</td>');
+    expect(cells).toContain('Series A</th><td>24</td><td>360</td><td>15.0</td>');
+    expect(cells).toContain('No round named</th><td>24</td><td>360</td><td>15.0</td>');
+    expect(html).toContain('href="/jobs/startups/series-a"');
+    expect(render(made, "/jobs/startups")).toContain("Compare startup jobs by country, city and round");
+    expect(statistics(ix, "/jobs/statistics/startup-jobs")).toBeNull();
+  });
   it("gives the same rows as a file", () => {
     const sheet = statistics(ix, "/jobs/statistics/english-speaking-jobs/csv")!, lines = sheet.trim().split("\n");
     expect(lines[1]).toBe("Country,Adverts read,In English,Share");
