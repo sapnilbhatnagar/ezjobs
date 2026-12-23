@@ -1,4 +1,4 @@
-import { POSTED_WINDOWS, postedParam } from "../shared/postingWindows.ts";
+import { DEFAULT_POSTED, POSTED_WINDOWS, postedParam } from "../shared/postingWindows.ts";
 import { hydrateRoleDetail } from "../server/roleDetail.ts";
 import { hasFullAccess } from "../server/session.ts";
 import { isOpenRole, redactPage } from "../src/lib/accessRules.ts";
@@ -128,7 +128,8 @@ export default async function handler(
         const key = input.get("posted_days");
         const period = POSTED_WINDOWS.find(o => postedParam(o.days) === key);
         if (!period) throw Error("invalid");
-        options.posted_days = key === "hour" ? key : period.days;
+        // The database goes back 45 days. Older open roles are in the job index.
+        options.posted_days = key === "hour" ? key : Math.min(period.days, DEFAULT_POSTED);
       }
       if (input.has("since")) {
         // New since your last visit: an hour in the last 21 days (see migration 046).

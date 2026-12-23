@@ -42,9 +42,11 @@ export async function buildProduct(output, index, escape) {
   const anchors = (list) => list.map(([href, label]) => `<a href="${href}">${escape(label)}</a>`).join(" ");
   const markets = anchors(featuredMarkets), groups = searchGroups.map(([title, list]) => `<h2>${escape(title)}</h2><nav aria-label="${escape(title)}">${anchors(list)}</nav>`).join("\n      ");
   const intro = {
-    "/": `<h1>Jobs worldwide from employer career pages</h1>
+    "/": `<h1>Tech and startup jobs from employer career pages</h1>
       <p>${escape(product)}${await size()}</p>
       <p>Start with the <a href="/jobs">job directory</a> to browse by location, employer or team. With JavaScript enabled, search Job List by title, employer or skill, filter by workplace and date, then open a role to review its requirements.</p>
+      <h2>Does EzJobs only list tech jobs?</h2>
+      <p>No. Job List opens on technology roles at any employer, plus sales, marketing, operations and other roles at technology companies and startups. Choose All industries to see every professional role.</p>
       <h2>Which remote jobs can I do from my country?</h2>
       <p><a href="/jobs/remote">Remote jobs</a> often name the countries they are open to. EzJobs reads that from each advert and groups the roles by where you live, for example <a href="/jobs/united-kingdom/remote">the UK</a>, <a href="/jobs/united-states/remote">the US</a>, <a href="/jobs/canada/remote">Canada</a> or <a href="/jobs/india/remote">India</a>.</p>`,
     "/map": `<h1>Explore hiring with Job Maps</h1>
@@ -67,7 +69,7 @@ export async function buildProduct(output, index, escape) {
       ${route === "/pricing" ? "" : `${route === "/" ? groups : `<h2>Recent hiring by location</h2><nav aria-label="Recent jobs">${markets}</nav>`}
       <p>The Directory covers the past 21 days. Each collection shows the employers with the most listings, free application availability and dates from employer career feeds.</p>`}
       <h2>How to read a listing</h2>
-      <p>Job List and Job Maps show up to 45 days of jobs. Roles first spotted without an employer date appear for up to 21 days. <strong>Posted</strong> gives the employer’s original date. <strong>Spotted</strong> gives the date EzJobs first saw a role when the employer supplied no date.</p>
+      <p>Job List and Job Maps open on the last 45 days of jobs. Last 6 months adds older ones that are still open. Roles first spotted without an employer date appear for up to 21 days. <strong>Posted</strong> gives the employer’s original date. <strong>Spotted</strong> gives the date EzJobs first saw a role when the employer supplied no date.</p>
       ${route === "/pricing" ? "" : `<h2>Is EzJobs free?</h2><p>Preview every role for free. Selected jobs include a free application link. The <a href="/pricing">£${PRICING[0].price.toFixed(2)} weekly pass</a> opens every employer link and renews every week until you cancel.</p>`}
       ${route === "/" ? `<h2>Is EzJobs the same as EZJobs?</h2><p>No. ${escape(distinct)}</p>
       <p>EzJobs on launch sites ${launchSites.map(([href, name]) => `<a href="${href}" target="_blank" rel="noopener">${name}</a>`).join(" ")}</p>` : ""}

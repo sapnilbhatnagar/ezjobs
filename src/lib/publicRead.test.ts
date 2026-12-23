@@ -14,11 +14,12 @@ it("never sends credentials, user searches or paid reads to the shared cache", a
     "geographies=1",
     "pulse=1&city=world",
     "city=world&sort=recent&facets=true&limit=40",
+    "city=world&tech_only=true&sort=recent&facets=true&limit=40",
   ])
     await publicRead(q);
   for (const [url, options] of fetch.mock.calls) {
     expect(url).toMatch(
-      /^https:\/\/ezjobs-public\.[a-z0-9]+\.workers\.dev\/[a-z]+$/,
+      /^https:\/\/ezjobs-public\.[a-z0-9]+\.workers\.dev\/(?:tech-)?[a-z]+$/,
     );
     expect(options.credentials).toBe("omit");
     expect(options.referrerPolicy).toBe("no-referrer");
@@ -217,6 +218,8 @@ it.each([["london","london"],["country%3AGB","uk"],["country%3ADE","germany"],["
     const query = `city=${city}&sort=recent&facets=true&limit=40`;
     await publicRead(query);
     expect(fetch.mock.calls[0][0]).toMatch("workers.dev/" + path);
+    await publicRead(query.replace("&", "&tech_only=true&"));
+    expect(fetch.mock.calls.pop()![0]).toMatch("workers.dev/tech-" + path);
     await publicRead(`pulse=1&city=${city}`);
     expect(fetch.mock.calls[1][0]).toMatch("workers.dev/pulse/" + path);
     await publicRead(`pulse=1&city=${city}`, undefined, { authorization: "Bearer fixture" });

@@ -67,6 +67,15 @@ describe("public-only catalogue cache boundary", () => {
       true,
     );
   });
+  it("asks the database for the 45 days it holds when somebody wants six months, and refuses other periods", async () => {
+    const fetch = vi.fn().mockResolvedValue(Response.json({ items: [], total: 0 }));
+    vi.stubGlobal("fetch", fetch);
+    for (const [asked, sent] of [["180", 45], ["45", 45], ["7", 7], ["hour", "hour"]] as const) {
+      await call("/api/catalogue?city=world&posted_days=" + asked);
+      expect(JSON.parse(fetch.mock.lastCall![1].body).p_options.posted_days, asked).toBe(sent);
+    }
+    expect((await call("/api/catalogue?city=world&posted_days=90")).statusCode).toBe(400);
+  });
   it("rejects malformed and oversized inputs before contacting the database", async () => {
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);

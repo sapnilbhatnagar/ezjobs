@@ -21,12 +21,16 @@ describe("Worldwide job map", () => {
     expect(mapHref("?market=DE&posted=7", 30)).toBe("/map?market=DE&posted=30");
     expect(mapHref("?market=DE&posted=7", DEFAULT_POSTED)).toBe("/map?market=DE");
     expect(mapHref("?posted=hour", DEFAULT_POSTED)).toBe("/map");
+    expect(mapHref("focus=berlin", DEFAULT_POSTED, true)).toBe("/map?focus=berlin&industry=all");
+    expect(mapHref("?market=DE&industry=all", 7)).toBe("/map?market=DE&industry=all&posted=7");
+    expect(mapHref("?market=DE&industry=all", DEFAULT_POSTED, false)).toBe("/map?market=DE");
   });
   it("opens the atlas only for a general map visit", () => {
     expect(isWorldMap("/map", "", "")).toBe(true);
     expect(isWorldMap("/map", "?market=NZ", "")).toBe(true);
     expect(isWorldMap("/map", "?market=GB&city=london", "")).toBe(false);
     expect(isWorldMap("/map", "?world=1&theme=sunset", "")).toBe(true);
+    expect(isWorldMap("/map", "?market=NZ&industry=all", "")).toBe(true);
     for (const search of [
       "?saved=1",
       "?city=london",

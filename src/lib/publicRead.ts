@@ -1,4 +1,4 @@
-import { browseMarkets } from "../../shared/browseMarkets";
+import { browseMarkets, browseViews } from "../../shared/browseMarkets";
 export const publicEdge = "https://ezjobs-public.sapnilbhatnagar07.workers.dev";
 
 type CatalogueResponse = Pick<Response, "ok" | "status" | "json">;
@@ -16,10 +16,9 @@ const routes = new Map([
   ["geographies=1", "cities"],
   ["atlas=1", "map"],
 ]);
-for (const [path, city] of browseMarkets) {
-  routes.set(`pulse=1&city=${encodeURIComponent(city)}`, path === "recent" ? "pulse" : "pulse/" + path);
-  routes.set(`city=${encodeURIComponent(city)}&sort=recent&facets=true&limit=40`, path);
-}
+for (const [path, city] of browseMarkets) routes.set(`pulse=1&city=${encodeURIComponent(city)}`, path === "recent" ? "pulse" : "pulse/" + path);
+for (const [path, { city, tech_only }] of browseViews)
+  routes.set(`city=${encodeURIComponent(city)}${tech_only ? "&tech_only=true" : ""}&sort=recent&facets=true&limit=40`, path);
 
 // A slow public edge must not hold up the whole screen. Give it a head start,
 // then use the first complete JSON body. A normal hit never wakes Vercel.

@@ -219,7 +219,8 @@ export default function Landing() {
               </h2>
               <p>
                 We check employer feeds throughout the day and show roles from
-                the last 45 days. Choose a shorter window in Job List or Job Maps.
+                the last 45 days. Job List and Job Maps can also show a shorter
+                time, or older roles that are still open.
               </p>
               <AppLink href="/jobs">Browse the job directory</AppLink>
             </div>

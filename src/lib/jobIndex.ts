@@ -1,7 +1,7 @@
 // The job index: roles from employers and career sites outside the live catalogue. It answers in the
 // catalogue's own shape. Each list is complete without the other, so one can fail on its own.
 import { searchWords, titleHas } from "../../shared/jobIndex/words";
-import { FRESH_DAYS } from "../../shared/postingWindows";
+import { DEFAULT_POSTED, FRESH_DAYS, OLDEST_POSTED } from "../../shared/postingWindows";
 import { getBackend, ServiceError } from "./backend";
 import type { CataloguePage, CatalogueRole } from "./catalogueTypes";
 import { isIndexRole } from "./shortlist";
@@ -28,7 +28,7 @@ async function read<T>(path: string, signal?: AbortSignal, token?: string, budge
 }
 
 /** Only the options the index understands leave the browser. Everything else returns no roles there. */
-const known = ["city", "country", "query", "roles", "team", "workplace", "company", "min_salary", "senior_only", "sponsor_only", "since", "posted_days", "sort", "facets", "limit", "cursor", "sector", "stage", "located_only", "access", "employers"];
+const known = ["city", "country", "query", "roles", "team", "workplace", "company", "min_salary", "senior_only", "sponsor_only", "tech_only", "since", "posted_days", "sort", "facets", "limit", "cursor", "sector", "stage", "located_only", "access", "employers"];
 export function indexQuery(params: Record<string, unknown>) {
   const query = new URLSearchParams();
   for (const key of known) {
@@ -126,12 +126,13 @@ const add = (a: Record<string, number> = {}, b: Record<string, number> = {}) => 
 };
 /** Totals and filter counts for both lists together. No role is in both. */
 export function sumPages(live: CataloguePage | null, wide: CataloguePage | null): Pick<CataloguePage, "total" | "companies" | "today" | "facets"> {
-  const facets = [live?.facets, wide?.facets].filter((f) => !!f);
+  const facets = [live?.facets, wide?.facets].filter((f) => !!f), own = live?.facets?.posted;
   return {
     total: (live?.total ?? 0) + (wide?.total ?? 0),
     companies: live && live.companies == null ? undefined : (live?.companies ?? 0) + (wide?.companies ?? 0),
     today: live && live.today == null ? undefined : (live?.today ?? 0) + (wide?.today ?? 0),
-    facets: facets.length ? { posted: add(live?.facets?.posted, wide?.facets?.posted), work: add(live?.facets?.work, wide?.facets?.work), hours: add(live?.facets?.hours, wide?.facets?.hours) } : live?.facets,
+    // The live catalogue has nothing older than 45 days, so all of its roles are part of six months.
+    facets: facets.length ? { posted: add(add(own, wide?.facets?.posted), { [OLDEST_POSTED]: own?.[DEFAULT_POSTED] ?? 0 }), work: add(live?.facets?.work, wide?.facets?.work), hours: add(live?.facets?.hours, wide?.facets?.hours), industry: add(live?.facets?.industry, wide?.facets?.industry) } : live?.facets,
   };
 }
 
@@ -145,25 +146,27 @@ export interface IndexAtlas {
 export const indexAtlas = (params: Record<string, unknown>, signal?: AbortSignal) => read<IndexAtlas>("/atlas?" + indexQuery(params), signal, undefined, 6000);
 
 /** Towns and countries the index covers, joined to the catalogue's own cities. */
-export interface Places { countries: { code: string; name: string; roles: number }[]; cities: { id: string; label: string; country_code: string; lat: number; lng: number; roles: number }[] }
+export interface Places { countries: { code: string; name: string; roles: number; tech?: number }[]; cities: { id: string; label: string; country_code: string; lat: number; lng: number; roles: number; tech?: number }[] }
 let places: Promise<Places | null> | undefined;
 export function indexPlaces() {
   return places ??= read<Places>("/places").catch(() => { places = undefined; return null; });
 }
-type Scope = Pick<Geography, "country" | "country_code" | "roles"> & { id: string };
+type Scope = Pick<Geography, "country" | "country_code" | "roles" | "tech"> & { id: string };
+/** Without a count from both sides there is no number to show. */
+const techOf = (own: { tech?: number } | undefined, extra: { tech?: number }) => (extra.tech === undefined || (own && own.tech === undefined) ? undefined : (own?.tech ?? 0) + extra.tech);
 export function joinPlaces(own: { cities: Geography[]; regional: Scope[] }, extra: Places) {
-  const names = new Map(extra.countries.map((c) => [c.code, c.name])), known = new Map(own.cities.map((c) => [c.id, c])), more = new Map<string, number>(), added = new Map<string, Geography>();
+  const names = new Map(extra.countries.map((c) => [c.code, c.name])), known = new Map(own.cities.map((c) => [c.id, c])), more = new Map<string, (typeof extra.cities)[number]>(), added = new Map<string, Geography>();
   for (const c of extra.cities) {
     const mine = known.get(c.id);
-    if (mine?.country_code === c.country_code) more.set(c.id, c.roles);
+    if (mine?.country_code === c.country_code) more.set(c.id, c);
     // A second town with the same address elsewhere is found by its country or by typing its name.
     else if (!mine && !added.has(c.id)) added.set(c.id, { ...c, country: names.get(c.country_code) ?? c.country_code, timezone: "", currency: "", zoom: 11, unmapped: true });
   }
   const mapped = new Set(own.cities.map((c) => c.country_code)), regions = new Map(own.regional.map((c) => [c.country_code, c]));
   return {
-    cities: [...own.cities.map((c) => (more.has(c.id) ? { ...c, roles: (c.roles ?? 0) + more.get(c.id)! } : c)), ...added.values()].sort((a, b) => (b.roles ?? 0) - (a.roles ?? 0)),
+    cities: [...own.cities.map((c) => { const also = more.get(c.id); return also ? { ...c, roles: (c.roles ?? 0) + also.roles, tech: techOf(c, also) } : c; }), ...added.values()].sort((a, b) => (b.roles ?? 0) - (a.roles ?? 0)),
     // A country with mapped cities is counted by its cities, as before.
-    regional: [...own.regional.filter((c) => !names.has(c.country_code)), ...extra.countries.filter((c) => !mapped.has(c.code)).map((c) => ({ id: "country:" + c.code, country: c.name, country_code: c.code, roles: (regions.get(c.code)?.roles ?? 0) + c.roles })),
+    regional: [...own.regional.filter((c) => !names.has(c.country_code)), ...extra.countries.filter((c) => !mapped.has(c.code)).map((c) => ({ id: "country:" + c.code, country: c.name, country_code: c.code, roles: (regions.get(c.code)?.roles ?? 0) + c.roles, tech: techOf(regions.get(c.code), c) })),
       ...own.regional.filter((c) => names.has(c.country_code) && mapped.has(c.country_code))],
   };
 }

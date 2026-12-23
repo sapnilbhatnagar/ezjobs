@@ -18,6 +18,8 @@ export interface Filters {
   seniorOnly: boolean;
   /** Only employers confirmed on the Home Office register of licensed sponsors. */
   sponsorOnly: boolean;
+  /** Every industry. A city opens on technology employers and technology work. */
+  allIndustries: boolean;
   /** Rolling window in days, including the one-hour option. */
   posted: PostedWindow;
 }
@@ -28,6 +30,7 @@ export const emptyFilters: Filters = {
   salary: 0,
   seniorOnly: false,
   sponsorOnly: false,
+  allIndustries: false,
   posted: DEFAULT_POSTED,
 };
 export function discover({

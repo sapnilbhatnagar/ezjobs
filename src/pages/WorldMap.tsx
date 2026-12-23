@@ -73,13 +73,14 @@ export default function WorldMap() {
     [retry, setRetry] = useState(0);
   const [places, setPlaces] = useState<Places | null>(),
     [extra, setExtra] = useState<{ key: string; data: IndexAtlas | null }>();
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(location.search), every = params.get("industry") === "all";
   const market = params.get("market") || "";
   const posted = parsePosted(params.get("posted"));
   const dateLabel = POSTED_WINDOWS.find((option) => option.days === posted)!.label;
   const [filters, setFilters] = useState({
       ...emptyFilters,
       country: /^[A-Z]{2}$/.test(market) ? market : "",
+      industry: every ? "all" : "",
     }),
     [panel, setPanel] = useState(false),
     [hiring, setHiring] = useState(false),
@@ -154,19 +155,21 @@ export default function WorldMap() {
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
   }, [panel, selected]);
+  useEffect(() => setFilters((f) => (f.industry && f.industry !== "all" || (f.industry === "all") === every ? f : { ...f, industry: every ? "all" : "" })), [every]);
   const showFirms = !!city || hiring;
   const scope =
     city?.id || (filters.country ? "country:" + filters.country : "world");
-  // The index has no industry or Y Combinator tags, so those filters use the catalogue alone.
-  const joined = !filters.yc && !filters.industry;
-  const question = JSON.stringify([scope, city?.country_code, filters.team, filters.workplace, posted, joined, showFirms]);
+  // The index knows technology from the rest, but has no sector or Y Combinator tags. Those filters use the catalogue alone.
+  const tech = !filters.industry, sector = tech || filters.industry === "all" ? "" : filters.industry;
+  const joined = !filters.yc && !sector;
+  const question = JSON.stringify([scope, city?.country_code, filters.team, filters.workplace, posted, joined, tech, showFirms]);
   const named = data !== blank && (!focus || !!city || places !== undefined);
   useEffect(() => {
     if (!named) return;
     if (!joined) { setExtra({ key: question, data: null }); return; }
     const ac = new AbortController();
     indexAtlas({
-      city: scope, country: city?.country_code, team: filters.team, workplace: filters.workplace,
+      city: scope, country: city?.country_code, team: filters.team, workplace: filters.workplace, tech_only: tech,
       posted_days: posted === DEFAULT_POSTED ? undefined : posted, employers: showFirms || undefined,
     }, ac.signal)
       .catch(() => null)
@@ -225,11 +228,13 @@ export default function WorldMap() {
     const term = query.trim().toLowerCase();
     return term ? points.filter((p) => p.label.toLowerCase().includes(term)) : points;
   }, [points, query]);
-  const browseJobs = selected === "@jobs" && !filters.yc && !filters.industry;
+  const browseJobs = selected === "@jobs" && joined;
   const current = selected && !browseJobs
     ? employers.find((f) => f.id === selected)
     : undefined;
-  const active = Object.values(filters).filter(Boolean).length + Number(posted !== DEFAULT_POSTED);
+  // Every industry is the wider view, not a filter.
+  const opening = { ...emptyFilters, industry: every ? "all" : "" };
+  const active = Object.values(filters).filter((v) => v && v !== "all").length + Number(posted !== DEFAULT_POSTED);
   const jobPin = useMemo(() => role && rolePin(role, data.cities, scope), [role, data.cities, scope]);
   const list = new URLSearchParams();
   if (city) list.set("city", city.id);
@@ -237,18 +242,20 @@ export default function WorldMap() {
   if (jobDepartment(filters.team)) list.set("department", filters.team);
   if (filters.workplace) list.set("work", filters.workplace);
   if (posted !== DEFAULT_POSTED) list.set("posted", postedParam(posted));
+  if (!tech) list.set("industry", "all");
   const listHref = list.size ? "/?" + list : "/";
   function change(patch: Partial<Filters>, date = posted) {
+    const next = { ...filters, ...patch }, wide = next.industry === "all";
     setSelected("");
-    setFilters({ ...filters, ...patch });
+    setFilters(next);
     setLimit(25);
     if (Object.keys(patch).length) setQuery("");
     if (patch.country !== undefined && patch.country !== filters.country) {
       const country = patch.country;
       setHiring(!!country);
-      navigate(mapHref(country ? "market=" + country : "world=1", date));
-    } else if (date !== posted) {
-      navigate(mapHref(location.search, date), true);
+      navigate(mapHref(country ? "market=" + country : "world=1", date, wide));
+    } else if (date !== posted || wide !== every) {
+      navigate(mapHref(location.search, date, wide), true);
     }
   }
   function browseCountry(country: string) {
@@ -265,6 +272,7 @@ export default function WorldMap() {
     key: "team" | "workplace" | "industry" | "country",
     label: string,
     values: string[],
+    first = [["", "All"]],
   ) {
     return (
       <label>
@@ -273,7 +281,7 @@ export default function WorldMap() {
           value={filters[key]}
           onChange={(e) => change({ [key]: e.target.value })}
         >
-          <option value="">All</option>
+          {first.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
           {[...new Set(values)]
             .sort((a, b) =>
               key === "country"
@@ -313,7 +321,7 @@ export default function WorldMap() {
               <div className="atlas-intro">
                 {city ? (
                   <>
-                    <AppLink href={mapHref("world=1", posted)}>
+                    <AppLink href={mapHref("world=1", posted, every)}>
                       <Globe2 size={15} /> All cities
                     </AppLink>
                     <div style={photo(city.id)} className="atlas-cover">
@@ -329,7 +337,7 @@ export default function WorldMap() {
                     </small>
                     {!city.indexOnly && <AppLink
                       className="atlas-local"
-                      href={mapHref("city=" + city.id, posted)}
+                      href={mapHref("city=" + city.id, posted, every)}
                     >
                       Open local workspace
                     </AppLink>}
@@ -337,7 +345,7 @@ export default function WorldMap() {
                 ) : (
                   <>
                     <div className="atlas-kicker">
-                      Hiring activity · {dateLabel}
+                      {tech ? "Tech and startups" : sector ? "Hiring activity" : "All industries"} · {dateLabel}
                     </div>
                     <h1>{countries.get(filters.country) ?? "Job map"}</h1>
                     <div className="atlas-numbers" hidden={data === blank}>
@@ -455,7 +463,7 @@ export default function WorldMap() {
                       <AppLink
                         className={i ? "atlas-row" : "atlas-cover"}
                         style={i ? {} : photo(c.id)}
-                        href={mapHref("focus=" + c.id, posted)}
+                        href={mapHref("focus=" + c.id, posted, every)}
                         key={c.id}
                         onMouseEnter={() => inspect(c.id)}
                         onMouseLeave={() => inspect("")}
@@ -510,7 +518,7 @@ export default function WorldMap() {
                 return (
                   <AppLink
                     key={c.id}
-                    href={mapHref("focus=" + c.id, posted)}
+                    href={mapHref("focus=" + c.id, posted, every)}
                     aria-label={c.label + ", " + jobs(c.roles)}
                     title={c.label + " · " + jobs(c.roles)}
                     style={{
@@ -576,7 +584,7 @@ export default function WorldMap() {
                     ) {
                       browseCountry(countryResults[0][0]);
                     } else if (!countryResults.length && matches.length === 1) {
-                      navigate(mapHref("focus=" + matches[0].id, posted));
+                      navigate(mapHref("focus=" + matches[0].id, posted, every));
                     }
                   }}
                   onChange={(e) => {
@@ -587,7 +595,7 @@ export default function WorldMap() {
                   }}
                 />
               </label>
-              {!filters.yc && !filters.industry && (
+              {joined && (
                 <button className="atlas-open-jobs" aria-pressed={browseJobs} onClick={e => {
                   if (browseJobs) closePanel();
                   else {
@@ -599,16 +607,22 @@ export default function WorldMap() {
               <button
                 className="atlas-globe"
                 onClick={() => {
-                  setFilters(emptyFilters);
+                  setFilters(opening);
                   setQuery("");
                   setHiring(false);
                   choose("");
                   setReset(reset + 1);
                   setPanel(false);
-                  if (city || market) navigate(mapHref("world=1", posted));
+                  if (city || market) navigate(mapHref("world=1", posted, every));
                 }}
               >
                 <Globe2 size={16} /> Worldwide
+              </button>
+              <button
+                aria-pressed={filters.industry === "all"}
+                onClick={() => change({ industry: filters.industry === "all" ? "" : "all" })}
+              >
+                All industries
               </button>
               <button
                 aria-pressed={filters.workplace === "Remote"}
@@ -685,6 +699,7 @@ export default function WorldMap() {
                   "industry",
                   "Industry",
                   data.firms.flatMap((f) => f.sectors),
+                  [["", "Tech and startups"], ["all", "All industries"]],
                 )}
                 <button
                   aria-pressed={filters.yc}
@@ -695,7 +710,7 @@ export default function WorldMap() {
                 <small role="status">
                   {ready ? jobs(total) + " at " + companies(hiringFirms) : "Counting jobs"}
                 </small>
-                <button onClick={() => change(emptyFilters, DEFAULT_POSTED)}>
+                <button onClick={() => change(opening, DEFAULT_POSTED)}>
                   Clear filters
                 </button>
                 <button onClick={closePanel}>View results</button>

@@ -32,11 +32,13 @@ export type AtlasData = {
   }[];
   // The final field is the shortest matching window in days (0 = last hour).
   // Earlier cached aggregates have no age information and span 21 days.
-  groups: [string, string, string, boolean, string[], number, number?][];
+  // The last field is 1 for technology roles.
+  groups: [string, string, string, boolean, string[], number, number?, number?][];
 };
 export const emptyFilters = {
   team: "",
   workplace: "",
+  /** Nothing opens the map on technology, "all" shows every industry and any other word is one sector. */
   industry: "",
   country: "",
   yc: false,
@@ -67,15 +69,15 @@ export function aggregate(data: AtlasData, filters: Filters, focus: string, post
     data.firms
       .filter(
         (f) =>
-          (!industry || f.sectors.includes(industry)) &&
+          (!industry || industry === "all" || f.sectors.includes(industry)) &&
           (!yc || alumni.has(f.id)),
       )
       .map((f) => [f.id, { ...f, roles: 0, broad: 0 }]),
   );
   let total = 0,
     broadCount = 0;
-  for (const [id, t, w, broad, places, n, bucket = 21] of data.groups) {
-    if (bucket > posted) continue;
+  for (const [id, t, w, broad, places, n, bucket = 21, tech] of data.groups) {
+    if (bucket > posted || (!industry && tech === 0)) continue;
     const firm = firms.get(id);
     if (!firm || (team && team !== t) || (workplace && workplace !== w))
       continue;

@@ -11,6 +11,7 @@ const script = readFileSync("index.html", "utf8").match(
 
 it.each([
   "/",
+  "/?industry=all",
   "/?country=de",
   "/?q=personal",
   "/?job=1",
@@ -22,6 +23,7 @@ it.each([
   "/map?utm_test=a&focus=london",
   "/map?focus=london&posted=7",
   "/map?market=NZ",
+  "/map?market=NZ&industry=all",
   "/map?city=london",
   "/map#private",
 ])("starts only the matching anonymous reads for %s", async (path) => {
@@ -42,11 +44,11 @@ it.each([
     setTimeout: vi.fn(),
   });
   expect(add).toHaveBeenCalledWith("js");
-  const list = { "/": ["recent", "world"], "/?country=de": ["germany", "country:DE"] }[path];
+  const list = { "/": ["tech-recent", "world"], "/?industry=all": ["recent", "world"], "/?country=de": ["tech-germany", "country:DE"] }[path];
   const urls = isWorldMap(location.pathname, location.search, location.hash)
     ? [publicEdge + "/map"]
     : list
-      ? [publicEdge + "/" + list[0], indexEdge + "/roles?" + indexQuery({ city: list[1], sort: "recent", facets: true, limit: 40 }), publicEdge + "/cities"]
+      ? [publicEdge + "/" + list[0], indexEdge + "/roles?" + indexQuery({ city: list[1], tech_only: list[0].startsWith("tech-") || undefined, sort: "recent", facets: true, limit: 40 }), publicEdge + "/cities"]
       : [];
   expect(fetch.mock.calls.map(([url]) => url)).toEqual(urls);
   for (const [url, init] of fetch.mock.calls) {

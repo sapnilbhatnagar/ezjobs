@@ -1,4 +1,4 @@
-import { DEFAULT_POSTED, POSTED_WINDOWS as POSTED, parsePosted, postedParam, type PostedWindow } from "../../shared/postingWindows";
+import { DEFAULT_POSTED, OLDEST_POSTED, POSTED_WINDOWS as POSTED, parsePosted, postedParam, type PostedWindow } from "../../shared/postingWindows";
 import { countryMatch, mapHref as atlasHref, placeKey } from "../lib/cityAtlas";
 import { rolePath } from "../lib/shortlist";
 import { jobDepartment, jobTeams } from "../../shared/jobTeams";
@@ -97,7 +97,13 @@ interface State {
   employer: string;
   located: boolean;
   sort: "recent" | "salary";
+  /** Every industry. The list opens on technology employers and technology work. */
+  all: boolean;
 }
+/** A place's roles in the open view, or nothing until its technology roles have been counted. */
+type Sized = { roles?: number; tech?: number };
+const sizeOf = (place: Sized, all: boolean) => (all ? place.roles : place.tech);
+const rolesText = (v: number | undefined) => (v === undefined ? "" : n(v) + (v === 1 ? " role" : " roles"));
 function readState(): State {
   const p = new URLSearchParams(location.search);
   const country = p.get("country")?.toUpperCase();
@@ -122,6 +128,7 @@ function readState(): State {
     located: p.get("located") === "1",
     senior: p.get("senior") === "1",
     sort: p.get("sort") === "pay" ? "salary" : "recent",
+    all: p.get("industry") === "all",
   };
 }
 function writeState(s: State, job?: string) {
@@ -143,6 +150,7 @@ function writeState(s: State, job?: string) {
   if (s.located) p.set("located", "1");
   if (s.senior) p.set("senior", "1");
   if (s.sort === "salary") p.set("sort", "pay");
+  if (s.all) p.set("industry", "all");
   const next = `/${p.size ? `?${p}` : ""}`;
   if (next !== location.pathname + location.search)
     history.replaceState(history.state, "", next);
@@ -293,6 +301,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
     located_only: state.located || undefined,
     senior_only: state.senior || intent.senior || undefined,
     sponsor_only: state.visa || undefined,
+    tech_only: !state.all || undefined,
     posted_days: state.posted === DEFAULT_POSTED ? undefined : state.posted,
     sort: state.sort,
     access: access.active ? "full" : undefined,
@@ -316,10 +325,13 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
   }, true, 0, feed.refreshKey, city?.unmapped ? "index" : "both", city?.country_code);
 
   // The place: every public city, a country, or one city.
-  const live = useMemo(() => cities.filter((c) => (c.roles ?? 0) > 0), [cities]);
+  const live = useMemo(() => {
+    const order = (c: Sized) => sizeOf(c, state.all) ?? c.roles ?? 0;
+    return cities.filter((c) => (c.roles ?? 0) > 0).sort((a, b) => order(b) - order(a));
+  }, [cities, state.all]);
   const liveCountries = useMemo(() => Array.from(
     new Map([...live, ...regional].map((c) => [c.country_code, c.country])),
-    ([code, name]) => ({ code, name, regionalRoles: regional.find(r => r.country_code === code)?.roles }),
+    ([code, name]) => ({ code, name, regional: regional.find(r => r.country_code === code) }),
   ).sort((a, b) => a.name.localeCompare(b.name)), [live, regional]);
   const pending = results.loading && !results.items.length;
   const unavailable = !!results.error && !results.items.length;
@@ -344,10 +356,15 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
       (sum, [hour, qty]) => Number(hour) >= from ? sum + qty : sum, 0,
     );
   }, [counts, sinceOnly, results.total]);
+  // Older roles that are still open, offered whenever the usual 45 days leave some out.
+  const sixMonths = counts?.posted[OLDEST_POSTED] ?? 0;
+  const older = state.posted === DEFAULT_POSTED && !sinceOnly && sixMonths > results.total && (
+    <button type="button" className="jl-older" onClick={() => set({ posted: OLDEST_POSTED })}>Show {rolesText(sixMonths)} from the last 6 months</button>
+  );
   const country = state.scope.startsWith("country:")
     ? liveCountries.find((c) => c.code === state.scope.slice(8))
     : undefined;
-  const mapHref = atlasHref(city ? "focus=" + city.id : country ? "market=" + country.code : "", state.posted);
+  const mapHref = atlasHref([city ? "focus=" + city.id : country ? "market=" + country.code : "", state.all && "industry=all"].filter(Boolean).join("&"), state.posted);
   const postedLabelText = POSTED.find(o => o.days === state.posted)!.label;
   useEffect(() => setMapHref(mapHref), [setMapHref, mapHref]);
   const placeName =
@@ -369,7 +386,9 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
     state.scope === "country:GB" ||
     city?.country_code === "GB";
   const nearby = country ? live.filter(c => c.country_code === country.code) : live;
-  const placeCities = city ? 1 : live.filter(c => !country || c.country_code === country.code).length;
+  const hiring = [...live, ...regional].filter(c => sizeOf(c, state.all) !== 0);
+  const placeCities = city ? 1 : live.filter(c => sizeOf(c, state.all) !== 0 && (!country || c.country_code === country.code)).length;
+  const placeCountries = new Set(hiring.map(c => c.country_code)).size;
 
   const filtered = !!(
     state.q ||
@@ -623,11 +642,24 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                   </span>
                 )}
               </div>
-              <AppLink className="jl-explore" href={mapHref}>
-                <MapIcon size={16} aria-hidden="true" />
-                {country && !placeCities ? "Explore hiring" : "Explore on map"}
-              </AppLink>
-              <h1 id="jl-title">Jobs {inPlace}</h1>
+              <div className="jl-view">
+                <div className="jl-sort" role="group" aria-label="Industry">
+                  {[false, true].map((all) => {
+                    const size = counts?.industry?.[all ? "all" : "tech"];
+                    return (
+                      <button key={String(all)} type="button" aria-pressed={state.all === all} onClick={() => set({ all })}>
+                        {all ? "All industries" : "Tech and startups"}
+                        <span>{size !== undefined ? n(size) : pending ? "…" : ""}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <AppLink className="jl-explore" href={mapHref}>
+                  <MapIcon size={16} aria-hidden="true" />
+                  {country && !placeCities ? "Explore hiring" : "Explore on map"}
+                </AppLink>
+              </div>
+              <h1 id="jl-title">{state.all ? "Jobs" : "Tech and startup jobs"} {inPlace}</h1>
               <p className="jl-count" aria-live="polite">
                 {pending ? (
                   "Counting open roles"
@@ -648,12 +680,13 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                       <>
                         {" "}
                         · <strong>{placeCities}</strong> cities
-                        {!country && liveCountries.length > 1 && (
-                          <> · {liveCountries.length} countries</>
+                        {!country && placeCountries > 1 && (
+                          <> · {placeCountries} countries</>
                         )}
                       </>
                     )}
                     {" · "}{postedLabelText}
+                    <br />{older}
                   </>
                 )}
               </p>
@@ -689,7 +722,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                     aria-pressed={state.scope === c.id}
                     onClick={() => pickPlace(c.id)}
                   >
-                    {c.label} {!filtered && <span>{n(c.roles ?? 0)}</span>}
+                    {c.label} {!filtered && sizeOf(c, state.all) !== undefined && <span>{n(sizeOf(c, state.all)!)}</span>}
                   </button>
                 ))}
               <button type="button" className="jl-all-places" onClick={e => { e.currentTarget.focus({ preventScroll: true }); setPlaceOpen(true); }} aria-haspopup="dialog">
@@ -721,7 +754,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                     });
                   }}
                 >
-                  {feed.arrived && !filtered
+                  {feed.arrived && !filtered && state.all
                     ? `${feed.arrived > 99 ? "99+" : feed.arrived} new ${feed.arrived === 1 ? "role" : "roles"}`
                     : "Roles updated"}
                   <em>Show</em>
@@ -848,14 +881,17 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                     {sinceOnly
                       ? "Nothing new here since your last visit."
                       : filtered
-                        ? `No roles match these filters ${inPlace}.`
-                        : `No open roles ${inPlace} in the last ${DEFAULT_POSTED} days.`}
+                        ? `No ${state.all ? "" : "tech or startup "}roles match these filters ${inPlace}.`
+                        : `No open ${state.all ? "" : "tech or startup "}roles ${inPlace} in the last ${DEFAULT_POSTED} days.`}
                   </p>
-                  {filtered ? (
+                  {!state.all && counts?.industry?.all ? (
+                    <button type="button" onClick={() => set({ all: true })}>Show {rolesText(counts.industry.all)} in all industries</button>
+                  ) : older ? null : filtered ? (
                     <button type="button" onClick={clear}>Clear filters</button>
                   ) : state.scope !== "world" && (
                     <button type="button" onClick={() => pickPlace("world")}>Search everywhere</button>
                   )}
+                  {older}
                 </div>
               ) : (
                 <>
@@ -890,6 +926,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                 <p className="jl-end">
                   Showing {n(results.items.length)} {filtered ? "matching" : "open"}{" "}
                   {results.items.length === 1 ? "role" : "roles"} {inPlace}.
+                  {" "}{older}
                 </p>
               )}
             </section>
@@ -909,6 +946,8 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
           onClose={() => setPlaceOpen(false)}
           cities={live}
           countries={liveCountries}
+          all={state.all}
+          total={{ cities: live.filter(c => sizeOf(c, state.all) !== 0).length, countries: placeCountries }}
           scope={state.scope}
           onPick={pickPlace}
         />
@@ -1095,6 +1134,8 @@ function PlacePicker({
   onClose,
   cities,
   countries,
+  all,
+  total,
   scope,
   onPick,
 }: {
@@ -1102,7 +1143,10 @@ function PlacePicker({
   onClose: () => void;
   loading: boolean;
   cities: Geography[];
-  countries: readonly { code: string; name: string; regionalRoles?: number }[];
+  countries: readonly { code: string; name: string; regional?: Sized }[];
+  /** Count every industry, or technology alone. */
+  all: boolean;
+  total: { cities: number; countries: number };
   scope: string;
   onPick: (scope: string) => void;
 }) {
@@ -1118,14 +1162,14 @@ function PlacePicker({
       countryMatch: countryMatch(c.code, c.name, query),
       cities: cities
         .filter((g) => g.country_code === c.code)
-        .sort((a, b) => (b.roles ?? 0) - (a.roles ?? 0)),
+        .sort((a, b) => (sizeOf(b, all) ?? 0) - (sizeOf(a, all) ?? 0)),
     }))
     .map((g) => ({
       ...g,
-      roles: g.regionalRoles ?? g.cities.reduce((t, c) => t + (c.roles ?? 0), 0),
+      roles: g.regional ? sizeOf(g.regional, all) ?? 0 : g.cities.reduce((t, c) => t + (sizeOf(c, all) ?? 0), 0),
       cities: g.countryMatch ? g.cities : g.cities.filter(c => placeKey(c.label).includes(query)),
     }))
-    .filter((g) => g.cities.length || (g.regionalRoles && g.countryMatch))
+    .filter((g) => g.cities.length || (g.regional?.roles && g.countryMatch))
     .sort((a, b) => b.roles - a.roles);
   return (
     <Dialog
@@ -1178,7 +1222,7 @@ function PlacePicker({
         >
           <strong>Everywhere</strong>
           <small>
-            {cities.length} cities · {countries.length} countries
+            {total.cities} cities · {total.countries} countries
           </small>
         </button>}
         {groups.map((g) => (
@@ -1195,7 +1239,7 @@ function PlacePicker({
                   >
                     <strong>{g.name}</strong>
                     <small>
-                      {g.regionalRoles ? n(g.regionalRoles) + (g.regionalRoles === 1 ? " role" : " roles")
+                      {g.regional?.roles ? rolesText(sizeOf(g.regional, all))
                         : g.cities.length + (g.cities.length === 1 ? " city" : " cities")}
                     </small>
                   </button>
@@ -1210,7 +1254,7 @@ function PlacePicker({
                     onClick={() => onPick(c.id)}
                   >
                     <strong>{c.label}</strong>
-                    <small>{n(c.roles ?? 0)} {c.roles === 1 ? "role" : "roles"}</small>
+                    <small>{rolesText(sizeOf(c, all))}</small>
                   </button>
                 </li>
               ))}
@@ -1218,7 +1262,7 @@ function PlacePicker({
           </section>
         ))}
         <p className="jl-picker-note">
-          Counts include all roles from the last {DEFAULT_POSTED} days before filters. A role
+          Counts include {all ? "all" : "tech and startup"} roles from the last {DEFAULT_POSTED} days before filters. A role
           can appear in several cities. Remote roles may require living in the
           country shown.
         </p>

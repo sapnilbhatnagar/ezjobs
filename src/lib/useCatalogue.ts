@@ -23,6 +23,8 @@ export interface SearchOptions {
   senior_only?: boolean;
   /** Only employers confirmed on the Home Office register of licensed sponsors. */
   sponsor_only?: boolean;
+  /** Technology companies, and technology work at any other employer. */
+  tech_only?: boolean;
   /** Only dated roles posted after this hour (ISO, rounded down to the hour): new since the last visit. */
   since?: string;
   /** Omitted for the cached worldwide default. Shorter windows use the same server-side filter. */
@@ -271,13 +273,15 @@ export interface Geography {
   zoom: number;
   /** Fresh roles and hiring companies in the city now. */
   roles?: number;
+  /** Technology roles among them, once they have been counted. */
+  tech?: number;
   companies?: number;
   /** A town only the job index covers. It has no pins on the map. */
   unmapped?: boolean;
 }
 // Public locations only. Share one request across route transitions and
 // respect the catalogue's 15 second browser freshness window.
-type CountryScope = Pick<Geography, "country" | "country_code" | "roles"> & { id: string };
+type CountryScope = Pick<Geography, "country" | "country_code" | "roles" | "tech"> & { id: string };
 type Locations = { cities: Geography[]; regional: CountryScope[] };
 let locations: { data: Locations; until: number } | undefined;
 let loadingLocations: Promise<Locations> | undefined;

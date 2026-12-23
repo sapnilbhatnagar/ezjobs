@@ -28,7 +28,7 @@
         "caption": "The City of London from above. Sponsorship in London concentrates in finance, tech, health and professional services."
       },
       "cta": "London jobs at licensed employers",
-      "ctaHref": "/?city=london&visa=1",
+      "ctaHref": "/?city=london&visa=1&industry=all",
       "related": [
         {
           "title": "Jobs in Canary Wharf",
@@ -375,7 +375,7 @@
         "caption": "A first job team in a London office. Schemes train in cohorts, entry level roles train on the job. Both count."
       },
       "cta": "Find graduate and early career roles in London",
-      "ctaHref": "/?city=london&q=graduate",
+      "ctaHref": "/?city=london&q=graduate&industry=all",
       "related": [
         {
           "title": "Visa sponsorship jobs in London",

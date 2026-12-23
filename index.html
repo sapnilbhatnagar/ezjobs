@@ -15,18 +15,19 @@
       const route = location.pathname;
       const atlas = route === "/map" && !location.hash &&
         [...new URLSearchParams(location.search).keys()].every(key =>
-          ["focus", "market", "world", "posted", "theme", "ref"].includes(key) || key.startsWith("utm_"));
+          ["focus", "market", "world", "industry", "posted", "theme", "ref"].includes(key) || key.startsWith("utm_"));
       const params = new URLSearchParams(location.search);
       const list = route === "/" && !location.hash && [...params.keys()].every(key =>
-        ["country", "city", "theme", "ref"].includes(key) || key.startsWith("utm_"));
+        ["country", "city", "industry", "theme", "ref"].includes(key) || key.startsWith("utm_"));
       const market = params.has("city")
         ? (params.get("city") === "london" ? "london" : null)
         : params.has("country")
           ? new Map([["GB", "uk"], ["DE", "germany"], ["NL", "netherlands"]]).get(params.get("country").toUpperCase())
           : "recent";
       const place = { recent: "world", london: "london", uk: "country:GB", germany: "country:DE", netherlands: "country:NL" }[market];
-      const index = "roles?city=" + encodeURIComponent(place) + "&sort=recent&facets=true&limit=40";
-      const reads = atlas ? ["map"] : list && market ? [market, index, "cities"] : [];
+      const tech = params.get("industry") !== "all";
+      const index = "roles?city=" + encodeURIComponent(place) + (tech ? "&tech_only=true" : "") + "&sort=recent&facets=true&limit=40";
+      const reads = atlas ? ["map"] : list && market ? [(tech ? "tech-" : "") + market, index, "cities"] : [];
       if (reads.length && typeof AbortSignal.timeout === "function") {
         window.ezJobsStarted = typeof performance === "undefined" ? 0 : performance.now();
         const first = window.ezJobsFirst = new Map();
@@ -64,21 +65,21 @@
     <meta name="theme-color" content="#efe7da" />
     <meta
       name="description"
-      content="Search up to 45 days of jobs from employer career pages. Filter by location, team and workplace and apply directly with employers."
+      content="Search up to 45 days of tech and startup jobs from employer career pages. Filter by location, team and workplace, apply directly or switch to all industries."
     />
-    <title>Jobs worldwide from employer career pages | EzJobs</title>
+    <title>Tech and startup jobs from employer career pages | EzJobs</title>
     <link rel="canonical" href="https://www.ezjobs.company/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="EzJobs" />
     <meta property="og:locale" content="en_GB" />
-    <meta property="og:title" content="Jobs worldwide from employer career pages | EzJobs" />
-    <meta property="og:description" content="Search up to 45 days of jobs from employer career pages. Filter by location, team and workplace and apply directly with employers." />
+    <meta property="og:title" content="Tech and startup jobs from employer career pages | EzJobs" />
+    <meta property="og:description" content="Search up to 45 days of tech and startup jobs from employer career pages. Filter by location, team and workplace, apply directly or switch to all industries." />
     <meta property="og:url" content="https://www.ezjobs.company/" />
     <meta property="og:image" content="https://www.ezjobs.company/og-image.jpg?v=gold-2" />
     <meta property="og:image:alt" content="EzJobs. Jobs worldwide from employer career pages" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Jobs worldwide from employer career pages | EzJobs" />
-    <meta name="twitter:description" content="Search up to 45 days of jobs from employer career pages. Filter by location, team and workplace and apply directly with employers." />
+    <meta name="twitter:title" content="Tech and startup jobs from employer career pages | EzJobs" />
+    <meta name="twitter:description" content="Search up to 45 days of tech and startup jobs from employer career pages. Filter by location, team and workplace, apply directly or switch to all industries." />
     <meta name="twitter:image" content="https://www.ezjobs.company/og-image.jpg?v=gold-2" />
     <meta name="twitter:image:alt" content="EzJobs. Jobs worldwide from employer career pages" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.ezjobs.company/#organization","name":"EzJobs","alternateName":"ezjobs.company","description":"EzJobs lists professional jobs read straight from employers’ own career sites, with posting dates, a map and links to apply directly.","disambiguatingDescription":"EzJobs is the job search at www.ezjobs.company, run from London. It isn’t connected to EZJobs at ezjobs.io or to other apps with similar names.","url":"https://www.ezjobs.company/","logo":"https://www.ezjobs.company/icon-512.png","sameAs":["https://github.com/sapnilbhatnagar/ezjobs"],"address":{"@type":"PostalAddress","addressLocality":"London","addressCountry":"GB"}}</script>
@@ -112,8 +113,8 @@
   <body>
     <div id="root">
       <main class="product-brief">
-        <h1>Jobs worldwide from employer career pages</h1>
-        <p>Browse up to 45 days of jobs. Roles without a posting date appear for up to 21 days. Posted uses the employer’s date. Spotted means the date EzJobs first saw a role without a posting date.</p>
+        <h1>Tech and startup jobs from employer career pages</h1>
+        <p>Browse the last 45 days of jobs, or up to 6 months of jobs that are still open. The list opens on tech and startup jobs, with all industries one choice away. Roles without a posting date appear for up to 21 days. Posted uses the employer’s date. Spotted means the date EzJobs first saw a role without a posting date.</p>
         <nav><a href="/jobs">Job directory</a><a href="/jobs/remote">Remote jobs</a><a href="/jobs/united-states/remote">Remote jobs in the US</a><a href="/jobs/united-kingdom/remote">Remote jobs in the UK</a><a href="/jobs/canada/remote">Remote jobs in Canada</a><a href="/jobs/india/remote">Remote jobs in India</a><a href="/map">Job Maps</a><a href="/pricing">Pricing</a><a href="/about">About EzJobs</a></nav>
       </main>
       <div class="boot" role="status">

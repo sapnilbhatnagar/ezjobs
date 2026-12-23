@@ -71,7 +71,7 @@ export default function MapRoles({
   close: () => void;
   city?: City;
 }) {
-  const { team, workplace, country } = filters;
+  const { team, workplace, country } = filters, tech_only = !filters.industry || undefined;
   const access = useAccess();
   const label =
     city?.label ||
@@ -94,12 +94,13 @@ export default function MapRoles({
     [...browseMarkets.values()].includes(scope);
   const roles = useCatalogue(
     shared
-      ? { city: scope, sort: "recent", facets: true, limit: 40 }
+      ? { city: scope, tech_only, sort: "recent", facets: true, limit: 40 }
       : {
           company: firm?.id,
           city: scope,
           team,
           workplace,
+          tech_only,
           posted_days: posted === DEFAULT_POSTED ? undefined : posted,
           query,
           limit: 20,

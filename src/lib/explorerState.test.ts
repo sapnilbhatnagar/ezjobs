@@ -4,7 +4,7 @@ import { emptyFilters } from "./discovery";
 import { LAST_HOUR, POSTED_WINDOWS } from "../../shared/postingWindows";
 describe("discovery context in the URL", () => {
   it("preserves the selected date range and city without fractional URL values", () => {
-    for (const { days } of POSTED_WINDOWS) {
+    for (const { days } of POSTED_WINDOWS.filter((o) => o.days <= 45)) {
       const state = readExplorerState("?city=berlin");
       state.filters.posted = days;
       const url = writeExplorerState(state, "?posted=7&recent=1");
@@ -13,6 +13,11 @@ describe("discovery context in the URL", () => {
         days === 45 ? null : days === LAST_HOUR ? "hour" : String(days),
       );
     }
+  });
+  it("opens a six-month link on the 45 days that pins go back", () => {
+    const state = readExplorerState("?city=berlin&posted=180");
+    expect(state.filters.posted).toBe(45);
+    expect(writeExplorerState(state, "?posted=180")).not.toContain("posted");
   });
   it("supports legacy weekly links and rejects unsupported date windows", () => {
     expect(readExplorerState("?recent=1").filters.posted).toBe(7);
@@ -40,6 +45,7 @@ describe("discovery context in the URL", () => {
         stage: "Series B",
         salary: 80,
         seniorOnly: true,
+        allIndustries: true,
         posted: 3 as const,
       },
       mode: "jobs" as const,

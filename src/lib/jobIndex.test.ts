@@ -39,11 +39,15 @@ describe("joining two lists", () => {
     expect(byTitle(at("x", 1, { rank: 7 }))).toBe(7);
   });
   it("adds totals and filter counts, and works with either list alone", () => {
-    const page = (total: number) => ({ items: [], next_cursor: null, total, companies: 2, today: 1, facets: { posted: { "7": total }, work: { Remote: 1 }, hours: { 5: 1 } } });
-    expect(sumPages(page(3), page(4))).toEqual({ total: 7, companies: 4, today: 2, facets: { posted: { "7": 7 }, work: { Remote: 2 }, hours: { 5: 2 } } });
+    const page = (total: number) => ({ items: [], next_cursor: null, total, companies: 2, today: 1, facets: { posted: { "7": total }, work: { Remote: 1 }, hours: { 5: 1 }, industry: { tech: 1, all: total } } });
+    expect(sumPages(page(3), page(4))).toEqual({ total: 7, companies: 4, today: 2, facets: { posted: { "7": 7, "180": 0 }, work: { Remote: 2 }, hours: { 5: 2 }, industry: { tech: 2, all: 7 } } });
     expect(sumPages(null, page(4)).total).toBe(4);
     expect(sumPages(page(3), null).total).toBe(3);
     expect(sumPages({ items: [], total: 1, next_cursor: null }, page(4)).companies).toBeUndefined();
+    // Only the index has roles older than 45 days. The live ones are part of six months too.
+    const dated = (posted: Record<string, number>) => ({ ...page(1), facets: { ...page(1).facets, posted } });
+    expect(sumPages(dated({ "45": 3 }), dated({ "45": 4, "180": 10 })).facets!.posted).toEqual({ "45": 7, "180": 13 });
+    expect(sumPages(dated({ "45": 3 }), null).facets!.posted).toEqual({ "45": 3, "180": 3 });
   });
 });
 
@@ -100,5 +104,14 @@ it("adds the index's towns to the picker without claiming they are on the map", 
     cities: [{ id: "berlin", label: "Berlin", country_code: "DE", lat: 1, lng: 1, roles: 4 }, { id: "austin", label: "Austin, TX", country_code: "US", lat: 1, lng: 1, roles: 40 }],
   });
   expect(cities.map((c) => [c.id, c.roles, !!c.unmapped])).toEqual([["austin", 40, true], ["berlin", 14, false]]);
+  expect(cities.every((c) => c.tech === undefined)).toBe(true);
   expect(regional).toEqual([{ id: "country:SE", country: "Sweden", country_code: "SE", roles: 12 }, { id: "country:US", country: "United States", country_code: "US", roles: 50 }]);
+});
+
+it("adds up a place's technology roles only when both sources have counted them", () => {
+  const berlin = { id: "berlin", label: "Berlin", country: "Germany", country_code: "DE", timezone: "", currency: "EUR" as const, lat: 1, lng: 1, zoom: 12, roles: 10 };
+  const extra = { countries: [{ code: "DE", name: "Germany", roles: 9, tech: 4 }, { code: "SE", name: "Sweden", roles: 3, tech: 1 }], cities: [{ id: "berlin", label: "Berlin", country_code: "DE", lat: 1, lng: 1, roles: 4, tech: 2 }, { id: "bonn", label: "Bonn", country_code: "DE", lat: 1, lng: 1, roles: 5, tech: 0 }] };
+  const tech = (more: object) => { const { cities, regional } = joinPlaces({ cities: [{ ...berlin, ...more }], regional: [{ id: "country:SE", country: "Sweden", country_code: "SE", roles: 5, ...more }] }, extra); return [...cities, ...regional].map((c) => [c.id, c.tech]); };
+  expect(tech({ tech: 6 })).toEqual([["berlin", 8], ["bonn", 0], ["country:SE", 7]]);
+  expect(tech({})).toEqual([["berlin", undefined], ["bonn", 0], ["country:SE", undefined]]);
 });

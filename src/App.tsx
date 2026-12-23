@@ -385,6 +385,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       sort: sort === "salary" ? "salary" : "recent",
       senior_only: filters.seniorOnly || intent.senior,
       sponsor_only: filters.sponsorOnly || undefined,
+      tech_only: !filters.allIndustries || undefined,
       posted_days: filters.posted,
       access: accessParam,
       v: feed.refreshKey,
@@ -411,6 +412,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       sort: "recent",
       senior_only: filters.seniorOnly || intent.senior,
       sponsor_only: filters.sponsorOnly || undefined,
+      tech_only: !filters.allIndustries || undefined,
       posted_days: filters.posted,
       access: accessParam,
       v: feed.refreshKey,
@@ -699,6 +701,9 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       : []),
     ...(filters.sponsorOnly
       ? [{ key: "sponsorOnly" as const, label: "Visa sponsors" }]
+      : []),
+    ...(filters.allIndustries
+      ? [{ key: "allIndustries" as const, label: "All industries" }]
       : []),
     ...(filters.posted !== DEFAULT_POSTED
       ? [{ key: "posted" as const, label: postedLabel }]
@@ -1159,7 +1164,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               {/* The same controls, order and sizes as the Job List and the Tracker. */}
               <ProductControls
                 current="map"
-                listHref={`/?city=${cityId}${filters.posted === DEFAULT_POSTED ? "" : "&posted=" + postedParam(filters.posted)}`}
+                listHref={`/?city=${cityId}${filters.posted === DEFAULT_POSTED ? "" : "&posted=" + postedParam(filters.posted)}${filters.allIndustries ? "&industry=all" : ""}`}
                 palette={paletteId}
                 onPalette={choosePalette}
                 clusterStyle={clusterStyle}
@@ -2202,6 +2207,11 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 />
               </label>
               <label className="filter-switch">
+                <input type="checkbox" role="switch" checked={draft.allIndustries}
+                  onChange={({ currentTarget: { checked } }) => setDraft((f) => ({ ...f, allIndustries: checked }))} />
+                All industries, not only tech and startups
+              </label>
+              <label className="filter-switch">
                 <input type="checkbox" role="switch" checked={draft.seniorOnly}
                   onChange={({ currentTarget: { checked } }) => setDraft((f) => ({ ...f, seniorOnly: checked }))} />
                 Senior roles only
@@ -2221,7 +2231,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   role="radiogroup"
                   aria-labelledby="filter-posted-label"
                 >
-                  {POSTED_WINDOWS.map(({ days, label }) => (
+                  {POSTED_WINDOWS.filter(({ days }) => days <= DEFAULT_POSTED).map(({ days, label }) => (
                     <label key={days}>
                       <input
                         type="radio"

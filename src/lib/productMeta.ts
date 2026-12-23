@@ -4,8 +4,8 @@ import { aboutIntro, aboutTitle } from "./about.ts";
 // Shared by the static first response and client-side route changes.
 export const productMeta = {
   "/": {
-    title: "Jobs worldwide from employer career pages | EzJobs",
-    description: "Search up to 45 days of jobs from employer career pages. Filter by location, team and workplace and apply directly with employers.",
+    title: "Tech and startup jobs from employer career pages | EzJobs",
+    description: "Search up to 45 days of tech and startup jobs from employer career pages. Filter by location, team and workplace, apply directly or switch to all industries.",
   },
   "/map": {
     title: "Job Maps | Find jobs by city and employer | EzJobs",

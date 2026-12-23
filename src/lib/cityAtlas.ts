@@ -1,8 +1,11 @@
 import type { Geography } from "./useCatalogue";
 import { DEFAULT_POSTED, postedParam, type PostedWindow } from "../../shared/postingWindows";
 
-export function mapHref(search: string, posted: PostedWindow) {
+/** `everyIndustry` sets or removes that choice. Without it, the address keeps its own. */
+export function mapHref(search: string, posted: PostedWindow, everyIndustry?: boolean) {
   const params = new URLSearchParams(search);
+  if (everyIndustry) params.set("industry", "all");
+  else if (everyIndustry === false) params.delete("industry");
   if (posted === DEFAULT_POSTED) params.delete("posted");
   else params.set("posted", postedParam(posted));
   return params.size ? "/map?" + params : "/map";
@@ -13,7 +16,7 @@ export function isWorldMap(path: string, search: string, hash: string) {
   const params = new URLSearchParams(search);
   return [...params.keys()].every(
     (k) =>
-      ["world", "focus", "market", "posted", "theme", "ref"].includes(k) ||
+      ["world", "focus", "market", "industry", "posted", "theme", "ref"].includes(k) ||
       k.startsWith("utm_"),
   );
 }

@@ -62,7 +62,7 @@ export const aboutAnswers = [
   ],
   [
     "What does Spotted mean?",
-    "We use the employer’s original posting date when it’s available. If the employer doesn’t give a date, Spotted tells you when we first saw the role. Spotted roles stay for up to 21 days. Jobs with an exact posting date can appear for up to 45 days if the employer feed still lists them.",
+    "We use the employer’s original posting date when it’s available. If the employer doesn’t give a date, Spotted tells you when we first saw the role. Spotted roles stay for up to 21 days. Jobs with an exact posting date appear for up to 45 days while the employer’s feed still lists them. Choose Last 6 months to see older ones that are still open.",
   ],
   [
     "Why do some jobs have no map pin?",

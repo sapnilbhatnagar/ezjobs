@@ -6,6 +6,7 @@ export const FRESH_DAYS = 21;
 /** The oldest open adverts the job index holds. Only a search that asks for them shows any older than DEFAULT_POSTED. */
 export const OLDEST_POSTED = 180;
 export const POSTED_WINDOWS = [
+  { days: OLDEST_POSTED, label: "Last 6 months" },
   { days: DEFAULT_POSTED, label: "Last 45 days" },
   { days: 30, label: "Last 30 days" },
   { days: 21, label: "Last 21 days" },

@@ -47,7 +47,7 @@ afterEach(() => {
 
 it("keeps country-only coverage precise and moves to the market view", () => {
   const html = render("?country=nz", { items: [role], companies: asCompanies([role]), total: 1 });
-  expect(html).toContain("Jobs in New Zealand");
+  expect(html).toContain("Tech and startup jobs in New Zealand");
   expect(html).toContain('href="/map?market=NZ"');
   expect(html).toContain("Waikato, New Zealand");
   expect(html).not.toContain("</strong> cities");
@@ -101,7 +101,7 @@ it.each([true, false])("preserves loaded roles and counts after a failed request
     items: [role], companies: asCompanies([role]), total: 2, hasMore: true,
     error: "Request failed", moreError,
   });
-  expect(html).toContain("Jobs worldwide");
+  expect(html).toContain("Tech and startup jobs worldwide");
   expect(html).toContain("Regional counsel");
   expect(html).toContain("<strong>2</strong> open roles");
   expect(html).toContain(moreError ? "Request failed" : "Showing the previous results");
@@ -120,4 +120,40 @@ it.each([["hour", 1 / 24], ["21", 21], ["30", 30]] as const)("shares %s with Job
   const html = render("?posted=" + key);
   expect(html).toContain('href="/map?posted=' + key + '"');
   expect(vi.mocked(useCatalogue).mock.calls[0][0].posted_days).toBe(days);
+});
+
+it("opens on technology, counts both choices and carries every industry to the map", () => {
+  const meta = { companies: 2, today: 1, facets: { posted: {}, work: {}, industry: { tech: 1200, all: 3400 } } };
+  const opening = render("", { items: [role], companies: asCompanies([role]), total: 1200, meta });
+  expect(vi.mocked(useCatalogue).mock.calls[0][0].tech_only).toBe(true);
+  expect(opening).toMatch(/aria-pressed="true">Tech and startups<span>1,200<\/span>/);
+  expect(opening).toMatch(/aria-pressed="false">All industries<span>3,400<\/span>/);
+  expect(opening).toContain('href="/map"');
+  vi.mocked(useCatalogue).mockClear();
+  const wide = render("?industry=all&country=NZ", { items: [role], companies: asCompanies([role]), total: 3400, meta });
+  expect(vi.mocked(useCatalogue).mock.calls[0][0].tech_only).toBeUndefined();
+  expect(wide).toContain("Jobs in New Zealand");
+  expect(wide).toMatch(/aria-pressed="true">All industries/);
+  expect(wide).toContain('href="/map?market=NZ&amp;industry=all"');
+});
+
+it("offers every industry when technology has nothing here", () => {
+  const html = render("?country=NZ", { meta: { companies: 0, today: 0, facets: { posted: {}, work: {}, industry: { tech: 0, all: 7 } } } });
+  expect(html).toContain("No open tech or startup roles in New Zealand");
+  expect(html).toContain("Show 7 roles in all industries");
+});
+
+it("offers the older open roles beside the count, after the last role and when nothing newer fits", () => {
+  const meta = (usual: number, half: number) => ({ companies: 1, today: 0, facets: { posted: { "45": usual, "180": half }, work: {}, hours: {}, industry: { tech: usual, all: usual } } });
+  const some = render("", { items: [role], companies: asCompanies([role]), total: 1, meta: meta(1, 1200) });
+  expect(some.match(/Show 1,200 roles from the last 6 months<\/button>/g)).toHaveLength(2);
+  expect(some).toMatch(/Last 6 months<small>1,200<\/small>/);
+  const none = render("?q=geologist", { meta: meta(0, 3) });
+  expect(none).toContain("Show 3 roles from the last 6 months</button>");
+  expect(none).not.toContain("Clear filters</button></div>");
+  // Nothing older, or six months already chosen: no offer.
+  expect(render("", { items: [role], companies: asCompanies([role]), total: 1, meta: meta(1, 1) })).not.toContain("jl-older");
+  const chosen = render("?posted=180", { items: [role], companies: asCompanies([role]), total: 1, meta: meta(1, 1200) });
+  expect(chosen).not.toContain("jl-older");
+  expect(vi.mocked(useCatalogue).mock.lastCall![0]).toMatchObject({ posted_days: 180 });
 });

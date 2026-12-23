@@ -61,9 +61,12 @@ it("narrows one map snapshot cumulatively from 45 days to the last hour", () => 
       "stripe-com", "Design", "Hybrid", false, ["london", "paris"], 1, bucket,
     ]),
   };
-  for (const [i, option] of POSTED_WINDOWS.entries()) {
+  const own = POSTED_WINDOWS.filter((option) => option.days <= 45);
+  // The live catalogue holds nothing older, so six months adds nothing here. The index brings those.
+  expect(aggregate(snapshot, emptyFilters, "", 180).total).toBe(own.length);
+  for (const [i, option] of own.entries()) {
     const result = aggregate(snapshot, emptyFilters, "", option.days);
-    const expected = POSTED_WINDOWS.length - i;
+    const expected = own.length - i;
     expect(result.total).toBe(expected);
     expect(result.employers[0].roles).toBe(expected);
     expect(result.markets.map((c) => c.roles)).toEqual([expected, expected]);
@@ -90,6 +93,14 @@ it("does not create city pins for older or regional jobs outside a short window"
 it("does not report legacy cached counts as recent postings", () => {
   expect(aggregate(data, emptyFilters, "", LAST_HOUR).total).toBe(0);
   expect(aggregate(data, emptyFilters, "", 21).total).toBe(5);
+});
+it("opens on technology and shows every industry when asked", () => {
+  const mixed: AtlasData = { ...data, groups: [["stripe-com", "Design", "Hybrid", false, ["london"], 4, 7, 1], ["local", "Design", "Hybrid", false, ["london"], 3, 7, 0], ["local", "Engineering", "Hybrid", false, ["london", "paris"], 2, 7, 1]] };
+  const total = (industry: string, city = "") => aggregate(mixed, { ...emptyFilters, industry }, city).total;
+  expect([total(""), total("all"), total("health")]).toEqual([6, 9, 5]);
+  expect([total("", "paris"), total("all", "paris")]).toEqual([2, 2]);
+  // A copy from before technology was counted shows everything.
+  expect(aggregate(data, emptyFilters, "").total).toBe(aggregate(data, { ...emptyFilters, industry: "all" }, "").total);
 });
 it("intersects industry, team, YC and city constraints", () => {
   const yc = { ...emptyFilters, yc: true, industry: "finance", team: "Design" };

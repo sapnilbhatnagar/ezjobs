@@ -1,5 +1,5 @@
 import { jobDepartment } from "../../shared/jobTeams";
-import { DEFAULT_POSTED, parsePosted, postedParam } from "../../shared/postingWindows";
+import { DEFAULT_POSTED, parsePosted, postedParam, type PostedWindow } from "../../shared/postingWindows";
 import {
   cities,
   companies,
@@ -25,6 +25,7 @@ const ownedKeys = [
   "salary",
   "senior",
   "visa",
+  "industry",
   "recent",
   "posted",
   "view",
@@ -33,6 +34,7 @@ const ownedKeys = [
 ];
 const workplaces = new Set(["Hybrid", "On-site", "Remote"]);
 const stages = new Set(companies.map((c) => c.stage));
+const inPins = (posted: PostedWindow): PostedWindow => (posted > DEFAULT_POSTED ? DEFAULT_POSTED : posted);
 export function readExplorerState(search: string): ExplorerState {
   const params = new URLSearchParams(search);
   // Any city id is read here; the workspace falls back to the first live city if it is not one
@@ -68,8 +70,10 @@ export function readExplorerState(search: string): ExplorerState {
         : 0,
       seniorOnly: params.get("senior") === "1",
       sponsorOnly: params.get("visa") === "1",
+      allIndustries: params.get("industry") === "all",
       // "recent=1" is the older seven day link.
-      posted: parsePosted(params.get("posted") ?? (params.get("recent") === "1" ? "7" : null)),
+      // Pins need an exact office, which only the live catalogue has, and it goes back 45 days.
+      posted: inPins(parsePosted(params.get("posted") ?? (params.get("recent") === "1" ? "7" : null))),
     },
   };
 }
@@ -84,6 +88,7 @@ export function writeExplorerState(state: ExplorerState, search = ""): string {
   if (state.filters.salary) p.set("salary", String(state.filters.salary));
   if (state.filters.seniorOnly) p.set("senior", "1");
   if (state.filters.sponsorOnly) p.set("visa", "1");
+  if (state.filters.allIndustries) p.set("industry", "all");
   if (state.filters.posted !== DEFAULT_POSTED) p.set("posted", postedParam(state.filters.posted));
   if (state.sort !== (state.savedOnly ? "recommended" : "newest"))
     p.set("sort", state.sort);

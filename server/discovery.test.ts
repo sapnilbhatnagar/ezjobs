@@ -236,7 +236,7 @@ it("keeps reviewed locations in country and worldwide results without city links
     description: "Details ".repeat(120) } as unknown as CatalogueRole);
   expect(html).toContain("Bavaria, Germany");
   expect(html).toContain('href="/jobs/germany"');
-  expect(html).toContain('href="/?employer=' + job.company_id + '"');
+  expect(html).toContain('href="/?employer=' + job.company_id + '&amp;industry=all"');
   expect(html).not.toContain('href="/jobs/germany/berlin"');
   expect(html).not.toContain("JobPosting");
   expect(html).not.toContain("?city=berlin");
@@ -287,14 +287,14 @@ it("answers location questions with dated, deduplicated facts and a matching map
   expect(html).toContain("21 Dec 2026 UTC");
   expect(html).toContain("Studio &lt;0&gt; (1)");
   for (const pattern of ["Hybrid","Remote","On-site","Not stated"]) expect(html).toContain("<b>2</b> " + pattern);
-  expect(html).toContain('href="/map?focus=berlin&amp;posted=21"');
+  expect(html).toContain('href="/map?focus=berlin&amp;posted=21&amp;industry=all"');
   expect(html).toContain('href="/jobs/germany"');
   expect(html).not.toContain('href="/jobs/united-kingdom/london"');
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([^]*?)<\/script>/)![1]);
   expect(schema.breadcrumb.itemListElement).toHaveLength(3);
   expect(schema.mainEntity.itemListElement[0].name).toBe(roles[0].title + " at " + roles[0].name);
   const germany = collection(d, "/jobs/germany")!;
-  expect(germany).toContain('href="/map?market=DE&amp;posted=21"');
+  expect(germany).toContain('href="/map?market=DE&amp;posted=21&amp;industry=all"');
   expect(germany).toContain('href="#compare-jobs"');
   expect(germany).toContain("Compare cities in Germany");
   expect(germany).toContain('jobs in Berlin</a></th><td>8</td><td>8</td><td>2</td><td>2</td>');
