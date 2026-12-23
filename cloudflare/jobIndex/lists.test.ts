@@ -36,6 +36,18 @@ const page = (path: string) => { const html = render(ix, path); expect(html, pat
 const heading = (path: string) => /<h1>(.*?)<\/h1>/.exec(page(path))![1];
 const data = (html: string) => JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1]) as Record<string, any>[];
 
+describe("links to other roles", () => {
+  const order = (path: string) => { const html = page(path), at = html.indexOf('id="by-role"'); return [...html.slice(at, html.indexOf("</section>", at)).matchAll(/href="[^"]*\/role\/([a-z-]+)"/g)].map((m) => m[1]); };
+  it("lead with roles of the same kind, then technology, and leave none out", () => {
+    const group = (slug: string) => families.find((f) => f.slug === slug)!.group, tech = ["Software and IT", "Data and AI", "Product and design"];
+    const all = order("/jobs"), others = order("/jobs/role/accountant");
+    expect(all[0]).toBe("software-engineer");
+    expect(all.findIndex((slug) => !tech.includes(group(slug)))).toBe(all.filter((slug) => tech.includes(group(slug))).length);
+    expect([group(others[0]), others.includes("software-engineer"), others.includes("accountant")]).toEqual(["Finance and legal", true, false]);
+    expect(new Set(all)).toEqual(new Set([...ix.pages.keys()].filter((path) => /^\/jobs\/role\/[a-z-]+$/.test(path)).map((path) => path.slice(11))));
+  });
+});
+
 describe("role groups", () => {
   it("never renumbers a group, because published files hold the numbers", () => {
     expect(createHash("sha256").update(families.slice(0, 124).map((f) => f.slug).join(",")).digest("hex").slice(0, 16)).toBe("f0acd54a73a31547");

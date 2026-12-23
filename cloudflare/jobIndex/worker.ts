@@ -8,7 +8,7 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 import { directoryNotice } from "../../server/discovery.ts";
 import { bucketOf, hexId, indexId, open as openIndex, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
-import { announce, BATCH, count, type Counted, EVERY, largestLists, learned, news, publicAddresses } from "./announce.ts";
+import { announce, BATCH, count, type Counted, EVERY, largestLists, learned, news, publicAddresses, techPages } from "./announce.ts";
 import { atlasCounts, placeList, publicRole, roleList, searchFilter } from "./api.ts";
 import { assistant, connectPage } from "./assistant.ts";
 import { nearest, render, rolePage, sitemap } from "./render.ts";
@@ -96,7 +96,7 @@ async function connector(req: Request, serve: DurableObjectStub<Store>) {
   try { return await serve.fetch(self + "/mcp", { method: "POST", body, headers }); } catch { return refused(503, "EzJobs is updating. Try again in a minute.", { "Retry-After": "60" }); }
 }
 
-export default {
+const own = {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url), path = url.pathname, read = req.method === "GET" || req.method === "HEAD";
     const store = (name: string) => env.STORE.get(env.STORE.idFromName(name), { locationHint: "weur" });
@@ -113,7 +113,8 @@ export default {
     }
     if (!read) return json({ error: "Invalid method" }, 405);
     if (!/^\/(?:jobs(?:\/[a-z0-9-]{1,80}){0,8}|jobs-sitemap(?:-\d{1,5})?\.xml|roles|atlas|places|(?:job|role)\/[a-z0-9-]{1,180}|mcp|status)$/.test(path)) return json({ error: "Not found" }, 404);
-    const list = path === "/roles" || path === "/atlas", key = new Request(url.origin + path + (list ? "?" + [...url.searchParams].sort().map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&") : ""));
+    // "manual", because the store would otherwise follow its own redirect and show one list at the address of another.
+    const list = path === "/roles" || path === "/atlas", key = new Request(url.origin + path + (list ? "?" + [...url.searchParams].sort().map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&") : ""), { redirect: "manual" });
     if (list && url.search.length > 1200) return json({ error: "Check the search options." }, 400);
     if ((list || path.startsWith("/role/")) && url.searchParams.get("access") === "full") {
       const full = await hasPass(req, env), ask = new Request(key, full ? { headers: { [PASS]: "1" } } : undefined), private_ = await store("serve").fetch(ask);
@@ -141,6 +142,21 @@ export default {
     const closed = new Response(told.body, told);
     closed.headers.set("Cloudflare-CDN-Cache-Control", `public, max-age=${6 * HOUR}`);
     return closed;
+  },
+};
+/** The addresses of www that may come straight here once ezjobs.company runs through Cloudflare. Until then, and for every
+ *  other address, Vercel answers. The two rules for bulk readers and the page of a role are the same as in vercel.json. */
+const host = new URL(site).host, OURS = /^\/(?:jobs(?:$|\/|-sitemap)|(?:job|role)\/|mcp$)/;
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const url = new URL(req.url), path = url.pathname, agent = req.headers.get("user-agent") ?? "";
+    if (url.host !== host) return own.fetch(req, env);
+    if (!OURS.test(path)) return fetch(req);
+    if (path.startsWith("/jobs/") ? /AhrefsBot/.test(agent) : /^\/(?:job|role)\//.test(path) && /AhrefsBot|GPTBot|meta-externalagent/.test(agent)) return Response.redirect(site + "/robots.txt", 307);
+    url.pathname = path.replace(/^\/role\//, "/job/");
+    const answer = await own.fetch(new Request(url, req), env), out = new Response(answer.body, answer);
+    out.headers.set("Strict-Transport-Security", "max-age=63072000");
+    return out;
   },
 };
 
@@ -211,8 +227,8 @@ export class Store extends DurableObject<Env> {
   #tell(state: Told) { this.#sql.exec("INSERT OR REPLACE INTO heads VALUES('announce',?)", JSON.stringify(state)); }
   /** After a new index: works out what changed since the last notice and starts delivering it. */
   async #plan(ix: JobIndex, before: string[]) {
-    const now = publicAddresses(ix, reportPaths(this.#weeks(ix))), state = this.#head<Told>("announce"), today = new Date().toISOString().slice(0, 10);
-    const known = learned((await this.#lines("announce/told")) ?? before, (await this.#lines("announce/queue")) ?? [], state?.sent ?? 0), queue = news(known, now, state?.listed === today ? [] : largestLists(ix));
+    const tech = techPages(ix), now = publicAddresses(ix, reportPaths(this.#weeks(ix)), tech), state = this.#head<Told>("announce"), today = new Date().toISOString().slice(0, 10);
+    const known = learned((await this.#lines("announce/told")) ?? before, (await this.#lines("announce/queue")) ?? [], state?.sent ?? 0), queue = news(known, now, state?.listed === today ? [] : largestLists(ix, tech));
     await this.#keepLines("announce/told", [...known]);
     await this.#keepLines("announce/queue", queue);
     this.#tell({ day: "", today: 0, yesterday: 0, ...state, sent: 0, queued: queue.length, listed: today });

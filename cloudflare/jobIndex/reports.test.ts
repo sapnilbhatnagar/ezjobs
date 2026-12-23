@@ -3,7 +3,7 @@ import { build, type Feed } from "../../scripts/index/build.ts";
 import type { Light } from "../../server/jobLight.ts";
 import { decode } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
-import { publicAddresses } from "./announce.ts";
+import { largestLists, publicAddresses, techPages } from "./announce.ts";
 import { sitemap } from "./render.ts";
 import { lastWeek, monday, REPORT, reportPaths, reports, span, type Week, weekOf } from "./reports.ts";
 
@@ -51,5 +51,16 @@ describe("the weekly hiring report", () => {
     expect(sitemap(ix, 0, reportPaths([w]))).toContain(`<loc>https://www.ezjobs.company${REPORT}/2026-12-14</loc>`);
     expect(publicAddresses(ix, reportPaths([w]))).toEqual(expect.arrayContaining([REPORT, `${REPORT}/2026-12-14`]));
     expect(sitemap(ix, 0)).not.toContain(REPORT);
+  });
+  it("names technology pages before the others, and leaves none out", () => {
+    const tech = techPages(ix), all = publicAddresses(ix), first = all.findIndex((path) => !tech(path));
+    expect([tech("/jobs/role/backend-engineer"), tech("/jobs/germany/berlin/role/data-analyst"), tech("/jobs/germany/berlin"), tech("/jobs/salaries/sales-manager")]).toEqual([true, true, false, false]);
+    expect(first).toBeGreaterThan(0);
+    expect(all.slice(first).some(tech)).toBe(false);
+    expect(new Set(all).size).toBe(all.length);
+    for (const path of [...ix.pages.keys(), ...ix.salaries.keys()]) expect(all).toContain(path);
+    const daily = largestLists(ix);
+    expect(tech(daily[0])).toBe(true);
+    expect([...daily].sort()).toEqual([...ix.pages.keys()].filter((path) => !path.startsWith("/jobs/company/")).sort());
   });
 });

@@ -213,6 +213,8 @@ const fields: Row[] = [
 const first = table.length;
 table.push(...narrow, ...broad, ...fields);
 export const families: readonly Family[] = table.map(([slug, name, group, , british]) => ({ slug, name, group, ...(british ? { british } : {}) }));
+/** The kinds of role that are technology work at any employer. The site opens on them, so pages and notices name them first. */
+export const TECH_GROUPS: ReadonlySet<string> = new Set(["Software and IT", "Data and AI", "Product and design"]);
 /** The role as people in this country write it. */
 export const roleName = (family: number, code?: string) => (code === "GB" || code === "IE" ? families[family].british : undefined) ?? families[family].name;
 export const familyBySlug = new Map(families.map((f, i) => [f.slug, i]));

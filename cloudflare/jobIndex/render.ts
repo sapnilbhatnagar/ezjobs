@@ -7,7 +7,7 @@ import { AREAS, ENGLISH_PAGES, inCountry, parsePage, slugOf, stateSlug, type Spe
 import { HOMES, isLand, WORLD } from "../../shared/jobIndex/reach.ts";
 import { payName, SALARIES } from "../../shared/jobIndex/salaries.ts";
 import { subjects } from "../../shared/jobIndex/subjects.ts";
-import { families, familyBySlug, roleName } from "../../shared/jobIndex/titles.ts";
+import { families, familyBySlug, roleName, TECH_GROUPS } from "../../shared/jobIndex/titles.ts";
 import { everyIndustry } from "../../shared/browseMarkets.ts";
 import { sharedHost } from "../../shared/hiringHosts.ts";
 import { jobPosting } from "../../shared/jobPosting.ts";
@@ -148,7 +148,7 @@ function answers(ix: JobIndex, spec: Spec, rows: number[], f: ReturnType<typeof 
 
 function related(ix: JobIndex, spec: Spec) {
   const groups: [string, string, [string, string, number][]][] = [], home = within(ix, { ...spec, path: "" })(""), base = home ?? "/jobs", parts = base.split("/").length;
-  const role = roleOf(ix, spec), add = (id: string, title: string, items: [string, string, number][], most = 60) => { if (items.length) groups.push([id, title, items.sort((a, b) => b[2] - a[2]).slice(0, most)]); };
+  const role = roleOf(ix, spec), add = (id: string, title: string, items: [string, string, number][], most = 60, first = (_path: string) => 0) => { if (items.length) groups.push([id, title, items.sort((a, b) => first(b[0]) - first(a[0]) || b[2] - a[2]).slice(0, most)]); };
   const cities: [string, string, number][] = [], countries: [string, string, number][] = [], here: [string, string, number][] = [], roles: [string, string, number][] = [], elsewhere: [string, string, number][] = [], more: [string, string, number][] = [], places: [string, string, number][] = [];
   const named = (slug: string) => upper(roleName(familyBySlug.get(slug)!, spec.country === undefined ? undefined : ix.head.countries[spec.country][0]));
   const tail = role ? "/role/" + role.slug : "", area = spec.area ? AREAS[spec.area].lands : null, special = !role && spec.country === undefined && spec.kind !== "all" ? spec.path.slice(base.length) : null;
@@ -217,7 +217,8 @@ function related(ix: JobIndex, spec: Spec) {
     const wider = under.length || !spec.home ? under : [...ix.pages].filter(([path]) => path.startsWith("/jobs/remote/role/")).map(([path, [jobs]]) => [path, "Remote " + roleName(familyBySlug.get(path.split("/").at(-1)!)!), jobs] as [string, string, number]);
     if (wider.length) roles.splice(0, roles.length, ...wider);
   }
-  add("by-role", role ? `Other roles ${spec.where || "worldwide"}` : "By role", roles, 140);
+  // Roles of the same kind lead, then technology, because the site opens on it.
+  add("by-role", role ? `Other roles ${spec.where || "worldwide"}` : "By role", roles, 140, (path) => { const { group } = families[familyBySlug.get(path.slice(path.lastIndexOf("/") + 1))!]; return group === role?.group ? 2 : TECH_GROUPS.has(group) ? 1 : 0; });
   add("more", "More ways to browse", [...here, ...more], 160);
   add("elsewhere", role ? `${upper(role.name)} jobs elsewhere` : "", elsewhere, 40);
   // Someone who asked where they can work from needs their own list, its roles and the lists beside it.

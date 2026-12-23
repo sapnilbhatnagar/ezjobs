@@ -13,7 +13,7 @@ async function worker(store: Answer) {
   vi.resetModules();
   const asked: Request[] = [], { default: handler, Store } = await import("./worker.ts");
   const env = { STORE: { idFromName: (name: string) => name, get: () => ({ fetch: async (at: string | Request, init?: RequestInit) => { const req = new Request(at, init); asked.push(req); return store(req); } }) } } as never;
-  return { asked, Store, ask: (path: string, agent = person, headers: Record<string, string> = {}) => handler.fetch(new Request(index + path, { headers: { "user-agent": agent, ...headers } }), env) };
+  return { asked, Store, ask: (path: string, agent = person, headers: Record<string, string> = {}) => handler.fetch(new Request(path.startsWith("/") ? index + path : path, { headers: { "user-agent": agent, ...headers } }), env) };
 }
 const site = vi.fn<typeof fetch>();
 beforeEach(() => { site.mockReset(); vi.stubGlobal("fetch", site); vi.spyOn(console, "warn").mockImplementation(() => {}); });
@@ -44,6 +44,15 @@ describe("when the index cannot answer", () => {
   });
 });
 
+it("hands a move to the nearest list on to the visitor", async () => {
+  const { ask, asked } = await worker(() => new Response(null, { status: 302, headers: { Location: "https://www.ezjobs.company/jobs/spain" } }));
+  for (const agent of [person, training]) {
+    const answer = await ask("/jobs/spain/role/nuclear", agent);
+    expect([answer.status, answer.headers.get("location")]).toEqual([302, "https://www.ezjobs.company/jobs/spain"]);
+  }
+  expect(asked.map((req) => req.redirect)).toEqual(["manual", "manual"]);
+});
+
 describe("the day's share", () => {
   const spent: Answer = (req) => req.headers.get("x-ezjobs-crawler") === "gptbot" ? new Response("Enough for today", { status: 503, headers: { "x-ezjobs-rest": "gptbot" } }) : new Response("A page");
   it("stops a bulk crawler that had its share and goes on serving people, search and the other crawlers", async () => {
@@ -72,6 +81,29 @@ describe("the day's share", () => {
     expect([refused.status, refused.headers.get("x-ezjobs-rest")]).toEqual([503, "gptbot"]);
     for (const answer of [other, person]) expect([answer.status, answer.headers.has("x-ezjobs-rest")]).toEqual([404, false]);
     expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 45_003 }, crawlers: { gptbot: { today: 4_001 }, meta: { today: 4 }, claudebot: { today: 4_000 } } });
+  });
+});
+
+describe("www through Cloudflare", () => {
+  const www = "https://www.ezjobs.company";
+  it("answers its own addresses and leaves the others to the site", async () => {
+    const { ask, asked } = await worker(() => new Response("A page"));
+    for (const path of ["/jobs", "/jobs/spain?page=2", "/jobs-sitemap-3.xml", "/job/greenhouse-acme-1", "/role/acme-x1"]) {
+      const answer = await ask(www + path);
+      expect([answer.status, answer.headers.get("strict-transport-security")], path).toEqual([200, "max-age=63072000"]);
+    }
+    expect(asked.map((req) => new URL(req.url).pathname)).toEqual(["/jobs", "/jobs/spain", "/jobs-sitemap-3.xml", "/job/greenhouse-acme-1", "/job/acme-x1"]);
+    site.mockImplementation(async () => new Response("The site"));
+    for (const path of ["/", "/pricing", "/jobsearch", "/roles?limit=1", "/status", "/private/lane-lever", "/build/commit"]) expect(await (await ask(www + path, person, { authorization: "Bearer from-github" })).text(), path).toBe("The site");
+    expect(asked).toHaveLength(5);
+  });
+  it("sends bulk readers where vercel.json sends them", async () => {
+    const { ask, asked } = await worker(() => new Response("A page"));
+    for (const [path, agent, status] of [["/job/a-1", training, 307], ["/role/a-x1", training, 307], ["/jobs/spain", training, 200], ["/jobs/spain", "AhrefsBot/7.0", 307], ["/jobs", "AhrefsBot/7.0", 200], ["/job/a-1", search, 200], ["/jobs/spain", search, 200]] as const) {
+      const answer = await ask(www + path, agent);
+      expect([answer.status, answer.headers.get("location")], path + " " + agent).toEqual([status, status === 307 ? www + "/robots.txt" : null]);
+    }
+    expect(asked).toHaveLength(4);
   });
 });
 
