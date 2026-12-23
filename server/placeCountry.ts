@@ -45,7 +45,7 @@ for (const [code, names] of Object.entries(CITIES))
   for (const name of names.replace(/\\/g, "").split("|")) known.set(name, code);
 // UK, Irish and Spanish names shared with cities in the Americas. A bare label counts only on a
 // board that already names that country outright, and never names the other one.
-const SHARED: Record<string, string> = {
+export const SHARED: Record<string, string> = {
   manchester: "GB", birmingham: "GB", bristol: "GB", cambridge: "GB", oxford: "GB", reading: "GB",
   liverpool: "GB", york: "GB", bath: "GB", exeter: "GB", plymouth: "GB", portsmouth: "GB",
   newcastle: "GB", derby: "GB", lincoln: "GB", norwich: "GB", aberdeen: "GB", warrington: "GB",

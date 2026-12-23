@@ -3,7 +3,7 @@
 // the employer's: when a list has none, the advert is read once and its date is remembered.
 import { stripHtml, workdayParts, type BoardJobs, type SourcedJob } from "./atsAdapters.ts";
 import { classify } from "../shared/jobIndex/titles.ts";
-import { boardPlaces, placesOf } from "./jobPlaces.ts";
+import { boardPlaces, isCountry, placesOf, states } from "./jobPlaces.ts";
 import { LIGHT_DAYS } from "./jobLight.ts";
 import { sharedHost } from "../shared/hiringHosts.ts";
 
@@ -111,6 +111,14 @@ export function siteRows(html: string) {
   }
   return rows;
 }
+/** The feed writes "City, State, Country, postcode" and leaves out what it does not know. The last of its codes is the
+ *  country, unless this feed never names America: "Dallas, TX, 75201" gives that away, so its "Atlanta, GA" is not Gabon. */
+export function feedPlace(label: string, stateOnly = false) {
+  const at = label.split(",").map((p) => p.trim()).filter(Boolean);
+  while (at.length > 1 && /\d/.test(at.at(-1)!)) at.pop();
+  const last = at.at(-1) ?? "", state = last in states && (!isCountry(last) || (stateOnly && !/^[A-Z\d]{1,3}$/.test(at.at(-2) ?? "")));
+  return { city: at[0] ?? "", label: at.join(", "), country: state ? "US" : isCountry(last) ? last : undefined };
+}
 async function successfactors(host: string, r: Reader): Promise<Result | null> {
   const origin = "https://" + host, rows = new Map<string, ReturnType<typeof siteRows>[number]>();
   for (let start = 0, step = 25; start < 1500; start += step) {
@@ -130,16 +138,15 @@ async function successfactors(host: string, r: Reader): Promise<Result | null> {
   const texts = new Map<string, { text: string; label: string; employer: string }>();
   for (const item of feed?.text.split("<item>").slice(1) ?? []) {
     const tag = (name: string) => { const v = new RegExp(`<${name}>([\\s\\S]*?)</${name}>`).exec(item)?.[1] ?? ""; return /^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/.exec(v)?.[1] ?? entity(v); };
-    texts.set(tag("g:id").trim() || id(tag("link").trim()), { text: tag("description"), label: tag("g:location").trim(), employer: tag("g:employer").trim() });
+    texts.set(tag("g:id").trim() || id(tag("link").trim()), { text: tag("description"), label: inner(tag("g:location")), employer: tag("g:employer").trim() });
   }
-  const names = new Map<string, number>();
+  const names = new Map<string, number>(), stateOnly = [...texts.values()].some((t) => feedPlace(t.label).country === "US" && !/\bUS\b/.test(t.label));
   const jobs = recent.map((x): SourcedJob => {
     const more = texts.get(id(x.path));
     if (more?.employer) names.set(more.employer, (names.get(more.employer) ?? 0) + 1);
-    // The feed writes "City, CC, postcode". Without a feed entry the page's own wording is used.
-    const [city, code] = (more?.label ?? "").split(",").map((p) => p.trim());
-    const country = /^[A-Z]{2}$/.test(code ?? "") ? code : undefined;
-    return { ...blank, externalId: "successfactors:" + id(x.path), title: x.title, location: x.label || city || null, country, url: origin + x.path, jdText: stripHtml(more?.text), postedAt: new Date(x.date).toISOString(), postedPrecision: "day" };
+    // The page often shows the town alone. Its state comes from the feed. Without a feed entry the page's own wording is used.
+    const { city, label, country } = feedPlace(more?.label ?? "", stateOnly), town = !x.label || x.label.toLowerCase() === city.toLowerCase();
+    return { ...blank, externalId: "successfactors:" + id(x.path), title: x.title, location: (town && label) || x.label || null, country, url: origin + x.path, jdText: stripHtml(more?.text), postedAt: new Date(x.date).toISOString(), postedPrecision: "day" };
   }).filter((j) => /:\d+$/.test(j.externalId));
   return { jobs, employer: [...names].sort((a, b) => b[1] - a[1])[0]?.[0], total: rows.size };
 }

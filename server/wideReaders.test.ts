@@ -3,7 +3,7 @@ import { directory, due, pack, permits, unpack, type Board } from "../scripts/in
 import { upload } from "../scripts/index/upload.ts";
 import { approvedBoards, leftOut } from "../scripts/index/publish.ts";
 import { LIGHT_READING } from "./jobLight.ts";
-import { readers, relativeDay, siteDate, siteRows, wideSlug, type Reader } from "./wideReaders.ts";
+import { feedPlace, readers, relativeDay, siteDate, siteRows, wideSlug, type Reader } from "./wideReaders.ts";
 
 const now = Date.parse("2026-12-22T09:00:00Z"), hour = 3600000;
 /** Answers from a fixed set of pages and remembers what was asked for. */
@@ -98,6 +98,13 @@ describe("readers", () => {
     expect(out.jobs).toHaveLength(1);
     expect(out.jobs[0]).toMatchObject({ externalId: "successfactors:7", country: "DE", url: "https://careers.acme.example/job/Berlin-Data-Analyst/7/" });
     expect(out.jobs[0].jdText).toContain("Build reports.");
+    // Codes before the country are regions, and "Atlanta, GA" is not in Gabon.
+    expect(["Stuttgart, BW, DE, 70173", "Atlanta, GA, US, 30301", "Singapore, SG", "Berlin", "Dallas, TX, 75201"].map((l) => feedPlace(l).country)).toEqual(["DE", "US", "SG", undefined, "US"]);
+    expect(["Atlanta, GA, 30301", "Toronto, ON, CA, M5V 1A1"].map((l) => feedPlace(l, true).country)).toEqual(["US", "CA"]);
+    const item = (n: number, place: string) => `<item><g:id>${n}</g:id><description>Text</description><g:location><![CDATA[${place}]]></g:location></item>`;
+    const town = (n: number, label: string) => row(n, "Dec 20, 2026").replace("Berlin, DE +2 more&hellip;", label);
+    const american = (await readers.successfactors("careers.acme.example", reader({ "startrow=0": town(1, "Atlanta") + town(2, "Dallas, TX"), "sitemal.xml": item(1, "Atlanta, GA, 30301") + item(2, "Dallas, TX, 75201") }).r))!;
+    expect(american.jobs.map((j) => [j.location, j.country])).toEqual([["Atlanta, GA", "US"], ["Dallas, TX", "US"]]);
   });
   it("opens each new advert once and never an unsuitable or known one", async () => {
     const items = [["a", "Data Analyst"], ["b", "Line Cook"], ["c", "Product Manager"], ["d", "Tax Manager"]].map(([id, name]) => ({ id, name, url: "https://ats.rippling.com/acme/jobs/" + id, locations: [{ name: "London", countryCode: "GB", workplaceType: "REMOTE" }] }));
@@ -177,6 +184,7 @@ describe("keeping state", () => {
     const b = (more: Partial<Board>) => (due({ at: 0, ok: true, fails: 0, lights: [], ...more }) / hour);
     expect(b({ v: LIGHT_READING, lights: [{} as never] })).toBe(20);
     expect(b({ v: LIGHT_READING })).toBe(168);
+    expect(due({ at: 0, ok: true, fails: 0, lights: [], v: LIGHT_READING }, LIGHT_READING + 0.01)).toBe(0);
     // Read under older rules, any site may now have roles that qualify, so it is due at once.
     expect(b({})).toBe(0);
     expect(b({ lights: [{} as never] })).toBe(0);

@@ -25,8 +25,11 @@ const serverOf = (lane: Wide, host: string) => (lane === "workday" ? host.split(
 export type Board = { at: number; ok: boolean; fails: number; /** The rules it was read under. */ v?: number; /** As the site states it, then as the open directory lists it. */ name?: string; listed?: string; site?: string; total?: number; lights: Light[]; skip?: string[]; /** When robots.txt last allowed this site. */ robots?: number };
 export type State = Map<string, Board>;
 const HOUR = 3600000, UA = "EzJobs/1.0 (employer catalogue)";
+/** Raise a system's number here when only its own reader changed. SuccessFactors: how the feed writes a place. */
+const RULES: Partial<Record<Wide, number>> = { successfactors: 1 };
+const rulesOf = (lane: Wide) => LIGHT_READING + (RULES[lane] ?? 0) / 100;
 /** A site read under older rules is due at once. */
-export const due = (b: Board) => b.at + (b.ok ? (b.v !== LIGHT_READING ? 0 : b.lights.length ? 20 : 168) : Math.min(720, 72 * 2 ** Math.min(b.fails, 4))) * HOUR;
+export const due = (b: Board, rules = LIGHT_READING) => b.at + (b.ok ? (b.v !== rules ? 0 : b.lights.length ? 20 : 168) : Math.min(720, 72 * 2 ** Math.min(b.fails, 4))) * HOUR;
 
 /** Whether a site's robots.txt lets a general client read a path. The longest matching rule wins. */
 export function permits(robots: string, path: string) {
@@ -110,7 +113,7 @@ export async function sweep(lane: Wide, boards: Map<string, string>, state: Stat
     shared.set(origin, check);
     return check;
   };
-  const todo = [...boards.keys()].map((slug) => ({ slug, old: state.get(slug) })).filter((b) => !b.old || due(b.old) <= Date.now())
+  const todo = [...boards.keys()].map((slug) => ({ slug, old: state.get(slug) })).filter((b) => !b.old || due(b.old, rulesOf(lane)) <= Date.now())
     // Hiring sites first, then unread ones, then quiet ones.
     .sort((a, b) => (b.old ? b.old.lights.length || -1 : 0.5) - (a.old ? a.old.lights.length || -1 : 0.5)).slice(0, limit);
   stats.due = todo.length;
@@ -126,7 +129,7 @@ export async function sweep(lane: Wide, boards: Map<string, string>, state: Stat
           if (!(await allowed(slug))) { stats.refused++; state.set(slug, { at: now, ok: false, fails: 9, lights: [] }); continue; }
           robots = now;
         }
-        const kept = new Map((old?.lights ?? []).map((l) => [l.id, l])), skip = new Set(old?.v === LIGHT_READING ? old.skip : []);
+        const kept = new Map((old?.lights ?? []).map((l) => [l.id, l])), skip = new Set(old?.v === rulesOf(lane) ? old.skip : []);
         const strip = (id: string) => lane + ":" + id;
         const result = await readers[lane](slug, {
           now, known: (id) => (kept.has(id) ? "kept" : skip.has(id) ? "skip" : undefined),
@@ -140,7 +143,7 @@ export async function sweep(lane: Wide, boards: Map<string, string>, state: Stat
         const skipped = [...(result.skipped ?? []), ...out];
         stats.read++;
         if (lights.size) { stats.hiring++; stats.roles += lights.size; }
-        state.set(slug, { at: now, ok: true, fails: 0, v: LIGHT_READING, robots, name: result.employer?.trim() || old?.name, listed: boards.get(slug), site: result.site ?? old?.site, total: result.total ?? result.jobs.length, lights: [...lights.values()], ...(skipped.length ? { skip: skipped } : {}) });
+        state.set(slug, { at: now, ok: true, fails: 0, v: rulesOf(lane), robots, name: result.employer?.trim() || old?.name, listed: boards.get(slug), site: result.site ?? old?.site, total: result.total ?? result.jobs.length, lights: [...lights.values()], ...(skipped.length ? { skip: skipped } : {}) });
       } catch (error) {
         const why = (error as Error).message;
         if (why === "time") return;
