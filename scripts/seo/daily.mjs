@@ -60,9 +60,10 @@ try {
     // The job index tells IndexNow about changed pages itself, a few every five minutes, as Bing asks.
     // This run checks the key and that flow, and keeps today's list to compare with tomorrow's.
     await verifyKey();
-    const {announced}=await (await fetch(INDEX+"/status",{signal:AbortSignal.timeout(11000)})).json();
+    const {announced,google}=await (await fetch(INDEX+"/status",{signal:AbortSignal.timeout(11000)})).json();
     report.received=announced?.yesterday??0;
     if(announced?.failed) report.problems.push("IndexNow: "+announced.failed);
+    if(google?.failed) report.problems.push("Google indexing: "+google.failed);
     if(added.length || removed.length) await remote({snapshot:gzipSync(JSON.stringify(urls)).toString("base64")});
   }
 } catch(e) {

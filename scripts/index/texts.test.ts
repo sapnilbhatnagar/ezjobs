@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { hasJobData, jobsForGoogle } from "../../cloudflare/jobIndex/announce.ts";
 import { rolePage } from "../../cloudflare/jobIndex/render.ts";
 import { LISTED, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
@@ -99,7 +100,8 @@ it("writes a free live role in full with Google's job data, and a locked one wit
   const built = build({ feeds: new Map(), catalogue: rows, cities: [{ id: "leeds", label: "Leeds", country: "United Kingdom", country_code: "GB" }], registered: new Set([board]), texts, now }), ix = new JobIndex(await decode(built.file));
   const records = Object.assign({}, ...[...built.packs.values()].map((z) => JSON.parse(gunzipSync(z).toString()))) as Record<string, RecordRow>;
   expect(Object.keys(records)).toHaveLength(rows.length);
-  const page = (r: CatalogueRow) => { const i = ix.findLive(r[0])!; return rolePage(ix, i, records[ix.c.idHigh[i].toString(16).padStart(4, "0") + ix.c.idLow[i].toString(16).padStart(8, "0")]); };
+  const record = (id: string) => { const i = ix.findLive(id)!; return records[ix.c.idHigh[i].toString(16).padStart(4, "0") + ix.c.idLow[i].toString(16).padStart(8, "0")]; };
+  const page = (r: CatalogueRow) => rolePage(ix, ix.findLive(r[0])!, record(r[0]));
   const whole = page(free[0]), part = page(locked[0]);
   const data = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(whole)![1]);
   expect(data[0]).toMatchObject({ "@type": "JobPosting", hiringOrganization: { name: "Acme", sameAs: "https://www.acme.example" }, jobLocation: { address: { addressLocality: "Leeds" } } });
@@ -110,4 +112,11 @@ it("writes a free live role in full with Google's job data, and a locked one wit
   expect(whole).toContain("Is Acme hiring for other roles?");
   expect(part).not.toMatch(/JobPosting|careers\.acme|THE LAST LINE|R-\d/);
   expect(part).not.toContain('content="noindex"');
+  // Google is told about the free roles alone, and only where the page carries its job data.
+  const told = jobsForGoogle(ix).map((path) => path.slice(5));
+  expect(told.sort()).toEqual(free.map((r) => r[0]).sort());
+  for (const r of rows) if (told.includes(r[0])) expect(hasJobData(record(r[0]))).toBe(page(r).includes('"@type":"JobPosting"'));
+  expect(hasJobData(record(free[0][0]))).toBe(true);
+  expect(hasJobData(["https://acme.example", advert, "", { places: [] }] as unknown as RecordRow)).toBe(false);
+  expect(hasJobData(undefined)).toBe(false);
 });

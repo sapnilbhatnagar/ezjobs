@@ -34,6 +34,8 @@ Startup lists. Built and deployed, but silent: no employer is called a startup u
 
 Telling search engines. cloudflare/jobIndex/announce.ts sends 60 changed addresses every five minutes to IndexNow and waits an hour after a refusal. It was refused once on 23 December after 300 addresses. If that repeats, slow it down.
 
+Telling Google. The same file sends job pages to Google's free Indexing API: 10 every five minutes, at most 200 per day in California, which starts at 08:00 UTC. Google takes only pages with its job data, so the queue holds free, dated technology jobs of the last two weeks whose stored advert names a place, one per employer before anyone gets a second. After every third job it reports one that closed, and only once the site itself answers 404 or 410. /status shows it as `google`. The service account's key is the Worker secret GOOGLE_INDEXING and is kept nowhere else. The account proved it owns the site through the second google-site-verification tag in index.html. Removing that tag ends its access.
+
 Role texts. Each publish reads up to 60 batches of 100 stored adverts through api/world.ts?texts=1 and stops at the first slow or refused answer. The publish log shows the numbers as filled and left.
 
 Free roles. LISTED_SHARE in src/lib/accessRules.ts sets the share of employers whose catalogue roles are free. It is half, and all is the only wider step. Google had indexed 183 pages by 18 December, far fewer than the pages already free, so opening more would not bring visits yet. Watch pass sales and free applications before changing it.
@@ -60,7 +62,9 @@ Resume in this order.
 12. Rerun npm run verify:schemas. The outside validator refused requests (HTTP 405).
 13. Remove the ezjobs-lab Worker and the extra worktree used for testing, after the founder confirms.
 
-Waiting for the founder. The key for Google's Indexing API, which accepts 200 job pages a day. The launch steps that need a sign-in, and a date for Product Hunt. Deleting the 32 Vercel deployments older than seven days is permanent and needs a clear "delete the 32".
+Product Hunt. The launch is on Tuesday 5 January 2027. The founder signs in that day.
+
+Waiting for the founder. The launch steps that need a sign-in. Deleting the 32 Vercel deployments older than seven days is permanent and needs a clear "delete the 32".
 
 ## 22 December 2026 · Launches
 

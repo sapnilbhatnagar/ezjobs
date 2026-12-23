@@ -1,25 +1,9 @@
-import { SignJWT, importPKCS8 } from "jose";
+import { googleToken } from "./googleToken.ts";
 import { readGoogleResults, saveGoogleResults, readSearchSnapshot } from "./worldStorage.ts";
 
-import { googleAccess, googleScope, tokenUrl } from "./searchOAuth.ts";
+import { googleAccess, googleScope } from "./searchOAuth.ts";
 
 const site = encodeURIComponent("https://www.ezjobs.company/");
-
-
-async function accessToken(credentials: string, signal: AbortSignal) {
-  const { client_email, private_key } = JSON.parse(credentials);
-  const key = await importPKCS8(private_key, "RS256");
-  const assertion = await new SignJWT({ scope: googleScope }).setProtectedHeader({ alg: "RS256" })
-    .setIssuer(client_email).setAudience(tokenUrl).setIssuedAt().setExpirationTime("5m").sign(key);
-  const response = await fetch(tokenUrl, {
-    method: "POST", signal,
-    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }),
-  });
-  if (!response.ok) throw Error("google_token_" + response.status);
-  const { access_token } = await response.json();
-  if (!access_token) throw Error("google_missing_token");
-  return access_token;
-}
 
 type Day = { keys: string[]; clicks: number; impressions: number; position: number };
 
@@ -77,7 +61,7 @@ async function sync() {
   try {
     const credentials = process.env.GSC_SERVICE_ACCOUNT;
     const token = process.env.GSC_OAUTH ? await googleAccess(signal)
-      : credentials ? await accessToken(credentials, signal) : null;
+      : credentials ? await googleToken(credentials, googleScope, signal) : null;
     if (!token) return { status: "disconnected" as const };
     const totals = await fetchGoogleTotals(token, signal);
     const report = { totals, at: new Date().toISOString() };

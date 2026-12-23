@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 23 December 2026 · Job pages sent straight to Google
+
+Google now hears about new job pages from us instead of finding them by itself. Its Indexing API is free and takes 200 a day. Up to now Google learned about jobs only from the sitemap, and by 18 December it had indexed 183 pages. The jobs go out newest first, technology only, one per employer in turn, and closed ones are reported too. A rehearsal with 115,385 jobs sent exactly 200 and none twice. The first real ones follow the first index of 24 December. All 1,111 tests pass.
+
 ## 23 December 2026 · Domain on Cloudflare, real 404s and startup lists
 
 www.ezjobs.company now goes through Cloudflare on the free plan. Job pages, role pages and the assistants' connector are answered there without touching Vercel, which had used 888,000 of its 1,000,000 free requests in 30 days, mostly on crawlers. Eighteen kinds of address gave the same bytes before and after, the payment webhook and sign-in checks answered as before, and all 77 addresses in the sitemap and on the main pages return 200.

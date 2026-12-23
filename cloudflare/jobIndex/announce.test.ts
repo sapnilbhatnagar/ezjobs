@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { announce, count, EVERY, learned, news } from "./announce.ts";
+import { generateKeyPairSync } from "node:crypto";
+import { announce, count, EVERY, googleDay, learned, news, newsForGoogle, tellGoogle } from "./announce.ts";
 
 describe("telling search engines about changes", () => {
   it("announces the largest lists, then new pages in order of use, then closed ones", () => {
@@ -26,5 +27,36 @@ describe("telling search engines about changes", () => {
     expect(await announce(["/jobs"], reply(429))).toEqual({ wait: 3600_000, failed: "HTTP 429" });
     expect(await announce(["/jobs"], reply(403))).toEqual({ wait: 6 * 3600_000, failed: "HTTP 403" });
     expect(await announce(["/jobs"], (async () => { throw Error("offline"); }) as typeof fetch)).toEqual({ wait: 3600_000, failed: "offline" });
+  });
+});
+
+describe("telling Google about job pages", () => {
+  it("offers new jobs, and after every third one a job that closed", () => {
+    const told = new Set(["/job/a", "/job/gone-1", "/job/gone-2"]), open = (path: string) => !path.includes("gone");
+    expect(newsForGoogle(told, ["/job/a", "/job/b", "/job/c", "/job/d", "/job/e"], open)).toEqual(["/job/b", "/job/c", "/job/d", "-/job/gone-1", "/job/e", "-/job/gone-2"]);
+    expect(newsForGoogle(new Set(), Array.from({ length: 900 }, (_, n) => "/job/" + n), open)).toHaveLength(200);
+  });
+  it("counts the day in California, where the allowance starts again", () => {
+    expect(googleDay(Date.parse("2026-12-24T07:59:00Z"))).toBe("2026-12-23");
+    expect(googleDay(Date.parse("2026-12-24T08:00:00Z"))).toBe("2026-12-24");
+  });
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048, publicKeyEncoding: { type: "spki", format: "pem" }, privateKeyEncoding: { type: "pkcs8", format: "pem" } });
+  const credentials = JSON.stringify({ client_email: "robot@example.test", private_key: privateKey });
+  const google = (statuses: number[]) => { const asked: { url: string; type: string }[] = []; return { asked, send: (async (at: unknown, init?: RequestInit) => {
+    if (String(at).startsWith("https://www.ezjobs.company/api/discovery?page=/job/")) return new Response("", { status: String(at).includes("open") ? 200 : 404 });
+    if (String(at).includes("oauth2")) return Response.json({ access_token: "for-an-hour" });
+    expect([String(at), new Headers(init!.headers).get("authorization")]).toEqual(["https://indexing.googleapis.com/v3/urlNotifications:publish", "Bearer for-an-hour"]);
+    asked.push(JSON.parse(String(init!.body)));
+    return new Response("{}", { status: statuses[asked.length - 1] ?? 200 });
+  }) as typeof fetch }; };
+  it("says which page opened and which closed, and goes on past a page Google does not take", async () => {
+    const { asked, send } = google([200, 400, 200]);
+    expect(await tellGoogle(["/job/a", "/job/odd", "-/job/still-open", "-/job/old"], credentials, send)).toEqual({ done: 4, wait: EVERY });
+    expect(asked).toEqual([{ url: "https://www.ezjobs.company/job/a", type: "URL_UPDATED" }, { url: "https://www.ezjobs.company/job/odd", type: "URL_UPDATED" }, { url: "https://www.ezjobs.company/job/old", type: "URL_DELETED" }]);
+  });
+  it("stops at the daily limit or a refusal and keeps the rest for later", async () => {
+    expect(await tellGoogle(["/job/a", "/job/b", "/job/c"], credentials, google([200, 429]).send)).toEqual({ done: 1, wait: 6 * 3600_000, failed: "HTTP 429" });
+    expect(await tellGoogle(["/job/a"], credentials, (async () => new Response("", { status: 401 })) as typeof fetch)).toMatchObject({ done: 0, failed: "google_token_401" });
+    for (const broken of ["secret-words", JSON.stringify({ client_email: "robot@example.test", private_key: "secret-words" })]) expect(await tellGoogle(["/job/a"], broken, google([]).send)).toMatchObject({ done: 0, failed: "google_key_unreadable" });
   });
 });

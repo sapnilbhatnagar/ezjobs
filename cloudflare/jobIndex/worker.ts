@@ -8,14 +8,14 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 import { directoryNotice } from "../../server/discovery.ts";
 import { bucketOf, hexId, indexId, open as openIndex, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
-import { announce, BATCH, count, type Counted, EVERY, largestLists, learned, news, publicAddresses, techPages } from "./announce.ts";
+import { announce, BATCH, count, type Counted, EVERY, GOOGLE_BATCH, GOOGLE_DAY, googleDay, hasJobData, jobsForGoogle, largestLists, learned, news, newsForGoogle, publicAddresses, techPages, tellGoogle } from "./announce.ts";
 import { atlasCounts, placeList, publicRole, roleList, searchFilter } from "./api.ts";
 import { assistant, connectPage } from "./assistant.ts";
 import { nearest, render, rolePage, sitemap } from "./render.ts";
 import { lastWeek, REPORT, reportPaths, reports, type Week, weekOf } from "./reports.ts";
 
 /** Both Supabase values are the public ones every browser already uses. */
-interface Env { STORE: DurableObjectNamespace<Store>; SUPABASE_URL?: string; SUPABASE_PUBLISHABLE_KEY?: string }
+interface Env { STORE: DurableObjectNamespace<Store>; SUPABASE_URL?: string; SUPABASE_PUBLISHABLE_KEY?: string; /** The service account that may tell Google about job pages: JSON with client_email and private_key. */ GOOGLE_INDEXING?: string }
 const site = "https://www.ezjobs.company", self = "https://ezjobs-index.sapnilbhatnagar07.workers.dev";
 const issuer = "https://token.actions.githubusercontent.com", keys = createRemoteJWKSet(new URL(issuer + "/.well-known/jwks"));
 const workflows = new Set(["job-index.yml", "world-index.yml"].map((f) => `sapnilbhatnagar/ezjobs/.github/workflows/${f}@refs/heads/main`));
@@ -161,8 +161,8 @@ export default {
 };
 
 const PART = /^\/(private\/[a-z0-9-]{1,60}|build\/index)\/([a-z0-9]{4,40})\/(\d{1,3})$/;
-/** How far the current queue has been delivered, how much went out and the day the large lists were last queued. */
-type Told = Counted & { sent: number; queued: number; listed: string; last?: string; failed?: string };
+/** How far the current queue has been delivered, how much went out, and the day the large lists were last queued (for Google, the index it was made from). */
+type Told = Counted & { sent: number; queued: number; listed: string; last?: string; failed?: string; /** Not before this time. */ due?: number };
 const gzip = async (lines: string[]) => new Response(new Blob([lines.join("\n")]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
 export class Store extends DurableObject<Env> {
   #sql = this.ctx.storage.sql;
@@ -176,7 +176,7 @@ export class Store extends DurableObject<Env> {
     this.#sql.exec("CREATE TABLE IF NOT EXISTS packs(bucket INTEGER PRIMARY KEY, data BLOB)");
   }
   /** For the admin report: pages IndexNow accepted today, and those still waiting for their turn. */
-  #announced() { const s = this.#head<Told>("announce"); return s ? { ...count(s, new Date().toISOString().slice(0, 10), 0), waiting: s.queued - s.sent, last: s.last ?? null, failed: s.failed ?? null } : null; }
+  #announced(name: "announce" | "google") { const s = this.#head<Told>(name); return s ? { ...count(s, name === "google" ? googleDay() : new Date().toISOString().slice(0, 10), 0), waiting: s.queued - s.sent, last: s.last ?? null, failed: s.failed ?? null } : null; }
   #count(name: "assistants" | "pages" | `pages/${string}`, more = 0) {
     const now = count(this.#counts.get(name) ?? this.#head<Counted>(name) ?? { day: "", today: 0, yesterday: 0 }, new Date().toISOString().slice(0, 10), more);
     this.#counts.set(name, now);
@@ -224,7 +224,7 @@ export class Store extends DurableObject<Env> {
     return row ? (await new Response(new Blob([row.data]).stream().pipeThrough(new DecompressionStream("gzip"))).text()).split("\n").filter(Boolean) : null;
   }
   async #keepLines(name: string, lines: string[]) { this.#sql.exec("INSERT OR REPLACE INTO parts VALUES(?,'0',0,?)", name, await gzip(lines)); }
-  #tell(state: Told) { this.#sql.exec("INSERT OR REPLACE INTO heads VALUES('announce',?)", JSON.stringify(state)); }
+  #tell(state: Told, name: "announce" | "google" = "announce") { this.#sql.exec("INSERT OR REPLACE INTO heads VALUES(?,?)", name, JSON.stringify(state)); }
   /** After a new index: works out what changed since the last notice and starts delivering it. */
   async #plan(ix: JobIndex, before: string[]) {
     const tech = techPages(ix), now = publicAddresses(ix, reportPaths(this.#weeks(ix)), tech), state = this.#head<Told>("announce"), today = new Date().toISOString().slice(0, 10);
@@ -232,18 +232,38 @@ export class Store extends DurableObject<Env> {
     await this.#keepLines("announce/told", [...known]);
     await this.#keepLines("announce/queue", queue);
     this.#tell({ day: "", today: 0, yesterday: 0, ...state, sent: 0, queued: queue.length, listed: today });
-    if (queue.length && (await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + EVERY);
+    const google = this.env.GOOGLE_INDEXING ? await this.#planGoogle(ix) : 0;
+    if ((queue.length || google) && (await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + EVERY);
+  }
+  async #planGoogle(ix: JobIndex) {
+    const known = async () => learned((await this.#lines("google/told")) ?? [], (await this.#lines("google/queue")) ?? [], this.#head<Told>("google")?.sent ?? 0);
+    const before = await known(), jobs: string[] = [], waiting = jobsForGoogle(ix).filter((path) => !before.has(path));
+    for (const path of waiting.slice(0, 3 * GOOGLE_DAY)) if (jobs.length < GOOGLE_DAY && hasJobData(await this.#stored(ix, ix.findLive(path.slice(5))!))) jobs.push(path);
+    // Reading the adverts takes a while, and notices may have gone out meanwhile.
+    const told = await known(), queue = newsForGoogle(told, jobs, (path) => ix.findLive(path.slice(5)) !== null);
+    await this.#keepLines("google/told", [...told]);
+    await this.#keepLines("google/queue", queue);
+    this.#tell({ day: "", today: 0, yesterday: 0, ...this.#head<Told>("google"), sent: 0, queued: queue.length, listed: ix.head.version }, "google");
+    return queue.length;
   }
   async alarm() {
-    const state = this.#head<Told>("announce"), queue = state && (await this.#lines("announce/queue"));
-    const batch = queue?.slice(state!.sent, state!.sent + BATCH) ?? [];
-    if (!state || !batch.length) return;
-    const answer = await announce(batch);
-    // A new index may have arrived while this was on its way. Its own plan starts again from the start.
-    const now = this.#head<Told>("announce")!, same = now.queued === state.queued && now.sent === state.sent;
-    if (answer.failed) this.#tell({ ...now, failed: answer.failed });
-    else if (same) this.#tell({ ...state, ...count(state, new Date().toISOString().slice(0, 10), batch.length), sent: state.sent + batch.length, last: new Date().toISOString(), failed: undefined });
-    if (answer.failed || !same || state.sent + batch.length < queue!.length) await this.ctx.storage.setAlarm(Date.now() + answer.wait);
+    const next = [await this.#deliver("announce"), await this.#deliver("google")].filter((at) => at !== null);
+    if (next.length) await this.ctx.storage.setAlarm(Math.max(Date.now() + 1000, Math.min(...next)));
+  }
+  /** Sends the next few lines of one queue. Gives the time of its next turn, or null when nothing is left. */
+  async #deliver(name: "announce" | "google"): Promise<number | null> {
+    const google = name === "google", key = this.env.GOOGLE_INDEXING, state = this.#head<Told>(name);
+    if (!state || state.sent >= state.queued || (google && !key)) return null;
+    if ((state.due ?? 0) > Date.now()) return state.due!;
+    const day = google ? googleDay() : new Date().toISOString().slice(0, 10), left = google ? GOOGLE_DAY - count(state, day, 0).today : BATCH;
+    if (left <= 0) return Date.now() + 3600_000;
+    const batch = (await this.#lines(name + "/queue"))?.slice(state.sent, state.sent + Math.min(left, google ? GOOGLE_BATCH : BATCH)) ?? [];
+    if (!batch.length) return null;
+    const answer = google ? await tellGoogle(batch, key!) : await announce(batch).then((said) => ({ ...said, done: said.failed ? 0 : batch.length }));
+    // A new index may have arrived while this was on its way. Its own plan starts again from the start, but what went out still counts for the day.
+    const now = this.#head<Told>(name)!, same = now.queued === state.queued && now.sent === state.sent && now.listed === state.listed, due = Date.now() + answer.wait;
+    this.#tell({ ...now, ...count(now, day, answer.done), ...(same ? { sent: now.sent + answer.done } : {}), ...(answer.done ? { last: new Date().toISOString() } : {}), failed: answer.failed, due }, name);
+    return same && !answer.failed && now.sent + answer.done >= now.queued ? null : due;
   }
   async record(id: string) {
     const ix = await this.index(), row = ix?.find(id);
@@ -254,7 +274,7 @@ export class Store extends DurableObject<Env> {
     try {
       if (path.startsWith("/private/") || path.startsWith("/build/")) return await this.#write(req, path);
       const ix = await this.index(), full = req.headers.get(PASS) === "1";
-      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.employers, older: ix.head.older ?? 0, pages: ix.pages.size, salaries: ix.salaries.size, announced: this.#announced(), assistants: this.#count("assistants"), built: this.#count("pages"), crawlers: Object.fromEntries(CRAWLERS.map(([name, , pages]) => [name, { ...this.#count(`pages/${name}`), share: pages }])) } : { roles: 0 });
+      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.employers, older: ix.head.older ?? 0, pages: ix.pages.size, salaries: ix.salaries.size, announced: this.#announced("announce"), google: this.#announced("google"), assistants: this.#count("assistants"), built: this.#count("pages"), crawlers: Object.fromEntries(CRAWLERS.map(([name, , pages]) => [name, { ...this.#count(`pages/${name}`), share: pages }])) } : { roles: 0 });
       // The site falls back to its own Directory while there is no index here.
       if (!ix) return new Response("No index yet", { status: 503, headers: { ...open, "Retry-After": "300", "Cache-Control": "no-store" } });
       if (path.startsWith("/job")) {

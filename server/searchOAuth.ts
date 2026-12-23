@@ -1,11 +1,11 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { EncryptJWT, jwtDecrypt } from "jose";
+import { tokenUrl } from "./googleToken.ts";
 import { serviceRpc } from "./serviceRpc.ts";
 import { readGoogleGrant, saveGoogleGrant } from "./worldStorage.ts";
 
 export const googleScope = "https://www.googleapis.com/auth/webmasters.readonly";
-export const tokenUrl = "https://oauth2.googleapis.com/token";
 const origin = "https://www.ezjobs.company";
 const redirect = origin + "/api/admin?view=google-return";
 const cookie = "__Host-ezjobs-gsc";

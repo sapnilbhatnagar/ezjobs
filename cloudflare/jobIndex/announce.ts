@@ -1,9 +1,11 @@
 // Tells search engines which public pages appeared, changed or closed, a few at a time through IndexNow.
 // Bing asks for a steady flow and not one large daily batch. Bing, and the assistants that search with it,
 // Yandex, Naver and Seznam all read the same notice.
-import { TECH } from "../../shared/jobIndex/codec.ts";
+import { googleToken } from "../../server/googleToken.ts";
+import { FREE, LISTED, precisionOf, type RecordRow, TECH } from "../../shared/jobIndex/codec.ts";
 import type { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { families, TECH_GROUPS } from "../../shared/jobIndex/titles.ts";
+import { jobPosting } from "../../shared/jobPosting.ts";
 import { origin } from "../../server/discovery.ts";
 import { addresses } from "./render.ts";
 
@@ -64,4 +66,49 @@ export async function announce(lines: string[], send: typeof fetch = fetch): Pro
     // 429 means slower. Anything else is a fault that a quick retry will not mend.
     return { wait: answer.status === 429 || answer.status >= 500 ? 3600_000 : 6 * 3600_000, failed: "HTTP " + answer.status };
   } catch (error) { return { wait: 3600_000, failed: (error as Error).message.slice(0, 120) }; }
+}
+
+// Google reads no IndexNow notices. It takes 200 a day of its own, and only for pages with its job data.
+// Rules: developers.google.com/search/apis/indexing-api/v3/using-api
+export const GOOGLE_DAY = 200, GOOGLE_BATCH = 10;
+/** Google counts its day in California. */
+export const googleDay = (at = Date.now()) => new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Los_Angeles" }).format(at);
+/** Whether the page of a free role carries Google's job data: a whole advert that names its town, or the countries a remote person may live in. */
+export const hasJobData = (record: RecordRow | null | undefined) => !!record?.[3] && !!jobPosting({ title: "", employer: "", url: "", description: "", posted: "", length: record[1].length, places: record[3].places, remote: record[3].remote });
+/** Free, dated roles of the last two weeks, technology first. Each employer waits its turn so that one large one does not take the day. */
+export function jobsForGoogle(ix: JobIndex) {
+  const rows: number[] = [], turns = new Map<number, number>(), turn = new Map<number, number>(), tech = (i: number) => (ix.c.flags[i] & TECH ? 0 : 1);
+  for (let i = 0; i < ix.head.roles; i++) {
+    const f = ix.c.flags[i];
+    if (!ix.isWide(i) && f & FREE && f & LISTED && precisionOf(f) !== 2 && ix.c.posted[i] >= ix.head.at - 14 * 86400) rows.push(i);
+  }
+  rows.sort((a, b) => ix.c.posted[b] - ix.c.posted[a]);
+  for (const i of rows) { const n = turns.get(ix.c.company[i]) ?? 0; turn.set(i, n); turns.set(ix.c.company[i], n + 1); }
+  return rows.sort((a, b) => tech(a) - tech(b) || turn.get(a)! - turn.get(b)!).map((i) => "/job/" + ix.id(i));
+}
+/** New jobs, and after every third one a job Google heard about that has closed since. */
+export function newsForGoogle(told: Set<string>, jobs: string[], open: (path: string) => boolean) {
+  const closed = [...told].filter((path) => !open(path));
+  return [...jobs.filter((path) => !told.has(path)).flatMap((path, n) => (n % 3 === 2 && closed.length ? [path, "-" + closed.shift()] : [path])), ...closed.map((path) => "-" + path)].slice(0, GOOGLE_DAY);
+}
+const status = async (url: string, send: typeof fetch) => { const answer = await send(url, { redirect: "manual", signal: AbortSignal.timeout(10_000) }); await answer.body?.cancel(); return answer.status; };
+/** Tells Google about a few pages, one after another. `done` counts from the start, so the rest can follow later. */
+export async function tellGoogle(lines: string[], credentials: string, send: typeof fetch = fetch): Promise<{ done: number; wait: number; failed?: string }> {
+  let done = 0;
+  try {
+    const token = await googleToken(credentials, "https://www.googleapis.com/auth/indexing", AbortSignal.timeout(10_000), send);
+    for (const line of lines) {
+      // A role can leave the index while its page still opens, so the site has the last word on what is closed.
+      if (line.startsWith("-") && ![404, 410].includes(await status(origin + "/api/discovery?page=" + line.slice(1), send))) { done++; continue; }
+      const answer = await send("https://indexing.googleapis.com/v3/urlNotifications:publish", {
+        method: "POST", redirect: "manual", signal: AbortSignal.timeout(10_000), headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ url: origin + line.replace(/^-/, ""), type: line.startsWith("-") ? "URL_DELETED" : "URL_UPDATED" }),
+      });
+      await answer.body?.cancel();
+      // 400 and 404 are about this one page. Everything else would meet the next page too.
+      if (!answer.ok && answer.status !== 400 && answer.status !== 404) return { done, wait: answer.status >= 500 ? 3600_000 : 6 * 3600_000, failed: "HTTP " + answer.status };
+      done++;
+    }
+    return { done, wait: EVERY };
+  } catch (error) { return { done, wait: 3600_000, failed: (error as Error).message.slice(0, 120) }; }
 }
