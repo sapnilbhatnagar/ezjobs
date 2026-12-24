@@ -32,9 +32,9 @@ Moz now counts 170 sites linking to RemJobs, up from 148 a day earlier. No free 
 
 The real mentions, and where EzJobs stands:
 
-- **Official MCP Registry**, as works.remjobs/remjobs. Glama and AppPage carry the same registry name, and Koskamo lists it too. EzJobs has a working connector at /mcp and is not registered. It needs a TXT record on the domain or a proof file that is served without a redirect, and the bare domain redirects to www.
+- **Official MCP Registry**, as works.remjobs/remjobs. Glama and AppPage carry the same registry name, and Koskamo lists it too. EzJobs was added as company.ezjobs/ezjobs on 24 December. Look for it on Glama, AppPage and Koskamo in the first week of January.
 - **Product Hunt:** RemJobs launched about three months ago. EzJobs is planned for 5 January 2027.
-- **ScrollLaunch:** both are listed. RemJobs shows its badge in the footer and gets a link that counts for search. EzJobs has no badge and its link is marked nofollow.
+- **ScrollLaunch:** both are listed. RemJobs shows its badge in the footer and gets a link that counts for search. EzJobs added its link to the Featured in row on 24 December, and ScrollLaunch's dashboard then reported the badge found and the link dofollow. The EzJobs launch week there starts on 31 May 2027.
 - **TrustMRR:** both are listed, both nofollow. ChartMRR and Prori carry RemJobs with links that count and appear to copy TrustMRR. EzJobs was not found on either.
 - **X, 20 links in Bing, and the maker's own site, 5.**
 
