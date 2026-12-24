@@ -2,7 +2,7 @@
 
 ## 23 December 2026 · Where EzJobs is listed
 
-One pill at the top of the Job List reads "Featured in" with the logos and names of the sites that have a page about EzJobs. The founder wants names only: no "and soon", no site without a public EzJobs page, and no links out, because the product is new. ScrollLaunch alone is a link, which the founder agreed to, because its own link to EzJobs counts for search only in return. It replaces the "Job board" line, and the footer does not repeat it. "Live, checked" stands on the right, under Explore on map. Logos keep their own colours in both themes at 16 pixels. These are the real logos, so the rule about arrow logos does not apply to them.
+One pill at the top of the Job List reads "Featured in" with the logos and names of the sites that have a page about EzJobs. The founder wants names only: no "and soon", one line at every width, logos alone below 1440 pixels, and no links out, because the product is new. ScrollLaunch, Nick Launches and FoundrList are links, which the founder agreed to, because they ask for one in return. It replaces the "Job board" line, and the footer does not repeat it. "Live, checked" stands on the right, under Explore on map. Logos keep their own colours in both themes at 16 pixels. These are the real logos, so the rule about arrow logos does not apply to them.
 
 ## 23 December 2026 · One top bar and a shorter profile menu
 

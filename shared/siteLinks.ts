@@ -52,10 +52,3 @@ export const searchGroups: [title: string, links: [path: string, label: string][
     ["/guides/job-search-sites-compared", "Job search sites compared"], ["/guides/hiringcafe-alternatives", "HiringCafe alternatives"], ["/guides/is-ezjobs-legit", "Is EzJobs legit?"],
   ]],
 ];
-
-/** Launch sites that list EzJobs free only while the homepage links to them, agreed with the founder on 24 December 2026.
- *  They check again, so keep each link. A site joins listedOn once its EzJobs page is public. */
-export const launchLinks: [name: string, url: string][] = [
-  ["Nick Launches", "https://nicklaunches.com/products/ezjobs/"],
-  ["FoundrList", "https://foundrlist.com/product/ezjobs"],
-];

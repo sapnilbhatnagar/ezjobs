@@ -1,7 +1,7 @@
-/** Sites with a public page about EzJobs, by name and place in the picture of logos (listed-on.webp), from the left.
- *  Mentions without a link, as the founder wants. ScrollLaunch is the exception agreed to on 24 December 2026:
- *  its link to EzJobs counts for search only while this one is in the page. Add a site once its page is live.
- *  The picture also holds 6 Nick Launches, 7 FoundrList, 8 Fazier and 13 PeerPush. */
+/** Launch sites and directories that carry EzJobs, by name and place in the picture of logos (listed-on.webp), from the left.
+ *  Names without a link, as the founder wants, except three sites agreed on 24 December 2026: ScrollLaunch, Nick Launches
+ *  and FoundrList check the homepage for a link and keep the free listing only while it is there.
+ *  The picture also holds 8 Fazier and 13 PeerPush. */
 export const listedOn: [name: string, icon: number, url?: string][] = [
   ["TrustMRR", 0],
   ["CodeHype", 1],
@@ -13,4 +13,6 @@ export const listedOn: [name: string, icon: number, url?: string][] = [
   ["Uneed", 10],
   ["CurlShip", 11],
   ["MCP Registry", 12],
+  ["Nick Launches", 6, "https://nicklaunches.com/products/ezjobs/"],
+  ["FoundrList", 7, "https://foundrlist.com/product/ezjobs"],
 ];

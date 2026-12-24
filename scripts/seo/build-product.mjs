@@ -5,7 +5,7 @@ import path from "node:path";
 import { PRICING } from "../../src/lib/accessRules.ts";
 import { featuredMarkets } from "../../shared/searchPilot.ts";
 import { listedOn } from "../../shared/listedOn.ts";
-import { launchLinks, searchGroups } from "../../shared/siteLinks.ts";
+import { searchGroups } from "../../shared/siteLinks.ts";
 import { INDEX } from "../../server/keepRole.ts";
 import { distinct, product } from "../../src/lib/about.ts";
 import { productMeta } from "../../src/lib/productMeta.ts";
@@ -73,8 +73,7 @@ export async function buildProduct(output, index, escape) {
       <p>Job List and Job Maps open on the last 45 days of jobs. Last 6 months adds older ones that are still open. Roles first spotted without an employer date appear for up to 21 days. <strong>Posted</strong> gives the employer’s original date. <strong>Spotted</strong> gives the date EzJobs first saw a role when the employer supplied no date.</p>
       ${route === "/pricing" ? "" : `<h2>Is EzJobs free?</h2><p>Preview every role for free. Selected jobs include a free application link. The <a href="/pricing">£${PRICING[0].price.toFixed(2)} weekly pass</a> opens every employer link and renews every week until you cancel.</p>`}
       ${route === "/" ? `<h2>Is EzJobs the same as EZJobs?</h2><p>No. ${escape(distinct)}</p>
-      <p>Featured in ${listedOn.map(([name, , url]) => url ? `<a href="${url}" target="_blank" rel="noopener">${name}</a>` : name).join(", ")}</p>
-      <p>Launching on ${launchLinks.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener">${name}</a>`).join(", ")}</p>` : ""}
+      <p>Featured in ${listedOn.map(([name, , url]) => url ? `<a href="${url}" target="_blank" rel="noopener">${name}</a>` : name).join(", ")}</p>` : ""}
     </main>`;
     const site = "https://www.ezjobs.company/";
     const schema = {
