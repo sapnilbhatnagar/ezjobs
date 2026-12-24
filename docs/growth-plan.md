@@ -26,6 +26,13 @@ RemJobs. Its maker wrote on 22 December that one experiment sharply cut visits f
 
 Volume. 110,714 listed roles are about 7% of the 1,485,805 RemJobs states. Neither count is checked for duplicates.
 
+## 24 December 2026 · Search and traffic check
+
+- **Google:** 3,200 pages indexed on 21 December, up from 183 on 18 December, and 6,340 not indexed, of which 5,469 are found but not read yet. Web Search showed 15 clicks and about 1,200 impressions for 16 to 22 December, with roughly 750 of them on the last day. The Indexing API has accepted 400 notices.
+- **Bing:** no clicks or impressions to 22 December. IndexNow took 28,100 addresses on 21 and 22 December, then refused every notice with HTTP 429 from 23 December. Notices now go out at no more than 2,880 a day and wait six hours after a refusal. Check `announced` on /status and Bing's IndexNow page on 26 December.
+- **Visitors:** Admin counts only people who accept analytics. Cloudflare counted 22,890 page views in 24 hours, but 20,010 came from unknown systems, which are mostly crawlers, so it is no visitor figure either.
+- **RemJobs, self-reported:** over 7,000 visitors and five buyers on 24 December. Its live view shows ChatGPT, Bing and DuckDuckGo sending people to single job and list pages.
+
 ## 24 December 2026 · Where RemJobs is mentioned
 
 Moz now counts 170 sites linking to RemJobs, up from 148 a day earlier. No free tool shows them all. Moz lists its top 7, Ahrefs its top 20 of 609, and Bing Webmaster Tools 21. In Ahrefs' 20, 15 are pages made in bulk by link sellers, who add new sites without being asked. EzJobs has the same share: 15 of 20. Ignore them and never buy any.

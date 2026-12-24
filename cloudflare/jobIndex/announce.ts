@@ -9,7 +9,8 @@ import { jobPosting } from "../../shared/jobPosting.ts";
 import { origin } from "../../server/discovery.ts";
 import { addresses } from "./render.ts";
 
-export const BATCH = 60, EVERY = 5 * 60_000;
+// 60 at a time came to 14,000 a day, and IndexNow refused every notice after two days of it. This is at most 2,880.
+export const BATCH = 10, EVERY = 5 * 60_000;
 /** Lists that change every day are announced again once a day, the largest first. */
 const DAILY = 300;
 /** The public half of the key. IndexNow reads the same value from the site's own address. */
@@ -63,8 +64,8 @@ export async function announce(lines: string[], send: typeof fetch = fetch): Pro
       body: JSON.stringify({ host, key, keyLocation: `${origin}/${key}.txt`, urlList: lines.map((line) => origin + line.replace(/^-/, "")) }),
     });
     if (answer.status === 200 || answer.status === 202) return { wait: EVERY };
-    // 429 means slower. Anything else is a fault that a quick retry will not mend.
-    return { wait: answer.status === 429 || answer.status >= 500 ? 3600_000 : 6 * 3600_000, failed: "HTTP " + answer.status };
+    // 429 means slower, and asking every hour did not end it. Only a fault on their side is worth a quick retry.
+    return { wait: answer.status >= 500 ? 3600_000 : 6 * 3600_000, failed: "HTTP " + answer.status };
   } catch (error) { return { wait: 3600_000, failed: (error as Error).message.slice(0, 120) }; }
 }
 

@@ -24,7 +24,7 @@ describe("telling search engines about changes", () => {
     const reply = (status: number) => (async (_: unknown, init?: RequestInit) => { body = JSON.parse(String(init!.body)); return new Response(null, { status }); }) as typeof fetch;
     expect(await announce(["/jobs/remote", "-/job/old"], reply(202))).toEqual({ wait: EVERY });
     expect(body).toMatchObject({ host: "www.ezjobs.company", urlList: ["https://www.ezjobs.company/jobs/remote", "https://www.ezjobs.company/job/old"] });
-    expect(await announce(["/jobs"], reply(429))).toEqual({ wait: 3600_000, failed: "HTTP 429" });
+    expect(await announce(["/jobs"], reply(429))).toEqual({ wait: 6 * 3600_000, failed: "HTTP 429" });
     expect(await announce(["/jobs"], reply(403))).toEqual({ wait: 6 * 3600_000, failed: "HTTP 403" });
     expect(await announce(["/jobs"], (async () => { throw Error("offline"); }) as typeof fetch)).toEqual({ wait: 3600_000, failed: "offline" });
   });
