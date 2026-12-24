@@ -44,8 +44,8 @@ it("keeps a missing key and a failed read apart from no visits", async () => {
 it("adds up two weeks of arrivals with the administrator's own session", async () => {
   const send = vi.fn(async (_: unknown, init?: RequestInit) => {
     expect(new Headers(init!.headers).get("authorization")).toBe("Bearer admin");
-    return Response.json({ arrivals: { "2026-12-01": { chatgpt: 50 }, "2026-12-23": { chatgpt: 2, bing: 1 }, "2026-12-24": { chatgpt: 3 } }, bing: null, google: null, assistants: { today: 1, yesterday: 0 } });
+    return Response.json({ arrivals: { "2026-12-01": { chatgpt: 50 }, "2026-12-23": { chatgpt: 2, bing: 1 }, "2026-12-24": { chatgpt: 3 } }, bing: null, google: null, assistants: { today: 1, yesterday: 0 }, bingDays: [{ date: "2026-12-23", held: 59 }] });
   });
-  expect(await siteArrivals("Bearer admin", at, send as typeof fetch)).toMatchObject({ status: "connected", people: { chatgpt: 5, bing: 1 } });
+  expect(await siteArrivals("Bearer admin", at, send as typeof fetch)).toMatchObject({ status: "connected", people: { chatgpt: 5, bing: 1 }, bingDays: [{ date: "2026-12-23", held: 59 }] });
   await expect(siteArrivals("", at, (async () => new Response("", { status: 403 })) as typeof fetch)).rejects.toThrow("report_403");
 });

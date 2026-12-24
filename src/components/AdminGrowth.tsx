@@ -479,14 +479,16 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
     );
   const name = channels[source].name, own = reading?.readers.find((r) => r.source === source), through = answers[source];
   const sent = source === "bing" ? arrivals?.bing : source === "google" ? arrivals?.google : null;
+  const days = (source === "bing" && arrivals?.bingDays) || [], held = days.filter((d) => d.held !== undefined).at(-1), total = (of: "shown" | "clicks") => n(days.reduce((sum, d) => sum + (d[of] ?? 0), 0));
   return (
     <>
       <div className="admin-kpis">
         {(
           [
+            ...(held ? [["Pages in Bing", n(held.held!), "Bing's own count, " + date(held.date, false)], ["Shown in results", total("shown"), "Bing's count, last 4 weeks"], ["Clicks in results", total("clicks"), "Bing's count, last 4 weeks"]] : []),
             ["People who came", came(source), "Visits to job pages from " + name],
             ...(own && source !== "bing" ? [["Opened for a person", n(own.asked), "To answer a question in a chat"]] : []),
-            ...(own ? [["Read for search", n(own.search), "So a page can be found later"]] : []),
+            ...(own && !held ? [["Read for search", n(own.search), "So a page can be found later"]] : []),
             ...(own?.training ? [["Read for training", n(own.training), "To teach the model"]] : []),
           ] as [string, string, string][]
         ).map(([label, value, note]) => (
@@ -497,6 +499,38 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
           </article>
         ))}
       </div>
+      {held && (
+        <section className="admin-card">
+          <div className="panel-title">
+            <h2>What Bing says</h2>
+            <span>Bing Webmaster Tools · last 7 days</span>
+          </div>
+          <div className="admin-table-wrap">
+            <table className="admin-table channel-table">
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th>Pages in Bing</th>
+                  <th>Pages opened</th>
+                  <th>Shown in results</th>
+                  <th>Clicks</th>
+                </tr>
+              </thead>
+              <tbody>
+                {days.slice(-7).reverse().map((d) => (
+                  <tr key={d.date}>
+                    <td>{date(d.date, false)}</td>
+                    {[d.held, d.opened, d.shown, d.clicks].map((v, i) => (
+                      <td key={i}>{v === undefined ? "No figure" : n(v)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>Links from other sites that Bing knows of: {n(held.links ?? 0)}. It updates these figures about once a day, up to two days late.</p>
+        </section>
+      )}
       <section className="admin-card">
         <div className="panel-title">
           <h2>{own ? "Pages " + name + " opened each day" : name + " activity"}</h2>
@@ -540,6 +574,7 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
           {own && own.refused > 0 && `Turned away: ${n(own.refused)}. `}
           {sent && `EzJobs told ${name} about ${n(sent.today)} pages today and ${n(sent.yesterday)} yesterday. ${n(sent.waiting)} are waiting. `}
           {!reading && "Cloudflare could not return its counts. "}
+          {source === "bing" && arrivals && !held && "Bing's own figures are not available. "}
           {cameNote}
           {source === "perplexity" && " Cloudflare does not confirm that these readers belong to Perplexity."}
         </p>

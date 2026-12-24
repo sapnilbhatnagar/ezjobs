@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
 import { VisitorTotals } from "./AdminActivity";
-import AdminGrowth, { LandingReport, GoogleReport } from "./AdminGrowth";
+import AdminGrowth, { LandingReport, GoogleReport, Readers } from "./AdminGrowth";
 
 // Run mount effects after rendering, with local reports and a controllable clock.
 const { effects, monitor } = vi.hoisted(() => ({
@@ -32,6 +32,16 @@ it("separates search referrals from all-source preview and checkout events", () 
   expect(html).toContain("<td>2</td><td>1</td><td>0</td><td>5</td><td>1</td>");
   expect(html).toContain("matching referrer");
   expect(html).toContain("can include staff");
+});
+
+it("shows Bing's own figures beside the visits, and says when Bing did not answer", () => {
+  const arrivals = { status: "connected" as const, people: { bing: 2 }, bing: null, google: null, assistants: { today: 0, yesterday: 0 }, bingDays: [{ date: "2026-12-22", held: 58, opened: 21, links: 1, shown: 4, clicks: 1 }, { date: "2026-12-23", held: 59, opened: 31, links: 1 }] };
+  const html = renderToStaticMarkup(<Readers source="bing" arrivals={arrivals} />);
+  expect(html).toContain("<td>59</td><td>31</td><td>No figure</td><td>No figure</td>");
+  expect(html).toContain("<span>Pages in Bing</span><strong>59</strong>");
+  expect(html).toContain("<span>People who came</span><strong>2</strong>");
+  expect(renderToStaticMarkup(<Readers source="chatgpt" arrivals={arrivals} />)).not.toContain("Pages in Bing");
+  expect(renderToStaticMarkup(<Readers source="bing" arrivals={{ ...arrivals, bingDays: null }} />)).toContain("figures are not available");
 });
 
 it("offers webmaster links on quiet days and distinguishes missing access", () => {

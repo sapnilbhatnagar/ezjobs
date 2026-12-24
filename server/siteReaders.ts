@@ -61,13 +61,15 @@ export async function siteReaders(at = Date.now(), send: typeof fetch = fetch) {
   return { status: "connected" as const, since: first, readers };
 }
 
+/** Bing's own figures for one day. */
+export type BingDay = { date: string; held?: number; opened?: number; links?: number; shown?: number; clicks?: number };
 type Sent = { today: number; yesterday: number; waiting: number; last: string | null; failed: string | null } | null;
-/** People who came from another site, counted by our own Worker, and what it told Bing and Google. It checks the administrator itself. */
+/** People who came from another site, counted by our own Worker, what it told Bing and Google, and Bing's own figures. It checks the administrator itself. */
 export async function siteArrivals(authorization: string, at = Date.now(), send: typeof fetch = fetch) {
   const answer = await send(index + "/report", { headers: { Authorization: authorization }, signal: AbortSignal.timeout(9000) });
   if (!answer.ok) throw Error("report_" + answer.status);
-  const { arrivals, bing, google, assistants } = (await answer.json()) as { arrivals: Record<string, Record<string, number>>; bing: Sent; google: Sent; assistants: { today: number; yesterday: number } };
+  const { arrivals, bing, google, assistants, bingDays } = (await answer.json()) as { arrivals: Record<string, Record<string, number>>; bing: Sent; google: Sent; assistants: { today: number; yesterday: number }; bingDays?: BingDay[] | null };
   const from = new Date(at - 13 * dayMs).toISOString().slice(0, 10), people: Record<string, number> = {};
   for (const [day, sources] of Object.entries(arrivals)) if (day >= from) for (const [source, count] of Object.entries(sources)) people[source] = (people[source] ?? 0) + count;
-  return { status: "connected" as const, people, bing, google, assistants };
+  return { status: "connected" as const, people, bing, google, assistants, bingDays: bingDays ?? null };
 }

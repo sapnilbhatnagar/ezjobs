@@ -117,6 +117,24 @@ describe("people who came from another site", () => {
     expect(Object.keys(arrivals)).toHaveLength(31);
     expect(arrivals["2026-01-01"]).toBeUndefined();
   });
+  it("reads Bing's figures once an hour and keeps the last ones when Bing does not answer", async () => {
+    const day = { Date: "/Date(1798012800000)/", InIndex: 59, CrawledPages: 31, InLinks: 1, Impressions: 4, Clicks: 1 };
+    const { Store } = await worker(() => new Response(""));
+    site.mockImplementation(async () => Response.json({ d: [day] }));
+    const heads = new Map<string, string>(), sql = { exec: (query: string, name?: string, value?: string) => {
+      if (query.startsWith("INSERT")) heads.set(name!, value!);
+      return { toArray: () => (query.startsWith("SELECT value") && heads.has(name!) ? [{ value: heads.get(name!) }] : []) };
+    } };
+    const store = new Store({ storage: { sql } } as never, { BING_WEBMASTER: "secret" } as never), report = async () => ((await (await store.fetch(new Request(index + "/report"))).json()) as { bingDays: object[] }).bingDays;
+    vi.spyOn(store, "index").mockResolvedValue(null);
+    const first = [{ date: "2026-12-23", held: 59, opened: 31, links: 1, shown: 4, clicks: 1 }];
+    expect([await report(), await report()]).toEqual([first, first]);
+    expect(site).toHaveBeenCalledTimes(2);
+    site.mockImplementation(async () => new Response("", { status: 500 }));
+    heads.set("bing/days", JSON.stringify({ ...JSON.parse(heads.get("bing/days")!), at: 0 }));
+    expect(await report()).toEqual(first);
+    expect(site).toHaveBeenCalledTimes(4);
+  });
   it("shows the totals to administrators only", async () => {
     const { ask, asked } = await worker(() => Response.json({ arrivals: {} }));
     expect((await ask("/report")).status).toBe(403);

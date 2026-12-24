@@ -119,6 +119,24 @@ export async function tellBing(paths: string[], key: string, send: typeof fetch 
     return answer.ok ? { done: batch.length, wait: BING_WAIT } : no("HTTP " + answer.status);
   } catch { return no("Bing could not be reached"); }
 }
+/** One day of Bing's own figures: pages it holds, pages it opened, sites linking here, and how often it showed EzJobs and sent someone. */
+export type BingDay = { date: string; held?: number; opened?: number; links?: number; shown?: number; clicks?: number };
+/** Bing's figures for the last four weeks, or nothing when it does not answer. The key stays out of every message. */
+export async function bingDays(key: string, send: typeof fetch = fetch): Promise<BingDay[] | null> {
+  const days = new Map<string, BingDay>();
+  const read = async (call: string, keep: (row: Record<string, number>) => Omit<BingDay, "date">) => {
+    const answer = await send(`https://ssl.bing.com/webmaster/api.svc/json/${call}?apikey=${key}&siteUrl=${encodeURIComponent(origin + "/")}`, { redirect: "manual", signal: AbortSignal.timeout(5000) });
+    if (!answer.ok) throw Error("HTTP " + answer.status);
+    for (const row of ((await answer.json()) as { d: Record<string, number>[] }).d) {
+      const date = new Date(Number(/\d+/.exec(String(row.Date))![0])).toISOString().slice(0, 10);
+      days.set(date, { ...days.get(date), date, ...keep(row) });
+    }
+  };
+  try {
+    await Promise.all([read("GetCrawlStats", (row) => ({ held: row.InIndex, opened: row.CrawledPages, links: row.InLinks })), read("GetRankAndTrafficStats", (row) => ({ shown: row.Impressions, clicks: row.Clicks }))]);
+  } catch { return null; }
+  return [...days.values()].sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-28);
+}
 const status = async (url: string, send: typeof fetch) => { const answer = await send(url, { redirect: "manual", signal: AbortSignal.timeout(10_000) }); await answer.body?.cancel(); return answer.status; };
 /** Tells Google about a few pages, one after another. `done` counts from the start, so the rest can follow later. */
 export async function tellGoogle(lines: string[], credentials: string, send: typeof fetch = fetch): Promise<{ done: number; wait: number; failed?: string }> {

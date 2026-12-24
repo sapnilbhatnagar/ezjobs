@@ -9,7 +9,7 @@ import { directoryNotice } from "../../server/discovery.ts";
 import { knownSources, referral } from "../../shared/analytics.ts";
 import { bucketOf, hexId, indexId, open as openIndex, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
-import { announce, BATCH, count, type Counted, EVERY, GOOGLE_BATCH, GOOGLE_DAY, googleDay, hasJobData, jobsForGoogle, largestLists, learned, listsForBing, news, newsForGoogle, NOTICES, publicAddresses, techPages, tellBing, tellGoogle } from "./announce.ts";
+import { announce, BATCH, bingDays, type BingDay, count, type Counted, EVERY, GOOGLE_BATCH, GOOGLE_DAY, googleDay, hasJobData, jobsForGoogle, largestLists, learned, listsForBing, news, newsForGoogle, NOTICES, publicAddresses, techPages, tellBing, tellGoogle } from "./announce.ts";
 import { atlasCounts, placeList, publicRole, roleList, searchFilter } from "./api.ts";
 import { assistant, connectPage } from "./assistant.ts";
 import { nearest, render, rolePage, sitemap } from "./render.ts";
@@ -301,6 +301,14 @@ export class Store extends DurableObject<Env> {
     this.#tell({ ...state, ...count(state ?? { day: "", today: 0, yesterday: 0 }, new Date().toISOString().slice(0, 10), answer.done), sent: told.size + answer.done, queued: told.size + lists.length, listed: ix.head.version, ...(answer.done ? { last: new Date().toISOString() } : {}), failed: answer.failed, due }, "bing");
     return due;
   }
+  /** Bing's own figures for the admin, read again after an hour. An older copy stays when Bing does not answer. */
+  async #bingDays() {
+    const key = this.env.BING_WEBMASTER, kept = this.#head<{ at: number; days: BingDay[] }>("bing/days");
+    if (!key || (kept && Date.now() - kept.at < 3600_000)) return kept?.days ?? null;
+    const days = await bingDays(key);
+    if (days) this.#sql.exec("INSERT OR REPLACE INTO heads VALUES(?,?)", "bing/days", JSON.stringify({ at: Date.now(), days }));
+    return days ?? kept?.days ?? null;
+  }
   async record(id: string) {
     const ix = await this.index(), row = ix?.find(id);
     return ix && row !== undefined && row !== null ? { ix, row, record: await this.#stored(ix, row) } : null;
@@ -311,7 +319,7 @@ export class Store extends DurableObject<Env> {
       if (path.startsWith("/private/") || path.startsWith("/build/")) return await this.#write(req, path);
       const ix = await this.index(), full = req.headers.get(PASS) === "1";
       if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.employers, older: ix.head.older ?? 0, pages: ix.pages.size, salaries: ix.salaries.size, announced: this.#announced("announce"), google: this.#announced("google"), bing: this.#announced("bing"), assistants: this.#count("assistants"), built: this.#count("pages"), crawlers: Object.fromEntries(CRAWLERS.map(([name, , pages]) => [name, { ...this.#count(`pages/${name}`), share: pages }])) } : { roles: 0 });
-      if (path === "/report") return json({ arrivals: this.#head("arrivals") ?? {}, bing: this.#announced("bing"), google: this.#announced("google"), assistants: this.#count("assistants") });
+      if (path === "/report") return json({ arrivals: this.#head("arrivals") ?? {}, bing: this.#announced("bing"), google: this.#announced("google"), assistants: this.#count("assistants"), bingDays: await this.#bingDays() });
       // The site falls back to its own Directory while there is no index here.
       if (!ix) return new Response("No index yet", { status: 503, headers: { ...open, "Retry-After": "300", "Cache-Control": "no-store" } });
       if (path.startsWith("/job")) {

@@ -62,7 +62,7 @@ const themeFor = (night: boolean) => createTheme({
     fontSize: 15,
     fontFamily:
       displayFont,
-    button: { textTransform: "none", fontWeight: 600, fontFamily: displayFont },
+    button: { textTransform: "none", fontWeight: 600 },
   },
   shape: { borderRadius: 18 },
   components: {

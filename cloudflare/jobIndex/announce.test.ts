@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateKeyPairSync } from "node:crypto";
-import { announce, BING_WAIT, count, EVERY, googleDay, learned, listsForBing, news, newsForGoogle, tellBing, tellGoogle } from "./announce.ts";
+import { announce, bingDays, BING_WAIT, count, EVERY, googleDay, learned, listsForBing, news, newsForGoogle, tellBing, tellGoogle } from "./announce.ts";
 
 describe("telling search engines about changes", () => {
   it("announces the largest lists, then new pages in order of use with a closed one after every third", () => {
@@ -55,6 +55,17 @@ describe("giving Bing lists directly", () => {
   it("counts nothing after a refusal and never repeats the key", async () => {
     expect(await tellBing(paths, "secret", bing(100, 700, 400).send)).toEqual({ done: 0, wait: BING_WAIT, failed: "HTTP 400" });
     expect(await tellBing(paths, "secret", (async (at: unknown) => { throw Error("Failed at " + at); }) as typeof fetch)).toEqual({ done: 0, wait: BING_WAIT, failed: "Bing could not be reached" });
+  });
+});
+
+describe("reading Bing's own figures", () => {
+  const at = (day: string) => `/Date(${Date.parse(day + "T08:00:00Z")}-0800)/`;
+  it("joins what Bing holds with what it showed, day by day", async () => {
+    const send = (async (url: unknown) => Response.json({ d: String(url).includes("GetCrawlStats") ? [{ Date: at("2026-12-23"), InIndex: 59, CrawledPages: 31, InLinks: 1 }, { Date: at("2026-12-22"), InIndex: 58, CrawledPages: 21, InLinks: 1 }] : [{ Date: at("2026-12-22"), Impressions: 4, Clicks: 1 }] })) as typeof fetch;
+    expect(await bingDays("secret", send)).toEqual([{ date: "2026-12-22", held: 58, opened: 21, links: 1, shown: 4, clicks: 1 }, { date: "2026-12-23", held: 59, opened: 31, links: 1 }]);
+  });
+  it("gives nothing after a refusal or an answer it cannot read", async () => {
+    for (const send of [async () => new Response("", { status: 500 }), async () => Response.json({ ErrorCode: 3 }), async () => { throw Error("secret"); }]) expect(await bingDays("secret", send as typeof fetch)).toBeNull();
   });
 });
 
