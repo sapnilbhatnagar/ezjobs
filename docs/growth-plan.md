@@ -26,6 +26,23 @@ RemJobs. Its maker wrote on 22 December that one experiment sharply cut visits f
 
 Volume. 110,714 listed roles are about 7% of the 1,485,805 RemJobs states. Neither count is checked for duplicates.
 
+## 24 December 2026 · Visitor and sales plan to 31 January 2027
+
+**What the two rivals do.** RemJobs lives on search and ChatGPT, with about 1.5 million jobs and a pass from $6 a week. NextDoor.Company lives on its maker's own audience: 505 chosen startups, everything behind a login, named customer quotes, job alerts, and a lifetime plan with deadlines, listed at ₹3,799 and ₹2,545 in its December sale. Its customer and sign-up numbers are self-reported and disagree with each other.
+
+**Who EzJobs is for first.** Tech people who want a job in the UK or Europe, many of whom need a visa. The licensed sponsor lists are the strongest thing neither rival leads with. A licence never guarantees sponsorship, so every post says so.
+
+1. **26 December to 4 January, be seen.** One post a day on LinkedIn and X from Admin, Marketing. Each uses counted figures and links to one list. Turn the best three into short videos.
+2. **5 January, Product Hunt.** One clear offer for that week, and ask the first users for honest comments.
+3. **6 to 17 January, be cited.** Offer the tech jobs figures to newsletters, careers services and visa writers. Send nothing without the founder's approval.
+4. **18 to 31 January, repeat what worked.** Keep the one or two channels that brought people who opened a job. Stop the rest.
+
+**Bring people back.** There are no job alerts yet, so a visitor who leaves is lost. A weekly email for a saved search is the first product step. It needs a free email service, consent and an unsubscribe link.
+
+**Decisions for the founder.** Whether to sell a limited lifetime pass, and whether to start alerts.
+
+**Measure each Monday.** Google clicks and impressions, visits from each post, people who open a job, people who see the passes, and sales. RemJobs reported five buyers from about 7,000 visitors in a day, so plan for thousands of cold visitors per ten sales and far fewer from people who already know the founder. Review the price only after 1,000 relevant visitors.
+
 ## 24 December 2026 · Search and traffic check
 
 - **Google:** 3,200 pages indexed on 21 December, up from 183 on 18 December, and 6,340 not indexed, of which 5,469 are found but not read yet. Web Search showed 15 clicks and about 1,200 impressions for 16 to 22 December, with roughly 750 of them on the last day. The Indexing API has accepted 400 notices.
