@@ -57,4 +57,5 @@ export const searchGroups: [title: string, links: [path: string, label: string][
  *  They check again, so keep each link. A site joins listedOn once its EzJobs page is public. */
 export const launchLinks: [name: string, url: string][] = [
   ["Nick Launches", "https://nicklaunches.com/products/ezjobs/"],
+  ["FoundrList", "https://foundrlist.com/product/ezjobs"],
 ];
