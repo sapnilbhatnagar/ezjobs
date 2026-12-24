@@ -397,6 +397,9 @@ describe("remote roles by where the applicant lives", async () => {
     expect(titles("/jobs/remote/india")).toEqual(["Copywriter", "Data Analyst"]);
     expect(titles("/jobs/remote/worldwide")).toEqual(["Data Analyst"]);
     expect(titles("/jobs/europe/remote")).toEqual(["Software Engineer"]);
+    expect(titles("/jobs/remote/greece")).toEqual(["Data Analyst", "Software Engineer"]);
+    // "Europe" may mean the European Union only, so it promises nothing to these.
+    for (const slug of ["united-kingdom", "switzerland", "norway", "costa-rica"]) expect(parsePage("/jobs/remote/" + slug, world)).toBeNull();
   });
   it("counts each published list exactly as its page does", () => {
     const at = [...world.pages].filter(([path]) => path.startsWith("/jobs/remote/"));

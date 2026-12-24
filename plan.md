@@ -20,7 +20,7 @@ Next dates are in Admin, Launches. Check each listing on its date, record its li
 
 ## 22 December 2026 · Remote lists by country
 
-Watch which /jobs/remote/<country> lists earn visits before adding countries. Grow them by finding employers who hire across regions, never by loosening what counts as open to a country.
+The lists cover 68 countries since 24 December 2026, with every member of the European Union. A country gets one only when at least three remote jobs name it. Grow them by finding employers who hire across regions, never by loosening what counts as open to a country.
 
 ## 22 December 2026 · Google Search Console OAuth
 
