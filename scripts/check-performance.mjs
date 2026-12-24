@@ -130,7 +130,8 @@ const report = {
     // phone tab bar across Job List, Job Map and Tracker: 355,784 bytes.
     // 23 December 2026: two groups of icons compress a little worse than one, 358,770 bytes. The first download lost 3 KB.
     // 24 December 2026: the lifetime pass and weekly job emails, in lazy chunks.
-    allAppJsGzip: 355 * 1024,
+    // 24 December 2026 (evening): the traffic plan and dashboard links in the lazy admin chunk, 365,920 bytes.
+    allAppJsGzip: 359 * 1024,
     mapEngineJsGzip: 290 * 1024,
     analyticsJsGzip: 55 * 1024,
     mapboxEngineJsGzip: 560 * 1024,

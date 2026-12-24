@@ -1,21 +1,40 @@
-import { memo } from "react";
+import { memo, startTransition, useEffect, useState } from "react";
 import { searchGroups } from "../../shared/siteLinks";
 import { AppLink } from "../lib/navigation";
+
+type Groups = [title: string, links: [path: string, label: string][]][];
+let every: Promise<Groups> | undefined;
+/** Written with each release from the live index (scripts/seo/build-product.mjs). */
+const readLists = () => (every ??= fetch("/lists.json").then((r) => (r.ok ? r.json() : [])).catch(() => { every = undefined; return []; }));
+// Guides are separate pages. Job lists open inside the app.
+const Links = ({ links }: { links: [path: string, label: string][] }) => links.map(([path, label]) => path.startsWith("/jobs") ? <AppLink key={path} href={path}>{label}</AppLink> : <a key={path} href={path}>{label}</a>);
 
 /** Every kind of list the Directory holds, in groups. The same links are in the page before JavaScript runs,
  *  so this part loads after the jobs. */
 export default memo(function SiteLinks() {
+  const [more, setMore] = useState<Groups>([]);
+  useEffect(() => { let here = true; void readLists().then((groups) => { if (here) startTransition(() => setMore(groups)); }); return () => { here = false; }; }, []);
   return (
     <footer className="jl-foot">
       <div>
         {searchGroups.map(([title, links]) => (
           <nav key={title} aria-label={title}>
             <h2>{title}</h2>
-            {/* Guides are separate pages. Job lists open inside the app. */}
-            {links.map(([path, label]) => path.startsWith("/jobs") ? <AppLink key={path} href={path}>{label}</AppLink> : <a key={path} href={path}>{label}</a>)}
+            <Links links={links} />
           </nav>
         ))}
       </div>
+      {more.length > 0 && (
+        <section className="jl-every" aria-labelledby="jl-every">
+          <h2 id="jl-every">Browse every kind of job</h2>
+          {more.map(([title, links]) => (
+            <details key={title}>
+              <summary>{title}<span>{links.length}</span></summary>
+              <nav aria-label={title}><Links links={links} /></nav>
+            </details>
+          ))}
+        </section>
+      )}
       <p>
         <AppLink href="/jobs">Browse jobs by location and team</AppLink>
         <AppLink href="/about">How EzJobs works</AppLink>

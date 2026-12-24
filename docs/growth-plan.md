@@ -54,6 +54,26 @@ There is no form, sitemap or tool for handing pages to ChatGPT. What OpenAI and 
 
 Two free routes need the founder in person, and neither promises more traffic. First, a plugin in ChatGPT's own directory, built on www.ezjobs.company/mcp. [OpenAI's rules](https://developers.openai.com/apps-sdk/deploy/submission) ask for a verified person or company, five questions it should answer, three it should not, a short screen recording, and privacy, terms and support pages. It may not sell or advertise passes, and may not read other sites without permission, which a reviewer could raise about career pages. New plugins are found by name or link. OpenAI chooses which ones it suggests. Second, the business profile at chatgpt.com/business-hub, which asks for an identity check, a tax number and an address.
 
+## 24 December 2026 · What RemJobs did, step by step
+
+From its maker's article of [3 December](https://x.com/punyakrit_22/status/2128503511067631983) and post of [17 December](https://x.com/punyakrit_22/status/2133641069476917752). All figures about RemJobs' visitors are its own.
+
+Order of events: 14,656 visitors from X in the week of 15 November. On 17 November jobs returned to the homepage with 107 title pages, and 12 people came from ChatGPT. On 23 November ChatGPT opened 10,000 pages and 3,290 people came. On 2 December it was 50,975 pages and 16,129 people. The reader opens a page and, seconds later, the pages linked from it. About one page opened in ten became a visitor. Most came from Nigeria, India, Kenya, Egypt and Europe.
+
+| Step | EzJobs on 24 December |
+| --- | --- |
+| Answer readers let in, filter links closed | Done |
+| Every list linked from home | 118 of 1,902 at RemJobs, now 1,670 |
+| One page for each exact question | Done, 30,593 lists |
+| Count, month and answer first | Done |
+| Fast pages, renewed often | Done, 0.2 to 0.4 seconds against 0.5 to 0.7 |
+| llms.txt and "is it legit" | Done |
+| An audience first | Open. One post a day, Product Hunt on 5 January, a link from RemJobs' maker |
+| Remote counts that include adverts naming no country | Not copied, because many of those jobs are closed to people abroad |
+| Paid text shown to search engines only | Not copied, against Google's and Bing's rules |
+
+Measure each Monday, the same way for both: site: count in Bing, linking sites in Bing Webmaster Tools, Moz, lists linked from home, pages ChatGPT opened. OpenAI publishes no count of pages it holds for any site, and has no dashboard for site owners.
+
 ## 24 December 2026 · Search and traffic check
 
 - **Google:** 3,200 pages indexed on 21 December, up from 183 on 18 December, and 6,340 not indexed, of which 5,469 are found but not read yet. Web Search showed 15 clicks and about 1,200 impressions for 16 to 22 December, with roughly 750 of them on the last day. The Indexing API has accepted 400 notices.

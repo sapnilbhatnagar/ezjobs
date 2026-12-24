@@ -1,7 +1,7 @@
 // The job index on Cloudflare. One Durable Object keeps the whole index in memory and answers
 // searches and Directory pages from it. A second one keeps the reader's private working state.
 //   Public:  /jobs..., /job/{id} (also /role/{id} there, for roles only in this index) and /jobs-sitemap*.xml (through www.ezjobs.company),
-//            /roles, /role/{id}, /atlas, /places and /status, and /mcp for assistants (assistant.ts)
+//            /roles, /role/{id}, /atlas, /places, /front and /status, and /mcp for assistants (assistant.ts)
 //   Builder: /private/... and /build/..., only for the scheduled workflow on main
 import { DurableObject } from "cloudflare:workers";
 import { createRemoteJWKSet, jwtVerify } from "jose";
@@ -12,6 +12,7 @@ import { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { announce, BATCH, bingDays, type BingDay, count, type Counted, EVERY, GOOGLE_BATCH, GOOGLE_DAY, googleDay, hasJobData, jobsForGoogle, largestLists, learned, listsForBing, news, newsForGoogle, NOTICES, publicAddresses, techPages, tellBing, tellGoogle } from "./announce.ts";
 import { atlasCounts, placeList, publicRole, roleList, searchFilter } from "./api.ts";
 import { assistant, connectPage } from "./assistant.ts";
+import { front } from "./front.ts";
 import { nearest, render, rolePage, sitemap } from "./render.ts";
 import { lastWeek, REPORT, reportPaths, reports, type Week, weekOf } from "./reports.ts";
 
@@ -124,7 +125,7 @@ const own = {
     }
     if (!read) return json({ error: "Invalid method" }, 405);
     if (path === "/report") return (await ask(req.headers.get("authorization") ?? "", env, "ezjobs_is_admin")) === true ? store("serve").fetch(self + path) : json({ error: "Administrator access only." }, 403);
-    if (!/^\/(?:jobs(?:\/[a-z0-9-]{1,80}){0,8}|jobs-sitemap(?:-\d{1,5})?\.xml|roles|atlas|places|(?:job|role)\/[a-z0-9-]{1,180}|mcp|status)$/.test(path)) return json({ error: "Not found" }, 404);
+    if (!/^\/(?:jobs(?:\/[a-z0-9-]{1,80}){0,8}|jobs-sitemap(?:-\d{1,5})?\.xml|roles|atlas|places|front|(?:job|role)\/[a-z0-9-]{1,180}|mcp|status)$/.test(path)) return json({ error: "Not found" }, 404);
     // "manual", because the store would otherwise follow its own redirect and show one list at the address of another.
     const list = path === "/roles" || path === "/atlas", key = new Request(url.origin + path + (list ? "?" + [...url.searchParams].sort().map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&") : ""), { redirect: "manual" });
     if (list && url.search.length > 1200) return json({ error: "Check the search options." }, 400);
@@ -338,6 +339,7 @@ export class Store extends DurableObject<Env> {
       }
       if (path === "/mcp") return new Response(connectPage(ix), { headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" } });
       if (path === "/places") return new Response(JSON.stringify(placeList(ix)), { headers: { ...answerCache(1800), "Cache-Control": "public, max-age=300" } });
+      if (path === "/front") return new Response(JSON.stringify(front(ix)), { headers: answerCache(1800) });
       if (path === "/atlas") {
         const body = atlasCounts(ix, url.searchParams);
         if (!body) return json({ error: "Check the search options." }, 400);

@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Megaphone,
   Rocket,
+  Route,
   Coins,
   Sun,
   Moon,
@@ -23,6 +24,7 @@ import ProductControls from "../components/ProductControls";
 import AdminPayments from "../components/AdminPayments";
 import Spinner from "../components/Spinner";
 import AdminVisitors, { MemberActivity, useActivity } from "../components/AdminActivity";
+import AdminPlan from "../components/AdminPlan";
 import AdminGrowth, { channels } from "../components/AdminGrowth";
 import { ago } from "../lib/freshness";
 import { useAccess } from "../lib/Access";
@@ -50,6 +52,7 @@ const menu: { group: string; items: [string, string, LucideIcon][] }[] = [
   {
     group: "Acquisition",
     items: [
+      ["plan", "Traffic plan", Route],
       ["marketing", "Marketing", Megaphone],
       ["launches", "Launches", Rocket],
       ...Object.entries(channels).map(([id, c]): [string, string, LucideIcon] => [id, c.name, c.icon]),
@@ -197,6 +200,8 @@ function Workspace({ light, toggle }: { light: boolean; toggle: () => void }) {
               <Coupons />
             ) : active === "activity" ? (
               <AdminVisitors />
+            ) : active === "plan" ? (
+              <AdminPlan />
             ) : active === "launches" ? (
               <AdminLaunches />
             ) : active === "cities" ? (

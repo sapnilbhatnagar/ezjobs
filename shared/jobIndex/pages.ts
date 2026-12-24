@@ -151,7 +151,7 @@ export function townName(ix: { head: Head }, place: number) {
   let names = shared.get(ix.head);
   if (!names) { const seen = new Set<string>(); names = new Set(ix.head.places.flatMap(([, slug, name]) => (!slug ? [] : seen.has(name) ? [name] : (seen.add(name), [])))); shared.set(ix.head, names); }
   const [land, , name, region] = ix.head.places[place], code = ix.head.countries[land][0];
-  return code === "LU" && name === "Luxembourg" ? "Luxembourg City" : code === "US" && region && names.has(name) ? `${name}, ${region}` : name;
+  return code === "LU" && name === "Luxembourg" ? "Luxembourg City" : code === "US" && region && names.has(name) && !name.endsWith(", " + region) ? `${name}, ${region}` : name;
 }
 
 /** What an address asks for, or null when it is not a list this site knows. */

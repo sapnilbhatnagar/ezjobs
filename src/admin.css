@@ -330,6 +330,12 @@
 .marketing label { display:grid; gap:5px; margin:14px 0 0; min-width:0; color:var(--muted); font-size:12px; font-weight:550; }
 .marketing :is(input,textarea,select) { width:100%; min-width:0; padding:9px 11px; border:1px solid var(--line); border-radius:8px; color:var(--workspace-ink); background:var(--bg); font:400 14px/1.5 var(--font-display); }
 .marketing textarea { resize:vertical; }
+.doors ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px 24px; margin:14px 0 0; padding:0; list-style:none; }
+.doors li { display:grid; gap:3px; align-content:start; }
+.doors a { color:var(--workspace-ink); font-weight:600; text-underline-offset:4px; }
+.doors small { color:var(--muted); font-size:12.5px; line-height:1.45; }
+.plan-table td:first-child { width:25%; font-weight:550; }
+.admin-card>p a { color:var(--workspace-deep); text-underline-offset:3px; }
 .launches td:first-child { width:18%; }
 .launches td:nth-child(2) { width:160px; }
 .launches td:nth-child(3) { width:165px; }

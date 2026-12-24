@@ -25,6 +25,7 @@ import { ago } from "../lib/freshness";
 import type { SearchReport } from "../../server/searchConsole";
 import type { Growth, SearchLandings } from "../../server/growth";
 import Spinner from "./Spinner";
+import { dashboards, Doors } from "./Dashboards";
 
 type Channel = Extract<Growth["analytics"], { status: "connected" }>["channels"][number];
 export const channels = {
@@ -979,6 +980,7 @@ export default function AdminGrowth({ view }: { view: string }) {
           : "Waiting for the first scan"}</p>}
         <MarketingQueue redditOnly scanAt={scan?.checked} />
       </>}
+      {channel && Object.hasOwn(dashboards, channel) && <Doors of={channel as keyof typeof dashboards} />}
       {(view === "google" || view === "bing") && <SearchTools key={view} bing={view === "bing"} consoleLink={channels[view].link} />}
       {failed.map((r) => (
         <p role="alert" key={r.label}>

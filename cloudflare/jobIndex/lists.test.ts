@@ -10,6 +10,7 @@ import { classify, families, roleName } from "../../shared/jobIndex/titles.ts";
 import { fold } from "../../shared/jobIndex/words.ts";
 import { figures } from "./salaries.ts";
 import { search } from "./assistant.ts";
+import { front } from "./front.ts";
 import { nearest, render, sitemap, snippet } from "./render.ts";
 import { REPORT } from "./reports.ts";
 import { statisticsPaths } from "./statistics.ts";
@@ -37,6 +38,19 @@ const page = (path: string) => { const html = render(ix, path); expect(html, pat
 const heading = (path: string) => /<h1>(.*?)<\/h1>/.exec(page(path))![1];
 const data = (html: string) => JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1]) as Record<string, any>[];
 
+describe("the homepage's links", () => {
+  const all = front(ix), links = all.flatMap(([, list]) => list);
+  it("are lists that exist, each once and under one group, largest first", () => {
+    expect(all.map(([title]) => title)).toEqual(["Jobs by role", "Tech roles by country", "Tech roles by city", "Jobs by country", "Jobs by city", "Jobs by US state", "Internships and first jobs"]);
+    expect(new Set(links.map(([path]) => path)).size).toBe(links.length);
+    for (const [path, label] of links) { expect(ix.pages.get(path)![0], path).toBeGreaterThanOrEqual(25); expect(render(ix, path), path).not.toBeNull(); expect(label).toMatch(/^[A-Z0-9]/); }
+    for (const [, list] of all) { const sizes = list.map(([path]) => ix.pages.get(path)![0]); expect(sizes).toEqual([...sizes].sort((a, b) => b - a)); }
+  });
+  it("leave out employers and anything too small to last", () => {
+    expect(links.some(([path]) => path.startsWith("/jobs/company/"))).toBe(false);
+    expect(links).toContainEqual(["/jobs/united-states/new-york/role/software-engineer", "Software engineer jobs in New York"]);
+  });
+});
 describe("links to other roles", () => {
   const order = (path: string) => { const html = page(path), at = html.indexOf('id="by-role"'); return [...html.slice(at, html.indexOf("</section>", at)).matchAll(/href="[^"]*\/role\/([a-z-]+)"/g)].map((m) => m[1]); };
   it("lead with roles of the same kind, then technology, and leave none out", () => {

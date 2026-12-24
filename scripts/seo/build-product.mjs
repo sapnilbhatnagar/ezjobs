@@ -35,6 +35,17 @@ async function size() {
   try { const said = listed.exec(await read("https://www.ezjobs.company/")); return said ? " " + said[0] : ""; } catch { return ""; }
 }
 
+/** The lists worth a link from the homepage, from the live index (cloudflare/jobIndex/front.ts). The app reads the same file, so people
+ *  and search engines get the same links. Without an answer the last release's file stands in, and then the short list alone. */
+async function lists() {
+  // The time makes Cloudflare ask the index itself. A copy kept from the minutes after a Worker release can still say "not found".
+  for (const at of [INDEX + "/front?at=" + Date.now(), "https://www.ezjobs.company/lists.json"]) try {
+    const read = await fetch(at, { signal: AbortSignal.timeout(8000) }), found = read.ok ? await read.json() : [];
+    if (Array.isArray(found) && found.length && found.every(([title, links]) => typeof title === "string" && links.every(([href, label]) => /^\/jobs[a-z0-9/-]*$/.test(href) && typeof label === "string"))) return found;
+  } catch { /* The next one follows. */ }
+  return [];
+}
+
 export async function buildProduct(output, index, escape) {
   const home = productMeta["/"];
   const prices = PRICING.map(plan =>
@@ -42,6 +53,10 @@ export async function buildProduct(output, index, escape) {
   ).join("");
   const anchors = (list) => list.map(([href, label]) => `<a href="${href}">${escape(label)}</a>`).join(" ");
   const markets = anchors(featuredMarkets), groups = searchGroups.map(([title, list]) => `<h2>${escape(title)}</h2><nav aria-label="${escape(title)}">${anchors(list)}</nav>`).join("\n      ");
+  const every = await lists();
+  await fs.writeFile(path.join(output, "lists.json"), JSON.stringify(every));
+  const folded = every.length ? `<h2>Browse every kind of job</h2>
+      ${every.map(([title, list]) => `<details><summary>${escape(title)}</summary><nav aria-label="${escape(title)}">${anchors(list)}</nav></details>`).join("\n      ")}` : "";
   const intro = {
     "/": `<h1>Tech and startup jobs from employer career pages</h1>
       <p>${escape(product)}${await size()}</p>
@@ -67,7 +82,7 @@ export async function buildProduct(output, index, escape) {
     const brief = `<main class="product-brief">
       <nav aria-label="EzJobs">${nav}</nav>
       ${body}
-      ${route === "/pricing" ? "" : `${route === "/" ? groups : `<h2>Recent hiring by location</h2><nav aria-label="Recent jobs">${markets}</nav>`}
+      ${route === "/pricing" ? "" : `${route === "/" ? groups + folded : `<h2>Recent hiring by location</h2><nav aria-label="Recent jobs">${markets}</nav>`}
       <p>The Directory covers the past 21 days. Each collection shows the employers with the most listings, free application availability and dates from employer career feeds.</p>`}
       <h2>How to read a listing</h2>
       <p>Job List and Job Maps open on the last 45 days of jobs. Last 6 months adds older ones that are still open. Roles first spotted without an employer date appear for up to 21 days. <strong>Posted</strong> gives the employer’s original date. <strong>Spotted</strong> gives the date EzJobs first saw a role when the employer supplied no date.</p>
