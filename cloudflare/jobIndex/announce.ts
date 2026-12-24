@@ -9,10 +9,11 @@ import { jobPosting } from "../../shared/jobPosting.ts";
 import { origin } from "../../server/discovery.ts";
 import { addresses } from "./render.ts";
 
-// 60 at a time came to 14,000 a day, and IndexNow refused every notice after two days of it. This is at most 2,880.
-export const BATCH = 10, EVERY = 5 * 60_000;
-/** Lists that change every day are announced again once a day, the largest first. */
-const DAILY = 300;
+// IndexNow is for pages that appeared, changed or closed. The sitemaps carry the whole site. Every address sent uses up
+// some of what Bing will read here, and 28,000 in two days ended in a refusal of every notice (indexnow.org/faq).
+export const BATCH = 10, EVERY = 5 * 60_000, NOTICES = 500;
+/** Lists that gain jobs every day are announced again once a day, the largest first. */
+const DAILY = 50;
 /** The public half of the key. IndexNow reads the same value from the site's own address. */
 const key = "481407189f7e4325845d303a1b2652a0", host = new URL(origin).host;
 
@@ -42,10 +43,11 @@ export function learned(told: Iterable<string>, queue: string[], sent: number) {
   for (const line of queue.slice(0, sent)) if (line.startsWith("-")) known.delete(line.slice(1)); else known.add(line);
   return known;
 }
-/** What to say next: the largest lists once a day, then new pages in order of use, then closed ones. */
+/** What to say next: the largest lists once a day, then new pages in order of use, with a closed one after every third. */
 export function news(known: Set<string>, now: string[], daily: string[] = []) {
   const live = new Set(now), fresh = now.filter((path) => !known.has(path)), closed = [...known].filter((path) => !live.has(path)).map((path) => "-" + path);
-  return [...daily.filter((path) => known.has(path) && live.has(path)), ...fresh, ...closed];
+  const mixed = fresh.flatMap((path, n) => (n % 3 === 2 && n < 3 * closed.length ? [path, closed[(n - 2) / 3]] : [path]));
+  return [...daily.filter((path) => known.has(path) && live.has(path)), ...mixed, ...closed.slice(Math.floor(fresh.length / 3))];
 }
 export type Counted = { day: string; today: number; yesterday: number };
 /** Adds to the day's count and carries the last one over at midnight UTC. */
@@ -66,7 +68,7 @@ export async function announce(lines: string[], send: typeof fetch = fetch): Pro
     });
     if (answer.status === 200 || answer.status === 202) return { wait: EVERY };
     // 429 means slower, and asking every hour did not end it. Only a fault on their side is worth a quick retry.
-    return { wait: answer.status >= 500 ? 3600_000 : 6 * 3600_000, failed: "HTTP " + answer.status };
+    return { wait: answer.status >= 500 ? 3600_000 : Math.max(6 * 3600_000, (Number(answer.headers.get("retry-after")) || 0) * 1000), failed: "HTTP " + answer.status };
   } catch (error) { return { wait: 3600_000, failed: (error as Error).message.slice(0, 120) }; }
 }
 

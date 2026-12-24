@@ -9,7 +9,7 @@ import { directoryNotice } from "../../server/discovery.ts";
 import { knownSources, referral } from "../../shared/analytics.ts";
 import { bucketOf, hexId, indexId, open as openIndex, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
-import { announce, BATCH, count, type Counted, EVERY, GOOGLE_BATCH, GOOGLE_DAY, googleDay, hasJobData, jobsForGoogle, largestLists, learned, listsForBing, news, newsForGoogle, publicAddresses, techPages, tellBing, tellGoogle } from "./announce.ts";
+import { announce, BATCH, count, type Counted, EVERY, GOOGLE_BATCH, GOOGLE_DAY, googleDay, hasJobData, jobsForGoogle, largestLists, learned, listsForBing, news, newsForGoogle, NOTICES, publicAddresses, techPages, tellBing, tellGoogle } from "./announce.ts";
 import { atlasCounts, placeList, publicRole, roleList, searchFilter } from "./api.ts";
 import { assistant, connectPage } from "./assistant.ts";
 import { nearest, render, rolePage, sitemap } from "./render.ts";
@@ -179,7 +179,7 @@ export default {
 
 const PART = /^\/(private\/[a-z0-9-]{1,60}|build\/index)\/([a-z0-9]{4,40})\/(\d{1,3})$/;
 /** How far the current queue has been delivered, how much went out, and the day the large lists were last queued (for Google, the index it was made from). */
-type Told = Counted & { sent: number; queued: number; listed: string; last?: string; failed?: string; /** Not before this time. */ due?: number };
+type Told = Counted & { sent: number; queued: number; listed: string; last?: string; failed?: string; /** Not before this time. */ due?: number; /** The queue holds changes only. */ changes?: true };
 const gzip = async (lines: string[]) => new Response(new Blob([lines.join("\n")]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
 export class Store extends DurableObject<Env> {
   #sql = this.ctx.storage.sql;
@@ -251,10 +251,11 @@ export class Store extends DurableObject<Env> {
   /** After a new index: works out what changed since the last notice and starts delivering it. */
   async #plan(ix: JobIndex, before: string[]) {
     const tech = techPages(ix), now = publicAddresses(ix, reportPaths(this.#weeks(ix)), tech), state = this.#head<Told>("announce"), today = new Date().toISOString().slice(0, 10);
-    const known = learned((await this.#lines("announce/told")) ?? before, (await this.#lines("announce/queue")) ?? [], state?.sent ?? 0), queue = news(known, now, state?.listed === today ? [] : largestLists(ix, tech));
+    // The first time, everything already in the sitemaps counts as known.
+    const known = state && !state.changes ? new Set(now) : learned((await this.#lines("announce/told")) ?? before, (await this.#lines("announce/queue")) ?? [], state?.sent ?? 0), queue = news(known, now, state?.listed === today ? [] : largestLists(ix, tech));
     await this.#keepLines("announce/told", [...known]);
     await this.#keepLines("announce/queue", queue);
-    this.#tell({ day: "", today: 0, yesterday: 0, ...state, sent: 0, queued: queue.length, listed: today });
+    this.#tell({ day: "", today: 0, yesterday: 0, ...state, sent: 0, queued: queue.length, listed: today, changes: true });
     const google = this.env.GOOGLE_INDEXING ? await this.#planGoogle(ix) : 0;
     if ((queue.length || google || this.env.BING_WEBMASTER) && (await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + EVERY);
   }
@@ -276,9 +277,9 @@ export class Store extends DurableObject<Env> {
   /** Sends the next few lines of one queue. Gives the time of its next turn, or null when nothing is left. */
   async #deliver(name: "announce" | "google"): Promise<number | null> {
     const google = name === "google", key = this.env.GOOGLE_INDEXING, state = this.#head<Told>(name);
-    if (!state || state.sent >= state.queued || (google && !key)) return null;
+    if (!state || state.sent >= state.queued || (google ? !key : !state.changes)) return null;
     if ((state.due ?? 0) > Date.now()) return state.due!;
-    const day = google ? googleDay() : new Date().toISOString().slice(0, 10), left = google ? GOOGLE_DAY - count(state, day, 0).today : BATCH;
+    const day = google ? googleDay() : new Date().toISOString().slice(0, 10), left = (google ? GOOGLE_DAY : NOTICES) - count(state, day, 0).today;
     if (left <= 0) return Date.now() + 3600_000;
     const batch = (await this.#lines(name + "/queue"))?.slice(state.sent, state.sent + Math.min(left, google ? GOOGLE_BATCH : BATCH)) ?? [];
     if (!batch.length) return null;

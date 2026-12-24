@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 24 December 2026 · Bing's own rules, checked one by one
+
+Read Bing's guidelines and articles, the IndexNow rules and two accounts from job boards, then compared EzJobs with each point. One thing was wrong. IndexNow is meant for pages that appeared, changed or closed, and we were sending the whole site through it, with 34,989 addresses still waiting. Now only changes go out, at most 500 a day, 50 large lists among them, and a refusal is respected for as long as it asks. Everything already in the sitemaps counts as known. Worker 03bebbbf carries it. 95 Worker tests and the types passed. Sources and the other points are in docs/growth-plan.md.
+
+Bing opened 23 pages from 22:00 UTC on 23 December to 16:00 on 24 December, and 14 of them after 14:00, when 100 lists had just been handed in by hand. Four of those lists were opened, London tech six times, which may include Bing's own page test. A good sign and no proof. The Worker continues with up to 100 lists a day while Bing's monthly allowance lasts.
+
 ## 24 December 2026 · ChatGPT, Perplexity, Claude, Google and Bing in the admin
 
 The ChatGPT page of the admin was empty because it counted only people who came through a link and also accepted analytics. It now starts with what happened at the server, without cookies: pages ChatGPT opened to answer someone, pages it read for its search, pages it read for training, visits turned away, and people who came to a job page. Overview has the same numbers for every service in one table. Cloudflare's own analytics give the reads, for two weeks, and only for readers it has confirmed (it does not confirm Perplexity's). The index Worker counts the people, from 24 December. The older figures stay below as "Visitors who accepted analytics".
