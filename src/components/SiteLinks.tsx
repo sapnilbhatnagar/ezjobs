@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { searchGroups } from "../../shared/siteLinks";
+import { launchLinks, searchGroups } from "../../shared/siteLinks";
 import { AppLink } from "../lib/navigation";
 
 /** Every kind of list the Directory holds, in groups. The same links are in the page before JavaScript runs,
@@ -22,6 +22,7 @@ export default memo(function SiteLinks() {
         <AppLink href="/pricing">Pricing</AppLink>
         <AppLink href="/privacy">Privacy</AppLink>
       </p>
+      <p>Launching on {launchLinks.map(([name, url]) => <a key={url} href={url} target="_blank" rel="noopener">{name}</a>)}</p>
     </footer>
   );
 });
