@@ -409,6 +409,7 @@ describe("remote roles by where the applicant lives", async () => {
   it("says where each claim comes from", () => {
     const page = render(world, "/jobs/remote/nigeria")!;
     expect(page).toContain("12 remote jobs you can do from Nigeria");
+    expect(page).toContain("Are there online or work from home jobs in Nigeria?");
     expect(page).toContain("4 name Nigeria as the location, 4 are open to a wider region that includes Nigeria and 4 are open to people anywhere in the world.");
     expect(page).toContain('href="/jobs/remote/kenya"');
   });

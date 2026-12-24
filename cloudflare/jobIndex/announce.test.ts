@@ -43,7 +43,8 @@ describe("giving Bing lists directly", () => {
   const paths = Array.from({ length: 300 }, (_, n) => "/jobs/" + n);
   it("takes each kind of question in turn, technology first, and leaves out what Bing has", () => {
     const pages = new Map(Object.entries({ "/jobs/spain": 900, "/jobs/tech": 500, "/jobs/visa-sponsorship": 40, "/jobs/visa-sponsorship/tech": 20, "/jobs/remote": 300, "/jobs/germany/english-speaking": 30, "/jobs/internships": 10, "/jobs/company/acme": 999, "/jobs/france": 800 }).map(([path, size]) => [path, [size, 1, 1]]));
-    expect(listsForBing({ pages } as never, new Set(["/jobs/france"]), (path) => path.endsWith("/tech"))).toEqual(["/jobs/visa-sponsorship/tech", "/jobs/germany/english-speaking", "/jobs/remote", "/jobs/internships", "/jobs/tech", "/jobs/visa-sponsorship", "/jobs/spain"]);
+    expect(listsForBing({ pages } as never, new Set(["/jobs/france"]), (path) => path.endsWith("/tech"))[0]).toBe("/");
+    expect(listsForBing({ pages } as never, new Set(["/", "/jobs/france"]), (path) => path.endsWith("/tech"))).toEqual(["/jobs/visa-sponsorship/tech", "/jobs/germany/english-speaking", "/jobs/remote", "/jobs/internships", "/jobs/tech", "/jobs/visa-sponsorship", "/jobs/spain"]);
   });
   it("sends no more than Bing still takes today and this month", async () => {
     for (const [daily, monthly, done] of [[100, 700, 100], [100, 40, 40], [5000, 9000, 100], [0, 700, 0], [100, 0, 0]]) {

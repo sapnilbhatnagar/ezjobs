@@ -102,7 +102,8 @@ const QUESTIONS = [/\/(?:visa-sponsorship|licensed-sponsors|relocation-support)(
 export function listsForBing(ix: JobIndex, told: Set<string>, tech = techPages(ix)) {
   const kinds: string[][] = [...QUESTIONS.map(() => []), []], rows = [...ix.pages].filter(([path]) => !path.startsWith("/jobs/company/") && !told.has(path)).sort((a, b) => b[1][0] - a[1][0]).map(([path]) => path);
   for (const path of [...rows.filter(tech), ...rows.filter((p) => !tech(p))]) { const kind = QUESTIONS.findIndex((ask) => ask.test(path)); kinds.at(kind)!.push(path); }
-  return Array.from({ length: Math.max(...kinds.map((k) => k.length)) }, (_, n) => kinds.flatMap((k) => k[n] ?? [])).flat();
+  // The homepage goes once, before the lists it leads to: Bing's copy of 16 December had no heading and few links.
+  return [...(told.has("/") ? [] : ["/"]), ...Array.from({ length: Math.max(...kinds.map((k) => k.length)) }, (_, n) => kinds.flatMap((k) => k[n] ?? [])).flat()];
 }
 /** Gives Bing as many addresses as it still takes today. The key is part of the address, so no message may repeat it. */
 export async function tellBing(paths: string[], key: string, send: typeof fetch = fetch): Promise<{ done: number; wait: number; failed?: string }> {

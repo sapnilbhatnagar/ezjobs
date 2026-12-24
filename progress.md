@@ -8,6 +8,10 @@ Admin has "Traffic plan" at the top of Acquisition: links that open each outside
 
 Measured and turned down: 3,477 remote roles name no country. RemJobs counts such jobs for every country, 20,142 for India. A sample of ours was largely US health, insurance and government contractors, so EzJobs keeps counting only adverts whose own words include the country.
 
+More of those adverts are now recognised. The reader dropped a "Remote, Global" job when its text mentioned colleagues across time zones, a perk "anywhere in the world", an American retirement plan or a privacy note. On 651 real boards worldwide roles went from 70 to 177, among them 40 at Supabase and 34 at Tether, and the employers' wording was read for each change. A named country, a named time zone or "candidates in" a place still closes a role. Boards pick this up as they are read again, within a day. Pages of remote jobs by country also answer "Are there online or work from home jobs in Nigeria?" in the text people see.
+
+Bing's only high-severity note was a missing main heading on the homepage. The page has one at every moment since commit 0428595, and Bing still judges its older copy. The homepage now goes first in Bing's next daily hundred.
+
 ## 24 December 2026 · Bing's figures in the admin, and files Google could not find
 
 The Bing page of the admin now starts with Bing's own figures: pages it holds, times shown, clicks, and pages it opened each day. The index Worker reads them with the Webmaster key when an administrator opens the page, at most once an hour. First figures: 59 pages held on 23 December, 0 shown, 0 clicks, one linking site.
