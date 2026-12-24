@@ -67,7 +67,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   // callback URLs, stored sessions and restricted storage on the normal gate.
   const [guestStart] = useState(() => {
     try {
-      return ["/", "/map", "/about"].includes(location.pathname) &&
+      return ["/", "/map", "/about", "/pricing"].includes(location.pathname) &&
         !location.search && !location.hash && !localStorage.getItem("ezjobs.auth");
     } catch {
       return false;
@@ -86,7 +86,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         fallback={serverPage ? null :
           <div className="route-loading" role="status">
             <Spinner size={30} />
-            <span>Loading your workspace</span>
+            <span>Opening your workspace</span>
           </div>
         }
       >

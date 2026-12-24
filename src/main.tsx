@@ -14,7 +14,7 @@ import {
 } from "./lib/designTokens";
 import { useNight } from "./lib/night";
 import { themed } from "./lib/nightColours";
-import SiteApp from "./SiteApp";
+import SiteApp, { opening } from "./SiteApp";
 import { initialiseAnalytics } from "./lib/analytics";
 import "./styles.css";
 import "./journey.css";
@@ -111,8 +111,10 @@ function Root() {
     </ThemeProvider>
   );
 }
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <Root />
-  </React.StrictMode>,
+void opening.then(() =>
+  ReactDOM.createRoot(document.getElementById("root")!).render(
+    <React.StrictMode>
+      <Root />
+    </React.StrictMode>,
+  ),
 );

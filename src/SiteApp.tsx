@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
+import { lazy, Suspense, useEffect, type ComponentType } from "react";
 import { SoundProvider } from "./lib/SoundProvider";
 import PressFeedback from "./components/PressFeedback";
 import { AuthProvider } from "./lib/Auth";
@@ -11,16 +11,13 @@ import { AppLink, navigate, useRoute } from "./lib/navigation";
 import { isWorldMap } from "./lib/cityAtlas";
 import { productMeta } from "./lib/productMeta";
 
-// Start the matching screen alongside session restoration. Choose a stable
-// component on first mount, including when the session finishes first.
+/** Settles once the first screen's file has arrived or failed. Until then the page keeps the text it came with,
+ * because a search engine that looked in between found an empty page (Bing, 24 December 2026). */
+export let opening: Promise<void> = Promise.resolve();
 function page<P extends object>(matches: boolean, load: () => Promise<{ default: ComponentType<P> }>) {
-  const Lazy = lazy(load);
-  let ready: ComponentType<P> | undefined;
-  if (matches) void load().then(module => { ready = module.default; }, () => {});
-  return function Page(props: P) {
-    const [Screen] = useState(() => ready ?? Lazy);
-    return <Screen {...props} />;
-  };
+  let Screen: ComponentType<P> = lazy(load);
+  if (matches) opening = load().then(module => { Screen = module.default; }, () => {});
+  return (props: P) => <Screen {...props} />;
 }
 
 const path = location.pathname;
@@ -76,13 +73,12 @@ function Routes() {
       if (!document.querySelector(`meta[name="${name}"]`))
         document.head.append(Object.assign(document.createElement("meta"), { name }));
     }
-    document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]')
-      .forEach(tag => tag.setAttribute("content", description));
+    const say = (tags: string, content: string) => { for (const tag of document.querySelectorAll<HTMLMetaElement>(tags)) tag.content = content; };
+    say('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]', description);
     const canonical = new URL(route, "https://www.ezjobs.company").href;
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonical);
-    document.querySelector('meta[property="og:url"]')?.setAttribute("content", canonical);
-    document.querySelector('meta[property="og:title"]')?.setAttribute("content", document.title);
-    document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", document.title);
+    say('meta[property="og:url"]', canonical);
+    say('meta[property="og:title"],meta[name="twitter:title"]', document.title);
   }, [route, legacy, directory]);
   return (
     <Suspense

@@ -4,6 +4,8 @@
 
 Read Bing's guidelines and articles, the IndexNow rules and two accounts from job boards, then compared EzJobs with each point. One thing was wrong. IndexNow is meant for pages that appeared, changed or closed, and we were sending the whole site through it, with 34,989 addresses still waiting. Now only changes go out, at most 500 a day, 50 large lists among them, and a refusal is respected for as long as it asks. Everything already in the sitemaps counts as known. Worker 03bebbbf carries it. 95 Worker tests and the types passed. Sources and the other points are in docs/growth-plan.md.
 
+Bing also reported a missing main heading on the home page, marked High. The heading was there before and after, but while the first screen's file loaded, the app replaced the page's text, heading and links with "Opening EzJobs". Now the app waits for that file before it draws anything (opening in src/SiteApp.tsx), so a search engine never finds the page empty. The same goes for the map, Pricing and About, and guests no longer wait for sign-in on Pricing. Job lists and job pages never had this. Checked on a slow connection: the heading stays the whole time. Bing's other two notices are IndexNow in batches, answered above, and too few links from strong sites.
+
 Bing opened 23 pages from 22:00 UTC on 23 December to 16:00 on 24 December, and 14 of them after 14:00, when 100 lists had just been handed in by hand. Four of those lists were opened, London tech six times, which may include Bing's own page test. A good sign and no proof. The Worker continues with up to 100 lists a day while Bing's monthly allowance lasts.
 
 ## 24 December 2026 · ChatGPT, Perplexity, Claude, Google and Bing in the admin
