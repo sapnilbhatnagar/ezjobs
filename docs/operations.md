@@ -82,6 +82,10 @@ A literal native viewport query measured72.9ms in one cloud plan, while a scalar
 
 Use https://www.ezjobs.company. The user removed ezjobs-woad.vercel.app; never recommend it as a fallback. Operational scripts now default to the primary. Auth site/login/recovery redirects and the hosted collector schedule use the primary, with existing security, SMTP and Vault credentials preserved. Migration017 enforces the new exact collector URL and updates the existing cron job. Current-network negative DNS cache was expected to expire around20:35 BST on19 October2026; authoritative/public DNS and verified HTTPS already work. Mobile data/hotspot bypasses that resolver while waiting. Do not change correct DNS records to address a cached NXDOMAIN response.
 
+## Weekly job emails
+
+Vercel calls /api/ingest?task=alerts once a day at 07:20 UTC. It takes at most 80 due searches, asks the index Worker for each one's new jobs (`/roles?all=true&since=…`) and sends one batch through Resend's free plan, which allows 100 emails a day including sign-in emails. A search is marked only after Resend accepts the batch, so a failed run is tried again the next day. A week without new jobs sends nothing. See the searches with `select count(*), max(sent_at) from ezjobs.job_alerts`. If more than about 500 people follow a search, the free plan is full: slow the emails down, do not upgrade.
+
 ## Refund a lifetime pass
 
 The £39 pass is one payment, so Stripe sends no subscription event when it is refunded. After refunding it in Stripe, close the access by hand with `supabase db query --linked`: `update ezjobs.subscriptions set status='refunded', updated_at=now() where id='<checkout id, cs_live_...>'`. This also puts the pass back on sale until the offer ends. The offer closes by itself after 100 sales or at the end of 31 January 2027, whichever comes first. LIFETIME in src/lib/accessRules.ts holds the price, the number and the date.

@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { collectSources } from "../server/sourceWorker.ts";
 import { refreshRegister } from "../server/sponsorRegister.ts";
+import { sendJobAlerts } from "../server/jobAlerts.ts";
 import { probeSponsors } from "../server/boardProbe.ts";
 export default async function handler(
   req: IncomingMessage,
@@ -29,11 +30,14 @@ export default async function handler(
         ? await withBulkSlot("expand", () => refreshRegister()) ?? { deferred: true }
         : task === "probe"
           ? await withBulkSlot("expand", () => probeSponsors()) ?? { deferred: true }
+          : task === "alerts"
+          ? await sendJobAlerts()
           : // A missed Edge tick takes one five-minute slot. A full rollback uses ten minutes.
             await collectSources({ limit: task === "reserve" ? 24 : 48, concurrency: 1 });
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify(report));
-  } catch {
+  } catch (error) {
+    console.warn(JSON.stringify({ event: "scheduled_task_failure", kind: (error as Error).message.slice(0, 80) }));
     res.statusCode = 503;
     res.end(JSON.stringify({ error: "Collection could not start." }));
   }

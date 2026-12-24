@@ -37,9 +37,9 @@ Volume. 110,714 listed roles are about 7% of the 1,485,805 RemJobs states. Neith
 3. **6 to 17 January, be cited.** Offer the tech jobs figures to newsletters, careers services and visa writers. Send nothing without the founder's approval.
 4. **18 to 31 January, repeat what worked.** Keep the one or two channels that brought people who opened a job. Stop the rest.
 
-**Bring people back.** There are no job alerts yet, so a visitor who leaves is lost. A weekly email for a saved search is the first product step. It needs a free email service, consent and an unsubscribe link.
+**Bring people back.** Weekly job emails for a saved search started on 24 December, so a visitor who leaves can hear from us again. Watch how many people follow a search and how many return from the emails (`utm_source=job-email`).
 
-**Decisions for the founder.** Whether to sell a limited lifetime pass, and whether to start alerts.
+**Decided on 24 December.** A lifetime pass at £39 for the first 100 people until 31 January 2027, and weekly job emails on the free plan.
 
 **Measure each Monday.** Google clicks and impressions, visits from each post, people who open a job, people who see the passes, and sales. RemJobs reported five buyers from about 7,000 visitors in a day, so plan for thousands of cold visitors per ten sales and far fewer from people who already know the founder. Review the price only after 1,000 relevant visitors.
 

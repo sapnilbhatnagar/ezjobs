@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 24 December 2026 · Lifetime pass, weekly job emails, remote jobs in 68 countries
+
+The £39 lifetime pass is on sale until 31 January 2027 for the first 100 people: one Stripe payment, counted by the database. The payment itself has not been tried on the live site. The Job List has "Email me new jobs": one email a week with the new jobs of that search, at most three searches a person, with a stop link in every email. No test email was sent, because the founder declined them, so the first real one is still to be seen. Remote jobs by country grew from 24 to 68 countries.
+
 ## 24 December 2026 · A release no longer leaves open pages blank
 
 A page opened before a release could ask for a file the release had removed, and then stayed blank until the visitor reloaded. The app now loads the new version once by itself (src/main.tsx). It never does so twice within a minute or without a connection. Rehearsed with the Job List and Job Tracker files missing.

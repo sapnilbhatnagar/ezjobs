@@ -7,6 +7,7 @@ import JobList from "./JobList";
 vi.mock("../components/ProductControls", () => ({ default: () => null }));
 vi.mock("../lib/Workspace", () => ({ useWorkspace: () => ({ saved: [] }) }));
 vi.mock("../lib/Access", () => ({ useAccess: () => ({ canOpen: () => true }) }));
+vi.mock("../lib/Auth", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("../lib/useInteractionSound", () => ({ useInteractionSound: () => ({}) }));
 vi.mock("../lib/useAnalytics", () => ({ useTrackSearch: () => {} }));
 vi.mock("../lib/useFeedPulse", () => ({ useFeedPulse: () => ({}) }));
@@ -156,4 +157,9 @@ it("offers the older open roles beside the count, after the last role and when n
   const chosen = render("?posted=180", { items: [role], companies: asCompanies([role]), total: 1, meta: meta(1, 1200) });
   expect(chosen).not.toContain("jl-older");
   expect(vi.mocked(useCatalogue).mock.lastCall![0]).toMatchObject({ posted_days: 180 });
+});
+
+it("offers a weekly email for a search the index can answer, and only then", () => {
+  expect(render("?q=designer&country=NZ")).toContain("Email me new jobs");
+  expect(render("?located=1")).not.toContain("Email me new jobs");
 });

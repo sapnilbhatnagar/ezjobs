@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Dialog, IconButton, Popover } from "@mui/material";
 import {
   Cookie,
@@ -14,7 +14,9 @@ import { useAccess } from "../lib/Access";
 import { useWorkspace } from "../lib/Workspace";
 import { LIFETIME, PRICING } from "../lib/accessRules";
 import { deleteOwnAccount, downloadAccountData } from "../lib/accountData";
-import { navigate } from "../lib/navigation";
+import { rpc } from "../lib/backend";
+import type { Followed } from "../lib/jobAlert";
+import { AppLink, navigate } from "../lib/navigation";
 import Spinner from "./Spinner";
 import "../account-menu.css";
 import { AVATARS, AvatarFace, useAvatar } from "../lib/avatars";
@@ -317,6 +319,10 @@ function AccountData({ open, onClose }: { open: boolean; onClose: () => void }) 
   const [confirmation, setConfirmation] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [followed, setFollowed] = useState<Followed[]>([]);
+  useEffect(() => {
+    if (open && user) rpc<Followed[]>("ezjobs_job_alerts").then(setFollowed, () => {});
+  }, [open, user]);
   const blocked = busy || !!workspace.pending || workspace.loading;
   if (!user) return null;
   return (
@@ -345,6 +351,29 @@ function AccountData({ open, onClose }: { open: boolean; onClose: () => void }) 
         >
           Download account data
         </Button>
+        {!!followed.length && (
+          <section className="account-emails" aria-label="Weekly job emails">
+            <h3>Weekly job emails</h3>
+            {followed.map((a) => (
+              <div key={a.id}>
+                <AppLink href={"/" + a.search} onClick={onClose}>{a.label}</AppLink>
+                <button type="button" className="avatar-edit" disabled={busy} aria-label={`Stop the weekly email for ${a.label}`} onClick={async () => {
+                  setBusy(true);
+                  setError("");
+                  try {
+                    setFollowed(await rpc<Followed[]>("ezjobs_remove_job_alert", { p_id: a.id }));
+                  } catch (e) {
+                    setError((e as Error).message);
+                  } finally {
+                    setBusy(false);
+                  }
+                }}>
+                  Stop
+                </button>
+              </div>
+            ))}
+          </section>
+        )}
         <details className="account-delete">
           <summary>Delete account</summary>
           <p>

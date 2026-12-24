@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 24 December 2026 · Weekly job emails and the lifetime tile
+
+The email button sits beside Saved in the Job List toolbar and keeps its place while it loads. Once on, it reads "Weekly email is on" and one line under the toolbar says how to stop it. A guest creates an account first and returns to the same search, where the email is switched on. Your data in the account menu lists the searches someone follows. The lifetime pass is one full-width tile under the three passes.
+
 ## 23 December 2026 · Where EzJobs is listed
 
 One pill at the top of the Job List reads "Featured in" with the logos and names of the sites that have a page about EzJobs. The founder wants names only: no "and soon", one line at every width, logos alone below 1440 pixels, and no links out, because the product is new. ScrollLaunch, Nick Launches and FoundrList are links, which the founder agreed to, because they ask for one in return. It replaces the "Job board" line, and the footer does not repeat it. "Live, checked" stands on the right, under Explore on map. Logos keep their own colours in both themes at 16 pixels. These are the real logos, so the rule about arrow logos does not apply to them.

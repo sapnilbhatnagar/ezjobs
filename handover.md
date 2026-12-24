@@ -32,6 +32,8 @@ The domain runs through Cloudflare. Since about 17:00 UTC on 23 December the nam
 
 Startup lists. Built and deployed, but silent: no employer is called a startup until scripts/index/startups.txt exists. The publish log lists the names under "Startups by their own adverts". Read the largest, put `-slug  # Name` in that file for the wrong ones and `slug  # Name` for missing ones, then publish. That brings /startups and its funding rounds after places, roles and remote, and /jobs/statistics/startup-jobs.
 
+Weekly job emails and the lifetime pass. server/jobAlerts.ts and docs/operations.md explain both. Still to see once: a real checkout page at £39 and the first real email.
+
 Telling search engines. cloudflare/jobIndex/announce.ts sends 60 changed addresses every five minutes to IndexNow and waits an hour after a refusal. It was refused once on 23 December after 300 addresses. If that repeats, slow it down.
 
 Telling Google. The same file sends job pages to Google's free Indexing API: 10 every five minutes, at most 200 per day in California, which starts at 08:00 UTC. Google takes only pages with its job data, so the queue holds free, dated technology jobs of the last two weeks whose stored advert names a place, one per employer before anyone gets a second. After every third job it reports one that closed, and only once the site itself answers 404 or 410. /status shows it as `google`. The service account's key is the Worker secret GOOGLE_INDEXING and is kept nowhere else. The account proved it owns the site through the second google-site-verification tag in index.html. Removing that tag ends its access.

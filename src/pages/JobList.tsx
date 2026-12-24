@@ -4,13 +4,14 @@ import { rolePath } from "../lib/shortlist";
 import { jobDepartment, jobTeams } from "../../shared/jobTeams";
 import { placeName } from "../../shared/placeName";
 // A sticky filter rail, location search and the latest roles in a list or grid.
-// "New since your last visit" (P2) replaces email alerts; Company stage stays hidden (P3).
+// Company stage stays hidden (P3).
 import { Dialog, ThemeProvider } from "@mui/material";
 import {
   Bookmark,
   LayoutGrid,
   List,
   Lock,
+  Mail,
   MapPin,
   Map as MapIcon,
   Search,
@@ -44,6 +45,7 @@ import { useInteractionSound } from "../lib/useInteractionSound";
 import { track, trackRole } from "../lib/analytics";
 import { useTrackSearch } from "../lib/useAnalytics";
 import { AppLink } from "../lib/navigation";
+import { indexQuery } from "../lib/jobIndex";
 import { interpretQuery, ROLE_TYPES } from "../lib/queryIntent";
 import { ago, postedLabel } from "../lib/freshness";
 import {
@@ -59,6 +61,7 @@ import "../joblist.css";
 
 const loadDetail = () => import("../components/JobDetail");
 const JobDetail = lazy(loadDetail);
+const JobAlert = lazy(() => import("../components/JobAlert"));
 const SiteLinks = lazy(() => import("../components/SiteLinks"));
 // Always the same element, so it is not drawn again with every change of the list.
 const listings = <ListedOn />;
@@ -378,12 +381,16 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
       : loaded
         ? "Choose a location"
         : "Loading");
+  // What a weekly email would look for. The index cannot answer a sector or a mapped office, so those have no email.
+  const alertAsk = options.sector || options.located_only ? "" : indexQuery({ ...options, country: city?.country_code, sort: undefined, access: undefined, posted_days: undefined });
   const unknownPlace = loaded && !city && !country && state.scope !== "world";
   const inPlace = city
     ? `in ${city.label}`
     : country
       ? `in ${["US", "GB", "NL", "AE"].includes(country.code) ? "the " : ""}${country.name}`
       : state.scope === "world" ? "worldwide" : "in this location";
+  const alertLabel = [`${state.all ? "Jobs" : "Tech and startup jobs"} ${inPlace}`, state.q && `“${state.q}”`, state.employer && "one company", state.department && `${state.department} team`,
+    state.role, state.work, state.senior && "Senior and above", state.visa && "Licensed UK sponsors"].filter(Boolean).join(" · ").slice(0, 160);
   const ukScope =
     state.scope === "world" ||
     state.scope === "country:GB" ||
@@ -769,6 +776,11 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
                 <AppLink className="jl-saved" href="/map?saved=1">
                   <Bookmark size={14} aria-hidden="true" /> Saved <span>{n(saved.length)}</span>
                 </AppLink>
+                {alertAsk && !unknownPlace && (
+                  <Suspense fallback={<button type="button" className="jl-saved" disabled><Mail size={14} aria-hidden="true" /> Email me new jobs</button>}>
+                    <JobAlert label={alertLabel} ask={alertAsk} />
+                  </Suspense>
+                )}
                 <span className="jl-spacer" />
                 {since ? (
                   <button

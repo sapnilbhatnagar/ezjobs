@@ -56,6 +56,7 @@ try {
     "supabase/tests/launches.sql",
     "supabase/tests/tech-first.sql",
     "supabase/tests/lifetime-pass.sql",
+    "supabase/tests/job-alerts.sql",
   ])
     execFileSync("psql", [...common, "-d", database, "-q", "-f", file], {
       stdio: "inherit",

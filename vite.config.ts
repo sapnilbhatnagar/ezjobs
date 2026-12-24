@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { nightTheme } from "./scripts/nightTheme.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 // Icons the Job List shows. The admin, tracker and map load the others.
-const firstIcons = /\/icons\/(?:bell|bird|bookmark|briefcase|briefcase-business|cat|coffee|dog|fish|earth|laptop|layout-grid|library|lightbulb|list|lock|map|map-pin|menu|minus|moon|mountain|origami|palette|panels-top-left|plus|rabbit|rocket|search|sliders-horizontal|sprout|squirrel|sun|turtle|user-round|volume-2|volume-x|x)\.js$/;
+const firstIcons = /\/icons\/(?:bell|bird|bookmark|briefcase|briefcase-business|cat|coffee|dog|fish|earth|laptop|layout-grid|library|lightbulb|list|lock|mail|map|map-pin|menu|minus|moon|mountain|origami|palette|panels-top-left|plus|rabbit|rocket|search|sliders-horizontal|sprout|squirrel|sun|turtle|user-round|volume-2|volume-x|x)\.js$/;
 // Production serves these documents as static files with clean URLs. Keep local dev/preview equivalent.
 function guideDocuments(req: IncomingMessage, res: ServerResponse, next: () => void, transform?: (url: string, html: string) => Promise<string>) {
   const route = new URL(req.url ?? "/", "http://localhost").pathname.replace(/\/$/, "");

@@ -4,6 +4,7 @@ import { pendingPlan, useAccess } from "../lib/Access";
 import { PASSES, type PlanId } from "../lib/accessRules";
 import Spinner from "../components/Spinner";
 import { getBackend } from "../lib/backend";
+import { heldSearch } from "../lib/jobAlert";
 import SoundToggle from "../components/SoundToggle";
 import Brand from "../components/Brand";
 import { arrivalCamera, globeZoom } from "../lib/geo/daylight";
@@ -201,6 +202,9 @@ export default function Login() {
     } catch {
       /* The welcome note is optional. */
     }
+    // Someone who asked for a weekly email goes back to that search, where it is switched on.
+    const search = heldSearch();
+    if (search) return navigate(search, true);
     arriveRef.current(welcome ? `/map?welcome=${welcome}` : "/map", !!welcome);
   }, [auth.user?.id, holdForCheckout]);
   useEffect(() => {

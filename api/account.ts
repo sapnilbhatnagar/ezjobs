@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { json, readObject } from "../server/http.ts";
 import { keepRole } from "../server/keepRole.ts";
+import { stopJobAlert } from "../server/jobAlerts.ts";
 import { sameOrigin, sessionUser } from "../server/session.ts";
 /** POST {"keep": id} stores one job index role for the signed-in person who is saving it. */
 async function keep(req: IncomingMessage, res: ServerResponse) {
@@ -20,6 +21,8 @@ export default async function handler(
   req: IncomingMessage,
   res: ServerResponse,
 ) {
+  const stop = new URL(req.url ?? "/", "https://www.ezjobs.company").searchParams.get("stop");
+  if (stop !== null) return stopJobAlert(req, res, stop);
   if (req.method === "POST") return keep(req, res);
   if (req.method !== "DELETE") {
     json(res, 405, { error: "Use POST or DELETE." });

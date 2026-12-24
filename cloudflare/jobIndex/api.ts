@@ -23,7 +23,8 @@ export function cityPlaces(ix: JobIndex, id: string, country?: string) {
 
 /** null = an invalid request, EMPTY = a valid question this index has nothing for. */
 export function searchFilter(ix: JobIndex, p: URLSearchParams): Filter | typeof EMPTY | null {
-  const f: Filter = { wide: true }, city = p.get("city") ?? "world", query = p.get("query") ?? "", now = Date.now() / 1000;
+  // The site's own list adds the live catalogue's roles itself. The weekly job emails ask for everything at once.
+  const f: Filter = p.get("all") === "true" ? {} : { wide: true }, city = p.get("city") ?? "world", query = p.get("query") ?? "", now = Date.now() / 1000;
   if (query.length > 160 || !/^(?:[a-z0-9-]{1,80}|country:[A-Z]{2})$/.test(city)) return null;
   if (unanswered.some((key) => p.has(key)) || p.get("located_only") === "true") return EMPTY;
   if (city.startsWith("country:")) { const land = ix.byCode.get(city.slice(8)); if (land === undefined) return EMPTY; f.country = land; }
@@ -90,7 +91,7 @@ export async function roleList(ix: JobIndex, filter: Filter | typeof EMPTY, p: U
   const total = rows.length, score = (i: number) => (sort === "salary" ? payMin[i] * 100 || -1 : posted[i] + (titled?.(i) ? 1e10 : 0));
   if (sort === "salary" || titled) rows.sort((a, b) => score(b) - score(a) || a - b);
   // Employers the live catalogue already counts for this question are not counted twice.
-  if (firms.size) for (const i of ix.select({ ...filter, wide: false })) if (!ix.isWide(i)) firms.delete(company[i]);
+  if (filter.wide && firms.size) for (const i of ix.select({ ...filter, wide: false })) if (!ix.isWide(i)) firms.delete(company[i]);
   if (p.has("cursor")) {
     let cursor: { score: number; id: string };
     try { cursor = JSON.parse(p.get("cursor")!); } catch { return null; }

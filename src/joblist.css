@@ -413,7 +413,7 @@
 .jl-locations span { color: var(--jl-t2); font-size: 12px; font-weight: 450; }
 .jl-locations button:hover, .jl-place:hover, .jl-saved:hover, .jl-explore:hover,
 .jl-since:hover, .jl-save:hover, .jl-load:hover { background: var(--jl-muted-fill); }
-.jl-locations [aria-pressed=true], .jl-since[aria-pressed=true] { background: var(--jl-soft); }
+.jl-locations [aria-pressed=true], .jl-since[aria-pressed=true], .jl-saved[aria-pressed=true] { background: var(--jl-soft); }
 .jl-locations .jl-all-places { margin-left: auto; padding-inline: 9px; }
 .jl-main > :is([role=alert], [role=status]) { font-size: 14px; margin: 12px 0; }
 
@@ -441,6 +441,9 @@
 #jl-latest { scroll-margin-top: 80px; }
 .jl-since, .jl-saved { font-size: 12px; padding: 7px 10px; min-height: 33px; }
 .jl-saved span { color: var(--jl-t2); font-weight: 480; }
+/* What the weekly email button did, on its own line under the toolbar. */
+.jl-alert { order: 1; flex-basis: 100%; color: var(--jl-t2); font-size: 12.5px; }
+.jl-alert:empty { position: absolute; }
 .jl-sort {
   display: flex;
   padding: 3px;
