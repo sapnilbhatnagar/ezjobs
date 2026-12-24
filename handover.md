@@ -4,6 +4,8 @@
 
 /front of the index Worker returns the homepage's lists (cloudflare/jobIndex/front.ts). scripts/seo/build-product.mjs saves them at build time as /lists.json and inside index.html. When the Worker does not answer, the live site's own /lists.json is used again. The lists change only with a release of the site, so release at least once a week. A Worker release reaches the store that holds the index about two to three minutes after wrangler says it is done. Until then the store answers with its old code, and a "not found" given in that time can be kept for a while at the same address. The figures in src/components/AdminPlan.tsx are typed in with their date: update them on Mondays. Addresses of the outside dashboards are in src/components/Dashboards.tsx.
 
+The homepage links 1,870 lists since 17:20 UTC. Google accepted a manual request to read the homepage again, and that used the last manual request of the day. Next in line: /jobs/internships/tech, which Google has found and not read. The homepage goes first in Bing's next hundred. IndexNow still answers 429 and is left alone. The figures on the Traffic plan page (src/components/AdminPlan.tsx) are typed in by hand: measure them again each Monday.
+
 ## 24 December 2026 · AI and search activity in the admin
 
 server/siteReaders.ts, the Readers part of src/components/AdminGrowth.tsx, and /report of the index Worker are new. docs/operations.md, "Who reads the site", says which keys they use. A new reader needs one line in `agents` of server/siteReaders.ts.
