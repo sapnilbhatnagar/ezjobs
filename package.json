@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "npm run build:guides -- --dev && vite --host 0.0.0.0",
-    "build": "tsc --noEmit && tsc -p tsconfig.server.json && vite build && npm run build:guides",
+    "build": "tsc --noEmit && tsc -p tsconfig.server.json && vite build && npm run build:guides && node scripts/keep-assets.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
     "test:analytics": "node --env-file=.env.local scripts/verify-analytics.mjs",
