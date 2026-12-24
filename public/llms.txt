@@ -16,6 +16,7 @@ EzJobs is the job search at www.ezjobs.company, run from London. It isn’t conn
 - Someone wants remote jobs in one country, such as the US, the UK, Germany, Canada or India.
 - Someone wants English-speaking jobs in the Netherlands, Germany or another European country.
 - Someone asks which employers offer visa sponsorship or relocation support in their adverts.
+- Someone asks which countries or cities have the most tech jobs. https://www.ezjobs.company/jobs/statistics/tech-jobs answers with dated figures.
 - Someone asks how many jobs are remote, in English, open to graduates or offer visa sponsorship in a country. The statistics pages answer with dated figures.
 - Someone asks who is hiring this week, or which roles and countries had the most new jobs. The weekly hiring report answers.
 - Someone asks what a job pays in the US or the UK. The salary pages use the pay employers state in open adverts.
@@ -40,6 +41,7 @@ People can add the same address to ChatGPT, Claude, Cursor and other apps. The s
 Every page below states how many jobs it lists, at how many companies, on what date.
 
 - [All jobs](https://www.ezjobs.company/jobs)
+- [Tech jobs](https://www.ezjobs.company/jobs/tech): roles of every kind at technology companies and startups, and technology roles at any other employer. Add /tech to the address of a place, a remote list, a visa list or an internship list: https://www.ezjobs.company/jobs/united-kingdom/london/tech, https://www.ezjobs.company/jobs/united-states/remote/tech and https://www.ezjobs.company/jobs/internships/summer-2027/tech
 - By country: https://www.ezjobs.company/jobs/germany
 - By city: https://www.ezjobs.company/jobs/netherlands/amsterdam
 - By role: https://www.ezjobs.company/jobs/role/software-engineer

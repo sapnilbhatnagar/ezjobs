@@ -26,6 +26,18 @@ RemJobs. Its maker wrote on 22 December that one experiment sharply cut visits f
 
 Volume. 110,714 listed roles are about 7% of the 1,485,805 RemJobs states. Neither count is checked for duplicates.
 
+## 24 December 2026 · Where RemJobs is mentioned
+
+Moz now counts 170 sites linking to RemJobs, up from 148 a day earlier. No free tool shows them all. Moz lists its top 7, Ahrefs its top 20 of 609, and Bing Webmaster Tools 21. In Ahrefs' 20, 15 are pages made in bulk by link sellers, who add new sites without being asked. EzJobs has the same share: 15 of 20. Ignore them and never buy any.
+
+The real mentions, and where EzJobs stands:
+
+- **Official MCP Registry**, as works.remjobs/remjobs. Glama and AppPage carry the same registry name, and Koskamo lists it too. EzJobs has a working connector at /mcp and is not registered. It needs a TXT record on the domain or a proof file that is served without a redirect, and the bare domain redirects to www.
+- **Product Hunt:** RemJobs launched about three months ago. EzJobs is planned for 5 January 2027.
+- **ScrollLaunch:** both are listed. RemJobs shows its badge in the footer and gets a link that counts for search. EzJobs has no badge and its link is marked nofollow.
+- **TrustMRR:** both are listed, both nofollow. ChartMRR and Prori carry RemJobs with links that count and appear to copy TrustMRR. EzJobs was not found on either.
+- **X, 20 links in Bing, and the maker's own site, 5.**
+
 ## 22 December 2026 · Domain authority baseline
 
 Moz showed Domain Authority 6, 26 linking root domains and no ranking keywords. On 23 December it showed the same, and RemJobs had Domain Authority 10, 148 linking root domains and 36 ranking keywords. Several of the RemJobs links come from unrelated sites. Do not copy that. The homepage had Page Authority 22. The score follows links from other sites, so page changes alone will not move it much. Never buy links or promise a number. Next is a data page others would cite, then listings and outreach the founder approves one by one. Compare Moz and Search Console again after 28 days.

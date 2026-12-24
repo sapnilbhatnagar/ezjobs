@@ -5,7 +5,10 @@ import { listedOn } from "../../shared/listedOn";
 export default function ListedOn() {
   return (
     <p className="jl-listed">
-      Featured in {listedOn.map(([name, icon]) => <span key={name} style={{ "--icon": icon } as CSSProperties}>{name}</span>)}
+      Featured in {listedOn.map(([name, icon, url]) => {
+        const logo = { "--icon": icon } as CSSProperties;
+        return url ? <a key={name} href={url} target="_blank" rel="noopener" style={logo}>{name}</a> : <span key={name} style={logo}>{name}</span>;
+      })}
     </p>
   );
 }

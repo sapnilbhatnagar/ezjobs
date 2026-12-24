@@ -3,6 +3,11 @@
 // it was added, so none should empty. Lists are chosen by what people type, not by size alone.
 const uk = "/jobs/united-kingdom", us = "/jobs/united-states";
 export const searchGroups: [title: string, links: [path: string, label: string][]][] = [
+  ["Tech jobs", [
+    ["/jobs/tech", "Tech jobs"], [us + "/tech", "Tech jobs in the US"], [uk + "/tech", "Tech jobs in the UK"], ["/jobs/europe/tech", "Tech jobs in Europe"], ["/jobs/germany/tech", "Tech jobs in Germany"],
+    [us + "/san-francisco/tech", "Tech jobs in San Francisco"], [us + "/new-york/tech", "Tech jobs in New York"], [uk + "/london/tech", "Tech jobs in London"], ["/jobs/germany/berlin/tech", "Tech jobs in Berlin"], ["/jobs/netherlands/amsterdam/tech", "Tech jobs in Amsterdam"], ["/jobs/ireland/dublin/tech", "Tech jobs in Dublin"],
+    ["/jobs/remote/tech", "Remote tech jobs"], ["/jobs/internships/tech", "Tech internships"], ["/jobs/graduate-jobs/tech", "Entry level tech jobs"], ["/jobs/visa-sponsorship/tech", "Tech jobs with visa sponsorship"],
+  ]],
   ["Remote jobs", [
     ["/jobs/remote", "Remote jobs"], [us + "/remote", "Remote jobs in the US"], [uk + "/remote", "Remote jobs in the UK"], ["/jobs/europe/remote", "Remote jobs in Europe"], ["/jobs/germany/remote", "Remote jobs in Germany"],
     ["/jobs/canada/remote", "Remote jobs in Canada"], ["/jobs/india/remote", "Remote jobs in India"], ["/jobs/remote/posted-today", "Remote jobs posted today"], ["/jobs/remote/role/software-engineer", "Remote software engineer jobs"],
@@ -40,7 +45,7 @@ export const searchGroups: [title: string, links: [path: string, label: string][
     ["/jobs/salaries/united-kingdom/london", "Salaries in London"],
   ]],
   ["More lists", [
-    ["/jobs/posted-today", "Jobs posted today"], ["/jobs/part-time", "Part-time jobs"], [us + "/part-time", "Part-time jobs in the US"], [us + "/over-100k", "US jobs paying over $100,000"], ["/jobs/companies", "All employers"], ["/jobs/hiring-report", "Weekly hiring report"], ["/jobs/statistics", "Job market statistics"], ["/mcp", "Search jobs from ChatGPT and Claude"],
+    ["/jobs/posted-today", "Jobs posted today"], ["/jobs/part-time", "Part-time jobs"], [us + "/part-time", "Part-time jobs in the US"], [us + "/over-100k", "US jobs paying over $100,000"], ["/jobs/companies", "All employers"], ["/jobs/hiring-report", "Weekly hiring report"], ["/jobs/statistics/tech-jobs", "Tech jobs by country"], ["/jobs/statistics", "Job market statistics"], ["/mcp", "Search jobs from ChatGPT and Claude"],
   ]],
   ["Guides", [
     ["/guides", "All guides"], ["/guides/companies-that-sponsor-work-visas", "Companies that sponsor work visas"], ["/guides/work-visa-salary-thresholds", "Work visa salary thresholds"], ["/guides/find-jobs-on-company-career-pages", "Find jobs on company career pages"],
