@@ -25,6 +25,17 @@ import "./billing.css";
 import "./folio.css";
 import "./experience.css";
 initialiseAnalytics();
+// A release replaces the app's files, so a page opened before it can ask for one that has gone, which
+// would leave a blank screen. Load the new version once, and never while the connection is down.
+window.addEventListener("vite:preloadError", () => {
+  try {
+    if (!navigator.onLine || Date.now() - Number(sessionStorage.getItem("ezjobs.reloaded")) < 60_000) return;
+    sessionStorage.setItem("ezjobs.reloaded", String(Date.now()));
+    location.reload();
+  } catch {
+    /* Without storage a second failure could reload for ever. */
+  }
+});
 // Keep the select indicator in the shell so page icons can load with their routes.
 function SelectDots({ className }: { className?: string }) {
   return (
