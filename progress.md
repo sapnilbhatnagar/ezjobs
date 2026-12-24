@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 24 December 2026 · Getting read by Bing and Google
+
+Bing Webmaster Tools showed 10 indexed pages and 28,700 of about 57,000 addresses found. Google had 3,200 indexed on 21 December and had last read the jobs sitemap on 20 December, before the technology lists existed. Done today: both sitemaps handed in again, the 100 strongest lists sent through Bing's own form (its limit for one day, never used before), and ten lists through Google's page inspection. Bing's live test reads the pages without trouble and named one error, a summary above 160 characters. Lists, job pages and the hiring report now fit (snippet in cloudflare/jobIndex/render.ts). IndexNow notices send lists before single jobs. Bing had received 28,100 notices on 21 and 22 December and has answered 429 since. Look again on 26 and 28 December.
+
 ## 24 December 2026 · Lifetime pass, weekly job emails, remote jobs in 68 countries
 
 The £39 lifetime pass is on sale until 31 January 2027 for the first 100 people: one Stripe payment, counted by the database. The payment itself has not been tried on the live site. The Job List has "Email me new jobs": one email a week with the new jobs of that search, at most three searches a person, with a stop link in every email. No test email was sent, because the founder declined them, so the first real one is still to be seen. Remote jobs by country grew from 24 to 68 countries.
