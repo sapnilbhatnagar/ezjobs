@@ -6,7 +6,7 @@ A page opened before a release could ask for a file the release had removed, and
 
 ## 23 December 2026 · Featured row on top, one top bar, shorter profile menu
 
-The row of sites that list EzJobs moved from the footer to the top of the Job List and now names five sites, only ScrollLaunch with a link, "Job board" is gone and "Live, checked" is on the right. Guides had their own top bar with five links; they now show the product's bar with every control working, still as plain HTML with 5 KB of script. The profile menu lost its explanations, "About", "Your tracker" and, outside the map, "Keyboard shortcuts". Checked at 1,440, 1,200 and 390 pixels, in both themes, and as a guest, free member, pass holder and administrator.
+The row of sites that list EzJobs moved from the footer to the top of the Job List and now names ten sites, only ScrollLaunch with a link, "Job board" is gone and "Live, checked" is on the right. Guides had their own top bar with five links; they now show the product's bar with every control working, still as plain HTML with 5 KB of script. The profile menu lost its explanations, "About", "Your tracker" and, outside the map, "Keyboard shortcuts". Checked at 1,440, 1,200 and 390 pixels, in both themes, and as a guest, free member, pass holder and administrator.
 
 ## 23 December 2026 · Some browsers could not open the site after the domain move
 
