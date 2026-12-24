@@ -257,7 +257,9 @@ export class Store extends DurableObject<Env> {
     await this.#keepLines("announce/queue", queue);
     this.#tell({ day: "", today: 0, yesterday: 0, ...state, sent: 0, queued: queue.length, listed: today, changes: true });
     const google = this.env.GOOGLE_INDEXING ? await this.#planGoogle(ix) : 0;
-    if ((queue.length || google || this.env.BING_WEBMASTER) && (await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + EVERY);
+    // A timer left from before can be hours away. Each queue keeps its own waiting time, so waking early sends nothing too soon.
+    const soon = Date.now() + EVERY;
+    if ((queue.length || google || this.env.BING_WEBMASTER) && ((await this.ctx.storage.getAlarm()) ?? Infinity) > soon) await this.ctx.storage.setAlarm(soon);
   }
   async #planGoogle(ix: JobIndex) {
     const known = async () => learned((await this.#lines("google/told")) ?? [], (await this.#lines("google/queue")) ?? [], this.#head<Told>("google")?.sent ?? 0);
@@ -318,7 +320,7 @@ export class Store extends DurableObject<Env> {
     try {
       if (path.startsWith("/private/") || path.startsWith("/build/")) return await this.#write(req, path);
       const ix = await this.index(), full = req.headers.get(PASS) === "1";
-      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.employers, older: ix.head.older ?? 0, pages: ix.pages.size, salaries: ix.salaries.size, announced: this.#announced("announce"), google: this.#announced("google"), bing: this.#announced("bing"), assistants: this.#count("assistants"), built: this.#count("pages"), crawlers: Object.fromEntries(CRAWLERS.map(([name, , pages]) => [name, { ...this.#count(`pages/${name}`), share: pages }])) } : { roles: 0 });
+      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.employers, older: ix.head.older ?? 0, pages: ix.pages.size, salaries: ix.salaries.size, announced: this.#announced("announce"), google: this.#announced("google"), bing: this.#announced("bing"), next: await this.ctx.storage.getAlarm(), assistants: this.#count("assistants"), built: this.#count("pages"), crawlers: Object.fromEntries(CRAWLERS.map(([name, , pages]) => [name, { ...this.#count(`pages/${name}`), share: pages }])) } : { roles: 0 });
       if (path === "/report") return json({ arrivals: this.#head("arrivals") ?? {}, bing: this.#announced("bing"), google: this.#announced("google"), assistants: this.#count("assistants"), bingDays: await this.#bingDays() });
       // The site falls back to its own Directory while there is no index here.
       if (!ix) return new Response("No index yet", { status: 503, headers: { ...open, "Retry-After": "300", "Cache-Control": "no-store" } });

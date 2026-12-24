@@ -38,6 +38,8 @@ Startup lists. Built and deployed, but silent: no employer is called a startup u
 
 Weekly job emails and the lifetime pass. server/jobAlerts.ts and docs/operations.md explain both. Still to see once: a real checkout page at £39 and the first real email.
 
+App files. Each production build keeps the files of the last 14 days (scripts/keep-assets.mjs), because Google and open tabs ask for them after a release.
+
 Telling search engines. cloudflare/jobIndex/announce.ts sends changed addresses to IndexNow, 10 every five minutes and at most 500 a day (NOTICES), and waits six hours after a refusal or as long as the answer asks. Bing has refused every notice since 23 December, after 28,100 in two days. On 24 December the queue of 34,989 unchanged addresses was dropped. That takes effect with the first index published after 16:05 UTC. Never send the whole site this way.
 
 Telling Google. The same file sends job pages to Google's free Indexing API: 10 every five minutes, at most 200 per day in California, which starts at 08:00 UTC. Google takes only pages with its job data, so the queue holds free, dated technology jobs of the last two weeks whose stored advert names a place, one per employer before anyone gets a second. After every third job it reports one that closed, and only once the site itself answers 404 or 410. /status shows it as `google`. The service account's key is the Worker secret GOOGLE_INDEXING and is kept nowhere else. The account proved it owns the site through the second google-site-verification tag in index.html. Removing that tag ends its access.

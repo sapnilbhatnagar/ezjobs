@@ -43,6 +43,17 @@ Volume. 110,714 listed roles are about 7% of the 1,485,805 RemJobs states. Neith
 
 **Measure each Monday.** Google clicks and impressions, visits from each post, people who open a job, people who see the passes, and sales. RemJobs reported five buyers from about 7,000 visitors in a day, so plan for thousands of cold visitors per ten sales and far fewer from people who already know the founder. Review the price only after 1,000 relevant visitors.
 
+## 24 December 2026 · Getting into ChatGPT's search
+
+There is no form, sitemap or tool for handing pages to ChatGPT. What OpenAI and the studies we read agree on, against EzJobs:
+
+- [OpenAI](https://developers.openai.com/api/docs/bots) asks sites to let OAI-SearchBot in. EzJobs does. From 23 December 17:00 to 24 December 16:40 UTC it read robots.txt nine times and four pages, always with a normal answer.
+- Text has to be in the page without scripts ([HubSpot, June 2026](https://blog.hubspot.com/marketing/how-to-get-indexed-by-chatgpt)). Home, lists and jobs have it: 824 to 3,177 words on the pages checked.
+- ChatGPT also uses other search engines, so pages held by Google and Bing count.
+- In a study of 129,000 sites cited there, the number of sites linking to a site went with being cited more than anything else measured. This is where EzJobs is weakest.
+
+Two free routes need the founder in person, and neither promises more traffic. First, a plugin in ChatGPT's own directory, built on www.ezjobs.company/mcp. [OpenAI's rules](https://developers.openai.com/apps-sdk/deploy/submission) ask for a verified person or company, five questions it should answer, three it should not, a short screen recording, and privacy, terms and support pages. It may not sell or advertise passes, and may not read other sites without permission, which a reviewer could raise about career pages. New plugins are found by name or link. OpenAI chooses which ones it suggests. Second, the business profile at chatgpt.com/business-hub, which asks for an identity check, a tax number and an address.
+
 ## 24 December 2026 · Search and traffic check
 
 - **Google:** 3,200 pages indexed on 21 December, up from 183 on 18 December, and 6,340 not indexed, of which 5,469 are found but not read yet. Web Search showed 15 clicks and about 1,200 impressions for 16 to 22 December, with roughly 750 of them on the last day. The Indexing API has accepted 400 notices.

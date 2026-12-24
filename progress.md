@@ -1,5 +1,15 @@
 # EzJobs progress
 
+## 24 December 2026 · Bing's figures in the admin, and files Google could not find
+
+The Bing page of the admin now starts with Bing's own figures: pages it holds, times shown, clicks, and pages it opened each day. The index Worker reads them with the Webmaster key when an administrator opens the page, at most once an hour. First figures: 59 pages held on 23 December, 0 shown, 0 clicks, one linking site.
+
+Google asked for app files of earlier releases and got "not found" about 340 times between 15:00 and 16:40 UTC. It draws a page hours or days after reading it, and each release removed the old files, so the home page could come out empty there. Each production build now brings the files of the last 14 days along (scripts/keep-assets.mjs). Checked live: after the next release the files of the one before still opened.
+
+A new publish now brings the timer for Bing, Google and IndexNow forward. An old timer could hold them back for hours. `next` at /status shows the time. AlternativeTo has EzJobs in its free queue as "EzJobs Job Search", because another app is called ezJobs.
+
+Tonight's publish: 327,088 roles and 30,593 lists. 2,564 lists left the sitemap and 952 joined. A sample of 40 that left all still open. ChatGPT's search reader has never been refused since counting started on 23 December, and opened four pages.
+
 ## 24 December 2026 · Bing's own rules, checked one by one
 
 Read Bing's guidelines and articles, the IndexNow rules and two accounts from job boards, then compared EzJobs with each point. One thing was wrong. IndexNow is meant for pages that appeared, changed or closed, and we were sending the whole site through it, with 34,989 addresses still waiting. Now only changes go out, at most 500 a day, 50 large lists among them, and a refusal is respected for as long as it asks. Everything already in the sitemaps counts as known. Worker 03bebbbf carries it. 95 Worker tests and the types passed. Sources and the other points are in docs/growth-plan.md.
