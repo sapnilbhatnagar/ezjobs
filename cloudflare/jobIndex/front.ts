@@ -1,6 +1,7 @@
 // The lists the homepage links to, chosen from the live index when the site is built. ChatGPT's search reader and Bing's follow
 // links rather than sitemaps, so a list nobody links to is a list they never see. People get the same links in folded groups.
 import type { JobIndex } from "../../shared/jobIndex/engine.ts";
+import { TECH } from "../../shared/jobIndex/codec.ts";
 import { parsePage, type Kind, type Spec } from "../../shared/jobIndex/pages.ts";
 import { TECH_GROUPS, families } from "../../shared/jobIndex/titles.ts";
 
@@ -30,6 +31,14 @@ const groups: [title: string, most: number, fits: (s: Spec, path: string) => boo
 ];
 const techRole = (s: Spec) => TECH_GROUPS.has(families[s.family!].group);
 
+/** Technology employers with the most open roles. "Zendesk jobs" is what people type, and those pages bring clicks from Google. */
+function employers(ix: JobIndex, most: number): [string, string][] {
+  const roles = new Map<number, [all: number, tech: number]>();
+  for (const i of ix.recent({})) { const at = roles.get(ix.c.company[i]) ?? [0, 0]; at[0]++; if (ix.c.flags[i] & TECH) at[1]++; roles.set(ix.c.company[i], at); }
+  return [...roles].filter(([firm, [all, tech]]) => all >= LEAST && tech === all && ix.pages.has("/jobs/company/" + ix.head.companies[firm][0])).sort((a, b) => b[1][0] - a[1][0]).slice(0, most)
+    .map(([firm]) => { const path = "/jobs/company/" + ix.head.companies[firm][0]; return [path, upper(parsePage(path, ix)!.title)]; });
+}
+
 export function front(ix: JobIndex): Front {
   const kept = groups.map(([title, most]) => ({ title, most, links: [] as [string, string, number][] }));
   for (const [path, [jobs]] of ix.pages) {
@@ -37,5 +46,7 @@ export function front(ix: JobIndex): Front {
     const spec = parsePage(path, ix), at = spec ? groups.findIndex(([, , fits]) => fits(spec, path)) : -1;
     if (at >= 0) kept[at].links.push([path, upper(spec!.title), jobs]);
   }
-  return kept.filter((g) => g.links.length).map(({ title, most, links }) => [title, links.sort((a, b) => b[2] - a[2] || (a[0] < b[0] ? -1 : 1)).slice(0, most).map(([path, label]): [string, string] => [path, label])]);
+  const lists = kept.filter((g) => g.links.length).map(({ title, most, links }) => [title, links.sort((a, b) => b[2] - a[2] || (a[0] < b[0] ? -1 : 1)).slice(0, most).map(([path, label]): [string, string] => [path, label])] as Front[number]);
+  const firms = employers(ix, 200);
+  return firms.length ? [...lists, ["Jobs at tech companies", firms]] : lists;
 }

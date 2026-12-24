@@ -4,13 +4,13 @@ import { Doors } from "./Dashboards";
 const measured = "24 December 2026";
 const compared: [what: string, rem: string, ez: string, means: string][] = [
   ["Pages in Bing", "14,500", "56", "Bing opens only 13 to 71 of our pages a day. Its own advice is more links from good sites"],
-  ["Pages in Google", "Not public", "3,200", "On 21 December. It was 183 on 18 December"],
+  ["Pages in Google", "About 274", "About 4,520", "The same search for both. EzJobs is ahead here. Google's own report said 183 on 18 December and 3,200 on 21 December"],
   ["Clicks from Google in a week", "Not public", "15", "Shown about 1,200 times, 5 clicks a day at the end of the week"],
   ["Pages ChatGPT opened in a day", "50,975 on 2 December (his figure)", "22", "OpenAI gives nobody an index count, so pages opened is the closest measure"],
   ["Visitors from ChatGPT", "140,900 in 30 days (his figure)", "On the ChatGPT page", "Counted since 24 December"],
   ["Sites linking here, by Bing", "21", "1", "The largest gap"],
   ["Sites linking here, by Moz", "170", "26", "Domain authority 10 and 6"],
-  ["Lists linked from the homepage", "1,902", "1,670", "It was 118 until today. ChatGPT's reader moves from link to link"],
+  ["Lists linked from the homepage", "1,902", "1,870", "It was 118 until today. ChatGPT's reader moves from link to link"],
   ["Open jobs", "1,483,762", "327,088", "He keeps jobs of any age. Ours are at most 6 months old and confirmed open"],
 ];
 

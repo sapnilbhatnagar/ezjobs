@@ -41,13 +41,14 @@ const data = (html: string) => JSON.parse(/<script type="application\/ld\+json">
 describe("the homepage's links", () => {
   const all = front(ix), links = all.flatMap(([, list]) => list);
   it("are lists that exist, each once and under one group, largest first", () => {
-    expect(all.map(([title]) => title)).toEqual(["Jobs by role", "Tech roles by country", "Tech roles by city", "Jobs by country", "Jobs by city", "Jobs by US state", "Internships and first jobs"]);
+    expect(all.map(([title]) => title)).toEqual(["Jobs by role", "Tech roles by country", "Tech roles by city", "Jobs by country", "Jobs by city", "Jobs by US state", "Internships and first jobs", "Jobs at tech companies"]);
     expect(new Set(links.map(([path]) => path)).size).toBe(links.length);
     for (const [path, label] of links) { expect(ix.pages.get(path)![0], path).toBeGreaterThanOrEqual(25); expect(render(ix, path), path).not.toBeNull(); expect(label).toMatch(/^[A-Z0-9]/); }
     for (const [, list] of all) { const sizes = list.map(([path]) => ix.pages.get(path)![0]); expect(sizes).toEqual([...sizes].sort((a, b) => b - a)); }
   });
-  it("leave out employers and anything too small to last", () => {
-    expect(links.some(([path]) => path.startsWith("/jobs/company/"))).toBe(false);
+  it("name employers in one group only", () => {
+    expect(all.filter(([, list]) => list.some(([path]) => path.startsWith("/jobs/company/"))).map(([title]) => title)).toEqual(["Jobs at tech companies"]);
+    expect(links.find(([path]) => path === "/jobs/company/giant")?.[1]).toMatch(/Giant/);
     expect(links).toContainEqual(["/jobs/united-states/new-york/role/software-engineer", "Software engineer jobs in New York"]);
   });
 });

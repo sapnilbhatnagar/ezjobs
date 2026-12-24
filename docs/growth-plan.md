@@ -63,7 +63,7 @@ Order of events: 14,656 visitors from X in the week of 15 November. On 17 Novemb
 | Step | EzJobs on 24 December |
 | --- | --- |
 | Answer readers let in, filter links closed | Done |
-| Every list linked from home | 118 of 1,902 at RemJobs, now 1,670 |
+| Every list linked from home | 118 against 1,902 at RemJobs, now about 1,870 |
 | One page for each exact question | Done, 30,593 lists |
 | Count, month and answer first | Done |
 | Fast pages, renewed often | Done, 0.2 to 0.4 seconds against 0.5 to 0.7 |
@@ -71,6 +71,8 @@ Order of events: 14,656 visitors from X in the week of 15 November. On 17 Novemb
 | An audience first | Open. One post a day, Product Hunt on 5 January, a link from RemJobs' maker |
 | Remote counts that include adverts naming no country | Not copied, because many of those jobs are closed to people abroad |
 | Paid text shown to search engines only | Not copied, against Google's and Bing's rules |
+
+Google is not the gap. A search for site: shows about 4,520 EzJobs pages and 274 RemJobs pages. Bing shows 56 and 14,500.
 
 Measure each Monday, the same way for both: site: count in Bing, linking sites in Bing Webmaster Tools, Moz, lists linked from home, pages ChatGPT opened. OpenAI publishes no count of pages it holds for any site, and has no dashboard for site owners.
 
