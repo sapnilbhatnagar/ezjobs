@@ -2,7 +2,7 @@
 
 ## 24 December 2026 · Getting read by Bing and Google
 
-Bing Webmaster Tools showed 10 indexed pages and 28,700 of about 57,000 addresses found. Google had 3,200 indexed on 21 December and had last read the jobs sitemap on 20 December, before the technology lists existed. Done today: both sitemaps handed in again, the 100 strongest lists sent through Bing's own form (its limit for one day, never used before), and ten lists through Google's page inspection. Bing's live test reads the pages without trouble and named one error, a summary above 160 characters. Lists, job pages and the hiring report now fit (snippet in cloudflare/jobIndex/render.ts). IndexNow notices send lists before single jobs. Bing had received 28,100 notices on 21 and 22 December and has answered 429 since. Look again on 26 and 28 December.
+Bing Webmaster Tools showed 10 indexed pages and 28,700 of about 57,000 addresses found. Google had 3,200 indexed on 21 December and had last read the jobs sitemap on 20 December, before the technology lists existed. Done today: both sitemaps handed in again, the 100 strongest lists sent through Bing's own form (its limit for one day, never used before), and nine lists through Google's page inspection, its limit for one day. Bing's live test reads the pages without trouble and named one error, a summary above 160 characters. Lists, job pages and the hiring report now fit (snippet in cloudflare/jobIndex/render.ts). IndexNow notices send lists before single jobs. Bing had received 28,100 notices on 21 and 22 December and has answered 429 since. Look again on 26 and 28 December.
 
 ## 24 December 2026 · Lifetime pass, weekly job emails, remote jobs in 68 countries
 
