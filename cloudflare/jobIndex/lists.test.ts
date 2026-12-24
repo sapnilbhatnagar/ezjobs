@@ -10,7 +10,7 @@ import { classify, families, roleName } from "../../shared/jobIndex/titles.ts";
 import { fold } from "../../shared/jobIndex/words.ts";
 import { figures } from "./salaries.ts";
 import { search } from "./assistant.ts";
-import { nearest, render, sitemap } from "./render.ts";
+import { nearest, render, sitemap, snippet } from "./render.ts";
 import { REPORT } from "./reports.ts";
 import { statisticsPaths } from "./statistics.ts";
 
@@ -277,5 +277,23 @@ describe("a list too short to publish", () => {
     const lists = (recruiters: number, published?: Set<string>) => build({ feeds: firms(recruiters), catalogue: [], cities: [], registered: new Set(), now, published }).head.pages.map(([path]) => path);
     const list = "/jobs/united-kingdom/leeds/role/recruiter", before = new Set([list]);
     expect([lists(10), lists(7), lists(7, before), lists(5, before)].map((all) => all.includes(list))).toEqual([true, false, true, false]);
+  });
+});
+
+describe("the text under a search result", () => {
+  const read = (html: string) => html.match(/<meta name="description" content="([^"]*)"/)![1].replace(/&#?\w+;/g, "x");
+  it("fits what Google and Bing show on every published list, and keeps the count, the week and the date", () => {
+    for (const path of ix.pages.keys()) {
+      const text = read(page(path)!);
+      expect(text.length, `${path}: ${text}`).toBeLessThanOrEqual(160);
+      expect(text.length, path).toBeGreaterThan(25);
+    }
+    expect(read(page("/jobs/united-kingdom/london")!)).toMatch(/^\d+ jobs in London at .*Updated \d+ \w+ \d{4}\./);
+  });
+  it("drops names first, then the parts that no longer fit, and never cuts a word", () => {
+    expect(snippet(["A, B and C.", "A."], "New.")).toBe("A, B and C. New.");
+    expect(snippet(["x".repeat(156) + ".", "Short."], "Later.")).toBe("Short. Later.");
+    expect(snippet(["x".repeat(150) + "."], "Much too long to fit.", false, "Fits.")).toBe("x".repeat(150) + ". Fits.");
+    expect(snippet(["word ".repeat(40)])).toMatch(/word…$/);
   });
 });

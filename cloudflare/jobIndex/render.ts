@@ -27,6 +27,13 @@ const month = (s: number) => new Date(s * 1000).toLocaleDateString("en-GB", { mo
 const upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const link = (path: string, label: string) => `<a href="${esc(path)}">${esc(label)}</a>`;
 const list = (items: string[]) => (items.length < 2 ? items.join("") : items.slice(0, -1).join(", ") + " and " + items.at(-1));
+/** The text under a search result. Google and Bing cut it at about 160 characters, and Bing counts a longer one as an error.
+ *  The fullest opening that leaves room for every part wins. When none does, the shortest one takes the parts that still fit. */
+const SNIPPET = 160;
+export function snippet(openings: string[], ...parts: (string | false)[]) {
+  const rest = parts.filter((p): p is string => !!p), whole = openings.map((o) => [o, ...rest].join(" ")).find((t) => t.length <= SNIPPET), last = openings.at(-1)!;
+  return whole ?? rest.reduce((text, part) => (text.length + part.length < SNIPPET ? text + " " + part : text), last.length <= SNIPPET ? last : last.slice(0, SNIPPET - 1).replace(/\s+\S*$/, "") + "…");
+}
 const symbols: Record<string, string> = { GBP: "£", EUR: "€", USD: "$", CHF: "CHF " };
 const names: Record<string, string> = { GBP: "pounds", EUR: "euros", USD: "US dollars", CHF: "Swiss francs" };
 const money = (n: number, currency: string) => symbols[currency] + num(Math.round(n / 500) * 500);
@@ -311,8 +318,9 @@ export function render(ix: JobIndex, path: string): string | null {
     : `There are ${heading} at ${some(firms, "company", "companies")} as of ${long(now)}.`;
   const recent = [spec.kind !== "today" && f.week && `${num(f.week)} ${f.week === 1 ? "was" : "were"} posted in the last 7 days`, !spec.filter.work && f.work[1] && `${num(f.work[1])} ${f.work[1] === 1 ? "is" : "are"} remote`].filter((x): x is string => !!x);
   const home = f.towns[0] && ix.head.places[f.towns[0][0]][2];
-  const summary = firm ? `${firm} is hiring for ${some(total, "open role")}${home ? (f.towns.length > 1 ? ", most in " : " in ") + home : ""}. See teams, locations and posting dates, read from its own career page. Updated ${long(now)}.`
-    : `${heading}${spec.kind === "firm" ? "" : ` at ${some(firms, "company", "companies")}${top.length && heading.length < 60 ? ", including " + list(top) : ""}`}. ${f.week && spec.kind !== "today" ? `${num(f.week)} new in the last 7 days. ` : ""}${spec.home ? "Work from home and online roles from employers’" : "From employers’"} own career pages. Updated ${long(now)}.`;
+  const summary = firm ? snippet([`${firm} is hiring for ${some(total, "open role")}${home ? (f.towns.length > 1 ? ", most in " : " in ") + home : ""}.`], "See teams, locations and posting dates, read from its own career page.", `Updated ${long(now)}.`)
+    : snippet([3, 2, 1, 0].map((n) => `${heading}${spec.kind === "firm" ? "" : ` at ${some(firms, "company", "companies")}${n && top.length ? ", including " + list(top.slice(0, n)) : ""}`}.`),
+      f.week > 0 && spec.kind !== "today" && `${num(f.week)} new in the last 7 days.`, `Updated ${long(now)}.`, spec.home ? "Work from home and online roles." : "Direct from employers.");
   const trail: [string, string][] = [["/jobs", "Job directory"]], ancestors: Spec[] = [];
   for (let at = spec.parent; at !== "/jobs"; ) { const up = parsePage(at, ix); if (!up) break; if (ix.pages.has(at)) ancestors.unshift(up); at = up.parent; }
   for (const up of ancestors) trail.push([up.path, up.title]);
@@ -405,7 +413,7 @@ export function rolePage(ix: JobIndex, i: number, [url, text, , stated]: RecordR
     if (!seen.has(ix.c.company[n])) { seen.add(ix.c.company[n]); similar.push(n); }
   }
   const description = text.split(/\n+/).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join(""), index = !wide && !!(g & LISTED) && !!text;
-  const summary = [`${name}${place ? ", " + place : ""}`, r.work !== "Not stated" && r.work, when, r.free ? "Read the full description and apply on the employer’s own site" : "Read a free preview and see similar roles"].filter(Boolean).join(". ") + ".";
+  const summary = snippet([`${name}${place ? ", " + place : ""}.`], r.work !== "Not stated" && r.work + ".", when + ".", r.free ? "Read the full description and apply on the employer’s own site." : "Read a free preview and see similar roles.");
   // Lists above this role, as a search result can show them.
   const [land, slug] = ix.head.places[places[0]], up = "/jobs/" + ix.head.countries[land][1], trail: [string, string][] = [["/jobs", "Job directory"]];
   if (ix.pages.has(up)) { trail.push([up, ix.head.countries[land][2]]); if (slug && places.length === 1 && ix.pages.has(`${up}/${slug}`)) trail.push([`${up}/${slug}`, ix.head.places[places[0]][2]]); }
