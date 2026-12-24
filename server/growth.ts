@@ -4,7 +4,7 @@ import { siteArrivals, siteReaders } from "./siteReaders.ts";
 import { guidePaths } from "../shared/analytics.ts";
 import { trackedCollections } from "../shared/searchPilot.ts";
 
-const sources = ["reddit", "chatgpt", "google", "bing", "claude", "linkedin", "perplexity", "gemini", "copilot"] as const;
+const sources = ["reddit", "chatgpt", "google", "bing", "claude", "linkedin", "perplexity"] as const;
 const dayMs = 86400000;
 // Search pages only. Never group arbitrary URLs or send visitor IDs to the admin UI.
 export async function searchLandings() {

@@ -14,7 +14,6 @@ export const dashboards = {
     ["Summary", `${b}/home?${mine}`, "Clicks, times shown and Bing's own advice"],
     ["Clicks and searches", `${b}/searchperf?${mine}`, "What people typed in Bing"],
     ["Pages in Bing", `${b}/siteexplorer?${mine}`, "Every address Bing knows, by folder"],
-    ["Copilot answers", `${b}/aiperformance?${mine}`, "How often Copilot and Bing's AI answers quoted EzJobs"],
     ["Links to EzJobs", `${b}/backlinks?${mine}`, "Which other sites link here"],
     ["Pages sent to Bing", `${b}/indexnow?${mine}`, "The changed pages EzJobs reported"],
   ] },
@@ -24,8 +23,6 @@ export const dashboards = {
   ] },
   perplexity: { name: "Perplexity", doors: [["Ask Perplexity a test question", `https://www.perplexity.ai/search?q=${ask}`, "It lists its sources beside each answer. Perplexity has no dashboard for site owners"]] },
   claude: { name: "Claude", doors: [["Ask Claude a test question", `https://claude.ai/new?q=${ask}`, "Turn on web search there. Anthropic has no dashboard for site owners"]] },
-  copilot: { name: "Copilot", doors: [["Copilot answers", `${b}/aiperformance?${mine}`, "How often Copilot quoted EzJobs, from Bing Webmaster Tools"]] },
-  gemini: { name: "Gemini", doors: [["Google's AI answers", `${g}/performance/search-analytics?${own}&num_of_days=28`, "Search Console links to its AI report from this page. Gemini has no dashboard of its own"]] },
   site: { name: "The site itself", doors: [
     ["Visits and readers", "https://dash.cloudflare.com/?to=/:account/ezjobs.company/analytics/traffic", "Cloudflare: every request, people and robots together"],
     ["AI readers", "https://dash.cloudflare.com/?to=/:account/ezjobs.company/ai", "Cloudflare: which AI services read which pages"],

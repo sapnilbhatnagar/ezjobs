@@ -4,7 +4,7 @@
 
 The homepage linked 118 job lists. RemJobs links 1,902, and its maker's ChatGPT visits began days after he linked his pages from home, because ChatGPT's search reader follows links and not sitemaps. The homepage now links about 1,870 different lists in 15 folded groups, the 200 largest technology employers among them, under "Browse every kind of job", in the page source and in the drawn app alike. cloudflare/jobIndex/front.ts picks them from the live index (25 roles or more, largest first), each build saves them as /lists.json and in the page, and src/components/SiteLinks.tsx shows them.
 
-Admin has "Traffic plan" at the top of Acquisition: links that open each outside dashboard at the right screen, RemJobs and EzJobs side by side as measured today, who does what until 31 January, and each step that worked for RemJobs with where we stand. The Google, Bing, ChatGPT, Copilot, Gemini, Claude and Perplexity pages start with the same links.
+Admin has "Traffic plan" at the top of Acquisition: links that open each outside dashboard at the right screen, RemJobs and EzJobs side by side as measured today, who does what until 31 January, and each step that worked for RemJobs with where we stand. The Google, Bing, ChatGPT, Claude and Perplexity pages start with the same links. The Copilot and Gemini pages were removed at the founder's request. Their visits are still recorded and still count in the AI total on Search pages.
 
 In Google EzJobs is ahead: a search for site: shows about 4,520 EzJobs pages and 274 RemJobs pages. Search Console says people reach us by employer and exact job, such as "xapien jobs" and "oura research project manager".
 

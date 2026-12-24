@@ -38,8 +38,6 @@ export const channels = {
   linkedin: { name: "LinkedIn", icon: BriefcaseBusiness, link: "#marketing", action: "Open Marketing" },
   chatgpt: { name: "ChatGPT", icon: Bot, link: "#growth-pages", action: "Inspect search pages" },
   perplexity: { name: "Perplexity", icon: Bot, link: "#growth-pages", action: "Inspect search pages" },
-  gemini: { name: "Gemini", icon: Bot, link: "#growth-pages", action: "Inspect search pages" },
-  copilot: { name: "Copilot", icon: Bot, link: "#growth-pages", action: "Inspect search pages" },
   claude: { name: "Claude", icon: Bot, link: "#growth-pages", action: "Inspect search pages" },
   google: {
     name: "Google",
@@ -434,7 +432,6 @@ function Operations({ data: d }: { data: Monitor }) {
 type Reading = Extract<Growth["readers"], { status: "connected" }>;
 type Arrivals = Extract<Growth["arrivals"], { status: "connected" }>;
 const cameNote = "People who came are visits to job pages, counted since 24 December 2026. The number can be too low, because Cloudflare answers some visits from its own copy of a page. ChatGPT marks its links, so its visits are not missed this way.";
-const answers: Record<string, string> = { gemini: "google", copilot: "bing" };
 /** What the robots of each service read, and who came from there. Counted at the server, for every visit and without cookies. */
 export function Readers({ reading, arrivals, source }: { reading?: Reading; arrivals?: Arrivals; source?: Channel["source"] }) {
   const came = (id: string) => (arrivals ? n(arrivals.people[id] ?? 0) : "Unavailable");
@@ -478,7 +475,7 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
         </p>
       </section>
     );
-  const name = channels[source].name, own = reading?.readers.find((r) => r.source === source), through = answers[source];
+  const name = channels[source].name, own = reading?.readers.find((r) => r.source === source);
   const sent = source === "bing" ? arrivals?.bing : source === "google" ? arrivals?.google : null;
   const days = (source === "bing" && arrivals?.bingDays) || [], held = days.filter((d) => d.held !== undefined).at(-1), total = (of: "shown" | "clicks") => n(days.reduce((sum, d) => sum + (d[of] ?? 0), 0));
   return (
@@ -571,7 +568,6 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
           </div>
         )}
         <p>
-          {through && <>{name} answers from what {channels[through as "google"].name} has read. <a href={"#" + through}>See {channels[through as "google"].name}</a>. </>}
           {own && own.refused > 0 && `Turned away: ${n(own.refused)}. `}
           {sent && `EzJobs told ${name} about ${n(sent.today)} pages today and ${n(sent.yesterday)} yesterday. ${n(sent.waiting)} are waiting. `}
           {!reading && "Cloudflare could not return its counts. "}

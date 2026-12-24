@@ -99,8 +99,8 @@ it("separates referrals and fills quiet days",async () => {
   expect(analytics.channels[5]).toMatchObject({ source:"linkedin", visitors:0 });
   expect(analytics.channels[4]).toMatchObject({ source: "claude", visitors: 0 });
   for (const q of queries) expect(q).toContain("distinct_id not in");
-  for (const q of queries.slice(1)) expect(q).toContain("in ('reddit','chatgpt','google','bing','claude','linkedin','perplexity','gemini','copilot')");
-  expect(queries[2]).toContain("limit 126");
+  for (const q of queries.slice(1)) expect(q).toContain("in ('reddit','chatgpt','google','bing','claude','linkedin','perplexity')");
+  expect(queries[2]).toContain("limit 98");
 });
 
 it("distinguishes missing credentials and query errors from zero visits", async () => {
