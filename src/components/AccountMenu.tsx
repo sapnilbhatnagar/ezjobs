@@ -12,7 +12,7 @@ import {
 import { useAuth } from "../lib/Auth";
 import { useAccess } from "../lib/Access";
 import { useWorkspace } from "../lib/Workspace";
-import { PRICING } from "../lib/accessRules";
+import { LIFETIME, PRICING } from "../lib/accessRules";
 import { deleteOwnAccount, downloadAccountData } from "../lib/accountData";
 import { navigate } from "../lib/navigation";
 import Spinner from "./Spinner";
@@ -99,6 +99,14 @@ export default function AccountMenu({
           </button>
         ))}
       </div>
+    </>
+  ) : access.plan === LIFETIME.id ? (
+    <>
+      <div className="account-plan-head">
+        <span className="plan-chip active">Lifetime pass</span>
+        <strong>Paid once</strong>
+      </div>
+      <p>Nothing renews</p>
     </>
   ) : pass ? (
     <>

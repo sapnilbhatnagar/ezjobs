@@ -81,3 +81,7 @@ A literal native viewport query measured72.9ms in one cloud plan, while a scalar
 ## Primary domain and removed alias
 
 Use https://www.ezjobs.company. The user removed ezjobs-woad.vercel.app; never recommend it as a fallback. Operational scripts now default to the primary. Auth site/login/recovery redirects and the hosted collector schedule use the primary, with existing security, SMTP and Vault credentials preserved. Migration017 enforces the new exact collector URL and updates the existing cron job. Current-network negative DNS cache was expected to expire around20:35 BST on19 October2026; authoritative/public DNS and verified HTTPS already work. Mobile data/hotspot bypasses that resolver while waiting. Do not change correct DNS records to address a cached NXDOMAIN response.
+
+## Refund a lifetime pass
+
+The £39 pass is one payment, so Stripe sends no subscription event when it is refunded. After refunding it in Stripe, close the access by hand with `supabase db query --linked`: `update ezjobs.subscriptions set status='refunded', updated_at=now() where id='<checkout id, cs_live_...>'`. This also puts the pass back on sale until the offer ends. The offer closes by itself after 100 sales or at the end of 31 January 2027, whichever comes first. LIFETIME in src/lib/accessRules.ts holds the price, the number and the date.

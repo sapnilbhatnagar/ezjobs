@@ -1,6 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { analyticsPlan } from "../../shared/analytics";
-import { PRICING, type PlanId } from "./accessRules";
+import { PASSES, type PlanId } from "./accessRules";
 import type { QueryIntent } from "./queryIntent";
 import { getAnalyticsConsent, subscribeAnalyticsConsent, track } from "./analytics";
 
@@ -17,7 +17,7 @@ export function useTrackPassView(visible: boolean, plans: readonly PlanId[], sur
     for (const id of key.split(",")) {
       if (seen.current.has(id)) continue;
       seen.current.add(id);
-      const plan = PRICING.find((p) => p.id === id);
+      const plan = PASSES.find((p) => p.id === id);
       if (plan) track("pass_viewed", { plan: analyticsPlan(id), price: plan.price, currency: "GBP", surface });
     }
   }, [visible, key, consent, surface]);

@@ -628,7 +628,9 @@ function Members() {
                         </span>
                       </td>
                       <td>
-                        {r.current_period_end ? (
+                        {r.plan === "lifetime" && r.active ? (
+                          <strong>Lifetime</strong>
+                        ) : r.current_period_end ? (
                           <>
                             <strong>{day(r.current_period_end)}</strong>
                             <span>

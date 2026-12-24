@@ -13,6 +13,7 @@ import {
   integrationIdentifier,
   isLiveKey,
   isPlan,
+  lifetimeRecord,
   lookupKey,
   stripe,
   stripeKey,
@@ -20,6 +21,7 @@ import {
   StripeError,
   type PlanId,
 } from "../server/stripe.ts";
+import { LIFETIME, lifetimeOpen } from "../src/lib/accessRules.ts";
 
 async function billingPortal(customer: string, origin: string) {
   const fabric = process.env.STRIPE_MERCHANT === "fabric";
@@ -41,7 +43,7 @@ async function hasMigration(customer: string) {
 }
 
 const prices = new Map<string, string>();
-async function priceFor(plan: PlanId) {
+async function priceFor(plan: PlanId | "lifetime") {
   const key = lookupKey(plan);
   if (!prices.has(key)) {
     const list = await stripe<{ data: { id: string }[] }>("GET", "prices", {
@@ -99,7 +101,8 @@ export default async function handler(
     }
     const origin = siteOrigin(req);
     if (body.action === "checkout") {
-      if (!isPlan(body.plan)) {
+      const once = body.plan === LIFETIME.id;
+      if (!isPlan(body.plan) && !once) {
         json(res, 400, { error: "Choose a plan." });
         return;
       }
@@ -114,7 +117,37 @@ export default async function handler(
         });
         return;
       }
+      if (once && (!lifetimeOpen() || (await serviceRpc<number>("ezjobs_lifetime_sold", {})) >= LIFETIME.seats)) {
+        json(res, 409, { error: "The lifetime pass is no longer on sale. The weekly, monthly and quarterly passes are open." });
+        return;
+      }
+      // A pass that renews would go on charging beside a lifetime one, so it has to be cancelled first.
+      if (once && current.active && current.plan && (current.plan === LIFETIME.id || !current.cancel_at_period_end)) {
+        json(res, 409, { error: current.plan === LIFETIME.id ? "You already have the lifetime pass." : "Cancel your current pass in your account first, so it does not renew. Then choose lifetime." });
+        return;
+      }
       const customer = await customerFor(user);
+      if (once && !await hasMigration(customer)) {
+        const metadata = { user_id: user.id, plan: LIFETIME.id, app: "ezjobs" };
+        const session = await stripe("POST", "checkout/sessions", {
+          mode: "payment",
+          customer,
+          client_reference_id: user.id,
+          line_items: [{ price: await priceFor(LIFETIME.id), quantity: 1 }],
+          allow_promotion_codes: true,
+          billing_address_collection: "auto",
+          customer_update: { address: "auto", name: "auto" },
+          metadata,
+          payment_intent_data: { metadata, description: "EzJobs lifetime pass" },
+          // Nobody can hold one of the last passes, or an offer that has ended, for longer than this.
+          expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
+          success_url: `${origin}/map?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${origin}/pricing?checkout=cancelled`,
+          integration_identifier: integrationIdentifier(),
+        });
+        json(res, 200, { url: session.url, return_key: analyticsReceipt("return", session.id) });
+        return;
+      }
       if ((current.active && current.plan) || await hasMigration(customer)) {
         // Already paying: plan changes and cancellations happen in the billing portal.
         const portal = await billingPortal(customer, origin);
@@ -125,7 +158,7 @@ export default async function handler(
         mode: "subscription",
         customer,
         client_reference_id: user.id,
-        line_items: [{ price: await priceFor(body.plan), quantity: 1 }],
+        line_items: [{ price: await priceFor(body.plan as PlanId), quantity: 1 }],
         allow_promotion_codes: true,
         billing_address_collection: "auto",
         customer_update: { address: "auto", name: "auto" },
@@ -178,11 +211,13 @@ export default async function handler(
         await serviceRpc("ezjobs_billing_sync_subscription", {
           p: { ...record, user_id: user.id },
         });
+      const lifetime = lifetimeRecord(session);
+      if (lifetime) await serviceRpc("ezjobs_billing_sync_subscription", { p: lifetime.access });
       json(res, 200, {
         status: session.status,
         return_key: analyticsReceipt("return", session.id),
         payment_status: session.payment_status,
-        analytics: checkoutAnalytics(session, record?.plan),
+        analytics: checkoutAnalytics(session, record?.plan ?? (lifetime && LIFETIME.id)),
       });
       return;
     }

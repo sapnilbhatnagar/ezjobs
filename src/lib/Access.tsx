@@ -66,7 +66,7 @@ function pendingCheckout(): {plan: PlanId; roleId?: string} | null {
     const value = JSON.parse(localStorage.getItem(PENDING) ?? "null");
     if (
       value &&
-      ["weekly", "monthly", "quarterly"].includes(value.plan) &&
+      ["weekly", "monthly", "quarterly", "lifetime"].includes(value.plan) &&
       Date.now() - value.at < PENDING_MS
     )
       return value;

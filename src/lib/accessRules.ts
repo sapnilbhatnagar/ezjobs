@@ -76,7 +76,11 @@ export const PRICING = [
     note: "Best value for a full move",
   },
 ] as const;
-export type PlanId = (typeof PRICING)[number]["id"];
+/** One payment, no renewal. A launch offer: the server stops selling it at the date or the number, whichever comes first. */
+export const LIFETIME = { id: "lifetime", label: "Lifetime", price: 39, seats: 100, closes: "2027-02-01T00:00:00Z" } as const;
+export const PASSES = [...PRICING, LIFETIME] as const;
+export const lifetimeOpen = (now = Date.now()) => now < Date.parse(LIFETIME.closes);
+export type PlanId = (typeof PRICING)[number]["id"] | typeof LIFETIME.id;
 
 export const perDay = (plan: (typeof PRICING)[number]) =>
   Math.round((plan.price / plan.days) * 100);

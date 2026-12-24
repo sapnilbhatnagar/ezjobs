@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { stripeKey, form, paymentRecord, planFromLookupKey, subscriptionRecord, verifySignature } from "./stripe";
+import { stripeKey, form, lifetimeRecord, paymentRecord, planFromLookupKey, subscriptionRecord, verifySignature } from "./stripe";
 
 const sign = (payload: string, secret: string, t: number) =>
   `t=${t},v1=${createHmac("sha256", secret).update(`${t}.${payload}`).digest("hex")}`;
@@ -44,6 +44,20 @@ describe("Stripe records", () => {
         parent: { subscription_details: { subscription: "sub_1", metadata: { user_id: "u" } } },
       }),
     ).toMatchObject({ amount_paid: 959, discount: 240, subscription: "sub_1", user_id: "u", paid_at: 9 });
+  });
+});
+
+describe("The lifetime pass", () => {
+  const session = { id: "cs_live_1", mode: "payment", status: "complete", payment_status: "paid", currency: "gbp", livemode: true, created: 9, customer: "cus_1", client_reference_id: "u", amount_subtotal: 3900, amount_total: 3400, total_details: { amount_discount: 500 }, metadata: { user_id: "u", plan: "lifetime", app: "ezjobs" } };
+  it("opens access without a renewal and records what was paid", () => {
+    const { access, payment } = lifetimeRecord(session)!;
+    expect(access).toMatchObject({ id: "cs_live_1", user_id: "u", plan: "lifetime", status: "active", cancel_at_period_end: true, livemode: true });
+    expect(access.current_period_end).toBeGreaterThan(Date.UTC(2100, 0) / 1000);
+    expect(payment).toMatchObject({ id: "cs_live_1", subscription: "cs_live_1", amount_paid: 3400, discount: 500, paid_at: 9 });
+  });
+  it("ignores unpaid sessions, other products on the account and a session whose owner does not match", () => {
+    for (const change of [{ payment_status: "unpaid" }, { status: "open" }, { mode: "subscription" }, { currency: "usd" }, { client_reference_id: "other" }, { metadata: { ...session.metadata, app: "other" } }, { metadata: { ...session.metadata, plan: "monthly" } }])
+      expect(lifetimeRecord({ ...session, ...change })).toBeNull();
   });
 });
 

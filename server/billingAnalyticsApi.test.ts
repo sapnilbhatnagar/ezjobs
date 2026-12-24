@@ -5,10 +5,10 @@ import billing from "../api/billing";
 import webhook from "../api/stripe-webhook";
 import { stripe } from "./stripe";
 import { serviceRpc } from "./serviceRpc";
-import { sessionUser } from "./session";
+import { sessionUser, userRpc } from "./session";
 vi.mock("./serviceRpc.ts", () => ({ serviceRpc: vi.fn() }));
 vi.mock("./stripe.ts", async (actual) => ({ ...await actual(), stripe: vi.fn() }));
-vi.mock("./session.ts", async (actual) => ({ ...await actual(), sessionUser: vi.fn() }));
+vi.mock("./session.ts", async (actual) => ({ ...await actual(), sessionUser: vi.fn(), userRpc: vi.fn() }));
 const owner = "10000000-0000-4000-8000-000000000001";
 const sub = { id: "sub_synthetic", customer: "cus_synthetic", metadata: { user_id: owner }, status: "active", created: 1794000000, cancel_at_period_end: true, canceled_at: 1794000200, items: { data: [{ price: { lookup_key: "ezjobs_weekly", unit_amount: 399, currency: "gbp" } }] } };
 function response() {
@@ -129,4 +129,42 @@ it.each([
   expect(await directDelivery(type, object)).toBe(200);
   expect(stripe).toHaveBeenCalledWith("GET", "subscriptions/" + sub.id, {}, "rk_live_synthetic");
   expect(serviceRpc).toHaveBeenCalledWith(rpc, { p: expect.objectContaining({ user_id: owner, customer: sub.customer }) });
+});
+
+describe("buying the lifetime pass", () => {
+  const free = { admin: false, active: false, plan: null, cancel_at_period_end: false };
+  async function choose(entitlement: Record<string, unknown>, sold = 3, at = "2027-01-05T09:00:00Z") {
+    vi.useFakeTimers({ now: new Date(at), toFake: ["Date"] });
+    try {
+      vi.mocked(userRpc).mockResolvedValue({ ...free, ...entitlement });
+      vi.mocked(serviceRpc).mockImplementation(async (name) => (name === "ezjobs_lifetime_sold" ? sold : "cus_synthetic"));
+      vi.mocked(stripe).mockImplementation(async (_method, path) => (path === "prices" ? { data: [{ id: "price_lifetime" }] } : { id: "cs_live_1", url: "https://checkout.stripe.com/x" }));
+      const res = response();
+      await billing({ method: "POST", headers: { "content-type": "application/json" }, body: { action: "checkout", plan: "lifetime" } } as unknown as IncomingMessage, res as unknown as ServerResponse);
+      return { status: res.statusCode, body: JSON.parse(res.body), sent: vi.mocked(stripe).mock.calls.find((call) => call[1] === "checkout/sessions")?.[2] as Record<string, unknown> | undefined };
+    } finally { vi.useRealTimers(); }
+  }
+  it("takes one payment and names the product, plan and owner", async () => {
+    const { status, body, sent } = await choose({});
+    expect(status).toBe(200); expect(body.url).toContain("checkout.stripe.com");
+    expect(sent).toMatchObject({ mode: "payment", client_reference_id: owner, line_items: [{ price: "price_lifetime", quantity: 1 }], metadata: { user_id: owner, plan: "lifetime", app: "ezjobs" } });
+    expect(sent).not.toHaveProperty("subscription_data");
+  });
+  it("stops at the number sold and at the closing date", async () => {
+    for (const { status, sent } of [await choose({}, 100), await choose({}, 0, "2027-02-01T00:00:00Z")]) { expect(status).toBe(409); expect(sent).toBeUndefined(); }
+  });
+  it("never sells it beside a pass that still renews, or twice", async () => {
+    expect((await choose({ active: true, plan: "monthly" })).body.error).toContain("Cancel your current pass");
+    expect((await choose({ active: true, plan: "lifetime", cancel_at_period_end: true })).status).toBe(409);
+    expect((await choose({ active: true, plan: "monthly", cancel_at_period_end: true })).status).toBe(200);
+  });
+  it("opens access and records the payment from the signed event alone", async () => {
+    const paid = { id: "cs_live_1", mode: "payment", status: "complete", payment_status: "paid", currency: "gbp", livemode: true, created: 9, customer: "cus_1", client_reference_id: owner, amount_subtotal: 3900, amount_total: 3900, metadata: { user_id: owner, plan: "lifetime", app: "ezjobs" } };
+    expect(await directDelivery("checkout.session.completed", paid)).toBe(200);
+    expect(serviceRpc).toHaveBeenCalledWith("ezjobs_billing_sync_subscription", { p: expect.objectContaining({ id: "cs_live_1", plan: "lifetime", user_id: owner }) });
+    expect(serviceRpc).toHaveBeenCalledWith("ezjobs_billing_record_payment", { p: expect.objectContaining({ id: "cs_live_1", amount_paid: 3900, user_id: owner }) });
+    vi.mocked(serviceRpc).mockClear();
+    expect(await directDelivery("checkout.session.completed", { ...paid, metadata: { ...paid.metadata, app: "other" } })).toBe(200);
+    expect(serviceRpc).not.toHaveBeenCalled();
+  });
 });

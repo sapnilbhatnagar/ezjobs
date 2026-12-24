@@ -4,6 +4,7 @@ import { serviceRpc } from "../server/serviceRpc.ts";
 import { captureSubscriptionCancelled } from "../server/analytics.ts";
 import {
   isPlan,
+  lifetimeRecord,
   paymentRecord,
   rawBody,
   stripe,
@@ -64,6 +65,12 @@ export default async function handler(
     switch (event.type) {
       case "checkout.session.completed":
       case "checkout.session.async_payment_succeeded": {
+        const lifetime = lifetimeRecord(object);
+        if (lifetime) {
+          await serviceRpc("ezjobs_billing_sync_subscription", { p: lifetime.access });
+          await serviceRpc("ezjobs_billing_record_payment", { p: lifetime.payment });
+          break;
+        }
         if (fabric && (!object.metadata?.user_id ||
             object.metadata.user_id !== object.client_reference_id ||
             !isPlan(object.metadata.plan) || object.metadata.ezpost_lookup_key)) break;

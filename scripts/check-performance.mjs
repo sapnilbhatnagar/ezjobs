@@ -129,7 +129,8 @@ const report = {
     // 7 December 2026 (later): profile avatars, the shared account pill and one product switch and
     // phone tab bar across Job List, Job Map and Tracker: 355,784 bytes.
     // 23 December 2026: two groups of icons compress a little worse than one, 358,770 bytes. The first download lost 3 KB.
-    allAppJsGzip: 351 * 1024,
+    // 24 December 2026: the lifetime pass and weekly job emails, in lazy chunks.
+    allAppJsGzip: 355 * 1024,
     mapEngineJsGzip: 290 * 1024,
     analyticsJsGzip: 55 * 1024,
     mapboxEngineJsGzip: 560 * 1024,

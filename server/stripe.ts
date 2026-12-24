@@ -13,7 +13,7 @@ export const PLANS = {
 export type PlanId = keyof typeof PLANS;
 export const isPlan = (value: unknown): value is PlanId =>
   typeof value === "string" && Object.hasOwn(PLANS, value);
-export const lookupKey = (plan: PlanId) => `ezjobs_${plan}`;
+export const lookupKey = (plan: PlanId | "lifetime") => `ezjobs_${plan}`;
 export const planFromLookupKey = (key: unknown): PlanId | null => {
   if (typeof key !== "string" || !key.startsWith("ezjobs_")) return null;
   const plan = key.slice("ezjobs_".length);
@@ -160,6 +160,20 @@ export function subscriptionRecord(sub: Record<string, any>) {
     current_period_end: item.current_period_end ?? sub.current_period_end,
     cancel_at_period_end: !!sub.cancel_at_period_end || !!sub.cancel_at,
     livemode: !!sub.livemode,
+  };
+}
+
+/** A paid checkout of the lifetime pass, as the access row and the payment it creates. The merchant account sells other
+ *  products too, so the session has to name this one and its owner twice. */
+export function lifetimeRecord(session: Record<string, any>) {
+  const { app, plan, user_id } = session.metadata ?? {};
+  if (session.mode !== "payment" || app !== "ezjobs" || plan !== "lifetime" || !user_id || user_id !== session.client_reference_id ||
+      session.status !== "complete" || !["paid", "no_payment_required"].includes(session.payment_status) || session.currency !== "gbp") return null;
+  const customer = typeof session.customer === "string" ? session.customer : session.customer?.id;
+  const own = { id: session.id as string, user_id: user_id as string, customer, currency: "gbp", livemode: !!session.livemode };
+  return {
+    access: { ...own, plan: "lifetime", status: "active", amount: session.amount_subtotal ?? 0, current_period_end: Date.UTC(2126, 0, 1) / 1000, /* It never renews. */ cancel_at_period_end: true },
+    payment: { ...own, subscription: session.id as string, amount_paid: session.amount_total ?? 0, discount: session.total_details?.amount_discount ?? 0, paid_at: session.created },
   };
 }
 

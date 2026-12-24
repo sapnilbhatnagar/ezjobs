@@ -70,7 +70,7 @@ export default function Paywall({
           {reason
             ? `Unlock ${reason}. `
             : "Preview every job for free. "}
-          The weekly pass costs £{PRICING[0].price} and opens all of them. Read each full description here or on the employer’s page. Passes renew until you cancel in your account.
+          The weekly pass costs £{PRICING[0].price} and opens all of them. Read each full description here or on the employer’s page. Weekly, monthly and quarterly passes renew until you cancel in your account.
         </p>
         <PricingTiles compact />
         {access.error && (

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useAuth } from "../lib/Auth";
 import { pendingPlan, useAccess } from "../lib/Access";
-import { PRICING, type PlanId } from "../lib/accessRules";
+import { PASSES, type PlanId } from "../lib/accessRules";
 import Spinner from "../components/Spinner";
 import { getBackend } from "../lib/backend";
 import SoundToggle from "../components/SoundToggle";
@@ -46,7 +46,7 @@ export default function Login() {
   // Arriving from a pricing tile: once signed in, the access provider resumes checkout.
   const [plan] = useState(
     () =>
-      (PRICING.find((p) => p.id === params.get("plan"))?.id as
+      (PASSES.find((p) => p.id === params.get("plan"))?.id as
         | PlanId
         | undefined) ?? pendingPlan() ?? undefined,
   );
@@ -379,7 +379,7 @@ export default function Login() {
           </p>
           {plan && !auth.user && (
             <p className="lgd-plan" role="status">
-              {PRICING.find((p) => p.id === plan)!.label} pass chosen. Sign in or create an account and secure checkout opens next.
+              {PASSES.find((p) => p.id === plan)!.label} pass chosen. Sign in or create an account and secure checkout opens next.
             </p>
           )}
           {auth.user ? (
@@ -387,7 +387,7 @@ export default function Login() {
               {!access.error && <Spinner size={22} label={holdForCheckout ? "Opening secure checkout" : "Opening your map"} />}
               <p>
                 {plan && !access.active
-                  ? `Signed in as ${auth.user.email}. Opening secure checkout for your ${PRICING.find((p) => p.id === plan)!.label} pass.`
+                  ? `Signed in as ${auth.user.email}. Opening secure checkout for your ${PASSES.find((p) => p.id === plan)!.label} pass.`
                   : `Signed in as ${auth.user.email}. Taking you to the map.`}
               </p>
               {access.error && (

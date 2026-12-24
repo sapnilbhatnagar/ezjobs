@@ -14,8 +14,8 @@ export function analyticsUuid(receipt: string) {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-5${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
 }
 
-export function analyticsPlan(plan: string): "week" | "month" | "quarter" | undefined {
-  return ({ weekly: "week", monthly: "month", quarterly: "quarter" } as const)[plan as "weekly"];
+export function analyticsPlan(plan: string): "week" | "month" | "quarter" | "lifetime" | undefined {
+  return ({ weekly: "week", monthly: "month", quarterly: "quarter", lifetime: "lifetime" } as const)[plan as "weekly"];
 }
 
 /** URLs can contain auth codes, notes, email addresses and precise map positions. */
@@ -120,7 +120,7 @@ export function analyticsProperties(input: Record<string, unknown>): AnalyticsPr
     const value = publicText(input[key], 100);
     if (value && /^[a-z0-9][a-z0-9_.-]*$/i.test(value)) out[key] = value;
   }
-  if (["week", "month", "quarter"].includes(String(input.plan))) out.plan = String(input.plan);
+  if (["week", "month", "quarter", "lifetime"].includes(String(input.plan))) out.plan = String(input.plan);
   if (input.currency === "GBP") out.currency = "GBP";
   for (const key of ["price", "result_count", "query_length"]) {
     const value = input[key];

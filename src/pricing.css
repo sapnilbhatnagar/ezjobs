@@ -233,3 +233,11 @@
 @media (max-width: 480px) {
   .pricing-tiles:not(.compact) { grid-template-columns: minmax(0, 1fr); }
 }
+/* The one-payment pass lies across the full row, so it never reads as a fourth renewing plan. */
+.pricing-tiles .pricing-tile.plan-lifetime { grid-column: 1 / -1; grid-row: auto; display: grid; grid-template: auto / auto 1fr auto auto; place-items: center start; text-align: left; gap: 6px 20px; min-height: 0; margin-top: 16px; padding: 14px 18px; }
+.pricing-tiles .pricing-tile.plan-lifetime .pricing-value { margin: 0; align-self: center; font-size: 34px; line-height: 1; }
+.pricing-tiles .plan-lifetime > div { display: grid; gap: 3px; }
+.pricing-tiles .plan-lifetime .pricing-day { margin: 0; white-space: nowrap; }
+.pricing-tiles .pricing-tile.plan-lifetime .pricing-cta { margin: 0; align-self: center; width: auto; padding: 0 20px; white-space: nowrap; }
+body .paywall-dialog .pricing-tiles.compact .plan-lifetime { grid-template-columns: auto 1fr auto; gap: 6px 16px; margin-top: 0; }
+.pricing-tiles.compact .plan-lifetime .pricing-day { display: none; }

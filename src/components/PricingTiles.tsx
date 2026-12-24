@@ -1,6 +1,6 @@
 import { type CSSProperties } from "react";
 import { BookOpen, CalendarDays, CalendarRange, Calendar } from "lucide-react";
-import { PRICING, perDay, savingVsMonthly, type PlanId } from "../lib/accessRules";
+import { LIFETIME, lifetimeOpen, PASSES, PRICING, perDay, savingVsMonthly, type PlanId } from "../lib/accessRules";
 import { useAccess } from "../lib/Access";
 import { AppLink } from "../lib/navigation";
 import Spinner from "./Spinner";
@@ -31,7 +31,8 @@ export default function PricingTiles({
 }) {
   const access = useAccess();
   const [ref, inView] = useInView<HTMLDivElement>();
-  useTrackPassView(inView, PRICING.map((p) => p.id), compact ? "paywall" : "pricing");
+  const once = lifetimeOpen() || access.plan === LIFETIME.id;
+  useTrackPassView(inView, (once ? PASSES : PRICING).map((p) => p.id), compact ? "paywall" : "pricing");
   return (
     <div
       ref={ref}
@@ -88,6 +89,32 @@ export default function PricingTiles({
           </article>
         );
       })}
+      {once && (
+        <article
+          className={`pricing-tile plan-lifetime ${access.active && access.plan === LIFETIME.id ? "current" : ""}`}
+          style={{ "--tile-order": PRICING.length + 1 } as CSSProperties}
+        >
+          <Price price={LIFETIME.price} label={`£${LIFETIME.price} once`} />
+          <div>
+            <span className="pricing-name">{LIFETIME.label}</span>
+            <span className="pricing-per">One payment for as long as EzJobs runs. Nothing renews.{compact && ` First ${LIFETIME.seats} people, until 31 January 2027.`}</span>
+          </div>
+          <p className="pricing-day">First {LIFETIME.seats} people, until 31 January 2027</p>
+          <button
+            className="pricing-cta"
+            disabled={!!access.busy || (access.active && access.plan === LIFETIME.id)}
+            onClick={() => void access.checkout(LIFETIME.id)}
+          >
+            {access.busy === LIFETIME.id ? (
+              <Spinner size={16} label="Opening secure checkout" />
+            ) : access.active && access.plan === LIFETIME.id ? (
+              "Your plan"
+            ) : (
+              "Choose lifetime"
+            )}
+          </button>
+        </article>
+      )}
       {!compact && (
         <p className="pricing-includes">
           Daily costs compare a 30-day month with a 91-day quarter. You pay the full pass price each time it renews.
