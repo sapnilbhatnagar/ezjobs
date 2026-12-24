@@ -1,5 +1,13 @@
 # EzJobs progress
 
+## 24 December 2026 · ChatGPT, Perplexity, Claude, Google and Bing in the admin
+
+The ChatGPT page of the admin was empty because it counted only people who came through a link and also accepted analytics. It now starts with what happened at the server, without cookies: pages ChatGPT opened to answer someone, pages it read for its search, pages it read for training, visits turned away, and people who came to a job page. Overview has the same numbers for every service in one table. Cloudflare's own analytics give the reads, for two weeks, and only for readers it has confirmed (it does not confirm Perplexity's). The index Worker counts the people, from 24 December. The older figures stay below as "Visitors who accepted analytics".
+
+First numbers, 23 December 17:00 to 24 December 15:20 UTC: ChatGPT opened 15 pages for people, read 4 for search and about 2,050 for training. Claude 8 and 10, Google 33 and 598, Bing 15 for search, Perplexity 46, Exa about 17,650. An earlier count of about 106 reads by ChatGPT's search reader was mostly fonts and scripts: count only html. All visits turned away date from 23 December, before midnight UTC.
+
+Bing now gets lists directly from the Worker as well, up to 100 a day, each kind of question in turn (visa, English-speaking, remote, internships, the rest). Bing says how many it still takes: on 24 December none for the day and 700 for the month, so 100 a day will not last every month.
+
 ## 24 December 2026 · Getting read by Bing and Google
 
 Bing Webmaster Tools showed 10 indexed pages and 28,700 of about 57,000 addresses found. Google had 3,200 indexed on 21 December and had last read the jobs sitemap on 20 December, before the technology lists existed. Done today: both sitemaps handed in again, the 100 strongest lists sent through Bing's own form (its limit for one day, never used before), and nine lists through Google's page inspection, its limit for one day. Bing's live test reads the pages without trouble and named one error, a summary above 160 characters. Lists, job pages and the hiring report now fit (snippet in cloudflare/jobIndex/render.ts). IndexNow notices send lists before single jobs. Bing had received 28,100 notices on 21 and 22 December and has answered 429 since. Look again on 26 and 28 December.

@@ -68,7 +68,7 @@ const sources = new Map(Object.entries({
   "bing.com": "bing", "google.com": "google", "google.co.uk": "google",
 }));
 
-const knownSources = new Set(sources.values());
+export const knownSources = new Set(sources.values());
 export function referral(search: string, referrer: string) {
   const tags = campaignProperties(search);
   if (typeof tags.utm_source === "string") {

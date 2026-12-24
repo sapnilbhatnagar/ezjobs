@@ -67,7 +67,7 @@ export default async function handler(
       if (!user || !(await userRpc<boolean>(user.authorization, "ezjobs_is_admin")))
         return json(res, 403, { error: "Administrator access only." });
       const report = reports[view as keyof typeof reports];
-      json(res, 200, await report());
+      json(res, 200, await report(user.authorization));
     } catch {
       console.warn(JSON.stringify({ event: "admin_report_failure", view }));
       json(res, 503, { error: "The report could not be reached. Please retry." });

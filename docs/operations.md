@@ -7,6 +7,13 @@
 - 503 with Retry-After 60 and `index_failure` in the Worker's log is a fault. An index that stops the store three times gives way to the one before it.
 - Reads and publishes that fail during an outage need no repair. The next scheduled run catches up. To hurry it, run `gh workflow run job-index.yml -f task=publish` after midnight UTC.
 
+## Who reads the site, and what search engines are told
+
+- Admin Overview and the page of each channel read /api/admin?view=growth. server/siteReaders.ts asks Cloudflare for the reads. CLOUDFLARE_ANALYTICS_TOKEN (Vercel production and .env.local) can only read the analytics of ezjobs.company. To replace it: Cloudflare, My profile, API tokens, "EzJobs admin visit counts, read only".
+- People who came from ChatGPT and other sites are counted by the index Worker, on job pages only. Its /report answers administrators alone. The counts are daily totals per service, kept for a month, with nothing about a visitor. Keep it that way: the privacy page says so.
+- Reads begin on 23 December 2026, when ezjobs.company moved behind Cloudflare.
+- BING_WEBMASTER is a Worker secret, the API key of the site's Bing Webmaster account. Every six hours the Worker asks Bing how many addresses it still takes and sends that many lists, at most 100. `bing` at /status shows today, yesterday, waiting and the last failure. To replace the key: Bing Webmaster Tools, Settings, API access.
+
 Runtime `90368f6` adds account data controls and protected health to the London release. The dedicated Supabase project is `jwazxgxywjnlldufrowx`; migrations001–017 are applied. NextMove is unchanged. Current verification remains a beta milestone, with sustained capacity and external alerting still to be established.
 
 ## Domain and Cloudflare

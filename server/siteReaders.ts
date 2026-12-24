@@ -1,0 +1,73 @@
+// Who reads EzJobs for ChatGPT, Perplexity, Claude, Google and Bing, for administrators. Cloudflare counts every
+// request in front of the site, so these need no cookies and no consent, and hold nothing about a person.
+// It needs CLOUDFLARE_ANALYTICS_TOKEN, a key that can only read the analytics of this one site.
+const dayMs = 86400000, api = "https://api.cloudflare.com/client/v4", index = "https://ezjobs-index.sapnilbhatnagar07.workers.dev";
+
+/** asked: opened to answer one person. search: read so that it can be found later. training: read to teach a model. */
+type Kind = "asked" | "search" | "training";
+const agents: [agent: string, reader: Reader["source"], kind: Kind][] = [
+  ["ChatGPT-User", "chatgpt", "asked"], ["OAI-SearchBot", "chatgpt", "search"], ["GPTBot", "chatgpt", "training"],
+  ["Perplexity-User", "perplexity", "asked"], ["PerplexityBot", "perplexity", "search"],
+  ["Claude-User", "claude", "asked"], ["Claude-SearchBot", "claude", "search"], ["ClaudeBot", "claude", "training"],
+  ["Google-Agent", "google", "asked"], ["Googlebot", "google", "search"],
+  ["bingbot", "bing", "search"],
+  ["ExaUser", "exa", "asked"], ["ExaSearchBot", "exa", "search"],
+];
+export type Reader = { source: "chatgpt" | "perplexity" | "claude" | "google" | "bing" | "exa"; asked: number; search: number; training: number; refused: number; daily: { date: string; asked: number; search: number }[]; pages: { path: string; asked: number; search: number }[] };
+type Row = { count: number; dimensions: { userAgent: string; date?: string; edgeResponseStatus?: number; clientRequestPath?: string } };
+const who = (userAgent: string) => agents.find(([name]) => userAgent.toLowerCase().includes(name.toLowerCase()));
+const named = (list: typeof agents) => `OR:[${list.map(([name]) => `{userAgent_like:"%${name}%"}`).join(",")}]`;
+
+export async function siteReaders(at = Date.now(), send: typeof fetch = fetch) {
+  const token = process.env.CLOUDFLARE_ANALYTICS_TOKEN;
+  if (!token) return { status: "disconnected" as const };
+  const ask = async (path: string, init: RequestInit = {}) => {
+    const answer = await send(api + path, { ...init, signal: AbortSignal.timeout(9000), headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" } });
+    if (!answer.ok) throw Error("cloudflare_" + answer.status);
+    return answer.json();
+  };
+  const zone = (await ask("/zones?name=ezjobs.company")).result?.[0]?.id;
+  if (!/^[a-f0-9]{32}$/.test(zone)) throw Error("cloudflare_missing_site");
+  const dates = Array.from({ length: 14 }, (_, i) => new Date(at - (13 - i) * dayMs).toISOString().slice(0, 10));
+  // Anyone can call themselves ChatGPT, so only readers Cloudflare has confirmed count. It does not confirm Perplexity's.
+  const scope = `datetime_geq:"${dates[0]}T00:00:00Z",datetime_leq:"${new Date(at).toISOString()}",edgeResponseContentTypeName:"html"`;
+  const real = `AND:[{OR:[{verifiedBotCategory_neq:""},{userAgent_like:"%Perplexity%"}]}]`;
+  const sources = [...new Set(agents.map(([, source]) => source))], listed = sources.filter((source) => source !== "exa");
+  const top = (source: string) => `${source}:httpRequestsAdaptiveGroups(limit:60,filter:{${scope},${real},edgeResponseStatus_lt:400,${named(agents.filter(([, s, kind]) => s === source && kind !== "training"))}},orderBy:[count_DESC]){count dimensions{userAgent clientRequestPath}}`;
+  const body = await ask("/graphql", { method: "POST", body: JSON.stringify({ query: `{viewer{zones(filter:{zoneTag:"${zone}"}){all:httpRequestsAdaptiveGroups(limit:5000,filter:{${scope},${real},${named(agents)}},orderBy:[count_DESC]){count dimensions{userAgent date edgeResponseStatus}}${listed.map(top).join(" ")}}}}` }) });
+  const found = body.data?.viewer?.zones?.[0] as Record<string, Row[]> | undefined;
+  if (body.errors?.length || !found?.all) throw Error("cloudflare_missing_results");
+  const readers = sources.map((source): Reader => {
+    const reader: Reader = { source, asked: 0, search: 0, training: 0, refused: 0, daily: dates.map((date) => ({ date, asked: 0, search: 0 })), pages: [] };
+    for (const { count, dimensions: d } of found.all) {
+      const agent = who(d.userAgent);
+      if (agent?.[1] !== source) continue;
+      // A page that closed is an answer. 403, 429 and 5xx are visits EzJobs turned away.
+      if (d.edgeResponseStatus! >= 400) { if (d.edgeResponseStatus !== 404 && d.edgeResponseStatus !== 410) reader.refused += count; continue; }
+      reader[agent[2]] += count;
+      const day = reader.daily.find((one) => one.date === d.date);
+      if (day && agent[2] !== "training") day[agent[2]] += count;
+    }
+    const pages = new Map<string, Reader["pages"][number]>();
+    for (const { count, dimensions: d } of found[source] ?? []) {
+      const kind = who(d.userAgent)?.[2], path = d.clientRequestPath!.slice(0, 200), page = pages.get(path) ?? { path, asked: 0, search: 0 };
+      if (kind === "asked" || kind === "search") page[kind] += count;
+      pages.set(path, page);
+    }
+    reader.pages = [...pages.values()].sort((a, b) => b.asked - a.asked || b.search - a.search || (a.path < b.path ? -1 : 1)).slice(0, 12);
+    return reader;
+  });
+  const first = found.all.map((row) => row.dimensions.date!).sort()[0] ?? null;
+  return { status: "connected" as const, since: first, readers };
+}
+
+type Sent = { today: number; yesterday: number; waiting: number; last: string | null; failed: string | null } | null;
+/** People who came from another site, counted by our own Worker, and what it told Bing and Google. It checks the administrator itself. */
+export async function siteArrivals(authorization: string, at = Date.now(), send: typeof fetch = fetch) {
+  const answer = await send(index + "/report", { headers: { Authorization: authorization }, signal: AbortSignal.timeout(9000) });
+  if (!answer.ok) throw Error("report_" + answer.status);
+  const { arrivals, bing, google, assistants } = (await answer.json()) as { arrivals: Record<string, Record<string, number>>; bing: Sent; google: Sent; assistants: { today: number; yesterday: number } };
+  const from = new Date(at - 13 * dayMs).toISOString().slice(0, 10), people: Record<string, number> = {};
+  for (const [day, sources] of Object.entries(arrivals)) if (day >= from) for (const [source, count] of Object.entries(sources)) people[source] = (people[source] ?? 0) + count;
+  return { status: "connected" as const, people, bing, google, assistants };
+}

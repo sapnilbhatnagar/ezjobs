@@ -1,5 +1,6 @@
 import { audience, hogql, publicEvents } from "./posthogRead.ts";
 import { discovery, latest } from "./worldStorage.ts";
+import { siteArrivals, siteReaders } from "./siteReaders.ts";
 import { guidePaths } from "../shared/analytics.ts";
 import { trackedCollections } from "../shared/searchPilot.ts";
 
@@ -62,16 +63,18 @@ async function referrals(at: number) {
   return { status: "connected" as const, channels, summary };
 }
 
-export async function growthSummary() {
+export async function growthSummary(authorization = "") {
   const at = Date.now();
-  const [analytics,index,report] = await Promise.all([
+  const [analytics,readers,arrivals,index,report] = await Promise.all([
     referrals(at).catch(() => ({ status: "unavailable" as const })),
+    siteReaders(at).catch(() => ({ status: "unavailable" as const })),
+    siteArrivals(authorization, at).catch(() => ({ status: "unavailable" as const })),
     latest().catch(() => null),
     discovery().catch(() => null),
   ]);
   const world=index ? {created:new Date(index.created).toISOString(), ...index.stats}:null;
   const leads=report ? {created:new Date(report.created).toISOString(),checked:report.checked,limited:report.limited?.join(', '),available:report.available,shortlisted:report.matches.length,top:report.matches.slice(0,3)}:null;
-  return { checkedAt: new Date(at).toISOString(), analytics, world, leads };
+  return { checkedAt: new Date(at).toISOString(), analytics, readers, arrivals, world, leads };
 }
 
 export type Growth = Awaited<ReturnType<typeof growthSummary>>;

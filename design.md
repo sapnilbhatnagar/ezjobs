@@ -26,6 +26,10 @@ Lists in the Directory show their technology version as a chip beside "Filter th
 
 In Admin, Google Search shows the dates covered and the last successful sync. Offer Connect Google Search Console if disconnected, or Reconnect on access failure. Keep the last known results visible with their date when a refresh fails.
 
+## 24 December 2026 · Admin channel pages
+
+A channel page starts with counts from the server, which cover everyone: people who came, pages opened for a person, read for search, read for training. The figures of visitors who accepted analytics follow under their own title. Days before counting began are left out, never shown as zero.
+
 ## 22 December 2026 · Admin visitor and search reports
 
 Admin Overview leads with visitor totals and a separate Google Search panel. Visitor windows include today in UTC. The last event, the Google performance period and the indexing snapshot each have their own date. A failed read or missing permission must be visible even when a saved report is available.

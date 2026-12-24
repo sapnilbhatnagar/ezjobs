@@ -6,16 +6,17 @@
 import { DurableObject } from "cloudflare:workers";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { directoryNotice } from "../../server/discovery.ts";
+import { knownSources, referral } from "../../shared/analytics.ts";
 import { bucketOf, hexId, indexId, open as openIndex, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
-import { announce, BATCH, count, type Counted, EVERY, GOOGLE_BATCH, GOOGLE_DAY, googleDay, hasJobData, jobsForGoogle, largestLists, learned, news, newsForGoogle, publicAddresses, techPages, tellGoogle } from "./announce.ts";
+import { announce, BATCH, count, type Counted, EVERY, GOOGLE_BATCH, GOOGLE_DAY, googleDay, hasJobData, jobsForGoogle, largestLists, learned, listsForBing, news, newsForGoogle, publicAddresses, techPages, tellBing, tellGoogle } from "./announce.ts";
 import { atlasCounts, placeList, publicRole, roleList, searchFilter } from "./api.ts";
 import { assistant, connectPage } from "./assistant.ts";
 import { nearest, render, rolePage, sitemap } from "./render.ts";
 import { lastWeek, REPORT, reportPaths, reports, type Week, weekOf } from "./reports.ts";
 
 /** Both Supabase values are the public ones every browser already uses. */
-interface Env { STORE: DurableObjectNamespace<Store>; SUPABASE_URL?: string; SUPABASE_PUBLISHABLE_KEY?: string; /** The service account that may tell Google about job pages: JSON with client_email and private_key. */ GOOGLE_INDEXING?: string }
+interface Env { STORE: DurableObjectNamespace<Store>; SUPABASE_URL?: string; SUPABASE_PUBLISHABLE_KEY?: string; /** The service account that may tell Google about job pages: JSON with client_email and private_key. */ GOOGLE_INDEXING?: string; /** The key of the site's own Bing Webmaster account. */ BING_WEBMASTER?: string }
 const site = "https://www.ezjobs.company", self = "https://ezjobs-index.sapnilbhatnagar07.workers.dev";
 const issuer = "https://token.actions.githubusercontent.com", keys = createRemoteJWKSet(new URL(issuer + "/.well-known/jwks"));
 const workflows = new Set(["job-index.yml", "world-index.yml"].map((f) => `sapnilbhatnagar/ezjobs/.github/workflows/${f}@refs/heads/main`));
@@ -29,20 +30,23 @@ async function builder(req: Request) {
       (p.event_name === "schedule" || p.event_name === "workflow_dispatch");
   } catch { return false; }
 }
-/** Asks Supabase about the caller's pass with the caller's own token. Any doubt means no pass. */
+/** Asks Supabase about the caller with the caller's own token. Any doubt means null. */
+async function ask(token: string, env: Env, question: "ezjobs_entitlement" | "ezjobs_is_admin"): Promise<unknown> {
+  if (!/^Bearer [A-Za-z0-9._-]{20,8192}$/.test(token) || !env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) return null;
+  try {
+    const res = await fetch(env.SUPABASE_URL + "/rest/v1/rpc/" + question, { method: "POST", body: "{}", signal: AbortSignal.timeout(5000), headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, authorization: token, "content-type": "application/json" } });
+    return res.ok ? await res.json() : null;
+  } catch { return null; }
+}
 const passes = new Map<string, { active: boolean; until: number }>();
 async function hasPass(req: Request, env: Env) {
   const token = req.headers.get("authorization") ?? "", known = passes.get(token);
-  if (!/^Bearer [A-Za-z0-9._-]{20,8192}$/.test(token) || !env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) return false;
   if (known && known.until > Date.now()) return known.active;
-  try {
-    const res = await fetch(env.SUPABASE_URL + "/rest/v1/rpc/ezjobs_entitlement", { method: "POST", body: "{}", signal: AbortSignal.timeout(5000), headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, authorization: token, "content-type": "application/json" } });
-    if (!res.ok) return false;
-    const active = ((await res.json()) as { active?: boolean }).active === true;
-    if (passes.size > 500) passes.clear();
-    passes.set(token, { active, until: Date.now() + 60000 });
-    return active;
-  } catch { return false; }
+  const said = (await ask(token, env, "ezjobs_entitlement")) as { active?: boolean } | null;
+  if (!said) return false;
+  if (passes.size > 500) passes.clear();
+  passes.set(token, { active: said.active === true, until: Date.now() + 60000 });
+  return said.active === true;
 }
 /** Set only here, after the check above. The same header on an incoming request is ignored. */
 const PASS = "x-ezjobs-pass";
@@ -71,6 +75,13 @@ const CRAWLERS: [name: string, agent: RegExp, pages: number][] = [
 /** New pages the store builds in a day for everyone together. The free plan gives it 100,000 requests for everything, and
  *  people's searches, the map and publishing need their part. */
 const ALL_PAGES = 85_000, CRAWLER = "x-ezjobs-crawler", REST = "x-ezjobs-rest";
+/** Which search engine, assistant or social site sent a person to a page. Only a daily total per site is kept, never who came. */
+const FROM = "x-ezjobs-from", ROBOT = /bot|crawl|spider|compatible;|-User\//i;
+function sentBy(req: Request, url: URL, agent: string) {
+  if (req.method !== "GET" || !/^Mozilla\//.test(agent) || ROBOT.test(agent) || (req.headers.get("sec-fetch-dest") ?? "document") !== "document") return undefined;
+  const from = referral(url.search, req.headers.get("referer") ?? "").utm_source;
+  return typeof from === "string" && knownSources.has(from) ? from : undefined;
+}
 /** Until when this instance stops asking for new pages: for one crawler, and for everyone. */
 const rest = new Map<string, number>(), midnight = () => Math.ceil(Date.now() / 86400_000) * 86400_000;
 /** 503 with Retry-After keeps a page's place in search while the index cannot write it. */
@@ -112,6 +123,7 @@ const own = {
       return out;
     }
     if (!read) return json({ error: "Invalid method" }, 405);
+    if (path === "/report") return (await ask(req.headers.get("authorization") ?? "", env, "ezjobs_is_admin")) === true ? store("serve").fetch(self + path) : json({ error: "Administrator access only." }, 403);
     if (!/^\/(?:jobs(?:\/[a-z0-9-]{1,80}){0,8}|jobs-sitemap(?:-\d{1,5})?\.xml|roles|atlas|places|(?:job|role)\/[a-z0-9-]{1,180}|mcp|status)$/.test(path)) return json({ error: "Not found" }, 404);
     // "manual", because the store would otherwise follow its own redirect and show one list at the address of another.
     const list = path === "/roles" || path === "/atlas", key = new Request(url.origin + path + (list ? "?" + [...url.searchParams].sort().map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&") : ""), { redirect: "manual" });
@@ -125,8 +137,9 @@ const own = {
     const page = path.startsWith("/job"), agent = req.headers.get("user-agent") ?? "", crawls = page ? CRAWLERS.find(([, name]) => name.test(agent))?.[0] : undefined;
     const until = page ? Math.max(rest.get("all") ?? 0, rest.get(crawls ?? "") ?? 0) : 0;
     if (until > Date.now()) return resting(until);
+    const from = page && !crawls ? sentBy(req, url, agent) : undefined;
     let answer: Response;
-    try { answer = await store("serve").fetch(crawls ? new Request(key, { headers: { [CRAWLER]: crawls } }) : key); } catch (error) {
+    try { answer = await store("serve").fetch(crawls || from ? new Request(key, { headers: crawls ? { [CRAWLER]: crawls } : { [FROM]: from! } }) : key); } catch (error) {
       console.warn(JSON.stringify({ event: "store_unreachable", message: String((error as Error)?.message ?? error).slice(0, 200) }));
       answer = new Response("Unavailable", { status: 503, headers: { ...open, "Retry-After": "60", "Cache-Control": "no-store" } });
     }
@@ -134,7 +147,11 @@ const own = {
     if (spent) { rest.set(spent, midnight()); return resting(midnight()); }
     // Only a role this index has not seen yet is written by the site. When the index itself cannot answer, asking the
     // site for every page would spend its own allowance, so visitors get a short page and search engines come back later.
-    if (answer.status !== 503 || !page) return answer;
+    if (answer.status !== 503 || !page) {
+      // ChatGPT names itself in the address, which no other visitor uses. Without a kept copy every one of its visitors is counted.
+      if (from && url.searchParams.has("utm_source")) { answer = new Response(answer.body, answer); answer.headers.set("Cloudflare-CDN-Cache-Control", "no-store"); }
+      return answer;
+    }
     if (!answer.headers.has("x-ask-site")) return resting();
     const told = await fetch(site + "/api/discovery?page=" + path, { redirect: "manual" });
     if (told.status !== 404 && told.status !== 410) return told;
@@ -176,12 +193,18 @@ export class Store extends DurableObject<Env> {
     this.#sql.exec("CREATE TABLE IF NOT EXISTS packs(bucket INTEGER PRIMARY KEY, data BLOB)");
   }
   /** For the admin report: pages IndexNow accepted today, and those still waiting for their turn. */
-  #announced(name: "announce" | "google") { const s = this.#head<Told>(name); return s ? { ...count(s, name === "google" ? googleDay() : new Date().toISOString().slice(0, 10), 0), waiting: s.queued - s.sent, last: s.last ?? null, failed: s.failed ?? null } : null; }
+  #announced(name: "announce" | "google" | "bing") { const s = this.#head<Told>(name); return s ? { ...count(s, name === "google" ? googleDay() : new Date().toISOString().slice(0, 10), 0), waiting: s.queued - s.sent, last: s.last ?? null, failed: s.failed ?? null } : null; }
   #count(name: "assistants" | "pages" | `pages/${string}`, more = 0) {
     const now = count(this.#counts.get(name) ?? this.#head<Counted>(name) ?? { day: "", today: 0, yesterday: 0 }, new Date().toISOString().slice(0, 10), more);
     this.#counts.set(name, now);
     if (more && Date.now() - (this.#saved.get(name) ?? 0) > 60_000) { this.#saved.set(name, Date.now()); this.#sql.exec("INSERT OR REPLACE INTO heads VALUES(?,?)", name, JSON.stringify(now)); }
     return now;
+  }
+  /** People who came from another site, by day and site. A month is kept. */
+  #arrived(from: string) {
+    const days = this.#head<Record<string, Record<string, number>>>("arrivals") ?? {}, day = new Date().toISOString().slice(0, 10);
+    days[day] = { ...days[day], [from]: (days[day]?.[from] ?? 0) + 1 };
+    this.#sql.exec("INSERT OR REPLACE INTO heads VALUES('arrivals',?)", JSON.stringify(Object.fromEntries(Object.entries(days).sort().slice(-31))));
   }
   #head<T>(name: string) { const row = this.#sql.exec<{ value: string }>("SELECT value FROM heads WHERE name=?", name).toArray()[0]; return row ? (JSON.parse(row.value) as T) : null; }
   /** Every finished week of the hiring report. A week is counted again for three days, then stays as it is. */
@@ -224,7 +247,7 @@ export class Store extends DurableObject<Env> {
     return row ? (await new Response(new Blob([row.data]).stream().pipeThrough(new DecompressionStream("gzip"))).text()).split("\n").filter(Boolean) : null;
   }
   async #keepLines(name: string, lines: string[]) { this.#sql.exec("INSERT OR REPLACE INTO parts VALUES(?,'0',0,?)", name, await gzip(lines)); }
-  #tell(state: Told, name: "announce" | "google" = "announce") { this.#sql.exec("INSERT OR REPLACE INTO heads VALUES(?,?)", name, JSON.stringify(state)); }
+  #tell(state: Told, name: "announce" | "google" | "bing" = "announce") { this.#sql.exec("INSERT OR REPLACE INTO heads VALUES(?,?)", name, JSON.stringify(state)); }
   /** After a new index: works out what changed since the last notice and starts delivering it. */
   async #plan(ix: JobIndex, before: string[]) {
     const tech = techPages(ix), now = publicAddresses(ix, reportPaths(this.#weeks(ix)), tech), state = this.#head<Told>("announce"), today = new Date().toISOString().slice(0, 10);
@@ -233,7 +256,7 @@ export class Store extends DurableObject<Env> {
     await this.#keepLines("announce/queue", queue);
     this.#tell({ day: "", today: 0, yesterday: 0, ...state, sent: 0, queued: queue.length, listed: today });
     const google = this.env.GOOGLE_INDEXING ? await this.#planGoogle(ix) : 0;
-    if ((queue.length || google) && (await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + EVERY);
+    if ((queue.length || google || this.env.BING_WEBMASTER) && (await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + EVERY);
   }
   async #planGoogle(ix: JobIndex) {
     const known = async () => learned((await this.#lines("google/told")) ?? [], (await this.#lines("google/queue")) ?? [], this.#head<Told>("google")?.sent ?? 0);
@@ -247,7 +270,7 @@ export class Store extends DurableObject<Env> {
     return queue.length;
   }
   async alarm() {
-    const next = [await this.#deliver("announce"), await this.#deliver("google")].filter((at) => at !== null);
+    const next = [await this.#deliver("announce"), await this.#deliver("google"), await this.#deliverBing()].filter((at) => at !== null);
     if (next.length) await this.ctx.storage.setAlarm(Math.max(Date.now() + 1000, Math.min(...next)));
   }
   /** Sends the next few lines of one queue. Gives the time of its next turn, or null when nothing is left. */
@@ -265,6 +288,18 @@ export class Store extends DurableObject<Env> {
     this.#tell({ ...now, ...count(now, day, answer.done), ...(same ? { sent: now.sent + answer.done } : {}), ...(answer.done ? { last: new Date().toISOString() } : {}), failed: answer.failed, due }, name);
     return same && !answer.failed && now.sent + answer.done >= now.queued ? null : due;
   }
+  /** Lists only. Bing takes few addresses, and people search for lists. */
+  async #deliverBing(): Promise<number | null> {
+    const key = this.env.BING_WEBMASTER, state = this.#head<Told>("bing");
+    if (!key) return null;
+    if ((state?.due ?? 0) > Date.now()) return state!.due!;
+    const ix = await this.index().catch(() => null);
+    if (!ix) return Date.now() + 3600_000;
+    const told = new Set(await this.#lines("bing/told")), lists = listsForBing(ix, told), answer = await tellBing(lists, key), due = Date.now() + answer.wait;
+    if (answer.done) await this.#keepLines("bing/told", [...told, ...lists.slice(0, answer.done)]);
+    this.#tell({ ...state, ...count(state ?? { day: "", today: 0, yesterday: 0 }, new Date().toISOString().slice(0, 10), answer.done), sent: told.size + answer.done, queued: told.size + lists.length, listed: ix.head.version, ...(answer.done ? { last: new Date().toISOString() } : {}), failed: answer.failed, due }, "bing");
+    return due;
+  }
   async record(id: string) {
     const ix = await this.index(), row = ix?.find(id);
     return ix && row !== undefined && row !== null ? { ix, row, record: await this.#stored(ix, row) } : null;
@@ -274,10 +309,13 @@ export class Store extends DurableObject<Env> {
     try {
       if (path.startsWith("/private/") || path.startsWith("/build/")) return await this.#write(req, path);
       const ix = await this.index(), full = req.headers.get(PASS) === "1";
-      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.employers, older: ix.head.older ?? 0, pages: ix.pages.size, salaries: ix.salaries.size, announced: this.#announced("announce"), google: this.#announced("google"), assistants: this.#count("assistants"), built: this.#count("pages"), crawlers: Object.fromEntries(CRAWLERS.map(([name, , pages]) => [name, { ...this.#count(`pages/${name}`), share: pages }])) } : { roles: 0 });
+      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.employers, older: ix.head.older ?? 0, pages: ix.pages.size, salaries: ix.salaries.size, announced: this.#announced("announce"), google: this.#announced("google"), bing: this.#announced("bing"), assistants: this.#count("assistants"), built: this.#count("pages"), crawlers: Object.fromEntries(CRAWLERS.map(([name, , pages]) => [name, { ...this.#count(`pages/${name}`), share: pages }])) } : { roles: 0 });
+      if (path === "/report") return json({ arrivals: this.#head("arrivals") ?? {}, bing: this.#announced("bing"), google: this.#announced("google"), assistants: this.#count("assistants") });
       // The site falls back to its own Directory while there is no index here.
       if (!ix) return new Response("No index yet", { status: 503, headers: { ...open, "Retry-After": "300", "Cache-Control": "no-store" } });
       if (path.startsWith("/job")) {
+        const from = req.headers.get(FROM);
+        if (from) this.#arrived(from);
         const by = CRAWLERS.find(([name]) => name === req.headers.get(CRAWLER)), spent = this.#count("pages", 1).today > ALL_PAGES ? "all" : by && this.#count(`pages/${by[0]}`, 1).today > by[2] ? by[0] : "";
         if (spent) return new Response("Enough for today", { status: 503, headers: { ...open, [REST]: spent, "Cache-Control": "no-store" } });
       }

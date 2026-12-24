@@ -21,6 +21,7 @@ export default function Privacy() {
       <p>Confirmed Stripe checkout and subscription cancellation events include the pass length, currency and amount. Checkout completion uses the amount Stripe confirms in GBP, including any discount. No card details are sent to PostHog.</p>
       <h2>What stays private</h2>
       <p>We do not send your name, email, password, application notes, search text, precise location, form values or full page URL queries to analytics. Session replay, screen recording and automatic click or form capture are disabled. PostHog event IP addresses are replaced with a placeholder and its location enrichment is disabled.</p>
+      <p>Whatever you choose, our servers add up how many visits to job pages come from each search engine, AI assistant or social site. This is one daily total per service. It uses no cookies and holds nothing about you or your device.</p>
       <h2>Anonymous visits and accounts</h2>
       <p>After you accept, PostHog stores a random analytics identifier in this browser’s local storage. If you sign up or sign in while analytics is on, we identify you only by your internal EzJobs account ID. This links your earlier consented visits with your account activity. It does not tell us the identity of an anonymous visitor. Signing out resets the analytics identity.</p>
       <p>These identifiers are pseudonymous data. They are used to understand EzJobs, not to identify you across other websites or target advertising.</p>

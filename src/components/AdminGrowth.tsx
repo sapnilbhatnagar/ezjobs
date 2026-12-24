@@ -170,10 +170,10 @@ function useReport<T>(label: string, enabled: boolean, read: (signal: AbortSigna
 
 function Trend({
   items,
-  jobs = false,
+  names,
 }: {
   items: { date: string; value: number; extra?: number }[];
-  jobs?: boolean;
+  names?: [value: string, extra: string];
 }) {
   if (!items.length) return <p>No daily figures available.</p>;
   const peak = Math.max(1, ...items.map((d) => d.value + (d.extra ?? 0)));
@@ -181,8 +181,8 @@ function Trend({
     <div className="admin-trend">
       {items.map(({ date: day, value, extra = 0 }, i) => {
         const label = date(day, false);
-        const tip = jobs
-          ? label + " · " + n(value) + " posted · " + n(extra) + " spotted"
+        const tip = names
+          ? label + " · " + n(value) + " " + names[0] + " · " + n(extra) + " " + names[1]
           : label + " · " + n(value) + " views";
         return (
           <div key={day} title={tip} aria-label={tip} role="img">
@@ -261,7 +261,7 @@ function Overview({ data: d }: { data: Monitor }) {
             </span>
           </div>
           {d.days[0] && <p>{date(d.days[0].date, false)} to today · UTC · Spotted uses the first sighting</p>}
-          <Trend jobs items={d.days.map((day) => ({ ...day, value: day.posted, extra: day.spotted }))} />
+          <Trend names={["posted", "spotted"]} items={d.days.map((day) => ({ ...day, value: day.posted, extra: day.spotted }))} />
         </section>
         <section className="admin-card">
           <div className="panel-title">
@@ -430,6 +430,124 @@ function Operations({ data: d }: { data: Monitor }) {
   );
 }
 
+type Reading = Extract<Growth["readers"], { status: "connected" }>;
+type Arrivals = Extract<Growth["arrivals"], { status: "connected" }>;
+const cameNote = "People who came are visits to job pages, counted since 24 December 2026. The number can be too low, because Cloudflare answers some visits from its own copy of a page. ChatGPT marks its links, so its visits are not missed this way.";
+const answers: Record<string, string> = { gemini: "google", copilot: "bing" };
+/** What the robots of each service read, and who came from there. Counted at the server, for every visit and without cookies. */
+export function Readers({ reading, arrivals, source }: { reading?: Reading; arrivals?: Arrivals; source?: Channel["source"] }) {
+  const came = (id: string) => (arrivals ? n(arrivals.people[id] ?? 0) : "Unavailable");
+  const since = reading?.since ? "Cloudflare · " + date(reading.since, false) + " to today · UTC" : "Cloudflare · UTC";
+  if (!source)
+    return (
+      <section className="admin-card">
+        <div className="panel-title">
+          <h2>AI and search activity</h2>
+          <span>{since}</span>
+        </div>
+        {!reading && <p role="status">Cloudflare could not return its counts.</p>}
+        <div className="admin-table-wrap" hidden={!reading}>
+          <table className="admin-table channel-table">
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Opened for a person</th>
+                <th>Read for search</th>
+                <th>Read for training</th>
+                <th>Turned away</th>
+                <th>People who came</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reading?.readers.map((r) => (
+                <tr key={r.source}>
+                  <td>{r.source === "exa" ? "Exa" : <a href={"#" + r.source}>{channels[r.source].name}</a>}</td>
+                  {[r.asked, r.search, r.training, r.refused].map((v, i) => (
+                    <td key={i}>{n(v)}</td>
+                  ))}
+                  <td>{r.source === "exa" ? "Not counted" : came(r.source)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          No cookies are used. Opened for a person means someone asked a question and the assistant opened a page to answer it. {cameNote}
+          {arrivals && ` AI apps connected to EzJobs asked ${n(arrivals.assistants.today)} questions today and ${n(arrivals.assistants.yesterday)} yesterday.`}
+        </p>
+      </section>
+    );
+  const name = channels[source].name, own = reading?.readers.find((r) => r.source === source), through = answers[source];
+  const sent = source === "bing" ? arrivals?.bing : source === "google" ? arrivals?.google : null;
+  return (
+    <>
+      <div className="admin-kpis">
+        {(
+          [
+            ["People who came", came(source), "Visits to job pages from " + name],
+            ...(own && source !== "bing" ? [["Opened for a person", n(own.asked), "To answer a question in a chat"]] : []),
+            ...(own ? [["Read for search", n(own.search), "So a page can be found later"]] : []),
+            ...(own?.training ? [["Read for training", n(own.training), "To teach the model"]] : []),
+          ] as [string, string, string][]
+        ).map(([label, value, note]) => (
+          <article className="admin-card" key={label}>
+            <span>{label}</span>
+            <strong>{value}</strong>
+            <small>{note}</small>
+          </article>
+        ))}
+      </div>
+      <section className="admin-card">
+        <div className="panel-title">
+          <h2>{own ? "Pages " + name + " opened each day" : name + " activity"}</h2>
+          {own && (
+            <span className="trend-key">
+              For a person <i /> For search
+            </span>
+          )}
+        </div>
+        <p>{since}</p>
+        {own && (
+          <Trend
+            names={["for a person", "for search"]}
+            items={own.daily.filter((d) => d.date >= (reading?.since ?? "")).map((d) => ({ date: d.date, value: d.asked, extra: d.search }))}
+          />
+        )}
+        {own && own.pages.length > 0 && (
+          <div className="admin-table-wrap">
+            <table className="admin-table channel-table">
+              <thead>
+                <tr>
+                  <th>Page</th>
+                  <th>For a person</th>
+                  <th>For search</th>
+                </tr>
+              </thead>
+              <tbody>
+                {own.pages.map((page) => (
+                  <tr key={page.path}>
+                    <td><a href={"https://www.ezjobs.company" + page.path} target="_blank" rel="noreferrer">{page.path}</a></td>
+                    <td>{n(page.asked)}</td>
+                    <td>{n(page.search)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p>
+          {through && <>{name} answers from what {channels[through as "google"].name} has read. <a href={"#" + through}>See {channels[through as "google"].name}</a>. </>}
+          {own && own.refused > 0 && `Turned away: ${n(own.refused)}. `}
+          {sent && `EzJobs told ${name} about ${n(sent.today)} pages today and ${n(sent.yesterday)} yesterday. ${n(sent.waiting)} are waiting. `}
+          {!reading && "Cloudflare could not return its counts. "}
+          {cameNote}
+          {source === "perplexity" && " Cloudflare does not confirm that these readers belong to Perplexity."}
+        </p>
+      </section>
+    </>
+  );
+}
+
 function Traffic({ data, source }: { data: Channel[]; source?: Channel["source"] }) {
   const channel = data.find((c) => c.source === source);
   return (
@@ -490,7 +608,7 @@ function Traffic({ data, source }: { data: Channel[]; source?: Channel["source"]
       ) : null}
       <section className="admin-card">
         <div className="panel-title">
-          <h2>{channel ? "Checkout activity" : "Acquisition channels"}</h2>
+          <h2>{channel ? "Checkout activity" : "Visitors who accepted analytics"}</h2>
           <span>PostHog · 14 days · UTC</span>
         </div>
         {channel ? (
@@ -552,7 +670,7 @@ function Traffic({ data, source }: { data: Channel[]; source?: Channel["source"]
           <p>
             {channel.source === "reddit"
               ? "Founder drafts are for review only. Publishing requires approval."
-              : "Referrals do not establish indexing, citations or crawler activity."}
+              : "This part misses everyone who rejected analytics or did not answer."}
           </p>
         )}
       </section>
@@ -796,6 +914,9 @@ export default function AdminGrowth({ view }: { view: string }) {
   if (view === "marketing") return <AdminMarketing analytics={analytics} />;
   const world = traffic.data?.world;
   const leads = traffic.data?.leads;
+  const reading = traffic.data?.readers.status === "connected" ? traffic.data.readers : undefined;
+  const arrivals = traffic.data?.arrivals.status === "connected" ? traffic.data.arrivals : undefined;
+  const channel = Object.hasOwn(channels, view) ? (view as Channel["source"]) : undefined;
   return (
     <>
       <div className="monitor-controls">
@@ -845,6 +966,8 @@ export default function AdminGrowth({ view }: { view: string }) {
       {overview && analytics?.status === "connected" && <VisitorTotals data={analytics.summary} />}
       {google.enabled && <GoogleReturn />}
       {google.enabled && google.data && <GoogleReport data={google.data} />}
+      {traffic.data && (overview || channel) && <Readers reading={reading} arrivals={arrivals} source={channel} />}
+      {traffic.data && channel && <h2 className="channel-title">Visitors who accepted analytics</h2>}
       {overview && health.data && <Overview data={health.data} />}
       {overview && traffic.data && (
         <section className="admin-card">
@@ -877,7 +1000,7 @@ export default function AdminGrowth({ view }: { view: string }) {
       {traffic.enabled &&
         analytics &&
         (analytics.status === "connected" ? (
-          <Traffic data={analytics.channels} source={overview ? undefined : (view as Channel["source"])} />
+          <Traffic data={analytics.channels} source={channel} />
         ) : (
           <p role="status" className="admin-card">
             Channel metrics unavailable.{" "}

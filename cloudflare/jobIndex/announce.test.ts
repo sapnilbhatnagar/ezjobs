@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateKeyPairSync } from "node:crypto";
-import { announce, count, EVERY, googleDay, learned, news, newsForGoogle, tellGoogle } from "./announce.ts";
+import { announce, BING_WAIT, count, EVERY, googleDay, learned, listsForBing, news, newsForGoogle, tellBing, tellGoogle } from "./announce.ts";
 
 describe("telling search engines about changes", () => {
   it("announces the largest lists, then new pages in order of use, then closed ones", () => {
@@ -27,6 +27,31 @@ describe("telling search engines about changes", () => {
     expect(await announce(["/jobs"], reply(429))).toEqual({ wait: 6 * 3600_000, failed: "HTTP 429" });
     expect(await announce(["/jobs"], reply(403))).toEqual({ wait: 6 * 3600_000, failed: "HTTP 403" });
     expect(await announce(["/jobs"], (async () => { throw Error("offline"); }) as typeof fetch)).toEqual({ wait: 3600_000, failed: "offline" });
+  });
+});
+
+describe("giving Bing lists directly", () => {
+  const bing = (daily: number, monthly: number, status = 200) => { const sent: string[][] = []; return { sent, send: (async (at: unknown, init?: RequestInit) => {
+    if (String(at).includes("GetUrlSubmissionQuota")) return Response.json({ d: { DailyQuota: daily, MonthlyQuota: monthly } });
+    expect(String(at)).toBe("https://ssl.bing.com/webmaster/api.svc/json/SubmitUrlBatch?apikey=secret");
+    const body = JSON.parse(String(init!.body)); expect(body.siteUrl).toBe("https://www.ezjobs.company/"); sent.push(body.urlList);
+    return new Response("{}", { status });
+  }) as typeof fetch }; };
+  const paths = Array.from({ length: 300 }, (_, n) => "/jobs/" + n);
+  it("takes each kind of question in turn, technology first, and leaves out what Bing has", () => {
+    const pages = new Map(Object.entries({ "/jobs/spain": 900, "/jobs/tech": 500, "/jobs/visa-sponsorship": 40, "/jobs/visa-sponsorship/tech": 20, "/jobs/remote": 300, "/jobs/germany/english-speaking": 30, "/jobs/internships": 10, "/jobs/company/acme": 999, "/jobs/france": 800 }).map(([path, size]) => [path, [size, 1, 1]]));
+    expect(listsForBing({ pages } as never, new Set(["/jobs/france"]), (path) => path.endsWith("/tech"))).toEqual(["/jobs/visa-sponsorship/tech", "/jobs/germany/english-speaking", "/jobs/remote", "/jobs/internships", "/jobs/tech", "/jobs/visa-sponsorship", "/jobs/spain"]);
+  });
+  it("sends no more than Bing still takes today and this month", async () => {
+    for (const [daily, monthly, done] of [[100, 700, 100], [100, 40, 40], [5000, 9000, 100], [0, 700, 0], [100, 0, 0]]) {
+      const { sent, send } = bing(daily, monthly);
+      expect(await tellBing(paths, "secret", send)).toEqual({ done, wait: BING_WAIT });
+      expect(sent.flat()).toEqual(paths.slice(0, done).map((path) => "https://www.ezjobs.company" + path));
+    }
+  });
+  it("counts nothing after a refusal and never repeats the key", async () => {
+    expect(await tellBing(paths, "secret", bing(100, 700, 400).send)).toEqual({ done: 0, wait: BING_WAIT, failed: "HTTP 400" });
+    expect(await tellBing(paths, "secret", (async (at: unknown) => { throw Error("Failed at " + at); }) as typeof fetch)).toEqual({ done: 0, wait: BING_WAIT, failed: "Bing could not be reached" });
   });
 });
 

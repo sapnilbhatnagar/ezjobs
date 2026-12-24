@@ -1,0 +1,51 @@
+import { afterEach, expect, it, vi } from "vitest";
+import { siteArrivals, siteReaders } from "./siteReaders";
+
+const at = Date.parse("2026-12-24T15:00:00Z"), zone = "a".repeat(32);
+const row = (count: number, userAgent: string, more: object) => ({ count, dimensions: { userAgent: `Mozilla/5.0 (compatible; ${userAgent}/1.0)`, ...more } });
+afterEach(() => vi.unstubAllEnvs());
+
+it("adds up what each service read, keeps refusals apart and never counts a training read as a visit", async () => {
+  vi.stubEnv("CLOUDFLARE_ANALYTICS_TOKEN", "synthetic");
+  let query = "";
+  const send = vi.fn(async (url: unknown, init?: RequestInit) => {
+    expect(new Headers(init!.headers).get("authorization")).toBe("Bearer synthetic");
+    if (String(url).includes("/zones?")) return Response.json({ result: [{ id: zone }] });
+    query = JSON.parse(String(init!.body)).query;
+    return Response.json({ errors: null, data: { viewer: { zones: [{
+      all: [row(2, "ChatGPT-User", { date: "2026-12-23", edgeResponseStatus: 200 }), row(9, "ChatGPT-User", { date: "2026-12-24", edgeResponseStatus: 200 }), row(3, "ChatGPT-User", { date: "2026-12-23", edgeResponseStatus: 429 }),
+        row(1, "ChatGPT-User", { date: "2026-12-24", edgeResponseStatus: 404 }), row(4, "OAI-SearchBot", { date: "2026-12-24", edgeResponseStatus: 200 }), row(900, "GPTBot", { date: "2026-12-24", edgeResponseStatus: 200 }), row(6, "bingbot", { date: "2026-12-24", edgeResponseStatus: 200 })],
+      chatgpt: [row(5, "OAI-SearchBot", { clientRequestPath: "/jobs/remote" }), row(1, "ChatGPT-User", { clientRequestPath: "/pricing" }), row(2, "ChatGPT-User", { clientRequestPath: "/jobs/remote" })],
+    }] } } });
+  });
+  const report = await siteReaders(at, send as typeof fetch);
+  if (report.status !== "connected") throw Error();
+  expect(report.since).toBe("2026-12-23");
+  const [chatgpt] = report.readers;
+  expect(chatgpt).toMatchObject({ source: "chatgpt", asked: 11, search: 4, training: 900, refused: 3, pages: [{ path: "/jobs/remote", asked: 2, search: 5 }, { path: "/pricing", asked: 1, search: 0 }] });
+  expect(chatgpt.daily).toHaveLength(14);
+  expect(chatgpt.daily.slice(-2)).toEqual([{ date: "2026-12-23", asked: 2, search: 0 }, { date: "2026-12-24", asked: 9, search: 4 }]);
+  expect(report.readers.find((r) => r.source === "bing")).toMatchObject({ asked: 0, search: 6, pages: [] });
+  // A visitor that only calls itself ChatGPT must not count, and no detail about a visitor is asked for.
+  expect(query).toContain('verifiedBotCategory_neq:""');
+  expect(query).not.toMatch(/clientIP|country|sessionId/i);
+  expect(send).toHaveBeenCalledTimes(2);
+});
+
+it("keeps a missing key and a failed read apart from no visits", async () => {
+  vi.stubEnv("CLOUDFLARE_ANALYTICS_TOKEN", "");
+  const send = vi.fn(async () => Response.json({ errors: [{ message: "quota" }], data: null, result: [{ id: zone }] }));
+  expect(await siteReaders(at, send as typeof fetch)).toEqual({ status: "disconnected" });
+  expect(send).not.toHaveBeenCalled();
+  vi.stubEnv("CLOUDFLARE_ANALYTICS_TOKEN", "synthetic");
+  await expect(siteReaders(at, send as typeof fetch)).rejects.toThrow("cloudflare_missing_results");
+});
+
+it("adds up two weeks of arrivals with the administrator's own session", async () => {
+  const send = vi.fn(async (_: unknown, init?: RequestInit) => {
+    expect(new Headers(init!.headers).get("authorization")).toBe("Bearer admin");
+    return Response.json({ arrivals: { "2026-12-01": { chatgpt: 50 }, "2026-12-23": { chatgpt: 2, bing: 1 }, "2026-12-24": { chatgpt: 3 } }, bing: null, google: null, assistants: { today: 1, yesterday: 0 } });
+  });
+  expect(await siteArrivals("Bearer admin", at, send as typeof fetch)).toMatchObject({ status: "connected", people: { chatgpt: 5, bing: 1 } });
+  await expect(siteArrivals("", at, (async () => new Response("", { status: 403 })) as typeof fetch)).rejects.toThrow("report_403");
+});

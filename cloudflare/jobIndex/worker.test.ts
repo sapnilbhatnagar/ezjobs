@@ -84,6 +84,47 @@ describe("the day's share", () => {
   });
 });
 
+describe("people who came from another site", () => {
+  const page = () => new Response("A page", { headers: { "Cloudflare-CDN-Cache-Control": "public, max-age=43200" } });
+  it("tells the store which site sent them and nothing else", async () => {
+    const { ask, asked } = await worker(page), www = "https://www.ezjobs.company";
+    const tagged = await ask(www + "/jobs/remote?utm_source=chatgpt.com"), linked = await ask(www + "/jobs/remote", person, { referer: "https://www.perplexity.ai/search?q=private" });
+    expect([tagged, linked].map((answer) => answer.headers.get("cloudflare-cdn-cache-control"))).toEqual(["no-store", "public, max-age=43200"]);
+    expect(asked.map((req) => [new URL(req.url).pathname + new URL(req.url).search, ...req.headers.entries()])).toEqual([["/jobs/remote", ["x-ezjobs-from", "chatgpt"]], ["/jobs/remote", ["x-ezjobs-from", "perplexity"]]]);
+  });
+  it("leaves out robots, page files, unknown sites and claims from outside", async () => {
+    const { ask, asked } = await worker(page);
+    await ask("/jobs/remote?utm_source=chatgpt.com", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot");
+    await ask("/jobs/remote?utm_source=chatgpt.com", "curl/8.7");
+    await ask("/jobs/remote?utm_source=chatgpt.com", person, { "sec-fetch-dest": "empty" });
+    await ask("/jobs/remote?utm_source=newsletter", person, { "x-ezjobs-from": "chatgpt" });
+    await ask("/jobs/remote", person, { referer: "https://example.test/" });
+    for (const req of asked) expect([...req.headers.keys()]).toEqual([]);
+  });
+  it("keeps one total per day and site for a month", async () => {
+    const { Store } = await worker(page), today = new Date().toISOString().slice(0, 10), old = Object.fromEntries(Array.from({ length: 31 }, (_, n) => [`2026-01-${String(n + 1).padStart(2, "0")}`, { bing: 1 }]));
+    const heads = new Map([["arrivals", JSON.stringify(old)]]);
+    const sql = { exec: (query: string, name?: string, value?: string) => {
+      if (query.includes("VALUES('arrivals',?)")) heads.set("arrivals", name!); else if (query.startsWith("INSERT")) heads.set(name!, value!);
+      return { toArray: () => (query.startsWith("SELECT value") && heads.has(name!) ? [{ value: heads.get(name!) }] : []) };
+    } };
+    const store = new Store({ storage: { sql } } as never, {} as never);
+    vi.spyOn(store, "index").mockResolvedValue({ head: { version: "v", at: 1798000000, roles: 0, catalogue: [], companies: [], countries: [] }, byCountry: new Map(), byPlace: new Map(), byCompany: new Map(), pages: new Map(), salaries: new Map(), recent: () => [] } as never);
+    for (const from of ["chatgpt", "chatgpt", "google"]) await store.fetch(new Request(index + "/jobs/nowhere", { headers: { "x-ezjobs-from": from } }));
+    await store.fetch(new Request(index + "/jobs/nowhere"));
+    const { arrivals } = (await (await store.fetch(new Request(index + "/report"))).json()) as { arrivals: Record<string, object> };
+    expect(arrivals[today]).toEqual({ chatgpt: 2, google: 1 });
+    expect(Object.keys(arrivals)).toHaveLength(31);
+    expect(arrivals["2026-01-01"]).toBeUndefined();
+  });
+  it("shows the totals to administrators only", async () => {
+    const { ask, asked } = await worker(() => Response.json({ arrivals: {} }));
+    expect((await ask("/report")).status).toBe(403);
+    expect((await ask("/report", person, { authorization: "Bearer " + "x".repeat(40) })).status).toBe(403);
+    expect(asked).toHaveLength(0);
+  });
+});
+
 describe("www through Cloudflare", () => {
   const www = "https://www.ezjobs.company";
   it("answers its own addresses and leaves the others to the site", async () => {

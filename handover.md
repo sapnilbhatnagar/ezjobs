@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 24 December 2026 · AI and search activity in the admin
+
+server/siteReaders.ts, the Readers part of src/components/AdminGrowth.tsx, and /report of the index Worker are new. docs/operations.md, "Who reads the site", says which keys they use. A new reader needs one line in `agents` of server/siteReaders.ts.
+
 ## 23 December 2026 · Resume here
 
 Checkpoint at 17:20 UTC. Everything finished is on main and the ezjobs-index Worker is deployed from it. Both free Cloudflare limits ran out during the day, so job pages answer 429 until 00:00 UTC and the site shows the live catalogue alone. Right after midnight: publish by hand, check /status, release the homepage footer group "Tech jobs" with the llms.txt lines, and watch the first index with older jobs. .github/workflows/job-index.yml holds a one-off read at 00:09 UTC on 24 December. Remove that schedule and its condition afterwards.

@@ -93,6 +93,30 @@ export function newsForGoogle(told: Set<string>, jobs: string[], open: (path: st
   const closed = [...told].filter((path) => !open(path));
   return [...jobs.filter((path) => !told.has(path)).flatMap((path, n) => (n % 3 === 2 && closed.length ? [path, "-" + closed.shift()] : [path])), ...closed.map((path) => "-" + path)].slice(0, GOOGLE_DAY);
 }
+/** Bing takes some addresses directly, beside IndexNow. It says how many are left for the day and the month, so ask each time. */
+export const BING_DAY = 100, BING_WAIT = 6 * 3600_000;
+const QUESTIONS = [/\/(?:visa-sponsorship|licensed-sponsors|relocation-support)(?:\/|$)/, /\/english-speaking(?:\/|$)/, /\/remote(?:\/|$)/, /\/(?:internships|graduate-jobs)(?:\/|$)/];
+/** Lists Bing has not been given yet. Each kind of question takes its turn, technology and the largest lists first. */
+export function listsForBing(ix: JobIndex, told: Set<string>, tech = techPages(ix)) {
+  const kinds: string[][] = [...QUESTIONS.map(() => []), []], rows = [...ix.pages].filter(([path]) => !path.startsWith("/jobs/company/") && !told.has(path)).sort((a, b) => b[1][0] - a[1][0]).map(([path]) => path);
+  for (const path of [...rows.filter(tech), ...rows.filter((p) => !tech(p))]) { const kind = QUESTIONS.findIndex((ask) => ask.test(path)); kinds.at(kind)!.push(path); }
+  return Array.from({ length: Math.max(...kinds.map((k) => k.length)) }, (_, n) => kinds.flatMap((k) => k[n] ?? [])).flat();
+}
+/** Gives Bing as many addresses as it still takes today. The key is part of the address, so no message may repeat it. */
+export async function tellBing(paths: string[], key: string, send: typeof fetch = fetch): Promise<{ done: number; wait: number; failed?: string }> {
+  const at = (call: string) => `https://ssl.bing.com/webmaster/api.svc/json/${call}?apikey=${key}`, init = () => ({ redirect: "manual" as const, signal: AbortSignal.timeout(15_000) });
+  const no = (failed: string) => ({ done: 0, wait: BING_WAIT, failed });
+  if (!paths.length) return { done: 0, wait: BING_WAIT };
+  try {
+    const quota = await send(at("GetUrlSubmissionQuota") + "&siteUrl=" + encodeURIComponent(origin + "/"), init());
+    if (!quota.ok) return no("HTTP " + quota.status);
+    const { d } = (await quota.json()) as { d?: { DailyQuota?: number; MonthlyQuota?: number } }, left = Math.min(BING_DAY, Number(d?.DailyQuota), Number(d?.MonthlyQuota)), batch = left > 0 ? paths.slice(0, left) : [];
+    if (!batch.length) return { done: 0, wait: BING_WAIT };
+    const answer = await send(at("SubmitUrlBatch"), { ...init(), method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" }, body: JSON.stringify({ siteUrl: origin + "/", urlList: batch.map((path) => origin + path) }) });
+    await answer.body?.cancel();
+    return answer.ok ? { done: batch.length, wait: BING_WAIT } : no("HTTP " + answer.status);
+  } catch { return no("Bing could not be reached"); }
+}
 const status = async (url: string, send: typeof fetch) => { const answer = await send(url, { redirect: "manual", signal: AbortSignal.timeout(10_000) }); await answer.body?.cancel(); return answer.status; };
 /** Tells Google about a few pages, one after another. `done` counts from the start, so the rest can follow later. */
 export async function tellGoogle(lines: string[], credentials: string, send: typeof fetch = fetch): Promise<{ done: number; wait: number; failed?: string }> {
