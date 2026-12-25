@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 25 December 2026 · Measuring public list availability
+
+On 25 December the first 10,000 paths by request count in a partial-day Cloudflare sample included 8,066 GET requests to collections eligible for pre-rendering, out of 72,847 GET requests under /jobs/. These are requests including crawlers and failures. Other paths fall below the sample cutoff. A matching path alone cannot establish a cache hit or a saved store read. Compare failures on the same live pages, crawler classes, remaining builds and both Cloudflare request totals after the UTC reset. Keep separate counts for search index coverage and people who open a role.
+
+The pilot uses the Worker to enforce expiry and existing crawler rules. [Worker-first routing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) still consumes Worker requests. Test automatic refresh, removal of old files, safe expiry after a missed update and preservation of referral measurement before moving traffic to direct static serving.
+
 ## 25 December 2026 · Bing crawl failures
 
 Bing Webmaster Tools flagged IndexNow batch mode for EzJobs. The Worker now follows the [single-URL protocol](https://www.indexnow.org/documentation) with at most 360 individual changes daily. Monitor time to the next accepted change and the recommendation after Bing has processed the new deliveries. The Site Explorer robots filter showed Tracker and the French and UK country query variants, which have public directory alternatives. Both HTTP error filters returned no examples.

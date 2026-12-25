@@ -8,7 +8,7 @@ on:
       task:
         type: choice
         default: all
-        options: [all, publish]
+        options: [all, publish, snapshot]
       lane:
         description: Read one hiring system only
         type: choice
@@ -68,9 +68,30 @@ jobs:
           curl --proto '=https' --proto-redir '=https' --max-redirs 5 --max-time 90 --retry 2 --max-filesize 65000000 --fail --silent --show-error --location 'https://codeload.github.com/kalil0321/ats-scrapers/tar.gz/083a74c910fa3fc1a28cf94702293afe56724cb3' --output "$RUNNER_TEMP/boards.tar.gz"
           tar -xzf "$RUNNER_TEMP/boards.tar.gz" -C "$RUNNER_TEMP" --wildcards --no-same-owner --strip-components=1 '*/ats-companies/${{ matrix.lane }}.csv'
       - run: node --max-old-space-size=6000 scripts/index/sweep.ts cloud ${{ matrix.lane }} "$RUNNER_TEMP/ats-companies/${{ matrix.lane }}.csv" --minutes "${{ inputs.minutes || (contains(fromJSON('["workday","paylocity","jazzhr"]'), matrix.lane) && '320') || '120' }}"
+  # Read the current index without collecting feeds, publishing or submitting URLs.
+  snapshot:
+    needs: free
+    if: needs.free.outputs.public == 'true' && inputs.task == 'snapshot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - run: node scripts/index/listSnapshot.ts build "$RUNNER_TEMP/public-lists"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: public-lists
+          path: ${{ runner.temp }}/public-lists
+          retention-days: 1
+          if-no-files-found: error
   publish:
     needs: [free, read]
-    if: always() && needs.free.outputs.public == 'true'
+    if: always() && needs.free.outputs.public == 'true' && inputs.task != 'snapshot'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     concurrency:

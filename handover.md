@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 25 December 2026 · Prebuilt lists and the page reserve
+
+The optional snapshot task in the Job index workflow reads one complete published version with the workflow identity. It cannot trigger the feed read or publish steps. A normal Worker deploy has no list files. Follow [the snapshot procedure](docs/operations.md) for this pilot. Check the snapshot stamp separately from a cached response and check /status for the budgets object after a release. Keep search and browser access tests distinct from ordinary HTTP clients. The founder confirmed manually stopping the Agent37 sandbox. It remains off.
+
 ## 25 December 2026 · Bingbot diagnostics
 
 Run `node --env-file=.env.local scripts/seo/bing.mjs --edge` to compare the last seven dated Bing reports with a bounded Cloudflare sample of the last six UTC dates. This command cannot submit URLs. Check the dates and verify each affected public path against current inventory. Keep genuine expired jobs closed. If the issue list is empty, use [Bing Site Explorer](https://www.bing.com/webmasters/help/site-explorer-c680da37) for any remaining examples.
@@ -259,7 +263,7 @@ Migration 116 applied and verified. The CLI's optional Docker migration cache re
 
 ## 20 December 2026 · UK employer discovery
 
-On 22 December the founder chose to leave the Agent37 instance off. It stopped on 21 December at 19:07 for an unknown reason. The GitHub sweeps replaced its employer search, and the Reddit invitation scan is paused, so an overdue scan in Admin is expected. Do not start it or add funds without a new request. Earlier setup: the sole Agent37 US shared instance is ezjobs-uk-discovery. The blank EU VM was retired. Auto top-up is off. See growth plan for commands. Production now includes the London cohort of Mistral AI, Financial Times, Pay.UK, LHV Bank, Octopus Money, Atominvest, Flow Engineering, CodeRabbit and Rightmove. Do not replay the manifest. Separate UK lead review from the production scheduler. Preserve billing and founder holds.
+The founder manually stopped the Agent37 instance on 21 December at 19:07 and chose to leave it off on 22 December. The GitHub sweeps replaced its employer search, and the Reddit invitation scan is paused, so an overdue scan in Admin is expected. Do not start it or add funds without a new request. Earlier setup: the sole Agent37 US shared instance is ezjobs-uk-discovery. The blank EU VM was retired. Auto top-up is off. See growth plan for commands. Production now includes the London cohort of Mistral AI, Financial Times, Pay.UK, LHV Bank, Octopus Money, Atominvest, Flow Engineering, CodeRabbit and Rightmove. Do not replay the manifest. Separate UK lead review from the production scheduler. Preserve billing and founder holds.
 
 ## 20 December 2026 · Agent37 trial and London coverage
 

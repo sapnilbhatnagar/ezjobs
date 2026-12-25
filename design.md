@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 25 December 2026 · Public list snapshots
+
+Pre-rendered lists use the same collection renderer, headings, links, date, structured data and canonical URL as live HTML. Only anonymous requests for the clean list address qualify. Job details, personalized requests, link attribution, reports, pagination and sitemap files stay live. A missing, incompatible or expired copy falls through to the existing renderer. Never turn a temporary failure into a successful empty listing.
+
 ## 25 December 2026 · Temporary directory failures
 
 Retain the requested page address and a retry link on temporary errors. For a catalogue job, also offer to open the same ID in Job List. Keep the ordinary access checks. A closed role still offers a search for current work. Neither notice counts as an application or preview.

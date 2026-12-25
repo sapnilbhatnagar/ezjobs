@@ -1,5 +1,12 @@
 # EzJobs implementation plan
 
+## 25 December 2026 · Serving job pages throughout the day
+
+1. Record live sitemap coverage, traffic by path, Worker requests, store reads and failed requests. Recheck at the end of a full UTC day after release. Count bulk reads separately from browser requests and verified search crawls.
+2. Protect public navigation and search within the existing 86,512 page ceiling. Keep the guide and sitemap reserves, preserve expiry responses and check staggered upgrades. Deploy after an isolated Worker run and comparison against every live sitemap URL.
+3. Pre-render public lists with the existing index renderer. Test asset-first routing with a real publish, including clean addresses, headers, unlisted routes, closed jobs and freshness. Expand only if replayed coverage warrants it and a failed refresh can safely fall back to live rendering.
+4. Keep GitHub Actions for publishing and Agent37 off. Revisit background compute if measured feed failures or runner limits call for it. Keep both Cloudflare request budgets, Supabase and Vercel within free limits.
+
 ## 25 December 2026 · Bing crawl recovery
 
 After the next crawl, compare the six-day sample of verified Bingbot failures with the prior sample. Examine the Tokyo list and the Oscar Health vacancy while each remains in the sitemap. Track the time of the last successful notification, errors and indexed pages separately. Keep the 100,000 free Worker requests and store operations under review.

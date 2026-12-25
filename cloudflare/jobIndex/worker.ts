@@ -10,16 +10,15 @@ import { knownSources, referral } from "../../shared/analytics.ts";
 import { bucketOf, hexId, indexId, open as openIndex, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { announce, BING_DAY, bingAnswerDates, bingDays, type BingDay, count, type Counted, dailyLists, EVERY, GOOGLE_BATCH, GOOGLE_DAY, googleDay, hasJobData, jobsForGoogle, learned, listsForBing, news, newsForGoogle, NOTICES, publicAddresses, techPages, tellBing, tellGoogle } from "./announce.ts";
-import { trackedCollections } from "../../shared/searchPilot.ts";
-import guideJobs from "./guideJobs.json" with { type: "json" };
 import { atlasCounts, placeList, publicRole, roleList, searchFilter } from "./api.ts";
 import { assistant, connectPage } from "./assistant.ts";
 import { front } from "./front.ts";
+import { hubs, snapshot, snapshotPath, type ListFiles } from "./listSnapshot.ts";
 import { nearest, render, rolePage, sitemap } from "./render.ts";
 import { lastWeek, REPORT, reportPaths, reports, type Week, weekOf } from "./reports.ts";
 
 /** Both Supabase values are the public ones every browser already uses. */
-interface Env { STORE: DurableObjectNamespace<Store>; SUPABASE_URL?: string; SUPABASE_PUBLISHABLE_KEY?: string; /** The service account that may tell Google about job pages: JSON with client_email and private_key. */ GOOGLE_INDEXING?: string; /** The key of the site's own Bing Webmaster account. */ BING_WEBMASTER?: string }
+interface Env { STORE: DurableObjectNamespace<Store>; LISTS?: ListFiles; LIST_BUILT_AT?: string; SUPABASE_URL?: string; SUPABASE_PUBLISHABLE_KEY?: string; /** The service account that may tell Google about job pages: JSON with client_email and private_key. */ GOOGLE_INDEXING?: string; /** The key of the site's own Bing Webmaster account. */ BING_WEBMASTER?: string }
 const site = "https://www.ezjobs.company", self = "https://ezjobs-index.sapnilbhatnagar07.workers.dev";
 const issuer = "https://token.actions.githubusercontent.com", keys = createRemoteJWKSet(new URL(issuer + "/.well-known/jwks"));
 const workflows = new Set(["job-index.yml", "world-index.yml"].map((f) => `sapnilbhatnagar/ezjobs/.github/workflows/${f}@refs/heads/main`));
@@ -72,18 +71,19 @@ const answerCache = (seconds: number) => ({ ...open, ...keep(seconds, seconds, D
 const CRAWLERS: [name: string, agent: RegExp, pages: number][] = [
   ["exa", /ExaSearchBot/i, 6_500], ["epochal", /Epochal-Search/i, 6_500],
   ["perplexity", /PerplexityBot/i, 36_000],
+  ["googleother", /\bGoogleOther\b/i, 3_000], ["river", /\bRiverBot\b/i, 1_500],
   ["gptbot", /GPTBot/i, 4_000], ["claudebot", /ClaudeBot/i, 1_000], ["meta", /meta-(?:externalagent|webindexer)/i, 1_000],
   ["others", /ElevenlabsCrawler|ShapBot|Bytespider|CCBot|Amazonbot|AhrefsBot|SemrushBot|DotBot|MJ12bot|PetalBot|backlinks/i, 500],
 ];
-// Leave 10,000 builds for readers and regular search after the bulk readers
-// stop. Keep the destinations linked by guides and the sitemap available last.
-// Worker requests (including refusals) and store operations have separate limits.
-const BULK = 76_000, DOCUMENTS = 86_000, HUBS = DOCUMENTS + 384, ALL_PAGES = HUBS + 128;
-const hubs = new Set([...trackedCollections, ...guideJobs]);
+// Reserve the last 512 builds for navigation and search, then guide links, then
+// sitemaps. Worker requests (including refusals) and store reads have separate limits.
+const budgets = { bulk: 76_000, documents: 86_000, navigation: 86_192, hubs: 86_384, all: 86_512 };
 const CRAWLER = "x-ezjobs-crawler", REST = "x-ezjobs-rest", LIMITS = "x-ezjobs-limits";
-const limits = [BULK, DOCUMENTS, HUBS, ALL_PAGES].join(",");
-const tier = (path: string, crawler?: string | null) =>
-  path.startsWith("/jobs-sitemap") ? "all" : hubs.has(path) ? "hubs" : crawler ? "bulk" : "documents";
+const NAVIGATION = "x-ezjobs-navigation", limits = Object.values(budgets).join(",");
+// Hints for allocating public HTML only. Never use these for access checks.
+const search = /\b(?:bingbot|Googlebot|Google-InspectionTool|OAI-SearchBot|ChatGPT-User|Claude-SearchBot|Claude-User|Perplexity-User)\b/i;
+const tier = (path: string, crawler: string | null | undefined, navigation: boolean) =>
+  path.startsWith("/jobs-sitemap") ? "all" : hubs.has(path) ? "hubs" : crawler ? "bulk" : navigation ? "navigation" : "documents";
 /** Which search engine, assistant or social site sent a person to a page. Only a daily total per site is kept, never who came. */
 const FROM = "x-ezjobs-from", ROBOT = /bot|crawl|spider|compatible;|-User\//i;
 function sentBy(req: Request, url: URL, agent: string) {
@@ -147,11 +147,24 @@ const own = {
       return answer;
     }
     const page = path.startsWith("/job"), agent = req.headers.get("user-agent") ?? "", crawls = page ? CRAWLERS.find(([, name]) => name.test(agent))?.[0] : undefined;
-    const until = page ? Math.max(rest.get("all") ?? 0, rest.get(crawls ?? "") ?? 0, rest.get(tier(path, crawls)) ?? 0) : 0;
-    if (until > Date.now()) return resting(publicPath ?? path, until);
+    const navigation = page && !crawls && (search.test(agent) ||
+      (req.headers.get("sec-fetch-mode") === "navigate" && req.headers.get("sec-fetch-dest") === "document"));
+    const group = tier(path, crawls, navigation);
+    const until = page ? Math.max(rest.get("all") ?? 0, rest.get(crawls ?? "") ?? 0, rest.get(group) ?? 0) : 0;
     const from = page && !crawls ? sentBy(req, url, agent) : undefined;
+    // Public www only. Preserve live referral counting, crawler redirects,
+    // credentials and all individual job and search routes.
+    if (env.LISTS && publicPath && !from && !url.search && !req.headers.has("authorization") &&
+        !req.headers.has("cookie") && snapshotPath(path)) {
+      const copy = await snapshot(env.LISTS, path, Number(env.LIST_BUILT_AT));
+      if (copy) return copy;
+    }
+    if (until > Date.now()) return resting(publicPath ?? path, until);
     let answer: Response;
-    try { answer = await store("serve").fetch(crawls || from ? new Request(key, { headers: crawls ? { [CRAWLER]: crawls } : { [FROM]: from! } }) : key); } catch (error) {
+    if (crawls) key.headers.set(CRAWLER, crawls);
+    if (from) key.headers.set(FROM, from);
+    if (group === "navigation") key.headers.set(NAVIGATION, "1");
+    try { answer = await store("serve").fetch(key); } catch (error) {
       console.warn(JSON.stringify({ event: "store_unreachable", message: String((error as Error)?.message ?? error).slice(0, 200) }));
       answer = new Response("Unavailable", { status: 503, headers: { ...open, "Retry-After": "60", "Cache-Control": "no-store" } });
     }
@@ -163,6 +176,7 @@ const own = {
       const recheck = answer.headers.get(LIMITS) === limits || spent === crawls
         ? reset : Math.min(reset, Date.now() + 60_000);
       rest.set(spent, recheck);
+      if (spent !== group && spent !== crawls && recheck !== reset) rest.set(group, recheck);
       return resting(publicPath ?? path, recheck);
     }
     // Only a role this index has not seen yet is written by the site. When the index itself cannot answer, asking the
@@ -376,20 +390,24 @@ export class Store extends DurableObject<Env> {
     try {
       if (path.startsWith("/private/") || path.startsWith("/build/")) return await this.#write(req, path);
       const ix = await this.index(), full = req.headers.get(PASS) === "1";
-      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.employers, older: ix.head.older ?? 0, pages: ix.pages.size, salaries: ix.salaries.size, announced: this.#announced("announce"), google: this.#announced("google"), bing: this.#announced("bing"), next: await this.ctx.storage.getAlarm(), assistants: this.#count("assistants"), built: this.#count("pages"), crawlers: Object.fromEntries(CRAWLERS.map(([name, , pages]) => [name, { ...this.#count(`pages/${name}`), share: pages }])) } : { roles: 0 });
+      if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.employers, older: ix.head.older ?? 0, pages: ix.pages.size, salaries: ix.salaries.size, announced: this.#announced("announce"), google: this.#announced("google"), bing: this.#announced("bing"), next: await this.ctx.storage.getAlarm(), assistants: this.#count("assistants"), built: this.#count("pages"), budgets, crawlers: Object.fromEntries(CRAWLERS.map(([name, , pages]) => [name, { ...this.#count(`pages/${name}`), share: pages }])) } : { roles: 0 });
       if (path === "/report") return json({ arrivals: this.#head("arrivals") ?? {}, bing: this.#announced("bing"), google: this.#announced("google"), assistants: this.#count("assistants"), bingDays: await this.#bingDays() });
       // The site falls back to its own Directory while there is no index here.
       if (!ix) return new Response("No index yet", { status: 503, headers: { ...open, "Retry-After": "300", "Cache-Control": "no-store" } });
       if (path.startsWith("/job")) {
-        const used = this.#count("pages").today, group = tier(path, req.headers.get(CRAWLER));
-        const pause = used >= ALL_PAGES ? "all" : group === "hubs" && used >= HUBS ? "hubs" :
-          group === "documents" && used >= DOCUMENTS ? "documents" : group === "bulk" && used >= BULK ? "bulk" : "";
+        const used = this.#count("pages").today, group = tier(path, req.headers.get(CRAWLER), req.headers.has(NAVIGATION));
+        const pause = used >= budgets.all ? "all" : used >= budgets[group] ? group : "";
         if (pause) return new Response("Enough for today", { status: 503, headers: { ...open, [REST]: pause, [LIMITS]: limits, "Cache-Control": "no-store" } });
+        const by = CRAWLERS.find(([name]) => name === req.headers.get(CRAWLER));
+        if (by) {
+          const [name, , share] = by;
+          if (this.#count(`pages/${name}`).today >= share)
+            return new Response("Enough for today", { status: 503, headers: { ...open, [REST]: name, [LIMITS]: limits, "Cache-Control": "no-store" } });
+          this.#count(`pages/${name}`, 1);
+        }
         this.#count("pages", 1);
         const from = req.headers.get(FROM);
         if (from) this.#arrived(from);
-        const by = CRAWLERS.find(([name]) => name === req.headers.get(CRAWLER)), spent = by && this.#count(`pages/${by[0]}`, 1).today > by[2] ? by[0] : "";
-        if (spent) return new Response("Enough for today", { status: 503, headers: { ...open, [REST]: spent, "Cache-Control": "no-store" } });
       }
       if (path === "/mcp" && req.method === "POST") {
         if (this.#count("assistants").today >= EACH_DAY) return refused(429, "EzJobs has answered its share of questions for today. Search at " + site, { "Retry-After": "3600" });

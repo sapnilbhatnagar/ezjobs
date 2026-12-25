@@ -3,9 +3,26 @@
 ## Job pages answer 429 or 503
 
 - 429 with "error code: 1027" comes from Cloudflare: the free requests of the day are used up. They return at 00:00 UTC. Nothing can be done for free before that. The Job List and the map go on with the live catalogue.
-- 503 with a long Retry-After is a crawler over its own share, or all pages over ALL_PAGES. Read `crawlers` and `built` at /status of the ezjobs-index Worker.
+- 503 with a long Retry-After can mean a crawler or class of pages has spent its allowance. Read `budgets`, `crawlers` and `built` at /status of the ezjobs-index Worker.
 - 503 with Retry-After 60 and `index_failure` in the Worker's log is a fault. An index that stops the store three times gives way to the one before it.
 - Reads and publishes that fail during an outage need no repair. The next scheduled run catches up. To hurry it, run `gh workflow run job-index.yml -f task=publish` after midnight UTC.
+
+## Public list snapshot pilot
+
+A snapshot lasts for at most 12 hours from the time of the index. It applies only to public HTML on www. Job details, queries and authenticated reads stay dynamic. The script checks age before opening a file. The live renderer handles missed or expired files. Worker requests still count. Check the two allowances separately. A Worker limit can still produce a 429.
+
+Run the following from a clean, current main checkout. Use a fresh directory for each run. Confirm the successful snapshot run belongs to this repository at the local commit. Only the standard Job index workflow on main may read the packed index. The one-day artifact contains public HTML and a headers file.
+
+```sh
+gh workflow run job-index.yml --ref main -f task=snapshot
+gh run list --workflow job-index.yml --limit 3 --json databaseId,headSha,conclusion
+gh run download "$RUN_ID" --name public-lists --dir "test-results/lists-$RUN_ID"
+node scripts/index/listSnapshot.ts prepare "test-results/lists-$RUN_ID"
+npx wrangler deploy --dry-run --config "test-results/lists-$RUN_ID.wrangler.json"
+npx wrangler deploy --keep-vars --config "test-results/lists-$RUN_ID.wrangler.json"
+```
+
+Check X-EzJobs-Snapshot, X-EzJobs-Version, HTML and canonical links on anonymous requests to /jobs/role/compliance and /jobs/role/embedded-engineer. Existing cached responses can predate the release. Check a job, robots.txt, both sitemaps and a private route as well. If the index changed before preparation, discard the files and rebuild. A normal deploy with `npx wrangler deploy --keep-vars --config cloudflare/jobIndex/wrangler.jsonc` removes the optional binding. Previously cached copies may remain until their TTL runs out. Do not attach permanent deployment credentials to the publisher.
 
 ## Who reads the site, and what search engines are told
 
@@ -15,7 +32,7 @@
 - BING_WEBMASTER is a Worker secret. Bing's reported daily and monthly quotas and our own 100 URL daily ceiling all apply. Each round reserves up to eight places for new or revised answers. Only a confirmed Bing response updates the saved revision date. The admin report uses the same key to fetch dated figures at most once an hour. The Worker's public /status lists aggregate submission counts, failures and retry times.
 - IndexNow sends a single changed URL at least four minutes after the previous receipt. A 429 pauses all participants for six hours or the requested delay if longer. The direct Bing API has a separate quota. Check `announced.retryAt` before investigating an idle queue.
 - Use `node --env-file=.env.local scripts/seo/bing.mjs --edge` for public error examples. The optional Cloudflare read uses the analytics token. It excludes test agents. Search engines may exclude a URL before making any request.
-- ExaSearchBot and Epochal-Search can each use 6,500 page builds a day and PerplexityBot can use 36,000. Perplexity-User remains separate. At 76,000 total builds bulk crawlers pause on ordinary pages. The next 10,000 builds are available for other traffic including Bing and visitors. Guide destinations and monitored lists can continue through 86,384. The final 128 builds through 86,512 serve sitemaps. Store counts do not measure the whole account. Check both Worker and Durable Object requests against their separate free limits, including refused requests. Keep Retry-After and check again after the UTC reset.
+- ExaSearchBot and Epochal-Search can each use 6,500 page builds a day and PerplexityBot can use 36,000. GoogleOther and RiverBot can use 3,000 and 1,500 respectively. Perplexity-User remains separate. At 76,000 total builds bulk crawlers pause on ordinary pages. The next 10,000 builds are available for other traffic including Bing and visitors. Browser document navigation, named search agents and user-requested assistants can continue through 86,192. Guide destinations and monitored lists can continue through 86,384. The final 128 builds through 86,512 serve sitemaps. Store counts do not measure the whole account. Check both Worker and Durable Object requests against their separate free limits, including refused requests. Keep Retry-After and check again after the UTC reset.
 - Each production build runs scripts/keep-assets.mjs, which brings the app files of the last 14 days (30 MB at most) along from the live site, listed in /assets/kept.json. The build log says how many. If Googlebot meets many 404s under /assets in Cloudflare, look there first.
 
 Runtime `90368f6` adds account data controls and protected health to the London release. The dedicated Supabase project is `jwazxgxywjnlldufrowx`; migrations001–017 are applied. NextMove is unchanged. Current verification remains a beta milestone, with sustained capacity and external alerting still to be established.

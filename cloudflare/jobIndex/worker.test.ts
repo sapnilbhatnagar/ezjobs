@@ -10,10 +10,10 @@ vi.mock("jose", () => ({ createRemoteJWKSet: () => ({}), jwtVerify: async (token
 const index = "https://ezjobs-index.sapnilbhatnagar07.workers.dev", person = "Mozilla/5.0 (Macintosh)", training = "Mozilla/5.0 (compatible; GPTBot/1.4; +https://openai.com/gptbot)", search = "Mozilla/5.0 (compatible; OAI-SearchBot/1.3; +https://openai.com/searchbot)";
 type Answer = (req: Request) => Response | Promise<Response>;
 /** A fresh Worker, because each one remembers when to stop asking. */
-async function worker(store: Answer) {
+async function worker(store: Answer, lists?: Answer, at = Math.floor(Date.now() / 1000)) {
   vi.resetModules();
   const asked: Request[] = [], { default: handler, Store } = await import("./worker.ts");
-  const env = { STORE: { idFromName: (name: string) => name, get: () => ({ fetch: async (at: string | Request, init?: RequestInit) => { const req = new Request(at, init); asked.push(req); return store(req); } }) } } as never;
+  const env = { LISTS: lists ? { fetch: lists } : undefined, LIST_BUILT_AT: String(at), STORE: { idFromName: (name: string) => name, get: () => ({ fetch: async (at: string | Request, init?: RequestInit) => { const req = new Request(at, init); asked.push(req); return store(req); } }) } } as never;
   return { asked, Store, ask: (path: string, agent = person, headers: Record<string, string> = {}) => handler.fetch(new Request(path.startsWith("/") ? index + path : path, { headers: { "user-agent": agent, ...headers } }), env) };
 }
 const site = vi.fn<typeof fetch>();
@@ -150,6 +150,53 @@ it("hands a move to the nearest list on to the visitor", async () => {
   expect(asked.map((req) => req.redirect)).toEqual(["manual", "manual"]);
 });
 
+describe("pre-rendered public lists", () => {
+  const www = "https://www.ezjobs.company", path = "/jobs/role/software-engineer";
+  const copy = (at: number) => new Response("Snapshot", { headers: {
+    "content-type": "text/html", "x-ezjobs-snapshot": String(at), "x-ezjobs-version": "1234567890abcdef",
+  } });
+  it("serves the same anonymous HTML without a store read, even while the store is paused", async () => {
+    const at = Math.floor(Date.now() / 1000) - 43100;
+    const files = vi.fn(() => copy(at));
+    const { ask, asked } = await worker(() => new Response("Paused", { status: 503, headers: { "x-ezjobs-rest": "all" } }), files, at);
+    expect((await ask(www + "/job/expired")).status).toBe(503);
+    for (const agent of [person, "bingbot", "PerplexityBot"]) {
+      const page = await ask(www + path, agent);
+      expect(await page.text()).toBe("Snapshot");
+      expect(page.headers.get("X-EzJobs-Snapshot")).toBe(String(at));
+      expect(page.headers.get("Cloudflare-CDN-Cache-Control")).toMatch(/^public, max-age=(100|99)$/);
+      expect(page.headers.get("Strict-Transport-Security")).toBe("max-age=63072000");
+    }
+    expect(asked).toHaveLength(1);
+    expect(files).toHaveBeenCalledWith(expect.objectContaining({ url: www + path + ".html" }));
+  });
+  it("does not intercept non-public requests, referral measurements, robots redirects, jobs or sitemap reads", async () => {
+    const files = vi.fn(() => new Response("Unexpected"));
+    const { ask, asked } = await worker(() => new Response("Live"), files);
+    for (const p of [path, www + "/role/abc", www + "/job/abc", www + "/jobs-sitemap.xml", www + path + "?utm_source=bing.com", www + "/jobs/remote/page/2"])
+      expect(await (await ask(p)).text(), p).toBe("Live");
+    for (const headers of [{ cookie: "test=1" }, { authorization: "Bearer guest" }, { referer: "https://www.google.com" }])
+      expect(await (await ask(www + path, person, headers)).text()).toBe("Live");
+    expect((await ask(www + path, "AhrefsBot")).status).toBe(307);
+    expect(asked.at(-1)?.headers.get("x-ezjobs-from")).toBe("google");
+    expect(files).not.toHaveBeenCalled();
+  });
+  it("skips an expired or future release and falls back on errors, redirects and inconsistent assets", async () => {
+    const now = Math.floor(Date.now() / 1000);
+    for (const at of [now - 43200, now + 300]) {
+      const files = vi.fn(() => copy(at));
+      const { ask } = await worker(() => new Response("Live"), files, at);
+      expect(await (await ask(www + path)).text()).toBe("Live");
+      expect(files).not.toHaveBeenCalled();
+    }
+    for (const files of [() => copy(now - 1), () => new Response("Missing", { status: 404 }),
+        () => new Response("Unexpected"), () => Response.redirect(www), () => { throw Error("Unavailable"); }]) {
+      const { ask } = await worker(() => new Response("Live"), files, now);
+      expect(await (await ask(www + path)).text()).toBe("Live");
+    }
+  });
+});
+
 describe("the day's share", () => {
   const spent: Answer = (req) => req.headers.get("x-ezjobs-crawler") === "gptbot" ? new Response("Enough for today", { status: 503, headers: { "x-ezjobs-rest": "gptbot" } }) : new Response("A page");
   it("stops a bulk crawler that had its share and goes on serving people, search and the other crawlers", async () => {
@@ -164,13 +211,13 @@ describe("the day's share", () => {
   });
   it("cannot be claimed from outside", async () => {
     const { ask, asked } = await worker(() => new Response("A page"));
-    await ask("/jobs/spain", person, { "x-ezjobs-crawler": "gptbot", "x-ezjobs-pass": "1" });
+    await ask("/jobs/spain", person, { "x-ezjobs-crawler": "gptbot", "x-ezjobs-pass": "1", "x-ezjobs-navigation": "1" });
     expect([...asked[0].headers.keys()]).toEqual([]);
   });
   it("forgets pauses from an old store after a rollout without repeatedly waking it", async () => {
     const time = vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 11, 25, 21));
     try {
-      for (const old of [null, "76000,85000,85384,85512"]) {
+      for (const old of [null, "76000,85000,85384,85512", "76000,86000,86384,86512"]) {
         let started = false;
         const { ask, asked } = await worker(() => {
           const headers = new Headers({ "x-ezjobs-rest": "documents" });
@@ -183,6 +230,7 @@ describe("the day's share", () => {
         expect(response.headers.get("retry-after")).toBe("60");
         started = true;
         expect((await ask(path, person)).status).toBe(503);
+        expect((await ask(path, "bingbot")).status).toBe(503);
         expect(asked).toHaveLength(1);
         time.mockReturnValue(Date.now() + 61_000);
         expect((await ask(path, "bingbot")).status).toBe(200);
@@ -215,6 +263,30 @@ describe("the day's share", () => {
     expect((await ask("/jobs/nowhere", person)).status).toBe(503);
     expect((await ask("/jobs-sitemap.xml", "bingbot")).status).toBe(200);
     expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 86_001 } });
+    for (const agent of ["bingbot", "Googlebot/2.1", search, "ChatGPT-User/1.0", "Claude-SearchBot", "Claude-User", "Perplexity-User"])
+      expect((await ask("/jobs/nowhere", agent)).status, agent).toBe(404);
+    const nav = { "sec-fetch-mode": "navigate", "sec-fetch-dest": "document" };
+    expect((await ask("/jobs/nowhere", person, nav)).status).toBe(404);
+    for (const agent of ["GoogleOther", "RiverBot/1.0", "GPTBot", "PerplexityBot", "ExaSearchBot"])
+      expect((await ask("/jobs/nowhere", agent, nav)).status, agent).toBe(503);
+    expect((await ask("/jobs/nowhere", person, { "sec-fetch-mode": "navigate" })).status).toBe(503);
+    expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 86_009 } });
+  });
+  it("retains a separate guide reserve even after navigation stops", async () => {
+    const { Store, ask } = await worker(req => store.fetch(req));
+    const day = new Date().toISOString().slice(0, 10);
+    const sql = { exec: (query: string, name?: string) => ({ toArray: () =>
+      query.startsWith("SELECT value") && name === "pages" ? [{ value: JSON.stringify({ day, today: 86_191, yesterday: 0 }) }] : [] }) };
+    const store = new Store({ storage: { sql, getAlarm: async () => null } } as never, {} as never);
+    vi.spyOn(store, "index").mockResolvedValue({ head: { version: "v", at: 1798000000, roles: 0, catalogue: [], places: [], companies: [], countries: [] }, byCountry: new Map(), byPlace: new Map(), byCompany: new Map(), pages: new Map(), salaries: new Map(), recent: () => [] } as never);
+    expect((await ask("/jobs/nowhere", "bingbot")).status).toBe(404);
+    const pause = await ask("/jobs/nowhere", "Googlebot");
+    expect(pause.status).toBe(503);
+    expect(pause.headers.get("cache-control")).toBe("no-store");
+    expect(Number(pause.headers.get("retry-after"))).toBeGreaterThan(0);
+    expect((await ask("/jobs/role/account-manager", "bingbot")).status).toBe(302);
+    expect((await ask("/jobs-sitemap.xml", "bingbot")).status).toBe(200);
+    expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 86_194 }, budgets: { all: 86_512 } });
   });
   it("keeps user-initiated assistant requests independent of bulk quotas", async () => {
     const { ask, asked } = await worker(() => new Response("same public document"));
@@ -240,7 +312,7 @@ describe("the day's share", () => {
     expect(Number(last.headers.get("Retry-After"))).toBeGreaterThan(0);
     expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 86_512 } });
   });
-  it("counts pages and nothing else", async () => {
+  it("keeps refused crawler requests out of the page and crawler build totals", async () => {
     const { Store } = await worker(() => new Response()), today = new Date().toISOString().slice(0, 10);
     const sql = { exec: (query: string, name?: string) => ({ toArray: () => (query.startsWith("SELECT value") && name?.startsWith("pages") ? [{ value: JSON.stringify({ day: today, today: name === "pages" ? 45_000 : name === "pages/meta" ? 3 : 4_000, yesterday: 9 }) }] : []) }) };
     const store = new Store({ storage: { sql, getAlarm: async () => null } } as never, {} as never);
@@ -250,7 +322,7 @@ describe("the day's share", () => {
     const refused = await ask("/jobs/nowhere", "gptbot"), other = await ask("/jobs/nowhere", "meta"), person = await ask("/jobs/nowhere");
     expect([refused.status, refused.headers.get("x-ezjobs-rest")]).toEqual([503, "gptbot"]);
     for (const answer of [other, person]) expect([answer.status, answer.headers.has("x-ezjobs-rest")]).toEqual([404, false]);
-    expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 45_003 }, crawlers: { gptbot: { today: 4_001 }, meta: { today: 4 }, claudebot: { today: 4_000 } } });
+    expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 45_002 }, crawlers: { gptbot: { today: 4_000 }, meta: { today: 4 }, claudebot: { today: 4_000 } } });
   });
 });
 
