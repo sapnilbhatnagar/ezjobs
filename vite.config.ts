@@ -71,16 +71,18 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       input: { main: fileURLToPath(new URL("./index.html", import.meta.url)), guideAnalytics: fileURLToPath(new URL("./src/guideAnalytics.tsx", import.meta.url)) },
       output: {
-        experimentalMinChunkSize: 4096,
+        // Keep small lazy pages (especially password recovery) out of main.
+        experimentalMinChunkSize: 2048,
         manualChunks(id) {
           // The Job List downloads its own icons only. check-performance.mjs fails when it needs one from the other group.
           if (id.includes("node_modules/lucide-react/")) return !id.includes("/icons/") || firstIcons.test(id) ? "icons" : "toolIcons";
           if (id.includes("node_modules/posthog-js/")) return "analytics";
           if (id.includes("node_modules/@vercel/analytics/")) return "analytics-vercel";
-          // The shell needs theme and dialog primitives. Rich form fields
-          // are only needed for editing a role, Tracker and Admin.
+          // The list uses IconButton and a plain Dialog. Keep the styled
+          // buttons and dialog sections with the pages that render them.
           if (/node_modules\/(?:@mui|@emotion|@popperjs)\//.test(id)) {
-            return /\/material\/esm\/(?:[^/]*Input[^/]*|TextField|Select|Form[^/]*|Menu[^/]*|List[^/]*|Snackbar[^/]*)\//.test(id)
+            if (/\/material\/esm\/(?:Button|DialogActions|DialogContent|DialogTitle|Typography)\//.test(id)) return "dialogControls";
+            return /\/material\/esm\/(?:[^/]*Input[^/]*|TextField|Select|NativeSelect|Divider|Form[^/]*|Menu[^/]*|List[^/]*|Snackbar[^/]*)\//.test(id)
               ? "formControls" : "material";
           }
         },
