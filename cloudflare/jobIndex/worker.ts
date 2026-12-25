@@ -13,7 +13,8 @@ import { announce, BING_DAY, bingAnswerDates, bingDays, type BingDay, count, typ
 import { atlasCounts, placeList, publicRole, roleList, searchFilter } from "./api.ts";
 import { assistant, connectPage } from "./assistant.ts";
 import { front } from "./front.ts";
-import { hubs, snapshot, snapshotPath, type ListFiles } from "./listSnapshot.ts";
+import { cachedList, collection, directory, maxBytes, parts as listParts, type Release } from "./listPacks.ts";
+import { hubs, secondsLeft, snapshot, snapshotPath, type ListFiles } from "./listSnapshot.ts";
 import { nearest, render, rolePage, sitemap } from "./render.ts";
 import { lastWeek, REPORT, reportPaths, reports, type Week, weekOf } from "./reports.ts";
 
@@ -117,7 +118,7 @@ async function connector(req: Request, serve: DurableObjectStub<Store>) {
 }
 
 const own = {
-  async fetch(req: Request, env: Env, publicPath?: string): Promise<Response> {
+  async fetch(req: Request, env: Env, publicPath?: string, ctx?: ExecutionContext): Promise<Response> {
     const url = new URL(req.url), path = url.pathname, read = req.method === "GET" || req.method === "HEAD";
     const store = (name: string) => env.STORE.get(env.STORE.idFromName(name), { locationHint: "weur" });
     if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain" } });
@@ -126,7 +127,7 @@ const own = {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...open, "Access-Control-Allow-Methods": "GET", "Access-Control-Allow-Headers": "authorization", "Access-Control-Max-Age": "86400" } });
     if (path.startsWith("/private/") || path.startsWith("/build/")) {
       if (!(await builder(req))) return json({ error: "Not authorised" }, 401);
-      const answer = await store(path.startsWith("/private/") ? "private" : "serve").fetch(req), out = new Response(answer.body, answer);
+      const answer = await store(path.startsWith("/private/") ? "private" : path.startsWith("/build/lists/") ? "lists" : "serve").fetch(req), out = new Response(answer.body, answer);
       // Kept copies are handed out before the check above, so nothing from the builder's side may become one.
       out.headers.set("Cache-Control", "private, no-store");
       return out;
@@ -154,10 +155,17 @@ const own = {
     const from = page && !crawls ? sentBy(req, url, agent) : undefined;
     // Public www only. Preserve live referral counting, crawler redirects,
     // credentials and all individual job and search routes.
-    if (env.LISTS && publicPath && !from && !url.search && !req.headers.has("authorization") &&
-        !req.headers.has("cookie") && snapshotPath(path)) {
-      const copy = await snapshot(env.LISTS, path, Number(env.LIST_BUILT_AT));
-      if (copy) return copy;
+    if (publicPath && !from && !url.search && !req.headers.has("authorization") &&
+        !req.headers.has("cookie") && collection(path)) {
+      if (ctx) {
+        const copy = await cachedList(path, caches.default, part => store("lists").fetch(self + "/portion/" + part),
+          work => ctx.waitUntil(work));
+        if (copy) return copy;
+      }
+      if (env.LISTS && snapshotPath(path)) {
+        const copy = await snapshot(env.LISTS, path, Number(env.LIST_BUILT_AT));
+        if (copy) return copy;
+      }
     }
     if (until > Date.now()) return resting(publicPath ?? path, until);
     let answer: Response;
@@ -209,13 +217,13 @@ const own = {
  *  other address, Vercel answers. The two rules for bulk readers and the page of a role are the same as in vercel.json. */
 const host = new URL(site).host, OURS = /^\/(?:jobs(?:$|\/|-sitemap)|(?:job|role)\/|mcp$)/;
 export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
+  async fetch(req: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const url = new URL(req.url), path = url.pathname, agent = req.headers.get("user-agent") ?? "";
     if (url.host !== host) return own.fetch(req, env);
     if (!OURS.test(path)) return fetch(req);
     if (path.startsWith("/jobs/") ? /AhrefsBot/.test(agent) : /^\/(?:job|role)\//.test(path) && /AhrefsBot|GPTBot|meta-externalagent/.test(agent)) return Response.redirect(site + "/robots.txt", 307);
     url.pathname = path.replace(/^\/role\//, "/job/");
-    const answer = await own.fetch(new Request(url, req), env, path), out = new Response(answer.body, answer);
+    const answer = await own.fetch(new Request(url, req), env, path, ctx), out = new Response(answer.body, answer);
     out.headers.set("Strict-Transport-Security", "max-age=63072000");
     return out;
   },
@@ -388,6 +396,7 @@ export class Store extends DurableObject<Env> {
   async fetch(req: Request): Promise<Response> {
     const url = new URL(req.url), path = url.pathname;
     try {
+      if (path.startsWith("/build/lists/") || path.startsWith("/portion/")) return await this.#lists(req, path);
       if (path.startsWith("/private/") || path.startsWith("/build/")) return await this.#write(req, path);
       const ix = await this.index(), full = req.headers.get(PASS) === "1";
       if (path === "/status") return json(ix ? { version: ix.head.version, at: new Date(ix.head.at * 1000).toISOString(), roles: ix.head.roles, wide: ix.head.roles - ix.head.catalogue.length, fresh: ix.recent({}).length, employers: ix.employers, older: ix.head.older ?? 0, pages: ix.pages.size, salaries: ix.salaries.size, announced: this.#announced("announce"), google: this.#announced("google"), bing: this.#announced("bing"), next: await this.ctx.storage.getAlarm(), assistants: this.#count("assistants"), built: this.#count("pages"), budgets, crawlers: Object.fromEntries(CRAWLERS.map(([name, , pages]) => [name, { ...this.#count(`pages/${name}`), share: pages }])) } : { roles: 0 });
@@ -459,6 +468,55 @@ export class Store extends DurableObject<Env> {
       console.warn(JSON.stringify({ event: "index_failure", path: path.slice(0, 80), message: (error as Error).message.slice(0, 120) }));
       return new Response("Unavailable", { status: 503, headers: { ...open, "Retry-After": "60", "Cache-Control": "no-store" } });
     }
+  }
+  // A separate object holds only public HTML. The edge never forwards an
+  // incoming /portion request. All /build requests require the builder identity.
+  async #lists(req: Request, path: string): Promise<Response> {
+    const upload = req.method === "PUT" ? await req.arrayBuffer() : null;
+    const next = req.method === "POST" ? await req.json() as Release : null;
+    const active = this.#head<Release>("active");
+    const serve = /^\/portion\/(\d{1,3})$/.exec(path);
+    if (serve) {
+      const ttl = active && secondsLeft(active.at);
+      if (!active || !ttl) return json(null, 404);
+      const file = this.#sql.exec<{ data: ArrayBuffer }>("SELECT data FROM parts WHERE name='html' AND version=? AND part=?",
+        active.version, Number(serve[1])).toArray()[0];
+      return file ? new Response(file.data, { headers: {
+        "X-EzJobs-Version": active.version, "X-EzJobs-Snapshot": String(active.at),
+        "Content-Type": "application/octet-stream", "Cache-Control": "public, max-age=" + Math.min(4 * HOUR, ttl),
+      } }) : json(null, 404);
+    }
+    if (path === "/build/lists/status" && req.method === "GET") return json(active);
+    const pending = this.#head<Release>("pending");
+    const part = /^\/build\/lists\/([0-9a-f]{16})\/(\d{1,3})$/.exec(path);
+    if (part && upload) {
+      const n = Number(part[2]), file = upload;
+      if (!pending || pending.version !== part[1] || n >= listParts || !secondsLeft(pending.at)) return json(null, 409);
+      const count = directory(new Uint8Array(file), n).size;
+      this.#sql.exec("INSERT OR REPLACE INTO html_files VALUES(?,?,?,?)", n, file.byteLength, count, pending.version);
+      this.#sql.exec("INSERT OR REPLACE INTO parts VALUES('html',?,?,?)", pending.version, n, file);
+      return json({ count });
+    }
+    if (!next) return json(null, 405);
+    if (!/^[a-f0-9]{16}$/.test(next.version) || !secondsLeft(next.at) || !Number.isSafeInteger(next.pages) ||
+        next.pages < 1 || next.bytes < 1 || next.bytes > maxBytes || !Number.isSafeInteger(next.bytes)) return json(null, 400);
+    if (next.version === active?.version) return json(active);
+    if (active && (active.at >= next.at || next.pages < active.pages * 0.75)) return json(null, 409);
+    if (path === "/build/lists/start") {
+      this.#sql.exec("CREATE TABLE IF NOT EXISTS html_files(part INTEGER PRIMARY KEY, bytes INTEGER, pages INTEGER, version TEXT)");
+      this.#sql.exec("DELETE FROM html_files");
+      this.#sql.exec("DELETE FROM parts WHERE name='html' AND version<>?", active?.version ?? "");
+      this.#sql.exec("INSERT OR REPLACE INTO heads VALUES('pending',?)", JSON.stringify(next));
+      return json(next);
+    }
+    if (path !== "/build/lists/commit" || !pending || pending.version !== next.version) return json(null, 409);
+    const stored = this.#sql.exec<{ n: number; bytes: number; pages: number }>(
+      "SELECT count(*) n, sum(bytes) bytes, sum(pages) pages FROM html_files WHERE version=?", pending.version).one();
+    if (stored.n !== listParts || stored.bytes !== pending.bytes || stored.pages !== pending.pages) return json(null, 409);
+    this.#sql.exec("INSERT OR REPLACE INTO heads VALUES('active',?)", JSON.stringify(pending));
+    this.#sql.exec("DELETE FROM heads WHERE name='pending'");
+    this.#sql.exec("DELETE FROM parts WHERE name='html' AND version<>?", pending.version);
+    return json(pending);
   }
   async #write(req: Request, path: string): Promise<Response> {
     const part = PART.exec(path);

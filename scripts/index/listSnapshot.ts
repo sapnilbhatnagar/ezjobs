@@ -29,7 +29,7 @@ export async function readIndex(version: string, read: Send) {
   throw Error("Index exceeds snapshot read budget");
 }
 
-function validate(path: string, html: string | null, at: number): asserts html is string {
+export function validate(path: string, html: string | null, at: number): asserts html is string {
   const schema = html?.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1];
   const page = schema && JSON.parse(schema)[0];
   if (!html || !html.includes('rel="canonical" href="' + origin + path + '"') || !html.includes("<h1>") ||

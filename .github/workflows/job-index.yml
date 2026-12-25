@@ -8,7 +8,7 @@ on:
       task:
         type: choice
         default: all
-        options: [all, publish, snapshot]
+        options: [all, publish, snapshot, refresh]
       lane:
         description: Read one hiring system only
         type: choice
@@ -91,7 +91,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: [free, read]
-    if: always() && needs.free.outputs.public == 'true' && inputs.task != 'snapshot'
+    if: always() && needs.free.outputs.public == 'true' && inputs.task != 'snapshot' && inputs.task != 'refresh'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     concurrency:
@@ -110,3 +110,22 @@ jobs:
       - run: node --max-old-space-size=8000 scripts/index/publish.ts
         env:
           INDEX_NEW_BOARDS: ${{ vars.INDEX_NEW_BOARDS }}
+
+  refresh:
+    needs: [free, publish]
+    if: always() && !cancelled() && needs.free.outputs.public == 'true' && (inputs.task == 'refresh' || needs.publish.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    concurrency:
+      group: ezjobs-refresh-lists
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - run: node scripts/index/refreshLists.ts
