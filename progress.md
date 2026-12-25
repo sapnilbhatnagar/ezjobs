@@ -2,7 +2,7 @@
 
 ## 25 December 2026 · Job List, admin, guides and CVs
 
-The world map starts independent reads together. The list reuses one complete public browse result for 15 seconds and avoids rebuilding unchanged cards. In five local Chromium runs with 40 fixture roles and 120 ms simulated delay, median time to map counts fell from 316 to 185 ms and immediate return from 163 to 9 ms. Admin defers its plan and distinguishes missing traffic data from zero. Patched MapLibre and DOMPurify and pinned the HTML parser used by html-to-text. Production dependency audit clean.
+The world map starts independent reads together. The list reuses one complete public browse result for 15 seconds and avoids rebuilding unchanged cards. In five local Chromium runs with 40 fixture roles and 120 ms simulated delay, median time to map counts fell from 316 to 185 ms and immediate return from 163 to 9 ms. Admin defers its plan and distinguishes missing traffic data from zero. Patched MapLibre and DOMPurify and pinned the HTML parser used by html-to-text. Updated the build and browser test dependencies within their existing version ranges. The full npm audit, 1,167 tests, both TypeScript projects and the production build passed. Initial JS was 178,043 bytes gzipped. The CV readers load separately when a file is selected.
 
 Four job title comparisons link to role lists. Repaired answer page image dimensions and the search crawler check. The local release kept 30 static and 55,819 directory sitemap addresses, added four and preserved robots.txt. The assistant directory uses the same title snapshot as the homepage.
 
