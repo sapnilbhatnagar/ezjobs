@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 25 December 2026 · Search coverage after the guide review
+
+Measure the 27 published guides as a group and by landing page. Compare crawler access, indexed pages, impressions, clicks and consented visits that lead to a job. Check the Bing sitemap fetch date and its count separately from URL submission receipts. Recheck on 28 December and compare Google traffic on 5 January.
+
 ## 25 December 2026 · Follow-up after the code audit
 
 The [source review](docs/audit-2026-12-25.md) covers the original 445 TypeScript and MJS files. Monitor Auto Apply as its own landing page. Compare search clicks, indexed pages and confirmed referrals against the [growth baseline](docs/growth-plan.md) after the reporting delay. Keep applicant details and form answers outside analytics.

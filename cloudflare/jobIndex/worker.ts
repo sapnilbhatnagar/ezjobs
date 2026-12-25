@@ -9,7 +9,7 @@ import { directoryNotice } from "../../server/discovery.ts";
 import { knownSources, referral } from "../../shared/analytics.ts";
 import { bucketOf, hexId, indexId, open as openIndex, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
-import { announce, BATCH, bingDays, type BingDay, count, type Counted, EVERY, GOOGLE_BATCH, GOOGLE_DAY, googleDay, hasJobData, jobsForGoogle, largestLists, learned, listsForBing, news, newsForGoogle, NOTICES, publicAddresses, techPages, tellBing, tellGoogle } from "./announce.ts";
+import { announce, BATCH, BING_DAY, bingAnswerDates, bingDays, type BingDay, count, type Counted, dailyLists, EVERY, GOOGLE_BATCH, GOOGLE_DAY, googleDay, hasJobData, jobsForGoogle, learned, listsForBing, news, newsForGoogle, NOTICES, publicAddresses, techPages, tellBing, tellGoogle } from "./announce.ts";
 import { atlasCounts, placeList, publicRole, roleList, searchFilter } from "./api.ts";
 import { assistant, connectPage } from "./assistant.ts";
 import { front } from "./front.ts";
@@ -75,7 +75,9 @@ const CRAWLERS: [name: string, agent: RegExp, pages: number][] = [
 ];
 /** New pages the store builds in a day for everyone together. The free plan gives it 100,000 requests for everything, and
  *  people's searches, the map and publishing need their part. */
-const ALL_PAGES = 85_000, CRAWLER = "x-ezjobs-crawler", REST = "x-ezjobs-rest";
+// Reserve 128 of the existing allowance for the sitemap index and children.
+// At 14 children this covers eight complete uncached reads during busy days.
+const ALL_PAGES = 85_000, SITEMAP_RESERVE = 128, CRAWLER = "x-ezjobs-crawler", REST = "x-ezjobs-rest";
 /** Which search engine, assistant or social site sent a person to a page. Only a daily total per site is kept, never who came. */
 const FROM = "x-ezjobs-from", ROBOT = /bot|crawl|spider|compatible;|-User\//i;
 function sentBy(req: Request, url: URL, agent: string) {
@@ -136,7 +138,8 @@ const own = {
       return answer;
     }
     const page = path.startsWith("/job"), agent = req.headers.get("user-agent") ?? "", crawls = page ? CRAWLERS.find(([, name]) => name.test(agent))?.[0] : undefined;
-    const until = page ? Math.max(rest.get("all") ?? 0, rest.get(crawls ?? "") ?? 0) : 0;
+    const until = page ? Math.max(rest.get("all") ?? 0, rest.get(crawls ?? "") ?? 0,
+      path.startsWith("/jobs-sitemap") ? 0 : rest.get("documents") ?? 0) : 0;
     if (until > Date.now()) return resting(until);
     const from = page && !crawls ? sentBy(req, url, agent) : undefined;
     let answer: Response;
@@ -180,7 +183,9 @@ export default {
 
 const PART = /^\/(private\/[a-z0-9-]{1,60}|build\/index)\/([a-z0-9]{4,40})\/(\d{1,3})$/;
 /** How far the current queue has been delivered, how much went out, and the day the large lists were last queued (for Google, the index it was made from). */
-type Told = Counted & { sent: number; queued: number; listed: string; last?: string; failed?: string; /** Not before this time. */ due?: number; /** The queue holds changes only. */ changes?: true };
+type Told = Counted & { sent: number; queued: number; listed: string; last?: string; failed?: string; /** Not before this time. */ due?: number; /** The queue holds changes only. */ changes?: true;
+  /** Daily IndexNow reminders at the front of this queue. */ daily?: number;
+  /** Published guide dates already acknowledged by Bing. */ accepted?: Record<string, string> };
 const gzip = async (lines: string[]) => new Response(new Blob([lines.join("\n")]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
 export class Store extends DurableObject<Env> {
   #sql = this.ctx.storage.sql;
@@ -194,7 +199,11 @@ export class Store extends DurableObject<Env> {
     this.#sql.exec("CREATE TABLE IF NOT EXISTS packs(bucket INTEGER PRIMARY KEY, data BLOB)");
   }
   /** For the admin report: pages IndexNow accepted today, and those still waiting for their turn. */
-  #announced(name: "announce" | "google" | "bing") { const s = this.#head<Told>(name); return s ? { ...count(s, name === "google" ? googleDay() : new Date().toISOString().slice(0, 10), 0), waiting: s.queued - s.sent, last: s.last ?? null, failed: s.failed ?? null } : null; }
+  #announced(name: "announce" | "google" | "bing") {
+    const s = this.#head<Told>(name);
+    return s ? { ...count(s, name === "google" ? googleDay() : new Date().toISOString().slice(0, 10), 0), waiting: s.queued - s.sent, last: s.last ?? null, failed: s.failed ?? null,
+      retryAt: s.failed && s.due && s.due > Date.now() ? new Date(s.due).toJSON() : null } : null;
+  }
   #count(name: "assistants" | "pages" | `pages/${string}`, more = 0) {
     const now = count(this.#counts.get(name) ?? this.#head<Counted>(name) ?? { day: "", today: 0, yesterday: 0 }, new Date().toISOString().slice(0, 10), more);
     this.#counts.set(name, now);
@@ -253,10 +262,12 @@ export class Store extends DurableObject<Env> {
   async #plan(ix: JobIndex, before: string[]) {
     const tech = techPages(ix), now = publicAddresses(ix, reportPaths(this.#weeks(ix)), tech), state = this.#head<Told>("announce"), today = new Date().toISOString().slice(0, 10);
     // The first time, everything already in the sitemaps counts as known.
-    const known = state && !state.changes ? new Set(now) : learned((await this.#lines("announce/told")) ?? before, (await this.#lines("announce/queue")) ?? [], state?.sent ?? 0), queue = news(known, now, state?.listed === today ? [] : largestLists(ix, tech));
+    const previous = (await this.#lines("announce/queue")) ?? [];
+    const known = state && !state.changes ? new Set(now) : learned((await this.#lines("announce/told")) ?? before, previous, state?.sent ?? 0);
+    const daily = dailyLists(ix, known, today, previous, state), queue = news(known, now, daily);
     await this.#keepLines("announce/told", [...known]);
     await this.#keepLines("announce/queue", queue);
-    this.#tell({ day: "", today: 0, yesterday: 0, ...state, sent: 0, queued: queue.length, listed: today, changes: true });
+    this.#tell({ day: "", today: 0, yesterday: 0, ...state, sent: 0, queued: queue.length, listed: today, daily: daily.length, changes: true });
     const google = this.env.GOOGLE_INDEXING ? await this.#planGoogle(ix) : 0;
     // A timer left from before can be hours away. Each queue keeps its own waiting time, so waking early sends nothing too soon.
     const soon = Date.now() + EVERY;
@@ -297,11 +308,29 @@ export class Store extends DurableObject<Env> {
     const key = this.env.BING_WEBMASTER, state = this.#head<Told>("bing");
     if (!key) return null;
     if ((state?.due ?? 0) > Date.now()) return state!.due!;
+    const day = new Date().toISOString().slice(0, 10), tally = count(state ?? { day: "", today: 0, yesterday: 0 }, day, 0);
+    const remaining = BING_DAY - tally.today;
+    if (remaining <= 0) return Date.parse(day) + 86400_000;
     const ix = await this.index().catch(() => null);
     if (!ix) return Date.now() + 3600_000;
-    const told = new Set(await this.#lines("bing/told")), lists = listsForBing(ix, told), answer = await tellBing(lists, key), due = Date.now() + answer.wait;
-    if (answer.done) await this.#keepLines("bing/told", [...told, ...lists.slice(0, answer.done)]);
-    this.#tell({ ...state, ...count(state ?? { day: "", today: 0, yesterday: 0 }, new Date().toISOString().slice(0, 10), answer.done), sent: told.size + answer.done, queued: told.size + lists.length, listed: ix.head.version, ...(answer.done ? { last: new Date().toISOString() } : {}), failed: answer.failed, due }, "bing");
+    const [saved, dates] = await Promise.all([this.#lines("bing/told"), bingAnswerDates()]);
+    const told = new Set(saved), accepted = state?.accepted ?? {};
+    // Earlier deployments kept only paths. Use their last successful submission
+    // date once, so an upgrade alone never resubmits unchanged answers.
+    if (!state?.accepted) for (const path of told) if (path === "/auto-apply" || path === "/guides" || path.startsWith("/guides/"))
+      accepted[path] = state?.last?.slice(0, 10) ?? day;
+    const lists = listsForBing(ix, told, dates, accepted);
+    const answer = await tellBing(lists.slice(0, remaining), key), due = Date.now() + answer.wait;
+    if (answer.done) {
+      const previous = told.size;
+      for (const path of lists.slice(0, answer.done)) {
+        told.add(path);
+        if (dates?.[path]) accepted[path] = dates[path];
+      }
+      if (previous !== told.size) await this.#keepLines("bing/told", [...told]);
+    }
+    this.#tell({ ...state, ...count(tally, day, answer.done), sent: told.size, queued: told.size + lists.length - answer.done, listed: ix.head.version, accepted,
+      ...(answer.done ? { last: new Date().toISOString() } : {}), failed: answer.failed ?? (dates ? undefined : "Static sitemap unavailable"), due }, "bing");
     return due;
   }
   /** Bing's own figures for the admin, read again after an hour. An older copy stays when Bing does not answer. */
@@ -326,9 +355,13 @@ export class Store extends DurableObject<Env> {
       // The site falls back to its own Directory while there is no index here.
       if (!ix) return new Response("No index yet", { status: 503, headers: { ...open, "Retry-After": "300", "Cache-Control": "no-store" } });
       if (path.startsWith("/job")) {
+        const used = this.#count("pages").today;
+        const pause = used >= ALL_PAGES ? "all" : used >= ALL_PAGES - SITEMAP_RESERVE && !path.startsWith("/jobs-sitemap") ? "documents" : "";
+        if (pause) return new Response("Enough for today", { status: 503, headers: { ...open, [REST]: pause, "Cache-Control": "no-store" } });
+        this.#count("pages", 1);
         const from = req.headers.get(FROM);
         if (from) this.#arrived(from);
-        const by = CRAWLERS.find(([name]) => name === req.headers.get(CRAWLER)), spent = this.#count("pages", 1).today > ALL_PAGES ? "all" : by && this.#count(`pages/${by[0]}`, 1).today > by[2] ? by[0] : "";
+        const by = CRAWLERS.find(([name]) => name === req.headers.get(CRAWLER)), spent = by && this.#count(`pages/${by[0]}`, 1).today > by[2] ? by[0] : "";
         if (spent) return new Response("Enough for today", { status: 503, headers: { ...open, [REST]: spent, "Cache-Control": "no-store" } });
       }
       if (path === "/mcp" && req.method === "POST") {

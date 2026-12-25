@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { guidePaths } from "../../shared/analytics.ts";
 
 vi.mock("cloudflare:workers", () => ({ DurableObject: class { constructor(public ctx: unknown, public env: unknown) {} } }));
 vi.mock("jose", () => ({ createRemoteJWKSet: () => ({}), jwtVerify: async (token: string) => {
@@ -18,6 +19,58 @@ async function worker(store: Answer) {
 const site = vi.fn<typeof fetch>();
 beforeEach(() => { site.mockReset(); vi.stubGlobal("fetch", site); vi.spyOn(console, "warn").mockImplementation(() => {}); });
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+describe("Bing delivery alarms", () => {
+  const paths = ["/auto-apply", "/guides", ...guidePaths], today = new Date().toISOString().slice(0, 10);
+  const sitemap = (updated: string[]) => new Response("<urlset>" + paths.map(path =>
+    `<url><loc>https://www.ezjobs.company${path}</loc><lastmod>${updated.includes(path) ? today : "2026-10-24"}</lastmod></url>`).join("") + "</urlset>");
+  async function setup(todayCount: number) {
+    const { Store } = await worker(() => new Response());
+    let state = { day: today, today: todayCount, yesterday: 0, last: "2026-10-24T13:00:00Z", due: 0, accepted: undefined as Record<string,string> | undefined };
+    let data = await new Response(new Blob([["/", ...paths].join("\n")]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+    const sql = { exec(query: string, name: string, value: string, bytes: ArrayBuffer) {
+      if (query.startsWith("INSERT") && name === "bing") state = JSON.parse(value);
+      if (query.startsWith("INSERT") && name === "bing/told") data = bytes;
+      return { toArray: () => name === "bing" ? [{ value: JSON.stringify(state) }] : name === "bing/told" ? [{ data }] : [] };
+    } };
+    const setAlarm = vi.fn(), store = new Store({ storage: { sql, setAlarm } } as never, { BING_WEBMASTER: "secret" } as never);
+    const load = vi.spyOn(store, "index").mockResolvedValue({ head: { version: "v" }, pages: new Map() } as never);
+    return { setAlarm, load, read: () => state, run: () => store.alarm() };
+  }
+  it("does no network or index work after spending the UTC day's limit", async () => {
+    const { run, setAlarm, load } = await setup(100);
+    await run();
+    expect(load).not.toHaveBeenCalled();
+    expect(site).not.toHaveBeenCalled();
+    expect(setAlarm).toHaveBeenCalledWith(Date.parse(today) + 86400_000);
+  });
+  it("keeps prior submissions across failed sitemap reads and acknowledges only the remaining quota", async () => {
+    const { run, read } = await setup(99);
+    const updated = [paths[0], paths[1]];
+    site.mockResolvedValueOnce(new Response("offline", { status: 503 }));
+    await run();
+    expect(site).toHaveBeenCalledTimes(1);
+    expect(read().accepted?.[paths[0]]).toBe("2026-10-24");
+    read().due = 0;
+    site.mockResolvedValueOnce(sitemap(updated)).mockResolvedValueOnce(Response.json({ d: { DailyQuota: 500, MonthlyQuota: 1000 } }))
+      .mockResolvedValueOnce(Response.json({ d: null }));
+    await run();
+    expect(JSON.parse(String(site.mock.calls[3][1]?.body)).urlList).toEqual(["https://www.ezjobs.company/auto-apply"]);
+    expect(read().today).toBe(100);
+    expect(read().accepted).toMatchObject({ "/auto-apply": today, "/guides": "2026-10-24" });
+  });
+  it("keeps unaccepted versions eligible after Bing requests a pause", async () => {
+    const { run, read } = await setup(0);
+    site.mockResolvedValueOnce(sitemap(["/guides"])).mockResolvedValueOnce(Response.json({ d: { DailyQuota: 500, MonthlyQuota: 1000 } }))
+      .mockResolvedValueOnce(new Response("", { status: 429, headers: { "Retry-After": "86400" } }));
+    const start = Date.now();
+    await run();
+    expect(read().due).toBeGreaterThanOrEqual(start + 86400_000);
+    expect(read().accepted?.["/guides"]).toBe("2026-10-24");
+    await run();
+    expect(site).toHaveBeenCalledTimes(3);
+  });
+});
 
 describe("when the index cannot answer", () => {
   it("asks search engines to come back and leaves the site alone", async () => {
@@ -69,6 +122,24 @@ describe("the day's share", () => {
     const { ask, asked } = await worker(() => new Response("A page"));
     await ask("/jobs/spain", person, { "x-ezjobs-crawler": "gptbot", "x-ezjobs-pass": "1" });
     expect([...asked[0].headers.keys()]).toEqual([]);
+  });
+  it("keeps sitemap reads available when the public page allowance is spent, within the same daily limit", async () => {
+    const { Store, ask, asked } = await worker(req => store.fetch(req));
+    const day = new Date().toISOString().slice(0, 10);
+    const sql = { exec: (query: string, name?: string) => ({ toArray: () =>
+      query.startsWith("SELECT value") && name === "pages" ? [{ value: JSON.stringify({ day, today: 84_999, yesterday: 0 }) }] : [] }) };
+    const store = new Store({ storage: { sql, getAlarm: async () => null } } as never, {} as never);
+    vi.spyOn(store, "index").mockResolvedValue({ head: { version: "v", at: 1798000000, roles: 0, catalogue: [], places: [], companies: [], countries: [] }, byCountry: new Map(), byPlace: new Map(), byCompany: new Map(), pages: new Map(), salaries: new Map(), recent: () => [] } as never);
+    expect((await ask("/jobs/tech")).status).toBe(503);
+    expect((await ask("/job/closed")).status).toBe(503);
+    expect(asked).toHaveLength(1);
+    const root = await ask("/jobs-sitemap.xml", "bingbot");
+    expect(root.status).toBe(200);
+    expect(await root.text()).toContain("/jobs-sitemap-0.xml");
+    const last = await ask("/jobs-sitemap-0.xml", "Googlebot");
+    expect(last.status).toBe(503);
+    expect(Number(last.headers.get("Retry-After"))).toBeGreaterThan(0);
+    expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 85_000 } });
   });
   it("counts pages and nothing else", async () => {
     const { Store } = await worker(() => new Response()), today = new Date().toISOString().slice(0, 10);

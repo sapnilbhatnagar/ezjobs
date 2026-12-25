@@ -3,6 +3,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { LIFETIME, PRICING } from "../../src/lib/accessRules.ts";
+import { guidePaths } from "../../shared/analytics.ts";
+import { site } from "../../shared/marketing.ts";
 import { featuredMarkets } from "../../shared/searchPilot.ts";
 import { listedOn } from "../../shared/listedOn.ts";
 import { searchGroups } from "../../shared/siteLinks.ts";
@@ -69,13 +71,19 @@ export async function buildProduct(output, index, escape) {
     if (!roles.has(group)) roles.set(group, []);
     roles.get(group).push(slug);
   }
-  if (roles.size) {
-    const guide = await fs.readFile(new URL("../../public/llms.txt", import.meta.url), "utf8");
-    const lines = [...roles].map(([group, slugs]) => "- " + group + ": " + slugs.sort().join(", "));
-    await fs.writeFile(path.join(output, "llms.txt"), guide +
-      "\n## Job titles by field\n\nUse these titles after https://www.ezjobs.company/jobs/role/ to find a list across all industries. Check the live list for its date and count. Country and remote lists may cover fewer titles.\n\n" +
-      lines.join("\n") + "\n");
-  }
+  // Keep the assistant directory aligned with the public navigation, even if
+  // the live role lists could not be fetched during a build.
+  const guideLinks = searchGroups.flatMap(([, links]) => links.filter(([href]) => href.startsWith("/guides/")));
+  const pages = new Set(guideLinks.map(([href]) => href));
+  if (guideLinks.length !== pages.size || pages.size !== guidePaths.length || guidePaths.some(href => !pages.has(href)))
+    throw Error("Guide links must match the published routes");
+  const guide = await fs.readFile(new URL("../../public/llms.txt", import.meta.url), "utf8");
+  const linksToGuides = guideLinks.map(([href, title]) => `- [${title}](${site}${href})`);
+  const lines = [...roles].map(([group, slugs]) => "- " + group + ": " + slugs.sort().join(", "));
+  const byRole = roles.size ? "\n## Job titles by field\n\nUse these titles after https://www.ezjobs.company/jobs/role/ to find a list across all industries. Check the live list for its date and count. Country and remote lists may cover fewer titles.\n\n" +
+    lines.join("\n") + "\n" : "";
+  await fs.writeFile(path.join(output, "llms.txt"), guide + "\n## Job search guides and research\n\n" +
+    linksToGuides.join("\n") + "\n" + byRole);
   const folded = every.length ? `<h2>Browse every kind of job</h2>
       ${every.map(([title, list]) => `<details><summary>${escape(title)}</summary><nav aria-label="${escape(title)}">${anchors(list)}</nav></details>`).join("\n      ")}` : "";
   const intro = {
@@ -117,14 +125,13 @@ export async function buildProduct(output, index, escape) {
       ${route === "/" ? `<h2>Is EzJobs the same as EZJobs?</h2><p>No. ${escape(distinct)}</p>
       <p>Featured in ${listedOn.map(([name, , url]) => url ? `<a href="${url}" target="_blank" rel="noopener">${name}</a>` : name).join(", ")}</p>` : ""}
     </main>`;
-    const site = "https://www.ezjobs.company/";
     const schema = {
       "@context": "https://schema.org",
       "@type": route === "/" ? "WebSite" : "WebPage",
       name: route === "/" ? "EzJobs" : page.title,
-      url: site + route.slice(1),
+      url: site + route,
       description: page.description,
-      publisher: { "@id": site + "#organization" },
+      publisher: { "@id": site + "/#organization" },
     };
     const html = index
       .replaceAll(home.title, escape(page.title))

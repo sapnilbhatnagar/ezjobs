@@ -2,6 +2,8 @@
 // These self-identified requests test routing. They cannot verify a real crawler,
 // its origin IP, the search index, ranking or inclusion in any answer.
 import assert from "node:assert/strict";
+import { guidePaths } from "../../shared/analytics.ts";
+import { checkGuideArticle, checkGuideLinks, guideDates } from "./guideDiscovery.ts";
 import { blockedForSearch } from "../../server/indexNow.ts";
 import { origin } from "../../server/discovery.ts";
 
@@ -17,6 +19,8 @@ async function read(path, token = "public") {
   assert.notEqual(response.headers.get("x-vercel-mitigated"), "challenge");
   return response.text();
 }
+const dates = guideDates(await read("/sitemap.xml"));
+checkGuideLinks(await read("/llms.txt"), "/llms.txt");
 const robots = await read("/robots.txt");
 // The first group covers search engines and the crawlers behind answers. Crawlers that fetch the whole site at once have their own.
 const groups = robots.split(/\n\s*\n/).filter(g => /^User-agent:/i.test(g));
@@ -40,16 +44,18 @@ for (const [, file] of files.reverse()) {
 }
 assert.ok(job, "No public job in the published sitemaps");
 const path = "/jobs/remote", role = "/jobs/role/software-engineer", guide = "/guides";
+const articles = process.argv.includes("--all-guides") ? guidePaths : ["/guides/data-analyst-engineer-scientist"];
 for (const agent of agents) {
-  for (const route of ["/", path, role, job, guide, "/auto-apply", "/guides/data-analyst-engineer-scientist"]) {
+  for (const route of ["/", path, role, job, guide, "/auto-apply", ...articles]) {
     const html = await read(route, agent);
     assert.ok(html.includes('rel="canonical" href="' + origin + route + '"'), agent + " canonical " + route);
     assert.ok(!blockedForSearch(html), agent + " indexing " + route);
     assert.ok(/<h1[ >]/.test(html), agent + " missing heading " + route);
     if (route === "/") assert.ok(html.includes('href="/jobs"'));
     if (route === path || route === role) assert.match(html, /href="\/(job|role)\//);
-    if (route === guide) assert.ok(html.includes('href="/guides/'));
+    if (route === "/" || route === guide) checkGuideLinks(html, route);
+    if (articles.includes(route)) checkGuideArticle(html, route, dates.get(route));
     if (route === job) assert.match(html, /Apply on employer site|Unlock with a pass/);
   }
-  console.log(agent, "route check passed for homepage, remote jobs, role list, sitemap job, guides, Auto Apply and a job title comparison");
+  console.log(agent, "route check passed for homepage, remote jobs, role list, sitemap job, guides, Auto Apply and", articles.length, "articles");
 }

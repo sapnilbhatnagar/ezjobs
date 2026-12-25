@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 25 December 2026 · Guide discovery and crawl reliability
+
+Reviewed all 27 published guides, retained their addresses, updated the copy and aligned article details, sources, links and sitemap dates. The homepage linked directly to 10 guides and the assistant directory listed 11 before this review. Both are now built from the full set. Added a public text fallback for expired scripts, restored two historic asset paths, and excluded routing tests from crawler figures.
+
+Bing notifications now track confirmed guide revisions, limit daily sends and retain pending work during backoff. The job sitemap renderer only sorts the requested group. Replaying the 55,819 production URLs and dates produced the same 14 XML files and index byte for byte. The isolated Worker passed 721 page checks. A small share of the existing daily page budget now protects sitemap reads.
+
 ## 25 December 2026 · Auto Apply and code review
 
 Added /auto-apply immediately before Directory. A CV can be read before or after selecting a saved role or search result. Updated the static page, sitemap and assistant text. Fixed account transitions, tracker removal, administrator access checks, board intake, location filters, Bing submission priorities and search attribution. See the [review scope and evidence](docs/audit-2026-12-25.md). The linked database now has 202612252030_tracker_interested. No existing applications were modified by the migration.

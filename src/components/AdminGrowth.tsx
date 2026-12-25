@@ -564,13 +564,17 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
                   <th>Pages opened</th>
                   <th>Shown in results</th>
                   <th>Clicks</th>
+                  <th>Crawl errors</th>
+                  <th>4xx</th>
+                  <th>5xx</th>
+                  <th>Robots exclusions</th>
                 </tr>
               </thead>
               <tbody>
                 {days.slice(-7).reverse().map((d) => (
                   <tr key={d.date}>
                     <td>{date(d.date, false)}</td>
-                    {[d.held, d.opened, d.shown, d.clicks].map((v, i) => (
+                    {[d.held, d.opened, d.shown, d.clicks, d.errors, d.http4xx, d.http5xx, d.robots].map((v, i) => (
                       <td key={i}>{v === undefined ? "No figure" : n(v)}</td>
                     ))}
                   </tr>
@@ -578,6 +582,7 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
               </tbody>
             </table>
           </div>
+          <p>Robots rules protect private and filtered pages. Error counts can overlap. A 4xx response can mean a closed vacancy or a request limit. A 5xx response means the server failed to return a page.</p>
           <p>{held.links !== undefined && <>Bing reports {n(held.links)} incoming links. </>}Figures can take two days to update.</p>
         </section>
       )}

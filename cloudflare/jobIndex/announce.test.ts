@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { generateKeyPairSync } from "node:crypto";
 import { guidePaths } from "../../shared/analytics.ts";
-import { announce, bingDays, BING_WAIT, count, EVERY, googleDay, learned, listsForBing, news, newsForGoogle, NOTICE_TO, tellBing, tellGoogle } from "./announce.ts";
+import { announce, bingAnswerDates, bingDays, BING_WAIT, count, dailyLists, EVERY, googleDay, learned, listsForBing, news, newsForGoogle, NOTICE_TO, tellBing, tellGoogle } from "./announce.ts";
 
 describe("telling search engines about changes", () => {
   it("announces the largest lists, then new pages in order of use with a closed one after every third", () => {
@@ -15,6 +15,15 @@ describe("telling search engines about changes", () => {
     const told = ["/jobs", "/job/old"], queue = ["/job/a", "-/job/old", "/job/b"], known = learned(told, queue, 2);
     expect([...known]).toEqual(["/jobs", "/job/a"]);
     expect(news(known, ["/job/a", "/job/b", "/jobs"])).toEqual(["/job/b"]);
+  });
+  it("retains only undelivered daily reminders during a same-day rebuild", () => {
+    const live = ["/jobs/tech", "/jobs/remote", "/jobs/france"], closed = "/jobs/spain", known = new Set([live[0], live[1], closed]);
+    const ix = { pages: new Map(live.map((path) => [path, [30, 5, 1]])) } as never;
+    const previous = [live[0], closed, live[1], live[2]], state = { listed: "2026-12-20", sent: 1, daily: 3 };
+    const daily = dailyLists(ix, known, state.listed, previous, state);
+    expect(news(known, live, daily)).toEqual([live[1], live[2], "-" + closed]);
+    expect(dailyLists(ix, known, state.listed, previous, { ...state, sent: 3 })).toEqual([]);
+    expect(dailyLists(ix, known, "2026-12-21", previous, state)).toEqual(live.slice(0, 2));
   });
   it("counts each day on its own and keeps yesterday's total for the daily report", () => {
     const first = count({ day: "", today: 0, yesterday: 0 }, "2026-12-22", 60);
@@ -43,7 +52,7 @@ describe("one engine refusing a notice", () => {
       const later = new Date(now + 12 * 3600_000).toUTCString();
       expect(await announce(["/jobs"], reply(later))).toEqual({ wait: 12 * 3600_000, failed: "HTTP 429" });
       expect(await tellBing(["/jobs"], "key", reply(later))).toEqual({ done: 0, wait: 12 * 3600_000, failed: "HTTP 429" });
-      for (const value of [new Date(now - 3600_000).toUTCString(), "later", "0", "10"]) {
+      for (const value of [new Date(now - 3600_000).toUTCString(), "later", "0", "10", "9000000000000"]) {
         expect((await announce(["/jobs"], reply(value))).wait).toBe(6 * 3600_000);
       }
     } finally { clock.mockRestore(); }
@@ -59,17 +68,18 @@ describe("one engine refusing a notice", () => {
 });
 
 describe("giving Bing lists directly", () => {
+  const answers = ["/auto-apply", "/guides", ...guidePaths.slice().reverse()];
+  const dates = Object.fromEntries(answers.map((path) => [path, "2026-10-24"]));
   const bing = (daily: number, monthly: number, status = 200) => { const sent: string[][] = []; return { sent, send: (async (at: unknown, init?: RequestInit) => {
     if (String(at).includes("GetUrlSubmissionQuota")) return Response.json({ d: { DailyQuota: daily, MonthlyQuota: monthly } });
     expect(String(at)).toBe("https://ssl.bing.com/webmaster/api.svc/json/SubmitUrlBatch?apikey=secret");
     const body = JSON.parse(String(init!.body)); expect(body.siteUrl).toBe("https://www.ezjobs.company/"); sent.push(body.urlList);
-    return new Response("{}", { status });
+    return Response.json({ d: null }, { status });
   }) as typeof fetch }; };
   const paths = Array.from({ length: 300 }, (_, n) => "/jobs/" + n);
   it("gives Bing up to eight previously unseen answer pages after home, newest guides first", async () => {
     const ix = { pages: new Map([["/jobs/tech", [25, 1, 1]]]) } as never;
-    const next = (told: Set<string>) => listsForBing(ix, told, () => true);
-    const answers = ["/auto-apply", "/guides", ...guidePaths.slice().reverse()];
+    const next = (told: Set<string>) => listsForBing(ix, told, dates, dates);
     const first = next(new Set());
     expect(first).toEqual(["/", ...answers.slice(0, 8), "/jobs/tech"]);
     // A short quota leaves the unsubmitted part of the batch eligible.
@@ -85,8 +95,35 @@ describe("giving Bing lists directly", () => {
   });
   it("takes each kind of question in turn, technology first, and leaves out what Bing has", () => {
     const pages = new Map(Object.entries({ "/jobs/spain": 900, "/jobs/tech": 500, "/jobs/visa-sponsorship": 40, "/jobs/visa-sponsorship/tech": 20, "/jobs/remote": 300, "/jobs/germany/english-speaking": 30, "/jobs/internships": 10, "/jobs/company/acme": 999, "/jobs/france": 800 }).map(([path, size]) => [path, [size, 1, 1]]));
-    expect(listsForBing({ pages } as never, new Set(["/jobs/france"]), (path) => path.endsWith("/tech"))[0]).toBe("/");
-    expect(listsForBing({ pages } as never, new Set(["/", "/jobs/france", "/auto-apply", "/guides", ...guidePaths]), (path) => path.endsWith("/tech"))).toEqual(["/jobs/visa-sponsorship/tech", "/jobs/germany/english-speaking", "/jobs/remote", "/jobs/internships", "/jobs/tech", "/jobs/visa-sponsorship", "/jobs/spain"]);
+    expect(listsForBing({ pages } as never, new Set(["/jobs/france"]), dates, {})[0]).toBe("/");
+    expect(listsForBing({ pages } as never, new Set(["/", "/jobs/france", ...answers]), dates, dates)).toEqual(["/jobs/visa-sponsorship/tech", "/jobs/germany/english-speaking", "/jobs/remote", "/jobs/internships", "/jobs/tech", "/jobs/visa-sponsorship", "/jobs/spain"]);
+  });
+  it("reads only allowlisted published dates, refusing broken or incomplete sitemaps", async () => {
+    const url = "https://www.ezjobs.company", rows = answers.map(path => `<url><loc>${url + path}</loc><lastmod>2026-10-24</lastmod></url>`);
+    const read = (xml: string) => bingAnswerDates((async (at: unknown, init?: RequestInit) => {
+      expect([at, init?.redirect, init?.headers]).toEqual([url + "/sitemap.xml", "error", undefined]);
+      return new Response(xml);
+    }) as typeof fetch);
+    const whole = "<urlset>" + rows.join("\n") + '<url><loc>https://elsewhere.test/guides</loc><lastmod>2026-10-26</lastmod></url></urlset>';
+    expect(await read(whole)).toEqual(dates);
+    for (const invalid of [whole.slice(0, -10), whole.replace(rows[0], ""), whole.replace(url, "https://example.org"), whole.replace(rows[1], rows[0]), whole.replace("2026-10-24", "2026-02-31"), whole.replace("2026-10-24", "2999-10-24")])
+      expect(await read(invalid)).toBeNull();
+    expect(await bingAnswerDates((async () => { throw Error("offline"); }) as typeof fetch)).toBeNull();
+  });
+  it("prioritises only newer guide revisions and keeps sending job lists during sitemap outages", () => {
+    const ix = { pages: new Map([["/jobs/tech", [25, 1, 1]]]) } as never;
+    const told = new Set(["/", ...answers]), first = answers[2], second = answers[9];
+    const updates = { ...dates, [first]: "2026-11-01", [second]: "2026-12-01", [answers[4]]: "2026-09-01" };
+    expect(listsForBing(ix, told, updates, dates)).toEqual([second, first, "/jobs/tech"]);
+    expect(listsForBing(ix, told, null, dates)).toEqual(["/jobs/tech"]);
+    expect(listsForBing(ix, told, updates, { ...dates, [second]: updates[second] })).toEqual([first, "/jobs/tech"]);
+  });
+  it("never treats missing quota or errors inside a 200 response as acceptance", async () => {
+    const good = { d: { DailyQuota: 100, MonthlyQuota: 100 } };
+    for (const [quota, reply] of [[{ ErrorCode: 3 }, {}], [{ d: { DailyQuota: null, MonthlyQuota: 100 } }, {}], [good, { ErrorCode: 5 }], [good, { d: null, ErrorCode: 4 }]]) {
+      const answer = await tellBing(paths, "secret", (async (url: unknown) => Response.json(String(url).includes("Quota") ? quota : reply)) as typeof fetch);
+      expect(answer).toMatchObject({ done: 0, wait: BING_WAIT, failed: expect.stringMatching(/^Invalid Bing/) });
+    }
   });
   it("sends no more than Bing still takes today and this month", async () => {
     for (const [daily, monthly, done] of [[100, 700, 100], [100, 40, 40], [5000, 9000, 100], [0, 700, 0], [100, 0, 0]]) {

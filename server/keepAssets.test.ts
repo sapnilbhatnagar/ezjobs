@@ -35,3 +35,20 @@ it("still releases without a list, without a connection and at its size limit", 
   expect(await keepAssets({ dist: await build(), site, today, get: (async () => { throw Error("down"); }) as typeof fetch })).toMatchObject({ own: 2, kept: 0 });
   expect(await keepAssets({ dist: await build(), site, today, most: 20, get: live({ own: ["a.js", "b.js"] }) })).toMatchObject({ kept: 1 });
 });
+
+it("retains the last release after an interrupted manifest and script read without retrying throttled files", async () => {
+  const calls = new Map<string, number>();
+  const get = async (url: string, options: RequestInit) => {
+    expect(options.redirect).toBe("error");
+    const path = new URL(url).pathname, n = (calls.get(path) ?? 0) + 1;
+    calls.set(path, n);
+    if (path.endsWith("kept.json")) return n === 1 ? new Response("", {status: 502}) : Response.json({ own: ["old.js", "busy.js", "error.js"] });
+    if (path.endsWith("busy.js")) return new Response("", {status: 429});
+    if (path.endsWith("error.js")) return Response.json({error: true});
+    if (n === 1) throw Error("timeout");
+    return new Response("app", {headers: {"content-type": "application/javascript"}});
+  };
+  expect(await keepAssets({dist: await build(), site, today, get})).toMatchObject({kept: 1, bytes: 3});
+  expect(calls.get("/assets/busy.js")).toBe(1);
+  expect(calls.get("/assets/error.js")).toBe(1);
+});

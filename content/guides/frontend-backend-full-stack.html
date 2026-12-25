@@ -11,6 +11,13 @@
 <h2 id="title">How do you search beyond “software engineer”?</h2>
 <p>Start with <a href="/jobs/role/software-engineer">software engineer jobs</a> and open the specialist list that fits your strongest example. A title can appear in several lists. Count a vacancy once if the employer and job reference match.</p>
 <p>If you write JavaScript, check where the code runs. A job about component libraries and browser performance points towards frontend. A job about background workers, databases and service reliability points towards backend. The programming language alone tells you little.</p>
+<h2 id="retry">What happens if the save succeeds but the response never arrives?</h2>
+<p>Try this in a small demo. Save a search for “designer in Leeds”, let the server write the record, then drop the response. The browser times out. Press Retry twice. How many searches appear when you reload?</p>
+<ul>
+<li><strong>Frontend.</strong> Keep the title and location on screen. Tell the user you couldn’t confirm the save. Let them retry with the keyboard.</li>
+<li><strong>Backend.</strong> Give that save attempt an identifier. Reuse it on retries and enforce uniqueness within the account. Test that a different account can still save the same search.</li>
+<li><strong>Full stack.</strong> Show the request log alongside the reloaded page. If three requests produced one record, explain which part of the system made that happen.</li>
+</ul>
 <h2 id="interview">What should you ask a full stack team?</h2>
 <p>Ask the interviewer to walk through the last feature a single engineer shipped. Who designed the interface? Who changed the data model? Who supported the release? The answers tell you how much time you would spend on each side and where you would get help.</p>
 <p>For role definitions, see <a href="https://aws.amazon.com/what-is/full-stack-development/">AWS on full stack development</a> and the UK government’s <a href="https://understand-digital-data-roles-skills.service.gov.uk/role/frontend-developer/">frontend developer framework</a>. The saved search is an illustrative project.</p>

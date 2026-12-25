@@ -13,7 +13,8 @@ it("adds up what each service read, keeps refusals apart and never counts a trai
     if (String(url).includes("/zones?")) return Response.json({ result: [{ id: zone }] });
     query = JSON.parse(String(init!.body)).query;
     return Response.json({ errors: null, data: { viewer: { zones: [{
-      all: [row(2, "ChatGPT-User", { date: "2026-12-23", edgeResponseStatus: 200 }), row(9, "ChatGPT-User", { date: "2026-12-24", edgeResponseStatus: 200 }), row(3, "ChatGPT-User", { date: "2026-12-23", edgeResponseStatus: 429 }),
+      perplexity: [row(400, "EzJobs-SEO-Check/1.0 (route test for PerplexityBot)", { clientRequestPath: "/guides" })],
+      all: [row(400, "EzJobs-SEO-Check/1.0 (route test for PerplexityBot)", { date: "2026-12-15", edgeResponseStatus: 200 }), row(2, "ChatGPT-User", { date: "2026-12-23", edgeResponseStatus: 200 }), row(9, "ChatGPT-User", { date: "2026-12-24", edgeResponseStatus: 200 }), row(3, "ChatGPT-User", { date: "2026-12-23", edgeResponseStatus: 429 }),
         row(1, "ChatGPT-User", { date: "2026-12-24", edgeResponseStatus: 404 }), row(4, "OAI-SearchBot", { date: "2026-12-24", edgeResponseStatus: 200 }), row(900, "GPTBot", { date: "2026-12-24", edgeResponseStatus: 200 }), row(6, "bingbot", { date: "2026-12-24", edgeResponseStatus: 200 })],
       chatgpt: [row(5, "OAI-SearchBot", { clientRequestPath: "/jobs/remote" }), row(1, "ChatGPT-User", { clientRequestPath: "/pricing" }), row(2, "ChatGPT-User", { clientRequestPath: "/jobs/remote" })],
     }] } } });
@@ -21,6 +22,7 @@ it("adds up what each service read, keeps refusals apart and never counts a trai
   const report = await siteReaders(at, send as typeof fetch);
   if (report.status !== "connected") throw Error();
   expect(report.since).toBe("2026-12-23");
+  expect(report.readers.find(r => r.source === "perplexity")).toMatchObject({ asked: 0, search: 0, pages: [] });
   const [chatgpt] = report.readers;
   expect(chatgpt).toMatchObject({ source: "chatgpt", asked: 11, search: 4, training: 900, refused: 3, pages: [{ path: "/jobs/remote", asked: 2, search: 5 }, { path: "/pricing", asked: 1, search: 0 }] });
   expect(chatgpt.daily).toHaveLength(14);

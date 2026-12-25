@@ -7,6 +7,7 @@ import { pilotPaths } from "../../shared/searchPilot.ts";
 import { guidePaths } from "../../shared/analytics.ts";
 import { blockedForSearch, directoryChanges, verifyKey } from "../../server/indexNow.ts";
 import { INDEX } from "../../server/keepRole.ts";
+import { checkGuideArticle, checkGuideLinks, guideDates } from "./guideDiscovery.ts";
 import { readDirectoryUrls } from "./directory-urls.mjs";
 
 const remote = body => request("?marketing=1", body);
@@ -17,10 +18,12 @@ const read = async path => {
   if (/\b(noindex|nosnippet|none)\b/i.test(r.headers.get("x-robots-tag")??"")) throw Error(path+" blocks indexing");
   return r.text();
 };
-async function check(path) {
+async function check(path, dates) {
   const html=await read(path);
   if (!html.includes(`rel="canonical" href="${site+path}"`) || !/<h1[ >]/.test(html) ||
       blockedForSearch(html)) throw Error(path+" needs a canonical or indexing check");
+  if (path === "/" || path === "/guides") checkGuideLinks(html, path);
+  if (guidePaths.includes(path)) checkGuideArticle(html, path, dates.get(path));
   if (pilotPaths.includes(path)) {
     const title=html.match(/<title>([\d,]+) ([\w -]+) \|/);
     const companies=html.match(/<p>([\d,]+) companies ·/) ?? html.match(/ jobs[^<]* at ([\d,]+) companies as of /);
@@ -39,12 +42,13 @@ try {
     throw Error("Review public robots rules");
   const main=await read("/sitemap.xml");
   const published = ["/", "/about", "/pricing", "/map", "/auto-apply", "/guides", ...guidePaths];
-  if(!main.trimEnd().endsWith("</urlset>")) throw Error("Review the main sitemap");
-  for (const path of published) if (!main.includes("<loc>"+site+path+"</loc>"))
+  const dates = guideDates(main);
+  checkGuideLinks(await read("/llms.txt"), "/llms.txt");
+  for (const path of published) if (!dates.has(path))
     throw Error("Missing main sitemap page " + path);
   // Public HTML only. Never run the app, follow a job link or send applicant data.
   for(const path of [...published, ...pilotPaths]) {
-    try { await check(path); }
+    try { await check(path, dates); }
     catch(e) {
       report.problems.push(e.message);
       if(!report.checked.length || report.problems.length>=2) break;
@@ -63,9 +67,10 @@ try {
     // The job index tells IndexNow about changed pages itself, a few every five minutes, as Bing asks.
     // This run checks the key and that flow, and keeps today's list to compare with tomorrow's.
     await verifyKey();
-    const {announced,google}=await (await fetch(INDEX+"/status",{signal:AbortSignal.timeout(11000)})).json();
+    const {announced,google,bing}=await (await fetch(INDEX+"/status",{signal:AbortSignal.timeout(11000)})).json();
     report.received=announced?.yesterday??0;
     if(announced?.failed) report.problems.push("IndexNow: "+announced.failed);
+    if(bing?.failed) report.problems.push("Bing submission: "+bing.failed);
     if(google?.failed) report.problems.push("Google indexing: "+google.failed);
     if(added.length || removed.length) await remote({snapshot:gzipSync(JSON.stringify(urls)).toString("base64")});
   }

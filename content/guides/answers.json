@@ -6,7 +6,7 @@
     "indexTitle": "HiringCafe, RemJobs, Indeed and EzJobs compared",
     "titleTag": "HiringCafe, RemJobs, Indeed and EzJobs compared | December 2026",
     "description": "HiringCafe, RemJobs and EzJobs read jobs from employers’ career sites. Compare where each site gets its jobs, how many it lists and what you pay.",
-    "standfirst": "HiringCafe, RemJobs and EzJobs collect jobs from employers’ own career sites. Indeed and Google use other sources as well. HiringCafe and RemJobs list many more jobs than EzJobs. Here’s how their size, price and coverage compare.",
+    "standfirst": "HiringCafe, RemJobs and EzJobs collect jobs from employers’ own career sites. Indeed and Google use other sources as well. Try the same title, location and time window on each site to see which adds suitable jobs to your shortlist.",
     "date": "2026-12-22",
     "bodyFile": "job-search-sites-compared.html",
     "values": {
@@ -49,14 +49,14 @@
       ],
       [
         "Is EzJobs free?",
-        "You can preview every role for free, and thousands of roles include a free application link. The £3.99 weekly pass opens every application link. It renews each week until you cancel."
+        "You can preview every role for free, and some roles include a free application link. The £3.99 weekly pass opens every application link. It renews each week until you cancel."
       ],
       [
         "What is an alternative to LinkedIn for finding jobs?",
         "Try a site that reads employers’ career pages, such as HiringCafe, RemJobs or EzJobs. They collect roles from the employer’s own site, whether or not the employer posts them on LinkedIn."
       ]
     ],
-    "modified": "2026-12-23"
+    "modified": "2026-12-25"
   },
   {
     "route": "/guides/companies-that-sponsor-work-visas",
@@ -65,7 +65,7 @@
     "indexTitle": "Companies that sponsor work visas",
     "titleTag": "Companies that sponsor work visas: official lists by country",
     "description": "Official lists of employers that sponsor work visas in the UK, the Netherlands, Denmark, New Zealand, the US, Ireland and Canada, and how to use them.",
-    "standfirst": "The UK, the Netherlands, Denmark and New Zealand publish the employers approved to sponsor workers. The US, Ireland and Canada publish employers that have applied for or received permits. Start with the official list for your country, then look for adverts that offer visa support.",
+    "standfirst": "The UK, the Netherlands, Denmark and New Zealand publish employer registers for specific routes. The US, Ireland and Canada publish records of past applications or decisions. Check the legal employer and then ask about the exact vacancy.",
     "date": "2026-12-23",
     "bodyFile": "companies-that-sponsor-work-visas.html",
     "values": {},
@@ -108,7 +108,8 @@
         "How many jobs offer visa sponsorship?",
         "Few adverts say so. On 23 December 2026, 278 of the 131,068 open adverts EzJobs read offered visa sponsorship or support, which is about 0.2%. Most adverts don’t mention visas at all."
       ]
-    ]
+    ],
+    "modified": "2026-12-25"
   },
   {
     "route": "/guides/hiringcafe-alternatives",
@@ -122,7 +123,7 @@
     "modified": "2026-12-25",
     "bodyFile": "hiringcafe-alternatives.html",
     "values": {
-      "size": "290,680 open jobs at 22,933 employers, none older than 45 days"
+      "size": "290,680 open jobs at 22,933 employers in our 23 December 2026 snapshot"
     },
     "cta": [
       "Search jobs on EzJobs",
@@ -149,7 +150,7 @@
     "faq": [
       [
         "Is there a free alternative to HiringCafe?",
-        "HiringCafe itself is free. You can search RemJobs and EzJobs for free. EzJobs also includes the application link on some roles, and a pass for the rest costs £3.99 a week."
+        "HiringCafe itself is free. You can search RemJobs and EzJobs for free. EzJobs also includes the application link on some roles, and a pass for the rest costs £3.99 a week and renews until you cancel."
       ],
       [
         "Which site is most like HiringCafe?",
@@ -168,7 +169,7 @@
     "indexTitle": "Is EzJobs legit?",
     "titleTag": "Is EzJobs legit? What it does, what it costs and its limits",
     "description": "EzJobs is a job search site run from London. See where its jobs come from, what it costs, how to cancel, where it falls short and how to check for yourself.",
-    "standfirst": "EzJobs is a real job search site, run from London. It reads openings from employers’ own hiring systems and sends you to the employer to apply. You can preview every role for free. A pass that opens every application link costs £3.99 a week and renews until you cancel.",
+    "standfirst": "EzJobs is a job search site run from London. You can preview every job for free and some include a free application link. The £3.99 weekly pass opens the rest and renews until you cancel. Employers make all hiring decisions.",
     "date": "2026-12-23",
     "modified": "2026-12-25",
     "bodyFile": "is-ezjobs-legit.html",
@@ -200,7 +201,7 @@
     "faq": [
       [
         "Is EzJobs free?",
-        "You can preview every role for free, and some roles include a free application link. A pass that opens every application link costs £3.99 a week, £11.99 a month or £27.99 for three months."
+        "You can preview every role for free, and some roles include a free application link. A pass that opens every application link costs £3.99 a week, £11.99 a month or £27.99 for three months. Recurring passes renew until you cancel. See Pricing for lifetime pass availability."
       ],
       [
         "Is EzJobs the same as EZJobs?",
@@ -213,6 +214,10 @@
       [
         "How do I cancel an EzJobs pass?",
         "Open your account menu, choose Manage billing and cancel there. Your pass stays open until the end of the time you’ve paid for."
+      ],
+      [
+        "Does EzJobs store my CV?",
+        "EzJobs reads the file in your browser and does not keep a copy. When you choose to share the file with a hiring portal, its handling of the CV depends on the employer’s privacy policy."
       ]
     ]
   },
@@ -256,22 +261,23 @@
       ],
       [
         "How do I search Greenhouse jobs?",
-        "Type site:job-boards.greenhouse.io into Google, followed by your job title in quotation marks and a place. Limit the results to the past week so that you see fewer closed jobs."
+        "Search Google for site:job-boards.greenhouse.io followed by the job title in quotation marks and a place. Check the closing date and application form on the employer’s page."
       ],
       [
         "Should I apply on the company’s website?",
         "Yes, when you can. The employer’s own page shows whether the role is still open, and your application goes straight into its hiring system."
       ]
-    ]
+    ],
+    "modified": "2026-12-25"
   },
   {
     "route": "/guides/work-visa-salary-thresholds",
-    "eyebrow": "Checked on 22 December 2026",
+    "eyebrow": "Updated on 25 December 2026",
     "title": "What salary do you need for a work visa in the UK, Germany, the Netherlands or Ireland?",
     "indexTitle": "Work visa salary thresholds",
     "titleTag": "Work visa salary thresholds 2027: UK, Germany, Netherlands",
     "description": "The minimum salary for a UK Skilled Worker visa, EU Blue Card in Germany, Dutch highly skilled migrant permit and Irish work permit, now and in 2027.",
-    "standfirst": "The UK asks for at least £41,700 a year. From January 2027, Germany’s standard EU Blue Card needs €53,100 a year and the Netherlands needs €6,168 a month from age 30. Ireland’s Critical Skills permit starts at €40,904. Lower amounts apply to some jobs and recent graduates.",
+    "standfirst": "The UK Skilled Worker route usually requires £41,700 a year or the occupation’s going rate, whichever is higher. Germany’s standard EU Blue Card requires €53,100 a year in 2027. Check the permit, application date and pay period before comparing offers.",
     "date": "2026-12-22",
     "bodyFile": "work-visa-salary-thresholds.html",
     "values": {},
@@ -300,21 +306,22 @@
     "faq": [
       [
         "What is the minimum salary for a UK Skilled Worker visa?",
-        "It’s usually £41,700 a year or the going rate for your occupation, whichever is higher. Some people qualify from £33,400, such as those with a relevant science or technology PhD. The immigration salary list, which also gave a lower amount, closes on 31 December 2026."
+        "Most applicants need the higher of £41,700 a year and the going rate for their occupation. Different rules may apply to some jobs, recent graduates and existing visa holders. Check the certificate date for the January 2027 changes."
       ],
       [
         "What is the EU Blue Card salary in Germany in 2027?",
-        "It’s €53,100 a year as standard and €48,108.60 for shortage jobs, recent graduates and IT specialists without a degree. We calculated both from the percentages in German law and the 2027 pension ceiling."
+        "Germany’s Federal Gazette sets the standard at €53,100 gross a year. A lower threshold of €48,108.60 applies in qualifying cases, including certain shortage occupations, recent graduates and IT specialists."
       ],
       [
         "What salary does a highly skilled migrant need in the Netherlands in 2027?",
-        "It’s €6,168 a month from age 30, €4,523 under 30 and €3,241 on the reduced amount for recent graduates. These are gross amounts without holiday pay."
+        "It’s €6,168 a month from age 30, €4,523 under 30 and €3,241 if you qualify for the reduced amount. These are gross amounts without holiday pay."
       ],
       [
         "Does a sponsor licence mean the company will sponsor me?",
         "No. It means the employer is allowed to sponsor workers. Ask whether it will sponsor the role you want before you spend time on the application."
       ]
-    ]
+    ],
+    "modified": "2026-12-25"
   },
   {
     "route": "/guides/frontend-backend-full-stack",
@@ -353,8 +360,13 @@
       [
         "Can I use one project for frontend and backend applications?",
         "Yes, if you worked on both. Show the user interaction and accessibility decisions for frontend roles. For backend roles, explain how the service stores data and handles failures."
+      ],
+      [
+        "What can I show if I’ve only built a small feature?",
+        "Demonstrate one failure and its recovery. A form that preserves input, a service that handles retries or a test covering both can show which part you understand in depth."
       ]
-    ]
+    ],
+    "modified": "2026-12-25"
   },
   {
     "route": "/guides/data-analyst-engineer-scientist",
@@ -393,8 +405,13 @@
       [
         "Which data jobs should I search for if I build dashboards?",
         "Try data analyst and business intelligence roles. Check whether the team wants you to interpret the results, maintain the reporting system or do both."
+      ],
+      [
+        "How do I show data quality work in a portfolio?",
+        "Include the input rows, the rule for counting a record once and the before-and-after result. Use synthetic records and explain which business decision a duplicate could change."
       ]
-    ]
+    ],
+    "modified": "2026-12-25"
   },
   {
     "route": "/guides/product-manager-vs-project-manager",
@@ -433,8 +450,13 @@
       [
         "Which PM role should I search for if I manage suppliers and budgets?",
         "Start with project manager roles. Look for responsibility for delivery dates, contract dependencies, budgets and risks."
+      ],
+      [
+        "How can I tell which PM role a vacancy describes?",
+        "Ask what you would own if a launch slipped. Choosing a customer outcome points towards product management. Revising the schedule and budget points towards project management. Ordering the backlog suggests product ownership."
       ]
-    ]
+    ],
+    "modified": "2026-12-25"
   },
   {
     "route": "/guides/tech-sales-job-titles",
@@ -473,7 +495,12 @@
       [
         "Does a customer success manager own renewals?",
         "That varies by employer. Ask whether you negotiate the contract, flag renewal risks or support a separate account manager."
+      ],
+      [
+        "What should I ask about an SDR quota?",
+        "Ask what counts towards the quota, who decides whether a lead qualifies and which month gets credit if a meeting is rescheduled. Ask to see a worked example."
       ]
-    ]
+    ],
+    "modified": "2026-12-25"
   }
 ]

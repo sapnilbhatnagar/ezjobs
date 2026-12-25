@@ -1,6 +1,7 @@
 import { searchGroups } from "../../shared/siteLinks.ts";
 import { featuredMarkets } from "../../shared/searchPilot.ts";
-import { studyPath, studyTitle, studyDate, studyCounts } from "../../shared/workPatterns.ts";
+import { studyPath, studyTitle, studyDate, studyModified, studyCounts } from "../../shared/workPatterns.ts";
+import { DomUtils, parseDocument } from "htmlparser2";
 import assert from 'node:assert/strict';
 import { productMeta } from '../../src/lib/productMeta.ts';
 import { LIFETIME, PRICING } from '../../src/lib/accessRules.ts';
@@ -21,7 +22,7 @@ function meta(html,name,property='name'){const re=new RegExp(`<meta\\s+${propert
 function validateSchema(html,g){const script=html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];assert.ok(script,'JSON-LD present');const data=JSON.parse(script);assert.equal(data['@context'],'https://schema.org');const graph=data['@graph'];const find=t=>graph.find(x=>x['@type']===t);const article=find('Article'),faq=find('FAQPage'),crumb=find('BreadcrumbList'),org=find('Organization');assert.ok(article&&faq&&crumb&&org);assert.equal(article.headline,g.title);assert.equal(article.description,g.description);assert.equal(article.author.name,'EzJobs');assert.equal(article.author['@type'],'Organization');assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(article.datePublished));assert.ok(Date.parse(article.dateModified)>=Date.parse(article.datePublished));assert.equal(article.dateModified,g.modified ?? manifest.modified);assert.equal(meta(html,'article:modified_time','property'),article.dateModified);assert.equal(article.mainEntityOfPage,canonicalOrigin+g.route);assert.equal(article.image.url,canonicalOrigin+g.image.src);assert.equal(article.publisher['@id'],org['@id']);assert.equal(org.address.addressLocality,'London');assert.equal(org.url,canonicalOrigin+'/');assert.equal(faq.mainEntity.length,g.faq.length);const prose=html.match(/<div class="guide-prose">([\s\S]*?)<\/div><div class="guide-cta">/)?.[1]||'';const details=[...prose.matchAll(/<details[^>]*>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)];assert.equal(details.length,g.faq.length);for(let i=0;i<g.faq.length;i++){assert.equal(faq.mainEntity[i]['@type'],'Question');assert.equal(faq.mainEntity[i].name,g.faq[i].question);assert.equal(faq.mainEntity[i].acceptedAnswer['@type'],'Answer');assert.equal(faq.mainEntity[i].acceptedAnswer.text,g.faq[i].answer);assert.equal(text(details[i][1]),g.faq[i].question);assert.equal(text(details[i][2]),g.faq[i].answer)}assert.deepEqual(crumb.itemListElement.map(x=>[x.position,x.name,x.item]),[[1,'Home',canonicalOrigin+'/'],[2,'Guides',canonicalOrigin+'/guides'],[3,g.title,canonicalOrigin+g.route]]);return ['Article','FAQPage','BreadcrumbList','Organization']}
 for(const g of manifest.guides){const {response,body}=await get(g.route);assert.match(response.headers.get('content-type')||'',/text\/html/);assert.equal(text(body.match(/<title>([\s\S]*?)<\/title>/)?.[1]||''),g.titleTag);assert.equal([...body.matchAll(/<h1(?:\s[^>]*)?>/g)].length,1);assert.equal(text(body.match(/<h1>([\s\S]*?)<\/h1>/)?.[1]||''),g.title);assert.equal(meta(body,'description'),g.description);assert.ok(body.includes(`<link rel="canonical" href="${canonicalOrigin+g.route}">`));assert.equal(meta(body,'og:title','property'),g.titleTag);assert.equal(meta(body,'og:description','property'),g.description);assert.equal(meta(body,'og:image','property'),canonicalOrigin+g.image.src);assert.equal(meta(body,'twitter:card'),'summary_large_image');assert.equal(meta(body,'twitter:title'),g.titleTag);assert.equal(meta(body,'twitter:description'),g.description);assert.equal(meta(body,'twitter:image'),canonicalOrigin+g.image.src);assert.ok(!titles.has(g.titleTag),'Unique title');titles.add(g.titleTag);
  const prose=body.match(/<div class="guide-prose">([\s\S]*?)<\/div><div class="guide-cta">/)?.[1];assert.ok(prose);const digest=createHash('sha256').update(text(prose)).digest('hex');assert.equal(digest,g.bodyTextSha256,`Complete pack text retained: ${g.route}`);assert.ok(text(body).includes(g.image.caption));assert.ok(body.includes(`alt="${g.image.alt.replace(/&/g,'&amp;').replace(/'/g,'&#39;').replace(/"/g,'&quot;')}"`));assert.ok(body.includes(`width="${g.image.width}" height="${g.image.height}"`));
- const article=body.match(/<article>([\s\S]*)<\/article><\/main>/)?.[1];
+ const article=body.match(/<article id="article">([\s\S]*)<\/article><\/main>/)?.[1];
  assert.ok(article?.includes('href="/jobs/united-kingdom/london"'), `London Directory link: ${g.route}`);
  assert.ok(!article.includes('href="/map"'), `No worldwide map buttons in London articles: ${g.route}`);
  const cta=article.match(/<div class="guide-cta"><a class="guide-button" href="([^"]+)"[^>]*>([^<]+)<\/a>/);
@@ -114,7 +115,7 @@ assert.ok(index.body.includes(`href="${studyPath}"`));
 assert.ok(study.includes(`<h1>${studyTitle}</h1>`));
 assert.ok(study.includes(`rel="canonical" href="${canonicalOrigin+studyPath}"`));
 assert.equal(landingPage(studyPath), studyPath);
-assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+studyPath}</loc><lastmod>${studyDate}</lastmod>`));
+assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+studyPath}</loc><lastmod>${studyModified}</lastmod>`));
 for (const [label,count] of studyCounts) assert.ok(study.includes(`<td>${label}</td><td>${count}</td>`));
 const article = JSON.parse(study.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])["@graph"].find(item=>item["@type"]==="Article");
 assert.equal(article.mainEntityOfPage, canonicalOrigin+studyPath);
@@ -123,6 +124,8 @@ assert.equal(article.image, canonicalOrigin + "/guide-assets/uk-work-patterns.pn
 assert.equal(meta(study, "og:image", "property"), article.image);
 resources.add("/guide-assets/uk-work-patterns.png");
 assert.equal(article.datePublished, studyDate);
+assert.equal(article.dateModified, studyModified);
+documents.set(studyPath, study);
 const { body: assistantGuide } = await get('/llms.txt');
 const { body: home } = await get('/');
 const { body: lists } = await get('/lists.json');
@@ -138,6 +141,7 @@ assert.deepEqual(titleLinks.sort(), titlePaths.sort(), 'Role titles match the ho
 report.checks.push(`Assistant guide matches all ${titlePaths.length} job title lists linked from the homepage.`);
 for (const a of answers) {
   const { body } = await get(a.route), page = text(body);
+  documents.set(a.route, body);
   assert.ok(body.includes(`<title>${a.titleTag}</title>`) && body.includes(`rel="canonical" href="${canonicalOrigin + a.route}"`), a.route);
   assert.equal((body.match(/<h1/g) ?? []).length, 1, a.route);
   assert.ok(page.includes(a.title) && page.includes(a.standfirst) && !body.includes('{{'), a.route);
@@ -165,6 +169,64 @@ for (const guide of manifest.guides) {
   const date = guide.modified ?? manifest.modified;
   assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+guide.route}</loc><lastmod>${date}</lastmod>`), 'Last modification for '+guide.route);
 }
+// Check the response itself. Crawlers and readers with scripts disabled get the
+// same sections, references, questions and publication dates as the JSON-LD.
+const graphOf = html => JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
+const collection = graphOf(index.body).find(item => item['@type'] === 'CollectionPage');
+const indexPaths = [...new Set([...index.body.matchAll(/href="(\/guides\/[^"]+)"/g)].map(match => match[1]))];
+assert.equal(collection['@id'], canonicalOrigin + '/guides');
+assert.equal(collection.mainEntity.numberOfItems, documents.size);
+assert.equal(indexPaths.length, documents.size);
+assert.deepEqual(collection.hasPart.map(item => item.url), indexPaths.map(path => canonicalOrigin + path));
+assert.deepEqual(collection.mainEntity.itemListElement.map(item => [item.position, item.url]),
+  indexPaths.map((path, i) => [i + 1, canonicalOrigin + path]));
+const roleGuides = answers.filter(a => a.eyebrow === 'Job titles');
+for (const [route, html] of documents) {
+  const graph = graphOf(html), url = canonicalOrigin + route;
+  const article = graph.find(item => item['@type'] === 'Article');
+  const entry = collection.hasPart.find(item => item.url === url);
+  assert.equal(entry['@id'], article['@id']);
+  assert.equal(entry.headline, article.headline);
+  assert.equal(article.url, url);
+  assert.equal(article.isPartOf['@id'], collection['@id']);
+  assert.equal(article.isAccessibleForFree, true);
+  assert.equal(article.datePublished, meta(html, 'article:published_time', 'property'));
+  assert.equal(article.dateModified, meta(html, 'article:modified_time', 'property'));
+  const nodes = parseDocument(html).children;
+  const ids = DomUtils.findAll(node => Boolean(node.attribs.id), nodes).map(node => node.attribs.id);
+  assert.equal(ids.length, new Set(ids).size, 'Unique HTML IDs on ' + route);
+  const byClass = name => DomUtils.getElementsByClassName(name, nodes)[0];
+  assert.equal(article.abstract, DomUtils.textContent(byClass('guide-standfirst')).trim(), route);
+  const times = DomUtils.getElementsByTagName('time', byClass('guide-byline').children);
+  for (const date of [article.datePublished, article.dateModified])
+    assert.ok(times.some(t => t.attribs.datetime === date), route + ' byline ' + date);
+  const links = DomUtils.getElementsByTagName('a', byClass('guide-prose').children).map(a => a.attribs.href);
+  for (const href of article.citation ?? []) assert.ok(links.includes(href), route + ' source ' + href);
+  const toc = DomUtils.getElementsByTagName('a', byClass('guide-toc').children);
+  const faq = graph.find(item => item['@type'] === 'FAQPage');
+  if (faq) assert.ok(ids.includes(new URL(faq.url).hash.slice(1)), 'Missing FAQ target ' + route);
+  assert.deepEqual(article.articleSection, article.hasPart.map(item => item.name));
+  for (const part of [...article.hasPart, ...(faq?.mainEntity ?? [])]) {
+    const hash = new URL(part.url).hash;
+    assert.equal(part.url, url + hash);
+    assert.ok(toc.some(link => link.attribs.href === hash && DomUtils.textContent(link) === part.name), part.name);
+    const node = DomUtils.getElementById(hash.slice(1), nodes);
+    assert.ok(node && DomUtils.textContent(node).includes(part.name), part.url);
+    if (part.acceptedAnswer) assert.equal(part.acceptedAnswer.url, part.url);
+  }
+  if (roleGuides.some(g => g.route === route)) {
+    assert.ok(article.citation.length && article.mentions.length >= 3);
+    for (const item of article.mentions) assert.ok(links.includes(new URL(item.url).pathname), item.url);
+    for (const other of roleGuides) if (route !== other.route) assert.ok(html.includes(`href="${other.route}"`));
+  }
+  if (!report.pages.some(page => page.url === origin + route)) {
+    const title = DomUtils.textContent(DomUtils.getElementsByTagName('title', nodes)[0]);
+    report.pages.push({ url: origin + route, status: 200, title, titleCharacters: title.length,
+      descriptionCharacters: article.description.length, h1: article.headline, canonical: article.url,
+      schemas: graph.map(item => item['@type']) });
+  }
+}
+report.checks.push(`All ${documents.size} guides match the index order, accessible sections, dates, FAQ links and cited documents.`);
 const robots=await get('/robots.txt');assert.match(robots.response.headers.get('content-type')||'',/text\/plain/);assert.ok(robots.body.includes('User-agent: *'));assert.ok(robots.body.includes('Allow: /'));assert.ok(robots.body.includes('Sitemap: https://www.ezjobs.company/sitemap.xml'));assert.ok(!robots.body.includes('<html'));report.checks.push('Robots is plain text, permits crawling and references the sitemap.');
 for(const resource of resources){const r=await fetch(origin+resource,{signal:AbortSignal.timeout(20000)});assert.equal(r.status,200,resource);assert.match(r.headers.get('content-type')||'',/^image\//);report.images.push({path:resource,status:r.status});await r.arrayBuffer()}
 for(const route of links){if(documents.has(route))continue;const r=await fetch(origin+route,{method:'HEAD',signal:AbortSignal.timeout(20000)});assert.equal(r.status,200,route);report.internalLinks.push({path:route,status:r.status})}

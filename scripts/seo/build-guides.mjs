@@ -3,7 +3,8 @@ import { guideHeader, guideHeaderState } from './guideHeader.ts';
 import { nightTheme } from '../nightTheme.ts';
 import { nightColour } from '../../src/lib/nightColours.ts';
 import { themeScript } from '../../shared/theme.ts';
-import { studyCounts, studyPath, studyTitle, studyDate } from '../../shared/workPatterns.ts';
+import { guideContent } from './guideContent.ts';
+import { studyCounts, studyPath, studyTitle, studyDate, studyModified } from '../../shared/workPatterns.ts';
 import { buildAbout } from "./build-about.mjs";
 import { organization } from "../../src/lib/about.ts";
 import { frame } from "../../server/discovery.ts";
@@ -87,11 +88,54 @@ function breadcrumbs(items) { return `<nav class="guide-breadcrumbs" aria-label=
 function breadcrumbSchema(items) { return { '@type':'BreadcrumbList', itemListElement: items.map(([name,url],i)=>({ '@type':'ListItem', position:i+1, name, item:absolute(url) })) }; }
 function imageTag(image, {hero=false, index=false}={}) { return `<img src="${image.src}" srcset="${image.thumbnail} 640w, ${image.src} ${image.width}w" sizes="${index?'(max-width:700px) calc(100vw - 40px), (max-width:1000px) 45vw, 370px':'(max-width:700px) calc(100vw - 40px), 1120px'}" width="${image.width}" height="${image.height}" alt="${escape(image.alt)}" decoding="async" ${hero?'fetchpriority="high"':'loading="lazy"'}>`; }
 function card(g, featured=false) { return `<article class="guide-card ${featured?'guide-card-featured':''}"><a class="guide-card-image" href="${g.route}" tabindex="-1" aria-hidden="true">${imageTag(g.image,{index:true,hero:featured})}</a><div class="guide-card-copy"><span class="guide-eyebrow">${featured?'Visa sponsorship':'London guide'}</span><h2><a href="${g.route}">${escape(g.indexTitle)}</a></h2><p>${escape(g.summary)}</p><a class="guide-read" href="${g.route}">Read guide<span class="guide-sr-only">: ${escape(g.indexTitle)}</span></a></div></article>`; }
-if (!guides.length || new Set(guides.map(g=>g.route)).size !== guides.length) throw Error('Each guide must have a distinct route.');
+const answers = JSON.parse(await fs.readFile(path.join(source, 'answers.json'), 'utf8'));
+const comparisons = answers.filter(a => a.eyebrow === 'Job titles');
+const collection = { '@type': 'CollectionPage', '@id': absolute('/guides'), url: absolute('/guides'), name: 'Job search guides' };
+const questionId = i => `question-${i + 1}`;
+function guideSchema({ route, title, description, standfirst, image, published, modified, faq = [] }, content) {
+  const url = absolute(route);
+  const article = {
+    '@type': 'Article', '@id': url + '#article', url, mainEntityOfPage: url, isPartOf: collection,
+    headline: title, description, abstract: standfirst, image, inLanguage: 'en-GB', isAccessibleForFree: true,
+    datePublished: published, dateModified: modified, publisher: { '@id': organization['@id'] },
+    author: { '@id': organization['@id'], '@type': 'Organization', name: 'EzJobs', url: origin + '/' },
+    articleSection: content.sections.map(s => s.label),
+    hasPart: content.sections.map(({ id, label }) => ({ '@type': 'WebPageElement', name: label, url: url + '#' + id })),
+  };
+  if (content.citations.length) article.citation = content.citations;
+  if (content.roles.size) article.mentions = [...content.roles].map(([to, name]) => ({ '@type': 'WebPage', name, url: absolute(to) }));
+  const graph = [organization, article, breadcrumbSchema([['Home', '/'], ['Guides', '/guides'], [title, route]])];
+  if (faq.length) graph.push({
+    '@type': 'FAQPage', '@id': url + '#faq', url: url + '#faq', inLanguage: 'en-GB',
+    mainEntity: faq.map(({ question, answer }, i) => ({
+      '@type': 'Question', name: question, url: url + '#' + questionId(i),
+      acceptedAnswer: { '@type': 'Answer', text: answer, url: url + '#' + questionId(i) },
+    })),
+  });
+  return { '@context': 'https://schema.org', '@graph': graph };
+}
+function byline(published, modified) {
+  const date = value => `<time datetime="${value}">${new Date(value).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}</time>`;
+  return `<div class="guide-byline"><span>By EzJobs</span><span>Published ${date(published)}</span>${modified !== published ? `<span>Updated ${date(modified)}</span>` : ''}</div>`;
+}
+function contents({ sections }, faq = []) {
+  const group = (name, links, open = '') => `<details${open}><summary>${name}</summary><ol>${links.map(({ id, label }) =>
+    `<li><a href="#${escape(id)}">${escape(label)}</a></li>`).join('')}</ol></details>`;
+  const questions = faq.map(({ question }, i) => ({ id: questionId(i), label: question }));
+  return group('In this guide', sections, ' open') + (questions.length ? group('Jump to a question', questions) : '');
+}
+function compareLinks(guide) {
+  if (!comparisons.includes(guide) && guide.route !== '/guides/graduate-jobs-london') return '';
+  const other = comparisons.filter(g => g !== guide && !guide.links?.some(([, url]) => g.route === url));
+  return `<section class="guide-related" aria-labelledby="other-roles"><h2 id="other-roles">Compare other job titles</h2><ul>${other.map(g =>
+    `<li><a href="${g.route}">${escape(g.indexTitle)}</a></li>`).join('')}</ul></section>`;
+}
+const routes = [...guides, ...answers, {route: studyPath}].map(g => g.route);
+if (!guides.length || new Set(routes).size !== routes.length || routes.some(path => !/^\/guides\/[a-z0-9-]+$/.test(path))) throw Error('Each guide must have a distinct route.');
 await fs.mkdir(path.join(output, 'guides'), {recursive:true});
 for (const g of guides) {
   for (const key of ['title','titleTag','description','standfirst','bodyFile','image','cta','faq','related']) if (!g[key]) throw Error(`Missing ${key}: ${g.route}`);
-  if (!/^\/guides\/[a-z0-9-]+$/.test(g.route) || g.faq.length < 1 || g.related.length < 2) throw Error(`Incomplete guide: ${g.route}`);
+  if (g.faq.length < 1 || g.related.length < 2) throw Error(`Incomplete guide: ${g.route}`);
   await fs.access(path.join(root,'public',g.image.src));
   let body = await fs.readFile(path.join(source,g.bodyFile),'utf8');
   // Localise the supplied articles’ inline map links without changing their prose.
@@ -102,19 +146,16 @@ for (const g of guides) {
     : destination === londonMap
       ? '<p>The map opens across London. Some pins are approximate, so check the employer’s posting for the exact location.</p>'
       : '';
-  let heading=0; const sections=[];
-  body=body.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g,(_,attrs,label)=>{const existing=attrs.match(/id="([^"]+)"/)?.[1];const id=existing||`section-${++heading}`;sections.push({id,label});return `<h2${attrs}${existing?'':` id="${id}"`}>${label}</h2>`});
-  const articleSchema = { '@type':'Article', '@id':absolute(g.route)+'#article', mainEntityOfPage:absolute(g.route), headline:g.title, description:g.description, image:{'@type':'ImageObject',url:absolute(g.image.src),width:g.image.width,height:g.image.height,caption:g.image.caption}, author:{'@type':'Organization',name:'EzJobs',url:origin+'/'}, publisher:{'@id':organization['@id']}, datePublished:g.published||manifest.published, dateModified:g.modified||manifest.modified, inLanguage:'en-GB' };
-  const faqSchema = { '@type':'FAQPage', '@id':absolute(g.route)+'#faq', mainEntity:g.faq.map(f=>({'@type':'Question',name:f.question,acceptedAnswer:{'@type':'Answer',text:f.answer}})) };
-  const schema = { '@context':'https://schema.org', '@graph':[organization,articleSchema,faqSchema,breadcrumbSchema([['Home','/'],['Guides','/guides'],[g.title,g.route]])] };
-  const toc=`<aside class="guide-toc"><details open><summary>In this guide</summary><ol>${sections.map(s=>`<li><a href="#${s.id}">${s.label}</a></li>`).join('')}</ol></details><a class="guide-button" href="${londonJobs}">Browse London jobs</a></aside>`;
-  const published = g.published || manifest.published;
-  const modified = g.modified || manifest.modified;
-  const bylineDate = date => `<time datetime="${date}">${new Date(date).toLocaleDateString('en-GB', {dateStyle:'long',timeZone:'UTC'})}</time>`;
-  const html=`<!doctype html><html lang="en-GB"><head>${head({title:g.titleTag,description:g.description,route:g.route,image:g.image})}<meta property="article:published_time" content="${g.published||manifest.published}"><meta property="article:modified_time" content="${g.modified||manifest.modified}"><script type="application/ld+json">${jsonLd(schema)}</script></head><body>${navigation()}<main id="main" class="guide-page">${breadcrumbs([['Home','/'],['Guides','/guides'],[g.title,null]])}<article><header class="guide-hero"><p class="guide-eyebrow">The EzJobs guides</p><h1>${escape(g.title)}</h1><p class="guide-standfirst">${escape(g.standfirst)}</p><div class="guide-byline"><span>By EzJobs</span>${bylineDate(published)}${modified!==published?`<span>Updated ${bylineDate(modified)}</span>`:''}</div></header><figure class="guide-photo">${imageTag(g.image,{hero:true})}<figcaption>${escape(g.image.caption)}</figcaption></figure><div class="guide-reading-layout"><div>${note}<div class="guide-prose">${body}</div><div class="guide-cta"><a class="guide-button" href="${escape(destination)}"${g.route === '/guides/visa-sponsorship-jobs-london' ? ' aria-describedby="sponsor-note"' : ''}>${escape(g.cta)}</a><a class="guide-text-link" href="${londonJobs}">All London jobs</a></div><section class="guide-related" aria-labelledby="related-title"><h2 id="related-title">Read next</h2><ul>${g.related.map(r=>`<li><a href="${r.route}">${escape(r.title)}</a></li>`).join('')}</ul></section></div>${toc}</div></article></main>${footer()}${g.sourceFolder?'<script src="/guide-assets/guide-tools.js" defer></script>':''}</body></html>`;
+  const content = guideContent(body);
+  const published = g.published ?? manifest.published, modified = g.modified ?? manifest.modified;
+  const schema = guideSchema({
+    ...g, published, modified,
+    image: { '@type': 'ImageObject', url: absolute(g.image.src), width: g.image.width, height: g.image.height, caption: g.image.caption },
+  }, content);
+  const toc = `<aside class="guide-toc">${contents(content, g.faq)}<a class="guide-button" href="${londonJobs}">Browse London jobs</a></aside>`;
+  const html=`<!doctype html><html lang="en-GB"><head>${head({title:g.titleTag,description:g.description,route:g.route,image:g.image})}<meta property="article:published_time" content="${published}"><meta property="article:modified_time" content="${modified}"><script type="application/ld+json">${jsonLd(schema)}</script></head><body>${navigation()}<main id="main" class="guide-page">${breadcrumbs([['Home','/'],['Guides','/guides'],[g.title,null]])}<article id="article"><header class="guide-hero"><p class="guide-eyebrow">The EzJobs guides</p><h1>${escape(g.title)}</h1><p class="guide-standfirst">${escape(g.standfirst)}</p>${byline(published, modified)}</header><figure class="guide-photo">${imageTag(g.image,{hero:true})}<figcaption>${escape(g.image.caption)}</figcaption></figure><div class="guide-reading-layout"><div>${note}<div class="guide-prose">${content.body}</div><div class="guide-cta"><a class="guide-button" href="${escape(destination)}"${g.route === '/guides/visa-sponsorship-jobs-london' ? ' aria-describedby="sponsor-note"' : ''}>${escape(g.cta)}</a><a class="guide-text-link" href="${londonJobs}">All London jobs</a></div><section class="guide-related" aria-labelledby="related-title"><h2 id="related-title">Read next</h2><ul>${g.related.map(r=>`<li><a href="${r.route}">${escape(r.title)}</a></li>`).join('')}</ul></section>${compareLinks(g)}</div>${toc}</div></article></main>${footer()}${g.sourceFolder?'<script src="/guide-assets/guide-tools.js" defer></script>':''}</body></html>`;
   await fs.writeFile(path.join(output,g.route+'.html'),html);
 }
-const answers = JSON.parse(await fs.readFile(path.join(source, 'answers.json'), 'utf8'));
 const indexDescription=`Compare job titles, find open roles and check work visa requirements. Explore ${guides.length + answers.length + 1} guides to job hunting, career choices and London employers.`;
 const description = "EzJobs reviewed 1,448 UK listings from 620 employers. See how many had a remote, hybrid or on-site label and how to check the 663 roles without one.";
 const total = studyCounts.reduce((sum, [, count]) => sum + count, 0);
@@ -123,63 +164,72 @@ const rows = studyCounts.map(([label, count]) => {
   const share = (100 * count / total).toFixed(1);
   return `<tr><td>${label}</td><td>${count}</td><td>${share}%<span class="study-bar" style="width:${share}%" aria-hidden="true"></span></td></tr>`;
 }).join("");
-const study = (await fs.readFile(path.join(source, "uk-job-work-patterns.html"), "utf8")).replace("{{rows}}", rows);
+const study = guideContent((await fs.readFile(path.join(source, "uk-job-work-patterns.html"), "utf8")).replace("{{rows}}", rows));
 const chart = { src: "/guide-assets/uk-work-patterns.png", width: 1200, height: 630,
   alt: "Of 1,448 UK jobs, 663 had no work pattern label, 455 were hybrid, 175 remote and 155 on-site." };
-const studySchema = {
-  "@context": "https://schema.org",
-  "@graph": [organization, {
-    "@type": "Article", headline: studyTitle, image: absolute(chart.src), description, datePublished: studyDate,
-    author: { "@id": organization["@id"] }, mainEntityOfPage: absolute(studyPath),
-  }, breadcrumbSchema([["Home", "/"], ["Guides", "/guides"], [studyTitle, studyPath]])],
-};
+const research = { title: studyTitle, indexTitle: studyTitle, route: studyPath, description, standfirst: study.intro,
+  published: studyDate, modified: studyModified, image: absolute(chart.src) };
+const studySchema = guideSchema(research, study);
 await fs.writeFile(path.join(output, studyPath + ".html"), `<!doctype html><html lang="en-GB"><head>
 ${head({title: studyTitle + " | EzJobs", description, route: studyPath, image: chart})}
+<meta property="article:published_time" content="${studyDate}"><meta property="article:modified_time" content="${studyModified}">
 <script type="application/ld+json">${jsonLd(studySchema)}</script></head><body>${navigation()}
 <main class="guide-page" id="main">${breadcrumbs([["Home", "/"], ["Guides", "/guides"], ["UK work patterns", null]])}
-<article>${study}</article></main>${footer()}</body></html>`);
+<article id="article">${study.body.replace('<aside class="guide-toc">', tag => tag + contents(study))}</article></main>${footer()}</body></html>`);
 // Pages that answer one question for any reader, not only in London.
 for (const a of answers) {
   let body = await fs.readFile(path.join(source, a.bodyFile), 'utf8');
   for (const [name, value] of Object.entries(a.values)) if (!value) throw Error(`Missing ${name}: ${a.route}`); else body = body.replaceAll(`{{${name}}}`, escape(value));
   if (body.includes('{{')) throw Error(`Unfilled value: ${a.route}`);
   const image = a.image ?? { src: '/og-image.jpg', width: 1200, height: 630, alt: 'EzJobs' };
-  const faq = a.faq.map(([question, answer]) => `<h3>${escape(question)}</h3><p>${escape(answer)}</p>`).join('');
-  const schema = { '@context': 'https://schema.org', '@graph': [organization,
-    { '@type': 'Article', '@id': absolute(a.route) + '#article', headline: a.title, description: a.description, image: absolute(image.src), inLanguage: "en-GB", datePublished: a.date, dateModified: a.modified ?? a.date, author: { '@id': organization['@id'] }, publisher: { '@id': organization['@id'] }, mainEntityOfPage: absolute(a.route) },
-    { '@type': 'FAQPage', '@id': absolute(a.route) + '#faq', mainEntity: a.faq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
-    breadcrumbSchema([['Home', '/'], ['Guides', '/guides'], [a.title, a.route]])] };
+  const faq = a.faq.map(([question, answer]) => ({ question, answer }));
+  const questions = faq.map(({ question, answer }, i) => `<h3 id="${questionId(i)}">${escape(question)}</h3><p>${escape(answer)}</p>`).join('');
+  const content = guideContent(body + `<section id="faq"><h2 id="questions">Common questions</h2>${questions}</section>`);
+  const schema = guideSchema({ ...a, faq, published: a.date, modified: a.modified ?? a.date, image: absolute(image.src) }, content);
   await fs.writeFile(path.join(output, a.route + '.html'), `<!doctype html><html lang="en-GB"><head>
 ${head({ title: a.titleTag, description: a.description, route: a.route, image })}
 <meta property="article:published_time" content="${a.date}"><meta property="article:modified_time" content="${a.modified ?? a.date}">
 <script type="application/ld+json">${jsonLd(schema)}</script></head><body>${navigation()}
 <main class="guide-page" id="main">${breadcrumbs([['Home', '/'], ['Guides', '/guides'], [a.indexTitle, null]])}
-<article><header class="guide-hero"><p class="guide-eyebrow">${escape(a.eyebrow)}</p><h1>${escape(a.title)}</h1><p class="guide-standfirst">${escape(a.standfirst)}</p>
-<div class="guide-byline"><span>By EzJobs</span><time datetime="${a.modified ?? a.date}">${new Date(a.modified ?? a.date).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}</time></div></header>
-<div class="guide-reading-layout"><div class="guide-prose">${body}<h2 id="questions">Common questions</h2>${faq}</div>
-<aside class="guide-toc"><a class="guide-button" href="${a.cta[1]}">${escape(a.cta[0])}</a>${a.links.map(([label, to]) => `<p><a href="${to}">${escape(label)}</a></p>`).join('')}</aside></div></article></main>${footer()}</body></html>`);
+<article id="article"><header class="guide-hero"><p class="guide-eyebrow">${escape(a.eyebrow)}</p><h1>${escape(a.title)}</h1><p class="guide-standfirst">${escape(a.standfirst)}</p>
+${byline(a.date, a.modified ?? a.date)}</header>
+<div class="guide-reading-layout"><div class="guide-prose">${content.body}${compareLinks(a)}</div>
+<aside class="guide-toc">${contents(content, faq)}<a class="guide-button" href="${escape(a.cta[1])}">${escape(a.cta[0])}</a>${a.links.map(([label, to]) => `<p><a href="${escape(to)}">${escape(label)}</a></p>`).join('')}</aside></div></article></main>${footer()}</body></html>`);
 }
-const indexSchema={'@context':'https://schema.org','@graph':[organization,breadcrumbSchema([['Home','/'],['Guides','/guides']]),{'@type':'CollectionPage',name:'Job search guides',url:origin+'/guides',description:indexDescription,hasPart:[...guides,{title:studyTitle,route:studyPath},...answers].map(g=>({'@type':'Article',headline:g.title,url:absolute(g.route)}))}]};
-const comparisons = answers.filter(a => a.eyebrow === 'Job titles');
-const searchGuides = answers.filter(a => !comparisons.includes(a));
-const indexLink = a => `<li><a href="${a.route}">${escape(a.indexTitle)}</a></li>`;
+const visas = answers.filter(a => a.route.includes('visa'));
+const searchGuides = answers.filter(a => !comparisons.includes(a) && !visas.includes(a));
+const topics = [
+  ['Compare job titles', comparisons],
+  ['Find and check jobs', searchGuides],
+  ['Work visas and UK jobs', [...visas, research]],
+];
+const ordered = [...topics.flatMap(([, entries]) => entries), ...guides];
+const indexSchema = {
+  '@context': 'https://schema.org', '@graph': [organization, breadcrumbSchema([['Home', '/'], ['Guides', '/guides']]), {
+    ...collection, description: indexDescription, inLanguage: 'en-GB', publisher: { '@id': organization['@id'] },
+    dateModified: ordered.map(g => g.modified ?? g.date ?? manifest.modified).sort().at(-1),
+    hasPart: ordered.map(g => ({ '@type': 'Article', '@id': absolute(g.route) + '#article', headline: g.title, url: absolute(g.route) })),
+    mainEntity: {
+      '@type': 'ItemList', numberOfItems: ordered.length,
+      itemListElement: ordered.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.indexTitle, url: absolute(g.route) })),
+    },
+  }],
+};
+const indexLink = a => `<li><a href="${a.route}">${escape(a.indexTitle)}</a><p>${escape(a.description)}</p></li>`;
 await fs.writeFile(path.join(output,'guides.html'),`<!doctype html><html lang="en-GB"><head>
 ${head({title:'Job search guides, job titles and work visas | EzJobs',description:indexDescription,route:'/guides',image:guides[0].image})}
 <script type="application/ld+json">${jsonLd(indexSchema)}</script></head><body>${navigation()}
 <main id="main" class="guide-page">${breadcrumbs([['Home','/'],['Guides',null]])}
 <header class="guide-index-hero"><h1>Job search guides</h1><p>${escape(indexDescription)}</p></header>
-<div class="guide-topics">
-<section><h2>Compare job titles</h2><ul>${comparisons.map(indexLink).join('')}</ul></section>
-<section><h2>Job search and visas</h2><ul>${searchGuides.map(indexLink).join('')}</ul></section>
-<section><h2>Working in the UK</h2><ul>
-<li><a href="${studyPath}">${studyTitle}</a></li>
-<li><a href="/jobs/united-kingdom">Jobs across the UK</a></li>
-<li><a href="${londonJobs}">Current jobs in London</a></li>
-<li><a href="${londonMap}">London employers on Job Maps</a></li></ul></section></div>
+<div class="guide-topics">${topics.map(([name, entries]) => `<section><h2>${escape(name)}</h2><ul>${entries.map(indexLink).join('')}</ul></section>`).join('')}</div>
+<nav class="guide-browse" aria-label="Browse current vacancies">
+<a href="/jobs/united-kingdom">Jobs across the UK</a>
+<a href="${londonJobs}">Current jobs in London</a>
+<a href="${londonMap}">London employers on Job Maps</a></nav>
 <section class="guide-card-grid" aria-label="London and startup guides">${guides.map((g,i)=>card(g,i===0)).join('')}</section></main>${footer()}</body></html>`);
 const urls=['/','/map','/about','/pricing','/auto-apply','/mcp','/jobs','/guides',studyPath,...answers.map(a=>a.route),...guides.map(g=>g.route)];
 const modifiedByPath = new Map(guides.map(g => [g.route, g.modified ?? manifest.modified]));
-modifiedByPath.set(studyPath, studyDate);
+modifiedByPath.set(studyPath, studyModified);
 for (const a of answers) modifiedByPath.set(a.route, a.modified ?? a.date);
 modifiedByPath.set("/guides", [...modifiedByPath.values()].sort().at(-1));
 // Last substantive edits to these documents, independent of the build clock.

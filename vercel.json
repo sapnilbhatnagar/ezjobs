@@ -21,6 +21,7 @@
     {"source": "/admin-mark.svg", "destination": "/ezjobs-mark.svg"},
     {"source": "/ezjobs-mark-animated.svg", "destination": "/ezjobs-mark.svg"},
     {"source": "/favicon-mascot.svg", "destination": "/ezjobs-mark.svg"},
+    {"source": "/favicon-eyes.ico", "destination": "/favicon.ico"},
     {"source": "/favicon-eyes.svg", "destination": "/ezjobs-mark.svg"},
     {"source": "/favicon-signal.svg", "destination": "/ezjobs-mark.svg"},
     {"source": "/favicon-signal-32.png", "destination": "/favicon-32.png"},

@@ -1,5 +1,11 @@
 # EzJobs design system
 
+## 25 December 2026 · Guides and Bing reporting
+
+The guide directory groups related searches. Keep a direct answer, named source, published date and any revision date visible in the initial HTML. Section and question links work without the app, and a question link opens the answer when scripts are available. Link similar job titles and use examples to distinguish the work. The same public URLs appear in the homepage footer and the assistant directory.
+
+The Bing report separates pages held, pages opened, errors, HTTP status groups and robots exclusions. Preserve zeros and leave unavailable figures labelled. Counts can overlap.
+
 ## 25 December 2026 · Auto Apply
 
 Job List, Job Maps, Job Tracker, Auto Apply and Directory appear in that order in both navigation menus, including Guides. Keep the role chooser beside the CV form. People can start on either side. On screen, distinguish direct submission through a verified Recruitee form from finishing on an employer’s site. Preserve contact edits while choosing the role and clear role-specific answers when the employer changes.

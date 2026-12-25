@@ -1,3 +1,6 @@
+import type { BingDay } from "../shared/bing.ts";
+export type { BingDay } from "../shared/bing.ts";
+
 // Who reads EzJobs for ChatGPT, Perplexity, Claude, Google and Bing, for administrators. Cloudflare counts every
 // request in front of the site, so these need no cookies and no consent, and hold nothing about a person.
 // It needs CLOUDFLARE_ANALYTICS_TOKEN, a key that can only read the analytics of this one site.
@@ -15,7 +18,8 @@ const agents: [agent: string, reader: Reader["source"], kind: Kind][] = [
 ];
 export type Reader = { source: "chatgpt" | "perplexity" | "claude" | "google" | "bing" | "exa"; asked: number; search: number; training: number; refused: number; daily: { date: string; asked: number; search: number }[]; pages: { path: string; asked: number; search: number }[] };
 type Row = { count: number; dimensions: { userAgent: string; date?: string; edgeResponseStatus?: number; clientRequestPath?: string } };
-const who = (userAgent: string) => agents.find(([name]) => userAgent.toLowerCase().includes(name.toLowerCase()));
+// Verification runs advertise the target token to check routing. Exclude them from reader counts.
+const who = (userAgent: string) => userAgent.includes("EzJobs-SEO-Check/") ? undefined : agents.find(([name]) => userAgent.toLowerCase().includes(name.toLowerCase()));
 const named = (list: typeof agents) => `OR:[${list.map(([name]) => `{userAgent_like:"%${name}%"}`).join(",")}]`;
 
 export async function siteReaders(at = Date.now(), send: typeof fetch = fetch) {
@@ -50,19 +54,19 @@ export async function siteReaders(at = Date.now(), send: typeof fetch = fetch) {
     }
     const pages = new Map<string, Reader["pages"][number]>();
     for (const { count, dimensions: d } of found[source] ?? []) {
-      const kind = who(d.userAgent)?.[2], path = d.clientRequestPath!.slice(0, 200), page = pages.get(path) ?? { path, asked: 0, search: 0 };
-      if (kind === "asked" || kind === "search") page[kind] += count;
+      const agent = who(d.userAgent);
+      if (!agent || agent[1] !== source || agent[2] === "training") continue;
+      const kind = agent[2], path = d.clientRequestPath!.slice(0, 200), page = pages.get(path) ?? { path, asked: 0, search: 0 };
+      page[kind] += count;
       pages.set(path, page);
     }
     reader.pages = [...pages.values()].sort((a, b) => b.asked - a.asked || b.search - a.search || (a.path < b.path ? -1 : 1)).slice(0, 12);
     return reader;
   });
-  const first = found.all.map((row) => row.dimensions.date!).sort()[0] ?? null;
+  const first = found.all.filter(row => who(row.dimensions.userAgent)).map((row) => row.dimensions.date!).sort()[0] ?? null;
   return { status: "connected" as const, since: first, readers };
 }
 
-/** Bing's own figures for one day. */
-export type BingDay = { date: string; held?: number; opened?: number; links?: number; shown?: number; clicks?: number };
 type Sent = { today: number; yesterday: number; waiting: number; last: string | null; failed: string | null } | null;
 /** People who came from another site, counted by our own Worker, what it told Bing and Google, and Bing's own figures. It checks the administrator itself. */
 export async function siteArrivals(authorization: string, at = Date.now(), send: typeof fetch = fetch) {

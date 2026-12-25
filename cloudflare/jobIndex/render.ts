@@ -485,7 +485,22 @@ export function addresses(ix: JobIndex, more: [string, number][] = []) {
  *  own files, so Search Console reports on them separately and job files hold nothing but jobs. */
 export function sitemap(ix: JobIndex, file?: number, more: [string, number][] = []): string | null {
   const { lists, whole, previews, wages } = addresses(ix, more);
-  const files = [lists, whole, previews, wages].flatMap((all) => { all.sort((a, b) => (a[0] < b[0] ? -1 : 1)); return Array.from({ length: Math.ceil(all.length / FILE) }, (_, n) => all.slice(n * FILE, (n + 1) * FILE)); });
-  if (file === undefined) return xml + `<sitemapindex ${ns}>` + files.map((_, n) => `<sitemap><loc>${origin}/jobs-sitemap-${n}.xml</loc><lastmod>${new Date(ix.head.at * 1000).toISOString()}</lastmod></sitemap>`).join("\n") + "</sitemapindex>";
-  return files[file] ? xml + `<urlset ${ns}>` + files[file].map(([path, at]) => `<url><loc>${origin + path}</loc><lastmod>${new Date(at * 1000).toISOString().slice(0, 10)}</lastmod></url>`).join("\n") + "</urlset>" : null;
+  // The index needs only the partition sizes. Sort the requested family
+  // once, without copying every other file for each crawler request.
+  const groups = [lists, whole, previews, wages];
+  if (file === undefined) {
+    const count = groups.reduce((n, group) => n + Math.ceil(group.length / FILE), 0);
+    const at = new Date(ix.head.at * 1000).toISOString();
+    return xml + `<sitemapindex ${ns}>` + Array.from({ length: count }, (_, n) =>
+      `<sitemap><loc>${origin}/jobs-sitemap-${n}.xml</loc><lastmod>${at}</lastmod></sitemap>`).join("\n") + "</sitemapindex>";
+  }
+  if (!Number.isSafeInteger(file) || file < 0) return null;
+  for (const group of groups) {
+    const parts = Math.ceil(group.length / FILE);
+    if (file >= parts) { file -= parts; continue; }
+    group.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+    return xml + `<urlset ${ns}>` + group.slice(file * FILE, (file + 1) * FILE).map(([path, at]) =>
+      `<url><loc>${origin + path}</loc><lastmod>${new Date(at * 1000).toISOString().slice(0, 10)}</lastmod></url>`).join("\n") + "</urlset>";
+  }
+  return null;
 }

@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 25 December 2026 · Guide coverage and Bing errors
+
+Before this release Bing reported 62 pages held, 84 crawled and 34 crawl errors on 24 December, with 17 robots exclusions, 17 HTTP 4xx responses and zero HTTP 5xx responses. Its issues API returned no individual URLs. Keep these figures separate. The job sitemap report now has all 14 children. The static report from 23 December had 30 of the 35 current addresses.
+
+Monitor indexed guides, Search Console impressions and clicks, and visits from Bing, ChatGPT, Claude and Perplexity that open a job. Keep requests from automated tests out of reader counts. Measure a change in traffic only after recrawl. The [Bing sitemap guidance](https://blogs.bing.com/webmaster/July-2025/Keeping-Content-Discoverable-with-Sitemaps-in-AI-Powered-Search) recommends genuine revision dates. The [IndexNow FAQ](https://www.indexnow.org/faq) explains rate limits and change notifications.
+
 ## 25 December 2026 · Search baseline before Auto Apply
 
 Bing reported 62 indexed pages, 84 pages crawled and one inbound link on 24 December. The prior day had 59 indexed and 31 crawled. The stored Google Search Console totals for 16 to 23 December were 23 clicks on 2,953 impressions, a 0.78% click-through rate. These reporting windows precede this change.

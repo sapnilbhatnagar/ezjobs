@@ -1,0 +1,77 @@
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+import { DomUtils, parseDocument } from "htmlparser2";
+import { expect, it } from "vitest";
+import { guideContent } from "../../scripts/seo/guideContent.ts";
+import { guidePaths } from "../../shared/analytics.ts";
+import { studyCounts, studyDate, studyModified, studyPath } from "../../shared/workPatterns.ts";
+import { LIFETIME, PRICING } from "../../src/lib/accessRules.ts";
+import answers from "./answers.json";
+import manifest from "./manifest.json";
+
+const directory = new URL("./", import.meta.url);
+const guides = [...manifest.guides, ...answers, { route: studyPath, bodyFile: "uk-job-work-patterns.html" }];
+const read = (file: string) => readFileSync(new URL(file, directory), "utf8");
+const prose = (html: string) => DomUtils.textContent(parseDocument(html.replace(/<[^>]*>/g, " "))).replace(/\s+/g, " ").trim();
+
+it("publishes every guide file exactly once and resolves cross-guide links and fragments", () => {
+  expect(guides.map(g => g.route).sort()).toEqual([...guidePaths].sort());
+  expect(guides.map(g => g.bodyFile).sort()).toEqual(readdirSync(directory).filter(file => file.endsWith(".html")).sort());
+  const bodies = new Map(guides.map(g => [g.route, guideContent(read(g.bodyFile)).body]));
+  for (const [route, body] of bodies) {
+    const ids = [...body.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+    expect(new Set(ids).size, route).toBe(ids.length);
+    expect(body, route).not.toMatch(/<h2[^>]*>[^<]+<\/h2>\s*<\/section>/);
+    expect(prose(body), route).not.toMatch(/primary keyword|one indexed page|10X outreach|route \/guides\//i);
+    for (const [, href] of body.matchAll(/href="(\/guides\/[^"]+)"/g)) {
+      const [path, id] = href.split("#");
+      expect(bodies.has(path), route + " links to " + href).toBe(true);
+      if (id) expect(bodies.get(path)).toContain('id="' + id + '"');
+    }
+  }
+});
+
+it("matches the London guide digests, visible FAQ answers and copy targets before a build", () => {
+  for (const guide of manifest.guides) {
+    const body = read(guide.bodyFile);
+    expect(createHash("sha256").update(prose(body)).digest("hex"), guide.route).toBe(guide.bodyTextSha256);
+    const details = [...body.matchAll(/<details[^>]*>\s*<summary>(.*?)<\/summary>(.*?)<\/details>/gs)];
+    expect(details.map(([, q, a]) => ({ question: prose(q), answer: prose(a) })), guide.route).toEqual(guide.faq);
+    for (const [, id] of body.matchAll(/data-copy="([^"]+)"/g)) expect(body).toContain('<pre id="' + id + '">');
+  }
+});
+
+it("gives role comparisons distinct examples, job links and source documents", () => {
+  const roles = answers.filter(g => g.eyebrow === "Job titles");
+  expect(roles.length).toBeGreaterThanOrEqual(4);
+  const examples = new Set<string>();
+  for (const guide of roles) {
+    const { roles, citations, body } = guideContent(read(guide.bodyFile));
+    expect(roles.size, guide.route).toBeGreaterThanOrEqual(3);
+    expect(citations.length, guide.route).toBeGreaterThan(0);
+    const table = body.match(/<table[\s\S]*?<\/table>/)?.[0];
+    expect(table, guide.route).toBeTruthy();
+    examples.add(prose(table!));
+  }
+  expect(examples.size).toBe(roles.length);
+});
+
+it("keeps study dates and both denominator calculations aligned with the original data", () => {
+  const study = read("uk-job-work-patterns.html");
+  for (const date of [studyDate, studyModified]) expect(study).toContain('datetime="' + date + '"');
+  const counts = Object.fromEntries(studyCounts);
+  const total = studyCounts.reduce((sum, [, count]) => sum + count, 0);
+  for (const size of [total, total - counts["No label"]]) {
+    expect(study).toContain(size.toLocaleString("en-GB"));
+    expect(study).toContain((100 * counts.Remote / size).toFixed(1) + "%");
+  }
+});
+
+it("keeps pass amounts and the end of the lifetime offer consistent with checkout", () => {
+  const guide = answers.find(g => g.route === "/guides/is-ezjobs-legit")!;
+  for (const plan of PRICING) expect(guide.values.prices).toContain("£" + plan.price.toFixed(2));
+  const body = read(guide.bodyFile);
+  expect(body).toContain("£" + LIFETIME.price);
+  expect(body).toContain("first " + LIFETIME.seats);
+  expect(body).toContain(new Date(Date.parse(LIFETIME.closes) - 1).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" }));
+});

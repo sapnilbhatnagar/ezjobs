@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 25 December 2026 · Guide release and Bing checks
+
+Run `npm run build` and preview on port 4176 before `npm run verify:seo` and `node scripts/seo/verify-fallback.mjs`. Compare both live sitemaps before release. After the www deployment, verify the Worker, run `node scripts/seo/verify-search.mjs --all-guides` and `node scripts/seo/daily.mjs`. The former identifies itself as a routing test. The latter checks links, dates, article data and public access and reports submission failures in the scheduled workflow.
+
+Read `node --env-file=.env.local scripts/seo/bing.mjs` for crawl counts, issues and sitemap status. The optional `--refresh-static` flag requests a refresh only for an older registered sitemap with fewer URLs than the live build. Follow the fetch date in Bing before concluding it read the new file. A 429 on IndexNow waits for the Worker's retry. Keep the Google API for qualifying job adverts only.
+
 ## 25 December 2026 · Release checks for Auto Apply and search
 
 Use /auto-apply from Job List, Map, Tracker, Directory or Guides. Test CV-first and saved-role-first flows with the offline script below. Run npm run db:local then npm run test:db for tracker SQL. The 18-hour fixture measures elapsed time independently of the UTC hour.

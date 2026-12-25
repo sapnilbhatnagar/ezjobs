@@ -84,11 +84,19 @@ body {background:#fffdf9}
 h1,h2,h3{font-family:AdminTitle,Georgia,serif;font-weight:450;letter-spacing:-.03em;line-height:1.2}
 
 .guide-prose .study-bar{display:block;margin-top:4px;height:6px;border-radius:4px;background:var(--accent)}
-.guide-topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:32px;margin-bottom:48px}
+.guide-topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:32px;margin-bottom:32px}
 .guide-topics section{border-top:1px solid var(--ink);padding-top:16px}
 .guide-topics h2{font-size:24px;margin-bottom:16px}
 .guide-topics ul{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.45}
 .guide-topics a,.guide-toc>p a{display:block;padding:9px 0;text-wrap:pretty}
+.guide-topics a{font-weight:600}
+.guide-topics li+li{margin-top:16px}
+.guide-topics p{font-size:14px;line-height:1.6;opacity:.82;text-wrap:pretty}
+.guide-browse{display:flex;flex-wrap:wrap;gap:12px 32px;margin-bottom:40px;border-top:1px solid var(--edge);padding-top:18px;font-size:15px}
+.guide-byline{flex-wrap:wrap;row-gap:6px}
+.guide-toc details+details{margin-bottom:20px}
+.guide-prose :is(h2,h3,details):target{background:var(--soft);border-radius:6px}
+@media(min-width:761px){.guide-toc{top:76px;max-height:calc(100dvh - 100px);overflow:auto;padding:8px;margin:-8px;scrollbar-width:thin}}
 .guide-toc>p{margin-top:8px}
 
 /* The product's top bar (src/folio.css and src/product-controls.css), for pages without the app. */

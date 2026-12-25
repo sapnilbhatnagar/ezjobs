@@ -1,3 +1,11 @@
+import answers from "../content/guides/answers.json" with { type: "json" };
+import manifest from "../content/guides/manifest.json" with { type: "json" };
+import { studyPath, studyTitle } from "./workPatterns.ts";
+
+// Used at build time and by the dev server. Only the labels and URLs reach the app.
+const link = ({ route, indexTitle }: { route: string; indexTitle: string }): [string, string] => [route, indexTitle];
+const startup = (guide: { route: string }) => guide.route.startsWith("/guides/startup-jobs-");
+
 // The homepage footer. Kept apart from other shared lists so it loads after the jobs.
 // The lists people search for most, linked from the homepage in groups. Each held at least 80 roles when
 // it was added, so none should empty. Lists are chosen by what people type, not by size alone.
@@ -47,14 +55,12 @@ export const searchGroups: [title: string, links: [path: string, label: string][
   ["More lists", [
     ["/jobs/posted-today", "Jobs posted today"], ["/jobs/part-time", "Part-time jobs"], [us + "/part-time", "Part-time jobs in the US"], [us + "/over-100k", "US jobs paying over $100,000"], ["/jobs/companies", "All employers"], ["/jobs/hiring-report", "Weekly hiring report"], ["/jobs/statistics/tech-jobs", "Tech jobs by country"], ["/jobs/statistics", "Job market statistics"], ["/mcp", "Search jobs from ChatGPT and Claude"],
   ]],
-  ["Compare job titles", [
-    ["/guides/frontend-backend-full-stack", "Frontend, backend and full stack"],
-    ["/guides/data-analyst-engineer-scientist", "Data analysts, engineers and scientists"],
-    ["/guides/product-manager-vs-project-manager", "Product managers, project managers and owners"],
-    ["/guides/tech-sales-job-titles", "Tech sales and customer success"],
-  ]],
+  ["Compare job titles", answers.filter(a => a.eyebrow === "Job titles").map(link)],
   ["Guides", [
-    ["/guides", "All guides"], ["/guides/companies-that-sponsor-work-visas", "Companies that sponsor work visas"], ["/guides/work-visa-salary-thresholds", "Work visa salary thresholds"], ["/guides/find-jobs-on-company-career-pages", "Find jobs on company career pages"],
-    ["/guides/job-search-sites-compared", "Job search sites compared"], ["/guides/hiringcafe-alternatives", "HiringCafe alternatives"], ["/guides/is-ezjobs-legit", "Is EzJobs legit?"],
+    ["/guides", "All guides"],
+    ...answers.filter(a => a.eyebrow !== "Job titles").map(link),
+    [studyPath, studyTitle],
   ]],
+  ["London job search", manifest.guides.filter(g => !startup(g) && g.route !== "/guides/finding-founder-emails").map(link)],
+  ["London startups and outreach", manifest.guides.filter(g => startup(g) || g.route === "/guides/finding-founder-emails").map(link)],
 ];

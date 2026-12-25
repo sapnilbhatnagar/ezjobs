@@ -2,6 +2,8 @@
 // Bing asks for a steady flow and not one large daily batch. Bing, and the assistants that search with it,
 // Yandex, Naver and Seznam all read the same notice.
 import { googleToken } from "../../server/googleToken.ts";
+import type { BingDay } from "../../shared/bing.ts";
+export type { BingDay } from "../../shared/bing.ts";
 import { guidePaths } from "../../shared/analytics.ts";
 import { FREE, LISTED, precisionOf, type RecordRow, TECH } from "../../shared/jobIndex/codec.ts";
 import type { JobIndex } from "../../shared/jobIndex/engine.ts";
@@ -19,6 +21,7 @@ const DAILY = 50;
 const key = "481407189f7e4325845d303a1b2652a0", host = new URL(origin).host;
 
 const TECH_WORK = new Set(["tech", "startups", ...families.filter((f) => TECH_GROUPS.has(f.group)).map((f) => f.slug), "software-engineering", "data-science", "cyber-security", "information-technology", "product-management"]);
+const techList = (path: string) => path.split("/").some((part) => TECH_WORK.has(part));
 /** Tells technology pages from the rest: jobs by their own mark, employers by most of their jobs, lists by the role or subject in the address. */
 export function techPages(ix: JobIndex) {
   const jobs = new Set<string>(), balance = new Map<string, number>();
@@ -27,7 +30,7 @@ export function techPages(ix: JobIndex) {
     balance.set(firm, (balance.get(firm) ?? 0) + (tech ? 1 : -1));
     if (tech && !ix.isWide(i)) jobs.add("/job/" + ix.id(i));
   }
-  return (path: string) => { const [, first, second, third] = path.split("/"); return first === "job" ? jobs.has(path) : second === "company" ? (balance.get(third) ?? 0) > 0 : path.split("/").some((part) => TECH_WORK.has(part)); };
+  return (path: string) => { const [, first, second, third] = path.split("/"); return first === "job" ? jobs.has(path) : second === "company" ? (balance.get(third) ?? 0) > 0 : techList(path); };
 }
 /** Every public address of an index, technology first because the site opens on it, and in each half the most useful first:
  *  lists, jobs anyone can read in full, salaries, previews. Lists and salary pages with the most adverts behind them lead.
@@ -46,18 +49,30 @@ export function learned(told: Iterable<string>, queue: string[], sent: number) {
 }
 /** What to say next: the largest lists once a day, then new pages in order of use, with a closed one after every third. */
 export function news(known: Set<string>, now: string[], daily: string[] = []) {
-  const live = new Set(now), fresh = now.filter((path) => !known.has(path)), closed = [...known].filter((path) => !live.has(path)).map((path) => "-" + path);
-  const mixed = fresh.flatMap((path, n) => (n % 3 === 2 && n < 3 * closed.length ? [path, closed[(n - 2) / 3]] : [path]));
-  return [...daily.filter((path) => known.has(path) && live.has(path)), ...mixed, ...closed.slice(Math.floor(fresh.length / 3))];
+  const live = new Set(now), queue = daily.filter((path) => known.has(path) && live.has(path)), closed: string[] = [];
+  for (const path of known) if (!live.has(path)) closed.push("-" + path);
+  let fresh = 0, at = 0;
+  for (const path of now) if (!known.has(path)) {
+    queue.push(path);
+    if (++fresh % 3 === 0 && at < closed.length) queue.push(closed[at++]);
+  }
+  while (at < closed.length) queue.push(closed[at++]);
+  return queue;
 }
 export type Counted = { day: string; today: number; yesterday: number };
 /** Adds to the day's count and carries the last one over at midnight UTC. */
 export const count = (was: Counted, day: string, more: number): Counted => was.day === day ? { day, today: was.today + more, yesterday: was.yesterday }
   : { day, today: more, yesterday: was.day === new Date(Date.parse(day) - 86400_000).toISOString().slice(0, 10) ? was.today : 0 };
 /** Half of them are lists of technology work. */
-export function largestLists(ix: JobIndex, tech = techPages(ix)) {
+export function largestLists(ix: JobIndex, tech = techList) {
   const all = [...ix.pages].filter(([path]) => !path.startsWith("/jobs/company/")).sort((a, b) => b[1][0] - a[1][0]).map(([path]) => path), lead = new Set(all.filter(tech).slice(0, DAILY / 2));
   return [...lead, ...all.filter((path) => !lead.has(path)).slice(0, DAILY - lead.size)];
+}
+/** A rebuild during backoff keeps pending daily notices. Closed pages and
+ *  new ones are handled separately by news(), so neither goes here. */
+export function dailyLists(ix: JobIndex, known: Set<string>, today: string, previous: string[], state: { listed: string; sent: number; daily?: number } | null) {
+  const refresh = state?.listed === today ? previous.slice(state.sent, state.daily ?? 0) : largestLists(ix);
+  return refresh.filter((path) => known.has(path) && ix.pages.has(path));
 }
 /** Any one of them passes a notice on to all the others (indexnow.org/faq). Bing's address answers 429 to Cloudflare's
  *  shared senders while it takes the same notice from elsewhere, so Yandex is asked first. */
@@ -67,7 +82,7 @@ function retryDelay(answer: Response, minimum: number) {
   const value = answer.headers.get("retry-after")?.trim();
   if (!value) return minimum;
   const delay = /^\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - Date.now();
-  return Number.isSafeInteger(delay) ? Math.max(minimum, delay) : minimum;
+  return Number.isSafeInteger(delay) && Number.isFinite(new Date(Date.now() + delay).getTime()) ? Math.max(minimum, delay) : minimum;
 }
 /** Delivers one batch, or says what went wrong and how long to wait before trying again. */
 export async function announce(lines: string[], send: typeof fetch = fetch): Promise<{ wait: number; failed?: string }> {
@@ -115,14 +130,38 @@ export const BING_DAY = 100, BING_WAIT = 6 * 3600_000;
 // New guides are appended to guidePaths. Give the newest ones the first
 // few places in Bing's quota and leave the rest for the job lists.
 const ANSWERS = [...new Set(["/auto-apply", "/guides", ...guidePaths.slice().reverse()])];
+/** Only the editorial dates on our published static sitemap can renew an answer.
+ *  Ignore other hosts and routes. A partial or invalid sitemap cannot replace saved dates. */
+export async function bingAnswerDates(send: typeof fetch = fetch): Promise<Record<string, string> | null> {
+  try {
+    const res = await send(origin + "/sitemap.xml", { redirect: "error", signal: AbortSignal.timeout(5000) });
+    if (!res.ok || Number(res.headers.get("content-length")) > 65536) { await res.body?.cancel(); return null; }
+    const xml = await res.text(), dates: Record<string, string> = {}, today = new Date().toISOString().slice(0, 10);
+    if (xml.length > 65536 || !xml.trimEnd().endsWith("</urlset>")) return null;
+    for (const [, loc, date] of xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>\s*<\/url>/g)) {
+      const path = loc.slice(origin.length);
+      if (!loc.startsWith(origin + "/") || !ANSWERS.includes(path)) continue;
+      if (dates[path] || date > today || new Date(date).toISOString().slice(0, 10) !== date) return null;
+      dates[path] = date;
+    }
+    return ANSWERS.every((path) => dates[path]) ? dates : null;
+  } catch { return null; }
+}
 const QUESTIONS = [/\/(?:visa-sponsorship|licensed-sponsors|relocation-support)(?:\/|$)/, /\/english-speaking(?:\/|$)/, /\/remote(?:\/|$)/, /\/(?:internships|graduate-jobs)(?:\/|$)/];
 /** Lists Bing has not been given yet. Each kind of question takes its turn, technology and the largest lists first. */
-export function listsForBing(ix: JobIndex, told: Set<string>, tech = techPages(ix)) {
-  const kinds: string[][] = [...QUESTIONS.map(() => []), []], rows = [...ix.pages].filter(([path]) => !path.startsWith("/jobs/company/") && !told.has(path)).sort((a, b) => b[1][0] - a[1][0]).map(([path]) => path);
-  for (const path of [...rows.filter(tech), ...rows.filter((p) => !tech(p))]) { const kind = QUESTIONS.findIndex((ask) => ask.test(path)); kinds.at(kind)!.push(path); }
-  // The homepage goes once, before the lists it leads to: Bing's copy of 16 December had no heading and few links.
-  const answers = ANSWERS.filter((path) => !told.has(path)).slice(0, 8);
-  return [...(told.has("/") ? [] : ["/"]), ...answers, ...Array.from({ length: Math.max(...kinds.map((k) => k.length)) }, (_, n) => kinds.flatMap((k) => k[n] ?? [])).flat()];
+export function listsForBing(ix: JobIndex, told: Set<string>, dates: Record<string, string> | null, accepted: Record<string, string>) {
+  // These are lists only. Their paths tell us the topic without scanning every job or employer.
+  const kinds: string[][] = [...QUESTIONS.map(() => []), []], other: string[] = [];
+  const add = (path: string) => kinds.at(QUESTIONS.findIndex((ask) => ask.test(path)))!.push(path);
+  const rows = [...ix.pages].filter(([path]) => !path.startsWith("/jobs/company/") && !told.has(path)).sort((a, b) => b[1][0] - a[1][0]);
+  for (const [path] of rows) if (techList(path)) add(path); else other.push(path);
+  for (const path of other) add(path);
+  const queue = told.has("/") ? [] : ["/"];
+  if (dates) queue.push(...ANSWERS.filter((path) => !told.has(path) || dates[path] > accepted[path])
+    .sort((a, b) => dates[b].localeCompare(dates[a])).slice(0, 8));
+  const longest = Math.max(...kinds.map((k) => k.length));
+  for (let n = 0; n < longest; n++) for (const k of kinds) if (k[n]) queue.push(k[n]);
+  return queue;
 }
 /** Gives Bing as many addresses as it still takes today. The key is part of the address, so no message may repeat it. */
 export async function tellBing(paths: string[], key: string, send: typeof fetch = fetch): Promise<{ done: number; wait: number; failed?: string }> {
@@ -132,15 +171,19 @@ export async function tellBing(paths: string[], key: string, send: typeof fetch 
   try {
     const quota = await send(at("GetUrlSubmissionQuota") + "&siteUrl=" + encodeURIComponent(origin + "/"), init());
     if (!quota.ok) { await quota.body?.cancel(); return no("HTTP " + quota.status, quota); }
-    const { d } = (await quota.json()) as { d?: { DailyQuota?: number; MonthlyQuota?: number } }, left = Math.min(BING_DAY, Number(d?.DailyQuota), Number(d?.MonthlyQuota)), batch = left > 0 ? paths.slice(0, left) : [];
+    const { d } = (await quota.json()) as { d?: { DailyQuota: number; MonthlyQuota: number } };
+    if (!d || !Number.isSafeInteger(d.DailyQuota) || !Number.isSafeInteger(d.MonthlyQuota)) return no("Invalid Bing quota response");
+    const left = Math.min(BING_DAY, d.DailyQuota, d.MonthlyQuota), batch = left > 0 ? paths.slice(0, left) : [];
     if (!batch.length) return { done: 0, wait: BING_WAIT };
     const answer = await send(at("SubmitUrlBatch"), { ...init(), method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" }, body: JSON.stringify({ siteUrl: origin + "/", urlList: batch.map((path) => origin + path) }) });
-    await answer.body?.cancel();
-    return answer.ok ? { done: batch.length, wait: BING_WAIT } : no("HTTP " + answer.status, answer);
+    if (!answer.ok) { await answer.body?.cancel(); return no("HTTP " + answer.status, answer); }
+    // The JSON endpoint acknowledges a submission with {"d":null}. Do not
+    // persist URLs if an error payload or an HTML page came back with status 200.
+    const result = await answer.json() as { d?: unknown; ErrorCode?: unknown };
+    if (result?.d !== null || result.ErrorCode !== undefined) return no("Invalid Bing submission response");
+    return { done: batch.length, wait: BING_WAIT };
   } catch { return no("Bing could not be reached"); }
 }
-/** One day of Bing's own figures: pages it holds, pages it opened, sites linking here, and how often it showed EzJobs and sent someone. */
-export type BingDay = { date: string; held?: number; opened?: number; links?: number; shown?: number; clicks?: number };
 /** Bing's figures for the last four weeks, or nothing when it does not answer. The key stays out of every message. */
 export async function bingDays(key: string, send: typeof fetch = fetch): Promise<BingDay[] | null> {
   const days = new Map<string, BingDay>();
@@ -153,7 +196,13 @@ export async function bingDays(key: string, send: typeof fetch = fetch): Promise
     }
   };
   try {
-    await Promise.all([read("GetCrawlStats", (row) => ({ held: row.InIndex, opened: row.CrawledPages, links: row.InLinks })), read("GetRankAndTrafficStats", (row) => ({ shown: row.Impressions, clicks: row.Clicks }))]);
+    await Promise.all([
+      read("GetCrawlStats", (row) => ({
+        held: row.InIndex, opened: row.CrawledPages, links: row.InLinks,
+        errors: row.CrawlErrors, robots: row.BlockedByRobotsTxt, http4xx: row.Code4xx, http5xx: row.Code5xx,
+      })),
+      read("GetRankAndTrafficStats", (row) => ({ shown: row.Impressions, clicks: row.Clicks })),
+    ]);
   } catch { return null; }
   return [...days.values()].sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-28);
 }
