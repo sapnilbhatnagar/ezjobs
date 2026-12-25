@@ -2,6 +2,8 @@
 
 ## 25 December 2026 · Bing crawl failures
 
+Bing Webmaster Tools flagged IndexNow batch mode for EzJobs. The Worker now follows the [single-URL protocol](https://www.indexnow.org/documentation) with at most 360 individual changes daily. Monitor time to the next accepted change and the recommendation after Bing has processed the new deliveries. The Site Explorer robots filter showed Tracker and the French and UK country query variants, which have public directory alternatives. Both HTTP error filters returned no examples.
+
 The 17 robots exclusions also appeared on days when Bing reported zero crawl errors. Do not add the totals or infer the identity of affected pages. The six-day Cloudflare sample identified two failing public addresses. Its dates and coverage differ from the 24 December Bing report. Track repeat failures on live URLs, accepted notifications, index coverage and clicks separately. Use [Site Explorer](https://www.bing.com/webmasters/help/site-explorer-c680da37) for Bing's URL categories and the [IndexNow response codes](https://www.indexnow.org/documentation) for throttling.
 
 ## 25 December 2026 · Earning editorial references

@@ -9,7 +9,7 @@ import { directoryNotice } from "../../server/discovery.ts";
 import { knownSources, referral } from "../../shared/analytics.ts";
 import { bucketOf, hexId, indexId, open as openIndex, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
-import { announce, BATCH, BING_DAY, bingAnswerDates, bingDays, type BingDay, count, type Counted, dailyLists, EVERY, GOOGLE_BATCH, GOOGLE_DAY, googleDay, hasJobData, jobsForGoogle, learned, listsForBing, news, newsForGoogle, NOTICES, publicAddresses, techPages, tellBing, tellGoogle } from "./announce.ts";
+import { announce, BING_DAY, bingAnswerDates, bingDays, type BingDay, count, type Counted, dailyLists, EVERY, GOOGLE_BATCH, GOOGLE_DAY, googleDay, hasJobData, jobsForGoogle, learned, listsForBing, news, newsForGoogle, NOTICES, publicAddresses, techPages, tellBing, tellGoogle } from "./announce.ts";
 import { trackedCollections } from "../../shared/searchPilot.ts";
 import guideJobs from "./guideJobs.json" with { type: "json" };
 import { atlasCounts, placeList, publicRole, roleList, searchFilter } from "./api.ts";
@@ -312,9 +312,9 @@ export class Store extends DurableObject<Env> {
     if ((state.due ?? 0) > Date.now()) return state.due!;
     const day = google ? googleDay() : new Date().toISOString().slice(0, 10), left = (google ? GOOGLE_DAY : NOTICES) - count(state, day, 0).today;
     if (left <= 0) return Date.now() + 3600_000;
-    const batch = (await this.#lines(name + "/queue"))?.slice(state.sent, state.sent + Math.min(left, google ? GOOGLE_BATCH : BATCH)) ?? [];
+    const batch = (await this.#lines(name + "/queue"))?.slice(state.sent, state.sent + Math.min(left, google ? GOOGLE_BATCH : 1)) ?? [];
     if (!batch.length) return null;
-    const answer = google ? await tellGoogle(batch, key!) : await announce(batch).then((said) => ({ ...said, done: said.failed ? 0 : batch.length }));
+    const answer = google ? await tellGoogle(batch, key!) : await announce(batch[0]).then((said) => ({ ...said, done: said.failed ? 0 : 1 }));
     // A new index may have arrived while this was on its way. Its own plan starts again from the start, but what went out still counts for the day.
     const now = this.#head<Told>(name)!, same = now.queued === state.queued && now.sent === state.sent && now.listed === state.listed, due = Date.now() + answer.wait;
     this.#tell({ ...now, ...count(now, day, answer.done), ...(same ? { sent: now.sent + answer.done } : {}), ...(answer.done ? { last: new Date().toISOString() } : {}), failed: answer.failed, due }, name);

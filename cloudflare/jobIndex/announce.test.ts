@@ -32,14 +32,24 @@ describe("telling search engines about changes", () => {
     expect(count(first, "2026-12-25", 0)).toEqual({ day: "2026-12-25", today: 0, yesterday: 0 });
   });
   it("sends full addresses of this site once, and slows down when asked", async () => {
-    let body: { host: string; urlList: string[] } | undefined;
-    const reply = (status: number) => (async (_: unknown, init?: RequestInit) => { body = JSON.parse(String(init!.body)); return new Response(null, { status }); }) as typeof fetch;
-    expect(await announce(["/jobs/remote", "-/job/old"], reply(202))).toEqual({ wait: INDEX_INTERVAL });
-    expect(body).toMatchObject({ host: "www.ezjobs.company", urlList: ["https://www.ezjobs.company/jobs/remote", "https://www.ezjobs.company/job/old"] });
-    expect(await announce(["/jobs"], reply(429))).toEqual({ wait: 6 * 3600_000, failed: "HTTP 429" });
-    expect(await announce(["/jobs"], (async () => new Response(null, { status: 429, headers: { "Retry-After": "86400" } })) as typeof fetch)).toEqual({ wait: 86400_000, failed: "HTTP 429" });
-    expect(await announce(["/jobs"], reply(403))).toEqual({ wait: 6 * 3600_000, failed: "HTTP 403" });
-    expect(await announce(["/jobs"], (async () => { throw Error("offline"); }) as typeof fetch)).toEqual({ wait: 3600_000, failed: "offline" });
+    const sent: URL[] = [];
+    const reply = (status: number) => (async (input: URL | string, init?: RequestInit) => {
+      expect(init?.method).toBe("GET");
+      expect(init?.body).toBeUndefined();
+      sent.push(new URL(input));
+      return new Response(null, { status });
+    }) as typeof fetch;
+    expect(await announce("/jobs/remote", reply(202))).toEqual({ wait: INDEX_INTERVAL });
+    expect(await announce("-/job/old", reply(200))).toEqual({ wait: INDEX_INTERVAL });
+    expect(sent.map(url => url.searchParams.getAll("url"))).toEqual([["https://www.ezjobs.company/jobs/remote"], ["https://www.ezjobs.company/job/old"]]);
+    for (const { searchParams } of sent) {
+      expect(searchParams.get("key")).toMatch(/^[a-f0-9]{32}$/);
+      expect(searchParams.get("keyLocation")).toBe("https://www.ezjobs.company/" + searchParams.get("key") + ".txt");
+    }
+    expect(await announce("/jobs", reply(429))).toEqual({ wait: 6 * 3600_000, failed: "HTTP 429" });
+    expect(await announce("/jobs", (async () => new Response(null, { status: 429, headers: { "Retry-After": "86400" } })) as typeof fetch)).toEqual({ wait: 86400_000, failed: "HTTP 429" });
+    expect(await announce("/jobs", reply(403))).toEqual({ wait: 6 * 3600_000, failed: "HTTP 403" });
+    expect(await announce("/jobs", (async () => { throw Error("offline"); }) as typeof fetch)).toEqual({ wait: 3600_000, failed: "Request failed" });
   });
 });
 
@@ -50,24 +60,24 @@ describe("one engine refusing a notice", () => {
     try {
       const reply = (value: string) => (async () => new Response("", { status: 429, headers: { "Retry-After": value } })) as typeof fetch;
       const later = new Date(now + 12 * 3600_000).toUTCString();
-      expect(await announce(["/jobs"], reply(later))).toEqual({ wait: 12 * 3600_000, failed: "HTTP 429" });
+      expect(await announce("/jobs", reply(later))).toEqual({ wait: 12 * 3600_000, failed: "HTTP 429" });
       expect(await tellBing(["/jobs"], "key", reply(later))).toEqual({ done: 0, wait: 12 * 3600_000, failed: "HTTP 429" });
       for (const value of [new Date(now - 3600_000).toUTCString(), "later", "0", "10", "9000000000000"]) {
-        expect((await announce(["/jobs"], reply(value))).wait).toBe(6 * 3600_000);
+        expect((await announce("/jobs", reply(value))).wait).toBe(6 * 3600_000);
       }
     } finally { clock.mockRestore(); }
   });
   it("asks the next one, and stops at the first that takes it", async () => {
-    const asked: string[] = [], reply = (...statuses: number[]) => (async (to: unknown) => { asked.push(String(to)); return new Response(null, { status: statuses[asked.length - 1] }); }) as typeof fetch;
-    expect(await announce(["/jobs"], reply(202))).toEqual({ wait: INDEX_INTERVAL });
+    const asked: string[] = [], reply = (...statuses: number[]) => (async (to: unknown) => { asked.push(String(to).split("?")[0]); return new Response(null, { status: statuses[asked.length - 1] }); }) as typeof fetch;
+    expect(await announce("/jobs", reply(202))).toEqual({ wait: INDEX_INTERVAL });
     expect(asked).toEqual(NOTICE_TO.slice(0, 1));
     asked.length = 0;
-    expect(await announce(["/jobs"], reply(503, 200))).toEqual({ wait: INDEX_INTERVAL });
+    expect(await announce("/jobs", reply(503, 200))).toEqual({ wait: INDEX_INTERVAL });
     expect(asked).toEqual(NOTICE_TO);
     asked.length = 0;
-    expect(await announce(["/jobs"], reply(429, 200))).toEqual({ wait: 6 * 3600_000, failed: "HTTP 429" });
+    expect(await announce("/jobs", reply(429, 200))).toEqual({ wait: 6 * 3600_000, failed: "HTTP 429" });
     expect(asked).toEqual(NOTICE_TO.slice(0, 1));
-    expect(INDEX_INTERVAL).toBe(40 * 60_000);
+    expect(INDEX_INTERVAL).toBe(4 * 60_000);
   });
 });
 

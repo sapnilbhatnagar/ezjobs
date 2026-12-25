@@ -16,12 +16,12 @@ import { addresses } from "./render.ts";
 // some of what Bing will read here, and 28,000 in two days ended in a refusal of every notice (indexnow.org/faq).
 // IndexNow returned 429 after 410 notices. Spread fewer changes over the day
 // without slowing Google's independent queue or shortening any Retry-After.
-export const BATCH = 10, INDEX_INTERVAL = 40 * 60_000, NOTICES = 360;
+export const INDEX_INTERVAL = 4 * 60_000, NOTICES = 360;
 export const EVERY = 5 * 60_000;
 /** Lists that gain jobs every day are announced again once a day, the largest first. */
 const DAILY = 50;
 /** The public half of the key. IndexNow reads the same value from the site's own address. */
-const key = "481407189f7e4325845d303a1b2652a0", host = new URL(origin).host;
+const key = "481407189f7e4325845d303a1b2652a0";
 
 const TECH_WORK = new Set(["tech", "startups", ...families.filter((f) => TECH_GROUPS.has(f.group)).map((f) => f.slug), "software-engineering", "data-science", "cyber-security", "information-technology", "product-management"]);
 const techList = (path: string) => path.split("/").some((part) => TECH_WORK.has(part));
@@ -87,14 +87,15 @@ function retryDelay(answer: Response, minimum: number) {
   const delay = /^\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - Date.now();
   return Number.isSafeInteger(delay) && Number.isFinite(new Date(Date.now() + delay).getTime()) ? Math.max(minimum, delay) : minimum;
 }
-/** Delivers one batch, or says what went wrong and how long to wait before trying again. */
-export async function announce(lines: string[], send: typeof fetch = fetch): Promise<{ wait: number; failed?: string }> {
-  const body = JSON.stringify({ host, key, keyLocation: `${origin}/${key}.txt`, urlList: lines.map((line) => origin + line.replace(/^-/, "")) });
+/** The single-URL protocol streams each change separately. The same URL
+ *  represents a removal once the public page has closed. */
+export async function announce(line: string, send: typeof fetch = fetch): Promise<{ wait: number; failed?: string }> {
+  const query = new URLSearchParams({ url: origin + line.replace(/^-/, ""), key, keyLocation: origin + "/" + key + ".txt" });
   let wait = 0, failed = "";
   for (const to of NOTICE_TO) {
     try {
       // Cloudflare knows no "error" here, and a redirect is a failure below.
-      const answer = await send(to, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(10_000), headers: { "Content-Type": "application/json; charset=utf-8" }, body });
+      const answer = await send(to + "?" + query, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(10_000) });
       await answer.body?.cancel();
       if (answer.status === 200 || answer.status === 202) return { wait: INDEX_INTERVAL };
       // 429 means slower, and asking every hour did not end it. Only a fault on their side is worth a quick retry.
@@ -102,7 +103,7 @@ export async function announce(lines: string[], send: typeof fetch = fetch): Pro
       failed = "HTTP " + answer.status;
       // Participating engines share notifications. Respect throttling across them.
       if (answer.status === 429) return { wait, failed };
-    } catch (error) { wait = Math.max(wait, 3600_000); failed = (error as Error).message.slice(0, 120); }
+    } catch { wait = Math.max(wait, 3600_000); failed = "Request failed"; }
   }
   return { wait, failed };
 }

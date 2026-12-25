@@ -20,6 +20,31 @@ const site = vi.fn<typeof fetch>();
 beforeEach(() => { site.mockReset(); vi.stubGlobal("fetch", site); vi.spyOn(console, "warn").mockImplementation(() => {}); });
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
+it("streams only one IndexNow change per alarm and retains a throttled URL", async () => {
+  const { Store } = await worker(() => new Response());
+  let state = { day: new Date().toISOString().slice(0, 10), today: 0, yesterday: 0, changes: true, sent: 0, queued: 2, due: 0 };
+  const data = await new Response(new Blob(["/jobs/japan/tokyo\n-/job/closed"]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+  const sql = { exec(query: string, name: string, value: string) {
+    if (query.startsWith("INSERT") && name === "announce") state = JSON.parse(value);
+    return { toArray: () => name === "announce" ? [{ value: JSON.stringify(state) }] : name === "announce/queue" ? [{ data }] : [] };
+  } };
+  const store = new Store({ storage: { sql, setAlarm: vi.fn() } } as never, {} as never);
+  site.mockResolvedValueOnce(new Response(null, { status: 200 })).mockResolvedValueOnce(new Response(null, { status: 429 }));
+  const now = Date.now();
+  await store.alarm();
+  expect(state).toMatchObject({ sent: 1, today: 1 });
+  expect(state.due).toBeGreaterThanOrEqual(now + 4 * 60_000);
+  await store.alarm();
+  expect(site).toHaveBeenCalledTimes(1);
+  state.due = 0;
+  await store.alarm();
+  expect(state).toMatchObject({ sent: 1, today: 1, failed: "HTTP 429" });
+  expect(state.due).toBeGreaterThanOrEqual(now + 6 * 3600_000);
+  expect(site.mock.calls.map(([url]) => new URL(String(url)).searchParams.get("url"))).toEqual([
+    "https://www.ezjobs.company/jobs/japan/tokyo", "https://www.ezjobs.company/job/closed",
+  ]);
+});
+
 describe("Bing delivery alarms", () => {
   const paths = ["/auto-apply", "/guides", ...guidePaths], today = new Date().toISOString().slice(0, 10);
   const sitemap = (updated: string[]) => new Response("<urlset>" + paths.map(path =>
