@@ -7,7 +7,7 @@
 3. Pre-render public lists with the existing index renderer. Test asset-first routing with a real publish, including clean addresses, headers, unlisted routes, closed jobs and freshness. Expand only if replayed coverage warrants it and a failed refresh can safely fall back to live rendering.
 4. Keep GitHub Actions for publishing and Agent37 off. Revisit background compute if measured feed failures or runner limits call for it. Keep both Cloudflare request budgets, Supabase and Vercel within free limits.
 
-Expand the 4,708-list pilot to all current public collections. Keep the request guard because direct serving bypassed the Ahrefs redirect. Refresh after index publication and retry every four hours, including a public check on unchanged versions. Compare directory, vacancy and verified Bingbot failures in Admin across complete UTC dates. Target zero unexpected 429 and 503 responses on monitored pages and no expired copies. Track Worker requests separately from live page builds.
+The 4,708-list pilot now covers all 30,825 current public lists. Keep the request guard because direct serving bypassed the Ahrefs redirect. Refresh after index publication and retry every four hours, including a public check on unchanged versions. Compare directory, vacancy and verified Bingbot failures in Admin across complete UTC dates. Target zero unexpected 429 and 503 responses on monitored pages and no expired copies. Track Worker requests separately from live page builds.
 
 ## 25 December 2026 · Bing crawl recovery
 

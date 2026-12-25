@@ -2,7 +2,7 @@
 
 ## 25 December 2026 · Automatic refresh
 
-Use the [automatic list runbook](docs/operations.md) for scheduled publishing, repair and verification. The older manual pilot below remains an optional fallback. Worker f110aba3 can serve both releases. GitHub Actions handles refresh and recovery through the approved workflow on main. Agent37 stays stopped. Check the live source version, public response and previous complete UTC day in Admin before judging results.
+Use the [automatic list runbook](docs/operations.md) for scheduled publishing, repair and verification. The older manual pilot below remains an optional fallback. Worker f110aba3 serves the automatic release. Its optional 4,708-list fallback expires independently. Commit e2604f2 published 30,825 lists on the first successful full run. The next normal Worker deployment can omit the optional binding. GitHub Actions handles refresh and recovery through the approved workflow on main. Agent37 stays stopped. Check the live source version, public response and previous complete UTC day in Admin before judging results.
 
 ## 25 December 2026 · Prebuilt lists and the page reserve
 

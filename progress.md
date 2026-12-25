@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 25 December 2026 · Automatic release verified
+
+At 23:38:14 UTC the [publisher](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/51864354572) activated 30,825 lists in 384 files totalling 144,634,735 bytes. The first attempt lost its connection before activation. Four render threads now keep the main event loop free and the publisher retries interrupted status reads. A [second run](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/51865428666) recognised the same source, skipped the upload and rechecked the three public pages. The index stayed at ae83c7c7186805d2. All sitemap entries matched the pre-release set.
+
+Sixteen anonymous reads outside the old pilot returned prebuilt HTML. At one location the median time to headers was 187.5 ms on first reads and 16 ms on repeat. All 16 repeats were cache hits. The live renderer counter remained at 86,183. This does not measure total Worker traffic. The production build, performance checks and 1,278 tests passed. The public audit checked 40 pages. Eight simulated reader routes passed on all 27 guides. The admin table fitted at 1280 and 1440 pixels.
+
 ## 25 December 2026 · Scheduled directory refresh
 
 The expanded rehearsal passed 721 sitemap routes, matched the renderer on 663 public lists and kept the previous version through an interrupted upload. Production inventory before the expansion contained 55,481 sitemap entries including the shared /jobs URL. Both live sitemaps matched that baseline after installing the reader. The new seven-day Cloudflare query reported ten verified Bingbot failures for the partial 25 December and zero on 24 December. The most recent Bing report covered 24 December and showed 62 indexed pages.
