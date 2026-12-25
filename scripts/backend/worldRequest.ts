@@ -8,6 +8,7 @@ export async function request(suffix: string, body?: object) {
       authorization: "Bearer " + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN,
     },
     redirect: "error",
+    signal: AbortSignal.timeout(10000),
   });
   if (!credentials.ok) throw Error("Runner identity unavailable");
   const { value } = await credentials.json();

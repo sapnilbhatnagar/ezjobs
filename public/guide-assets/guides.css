@@ -122,7 +122,8 @@ h1,h2,h3{font-family:AdminTitle,Georgia,serif;font-weight:450;letter-spacing:-.0
 .guide-swatches button{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 9px;border:1px solid #e3e3df;border-radius:12px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .guide-swatches button[aria-pressed=true]{border-color:#1d1d1f;box-shadow:inset 0 0 0 1px #1d1d1f}
 .guide-swatches i{flex:none;width:16px;height:16px;border-radius:50%}
-@media(max-width:1120px){.guide-links>*{display:none}.guide-tools .guide-more{display:grid}}
+@media(min-width:1201px) and (max-width:1280px){.guide-tabs a{padding:0 7px}}
+@media(max-width:1200px){.guide-links>*{display:none}.guide-tools .guide-more{display:grid}}
 @media(max-width:985px){.guide-tabs{display:none}.guide-tools{margin-left:auto}}
 @media(max-width:600px){.guide-tools{gap:4px}.guide-tools :is([popovertarget=guide-colours],#guide-sound){display:none}}
 @media(prefers-reduced-transparency:reduce){.guide-nav{background:#fffaf0;-webkit-backdrop-filter:none;backdrop-filter:none}}

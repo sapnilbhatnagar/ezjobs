@@ -2,7 +2,7 @@
 // catalogue's own shape. Each list is complete without the other, so one can fail on its own.
 import { searchWords, titleHas } from "../../shared/jobIndex/words";
 import { DEFAULT_POSTED, FRESH_DAYS, OLDEST_POSTED } from "../../shared/postingWindows";
-import { getBackend, ServiceError } from "./backend";
+import { sessionFor, ServiceError } from "./backend";
 import type { CataloguePage, CatalogueRole } from "./catalogueTypes";
 import { isIndexRole } from "./shortlist";
 import type { Geography } from "./useCatalogue";
@@ -13,9 +13,15 @@ type Token = () => Promise<string | undefined>;
 
 async function read<T>(path: string, signal?: AbortSignal, token?: string, budget = 4000): Promise<T | null> {
   // The page asks for its first list before the app has loaded.
-  const waiting = !token && typeof window !== "undefined" ? window.ezJobsFirst : undefined, early = await waiting?.get(path.slice(1));
-  waiting?.delete(path.slice(1));
-  if (early) return (await early.json()) as T;
+  signal?.throwIfAborted();
+  const waiting = !token && typeof window !== "undefined" ? window.ezJobsFirst : undefined;
+  const first = waiting?.get(path.slice(1));
+  if (first) {
+    const early = await first;
+    signal?.throwIfAborted();
+    waiting?.delete(path.slice(1));
+    if (early) return (await early.json()) as T;
+  }
   const limit = AbortSignal.timeout(budget);
   const response = await fetch(indexEdge + path, {
     credentials: "omit", referrerPolicy: "no-referrer", redirect: "error",
@@ -68,9 +74,10 @@ export function keepLocally(ids: Iterable<string>) {
 }
 /** Stores a role in the signed-in account before it is saved or tracked there. Safe to repeat. */
 const stored = new Set<string>();
-export async function keepInAccount(id: string) {
-  if (stored.has(id)) return;
-  const { auth } = await getBackend(), session = (await auth.getSession()).data.session;
+export async function keepInAccount(id: string, userId: string) {
+  const key = userId + ":" + id;
+  if (stored.has(key)) return;
+  const session = await sessionFor(userId);
   const response = await fetch("/api/account", {
     method: "POST", signal: AbortSignal.timeout(20000), body: JSON.stringify({ keep: id }),
     headers: { "Content-Type": "application/json", ...(session ? { Authorization: "Bearer " + session.access_token } : {}) },
@@ -78,24 +85,27 @@ export async function keepInAccount(id: string) {
   // The workspace gives up on the final codes and keeps trying after any other.
   if (!response.ok) throw new ServiceError(((await response.json().catch(() => null)) as { error?: string } | null)?.error ?? "This change could not be saved.",
     ({ 400: "22023", 402: "42501", 404: "P0002", 429: "22023" } as Record<number, string>)[response.status] ?? String(response.status));
-  stored.add(id);
+  stored.add(key);
 }
 /** Saved roles, from the index while they are listed and from this browser afterwards. */
 export async function savedIndexRoles(ids: string[], access?: "full", signal?: AbortSignal, token?: Token): Promise<CatalogueRole[]> {
   const kept = keptRoles(), found = new Map<string, CatalogueRole>(), bearer = access ? await token?.() : undefined;
-  let answered = true;
+  const answered = new Set<string>();
   for (let at = 0; at < ids.length && at < 500; at += 20) {
+    const batch = ids.slice(at, at + 20);
     try {
-      const page = await read<CatalogueRole[]>(`/roles?ids=${encodeURIComponent(JSON.stringify(ids.slice(at, at + 20)))}${access ? "&access=full" : ""}`, signal, bearer, 8000);
-      for (const role of page ?? []) { remember(role); found.set(role.id, role); }
-    } catch (error) { if (signal?.aborted) throw error; answered = false; }
+      const page = await read<CatalogueRole[]>(`/roles?ids=${encodeURIComponent(JSON.stringify(batch))}${access ? "&access=full" : ""}`, signal, bearer, 8000);
+      if (!Array.isArray(page)) continue;
+      for (const role of page) { remember(role); found.set(role.id, role); }
+      for (const id of batch) answered.add(id);
+    } catch (error) { if (signal?.aborted) throw error; }
   }
   return ids.flatMap((id) => {
     const role = found.get(id) ?? kept[id];
     if (!role) return [];
     // For 21 days a role leaves the index only when its employer takes it down. An older one also leaves
     // when the employer's list was not confirmed lately, so its absence says nothing.
-    const gone = answered && !found.has(id) && Date.now() - Date.parse(role.published_at) < FRESH_DAYS * DAY;
+    const gone = answered.has(id) && !found.has(id) && Date.now() - Date.parse(role.published_at) < FRESH_DAYS * DAY;
     return [gone ? { ...role, status: "closed" as const } : role];
   });
 }

@@ -45,6 +45,14 @@ it("reports aggregate outcomes without board IDs, leases or error strings", asyn
   expect(await failed.json()).toEqual({});
 });
 
+it("defers collection without an explicit slot grant", async () => {
+  for (const grant of [false, null, "false", {}]) {
+    const rpc = vi.fn().mockResolvedValue(grant);
+    expect(await collectSources({ rpc })).toMatchObject({ deferred: true, claimed: 0 });
+    expect(rpc).toHaveBeenCalledTimes(1);
+  }
+});
+
 it("uses only the supplied database client and ignores URL options", async () => {
   const rpc = vi.fn().mockResolvedValueOnce(true).mockResolvedValueOnce([]).mockResolvedValueOnce(true);
   const response = await handlePoll(signed(), key, () => collectSources({ limit: 24, rpc }));

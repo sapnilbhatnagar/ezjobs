@@ -95,7 +95,7 @@ const date = (value: string | null, time = true) =>
     : "Unavailable";
 const views = (data: Channel) => data.daily.reduce((sum, d) => sum + d.views, 0);
 
-async function readReport(view: "growth" | "landings" | "reddit" | "search", signal: AbortSignal) {
+export async function readReport(view: "plan" | "growth" | "landings" | "reddit" | "search", signal: AbortSignal) {
   const { auth } = await getBackend();
   const token = (await auth.getSession()).data.session?.access_token;
   if (!token) throw Error();
@@ -126,7 +126,7 @@ async function pages(signal: AbortSignal) {
 
 // Open the requested report once even if Safari hasn't reported visibility yet.
 // Share recent results across views and pause scheduled updates in hidden tabs.
-function useReport<T>(label: string, enabled: boolean, read: (signal: AbortSignal) => Promise<T>) {
+export function useReport<T>(label: string, enabled: boolean, read: (signal: AbortSignal) => Promise<T>) {
   const [revision, update] = useState(0);
   const [report, setReport] = useState<{ data?: T; at?: number; revision?: number; failed?: boolean }>({});
   useEffect(() => {

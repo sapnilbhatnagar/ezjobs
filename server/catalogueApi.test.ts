@@ -1,6 +1,7 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import handler from "../api/catalogue";
+import { hasFullAccess } from "./session";
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -38,6 +39,15 @@ async function call(url: string) {
   return res;
 }
 describe("public-only catalogue cache boundary", () => {
+  it("requires an explicit grant to return full details", async () => {
+    vi.stubEnv("SUPABASE_URL", "https://project.supabase.co");
+    vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "public-test-key");
+    const fetch = vi.fn().mockResolvedValueOnce(Response.json({ active: "false" }))
+      .mockResolvedValueOnce(Response.json({ active: true }));
+    vi.stubGlobal("fetch", fetch);
+    expect(await hasFullAccess("Bearer synthetic-user-token-1234")).toBe(false);
+    expect(await hasFullAccess("Bearer synthetic-user-token-1234")).toBe(true);
+  });
   it("uses only its own service credential and never private cookies or sessions", async () => {
     const fetch = vi
       .fn()
@@ -68,6 +78,12 @@ describe("public-only catalogue cache boundary", () => {
       true,
     );
   });
+  it("requires located offices for area searches and keeps date-line bounds valid", async () => {
+    const fetch = vi.fn().mockResolvedValue(Response.json({ items: [], total: 0 }));
+    vi.stubGlobal("fetch", fetch);
+    await call("/api/catalogue?map=1&west=178&east=-179&north=20&south=10&located_only=false");
+    expect(JSON.parse(fetch.mock.calls[0][1].body).p_options).toMatchObject({ west: 178, east: -179, located_only: true });
+  });
   it("asks the database for the 45 days it holds when somebody wants six months, and refuses other periods", async () => {
     const fetch = vi.fn().mockResolvedValue(Response.json({ items: [], total: 0 }));
     vi.stubGlobal("fetch", fetch);
@@ -81,6 +97,9 @@ describe("public-only catalogue cache boundary", () => {
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
     for (const url of [
+      "/api/catalogue?west=5",
+      "/api/catalogue?west=-184&east=6&north=4&south=2",
+      "/api/catalogue?west=1&east=6&north=1&south=2",
       "/api/catalogue?cursor=bad-json",
       "/api/catalogue?ids=bad-json",
       "/api/catalogue?limit=10000",

@@ -33,6 +33,9 @@ export const emptyFilters: Filters = {
   allIndustries: false,
   posted: DEFAULT_POSTED,
 };
+/** The map displays lakhs in Bangalore and thousands in the other hubs. */
+export const salaryFloor = (city: CityId, amount: number) =>
+  amount * (city === "bangalore" ? 100_000 : 1_000);
 export function discover({
   city,
   query,
@@ -51,6 +54,8 @@ export function discover({
   catalogue?: Company[];
 }): Company[] {
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const savedIds = savedOnly ? new Set(saved) : null;
+  const minimum = salaryFloor(city, filters.salary) / 1000;
   const now = Date.now();
   const inWindow = (job: Company["jobs"][number]) => {
     // A saved role stays accessible beyond the public browsing window.
@@ -67,11 +72,11 @@ export function discover({
       jobs: c.jobs.filter(
         (j) =>
           (!bounds || canMeasureDistance(c, j)) &&
-          (!savedOnly || saved.includes(j.id)) &&
+          (!savedIds || savedIds.has(j.id)) &&
           (!filters.team || j.team === filters.team) &&
           (!filters.workplace || j.workplace === filters.workplace) &&
           (!filters.stage || c.stage === filters.stage) &&
-          j.salary >= filters.salary &&
+          j.salary >= (j.live ? minimum : filters.salary) &&
           (!filters.seniorOnly || j.seniority === "Senior") &&
           (!filters.sponsorOnly || Boolean(c.sponsor)) &&
           inWindow(j) &&
@@ -97,18 +102,17 @@ export type ResultSort = "recommended" | "newest" | "salary";
 /** Mix employers in the default role view so one large hiring team cannot
  * occupy the entire first screen. Explicit sorting still applies to roles. */
 export function listJobs(rows: Company[], sort: ResultSort = "recommended") {
-  const depth = Math.max(0, ...rows.map((company) => company.jobs.length));
-  const items = Array.from({ length: depth }, (_, index) =>
-    rows.flatMap((company) =>
-      company.jobs[index] ? [{ company, job: company.jobs[index] }] : [],
-    ),
-  ).flat();
-  const age = (job: Company["jobs"][number]) => postedAge(job) ?? Number.MAX_SAFE_INTEGER;
+  // Visit each job once even when one employer has many more openings than the rest.
+  const byPosition: { company: Company; job: Company["jobs"][number] }[][] = [];
+  for (const company of rows)
+    company.jobs.forEach((job, index) => (byPosition[index] ??= []).push({ company, job }));
+  const items = byPosition.flat();
+  if (sort === "recommended") return items;
+  const now = Date.now();
+  const age = (job: Company["jobs"][number]) => postedAge(job, now) ?? Number.MAX_SAFE_INTEGER;
   return items.sort((a, b) =>
     sort === "newest"
       ? age(a.job) - age(b.job)
-      : sort === "salary"
-        ? b.job.salary - a.job.salary
-        : 0,
+      : b.job.salary - a.job.salary,
   );
 }

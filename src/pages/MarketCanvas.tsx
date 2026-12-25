@@ -39,6 +39,7 @@ const labelWidth = (c: { label: string; roles: number; companies: number }, metr
 export default function MarketCanvas({
   city,
   posted,
+  every,
   markets,
   lands,
   points,
@@ -54,6 +55,7 @@ export default function MarketCanvas({
 }: {
   city?: City;
   posted: PostedWindow;
+  every: boolean;
   markets: Market[];
   /** Countries to name from afar. Empty inside one country or a search. */
   lands: Land[];
@@ -506,7 +508,7 @@ export default function MarketCanvas({
                 <AppLink
                   key={c.id}
                   data-active={hover === c.id}
-                  href={mapHref(c.country ? "market=" + c.land : "focus=" + c.id, posted)}
+                  href={mapHref(c.country ? "market=" + c.land : "focus=" + c.id, posted, every)}
                   onMouseEnter={() => inspect(c.id)}
                   onMouseLeave={() => inspect("")}
                   onFocus={() => inspect(c.id)}
@@ -651,7 +653,7 @@ export default function MarketCanvas({
         <p role="status" className="atlas-delay">
           Street detail unavailable.{" "}
           {city ? (
-            <AppLink href={mapHref("city=" + city.id, posted)}>
+            <AppLink href={mapHref("city=" + city.id, posted, every)}>
               Open local map
             </AppLink>
           ) : (

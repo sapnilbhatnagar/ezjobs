@@ -70,6 +70,15 @@ describe("asking the index", () => {
     await indexPage({ city: "world", access: "full" }, undefined, token);
     expect(fetch.mock.calls[1][1]).toMatchObject({ headers: { Authorization: "Bearer secret" } });
   });
+  it("leaves the prefetched page for the next request if a search was already cancelled", async () => {
+    const first = new Map([["roles?city=world", Promise.resolve(Response.json({ items: [], total: 7 }))]]);
+    vi.stubGlobal("window", { ezJobsFirst: first });
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    await expect(indexPage({ city: "world" }, AbortSignal.abort())).rejects.toThrow();
+    expect(await indexPage({ city: "world" })).toMatchObject({ total: 7 });
+    expect(fetch).not.toHaveBeenCalled();
+  });
 });
 
 describe("a guest's saved roles", () => {
@@ -89,6 +98,17 @@ describe("a guest's saved roles", () => {
     expect((await savedIndexRoles([wide]))[0]).toMatchObject({ title: "Data Analyst", status: "closed" });
     answer({}, 503);
     expect((await savedIndexRoles([wide]))[0].status).toBeUndefined();
+    answer({}, 404);
+    expect((await savedIndexRoles([wide]))[0].status).toBeUndefined();
+  });
+  it("marks missing roles closed only in the batches the index could answer", async () => {
+    const other = "other-x0123456789ab";
+    localStorage.setItem("ezjobs.kept-roles", JSON.stringify({ [wide]: role(5), [other]: { ...role(1), id: other } }));
+    const ids = [wide, ...Array.from({ length: 19 }, (_, n) => "item-" + n), other];
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(Response.json([])).mockRejectedValueOnce(Error("offline")));
+    expect((await savedIndexRoles(ids)).map(r => r.status)).toEqual(["closed", undefined]);
+    answer([]);
+    expect((await savedIndexRoles([...Array(500).fill("skip"), other]))[0].status).toBeUndefined();
   });
   it("leaves an older role open, because the index stops listing it by age", async () => {
     answer([role(24 * 30)]); await savedIndexRoles([wide]); keepLocally([wide]);

@@ -130,6 +130,11 @@ function part(text: string, stated: string | null, evidence: Board): Spot[] {
     const t = tidy(f), upper = f.trim();
     // "IN" is Indiana or India here and never the word.
     if ((own && isCode(upper)) || (!t && upper !== "IN")) continue;
+    // An explicit province is stronger than the most populous namesake abroad.
+    if (/^(?:on|qc|ab|bc)$/.test(t) && i > 0 && widerByName.get(tidy(fields[i - 1]))?.some(([c]) => c === "CA")) {
+      foreign = true;
+      continue;
+    }
     if (/^[A-Z]{2}$/.test(upper) && upper !== "UK" && upper !== "US") {
       // Two capitals can be a country, a US state or both. The city decides below.
       if (upper in states) regions.add(upper);
@@ -223,7 +228,7 @@ function partElsewhere(text: string, stated: string | null, evidence: Board): Sp
   for (const f of fields) {
     const t = tidy(f), code = f.toUpperCase();
     if ((own && isCode(f)) || (!t && f !== "IN")) continue;
-    if (/^[A-Z]{2,3}$/.test(f)) {
+    if (/^[A-Z]{2,3}$/.test(f) || /^(?:on|qc|ab|bc)$/.test(t)) {
       const lands = withProvince(code);
       for (const c of lands) hints.add(c);
       if (code.length === 2 && wider[code]) hints.add(code);

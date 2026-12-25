@@ -82,7 +82,7 @@ function partCountry(part: string, evidence?: Evidence): string | null {
     // A second field must be this country's code, or another place in the same country.
     return rest.every((r) => !r || r === code.toLowerCase() || known.get(r) === code || !/^[a-z]{2}$/.test(r)) ? code : null;
   }
-  const shared = SHARED[first];
+  const shared = Object.hasOwn(SHARED, first) ? SHARED[first] : undefined;
   if (!shared || rest.some((r) => r && r !== shared.toLowerCase()) || abroad(part, shared)) return null;
   return evidence?.explicit.has(shared) && !["US", "CA", "AU", "MX", "VE", "CO"].some((c) => evidence.abroad.has(c)) ? shared : null;
 }

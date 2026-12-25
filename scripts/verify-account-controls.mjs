@@ -1,3 +1,4 @@
+import { verificationTarget, checkFixtures } from "./backend/verificationTarget.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -5,7 +6,7 @@ import { createRequire } from "node:module";
 import puppeteer from "puppeteer";
 import { assertProductPalette } from "./product-palette.mjs";
 const require = createRequire(import.meta.url),
-  origin = process.env.PREVIEW_URL ?? "http://localhost:5174",
+  origin = verificationTarget(process.env.PREVIEW_URL ?? "http://localhost:5174", true),
   out =
     process.env.SCREENSHOT_DIR ??
     "test-results/production/account-controls-browser",
@@ -14,14 +15,13 @@ await fs.mkdir(downloads, { recursive: true });
 const fixture = JSON.parse(
     await fs.readFile("test-results/production/accounts.json", "utf8"),
   ),
-  account = fixture.accounts[0],
-  browser = await puppeteer.launch({ headless: true }),
+  account = fixture.accounts[0];
+checkFixtures(fixture);
+const browser = await puppeteer.launch({ headless: true }),
   page = await browser.newPage(),
   errors = [],
   checks = [];
 page.on("pageerror", (e) => errors.push(e.message));
-if (!/^ezjobs-test-.*@example\.invalid$/.test(account.email))
-  throw Error("Expected a disposable test account");
 if (process.env.LOCAL_PACKAGED_API === "1") {
   const { default: handler } =
     await import("../.vercel/output/functions/api/account.func/api/account.js");
@@ -109,6 +109,7 @@ async function audit(name) {
 try {
   await page.setViewport({ width: 1440, height: 1000 });
   await page.goto(origin + "/login", { waitUntil: "networkidle2" });
+  assert.equal(new URL(page.url()).origin, origin);
   await page.type('input[aria-label="Email address"]', account.email);
   await page.type('input[aria-label="Password"]', account.password);
   await page.click('button[type="submit"]');
@@ -163,6 +164,7 @@ try {
     el.select();
   });
   await page.keyboard.press("Backspace");
+  assert.equal(new URL(page.url()).origin, origin);
   await page.type('input[aria-label="Current password"]', account.password);
   await page.click('.account-delete button[type="submit"]');
   await page.waitForFunction(

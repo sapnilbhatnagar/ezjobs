@@ -7,6 +7,7 @@ import { stripe, StripeError } from "../server/stripe.ts";
 import { startGoogle, finishGoogle } from "../server/searchOAuth.ts";
 import { fetchGoogleTotals, searchReport } from "../server/searchConsole.ts";
 import { visitorSummary } from "../server/posthogRead.ts";
+import { trafficPlan } from "../server/trafficPlan.ts";
 import { invoiceCheck } from "../server/invoiceCheck.ts";
 import { growthSummary, searchLandings } from "../server/growth.ts";
 
@@ -59,12 +60,12 @@ export default async function handler(
   // All read-only reports require the same confirmed administrator session.
   const view = new URL(req.url ?? "/", "https://x.invalid").searchParams.get("view");
   if (req.method === "GET" && view === "google-return") return finishGoogle(req, res, fetchGoogleTotals);
-  const reports = { search: searchReport, reddit: redditCheck, visitors: visitorSummary, growth: growthSummary, invoices: invoiceCheck, landings: searchLandings };
+  const reports = { plan: trafficPlan, search: searchReport, reddit: redditCheck, visitors: visitorSummary, growth: growthSummary, invoices: invoiceCheck, landings: searchLandings };
   if (req.method === "GET" && view && Object.hasOwn(reports, view)) {
     if (!sameOrigin(req)) return json(res, 403, { error: "Open EzJobs to continue." });
     try {
       const user = await sessionUser(req);
-      if (!user || !(await userRpc<boolean>(user.authorization, "ezjobs_is_admin")))
+      if (!user || (await userRpc<boolean>(user.authorization, "ezjobs_is_admin")) !== true)
         return json(res, 403, { error: "Administrator access only." });
       const report = reports[view as keyof typeof reports];
       json(res, 200, await report(user.authorization));
@@ -82,7 +83,7 @@ export default async function handler(
     const user = await sessionUser(req);
     if (
       !user ||
-      !(await userRpc<boolean>(user.authorization, "ezjobs_is_admin"))
+      (await userRpc<boolean>(user.authorization, "ezjobs_is_admin")) !== true
     ) {
       json(res, 403, { error: "Administrator access only." });
       return;

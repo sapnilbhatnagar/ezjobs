@@ -1,3 +1,4 @@
+import { verificationTarget, testBackend } from "./backend/verificationTarget.ts";
 // Real app interactions and, optionally, real ingestion. No email is sent; the disposable
 // confirmed account is created with the existing admin test workflow and always removed.
 // PREVIEW_URL=https://www.ezjobs.company ANALYTICS_LIVE=1 npm run test:analytics
@@ -62,7 +63,7 @@ async function setup(page, group) {
 }
 async function api(path, key, method = "POST", body) {
   const response = await fetch(process.env.SUPABASE_URL + path, {
-    method, headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    method, redirect: "error", headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(20000),
   });
   assert.ok(response.ok, `${path.split("?")[0]} returned ${response.status}`);
@@ -121,6 +122,8 @@ try {
   await page.evaluate(() => localStorage.removeItem("ezjobs.pending-plan"));
   await page.goto(origin + "/login", { waitUntil: "networkidle2" });
   if (process.env.SUPABASE_SECRET_KEY && process.env.SUPABASE_PUBLISHABLE_KEY) {
+    assert.equal(process.env.SUPABASE_URL, testBackend);
+    assert.equal(new URL(page.url()).origin, verificationTarget(origin, true));
     const email = `ezjobs-analytics-test-${randomUUID()}@example.invalid`, password = randomBytes(24).toString("base64url");
     const created = await api("/auth/v1/admin/users", process.env.SUPABASE_SECRET_KEY, "POST", { email, password, email_confirm: true });
     account = { id: created.id, email, password };
@@ -130,7 +133,7 @@ try {
     const identify = events.find((e) => e.event === "$identify" && e.properties.distinct_id === account.id);
     assert.equal(identify.properties.$anon_distinct_id, anonymous); check("A real disposable confirmed account links earlier anonymous activity using only its user ID; no email is sent");
     const session = await page.evaluate(() => JSON.parse(localStorage.getItem("ezjobs.auth")));
-    const consentResponse = await fetch(process.env.SUPABASE_URL + "/rest/v1/rpc/ezjobs_my_analytics_consent", { method: "POST", headers: { apikey: process.env.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" }, body: "{}" });
+    const consentResponse = await fetch(process.env.SUPABASE_URL + "/rest/v1/rpc/ezjobs_my_analytics_consent", { method: "POST", redirect: "error", headers: { apikey: process.env.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" }, body: "{}" });
     assert.equal((await consentResponse.json()).accepted, true); check("Signed-in analytics consent is stored for verified billing events");
   }
   await page.goto(origin + "/privacy", { waitUntil: "networkidle2" });

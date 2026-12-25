@@ -10,7 +10,7 @@ import { themeKey } from "../../shared/theme.ts";
 
 const icon = (Icon: LucideIcon, size = 16, name?: string) => renderToStaticMarkup(createElement(Icon, { size, className: name, "aria-hidden": true }));
 type Page = [href: string, name: string, current?: boolean];
-const tabs: Page[] = [["/", "Job List"], ["/map", "Job Maps"], ["/tracker", "Job Tracker"], ["/jobs", "Directory"]];
+const tabs: Page[] = [["/", "Job List"], ["/map", "Job Maps"], ["/tracker", "Job Tracker"], ["/auto-apply", "Auto Apply"], ["/jobs", "Directory"]];
 const pages: Page[] = [["/guides", "Guides", true], ["/about", "About"], ["/pricing", "Pricing"]];
 const link = ([href, name, current]: Page) => `<a href="${href}"${current ? ' aria-current="page"' : ""}>${name}</a>`;
 const links = (list: Page[]) => list.map(link).join("");

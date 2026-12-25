@@ -4,12 +4,12 @@ import { randomUUID, randomBytes } from "node:crypto";
 const url = process.env.SUPABASE_URL,
   pub = process.env.SUPABASE_PUBLISHABLE_KEY,
   secret = process.env.SUPABASE_SECRET_KEY;
-if (!url?.includes("jwazxgxywjnlldufrowx") || !pub || !secret)
+if (url !== "https://jwazxgxywjnlldufrowx.supabase.co" || !pub || !secret)
   throw Error("Expected the dedicated EzJobs test destination.");
 const checks = [];
 async function request(path, key, body, token, method = "POST") {
   const response = await fetch(url + path, {
-    method,
+    method, redirect: "error",
     signal: AbortSignal.timeout(20000),
     headers: {
       apikey: key,

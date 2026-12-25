@@ -39,7 +39,7 @@ describe("figures about the market", () => {
   });
   it("answers in the first sentence with numbers the table repeats, and says how they were counted", () => {
     for (const path of statisticsPaths(ix)) {
-      const html = render(ix, path, "")!;
+      const html = render(ix, path)!;
       expect(html, path).toBe(statistics(ix, path));
       expect(html.match(/<h1>/g)).toHaveLength(1);
       expect(html).not.toMatch(/undefined|NaN|\bnull\b|—|→|✓/);

@@ -86,6 +86,19 @@ describe("the day's share", () => {
 
 describe("people who came from another site", () => {
   const page = () => new Response("A page", { headers: { "Cloudflare-CDN-Cache-Control": "public, max-age=43200" } });
+  it("recognises full source hosts and regional search sites without carrying page details", async () => {
+    const { ask, asked } = await worker(page);
+    for (const tag of ["WWW.BING.COM", "www.chatgpt.com", "www.claude.ai", "www.perplexity.ai", "www.google.co.ke"]) {
+      await ask("/jobs/tech?utm_source=" + tag, person, { referer: "https://www.google.ie/search?q=private" });
+    }
+    for (const host of ["www.google.com.br", "cn.bing.com", "docs.google.com", "google.com.br.example.org"]) {
+      await ask("/jobs/tech", person, { referer: "https://" + host + "/private" });
+    }
+    expect(asked.map(req => req.headers.get("x-ezjobs-from"))).toEqual([
+      "bing", "chatgpt", "claude", "perplexity", "google", "google", "bing", null, null,
+    ]);
+    expect(asked.every(req => !new URL(req.url).search && !req.headers.has("referer"))).toBe(true);
+  });
   it("tells the store which site sent them and nothing else", async () => {
     const { ask, asked } = await worker(page), www = "https://www.ezjobs.company";
     const tagged = await ask(www + "/jobs/remote?utm_source=chatgpt.com"), linked = await ask(www + "/jobs/remote", person, { referer: "https://www.perplexity.ai/search?q=private" });

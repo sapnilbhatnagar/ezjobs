@@ -169,6 +169,8 @@ describe("with the job index", () => {
     const markets = [market("new-york", "New York", "US", 800), market("austin", "Austin, TX", "US", 100), market("omaha", "Omaha, NE", "US", 20), market("warsaw", "Warsaw", "PL", 40), market("krakow", "Kraków", "PL", 30)];
     const lands = [{ code: "US", name: "United States", lat: 1, lng: 1, roles: 950, companies: 9 }, { code: "PL", name: "Poland", lat: 1, lng: 1, roles: 90, companies: 4 }];
     const far = mapLabels(markets, lands, "roles", false);
+    expect(mapLabels([], lands, "roles", false).map(l => l.label)).toEqual(["United States", "Poland"]);
+    expect(mapLabels([], [{ ...lands[0], lng: NaN }], "roles", false)).toEqual([]);
     expect(far.filter((l) => !l.small).map((l) => l.label)).toEqual(["New York", "Austin", "Poland"]);
     expect(far.filter((l) => l.small).map((l) => l.label)).toEqual(["Warsaw", "Kraków", "Omaha"]);
     expect(mapLabels(markets, lands, "roles", true).map((l) => l.label)).toEqual(["New York", "Austin", "Warsaw", "Kraków", "Omaha"]);

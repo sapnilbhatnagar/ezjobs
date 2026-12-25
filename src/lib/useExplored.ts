@@ -21,30 +21,42 @@ function readLocal(): string[] {
 
 export function useExplored() {
   const { user } = useAuth();
-  const [ids, setIds] = useState<string[]>(readLocal);
-  const loaded = useRef<string | null>(null);
+  // WorkspaceProvider remounts on login and sign-out. Never copy a member's
+  // company history into guest storage or import that history on the next login.
+  const [ids, setIds] = useState<string[]>(() => user ? [] : readLocal());
+  const loaded = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
-    if (!user || loaded.current === user.id) return;
-    loaded.current = user.id;
-    void rpc<string[]>("ezjobs_explored")
-      .then((remote) =>
-        setIds((local) => [...new Set([...remote, ...local])].slice(-LIMIT)),
-      )
+    if (!user) return;
+    let active = true;
+    void rpc<string[]>("ezjobs_explored", {}, user.id)
+      .then((remote) => {
+        if (!active) return;
+        loaded.current = true;
+        setIds((local) => {
+          const merged = [...new Set([...remote, ...local])].slice(-LIMIT);
+          if (local.length) persist(merged);
+          return merged;
+        });
+      })
       .catch(() => undefined);
+    return () => { active = false; };
   }, [user?.id]);
 
   const persist = useCallback(
     (next: string[]) => {
-      try {
-        localStorage.setItem(KEY, JSON.stringify(next));
-      } catch {}
-      if (!user) return;
+      if (!user) {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(next));
+        } catch {}
+        return;
+      }
+      if (!loaded.current) return;
       clearTimeout(timer.current);
       timer.current = setTimeout(
         () =>
-          void rpc("ezjobs_set_explored", { p_company_ids: next }).catch(
+          void rpc("ezjobs_set_explored", { p_company_ids: next }, user.id).catch(
             () => undefined,
           ),
         800,

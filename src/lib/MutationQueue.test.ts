@@ -2,6 +2,26 @@ import { describe, it, expect } from "vitest";
 import { MutationQueue } from "./MutationQueue";
 const turn = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 describe("private mutation queue", () => {
+  it.each([true, false])("drains writes added during a refresh (success %s)", async success => {
+    let finish!: () => void;
+    const loading = new Promise<void>(resolve => { finish = resolve; });
+    const calls: string[] = [];
+    const queue = new MutationQueue(() => {}, async () => {
+      calls.push("refresh");
+      await loading;
+      if (!success) throw Error("offline");
+    });
+    const add = (id: string) => queue.add(async () => { calls.push(id); }, async () => {});
+    add("first");
+    await turn();
+    add("second");
+    expect(calls).toEqual(["first", "refresh"]);
+    finish();
+    await turn();
+    expect(calls).toEqual(["first", "refresh", "second", "refresh"]);
+    expect(queue.size).toBe(0);
+  });
+
   it("serialises writes and refreshes once after the queue drains", async () => {
     const calls: string[] = [];
     let release!: () => void;

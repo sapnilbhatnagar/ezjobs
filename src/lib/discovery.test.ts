@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { discover, listJobs, emptyFilters } from "./discovery";
+import { discover, listJobs, emptyFilters, salaryFloor } from "./discovery";
 import { companies, cities } from "../data/companies";
 import { LAST_HOUR } from "../../shared/postingWindows";
 const search = (overrides: Partial<Parameters<typeof discover>[0]> = {}) =>
@@ -13,6 +13,20 @@ const search = (overrides: Partial<Parameters<typeof discover>[0]> = {}) =>
     ...overrides,
   });
 describe("map discovery contract", () => {
+  it("matches the salary units shown in Bangalore on live searches and saved roles", () => {
+    expect(salaryFloor("bangalore", 20)).toBe(2_000_000);
+    expect(salaryFloor("london", 20)).toBe(20_000);
+    const company = companies[0];
+    const jobs = [1999, 2000].map(salary => ({ ...company.jobs[0], live: true, id: String(salary), salary }));
+    const found = search({
+      city: "bangalore",
+      savedOnly: true,
+      saved: jobs.map(job => job.id),
+      filters: { ...emptyFilters, salary: 20 },
+      catalogue: [{ ...company, city: "bangalore", jobs }],
+    });
+    expect(found[0].jobs).toEqual([jobs[1]]);
+  });
   it("uses posting timestamps for the last hour and preserves older saves on reset", () => {
     const company = companies[0];
     const job = company.jobs[0];
@@ -114,6 +128,15 @@ describe("map discovery contract", () => {
 });
 
 describe("individual role results", () => {
+  it("keeps mixed order through uneven employer lists and equal salaries", () => {
+    const rows = [4, 0, 2, 1].map((count, i) => ({
+      ...companies[i],
+      jobs: Array.from({ length: count }, (_, j) => ({ ...companies[0].jobs[0], id: i + "." + j, salary: 10 })),
+    }));
+    for (const sort of ["recommended", "salary"] as const) {
+      expect(listJobs(rows, sort).map(row => row.job.id)).toEqual(["0.0", "2.0", "3.0", "0.1", "2.1", "0.2", "0.3"]);
+    }
+  });
   it("lets candidates see different employers before repeating one", () => {
     const found = search();
     const jobs = listJobs(found);

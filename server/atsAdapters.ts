@@ -793,13 +793,17 @@ async function breezy(slug: string): Promise<SourcedJob[] | null> {
 
 // --- Teamtailor -------------------------------------------------------------------
 const XML_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+export function numericEntity(reference: string, code: string) {
+  const value = code[0].toLowerCase() === "x" ? parseInt(code.slice(1), 16) : Number(code);
+  return value > 0 && value <= 0x10ffff && (value < 0xd800 || value > 0xdfff) ? String.fromCodePoint(value) : reference;
+}
 export function decodeXml(text: string): string {
   const cdata = /^\s*<!\[CDATA\[([\s\S]*)\]\]>\s*$/.exec(text);
   if (cdata) return cdata[1];
   return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, code: string) =>
     code[0] === "#"
-      ? String.fromCodePoint(code[1].toLowerCase() === "x" ? parseInt(code.slice(2), 16) : Number(code.slice(1)))
-      : (XML_ENTITIES[code.toLowerCase()] ?? whole),
+      ? numericEntity(whole, code.slice(1))
+      : Object.hasOwn(XML_ENTITIES, code.toLowerCase()) ? XML_ENTITIES[code.toLowerCase()] : whole,
   );
 }
 const xmlTag = (xml: string, tag: string) => {
@@ -853,7 +857,7 @@ async function teamtailor(slug: string): Promise<SourcedJob[] | null> {
   if (!body) return null;
   const xml = body.toString("utf8");
   // A careers site that is not Teamtailor's (or an error page) has no RSS channel.
-  if (!/<rss[\s>]/i.test(xml) || !/<channel>/i.test(xml)) return null;
+  if (!/<rss[\s>]/i.test(xml) || !/<channel>/i.test(xml) || !/<\/channel>\s*<\/rss>/i.test(xml)) return null;
   return named(teamtailorJobs(xml), xmlTag(xml.split(/<item>/i)[0], "title"));
 }
 
@@ -960,7 +964,7 @@ export function personioJobs(xml: string, slug: string): SourcedJob[] {
 async function personio(slug: string): Promise<SourcedJob[] | null> {
   const read = async (url: string) => {
     const xml = (await getBody(url, { headers: { Accept: "text/xml, application/xml" } }))?.toString("utf8");
-    return xml && /<workzag-jobs[\s/>]/i.test(xml) ? xml : null;
+    return xml && /<workzag-jobs\b[^>]*>/i.test(xml) && /<\/workzag-jobs>|<workzag-jobs\b[^>]*\/>/i.test(xml) ? xml : null;
   };
   const english = await read(PROVIDER_ENDPOINTS.personio(slug));
   if (!english) return null;
@@ -1007,7 +1011,7 @@ export async function fetchBoard(
   onRateLimit?: () => void,
   mode?: "offline-discovery",
 ): Promise<BoardJobs | null> {
-  if (!ADAPTERS[provider] || !validBoardSlug(provider, slug)) return null;
+  if (!Object.hasOwn(ADAPTERS, provider) || !validBoardSlug(provider, slug)) return null;
   const scope: Parameters<typeof requestScope.run>[0] = {
     signal,
     offlineGreenhouse: mode === "offline-discovery" && provider === "greenhouse",
@@ -1027,6 +1031,7 @@ export async function fetchBoard(
   // Only a read that actually returned bodies can vouch for "unchanged".
   if (jobs && scope.oversized) jobs.oversized = true;
   if (jobs && scope.bodies > 0) jobs.fingerprint = scope.digest.digest("hex");
-  if (jobs && scope.etag && CONDITIONAL_PROVIDERS.has(provider)) jobs.etag = scope.etag;
+  // A tag on the first feed cannot confirm a second, original-language feed.
+  if (jobs && scope.bodies === 1 && scope.etag && CONDITIONAL_PROVIDERS.has(provider)) jobs.etag = scope.etag;
   return jobs;
 }

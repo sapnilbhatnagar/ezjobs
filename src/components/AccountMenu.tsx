@@ -305,13 +305,13 @@ export default function AccountMenu({
           </p>
         )}
       </Popover>
-      {user && <AccountData open={dataOpen} onClose={() => setDataOpen(false)} />}
+      {user && dataOpen && <AccountData onClose={() => setDataOpen(false)} />}
     </>
   );
 }
 
 /** Export and deletion: rare, deliberate actions, kept a step away from the menu. */
-function AccountData({ open, onClose }: { open: boolean; onClose: () => void }) {
+function AccountData({ onClose }: { onClose: () => void }) {
   const { user } = useAuth();
   const workspace = useWorkspace();
   const [busy, setBusy] = useState(false);
@@ -321,12 +321,12 @@ function AccountData({ open, onClose }: { open: boolean; onClose: () => void }) 
   const [error, setError] = useState("");
   const [followed, setFollowed] = useState<Followed[]>([]);
   useEffect(() => {
-    if (open && user) rpc<Followed[]>("ezjobs_job_alerts").then(setFollowed, () => {});
-  }, [open, user]);
+    if (user) rpc<Followed[]>("ezjobs_job_alerts", {}, user.id).then(setFollowed, () => {});
+  }, [user]);
   const blocked = busy || !!workspace.pending || workspace.loading;
   if (!user) return null;
   return (
-    <Dialog open={open} onClose={onClose} className="account-data-dialog" aria-labelledby="account-data-title">
+    <Dialog open onClose={onClose} className="account-data-dialog" aria-labelledby="account-data-title">
       <IconButton className="traverse-close" aria-label="Close" onClick={onClose}>
         <X size={18} />
       </IconButton>
@@ -361,7 +361,7 @@ function AccountData({ open, onClose }: { open: boolean; onClose: () => void }) 
                   setBusy(true);
                   setError("");
                   try {
-                    setFollowed(await rpc<Followed[]>("ezjobs_remove_job_alert", { p_id: a.id }));
+                    setFollowed(await rpc<Followed[]>("ezjobs_remove_job_alert", { p_id: a.id }, user.id));
                   } catch (e) {
                     setError((e as Error).message);
                   } finally {
@@ -383,11 +383,11 @@ function AccountData({ open, onClose }: { open: boolean; onClose: () => void }) 
           <form
             onSubmit={async (e) => {
               e.preventDefault();
-              if (confirmation !== "DELETE" || busy) return;
+              if (confirmation !== "DELETE" || !password || blocked) return;
               setBusy(true);
               setError("");
               try {
-                await deleteOwnAccount(password);
+                await deleteOwnAccount(password, user.id);
               } catch (e) {
                 setError((e as Error).message);
                 setBusy(false);

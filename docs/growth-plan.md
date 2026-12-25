@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 25 December 2026 · Search baseline before Auto Apply
+
+Bing reported 62 indexed pages, 84 pages crawled and one inbound link on 24 December. The prior day had 59 indexed and 31 crawled. The stored Google Search Console totals for 16 to 23 December were 23 clicks on 2,953 impressions, a 0.78% click-through rate. These reporting windows precede this change.
+
+For the next review, separate search impressions and clicks, human visits from AI referrals, and visits that open a job. Track /auto-apply and the four job title comparisons individually. The direct Bing queue now includes these URLs within its existing daily allowance. An HTTP 429 from IndexNow means wait for the next scheduled retry. Do not resubmit the site in bulk.
+
 ## 23 December 2026 · Tech first, and what crawlers may read
 
 The founder wants tech, startups, and sales, marketing, account management and operations at tech companies in front. This narrows the choice of 19 December, professional roles across all industries: those stay in the index behind "All industries", and technology pages are linked and announced first. Before approving an employer, a clear name still decides, whatever its industry.

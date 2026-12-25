@@ -1,6 +1,42 @@
 // Provider-shape regressions adapted from NextMove.
 import { describe, expect, it, vi } from "vitest";
-import { fetchBoard, greenhouseJob } from "./atsAdapters";
+import { decodeXml, fetchBoard, greenhouseJob } from "./atsAdapters";
+
+it("does not mistake a truncated XML feed for a complete empty board", async () => {
+  const read = vi.spyOn(globalThis, "fetch");
+  try {
+    for (const [provider, start, end] of [
+      ["teamtailor", "<rss><channel>", "</channel></rss>"],
+      ["personio", "<workzag-jobs>", "</workzag-jobs>"],
+    ] as const) {
+      read.mockResolvedValueOnce(new Response(start));
+      expect(await fetchBoard(provider, "example")).toBeNull();
+      read.mockResolvedValueOnce(new Response(start + end));
+      expect((await fetchBoard(provider, "example"))?.length).toBe(0);
+    }
+    read.mockResolvedValueOnce(new Response("<workzag-jobs/>", { headers: { etag: "single" } }));
+    expect((await fetchBoard("personio", "example"))?.etag).toBe("single");
+  } finally {
+    read.mockRestore();
+  }
+});
+
+it("does not reuse an English-only version tag for a multilingual board", async () => {
+  const read = vi.spyOn(globalThis, "fetch");
+  try {
+    const feed = (body: string) => new Response("<workzag-jobs><position><id>1</id>" + body + "</position></workzag-jobs>", { headers: { etag: "single" } });
+    read.mockResolvedValueOnce(feed("")).mockResolvedValueOnce(feed("<jobDescriptions><jobDescription><value>Original</value></jobDescription></jobDescriptions>"));
+    const jobs = await fetchBoard("personio", "example");
+    expect(jobs?.[0].jdText).toBe("Original");
+    expect(jobs?.etag).toBeUndefined();
+  } finally {
+    read.mockRestore();
+  }
+});
+
+it("preserves malformed character references without dropping the board", () => {
+  expect(decodeXml("R&#38;D &#x41; &#99999999; &#xD800; &constructor;")).toBe("R&D A &#99999999; &#xD800; &constructor;");
+});
 import { ashbyLocations, ashbyWorkplace, bamboohrLocation, stripHtml, teamtailorHost, teamtailorJobs, validBoardSlug } from "./atsAdapters";
 
 it("keeps explicit SmartRecruiters hybrid roles out of fully remote results", async () => {

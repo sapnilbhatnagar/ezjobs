@@ -181,6 +181,8 @@ describe("saving a role from the job index", () => {
     expect((await post()).statusCode).toBe(429);
   });
   it("links a company to its own careers page, never to a hiring system's home page", () => {
+    expect(careersPage("https://jobs.lever.co/ea/123")).toBe("https://jobs.lever.co/ea");
+    expect(careersPage("https://ats.rippling.com/fr/ea/jobs/1")).toBe("https://ats.rippling.com/ea");
     expect(["https://jobs.lever.co/acme/1", "https://ats.rippling.com/en-GB/acme/jobs/1", "https://careers.acme.example/job/1", "https://acme.bamboohr.com/careers/9"].map(careersPage))
       .toEqual(["https://jobs.lever.co/acme", "https://ats.rippling.com/acme", "https://careers.acme.example", "https://acme.bamboohr.com"]);
   });

@@ -13,20 +13,20 @@ export interface Country {
 export const COUNTRIES: Record<string, Country> = {
   GB: {
     name: "United Kingdom",
-    words: /\b(?:united kingdom|great britain|britain|england|scotland|wales|northern ireland|u\.k\.|uk|gb)\b/i,
+    words: /\b(?:united kingdom|great britain|britain|england|scotland|wales|northern ireland|u\.\s?k|uk|gb)\b/i,
     timezone: "Europe/London",
     currency: "GBP",
   },
   IE: { name: "Ireland", words: /\b(?:republic of ireland|ireland|eire|éire)\b/i, timezone: "Europe/Dublin", currency: "EUR" },
   US: {
     name: "United States",
-    words: /\b(?:united states(?: of america)?|usa|u\.s\.a?\.?|us)\b/i,
+    words: /\b(?:united states(?: of america)?|usa|u\.\s?s(?:\.\s?a)?|us)\b/i,
     timezone: "America/New_York",
     currency: "USD",
   },
   CA: {
     name: "Canada",
-    words: /\b(?:canada|ontario|quebec|québec|british columbia|alberta)\b|,\s*(?:ON|QC|BC|AB)\b/i,
+    words: /\b(?:canada|ontario|quebec|québec|british columbia|alberta)\b|,\s*(?:ON(?![ -]site\b)|QC|BC|AB)\b/i,
     timezone: "America/Toronto",
     currency: "CAD",
   },
@@ -60,8 +60,8 @@ export const COUNTRIES: Record<string, Country> = {
   JP: { name: "Japan", words: /\bjapan\b/i, timezone: "Asia/Tokyo", currency: "JPY" },
   CN: { name: "China", words: /\bchina\b/i, timezone: "Asia/Shanghai", currency: "CNY" },
   BR: { name: "Brazil", words: /\b(?:brazil|brasil)\b/i, timezone: "America/Sao_Paulo", currency: "BRL" },
-  MX: { name: "Mexico", words: /\b(?:mexico|méxico)\b/i, timezone: "America/Mexico_City", currency: "MXN" },
-  AE: { name: "United Arab Emirates", words: /\b(?:united arab emirates|u\.a\.e\.|uae)\b/i, timezone: "Asia/Dubai", currency: "AED" },
+  MX: { name: "Mexico", words: /(?<!\bnew[ -])\b(?:mexico|méxico)\b/i, timezone: "America/Mexico_City", currency: "MXN" },
+  AE: { name: "United Arab Emirates", words: /\b(?:united arab emirates|u\.a\.e|uae)\b/i, timezone: "Asia/Dubai", currency: "AED" },
 };
 
 export const US_STATE =

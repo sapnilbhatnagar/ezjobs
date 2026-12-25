@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 25 December 2026 · Auto Apply and code review
+
+Added /auto-apply immediately before Directory. A CV can be read before or after selecting a saved role or search result. Updated the static page, sitemap and assistant text. Fixed account transitions, tracker removal, administrator access checks, board intake, location filters, Bing submission priorities and search attribution. See the [review scope and evidence](docs/audit-2026-12-25.md). The linked database now has 202612252030_tracker_interested. No existing applications were modified by the migration.
+
 ## 25 December 2026 · Job List, admin, guides and CVs
 
 Production checks caught a clipped account button at 1121 pixels, four example addresses hidden from readers without scripts and a transient map data failure. The shared header now fits before collapsing, the guide keeps its examples readable and warm instances retain the previous public aggregate briefly. Updated the live laptop check for both types of role address.

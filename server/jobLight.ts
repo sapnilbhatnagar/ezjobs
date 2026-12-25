@@ -168,7 +168,8 @@ export function lightRole(j: SourcedJob, provider: string, board: Board, now: nu
   if (!inScope(j, board, now) || !j.externalId || /:(?:null|undefined)?$/.test(j.externalId)) return null;
   let url: URL;
   try { url = new URL(j.url ?? ""); } catch { return null; }
-  if (url.protocol !== "https:" || url.username || url.port || !/[a-z0-9-]+\.[a-z]{2,}$/i.test(url.hostname) || url.href.length > 700) return null;
+  if (url.protocol !== "https:" || url.username || url.password || url.port || !/[a-z0-9-]+\.[a-z]{2,}$/i.test(url.hostname) ||
+    /\.(local|internal|localhost)$/i.test(url.hostname) || url.href.length > 700) return null;
   const text = (j.jdText ?? "").trim(), whole = text + "\n" + (j.moreText ?? ""), work = workOf(j);
   // A country in the feed's own field is narrower than any words about the whole world.
   const open = work === 1 ? reachOf(j.location, (part) => placesOf(part, null, board).length > 0, whole, j.title) & (j.country ? ~WORLD : ~0) : 0;

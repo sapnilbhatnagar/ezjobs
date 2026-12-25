@@ -1,20 +1,22 @@
+import { verificationTarget, checkFixtures } from "./backend/verificationTarget.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import puppeteer from "puppeteer";
-const origin = process.env.PREVIEW_URL ?? "http://localhost:5174",
+const origin = verificationTarget(process.env.PREVIEW_URL ?? "http://localhost:5174", true),
   out = "test-results/production/resilience";
 await fs.mkdir(out, { recursive: true });
 const fixture = JSON.parse(
     await fs.readFile("test-results/production/accounts.json", "utf8"),
   ),
   account = fixture.accounts[0];
+checkFixtures(fixture);
 const browser = await puppeteer.launch({ headless: true }),
   page = await browser.newPage(),
   checks = [];
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 async function rpc(name, args) {
   const response = await fetch(fixture.url + "/rest/v1/rpc/" + name, {
-    method: "POST",
+    method: "POST", redirect: "error",
     headers: {
       apikey: fixture.pub,
       Authorization: "Bearer " + account.token,
@@ -43,6 +45,7 @@ async function edit(text) {
 try {
   await page.setViewport({ width: 1440, height: 1000 });
   await page.goto(origin + "/login", { waitUntil: "networkidle2" });
+  assert.equal(new URL(page.url()).origin, origin);
   await page.type('input[aria-label="Email address"]', account.email);
   await page.type('input[aria-label="Password"]', account.password);
   await page.click('button[type="submit"]');

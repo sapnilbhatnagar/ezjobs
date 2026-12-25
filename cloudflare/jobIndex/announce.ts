@@ -2,6 +2,7 @@
 // Bing asks for a steady flow and not one large daily batch. Bing, and the assistants that search with it,
 // Yandex, Naver and Seznam all read the same notice.
 import { googleToken } from "../../server/googleToken.ts";
+import { guidePaths } from "../../shared/analytics.ts";
 import { FREE, LISTED, precisionOf, type RecordRow, TECH } from "../../shared/jobIndex/codec.ts";
 import type { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { families, TECH_GROUPS } from "../../shared/jobIndex/titles.ts";
@@ -61,6 +62,13 @@ export function largestLists(ix: JobIndex, tech = techPages(ix)) {
 /** Any one of them passes a notice on to all the others (indexnow.org/faq). Bing's address answers 429 to Cloudflare's
  *  shared senders while it takes the same notice from elsewhere, so Yandex is asked first. */
 export const NOTICE_TO = ["https://yandex.com/indexnow", "https://api.indexnow.org/indexnow"];
+/** Retry-After can contain either seconds or an HTTP date. Never shorten the usual backoff. */
+function retryDelay(answer: Response, minimum: number) {
+  const value = answer.headers.get("retry-after")?.trim();
+  if (!value) return minimum;
+  const delay = /^\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - Date.now();
+  return Number.isSafeInteger(delay) ? Math.max(minimum, delay) : minimum;
+}
 /** Delivers one batch, or says what went wrong and how long to wait before trying again. */
 export async function announce(lines: string[], send: typeof fetch = fetch): Promise<{ wait: number; failed?: string }> {
   const body = JSON.stringify({ host, key, keyLocation: `${origin}/${key}.txt`, urlList: lines.map((line) => origin + line.replace(/^-/, "")) });
@@ -69,9 +77,10 @@ export async function announce(lines: string[], send: typeof fetch = fetch): Pro
     try {
       // Cloudflare knows no "error" here, and a redirect is a failure below.
       const answer = await send(to, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(10_000), headers: { "Content-Type": "application/json; charset=utf-8" }, body });
+      await answer.body?.cancel();
       if (answer.status === 200 || answer.status === 202) return { wait: EVERY };
       // 429 means slower, and asking every hour did not end it. Only a fault on their side is worth a quick retry.
-      wait = Math.max(wait, answer.status >= 500 ? 3600_000 : Math.max(6 * 3600_000, (Number(answer.headers.get("retry-after")) || 0) * 1000));
+      wait = Math.max(wait, retryDelay(answer, answer.status >= 500 ? 3600_000 : 6 * 3600_000));
       failed = "HTTP " + answer.status;
     } catch (error) { wait = Math.max(wait, 3600_000); failed = (error as Error).message.slice(0, 120); }
   }
@@ -103,27 +112,31 @@ export function newsForGoogle(told: Set<string>, jobs: string[], open: (path: st
 }
 /** Bing takes some addresses directly, beside IndexNow. It says how many are left for the day and the month, so ask each time. */
 export const BING_DAY = 100, BING_WAIT = 6 * 3600_000;
+// New guides are appended to guidePaths. Give the newest ones the first
+// few places in Bing's quota and leave the rest for the job lists.
+const ANSWERS = [...new Set(["/auto-apply", "/guides", ...guidePaths.slice().reverse()])];
 const QUESTIONS = [/\/(?:visa-sponsorship|licensed-sponsors|relocation-support)(?:\/|$)/, /\/english-speaking(?:\/|$)/, /\/remote(?:\/|$)/, /\/(?:internships|graduate-jobs)(?:\/|$)/];
 /** Lists Bing has not been given yet. Each kind of question takes its turn, technology and the largest lists first. */
 export function listsForBing(ix: JobIndex, told: Set<string>, tech = techPages(ix)) {
   const kinds: string[][] = [...QUESTIONS.map(() => []), []], rows = [...ix.pages].filter(([path]) => !path.startsWith("/jobs/company/") && !told.has(path)).sort((a, b) => b[1][0] - a[1][0]).map(([path]) => path);
   for (const path of [...rows.filter(tech), ...rows.filter((p) => !tech(p))]) { const kind = QUESTIONS.findIndex((ask) => ask.test(path)); kinds.at(kind)!.push(path); }
   // The homepage goes once, before the lists it leads to: Bing's copy of 16 December had no heading and few links.
-  return [...(told.has("/") ? [] : ["/"]), ...Array.from({ length: Math.max(...kinds.map((k) => k.length)) }, (_, n) => kinds.flatMap((k) => k[n] ?? [])).flat()];
+  const answers = ANSWERS.filter((path) => !told.has(path)).slice(0, 8);
+  return [...(told.has("/") ? [] : ["/"]), ...answers, ...Array.from({ length: Math.max(...kinds.map((k) => k.length)) }, (_, n) => kinds.flatMap((k) => k[n] ?? [])).flat()];
 }
 /** Gives Bing as many addresses as it still takes today. The key is part of the address, so no message may repeat it. */
 export async function tellBing(paths: string[], key: string, send: typeof fetch = fetch): Promise<{ done: number; wait: number; failed?: string }> {
   const at = (call: string) => `https://ssl.bing.com/webmaster/api.svc/json/${call}?apikey=${key}`, init = () => ({ redirect: "manual" as const, signal: AbortSignal.timeout(15_000) });
-  const no = (failed: string) => ({ done: 0, wait: BING_WAIT, failed });
+  const no = (failed: string, response?: Response) => ({ done: 0, wait: response ? retryDelay(response, BING_WAIT) : BING_WAIT, failed });
   if (!paths.length) return { done: 0, wait: BING_WAIT };
   try {
     const quota = await send(at("GetUrlSubmissionQuota") + "&siteUrl=" + encodeURIComponent(origin + "/"), init());
-    if (!quota.ok) return no("HTTP " + quota.status);
+    if (!quota.ok) { await quota.body?.cancel(); return no("HTTP " + quota.status, quota); }
     const { d } = (await quota.json()) as { d?: { DailyQuota?: number; MonthlyQuota?: number } }, left = Math.min(BING_DAY, Number(d?.DailyQuota), Number(d?.MonthlyQuota)), batch = left > 0 ? paths.slice(0, left) : [];
     if (!batch.length) return { done: 0, wait: BING_WAIT };
     const answer = await send(at("SubmitUrlBatch"), { ...init(), method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" }, body: JSON.stringify({ siteUrl: origin + "/", urlList: batch.map((path) => origin + path) }) });
     await answer.body?.cancel();
-    return answer.ok ? { done: batch.length, wait: BING_WAIT } : no("HTTP " + answer.status);
+    return answer.ok ? { done: batch.length, wait: BING_WAIT } : no("HTTP " + answer.status, answer);
   } catch { return no("Bing could not be reached"); }
 }
 /** One day of Bing's own figures: pages it holds, pages it opened, sites linking here, and how often it showed EzJobs and sent someone. */
@@ -159,7 +172,7 @@ export async function tellGoogle(lines: string[], credentials: string, send: typ
       });
       await answer.body?.cancel();
       // 400 and 404 are about this one page. Everything else would meet the next page too.
-      if (!answer.ok && answer.status !== 400 && answer.status !== 404) return { done, wait: answer.status >= 500 ? 3600_000 : 6 * 3600_000, failed: "HTTP " + answer.status };
+      if (!answer.ok && answer.status !== 400 && answer.status !== 404) return { done, wait: retryDelay(answer, answer.status >= 500 ? 3600_000 : 6 * 3600_000), failed: "HTTP " + answer.status };
       done++;
     }
     return { done, wait: EVERY };

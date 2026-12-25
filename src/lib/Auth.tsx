@@ -31,7 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!user || consent === "pending") return;
     const write = () => {
       consentWrite = consentWrite.catch(() => {}).then(async () => {
-        await rpc("ezjobs_set_analytics_consent", { p_accepted: consent === "accepted", p_version: consentVersion });
+        await rpc("ezjobs_set_analytics_consent", { p_accepted: consent === "accepted", p_version: consentVersion }, user.id);
       }).catch(() => {});
     };
     write();

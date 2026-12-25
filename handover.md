@@ -1,5 +1,13 @@
 # EzJobs handover
 
+## 25 December 2026 · Release checks for Auto Apply and search
+
+Use /auto-apply from Job List, Map, Tracker, Directory or Guides. Test CV-first and saved-role-first flows with the offline script below. Run npm run db:local then npm run test:db for tracker SQL. The 18-hour fixture measures elapsed time independently of the UTC hour.
+
+The homepage reads one /browse-links.json file after the list. Keep /lists.json for older tabs and the build fallback. Publish the public site and verify /auto-apply and the guide URLs before deploying the index Worker. Bing prioritises up to eight unseen static pages per cycle after home within the existing quota. Keep IndexNow backoff in place. Inspect /status for the next accepted batches. Run node scripts/seo/daily.mjs outside GitHub Actions for read-only checks. Run the Worker rehearsal described below before any Worker update.
+
+The admin plan now loads from /api/admin?view=plan. The report requires confirmed admin access. Operator scripts sending production credentials accept only the production origin. Test fixture sign-ins also accept loopback. For a newly created Stripe webhook, retrieve the signing secret in Stripe.
+
 ## 25 December 2026 · CVs, form checks and release verification
 
 If both map reads return 503, check the duration of ezjobs_atlas. A warm Vercel function may serve its last successful public snapshot up to five minutes from the original read. The backup sets no-store and a failure never extends it. A cold function has no backup. The smoke tests use PREVIEW_URL=https://www.ezjobs.company with scripts/verify-laptop.mjs and scripts/verify-navigation.mjs.

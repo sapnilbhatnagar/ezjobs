@@ -49,6 +49,18 @@ it("falls back on edge errors but respects a cancelled search", async () => {
   await expect(publicRead("atlas=1", AbortSignal.abort())).rejects.toThrow();
   expect(fetch).toHaveBeenCalledTimes(2);
 });
+it("bounds private searches while allowing navigation to cancel them earlier", async () => {
+  const fetch = vi.fn(async (_url: string, _options: RequestInit) => Response.json({}));
+  vi.stubGlobal("fetch", fetch);
+  await publicRead("query=private");
+  expect(fetch.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+  const controller = new AbortController();
+  await publicRead("query=private", controller.signal);
+  controller.abort();
+  expect(fetch.mock.calls[1][1].signal?.aborted).toBe(true);
+  await expect(publicRead("query=private", controller.signal)).rejects.toThrow();
+  expect(fetch).toHaveBeenCalledTimes(2);
+});
 
 it("reuses a startup response once and leaves it untouched for a private read", async () => {
   const first = new Map([

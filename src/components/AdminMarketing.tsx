@@ -202,7 +202,7 @@ export function SearchTools({ bing, consoleLink }: { bing: boolean; consoleLink:
       {bing ? " Notify IndexNow only after publishing or materially updating a page. Receipt does not guarantee indexing." :
         " For a new or updated page, run the live test and request indexing in Search Console."}</p>
     <label>Public EzJobs URL<select value={path} disabled={busy} onChange={e => { select(e.target.value); setResult(""); }}>
-      {["/", "/jobs", "/map", "/about", "/pricing", "/guides", ...guidePaths, ...pilotPaths].map(p => <option key={p} value={p}>{site + p}</option>)}
+      {["/", "/jobs", "/map", "/about", "/auto-apply", "/pricing", "/guides", ...guidePaths, ...pilotPaths].map(p => <option key={p} value={p}>{site + p}</option>)}
     </select></label>
     <div className="admin-tools">
       <Copy key={url} label="URL" value={url} />

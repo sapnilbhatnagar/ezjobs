@@ -14,6 +14,7 @@ describe("Stripe webhook signatures", () => {
   it("rejects tampering, stale timestamps and missing headers", () => {
     expect(verifySignature("{\"x\":1}", sign("{}", "whsec_a", now), ["whsec_a"], 300, now)).toBe(false);
     expect(verifySignature("{}", sign("{}", "whsec_a", now - 301), ["whsec_a"], 300, now)).toBe(false);
+    expect(verifySignature("{}", "t=" + now + ",v1=" + "é".repeat(64), ["whsec_a"], 300, now)).toBe(false);
     expect(verifySignature("{}", undefined, ["whsec_a"], 300, now)).toBe(false);
     expect(verifySignature("{}", sign("{}", "whsec_a", now), [], 300, now)).toBe(false);
   });

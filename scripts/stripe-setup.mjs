@@ -3,6 +3,9 @@
 // Usage: STRIPE_SECRET_KEY=... node scripts/stripe-setup.mjs [--webhook https://www.ezjobs.company/api/stripe-webhook]
 const key = process.env.STRIPE_SECRET_KEY;
 if (!key) throw Error("Set STRIPE_SECRET_KEY");
+const at = process.argv.indexOf("--webhook");
+if (at > 0 && process.argv[at + 1] !== "https://www.ezjobs.company/api/stripe-webhook")
+  throw Error("Expected the production EzJobs webhook endpoint.");
 const VERSION = "2026-08-26.dahlia";
 const plans = [
   { id: "weekly", amount: 399, interval: "week", count: 1, name: "Weekly access" },
@@ -22,7 +25,7 @@ function form(input, prefix = "", out = new URLSearchParams()) {
 async function stripe(method, path, params = {}) {
   const body = form(params).toString();
   const res = await fetch(`https://api.stripe.com/v1/${path}${method === "GET" && body ? `?${body}` : ""}`, {
-    method,
+    method, redirect: "error", signal: AbortSignal.timeout(20000),
     headers: { Authorization: `Bearer ${key}`, "Stripe-Version": VERSION, ...(method === "POST" ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) },
     body: method === "POST" ? body : undefined,
   });
@@ -84,7 +87,6 @@ const mine = configs.data.find((c) => c.metadata?.app === "ezjobs");
 const config = mine ? await stripe("POST", `billing_portal/configurations/${mine.id}`, portal) : await stripe("POST", "billing_portal/configurations", portal);
 console.log("Portal configuration", config.id, config.is_default ? "(default)" : "");
 
-const at = process.argv.indexOf("--webhook");
 if (at > 0) {
   const url = process.argv[at + 1];
   const events = [
@@ -105,6 +107,6 @@ if (at > 0) {
   } else {
     const created = await stripe("POST", "webhook_endpoints", { url, enabled_events: events, api_version: VERSION, description: "EzJobs billing" });
     console.log("Webhook created", created.id);
-    console.log("WEBHOOK_SECRET=" + created.secret);
+    console.log("Read the signing secret in the Stripe Dashboard.");
   }
 }

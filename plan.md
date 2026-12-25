@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 25 December 2026 · Follow-up after the code audit
+
+The [source review](docs/audit-2026-12-25.md) covers the original 445 TypeScript and MJS files. Monitor Auto Apply as its own landing page. Compare search clicks, indexed pages and confirmed referrals against the [growth baseline](docs/growth-plan.md) after the reporting delay. Keep applicant details and form answers outside analytics.
+
 ## 25 December 2026 · Application coverage and search
 
 Track impressions for the four new title comparisons alongside the associated job lists in Search Console and Bing. Keep the 28 December Bing and 5 January Google checks. Crawler access, notices and indexed pages are separate measures.

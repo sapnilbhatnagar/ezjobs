@@ -95,6 +95,7 @@ const norm = (s: string) =>
     .toLowerCase()
     .replace(/[’']/g, "'")
     .replace(/£/g, " £")
+    .replace(/\b(\d{2,3}),000\b/g, "$1k")
     .replace(/[^a-z0-9£&+'\s-]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -149,7 +150,7 @@ export function interpretQuery(raw: string): QueryIntent {
   const original = norm(raw);
   if (!original) return intent;
   // Salary such as "£80k", "80k+", "over 70k", "100,000".
-  let text = original.replace(/(?:over|above|from|min(?:imum)?|at least|\+)?\s*£?\s*(\d{2,3})(?:,000|k)\+?/g, (_, n) => {
+  const text = original.replace(/(?:^|\s)(?:over|above|from|min(?:imum)?|at least|\+)?\s*£?\s*(\d{2,3})k\b\+?/g, (_, n) => {
     intent.minSalary = Number(n) * 1000;
     return " ";
   });

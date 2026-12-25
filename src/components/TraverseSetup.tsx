@@ -3,6 +3,7 @@ import { Dialog, IconButton } from "@mui/material";
 import { Building2, Crosshair, House, MapPin, Route, Target, X } from "lucide-react";
 import type { Company } from "../data/companies";
 import { neighbourhoods } from "../data/neighbourhoods";
+import { canMeasureDistance } from "../lib/catalogueTypes";
 import { distanceKm, type LngLat } from "../lib/geo/mercator";
 import type { TraverseOrder } from "../lib/useExplored";
 
@@ -74,7 +75,7 @@ export default function TraverseSetup({
     return companies.filter(
       (c) =>
         (!skipExplored || !seen.has(c.canonicalId ?? c.id)) &&
-        (!radiusKm || distanceKm(start, c) <= radiusKm),
+        (!radiusKm || (canMeasureDistance(c) && distanceKm(start, c) <= radiusKm)),
     ).length;
   }, [start?.lat, start?.lng, companies, explored, skipExplored, radiusKm]);
 

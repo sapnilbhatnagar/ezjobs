@@ -3,7 +3,7 @@ const letters: Record<string, string> = { ß: "ss", ø: "o", ł: "l", đ: "d", �
 export const fold = (text: string) => text.toLowerCase().replace(/[ßøłđæ]/g, (c) => letters[c]).normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
 const stop = new Set(["a", "an", "and", "at", "for", "in", "of", "on", "or", "the", "to", "with", "job", "jobs"]);
 /** "engineers", "engineering" and "management" also find "engineer" and "manager". */
-const stem = (word: string) => (/^[a-z]{8,}ing$/.test(word) ? word.slice(0, -3) : /^[a-z]{7,}ment$/.test(word) ? word.slice(0, -4) : /^[a-z]{4,}s$/.test(word) && !word.endsWith("ss") ? word.slice(0, -1) : word);
+const stem = (word: string) => (/^[a-z]{8,}ing$/.test(word) ? word.slice(0, -3) : word === "management" || /^[a-z]{7,}ment$/.test(word) ? word.slice(0, -4) : /^[a-z]{4,}s$/.test(word) && !word.endsWith("ss") ? word.slice(0, -1) : word);
 /** The words a title, employer or town has to start with. Quotes match as typed, -word is left out. */
 export function searchWords(query: string) {
   return [...fold(query).matchAll(/(-?)"([^"]+)"|(\S+)/g)].flatMap((m) => {

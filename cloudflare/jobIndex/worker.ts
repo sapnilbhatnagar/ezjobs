@@ -292,7 +292,7 @@ export class Store extends DurableObject<Env> {
     this.#tell({ ...now, ...count(now, day, answer.done), ...(same ? { sent: now.sent + answer.done } : {}), ...(answer.done ? { last: new Date().toISOString() } : {}), failed: answer.failed, due }, name);
     return same && !answer.failed && now.sent + answer.done >= now.queued ? null : due;
   }
-  /** Lists only. Bing takes few addresses, and people search for lists. */
+  /** Give Bing a few new answers and job lists, remembering only accepted URLs. */
   async #deliverBing(): Promise<number | null> {
     const key = this.env.BING_WEBMASTER, state = this.#head<Told>("bing");
     if (!key) return null;

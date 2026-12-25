@@ -1,5 +1,5 @@
 import { PROVIDER_ENDPOINTS, bamboohrLocation, teamtailorJobs } from "./atsAdapters.ts";
-import { countryWideRole, matchesLocation } from "./sourceWorker.ts";
+import { countryWideRole, LISTED_DAYS, matchesLocation } from "./sourceWorker.ts";
 import { serviceRpc } from "./serviceRpc.ts";
 import { BRAND_WORDS, sponsorNorm, splitTrading } from "./sponsorRegister.ts";
 
@@ -144,15 +144,29 @@ export const PROBES: Record<Probeable, (slug: string, signal: AbortSignal) => Pr
 const LONDON = { office_id: "london", city_id: "london", name: "London", country: "United Kingdom", country_code: "GB" };
 type Place = typeof LONDON;
 
-/** What a board holds for a city: every role, the ones there or country-wide, and the fresh ones. */
+/** Count once, keeping only the first few fresh examples and fallbacks for each admin preview. */
+export function boardPreview(jobs: Light[], now: number, place: Place, limit: number) {
+  let here = 0, fresh = 0;
+  const recent: Light[] = [], fallback: Light[] = [];
+  for (const job of jobs) {
+    if (!matchesLocation(job.location, place) && !countryWideRole(job.location, place.country_code)) continue;
+    here++;
+    const age = now - Date.parse(job.postedAt ?? "");
+    if (age >= 0 && age <= LISTED_DAYS * DAY) {
+      fresh++;
+      if (recent.length < limit) recent.push(job);
+    } else if (fallback.length < limit) fallback.push(job);
+  }
+  return { here, fresh, sample: recent.concat(fallback.slice(0, limit - recent.length)) };
+}
+
 export function boardSummary(jobs: Light[], now = Date.now(), place: Place = LONDON) {
-  const here = jobs.filter((j) => matchesLocation(j.location, place) || countryWideRole(j.location, place.country_code));
-  const fresh = here.filter((j) => j.postedAt && now - Date.parse(j.postedAt) <= 21 * DAY);
+  const { here, fresh, sample } = boardPreview(jobs, now, place, 3);
   return {
     board_total: jobs.length,
-    here: here.length,
-    fresh: fresh.length,
-    sample: [...fresh, ...here.filter((j) => !fresh.includes(j))].slice(0, 3).map((j) => ({ title: j.title.slice(0, 160), location: j.location?.slice(0, 160) ?? null })),
+    here,
+    fresh,
+    sample: sample.map((j) => ({ title: j.title.slice(0, 160), location: j.location?.slice(0, 160) ?? null })),
   };
 }
 

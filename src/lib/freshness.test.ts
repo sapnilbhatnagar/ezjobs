@@ -29,6 +29,10 @@ describe("freshness", () => {
     expect(postedLabel(job({ postedKnown: false, firstSeenAt: "2026-10-19T12:00:00Z" }), now)).toBe("Spotted 2 days ago");
     expect(postedLabel(job({ postedKnown: false }), now)).toBe("Date not listed");
     expect(postedLabel(job({ days: 4 }), now)).toBe("Posted 4 days ago");
+    expect(postedLabel(job({ days: NaN }), now)).toBe("Date not listed");
+    expect(postedLabel(job({ postedAt: "unknown", firstSeenAt: "2026-10-19T12:00:00Z" }), now)).toBe("Spotted 2 days ago");
+    expect(postedLabel(job({ postedKnown: false, firstSeenAt: "bad" }), now)).toBe("Date not listed");
+    expect(isNew(job({ postedAt: "unknown" }), now)).toBe(false);
   });
   it("calls a role new only inside its first day", () => {
     expect(isNew(job({ postedAt: "2026-10-21T01:00:00Z" }), now)).toBe(true);

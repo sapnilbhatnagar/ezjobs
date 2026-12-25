@@ -2,6 +2,7 @@
 // These self-identified requests test routing. They cannot verify a real crawler,
 // its origin IP, the search index, ranking or inclusion in any answer.
 import assert from "node:assert/strict";
+import { blockedForSearch } from "../../server/indexNow.ts";
 import { origin } from "../../server/discovery.ts";
 
 const agents = ["Googlebot", "bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User"];
@@ -33,22 +34,22 @@ for (const file of ["sitemap.xml", "jobs-sitemap.xml"]) assert.ok(robots.include
 const files = [...(await read("/jobs-sitemap.xml")).matchAll(/<loc>[^<]+(\/jobs-sitemap-\d+\.xml)<\/loc>/g)];
 let job;
 // Job files follow the list files and precede the salary files.
-for (const [, file] of files.reverse().slice(0, 4)) {
+for (const [, file] of files.reverse()) {
   job = (await read(file)).match(/<loc>[^<]+(\/job\/[a-z0-9-]+)<\/loc>/)?.[1];
   if (job) break;
 }
-assert.ok(job, "No public job in the last four job sitemaps");
+assert.ok(job, "No public job in the published sitemaps");
 const path = "/jobs/remote", role = "/jobs/role/software-engineer", guide = "/guides";
 for (const agent of agents) {
-  for (const route of ["/", path, role, job, guide]) {
+  for (const route of ["/", path, role, job, guide, "/auto-apply", "/guides/data-analyst-engineer-scientist"]) {
     const html = await read(route, agent);
     assert.ok(html.includes('rel="canonical" href="' + origin + route + '"'), agent + " canonical " + route);
-    assert.ok(!/<meta[^>]+content="[^"]*\b(?:noindex|nosnippet)\b/i.test(html), agent + " indexing " + route);
+    assert.ok(!blockedForSearch(html), agent + " indexing " + route);
     assert.ok(/<h1[ >]/.test(html), agent + " missing heading " + route);
     if (route === "/") assert.ok(html.includes('href="/jobs"'));
     if (route === path || route === role) assert.match(html, /href="\/(job|role)\//);
     if (route === guide) assert.ok(html.includes('href="/guides/'));
     if (route === job) assert.match(html, /Apply on employer site|Unlock with a pass/);
   }
-  console.log(agent, "route check passed for homepage, remote jobs, role list, sitemap job and guides");
+  console.log(agent, "route check passed for homepage, remote jobs, role list, sitemap job, guides, Auto Apply and a job title comparison");
 }

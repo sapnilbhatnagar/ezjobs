@@ -6,6 +6,7 @@ import {
   updateApplication,
   needsAttention,
   readApplications,
+  removeFromTracker,
   applyTrackerOrder,
   moveInOrder,
   readTrackerOrder,
@@ -15,6 +16,14 @@ const at = "2026-10-17T12:00:00Z";
 const initial = () => ensureApplications([], [id, id], { [id]: "top" }, at);
 afterEach(() => vi.unstubAllGlobals());
 describe("application lifecycle", () => {
+  it.each(["top", "later", "interested"] as const)("keeps an unsaved %s role as Interested after confirmed removal", priority => {
+    const next = removeFromTracker({
+      saved: ["other"], priorities: { [id]: priority }, applications: initial(), trackerOrder: [id, "other"],
+    }, id)!;
+    expect(next).toEqual({ saved: ["other", id], priorities: { [id]: "interested" }, applications: [], trackerOrder: ["other"] });
+    expect(ensureApplications(next.applications, next.saved, next.priorities)).toEqual([]);
+    expect(removeFromTracker(next, id)).toBeNull();
+  });
   it("promotes a top pick once and preserves its application after unsaving or changing priority", () => {
     const records = initial();
     expect(records).toHaveLength(1);

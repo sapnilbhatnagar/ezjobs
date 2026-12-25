@@ -33,7 +33,7 @@ export async function buildAbout(output, manifest, escape) {
     .join("");
   // The app replaces #root on mount. These links also work without scripts.
   const article = `<div class="jl about-page">
-    <header class="jl-top"><a href="/">EzJobs</a><a href="/jobs">Directory</a><a href="/pricing">Pricing</a></header>
+    <header class="jl-top"><a href="/">EzJobs</a><a href="/auto-apply">Auto Apply</a><a href="/jobs">Directory</a><a href="/pricing">Pricing</a></header>
     <main id="about-main">
       <script type="application/ld+json">${JSON.stringify(aboutSchema).replaceAll("<", "\\u003c")}</script>
       <section class="about-intro"><div class="about-opening">

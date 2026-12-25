@@ -39,6 +39,17 @@ describe("older adverts", () => {
 });
 
 describe("reading a question", () => {
+  it("keeps EU-only remote adverts out of searches from the UK", async () => {
+    const made = build({ catalogue: [], cities: [], registered: new Set(), now,
+      feeds: new Map<string, Feed>([["lever:places", { names: ["Places"], lights: [
+        light("Account Manager EU", "Remote - EU", "DE", { work: 1, open: 2 }),
+        light("Designer", "Berlin, Germany", "DE"),
+        light("Account Manager UK", "London, UK", "GB", { work: 1 }),
+      ] }]]) });
+    const own = new JobIndex(await decode(made.file));
+    expect(search(own, { query: "remote account manager", country: "GB" }).results.map(r => r.title)).toEqual([expect.stringContaining("Account Manager UK")]);
+    expect(search(own, { query: "remote account manager", country: "DE" }).results.map(r => r.title)).toEqual([expect.stringContaining("Account Manager EU")]);
+  });
   it("takes the place, the arrangement, the level and the offer out of plain words", () => {
     expect(ask("remote product manager jobs in Germany").read_as).toBe("product manager · remote · Germany · last 45 days");
     expect(ask("Which internships in London were posted this week?").read_as).toBe("all jobs · internship · London, United Kingdom · last 7 days");
@@ -127,6 +138,7 @@ describe("what an answer gives away", () => {
     expect(pay.results[0]).toMatchObject({ place: "United States", currency: "USD", url: "https://www.ezjobs.company/jobs/salaries/united-states/software-engineer" });
     expect(ix.salaries.get("/jobs/salaries/united-states/software-engineer")![0]).toBe(pay.results[0].adverts);
     expect((await call("salary", { role: "accountant", country: "GB" })).structuredContent).toMatchObject({ results: [], note: "Too few open adverts state pay for this role there." });
+    expect((await call("salary", { role: "software engineer", country: "Europe" })).structuredContent.results).toEqual([]);
     expect(await call("salary", { role: "zookeeper" })).toMatchObject({ isError: true });
   });
 });

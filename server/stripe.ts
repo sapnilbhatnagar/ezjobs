@@ -138,7 +138,7 @@ export function verifySignature(
       .digest("hex");
     return signatures.some(
       (signature) =>
-        signature?.length === expected.length &&
+        /^[a-f0-9]{64}$/.test(signature) &&
         timingSafeEqual(Buffer.from(signature), Buffer.from(expected)),
     );
   });

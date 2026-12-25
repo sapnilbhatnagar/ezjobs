@@ -2,11 +2,11 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { json, readObject } from "../server/http.ts";
 import { sameOrigin, sessionUser, userRpc } from "../server/session.ts";
 import { fetchBoard, validBoardSlug, type Provider } from "../server/atsAdapters.ts";
-import { collectSources, countryWideRole, matchesLocation } from "../server/sourceWorker.ts";
+import { collectSources } from "../server/sourceWorker.ts";
 import { placeInCity } from "../server/cityMapLayout.ts";
 import { candidatesFromText, ownHostCandidates, pageName, readPage, unreadableSystems } from "../server/boardDetect.ts";
 import { matchCompanies, refreshRegister } from "../server/sponsorRegister.ts";
-import { probeSponsors } from "../server/boardProbe.ts";
+import { boardPreview, probeSponsors } from "../server/boardProbe.ts";
 import { serviceRpc } from "../server/serviceRpc.ts";
 import { COUNTRIES } from "../server/countries.ts";
 
@@ -29,7 +29,6 @@ async function findCity(name: string, country: string) {
 const PROVIDERS: Provider[] = ["greenhouse", "lever", "ashby", "workable", "smartrecruiters", "workday", "recruitee", "breezy", "teamtailor", "bamboohr", "personio"];
 // Board ids are provider:slug; a Teamtailor slug may be the employer's own careers host.
 const BOARD_ID = /^[a-z]+:[A-Za-z0-9_./-]{1,120}$/;
-const DAY = 86_400_000;
 interface City {
   id: string;
   name: string;
@@ -59,15 +58,14 @@ async function testBoard(provider: Provider, slug: string, city: City) {
   const jobs = await fetchBoard(provider, slug, AbortSignal.timeout(20000));
   if (!jobs) return { found: false as const };
   const place = { office_id: city.id, city_id: city.id, name: city.name, country: "", country_code: city.country_code };
-  const here = jobs.filter((j) => matchesLocation(j.location, place) || countryWideRole(j.location, city.country_code));
-  const fresh = here.filter((j) => j.postedAt && Date.now() - Date.parse(j.postedAt) <= 21 * DAY);
+  const { here, fresh, sample } = boardPreview(jobs, Date.now(), place, 5);
   return {
     found: true as const,
     total: jobs.length,
     city: city.name,
-    here: here.length,
-    fresh: fresh.length,
-    examples: [...fresh, ...here.filter((j) => !fresh.includes(j))].slice(0, 5).map((j) => ({
+    here,
+    fresh,
+    examples: sample.map((j) => ({
       title: j.title,
       location: j.location,
       posted: j.postedAt,
@@ -86,7 +84,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
   try {
     const user = await sessionUser(req);
-    if (!user || !(await userRpc<boolean>(user.authorization, "ezjobs_is_admin"))) {
+    if (!user || (await userRpc<boolean>(user.authorization, "ezjobs_is_admin")) !== true) {
       json(res, 403, { error: "Administrator access only." });
       return;
     }

@@ -10,7 +10,7 @@ const dayMs = 86400000;
 export async function searchLandings() {
   if (!process.env.POSTHOG_PERSONAL_API_KEY) return { status: "disconnected" as const };
   const period = await publicEvents();
-  const paths = ["/", "/map", "/jobs", "/job", ...guidePaths, ...trackedCollections];
+  const paths = ["/", "/map", "/jobs", "/job", "/auto-apply", ...guidePaths, ...trackedCollections];
   const rows = await hogql<[string, number, number, number, number, number]>(`
     select properties.landing_page,
       uniqExactIf(distinct_id, event='page_view'),

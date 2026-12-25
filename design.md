@@ -1,8 +1,12 @@
 # EzJobs design system
 
+## 25 December 2026 · Auto Apply
+
+Job List, Job Maps, Job Tracker, Auto Apply and Directory appear in that order in both navigation menus, including Guides. Keep the role chooser beside the CV form. People can start on either side. On screen, distinguish direct submission through a verified Recruitee form from finishing on an employer’s site. Preserve contact edits while choosing the role and clear role-specific answers when the employer changes.
+
 ## 25 December 2026 · Applying from job details and reading search results in Admin
 
-Header gaps shrink before the menu switches at 1120 pixels, so the account button stays inside the laptop window.
+Header gaps shrink before the menu switches at 1200 pixels, so the account button stays inside the laptop window.
 
 Top pick opens CV preparation for an accessible open role. People can also start from the button below priority. Reading a file, saving a role and opening an employer site leave submission to the applicant. Show the selected employer and role, editable contact fields and any supported screening questions before Send application. Offer the original employer link throughout. For Lever and Greenhouse the optional Chrome extension fills a form for review on the portal.
 

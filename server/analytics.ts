@@ -25,7 +25,7 @@ export async function captureSubscriptionCancelled(sub: Record<string, any>, eve
   const item = sub.items?.data?.[0]?.price;
   const plan = item?.lookup_key?.replace(/^ezjobs_/, "");
   if (!changed || !isPlan(plan) || typeof user !== "string" || !/^[a-f0-9-]{36}$/i.test(user)) return;
-  if (!await serviceRpc<boolean>("ezjobs_analytics_consent", { p_user: user })) return;
+  if (await serviceRpc<boolean>("ezjobs_analytics_consent", { p_user: user }) !== true) return;
   const properties = {
     ...analyticsProperties({ plan: analyticsPlan(plan), ...(item.currency === "gbp" ? { price: item.unit_amount / 100, currency: "GBP" } : {}) }),
     distinct_id: user,

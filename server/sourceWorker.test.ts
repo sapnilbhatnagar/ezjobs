@@ -135,9 +135,8 @@ describe("shared employer collection", () => {
     expect(() => normaliseSource(source, [role(), role()])).toThrow(
       "duplicate_role_identity",
     );
-    expect(() => normaliseSource(source, [role({ externalId: "" })])).toThrow(
-      "incomplete_role_identity",
-    );
+    for (const externalId of ["", "ashby:", "ashby:null", "ashby:undefined"])
+      expect(() => normaliseSource(source, [role({ externalId })])).toThrow("incomplete_role_identity");
   });
 });
 
@@ -148,6 +147,7 @@ describe("collection cadence", () => {
     vi.doMock("./serviceRpc.ts", () => ({
       serviceRpc: vi.fn(async (name: string, args: Record<string, unknown>) => {
         calls.push({ name, args });
+        if (name === "ezjobs_bulk_slot") return true;
         if (name === "ezjobs_claim_sources")
           return [
             { ...source, id: "ashby:same", slug: "same", feed_hash: fingerprintFor("a".repeat(64)) },
@@ -195,6 +195,7 @@ describe("conditional reads", () => {
     vi.doMock("./serviceRpc.ts", () => ({
       serviceRpc: vi.fn(async (name: string, args: Record<string, unknown>) => {
         calls.push({ name, args });
+        if (name === "ezjobs_bulk_slot") return true;
         if (name === "ezjobs_claim_sources")
           return [
             { ...source, id: "ashby:same", slug: "same", feed_hash: held, feed_etag: tag },

@@ -8,7 +8,7 @@ const headers = { apikey: key, Authorization: "Bearer " + key };
 let removed = 0;
 const response = await fetch(
   url + "/auth/v1/admin/users?page=1&per_page=1000",
-  { headers },
+  { headers, redirect: "error" },
 );
 if (!response.ok) throw Error("Could not list disposable accounts");
 const { users } = await response.json();
@@ -21,7 +21,7 @@ for (const user of users) {
     continue;
   const deletion = await fetch(
     url + "/auth/v1/admin/users/" + encodeURIComponent(user.id),
-    { method: "DELETE", headers },
+    { method: "DELETE", headers, redirect: "error" },
   );
   if (!deletion.ok) throw Error("Disposable account cleanup failed");
   removed++;

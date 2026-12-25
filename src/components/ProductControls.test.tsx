@@ -12,6 +12,7 @@ const links = [
   ["list", "/", "Job List"],
   ["map", "/map", "Job Maps"],
   ["tracker", "/tracker", "Job Tracker"],
+  ["auto-apply", "/auto-apply", "Auto Apply"],
   ["directory", "/jobs", "Directory"],
 ] as const;
 

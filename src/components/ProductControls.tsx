@@ -33,7 +33,7 @@ export default function ProductControls({
   onPalette?: never;
 } | {
   appearance?: never;
-  current: "list" | "directory" | "map" | "tracker" | "pricing" | "about";
+  current: "list" | "directory" | "map" | "tracker" | "auto-apply" | "pricing" | "about";
   palette: WorkspacePalette;
   onPalette: (id: WorkspacePalette) => void;
 }) & {
@@ -52,7 +52,7 @@ export default function ProductControls({
     if (!anchor) return;
     const close = () => setAnchor(null);
     window.addEventListener("popstate", close);
-    const wide = matchMedia("(min-width: 1121px)");
+    const wide = matchMedia("(min-width: 1201px)");
     wide.addEventListener("change", close);
     return () => {
       window.removeEventListener("popstate", close);
@@ -139,6 +139,7 @@ export default function ProductControls({
           <AppLink href={listHref}>Job List</AppLink>
           <AppLink href={mapHref ?? "/map"}>Job Maps</AppLink>
           <AppLink href="/tracker">Job Tracker</AppLink>
+          <AppLink href="/auto-apply" aria-current={current === "auto-apply" ? "page" : undefined}>Auto Apply</AppLink>
           <AppLink
             href="/jobs"
             aria-current={current === "directory" ? "page" : undefined}

@@ -1,4 +1,4 @@
-import { getBackend, rpc } from "./backend";
+import { getBackend, rpc, sessionFor } from "./backend";
 export async function downloadAccountData(account: {
   id: string;
   email?: string;
@@ -8,8 +8,8 @@ export async function downloadAccountData(account: {
     schema_version: 1,
     exported_at: new Date().toISOString(),
     account,
-    analytics_consent: await rpc("ezjobs_my_analytics_consent"),
-    job_emails: await rpc("ezjobs_job_alerts"),
+    analytics_consent: await rpc("ezjobs_my_analytics_consent", {}, account.id),
+    job_emails: await rpc("ezjobs_job_alerts", {}, account.id),
   };
   let bytes = 0;
   for (const kind of ["preferences", "applications", "activity"]) {
@@ -19,6 +19,7 @@ export async function downloadAccountData(account: {
       const page = await rpc<{ items: unknown[]; next_cursor: string | null }>(
         "ezjobs_export_page",
         { p_kind: kind, p_after: after, p_limit: 100 },
+        account.id,
       );
       bytes += new Blob([JSON.stringify(page.items)]).size;
       if (bytes > 50 * 1024 * 1024)
@@ -43,11 +44,9 @@ export async function downloadAccountData(account: {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(href), 1000);
 }
-export async function deleteOwnAccount(password: string) {
-  const { auth } = await getBackend(),
-    {
-      data: { session },
-    } = await auth.getSession();
+export async function deleteOwnAccount(password: string, userId: string) {
+  const { auth } = await getBackend();
+  const session = await sessionFor(userId);
   if (!session) throw Error("Sign in again before deleting your account.");
   const response = await fetch("/api/account", {
     method: "DELETE",

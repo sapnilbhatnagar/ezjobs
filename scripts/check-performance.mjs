@@ -46,7 +46,7 @@ function dependencies(entry) {
 const listEntry = manifest["src/pages/JobList.tsx"].file;
 assert.ok(html.includes('if(location.pathname==="/")') && html.includes(`href="/${listEntry}"`),
   "Start the list assets on the home route");
-for (const route of ["map", "pricing", "about"]) {
+for (const route of ["map", "pricing", "about", "auto-apply"]) {
   const other = await fs.readFile(`dist/${route}.html`, "utf8");
   assert.ok(!other.includes(listEntry), "Keep list downloads off " + route);
 }
@@ -73,7 +73,7 @@ const fonts = await Promise.all(["geist", "texturina", "newsreader"].map(font =>
 // File readers are downloaded only after selecting the corresponding CV type.
 const readers = new Set(["node_modules/pdfjs-dist/build/pdf.mjs", "node_modules/pdfjs-dist/build/pdf.worker.min.mjs", "node_modules/fflate/esm/browser.js"]
   .map(key => manifest[key].file.slice("assets/".length)));
-for (const entry of ["src/pages/JobList.tsx", "src/components/ApplyWithCV.tsx"])
+for (const entry of ["src/pages/JobList.tsx", "src/pages/AutoApply.tsx", "src/components/ApplyWithCV.tsx"])
   assert.ok(!dependencies(entry).some(file => readers.has(file.name)), "Defer file readers until a CV is selected");
 const report = {
   cvReadersGzip: sizes.filter(f => readers.has(f.name)).reduce((sum, f) => sum + f.gzip, 0),

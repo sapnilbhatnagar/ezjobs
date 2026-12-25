@@ -3,9 +3,9 @@
 import { gzipSync, gunzipSync } from "node:zlib";
 import { request, workflow } from "../backend/worldRequest.ts";
 import { site } from "../../shared/marketing.ts";
-import { studyPath } from "../../shared/workPatterns.ts";
 import { pilotPaths } from "../../shared/searchPilot.ts";
-import { directoryChanges, verifyKey } from "../../server/indexNow.ts";
+import { guidePaths } from "../../shared/analytics.ts";
+import { blockedForSearch, directoryChanges, verifyKey } from "../../server/indexNow.ts";
 import { INDEX } from "../../server/keepRole.ts";
 import { readDirectoryUrls } from "./directory-urls.mjs";
 
@@ -14,13 +14,13 @@ const report = {total:null, added:0, removed:0, received:0, checked:[], problems
 const read = async path => {
   const r = await fetch(site+path,{redirect:"error",signal:AbortSignal.timeout(11000)});
   if (r.status !== 200 || r.headers.get("x-vercel-mitigated")==="challenge") throw Error(path+" returned HTTP "+r.status);
-  if (/\b(noindex|none)\b/i.test(r.headers.get("x-robots-tag")??"")) throw Error(path+" blocks indexing");
+  if (/\b(noindex|nosnippet|none)\b/i.test(r.headers.get("x-robots-tag")??"")) throw Error(path+" blocks indexing");
   return r.text();
 };
 async function check(path) {
   const html=await read(path);
   if (!html.includes(`rel="canonical" href="${site+path}"`) || !/<h1[ >]/.test(html) ||
-      /<meta[^>]+content="[^"]*\b(noindex|none)\b/i.test(html)) throw Error(path+" needs a canonical or indexing check");
+      blockedForSearch(html)) throw Error(path+" needs a canonical or indexing check");
   if (pilotPaths.includes(path)) {
     const title=html.match(/<title>([\d,]+) ([\w -]+) \|/);
     const companies=html.match(/<p>([\d,]+) companies ·/) ?? html.match(/ jobs[^<]* at ([\d,]+) companies as of /);
@@ -38,9 +38,12 @@ try {
       !/^User-agent: \*\s*$/m.test(open) || !/^Allow: \/\s*$/m.test(open) || /^Disallow:\s*\/(?:\s*$|jobs?|guides)/m.test(open))
     throw Error("Review public robots rules");
   const main=await read("/sitemap.xml");
-  if(!main.includes("<loc>"+site+studyPath+"</loc>") || !main.trimEnd().endsWith("</urlset>"))
-    throw Error("Review the main sitemap");
-  for(const path of ["/",studyPath,...pilotPaths]) {
+  const published = ["/", "/about", "/pricing", "/map", "/auto-apply", "/guides", ...guidePaths];
+  if(!main.trimEnd().endsWith("</urlset>")) throw Error("Review the main sitemap");
+  for (const path of published) if (!main.includes("<loc>"+site+path+"</loc>"))
+    throw Error("Missing main sitemap page " + path);
+  // Public HTML only. Never run the app, follow a job link or send applicant data.
+  for(const path of [...published, ...pilotPaths]) {
     try { await check(path); }
     catch(e) {
       report.problems.push(e.message);

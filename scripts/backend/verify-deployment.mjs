@@ -1,3 +1,4 @@
+import { verificationTarget } from "./verificationTarget.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { gzipSync } from "node:zlib";
@@ -6,7 +7,8 @@ const origin = process.env.PREVIEW_URL ?? "https://www.ezjobs.company",
   timings = [];
 async function get(path, headers = {}) {
   const start = performance.now(),
-    response = await fetch(origin + path, {
+    response = await fetch((headers.Authorization ? verificationTarget(origin) : origin) + path, {
+      redirect: "error",
       headers,
       signal: AbortSignal.timeout(path === "/api/ingest" ? 55000 : 15000),
     }),

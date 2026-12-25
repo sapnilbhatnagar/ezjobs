@@ -24,7 +24,7 @@ export function ago(iso: string | undefined | null, now = Date.now()): string | 
 export function postedAge(job: Job, now = Date.now()): number | null {
   if (job.postedAt) {
     const t = Date.parse(job.postedAt);
-    if (Number.isFinite(t)) return Math.max(0, now - t);
+    return Number.isFinite(t) ? Math.max(0, now - t) : null;
   }
   if (job.postedKnown === false || !Number.isFinite(job.days) || job.days > 3650) return null;
   return job.days * DAY;
@@ -40,9 +40,12 @@ export const isNew = (job: Job, now = Date.now()) => {
 };
 
 export function postedLabel(job: Job, now = Date.now()): string {
-  if (job.postedAt) return `Posted ${ago(job.postedAt, now)}`;
+  const posted = ago(job.postedAt, now);
+  if (posted) return `Posted ${posted}`;
   // Some boards publish no date: say when EzJobs first saw the role instead.
-  if (job.postedKnown === false)
-    return job.firstSeenAt ? `Spotted ${ago(job.firstSeenAt, now)}` : "Date not listed";
+  if (postedAge(job, now) === null) {
+    const seen = ago(job.firstSeenAt, now);
+    return seen ? `Spotted ${seen}` : "Date not listed";
+  }
   return job.days <= 0 ? "Posted today" : job.days === 1 ? "Posted yesterday" : `Posted ${job.days} days ago`;
 }

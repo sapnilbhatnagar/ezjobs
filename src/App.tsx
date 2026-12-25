@@ -50,6 +50,7 @@ import {
 import {
   discover,
   listJobs,
+  salaryFloor,
   type ResultSort,
   emptyFilters,
   type Filters,
@@ -143,6 +144,7 @@ function readHome(): LngLat | null {
   }
 }
 const DISTANCES = [2, 5, 10] as const;
+const noCompanies: Company[] = [];
 
 export default function App({ overlaid = false }: { overlaid?: boolean }) {
   const {
@@ -208,7 +210,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   const [nearest, setNearest] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(() => !overlaid && new URLSearchParams(location.search).get("shortcuts") === "1");
   const distanceTo = (c: Company) =>
-    home && c.jobs.some((job) => canMeasureDistance(c, job)) ? distanceKm(home, c) : Infinity;
+    home && canMeasureDistance(c) ? distanceKm(home, c) : Infinity;
   const withinHome = (c: Company) => !home || !maxKm || distanceTo(c) <= maxKm;
 
   const [compactLayout, setCompactLayout] = useState(
@@ -283,7 +285,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     priorities,
     setPriorities,
     applications,
-    companies: workspaceCompanies = [],
+    companies: workspaceCompanies = noCompanies,
     cloud,
     pending,
     retrySync,
@@ -380,7 +382,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       workplace: filters.workplace || intent.workplace,
       stage: filters.stage,
       min_salary: filters.salary
-        ? filters.salary * 1000
+        ? salaryFloor(city.id, filters.salary)
         : intent.minSalary,
       sort: sort === "salary" ? "salary" : "recent",
       senior_only: filters.seniorOnly || intent.senior,
@@ -407,7 +409,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       workplace: filters.workplace || intent.workplace,
       stage: filters.stage,
       min_salary: filters.salary
-        ? filters.salary * 1000
+        ? salaryFloor(city.id, filters.salary)
         : intent.minSalary,
       sort: "recent",
       senior_only: filters.seniorOnly || intent.senior,
@@ -447,7 +449,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     "both",
     country,
   );
-  const catalogue = backendConfigured
+  const catalogue = useMemo(() => backendConfigured
     ? mergeCompanies(
         mapCatalogue.companies,
         remote.companies,
@@ -455,7 +457,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
         workspaceCompanies,
         selectedRoles.companies,
       )
-    : exampleCatalogue;
+    : exampleCatalogue, [mapCatalogue.companies, remote.companies, savedCatalogue.companies, workspaceCompanies, selectedRoles.companies]);
   const filtered = useMemo(
     () =>
       backendConfigured && !savedOnly
@@ -478,7 +480,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
       savedOnly,
       saved,
       searchBounds,
-      remote.items,
+      remote.companies,
       savedCatalogue.companies,
       workspaceCompanies,
     ],
@@ -664,23 +666,23 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   const exploredHere = traverseCandidates.filter((c) =>
     exploredSet.has(c.canonicalId ?? c.id),
   ).length;
-  const topPickCompanies = catalogue
-    .filter((company) =>
-      company.jobs.some(
-        (job) =>
-          canMapJob(company, job) && saved.includes(job.id) && priorityFor(job.id, priorities) === "top",
-      ),
-    )
-    .map((company) => company.id);
-  const savedElsewhere = cities.filter(
-    (candidate) =>
-      candidate.id !== cityId &&
-      catalogue.some(
-        (company) =>
-          company.city === candidate.id &&
-          company.jobs.some((job) => saved.includes(job.id)),
-      ),
-  );
+  const savedIds = useMemo(() => new Set(saved), [saved]);
+  const { topPickCompanies, savedElsewhere } = useMemo(() => {
+    const savedCities = new Set<CityId>();
+    const topPickCompanies: string[] = [];
+    if (savedIds.size) for (const company of catalogue) {
+      for (const job of company.jobs) {
+        if (!savedIds.has(job.id)) continue;
+        savedCities.add(company.city);
+        if (canMapJob(company, job) && priorityFor(job.id, priorities) === "top") {
+          topPickCompanies.push(company.id);
+          break;
+        }
+      }
+    }
+    const savedElsewhere = cities.filter(c => c.id !== cityId && savedCities.has(c.id));
+    return { topPickCompanies, savedElsewhere };
+  }, [savedIds, catalogue, priorities, cities, cityId]);
   const postedLabel = POSTED_WINDOWS.find(({ days }) => days === filters.posted)!.label;
   const activeFilters: { key: keyof Filters; label: string }[] = [
     ...(filters.team ? [{ key: "team" as const, label: filters.team }] : []),
@@ -1568,7 +1570,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                       key={job.id}
                       company={company}
                       job={job}
-                      saved={saved.includes(job.id)}
+                  saved={savedIds.has(job.id)}
                       locked={!access.canOpen(job)}
                       lockedCompany={companyLocked(company) ? lockedLabel(company) : undefined}
                       selected={selected === company.id}
@@ -1947,7 +1949,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
               const pool = traverseCandidates.filter(
                 (c) =>
                   (!plan.skipExplored || !seen.has(c.canonicalId ?? c.id)) &&
-                  (!plan.radiusKm || distanceKm(plan.start, c) <= plan.radiusKm),
+                  (!plan.radiusKm || (canMeasureDistance(c) && distanceKm(plan.start, c) <= plan.radiusKm)),
               );
               setTour({ id: Date.now(), plan, route: orderRoute(pool, plan.start, plan.order) });
               setTourIndex(-1);

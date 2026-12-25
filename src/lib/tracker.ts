@@ -82,6 +82,19 @@ export function moveApplication(
     ),
   };
 }
+/** Confirmed removal always returns the role to Saved, even after an unsave. */
+export function removeFromTracker(
+  state: { saved: string[]; priorities: Priorities; applications: ApplicationRecord[]; trackerOrder: string[] },
+  id: string,
+) {
+  if (!state.applications.some(r => r.jobId === id)) return null;
+  return {
+    saved: state.saved.includes(id) ? state.saved : [...state.saved, id],
+    priorities: { ...state.priorities, [id]: "interested" as const },
+    applications: state.applications.filter(r => r.jobId !== id),
+    trackerOrder: state.trackerOrder.filter(jobId => jobId !== id),
+  };
+}
 export function updateApplication(
   record: ApplicationRecord,
   patch: Partial<Pick<ApplicationRecord, "nextStep" | "followUp" | "notes">>,

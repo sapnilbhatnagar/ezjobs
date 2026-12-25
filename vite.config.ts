@@ -39,6 +39,11 @@ export default defineConfig(({ mode }) => ({
         });
         server.middlewares.use((req,res,next) => {
           const route = new URL(req.url ?? "/", "http://localhost").pathname;
+          if (route === "/browse-links.json") {
+            res.setHeader("Content-Type", "application/json");
+            return void import("./shared/siteLinks.ts").then(({ searchGroups }) =>
+              res.end(JSON.stringify({ searchGroups, more: [] }))).catch(next);
+          }
           if (route === "/directory-app.js") {
             res.setHeader("Content-Type", "text/javascript");
             return res.end('import RefreshRuntime from "/@react-refresh"; RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$=()=>{}; window.$RefreshSig$=()=>type=>type; window.__vite_plugin_react_preamble_installed__=true; import("/src/main.tsx");');

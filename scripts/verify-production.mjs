@@ -1,13 +1,15 @@
+import { verificationTarget, checkFixtures } from "./backend/verificationTarget.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import puppeteer from "puppeteer";
-const origin = process.env.PREVIEW_URL ?? "http://localhost:5174",
+const origin = verificationTarget(process.env.PREVIEW_URL ?? "http://localhost:5174", true),
   out = process.env.SCREENSHOT_DIR ?? "test-results/production/browser";
 await fs.mkdir(out, { recursive: true });
 const fixtures = JSON.parse(
     await fs.readFile("test-results/production/accounts.json", "utf8"),
-  ),
-  browser = await puppeteer.launch({ headless: true });
+  );
+checkFixtures(fixtures);
+const browser = await puppeteer.launch({ headless: true });
 const errors = [],
   checks = [];
 const page = await browser.newPage();
@@ -17,6 +19,7 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 async function login(target, account) {
   await target.goto(origin + "/login", { waitUntil: "networkidle2" });
   await target.waitForSelector('input[aria-label="Email address"]');
+  assert.equal(new URL(target.url()).origin, origin);
   await target.type('input[aria-label="Email address"]', account.email);
   await target.type('input[aria-label="Password"]', account.password);
   await target.click('button[type="submit"]');

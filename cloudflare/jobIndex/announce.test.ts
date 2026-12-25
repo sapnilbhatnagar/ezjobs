@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { generateKeyPairSync } from "node:crypto";
+import { guidePaths } from "../../shared/analytics.ts";
 import { announce, bingDays, BING_WAIT, count, EVERY, googleDay, learned, listsForBing, news, newsForGoogle, NOTICE_TO, tellBing, tellGoogle } from "./announce.ts";
 
 describe("telling search engines about changes", () => {
@@ -34,6 +35,19 @@ describe("telling search engines about changes", () => {
 });
 
 describe("one engine refusing a notice", () => {
+  it("respects an HTTP-date pause from IndexNow and Bing without shortening existing pauses", async () => {
+    const now = Date.parse("2026-12-25T10:00:00Z");
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+    try {
+      const reply = (value: string) => (async () => new Response("", { status: 429, headers: { "Retry-After": value } })) as typeof fetch;
+      const later = new Date(now + 12 * 3600_000).toUTCString();
+      expect(await announce(["/jobs"], reply(later))).toEqual({ wait: 12 * 3600_000, failed: "HTTP 429" });
+      expect(await tellBing(["/jobs"], "key", reply(later))).toEqual({ done: 0, wait: 12 * 3600_000, failed: "HTTP 429" });
+      for (const value of [new Date(now - 3600_000).toUTCString(), "later", "0", "10"]) {
+        expect((await announce(["/jobs"], reply(value))).wait).toBe(6 * 3600_000);
+      }
+    } finally { clock.mockRestore(); }
+  });
   it("asks the next one, and stops at the first that takes it", async () => {
     const asked: string[] = [], reply = (...statuses: number[]) => (async (to: unknown) => { asked.push(String(to)); return new Response(null, { status: statuses[asked.length - 1] }); }) as typeof fetch;
     expect(await announce(["/jobs"], reply(202))).toEqual({ wait: EVERY });
@@ -52,10 +66,27 @@ describe("giving Bing lists directly", () => {
     return new Response("{}", { status });
   }) as typeof fetch }; };
   const paths = Array.from({ length: 300 }, (_, n) => "/jobs/" + n);
+  it("gives Bing up to eight previously unseen answer pages after home, newest guides first", async () => {
+    const ix = { pages: new Map([["/jobs/tech", [25, 1, 1]]]) } as never;
+    const next = (told: Set<string>) => listsForBing(ix, told, () => true);
+    const answers = ["/auto-apply", "/guides", ...guidePaths.slice().reverse()];
+    const first = next(new Set());
+    expect(first).toEqual(["/", ...answers.slice(0, 8), "/jobs/tech"]);
+    // A short quota leaves the unsubmitted part of the batch eligible.
+    const { done } = await tellBing(first, "secret", bing(4, 100).send);
+    const told = new Set(first.slice(0, done));
+    expect(next(told)).toEqual([...answers.slice(3, 11), "/jobs/tech"]);
+    for (let n = 3; n < answers.length; n += 8) {
+      const batch = next(told);
+      expect(batch.filter(path => !path.startsWith("/jobs/"))).toEqual(answers.slice(n, n + 8));
+      for (const path of batch) told.add(path);
+    }
+    expect(next(told)).toEqual([]);
+  });
   it("takes each kind of question in turn, technology first, and leaves out what Bing has", () => {
     const pages = new Map(Object.entries({ "/jobs/spain": 900, "/jobs/tech": 500, "/jobs/visa-sponsorship": 40, "/jobs/visa-sponsorship/tech": 20, "/jobs/remote": 300, "/jobs/germany/english-speaking": 30, "/jobs/internships": 10, "/jobs/company/acme": 999, "/jobs/france": 800 }).map(([path, size]) => [path, [size, 1, 1]]));
     expect(listsForBing({ pages } as never, new Set(["/jobs/france"]), (path) => path.endsWith("/tech"))[0]).toBe("/");
-    expect(listsForBing({ pages } as never, new Set(["/", "/jobs/france"]), (path) => path.endsWith("/tech"))).toEqual(["/jobs/visa-sponsorship/tech", "/jobs/germany/english-speaking", "/jobs/remote", "/jobs/internships", "/jobs/tech", "/jobs/visa-sponsorship", "/jobs/spain"]);
+    expect(listsForBing({ pages } as never, new Set(["/", "/jobs/france", "/auto-apply", "/guides", ...guidePaths]), (path) => path.endsWith("/tech"))).toEqual(["/jobs/visa-sponsorship/tech", "/jobs/germany/english-speaking", "/jobs/remote", "/jobs/internships", "/jobs/tech", "/jobs/visa-sponsorship", "/jobs/spain"]);
   });
   it("sends no more than Bing still takes today and this month", async () => {
     for (const [daily, monthly, done] of [[100, 700, 100], [100, 40, 40], [5000, 9000, 100], [0, 700, 0], [100, 0, 0]]) {

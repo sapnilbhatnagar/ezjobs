@@ -5,7 +5,7 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
-import { rpc } from "./backend";
+import { rpc as accountRpc } from "./backend";
 import { keepInAccount } from "./jobIndex";
 import { MutationQueue } from "./MutationQueue";
 import { asCompanies, type CatalogueRole } from "./catalogueTypes";
@@ -15,6 +15,7 @@ import {
   moveApplication,
   updateApplication,
   readApplications,
+  removeFromTracker,
   type ApplicationRecord,
   type ApplicationStage,
 } from "./tracker";
@@ -58,6 +59,7 @@ export default function CloudWorkspace({
   children: ReactNode;
   userId: string;
 }) {
+  const rpc = <T,>(name: string, args: Record<string, unknown>) => accountRpc<T>(name, args, userId);
   const blocked = useRef(new Set<string>()),
     [conflicts, setConflicts] = useState<Record<string, boolean>>({}),
     [conflictRevisions, setConflictRevisions] = useState<
@@ -194,7 +196,7 @@ export default function CloudWorkspace({
   function saveOne(id: string, priority: Priority, saved: boolean) {
     const request = crypto.randomUUID();
     return enqueue(async () => {
-      if (saved && isIndexRole(id)) await keepInAccount(id);
+      if (saved && isIndexRole(id)) await keepInAccount(id, userId);
       const result = await rpc<{ version: number | null }>("ezjobs_set_saved", {
         p_job_id: id,
         p_priority: priority,
@@ -260,7 +262,8 @@ export default function CloudWorkspace({
   }
   function remove(id: string) {
     const before = ref.current;
-    if (!before.applications.some((r) => r.jobId === id)) return;
+    const next = removeFromTracker(before, id);
+    if (!next) return;
     const request = crypto.randomUUID();
     if (
       !enqueue(async () => {
@@ -273,15 +276,7 @@ export default function CloudWorkspace({
     )
       return;
     sound.play("remove");
-    commit({
-      ...before,
-      priorities:
-        before.priorities[id] === "top"
-          ? { ...before.priorities, [id]: "interested" }
-          : before.priorities,
-      applications: before.applications.filter((r) => r.jobId !== id),
-      trackerOrder: before.trackerOrder.filter((jobId) => jobId !== id),
-    });
+    commit({ ...before, ...next });
   }
   function reorder(ids: string[]) {
     const before = ref.current,
@@ -408,7 +403,7 @@ export default function CloudWorkspace({
             let imported = 0,
               skipped = 0;
             // A role that is no longer listed is skipped by the import and stays in this browser.
-            for (const id of saved.filter(isIndexRole)) await keepInAccount(id).catch(() => {});
+            for (const id of saved.filter(isIndexRole)) await keepInAccount(id, userId).catch(() => {});
             for (let at = 0; at < saved.length; at += 100) {
               const items = saved.slice(at, at + 100).map((id) => ({
                 id,

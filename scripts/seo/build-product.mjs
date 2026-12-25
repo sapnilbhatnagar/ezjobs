@@ -2,7 +2,7 @@
 // application URLs or checkout links. The one figure they carry is the index's own dated total.
 import fs from "node:fs/promises";
 import path from "node:path";
-import { PRICING } from "../../src/lib/accessRules.ts";
+import { LIFETIME, PRICING } from "../../src/lib/accessRules.ts";
 import { featuredMarkets } from "../../shared/searchPilot.ts";
 import { listedOn } from "../../shared/listedOn.ts";
 import { searchGroups } from "../../shared/siteLinks.ts";
@@ -14,6 +14,7 @@ import { productMeta } from "../../src/lib/productMeta.ts";
 const period = { weekly: "week", monthly: "month", quarterly: "3 months" };
 const links = {
   "/": "Job List",
+  "/auto-apply": "Auto Apply",
   "/jobs": "Job directory",
   "/jobs/remote": "Remote jobs",
   "/map": "Job Maps",
@@ -55,7 +56,10 @@ export async function buildProduct(output, index, escape) {
   const anchors = (list) => list.map(([href, label]) => `<a href="${href}">${escape(label)}</a>`).join(" ");
   const markets = anchors(featuredMarkets), groups = searchGroups.map(([title, list]) => `<h2>${escape(title)}</h2><nav aria-label="${escape(title)}">${anchors(list)}</nav>`).join("\n      ");
   const every = await lists();
-  await fs.writeFile(path.join(output, "lists.json"), JSON.stringify(every));
+  await Promise.all([
+    fs.writeFile(path.join(output, "lists.json"), JSON.stringify(every)),
+    fs.writeFile(path.join(output, "browse-links.json"), JSON.stringify({ searchGroups, more: every })),
+  ]);
   // Share only title slugs that have a public list in this release. Reuse
   // the homepage snapshot so this never triggers another index request.
   const paths = new Set(every.flatMap(([, links]) => links.map(([href]) => href)));
@@ -87,10 +91,16 @@ export async function buildProduct(output, index, escape) {
       <h2>What do the numbers mean?</h2>
       <p>World view counts jobs or employers. Numbers on city pins count employers in a group. City locations are approximate. A job can appear in several cities. Area searches use only offices with a known location.</p>
       <p>Jobs advertised across a region or country can appear without a pin. Browse <a href="/jobs">jobs by location</a> or check <a href="/jobs/remote">remote jobs</a> for eligibility.</p>`,
+    "/auto-apply": `<h1>Auto Apply</h1>
+      <p>Use your CV to prepare one job application at a time. Choose a Top pick or search for a role, then review the contact details and answers before you send.</p>
+      <h2>Which applications can I send here?</h2>
+      <p>EzJobs checks the employer’s current form. On supported Recruitee jobs, choose Send application to submit directly to the employer. The <a href="/tracker">Job Tracker</a> updates after confirmation. For other jobs, finish on the employer’s site.</p>
+      <h2>Where does my CV go?</h2>
+      <p>Your browser reads PDF, DOCX and TXT files up to 5 MB. Attach a PDF or DOCX to apply. EzJobs does not store a copy. Enable JavaScript to choose your CV and a role. <a href="/privacy">Read about privacy</a>.</p>`,
     "/pricing": `<h1>Choose your job search pass</h1>
       <p>Preview every job for free. Selected roles also include free saving, tracking and direct applications. A pass opens every employer application link. Read each full description here or on the employer’s page.</p>
       <ul>${prices}</ul>
-      <p>Each pass renews at the full pass price until you cancel. Enable JavaScript to choose a pass and continue to Stripe checkout.</p>`,
+      <p>Weekly, monthly and quarterly passes renew until you cancel. The £${LIFETIME.price} lifetime pass is one payment, limited to the first ${LIFETIME.seats} buyers through ${new Date(Date.parse(LIFETIME.closes) - 1).toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"})}. Enable JavaScript to choose a pass and continue to Stripe checkout.</p>`,
   };
   for (const [route, body] of Object.entries(intro)) {
     const page = productMeta[route];

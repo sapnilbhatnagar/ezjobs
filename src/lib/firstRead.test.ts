@@ -18,6 +18,7 @@ it.each([
   "/login",
   "/pricing",
   "/about",
+  "/auto-apply",
   "/tracker",
   "/map",
   "/map?utm_test=a&focus=london",

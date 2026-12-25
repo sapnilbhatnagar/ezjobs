@@ -28,7 +28,7 @@ for (let firm = 0; firm < 30; firm++) feeds.set(`lever:firm${firm}`, { names: [`
   light(`Legal Intern ${firm}`, "London, UK", "GB"),
   light(`Research Intern ${firm}`, "Austin, TX", "US"),
   light(`Payroll Officer ${firm} (Part-time)`, "Manchester, UK", "GB"),
-  light(`Support Engineer ${firm}`, "United States", "US", { work: "Remote" }),
+  light(`Support Engineer ${firm}`, "United States", "US", { work: 1 }),
 ] });
 // One employer that would drown out the rest if every advert counted.
 feeds.set("lever:giant", { names: ["Giant"], lights: Array.from({ length: 220 }, (_, n) => n < 200 ? light(`Software Engineer, Team ${n}`, "New York, NY", "US", { pay: [300000, 400000, "USD"] }) : light(`Accountant, Team ${n}`, "Berlin, Germany", "DE")) });
@@ -41,7 +41,7 @@ const data = (html: string) => JSON.parse(/<script type="application\/ld\+json">
 describe("the homepage's links", () => {
   const all = front(ix), links = all.flatMap(([, list]) => list);
   it("are lists that exist, each once and under one group, largest first", () => {
-    expect(all.map(([title]) => title)).toEqual(["Jobs by role", "Tech roles by country", "Tech roles by city", "Jobs by country", "Jobs by city", "Jobs by US state", "Internships and first jobs", "Jobs at tech companies"]);
+    expect(all.map(([title]) => title)).toEqual(["Remote jobs by where you live", "Jobs by role", "Tech roles by country", "Tech roles by city", "Jobs by country", "Jobs by city", "Jobs by US state", "Internships and first jobs", "Jobs at tech companies"]);
     expect(new Set(links.map(([path]) => path)).size).toBe(links.length);
     for (const [path, label] of links) { expect(ix.pages.get(path)![0], path).toBeGreaterThanOrEqual(25); expect(render(ix, path), path).not.toBeNull(); expect(label).toMatch(/^[A-Z0-9]/); }
     for (const [, list] of all) { const sizes = list.map(([path]) => ix.pages.get(path)![0]); expect(sizes).toEqual([...sizes].sort((a, b) => b - a)); }
@@ -118,6 +118,10 @@ describe("lists of technology jobs", async () => {
   ] }]));
   mixed.set("lever:chips", { names: ["Chips"], lights: [light("Office Coordinator", "New York, NY", "US")] });
   const ix = new JobIndex(await decode(build({ feeds: mixed, catalogue: [], cities: [], registered: new Set(), now, tech: new Map([...firms.map((name): [string, boolean] => [name.toLowerCase().replace(" ", "-"), false]), ["chips", true]]) }).file));
+  it("separates each employer, count and job title in the structured answer", () => {
+    const faq = data(render(ix, "/jobs/tech")!).find((d) => d["@type"] === "FAQPage");
+    expect(faq?.mainEntity[0].acceptedAnswer.text).toContain("Company, Tech jobs, Hiring most for. Plain ");
+  });
   const rows = (path: string) => ix.recent(parsePage(path, ix)!.filter), head = (path: string) => /<h1>(.*?)<\/h1>/.exec(render(ix, path)!)![1], links = (path: string) => [...render(ix, path)!.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]+)</g)].map((m) => m[2] + " " + m[1]);
   it("answers each question under its own address", () => {
     expect(["/jobs/tech", "/jobs/united-states/new-york/tech", "/jobs/united-kingdom/london/tech", "/jobs/united-states/remote/tech", "/jobs/internships/summer-2027/tech"].map(head)).toEqual(["49 tech jobs", "25 tech jobs in New York", "12 tech jobs in London", "12 remote tech jobs in the US", "12 summer 2027 tech internships"]);

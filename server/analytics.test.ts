@@ -16,8 +16,8 @@ describe("verified billing analytics", () => {
     expect(checkoutAnalytics(session, "unknown")).toBeNull();
     expect(JSON.stringify(checkoutAnalytics(session, "monthly"))).not.toMatch(/private|cs_test|customer/);
   });
-  it("sends no cancellation event without recorded account consent", async () => {
-    vi.mocked(serviceRpc).mockResolvedValue(false); const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
+  it.each([false, "false", null])("sends no cancellation event without recorded account consent (%j)", async (result) => {
+    vi.mocked(serviceRpc).mockResolvedValue(result); const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
     await captureSubscriptionCancelled(subscription, { type: "customer.subscription.deleted", id: "evt_synthetic" });
     expect(fetch).not.toHaveBeenCalled();
   });

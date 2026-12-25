@@ -82,7 +82,7 @@ function head({title, description, route, image}) {
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=gold-2"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=gold-2"><link rel="icon" sizes="any" href="/ezjobs-mark.svg?v=gold-2" type="image/svg+xml"><link rel="preload" href="/fonts/admin/geist.woff2" as="font" type="font/woff2" crossorigin>${brandStyle}<link rel="stylesheet" href="/guide-assets/guides.css?v=gold-2">${analyticsAssets}`;
 }
 const navigation = () => `<a class="guide-skip" href="#main">Skip to content</a>${guideHeader}`;
-function footer() { return `<footer class="guide-footer"><a class="guide-brand" href="/" aria-label="EzJobs home"><img src="/ezjobs-mark.svg?v=gold-2" width="30" height="30" alt="" style="display:inline-block;vertical-align:-8px;margin-right:9px;border-radius:8px">EzJobs</a><nav aria-label="Footer navigation"><a href="/guides">All guides</a><a href="/">Job List</a><a href="/map">Job Maps</a><a href="/tracker">Job Tracker</a><a href="/jobs">Directory</a><a href="/pricing">Pricing</a><a href="/login">Your account</a><a href="/privacy">Privacy and cookies</a></nav></footer>`; }
+function footer() { return `<footer class="guide-footer"><a class="guide-brand" href="/" aria-label="EzJobs home"><img src="/ezjobs-mark.svg?v=gold-2" width="30" height="30" alt="" style="display:inline-block;vertical-align:-8px;margin-right:9px;border-radius:8px">EzJobs</a><nav aria-label="Footer navigation"><a href="/guides">All guides</a><a href="/">Job List</a><a href="/map">Job Maps</a><a href="/tracker">Job Tracker</a><a href="/auto-apply">Auto Apply</a><a href="/jobs">Directory</a><a href="/pricing">Pricing</a><a href="/login">Your account</a><a href="/privacy">Privacy and cookies</a></nav></footer>`; }
 function breadcrumbs(items) { return `<nav class="guide-breadcrumbs" aria-label="Breadcrumb"><ol>${items.map(([name,url],i)=>`<li>${i?'<span aria-hidden="true">/</span>':''}${url?`<a href="${escape(url)}">${escape(name)}</a>`:`<span aria-current="page">${escape(name)}</span>`}</li>`).join('')}</ol></nav>`; }
 function breadcrumbSchema(items) { return { '@type':'BreadcrumbList', itemListElement: items.map(([name,url],i)=>({ '@type':'ListItem', position:i+1, name, item:absolute(url) })) }; }
 function imageTag(image, {hero=false, index=false}={}) { return `<img src="${image.src}" srcset="${image.thumbnail} 640w, ${image.src} ${image.width}w" sizes="${index?'(max-width:700px) calc(100vw - 40px), (max-width:1000px) 45vw, 370px':'(max-width:700px) calc(100vw - 40px), 1120px'}" width="${image.width}" height="${image.height}" alt="${escape(image.alt)}" decoding="async" ${hero?'fetchpriority="high"':'loading="lazy"'}>`; }
@@ -177,13 +177,15 @@ ${head({title:'Job search guides, job titles and work visas | EzJobs',descriptio
 <li><a href="${londonJobs}">Current jobs in London</a></li>
 <li><a href="${londonMap}">London employers on Job Maps</a></li></ul></section></div>
 <section class="guide-card-grid" aria-label="London and startup guides">${guides.map((g,i)=>card(g,i===0)).join('')}</section></main>${footer()}</body></html>`);
-const urls=['/','/map','/about','/pricing','/mcp','/jobs','/guides',studyPath,...answers.map(a=>a.route),...guides.map(g=>g.route)];
+const urls=['/','/map','/about','/pricing','/auto-apply','/mcp','/jobs','/guides',studyPath,...answers.map(a=>a.route),...guides.map(g=>g.route)];
 const modifiedByPath = new Map(guides.map(g => [g.route, g.modified ?? manifest.modified]));
 modifiedByPath.set(studyPath, studyDate);
 for (const a of answers) modifiedByPath.set(a.route, a.modified ?? a.date);
 modifiedByPath.set("/guides", [...modifiedByPath.values()].sort().at(-1));
 // Last substantive edits to these documents, independent of the build clock.
 modifiedByPath.set("/", "2026-12-25");
+modifiedByPath.set("/auto-apply", "2026-12-25");
+modifiedByPath.set("/pricing", "2026-12-25");
 modifiedByPath.set("/about", "2026-12-25");
 modifiedByPath.set("/map", "2026-12-21");
 const sourceUrls = urls.map(route => {
@@ -212,6 +214,6 @@ console.log(`Built /guides, ${guides.length} London guides, the UK study, ${answ
 // never reads as another copy of the homepage.
 const lost = "This page does not exist, or it has moved. Search current jobs or start from one of these pages.";
 await fs.writeFile(path.join(output, '404.html'), frame('/', 'Page not found', lost,
-  `<article><h1>Page not found</h1><p>${lost}</p><div class="links"><a href="/">Search jobs</a><a href="/jobs">Directory</a><a href="/map">Job Maps</a><a href="/guides">Guides</a></div></article>`,
+  `<article><h1>Page not found</h1><p>${lost}</p><div class="links"><a href="/">Search jobs</a><a href="/auto-apply">Auto Apply</a><a href="/jobs">Directory</a><a href="/map">Job Maps</a><a href="/guides">Guides</a></div></article>`,
   { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Page not found' }, false)
   .replace(/<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>|<script type="module"[^>]*><\/script>/g, ''));

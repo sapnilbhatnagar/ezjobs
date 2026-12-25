@@ -67,7 +67,7 @@ export async function hasFullAccess(authorization?: string) {
   try {
     return (
       await userRpc<Entitlement>(authorization, "ezjobs_entitlement")
-    ).active;
+    ).active === true;
   } catch {
     return false;
   }

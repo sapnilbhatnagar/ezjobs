@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Button } from "@mui/material";
 import { offerUrl, type ApplicationForm } from "../../shared/applicationForm";
 import { extensionTarget } from "../../shared/extensionTarget";
@@ -19,18 +19,19 @@ const messages: Record<Outcome, string> = {
   unavailable: "We couldn’t verify this form. Nothing was sent. Finish on the employer portal.",
 };
 
-export default function ApplyWithCV({ job, company, url, description, onDismiss }: {
-  job: Job; company: string; url: string; description: string; onDismiss: () => void;
+export default function ApplyWithCV({ job, company, url, description, onDismiss, onSending }: {
+  job?: Job; onSending?: (sending: boolean) => void; company: string; url: string; description: string; onDismiss: () => void;
 }) {
   const { user } = useAuth();
   const { active } = useAccess();
   const { applications, prioritise, move, loading, conflicts } = useWorkspace();
-  const record = applications.find(r => r.jobId === job.id);
+  const record = applications.find(r => r.jobId === job?.id);
   const eligible = !record || (!record.appliedAt && ["Prioritised", "Preparing", "Referral"].includes(record.stage));
   const [form, setForm] = useState<ApplicationForm | null>();
   const [file, setFile] = useState<File>();
   const [details, setDetails] = useState<Contact>();
-  const [terms, setTerms] = useState<string[]>([]);
+  const [text, setText] = useState("");
+  const terms = useMemo(() => text && description ? sharedTerms(text, description) : [], [text, description]);
   const [status, setStatus] = useState("");
   const [sending, setSending] = useState(false);
   const [outcome, setOutcome] = useState<Outcome>();
@@ -40,18 +41,22 @@ export default function ApplyWithCV({ job, company, url, description, onDismiss 
   const fill = useRef<HTMLButtonElement>(null);
   const target = extensionTarget(url);
   const installed = document.documentElement.dataset.ezjobsApply === "1";
-  const direct = job.id.startsWith("recruitee-") && !!offerUrl(url);
+  const direct = job?.id.startsWith("recruitee-") && !!offerUrl(url);
   useEffect(() => {
     mounted.current = true;
     const controller = new AbortController();
-    if (direct) {
-      fetchApplicationForm(job.id, active, controller.signal).then(result => {
+    setForm(undefined);
+    setStatus("");
+    setOutcome(undefined);
+    attempt.current = false;
+    if (direct && job) {
+      fetchApplicationForm(job.id, active, AbortSignal.any([controller.signal, AbortSignal.timeout(12000)])).then(result => {
         if (!controller.signal.aborted)
           setForm(result?.url === url && result.title === job.title ? result : null);
       }).catch(() => { if (!controller.signal.aborted) setForm(null); });
     }
     return () => { mounted.current = false; controller.abort(); };
-  }, [active, job.id, direct, url, job.title]);
+  }, [active, job?.id, direct, url, job?.title]);
 
   useEffect(() => {
     const button = fill.current;
@@ -62,9 +67,10 @@ export default function ApplyWithCV({ job, company, url, description, onDismiss 
     }
     button?.addEventListener("ezjobs-fill-status", finish);
     return () => button?.removeEventListener("ezjobs-fill-status", finish);
-  }, [file, installed]);
+  }, [file, installed, target]);
 
   async function choose(selected?: File) {
+    setText("");
     setFile(undefined);
     setDetails(undefined);
     setStatus("");
@@ -74,7 +80,7 @@ export default function ApplyWithCV({ job, company, url, description, onDismiss 
       const text = await readCV(selected);
       if (input.current?.files?.[0] !== selected) return;
       setDetails(contactDetails(text));
-      setTerms(sharedTerms(text, description));
+      setText(text);
       setFile(selected);
       setStatus("");
     } catch (error) {
@@ -82,26 +88,29 @@ export default function ApplyWithCV({ job, company, url, description, onDismiss 
     }
   }
 
-  const blocked = loading || !!conflicts?.[job.id] || !eligible || sending || !!outcome;
+  const blocked = !job || loading || !!conflicts?.[job.id] || !eligible || sending || !!outcome;
   const upload = file && /\.(pdf|docx)$/i.test(file.name);
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!form || !file || !details || !upload || blocked || attempt.current) return;
+    if (!job || !form || form.url !== url || form.title !== job.title || !file || !details || !upload || blocked || attempt.current) return;
     attempt.current = true;
     const answers = new FormData(event.currentTarget);
+    onSending?.(true);
     setSending(true);
     setStatus("");
     const result = await submitApplication(form, details, file, answers, user?.id ?? "guest", async () => {
-      const latest = await fetchApplicationForm(job.id, active);
+      const latest = await fetchApplicationForm(job.id, active, AbortSignal.timeout(12000));
       return mounted.current ? latest : null;
     });
     setOutcome(result);
     setSending(false);
+    onSending?.(false);
     if (result === "sent") {
       if (!record) prioritise(job);
       move(job.id, "Applied");
     }
     setDetails(undefined);
+    setText("");
     setFile(undefined);
   }
 
@@ -110,13 +119,13 @@ export default function ApplyWithCV({ job, company, url, description, onDismiss 
       onKeyDown={e => {
         if (e.key === "Enter" && e.target instanceof HTMLInputElement && e.target.type !== "file") e.preventDefault();
       }}>
-      <h3>{form ? "Auto-apply" : "Prepare your application"}</h3>
+      <h3>{job ? form ? "Auto Apply" : "Prepare your application" : "Your CV"}</h3>
       {outcome && <p role="status">{messages[outcome]}</p>}
       {!outcome && <>
-        <p>For <strong>{job.title}</strong> at {company}. Your browser reads your CV. EzJobs doesn’t keep a copy.</p>
+        <p>{job && <>For <strong>{job.title}</strong> at {company}. </>}Your browser reads your CV. EzJobs doesn’t keep a copy.</p>
         {direct && form === undefined && <p role="status">Checking the employer’s form…</p>}
         {form ? <p>Review your details before sending them directly to {form.employer} through Recruitee.</p> :
-          (!direct || form === null) && <p>Finish on the employer portal. You can copy your details from here.</p>}
+          job && (!direct || form === null) && <p>Finish on the employer portal. You can copy your details from here.</p>}
         <fieldset disabled={sending}>
           <label>Choose your CV · PDF, DOCX or TXT up to 5 MB
             <input ref={input} type="file" name="cv" required accept=".pdf,.docx,.txt"
@@ -136,7 +145,7 @@ export default function ApplyWithCV({ job, company, url, description, onDismiss 
             </div>
             {!upload && (form || target) && <p>Choose a PDF or DOCX to attach your CV.</p>}
             {upload && form && <>
-              {form.questions.map(q => <label key={q.id}>{q.label}{!q.required && " (optional)"}
+              {form.questions.map(q => <label key={url + ":" + q.id}>{q.label}{!q.required && " (optional)"}
                 {q.kind === "boolean" ? <select required={q.required} name={String(q.id)} defaultValue="">
                   <option value="">Choose an answer</option><option value="true">Yes</option><option value="false">No</option>
                 </select> : <textarea name={String(q.id)} required={q.required} maxLength={3000} rows={2}/>}
@@ -162,8 +171,8 @@ export default function ApplyWithCV({ job, company, url, description, onDismiss 
         {status && <p role="status">{status}</p>}
       </>}
       <div className="cv-options">
-        {outcome !== "sent" && <a href={url} target="_blank" rel="noopener noreferrer">Open employer form</a>}
-        <Button type="button" disabled={sending} onClick={onDismiss}>{file && !outcome ? "Discard CV" : "Close"}</Button>
+        {url && outcome !== "sent" && <a href={url} target="_blank" rel="noopener noreferrer">Open employer form</a>}
+        {(job || file) && <Button type="button" disabled={sending} onClick={onDismiss}>{file && !outcome ? "Discard CV" : "Close"}</Button>}
       </div>
     </form>
   );

@@ -17,6 +17,7 @@ import {
   moveApplication,
   readApplications,
   readTrackerOrder,
+  removeFromTracker,
   updateApplication,
   type ApplicationRecord,
   type ApplicationStage,
@@ -198,14 +199,13 @@ function GuestWorkspaceProvider({ children }: { children: ReactNode }) {
           );
         },
         remove: (id) => {
+          const next = removeFromTracker({ saved, priorities, applications, trackerOrder }, id);
+          if (!next) return;
           sound.play("remove");
-          setPriorities((current) =>
-            current[id] === "top"
-              ? { ...current, [id]: "interested" }
-              : current,
-          );
-          setApplications((current) => current.filter((r) => r.jobId !== id));
-          setTrackerOrder((current) => current.filter((jobId) => jobId !== id));
+          setSaved(next.saved);
+          setPriorities(next.priorities);
+          setApplications(next.applications);
+          setTrackerOrder(next.trackerOrder);
         },
         trackerOrder,
         reorder: (ids) => {

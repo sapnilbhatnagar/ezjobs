@@ -1,7 +1,7 @@
 // Readers for hiring systems that only feed the job index. Each one reads an employer's own public
 // careers endpoint, newest first, and stops at roles older than the index keeps. A date is always
 // the employer's: when a list has none, the advert is read once and its date is remembered.
-import { stripHtml, workdayParts, type BoardJobs, type SourcedJob } from "./atsAdapters.ts";
+import { numericEntity, stripHtml, workdayParts, type BoardJobs, type SourcedJob } from "./atsAdapters.ts";
 import { classify } from "../shared/jobIndex/titles.ts";
 import { boardPlaces, isCountry, placesOf, states } from "./jobPlaces.ts";
 import { LIGHT_DAYS } from "./jobLight.ts";
@@ -22,7 +22,7 @@ type Result = { jobs: SourcedJob[]; employer?: string; /** The host of the emplo
 const blank = { workplace: null, remote: null, salaryText: null, salaryMin: null, salaryMax: null } as const;
 const oldest = (now: number) => now - (LIGHT_DAYS + 1) * 86400000;
 const day = (value: unknown) => (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) + "T00:00:00Z" : null);
-const entity = (text: string) => text.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+const entity = (text: string) => text.replace(/&#(x[0-9a-f]+|\d+);/gi, numericEntity)
   .replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&apos;", "'").replaceAll("&nbsp;", " ").replaceAll("&hellip;", "…").replaceAll("&amp;", "&");
 const inner = (html: string) => entity(html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 const nothing = boardPlaces([]);
@@ -85,18 +85,23 @@ async function oracle(slug: string, r: Reader): Promise<Result | null> {
 }
 
 const months = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+// Date.UTC silently rolls invalid dates forward, which can make an old advert look fresh.
+function calendarDay(year: number, month: number, day: number) {
+  const date = new Date(Date.UTC(year, month, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month && date.getUTCDate() === day ? date.getTime() : NaN;
+}
 /** SuccessFactors career sites print dates in the site's own style. Only unmistakable ones are used. */
 export function siteDate(text: string) {
   const t = text.trim().toLowerCase();
   let m = /^([a-z]{3})[a-z]*\.? (\d{1,2}), (\d{4})$/.exec(t);
-  if (m && months.includes(m[1])) return Date.UTC(Number(m[3]), months.indexOf(m[1]), Number(m[2]));
-  m = /^(\d{1,2})[. ]+([a-zäé]{3})[a-zäé]*\.? (\d{4})$/.exec(t);
+  if (m && months.includes(m[1])) return calendarDay(Number(m[3]), months.indexOf(m[1]), Number(m[2]));
+  m = /^(\d{1,2})[. ]+([a-zäéû]{3})[a-zäéû]*\.? (\d{4})$/.exec(t);
   const local: Record<string, number> = { mär: 2, mrt: 2, mai: 4, mei: 4, okt: 9, dez: 11, fév: 1, avr: 3, aoû: 7, déc: 11, ene: 0, abr: 3, ago: 7, dic: 11 };
-  if (m) { const at = months.includes(m[2]) ? months.indexOf(m[2]) : local[m[2]]; if (at !== undefined) return Date.UTC(Number(m[3]), at, Number(m[1])); }
+  if (m) { const at = months.includes(m[2]) ? months.indexOf(m[2]) : local[m[2]]; if (at !== undefined) return calendarDay(Number(m[3]), at, Number(m[1])); }
   m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(t);
-  if (m) return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+  if (m) return calendarDay(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
   m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
-  return m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : NaN;
+  return m ? calendarDay(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : NaN;
 }
 export function siteRows(html: string) {
   const rows: { path: string; title: string; label: string; date: number }[] = [];
@@ -388,8 +393,12 @@ async function softgarden(slug: string, r: Reader): Promise<Result | null> {
   const list = (await r.get(`https://${slug}.career.softgarden.de/jobs.feed.json`, { follow: true }))?.json()?.dataFeedElement as any[] | undefined;
   if (!Array.isArray(list)) return null;
   const jobs = list.map((x) => x?.item).filter((d) => d?.url && d.identifier?.value && Date.parse(d.datePosted) >= oldest(r.now)).map((d) => posted("softgarden:" + d.identifier.value, d.url, d)).filter((j) => j !== null);
-  const names = list.map((x) => land(x?.item?.hiringOrganization)).filter(Boolean), often = (n: string) => names.filter((x) => x === n).length;
-  return { jobs, total: list.length, employer: [...new Set(names)].sort((a, b) => often(b) - often(a))[0] };
+  const names = new Map<string, number>();
+  for (const x of list) {
+    const name = land(x?.item?.hiringOrganization);
+    if (name) names.set(name, (names.get(name) ?? 0) + 1);
+  }
+  return { jobs, total: list.length, employer: [...names].sort((a, b) => b[1] - a[1])[0]?.[0] };
 }
 
 export const readers: Record<Wide, (slug: string, r: Reader) => Promise<Result | null>> = { oracle, successfactors, rippling, bamboohr, pinpoint, workday, phenom, paylocity, adp, jazzhr, softgarden, breezy, eightfold, jobvite, gem, homerun };
@@ -398,7 +407,7 @@ export function wideSlug(system: string, link: string): string | null {
   let url: URL;
   try { url = new URL(link); } catch { return null; }
   const host = url.hostname.toLowerCase();
-  if (url.protocol !== "https:" || url.port || url.username) return null;
+  if (url.protocol !== "https:" || url.port || url.username || url.password || /\.(local|internal|localhost)$/i.test(host)) return null;
   const ownHost = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(host) ? host : null;
   const sub = (suffix: string) => (host.endsWith(suffix) && /^[a-z0-9-]{1,80}$/.test(host.slice(0, -suffix.length)) ? host.slice(0, -suffix.length) : null);
   switch (system) {

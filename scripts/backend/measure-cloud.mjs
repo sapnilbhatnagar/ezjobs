@@ -1,3 +1,4 @@
+import { checkFixtures } from "./verificationTarget.ts";
 // A small, bounded smoke measurement. This is not a sustained-load/capacity test.
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
@@ -8,8 +9,7 @@ const origin = process.env.PREVIEW_URL ?? "https://www.ezjobs.company",
   ),
   account = fixture.accounts[0],
   results = {};
-if (!/^ezjobs-test-.*@example\.invalid$/.test(account.email))
-  throw Error("Expected a disposable account.");
+checkFixtures(fixture);
 async function measure(name, count, concurrency, request) {
   const samples = [];
   let next = 0;
@@ -66,7 +66,7 @@ const headers = {
   },
   rpc = (name, args = {}) =>
     fetch(fixture.url + "/rest/v1/rpc/" + name, {
-      method: "POST",
+      method: "POST", redirect: "error",
       headers,
       body: JSON.stringify(args),
       signal: AbortSignal.timeout(15000),

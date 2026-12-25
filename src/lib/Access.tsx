@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -104,6 +105,11 @@ export async function billingRequest(body: Record<string, unknown>) {
 }
 
 export function AccessProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  return <AccountAccess key={user?.id ?? "guest"}>{children}</AccountAccess>;
+}
+
+function AccountAccess({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
   const [state, setState] = useState<Entitlement>(free),
     [loading, setLoading] = useState(backendConfigured),
@@ -115,18 +121,21 @@ export function AccessProvider({ children }: { children: ReactNode }) {
     [returnRole, setReturnRole] = useState(""),
     [celebrate, setCelebrate] = useState(false);
 
+  const generation = useRef(0);
   const refresh = useCallback(async () => {
+    const current = ++generation.current;
     if (!user) {
       setState(free);
       setLoading(false);
       return;
     }
     try {
-      setState({ ...free, ...(await rpc<Entitlement>("ezjobs_entitlement")) });
+      const entitlement = await rpc<Entitlement>("ezjobs_entitlement", {}, user.id);
+      if (generation.current === current) setState({ ...free, ...entitlement });
     } catch {
-      setState(free);
+      if (generation.current === current) setState(free);
     } finally {
-      setLoading(false);
+      if (generation.current === current) setLoading(false);
     }
   }, [user?.id]);
 

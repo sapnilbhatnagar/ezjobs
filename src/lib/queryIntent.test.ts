@@ -17,6 +17,11 @@ describe("search understanding", () => {
     const q = interpretQuery("Senior remote product designer at a fintech over £80k");
     expect(q).toMatchObject({ roleLabel: "Product designer", sector: "finance", workplace: "Remote", senior: true, minSalary: 80000 });
   });
+  it("recognises grouped salaries without treating bigger numbers or words as pay", () => {
+    expect(interpretQuery("remote over £100,000")).toMatchObject({ keywords: "", minSalary: 100000, workplace: "Remote" });
+    expect(interpretQuery("above 90,000+")).toMatchObject({ keywords: "", minSalary: 90000 });
+    for (const query of ["1000k", "100kw", "foo80k"]) expect(interpretQuery(query).minSalary).toBeUndefined();
+  });
   it("keeps company names as keywords and does not over-correct them", () => {
     expect(interpretQuery("deliveroo").keywords).toBe("deliveroo");
     const q = interpretQuery("data scientist at monzo");

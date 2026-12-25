@@ -23,8 +23,13 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       { p_cap: MAPBOX_MONTHLY_CAP },
       4000,
     );
-    if (!claim.granted) {
+    if (claim.granted === false) {
       json(res, 200, { engine: "maplibre", reason: "monthly_cap" });
+      return;
+    }
+    if (claim.granted !== true || claim.cap !== MAPBOX_MONTHLY_CAP ||
+        !Number.isSafeInteger(claim.loads) || claim.loads < 1 || claim.loads > MAPBOX_MONTHLY_CAP) {
+      json(res, 200, { engine: "maplibre", reason: "budget_unavailable" });
       return;
     }
     json(res, 200, { engine: "mapbox", token });

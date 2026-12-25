@@ -578,7 +578,7 @@ function AddEmployer({
 }) {
   const [link, setLink] = useState(initial.link ?? ""),
     [detecting, setDetecting] = useState(false),
-    [detected, setDetected] = useState<{ candidates: { provider: string; slug: string }[]; unreadable: string[]; pageRead: boolean } | null>(null),
+    [detected, setDetected] = useState<{ name?: string; website?: string; candidates: { provider: string; slug: string }[]; unreadable: string[]; pageRead: boolean } | null>(null),
     [provider, setProvider] = useState(""),
     [slug, setSlug] = useState(""),
     [manual, setManual] = useState(false),
@@ -598,29 +598,52 @@ function AddEmployer({
     [saving, setSaving] = useState(false),
     [message, setMessage] = useState("");
 
+  const lookup = useRef(0);
+  function changeLink(value: string) {
+    lookup.current++;
+    setLink(value);
+    setDetecting(false);
+    if (name === detected?.name) setName(initial.name ?? "");
+    if (website === detected?.website) setWebsite("");
+    setDetected(null);
+    setProvider("");
+    setSlug("");
+    setManual(false);
+    setPreview(null);
+    setListed(null);
+    setTesting(false);
+    setMessage("");
+  }
+
   async function detect() {
+    const request = ++lookup.current;
     setDetecting(true);
     setMessage("");
     setPreview(null);
     try {
       const d = await sourcesFetch({ action: "detect", url: link });
+      if (request !== lookup.current) return;
       setDetected(d);
-      if (d.name && !name) setName(d.name);
-      if (d.website && !website) setWebsite(d.website);
+      if (d.name) setName(value => value || d.name);
+      if (d.website) setWebsite(value => value || d.website);
+      setProvider("");
+      setSlug("");
+      setListed(null);
+      setTesting(false);
       if (d.candidates[0]) {
         setProvider(d.candidates[0].provider);
         setSlug(d.candidates[0].slug);
         setManual(false);
       }
     } catch (e) {
-      setMessage((e as Error).message);
+      if (request === lookup.current) setMessage((e as Error).message);
     } finally {
-      setDetecting(false);
+      if (request === lookup.current) setDetecting(false);
     }
   }
   // Preview again whenever the board or the city changes, and say if the board is already listed.
   useEffect(() => {
-    if (!provider || !slug.trim()) return;
+    if (detecting || !provider || !slug.trim()) return;
     let live = true;
     setTesting(true);
     setPreview(null);
@@ -639,7 +662,7 @@ function AddEmployer({
       live = false;
       clearTimeout(t);
     };
-  }, [provider, slug, city]);
+  }, [provider, slug, city, detecting]);
   useEffect(() => {
     if (mode !== "existing" || search.trim().length < 2) return setMatches([]);
     let live = true;
@@ -702,9 +725,9 @@ function AddEmployer({
               value={link}
               fullWidth
               inputProps={{ maxLength: 500 }}
-              onChange={(e) => setLink(e.target.value)}
+              onChange={(e) => changeLink(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && link.trim()) void detect();
+                if (e.key === "Enter" && !detecting && link.trim()) void detect();
               }}
             />
             <Button variant="contained" disabled={!link.trim() || detecting} onClick={() => void detect()}>
@@ -795,7 +818,7 @@ function AddEmployer({
             </div>
           ) : (
             <div className="sources-pick">
-              <TextField label="Find the employer" value={search} fullWidth onChange={(e) => setSearch(e.target.value)} />
+              <TextField label="Find the employer" value={search} fullWidth onChange={(e) => { setSearch(e.target.value); setExisting(null); }} />
               {matches.length > 0 && (
                 <div role="radiogroup" aria-label="Employers found">
                   {matches.map((m) => (
@@ -881,7 +904,7 @@ function AddEmployer({
         )}
         <div className="sources-dialog-actions">
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="contained" disabled={!ready || saving || testing} onClick={() => void save()}>
+          <Button variant="contained" disabled={!ready || saving || testing || detecting} onClick={() => void save()}>
             {saving ? <Spinner size={16} label="Adding" /> : readable ? "Add and read now" : "Save portal link"}
           </Button>
         </div>

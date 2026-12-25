@@ -5,7 +5,7 @@ const host = "www.ezjobs.company";
 const origin = "https://" + host;
 const key = "481407189f7e4325845d303a1b2652a0";
 export const batchLimit = 10000;
-const pages = new Set(["/", "/map", "/about", "/pricing", "/guides", "/jobs", ...guidePaths, ...pilotPaths]);
+const pages = new Set(["/", "/map", "/about", "/auto-apply", "/pricing", "/guides", "/jobs", ...guidePaths, ...pilotPaths]);
 
 export async function notifyIndexNow(urlList: string[]) {
   if (!urlList.length || urlList.length > batchLimit || urlList.some(url =>
@@ -24,7 +24,7 @@ export async function notifyIndexNow(urlList: string[]) {
 
 async function readPublic(path: string) {
   const response = await fetch(origin + path, { redirect: "error", signal: AbortSignal.timeout(5000) });
-  if (response.status !== 200 || /\b(noindex|none)\b/i.test(response.headers.get("x-robots-tag") ?? ""))
+  if (response.status !== 200 || /\b(noindex|nosnippet|none)\b/i.test(response.headers.get("x-robots-tag") ?? ""))
     throw Error("Public resource unavailable");
   return response.text();
 }
@@ -33,12 +33,22 @@ export async function verifyKey() {
   if ((await readPublic("/" + key + ".txt")).trim() !== key) throw Error("Ownership file unavailable");
 }
 
+// Only directives for crawlers affect discovery. Descriptions can use words like "none".
+export function blockedForSearch(html: string) {
+  for (const [tag] of html.matchAll(/<meta\s[^>]*>/gi)) {
+    if (!/\sname\s*=\s*["']?(?:robots|googlebot|bingbot|oai-searchbot|claude-searchbot|perplexitybot)(?=["'\s/>])/i.test(tag)) continue;
+    const content = /\scontent\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(tag);
+    if (content && /\b(?:none|noindex|nosnippet)\b/i.test(content[1] ?? content[2] ?? content[3])) return true;
+  }
+  return false;
+}
+
 // A single deliberate admin action. Never fetch user-supplied URLs or forward credentials.
 export async function notifyPage(path: unknown) {
   if (typeof path !== "string" || !pages.has(path)) return null;
   const [html] = await Promise.all([readPublic(path), verifyKey()]);
   if (!html.includes(`rel="canonical" href="${origin + path}"`) ||
-      /<meta[^>]+content="[^"]*\b(noindex|none)\b/i.test(html) || !/<h1[ >]/.test(html))
+      blockedForSearch(html) || !/<h1[ >]/.test(html))
     throw Error("Review public page");
   return notifyIndexNow([origin + path]);
 }

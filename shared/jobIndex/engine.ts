@@ -169,8 +169,10 @@ export class JobIndex {
   #placeNames?: string[];
   select(f: Filter): number[] {
     const { posted, flags, company, family, family2, family3, placeAt, place, payMin, payMax, currency, catalogue, titleOf } = this.c, n = f.older ? posted.length : this.head.roles, out: number[] = [];
-    this.#companyNames ??= this.head.companies.map(([, name]) => fold(name));
-    this.#placeNames ??= this.head.places.map((_, i) => fold(this.placeName(i)));
+    if (f.words?.length) {
+      this.#companyNames ??= this.head.companies.map(([, name]) => fold(name));
+      this.#placeNames ??= this.head.places.map((_, i) => fold(this.placeName(i)));
+    }
     const asked = (f.words ?? []).slice(0, 8), hits = this.#titleHits([...asked, ...(f.prefixes ?? []), ...(f.titled ?? [])]);
     const words = asked.map((w, n) => ({ title: hits[n], company: this.#nameHits(this.#companyNames!, w), place: this.#nameHits(this.#placeNames!, w) }));
     const prefixes = hits.slice(asked.length, asked.length + (f.prefixes?.length ?? 0)), titled = f.titled?.length ? this.titled(f.titled) : undefined;

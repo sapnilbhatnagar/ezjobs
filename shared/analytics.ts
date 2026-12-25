@@ -20,7 +20,7 @@ export function analyticsPlan(plan: string): "week" | "month" | "quarter" | "lif
 
 /** URLs can contain auth codes, notes, email addresses and precise map positions. */
 export function analyticsPage(path: string) {
-  if (["/", "/map", "/tracker", "/about", "/pricing", "/login", "/account", "/account/reset", "/admin", "/privacy"].includes(path)) return path;
+  if (["/", "/map", "/tracker", "/about", "/auto-apply", "/pricing", "/login", "/account", "/account/reset", "/admin", "/privacy"].includes(path)) return path;
   if(path==="/job"||/^\/(?:job|role)\//.test(path)) return "/job";
   if(path==="/jobs"||path.startsWith("/jobs/"))return "/jobs";
   return path === "/guides" || path.startsWith("/guides/") ? "/guides" : "/other";
@@ -67,19 +67,23 @@ const sources = new Map(Object.entries({
   "m.reddit.com": "reddit", "out.reddit.com": "reddit", "redd.it": "reddit",
   "chatgpt.com": "chatgpt", "chat.openai.com": "chatgpt", "perplexity.ai": "perplexity",
   "claude.ai": "claude", "gemini.google.com": "gemini", "copilot.microsoft.com": "copilot",
-  "google.de": "google", "google.nl": "google", "google.es": "google",
-  "google.fr": "google", "google.co.in": "google", "google.ca": "google", "google.com.au": "google",
-  "bing.com": "bing", "google.com": "google", "google.co.uk": "google",
+  "bing.com": "bing", "cn.bing.com": "bing", "m.bing.com": "bing",
 }));
+// Exact country hosts from https://www.google.com/supported_domains. Do
+// not accept arbitrary subdomains, such as docs.google.com, as search.
+const googleDomains = `com ad ae com.af com.ag al am co.ao com.ar as at com.au az ba com.bd be bf bg com.bh bi bj com.bn com.bo com.br bs bt
+co.bw by com.bz ca cd cf cg ch ci co.ck cl cm cn com.co co.cr com.cu cv com.cy cz de dj dk dm com.do dz com.ec ee com.eg es com.et fi com.fj fm
+fr ga ge gg com.gh com.gi gl gm gr com.gt gy com.hk hn hr ht hu co.id ie co.il im co.in iq is it je com.jm jo co.jp co.ke com.kh ki kg co.kr
+com.kw kz la com.lb li lk co.ls lt lu lv com.ly co.ma md me mg mk ml com.mm mn com.mt mu mv mw com.mx com.my co.mz com.na com.ng com.ni ne nl
+no com.np nr nu co.nz com.om com.pa com.pe com.pg com.ph com.pk pl pn com.pr ps pt com.py com.qa ro ru rw com.sa com.sb sc se com.sg sh si sk
+com.sl sn so sm sr st com.sv td tg co.th com.tj tl tm tn to com.tr tt com.tw co.tz com.ua co.ug co.uk com.uy co.uz com.vc co.ve co.vi com.vn vu ws
+rs co.za co.zm co.zw cat`;
+for (const suffix of googleDomains.split(/\s+/)) sources.set("google." + suffix, "google");
 
 export const knownSources = new Set(sources.values());
 export function referral(search: string, referrer: string) {
   const tags = campaignProperties(search);
-  if (typeof tags.utm_source === "string") {
-    const tag = tags.utm_source.toLowerCase().replace(/^www\./, "");
-    tags.utm_source = sources.get(tag) ?? (knownSources.has(tag) ? tag : tags.utm_source);
-    return tags;
-  }
+  if (tags.utm_source) return tags;
   if (referrer) {
     try {
       const source = sources.get(new URL(referrer).hostname.replace(/^www\./, ""));
@@ -102,7 +106,12 @@ function publicText(value: unknown, max = 160): string | undefined {
 export function campaignProperties(search: string): AnalyticsProperties {
   const params = new URLSearchParams(search), out: AnalyticsProperties = {};
   for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
-    const value = publicText(params.get(key), 100);
+    const raw = params.get(key);
+    // Recognise an allowlisted hostname before the generic URL guard
+    // rejects "www.". A path, query or unrecognised URL still fails.
+    const tag = key === "utm_source" && raw && raw.length <= 100 ? raw.trim().toLowerCase() : "";
+    const source = sources.get(tag.replace(/^www\./, "")) ?? (knownSources.has(tag) ? tag : undefined);
+    const value = source ?? publicText(raw, 100);
     if (value && /^[a-z0-9][a-z0-9_.-]*$/i.test(value)) out[key] = value;
   }
   return out;

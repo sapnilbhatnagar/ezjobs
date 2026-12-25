@@ -7,7 +7,7 @@
 import puppeteer from "puppeteer";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const base = "http://127.0.0.1:5199";
@@ -20,17 +20,23 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const now = () => Date.now() / 1000;
 const url = process.env.SUPABASE_URL,
   key = process.env.SUPABASE_SECRET_KEY;
-const api = async (path, method = "GET", body) => {
-  const r = await fetch(url + path, { method, headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
-  const t = await r.text();
-  if (!r.ok) throw Error(`${path} ${r.status} ${t.slice(0, 160)}`);
-  return t ? JSON.parse(t) : null;
+const checkProject = () => {
+  const ref = readFileSync("supabase/.temp/project-ref", "utf8").trim();
+  if (!key || !/^[a-z0-9]{20}$/.test(ref) || url !== `https://${ref}.supabase.co`) throw Error("Verify the linked project and capture configuration.");
 };
-const sql = (q) => execFileSync("supabase", ["db", "query", "--linked", q], { stdio: "ignore" });
+const api = async (path, method = "GET", body) => {
+  const r = await fetch(url + path, { method, redirect: "error", headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
+  if (!r.ok) throw Error(`Capture account request failed with HTTP ${r.status}`);
+  if (method === "POST") return r.json();
+};
+const sql = (q) => {
+  checkProject();
+  execFileSync("supabase", ["db", "query", "--linked", q], { stdio: "ignore" });
+};
 
-const email = `hello-${randomUUID().slice(0, 6)}@ezjobs-film.invalid`,
+const email = `hello-${randomUUID()}@ezjobs-film.invalid`,
   password = randomUUID();
-let user, browser;
+let accountId, browser;
 const CLEAN = `body.film-clean :is(.app-header,.results-panel,.map-controls,.map-legend,.traverse-dock,.tour-dock,[class*="traverse"]){opacity:0!important;pointer-events:none}
   :is(.app-header,.results-panel,.map-controls,.map-legend){transition:opacity .7s ease}
   .avatar-plan,.map-attribution{display:none!important} *{caret-color:transparent}`;
@@ -284,7 +290,10 @@ const scenes = {
 };
 
 try {
-  user = await api("/auth/v1/admin/users", "POST", { email, password, email_confirm: true });
+  checkProject();
+  const user = await api("/auth/v1/admin/users", "POST", { email, password, email_confirm: true });
+  if (user?.email !== email || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(user.id)) throw Error("Could not verify the temporary account.");
+  accountId = user.id;
   sql(`insert into ezjobs.admins(email) values ('${email}')`);
   browser = await puppeteer.launch({ headless: true, args: ["--use-angle=metal", "--enable-gpu-rasterization", "--ignore-gpu-blocklist"] });
   const page = await browser.newPage();
@@ -295,6 +304,7 @@ try {
     sessionStorage.setItem("ezjobs.globe-intro", "1");
   });
   await page.goto(`${base}/login`, { waitUntil: "networkidle2" });
+  if (new URL(page.url()).origin !== base) throw Error("Capture login must stay on the local server.");
   await page.type('input[type="email"]', email);
   await page.type('input[type="password"]', password);
   await page.keyboard.press("Enter");
@@ -324,11 +334,12 @@ try {
     console.log(`${name}: ${frames.length} frames, ${(frames.at(-1).t - frames[0].t).toFixed(1)}s, marks ${marks.map((m) => m.name).join(",")}`);
   }
 } finally {
-  await browser?.close();
-  if (user?.id) await api(`/auth/v1/admin/users/${user.id}`, "DELETE", { should_soft_delete: false }).catch((e) => console.log("cleanup user", e.message));
-  try {
-    sql(`delete from ezjobs.admins where email like 'hello-%@ezjobs-film.invalid'`);
-  } catch (e) {
-    console.log("cleanup admin", e.message);
+  await browser?.close().catch(() => console.error("Could not close the capture browser."));
+  if (accountId) {
+    try {
+      sql(`delete from ezjobs.admins where email = '${email}'`);
+    } finally {
+      await api(`/auth/v1/admin/users/${accountId}`, "DELETE", { should_soft_delete: false });
+    }
   }
 }

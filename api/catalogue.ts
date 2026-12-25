@@ -128,6 +128,14 @@ export default async function handler(
         }
       for (const key of ["facets", "senior_only", "posted_week", "located_only", "sponsor_only", "tech_only"])
         if (input.has(key)) options[key] = input.get(key) === "true";
+      if (["west", "east", "north", "south"].some(key => input.has(key))) {
+        const { west, east, north, south } = options;
+        if (![west, east, north, south].every(Number.isFinite) ||
+          Math.abs(Number(west)) > 180 || Math.abs(Number(east)) > 180 ||
+          Number(south) < -90 || Number(north) > 90 || Number(south) > Number(north)) throw Error("invalid");
+        // A city-centre placeholder cannot establish that a job is inside an area.
+        options.located_only = true;
+      }
       if (input.has("posted_days")) {
         const key = input.get("posted_days");
         const period = POSTED_WINDOWS.find(o => postedParam(o.days) === key);

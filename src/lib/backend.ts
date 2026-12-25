@@ -29,15 +29,22 @@ export class ServiceError extends Error {
     super(message);
   }
 }
+/** A queued action can outlive a login. Bind it to the original account
+ * before taking the token, including after a sign-out in a different tab. */
+export async function sessionFor(userId?: string) {
+  const { auth } = await getBackend();
+  const { data: { session } } = await auth.getSession();
+  if (userId !== undefined && session?.user.id !== userId)
+    throw new ServiceError("Your account changed. Sign in again to continue.", "42501");
+  return session;
+}
 export async function rpc<T>(
   name: string,
   args: Record<string, unknown> = {},
+  userId?: string,
 ): Promise<T> {
   if (!/^ezjobs_[a-z_]+$/.test(name)) throw Error("Unknown account operation.");
-  const { auth } = await getBackend(),
-    {
-      data: { session },
-    } = await auth.getSession();
+  const session = await sessionFor(userId);
   const response = await fetch(
     `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/rpc/${name}`,
     {

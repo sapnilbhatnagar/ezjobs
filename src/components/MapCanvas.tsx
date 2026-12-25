@@ -1,4 +1,5 @@
 import { backendConfigured } from "../lib/backend";
+import { canMeasureDistance } from "../lib/catalogueTypes";
 import { rolePath } from "../lib/shortlist";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -1095,7 +1096,7 @@ export default function MapCanvas({
                 )}
                 <span className="pin-count">{c.roleCount ?? c.jobs.length}</span>
                 {badges?.[c.id] && <span className="pin-stage">{badges[c.id]}</span>}
-                {home && (
+                {home && canMeasureDistance(c) && (
                   <span className="pin-distance">
                     {(() => {
                       const km = distanceKm(home, c);
@@ -1436,7 +1437,7 @@ export default function MapCanvas({
             </IconButton>
           </Tooltip>
           {onHomeChange && (
-            <Tooltip title={home ? "Clear home. Distances are hidden" : "Set home here: distance rings and distances to every company"} placement="left">
+            <Tooltip title={home ? "Clear home. Distances are hidden" : "Set home here to see distance rings and distances to mapped offices"} placement="left">
               <IconButton
                 aria-label={home ? "Clear home" : "Set home at the centre of the map"}
                 aria-pressed={!!home}

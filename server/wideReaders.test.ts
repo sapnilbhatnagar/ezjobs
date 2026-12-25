@@ -36,7 +36,9 @@ describe("robots.txt", () => {
 describe("dates", () => {
   it("reads only unmistakable dates", () => {
     expect(["Dec 3, 2026", "3 Dec 2026", "3. Dezember 2026", "03.12.2026", "2026-12-03", "3 déc. 2026"].map((d) => new Date(siteDate(d)).toISOString().slice(0, 10))).toEqual(Array(6).fill("2026-12-03"));
-    for (const vague of ["12/03/2026", "03/12/2026", "", "yesterday"]) expect(siteDate(vague), vague).toBeNaN();
+    expect(siteDate("3 août 2026")).toBe(Date.UTC(2026, 7, 3));
+    expect(siteDate("29 Feb 2024")).toBe(Date.UTC(2024, 1, 29));
+    for (const vague of ["12/03/2026", "03/12/2026", "", "yesterday", "Feb 29, 2026", "31 Apr 2026", "00.04.2026", "2026-13-01"]) expect(siteDate(vague), vague).toBeNaN();
   });
   it("treats an open-ended age as unknown", () => {
     expect(relativeDay("Posted Today", now)).toBe("2026-12-22T00:00:00.000Z");
@@ -52,6 +54,8 @@ describe("directory entries", () => {
     expect(wideSlug("workday", "https://acme.wd3.myworkdayjobs.com/en-GB/Careers")).toBe("acme/Careers/wd3");
     for (const link of ["http://acme.bamboohr.com", "https://acme.bamboohr.com:8443/", "https://a.b.bamboohr.com/", "https://bamboohr.com.evil.example/", "https://user@acme.bamboohr.com/", "nonsense"]) expect(wideSlug("bamboohr", link), link).toBeNull();
     expect(wideSlug("successfactors", "https://career5.successfactors.eu/career")).toBeNull();
+    expect(wideSlug("homerun", "https://jobs.internal/")).toBeNull();
+    expect(wideSlug("homerun", "https://:p@jobs.example/")).toBeNull();
   });
   it("knows the newer systems by their addresses", () => {
     const at = (lane: Parameters<typeof wideSlug>[0], link: string) => wideSlug(lane, link);

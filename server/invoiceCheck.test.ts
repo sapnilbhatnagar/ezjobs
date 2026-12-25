@@ -34,8 +34,8 @@ const invoice = {
   parent: { subscription_details: { subscription: row.subscription_id } },
 };
 
-it("denies invoice access before querying any billing records", async () => {
-  vi.mocked(userRpc).mockResolvedValue(false);
+it.each([false, "false", null])("denies invoice access for an unconfirmed admin result %j", async (result) => {
+  vi.mocked(userRpc).mockResolvedValue(result);
   const res = { statusCode: 0, end: vi.fn(), setHeader: vi.fn() };
   await handler(
     { method: "GET", url: "/api/admin?view=invoices" } as IncomingMessage,
@@ -77,4 +77,25 @@ it("separates discrepancies from failed reads and refuses test credentials", asy
   vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_fixture");
   vi.mocked(serviceRpc).mockResolvedValue([row, row, row, row]);
   expect(await invoiceCheck()).toMatchObject({ matched: 0, different: 3, unavailable: 1 });
+});
+
+it("matches one-time passes against the paid Checkout session, never a subscription invoice", async () => {
+  vi.stubEnv("STRIPE_MERCHANT", "fabric");
+  vi.stubEnv("STRIPE_FABRIC_SECRET_KEY", "rk_live_fixture");
+  const id = "cs_live_synthetic";
+  const pass = { ...row, invoice_id: id, subscription_id: id, amount_paid: 3900 };
+  const session = {
+    id, mode: "payment", status: "complete", payment_status: "paid", livemode: true,
+    customer: pass.stripe_customer_id, amount_total: 3900, currency: "gbp",
+    client_reference_id: "owner", metadata: { app: "ezjobs", plan: "lifetime", user_id: "owner" },
+  };
+  vi.mocked(serviceRpc).mockResolvedValue([pass, pass, pass, { ...pass, subscription_id: "sub_other" }]);
+  const get = vi.fn().mockResolvedValueOnce(Response.json(session))
+    .mockResolvedValueOnce(Response.json({ ...session, customer: "cus_other" }))
+    .mockResolvedValueOnce(Response.json({ ...session, payment_status: "unpaid" }));
+  vi.stubGlobal("fetch", get);
+  const report = await invoiceCheck();
+  expect(get.mock.calls.map(([path]) => path)).toEqual(Array(3).fill("https://api.stripe.com/v1/checkout/sessions/" + id));
+  expect(report).toMatchObject({ total: 4, matched: 1, different: 3, unavailable: 0 });
+  expect(JSON.stringify(report)).not.toContain(id);
 });

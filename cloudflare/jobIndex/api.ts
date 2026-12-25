@@ -74,10 +74,16 @@ export async function roleList(ix: JobIndex, filter: Filter | typeof EMPTY, p: U
   const { posted, flags, company, payMin } = ix.c, older = most > USUAL;
   const byBand = new Array<number>(bands.length).fill(0), byWork: Record<string, number> = { "": 0, Remote: 0, Hybrid: 0, "On-site": 0 }, hours: Record<number, number> = {}, firms = new Set<number>(), industry = { tech: 0, all: 0 };
   let rows: number[] = [], today = 0;
-  // The first page also says how many roles every date choice has, with and without the technology choice.
-  for (const i of ix.select(facets ? { ...filter, tech: false, older: true } : { ...filter, older })) {
+  // One pass finds matching employers in the live catalogue as well as the
+  // extra jobs. A live role outside this filter cannot hide its employer.
+  const live = new Set<number>();
+  for (const i of ix.select({ ...filter, wide: false, tech: facets ? false : filter.tech, older: facets || older })) {
     const precision = precisionOf(flags[i]), age = now - posted[i], b = band(age, precision), kind = WORK[workOf(flags[i])], fits = !work || kind === work, tech = !!(flags[i] & TECH);
     if (b < 0 || age < 0) continue;
+    if (filter.wide && !ix.isWide(i)) {
+      if (fits && b <= most && (!filter.tech || tech)) live.add(company[i]);
+      continue;
+    }
     if (fits && b <= most) { industry.all++; if (tech) industry.tech++; }
     if (filter.tech && !tech) continue;
     if (fits) byBand[b]++;
@@ -91,13 +97,13 @@ export async function roleList(ix: JobIndex, filter: Filter | typeof EMPTY, p: U
   const total = rows.length, score = (i: number) => (sort === "salary" ? payMin[i] * 100 || -1 : posted[i] + (titled?.(i) ? 1e10 : 0));
   if (sort === "salary" || titled) rows.sort((a, b) => score(b) - score(a) || a - b);
   // Employers the live catalogue already counts for this question are not counted twice.
-  if (filter.wide && firms.size) for (const i of ix.select({ ...filter, wide: false })) if (!ix.isWide(i)) firms.delete(company[i]);
+  for (const firm of live) firms.delete(firm);
   if (p.has("cursor")) {
     let cursor: { score: number; id: string };
     try { cursor = JSON.parse(p.get("cursor")!); } catch { return null; }
     if (!cursor || !Number.isFinite(cursor.score) || typeof cursor.id !== "string" || cursor.id.length > 180) return null;
     // Continue after the last role shown. If a newer index dropped it, continue from its date or pay.
-    const at = ix.find(cursor.id), from = at === null ? -1 : rows.indexOf(at);
+    const at = ix.find(cursor.id) ?? (filter.wide ? null : ix.findLive(cursor.id)), from = at === null ? -1 : rows.indexOf(at);
     rows = from >= 0 ? rows.slice(from + 1) : rows.filter((i) => score(i) < cursor.score);
   }
   const page = rows.slice(0, limit), last = page.at(-1);
@@ -144,7 +150,7 @@ export function atlasCounts(ix: JobIndex, p: URLSearchParams, now = Date.now() /
   const inTown = new Set<number>(), liveTown = new Set<number>(), inLand = new Set<number>(), liveLand = new Set<number>(), live = new Set<number>(), held = new Set<number>();
   for (const i of ix.select({ ...filter, wide: false, older: most > USUAL })) {
     const wide = ix.isWide(i), firm = company[i], age = now - posted[i], b = band(age, precisionOf(flags[i]));
-    if (wide && (b < 0 || age < 0 || b > most || (work && WORK[workOf(flags[i])] !== work))) continue;
+    if (b < 0 || age < 0 || b > most || (work && WORK[workOf(flags[i])] !== work)) continue;
     const here = new Set<number>(), there = new Set<number>();
     for (const place of ix.placesOf(i)) {
       const land = ix.head.places[place][0];

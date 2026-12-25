@@ -283,7 +283,7 @@ export function normaliseSource(
     }
   }
   for (const job of jobs) {
-    if (!job.title?.trim() || !job.externalId?.trim())
+    if (!job.title?.trim() || !job.externalId?.trim() || /:(?:null|undefined)?$/.test(job.externalId.trim()))
       throw Error("incomplete_role_identity");
     const { locations, scope } = places.get(job.location)!;
     const label = clean(job.location ?? "");

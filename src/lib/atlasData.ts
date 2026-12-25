@@ -190,13 +190,13 @@ export interface MapLabel { id: string; label: string; land: string; lat: number
 export function mapLabels(markets: Market[], lands: Land[], metric: "roles" | "companies", near: boolean): MapLabel[] {
   const cities = [...markets].sort((a, b) => b[metric] - a[metric]);
   const label = (c: Market) => c.label.replace(/^(?!Washington)(.+), [A-Z]{2}$/, "$1");
-  const big = near || !lands.length ? 0 : cities[0]?.[metric] / 8;
+  const big = near || !lands.length ? 0 : (cities[0]?.[metric] ?? 1) / 8;
   // A handful of jobs is a point on the map, not a name.
   const few = big / 50;
   const named = new Set(cities.filter((c) => c[metric] >= big).map((c) => c.country_code));
   const all: MapLabel[] = [
     ...cities.map((c) => ({ id: c.id, label: label(c), land: c.country_code, lat: c.lat, lng: c.lng, roles: c.roles, companies: c.companies, small: c[metric] < big })),
-    ...(big ? lands.filter((l) => !named.has(l.code) && Number.isFinite(l.lat)).map((l) => ({ id: "country:" + l.code, label: l.name, land: l.code, lat: l.lat, lng: l.lng, roles: l.roles, companies: l.companies, country: true, small: l[metric] < few })) : []),
+    ...(big ? lands.filter((l) => !named.has(l.code) && Number.isFinite(l.lat) && Number.isFinite(l.lng)).map((l) => ({ id: "country:" + l.code, label: l.name, land: l.code, lat: l.lat, lng: l.lng, roles: l.roles, companies: l.companies, country: true, small: l[metric] < few })) : []),
   ];
   return all.sort((a, b) => Number(!!a.small) - Number(!!b.small) || Number(!!a.country) - Number(!!b.country) || b[metric] - a[metric]);
 }

@@ -280,7 +280,9 @@ const cautions: Partial<Record<Spec["kind"], string>> = {
 
 const marks: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
 /** An answer as plain text, with its links and figures separated the way a reader sees them. */
-const plain = (html: string) => html.replace(/<\/(?:a|span)>\s*(?=<(?:a|span)\b)/g, ", ").replace(/<\/p>/g, " ").replace(/<[^>]+>/g, "").replace(/&(?:amp|lt|gt|quot|#39);/g, (m) => marks[m]).replace(/\s+/g, " ").trim();
+const plain = (html: string) => html.replace(/<\/(?:a|span)>\s*(?=<(?:a|span)\b)/g, ", ")
+  .replace(/<\/t[dh]>\s*(?=<t[dh]\b)/g, ", ").replace(/<\/tr>/g, ". ")
+  .replace(/<\/p>/g, " ").replace(/<[^>]+>/g, "").replace(/&(?:amp|lt|gt|quot|#39);/g, (m) => marks[m]).replace(/\s+/g, " ").trim();
 /** Where a visitor goes from a list or salary page that has nothing to show today: the same one for the whole country, then the
  *  one above it. Null for an address this site does not know. */
 export function nearest(ix: JobIndex, path: string): string | null {
@@ -453,7 +455,7 @@ function companies(ix: JobIndex, path: string) {
   if (letter && !groups.has(letter)) return null;
   const all = [...groups.values()].flat(), shown = letter ? groups.get(letter)!.sort((a, b) => a[1].localeCompare(b[1])) : all.sort((a, b) => b[2] - a[2]).slice(0, 120);
   if (!shown.length) return null;
-  const heading = letter ? `${num(shown.length)} employers with open roles: ${letter.toUpperCase()}` : `${num(all.length)} employers with open roles`, answer = `EzJobs lists ${num(all.length)} employers with at least five professional roles posted in the last 21 days, as of ${long(ix.head.at)}. Every role comes from the employer’s own career page.`;
+  const heading = letter ? `${num(shown.length)} employers with open roles: ${letter.toUpperCase()}` : `${num(all.length)} employers with open roles`, answer = `EzJobs lists ${num(all.length)} employers with professional roles posted in the last 21 days, as of ${long(ix.head.at)}. Every role comes from the employer’s own career page.`;
   const letters = [...groups.keys()].sort().map((l) => link("/jobs/companies/" + l, `${l.toUpperCase()} (${groups.get(l)!.length})`)).join(" ");
   const trail: [string, string][] = [["/jobs", "Job directory"], ["/jobs/companies", "Employers"], ...(letter ? [[path, letter.toUpperCase()] as [string, string]] : [])];
   return frame(path, `${heading} | ${month(ix.head.at)}`, answer, `<section>${link("/jobs", "Job directory")}${letter ? link("/jobs/companies", "Employers") : ""}<h1>${esc(heading)}</h1><p>${esc(answer)}</p></section>

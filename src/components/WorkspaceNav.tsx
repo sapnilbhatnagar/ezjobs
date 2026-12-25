@@ -8,7 +8,7 @@ export default function WorkspaceNav({
   mapHref = "/map",
   listHref = "/",
 }: {
-  current: "list" | "directory" | "map" | "tracker" | "pricing" | "about" | "admin";
+  current: "list" | "directory" | "map" | "tracker" | "auto-apply" | "pricing" | "about" | "admin";
   mapHref?: string;
   listHref?: string;
 }) {
@@ -51,6 +51,14 @@ export default function WorkspaceNav({
             {applications.length > 99 ? "99+" : applications.length}
           </span>
         )}
+      </AppLink>
+      <AppLink
+        href="/auto-apply"
+        onPointerEnter={() => void import("../pages/AutoApply")}
+        onFocus={() => void import("../pages/AutoApply")}
+        aria-current={current === "auto-apply" ? "page" : undefined}
+      >
+        Auto Apply
       </AppLink>
       <AppLink
         href="/jobs"

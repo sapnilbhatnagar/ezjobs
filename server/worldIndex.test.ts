@@ -197,6 +197,12 @@ it("reads explicit international regions without turning remote labels into coun
   expect(worldCountries("EU / Remote")).toEqual([]);
   expect(worldCountries("Cardiff, United Kingdom")).toEqual(["GB"]);
   expect(worldCountries("Northern Ireland")).toEqual(["GB"]);
+  expect(worldCountries("Remote, U.K.")).toEqual(["GB"]);
+  expect(worldCountries("Remote, U.S.")).toEqual(["US"]);
+  expect(worldCountries("Dubai, U.A.E.")).toEqual(["AE"]);
+  expect(worldCountries("Santa Fe, New Mexico")).toEqual(["US"]);
+  expect(worldCountries("Mexico City, Mexico")).toEqual(["MX"]);
+  expect(worldCountries("London, on-site")).toEqual([]);
 });
 
 it("skips expensive HTML conversion for expired roles", () => {

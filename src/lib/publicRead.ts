@@ -53,9 +53,12 @@ export async function publicRead(
 ): Promise<CatalogueResponse> {
   const origin = "/api/catalogue?" + query;
   const path = !new Headers(headers).has("authorization") && routes.get(query);
-  if (!path) return fetch(origin, { signal, headers });
-
   signal?.throwIfAborted();
+  if (!path) {
+    const timeout = AbortSignal.timeout(12_000);
+    return fetch(origin, { signal: signal ? AbortSignal.any([signal, timeout]) : timeout, headers });
+  }
+
   const first = typeof window !== "undefined" ? window.ezJobsFirst : undefined;
   const early = first?.get(path);
   if (early) first?.delete(path);

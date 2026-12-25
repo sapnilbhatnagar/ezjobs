@@ -77,8 +77,9 @@ export function canMapJob(company: Pick<Company, "lat" | "lng" | "locationPrecis
 }
 
 // Approximate city pins are for browsing, never distance or area filters.
-export function canMeasureDistance(company: Company, job: Job) {
-  return company.locationPrecision !== "city" && canMapJob(company, job);
+export function canMeasureDistance(company: Company, job?: Job) {
+  return company.locationPrecision !== "city" &&
+    (job ? canMapJob(company, job) : company.jobs.some(role => canMapJob(company, role)));
 }
 
 // Personal pins count only eligible saved or tracked jobs at this office.

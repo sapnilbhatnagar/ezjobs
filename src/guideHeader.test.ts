@@ -14,7 +14,7 @@ describe("the top bar of the guide pages", () => {
     const links = guideHeader.split("guide-links")[1]!.split("</nav>")[0]!;
     const nav = source("./components/WorkspaceNav.tsx"), controls = source("./components/ProductControls.tsx").split("const links = (")[1]!;
     const order = (text: string, list: (string | undefined)[]) => list.map((name) => text.search(new RegExp(`\\b${name}\\s*<|^\\s*${name}\\s*$`, "m")));
-    expect(names(tabs)).toEqual(["Job List", "Job Maps", "Job Tracker", "Directory"]);
+    expect(names(tabs)).toEqual(["Job List", "Job Maps", "Job Tracker", "Auto Apply", "Directory"]);
     expect(names(links).slice(0, 3)).toEqual(["Guides", "About", "Pricing"]);
     for (const [text, list] of [[nav, names(tabs)], [controls, names(links).slice(0, 3)]] as const) {
       const at = order(text, list);

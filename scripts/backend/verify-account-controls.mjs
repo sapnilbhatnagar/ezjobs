@@ -1,3 +1,4 @@
+import { checkFixtures, verificationTarget } from "./verificationTarget.ts";
 // Actual Supabase integration, using disposable no-email accounts only.
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
@@ -5,18 +6,12 @@ import { randomUUID } from "node:crypto";
 const fixture = JSON.parse(
     await fs.readFile("test-results/production/accounts.json", "utf8"),
   ),
-  origin = process.env.PREVIEW_URL,
+  origin = process.env.PREVIEW_URL && verificationTarget(process.env.PREVIEW_URL, true),
   checks = [];
-if (
-  fixture.url !== "https://jwazxgxywjnlldufrowx.supabase.co" ||
-  fixture.accounts.some(
-    (a) => !/^ezjobs-test-.*@example\.invalid$/.test(a.email),
-  )
-)
-  throw Error("Expected disposable EzJobs fixtures.");
+checkFixtures(fixture);
 async function rpc(name, args, account) {
   const response = await fetch(fixture.url + "/rest/v1/rpc/" + name, {
-    method: "POST",
+    method: "POST", redirect: "error",
     headers: {
       apikey: fixture.pub,
       "Content-Type": "application/json",
@@ -29,7 +24,7 @@ async function rpc(name, args, account) {
 async function accountRequest(account, body) {
   if (origin) {
     const response = await fetch(origin + "/api/account", {
-      method: "DELETE",
+      method: "DELETE", redirect: "error",
       headers: {
         Authorization: "Bearer " + account.token,
         "Content-Type": "application/json",
@@ -50,7 +45,7 @@ async function accountRequest(account, body) {
     };
   await handler(
     {
-      method: "DELETE",
+      method: "DELETE", redirect: "error",
       headers: {
         authorization: "Bearer " + account.token,
         "content-type": "application/json",
@@ -67,7 +62,7 @@ for (const account of fixture.accounts) {
   const response = await fetch(
     fixture.url + "/auth/v1/token?grant_type=password",
     {
-      method: "POST",
+      method: "POST", redirect: "error",
       headers: { apikey: fixture.pub, "Content-Type": "application/json" },
       body: JSON.stringify({
         email: account.email,
@@ -148,7 +143,7 @@ if (process.argv.includes("--delete-second-fixture")) {
   const login = await fetch(
     fixture.url + "/auth/v1/token?grant_type=password",
     {
-      method: "POST",
+      method: "POST", redirect: "error",
       headers: { apikey: fixture.pub, "Content-Type": "application/json" },
       body: JSON.stringify({ email: b.email, password: b.password }),
     },

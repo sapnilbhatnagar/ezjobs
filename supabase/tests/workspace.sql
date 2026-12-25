@@ -315,6 +315,15 @@ select test_assert((public.ezjobs_remove_application('job-b','30000000-0000-4000
 select test_assert(not exists(select 1 from ezjobs.applications where job_id='job-b'),'No application remains after removal');
 select test_assert((select priority from ezjobs.role_preferences where job_id='job-b')='interested','Removed Top pick is lowered to Interested and stays saved');
 select test_assert(public.ezjobs_tracker_order()=jsonb_build_array('job-a'),'Removed role leaves the tracker order');
+select ezjobs.set_saved('job-b','top',true);
+select ezjobs.set_saved('job-b','later',true);
+select ezjobs.set_saved('job-b','later',false);
+select test_assert(exists(select 1 from ezjobs.applications where job_id='job-b'),'Unsave preserves an application');
+select test_assert((public.ezjobs_remove_application('job-b',gen_random_uuid())->>'removed')::boolean,'Remove after unsaving');
+select test_assert((select saved and priority='interested' from ezjobs.role_preferences where job_id='job-b'),'Restore the unsaved role as Interested');
+select ezjobs.set_saved('job-b','later',true);
+select test_assert(not (public.ezjobs_remove_application('job-b',gen_random_uuid())->>'removed')::boolean,'Missing application is a no-op');
+select test_assert((select priority='later' from ezjobs.role_preferences where job_id='job-b'),'No-op leaves current priority alone');
 reset role;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',false);
 set role authenticated;
@@ -404,13 +413,13 @@ do $$declare claimed jsonb; lease uuid; fingerprint text:=repeat('b',64); snapsh
  begin perform public.ezjobs_touch_source('test:incremental',lease,repeat('c',64),now(),gen_random_uuid());raise exception 'Expected a changed board to need a full snapshot';exception when sqlstate 'PT409' then null;end;
  perform test_assert((public.ezjobs_touch_source('test:incremental',lease,fingerprint,now(),gen_random_uuid())->>'unchanged')::boolean,'An unchanged board is confirmed without a snapshot');
  perform test_assert((select lease_token is null and next_poll_at>now() from ezjobs.sources where id='test:incremental'),'Confirming releases the lease and schedules the next read');
- update ezjobs.jobs set published_at=now()-interval '30 days', fetched_at=date_trunc('day',now(),'UTC')
+ update ezjobs.jobs set published_at=now()-interval '30 days', fetched_at=now()-interval '17 hours'
    where source_board='test-incremental' and status='open';
  update ezjobs.sources set status='retry',next_poll_at=now() where id='test:incremental';
  claimed:=public.ezjobs_claim_sources(1);lease:=(claimed->0->>'lease')::uuid;
  perform public.ezjobs_touch_source('test:incremental',lease,fingerprint,now(),gen_random_uuid());
- perform test_assert((select bool_and(fetched_at=date_trunc('day',now(),'UTC')) from ezjobs.jobs
-   where source_board='test-incremental' and status='open'),'Historical confirmations skip same-day rewrites');
+ perform test_assert((select bool_and(fetched_at=now()-interval '17 hours') from ezjobs.jobs
+   where source_board='test-incremental' and status='open'),'Historical confirmations skip rewrites within 18 hours');
  perform test_assert((select status='live' from ezjobs.sources where id='test:incremental'),'A confirmed board is no longer failing');
  delete from ezjobs.source_offices where source_id='test:incremental' and office_id='london-monzo';
  insert into ezjobs.source_offices(source_id,office_id) values('test:incremental','london-monzo');

@@ -30,6 +30,7 @@ const ResetPassword = page(path === "/account/reset", () => import("./pages/Rese
 const Login = page(path === "/login" || path === "/account", () => import("./pages/Login"));
 const Discovery = page(path === "/map" && !world, () => import("./App"));
 const Tracker = page(path === "/tracker", () => import("./pages/Tracker"));
+const AutoApply = page(path === "/auto-apply", () => import("./pages/AutoApply"));
 const Pricing = page(path === "/pricing", () => import("./pages/Pricing"));
 const Admin = page(path === "/admin", () => import("./pages/Admin"));
 const Privacy = page(path === "/privacy", () => import("./pages/Privacy"));
@@ -97,6 +98,8 @@ function Routes() {
         <ResetPassword />
       ) : route === "/login" || route === "/account" ? (
         <Login />
+      ) : route === "/auto-apply" ? (
+        <AutoApply />
       ) : route === "/pricing" ? (
         <Pricing />
       ) : route === "/admin" ? (

@@ -10,7 +10,10 @@ type Role = ReturnType<typeof publicRole>;
 const countries = new Intl.DisplayNames("en", { type: "region" });
 /** The employer's own careers page. Shared hiring systems keep each employer under its own path. */
 export function careersPage(link: string) {
-  const url = new URL(link), first = url.pathname.split("/").filter((part) => part && !/^[a-z]{2}(?:-[a-z]{2})?$/i.test(part))[0];
+  const url = new URL(link), parts = url.pathname.split("/").filter(Boolean);
+  // Two-letter employer names are valid. Only Rippling puts a locale before the tenant.
+  const first = url.hostname === "ats.rippling.com" && /^[a-z]{2}(?:-[a-z]{2})?$/i.test(parts[0]) && parts[2] === "jobs"
+    ? parts[1] : parts[0];
   return url.origin + (first && /(?:^|\.)(?:greenhouse\.io|lever\.co|ashbyhq\.com|rippling\.com|smartrecruiters\.com|workable\.com)$/.test(url.hostname) ? "/" + first : "");
 }
 export async function keepRole(id: unknown, user: string, authorization: string): Promise<{ status: number; error?: string }> {

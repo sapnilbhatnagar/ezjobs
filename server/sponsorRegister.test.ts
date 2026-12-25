@@ -39,6 +39,13 @@ describe("sponsor register", () => {
 });
 
 describe("finding sponsors' boards", () => {
+  it("keeps examples bounded and does not count future dates as fresh", () => {
+    const now = Date.UTC(2026, 11, 22);
+    const jobs = [-1, 30, 0, 21, 22].map(age => ({ title: String(age), location: "London", postedAt: new Date(now - age * 86400000).toISOString() }));
+    const summary = boardSummary(jobs, now);
+    expect(summary).toMatchObject({ here: 5, fresh: 2 });
+    expect(summary.sample.map(j => j.title)).toEqual(["0", "21", "-1"]);
+  });
   it("tries joined, hyphenated and core names", () => {
     expect(slugCandidates("Monzo Bank Ltd")).toEqual(["monzobank", "monzo-bank", "monzo"]);
     expect(slugCandidates("Roofoods Ltd t/a Deliveroo")).toEqual(["deliveroo", "roofoods"]);

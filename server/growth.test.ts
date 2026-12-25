@@ -17,7 +17,7 @@ vi.mock("./session", () => ({
 }));
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.clearAllMocks(); });
 
-it.each(["growth", "landings", "visitors", "search"])("blocks %s queries before any external read for non-admins", async (view) => {
+it.each(["growth", "landings", "visitors", "search", "plan"])("blocks %s queries before any external read for non-admins", async (view) => {
   const get = vi.fn();
   vi.stubGlobal("fetch", get);
   vi.mocked(userRpc).mockResolvedValue(false);
@@ -32,8 +32,8 @@ it("only returns approved public landing pages from a single bounded query for c
   vi.stubEnv("POSTHOG_PERSONAL_API_KEY","synthetic");
   const read = vi.fn(async (_url: string, init: RequestInit) => {
     const query = JSON.parse(String(init.body)).query.query as string;
-    for (const path of ["/", "/map", "/jobs", "/job", ...guidePaths, ...trackedCollections]) expect(query).toContain("'" + path + "'");
-    expect(query).toContain("limit " + (4 + guidePaths.length + trackedCollections.length));
+    for (const path of ["/", "/map", "/jobs", "/job", "/auto-apply", ...guidePaths, ...trackedCollections]) expect(query).toContain("'" + path + "'");
+    expect(query).toContain("limit " + (5 + guidePaths.length + trackedCollections.length));
     expect(query).toContain("consent_verification");
     expect(query).toContain("properties.source_evidence in ('referrer','both')");
     expect(query).toContain("interval 13 day");

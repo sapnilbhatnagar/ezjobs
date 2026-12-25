@@ -6,7 +6,7 @@ import { CITY_ALIASES } from "../../server/cityAliases.ts";
 import { familiesOf, FREE, indexId, levelOf, SENIOR, VISA, WORK, workOf, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import type { Filter, JobIndex } from "../../shared/jobIndex/engine.ts";
 import { AREAS, levelSlugs, PART_TIME, slugOf, stateSlug } from "../../shared/jobIndex/pages.ts";
-import { EUROPE, HOMES, isLand, NORTH, WORLD } from "../../shared/jobIndex/reach.ts";
+import { HOMES, isLand, NORTH, WORLD } from "../../shared/jobIndex/reach.ts";
 import { payName, SALARIES } from "../../shared/jobIndex/salaries.ts";
 import { covers, subjects } from "../../shared/jobIndex/subjects.ts";
 import { classify, families, levels } from "../../shared/jobIndex/titles.ts";
@@ -22,7 +22,7 @@ const server = { name: "ezjobs", title: "EzJobs", version: "1.0.0", websiteUrl: 
 const instructions = `EzJobs lists professional jobs read from employers' own career pages, posted in the last ${DEFAULT_POSTED} days, in every country. Older ones that are still open come up when nothing newer fits, or when posted_within_days asks for them. It leaves out shift, manual and frontline work, including most nursing, driving and shop jobs. ` +
   "Use search to find openings, fetch to read one job and salary for the pay employers state in open adverts. Give people the url of each job you mention. " +
   "\"application\" says whether its apply link is free on EzJobs or needs a paid EzJobs pass. \"posted\" is the employer's own date. \"spotted\" is the day EzJobs first saw a job without a date. " +
-  "\"offers_visa_sponsorship\" is read from the advert. When it is missing the advert does not offer it. If results look wrong, check \"read_as\" and pass country, city or remote directly.";
+  "\"offers_visa_sponsorship\" is read from the advert. When it is missing, sponsorship is unconfirmed. If results look wrong, check \"read_as\" and pass country, city or remote directly.";
 
 const text = (description: string) => ({ type: "string", description }), some = { type: "string" };
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -205,7 +205,9 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
     if (!w.country) return {};
     // From home, a job somebody in this country can do matters more than where the employer sits.
     const land = ix.byCode.get(w.country), home = Object.values(HOMES).find((h) => h.code === w.country);
-    return remote ? { open: { reach: WORLD | (home?.in ?? 0) | (AREAS.europe.lands.has(w.country) ? EUROPE : 0) | (w.country === "US" ? NORTH : 0), country: land } } : { country: land };
+    // EU and Europe share one reach bit. Only HOMES identifies countries
+    // where either wording applies. A UK address, for example, needs more.
+    return remote ? { open: { reach: WORLD | (home?.in ?? 0) | (w.country === "US" ? NORTH : 0), country: land } } : { country: land };
   };
 
   // Every word in the title of the same kind of role, then every word in any title, then words found elsewhere,
@@ -228,7 +230,8 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
   if (none() && company !== undefined) { ({ direct, alike } = look({ company, words: undefined })); if (!none()) { note = `Nothing at ${clean(ix.head.companies[company][1])} fits all of this. These are its newest jobs.`; area = {}; } }
   if (none() && level) {
     ({ direct, alike } = look({ ...f, level: undefined, ...placeFilter(where) }));
-    direct = direct.filter((i) => !(ix.c.flags[i] & SENIOR)); alike = alike.filter((i) => !(ix.c.flags[i] & SENIOR));
+    const unstated = (i: number) => !(ix.c.flags[i] & SENIOR) && !levelOf(ix.c.flags[i]);
+    direct = direct.filter(unstated); alike = alike.filter(unstated);
     if (!none()) { note = `No ${levels[level]} job there fits. These do not state a level.`; levelled = 0; }
   }
   const rows = [...direct, ...alike], limit = Math.min(25, Math.max(1, Math.floor(Number(a.limit)) || 10));
@@ -281,7 +284,8 @@ function salary(ix: JobIndex, a: Record<string, unknown>) {
   const role = string(a.role, 120), kind = classify(role.replace(/\b(?:salary|salaries|pay|jobs?)\b/gi, " ").trim())?.[0], where = stated(ix, string(a.country, 60), string(a.city, 80));
   if (kind === undefined) throw new Unclear(`EzJobs has no salary figures for "${clean(role)}". Use a common job title in English, for example data analyst.`);
   const { head } = ix, town = where.town === undefined ? undefined : head.places[where.town], updated = day(head.at);
-  const wanted = town ? [town[0]] : where.country ? [ix.byCode.get(where.country)!] : head.countries.map((_, i) => i);
+  const wanted = town ? [town[0]] : where.country ? [ix.byCode.get(where.country)!]
+    : head.countries.flatMap(([code], i) => !where.europe || AREAS.europe.lands.has(code) ? [i] : []);
   const answer = (land: number, place?: number) => {
     const [code, slug, name] = head.countries[land], path = `${SALARIES}/${slug}${place === undefined ? "" : "/" + head.places[place][1]}/${families[kind].slug}`;
     if (!ix.salaries.has(path)) return [];

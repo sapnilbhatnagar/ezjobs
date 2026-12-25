@@ -539,7 +539,7 @@ export default function WorldMap() {
             <Suspense fallback={null}>
               <MarketCanvas
                 ref={canvas}
-                {...{ city, selected, choose, reset, posted }}
+                {...{ city, selected, choose, reset, posted, every }}
                 markets={matches}
                 lands={filters.country || searchPlaces ? noLands : lands}
                 metric={order}

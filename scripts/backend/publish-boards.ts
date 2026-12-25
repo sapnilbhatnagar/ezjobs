@@ -18,7 +18,7 @@ import { allReads } from "./aggregate.ts";
 import { employerPage } from "./employerPage.ts";
 
 export type City = Source["locations"][number] & { lat: number; lng: number };
-type Registered = { id: string; company_id: string; enabled: boolean; regions: Record<string, string>; cities: string[] };
+type Registered = { id: string; company_id: string; enabled: boolean; technology: boolean; regions: Record<string, string>; cities: string[] };
 export type Entry = {
   board: string; provider: string; slug: string; company: string; name: string; existing: boolean; technology: boolean;
   roles: number; total: number; tech: number; countries: Record<string, number>;
@@ -83,7 +83,7 @@ export const ranked = (entries: Entry[]) =>
 // Reuse a single inventory read when several sweep folders need review.
 function inventory() {
   return [
-    query<Registered>("select s.id,s.company_id,s.enabled,s.reviewed_regions regions,coalesce((select json_agg(o.city_id) from ezjobs.source_offices so join ezjobs.offices o on o.id=so.office_id where so.source_id=s.id),'[]') cities from ezjobs.sources s"),
+    query<Registered>("select s.id,s.company_id,s.enabled,exists(select from ezjobs.tech_companies t where t.company_id=s.company_id) technology,s.reviewed_regions regions,coalesce((select json_agg(o.city_id) from ezjobs.source_offices so join ezjobs.offices o on o.id=so.office_id where so.source_id=s.id),'[]') cities from ezjobs.sources s"),
     query<{ id: string; name: string }>("select id,name from ezjobs.companies"),
     query<City>("select '' office_id,c.id city_id,c.name,k.name country,k.code country_code,true enabled,c.lat,c.lng from ezjobs.cities c join ezjobs.countries k on k.code=c.country_code where c.enabled and k.enabled"),
     query<{ code: string }>("select code from ezjobs.countries where enabled"),
@@ -110,10 +110,11 @@ async function plan(dir: string, [registry, companies, cities, countries, urls]:
     const [provider, slug] = [read.board.slice(0, read.board.indexOf(":")), read.board.slice(read.board.indexOf(":") + 1)];
     const hold = (reason: string) => held.push({ board: read.board, reason, roles: read.leads.length });
     const current = boards.get(read.board.toLowerCase());
-    let company: string, name = "", technology = true, leads: Lead[];
+    let company: string, name = "", technology: boolean, leads: Lead[];
     if (current) {
       if (!current.enabled) { hold("board switched off"); continue; }
       company = current.company_id;
+      technology = current.technology;
       const linked = local.filter((c) => current.cities.includes(c.city_id));
       leads = distinctLeads(read.leads).filter((l) => !known.urls.has(l.url) && !(clean(l.label) in (current.regions ?? {})) && !linked.some((c) => matchesLocation(l.label, c)));
       if (!leads.length) continue;
@@ -158,7 +159,18 @@ export async function applicationOpen(address: string, read = fetch): Promise<"o
       await response.body.cancel();
       return "unsure";
     }
-    const html = (await response.text()).slice(0, 1_000_000);
+    // Limit the decoded stream. A truncated page cannot confirm an open application.
+    const reader = response.body.getReader(), decoder = new TextDecoder();
+    let html = "", bytes = 0;
+    for (;;) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      bytes += chunk.value.byteLength;
+      if (bytes > 1_000_000) { await reader.cancel(); return "unsure"; }
+      html += decoder.decode(chunk.value, { stream: true });
+    }
+    html += decoder.decode();
+    if (!html.trim()) return "unsure";
     return /posting has expired|no longer accepting applications|no longer available|position has been filled|job (?:is )?not found/i.test(html) ? "closed" : "open";
   } catch { return "unsure"; }
 }
@@ -202,6 +214,11 @@ export function pickBatch(entries: Entry[], { done, budget, technologyOnly, coun
   }
   return batch;
 }
+// Extending a board must preserve its reviewed classification. A skipped board
+// can collide with an existing company, so only tag successful new registrations.
+export function newTechnologyCompanies(entries: Entry[], added: string[]) {
+  return entries.filter(e => !e.existing && e.technology && added.includes(e.board)).map(e => e.company);
+}
 async function apply(dir: string, budget: number, technologyOnly: boolean, commit: boolean, country?: string, chosen?: Set<string>) {
   const { at, entries } = JSON.parse(readFileSync(dir + "/plan.json", "utf8")) as { at: number; entries: Entry[] };
   if (Date.now() - at > 24 * 3600000) throw Error("Plan is older than a day. Run the sweep and plan again.");
@@ -227,7 +244,7 @@ async function apply(dir: string, budget: number, technologyOnly: boolean, commi
     total.added += r.added.length; total.extended += r.extended.length; total.skipped.push(...r.skipped);
     for (const id of [...r.added, ...r.extended]) done.add(id);
     // The Job List and the map open on these employers.
-    const technology = part.filter((e) => e.technology).map((e) => "'" + e.company.replace(/'/g, "''") + "'");
+    const technology = newTechnologyCompanies(part, r.added).map(company => "'" + company.replace(/'/g, "''") + "'");
     if (technology.length) query(`insert into ezjobs.tech_companies select id from ezjobs.companies where id in (${technology.join(",")}) on conflict do nothing returning company_id`);
     writeFileSync(donePath, JSON.stringify([...done]));
   });

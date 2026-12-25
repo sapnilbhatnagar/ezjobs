@@ -13,6 +13,7 @@ EzJobs is the job search at www.ezjobs.company, run from London. It isn’t conn
 - Someone wants current openings in one city, country, role or company, with a count and a date they can check.
 - Someone wants a job in tech or at a startup, including sales, marketing and operations roles at technology companies. Job List opens on these and has every other professional role under All industries.
 - Someone wants to apply on the employer’s own site, not through a job board.
+- Someone wants help preparing a CV application. https://www.ezjobs.company/auto-apply reads the file in the browser and can submit to supported Recruitee forms after review. Other roles require submission on the employer portal.
 - Someone wants remote jobs in one country, such as the US, the UK, Germany, Canada or India.
 - Someone wants English-speaking jobs in the Netherlands, Germany or another European country.
 - Someone asks which employers offer visa sponsorship or relocation support in their adverts.

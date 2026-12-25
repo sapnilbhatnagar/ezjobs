@@ -1,5 +1,5 @@
-import { expect, it } from "vitest";
-import { pickBatch, type Entry } from "./publish-boards.ts";
+import { expect, it, vi } from "vitest";
+import { applicationOpen, newTechnologyCompanies, pickBatch, type Entry } from "./publish-boards.ts";
 
 const entry = (board: string, roles: number, technology: boolean, countries: Record<string, number>): Entry =>
   ({ board, provider: "personio", slug: board, company: board, name: board, existing: false, technology, roles, total: roles, tech: 0, countries, locations: [], regions: {}, sample: [] });
@@ -19,8 +19,27 @@ it("registers a chosen list in its own order, five at a time, without the sector
 it("limits even automatic plans to five employers", () => {
   expect(pick({technologyOnly:false})).toHaveLength(5);
 });
+it("only tags successful new technology employers, preserving extensions and name conflicts", () => {
+  const batch = [entries[0], entries[1], { ...entries[2], technology: true, existing: true }, { ...entries[3], technology: true }];
+  expect(newTechnologyCompanies(batch, ["a", "b"])).toEqual(["a"]);
+  expect(newTechnologyCompanies(batch, [])).toEqual([]);
+});
+it("stops reading oversized application pages without assuming they are open", async () => {
+  const cancel = vi.fn();
+  const body = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(999_999));
+      controller.enqueue(new Uint8Array(2));
+    },
+    cancel,
+  });
+  expect(await applicationOpen("https://example.org/job", async () => new Response(body))).toBe("unsure");
+  expect(cancel).toHaveBeenCalledOnce();
+});
+it.each([["", "unsure"], ["<p>Apply now</p>", "open"], ["Job not found", "closed"]])("checks application body %s", async (html, expected) => {
+  expect(await applicationOpen("https://example.org/job", async () => new Response(html))).toBe(expected);
+});
 it("holds a listing redirected to a homepage", async () => {
-  const { applicationOpen } = await import("./publish-boards.ts");
   const response = new Response("<html>Home</html>");
   Object.defineProperties(response, {redirected:{value:true}, url:{value:"https://example.org/"}});
   expect(await applicationOpen("https://example.org/jobs/abc", async () => response)).toBe("unsure");

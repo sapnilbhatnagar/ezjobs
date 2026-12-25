@@ -10,6 +10,7 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   for (const [path, root] of [
     ["/?posted=7", ".jl-top"],
+    ["/auto-apply", ".jl-top"],
     ["/jobs", ".jl-top"],
     ["/pricing", ".pricing-header"],
     ["/tracker", ".tracker-page .jl-top"],
@@ -26,7 +27,7 @@ try {
     );
     assert.deepEqual(await page.$$eval(root + " .workspace-nav > a", links =>
       links.map(link => link.textContent.trim().replace(/\d+\+?$/, "").trim())),
-      ["Job List", "Job Maps", "Job Tracker", "Directory"]);
+      ["Job List", "Job Maps", "Job Tracker", "Auto Apply", "Directory"]);
     if (path.startsWith("/?")) {
       await page.click(root + ' .workspace-nav [aria-current="page"]');
       assert.equal(new URL(page.url()).searchParams.get("posted"), "7");
@@ -57,7 +58,7 @@ try {
     await page.keyboard.press("Escape");
     await page.waitForSelector(".account-menu", { hidden: true });
     await page.evaluate(async () => { await document.fonts.ready; });
-    for (const width of [1360, 1121, 1120, 1100, 1024, 986]) {
+    for (const width of [1360, 1201, 1200, 1121, 1120, 1100, 1024, 986]) {
       await page.setViewport({ width, height: 850 });
       await page.evaluate(
         () =>
@@ -86,6 +87,7 @@ try {
         await page.waitForSelector('.pc-dropdown a[href="/guides"]', {
           visible: true,
         });
+        assert.ok(await page.$('.pc-dropdown [href="/auto-apply"] + [href="/jobs"]'));
         await page.keyboard.press("Escape");
         await page.waitForSelector(".pc-dropdown", { hidden: true });
       }

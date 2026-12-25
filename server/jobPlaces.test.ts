@@ -35,6 +35,10 @@ describe("places named by an employer's label", () => {
     expect(placesOf(label, stated, none).map((s) => s.country + (s.city < 0 ? "" : ":" + cities[s.country][s.city][0]))).toEqual(expected);
   });
   it("settles a shared name from the rest of the board", () => {
+    expect(boardPlaces(["constructor, x"]).likely.size).toBe(0);
+    for (const label of ["London, ON", "London, On", "London, Ontario"])
+      expect(placesOf(label, null, boardPlaces([label, "London, UK"]))).toMatchObject([{ country: "CA" }]);
+    expect(placesOf("London, on-site", null, none)).toMatchObject([{ country: "GB" }]);
     expect(show("Cambridge")).toEqual([]);
     expect(placesOf("Cambridge", null, boardPlaces(["London, United Kingdom", "Cambridge"]))[0].country).toBe("GB");
     expect(placesOf("Cambridge", null, boardPlaces(["Boston, MA, United States"]))[0].country).toBe("US");

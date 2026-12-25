@@ -22,7 +22,7 @@ try {
   await pdf.setContent("<p>Sam Example</p><p>sam@example.invalid</p><p>+44 7700 900123</p><p>SQL</p>");
   const path = join(dir,"example.pdf");
   await writeFile(path, await pdf.pdf());
-  for (const status of [201, 422, 503]) {
+  for (const [status, from] of [[201, "role"], [422, "role"], [503, "role"], [201, "saved"], [201, "search"]]) {
     const context = await browser.createBrowserContext();
     const page = await context.newPage();
     await page.setViewport({width: 1366, height: 768});
@@ -35,6 +35,10 @@ try {
       if (r.method() !== "GET") { errors.push("Unexpected network write"); return r.abort(); }
       if (u.origin === origin && u.pathname === "/api/catalogue" && u.searchParams.has("id")) {
         return r.respond({status:200, contentType:"application/json", body:JSON.stringify(u.searchParams.has("application") ? form : role)});
+      }
+      if (u.origin === origin && u.pathname === "/api/catalogue") {
+        const data = u.searchParams.has("ids") ? [role] : { items: [role], total: 1, next_cursor: null };
+        return r.respond({status: 200, contentType: "application/json", body: JSON.stringify(data)});
       }
       if (u.origin === origin && !u.pathname.startsWith("/api/")) return r.continue();
       return r.abort();
@@ -51,12 +55,40 @@ try {
         return original(url, opts);
       };
     }, status);
-    await page.goto(origin + "/?job=" + role.id);
-    await page.waitForSelector(".preview-priorities button");
-    await page.click(".preview-priorities button");
+    await page.evaluateOnNewDocument((id, source) => {
+      localStorage.setItem("ezjobs.analytics-consent.v1", JSON.stringify({version:1,choice:"declined"}));
+      if (source === "saved") {
+        localStorage.setItem("ezjobs.saved", JSON.stringify([id]));
+        localStorage.setItem("ezjobs.priorities", JSON.stringify({[id]: "top"}));
+      }
+    }, role.id, from);
+    if (from === "role") {
+      await page.goto(origin + "/?job=" + role.id);
+      await page.waitForSelector(".preview-priorities button");
+      await page.click(".preview-priorities button");
+    } else {
+      await page.goto(origin + "/auto-apply");
+      await page.waitForSelector('.workspace-nav [href="/auto-apply"][aria-current=page] + [href="/jobs"]');
+      if (from === "search") await page.type(".aa-columns input[type=search]", "Data Engineer");
+    }
     const cv = await page.waitForSelector('input[name="cv"]');
     await cv.uploadFile(path);
+    if (from !== "role") {
+      await page.waitForSelector("input[name=email]");
+      assert.equal(await page.$(".cv-apply button[type=submit]"), null);
+      await page.waitForSelector(".aa-roles button strong");
+      if (from === "saved") assert.match(await page.$eval(".aa-roles", n => n.textContent), /Top pick/);
+      await page.click(".aa-roles button");
+    }
     await page.waitForSelector('.cv-apply select');
+    if (from === "saved") {
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({path:"test-results/auto-apply.png"});
+      await page.click(".theme-toggle");
+      await page.waitForSelector('html[data-theme="night"]');
+      await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished.catch(() => {}))));
+      await page.screenshot({path:"test-results/auto-apply-night.png"});
+    }
     assert.equal(await page.$eval('input[name=email]', el => el.value), "sam@example.invalid");
     assert.deepEqual(await page.evaluate(() => window.sent), []);
     await page.select(".cv-apply select","false");
@@ -73,7 +105,7 @@ try {
     assert.doesNotMatch(await page.evaluate(() => JSON.stringify(localStorage)), /sam@example|example\.pdf|900123/i);
     assert.deepEqual(errors, []);
     await context.close();
-    console.log("Portal status", status, "passed");
+    console.log(from, "portal status", status, "passed");
   }
 } finally {
   await browser.close();

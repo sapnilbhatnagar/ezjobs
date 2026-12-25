@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import handler from "../api/admin";
-import { batchLimit, directoryChanges, notifyIndexNow } from "./indexNow";
+import { blockedForSearch, batchLimit, directoryChanges, notifyIndexNow } from "./indexNow";
 import { userRpc } from "./session";
 import { studyPath } from "../shared/workPatterns";
 
@@ -58,4 +58,14 @@ it("validates the full delta before splitting and retains the mass removal guard
   expect(() => directoryChanges([], [...urls, "https://example.org/job/1"])).toThrow();
   expect(() => directoryChanges([], [...urls, hub])).toThrow();
   await expect(notifyIndexNow(added)).rejects.toThrow("Invalid URL batch");
+});
+
+it("checks named crawler rules irrespective of attribute order and ignores ordinary copy", () => {
+  expect(blockedForSearch('<meta name="description" content="None of these jobs require a CV">')).toBe(false);
+  expect(blockedForSearch('<meta name="robots" content="index,follow">')).toBe(false);
+  for (const tag of [
+    '<meta name="robots" content="none">',
+    "<META CONTENT='nofollow, NOINDEX' NAME='bingbot'>",
+    "<meta name=googlebot content=nosnippet>",
+  ]) expect(blockedForSearch(tag)).toBe(true);
 });

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { salaryLabel, type Job } from "../data/companies";
+import { companies, salaryLabel, type Job } from "../data/companies";
+import { canMeasureDistance } from "./catalogueTypes";
 const job = (extra: Partial<Job>): Job => ({
   id: "live-job",
   title: "Engineer",
@@ -10,6 +11,15 @@ const job = (extra: Partial<Job>): Job => ({
   days: 0,
   live: true,
   ...extra,
+});
+it("shows office distances only for eligible locations and roles", () => {
+  const local = job({ locationScope: "city" });
+  const broad = job({ locationScope: "regional" });
+  const office = { ...companies[0], locationPrecision: "exact", jobs: [broad, local] };
+  expect(canMeasureDistance(office)).toBe(true);
+  expect(canMeasureDistance(office, broad)).toBe(false);
+  expect(canMeasureDistance({ ...office, jobs: [broad] })).toBe(false);
+  expect(canMeasureDistance({ ...office, locationPrecision: "city" })).toBe(false);
 });
 describe("employer compensation labels", () => {
   it("keeps one-sided and exact ranges without inventing an upper bound", () => {
