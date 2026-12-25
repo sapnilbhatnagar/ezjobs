@@ -11,13 +11,13 @@
 | Vercel computing | 4 hours in 30 days | 3 hours 56 minutes |
 | Database | 500 MB, own ceiling 450 MB | 443.5 MB |
 
-Crawlers caused the first four. A page costs a store request only when Cloudflare holds no copy, and always costs a Worker request. While www passes through Vercel, it costs a Vercel request too. The daily shares per crawler are in cloudflare/jobIndex/worker.ts. The index holds at most 700,000 jobs.
+Crawlers caused the first four. The job routes now run directly on Cloudflare. A cache hit can avoid a store read. Worker requests and store requests have separate limits. The daily shares per crawler are in cloudflare/jobIndex/worker.ts. The index holds at most 700,000 jobs.
 
 ## Pages and who sees them
 
 - Lists stay published until they fall below 60% of what a new one needs. A shorter list still answers with noindex, and an empty one leads to the nearest list with 302. Unknown addresses answer 404.
 - Catalogue jobs have public pages at /job/. Jobs from the wider index open at /role/, which robots.txt and noindex keep out of search.
-- IndexNow receives changes only: 10 addresses every five minutes, at most 500 a day, technology pages first. The sitemaps carry the whole site. Bing also gets up to 100 lists a day through its own API, within its limits.
+- IndexNow receives changes only: 10 addresses every 40 minutes, at most 360 a day, technology pages first. The sitemaps carry the whole site. Bing also gets up to 100 lists a day through its own API, within its limits.
 - Google's Indexing API receives up to 200 job pages a day, only pages that carry its job data. A notice asks Google to visit. It does not promise a place in the results.
 
 ## Compare like dates

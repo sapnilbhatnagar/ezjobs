@@ -3,6 +3,13 @@
 import { readFile } from "node:fs/promises";
 import { site } from "../../shared/marketing.ts";
 import { guideDates } from "./guideDiscovery.ts";
+import { bingDate as date, bingDiagnostics, bingEdge } from "./bingDiagnostics.ts";
+
+const args = process.argv.slice(2);
+if (args.length > 1 || (args.length && !["--edge", "--refresh-static"].includes(args[0])))
+  throw Error("Usage: node scripts/seo/bing.mjs [--edge | --refresh-static]");
+const token = args[0] === "--edge" ? process.env.CLOUDFLARE_ANALYTICS_TOKEN : undefined;
+if (args[0] === "--edge" && !token) throw Error("Set CLOUDFLARE_ANALYTICS_TOKEN locally for --edge");
 
 const key = process.env.BING_WEBMASTER_KEY;
 if (!key) throw Error("Set BING_WEBMASTER_KEY locally");
@@ -23,30 +30,34 @@ async function bing(method) {
     const response = await fetch(url, init);
     if (!response.ok) return Promise.reject(Error(method + " HTTP " + response.status));
     const body = await response.json();
-    if (body && "d" in body && !("ErrorCode" in body)) return body.d;
+    if (body && "d" in body && !("ErrorCode" in body)) {
+      if (method === "SubmitFeed" || method === "GetUrlSubmissionQuota") return body.d;
+      if (Array.isArray(body.d) && body.d.every(row => row && typeof row === "object" && !Array.isArray(row)))
+        return body.d;
+    }
   } catch { /* Only the method is safe to log. */ }
   throw Error("No valid response from Bing for " + method);
 }
-function date(value) {
-  const ms = /\/Date\((\d+)/.exec(value)?.[1];
-  return ms ? new Date(Number(ms)).toISOString().slice(0, 10) : null;
+
+async function staticSitemap() {
+  try {
+    const response = await fetch(feedUrl, options());
+    if (response.ok) {
+      const xml = await response.text();
+      return { xml, live: guideDates(xml) };
+    }
+  } catch { /* The failed fetch or validation may contain an address. */ }
+  throw Error("Could not read and validate the public sitemap");
 }
 
-const response = await fetch(feedUrl, options());
-if (!response.ok) throw Error("Main sitemap HTTP " + response.status);
-const xml = await response.text(), live = guideDates(xml);
-const feeds = await bing("GetFeeds"), main = feeds.find(item => item.Url === feedUrl);
-const crawls = await bing("GetCrawlStats"), issues = await bing("GetCrawlIssues");
-const last = crawls.filter(row => date(row.Date)).sort((a, b) => date(a.Date).localeCompare(date(b.Date))).at(-1);
-console.log({
-  staticUrls: live.size,
-  feeds: feeds.filter(f => f.Url === feedUrl || f.Url === site + "/jobs-sitemap.xml").map(f => ({
-    url: f.Url, status: f.Status, submitted: date(f.Submitted), fetched: date(f.LastCrawled), entries: f.UrlCount,
-  })),
-  latest: last && { day: date(last.Date), indexed: last.InIndex, crawled: last.CrawledPages, crawlErrors: last.CrawlErrors,
-    robots: last.BlockedByRobotsTxt, http4xx: last.Code4xx, http5xx: last.Code5xx },
-  urlIssues: issues.length,
-});
+const { xml, live } = await staticSitemap();
+const [feeds, crawls, issues, quota, edge] = await Promise.all([
+  bing("GetFeeds"), bing("GetCrawlStats"), bing("GetCrawlIssues"),
+  bing("GetUrlSubmissionQuota").catch(() => null),
+  token ? bingEdge(token) : undefined,
+]);
+const main = feeds.find(item => item.Url === feedUrl);
+console.log(JSON.stringify({ staticUrls: live.size, ...bingDiagnostics(feeds, crawls, issues, quota, key), edge }, null, 2));
 if (process.argv.includes("--refresh-static")) {
   const today = new Date().toISOString().slice(0, 10);
   if (main?.Status !== "Success" || !Number.isInteger(main.UrlCount) || !date(main.Submitted) || !date(main.LastCrawled))

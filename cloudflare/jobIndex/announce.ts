@@ -14,7 +14,10 @@ import { addresses } from "./render.ts";
 
 // IndexNow is for pages that appeared, changed or closed. The sitemaps carry the whole site. Every address sent uses up
 // some of what Bing will read here, and 28,000 in two days ended in a refusal of every notice (indexnow.org/faq).
-export const BATCH = 10, EVERY = 5 * 60_000, NOTICES = 500;
+// IndexNow returned 429 after 410 notices. Spread fewer changes over the day
+// without slowing Google's independent queue or shortening any Retry-After.
+export const BATCH = 10, INDEX_INTERVAL = 40 * 60_000, NOTICES = 360;
+export const EVERY = 5 * 60_000;
 /** Lists that gain jobs every day are announced again once a day, the largest first. */
 const DAILY = 50;
 /** The public half of the key. IndexNow reads the same value from the site's own address. */
@@ -93,10 +96,12 @@ export async function announce(lines: string[], send: typeof fetch = fetch): Pro
       // Cloudflare knows no "error" here, and a redirect is a failure below.
       const answer = await send(to, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(10_000), headers: { "Content-Type": "application/json; charset=utf-8" }, body });
       await answer.body?.cancel();
-      if (answer.status === 200 || answer.status === 202) return { wait: EVERY };
+      if (answer.status === 200 || answer.status === 202) return { wait: INDEX_INTERVAL };
       // 429 means slower, and asking every hour did not end it. Only a fault on their side is worth a quick retry.
       wait = Math.max(wait, retryDelay(answer, answer.status >= 500 ? 3600_000 : 6 * 3600_000));
       failed = "HTTP " + answer.status;
+      // Participating engines share notifications. Respect throttling across them.
+      if (answer.status === 429) return { wait, failed };
     } catch (error) { wait = Math.max(wait, 3600_000); failed = (error as Error).message.slice(0, 120); }
   }
   return { wait, failed };

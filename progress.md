@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 25 December 2026 · Bingbot availability
+
+Cloudflare's sampled logs showed Bingbot receiving 429 on an Oscar Health vacancy and 503 on the Tokyo collection. Both addresses were still published. New limits on bulk reads protect 10,000 builds for other traffic. The old sixteen job sitemap addresses now lead to the current sitemap index. The operator report correlates failed edge requests with Bing's dated metrics, while keeping nonpublic paths and query strings out of the output.
+
+IndexNow throttled after 410 accepted notices. Pace future batches at ten per forty minutes, at most 360 per day. Stop the whole batch on a throttle and preserve the queue. The direct Bing quota and Google cadence are unchanged. The isolated Worker served 721 of 721 pages and all 1,262 local tests passed.
+
 ## 25 December 2026 · Bing refresh and editorial references
 
 Bing acknowledged the main sitemap refresh and fetched all 35 entries, up from 30. Its job sitemap report lists 14 children. The first rollout cleared cached job pages after the earlier build limit was already spent. The follow-up reserves 384 more builds for the linked collections and 128 for sitemaps, inside the free account allowance. All 35 static and 55,819 directory URLs survived the follow-up. On the same day four of eleven checked sources had direct EzJobs links and six university sources had competitor references. Added a weekly check and a downloadable original study. No outreach was sent.

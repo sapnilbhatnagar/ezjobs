@@ -220,9 +220,10 @@ export function frame(
   index = true,
 ) {
   const json = JSON.stringify(schema).replaceAll("<", "\\u003c");
+  const canonical = esc(origin + path);
   return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=1280">${themeScript}
- ${index ? "" : '<meta name="robots" content="noindex">'}<title>${esc(title)} | EzJobs</title><meta name="description" content="${esc(summary)}"><link rel="canonical" href="${origin + path}">
- <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:url" content="${origin + path}">
+ ${index ? "" : '<meta name="robots" content="noindex">'}<title>${esc(title)} | EzJobs</title><meta name="description" content="${esc(summary)}"><link rel="canonical" href="${canonical}">
+ <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:url" content="${canonical}">
  <meta property="og:site_name" content="EzJobs"><meta property="og:image" content="${origin}/og-image.jpg?v=gold-2"><meta property="og:image:alt" content="EzJobs. Jobs worldwide from employer career pages"><meta name="twitter:card" content="summary_large_image">
  <link rel="license" href="/lucide-license.txt"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=gold-2"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=gold-2"><link rel="icon" sizes="any" type="image/svg+xml" href="/ezjobs-mark.svg?v=gold-2"><link rel="preload" href="/fonts/admin/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/directory.css"><script type="module" src="/directory-app.js"></script>
  <script type="application/ld+json">${json}</script></head><body>
@@ -232,18 +233,22 @@ export function frame(
 }
 // Keep the real navigation available even when the catalogue cannot answer.
 export function directoryNotice(path: string, temporary: boolean) {
-  const title = temporary ? "Jobs are taking longer to load" : "Listing unavailable";
+  const job = temporary && /^\/job\/([a-z0-9-]{1,180})$/.exec(path)?.[1];
+  const title = temporary ? "Page temporarily unavailable" : "Listing unavailable";
   const summary = temporary
-    ? "We couldn’t load the latest jobs. Please try again in a minute."
+    ? job
+      ? "We couldn’t load this job page. You can look for the role in Job List or try again later."
+      : "We couldn’t load the latest jobs. Please try again later."
     : "This listing is no longer available. Browse current roles in the directory.";
-  const link = temporary
-    ? `<a class="action" href="${esc(path)}">Try again</a>`
-    : '<a class="action" href="/jobs">Browse current roles</a>';
+  // DirectoryContent treats .action links as evidence of a role preview.
+  const links = temporary
+    ? [job ? anchor("/?job=" + job, "Open in Job List") : anchor("/", "Search jobs"), anchor(path, "Try again")]
+    : [anchor("/jobs", "Browse current roles"), anchor("/", "Search jobs")];
   return frame(
     path, title, summary,
-    `<article><h1>${title}</h1><p>${summary}</p><div class="links">${link}<a href="/">Search jobs</a></div></article>`,
+    `<article><h1>${title}</h1><p>${summary}</p><div class="links">${links.join(" ")}</div></article>`,
     { "@context": "https://schema.org", "@type": "WebPage", name: title },
-    false,
+    temporary,
   );
 }
 

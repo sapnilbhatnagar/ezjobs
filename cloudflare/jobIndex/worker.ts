@@ -67,22 +67,22 @@ const roleCache = { ...pageCache, ...keep(3 * HOUR, 3 * HOUR, DAY), "Vercel-CDN-
 /** Answers for the site's own lists and map. */
 const answerCache = (seconds: number) => ({ ...open, ...keep(seconds, seconds, DAY), "Content-Type": "application/json", "Cache-Control": "public, max-age=60" });
 
-/** Crawlers that read the whole site in one go, and the new pages each gets in a day. Copies already made do not count.
- *  The ones behind Google, Bing, ChatGPT search, Claude search and Perplexity are not here and have no share. GPTBot gets
- *  the most, because OpenAI may use its pages for ChatGPT search too. The shares are small while www passes through
- *  Vercel, whose free plan counts every visit. */
+/** A share limits new page builds. Cache hits and requests made on behalf of a
+ *  user by an assistant are separate. Match the bulk agent, never a site's referrer. */
 const CRAWLERS: [name: string, agent: RegExp, pages: number][] = [
+  ["exa", /ExaSearchBot/i, 6_500], ["epochal", /Epochal-Search/i, 6_500],
+  ["perplexity", /PerplexityBot/i, 36_000],
   ["gptbot", /GPTBot/i, 4_000], ["claudebot", /ClaudeBot/i, 1_000], ["meta", /meta-(?:externalagent|webindexer)/i, 1_000],
-  ["others", /ShapBot|Bytespider|CCBot|Amazonbot|AhrefsBot|SemrushBot|DotBot|MJ12bot|PetalBot|backlinks/i, 500],
+  ["others", /ElevenlabsCrawler|ShapBot|Bytespider|CCBot|Amazonbot|AhrefsBot|SemrushBot|DotBot|MJ12bot|PetalBot|backlinks/i, 500],
 ];
-// Most page builds serve one-off job searches. Keep a small, bounded
-// allowance for the collections linked from the guides and the sitemap,
-// even when a release invalidates all the cached copies on a busy day.
-// Under the 100,000 free requests this leaves 14,488 for app and publishing.
-const DOCUMENTS = 85_000, HUBS = DOCUMENTS + 384, ALL_PAGES = HUBS + 128;
+// Leave 10,000 builds for readers and regular search after the bulk readers
+// stop. Keep the destinations linked by guides and the sitemap available last.
+// Worker requests (including refusals) and store operations have separate limits.
+const BULK = 76_000, DOCUMENTS = 86_000, HUBS = DOCUMENTS + 384, ALL_PAGES = HUBS + 128;
 const hubs = new Set([...trackedCollections, ...guideJobs]);
 const CRAWLER = "x-ezjobs-crawler", REST = "x-ezjobs-rest";
-const tier = (path: string) => path.startsWith("/jobs-sitemap") ? "all" : hubs.has(path) ? "hubs" : "documents";
+const tier = (path: string, crawler?: string | null) =>
+  path.startsWith("/jobs-sitemap") ? "all" : hubs.has(path) ? "hubs" : crawler ? "bulk" : "documents";
 /** Which search engine, assistant or social site sent a person to a page. Only a daily total per site is kept, never who came. */
 const FROM = "x-ezjobs-from", ROBOT = /bot|crawl|spider|compatible;|-User\//i;
 function sentBy(req: Request, url: URL, agent: string) {
@@ -93,7 +93,7 @@ function sentBy(req: Request, url: URL, agent: string) {
 /** Until when this instance stops asking for new pages: for one crawler, and for everyone. */
 const rest = new Map<string, number>(), midnight = () => Math.ceil(Date.now() / 86400_000) * 86400_000;
 /** 503 with Retry-After keeps a page's place in search while the index cannot write it. */
-const resting = (until = Date.now() + 3600_000) => new Response(directoryNotice("/jobs", true), { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store", "Retry-After": String(Math.ceil((until - Date.now()) / 1000)) } });
+const resting = (path: string, until = Date.now() + 3600_000) => new Response(directoryNotice(path, true), { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store", "Retry-After": String(Math.ceil((until - Date.now()) / 1000)) } });
 
 /** Assistants ask here from any site or app. Nothing behind it is private, and nothing can be changed. */
 const anyone = { "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex", "Cache-Control": "no-store" };
@@ -116,7 +116,7 @@ async function connector(req: Request, serve: DurableObjectStub<Store>) {
 }
 
 const own = {
-  async fetch(req: Request, env: Env): Promise<Response> {
+  async fetch(req: Request, env: Env, publicPath?: string): Promise<Response> {
     const url = new URL(req.url), path = url.pathname, read = req.method === "GET" || req.method === "HEAD";
     const store = (name: string) => env.STORE.get(env.STORE.idFromName(name), { locationHint: "weur" });
     if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain" } });
@@ -133,6 +133,9 @@ const own = {
     if (!read) return json({ error: "Invalid method" }, 405);
     if (path === "/report") return (await ask(req.headers.get("authorization") ?? "", env, "ezjobs_is_admin")) === true ? store("serve").fetch(self + path) : json({ error: "Administrator access only." }, 403);
     if (!/^\/(?:jobs(?:\/[a-z0-9-]{1,80}){0,8}|jobs-sitemap(?:-\d{1,5})?\.xml|roles|atlas|places|front|(?:job|role)\/[a-z0-9-]{1,180}|mcp|status)$/.test(path)) return json({ error: "Not found" }, 404);
+    // Older sitemaps used a different split. Their numbers no longer name
+    // equivalent files. Send those addresses to the current index.
+    if (/^\/jobs\/sitemap\/(?:[0-9]|1[0-5])$/.test(path)) return Response.redirect(site + "/jobs-sitemap.xml", 301);
     // "manual", because the store would otherwise follow its own redirect and show one list at the address of another.
     const list = path === "/roles" || path === "/atlas", key = new Request(url.origin + path + (list ? "?" + [...url.searchParams].sort().map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&") : ""), { redirect: "manual" });
     if (list && url.search.length > 1200) return json({ error: "Check the search options." }, 400);
@@ -143,8 +146,8 @@ const own = {
       return answer;
     }
     const page = path.startsWith("/job"), agent = req.headers.get("user-agent") ?? "", crawls = page ? CRAWLERS.find(([, name]) => name.test(agent))?.[0] : undefined;
-    const until = page ? Math.max(rest.get("all") ?? 0, rest.get(crawls ?? "") ?? 0, rest.get(tier(path)) ?? 0) : 0;
-    if (until > Date.now()) return resting(until);
+    const until = page ? Math.max(rest.get("all") ?? 0, rest.get(crawls ?? "") ?? 0, rest.get(tier(path, crawls)) ?? 0) : 0;
+    if (until > Date.now()) return resting(publicPath ?? path, until);
     const from = page && !crawls ? sentBy(req, url, agent) : undefined;
     let answer: Response;
     try { answer = await store("serve").fetch(crawls || from ? new Request(key, { headers: crawls ? { [CRAWLER]: crawls } : { [FROM]: from! } }) : key); } catch (error) {
@@ -152,7 +155,7 @@ const own = {
       answer = new Response("Unavailable", { status: 503, headers: { ...open, "Retry-After": "60", "Cache-Control": "no-store" } });
     }
     const spent = answer.headers.get(REST);
-    if (spent) { rest.set(spent, midnight()); return resting(midnight()); }
+    if (spent) { rest.set(spent, midnight()); return resting(publicPath ?? path, midnight()); }
     // Only a role this index has not seen yet is written by the site. When the index itself cannot answer, asking the
     // site for every page would spend its own allowance, so visitors get a short page and search engines come back later.
     if (answer.status !== 503 || !page) {
@@ -160,8 +163,18 @@ const own = {
       if (from && url.searchParams.has("utm_source")) { answer = new Response(answer.body, answer); answer.headers.set("Cloudflare-CDN-Cache-Control", "no-store"); }
       return answer;
     }
-    if (!answer.headers.has("x-ask-site")) return resting();
+    if (!answer.headers.has("x-ask-site")) return resting(publicPath ?? path);
     const told = await fetch(site + "/api/discovery?page=" + path, { redirect: "manual" });
+    // A free role may be rendered by the catalogue. Vercel can consume the
+    // shared TTL before returning max-age=0, so retain a public copy here too.
+    const policy = told.headers.get("cache-control") ?? "";
+    if (told.status === 200 && path.startsWith("/job/") && !url.search &&
+        /^text\/html\b/i.test(told.headers.get("content-type") ?? "") && !told.headers.has("set-cookie") &&
+        /\bpublic\b/i.test(policy) && !/private|no-store|no-cache/i.test(policy)) {
+      const page = new Response(told.body, told);
+      page.headers.set("Cloudflare-CDN-Cache-Control", keep(HOUR, HOUR, 6 * HOUR)["Cloudflare-CDN-Cache-Control"]);
+      return page;
+    }
     if (told.status !== 404 && told.status !== 410) return told;
     // Crawlers ask for closed roles again and again. The site needs to say so once.
     const closed = new Response(told.body, told);
@@ -179,7 +192,7 @@ export default {
     if (!OURS.test(path)) return fetch(req);
     if (path.startsWith("/jobs/") ? /AhrefsBot/.test(agent) : /^\/(?:job|role)\//.test(path) && /AhrefsBot|GPTBot|meta-externalagent/.test(agent)) return Response.redirect(site + "/robots.txt", 307);
     url.pathname = path.replace(/^\/role\//, "/job/");
-    const answer = await own.fetch(new Request(url, req), env), out = new Response(answer.body, answer);
+    const answer = await own.fetch(new Request(url, req), env, path), out = new Response(answer.body, answer);
     out.headers.set("Strict-Transport-Security", "max-age=63072000");
     return out;
   },
@@ -359,9 +372,9 @@ export class Store extends DurableObject<Env> {
       // The site falls back to its own Directory while there is no index here.
       if (!ix) return new Response("No index yet", { status: 503, headers: { ...open, "Retry-After": "300", "Cache-Control": "no-store" } });
       if (path.startsWith("/job")) {
-        const used = this.#count("pages").today, group = tier(path);
+        const used = this.#count("pages").today, group = tier(path, req.headers.get(CRAWLER));
         const pause = used >= ALL_PAGES ? "all" : group === "hubs" && used >= HUBS ? "hubs" :
-          group === "documents" && used >= DOCUMENTS ? "documents" : "";
+          group === "documents" && used >= DOCUMENTS ? "documents" : group === "bulk" && used >= BULK ? "bulk" : "";
         if (pause) return new Response("Enough for today", { status: 503, headers: { ...open, [REST]: pause, "Cache-Control": "no-store" } });
         this.#count("pages", 1);
         const from = req.headers.get(FROM);

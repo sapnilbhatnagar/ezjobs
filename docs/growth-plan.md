@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 25 December 2026 · Bing crawl failures
+
+The 17 robots exclusions also appeared on days when Bing reported zero crawl errors. Do not add the totals or infer the identity of affected pages. The six-day Cloudflare sample identified two failing public addresses. Its dates and coverage differ from the 24 December Bing report. Track repeat failures on live URLs, accepted notifications, index coverage and clicks separately. Use [Site Explorer](https://www.bing.com/webmasters/help/site-explorer-c680da37) for Bing's URL categories and the [IndexNow response codes](https://www.indexnow.org/documentation) for throttling.
+
 ## 25 December 2026 · Earning editorial references
 
 The [review of six university careers services](seo/earned-links.md) matches already cited job boards with useful resources for students. Offer the dated UK study and aggregate data when relevant. Editors retain full choice. Avoid rankings for consideration, purchased links and automated exchanges, consistent with [Google’s link spam guidance](https://developers.google.com/search/docs/essentials/spam-policies#link-spam).

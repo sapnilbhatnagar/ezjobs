@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 25 December 2026 · Bing crawl recovery
+
+After the next crawl, compare the six-day sample of verified Bingbot failures with the prior sample. Examine the Tokyo list and the Oscar Health vacancy while each remains in the sitemap. Track the time of the last successful notification, errors and indexed pages separately. Keep the 100,000 free Worker requests and store operations under review.
+
 ## 25 December 2026 · Editorial references
 
 Review the [six verified opportunities](docs/seo/earned-links.md) in order of usefulness to the reader. Check the source before any outreach. Verify published mentions on the day and compare the Monday report with consented referrals, job openings and search impressions.

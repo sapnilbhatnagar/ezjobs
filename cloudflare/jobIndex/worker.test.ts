@@ -81,9 +81,28 @@ describe("when the index cannot answer", () => {
       expect(Number(answer.headers.get("retry-after")), path).toBeGreaterThan(600);
       expect(answer.headers.get("cache-control"), path).toBe("no-store");
       expect(answer.headers.get("x-robots-tag"), path).toBeNull();
+      const html = await answer.text();
+      expect(html).not.toContain('content="noindex"');
+      expect(html).toContain('rel="canonical" href="https://www.ezjobs.company' + path + '"');
+      expect(html).toContain('href="' + path + '">Try again');
+      if (path.startsWith("/job/")) expect(html).toContain('href="/?job=greenhouse-acme-1"');
     }
     expect((await ask("/roles?limit=25")).status).toBe(503);
     expect(site).not.toHaveBeenCalled();
+  });
+  it("caches only public HTML returned by the job fallback", async () => {
+    const { ask } = await worker(() => new Response("Ask", { status: 503, headers: { "x-ask-site": "1" } }));
+    const path = "/job/greenhouse-acme-1";
+    const read = async (headers: Record<string, string> = {}, suffix = "") => {
+      site.mockResolvedValueOnce(new Response("Role", { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0", ...headers } }));
+      return (await ask(path + suffix)).headers.get("cloudflare-cdn-cache-control");
+    };
+    expect(await read()).toContain("max-age=3600");
+    expect(await read({ "cache-control": "private, no-store" })).toBeNull();
+    expect(await read({ "cache-control": "public, no-store" })).toBeNull();
+    expect(await read({ "set-cookie": "id=a" })).toBeNull();
+    expect(await read({ "content-type": "application/json" })).toBeNull();
+    expect(await read({}, "?utm_source=bing")).toBeNull();
   });
   it("lets the site write a role this index has not seen, and keeps a closed one closed", async () => {
     const { ask } = await worker(() => new Response("Ask the site", { status: 503, headers: { "x-ask-site": "1" } }));
@@ -132,11 +151,34 @@ describe("the day's share", () => {
       expect((await ask(path)).status, path).toBe(200);
     expect(asked).toHaveLength(5);
   });
+  it("reserves the last regular builds for readers and search after high-volume crawls", async () => {
+    const { Store, ask, asked } = await worker(req => store.fetch(req));
+    const day = new Date().toISOString().slice(0, 10);
+    const sql = { exec: (query: string, name?: string) => ({ toArray: () =>
+      query.startsWith("SELECT value") && name === "pages" ? [{ value: JSON.stringify({ day, today: 85_998, yesterday: 0 }) }] : [] }) };
+    const store = new Store({ storage: { sql, getAlarm: async () => null } } as never, {} as never);
+    vi.spyOn(store, "index").mockResolvedValue({ head: { version: "v", at: 1798000000, roles: 0, catalogue: [], places: [], companies: [], countries: [] }, byCountry: new Map(), byPlace: new Map(), byCompany: new Map(), pages: new Map(), salaries: new Map(), recent: () => [] } as never);
+    // Unknown lists reach the renderer as ordinary 404s while capacity remains.
+    for (const ua of ["PerplexityBot/1.0", "ExaSearchBot/1.0", "Epochal-Search/1.0", "ElevenlabsCrawler/1.0"])
+      expect((await ask("/jobs/nowhere", ua)).status, ua).toBe(503);
+    expect(asked).toHaveLength(1);
+    expect((await ask("/jobs/nowhere", "Mozilla/5.0 (compatible; bingbot/2.0)")).status).toBe(404);
+    expect((await ask("/jobs/nowhere", person)).status).toBe(404);
+    expect((await ask("/jobs/nowhere", person)).status).toBe(503);
+    expect((await ask("/jobs-sitemap.xml", "bingbot")).status).toBe(200);
+    expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 86_001 } });
+  });
+  it("keeps user-initiated assistant requests independent of bulk quotas", async () => {
+    const { ask, asked } = await worker(() => new Response("same public document"));
+    for (const agent of ["ExaSearchBot/1.0", "Epochal-Search/1.0", "PerplexityBot/1.0", "Perplexity-User/1.0", "ExaUser", "Claude-SearchBot", "bingbot", "Googlebot"])
+      expect(await (await ask("/jobs/japan/tokyo", agent)).text()).toBe("same public document");
+    expect(asked.map(req => req.headers.get("x-ezjobs-crawler"))).toEqual(["exa", "epochal", "perplexity", null, null, null, null, null]);
+  });
   it("keeps sitemap reads available when the public page allowance is spent, within the same daily limit", async () => {
     const { Store, ask, asked } = await worker(req => store.fetch(req));
     const day = new Date().toISOString().slice(0, 10);
     const sql = { exec: (query: string, name?: string) => ({ toArray: () =>
-      query.startsWith("SELECT value") && name === "pages" ? [{ value: JSON.stringify({ day, today: 85_511, yesterday: 0 }) }] : [] }) };
+      query.startsWith("SELECT value") && name === "pages" ? [{ value: JSON.stringify({ day, today: 86_511, yesterday: 0 }) }] : [] }) };
     const store = new Store({ storage: { sql, getAlarm: async () => null } } as never, {} as never);
     vi.spyOn(store, "index").mockResolvedValue({ head: { version: "v", at: 1798000000, roles: 0, catalogue: [], places: [], companies: [], countries: [] }, byCountry: new Map(), byPlace: new Map(), byCompany: new Map(), pages: new Map(), salaries: new Map(), recent: () => [] } as never);
     expect((await ask("/jobs/tech")).status).toBe(503);
@@ -148,7 +190,7 @@ describe("the day's share", () => {
     const last = await ask("/jobs-sitemap-0.xml", "Googlebot");
     expect(last.status).toBe(503);
     expect(Number(last.headers.get("Retry-After"))).toBeGreaterThan(0);
-    expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 85_512 } });
+    expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 86_512 } });
   });
   it("counts pages and nothing else", async () => {
     const { Store } = await worker(() => new Response()), today = new Date().toISOString().slice(0, 10);
@@ -248,6 +290,21 @@ describe("www through Cloudflare", () => {
     site.mockImplementation(async () => new Response("The site"));
     for (const path of ["/", "/pricing", "/jobsearch", "/roles?limit=1", "/status", "/private/lane-lever", "/build/commit"]) expect(await (await ask(www + path, person, { authorization: "Bearer from-github" })).text(), path).toBe("The site");
     expect(asked).toHaveLength(5);
+  });
+  it("moves historic sitemap addresses to the current index before asking the store", async () => {
+    const { ask, asked } = await worker(() => new Response("Missing", { status: 404 }));
+    for (let n = 0; n < 16; n++) {
+      const res = await ask(www + "/jobs/sitemap/" + n, "bingbot");
+      expect([res.status, res.headers.get("location")]).toEqual([301, www + "/jobs-sitemap.xml"]);
+    }
+    expect(asked).toHaveLength(0);
+    expect((await ask(www + "/jobs/sitemap/16")).status).toBe(404);
+  });
+  it("keeps the visitor's original role address on a temporary failure", async () => {
+    const { ask } = await worker(() => new Response("Unavailable", { status: 503 }));
+    const res = await ask(www + "/role/acme-x1");
+    expect(res.status).toBe(503);
+    expect(await res.text()).toContain('rel="canonical" href="' + www + '/role/acme-x1"');
   });
   it("sends bulk readers where vercel.json sends them", async () => {
     const { ask, asked } = await worker(() => new Response("A page"));

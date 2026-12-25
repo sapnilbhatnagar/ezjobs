@@ -67,7 +67,12 @@ it("retains navigation on failure and never retries a permissions error", async 
   expect(rpc).toHaveBeenCalledTimes(1);
   expect(result.status).toBe(503);
   expect(result.headers).toHaveBeenCalledWith("Cache-Control", "no-store");
+  expect(result.headers).toHaveBeenCalledWith("Retry-After", "60");
+  expect(result.headers).not.toHaveBeenCalledWith("X-Robots-Tag", "noindex");
+  expect(result.body).not.toMatch(/noindex|JobPosting|in a minute|class="action"/);
   expect(result.body).toContain("/directory-app.js");
+  expect(result.body).toContain('rel="canonical" href="https://www.ezjobs.company/job/one"');
+  expect(result.body).toContain('href="/?job=one">Open in Job List');
   expect(result.body).toContain('href="/job/one">Try again');
 });
 
@@ -77,7 +82,7 @@ it("does not retry expired listings or present them as live jobs", async () => {
   expect(rpc).toHaveBeenCalledTimes(1);
   expect(result.status).toBe(404);
   expect(result.body).toContain('content="noindex"');
-  expect(result.body).not.toContain("JobPosting");
+  expect(result.body).not.toMatch(/JobPosting|\?job=|class="action"/);
   expect(result.body).toContain('href="/jobs">Browse current roles');
 });
 

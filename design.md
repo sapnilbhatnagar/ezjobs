@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 25 December 2026 · Temporary directory failures
+
+Retain the requested page address and a retry link on temporary errors. For a catalogue job, also offer to open the same ID in Job List. Keep the ordinary access checks. A closed role still offers a search for current work. Neither notice counts as an application or preview.
+
 ## 25 December 2026 · Research for reuse
 
 Keep the original study date and denominator with each figure. The UK work pattern study presents the four counts, shares, methodology and limitations beside an accessible chart and a CSV. The citation remains selectable when scripts are unavailable.

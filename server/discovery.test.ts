@@ -3,6 +3,7 @@ import {
   collection,
   detail,
   directory,
+  directoryNotice,
   previewText,
   sitemap,
   type Entry,
@@ -27,6 +28,24 @@ const rows: Entry[] = Array.from({ length: 120 }, (_, i) => ({
 }));
 describe("Public discovery", () => {
   const d = directory(rows, cities);
+  it("offers the shared job link only for temporary notices with a valid job ID", () => {
+    const id = "greenhouse-acme-1";
+    expect(directoryNotice("/job/" + id, true)).toContain('href="/?job=' + id + '"');
+    expect(directoryNotice("/job/" + id, false)).not.toContain("/?job=");
+    for (const path of ["/jobs/remote", "/job/", "/job/bad/id", "/job/one?access=full", "/job/" + "a".repeat(181)]) {
+      const html = directoryNotice(path, true);
+      expect(html).not.toMatch(/noindex|\?job=/);
+      expect(html).toContain('href="' + path + '">Try again');
+    }
+  });
+  it("escapes the canonical, social URL and retry link on an unavailable page", () => {
+    const html = directoryNotice('/job/a"&<b>', true);
+    const escaped = '/job/a&quot;&amp;&lt;b&gt;';
+    expect(html).toContain('rel="canonical" href="https://www.ezjobs.company' + escaped + '"');
+    expect(html).toContain('property="og:url" content="https://www.ezjobs.company' + escaped + '"');
+    expect(html).toContain('href="' + escaped + '">Try again');
+    expect(html).not.toContain('/?job=');
+  });
   it("includes every preview and omits expired or hidden locations", () => {
     expect(d.roles.size).toBe(rows.length);
     expect(directory(rows, []).roles.size).toBe(0);
