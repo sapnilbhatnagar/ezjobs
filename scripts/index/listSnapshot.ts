@@ -13,20 +13,24 @@ import type { Send } from "./upload.ts";
 
 const limit = 5_000;
 
-export async function readIndex(version: string, read: Send) {
+export async function readSource(version: string, read: Send) {
   if (!/^[0-9a-f]{16}$/.test(version)) throw Error("Invalid index version");
   const parts: Uint8Array[] = [];
   for (let part = 0; part < 64; part++) {
     const data = await read("/build/index/" + version + "/" + part, { optional: true });
     if (!data) {
       if (!parts.length) throw Error("Missing index");
-      const ix = new JobIndex(await decode(gunzipSync(Buffer.concat(parts), { maxOutputLength: 128 * 1024 * 1024 })));
-      if (ix.head.version !== version) throw Error("Index changed during read");
-      return ix;
+      return gunzipSync(Buffer.concat(parts), { maxOutputLength: 128 * 1024 * 1024 });
     }
     parts.push(data);
   }
   throw Error("Index exceeds snapshot read budget");
+}
+
+export async function readIndex(version: string, read: Send) {
+  const ix = new JobIndex(await decode(await readSource(version, read)));
+  if (ix.head.version !== version) throw Error("Index changed during read");
+  return ix;
 }
 
 export function validate(path: string, html: string | null, at: number): asserts html is string {

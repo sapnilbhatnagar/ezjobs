@@ -6,7 +6,7 @@ import { render } from "../../cloudflare/jobIndex/render.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { decode } from "../../shared/jobIndex/codec.ts";
 import { build, type Feed } from "./build.ts";
-import { checkPublicLists, packLists, publishLists } from "./refreshLists.ts";
+import { checkPublicLists, packLists, publishLists, renderSource, status } from "./refreshLists.ts";
 
 const version = "aabbccddeeff1234", now = Math.floor(Date.now() / 1000);
 const path = "/jobs/company/fixture";
@@ -24,6 +24,9 @@ it("packs every public list from the same index, including employer pages", asyn
   const built = build({ feeds, catalogue: [], cities: [], registered: new Set(), now: now * 1000 });
   const ix = new JobIndex(await decode(built.file));
   const { release, data } = packLists(ix);
+  const parallel = await renderSource(built.file, ix.head.version, 2);
+  expect(parallel.release).toEqual(release);
+  expect(parallel.data.every((value, i) => data[i].equals(value))).toBe(true);
   const paths = new Set(["/jobs", ...ix.pages.keys()]);
   expect(release.pages).toBe(paths.size);
   expect([...paths].some(p => p.startsWith("/jobs/company/"))).toBe(true);
@@ -83,4 +86,10 @@ it("checks anonymous live delivery even after a successful refresh receipt", asy
   await expect(checkPublicLists(live as typeof fetch)).rejects.toThrow("HTTP 503");
   live.mockResolvedValueOnce(new Response("Old", { headers: { "x-ezjobs-snapshot": String(now - lifetime) } }));
   await expect(checkPublicLists(live as typeof fetch)).rejects.toThrow("Expired public snapshot");
+});
+
+it("retries a dropped status connection before deciding whether to upload", async () => {
+  const send = vi.fn(async () => Response.json({ version })).mockRejectedValueOnce(Error("EPIPE"));
+  expect(await status(send as typeof fetch)).toEqual({ version });
+  expect(send).toHaveBeenCalledTimes(2);
 });

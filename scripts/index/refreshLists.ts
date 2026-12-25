@@ -5,26 +5,28 @@ import { appendFileSync } from "node:fs";
 import { bucket, collection, directory, maxBytes, parts, type Release } from "../../cloudflare/jobIndex/listPacks.ts";
 import { secondsLeft } from "../../cloudflare/jobIndex/listSnapshot.ts";
 import { render } from "../../cloudflare/jobIndex/render.ts";
-import type { JobIndex } from "../../shared/jobIndex/engine.ts";
-import { readIndex, validate } from "./listSnapshot.ts";
+import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
+import { decode } from "../../shared/jobIndex/codec.ts";
+import { JobIndex } from "../../shared/jobIndex/engine.ts";
+import { readSource, validate } from "./listSnapshot.ts";
 import { origin } from "../../server/discovery.ts";
 import { INDEX, store } from "./store.ts";
 import type { Send } from "./upload.ts";
 
-export function packLists(ix: JobIndex) {
+export function packLists(ix: JobIndex, lane = 0, lanes = 1) {
   const { at, version } = ix.head;
   if (!secondsLeft(at)) throw Error("Expired index");
   const files = Array.from({ length: parts }, () => new Map<string, Buffer>());
   const paths = new Set(["/jobs", ...ix.pages.keys()]);
   let pages = 0;
   for (const path of paths) {
-    if (!collection(path)) continue;
+    if (!collection(path)) throw Error("Unexpected index path");
+    if (bucket(path) % lanes !== lane) continue;
     const html = render(ix, path);
     validate(path, html, at);
     files[bucket(path)].set(path, gzipSync(html, { level: 4 }));
     if (++pages % 5000 === 0) console.log("Validated", pages, "public lists");
   }
-  if (pages !== paths.size) throw Error("Unexpected index paths");
   let bytes = 0;
   const data = files.map((rows, part) => {
     const header = JSON.stringify([...rows].map(([path, body]) => [path, body.length])) + "\n";
@@ -35,6 +37,28 @@ export function packLists(ix: JobIndex) {
   });
   if (bytes > maxBytes) throw Error("List storage budget exceeded");
   return { release: { version, at, bytes, pages }, data };
+}
+
+// Leave the main event loop free for network timeouts and socket cleanup.
+// Each renderer owns whole files. No concurrent writes to the release store.
+export async function renderSource(source: Uint8Array, version: string, lanes = 4) {
+  const jobs = Array.from({ length: lanes }, (_, lane) => new Worker(new URL(import.meta.url), {
+    workerData: { source, version, lane, lanes }, env: {},
+  }));
+  try {
+    const result = await Promise.all(jobs.map(job => new Promise<ReturnType<typeof packLists>>((resolve, reject) => {
+      job.once("error", reject);
+      job.once("exit", code => reject(Error("Renderer stopped before completion " + code)));
+      job.once("message", resolve);
+    })));
+    const data = Array.from({ length: parts }, (_, i) => result[i % lanes].data[i]);
+    const bytes = data.reduce((sum, file) => sum + file.length, 0);
+    const pages = result.reduce((sum, lane) => sum + lane.release.pages, 0);
+    if (bytes > maxBytes) throw Error("List storage budget exceeded");
+    return { release: { ...result[0].release, bytes, pages }, data };
+  } finally {
+    await Promise.all(jobs.map(job => job.terminate()));
+  }
 }
 
 export async function publishLists(release: Release, data: Uint8Array[], send: Send, current: () => Promise<string>) {
@@ -48,10 +72,17 @@ export async function publishLists(release: Release, data: Uint8Array[], send: S
   await action("commit");
 }
 
-export async function status() {
-  const res = await fetch(INDEX + "/status", { redirect: "error", signal: AbortSignal.timeout(15000) });
-  if (!res.ok) throw Error("Index status " + res.status);
-  return res.json() as Promise<{ version: string; at: string; pages: number }>;
+export async function status(send = fetch) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await send(INDEX + "/status", { redirect: "error", signal: AbortSignal.timeout(15000) });
+      if (!res.ok) throw Error("Index status " + res.status);
+      return await res.json() as { version: string; at: string; pages: number };
+    } catch (error) {
+      if (attempt === 3) throw error;
+      await new Promise(done => setTimeout(done, 500 * 2 ** attempt));
+    }
+  }
 }
 
 // Check the public site separately from the authenticated storage receipt.
@@ -73,14 +104,22 @@ export async function checkPublicLists(send = fetch) {
   console.log("Verified", paths.length, "public lists on www");
 }
 
-if (import.meta.main) {
+if (!isMainThread && workerData?.source) {
+  const { source, version, lane, lanes } = workerData;
+  const ix = new JobIndex(await decode(source));
+  if (ix.head.version !== version) throw Error("Index changed during read");
+  const result = packLists(ix, lane, lanes);
+  console.log("Validated", result.release.pages, "lists in lane", lane);
+  parentPort!.postMessage(result);
+} else if (import.meta.main) {
   const { version, pages } = await status();
   const active = await store("/build/lists/status");
   const last = JSON.parse(new TextDecoder().decode(active!)) as Release | null;
   if (last?.version === version && secondsLeft(last.at)) {
     console.log("Already current", last);
   } else {
-    const next = packLists(await readIndex(version, store));
+    const next = await renderSource(await readSource(version, store), version);
+    console.log("Ready to upload", next.release);
     if (next.release.pages < pages || (last && next.release.pages < last.pages * 0.75)) throw Error("Incomplete list coverage");
     await publishLists(next.release, next.data, store, async () => (await status()).version);
     const saved = JSON.parse(new TextDecoder().decode((await store("/build/lists/status"))!));
