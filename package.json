@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:analytics": "node --env-file=.env.local scripts/verify-analytics.mjs",
     "check:performance": "node scripts/check-performance.mjs",
+    "check:backlinks": "node scripts/seo/backlinks.ts",
     "ingest": "node --env-file=.env.local scripts/backend/collect.ts",
     "db:local": "node scripts/backend/start-local.mjs",
     "test:db": "node scripts/backend/test-database.mjs",

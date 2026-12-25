@@ -157,7 +157,7 @@ for (const g of guides) {
   await fs.writeFile(path.join(output,g.route+'.html'),html);
 }
 const indexDescription=`Compare job titles, find open roles and check work visa requirements. Explore ${guides.length + answers.length + 1} guides to job hunting, career choices and London employers.`;
-const description = "EzJobs reviewed 1,448 UK listings from 620 employers. See how many had a remote, hybrid or on-site label and how to check the 663 roles without one.";
+const description = "On 21 December 2026, 663 of 1,448 UK listings in the EzJobs sample had no work pattern label. Download the counts and chart or check the methodology.";
 const total = studyCounts.reduce((sum, [, count]) => sum + count, 0);
 if (total !== 1448) throw Error("Review the UK study sample");
 const rows = studyCounts.map(([label, count]) => {
@@ -170,12 +170,24 @@ const chart = { src: "/guide-assets/uk-work-patterns.png", width: 1200, height: 
 const research = { title: studyTitle, indexTitle: studyTitle, route: studyPath, description, standfirst: study.intro,
   published: studyDate, modified: studyModified, image: absolute(chart.src) };
 const studySchema = guideSchema(research, study);
+const studyCsv = "/guide-assets/uk-work-patterns.csv";
+studySchema["@graph"].push({
+  "@type": "Dataset", "@id": absolute(studyPath) + "#dataset", url: absolute(studyPath),
+  name: "Work pattern labels in UK job listings on 21 December 2026",
+  description: "Counts and percentages for remote, hybrid, on-site and unlabelled jobs in the seven-day EzJobs UK search. The sample contained 1,448 distinct listings from 620 employers.",
+  creator: { "@id": organization["@id"] }, isPartOf: { "@id": absolute(studyPath) + "#article" },
+  datePublished: studyDate, temporalCoverage: studyDate, spatialCoverage: "United Kingdom",
+  variableMeasured: ["Work pattern", "Listing count", "Share of sample (%)"],
+  isAccessibleForFree: true, image: absolute(chart.src),
+  distribution: { "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: absolute(studyCsv) },
+});
 await fs.writeFile(path.join(output, studyPath + ".html"), `<!doctype html><html lang="en-GB"><head>
 ${head({title: studyTitle + " | EzJobs", description, route: studyPath, image: chart})}
+<link rel="alternate" type="text/csv" href="${studyCsv}" title="UK work pattern counts">
 <meta property="article:published_time" content="${studyDate}"><meta property="article:modified_time" content="${studyModified}">
 <script type="application/ld+json">${jsonLd(studySchema)}</script></head><body>${navigation()}
 <main class="guide-page" id="main">${breadcrumbs([["Home", "/"], ["Guides", "/guides"], ["UK work patterns", null]])}
-<article id="article">${study.body.replace('<aside class="guide-toc">', tag => tag + contents(study))}</article></main>${footer()}</body></html>`);
+<article id="article">${study.body.replace('<aside class="guide-toc">', tag => tag + contents(study))}</article></main>${footer()}<script src="/guide-assets/guide-tools.js" defer></script></body></html>`);
 // Pages that answer one question for any reader, not only in London.
 for (const a of answers) {
   let body = await fs.readFile(path.join(source, a.bodyFile), 'utf8');

@@ -4,7 +4,7 @@ import { DomUtils, parseDocument } from "htmlparser2";
 import { expect, it } from "vitest";
 import { guideContent } from "../../scripts/seo/guideContent.ts";
 import { guidePaths } from "../../shared/analytics.ts";
-import { studyCounts, studyDate, studyModified, studyPath } from "../../shared/workPatterns.ts";
+import { studyCounts, studyDate, studyModified, studyPath, studyTitle } from "../../shared/workPatterns.ts";
 import { LIFETIME, PRICING } from "../../src/lib/accessRules.ts";
 import answers from "./answers.json";
 import manifest from "./manifest.json";
@@ -65,6 +65,22 @@ it("keeps study dates and both denominator calculations aligned with the origina
     expect(study).toContain(size.toLocaleString("en-GB"));
     expect(study).toContain((100 * counts.Remote / size).toFixed(1) + "%");
   }
+});
+
+it("publishes just four aggregate rows, with the sample date and source on every row", () => {
+  const study = read("uk-job-work-patterns.html");
+  const csv = "/guide-assets/uk-work-patterns.csv";
+  const source = "https://www.ezjobs.company" + studyPath;
+  const [header, ...records] = read("../../public" + csv).trimEnd().split(/\r?\n/);
+  expect(header).toBe("work_pattern,jobs,share_percent,country_code,window_days,captured_utc,sample_jobs,sample_employers,source_url");
+  expect(records).toEqual(studyCounts.map(([label, count]) =>
+    [label, count, (100 * count / 1448).toFixed(1), "GB", 7, studyDate + "T14:54Z", 1448, 620, source].join(",")));
+  const nodes = parseDocument(study).children;
+  const downloads = DomUtils.getElementsByTagName("a", nodes).filter(node => "download" in node.attribs);
+  expect(downloads.map(node => node.attribs.href).sort()).toEqual([csv, "/guide-assets/uk-work-patterns.png"]);
+  const button = DomUtils.getElementsByTagName("button", nodes).find(node => node.attribs["data-copy"]);
+  const citation = DomUtils.getElementById(button!.attribs["data-copy"], nodes);
+  expect(DomUtils.textContent(citation!)).toBe("EzJobs. (21 December 2026). " + studyTitle + ". " + source);
 });
 
 it("keeps pass amounts and the end of the lifetime offer consistent with checkout", () => {

@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 25 December 2026 · Link checks and study
+
+Run `npm run check:backlinks` to read the approved public pages. The Earned links workflow runs on Monday or by manual dispatch and restores the prior report from the last successful run. Keep personal contact information and outreach drafts out of the public repo. Review unverified pages separately from removals. The CSV on the UK work patterns guide is frozen to the 21 December study. Keep the data and source in sync.
+
+Before releasing new links from guides to job lists, check cloudflare/jobIndex/guideJobs.json so the protected routes stay current. Worker revision 3e5b3aa4 restores guide-linked lists and job sitemaps when ordinary builds hit their limit.
+
 ## 25 December 2026 · Guide release and Bing checks
 
 Run `npm run build` and preview on port 4176 before `npm run verify:seo` and `node scripts/seo/verify-fallback.mjs`. Compare both live sitemaps before release. After the www deployment, verify the Worker, run `node scripts/seo/verify-search.mjs --all-guides` and `node scripts/seo/daily.mjs`. The former identifies itself as a routing test. The latter checks links, dates, article data and public access and reports submission failures in the scheduled workflow.

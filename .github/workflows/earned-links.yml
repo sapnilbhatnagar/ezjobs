@@ -1,0 +1,53 @@
+name: Earned links
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 8 * * 1"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ezjobs-earned-links
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: github.repository == 'sapnilbhatnagar/ezjobs' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+      - name: Restore the previous successful check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          last=$(gh run list --workflow earned-links.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$last" ]; then
+            available=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$last/artifacts" --jq 'any(.artifacts[]; .name == "earned-links" and .expired == false)')
+            if [ "$available" = true ]; then
+              gh run download "$last" --name earned-links --dir "$RUNNER_TEMP/last-report"
+              mkdir -p test-results/seo
+              cp "$RUNNER_TEMP/last-report/backlinks.json" test-results/seo/backlinks.json
+            fi
+          fi
+      - name: Check public source pages
+        run: |
+          npm run check:backlinks
+          cat test-results/seo/backlinks.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: earned-links
+          path: |
+            test-results/seo/backlinks.json
+            test-results/seo/backlinks.md
+          if-no-files-found: error
+          retention-days: 28

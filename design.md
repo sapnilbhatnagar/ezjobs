@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 25 December 2026 · Research for reuse
+
+Keep the original study date and denominator with each figure. The UK work pattern study presents the four counts, shares, methodology and limitations beside an accessible chart and a CSV. The citation remains selectable when scripts are unavailable.
+
 ## 25 December 2026 · Guides and Bing reporting
 
 The guide directory groups related searches. Keep a direct answer, named source, published date and any revision date visible in the initial HTML. Section and question links work without the app, and a question link opens the answer when scripts are available. Link similar job titles and use examples to distinguish the work. The same public URLs appear in the homepage footer and the assistant directory.

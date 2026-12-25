@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 25 December 2026 · Bing refresh and editorial references
+
+Bing acknowledged the main sitemap refresh and fetched all 35 entries, up from 30. Its job sitemap report lists 14 children. The first rollout cleared cached job pages after the earlier build limit was already spent. The follow-up reserves 384 more builds for the linked collections and 128 for sitemaps, inside the free account allowance. All 35 static and 55,819 directory URLs survived the follow-up. On the same day four of eleven checked sources had direct EzJobs links and six university sources had competitor references. Added a weekly check and a downloadable original study. No outreach was sent.
+
 ## 25 December 2026 · Guide discovery and crawl reliability
 
 Reviewed all 27 published guides, retained their addresses, updated the copy and aligned article details, sources, links and sitemap dates. The homepage linked directly to 10 guides and the assistant directory listed 11 before this review. Both are now built from the full set. Added a public text fallback for expired scripts, restored two historic asset paths, and excluded routing tests from crawler figures.

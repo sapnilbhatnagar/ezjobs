@@ -1,0 +1,5 @@
+work_pattern,jobs,share_percent,country_code,window_days,captured_utc,sample_jobs,sample_employers,source_url
+No label,663,45.8,GB,7,2026-12-21T14:54Z,1448,620,https://www.ezjobs.company/guides/uk-job-work-patterns
+Hybrid,455,31.4,GB,7,2026-12-21T14:54Z,1448,620,https://www.ezjobs.company/guides/uk-job-work-patterns
+Remote,175,12.1,GB,7,2026-12-21T14:54Z,1448,620,https://www.ezjobs.company/guides/uk-job-work-patterns
+On-site,155,10.7,GB,7,2026-12-21T14:54Z,1448,620,https://www.ezjobs.company/guides/uk-job-work-patterns

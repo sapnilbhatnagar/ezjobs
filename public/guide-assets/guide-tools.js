@@ -13,11 +13,12 @@
     timer = setTimeout(() => { status.textContent = ''; }, 3500);
   };
   document.querySelectorAll('[data-copy]').forEach(button => {
+    button.hidden = false;
     button.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(byId(button.dataset.copy).textContent);
-        announce('Template copied');
-      } catch { announce('Copy unavailable. Select the template text to copy it.'); }
+        announce((button.dataset.copyLabel || 'Template') + ' copied');
+      } catch { announce('Copy unavailable. Select the text to copy it.'); }
     });
   });
   document.querySelectorAll('[data-filter]').forEach(button => {

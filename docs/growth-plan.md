@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 25 December 2026 · Earning editorial references
+
+The [review of six university careers services](seo/earned-links.md) matches already cited job boards with useful resources for students. Offer the dated UK study and aggregate data when relevant. Editors retain full choice. Avoid rankings for consideration, purchased links and automated exchanges, consistent with [Google’s link spam guidance](https://developers.google.com/search/docs/essentials/spam-policies#link-spam).
+
+The first direct HTML check covered eleven public pages. Four domains linked to EzJobs. Glama showed the name with an internal inspector link. ScrollLaunch now marks its link nofollow and ugc. INITE carried regular and nofollow links. These measurements use a small list of known sources and differ from Bing’s total. None of the six education pages linked to EzJobs. Recheck each Monday and distinguish lost destinations from fetch failures.
+
 ## 25 December 2026 · Guide coverage and Bing errors
 
 Before this release Bing reported 62 pages held, 84 crawled and 34 crawl errors on 24 December, with 17 robots exclusions, 17 HTTP 4xx responses and zero HTTP 5xx responses. Its issues API returned no individual URLs. Keep these figures separate. The job sitemap report now has all 14 children. The static report from 23 December had 30 of the 35 current addresses.

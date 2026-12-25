@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 25 December 2026 · Editorial references
+
+Review the [six verified opportunities](docs/seo/earned-links.md) in order of usefulness to the reader. Check the source before any outreach. Verify published mentions on the day and compare the Monday report with consented referrals, job openings and search impressions.
+
 ## 25 December 2026 · Search coverage after the guide review
 
 Measure the 27 published guides as a group and by landing page. Compare crawler access, indexed pages, impressions, clicks and consented visits that lead to a job. Check the Bing sitemap fetch date and its count separately from URL submission receipts. Recheck on 28 December and compare Google traffic on 5 January.

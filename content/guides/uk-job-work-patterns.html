@@ -1,16 +1,18 @@
 <header class="guide-hero">
   <p class="guide-eyebrow">EzJobs research · United Kingdom</p>
   <h1>What a remote filter misses in 1,448 UK job listings</h1>
-  <p class="guide-standfirst">Only 175 roles carried a remote label. For another 663, our data didn’t say where people would work. Here’s how to check the roles a filter leaves out.</p>
+  <p class="guide-standfirst">On 21 December 2026, 663 of 1,448 UK listings in EzJobs’ seven-day sample had no work pattern label. A remote filter would have missed all 663. We don’t know how many would have allowed remote work.</p>
   <div class="guide-byline"><span>By EzJobs</span><time datetime="2026-12-21">21 December 2026</time><span>Updated <time datetime="2026-12-25">25 December 2026</time></span></div>
 </header>
 <div class="guide-reading-layout">
   <div class="guide-prose">
-    <table aria-label="Work patterns recorded by EzJobs across 620 employers">
+    <table id="dataset">
+      <caption>UK job listings from 620 employers on 21 December 2026</caption>
       <thead><tr><th scope="col">Work pattern</th><th scope="col">Jobs</th><th scope="col">Share of sample</th></tr></thead>
       <tbody>{{rows}}</tbody>
     </table>
-    <p>A remote-only search would have left out 45.8% of this sample on the missing label alone. Some employers put office requirements in the description. Others leave them open. Our feed reader can also miss a detail that an employer supplied. We can’t tell how many of those 663 jobs would allow remote work.</p>
+    <p><strong>45.8% of listings had no label.</strong> Some employers describe office arrangements in the job description. Others leave them open. Our feed reader can also miss a detail that an employer supplied.</p>
+    <p><a href="/guide-assets/uk-work-patterns.csv" type="text/csv" download>Download the four counts (CSV)</a> · <a href="/guide-assets/uk-work-patterns.png" type="image/png" download>Download the chart (PNG, 1200 × 630)</a></p>
     <h2 id="denominator">Why might you see 12.1% or 22.3% quoted?</h2>
     <p>Of all 1,448 listings, 175 carried a remote label. That’s 12.1%. If you exclude the 663 without a label, you have 785 listings left. The same 175 now account for 22.3%. That second percentage describes only the labelled group. Neither tells us how many employers would agree to a remote arrangement.</p>
     <h2>Try the same search twice</h2>
@@ -20,13 +22,23 @@
     <h2>A ten-minute exercise for careers advisers</h2>
     <p>Choose three current vacancies for the same job title. Have each student write down the work pattern, the exact sentence that supports it and one question they’d ask the employer. Compare answers. If a listing only says “flexible”, discuss whether that refers to hours, location or both. Leave anything you can’t verify blank.</p>
     <h2>How we counted</h2>
-    <p>At 14:54 UTC on 21 December 2026 we ran the seven-day UK search on EzJobs. We counted each eligible job ID once across UK offices and grouped the results by the work pattern recorded in EzJobs. The 1,448 listings came from 620 employers. Percentages are rounded to one decimal place.</p>
-    <p>This sample covers the employer feeds we tracked that week. It cannot estimate the share of all UK vacancies offering remote work. Live results change as employers add and close jobs.</p>
-    <p><strong>Suggested citation</strong><br>EzJobs. <cite>What a remote filter misses in 1,448 UK job listings.</cite> 21 December 2026. <a href="/guides/uk-job-work-patterns">UK work patterns study</a>.</p>
+    <ol>
+      <li><strong>Selection.</strong> At <time datetime="2026-12-21T14:54Z">14:54 UTC on 21 December 2026</time>, we ran the EzJobs search for UK listings with the seven-day posting filter. We left the job title and work pattern filters open.</li>
+      <li><strong>Counting.</strong> We counted each eligible job ID once, even when it appeared against several UK offices. The 1,448 distinct listings came from 620 distinct employer IDs. Each listing carried the same weight, so an employer with ten listings contributed ten times as much as one with a single listing.</li>
+      <li><strong>Classification.</strong> We grouped listings by the work pattern stored in EzJobs. We show the value “Not stated” as “No label”. We divided each count by 1,448 and rounded the percentage to one decimal place.</li>
+    </ol>
+    <h2 id="limitations">What can this sample tell us?</h2>
+    <p>The figures describe labels in the employer feeds EzJobs covered at the time. They cannot tell us how many UK employers allow remote work or how many vacancies a company intended to fill. Separate job IDs can describe similar posts. A remote label can still come with a location restriction.</p>
+    <p>The CSV contains four totals and their percentages. Each row also records the UK country code, search window, capture time, sample size, employer count and source link. It contains no individual job or employer records. You can check the percentages from the counts. Today’s search will return a different set of listings.</p>
+    <h2 id="citation">How to cite this study</h2>
+    <p>When quoting a percentage, include the sample date and say whether you used all listings or only those with a label. The update on 25 December adds context to the original figures.</p>
+    <div class="template">
+      <div class="template-head"><strong>Suggested citation</strong><button class="btn" type="button" data-copy="study-citation" data-copy-label="Citation" hidden>Copy citation</button></div>
+      <pre id="study-citation">EzJobs. (21 December 2026). What a remote filter misses in 1,448 UK job listings. https://www.ezjobs.company/guides/uk-job-work-patterns</pre>
+    </div>
   </div>
   <aside class="guide-toc">
     <a class="guide-button" href="/jobs/united-kingdom">Browse UK jobs</a>
-    <p><a href="/guide-assets/uk-work-patterns.png" download>Download the chart</a></p>
     <p><a href="/jobs/remote">Explore remote jobs</a></p>
     <p><a href="/jobs/united-kingdom/london/hybrid">Hybrid jobs in London</a></p>
     <p><a href="/guides/graduate-jobs-london">London graduate guide</a></p>
