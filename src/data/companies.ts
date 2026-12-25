@@ -712,6 +712,10 @@ export function workplaceLabel(job: Job, cityId: CityId): string | null {
   if (countryWide) return job.workplace === "Remote" ? `Remote (${short})` : `${short}-wide`;
   return job.workplace !== "Not stated" ? job.workplace : null;
 }
+const amount = new Intl.NumberFormat("en-GB", {
+  maximumFractionDigits: 1,
+  notation: "compact",
+}).format;
 export function salaryLabel(job: Job, cityId: CityId) {
   if (job.live) {
     const symbol =
@@ -724,11 +728,6 @@ export function salaryLabel(job: Job, cityId: CityId) {
             : job.currency
               ? `${job.currency} `
               : "";
-    const amount = (value: number) =>
-      new Intl.NumberFormat("en-GB", {
-        maximumFractionDigits: 1,
-        notation: "compact",
-      }).format(value);
     if (job.salaryMin != null && job.salaryMax != null)
       return job.salaryMin === job.salaryMax
         ? `${symbol}${amount(job.salaryMin)}`

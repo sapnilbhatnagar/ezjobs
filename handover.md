@@ -1,5 +1,13 @@
 # EzJobs handover
 
+## 25 December 2026 · CVs, form checks and release verification
+
+Run `npm run build`, `npm run check:performance`, `node scripts/verify-cv.mjs` and `node scripts/verify-extension.mjs`. With Vite preview on 127.0.0.1 port 4176, run `node scripts/verify-apply.mjs` and `npm run verify:seo`. The application checks use local fixtures. Run `node scripts/seo/verify-search.mjs` against production to check crawler routes. Keep checking indexed pages separately.
+
+Only the catalogue GET with application=1 reads the Recruitee form, after the standard role access check. No CV goes to the EzJobs API. On the client a second check precedes one direct multipart request. Only HTTP 201 advances the tracker. Browser locks and a local marker prevent accidental repeats in that browser. They cannot deduplicate across devices. Do not retry an uncertain response automatically. Direct uploads accept PDF or DOCX up to 5 MB, with text for preparation only. Extraction reads up to ten PDF pages and 60,000 characters. Scans need a text version.
+
+The build packages extension/ as /ezjobs-apply.zip. Chrome users unzip it and use Load unpacked on chrome://extensions with Developer mode enabled, then reload EzJobs. The extension transfers the selected file to one matching tab and never submits. The service worker holds the handoff in memory for at most 20 seconds. The extension is not listed in the Chrome Web Store.
+
 ## 25 December 2026 · Bing: what to check
 
 - `announced` on the index Worker's /status went through at 16:07 UTC on 25 December. Keep `failed` null. Bing Webmaster Tools, IndexNow, should list the same addresses.

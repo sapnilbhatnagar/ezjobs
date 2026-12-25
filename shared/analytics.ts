@@ -52,6 +52,10 @@ export const guidePaths = [
   "/guides/companies-that-sponsor-work-visas",
   "/guides/hiringcafe-alternatives",
   "/guides/is-ezjobs-legit",
+  "/guides/frontend-backend-full-stack",
+  "/guides/data-analyst-engineer-scientist",
+  "/guides/product-manager-vs-project-manager",
+  "/guides/tech-sales-job-titles",
 ];
 export function landingPage(path: string) {
   return trackedCollections.includes(path) || guidePaths.includes(path) ? path : analyticsPage(path);

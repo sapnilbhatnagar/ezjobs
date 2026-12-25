@@ -47,6 +47,12 @@ export const searchGroups: [title: string, links: [path: string, label: string][
   ["More lists", [
     ["/jobs/posted-today", "Jobs posted today"], ["/jobs/part-time", "Part-time jobs"], [us + "/part-time", "Part-time jobs in the US"], [us + "/over-100k", "US jobs paying over $100,000"], ["/jobs/companies", "All employers"], ["/jobs/hiring-report", "Weekly hiring report"], ["/jobs/statistics/tech-jobs", "Tech jobs by country"], ["/jobs/statistics", "Job market statistics"], ["/mcp", "Search jobs from ChatGPT and Claude"],
   ]],
+  ["Compare job titles", [
+    ["/guides/frontend-backend-full-stack", "Frontend, backend and full stack"],
+    ["/guides/data-analyst-engineer-scientist", "Data analysts, engineers and scientists"],
+    ["/guides/product-manager-vs-project-manager", "Product managers, project managers and owners"],
+    ["/guides/tech-sales-job-titles", "Tech sales and customer success"],
+  ]],
   ["Guides", [
     ["/guides", "All guides"], ["/guides/companies-that-sponsor-work-visas", "Companies that sponsor work visas"], ["/guides/work-visa-salary-thresholds", "Work visa salary thresholds"], ["/guides/find-jobs-on-company-career-pages", "Find jobs on company career pages"],
     ["/guides/job-search-sites-compared", "Job search sites compared"], ["/guides/hiringcafe-alternatives", "HiringCafe alternatives"], ["/guides/is-ezjobs-legit", "Is EzJobs legit?"],

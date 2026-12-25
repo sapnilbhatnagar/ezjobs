@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "EzJobs Apply",
+  "version": "1.0.0",
+  "description": "Fill contact details and attach your CV on the Lever or Greenhouse role you choose in EzJobs. Review and submit there.",
+  "background": { "service_worker": "worker.js", "type": "module" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.ezjobs.company/*"],
+      "js": ["ezjobs.js"]
+    },
+    {
+      "matches": [
+        "https://jobs.lever.co/*/*/apply*",
+        "https://jobs.eu.lever.co/*/*/apply*",
+        "https://job-boards.greenhouse.io/*/jobs/*"
+      ],
+      "js": ["portal.js"]
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import { PRICING } from "../../src/lib/accessRules.ts";
 import { featuredMarkets } from "../../shared/searchPilot.ts";
 import { listedOn } from "../../shared/listedOn.ts";
 import { searchGroups } from "../../shared/siteLinks.ts";
+import { families } from "../../shared/jobIndex/titles.ts";
 import { INDEX } from "../../server/keepRole.ts";
 import { distinct, product } from "../../src/lib/about.ts";
 import { productMeta } from "../../src/lib/productMeta.ts";
@@ -55,6 +56,22 @@ export async function buildProduct(output, index, escape) {
   const markets = anchors(featuredMarkets), groups = searchGroups.map(([title, list]) => `<h2>${escape(title)}</h2><nav aria-label="${escape(title)}">${anchors(list)}</nav>`).join("\n      ");
   const every = await lists();
   await fs.writeFile(path.join(output, "lists.json"), JSON.stringify(every));
+  // Share only title slugs that have a public list in this release. Reuse
+  // the homepage snapshot so this never triggers another index request.
+  const paths = new Set(every.flatMap(([, links]) => links.map(([href]) => href)));
+  const roles = new Map();
+  for (const { group, slug } of families) {
+    if (!paths.has("/jobs/role/" + slug)) continue;
+    if (!roles.has(group)) roles.set(group, []);
+    roles.get(group).push(slug);
+  }
+  if (roles.size) {
+    const guide = await fs.readFile(new URL("../../public/llms.txt", import.meta.url), "utf8");
+    const lines = [...roles].map(([group, slugs]) => "- " + group + ": " + slugs.sort().join(", "));
+    await fs.writeFile(path.join(output, "llms.txt"), guide +
+      "\n## Job titles by field\n\nUse these titles after https://www.ezjobs.company/jobs/role/ to find a list across all industries. Check the live list for its date and count. Country and remote lists may cover fewer titles.\n\n" +
+      lines.join("\n") + "\n");
+  }
   const folded = every.length ? `<h2>Browse every kind of job</h2>
       ${every.map(([title, list]) => `<details><summary>${escape(title)}</summary><nav aria-label="${escape(title)}">${anchors(list)}</nav></details>`).join("\n      ")}` : "";
   const intro = {

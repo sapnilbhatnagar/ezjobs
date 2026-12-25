@@ -1,5 +1,5 @@
 import { LAST_HOUR, type PostedWindow } from "../../shared/postingWindows";
-import { publicRead } from "./publicRead";
+import { isPublicBrowse, publicRead } from "./publicRead";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { backendConfigured, getBackend } from "./backend";
 import {
@@ -48,10 +48,7 @@ async function accessToken() {
   const { auth } = await getBackend();
   return (await auth.getSession()).data.session?.access_token;
 }
-async function catalogue<T>(
-  params: Record<string, unknown>,
-  signal?: AbortSignal,
-): Promise<T> {
+function catalogueQuery(params: Record<string, unknown>) {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params))
     if (value !== undefined && value !== "" && value !== null)
@@ -60,9 +57,16 @@ async function catalogue<T>(
         key === "posted_days" && value === LAST_HOUR ? "hour" :
           typeof value === "object" ? JSON.stringify(value) : String(value),
       );
+  return query.toString();
+}
+async function catalogue<T>(
+  params: Record<string, unknown>,
+  signal?: AbortSignal,
+  query = catalogueQuery(params),
+): Promise<T> {
   const headers: Record<string, string> = {}, token = params.access === "full" ? await accessToken() : undefined;
   if (token) headers.Authorization = `Bearer ${token}`;
-  const response = await publicRead(query.toString(), signal, headers);
+  const response = await publicRead(query, signal, headers);
   if (response.status === 402) throw Error("locked");
   if (!response.ok)
     throw Error("The catalogue could not be loaded. Please retry.");
@@ -71,11 +75,22 @@ async function catalogue<T>(
 /** Which lists a view reads. "both" also joins the job index, "index" is for a town only it covers. */
 export type Sources = "live" | "both" | "index";
 interface Joined { items: RankedRole[]; live: Source; wide: Source }
-const none: Source = { rows: [], next: null };
 const more = (list: Joined | null) => !!list && [list.live, list.wide].some((s) => s.rows.length || s.next);
+// Returning from a role preview, Tracker or the map within the browser freshness
+// window can reuse one complete public result. Never retain searches or paid reads.
+type FirstPage = Pick<CataloguePage, "total" | "companies" | "today" | "facets"> & {
+  joined: Joined; partial: boolean; summary: CompanySummary | null;
+};
+let lastBrowse: { key: string; until: number; page: FirstPage } | undefined;
 /** Waits for the index as long as the live list takes, and a little longer. */
-async function firstPage(options: SearchOptions, sources: Sources, country: string | undefined, signal: AbortSignal) {
-  const limit = options.limit ?? 40, ask = { ...options, limit }, read = () => catalogue<CataloguePage>(ask, signal);
+export async function firstPage(options: SearchOptions, sources: Sources, country: string | undefined, signal: AbortSignal, refresh = false) {
+  signal.throwIfAborted();
+  const limit = options.limit ?? 40, ask = { ...options, limit }, query = catalogueQuery(ask);
+  const read = () => catalogue<CataloguePage>(ask, signal, query);
+  const key = sources === "both" && isPublicBrowse(query) ? JSON.stringify([query, country]) : "";
+  const now = Date.now();
+  if (refresh || options.v !== undefined) lastBrowse = undefined;
+  if (lastBrowse && key === lastBrowse.key && now < lastBrowse.until) return lastBrowse.page;
   const wide = sources === "live" ? null : indexPage({ ...ask, country }, signal, accessToken).catch(() => null);
   let live: CataloguePage | null = null, partial = false;
   if (sources !== "index") try {
@@ -93,7 +108,9 @@ async function firstPage(options: SearchOptions, sources: Sources, country: stri
   const other = !wide ? null : live ? await Promise.race([wide, new Promise<null>((done) => setTimeout(done, 1200, null))]) : await wide;
   if (sources === "index" && !other) throw Error("unavailable");
   const joined = interleave({ rows: live?.items ?? [], next: live?.next_cursor ?? null }, { rows: other?.items ?? [], next: other?.next_cursor ?? null }, limit, ranking(options.sort, options.query));
-  return { joined, partial, summary: live?.company_summary ?? null, ...sumPages(live, other) };
+  const page = { joined, partial, summary: live?.company_summary ?? null, ...sumPages(live, other) };
+  if (key && live && other && !signal.aborted) lastBrowse = { key, until: now + 15_000, page };
+  return page;
 }
 async function nextPage(options: SearchOptions, country: string | undefined, at: Joined, signal?: AbortSignal): Promise<Joined> {
   const limit = options.limit ?? 40, ask = { ...options, limit };
@@ -153,7 +170,7 @@ export function useCatalogue(options: SearchOptions, enabled = true, debounceMs 
       setSummary(null);
     }
     const timer = setTimeout(() => {
-      void firstPage(options, sources, country, controller.signal)
+      void firstPage(options, sources, country, controller.signal, refreshKey !== undefined || retry > 0)
         .then((page) => {
           if (version.current === generation && !controller.signal.aborted) {
             setDisplayed(filters);
@@ -229,6 +246,11 @@ export function useCatalogue(options: SearchOptions, enabled = true, debounceMs 
     retry: () => moreError ? void loadMore() : setRetry((r) => r + 1),
     loadMore,
   };
+}
+export function fetchApplicationForm(id: string, paid: boolean, signal?: AbortSignal) {
+  return catalogue<import("../../shared/applicationForm").ApplicationForm | null>(
+    { id, application: 1, access: paid && backendConfigured ? "full" : undefined }, signal,
+  );
 }
 export async function fetchRole(id: string, access?: "full", signal?: AbortSignal) {
   // A role someone saved stays in the catalogue after the index has dropped it.

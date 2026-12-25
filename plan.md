@@ -1,5 +1,11 @@
 # EzJobs implementation plan
 
+## 25 December 2026 · Application coverage and search
+
+Track impressions for the four new title comparisons alongside the associated job lists in Search Console and Bing. Keep the 28 December Bing and 5 January Google checks. Crawler access, notices and indexed pages are separate measures.
+
+Before widening auto-apply, verify receipt on a consenting employer’s test board, including delivery of the attached CV and screening answers. Keep other forms on the employer’s site. A public Chrome Web Store listing would let people install the optional form filler without loading the unpacked folder.
+
 ## 23 December 2026 · Tech first
 
 Compare the first two weeks of the tech view with the two before: searches, saves, passes and how often people choose All industries. If hardly anyone does, consider leaving other work out of what is sent to search engines, not out of the index.

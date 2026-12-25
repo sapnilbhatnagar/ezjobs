@@ -45,6 +45,9 @@ Every page below states how many jobs it lists, at how many companies, on what d
 - By country: https://www.ezjobs.company/jobs/germany
 - By city: https://www.ezjobs.company/jobs/netherlands/amsterdam
 - By role: https://www.ezjobs.company/jobs/role/software-engineer
+- Remote by role: https://www.ezjobs.company/jobs/remote/role/software-engineer
+- Remote by country and role: https://www.ezjobs.company/jobs/united-kingdom/remote/role/product-manager
+- By country and role: https://www.ezjobs.company/jobs/germany/role/data-analyst
 - By role in a city: https://www.ezjobs.company/jobs/united-kingdom/london/role/software-engineer
 - By US state: https://www.ezjobs.company/jobs/united-states/in/california
 - English-speaking jobs in a city: https://www.ezjobs.company/jobs/netherlands/amsterdam/english-speaking
@@ -78,6 +81,11 @@ Every page below states how many jobs it lists, at how many companies, on what d
 - [How EzJobs checks jobs](https://www.ezjobs.company/about)
 - [Pricing](https://www.ezjobs.company/pricing)
 - [Guides](https://www.ezjobs.company/guides)
+- [How to find jobs on company career pages](https://www.ezjobs.company/guides/find-jobs-on-company-career-pages)
+- [Frontend, backend and full stack](https://www.ezjobs.company/guides/frontend-backend-full-stack)
+- [Data analysts, engineers and scientists](https://www.ezjobs.company/guides/data-analyst-engineer-scientist)
+- [Product managers, project managers and owners](https://www.ezjobs.company/guides/product-manager-vs-project-manager)
+- [Tech sales and customer success](https://www.ezjobs.company/guides/tech-sales-job-titles)
 - [Companies that sponsor work visas: the official lists by country, checked 23 December 2026](https://www.ezjobs.company/guides/companies-that-sponsor-work-visas)
 - [Work visa salary thresholds in the UK, Germany, the Netherlands and Ireland, 2026 and 2027](https://www.ezjobs.company/guides/work-visa-salary-thresholds)
 - [UK work patterns in 1,448 listings, 21 December 2026](https://www.ezjobs.company/guides/uk-job-work-patterns)

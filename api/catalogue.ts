@@ -1,3 +1,4 @@
+import { applicationForm } from "../server/applicationForm.ts";
 import { DEFAULT_POSTED, POSTED_WINDOWS, postedParam } from "../shared/postingWindows.ts";
 import { hydrateRoleDetail } from "../server/roleDetail.ts";
 import { hasFullAccess } from "../server/session.ts";
@@ -204,6 +205,11 @@ export default async function handler(
         res.statusCode = 402;
         res.setHeader("Cache-Control", "no-store");
         res.end(JSON.stringify({ error: "Unlock all descriptions and apply links with an EzJobs pass.", locked: true }));
+        return;
+      }
+      if (input.get("application") === "1") {
+        res.setHeader("Cache-Control", "private, no-store");
+        res.end(JSON.stringify(await applicationForm(role)));
         return;
       }
       res.end(JSON.stringify(await hydrateRoleDetail(role)));

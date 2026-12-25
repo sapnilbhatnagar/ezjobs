@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Button, MenuItem, TextField, ThemeProvider, createTheme } from "@mui/material";
+import { Button, ThemeProvider, createTheme } from "@mui/material";
 import {
   Activity,
   BriefcaseBusiness,
@@ -24,7 +24,6 @@ import ProductControls from "../components/ProductControls";
 import AdminPayments from "../components/AdminPayments";
 import Spinner from "../components/Spinner";
 import AdminVisitors, { MemberActivity, useActivity } from "../components/AdminActivity";
-import AdminPlan from "../components/AdminPlan";
 import AdminGrowth, { channels } from "../components/AdminGrowth";
 import { ago } from "../lib/freshness";
 import { useAccess } from "../lib/Access";
@@ -35,6 +34,7 @@ import { AppLink } from "../lib/navigation";
 
 import "../admin.css";
 
+const AdminPlan = lazy(() => import("../components/AdminPlan"));
 const AdminSources = lazy(() => import("../components/AdminSources"));
 const AdminCities = lazy(() => import("../components/AdminCities"));
 const AdminLaunches = lazy(() => import("../components/AdminLaunches"));
@@ -75,7 +75,13 @@ function currentView() {
 }
 
 export default function Admin() {
-  const [light, setLight] = useState(false);
+  const [light, setLight] = useState(() => {
+    try { return localStorage.getItem("ezjobs.admin.paper") === "true"; } catch { return false; }
+  });
+  function toggle() {
+    setLight(!light);
+    try { localStorage.setItem("ezjobs.admin.paper", String(!light)); } catch { /* This visit only. */ }
+  }
   const theme = useMemo(() => createTheme({
     palette: {
       mode: light ? "light" : "dark",
@@ -94,7 +100,7 @@ export default function Admin() {
             <Spinner size={30} label="Checking administrator access" />
           </div>
         ) : user && access.admin ? (
-          <Workspace key={user.id} light={light} toggle={() => setLight(!light)} />
+          <Workspace key={user.id} light={light} toggle={toggle} />
         ) : (
           <main className="admin-empty">
             <Brand />
@@ -269,8 +275,10 @@ const daysLeft = (iso: string | null) => (iso ? Math.ceil((Date.parse(iso) - Dat
 async function adminFetch(method: "GET" | "POST", body?: unknown, view?: "invoices") {
   const { auth } = await getBackend();
   const token = (await auth.getSession()).data.session?.access_token;
+  if (!token) throw Error("Sign in to continue.");
   const response = await fetch(view ? "/api/admin?view=" + view : "/api/admin", {
     method,
+    signal: method === "GET" ? AbortSignal.timeout(20000) : undefined,
     headers: {
       Authorization: `Bearer ${token}`,
       ...(body ? { "Content-Type": "application/json" } : {}),
@@ -285,7 +293,7 @@ async function adminFetch(method: "GET" | "POST", body?: unknown, view?: "invoic
 function Coupons() {
   const [coupons, setCoupons] = useState<Coupon[] | null>(null),
     [couponError, setCouponError] = useState(""),
-    [busy, setBusy] = useState(false),
+    [busy, setBusy] = useState(""),
     [form, setForm] = useState({
       code: "",
       kind: "percent",
@@ -296,15 +304,17 @@ function Coupons() {
       expires: "",
     });
 
-  useEffect(() => {
+  function load() {
+    setCouponError("");
     adminFetch("GET")
       .then((d) => setCoupons(d.coupons))
       .catch((e) => setCouponError((e as Error).message));
-  }, []);
+  }
+  useEffect(load, []);
 
   async function createCoupon(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
+    setBusy("create");
     setCouponError("");
     try {
       const value = Number(form.value);
@@ -322,10 +332,12 @@ function Coupons() {
     } catch (err) {
       setCouponError((err as Error).message);
     } finally {
-      setBusy(false);
+      setBusy("");
     }
   }
   async function toggleCoupon(coupon: Coupon) {
+    setBusy(coupon.id);
+    setCouponError("");
     try {
       const { coupon: next } = await adminFetch("POST", {
         action: coupon.active ? "deactivate" : "activate",
@@ -334,6 +346,8 @@ function Coupons() {
       setCoupons((list) => list?.map((c) => (c.id === next.id ? next : c)) ?? null);
     } catch (err) {
       setCouponError((err as Error).message);
+    } finally {
+      setBusy("");
     }
   }
 
@@ -345,75 +359,49 @@ function Coupons() {
         </h2>
       </div>
       <form className="coupon-form" onSubmit={createCoupon}>
-        <TextField
-          label="Code"
-          required
-          value={form.code}
-          inputProps={{ maxLength: 40, pattern: "[A-Za-z0-9_-]{3,40}" }}
-          onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
-          helperText="Members type this at checkout"
-        />
-        <TextField
-          select
-          label="Discount"
-          value={form.kind}
-          onChange={(e) => setForm({ ...form, kind: e.target.value })}
-        >
-          <MenuItem value="percent">Percentage off</MenuItem>
-          <MenuItem value="amount">Pounds off</MenuItem>
-        </TextField>
-        <TextField
-          label={form.kind === "percent" ? "Percent" : "Pounds"}
-          type="number"
-          required
-          value={form.value}
-          inputProps={{
-            min: form.kind === "percent" ? 1 : 0.01,
-            max: form.kind === "percent" ? 100 : 1000,
-            step: form.kind === "percent" ? 1 : 0.01,
-          }}
-          onChange={(e) => setForm({ ...form, value: e.target.value })}
-        />
-        <TextField
-          select
-          label="Applies to"
-          value={form.duration}
-          onChange={(e) => setForm({ ...form, duration: e.target.value })}
-        >
-          <MenuItem value="once">First payment</MenuItem>
-          <MenuItem value="repeating">Several months</MenuItem>
-          <MenuItem value="forever">Every payment</MenuItem>
-        </TextField>
+        <label>Code
+          <input required maxLength={40} pattern="[A-Za-z0-9_\-]{3,40}" value={form.code}
+            onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} />
+          <small>Members type this at checkout</small>
+        </label>
+        <label>Discount
+          <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
+            <option value="percent">Percentage off</option>
+            <option value="amount">Pounds off</option>
+          </select>
+        </label>
+        <label>{form.kind === "percent" ? "Percent" : "Pounds"}
+          <input type="number" required value={form.value} min={form.kind === "percent" ? 1 : 0.01}
+            max={form.kind === "percent" ? 100 : 1000} step={form.kind === "percent" ? 1 : 0.01}
+            onChange={(e) => setForm({ ...form, value: e.target.value })} />
+        </label>
+        <label>Applies to
+          <select value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })}>
+            <option value="once">First payment</option>
+            <option value="repeating">Several months</option>
+            <option value="forever">Every payment</option>
+          </select>
+        </label>
         {form.duration === "repeating" && (
-          <TextField
-            label="Months"
-            type="number"
-            value={form.months}
-            inputProps={{ min: 1, max: 36 }}
-            onChange={(e) => setForm({ ...form, months: e.target.value })}
-          />
+          <label>Months
+            <input type="number" required value={form.months} min={1} max={36}
+              onChange={(e) => setForm({ ...form, months: e.target.value })} />
+          </label>
         )}
-        <TextField
-          label="Use limit"
-          type="number"
-          value={form.max}
-          inputProps={{ min: 1, max: 100000 }}
-          onChange={(e) => setForm({ ...form, max: e.target.value })}
-          helperText="Optional"
-        />
-        <TextField
-          label="Expires"
-          type="date"
-          value={form.expires}
-          InputLabelProps={{ shrink: true }}
-          onChange={(e) => setForm({ ...form, expires: e.target.value })}
-          helperText="Optional"
-        />
-        <Button type="submit" variant="contained" disabled={busy}>
-          {busy ? <Spinner size={16} label="Creating coupon" /> : "Create coupon"}
+        <label>Use limit
+          <input type="number" min={1} max={100000} value={form.max}
+            onChange={(e) => setForm({ ...form, max: e.target.value })} />
+          <small>Optional</small>
+        </label>
+        <label>Expires
+          <input type="date" value={form.expires} onChange={(e) => setForm({ ...form, expires: e.target.value })} />
+          <small>Optional</small>
+        </label>
+        <Button type="submit" variant="contained" disabled={!!busy || coupons === null}>
+          {busy === "create" ? <Spinner size={16} label="Creating coupon" /> : "Create coupon"}
         </Button>
       </form>
-      {couponError && (
+      {couponError && (coupons === null ? <ReadError error={couponError} retry={load} /> :
         <p role="alert" className="paywall-error">
           {couponError}
         </p>
@@ -438,8 +426,8 @@ function Coupons() {
               {c.max_redemptions ? ` of ${c.max_redemptions}` : ""} used
               {c.expires_at ? ` · until ${day(new Date(c.expires_at * 1000).toISOString())}` : ""}
             </span>
-            <Button size="small" variant="outlined" onClick={() => void toggleCoupon(c)}>
-              {c.active ? "Pause" : "Resume"}
+            <Button size="small" variant="outlined" disabled={!!busy} onClick={() => void toggleCoupon(c)}>
+              {busy === c.id ? "Updating" : c.active ? "Pause" : "Resume"}
             </Button>
           </article>
         ))}

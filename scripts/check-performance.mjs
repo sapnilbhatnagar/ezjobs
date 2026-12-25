@@ -66,11 +66,17 @@ const world = Object.keys(manifest).find(key => manifest[key].name === "WorldMap
 assert.ok(world, "Expected a lazy world map");
 const atlas = dependencies(world);
 assert.ok(!atlas.some(file => file.name.startsWith("maplibre-gl")), "City search must work before the map engine loads");
-assert.ok(!dependencies("src/pages/JobList.tsx").some(file => file.name.startsWith("formControls-")), "Role editing controls must load on demand");
+assert.ok(!dependencies("src/pages/JobList.tsx").some(file => /^(formControls|dialogControls)-/.test(file.name)), "Role editing and dialog controls must load on demand");
 assert.ok(!dependencies("src/pages/JobList.tsx").some(file => file.name.startsWith("toolIcons-")), "Add the icons the Job List uses to firstIcons in vite.config.ts");
 assert.doesNotMatch(html, /<link[^>]*href="\/api\/catalogue/, "Avoid duplicate origin preloads");
 const fonts = await Promise.all(["geist", "texturina", "newsreader"].map(font => fs.stat(`public/fonts/admin/${font}.woff2`)));
+// File readers are downloaded only after selecting the corresponding CV type.
+const readers = new Set(["node_modules/pdfjs-dist/build/pdf.mjs", "node_modules/pdfjs-dist/build/pdf.worker.min.mjs", "node_modules/fflate/esm/browser.js"]
+  .map(key => manifest[key].file.slice("assets/".length)));
+for (const entry of ["src/pages/JobList.tsx", "src/components/ApplyWithCV.tsx"])
+  assert.ok(!dependencies(entry).some(file => readers.has(file.name)), "Defer file readers until a CV is selected");
 const report = {
+  cvReadersGzip: sizes.filter(f => readers.has(f.name)).reduce((sum, f) => sum + f.gzip, 0),
   publicMediaBytes,
   initialJsGzip: initial
     .filter((f) => f.name.endsWith(".js"))
@@ -83,7 +89,7 @@ const report = {
   // 20 October 2026: Mapbox GL is the engine while the free monthly budget lasts, MapLibre the
   // fallback. A page loads one or the other, so each engine is budgeted on its own.
   allAppJsGzip: sizes
-    .filter((f) => f.name.endsWith(".js") && !/^(maplibre-gl|mapbox-gl|analytics-)/.test(f.name))
+    .filter((f) => f.name.endsWith(".js") && !readers.has(f.name) && !/^(maplibre-gl|mapbox-gl|analytics-)/.test(f.name))
     .reduce((sum, f) => sum + f.gzip, 0),
   mapEngineJsGzip: sizes
     .filter((f) => f.name.endsWith(".js") && f.name.startsWith("maplibre-gl"))
@@ -131,7 +137,9 @@ const report = {
     // 23 December 2026: two groups of icons compress a little worse than one, 358,770 bytes. The first download lost 3 KB.
     // 24 December 2026: the lifetime pass and weekly job emails, in lazy chunks.
     // 24 December 2026 (evening): the traffic plan and dashboard links in the lazy admin chunk, 365,920 bytes.
-    allAppJsGzip: 359 * 1024,
+    // 25 December: admin diagnostics and role-specific CV form. Keep first paint capped separately.
+    allAppJsGzip: 368 * 1024,
+    cvReadersGzip: 520 * 1024,
     mapEngineJsGzip: 290 * 1024,
     analyticsJsGzip: 55 * 1024,
     mapboxEngineJsGzip: 560 * 1024,

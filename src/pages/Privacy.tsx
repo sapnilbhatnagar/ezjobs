@@ -9,7 +9,7 @@ export default function Privacy() {
     <header><Brand /><AppLink href="/map">Explore jobs</AppLink></header>
     <main>
       <h1>Privacy and cookies</h1>
-      <p>Updated 24 December 2026</p>
+      <p>Updated 25 December 2026</p>
       <p>EzJobs uses optional analytics from PostHog and Vercel to understand which pages and job discovery tools people use, where visits come from, and whether our passes are useful. Analytics starts only after you accept. Rejecting it does not affect your access to EzJobs.</p>
       <section className="privacy-choice" aria-labelledby="privacy-choice-title">
         <h2 id="privacy-choice-title">Your analytics choice</h2>
@@ -25,6 +25,9 @@ export default function Privacy() {
       <h2>Anonymous visits and accounts</h2>
       <p>After you accept, PostHog stores a random analytics identifier in this browser’s local storage. If you sign up or sign in while analytics is on, we identify you only by your internal EzJobs account ID. This links your earlier consented visits with your account activity. It does not tell us the identity of an anonymous visitor. Signing out resets the analytics identity.</p>
       <p>These identifiers are pseudonymous data. They are used to understand EzJobs, not to identify you across other websites or target advertising.</p>
+      <h2>CVs and applications</h2>
+      <p>Your browser reads the CV you choose. EzJobs does not upload it to your account. When you check auto-apply availability, our server checks the employer’s published form. If you choose Send application, your browser sends your CV, contact details and answers directly to that employer through Recruitee. The employer’s privacy policy applies. We keep a marker in this browser for that role and account to help prevent repeat submissions. Your tracker records a confirmed application.</p>
+      <p>The optional Chrome extension shares your chosen CV and contact details with the selected employer’s Greenhouse or Lever form when you choose Fill employer form. The portal can process files as soon as they are attached. Review the form and submit it there.</p>
       <h2>Weekly job emails</h2>
       <p>If you ask for a weekly email, we store that search with your account and send its new jobs to your account’s email address, once a week. The emails are sent through <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Resend</a>. Every email has a link that stops it, and you can also stop it on the Job List or under Your data in the account menu. Deleting your account deletes these searches.</p>
       <h2>Your choice and storage</h2>

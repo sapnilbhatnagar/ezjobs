@@ -119,6 +119,7 @@
     "description": "RemJobs, EzJobs, Jobright, Simplify and Career Vault compared with HiringCafe: what each is good for, how many jobs it shows and what you pay.",
     "standfirst": "RemJobs is the closest match, because it also reads companies’ own careers pages. EzJobs covers professional roles with a map and employers’ posting dates. Jobright and Simplify help you fill in applications, and Career Vault lists remote jobs only.",
     "date": "2026-12-23",
+    "modified": "2026-12-25",
     "bodyFile": "hiringcafe-alternatives.html",
     "values": {
       "size": "290,680 open jobs at 22,933 employers, none older than 45 days"
@@ -162,13 +163,14 @@
   },
   {
     "route": "/guides/is-ezjobs-legit",
-    "eyebrow": "Updated on 23 December 2026",
+    "eyebrow": "Updated on 25 December 2026",
     "title": "Is EzJobs legit?",
     "indexTitle": "Is EzJobs legit?",
     "titleTag": "Is EzJobs legit? What it does, what it costs and its limits",
     "description": "EzJobs is a job search site run from London. See where its jobs come from, what it costs, how to cancel, where it falls short and how to check for yourself.",
     "standfirst": "EzJobs is a real job search site, run from London. It reads openings from employers’ own hiring systems and sends you to the employer to apply. You can preview every role for free. A pass that opens every application link costs £3.99 a week and renews until you cancel.",
     "date": "2026-12-23",
+    "modified": "2026-12-25",
     "bodyFile": "is-ezjobs-legit.html",
     "values": {
       "prices": "£3.99 a week, £11.99 a month or £27.99 for three months"
@@ -206,7 +208,7 @@
       ],
       [
         "Does EzJobs apply to jobs for me?",
-        "No. You apply on the employer’s own site or hiring system. EzJobs can keep track of the applications you’ve sent."
+        "You can send an application directly to an employer on supported Recruitee forms. Choose a CV, review the details and select Send application for that role. On other portals you submit it yourself. Choosing Top pick alone never sends a CV."
       ],
       [
         "How do I cancel an EzJobs pass?",
@@ -311,6 +313,166 @@
       [
         "Does a sponsor licence mean the company will sponsor me?",
         "No. It means the employer is allowed to sponsor workers. Ask whether it will sponsor the role you want before you spend time on the application."
+      ]
+    ]
+  },
+  {
+    "route": "/guides/frontend-backend-full-stack",
+    "eyebrow": "Job titles",
+    "title": "Frontend, backend or full stack engineer?",
+    "indexTitle": "Frontend, backend and full stack",
+    "titleTag": "Frontend vs backend vs full stack engineer jobs | EzJobs",
+    "description": "Follow one feature from the form to the database. Compare three engineering roles, find open jobs and choose a work sample for each.",
+    "standfirst": "Frontend engineers build what people interact with. Backend engineers build the services that process and store information. Full stack engineers work across both, with the balance varying from team to team.",
+    "date": "2026-12-25",
+    "bodyFile": "frontend-backend-full-stack.html",
+    "values": {},
+    "cta": [
+      "Software engineer jobs",
+      "/jobs/role/software-engineer"
+    ],
+    "links": [
+      [
+        "Remote software engineer jobs",
+        "/jobs/remote/role/software-engineer"
+      ],
+      [
+        "Software engineering internships",
+        "/jobs/internships/software-engineering"
+      ],
+      [
+        "Data roles compared",
+        "/guides/data-analyst-engineer-scientist"
+      ]
+    ],
+    "faq": [
+      [
+        "Is a full stack role always split evenly?",
+        "No. Ask what the last engineer on the team built and which part of the application needs the most work this quarter."
+      ],
+      [
+        "Can I use one project for frontend and backend applications?",
+        "Yes, if you worked on both. Show the user interaction and accessibility decisions for frontend roles. For backend roles, explain how the service stores data and handles failures."
+      ]
+    ]
+  },
+  {
+    "route": "/guides/data-analyst-engineer-scientist",
+    "eyebrow": "Job titles",
+    "title": "Data analyst, data engineer or data scientist?",
+    "indexTitle": "Data analysts, engineers and scientists",
+    "titleTag": "Data analyst vs data engineer vs data scientist | EzJobs",
+    "description": "Compare data analyst, engineer and scientist jobs using one checkout problem. Find vacancies and see which part of a project to put on your CV.",
+    "standfirst": "A data analyst explains what happened. A data engineer builds the systems that make the figures reliable. A data scientist uses statistical methods to test explanations or predict outcomes. The tools overlap, so compare the question you would answer.",
+    "date": "2026-12-25",
+    "bodyFile": "data-analyst-engineer-scientist.html",
+    "values": {},
+    "cta": [
+      "Data analyst jobs",
+      "/jobs/role/data-analyst"
+    ],
+    "links": [
+      [
+        "Remote data analyst jobs",
+        "/jobs/remote/role/data-analyst"
+      ],
+      [
+        "Data science internships",
+        "/jobs/internships/data-science"
+      ],
+      [
+        "Software engineering roles",
+        "/guides/frontend-backend-full-stack"
+      ]
+    ],
+    "faq": [
+      [
+        "Which data jobs involve building pipelines?",
+        "Start with data engineer jobs. Look for responsibility for moving, validating and refreshing data across systems."
+      ],
+      [
+        "Which data jobs should I search for if I build dashboards?",
+        "Try data analyst and business intelligence roles. Check whether the team wants you to interpret the results, maintain the reporting system or do both."
+      ]
+    ]
+  },
+  {
+    "route": "/guides/product-manager-vs-project-manager",
+    "eyebrow": "Job titles",
+    "title": "Product manager, project manager or product owner?",
+    "indexTitle": "Product managers, project managers and owners",
+    "titleTag": "Product manager vs project manager vs product owner | EzJobs",
+    "description": "Compare three PM roles using a booking service launch. See who chooses priorities, manages delivery and owns the backlog, then explore current jobs.",
+    "standfirst": "A product manager decides which customer problems to solve and how to measure progress. A project manager coordinates people, time, cost and risk to deliver a defined piece of work. In Scrum, a product owner sets priorities to make the team’s work valuable.",
+    "date": "2026-12-25",
+    "bodyFile": "product-manager-vs-project-manager.html",
+    "values": {},
+    "cta": [
+      "Product manager jobs",
+      "/jobs/role/product-manager"
+    ],
+    "links": [
+      [
+        "Remote product manager jobs",
+        "/jobs/remote/role/product-manager"
+      ],
+      [
+        "Remote project manager jobs",
+        "/jobs/remote/role/project-manager"
+      ],
+      [
+        "Tech sales roles",
+        "/guides/tech-sales-job-titles"
+      ]
+    ],
+    "faq": [
+      [
+        "Can one person be a product manager and a product owner?",
+        "Yes. A product manager may also set the product goal and order the backlog for a Scrum team. Ask how decisions are shared at that employer."
+      ],
+      [
+        "Which PM role should I search for if I manage suppliers and budgets?",
+        "Start with project manager roles. Look for responsibility for delivery dates, contract dependencies, budgets and risks."
+      ]
+    ]
+  },
+  {
+    "route": "/guides/tech-sales-job-titles",
+    "eyebrow": "Job titles",
+    "title": "Which tech sales job fits your experience?",
+    "indexTitle": "Tech sales and customer success",
+    "titleTag": "Tech sales jobs compared | SDR, AE and customer success",
+    "description": "Compare sales development, account executive, account manager and customer success jobs. See which targets to ask about and find roles by title.",
+    "standfirst": "Sales development reps find potential buyers. Account executives work towards a signed deal. Account managers grow existing accounts, while customer success managers help customers use what they bought. To tell the roles apart, check who owns the next decision.",
+    "date": "2026-12-25",
+    "bodyFile": "tech-sales-job-titles.html",
+    "values": {},
+    "cta": [
+      "Account executive jobs",
+      "/jobs/role/account-executive"
+    ],
+    "links": [
+      [
+        "Remote account manager jobs",
+        "/jobs/remote/role/account-manager"
+      ],
+      [
+        "Remote customer success jobs",
+        "/jobs/remote/role/customer-success-manager"
+      ],
+      [
+        "Product and project roles",
+        "/guides/product-manager-vs-project-manager"
+      ]
+    ],
+    "faq": [
+      [
+        "What do SDR, AE and CSM mean in software sales?",
+        "SDR stands for sales development representative, AE for account executive and CSM for customer success manager."
+      ],
+      [
+        "Does a customer success manager own renewals?",
+        "That varies by employer. Ask whether you negotiate the contract, flag renewal risks or support a separate account manager."
       ]
     ]
   }

@@ -1,5 +1,13 @@
 # EzJobs progress
 
+## 25 December 2026 · Job List, admin, guides and CVs
+
+The world map starts independent reads together. The list reuses one complete public browse result for 15 seconds and avoids rebuilding unchanged cards. In five local Chromium runs with 40 fixture roles and 120 ms simulated delay, median time to map counts fell from 316 to 185 ms and immediate return from 163 to 9 ms. Admin defers its plan and distinguishes missing traffic data from zero. Patched MapLibre and DOMPurify and pinned the HTML parser used by html-to-text. Production dependency audit clean.
+
+Four job title comparisons link to role lists. Repaired answer page image dimensions and the search crawler check. The local release kept 30 static and 55,819 directory sitemap addresses, added four and preserved robots.txt. The assistant directory uses the same title snapshot as the homepage.
+
+CV text and contact details are extracted locally. Recruitee eligibility checks the catalogue access decision, public offer and hosted fields. The direct submission runs in the applicant’s browser after review. A read-only check found a compatible Aubay form and an Accedia form that needed separate consent. Isolated browser tests covered accepted, rejected and uncertain responses and the optional Lever and Greenhouse extension. No real applications were sent.
+
 ## 25 December 2026 · Why Bing holds so few pages
 
 Bing Webmaster Tools shows the homepage as indexed, so the domain is not blocked. /jobs/internships/tech is "Discovered but not crawled". The sitemaps gave Bing 32,900 addresses and it held 59 pages on 23 December, so reading pages is the limit. The job sitemap index showed 7 of its 14 files, without the job and salary files, and was submitted again. Bing also warns of too few links from good domains.

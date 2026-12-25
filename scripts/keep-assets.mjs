@@ -5,7 +5,7 @@ import { readdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const DAYS = 14, MOST_BYTES = 30_000_000, LIST = "assets/kept.json", dayMs = 86400000;
-const safe = /^[\w-][\w.-]*\.(?:js|css|woff2|svg|png|webp)$/;
+const safe = /^[\w-][\w.-]*\.(?:js|mjs|css|woff2|svg|png|webp)$/;
 
 /** Files from earlier releases that are still young enough, newest first. `own` belonged to the live release, so it was in use until today. `kept` names the last day of each older one. */
 export function toKeep(list, own, today) {

@@ -190,7 +190,7 @@ function Trend({
               <i style={{ height: (75 * extra) / peak + "%" }} />
               <i style={{ height: (75 * value) / peak + "%" }} />
             </div>
-            <span>{i === items.length - 1 ? "Today" : day.slice(8)}</span>
+            <span>{i === items.length - 1 && day === new Date().toISOString().slice(0, 10) ? "Today" : day.slice(8)}</span>
           </div>
         );
       })}
@@ -221,7 +221,7 @@ function Overview({ data: d }: { data: Monitor }) {
               BriefcaseBusiness,
               "Fresh jobs",
               d.catalogue.fresh_roles,
-              "21 days · " + n(Math.round(d.catalogue.fresh_roles / 100)) + "% of 10,000",
+              "Open roles · Last 21 days",
               "#job-sources",
             ],
             [
@@ -277,7 +277,7 @@ function Overview({ data: d }: { data: Monitor }) {
               <dd>{n(d.sources.due)}</dd>
             </div>
             <div>
-              <dt>Failing boards</dt>
+              <dt>{d.sources.retry ? <a className="admin-action" href="#failing">Failing boards</a> : "Failing boards"}</dt>
               <dd>{n(d.sources.retry)}</dd>
             </div>
             <div>
@@ -431,7 +431,54 @@ function Operations({ data: d }: { data: Monitor }) {
 
 type Reading = Extract<Growth["readers"], { status: "connected" }>;
 type Arrivals = Extract<Growth["arrivals"], { status: "connected" }>;
-const cameNote = "People who came are visits to job pages, counted since 24 December 2026. The number can be too low, because Cloudflare answers some visits from its own copy of a page. ChatGPT marks its links, so its visits are not missed this way.";
+const cameNote = "Job page visits cover up to 14 days from 24 December 2026. Repeat visits count and cached pages can be missed.";
+
+export function Indexing({ arrivals, coverage, loading, searching }: {
+  arrivals?: Arrivals;
+  coverage?: SearchReport["coverage"];
+  loading: boolean;
+  searching: boolean;
+}) {
+  const bing = arrivals?.bingDays?.filter((day) => day.held !== undefined).at(-1);
+  return (
+    <section className="admin-card admin-indexing">
+      <div className="panel-title">
+        <h2>Search indexing</h2>
+        <a href="#growth-pages" className="admin-action">Inspect search pages</a>
+      </div>
+      <div className="admin-table-wrap">
+        <table className="admin-table channel-table">
+          <thead>
+            <tr>
+              <th>Engine</th><th>Pages indexed</th><th>Snapshot</th><th>Sent today</th><th>Waiting</th><th>Last submission</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(["google", "bing"] as const).map((source) => {
+              const sent = arrivals?.[source];
+              const count = source === "google" ? coverage?.indexed : bing?.held;
+              const day = source === "google" ? coverage?.date : bing?.date;
+              const pending = source === "google" ? searching : loading;
+              return (
+                <tr key={source}>
+                  <td><a href={"#" + source}>{channels[source].name}</a></td>
+                  <td><strong>{count == null ? pending ? "Loading" : "Unavailable" : n(count)}</strong></td>
+                  <td>{day ? searchDate(day) : "No date"}</td>
+                  {sent ? <>
+                    <td>{n(sent.today)}</td>
+                    <td>{n(sent.waiting)}</td>
+                    <td>{sent.failed ? <span className="state warn">Failed</span> : sent.last ? date(sent.last) + " UTC" : "None yet"}</td>
+                  </> : <td colSpan={3}>{loading ? "Loading submissions" : "Submissions unavailable"}</td>}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p>Submission alerts an engine to a page. Only its own report confirms indexing. Google resets daily counts at midnight Pacific time and Bing uses UTC.</p>
+    </section>
+  );
+}
 /** What the robots of each service read, and who came from there. Counted at the server, for every visit and without cookies. */
 export function Readers({ reading, arrivals, source }: { reading?: Reading; arrivals?: Arrivals; source?: Channel["source"] }) {
   const came = (id: string) => (arrivals ? n(arrivals.people[id] ?? 0) : "Unavailable");
@@ -444,7 +491,7 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
           <span>{since}</span>
         </div>
         {!reading && <p role="status">Cloudflare could not return its counts.</p>}
-        <div className="admin-table-wrap" hidden={!reading}>
+        {(reading || arrivals) && <div className="admin-table-wrap">
           <table className="admin-table channel-table">
             <thead>
               <tr>
@@ -453,38 +500,43 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
                 <th>Read for search</th>
                 <th>Read for training</th>
                 <th>Turned away</th>
-                <th>People who came</th>
+                <th>Job page visits</th>
               </tr>
             </thead>
             <tbody>
-              {reading?.readers.map((r) => (
-                <tr key={r.source}>
-                  <td>{r.source === "exa" ? "Exa" : <a href={"#" + r.source}>{channels[r.source].name}</a>}</td>
-                  {[r.asked, r.search, r.training, r.refused].map((v, i) => (
-                    <td key={i}>{n(v)}</td>
-                  ))}
-                  <td>{r.source === "exa" ? "Not counted" : came(r.source)}</td>
-                </tr>
-              ))}
+              {(["chatgpt", "perplexity", "claude", "google", "bing", "exa"] as const).map((id) => {
+                const row = reading?.readers.find((r) => r.source === id);
+                return (
+                  <tr key={id}>
+                    <td>{id === "exa" ? "Exa" : <a href={"#" + id}>{channels[id].name}</a>}</td>
+                    {row ? [row.asked, row.search, row.training, row.refused].map((v, i) => (
+                      <td key={i}>{n(v)}</td>
+                    )) : <td colSpan={4}>Unavailable</td>}
+                    <td>{id === "exa" ? "Not counted" : came(id)}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
-        </div>
+        </div>}
         <p>
-          No cookies are used. Opened for a person means someone asked a question and the assistant opened a page to answer it. {cameNote}
+          Opened for a person counts assistant requests to answer a question. Perplexity requests are unverified. {cameNote}
           {arrivals && ` AI apps connected to EzJobs asked ${n(arrivals.assistants.today)} questions today and ${n(arrivals.assistants.yesterday)} yesterday.`}
         </p>
       </section>
     );
   const name = channels[source].name, own = reading?.readers.find((r) => r.source === source);
   const sent = source === "bing" ? arrivals?.bing : source === "google" ? arrivals?.google : null;
-  const days = (source === "bing" && arrivals?.bingDays) || [], held = days.filter((d) => d.held !== undefined).at(-1), total = (of: "shown" | "clicks") => n(days.reduce((sum, d) => sum + (d[of] ?? 0), 0));
+  const days = (source === "bing" && arrivals?.bingDays) || [], held = days.filter((d) => d.held !== undefined).at(-1);
+  const total = (of: "shown" | "clicks") => days.some((d) => d[of] !== undefined)
+    ? n(days.reduce((sum, d) => sum + (d[of] ?? 0), 0)) : "No figure";
   return (
     <>
       <div className="admin-kpis">
         {(
           [
             ...(held ? [["Pages in Bing", n(held.held!), "Bing's own count, " + date(held.date, false)], ["Shown in results", total("shown"), "Bing's count, last 4 weeks"], ["Clicks in results", total("clicks"), "Bing's count, last 4 weeks"]] : []),
-            ["People who came", came(source), "Visits to job pages from " + name],
+            ["Job page visits", came(source), "From " + name + " · Includes repeats"],
             ...(own && source !== "bing" ? [["Opened for a person", n(own.asked), "To answer a question in a chat"]] : []),
             ...(own && !held ? [["Read for search", n(own.search), "So a page can be found later"]] : []),
             ...(own?.training ? [["Read for training", n(own.training), "To teach the model"]] : []),
@@ -526,7 +578,7 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
               </tbody>
             </table>
           </div>
-          <p>Links from other sites that Bing knows of: {n(held.links ?? 0)}. It updates these figures about once a day, up to two days late.</p>
+          <p>{held.links !== undefined && <>Bing reports {n(held.links)} incoming links. </>}Figures can take two days to update.</p>
         </section>
       )}
       <section className="admin-card">
@@ -570,6 +622,7 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
         <p>
           {own && own.refused > 0 && `Turned away: ${n(own.refused)}. `}
           {sent && `EzJobs told ${name} about ${n(sent.today)} pages today and ${n(sent.yesterday)} yesterday. ${n(sent.waiting)} are waiting. `}
+          {sent?.failed && "The last submission failed. "}
           {!reading && "Cloudflare could not return its counts. "}
           {source === "bing" && arrivals && !held && "Bing's own figures are not available. "}
           {cameNote}
@@ -889,13 +942,14 @@ function GoogleReturn() {
   return null;
 }
 
-export function GoogleReport({ data }: { data: SearchReport }) {
+export function GoogleReport({ data, overview }: { data: SearchReport; overview?: boolean }) {
   const { status, totals, coverage } = data;
   return (
     <section className="admin-card admin-activity">
       <div className="panel-title">
         <h2>Google Search</h2>
-        <a className="admin-action" href={channels.google.link} target="_blank" rel="noreferrer">Search Console</a>
+        {overview ? <a className="admin-action" href="#google">Google details</a> :
+          <a className="admin-action" href={channels.google.link} target="_blank" rel="noreferrer">Search Console</a>}
       </div>
       {totals && (
         <div className="activity-figures">
@@ -914,13 +968,13 @@ export function GoogleReport({ data }: { data: SearchReport }) {
       </p>
       {data.lastSync && <p>Last successful sync <time dateTime={data.lastSync}>{date(data.lastSync)} UTC</time></p>}
       {data.canConnect && status !== "connected" && <GoogleConnection reconnect={status !== "disconnected"} />}
-      <p>
+      {!overview && <p>
         <a className="admin-action" href="https://search.google.com/search-console/index?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F"
           target="_blank" rel="noreferrer">Indexing</a>
         {coverage ? <> · {n(coverage.indexed)} indexed · {n(coverage.excluded)} not indexed · Snapshot from {searchDate(coverage.date)}</>
           : " · Snapshot unavailable"}
-      </p>
-      <p>Google counts clicks before visitors choose whether to share analytics. One person can click more than once.</p>
+      </p>}
+      <p>Clicks include repeat visits and visitors who decline analytics.</p>
     </section>
   );
 }
@@ -986,6 +1040,22 @@ export default function AdminGrowth({ view }: { view: string }) {
             : "Retry or check your admin session."}
         </p>
       ))}
+      {google.enabled && <GoogleReturn />}
+      {overview && <>
+        <div className="admin-summary">
+          {analytics?.status === "connected" ? <VisitorTotals data={analytics.summary} /> :
+            <section className="admin-card">
+              <h2>Visitors</h2>
+              <p role="status">{traffic.loading ? "Loading visitors" : analytics?.status === "disconnected" ? "PostHog read access is disconnected." : "PostHog could not return traffic data."}</p>
+            </section>}
+          {google.data ? <GoogleReport data={google.data} overview /> :
+            <section className="admin-card">
+              <h2>Google Search</h2>
+              <p role="status">{google.loading ? "Loading Search Console" : "Search Console unavailable"}</p>
+            </section>}
+        </div>
+        <Indexing arrivals={arrivals} coverage={google.data?.coverage} loading={traffic.loading && !traffic.data} searching={google.loading && !google.data} />
+      </>}
       {health.loading && !health.data && (
         <div className="admin-empty small">
           <Spinner size={24} label="Loading system health" />
@@ -996,12 +1066,10 @@ export default function AdminGrowth({ view }: { view: string }) {
           <Spinner size={24} label="Checking public pages" />
         </div>
       )}
-      {overview && analytics?.status === "connected" && <VisitorTotals data={analytics.summary} />}
-      {google.enabled && <GoogleReturn />}
-      {google.enabled && google.data && <GoogleReport data={google.data} />}
+      {!overview && google.enabled && google.data && <GoogleReport data={google.data} />}
+      {overview && health.data && <Overview data={health.data} />}
       {traffic.data && (overview || channel) && <Readers reading={reading} arrivals={arrivals} source={channel} />}
       {traffic.data && channel && <h2 className="channel-title">Visitors who accepted analytics</h2>}
-      {overview && health.data && <Overview data={health.data} />}
       {overview && traffic.data && (
         <section className="admin-card">
           <div className="panel-title">
@@ -1025,7 +1093,7 @@ export default function AdminGrowth({ view }: { view: string }) {
       {view === "operations" && health.data && <Operations data={health.data} />}
       {entries.enabled && entries.data && <LandingReport data={entries.data} />}
       {view === "growth-pages" && checks.data && <PageChecks results={checks.data} />}
-      {traffic.loading && !traffic.data && (
+      {!overview && traffic.loading && !traffic.data && (
         <div className="admin-empty small">
           <Spinner size={24} label="Loading channel traffic" />
         </div>
@@ -1034,7 +1102,7 @@ export default function AdminGrowth({ view }: { view: string }) {
         analytics &&
         (analytics.status === "connected" ? (
           <Traffic data={analytics.channels} source={channel} />
-        ) : (
+        ) : !overview && (
           <p role="status" className="admin-card">
             Channel metrics unavailable.{" "}
             {analytics.status === "disconnected"

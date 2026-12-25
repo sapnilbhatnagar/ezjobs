@@ -20,6 +20,10 @@ for (const [path, city] of browseMarkets) routes.set(`pulse=1&city=${encodeURICo
 for (const [path, { city, tech_only }] of browseViews)
   routes.set(`city=${encodeURIComponent(city)}${tech_only ? "&tech_only=true" : ""}&sort=recent&facets=true&limit=40`, path);
 
+export function isPublicBrowse(query: string) {
+  return browseViews.has(routes.get(query) ?? "");
+}
+
 // A slow public edge must not hold up the whole screen. Give it a head start,
 // then use the first complete JSON body. A normal hit never wakes Vercel.
 const headStart = 1000;

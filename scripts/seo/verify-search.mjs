@@ -19,8 +19,8 @@ async function read(path, token = "public") {
 const robots = await read("/robots.txt");
 // The first group covers search engines and the crawlers behind answers. Crawlers that fetch the whole site at once have their own.
 const groups = robots.split(/\n\s*\n/).filter(g => /^User-agent:/i.test(g));
-const agents = (g) => [...g.matchAll(/^User-agent:\s*(\S+)/gim)].map(m => m[1]);
-assert.deepEqual(groups.map(agents), [["*"], ["GPTBot", "ClaudeBot", "meta-externalagent"], ["meta-webindexer", "ShapBot"], ["AhrefsBot"]]);
+const groupAgents = (g) => [...g.matchAll(/^User-agent:\s*(\S+)/gim)].map(m => m[1]);
+assert.deepEqual(groups.map(groupAgents), [["*"], ["GPTBot", "ClaudeBot", "meta-externalagent"], ["meta-webindexer", "ShapBot"], ["AhrefsBot"]]);
 assert.match(groups[0], /^Allow: \/\s*$/m);
 const closed = (g) => [...g.matchAll(/^Disallow:\s*(\S+)/gim)].map(m => m[1]);
 for (const route of ["/role/", "/api/", "/admin", "/account", "/tracker"]) assert.ok(groups.slice(0, 3).every(g => closed(g).includes(route)));
@@ -28,19 +28,27 @@ assert.ok(closed(groups[0]).every(path => ["/role/", "/api/", "/admin", "/accoun
   || path.startsWith("/?*")), "Review new robots exclusions");
 for (const file of ["sitemap.xml", "jobs-sitemap.xml"]) assert.ok(robots.includes("Sitemap: " + origin + "/" + file));
 
-const path = "/jobs/remote";
-const hub = await read(path);
-const job = hub.match(/href="(\/job\/[a-z0-9-]+)"/)?.[1];
-assert.ok(job, "No public role link");
+// A fresh list may consist entirely of wide /role/ previews. Those are
+// deliberately excluded from search. Pick a /job/ from a published sitemap.
+const files = [...(await read("/jobs-sitemap.xml")).matchAll(/<loc>[^<]+(\/jobs-sitemap-\d+\.xml)<\/loc>/g)];
+let job;
+// Job files follow the list files and precede the salary files.
+for (const [, file] of files.reverse().slice(0, 4)) {
+  job = (await read(file)).match(/<loc>[^<]+(\/job\/[a-z0-9-]+)<\/loc>/)?.[1];
+  if (job) break;
+}
+assert.ok(job, "No public job in the last four job sitemaps");
+const path = "/jobs/remote", role = "/jobs/role/software-engineer", guide = "/guides";
 for (const agent of agents) {
-  for (const route of ["/", path, job]) {
+  for (const route of ["/", path, role, job, guide]) {
     const html = await read(route, agent);
     assert.ok(html.includes('rel="canonical" href="' + origin + route + '"'), agent + " canonical " + route);
     assert.ok(!/<meta[^>]+content="[^"]*\b(?:noindex|nosnippet)\b/i.test(html), agent + " indexing " + route);
     assert.ok(/<h1[ >]/.test(html), agent + " missing heading " + route);
     if (route === "/") assert.ok(html.includes('href="/jobs"'));
-    if (route === path) assert.ok(html.includes('href="/job/'));
+    if (route === path || route === role) assert.match(html, /href="\/(job|role)\//);
+    if (route === guide) assert.ok(html.includes('href="/guides/'));
     if (route === job) assert.match(html, /Apply on employer site|Unlock with a pass/);
   }
-  console.log(agent, "route check passed for homepage, remote jobs and a linked role");
+  console.log(agent, "route check passed for homepage, remote jobs, role list, sitemap job and guides");
 }

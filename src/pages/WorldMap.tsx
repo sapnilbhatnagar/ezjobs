@@ -57,6 +57,7 @@ const companies = (n: number) =>
   format(n) + (n === 1 ? " employer" : " employers");
 const noLands: never[] = [];
 const blank: AtlasData = { cities: [], firms: [], points: [], groups: [] };
+const noResults = withIndex(aggregate(blank, emptyFilters, ""), [], null);
 const photos =
   "berlin london new-york paris san-francisco singapore sydney tokyo toronto".split(
     " ",
@@ -83,7 +84,7 @@ export default function WorldMap() {
       industry: every ? "all" : "",
     }),
     [panel, setPanel] = useState(false),
-    [hiring, setHiring] = useState(false),
+    [hiring, setHiring] = useState(!params.get("focus") && /^[A-Z]{2}$/.test(market)),
     [collapsed, setCollapsed] = useState(false);
   const [query, setQuery] = useState(""),
     [selected, setSelected] = useState(""),
@@ -137,7 +138,7 @@ export default function WorldMap() {
     setPanel(false);
     setQuery("");
     inspect("");
-    setHiring(false);
+    if (city) setHiring(false);
     setLimit(25);
     setCollapsed(false);
     if (city)
@@ -163,7 +164,9 @@ export default function WorldMap() {
   const tech = !filters.industry, sector = tech || filters.industry === "all" ? "" : filters.industry;
   const joined = !filters.yc && !sector;
   const question = JSON.stringify([scope, city?.country_code, filters.team, filters.workplace, posted, joined, tech, showFirms]);
-  const named = data !== blank && (!focus || !!city || places !== undefined);
+  // A worldwide or country view already knows its scope. Start both reads
+  // together. A city needs the atlas first to disambiguate its country.
+  const named = !focus || !!city || (data !== blank && places !== undefined);
   useEffect(() => {
     if (!named) return;
     if (!joined) { setExtra({ key: question, data: null }); return; }
@@ -177,10 +180,14 @@ export default function WorldMap() {
     return () => ac.abort();
   }, [question, named]);
   // Show both counts together. A number that jumps a moment later reads as a mistake.
-  const ready = named && extra?.key === question;
+  const ready = data !== blank && named && extra?.key === question;
+  const base = useMemo(
+    () => aggregate(data, filters, city?.id || "", posted),
+    [data, filters, city, posted],
+  );
   const latest = useMemo(
-    () => withIndex(aggregate(data, filters, city?.id || "", posted), cities, extra?.key === question ? extra.data : null),
-    [data, filters, city, posted, cities, extra, question],
+    () => ready ? withIndex(base, cities, extra.data) : noResults,
+    [ready, base, cities, extra],
   );
   const settled = useRef(latest);
   if (ready) settled.current = latest;
@@ -197,13 +204,13 @@ export default function WorldMap() {
     return labels;
   }, [data, places]);
   useEffect(() => {
-    if (data === blank || city) return;
+    if (data === blank || city || (market && !countries.has(market) && places === undefined)) return;
     const country = countries.has(market) ? market : "";
     setFilters((f) => (f.country === country ? f : { ...f, country }));
     setHiring(!!country);
     setQuery("");
     setSelected("");
-  }, [market, data, countries, city]);
+  }, [market, data, countries, city, places]);
   const searchPlaces = showFirms ? "" : query;
   const term = placeKey(searchPlaces);
   const countryResults = !term

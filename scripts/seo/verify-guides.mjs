@@ -98,9 +98,9 @@ for (const [route, {title,description}] of Object.entries(productMeta)) {
 }
 report.checks.push('Homepage, Map, Pricing and About have unique source titles, canonical links, matching descriptions and social tags. Job search routes explain dates and pricing without JavaScript.');
 const sitemap=await get('/sitemap.xml');assert.match(sitemap.response.headers.get('content-type')||'',/(application|text)\/xml/);assert.match(sitemap.body,/^<\?xml/);assert.equal((sitemap.body.match(/<url>/g)||[]).length,manifest.guides.length+8+answers.length);for(const route of ['/','/about','/pricing','/map','/jobs','/guides',...manifest.guides.map(g=>g.route)])assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+route}</loc>`));assert.equal((sitemap.body.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)||[]).length,manifest.guides.length+5+answers.length);
-for (const route of ['/', '/map', '/about']) {
-  assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+route}</loc><lastmod>2026-12-21</lastmod>`));
-}
+assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin}/</loc><lastmod>2026-12-25</lastmod>`));
+assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin}/about</loc><lastmod>2026-12-25</lastmod>`));
+assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin}/map</loc><lastmod>2026-12-21</lastmod>`));
 report.checks.push(`Sitemap is XML with all ${manifest.guides.length+8+answers.length} URLs and guide lastmod dates.`);
 const {body: study} = await get(studyPath);
 assert.ok(index.body.includes(`href="${studyPath}"`));
@@ -116,12 +116,33 @@ assert.equal(article.image, canonicalOrigin + "/guide-assets/uk-work-patterns.pn
 assert.equal(meta(study, "og:image", "property"), article.image);
 resources.add("/guide-assets/uk-work-patterns.png");
 assert.equal(article.datePublished, studyDate);
+const { body: assistantGuide } = await get('/llms.txt');
+const { body: home } = await get('/');
+const { body: lists } = await get('/lists.json');
+const titlePaths = JSON.parse(lists).flatMap(([, links]) => links.map(([href]) => href)).filter(p => /^\/jobs\/role\/[^/]+$/.test(p));
+const byField = assistantGuide.split('## Job titles by field')[1] ?? '';
+const titleLinks = [...byField.matchAll(/^- [^:\n]+: (.+)$/gm)].flatMap(([, line]) => line.split(', ').map(slug => '/jobs/role/' + slug));
+assert.deepEqual(titleLinks.sort(), titlePaths.sort(), 'Role titles match the homepage snapshot');
+report.checks.push(`Assistant guide matches all ${titlePaths.length} job title lists linked from the homepage.`);
 for (const a of answers) {
   const { body } = await get(a.route), page = text(body);
   assert.ok(body.includes(`<title>${a.titleTag}</title>`) && body.includes(`rel="canonical" href="${canonicalOrigin + a.route}"`), a.route);
   assert.equal((body.match(/<h1/g) ?? []).length, 1, a.route);
   assert.ok(page.includes(a.title) && page.includes(a.standfirst) && !body.includes('{{'), a.route);
-  const faq = JSON.parse(body.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'].find((item) => item['@type'] === 'FAQPage');
+  const graph = JSON.parse(body.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
+  const article = graph.find(item => item['@type'] === 'Article');
+  assert.equal(article.mainEntityOfPage, canonicalOrigin + a.route);
+  assert.equal(meta(body, 'article:published_time', 'property'), article.datePublished);
+  assert.equal(meta(body, 'article:modified_time', 'property'), article.dateModified);
+  assert.equal(meta(body, 'og:image', 'property'), article.image);
+  for (const dimension of ['width','height']) assert.match(meta(body, 'og:image:' + dimension, 'property'), /^[1-9]\d*$/, a.route);
+  if (a.eyebrow === 'Job titles') {
+    assert.ok(home.includes(`href="${a.route}"`) && assistantGuide.includes(canonicalOrigin + a.route), a.route);
+    const jobs = [...body.matchAll(/href="(\/jobs\/role\/[a-z-]+)"/g)].map(m => m[1]);
+    assert.ok(new Set(jobs).size >= 3, a.route + ' compares at least three roles');
+    assert.match(body, /<a href="https:\/\/(?!www\.ezjobs\.company)/, a.route + ' includes an external reference');
+  }
+  const faq = graph.find((item) => item['@type'] === 'FAQPage');
   for (const { name, acceptedAnswer } of faq.mainEntity) assert.ok(page.includes(name) && page.includes(acceptedAnswer.text), name);
   assert.ok(index.body.includes(`href="${a.route}"`) && sitemap.body.includes(`<loc>${canonicalOrigin + a.route}</loc><lastmod>${a.modified ?? a.date}</lastmod>`), a.route);
   assert.equal(landingPage(a.route), a.route);

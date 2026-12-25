@@ -74,7 +74,7 @@ export const aboutAnswers = [
   ],
   [
     "Does opening a job mark it as applied?",
-    "You decide when to mark a role as Applied. Opening the employer’s page leaves your stage unchanged. Guest saves stay in this browser. Sign in to sync your applications across devices.",
+    "Opening the employer’s page leaves your stage unchanged. Auto-apply marks a role as Applied when Recruitee confirms receipt. For other applications, update the stage yourself after you submit. Guest saves stay in this browser. Sign in to sync your applications across devices.",
   ],
   [
     "Which open data does EzJobs use?",

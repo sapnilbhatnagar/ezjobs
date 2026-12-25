@@ -53,3 +53,9 @@ it("keeps a closed plan accessible without offering an upgrade or a new applicat
   expect(html).toContain("Closed role");
   expect(html).not.toMatch(/View passes|Apply on employer portal|Read the free preview/);
 });
+
+it("keeps CV preparation on accessible, open roles", () => {
+  expect(view(false)).toContain("Prepare with CV");
+  expect(view(true)).not.toContain("Prepare with CV");
+  expect(view(false, "closed")).not.toContain("Prepare with CV");
+});

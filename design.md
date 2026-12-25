@@ -1,5 +1,11 @@
 # EzJobs design system
 
+## 25 December 2026 · Applying from job details and reading search results in Admin
+
+Top pick opens CV preparation for an accessible open role. People can also start from the button below priority. Reading a file, saving a role and opening an employer site leave submission to the applicant. Show the selected employer and role, editable contact fields and any supported screening questions before Send application. Offer the original employer link throughout. For Lever and Greenhouse the optional Chrome extension fills a form for review on the portal.
+
+Admin shows visitor and Google reports together on laptops. Search indexing puts the date beside each engine’s count and separates submissions, failures and waiting pages. Unavailable readings remain distinct from zero. The parchment or night choice stays in the browser.
+
 ## 24 December 2026 · Weekly job emails and the lifetime tile
 
 The email button sits beside Saved in the Job List toolbar and keeps its place while it loads. Once on, it reads "Weekly email is on" and one line under the toolbar says how to stop it. A guest creates an account first and returns to the same search, where the email is switched on. Your data in the account menu lists the searches someone follows. The lifetime pass is one full-width tile under the three passes.

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   Button,
   Dialog,
@@ -27,6 +27,10 @@ import { useAccess } from "../lib/Access";
 import { backendConfigured } from "../lib/backend";
 import { postedLabel } from "../lib/freshness";
 import { track, trackRole } from "../lib/analytics";
+import { offerUrl } from "../../shared/applicationForm";
+
+const ApplyWithCV = lazy(() => import("./ApplyWithCV"));
+
 /** "Shoreditch, London", or just "Manchester" for a city-wide employer. */
 function placeLine(company: { area: string; city: string }) {
   const city = company.city.split("-").map((w) => (w ? w[0]!.toUpperCase() + w.slice(1) : w)).join(" ");
@@ -74,10 +78,15 @@ export default function JobDetail({
   const closed = job.status === "closed" || full?.status === "closed";
   const [copy, setCopy] = useState("Copy link");
   const link = "https://www.ezjobs.company" + rolePath(job.id);
+  const [preparing, setPreparing] = useState(false);
+  const cvButton = useRef<HTMLButtonElement>(null);
+  const canPrepare = job.live && !locked && !closed && !!posting?.url &&
+    (!record || (!record.appliedAt && ["Prioritised", "Preparing", "Referral"].includes(record.stage)));
   const [added, setAdded] = useState(false);
   useEffect(() => {
     setCopy("Copy link");
     setAdded(false);
+    setPreparing(false);
   }, [job.id, open]);
   return (
     <Dialog
@@ -151,7 +160,10 @@ export default function JobDetail({
                     }
                     onClick={() => {
                       prioritise(job, option.value);
-                      if (option.value === "top") setAdded(true);
+                      if (option.value === "top") {
+                        setAdded(true);
+                        if (canPrepare) setPreparing(true);
+                      }
                     }}
                   >
                     {option.value === "top" && <Star size={14} />}{" "}
@@ -160,6 +172,21 @@ export default function JobDetail({
                 ))}
               </div>
             </div>
+            {canPrepare && posting?.url && !preparing && (
+              <Button ref={cvButton} variant="outlined" onClick={() => setPreparing(true)}>
+                {job.id.startsWith("recruitee-") && offerUrl(posting.url) ? "Check auto-apply availability" : "Prepare with CV"}
+              </Button>
+            )}
+            {preparing && open && job.live && !locked && !closed && posting?.url && (
+              <Suspense fallback={<p role="status">Opening application…</p>}>
+                <ApplyWithCV key={job.id + posting.url} job={job} company={company.name}
+                  onDismiss={() => {
+                    setPreparing(false);
+                    requestAnimationFrame(() => cvButton.current?.focus());
+                  }}
+                  url={posting.url} description={posting.fullDescription || posting.summary || ""} />
+              </Suspense>
+            )}
             <div className="jd-description">
               {locked ? (
                 <>
@@ -309,6 +336,7 @@ export default function JobDetail({
               variant="contained"
               onClick={() => {
                 prioritise(job);
+                if (canPrepare) setPreparing(true);
                 setAdded(true);
               }}
             >

@@ -187,8 +187,8 @@ export function VisitorTotals({ data, details = false }: { data: Audience; detai
           })} UTC</time>
         </> : "No visitor events in 14 days"}
       </p>
-      <p>Distinct IDs with a page view. Includes today in UTC. Only visitors who accept analytics count.
-        Signed-in admins, admin pages and consent tests are excluded. Signed-out staff may still count.</p>
+      <p>Distinct visitors who accepted analytics. Periods include today in UTC.
+        {details && " Signed-in admins, admin pages and consent tests are excluded. Signed-out staff may still count."}</p>
     </section>
   );
 }

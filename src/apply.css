@@ -1,0 +1,31 @@
+.cv-apply {
+  background: var(--folio-paper);
+  border: 1px solid var(--folio-line);
+  border-radius: 12px;
+  padding: 18px;
+  margin: 16px 0;
+  color: var(--folio-ink);
+  font: 450 14px/1.55 AdminSans, sans-serif;
+}
+.cv-apply :is(h3, p) { margin: 0 0 8px; }
+.cv-apply h3 { font-size: 17px; }
+.cv-apply fieldset, .cv-contact { display: grid; gap: 12px; border: 0; min-width: 0; padding: 0; margin: 14px 0; }
+.cv-contact { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin: 0; }
+.cv-apply label { display: grid; min-width: 0; gap: 5px; font-size: 13px; font-weight: 560; }
+.cv-apply :is(input, textarea, select) {
+  font: 450 14px/1.4 AdminSans, sans-serif;
+  border: 1px solid var(--folio-line);
+  border-radius: 7px;
+  padding: 9px;
+  color: inherit;
+  background: white;
+  min-width: 0;
+}
+.cv-apply input::file-selector-button {
+  border: 0; padding: 7px 12px; margin-right: 12px; border-radius: 5px;
+  background: var(--folio-soft); color: var(--folio-ink); font: inherit; cursor: pointer;
+}
+.cv-apply :is(summary, a) { cursor: pointer; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.cv-apply summary { margin-bottom: 6px; }
+.cv-apply :focus-visible { outline: 2px solid var(--folio-ink); outline-offset: 2px; }
+.cv-options { display: flex; align-items: center; justify-content: space-between; }

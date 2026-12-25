@@ -22,7 +22,7 @@ import {
   Bell,
   SlidersHorizontal,
 } from "lucide-react";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Spinner from "../components/Spinner";
 import DirectoryContent from "./DirectoryContent";
 import Brand from "../components/Brand";
@@ -395,10 +395,15 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
     state.scope === "world" ||
     state.scope === "country:GB" ||
     city?.country_code === "GB";
-  const nearby = country ? live.filter(c => c.country_code === country.code) : live;
-  const hiring = [...live, ...regional].filter(c => sizeOf(c, state.all) !== 0);
-  const placeCities = city ? 1 : live.filter(c => sizeOf(c, state.all) !== 0 && (!country || c.country_code === country.code)).length;
-  const placeCountries = new Set(hiring.map(c => c.country_code)).size;
+  const nearby = useMemo(() => country ? live.filter(c => c.country_code === country.code) : live, [country, live]);
+  const totals = useMemo(() => {
+    const hiring = live.filter(c => sizeOf(c, state.all) !== 0);
+    const codes = new Set(hiring.map(c => c.country_code));
+    for (const c of regional) if (sizeOf(c, state.all) !== 0) codes.add(c.country_code);
+    return { cities: hiring.length, countries: codes.size };
+  }, [live, regional, state.all]);
+  const placeCities = city ? 1 : country ? nearby.filter(c => sizeOf(c, state.all) !== 0).length : totals.cities;
+  const placeCountries = totals.countries;
 
   const filtered = !!(
     state.q ||
@@ -448,56 +453,61 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
       cities.some((c) => c.id === scope && c.country_code === "GB");
     set({ scope, visa: uk && state.visa });
   };
+  // Card location labels also change when the geography request completes.
   const byRole = useMemo(() => {
     const map = new Map<string, { company: Company; job: Job }>();
     const companies = rows === results.items ? results.companies : asCompanies(rows, state.scope);
     for (const c of companies)
       for (const j of c.jobs) map.set(j.id, { company: c, job: j });
     return map;
-  }, [rows, results.items, results.companies, state.scope]);
+  }, [rows, results.items, results.companies, state.scope, cities]);
   const savedIds = useMemo(() => new Set(saved), [saved]);
-  const openRole = (role: CatalogueRole, from: HTMLElement) => {
-    const hit = byRole.get(role.id);
+  const openRole = useCallback((id: string, from: HTMLElement) => {
+    const hit = byRole.get(id);
     if (!hit || !access.canOpen(hit.job)) return;
     opener.current = from;
     sound.play("expand");
     setShared("");
     setProblem("");
     setOpen(hit);
-  };
-  const unlock = (reason?: string, id?: string) => {
+  }, [access.canOpen, byRole, sound.play]);
+  const unlock = useCallback((reason: string, id: string) => {
     sound.play("click");
-    if (id) track("locked_role_clicked", { surface: "list" });
-    access.openPaywall(reason, id);
-  };
-  const card = (role: CatalogueRole) => (
-    <li key={role.id}>
-      <RoleCard
-        role={role}
-        hit={byRole.get(role.id)}
-        scope={state.scope}
-        canOpen={(hit) => access.canOpen(hit.job)}
-        saved={savedIds.has(role.id)}
-        onOpen={(el) => openRole(role, el)}
-        onEmployer={state.employer ? undefined : () => {
-          set({ employer: role.company.id });
-          document.getElementById("jl-latest")?.focus();
-        }}
-        onSave={() => toggleSave(role.id)}
-        onUnlock={(reason) => {
-          const extra = results.items.filter(item => "locked" in item && item.locked).length;
-          unlock(extra > 1 ? `${reason} and ${extra - 1} other ${extra === 2 ? "role" : "roles"} shown with these results` : reason, role.id);
-        }}
-      />
-    </li>
-  );
-  const toggleSave = (id: string) => {
+    track("locked_role_clicked", { surface: "list" });
+    const extra = results.items.filter(item => item.locked).length;
+    access.openPaywall(extra > 1 ? `${reason} and ${extra - 1} other ${extra === 2 ? "role" : "roles"} shown with these results` : reason, id);
+  }, [access.openPaywall, results.items, sound.play]);
+  const filterEmployer = useCallback((employer: string) => {
+    sound.play("select");
+    setState(s => ({ ...s, employer }));
+    document.getElementById("jl-latest")?.focus();
+  }, [sound.play]);
+  const toggleSave = useCallback((id: string, saved: boolean) => {
     const hit = byRole.get(id);
-    if (hit && !savedIds.has(id)) trackRole("role_saved", hit.job, hit.company);
-    sound.play(savedIds.has(id) ? "remove" : "save");
+    if (hit && !saved) trackRole("role_saved", hit.job, hit.company);
+    sound.play(saved ? "remove" : "save");
     setSaved((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  }, [byRole, setSaved, sound.play]);
+  const card = (role: CatalogueRole) => {
+    const hit = byRole.get(role.id);
+    if (!hit) return null;
+    return (
+      <li key={role.id}>
+        <RoleCard
+          role={role}
+          hit={hit}
+          scope={state.scope}
+          open={!role.locked && access.canOpen(hit.job)}
+          posted={postedLabel(hit.job)}
+          saved={savedIds.has(role.id)}
+          onOpen={openRole}
+          onEmployer={state.employer ? undefined : filterEmployer}
+          onSave={toggleSave}
+          onUnlock={unlock}
+        />
+      </li>
+    );
   };
-
   const filters = (
     <div className="jl-filters-body">
       <fieldset className="jl-group">
@@ -960,7 +970,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
           cities={live}
           countries={liveCountries}
           all={state.all}
-          total={{ cities: live.filter(c => sizeOf(c, state.all) !== 0).length, countries: placeCountries }}
+          total={totals}
           scope={state.scope}
           onPick={pickPlace}
         />
@@ -1006,26 +1016,28 @@ function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
   );
 }
 
-function RoleCard({
+const RoleCard = memo(function RoleCard({
   role,
   hit,
   scope,
-  canOpen,
+  open,
+  posted,
   saved,
   onOpen,
   onSave,
   onEmployer,
   onUnlock,
 }: {
-  role: CatalogueRole & { locked?: boolean };
-  hit?: { company: Company; job: Job };
+  role: CatalogueRole;
+  hit: { company: Company; job: Job };
   scope: string;
-  canOpen: (hit: { company: Company; job: Job }) => boolean;
+  open: boolean;
+  posted: string;
   saved: boolean;
-  onOpen: (from: HTMLElement) => void;
-  onEmployer?: () => void;
-  onSave: () => void;
-  onUnlock: (reason?: string) => void;
+  onOpen: (id: string, from: HTMLElement) => void;
+  onEmployer?: (id: string) => void;
+  onSave: (id: string, saved: boolean) => void;
+  onUnlock: (reason: string, id: string) => void;
 }) {
   const office =
     role.offices.find((o) => o.city_id === scope) ?? role.offices[0];
@@ -1038,9 +1050,7 @@ function RoleCard({
       : [cityLabel(cityId), country]
           .filter((v, i, list) => v && list.indexOf(v) === i)
           .join(", ");
-  if (!hit) return null;
   const { company, job } = hit;
-  const open = !role.locked && canOpen(hit);
   const work = workplaceLabel(job, cityId);
   // Pay only when the employer states it; "Not listed" on most cards would be noise.
   const stated = job.live ? salaryLabel(job, cityId) : null;
@@ -1059,13 +1069,13 @@ function RoleCard({
             {!open ? (
               <AppLink href={rolePath(job.id)} title="Preview this role">{job.title}</AppLink>
             ) : (
-              <button type="button" title="View job details" onPointerEnter={warmDetail} onFocus={warmDetail} onClick={(e) => onOpen(e.currentTarget)}>
+              <button type="button" title="View job details" onPointerEnter={warmDetail} onFocus={warmDetail} onClick={(e) => onOpen(role.id, e.currentTarget)}>
                 {job.title}
               </button>
             )}
           </h3>
           <p>{onEmployer && role.company.id ? (
-            <button className="jl-employer" type="button" onClick={onEmployer}
+            <button className="jl-employer" type="button" onClick={() => onEmployer(role.company.id)}
               title={`Filter by ${company.name}`}>{company.name}</button>
           ) : company.name}{isNew && <span className="jl-new">New</span>}</p>
         </div>
@@ -1091,7 +1101,7 @@ function RoleCard({
           : <MapPin size={14} aria-hidden="true" />}
         <span>
           {place}
-          <small>{postedLabel(job)}</small>
+          <small>{posted}</small>
         </span>
       </span>
       <div className="jl-card-foot">
@@ -1106,9 +1116,9 @@ function RoleCard({
                 ? `Remove ${job.title} from saved`
                 : `Save ${job.title}`
           }
-          onClick={open ? onSave : e => {
+          onClick={open ? () => onSave(role.id, saved) : e => {
             e.currentTarget.focus({ preventScroll: true });
-            onUnlock(`${job.title} at ${company.name}`);
+            onUnlock(`${job.title} at ${company.name}`, role.id);
           }}
         >
           <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
@@ -1119,7 +1129,7 @@ function RoleCard({
             className="jl-apply jl-unlock-role"
             onClick={e => {
               e.currentTarget.focus({ preventScroll: true });
-              onUnlock(`${job.title} at ${company.name}`);
+              onUnlock(`${job.title} at ${company.name}`, role.id);
             }}
           >
             <Lock size={14} aria-hidden="true" /> Unlock link
@@ -1139,7 +1149,7 @@ function RoleCard({
       </div>
     </article>
   );
-}
+});
 
 function PlacePicker({
   loading,
@@ -1169,21 +1179,26 @@ function PlacePicker({
     if (!open) setFilter("");
   }, [open]);
   const query = placeKey(filter);
-  const groups = !open ? [] : countries
-    .map((c) => ({
-      ...c,
-      countryMatch: countryMatch(c.code, c.name, query),
-      cities: cities
-        .filter((g) => g.country_code === c.code)
-        .sort((a, b) => (sizeOf(b, all) ?? 0) - (sizeOf(a, all) ?? 0)),
-    }))
-    .map((g) => ({
-      ...g,
-      roles: g.regional ? sizeOf(g.regional, all) ?? 0 : g.cities.reduce((t, c) => t + (sizeOf(c, all) ?? 0), 0),
-      cities: g.countryMatch ? g.cities : g.cities.filter(c => placeKey(c.label).includes(query)),
-    }))
-    .filter((g) => g.cities.length || (g.regional?.roles && g.countryMatch))
-    .sort((a, b) => b.roles - a.roles);
+  // Group and rank once per opening. Typing only filters the prepared names.
+  const ranked = useMemo(() => {
+    if (!open) return [];
+    const byCountry = new Map<string, Geography[]>();
+    for (const city of cities) {
+      const group = byCountry.get(city.country_code);
+      if (group) group.push(city);
+      else byCountry.set(city.country_code, [city]);
+    }
+    return countries.map(country => {
+      const local = byCountry.get(country.code) ?? [];
+      local.sort((a, b) => (sizeOf(b, all) ?? 0) - (sizeOf(a, all) ?? 0));
+      const roles = country.regional ? sizeOf(country.regional, all) ?? 0 : local.reduce((t, c) => t + (sizeOf(c, all) ?? 0), 0);
+      return { ...country, roles, cities: local.map(c => ({ ...c, search: placeKey(c.label) })) };
+    }).sort((a, b) => b.roles - a.roles);
+  }, [open, cities, countries, all]);
+  const groups = ranked.map(g => {
+    const match = countryMatch(g.code, g.name, query);
+    return { ...g, countryMatch: match, cities: match ? g.cities : g.cities.filter(c => c.search.includes(query)) };
+  }).filter(g => g.cities.length || (g.regional?.roles && g.countryMatch));
   return (
     <Dialog
       open={open}

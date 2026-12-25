@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
 import { VisitorTotals } from "./AdminActivity";
-import AdminGrowth, { LandingReport, GoogleReport, Readers } from "./AdminGrowth";
+import AdminGrowth, { Indexing, LandingReport, GoogleReport, Readers } from "./AdminGrowth";
 
 // Run mount effects after rendering, with local reports and a controllable clock.
 const { effects, monitor } = vi.hoisted(() => ({
@@ -39,9 +39,39 @@ it("shows Bing's own figures beside the visits, and says when Bing did not answe
   const html = renderToStaticMarkup(<Readers source="bing" arrivals={arrivals} />);
   expect(html).toContain("<td>59</td><td>31</td><td>No figure</td><td>No figure</td>");
   expect(html).toContain("<span>Pages in Bing</span><strong>59</strong>");
-  expect(html).toContain("<span>People who came</span><strong>2</strong>");
+  expect(html).toContain("<span>Job page visits</span><strong>2</strong>");
   expect(renderToStaticMarkup(<Readers source="chatgpt" arrivals={arrivals} />)).not.toContain("Pages in Bing");
   expect(renderToStaticMarkup(<Readers source="bing" arrivals={{ ...arrivals, bingDays: null }} />)).toContain("figures are not available");
+});
+
+it("keeps submission counts, failures and dated coverage distinct in the overview", () => {
+  const arrivals = {
+    status: "connected" as const,
+    people: { claude: 17 },
+    assistants: { today: 0, yesterday: 0 },
+    google: { today: 44, yesterday: 1, waiting: 12, failed: "private diagnostic", last: null },
+    bing: null,
+    bingDays: [{ date: "2026-12-22", held: 0 }, { date: "2026-12-23", clicks: 1 }],
+  };
+  const html = renderToStaticMarkup(<Indexing arrivals={arrivals} loading={false} searching={false}
+    coverage={{ date: "2026-12-20", indexed: 1598, excluded: 101 }} />);
+  expect(html).toContain("<strong>1,598</strong></td><td>20 Dec 2026</td><td>44</td><td>12</td>");
+  expect(html).toContain("Failed");
+  expect(html).not.toContain("private diagnostic");
+  expect(html).toContain("<strong>0</strong></td><td>22 Dec 2026</td>");
+  expect(html).toContain("Submissions unavailable");
+  expect(html).toContain('href="#growth-pages"');
+  const noCloudflare = renderToStaticMarkup(<Readers arrivals={arrivals} />);
+  expect(noCloudflare).toContain("Cloudflare could not return its counts");
+  expect(noCloudflare).toContain("<td>17</td>");
+});
+
+it("does not report unmeasured Bing clicks or impressions as zero", () => {
+  const arrivals = { status: "connected" as const, people: {}, bing: null, google: null,
+    assistants: { today: 0, yesterday: 0 }, bingDays: [{ date: "2026-12-22", held: 58 }] };
+  const html = renderToStaticMarkup(<Readers source="bing" arrivals={arrivals} />);
+  expect(html).toContain("<span>Clicks in results</span><strong>No figure</strong>");
+  expect(html).toContain("<span>Shown in results</span><strong>No figure</strong>");
 });
 
 it("offers webmaster links on quiet days and distinguishes missing access", () => {
