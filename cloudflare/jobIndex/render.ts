@@ -172,7 +172,7 @@ function answers(ix: JobIndex, spec: Spec, rows: number[], f: ReturnType<typeof 
   return out;
 }
 
-function related(ix: JobIndex, spec: Spec) {
+function related(ix: JobIndex, spec: Spec, kinds: [number, number][]) {
   const groups: [string, string, [string, string, number][]][] = [], home = within(ix, { ...spec, path: "" })(""), base = home ?? "/jobs", parts = base.split("/").length;
   const role = roleOf(ix, spec), add = (id: string, title: string, items: [string, string, number][], most = 60, first = (_path: string) => 0) => { if (items.length) groups.push([id, title, items.sort((a, b) => first(b[0]) - first(a[0]) || b[2] - a[2]).slice(0, most)]); };
   const cities: [string, string, number][] = [], countries: [string, string, number][] = [], here: [string, string, number][] = [], roles: [string, string, number][] = [], elsewhere: [string, string, number][] = [], more: [string, string, number][] = [], places: [string, string, number][] = [];
@@ -184,6 +184,12 @@ function related(ix: JobIndex, spec: Spec) {
     const [slug, name] = ix.head.companies[spec.filter.company], own = "/jobs/company/" + slug;
     add("employer", `More jobs at ${clean(name)}`, [...ix.pages].filter(([path]) => (path === own || path.startsWith(own + "/")) && path !== spec.path).map(([path, [jobs]]) => [path, upper(parsePage(path, ix)!.title), jobs]));
     if (spec.kind === "firm") return groups;
+    // Its answers already link its cities. Beyond those it leads only to the roles it hires for: the worldwide city, role
+    // and browse lists were most of the text on every employer's page and made one read like the next. /jobs keeps them.
+    if (spec.kind === "company") {
+      add("by-role", "The same roles at other employers", kinds.slice(0, 12).flatMap(([k]): [string, string, number][] => { const path = "/jobs/role/" + families[k].slug; return ix.pages.has(path) ? [[path, named(families[k].slug), ix.pages.get(path)![0]]] : []; }));
+      return groups;
+    }
   }
   // A list by level, intake, subject, hours, age or pay leads to its own subjects and intakes, then to the same list elsewhere.
   if (byKind.has(spec.kind)) {
@@ -332,7 +338,7 @@ export function render(ix: JobIndex, path: string): string | null {
   const at = (n: number) => (n === 1 ? base : `${base}/page/${n}`), steps = [page > 1 && link(at(page - 1), "Previous page"), page < pages && link(at(page + 1), "Next page")];
   for (let n = page + 2; n <= Math.min(pages, page + 8); n++) steps.push(link(at(n), "Page " + n));
   const pagination = pages > 1 ? `<nav class="links" aria-label="Results pages">${steps.filter(Boolean).join(" ")}</nav>` : "";
-  const groups = paged ? [] : related(ix, spec), questions = paged ? [] : answers(ix, spec, rows, f);
+  const groups = paged ? [] : related(ix, spec, f.kinds), questions = paged ? [] : answers(ix, spec, rows, f);
   const map = !paged && spec.kind === "country" ? link(everyIndustry(`/map?market=${ix.head.countries[spec.country!][0]}&posted=21`), "Explore the area on Job Maps") : "";
   // The site opens on technology, so a list of every industry offers its technology jobs first.
   const tech = paged ? "" : ["/tech", "/startups"].map((own) => (ix.pages.has(base + own) ? chip(ix, base + own, upper(parsePage(base + own, ix)!.title)) : "")).join(" ").trim();

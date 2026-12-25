@@ -58,18 +58,24 @@ export function largestLists(ix: JobIndex, tech = techPages(ix)) {
   const all = [...ix.pages].filter(([path]) => !path.startsWith("/jobs/company/")).sort((a, b) => b[1][0] - a[1][0]).map(([path]) => path), lead = new Set(all.filter(tech).slice(0, DAILY / 2));
   return [...lead, ...all.filter((path) => !lead.has(path)).slice(0, DAILY - lead.size)];
 }
+/** Any one of them passes a notice on to all the others (indexnow.org/faq). Bing's address answers 429 to Cloudflare's
+ *  shared senders while it takes the same notice from elsewhere, so Yandex is asked first. */
+export const NOTICE_TO = ["https://yandex.com/indexnow", "https://api.indexnow.org/indexnow"];
 /** Delivers one batch, or says what went wrong and how long to wait before trying again. */
 export async function announce(lines: string[], send: typeof fetch = fetch): Promise<{ wait: number; failed?: string }> {
-  try {
-    const answer = await send("https://api.indexnow.org/indexnow", {
+  const body = JSON.stringify({ host, key, keyLocation: `${origin}/${key}.txt`, urlList: lines.map((line) => origin + line.replace(/^-/, "")) });
+  let wait = 0, failed = "";
+  for (const to of NOTICE_TO) {
+    try {
       // Cloudflare knows no "error" here, and a redirect is a failure below.
-      method: "POST", redirect: "manual", signal: AbortSignal.timeout(10_000), headers: { "Content-Type": "application/json; charset=utf-8" },
-      body: JSON.stringify({ host, key, keyLocation: `${origin}/${key}.txt`, urlList: lines.map((line) => origin + line.replace(/^-/, "")) }),
-    });
-    if (answer.status === 200 || answer.status === 202) return { wait: EVERY };
-    // 429 means slower, and asking every hour did not end it. Only a fault on their side is worth a quick retry.
-    return { wait: answer.status >= 500 ? 3600_000 : Math.max(6 * 3600_000, (Number(answer.headers.get("retry-after")) || 0) * 1000), failed: "HTTP " + answer.status };
-  } catch (error) { return { wait: 3600_000, failed: (error as Error).message.slice(0, 120) }; }
+      const answer = await send(to, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(10_000), headers: { "Content-Type": "application/json; charset=utf-8" }, body });
+      if (answer.status === 200 || answer.status === 202) return { wait: EVERY };
+      // 429 means slower, and asking every hour did not end it. Only a fault on their side is worth a quick retry.
+      wait = Math.max(wait, answer.status >= 500 ? 3600_000 : Math.max(6 * 3600_000, (Number(answer.headers.get("retry-after")) || 0) * 1000));
+      failed = "HTTP " + answer.status;
+    } catch (error) { wait = Math.max(wait, 3600_000); failed = (error as Error).message.slice(0, 120); }
+  }
+  return { wait, failed };
 }
 
 // Google reads no IndexNow notices. It takes 200 a day of its own, and only for pages with its job data.

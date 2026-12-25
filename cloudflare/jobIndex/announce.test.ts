@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateKeyPairSync } from "node:crypto";
-import { announce, bingDays, BING_WAIT, count, EVERY, googleDay, learned, listsForBing, news, newsForGoogle, tellBing, tellGoogle } from "./announce.ts";
+import { announce, bingDays, BING_WAIT, count, EVERY, googleDay, learned, listsForBing, news, newsForGoogle, NOTICE_TO, tellBing, tellGoogle } from "./announce.ts";
 
 describe("telling search engines about changes", () => {
   it("announces the largest lists, then new pages in order of use with a closed one after every third", () => {
@@ -30,6 +30,17 @@ describe("telling search engines about changes", () => {
     expect(await announce(["/jobs"], (async () => new Response(null, { status: 429, headers: { "Retry-After": "86400" } })) as typeof fetch)).toEqual({ wait: 86400_000, failed: "HTTP 429" });
     expect(await announce(["/jobs"], reply(403))).toEqual({ wait: 6 * 3600_000, failed: "HTTP 403" });
     expect(await announce(["/jobs"], (async () => { throw Error("offline"); }) as typeof fetch)).toEqual({ wait: 3600_000, failed: "offline" });
+  });
+});
+
+describe("one engine refusing a notice", () => {
+  it("asks the next one, and stops at the first that takes it", async () => {
+    const asked: string[] = [], reply = (...statuses: number[]) => (async (to: unknown) => { asked.push(String(to)); return new Response(null, { status: statuses[asked.length - 1] }); }) as typeof fetch;
+    expect(await announce(["/jobs"], reply(202))).toEqual({ wait: EVERY });
+    expect(asked).toEqual(NOTICE_TO.slice(0, 1));
+    asked.length = 0;
+    expect(await announce(["/jobs"], reply(429, 200))).toEqual({ wait: EVERY });
+    expect(asked).toEqual(NOTICE_TO);
   });
 });
 

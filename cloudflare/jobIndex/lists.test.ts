@@ -52,6 +52,15 @@ describe("the homepage's links", () => {
     expect(links).toContainEqual(["/jobs/united-states/new-york/role/software-engineer", "Software engineer jobs in New York"]);
   });
 });
+describe("an employer's page", () => {
+  it("leads to its own lists and the roles it hires for, and leaves the worldwide lists to /jobs", () => {
+    const own = page("/jobs/company/giant"), all = page("/jobs"), at = own.indexOf('id="by-role"'), roles = [...own.slice(at, own.indexOf("</section>", at)).matchAll(/href="\/jobs\/role\/([a-z-]+)"/g)].map((m) => m[1]);
+    expect(own).toContain('id="employer"');
+    expect(roles.sort()).toEqual(["accountant", "software-engineer"]);
+    for (const id of ["by-city", "more"]) { expect(own, id).not.toContain(`id="${id}"`); expect(all, id).toContain(`id="${id}"`); }
+    expect(own).toContain('href="/jobs/united-states/new-york"');
+  });
+});
 describe("links to other roles", () => {
   const order = (path: string) => { const html = page(path), at = html.indexOf('id="by-role"'); return [...html.slice(at, html.indexOf("</section>", at)).matchAll(/href="[^"]*\/role\/([a-z-]+)"/g)].map((m) => m[1]); };
   it("lead with roles of the same kind, then technology, and leave none out", () => {
