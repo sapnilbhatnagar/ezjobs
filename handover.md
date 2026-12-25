@@ -4,6 +4,8 @@
 
 The optional snapshot task in the Job index workflow reads one complete published version with the workflow identity. It cannot trigger the feed read or publish steps. A normal Worker deploy has no list files. Follow [the snapshot procedure](docs/operations.md) for this pilot. Check the snapshot stamp separately from a cached response and check /status for the budgets object after a release. Keep search and browser access tests distinct from ordinary HTTP clients. The founder confirmed manually stopping the Agent37 sandbox. It remains off.
 
+Worker bbcd6fb6 carries the [first snapshot](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/51860025348) from index ae83c7c7186805d2. It expires at 09:58:02 UTC on 26 December. This pilot refreshes on demand. The automatic fallback is the live renderer under its existing limits. The previous Worker was 22916fbc. [Cloudflare may defer store upgrades for five minutes](https://developers.cloudflare.com/durable-objects/deployments/durable-objects-code-updates/). Check the status response before interpreting a transitional 60-second retry.
+
 ## 25 December 2026 · Bingbot diagnostics
 
 Run `node --env-file=.env.local scripts/seo/bing.mjs --edge` to compare the last seven dated Bing reports with a bounded Cloudflare sample of the last six UTC dates. This command cannot submit URLs. Check the dates and verify each affected public path against current inventory. Keep genuine expired jobs closed. If the issue list is empty, use [Bing Site Explorer](https://www.bing.com/webmasters/help/site-explorer-c680da37) for any remaining examples.

@@ -7,6 +7,8 @@
 3. Pre-render public lists with the existing index renderer. Test asset-first routing with a real publish, including clean addresses, headers, unlisted routes, closed jobs and freshness. Expand only if replayed coverage warrants it and a failed refresh can safely fall back to live rendering.
 4. Keep GitHub Actions for publishing and Agent37 off. Revisit background compute if measured feed failures or runner limits call for it. Keep both Cloudflare request budgets, Supabase and Vercel within free limits.
 
+The guarded pilot covers 4,708 public lists. For the next step measure failed requests per eligible list and per remaining route, and separate verified search traffic from bulk traffic. Target zero unexpected 429 and 503 responses on the monitored pages and no expired file served. Rehearse an unattended refresh and missed refresh before enabling direct serving. The direct-serving test bypassed the Ahrefs redirect, so keep the request guard until equivalent routing is verified.
+
 ## 25 December 2026 · Bing crawl recovery
 
 After the next crawl, compare the six-day sample of verified Bingbot failures with the prior sample. Examine the Tokyo list and the Oscar Health vacancy while each remains in the sitemap. Track the time of the last successful notification, errors and indexed pages separately. Keep the 100,000 free Worker requests and store operations under review.

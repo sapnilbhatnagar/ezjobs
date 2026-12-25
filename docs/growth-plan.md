@@ -6,6 +6,8 @@ On 25 December the first 10,000 paths by request count in a partial-day Cloudfla
 
 The pilot uses the Worker to enforce expiry and existing crawler rules. [Worker-first routing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) still consumes Worker requests. Test automatic refresh, removal of old files, safe expiry after a missed update and preservation of referral measurement before moving traffic to direct static serving.
 
+In Cloudflare adaptive analytics for the two minutes before 22:55:17 UTC, GET requests under /jobs/ on the 4,708 eligible paths had seven 200 responses and 47 responses with status 503. In the following two minutes all 55 returned 200. Other /jobs/ paths still had 213 responses with status 503 during that second interval. Excluded EzJobs route tests, Node, headless Chrome and curl. Counts include crawlers and can be sampled. This short comparison cannot establish full-day uptime, visitor growth or indexing gains.
+
 ## 25 December 2026 · Bing crawl failures
 
 Bing Webmaster Tools flagged IndexNow batch mode for EzJobs. The Worker now follows the [single-URL protocol](https://www.indexnow.org/documentation) with at most 360 individual changes daily. Monitor time to the next accepted change and the recommendation after Bing has processed the new deliveries. The Site Explorer robots filter showed Tracker and the French and UK country query variants, which have public directory alternatives. Both HTTP error filters returned no examples.
