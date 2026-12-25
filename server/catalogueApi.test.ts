@@ -2,6 +2,7 @@ import { afterEach, describe, it, expect, vi } from "vitest";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import handler from "../api/catalogue";
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -100,6 +101,7 @@ describe("public-only catalogue cache boundary", () => {
 });
 
 it("shares only concurrent public atlas reads and recovers after a failed refresh", async () => {
+  vi.useFakeTimers();
   const fetch = vi.fn()
     .mockResolvedValueOnce(new Response(null, { status: 503 }))
     .mockResolvedValueOnce(Response.json({ groups: [] }))
@@ -119,4 +121,14 @@ it("shares only concurrent public atlas reads and recovers after a failed refres
   await call("/api/catalogue?city=world");
   expect(fetch).toHaveBeenCalledTimes(3);
   expect(fetch.mock.calls[2][0]).toMatch(/rpc\/ezjobs_search$/);
+  fetch.mockRejectedValue(Error("unavailable"));
+  vi.advanceTimersByTime(61_000);
+  const [backup, concurrent] = await Promise.all([map(), map()]);
+  expect(backup.statusCode).toBe(200);
+  expect(backup.body).toBe(first.body);
+  expect(concurrent.body).toBe(first.body);
+  expect(backup.headers.get("Cache-Control")).toBe("no-store");
+  expect(fetch).toHaveBeenCalledTimes(4);
+  vi.advanceTimersByTime(239_000);
+  expect((await map()).statusCode).toBe(503);
 });

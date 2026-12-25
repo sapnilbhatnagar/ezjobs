@@ -150,10 +150,10 @@ body .jl {
 :root
   body
   :is(.jl-top, .pricing-header, .app-header)
-  .product-controls.product-controls {
+  .product-controls.product-controls.product-controls {
   flex: 1 !important;
   min-width: 0;
-  gap: clamp(5px, 0.7vw, 11px);
+  gap: clamp(5px, 3vw - 28px, 11px);
   margin: 0;
   font:
     500 13px/1.4 AdminSans,
@@ -186,7 +186,7 @@ body .jl {
   height: 30px;
   border: 0;
   border-radius: 16px;
-  padding: 0 clamp(8px, 1vw, 15px);
+  padding: 0 clamp(7px, 3vw - 27px, 15px);
   background: transparent;
   box-shadow: none;
   white-space: nowrap;
@@ -223,7 +223,7 @@ body .jl {
   :is(.jl-top, .pricing-header, .app-header)
   .product-controls
   .pc-links {
-  gap: 16px;
+  gap: clamp(10px, 3vw - 24px, 16px);
   margin-left: auto;
 }
 :root

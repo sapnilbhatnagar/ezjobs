@@ -88,7 +88,8 @@ try {
   await page.keyboard.press("Escape");
   await page.waitForSelector(".atlas-stack", {hidden:true});
   await page.click(".atlas-list .atlas-row");
-  const role = '.atlas-detail a[href^="/job/"]';
+  // The busiest employer can come from either the catalogue or the wider index.
+  const role = '.atlas-detail a.atlas-role:is([href^="/job/"],[href^="/role/"])';
   await page.waitForSelector(role);
   await page.click(role);
   await page.waitForSelector('.atlas-read, [role="dialog"]', {visible:true});

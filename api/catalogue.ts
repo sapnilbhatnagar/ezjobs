@@ -6,6 +6,9 @@ import { isOpenRole, redactPage } from "../src/lib/accessRules.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 let atlasCache: { body: string; until: number } | undefined;
 let pendingAtlas: Promise<string> | undefined;
+// A warm instance can bridge a brief database outage with its last public
+// aggregate. The 60s fresh period and 4m grace period never restart on failure.
+const atlasBackup = () => atlasCache && Date.now() < atlasCache.until + 240_000 ? atlasCache.body : undefined;
 
 // Only this argument-free, public aggregate may be shared across viewers.
 // One cold request per instance, including when several map tabs open at once.
@@ -158,12 +161,20 @@ export default async function handler(
       method: "POST",
       headers: { apikey: key, "Content-Type": "application/json" },
       body: JSON.stringify(args),
-      signal: AbortSignal.timeout(8000),
+      // Leave time to transfer the backup within the browser's 5.5s budget.
+      signal: AbortSignal.timeout(name === "ezjobs_atlas" && atlasBackup() ? 3000 : 8000),
     });
     if (name === "ezjobs_atlas") {
-      const body = await atlasSnapshot(read);
-      res.setHeader("Cache-Control", "public, max-age=30, s-maxage=120, stale-while-revalidate=180, stale-if-error=21600");
-      res.end(body);
+      try {
+        const body = await atlasSnapshot(read);
+        res.setHeader("Cache-Control", "public, max-age=30, s-maxage=120, stale-while-revalidate=180, stale-if-error=21600");
+        res.end(body);
+      } catch (failure) {
+        const backup = atlasBackup();
+        if (!backup) throw failure;
+        res.setHeader("Cache-Control", "no-store");
+        res.end(backup);
+      }
       return;
     }
     const response = await read();

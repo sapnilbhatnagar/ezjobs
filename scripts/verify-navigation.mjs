@@ -12,7 +12,7 @@ try {
     ["/?posted=7", ".jl-top"],
     ["/jobs", ".jl-top"],
     ["/pricing", ".pricing-header"],
-    ["/tracker", ".product-page-header"],
+    ["/tracker", ".tracker-page .jl-top"],
     ["/map", ".atlas .jl-top"],
     ["/map?city=london", ".app-header"],
   ]) {
@@ -56,7 +56,8 @@ try {
     );
     await page.keyboard.press("Escape");
     await page.waitForSelector(".account-menu", { hidden: true });
-    for (const width of [1360, 1121, 1100, 1024]) {
+    await page.evaluate(async () => { await document.fonts.ready; });
+    for (const width of [1360, 1121, 1120, 1100, 1024, 986]) {
       await page.setViewport({ width, height: 850 });
       await page.evaluate(
         () =>

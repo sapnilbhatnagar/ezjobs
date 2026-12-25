@@ -2,6 +2,8 @@
 
 ## 25 December 2026 · Applying from job details and reading search results in Admin
 
+Header gaps shrink before the menu switches at 1120 pixels, so the account button stays inside the laptop window.
+
 Top pick opens CV preparation for an accessible open role. People can also start from the button below priority. Reading a file, saving a role and opening an employer site leave submission to the applicant. Show the selected employer and role, editable contact fields and any supported screening questions before Send application. Offer the original employer link throughout. For Lever and Greenhouse the optional Chrome extension fills a form for review on the portal.
 
 Admin shows visitor and Google reports together on laptops. Search indexing puts the date beside each engine’s count and separates submissions, failures and waiting pages. Unavailable readings remain distinct from zero. The parchment or night choice stays in the browser.
