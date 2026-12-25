@@ -6,9 +6,9 @@ Bing Webmaster Tools shows the homepage as indexed, so the domain is not blocked
 
 The Worker's IndexNow notices had been refused since 23 December, while one sent from a laptop got 200. A temporary preview Worker then showed both at once from Cloudflare: Yandex 200, api.indexnow.org 429. The Worker now asks Yandex first, and Bing's IndexNow page listed the page the preview sent that way.
 
-On three employer pages sampled, 74% to 90% of the text matched other employers', mostly about 390 identical links. An employer page now links its own lists, its cities and up to 12 lists of roles it hires for. /jobs keeps the worldwide lists. No address changed. 102 Worker tests, the types and a local rehearsal of 389 pages passed. Worker 366b8e52.
+On three employer pages sampled, 74% to 90% of the text matched other employers', mostly about 390 identical links. An employer page now links its own lists, its cities and up to 12 lists of roles it hires for. /jobs keeps the worldwide lists. No address changed. 102 Worker tests, the types and a local rehearsal of 389 pages passed. Worker 366b8e52. At 16:07 UTC the live Worker had its first notices accepted since 23 December.
 
-Bing support has ticket REQ00485879. The first reply only said the site is served. An email answer bounced, because bingwb@microsoft.com takes no outside mail, so the follow-up with the figures was filed through the support form, under Crawling issue.
+Bing support has ticket REQ00485879. The first reply only said the site is served. An email answer bounced, because bingwb@microsoft.com takes no outside mail, so the follow-up with the figures was filed through the support form, under Crawling issue. It drew the same reply word for word (REQ00485887), so no third was filed.
 
 ## 24 December 2026 · The homepage leads to every kind of list, and the admin has the plan
 

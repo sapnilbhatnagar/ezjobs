@@ -2,8 +2,8 @@
 
 ## 25 December 2026 · Bing: what to check
 
-- `announced` on the index Worker's /status: `today` above 0 and `failed` null. Bing Webmaster Tools, IndexNow, should list the same addresses.
-- 28 December: whether the job sitemap index shows all 14 files (it showed 7), pages held, pages opened a day, and any reply from Bing in Gmail (ticket REQ00485879 and the follow-up filed the same day). Answer through the support form, never by email.
+- `announced` on the index Worker's /status went through at 16:07 UTC on 25 December. Keep `failed` null. Bing Webmaster Tools, IndexNow, should list the same addresses.
+- 28 December: whether the job sitemap index shows all 14 files (it showed 7), pages held, pages opened a day, and any new reply from Bing in Gmail (REQ00485879 and REQ00485887 both got the same automatic answer). Email to bingwb@microsoft.com bounces.
 - 5 January: compare Google's indexed pages and list impressions. Employer pages lost about 390 links each to the worldwide lists, and Google sees that too.
 - To undo the release: Worker dd22ff95-bd4c-4145-aaf4-6301375204e0 is the one before.
 
