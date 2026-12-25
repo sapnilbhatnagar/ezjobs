@@ -7,7 +7,17 @@
 - 503 with Retry-After 60 and `index_failure` in the Worker's log is a fault. An index that stops the store three times gives way to the one before it.
 - Reads and publishes that fail during an outage need no repair. The next scheduled run catches up. To hurry it, run `gh workflow run job-index.yml -f task=publish` after midnight UTC.
 
-## Public list snapshot pilot
+## Automatic public lists
+
+The Job index workflow runs refresh after a successful publish. A separate check at 02:41, 06:41, 10:41, 14:41, 18:41 and 22:41 UTC retries missed versions. A current version skips publication. Both paths check remote, Tokyo and compliance pages on www. Dispatch a repair with `gh workflow run job-index.yml --ref main -f task=refresh`. This does not read employer feeds, submit URLs, publish the underlying index or deploy a Worker. The existing GitHub identity expires automatically. No agent, laptop, deployment token or persistent session is required.
+
+The publisher validates every list against the public renderer, including its canonical URL, job links and structured data. It sends 384 files of independently compressed pages to the separate lists object. A single release may use up to 340 MiB. The previous release remains active during upload. Only a complete matching byte, part and page count can activate a new version. A fall in coverage above 25 percent requires investigation. Check the index timestamp before retrying a failure. Refreshing an old version cannot renew its 12-hour lifetime. If the source is stale, fix the index publisher first.
+
+The Worker caches each file and the selected HTML for up to four hours each, bounded by the source expiry. Read X-EzJobs-Delivery, X-EzJobs-Version and X-EzJobs-Snapshot on www. A previous fresh response may remain until its own expiry. The normal Worker deploy preserves the lists object. To roll back the reader, redeploy the last known good Worker code and leave the published index alone. An old manual snapshot binding can be removed on the next ordinary deploy.
+
+Check Admin, AI and search activity, Page availability for seven UTC dates of 429 and server failures by route and for verified Bingbot across the site. These counts may be sampled. They overlap and must not be added. Compare complete days and check Bing’s separate dated index report. [Cloudflare counts cached Worker requests](https://developers.cloudflare.com/workers/platform/pricing/) even when the script does not run. Check both Worker requests and Durable Object requests, including the publishing overhead. Direct static serving bypasses the existing redirect and expiry checks.
+
+## Optional manual pilot fallback
 
 A snapshot lasts for at most 12 hours from the time of the index. It applies only to public HTML on www. Job details, queries and authenticated reads stay dynamic. The script checks age before opening a file. The live renderer handles missed or expired files. Worker requests still count. Check the two allowances separately. A Worker limit can still produce a 429.
 

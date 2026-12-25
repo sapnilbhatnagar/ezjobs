@@ -449,3 +449,13 @@ describe("kept copies", () => {
     expect([answer.headers.get("cache-control"), answer.headers.get("cloudflare-cdn-cache-control")]).toEqual(["private, no-store", null]);
   });
 });
+
+it("keeps list releases behind the workflow identity and internal files off public routes", async () => {
+  const { ask, asked } = await worker(() => Response.json({ pages: 2 }));
+  for (const p of ["/build/lists/status", "/build/lists/start", "/build/lists/commit"]) expect((await ask(p)).status).toBe(401);
+  expect((await ask("/portion/1")).status).toBe(404);
+  expect(asked).toHaveLength(0);
+  const status = await ask("/build/lists/status", person, { authorization: "Bearer from-github" });
+  expect(status.headers.get("cache-control")).toBe("private, no-store");
+  expect(await status.json()).toEqual({ pages: 2 });
+});

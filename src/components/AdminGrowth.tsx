@@ -523,6 +523,22 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
           Opened for a person counts assistant requests to answer a question. Perplexity requests are unverified. {cameNote}
           {arrivals && ` AI apps connected to EzJobs asked ${n(arrivals.assistants.today)} questions today and ${n(arrivals.assistants.yesterday)} yesterday.`}
         </p>
+        {reading?.availability && <>
+          <h3>Page availability</h3>
+          <p>Failed requests out of all GET requests. Counts include HTTP 429 and server errors. Cloudflare may sample traffic. Today is incomplete.</p>
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead><tr><th>Day · UTC</th><th>Directory pages</th><th>Vacancies</th><th>Verified Bingbot · sitewide</th></tr></thead>
+              <tbody>{reading.availability.slice().reverse().map(day => (
+                <tr key={day.date}>
+                  <td>{day.date}</td>
+                  {[day.lists, day.vacancies, day.bingbot].map(({ failed, requests }, i) =>
+                    <td key={i}>{requests ? n(failed) + " of " + n(requests) : "No requests observed"}</td>)}
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        </>}
       </section>
     );
   const name = channels[source].name, own = reading?.readers.find((r) => r.source === source);

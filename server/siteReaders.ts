@@ -22,6 +22,36 @@ type Row = { count: number; dimensions: { userAgent: string; date?: string; edge
 const who = (userAgent: string) => userAgent.includes("EzJobs-SEO-Check/") ? undefined : agents.find(([name]) => userAgent.toLowerCase().includes(name.toLowerCase()));
 const named = (list: typeof agents) => `OR:[${list.map(([name]) => `{userAgent_like:"%${name}%"}`).join(",")}]`;
 
+// Count failures across all content types. A rate limit may return plain text.
+// Request only aggregates. A missing series is not evidence of zero failures.
+const delivery = {
+  lists: 'OR:[{clientRequestPath:"/jobs"},{clientRequestPath_like:"/jobs/%"}]',
+  vacancies: 'OR:[{clientRequestPath_like:"/job/%"},{clientRequestPath_like:"/role/%"}]',
+  bingbot: 'verifiedBotCategory_neq:"",OR:[{userAgent_like:"%bingbot%"},{userAgent_like:"%Bingbot%"}]',
+};
+type Series = keyof typeof delivery;
+function availabilityQuery(from: string, to: string) {
+  const filters = `datetime_geq:"${from}T00:00:00Z",datetime_leq:"${to}",clientRequestHTTPHost:"www.ezjobs.company",clientRequestHTTPMethodName:"GET",userAgent_notlike:"%EzJobs-SEO-Check%"`;
+  return Object.entries(delivery).map(([key, group]) =>
+    `${key}:httpRequestsAdaptiveGroups(limit:1000,filter:{${filters},${group}}){count dimensions{date edgeResponseStatus}}`).join(" ");
+}
+
+function availability(found: Record<string, Row[]>, dates: string[]) {
+  const keys = Object.keys(delivery) as Series[];
+  if (keys.some(k => !Array.isArray(found[k]) || found[k].length >= 1000)) return;
+  return dates.map(date => {
+    const count = (key: Series) => {
+      let requests = 0, failed = 0;
+      for (const { count, dimensions: d } of found[key]) if (d.date === date) {
+        requests += count;
+        if (d.edgeResponseStatus === 429 || d.edgeResponseStatus! >= 500) failed += count;
+      }
+      return { requests, failed };
+    };
+    return { date, lists: count("lists"), vacancies: count("vacancies"), bingbot: count("bingbot") };
+  });
+}
+
 export async function siteReaders(at = Date.now(), send: typeof fetch = fetch) {
   const token = process.env.CLOUDFLARE_ANALYTICS_TOKEN;
   if (!token) return { status: "disconnected" as const };
@@ -38,7 +68,7 @@ export async function siteReaders(at = Date.now(), send: typeof fetch = fetch) {
   const real = `AND:[{OR:[{verifiedBotCategory_neq:""},{userAgent_like:"%Perplexity%"}]}]`;
   const sources = [...new Set(agents.map(([, source]) => source))], listed = sources.filter((source) => source !== "exa");
   const top = (source: string) => `${source}:httpRequestsAdaptiveGroups(limit:60,filter:{${scope},${real},edgeResponseStatus_lt:400,${named(agents.filter(([, s, kind]) => s === source && kind !== "training"))}},orderBy:[count_DESC]){count dimensions{userAgent clientRequestPath}}`;
-  const body = await ask("/graphql", { method: "POST", body: JSON.stringify({ query: `{viewer{zones(filter:{zoneTag:"${zone}"}){all:httpRequestsAdaptiveGroups(limit:5000,filter:{${scope},${real},${named(agents)}},orderBy:[count_DESC]){count dimensions{userAgent date edgeResponseStatus}}${listed.map(top).join(" ")}}}}` }) });
+  const body = await ask("/graphql", { method: "POST", body: JSON.stringify({ query: `{viewer{zones(filter:{zoneTag:"${zone}"}){all:httpRequestsAdaptiveGroups(limit:5000,filter:{${scope},${real},${named(agents)}},orderBy:[count_DESC]){count dimensions{userAgent date edgeResponseStatus}}${listed.map(top).join(" ")} ${availabilityQuery(dates[7], new Date(at).toISOString())}}}}` }) });
   const found = body.data?.viewer?.zones?.[0] as Record<string, Row[]> | undefined;
   if (body.errors?.length || !found?.all) throw Error("cloudflare_missing_results");
   const readers = sources.map((source): Reader => {
@@ -64,7 +94,7 @@ export async function siteReaders(at = Date.now(), send: typeof fetch = fetch) {
     return reader;
   });
   const first = found.all.filter(row => who(row.dimensions.userAgent)).map((row) => row.dimensions.date!).sort()[0] ?? null;
-  return { status: "connected" as const, since: first, readers };
+  return { status: "connected" as const, since: first, readers, availability: availability(found, dates.slice(7)) };
 }
 
 type Sent = { today: number; yesterday: number; waiting: number; last: string | null; failed: string | null } | null;

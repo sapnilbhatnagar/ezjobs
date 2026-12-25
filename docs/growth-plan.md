@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 25 December 2026 · Availability measurement
+
+Admin reports HTTP 429 and 5xx GET responses for /jobs and its subpages, vacancy URLs, and sitewide verified Bingbot traffic. The last group can overlap both others. EzJobs search checks are excluded. Compare full UTC dates, separate bulk reads from verified search traffic and examine any repeat failures at URL level. Use Bing’s own dated reports for indexed pages. A successful publication, cache hit or accepted ping alone does not establish indexing or referrals.
+
 ## 25 December 2026 · Measuring public list availability
 
 On 25 December the first 10,000 paths by request count in a partial-day Cloudflare sample included 8,066 GET requests to collections eligible for pre-rendering, out of 72,847 GET requests under /jobs/. These are requests including crawlers and failures. Other paths fall below the sample cutoff. A matching path alone cannot establish a cache hit or a saved store read. Compare failures on the same live pages, crawler classes, remaining builds and both Cloudflare request totals after the UTC reset. Keep separate counts for search index coverage and people who open a role.

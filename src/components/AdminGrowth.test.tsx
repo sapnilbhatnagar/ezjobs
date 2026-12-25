@@ -119,3 +119,11 @@ it("shows an empty but connected visitor report without inventing a last event",
   expect(html).toContain("PostHog connected");
   expect(html).not.toContain("Last visitor event");
 });
+
+it("shows downtime separately from search referrals and marks the partial day", () => {
+  const reading = { status: "connected" as const, since: "2026-12-24", readers: [], availability: [
+    { date: "2026-12-24", lists: { failed: 4, requests: 20 }, vacancies: { failed: 0, requests: 0 }, bingbot: { failed: 1, requests: 9 } },
+  ] };
+  const html = renderToStaticMarkup(<Readers reading={reading} />);
+  for (const text of ["Verified Bingbot", "Today is incomplete", "4 of 20", "No requests observed", "1 of 9"]) expect(html).toContain(text);
+});

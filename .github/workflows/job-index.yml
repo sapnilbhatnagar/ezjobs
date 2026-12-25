@@ -19,8 +19,8 @@ on:
         default: "100"
   schedule:
     - cron: "37 21 * * *"
-    # Once, on 24 December 2026: the read on the evening before could not reach its storage. Remove afterwards.
-    - cron: "9 0 24 12 *"
+    # Retry a missed snapshot without running collection or republishing the index.
+    - cron: "41 2,6,10,14,18,22 * * *"
     - cron: "11 1,5,9,13,17 * * *"
 permissions:
   contents: read
@@ -43,7 +43,7 @@ jobs:
         run: echo "public=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private | not')" >> "$GITHUB_OUTPUT"
   read:
     needs: free
-    if: needs.free.outputs.public == 'true' && (inputs.task == 'all' || contains(fromJSON('["37 21 * * *","9 0 24 12 *"]'), github.event.schedule))
+    if: needs.free.outputs.public == 'true' && (inputs.task == 'all' || github.event.schedule == '37 21 * * *')
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
@@ -91,7 +91,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: [free, read]
-    if: always() && needs.free.outputs.public == 'true' && inputs.task != 'snapshot' && inputs.task != 'refresh'
+    if: always() && needs.free.outputs.public == 'true' && inputs.task != 'snapshot' && inputs.task != 'refresh' && github.event.schedule != '41 2,6,10,14,18,22 * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     concurrency:
@@ -113,7 +113,7 @@ jobs:
 
   refresh:
     needs: [free, publish]
-    if: always() && !cancelled() && needs.free.outputs.public == 'true' && (inputs.task == 'refresh' || needs.publish.result == 'success')
+    if: always() && !cancelled() && needs.free.outputs.public == 'true' && (inputs.task == 'refresh' || github.event.schedule == '41 2,6,10,14,18,22 * * *' || needs.publish.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     concurrency:

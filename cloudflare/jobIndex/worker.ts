@@ -117,6 +117,9 @@ async function connector(req: Request, serve: DurableObjectStub<Store>) {
   try { return await serve.fetch(self + "/mcp", { method: "POST", body, headers }); } catch { return refused(503, "EzJobs is updating. Try again in a minute.", { "Retry-After": "60" }); }
 }
 
+// An expired or unavailable release affects every part. Avoid doubling live
+// store traffic during a missed refresh. Already cached files still qualify.
+let retryListsAt = 0;
 const own = {
   async fetch(req: Request, env: Env, publicPath?: string, ctx?: ExecutionContext): Promise<Response> {
     const url = new URL(req.url), path = url.pathname, read = req.method === "GET" || req.method === "HEAD";
@@ -158,8 +161,12 @@ const own = {
     if (publicPath && !from && !url.search && !req.headers.has("authorization") &&
         !req.headers.has("cookie") && collection(path)) {
       if (ctx) {
-        const copy = await cachedList(path, caches.default, part => store("lists").fetch(self + "/portion/" + part),
-          work => ctx.waitUntil(work));
+        const copy = await cachedList(path, caches.default, async part => {
+          if (Date.now() < retryListsAt) return new Response(null, { status: 503 });
+          const file = await store("lists").fetch(self + "/portion/" + part).catch(() => new Response(null, { status: 503 }));
+          if (!file.ok) retryListsAt = Date.now() + 60_000;
+          return file;
+        }, work => ctx.waitUntil(work));
         if (copy) return copy;
       }
       if (env.LISTS && snapshotPath(path)) {

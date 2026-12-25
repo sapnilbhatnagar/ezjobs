@@ -7,6 +7,7 @@ import { secondsLeft } from "../../cloudflare/jobIndex/listSnapshot.ts";
 import { render } from "../../cloudflare/jobIndex/render.ts";
 import type { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { readIndex, validate } from "./listSnapshot.ts";
+import { origin } from "../../server/discovery.ts";
 import { INDEX, store } from "./store.ts";
 import type { Send } from "./upload.ts";
 
@@ -53,6 +54,25 @@ export async function status() {
   return res.json() as Promise<{ version: string; at: string; pages: number }>;
 }
 
+// Check the public site separately from the authenticated storage receipt.
+// A nearby edge may still hold a different, valid version during a rollout.
+export async function checkPublicLists(send = fetch) {
+  const paths = ["/jobs/remote", "/jobs/japan/tokyo", "/jobs/role/compliance"];
+  for (const path of paths) {
+    const res = await send(origin + path, { redirect: "error", signal: AbortSignal.timeout(15000),
+      headers: { "user-agent": "EzJobs-SEO-Check/1.0" } });
+    if (res.status !== 200 || /noindex|none/i.test(res.headers.get("x-robots-tag") ?? ""))
+      throw Error("Public list unavailable " + path + " HTTP " + res.status);
+    const html = await res.text(), stamp = res.headers.get("x-ezjobs-snapshot");
+    if (stamp !== null) {
+      if (!secondsLeft(Number(stamp))) throw Error("Expired public snapshot " + path);
+      validate(path, html, Number(stamp));
+    } else if (!html.includes('rel="canonical" href="' + origin + path + '"') || !html.includes("<h1>") ||
+        /content="noindex/.test(html) || !/href="\/(?:job|role)\//.test(html)) throw Error("Invalid live page " + path);
+  }
+  console.log("Verified", paths.length, "public lists on www");
+}
+
 if (import.meta.main) {
   const { version, pages } = await status();
   const active = await store("/build/lists/status");
@@ -69,4 +89,5 @@ if (import.meta.main) {
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
       "Published " + saved.pages + " public lists from index " + version + " at " + new Date(saved.at * 1000).toISOString() + "\n");
   }
+  await checkPublicLists();
 }

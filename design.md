@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 25 December 2026 · Availability reporting
+
+The existing admin search activity table now has a seven-day availability table beneath it. Show failed GET requests out of total observed requests by UTC date for directory pages, vacancies and verified Bingbot across the site. Treat a missing sample separately from zero failures. Keep crawl traffic, referrals and Bing’s dated index count distinct.
+
 ## 25 December 2026 · Public list snapshots
 
 Pre-rendered lists use the same collection renderer, headings, links, date, structured data and canonical URL as live HTML. Only anonymous requests for the clean list address qualify. Job details, personalized requests, link attribution, reports, pagination and sitemap files stay live. A missing, incompatible or expired copy falls through to the existing renderer. Never turn a temporary failure into a successful empty listing.

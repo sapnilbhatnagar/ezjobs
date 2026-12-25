@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 25 December 2026 · Automatic refresh
+
+Use the [automatic list runbook](docs/operations.md) for scheduled publishing, repair and verification. The older manual pilot below remains an optional fallback. Worker f110aba3 can serve both releases. GitHub Actions handles refresh and recovery through the approved workflow on main. Agent37 stays stopped. Check the live source version, public response and previous complete UTC day in Admin before judging results.
+
 ## 25 December 2026 · Prebuilt lists and the page reserve
 
 The optional snapshot task in the Job index workflow reads one complete published version with the workflow identity. It cannot trigger the feed read or publish steps. A normal Worker deploy has no list files. Follow [the snapshot procedure](docs/operations.md) for this pilot. Check the snapshot stamp separately from a cached response and check /status for the budgets object after a release. Keep search and browser access tests distinct from ordinary HTTP clients. The founder confirmed manually stopping the Agent37 sandbox. It remains off.

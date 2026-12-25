@@ -51,3 +51,24 @@ it("adds up two weeks of arrivals with the administrator's own session", async (
   expect(await siteArrivals("Bearer admin", at, send as typeof fetch)).toMatchObject({ status: "connected", people: { chatgpt: 5, bing: 1 }, bingDays: [{ date: "2026-12-23", held: 59 }] });
   await expect(siteArrivals("", at, (async () => new Response("", { status: 403 })) as typeof fetch)).rejects.toThrow("report_403");
 });
+
+it("distinguishes failed requests from closures and includes non-HTML failures for verified Bingbot", async () => {
+  vi.stubEnv("CLOUDFLARE_ANALYTICS_TOKEN", "synthetic");
+  const day = "2026-12-24";
+  const sample = (count: number, edgeResponseStatus: number) => ({ count, dimensions: { date: day, edgeResponseStatus } });
+  const send = async (url: unknown, init?: RequestInit) => {
+    if (String(url).includes("/zones?")) return Response.json({ result: [{ id: zone }] });
+    const query = JSON.parse(String(init!.body)).query.split("lists:httpRequestsAdaptiveGroups")[1];
+    expect(query).toContain('verifiedBotCategory_neq:""');
+    expect(query).not.toContain("edgeResponseContentTypeName");
+    expect(query).toContain('userAgent_notlike:"%EzJobs-SEO-Check%"');
+    return Response.json({ data: { viewer: { zones: [{
+      all: [], lists: [sample(8, 200), sample(2, 503)], vacancies: [sample(1, 410), sample(4, 429), sample(2, 404)],
+      bingbot: [sample(5, 200), sample(1, 502)],
+    }] } } });
+  };
+  const report = await siteReaders(at, send as typeof fetch);
+  expect(report.availability).toHaveLength(7);
+  expect(report.availability?.at(-1)).toEqual({ date: day, lists: { requests: 10, failed: 2 },
+    vacancies: { requests: 7, failed: 4 }, bingbot: { requests: 6, failed: 1 } });
+});

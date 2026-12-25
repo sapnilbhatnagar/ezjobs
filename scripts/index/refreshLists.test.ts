@@ -1,0 +1,86 @@
+import { gzipSync } from "node:zlib";
+import { expect, it, vi } from "vitest";
+import { bucket, cachedList, directory, parts } from "../../cloudflare/jobIndex/listPacks.ts";
+import { lifetime } from "../../cloudflare/jobIndex/listSnapshot.ts";
+import { render } from "../../cloudflare/jobIndex/render.ts";
+import { JobIndex } from "../../shared/jobIndex/engine.ts";
+import { decode } from "../../shared/jobIndex/codec.ts";
+import { build, type Feed } from "./build.ts";
+import { checkPublicLists, packLists, publishLists } from "./refreshLists.ts";
+
+const version = "aabbccddeeff1234", now = Math.floor(Date.now() / 1000);
+const path = "/jobs/company/fixture";
+const header = { "x-ezjobs-version": version, "x-ezjobs-snapshot": String(now) };
+
+it("packs every public list from the same index, including employer pages", async () => {
+  const feeds = new Map<string, Feed>();
+  for (let n = 0; n < 16; n++) feeds.set("lever:fixture" + n, {
+    names: ["Fixture Holdings " + n], at: now * 1000,
+    lights: Array.from({ length: 12 }, (_, i) => ({
+      id: String(n * 12 + i), title: (i % 2 ? "Software Engineer " : "Data Analyst ") + i, label: "London, UK", country: "GB", posted: now - 3600, work: 1,
+      url: "https://example.test/private/" + n + "/" + i, text: "Test vacancy " + i, body: "body-" + n + "-" + i, flags: 0,
+    })),
+  });
+  const built = build({ feeds, catalogue: [], cities: [], registered: new Set(), now: now * 1000 });
+  const ix = new JobIndex(await decode(built.file));
+  const { release, data } = packLists(ix);
+  const paths = new Set(["/jobs", ...ix.pages.keys()]);
+  expect(release.pages).toBe(paths.size);
+  expect([...paths].some(p => p.startsWith("/jobs/company/"))).toBe(true);
+  const cache = { match: async () => undefined, put: async () => {} };
+  for (const p of paths) {
+    const page = await cachedList(p, cache, async i => new Response(data[i], { headers: header }), () => {});
+    const body = await page?.text();
+    expect(body).toBe(render(ix, p));
+    expect(body).not.toContain("example.test/private");
+  }
+});
+
+it("shares one file between lists, rejects stale or broken copies and never asks for private pages", async () => {
+  let other = "";
+  for (let n = 1; n < 10000; n++) if (bucket(path + n) === bucket(path)) { other = path + n; break; }
+  const bodies = [gzipSync("one"), gzipSync("two")];
+  const file = Buffer.concat([Buffer.from(JSON.stringify([[path, bodies[0].length], [other, bodies[1].length]]) + "\n"), ...bodies]);
+  const load = vi.fn(async () => new Response(file, { headers: header }));
+  let stored: Response | undefined;
+  const cache = { match: async () => stored?.clone(), put: async (_: unknown, value: Response) => { stored = value; } };
+  const read = (p: string) => cachedList(p, cache, load, () => {});
+  for (const p of ["/job/123", "/jobs/remote/page/2", "/tracker", path + "?access=full"]) expect(await read(p)).toBeNull();
+  expect(load).not.toHaveBeenCalled();
+  expect(await (await read(path))?.text()).toBe("one");
+  expect(await (await read(other))?.text()).toBe("two");
+  expect(load).toHaveBeenCalledTimes(1);
+  stored = new Response(file, { headers: { ...header, "x-ezjobs-snapshot": String(now - lifetime) } });
+  expect(await read(path)).toBeNull();
+  stored = new Response(file.subarray(0, -1), { headers: header });
+  expect(await read(path)).toBeNull();
+  expect(() => directory(file, (bucket(path) + 1) % parts)).toThrow();
+});
+
+it("never commits a partial upload, an old index or a superseded version", async () => {
+  const release = { version, at: now, bytes: 3 * parts, pages: 1 };
+  const data = Array.from({ length: parts }, () => Buffer.from("[]\n"));
+  const send = vi.fn(async (_path: string) => null);
+  const current = async () => version;
+  await expect(publishLists(release, data.slice(1), send, current)).rejects.toThrow();
+  await expect(publishLists({ ...release, at: now - lifetime }, data, send, current)).rejects.toThrow();
+  expect(send).not.toHaveBeenCalled();
+  send.mockResolvedValueOnce(null).mockRejectedValueOnce(Error("lost connection"));
+  await expect(publishLists(release, data, send, current)).rejects.toThrow("lost connection");
+  await expect(publishLists(release, data, send, vi.fn(current).mockResolvedValueOnce(version).mockResolvedValue("new"))).rejects.toThrow("during upload");
+  expect(send.mock.calls.some(([p]) => p.endsWith("/commit"))).toBe(false);
+});
+
+it("checks anonymous live delivery even after a successful refresh receipt", async () => {
+  const live = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+    expect(new Headers(init?.headers).has("authorization")).toBe(false);
+    expect(init?.redirect).toBe("error");
+    return new Response(`<link rel="canonical" href="${url}"><h1>Jobs</h1><a href="/job/a">A</a>`);
+  });
+  await checkPublicLists(live as typeof fetch);
+  expect(live).toHaveBeenCalledTimes(3);
+  live.mockResolvedValueOnce(new Response("Busy", { status: 503 }));
+  await expect(checkPublicLists(live as typeof fetch)).rejects.toThrow("HTTP 503");
+  live.mockResolvedValueOnce(new Response("Old", { headers: { "x-ezjobs-snapshot": String(now - lifetime) } }));
+  await expect(checkPublicLists(live as typeof fetch)).rejects.toThrow("Expired public snapshot");
+});
