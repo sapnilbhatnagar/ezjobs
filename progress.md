@@ -4,7 +4,9 @@
 
 Cloudflare's sampled logs showed Bingbot receiving 429 on an Oscar Health vacancy and 503 on the Tokyo collection. Both addresses were still published. New limits on bulk reads protect 10,000 builds for other traffic. The old sixteen job sitemap addresses now lead to the current sitemap index. The operator report correlates failed edge requests with Bing's dated metrics, while keeping nonpublic paths and query strings out of the output.
 
-IndexNow throttled after 410 accepted notices. Bing Webmaster Tools recommended individual notifications in the EzJobs report. Use the single-URL protocol every four minutes at most, capped at 360 per day. Pause all IndexNow delivery on a throttle and preserve the queue. The direct Bing quota and Google cadence are unchanged. The isolated Worker served 721 of 721 pages and all 1,263 local tests passed.
+IndexNow throttled after 410 accepted notices. Bing Webmaster Tools recommended individual notifications in the EzJobs report. Use the single-URL protocol every four minutes at most, capped at 360 per day. Pause all IndexNow delivery on a throttle and preserve the queue. The direct Bing quota and Google cadence are unchanged. The isolated Worker served 721 of 721 pages and all 1,264 local tests passed.
+
+Bing Index showed the two sampled URLs as indexed. Its separate Live URL check from Virginia initially returned 503 on both while London returned 200. A delayed store upgrade could leave an edge using the prior daily limit until midnight. The store now reports the limits behind a pause. An edge seeing a different or missing set checks again after at most 60 seconds.
 
 ## 25 December 2026 · Bing refresh and editorial references
 

@@ -80,7 +80,8 @@ const CRAWLERS: [name: string, agent: RegExp, pages: number][] = [
 // Worker requests (including refusals) and store operations have separate limits.
 const BULK = 76_000, DOCUMENTS = 86_000, HUBS = DOCUMENTS + 384, ALL_PAGES = HUBS + 128;
 const hubs = new Set([...trackedCollections, ...guideJobs]);
-const CRAWLER = "x-ezjobs-crawler", REST = "x-ezjobs-rest";
+const CRAWLER = "x-ezjobs-crawler", REST = "x-ezjobs-rest", LIMITS = "x-ezjobs-limits";
+const limits = [BULK, DOCUMENTS, HUBS, ALL_PAGES].join(",");
 const tier = (path: string, crawler?: string | null) =>
   path.startsWith("/jobs-sitemap") ? "all" : hubs.has(path) ? "hubs" : crawler ? "bulk" : "documents";
 /** Which search engine, assistant or social site sent a person to a page. Only a daily total per site is kept, never who came. */
@@ -155,7 +156,15 @@ const own = {
       answer = new Response("Unavailable", { status: 503, headers: { ...open, "Retry-After": "60", "Cache-Control": "no-store" } });
     }
     const spent = answer.headers.get(REST);
-    if (spent) { rest.set(spent, midnight()); return resting(publicPath ?? path, midnight()); }
+    if (spent) {
+      // A newly deployed edge can still be talking to the previous store.
+      // Never remember an older limit until midnight across a rollout.
+      const reset = midnight();
+      const recheck = answer.headers.get(LIMITS) === limits || spent === crawls
+        ? reset : Math.min(reset, Date.now() + 60_000);
+      rest.set(spent, recheck);
+      return resting(publicPath ?? path, recheck);
+    }
     // Only a role this index has not seen yet is written by the site. When the index itself cannot answer, asking the
     // site for every page would spend its own allowance, so visitors get a short page and search engines come back later.
     if (answer.status !== 503 || !page) {
@@ -375,7 +384,7 @@ export class Store extends DurableObject<Env> {
         const used = this.#count("pages").today, group = tier(path, req.headers.get(CRAWLER));
         const pause = used >= ALL_PAGES ? "all" : group === "hubs" && used >= HUBS ? "hubs" :
           group === "documents" && used >= DOCUMENTS ? "documents" : group === "bulk" && used >= BULK ? "bulk" : "";
-        if (pause) return new Response("Enough for today", { status: 503, headers: { ...open, [REST]: pause, "Cache-Control": "no-store" } });
+        if (pause) return new Response("Enough for today", { status: 503, headers: { ...open, [REST]: pause, [LIMITS]: limits, "Cache-Control": "no-store" } });
         this.#count("pages", 1);
         const from = req.headers.get(FROM);
         if (from) this.#arrived(from);

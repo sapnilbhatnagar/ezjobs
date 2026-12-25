@@ -167,6 +167,29 @@ describe("the day's share", () => {
     await ask("/jobs/spain", person, { "x-ezjobs-crawler": "gptbot", "x-ezjobs-pass": "1" });
     expect([...asked[0].headers.keys()]).toEqual([]);
   });
+  it("forgets pauses from an old store after a rollout without repeatedly waking it", async () => {
+    const time = vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 11, 25, 21));
+    try {
+      for (const old of [null, "76000,85000,85384,85512"]) {
+        let started = false;
+        const { ask, asked } = await worker(() => {
+          const headers = new Headers({ "x-ezjobs-rest": "documents" });
+          if (old) headers.set("x-ezjobs-limits", old);
+          return started ? new Response("Current index") : new Response("Paused", { status: 503, headers });
+        });
+        const path = "/jobs/japan/tokyo";
+        const response = await ask(path, "bingbot");
+        expect(response.status).toBe(503);
+        expect(response.headers.get("retry-after")).toBe("60");
+        started = true;
+        expect((await ask(path, person)).status).toBe(503);
+        expect(asked).toHaveLength(1);
+        time.mockReturnValue(Date.now() + 61_000);
+        expect((await ask(path, "bingbot")).status).toBe(200);
+        expect(asked).toHaveLength(2);
+      }
+    } finally { time.mockRestore(); }
+  });
   it("keeps the specific public guides and pilot destinations reachable during a pause", async () => {
     const { ask, asked } = await worker(req => new URL(req.url).pathname === "/job/example" ?
       new Response("", {status: 503, headers: {"x-ezjobs-rest": "documents"}}) : new Response("Public"));

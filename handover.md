@@ -4,7 +4,7 @@
 
 Run `node --env-file=.env.local scripts/seo/bing.mjs --edge` to compare the last seven dated Bing reports with a bounded Cloudflare sample of the last six UTC dates. This command cannot submit URLs. Check the dates and verify each affected public path against current inventory. Keep genuine expired jobs closed. If the issue list is empty, use [Bing Site Explorer](https://www.bing.com/webmasters/help/site-explorer-c680da37) for any remaining examples.
 
-Worker 3764d2f8 introduced separate caps for high-volume readers. Wait for `crawlers.exa` on the Worker's status response before testing new limits, since the store can update after the route. Check the [operating thresholds](docs/operations.md) against actual account usage.
+Worker 3764d2f8 introduced separate caps for high-volume readers. Wait for `crawlers.exa` on the Worker's status response before testing new limits, since the store can update after the route. Check the [operating thresholds](docs/operations.md) against actual account usage. A pause from a store using different limits now lasts at most a minute on the edge. A matching limit keeps its normal reset. Verify from [Bing Live URL](https://www.bing.com/webmasters/help/url-inspection-55a30305) as well as from the local region. A cached 200 and an existing Bing Index entry cannot establish Bing’s current access.
 
 ## 25 December 2026 · Link checks and study
 
