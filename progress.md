@@ -4,11 +4,11 @@
 
 Bing Webmaster Tools shows the homepage as indexed, so the domain is not blocked. /jobs/internships/tech is "Discovered but not crawled". The sitemaps gave Bing 32,900 addresses and it held 59 pages on 23 December, so reading pages is the limit. The job sitemap index showed 7 of its 14 files, without the job and salary files, and was submitted again. Bing also warns of too few links from good domains.
 
-The Worker's IndexNow notices had been refused since 23 December, while one sent from a laptop got 200. A temporary preview Worker then showed both at once from Cloudflare: Yandex 200, api.indexnow.org 429. The Worker now asks Yandex first, which passes notices to Bing.
+The Worker's IndexNow notices had been refused since 23 December, while one sent from a laptop got 200. A temporary preview Worker then showed both at once from Cloudflare: Yandex 200, api.indexnow.org 429. The Worker now asks Yandex first, and Bing's IndexNow page listed the page the preview sent that way.
 
 On three employer pages sampled, 74% to 90% of the text matched other employers', mostly about 390 identical links. An employer page now links its own lists, its cities and up to 12 lists of roles it hires for. /jobs keeps the worldwide lists. No address changed. 102 Worker tests, the types and a local rehearsal of 389 pages passed. Worker 366b8e52.
 
-Bing support has ticket REQ00485879. The first reply only said the site is served, and a follow-up with the figures went the same day.
+Bing support has ticket REQ00485879. The first reply only said the site is served. An email answer bounced, because bingwb@microsoft.com takes no outside mail, so the follow-up with the figures was filed through the support form, under Crawling issue.
 
 ## 24 December 2026 · The homepage leads to every kind of list, and the admin has the plan
 
