@@ -10,6 +10,8 @@ import { knownSources, referral } from "../../shared/analytics.ts";
 import { bucketOf, hexId, indexId, open as openIndex, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { announce, BATCH, BING_DAY, bingAnswerDates, bingDays, type BingDay, count, type Counted, dailyLists, EVERY, GOOGLE_BATCH, GOOGLE_DAY, googleDay, hasJobData, jobsForGoogle, learned, listsForBing, news, newsForGoogle, NOTICES, publicAddresses, techPages, tellBing, tellGoogle } from "./announce.ts";
+import { trackedCollections } from "../../shared/searchPilot.ts";
+import guideJobs from "./guideJobs.json" with { type: "json" };
 import { atlasCounts, placeList, publicRole, roleList, searchFilter } from "./api.ts";
 import { assistant, connectPage } from "./assistant.ts";
 import { front } from "./front.ts";
@@ -73,11 +75,14 @@ const CRAWLERS: [name: string, agent: RegExp, pages: number][] = [
   ["gptbot", /GPTBot/i, 4_000], ["claudebot", /ClaudeBot/i, 1_000], ["meta", /meta-(?:externalagent|webindexer)/i, 1_000],
   ["others", /ShapBot|Bytespider|CCBot|Amazonbot|AhrefsBot|SemrushBot|DotBot|MJ12bot|PetalBot|backlinks/i, 500],
 ];
-/** New pages the store builds in a day for everyone together. The free plan gives it 100,000 requests for everything, and
- *  people's searches, the map and publishing need their part. */
-// Reserve 128 of the existing allowance for the sitemap index and children.
-// At 14 children this covers eight complete uncached reads during busy days.
-const ALL_PAGES = 85_000, SITEMAP_RESERVE = 128, CRAWLER = "x-ezjobs-crawler", REST = "x-ezjobs-rest";
+// Most page builds serve one-off job searches. Keep a small, bounded
+// allowance for the collections linked from the guides and the sitemap,
+// even when a release invalidates all the cached copies on a busy day.
+// Under the 100,000 free requests this leaves 14,488 for app and publishing.
+const DOCUMENTS = 85_000, HUBS = DOCUMENTS + 384, ALL_PAGES = HUBS + 128;
+const hubs = new Set([...trackedCollections, ...guideJobs]);
+const CRAWLER = "x-ezjobs-crawler", REST = "x-ezjobs-rest";
+const tier = (path: string) => path.startsWith("/jobs-sitemap") ? "all" : hubs.has(path) ? "hubs" : "documents";
 /** Which search engine, assistant or social site sent a person to a page. Only a daily total per site is kept, never who came. */
 const FROM = "x-ezjobs-from", ROBOT = /bot|crawl|spider|compatible;|-User\//i;
 function sentBy(req: Request, url: URL, agent: string) {
@@ -138,8 +143,7 @@ const own = {
       return answer;
     }
     const page = path.startsWith("/job"), agent = req.headers.get("user-agent") ?? "", crawls = page ? CRAWLERS.find(([, name]) => name.test(agent))?.[0] : undefined;
-    const until = page ? Math.max(rest.get("all") ?? 0, rest.get(crawls ?? "") ?? 0,
-      path.startsWith("/jobs-sitemap") ? 0 : rest.get("documents") ?? 0) : 0;
+    const until = page ? Math.max(rest.get("all") ?? 0, rest.get(crawls ?? "") ?? 0, rest.get(tier(path)) ?? 0) : 0;
     if (until > Date.now()) return resting(until);
     const from = page && !crawls ? sentBy(req, url, agent) : undefined;
     let answer: Response;
@@ -355,8 +359,9 @@ export class Store extends DurableObject<Env> {
       // The site falls back to its own Directory while there is no index here.
       if (!ix) return new Response("No index yet", { status: 503, headers: { ...open, "Retry-After": "300", "Cache-Control": "no-store" } });
       if (path.startsWith("/job")) {
-        const used = this.#count("pages").today;
-        const pause = used >= ALL_PAGES ? "all" : used >= ALL_PAGES - SITEMAP_RESERVE && !path.startsWith("/jobs-sitemap") ? "documents" : "";
+        const used = this.#count("pages").today, group = tier(path);
+        const pause = used >= ALL_PAGES ? "all" : group === "hubs" && used >= HUBS ? "hubs" :
+          group === "documents" && used >= DOCUMENTS ? "documents" : "";
         if (pause) return new Response("Enough for today", { status: 503, headers: { ...open, [REST]: pause, "Cache-Control": "no-store" } });
         this.#count("pages", 1);
         const from = req.headers.get(FROM);

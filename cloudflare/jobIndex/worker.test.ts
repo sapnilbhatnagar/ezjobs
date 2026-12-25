@@ -123,11 +123,20 @@ describe("the day's share", () => {
     await ask("/jobs/spain", person, { "x-ezjobs-crawler": "gptbot", "x-ezjobs-pass": "1" });
     expect([...asked[0].headers.keys()]).toEqual([]);
   });
+  it("keeps the specific public guides and pilot destinations reachable during a pause", async () => {
+    const { ask, asked } = await worker(req => new URL(req.url).pathname === "/job/example" ?
+      new Response("", {status: 503, headers: {"x-ezjobs-rest": "documents"}}) : new Response("Public"));
+    expect((await ask("/job/example")).status).toBe(503);
+    expect((await ask("/jobs/anything")).status).toBe(503);
+    for (const path of ["/jobs", "/jobs/united-kingdom/visa-sponsorship", "/jobs/remote/engineering", "/jobs-sitemap-0.xml"])
+      expect((await ask(path)).status, path).toBe(200);
+    expect(asked).toHaveLength(5);
+  });
   it("keeps sitemap reads available when the public page allowance is spent, within the same daily limit", async () => {
     const { Store, ask, asked } = await worker(req => store.fetch(req));
     const day = new Date().toISOString().slice(0, 10);
     const sql = { exec: (query: string, name?: string) => ({ toArray: () =>
-      query.startsWith("SELECT value") && name === "pages" ? [{ value: JSON.stringify({ day, today: 84_999, yesterday: 0 }) }] : [] }) };
+      query.startsWith("SELECT value") && name === "pages" ? [{ value: JSON.stringify({ day, today: 85_511, yesterday: 0 }) }] : [] }) };
     const store = new Store({ storage: { sql, getAlarm: async () => null } } as never, {} as never);
     vi.spyOn(store, "index").mockResolvedValue({ head: { version: "v", at: 1798000000, roles: 0, catalogue: [], places: [], companies: [], countries: [] }, byCountry: new Map(), byPlace: new Map(), byCompany: new Map(), pages: new Map(), salaries: new Map(), recent: () => [] } as never);
     expect((await ask("/jobs/tech")).status).toBe(503);
@@ -139,7 +148,7 @@ describe("the day's share", () => {
     const last = await ask("/jobs-sitemap-0.xml", "Googlebot");
     expect(last.status).toBe(503);
     expect(Number(last.headers.get("Retry-After"))).toBeGreaterThan(0);
-    expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 85_000 } });
+    expect(await (await ask("/status")).json()).toMatchObject({ built: { today: 85_512 } });
   });
   it("counts pages and nothing else", async () => {
     const { Store } = await worker(() => new Response()), today = new Date().toISOString().slice(0, 10);

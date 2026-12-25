@@ -1,3 +1,4 @@
+import guideJobs from "../../cloudflare/jobIndex/guideJobs.json" with { type: "json" };
 import { searchGroups } from "../../shared/siteLinks.ts";
 import { featuredMarkets } from "../../shared/searchPilot.ts";
 import { studyPath, studyTitle, studyDate, studyModified, studyCounts } from "../../shared/workPatterns.ts";
@@ -229,6 +230,10 @@ for (const [route, html] of documents) {
 report.checks.push(`All ${documents.size} guides match the index order, accessible sections, dates, FAQ links and cited documents.`);
 const robots=await get('/robots.txt');assert.match(robots.response.headers.get('content-type')||'',/text\/plain/);assert.ok(robots.body.includes('User-agent: *'));assert.ok(robots.body.includes('Allow: /'));assert.ok(robots.body.includes('Sitemap: https://www.ezjobs.company/sitemap.xml'));assert.ok(!robots.body.includes('<html'));report.checks.push('Robots is plain text, permits crawling and references the sitemap.');
 for(const resource of resources){const r=await fetch(origin+resource,{signal:AbortSignal.timeout(20000)});assert.equal(r.status,200,resource);assert.match(r.headers.get('content-type')||'',/^image\//);report.images.push({path:resource,status:r.status});await r.arrayBuffer()}
+for (const body of [index.body, ...documents.values()]) {
+  for (const [, href] of body.matchAll(/href="(\/jobs[^"?#]*)"/g))
+    assert.ok(guideJobs.includes(href), "Add the linked job list to guideJobs.json " + href);
+}
 for(const route of links){if(documents.has(route))continue;const r=await fetch(origin+route,{method:'HEAD',signal:AbortSignal.timeout(20000)});assert.equal(r.status,200,route);report.internalLinks.push({path:route,status:r.status})}
 for(const route of ['/map','/login','/tracker','/pricing']){const {body}=await get(route);assert.ok(body.includes('id="root"'));assert.ok(!body.includes('<div class="guide-prose">'));}report.checks.push('Map, login, tracker and pricing still return their app shell. Browser/account/checkout checks are recorded separately.');
 await fs.mkdir('test-results/seo',{recursive:true});const file=`test-results/seo/${origin.includes('127.0.0.1')||origin.includes('localhost')?'local':'production'}-source-verification.json`;await fs.writeFile(file,JSON.stringify(report,null,2));console.log(JSON.stringify({origin,pages:report.pages.length,checks:report.checks,images:report.images.length,brokenLinks:0,report:file},null,2));
