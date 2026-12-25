@@ -76,6 +76,13 @@ Google is not the gap. A search for site: shows about 4,520 EzJobs pages and 274
 
 Measure each Monday, the same way for both: site: count in Bing, linking sites in Bing Webmaster Tools, Moz, lists linked from home, pages ChatGPT opened. OpenAI publishes no count of pages it holds for any site, and has no dashboard for site owners.
 
+## 25 December 2026 · Bing indexing
+
+- **Where it stands:** homepage indexed. A list found on 24 December is "Discovered but not crawled". 32,900 addresses discovered from sitemaps against 59 pages held on 23 December.
+- **No proven fix was found** for a large new site. The closest account is [726 pages in Google and 1 in Bing](https://dev.to/salman_ishaq_55114985ed2a/google-indexed-726-of-my-pages-in-8-days-bing-indexed-1-3jfm), whose author thinks Bing waits for links (opinion). Support tickets brought back dropped sites in [two days](https://outline.ad/blog/bing-indexed-but-not-served/) and [two weeks](https://www.bitdoze.com/deindexed-in-bing-and-duckduckgo-now-what/), others got no answer.
+- **IndexNow 429:** [two days of refusals to a Cloudflare Worker](https://dev.to/luca151/every-indexnow-ping-from-our-cloudflare-worker-got-429-shared-egress-ips-and-a-relay-afp) are reported as a limit on Cloudflare's shared senders. The [official FAQ](https://www.indexnow.org/faq) calls 429 a limit on the site. Ours took a notice from a laptop while refusing the Worker, and on 25 December Yandex answered 200 to Cloudflare where api.indexnow.org answered 429. It speeds up finding, not indexing.
+- **Next:** measure on 28 December. Links from other sites remain the main work.
+
 ## 24 December 2026 · Search and traffic check
 
 - **Google:** 3,200 pages indexed on 21 December, up from 183 on 18 December, and 6,340 not indexed, of which 5,469 are found but not read yet. Web Search showed 15 clicks and about 1,200 impressions for 16 to 22 December, with roughly 750 of them on the last day. The Indexing API has accepted 400 notices.

@@ -1,5 +1,12 @@
 # EzJobs handover
 
+## 25 December 2026 · Bing: what to check
+
+- `announced` on the index Worker's /status: `today` above 0 and `failed` null. Bing Webmaster Tools, IndexNow, should list the same addresses.
+- 28 December: whether the job sitemap index shows all 14 files (it showed 7), pages held, pages opened a day, and any reply to ticket REQ00485879 in Gmail.
+- 5 January: compare Google's indexed pages and list impressions. Employer pages lost about 390 links each to the worldwide lists, and Google sees that too.
+- To undo the release: Worker dd22ff95-bd4c-4145-aaf4-6301375204e0 is the one before.
+
 ## 24 December 2026 · Homepage lists and the traffic plan
 
 /front of the index Worker returns the homepage's lists (cloudflare/jobIndex/front.ts). scripts/seo/build-product.mjs saves them at build time as /lists.json and inside index.html. When the Worker does not answer, the live site's own /lists.json is used again. The lists change only with a release of the site, so release at least once a week. A Worker release reaches the store that holds the index about two to three minutes after wrangler says it is done. Until then the store answers with its old code, and a "not found" given in that time can be kept for a while at the same address. The figures in src/components/AdminPlan.tsx are typed in with their date: update them on Mondays. Addresses of the outside dashboards are in src/components/Dashboards.tsx.
@@ -46,7 +53,7 @@ Weekly job emails and the lifetime pass. server/jobAlerts.ts and docs/operations
 
 App files. Each production build keeps the files of the last 14 days (scripts/keep-assets.mjs), because Google and open tabs ask for them after a release.
 
-Telling search engines. cloudflare/jobIndex/announce.ts sends changed addresses to IndexNow, 10 every five minutes and at most 500 a day (NOTICES), and waits six hours after a refusal or as long as the answer asks. Bing has refused every notice since 23 December, after 28,100 in two days. On 24 December the queue of 34,989 unchanged addresses was dropped. That takes effect with the first index published after 16:05 UTC. Never send the whole site this way.
+Telling search engines. cloudflare/jobIndex/announce.ts sends changed addresses to IndexNow, 10 every five minutes and at most 500 a day (NOTICES). It asks yandex.com first and api.indexnow.org only when that fails (NOTICE_TO), and waits six hours after both refuse or as long as they ask. api.indexnow.org refused the Worker from 23 December, after 28,100 in two days, while it took a notice from a laptop on 25 December. On 24 December the queue of 34,989 unchanged addresses was dropped. That takes effect with the first index published after 16:05 UTC. Never send the whole site this way.
 
 Telling Google. The same file sends job pages to Google's free Indexing API: 10 every five minutes, at most 200 per day in California, which starts at 08:00 UTC. Google takes only pages with its job data, so the queue holds free, dated technology jobs of the last two weeks whose stored advert names a place, one per employer before anyone gets a second. After every third job it reports one that closed, and only once the site itself answers 404 or 410. /status shows it as `google`. The service account's key is the Worker secret GOOGLE_INDEXING and is kept nowhere else. The account proved it owns the site through the second google-site-verification tag in index.html. Removing that tag ends its access.
 

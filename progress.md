@@ -1,5 +1,15 @@
 # EzJobs progress
 
+## 25 December 2026 · Why Bing holds so few pages
+
+Bing Webmaster Tools shows the homepage as indexed, so the domain is not blocked. /jobs/internships/tech is "Discovered but not crawled". The sitemaps gave Bing 32,900 addresses and it held 59 pages on 23 December, so reading pages is the limit. The job sitemap index showed 7 of its 14 files, without the job and salary files, and was submitted again. Bing also warns of too few links from good domains.
+
+The Worker's IndexNow notices had been refused since 23 December, while one sent from a laptop got 200. A temporary preview Worker then showed both at once from Cloudflare: Yandex 200, api.indexnow.org 429. The Worker now asks Yandex first, which passes notices to Bing.
+
+On three employer pages sampled, 74% to 90% of the text matched other employers', mostly about 390 identical links. An employer page now links its own lists, its cities and up to 12 lists of roles it hires for. /jobs keeps the worldwide lists. No address changed. 102 Worker tests, the types and a local rehearsal of 389 pages passed. Worker 366b8e52.
+
+Bing support has ticket REQ00485879. The first reply only said the site is served, and a follow-up with the figures went the same day.
+
 ## 24 December 2026 · The homepage leads to every kind of list, and the admin has the plan
 
 The homepage linked 118 job lists. RemJobs links 1,902, and its maker's ChatGPT visits began days after he linked his pages from home, because ChatGPT's search reader follows links and not sitemaps. The homepage now links about 1,870 different lists in 15 folded groups, the 200 largest technology employers among them, under "Browse every kind of job", in the page source and in the drawn app alike. cloudflare/jobIndex/front.ts picks them from the live index (25 roles or more, largest first), each build saves them as /lists.json and in the page, and src/components/SiteLinks.tsx shows them.
