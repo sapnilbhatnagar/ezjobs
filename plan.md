@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 26 December 2026 · Auto Apply and Bing delivery
+
+Check the next Bing round for the 26 December Auto Apply revision. Compare verified Bingbot failures over full UTC days and monitor indexed pages separately. Keep application submission explicit and check both role-first and CV-first flows on release.
+
 ## 26 December 2026 · Bing and sitemap checks
 
 Compare the next full UTC day of verified Bingbot failures with 25 December. Check the next direct submission round for successful static date reads and the daily workflow for mixed sitemap versions. Leave quotas unchanged.

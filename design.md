@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 26 December 2026 · Auto Apply and Bing delivery
+
+On /auto-apply the CV and job sit side by side above the review form. Either can come first. Keep the native file input keyboard accessible over the drop area. Show a chosen role in place of the results with Change role. Keep separate controls for removing or replacing the CV. Show one employer’s questions and identify the submission destination. Preserve shared navigation, parchment, white surfaces and night colours.
+
 ## 25 December 2026 · Availability reporting
 
 The existing admin search activity table now has a seven-day availability table beneath it. Show failed GET requests out of total observed requests by UTC date for directory pages, vacancies and verified Bingbot across the site. Treat a missing sample separately from zero failures. Keep crawl traffic, referrals and Bing’s dated index count distinct.

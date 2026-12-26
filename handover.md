@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 26 December 2026 · Auto Apply and Bing delivery
+
+The sitemap read failed before any network request under the Worker’s 2026-12-01 compatibility date. Use manual redirect handling and reject non-success responses. All 29 dates parsed under local workerd. The 26 December quota was already spent. Check bing.last and bing.failed after the next scheduled round. A previous failure persists across deploys until that round. Run scripts/verify-apply.mjs on port 4176 for isolated file drops, selection changes, confirmed sends, rejection, ambiguous receipts and employer fallback. No real application is needed.
+
 ## 26 December 2026 · Bing and sitemap checks
 
 Check bing.failed after the next UTC quota reset. The Worker recorded Static sitemap unavailable on its last round despite 100 direct submissions. A local read parsed all 29 answer dates. IndexNow recorded 106 receipts by 14:33 UTC without a pending retry. If the Worker warning repeats, diagnose the Worker fetch separately from Bing’s successful sitemap report. The daily check now retries mixed sitemap versions once before saving a checkpoint.

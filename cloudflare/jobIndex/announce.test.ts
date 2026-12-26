@@ -115,11 +115,13 @@ describe("giving Bing lists directly", () => {
   it("reads only allowlisted published dates, refusing broken or incomplete sitemaps", async () => {
     const url = "https://www.ezjobs.company", rows = answers.map(path => `<url><loc>${url + path}</loc><lastmod>2026-10-24</lastmod></url>`);
     const read = (xml: string) => bingAnswerDates((async (at: unknown, init?: RequestInit) => {
-      expect([at, init?.redirect, init?.headers]).toEqual([url + "/sitemap.xml", "error", undefined]);
+      expect([at, init?.redirect, init?.headers]).toEqual([url + "/sitemap.xml", "manual", undefined]);
       return new Response(xml);
     }) as typeof fetch);
     const whole = "<urlset>" + rows.join("\n") + '<url><loc>https://elsewhere.test/guides</loc><lastmod>2026-10-26</lastmod></url></urlset>';
     expect(await read(whole)).toEqual(dates);
+    const redirected = new Response(whole, { status: 302, headers: { Location: url + "/other.xml" } });
+    expect(await bingAnswerDates(async () => redirected)).toBeNull();
     for (const invalid of [whole.slice(0, -10), whole.replace(rows[0], ""), whole.replace(url, "https://example.org"), whole.replace(rows[1], rows[0]), whole.replace("2026-10-24", "2026-02-31"), whole.replace("2026-10-24", "2999-10-24")])
       expect(await read(invalid)).toBeNull();
     expect(await bingAnswerDates((async () => { throw Error("offline"); }) as typeof fetch)).toBeNull();

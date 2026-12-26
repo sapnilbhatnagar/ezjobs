@@ -100,7 +100,9 @@ export async function buildProduct(output, index, escape) {
       <p>World view counts jobs or employers. Numbers on city pins count employers in a group. City locations are approximate. A job can appear in several cities. Area searches use only offices with a known location.</p>
       <p>Jobs advertised across a region or country can appear without a pin. Browse <a href="/jobs">jobs by location</a> or check <a href="/jobs/remote">remote jobs</a> for eligibility.</p>`,
     "/auto-apply": `<h1>Auto Apply</h1>
-      <p>Use your CV to prepare one job application at a time. Choose a Top pick or search for a role, then review the contact details and answers before you send.</p>
+      <p>Prepare one application at a time. Drop your CV onto the page or choose a file. Pick a saved role, browse recent jobs or search by title or employer. You can start with either the CV or the job.</p>
+      <h2>What does Auto Apply fill in?</h2>
+      <p>EzJobs reads your name, email and phone number from your CV. Review and edit the details, then answer the employer’s questions. Nothing is sent automatically.</p>
       <h2>Which applications can I send here?</h2>
       <p>EzJobs checks the employer’s current form. On supported Recruitee jobs, choose Send application to submit directly to the employer. The <a href="/tracker">Job Tracker</a> updates after confirmation. For other jobs, finish on the employer’s site.</p>
       <h2>Where does my CV go?</h2>

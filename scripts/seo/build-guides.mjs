@@ -246,7 +246,7 @@ for (const a of answers) modifiedByPath.set(a.route, a.modified ?? a.date);
 modifiedByPath.set("/guides", [...modifiedByPath.values()].sort().at(-1));
 // Last substantive edits to these documents, independent of the build clock.
 modifiedByPath.set("/", "2026-12-25");
-modifiedByPath.set("/auto-apply", "2026-12-25");
+modifiedByPath.set("/auto-apply", "2026-12-26");
 modifiedByPath.set("/pricing", "2026-12-25");
 modifiedByPath.set("/about", "2026-12-25");
 modifiedByPath.set("/map", "2026-12-21");

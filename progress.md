@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 26 December 2026 · Auto Apply and Bing delivery
+
+Auto Apply now offers a CV drop area, recent and saved roles, search and a separate review step. Switching jobs preserves the CV and removing the file preserves the job. The static page explains what is filled in and where submission happens. The Bing reader now uses manual redirect handling compatible with the deployed Worker date. Local checks passed for 1,281 unit tests, build and performance, 27 guide and answer pages, JavaScript fallbacks, CV parsing, extension handoff and offline applications. All 35 static and 55,373 directory URLs remained covered.
+
 ## 26 December 2026 · Bing and sitemap checks
 
 The [daily check](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/51951042710) reported duplicate URLs without recording versions. Live reads showed ae83c7c7186805d2 followed by e2cb0fb5aca3b7a6 during cache refresh. A mixed read is plausible but unconfirmed. The daily check now restarts once on version mismatch and still rejects duplicates. Local production checks passed for 55,373 directory URLs and 40 pages. No public routes or sitemap output changed.

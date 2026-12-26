@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 26 December 2026 · Auto Apply and Bing delivery
+
+The local Worker reproduced the missing Bing answer dates. With compatibility date 2026-12-01, the runtime rejected redirect mode error before sending a request. Manual mode returns the response for validation and the reader still rejects redirects. The isolated Worker read all 29 dates from www. The expanded Auto Apply explanation has a 26 December revision. Monitor the next eligible Bing round, then dated coverage. Keep direct Bing quota and IndexNow independent.
+
 ## 26 December 2026 · Bing and sitemap checks
 
 Bing reported 97 indexed pages on 25 December, up from 62 on 24 December. It reported 63 crawls, 22 crawl errors, 17 robots exclusions, three HTTP 4xx and ten HTTP 5xx. Both registered feeds succeeded with 35 static entries and 14 job partitions. Cloudflare sampled nine verified Bingbot 503s for Tokyo and one for the Oscar Health internship on 25 December. Both returned canonical HTTP 200 on 26 December. No further verified Bingbot 429 or 5xx appeared in the sample through 14:33 UTC. This is a partial day.

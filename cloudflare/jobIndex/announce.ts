@@ -140,7 +140,7 @@ const ANSWERS = [...new Set(["/auto-apply", "/guides", ...guidePaths.slice().rev
  *  Ignore other hosts and routes. A partial or invalid sitemap cannot replace saved dates. */
 export async function bingAnswerDates(send: typeof fetch = fetch): Promise<Record<string, string> | null> {
   try {
-    const res = await send(origin + "/sitemap.xml", { redirect: "error", signal: AbortSignal.timeout(5000) });
+    const res = await send(origin + "/sitemap.xml", { redirect: "manual", signal: AbortSignal.timeout(5000) });
     if (!res.ok || Number(res.headers.get("content-length")) > 65536) { await res.body?.cancel(); return null; }
     const xml = await res.text(), dates: Record<string, string> = {}, today = new Date().toISOString().slice(0, 10);
     if (xml.length > 65536 || !xml.trimEnd().endsWith("</urlset>")) return null;
