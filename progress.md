@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 26 December 2026 · Search and guide release
+
+Reproduced dropped places, career stages and exclusions. Shared search interpretation across the three search screens and added a four-second fallback when matching index rows are available. Corrected weekly email URLs, prioritised shared phrases in the browser CV comparison and moved earlier marketing templates behind the confirmed admin check.
+
+Added two guides, updated four, checked the 17-page backlink sample and expanded Bing revision tracking. Before release, 1,298 tests passed along with both TypeScript projects, the production build, performance limits and the 30-guide source check. The Worker rehearsal validated 721 of 721 local pages. All 36 prior static and 55,343 job sitemap addresses retained their routes. No changes to robots or paid access.
+
 ## 26 December 2026 · Remote job checklist and editorial links
 
 Added guide 28, a fillable worksheet and a link from the UK study. Local checks passed for 1,282 tests, the production build, performance budgets, all guide sources, keyboard navigation, both themes and 721 offline Worker pages. Verified 14 blank and filled PDF fields. The weekly review now checks 17 pages and counts distinct boards per university. Five proposals were read back as pending in Marketing. No outreach was sent.

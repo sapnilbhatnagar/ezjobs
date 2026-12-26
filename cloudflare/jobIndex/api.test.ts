@@ -18,6 +18,26 @@ const { file } = build({
 const ix = new JobIndex(await decode(file));
 const list = (p: URLSearchParams) => roleList(ix, searchFilter(ix, p)!, p, async () => new Map(), false, now / 1000);
 
+it("applies exclusions to titles, employers and locations in search, counts and emails", async () => {
+  for (const [query, n] of [['"data analyst"', 1], ['oak -"project manager"', 2], ['london -analyst', 2],
+    ['oak -london', 0], ['london -oak', 0], ['-analyst', 2], ['"project manager" -oak', 0]] as const) {
+    const params = new URLSearchParams({ query, all: "true", facets: "true" });
+    const page = await list(params);
+    expect(page?.total, query).toBe(n);
+    expect(page?.items.length).toBe(n);
+  }
+  const p = new URLSearchParams({ roles: '["manager"]', query: "-project" });
+  expect((await list(p))?.total).toBe(0);
+  expect(atlasCounts(ix, p, now / 1000)?.total).toBe(0);
+});
+
+it("uses the internship classification, including when a role family is selected", () => {
+  expect(searchFilter(ix, new URLSearchParams({ query: '"internship"' }))).toEqual({ wide: true, words: ["internship"] });
+  expect(searchFilter(ix, new URLSearchParams({ query: "internship", roles: '["analyst"]' })))
+    .toMatchObject({ level: 1, prefixes: ["analyst"], words: [] });
+  expect(searchFilter(ix, new URLSearchParams({ roles: '["intern"]' }))).toMatchObject({ level: 1 });
+});
+
 it("only subtracts employers the catalogue matches for the same workplace and date", async () => {
   for (const query of ["", "workplace=Remote", "posted_days=1", "facets=true&posted_days=1&workplace=Remote"]) {
     const p = new URLSearchParams(query), expected = { total: 1, companies: query ? 1 : 0 };

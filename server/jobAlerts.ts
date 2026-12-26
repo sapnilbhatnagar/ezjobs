@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { rolePath } from "../shared/rolePath.ts";
 import { serviceRpc } from "./serviceRpc.ts";
 
 const site = "https://www.ezjobs.company", index = "https://ezjobs-index.sapnilbhatnagar07.workers.dev";
@@ -23,8 +24,13 @@ export async function newRoles(ask: string, now = Date.now()) {
 }
 
 export function jobEmail(alert: Due, total: number, roles: Role[]) {
-  const label = line(alert.label), all = `${site}/${alert.search}`, stop = `${site}/api/account?stop=${alert.id}`, count = `${total.toLocaleString("en-GB")} new ${total === 1 ? "job" : "jobs"} this week`;
-  const rows = roles.map((r) => ({ link: `${site}/job/${encodeURIComponent(r.id)}?utm_source=job-email`, title: line(r.title), where: [r.company.name, r.location_label, r.workplace === "Not stated" ? "" : r.workplace].map((x) => line(x ?? "")).filter((x, i, a) => x && a.indexOf(x) === i).join(" · ") }));
+  // Reopen the same rolling week, even when the original session had a job open or a different date filter.
+  const saved = new URLSearchParams(alert.search);
+  const params = new URLSearchParams({ posted: "7", utm_source: "job-email" });
+  for (const key of ["city", "country", "q", "role", "department", "work", "employer", "industry", "visa", "senior", "sort"])
+    if (saved.has(key)) params.set(key, saved.get(key)!);
+  const label = line(alert.label), all = `${site}/?${params}`, stop = `${site}/api/account?stop=${alert.id}`, count = `${total.toLocaleString("en-GB")} new ${total === 1 ? "job" : "jobs"} this week`;
+  const rows = roles.map((r) => ({ link: `${site}${rolePath(r.id)}?utm_source=job-email`, title: line(r.title), where: [r.company.name, r.location_label, r.workplace === "Not stated" ? "" : r.workplace].map((x) => line(x ?? "")).filter((x, i, a) => x && a.indexOf(x) === i).join(" · ") }));
   const why = "You get this once a week because you asked EzJobs to email you new jobs for this search.";
   return {
     from: "EzJobs <ezjobs@ezpost.tech>", to: [alert.email], subject: `${count}: ${label}`.slice(0, 180),

@@ -56,7 +56,7 @@
         "Try a site that reads employers’ career pages, such as HiringCafe, RemJobs or EzJobs. They collect roles from the employer’s own site, whether or not the employer posts them on LinkedIn."
       ]
     ],
-    "modified": "2026-12-25"
+    "modified": "2026-12-26"
   },
   {
     "route": "/guides/companies-that-sponsor-work-visas",
@@ -120,7 +120,7 @@
     "description": "RemJobs, EzJobs, Jobright, Simplify and Career Vault compared with HiringCafe: what each is good for, how many jobs it shows and what you pay.",
     "standfirst": "RemJobs is the closest match, because it also reads companies’ own careers pages. EzJobs covers professional roles with a map and employers’ posting dates. Jobright and Simplify help you fill in applications, and Career Vault lists remote jobs only.",
     "date": "2026-12-23",
-    "modified": "2026-12-25",
+    "modified": "2026-12-26",
     "bodyFile": "hiringcafe-alternatives.html",
     "values": {
       "size": "290,680 open jobs at 22,933 employers in our 23 December 2026 snapshot"
@@ -171,7 +171,7 @@
     "description": "EzJobs is a job search site run from London. See where its jobs come from, what it costs, how to cancel, where it falls short and how to check for yourself.",
     "standfirst": "EzJobs is a job search site run from London. You can preview every job for free and some include a free application link. The £3.99 weekly pass opens the rest and renews until you cancel. Employers make all hiring decisions.",
     "date": "2026-12-23",
-    "modified": "2026-12-25",
+    "modified": "2026-12-26",
     "bodyFile": "is-ezjobs-legit.html",
     "values": {
       "prices": "£3.99 a week, £11.99 a month or £27.99 for three months"
@@ -268,7 +268,7 @@
         "Yes, when you can. The employer’s own page shows whether the role is still open, and your application goes straight into its hiring system."
       ]
     ],
-    "modified": "2026-12-25"
+    "modified": "2026-12-26"
   },
   {
     "route": "/guides/work-visa-salary-thresholds",
@@ -544,6 +544,94 @@
       [
         "How do I compare two remote internships?",
         "Write down where you will live during each placement and any fixed class times. Compare the first week separately from the regular schedule. Ask about any missing dates before committing."
+      ]
+    ]
+  },
+  {
+    "route": "/guides/job-search-alerts",
+    "eyebrow": "Job search",
+    "title": "How to set up a job alert that sends useful matches",
+    "indexTitle": "Search filters and weekly job alerts",
+    "titleTag": "How to set up weekly job alerts and filter results | EzJobs",
+    "description": "Try three remote data analyst searches. Compare industries, keep a phrase together and exclude a word before you turn on a weekly job email.",
+    "standfirst": "Run your search for the last seven days before turning on an alert. If you would skip most of those jobs, change one filter and compare the two lists.",
+    "date": "2026-12-26",
+    "bodyFile": "job-search-alerts.html",
+    "values": {},
+    "cta": [
+      "Open Job List",
+      "/"
+    ],
+    "links": [
+      [
+        "Remote tech jobs",
+        "/jobs/remote/tech"
+      ],
+      [
+        "Remote job checklist",
+        "/guides/remote-job-checklist"
+      ],
+      [
+        "Compare your CV with a posting",
+        "/guides/cv-keywords"
+      ]
+    ],
+    "faq": [
+      [
+        "Can I get a daily alert?",
+        "EzJobs sends a weekly email when it finds new matches. To check daily, open Job List and select Last 24 hours."
+      ],
+      [
+        "How many jobs does the email show?",
+        "You’ll see up to ten roles and the total for the week. The link opens the current search, so the number can change."
+      ],
+      [
+        "How do I unsubscribe from one search?",
+        "Choose Stop this email and confirm, or press Weekly email is on for that search in Job List. Your other searches and saved jobs stay in place."
+      ]
+    ]
+  },
+  {
+    "route": "/guides/cv-keywords",
+    "eyebrow": "Applications",
+    "title": "How to match your CV to a job description",
+    "indexTitle": "Match your CV to a job description",
+    "titleTag": "CV keywords and job descriptions with a worked example | EzJobs",
+    "description": "Choose the right CV keywords, turn a requirement into an example and check your CV against a job description. See a data analyst bullet before and after.",
+    "standfirst": "Choose a requirement you can prove. Use the employer’s wording when it fits, then show what you did, how you did it and who used the result.",
+    "date": "2026-12-26",
+    "bodyFile": "cv-keywords.html",
+    "values": {},
+    "cta": [
+      "Open Auto Apply",
+      "/auto-apply"
+    ],
+    "links": [
+      [
+        "Remote data analyst jobs",
+        "/jobs/remote/role/data-analyst"
+      ],
+      [
+        "Find the original posting",
+        "/guides/find-jobs-on-company-career-pages"
+      ],
+      [
+        "Set up a weekly job alert",
+        "/guides/job-search-alerts"
+      ]
+    ],
+    "faq": [
+      [
+        "What is a good CV keyword match percentage?",
+        "EzJobs doesn’t assign a pass mark. A list of shared words can miss relevant experience or include words with little bearing on the role. Check the essential requirements individually."
+      ],
+      [
+        "What if I have no paid experience?",
+        "Use a course, volunteer project or placement. Explain your own contribution and who saw or used it. Label the setting accurately."
+      ],
+      [
+        "Does comparing a CV apply for the job?",
+        "No. Check the file, contact details and employer questions before you submit. Most roles require you to finish on the employer’s website."
       ]
     ]
   }

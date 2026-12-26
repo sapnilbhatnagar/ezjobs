@@ -34,7 +34,7 @@ export default function AdminPlan() {
         <p>Drafts wait in <a href="#marketing">Marketing</a>. Launch dates are in <a href="#launches">Launches</a>. Nobody can promise a number of visitors. Every Monday compare the figures here with the live ones on <a href="#google">Google</a>, <a href="#bing">Bing</a> and <a href="#chatgpt">ChatGPT</a>.</p>
       </section>
       <section className="admin-card">
-        <div className="panel-title"><h2>What worked for RemJobs, and where we are</h2><span>From his posts of 3 and 17 December</span></div>
+        <div className="panel-title"><h2>Search and marketing priorities</h2><span>{measured}</span></div>
         <div className="admin-table-wrap">
           <table className="admin-table plan-table">
             <thead><tr><th>Step</th><th>EzJobs</th><th>Detail</th></tr></thead>

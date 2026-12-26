@@ -82,8 +82,8 @@ describe("one engine refusing a notice", () => {
 });
 
 describe("giving Bing lists directly", () => {
-  const answers = ["/auto-apply", "/guides", ...guidePaths.slice().reverse()];
-  const dates = Object.fromEntries(answers.map((path) => [path, "2026-10-24"]));
+  const answers = ["/auto-apply", "/guides", ...guidePaths.slice().reverse(), "/map", "/about", "/pricing"];
+  const dates = Object.fromEntries(["/", ...answers].map((path) => [path, "2026-10-24"]));
   const bing = (daily: number, monthly: number, status = 200) => { const sent: string[][] = []; return { sent, send: (async (at: unknown, init?: RequestInit) => {
     if (String(at).includes("GetUrlSubmissionQuota")) return Response.json({ d: { DailyQuota: daily, MonthlyQuota: monthly } });
     expect(String(at)).toBe("https://ssl.bing.com/webmaster/api.svc/json/SubmitUrlBatch?apikey=secret");
@@ -113,7 +113,7 @@ describe("giving Bing lists directly", () => {
     expect(listsForBing({ pages } as never, new Set(["/", "/jobs/france", ...answers]), dates, dates)).toEqual(["/jobs/visa-sponsorship/tech", "/jobs/germany/english-speaking", "/jobs/remote", "/jobs/internships", "/jobs/tech", "/jobs/visa-sponsorship", "/jobs/spain"]);
   });
   it("reads only allowlisted published dates, refusing broken or incomplete sitemaps", async () => {
-    const url = "https://www.ezjobs.company", rows = answers.map(path => `<url><loc>${url + path}</loc><lastmod>2026-10-24</lastmod></url>`);
+    const url = "https://www.ezjobs.company", rows = ["/", ...answers].map(path => `<url><loc>${url + path}</loc><lastmod>2026-10-24</lastmod></url>`);
     const read = (xml: string) => bingAnswerDates((async (at: unknown, init?: RequestInit) => {
       expect([at, init?.redirect, init?.headers]).toEqual([url + "/sitemap.xml", "manual", undefined]);
       return new Response(xml);
@@ -133,6 +133,16 @@ describe("giving Bing lists directly", () => {
     expect(listsForBing(ix, told, updates, dates)).toEqual([second, first, "/jobs/tech"]);
     expect(listsForBing(ix, told, null, dates)).toEqual(["/jobs/tech"]);
     expect(listsForBing(ix, told, updates, { ...dates, [second]: updates[second] })).toEqual([first, "/jobs/tech"]);
+  });
+  it("renews only dated product pages, remembering home once after migration", () => {
+    const ix = { pages: new Map() } as never, told = new Set(["/", ...answers]);
+    const earlier = { ...dates };
+    delete earlier["/"];
+    expect(listsForBing(ix, told, null, earlier)).toEqual([]);
+    expect(listsForBing(ix, told, dates, earlier)).toEqual(["/"]);
+    const latest = { ...dates, "/": "2026-11-02", "/map": "2026-11-01", "/login": "2026-11-03" };
+    expect(listsForBing(ix, told, latest, dates)).toEqual(["/", "/map"]);
+    expect(listsForBing(ix, told, latest, latest)).toEqual([]);
   });
   it("never treats missing quota or errors inside a 200 response as acceptance", async () => {
     const good = { d: { DailyQuota: 100, MonthlyQuota: 100 } };

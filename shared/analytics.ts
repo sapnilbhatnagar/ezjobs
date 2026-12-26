@@ -57,6 +57,8 @@ export const guidePaths = [
   "/guides/product-manager-vs-project-manager",
   "/guides/tech-sales-job-titles",
   "/guides/remote-job-checklist",
+  "/guides/job-search-alerts",
+  "/guides/cv-keywords",
 ];
 export function landingPage(path: string) {
   return trackedCollections.includes(path) || guidePaths.includes(path) ? path : analyticsPage(path);

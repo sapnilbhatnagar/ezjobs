@@ -7,6 +7,7 @@ import { stripe, StripeError } from "../server/stripe.ts";
 import { startGoogle, finishGoogle } from "../server/searchOAuth.ts";
 import { fetchGoogleTotals, searchReport } from "../server/searchConsole.ts";
 import { visitorSummary } from "../server/posthogRead.ts";
+import { marketingTemplates } from "../server/marketingTemplates.ts";
 import { trafficPlan } from "../server/trafficPlan.ts";
 import { invoiceCheck } from "../server/invoiceCheck.ts";
 import { growthSummary, searchLandings } from "../server/growth.ts";
@@ -60,7 +61,7 @@ export default async function handler(
   // All read-only reports require the same confirmed administrator session.
   const view = new URL(req.url ?? "/", "https://x.invalid").searchParams.get("view");
   if (req.method === "GET" && view === "google-return") return finishGoogle(req, res, fetchGoogleTotals);
-  const reports = { plan: trafficPlan, search: searchReport, reddit: redditCheck, visitors: visitorSummary, growth: growthSummary, invoices: invoiceCheck, landings: searchLandings };
+  const reports = { plan: trafficPlan, templates: marketingTemplates, search: searchReport, reddit: redditCheck, visitors: visitorSummary, growth: growthSummary, invoices: invoiceCheck, landings: searchLandings };
   if (req.method === "GET" && view && Object.hasOwn(reports, view)) {
     if (!sameOrigin(req)) return json(res, 403, { error: "Open EzJobs to continue." });
     try {

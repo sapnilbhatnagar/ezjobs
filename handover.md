@@ -1,5 +1,13 @@
 # EzJobs handover
 
+## 26 December 2026 · Job alerts and CV keywords
+
+Expect 38 static sitemap URLs, 30 guides and 36 dated entries in the Worker’s Bing reader. The only undated entries are /mcp and /jobs. Submit changes after the static release is public. Verify the first direct Bing run after the UTC reset. Check the indexed count and errors separately. Public directory summaries change with the next published list version and cache expiry. A refresh of an already current version skips publication.
+
+For search failures, compare /api/catalogue with the job index and check the Vercel catalogue timeout counts. If matching index rows survive, Job List can show a partial result after four seconds. Manual retry waits for the live catalogue. The wider index searches titles, companies and places. The live catalogue can also search posting text. Keep the weekly email’s seven-day window and the /role/ and /job/ distinction when changing links.
+
+Use `npm run verify:seo`, `node scripts/seo/verify-fallback.mjs` and the tests for queryIntent, useCatalogue, CV, jobAlerts and the Worker before publishing related changes. The email and application checks use fixtures.
+
 ## 26 December 2026 · Remote job checklist and editorial links
 
 Use [Marketing](https://www.ezjobs.company/admin#marketing) to review proposals individually. The [source review](docs/seo/earned-links.md) records each public page and the student exercise it could support. Keep drafts and contacts private. In the weekly Earned links report, verify any new direct guide link on its source before counting a placement.

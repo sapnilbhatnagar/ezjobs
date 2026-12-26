@@ -95,7 +95,7 @@ const date = (value: string | null, time = true) =>
     : "Unavailable";
 const views = (data: Channel) => data.daily.reduce((sum, d) => sum + d.views, 0);
 
-export async function readReport(view: "plan" | "growth" | "landings" | "reddit" | "search", signal: AbortSignal) {
+export async function readReport(view: "templates" | "plan" | "growth" | "landings" | "reddit" | "search", signal: AbortSignal) {
   const { auth } = await getBackend();
   const token = (await auth.getSession()).data.session?.access_token;
   if (!token) throw Error();

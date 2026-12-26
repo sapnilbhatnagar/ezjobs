@@ -5,6 +5,8 @@
 // Deterministic and instant: no request leaves the browser to read a query.
 
 export interface QueryIntent {
+  /** Only inferred on a worldwide search. An explicit place stays in control. */
+  city?: string;
   /** Free words left after understanding, searched in titles, companies and places. */
   keywords: string;
   /** Word-start title prefixes, for example "product manag". */
@@ -87,16 +89,19 @@ const workplaces: [string[], QueryIntent["workplace"]][] = [
 ];
 const seniorWords = ["senior", "sr", "lead", "staff", "principal", "head of", "experienced"];
 const filler = new Set(
-  "a an the and or of for to in at on with near me my i im i'm want looking look find show get give any some all new latest best good great top job jobs role roles position positions vacancy vacancies opening openings opportunity opportunities career careers hiring hire work working company companies startup startups london uk england city central based around nearby close please".split(" "),
+  "a an the and or of for to in at on with near me my i im i'm want looking look find show get give any some all latest best good great top job jobs role roles position positions vacancy vacancies opening openings opportunity opportunities career careers hiring hire work working company companies startup startups based around nearby close please".split(" "),
 );
 
 const norm = (s: string) =>
   s
     .toLowerCase()
     .replace(/[’']/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/\bu\.(k|s)\b/g, "u$1")
+    .replace(/\.+(?=\s|$)/g, "")
     .replace(/£/g, " £")
     .replace(/\b(\d{2,3}),000\b/g, "$1k")
-    .replace(/[^a-z0-9£&+'\s-]/g, " ")
+    .replace(/[^\p{L}0-9£&+'#".\s-]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
 
@@ -120,12 +125,12 @@ for (const w of [...seniorWords, ...filler]) if (w.length >= 4) vocabulary.add(w
 /** Fixes a likely typo against the search vocabulary: one edit for short words, two for long. */
 function correct(word: string): string {
   // One edit for ordinary words, two only for long ones, so names like Deliveroo stay intact.
-  if (word.length < 5 || vocabulary.has(word) || /\d/.test(word)) return word;
+  if (word.length < 5 || vocabulary.has(word) || /[^a-z]/.test(word)) return word;
   let best = word,
     bestScore = word.length >= 10 ? 3 : 2;
   for (const candidate of vocabulary) {
     if (candidate[0] !== word[0] && word.length < 7) continue;
-    if (candidate.length < 5) continue;
+    if (candidate.length < 5 || Math.abs(word.length - candidate.length) >= bestScore) continue;
     const score = distance(word, candidate);
     if (score < bestScore) {
       best = candidate;
@@ -145,24 +150,49 @@ function take(tokens: string[], phrases: string[]): number {
   return longest;
 }
 
-export function interpretQuery(raw: string): QueryIntent {
+const places = new Map([
+  ["london", "london"], ["new york", "new-york"], ["new york city", "new-york"],
+  ["uk", "country:GB"], ["united kingdom", "country:GB"],
+  ["us", "country:US"], ["usa", "country:US"], ["united states", "country:US"],
+]);
+
+export function interpretQuery(raw: string, scope = "world"): QueryIntent {
   const intent: QueryIntent = { keywords: "", roles: [], understood: [], corrected: [] };
-  const original = norm(raw);
+  const original = norm(raw.slice(0, 160));
   if (!original) return intent;
   // Salary such as "£80k", "80k+", "over 70k", "100,000".
-  const text = original.replace(/(?:^|\s)(?:over|above|from|min(?:imum)?|at least|\+)?\s*£?\s*(\d{2,3})k\b\+?/g, (_, n) => {
+  const text = original.replace(/-?"[^"]+"|(?:^|\s)(?:over|above|from|min(?:imum)?|at least|\+)?\s*£?\s*(\d{2,3})k\b\+?/g, (part, n) => {
+    if (!n) return part;
     intent.minSalary = Number(n) * 1000;
     return " ";
   });
-  const tokens = text.split(" ").filter(Boolean).map((w) => {
+  // Keep quoted phrases and exclusions intact for both catalogue engines.
+  const tokens = (text.match(/-?"[^"]+"|\S+/g) ?? []).map((w) => {
     const fixed = correct(w);
     if (fixed !== w) intent.corrected.push([w, fixed]);
     return fixed;
   });
+  // A place can introduce the search or follow the title. Keep an explicit selection in control.
+  for (let size = Math.min(3, tokens.length); size && !intent.city; size--) {
+    for (const start of [tokens.length - size, 0]) {
+      const name = tokens.slice(start, start + size).join(" "), city = places.get(name);
+      if (!city || (scope !== "world" && scope !== city)) continue;
+      if (name === "us" && !/\bU\.?S\b/.test(raw) && !["in", "the"].includes(tokens[start - 1] ?? "")) continue;
+      intent.city = city;
+      intent.understood.push(name.replace(/\b\w+/g, w => w.length <= 3 && city.startsWith("country:") ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)));
+      tokens.splice(start, size);
+      break;
+    }
+  }
   const rest: string[] = [];
+  let level = "";
   let role: Family | undefined, sector: Family | undefined;
   for (let i = 0; i < tokens.length; ) {
     const tail = tokens.slice(i);
+    if (/^(internships?|intern|graduate|junior)$/.test(tokens[i])) {
+      level = tokens[i++].replace(/^intern(ship)?s?$/, "internship");
+      continue;
+    }
     const wp = workplaces.map(([p, v]) => [take(tail, p), v] as const).find(([n]) => n > 0);
     if (wp) {
       intent.workplace = wp[1];
@@ -192,7 +222,7 @@ export function interpretQuery(raw: string): QueryIntent {
       i += r[0];
       continue;
     }
-    if (!filler.has(tokens[i])) rest.push(tokens[i]);
+    if (!filler.has(tokens[i]) && !(tokens[i] === "new" && i === 0 && /^(jobs?|roles?|openings?|vacancies)$/.test(tokens[i + 1]))) rest.push(tokens[i]);
     i++;
   }
   // "finance" alone is a job function; "finance" next to a role means the sector.
@@ -204,6 +234,13 @@ export function interpretQuery(raw: string): QueryIntent {
     intent.roleLabel = role.label;
     intent.understood.push(role.label);
   }
+  if (level) {
+    if (role) rest.push(level);
+    else {
+      intent.roles = [level === "internship" ? "intern" : level];
+      intent.understood.push(level);
+    }
+  }
   if (sector) {
     intent.sector = sector.titles[0];
     intent.sectorLabel = sector.label;
@@ -212,7 +249,7 @@ export function interpretQuery(raw: string): QueryIntent {
   if (intent.workplace) intent.understood.push(intent.workplace);
   if (intent.senior) intent.understood.push("Senior");
   if (intent.minSalary) intent.understood.push(`${/[$€]/.exec(raw)?.[0] ?? "£"}${intent.minSalary / 1000}k+`);
-  intent.keywords = rest.join(" ").slice(0, 120);
+  intent.keywords = rest.join(" ").slice(0, 160);
   if (intent.keywords && intent.understood.length) intent.understood.push(`“${intent.keywords}”`);
   // Nothing understood: search the words as typed, across whole postings, as before.
   if (!intent.understood.length) intent.keywords = original.slice(0, 160);

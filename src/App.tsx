@@ -368,13 +368,13 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   quietRef.current = () => !selected && !previewJob;
   const listRef = useRef<HTMLDivElement>(null);
   // Searches are understood before they run: role, sector, work mode, seniority and pay.
-  const intent = useMemo(() => interpretQuery(query), [query]);
+  const intent = useMemo(() => interpretQuery(query, city.id), [query, city.id]);
   const analyticsConsent = useAnalyticsConsent();
   useEffect(() => { if (!overlaid) trackHub(city.id); }, [city.id, overlaid, analyticsConsent]);
   useTrackSearch(query, city.id, intent, !overlaid && !savedOnly);
   const remote = useCatalogue(
     {
-      city: city.id,
+      city: intent.city ?? city.id,
       query: intent.keywords,
       roles: intent.roles.length ? intent.roles : undefined,
       sector: intent.sector,
@@ -401,7 +401,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   );
   const mapCatalogue = useMapCatalogue(
     {
-      city: city.id,
+      city: intent.city ?? city.id,
       query: intent.keywords,
       roles: intent.roles.length ? intent.roles : undefined,
       sector: intent.sector,

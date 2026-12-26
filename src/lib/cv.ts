@@ -19,14 +19,20 @@ export function contactDetails(text: string): Contact {
   return { name, email, phone };
 }
 
-// Show only literal overlaps. A keyword in a CV does not establish proficiency.
+// Keep technical punctuation. Only count phrases seen together in both documents.
+function terms(text: string) {
+  const clean = text.normalize("NFKC").toLowerCase().replace(/\S+@\S+|https?:\/\/\S+/g, " ").replace(/\s+/g, " ");
+  return new Set(clean.match(/\b(?:power bi|machine learning|user research|project management|product management|customer success|data analysis|customer service|business development|financial modelling|social media)\b|\.net\b|\p{L}[\p{L}\d]*(?:\.[\p{L}\d]+)*(?:\+\+|#)?/gu));
+}
+
+const common = new Set("this that with from your have about other their team work working years role will skills experience looking strong ability business based into also through company including would across join more using must what where they which world time people should successful candidate opportunity required responsibilities within excellent needs someone".split(" "));
+const skill = /^(?:ai|ml|sql|aws|gcp|c\+\+|c#|api|ux|ui|crm|seo|b2b|b2c|sap|ios|php|css|html|etl|\.net|node\.js|react|python|java|javascript|typescript|excel|tableau|figma|salesforce|kubernetes|terraform|rust|docker|postgresql|jira)$/;
+
 export function sharedTerms(cv: string, description: string) {
-  const terms = (s: string) => s.toLowerCase().match(/[\p{L}][\p{L}\d+#]{1,30}/gu) ?? [];
-  const found = new Set(terms(cv));
-  const ignore = new Set("this that with from your have about other their team work working years role will skills experience looking strong ability business based into also through company including would across join more using must what where they which world time people".split(" "));
-  return [...new Set(terms(description))].filter(t =>
-    (t.length >= 4 || /^(?:ai|ml|sql|aws|c\+\+|c#|api|ux|ui|crm|seo|b2b|b2c|sap|ios)$/.test(t))
-    && found.has(t) && !ignore.has(t)).slice(0, 10);
+  const found = terms(cv);
+  const priority = (t: string) => t.includes(" ") || skill.test(t);
+  return [...terms(description)].filter(t => found.has(t) && !common.has(t) && (priority(t) || t.length >= 4))
+    .sort((a, b) => Number(priority(b)) - Number(priority(a))).slice(0, 10);
 }
 
 async function pdfText(file: File) {

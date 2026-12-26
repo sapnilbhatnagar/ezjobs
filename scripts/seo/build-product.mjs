@@ -89,20 +89,20 @@ export async function buildProduct(output, index, escape) {
   const intro = {
     "/": `<h1>Tech and startup jobs from employer career pages</h1>
       <p>${escape(product)}${await size()}</p>
-      <p>Start with the <a href="/jobs">job directory</a> to browse by location, employer or team. With JavaScript enabled, search Job List by title, employer or skill, filter by workplace and date, then open a role to review its requirements.</p>
+      <p>Start with the <a href="/jobs">job directory</a> to browse by location, employer or team. With JavaScript enabled, search Job List by title, employer or skill, filter by workplace and date, then open a role to review its requirements. <a href="/guides/job-search-alerts">Try a search and set up a weekly job email</a>.</p>
       <h2>Does EzJobs only list tech jobs?</h2>
       <p>No. Job List opens on technology roles at any employer, plus sales, marketing, operations and other roles at technology companies and startups. Choose All industries to see every professional role.</p>
       <h2>Which remote jobs can I do from my country?</h2>
-      <p><a href="/jobs/remote">Remote jobs</a> often name the countries they are open to. EzJobs reads that from each advert and groups the roles by where you live, for example <a href="/jobs/united-kingdom/remote">the UK</a>, <a href="/jobs/united-states/remote">the US</a>, <a href="/jobs/canada/remote">Canada</a> or <a href="/jobs/india/remote">India</a>.</p>`,
+      <p>Start with <a href="/jobs/remote">remote jobs</a>. A listing’s location and the places you can work from can differ. Compare jobs listed in <a href="/jobs/united-kingdom/remote">the UK</a> or <a href="/jobs/united-states/remote">the US</a> with roles open to people in <a href="/jobs/remote/canada">Canada</a>, <a href="/jobs/remote/india">India</a> or <a href="/jobs/remote/worldwide">any country</a>. Check <a href="/guides/remote-job-checklist">location, office visits and working hours</a> before applying.</p>`,
     "/map": `<h1>Explore hiring with Job Maps</h1>
       <p>Choose a city, zoom in with the numbered pins and select an employer to see its jobs. Use Find jobs to search by job title or keyword. You can read job previews without leaving the map. The interactive map requires JavaScript.</p>
       <h2>What do the numbers mean?</h2>
       <p>World view counts jobs or employers. Numbers on city pins count employers in a group. City locations are approximate. A job can appear in several cities. Area searches use only offices with a known location.</p>
-      <p>Jobs advertised across a region or country can appear without a pin. Browse <a href="/jobs">jobs by location</a> or check <a href="/jobs/remote">remote jobs</a> for eligibility.</p>`,
+      <p>Jobs advertised across a region or country can appear without a pin. Browse <a href="/jobs">jobs by location</a> or use the <a href="/guides/remote-job-checklist">remote job checklist</a> to check where you can work.</p>`,
     "/auto-apply": `<h1>Auto Apply</h1>
       <p>Prepare one application at a time. Drop your CV onto the page or choose a file. Pick a saved role, browse recent jobs or search by title or employer. You can start with either the CV or the job.</p>
       <h2>What does Auto Apply fill in?</h2>
-      <p>EzJobs reads your name, email and phone number from your CV. Review and edit the details, then answer the employer’s questions. Nothing is sent automatically.</p>
+      <p>EzJobs reads your name, email and phone number from your CV. Review and edit the details, then answer the employer’s questions. Nothing is sent automatically. You can also <a href="/guides/cv-keywords">compare words in your CV and the posting</a> before filling in the form.</p>
       <h2>Which applications can I send here?</h2>
       <p>EzJobs checks the employer’s current form. On supported Recruitee jobs, choose Send application to submit directly to the employer. The <a href="/tracker">Job Tracker</a> updates after confirmation. For other jobs, finish on the employer’s site.</p>
       <h2>Where does my CV go?</h2>

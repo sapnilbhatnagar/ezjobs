@@ -156,7 +156,7 @@ for (const g of guides) {
   const html=`<!doctype html><html lang="en-GB"><head>${head({title:g.titleTag,description:g.description,route:g.route,image:g.image})}<meta property="article:published_time" content="${published}"><meta property="article:modified_time" content="${modified}"><script type="application/ld+json">${jsonLd(schema)}</script></head><body>${navigation()}<main id="main" class="guide-page">${breadcrumbs([['Home','/'],['Guides','/guides'],[g.title,null]])}<article id="article"><header class="guide-hero"><p class="guide-eyebrow">The EzJobs guides</p><h1>${escape(g.title)}</h1><p class="guide-standfirst">${escape(g.standfirst)}</p>${byline(published, modified)}</header><figure class="guide-photo">${imageTag(g.image,{hero:true})}<figcaption>${escape(g.image.caption)}</figcaption></figure><div class="guide-reading-layout"><div>${note}<div class="guide-prose">${content.body}</div><div class="guide-cta"><a class="guide-button" href="${escape(destination)}"${g.route === '/guides/visa-sponsorship-jobs-london' ? ' aria-describedby="sponsor-note"' : ''}>${escape(g.cta)}</a><a class="guide-text-link" href="${londonJobs}">All London jobs</a></div><section class="guide-related" aria-labelledby="related-title"><h2 id="related-title">Read next</h2><ul>${g.related.map(r=>`<li><a href="${r.route}">${escape(r.title)}</a></li>`).join('')}</ul></section>${compareLinks(g)}</div>${toc}</div></article></main>${footer()}${g.sourceFolder?'<script src="/guide-assets/guide-tools.js" defer></script>':''}</body></html>`;
   await fs.writeFile(path.join(output,g.route+'.html'),html);
 }
-const indexDescription=`Compare job titles, find open roles and check work visa requirements. Explore ${guides.length + answers.length + 1} guides to job hunting, career choices and London employers.`;
+const indexDescription=`Compare roles, set up weekly job alerts, tailor your CV and check visa requirements. Explore ${guides.length + answers.length + 1} guides to job hunting and London employers.`;
 const description = "On 21 December 2026, 663 of 1,448 UK listings in the EzJobs sample had no work pattern label. Download the counts and chart or check the methodology.";
 const total = studyCounts.reduce((sum, [, count]) => sum + count, 0);
 if (total !== 1448) throw Error("Review the UK study sample");
@@ -245,11 +245,11 @@ modifiedByPath.set(studyPath, studyModified);
 for (const a of answers) modifiedByPath.set(a.route, a.modified ?? a.date);
 modifiedByPath.set("/guides", [...modifiedByPath.values()].sort().at(-1));
 // Last substantive edits to these documents, independent of the build clock.
-modifiedByPath.set("/", "2026-12-25");
+modifiedByPath.set("/", "2026-12-26");
 modifiedByPath.set("/auto-apply", "2026-12-26");
 modifiedByPath.set("/pricing", "2026-12-25");
 modifiedByPath.set("/about", "2026-12-25");
-modifiedByPath.set("/map", "2026-12-21");
+modifiedByPath.set("/map", "2026-12-26");
 const sourceUrls = urls.map(route => {
   const date = modifiedByPath.get(route);
   return `  <url><loc>${absolute(route)}</loc>${date ? "<lastmod>" + date + "</lastmod>" : ""}</url>`;

@@ -240,7 +240,7 @@ const PART = /^\/(private\/[a-z0-9-]{1,60}|build\/index)\/([a-z0-9]{4,40})\/(\d{
 /** How far the current queue has been delivered, how much went out, and the day the large lists were last queued (for Google, the index it was made from). */
 type Told = Counted & { sent: number; queued: number; listed: string; last?: string; failed?: string; /** Not before this time. */ due?: number; /** The queue holds changes only. */ changes?: true;
   /** Daily IndexNow reminders at the front of this queue. */ daily?: number;
-  /** Published guide dates already acknowledged by Bing. */ accepted?: Record<string, string> };
+  /** Published page dates already acknowledged by Bing. */ accepted?: Record<string, string> };
 const gzip = async (lines: string[]) => new Response(new Blob([lines.join("\n")]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
 export class Store extends DurableObject<Env> {
   #sql = this.ctx.storage.sql;
@@ -372,7 +372,7 @@ export class Store extends DurableObject<Env> {
     const told = new Set(saved), accepted = state?.accepted ?? {};
     // Earlier deployments kept only paths. Use their last successful submission
     // date once, so an upgrade alone never resubmits unchanged answers.
-    if (!state?.accepted) for (const path of told) if (path === "/auto-apply" || path === "/guides" || path.startsWith("/guides/"))
+    if (!state?.accepted) for (const path of told) if (["/", "/auto-apply", "/map", "/about", "/pricing", "/guides"].includes(path) || path.startsWith("/guides/"))
       accepted[path] = state?.last?.slice(0, 10) ?? day;
     const lists = listsForBing(ix, told, dates, accepted);
     const answer = await tellBing(lists.slice(0, remaining), key), due = Date.now() + answer.wait;

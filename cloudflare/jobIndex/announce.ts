@@ -135,7 +135,8 @@ export function newsForGoogle(told: Set<string>, jobs: string[], open: (path: st
 export const BING_DAY = 100, BING_WAIT = 6 * 3600_000;
 // New guides are appended to guidePaths. Give the newest ones the first
 // few places in Bing's quota and leave the rest for the job lists.
-const ANSWERS = [...new Set(["/auto-apply", "/guides", ...guidePaths.slice().reverse()])];
+const ANSWERS = [...new Set(["/auto-apply", "/guides", ...guidePaths.slice().reverse(), "/map", "/about", "/pricing"])];
+const DATED_PAGES = new Set(["/", ...ANSWERS]);
 /** Only the editorial dates on our published static sitemap can renew an answer.
  *  Ignore other hosts and routes. A partial or invalid sitemap cannot replace saved dates. */
 export async function bingAnswerDates(send: typeof fetch = fetch): Promise<Record<string, string> | null> {
@@ -146,11 +147,11 @@ export async function bingAnswerDates(send: typeof fetch = fetch): Promise<Recor
     if (xml.length > 65536 || !xml.trimEnd().endsWith("</urlset>")) return null;
     for (const [, loc, date] of xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>\s*<\/url>/g)) {
       const path = loc.slice(origin.length);
-      if (!loc.startsWith(origin + "/") || !ANSWERS.includes(path)) continue;
+      if (!loc.startsWith(origin + "/") || !DATED_PAGES.has(path)) continue;
       if (dates[path] || date > today || new Date(date).toISOString().slice(0, 10) !== date) return null;
       dates[path] = date;
     }
-    return ANSWERS.every((path) => dates[path]) ? dates : null;
+    return Object.keys(dates).length === DATED_PAGES.size ? dates : null;
   } catch { return null; }
 }
 const QUESTIONS = [/\/(?:visa-sponsorship|licensed-sponsors|relocation-support)(?:\/|$)/, /\/english-speaking(?:\/|$)/, /\/remote(?:\/|$)/, /\/(?:internships|graduate-jobs)(?:\/|$)/];
@@ -162,8 +163,11 @@ export function listsForBing(ix: JobIndex, told: Set<string>, dates: Record<stri
   const rows = [...ix.pages].filter(([path]) => !path.startsWith("/jobs/company/") && !told.has(path)).sort((a, b) => b[1][0] - a[1][0]);
   for (const [path] of rows) if (techList(path)) add(path); else other.push(path);
   for (const path of other) add(path);
-  const queue = told.has("/") ? [] : ["/"];
-  if (dates) queue.push(...ANSWERS.filter((path) => !told.has(path) || dates[path] > accepted[path])
+  // Older workers submitted home once without tracking its revision. Record
+  // that revision only after a successful submission with a complete sitemap.
+  const changed = (path: string) => !told.has(path) || (dates && dates[path] > (accepted[path] ?? ""));
+  const queue = changed("/") ? ["/"] : [];
+  if (dates) queue.push(...ANSWERS.filter(changed)
     .sort((a, b) => dates[b].localeCompare(dates[a])).slice(0, 8));
   const longest = Math.max(...kinds.map((k) => k.length));
   for (let n = 0; n < longest; n++) for (const k of kinds) if (k[n]) queue.push(k[n]);

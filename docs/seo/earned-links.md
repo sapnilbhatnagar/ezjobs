@@ -40,6 +40,14 @@ Following the prospecting method in [Thibault Besson-Magdelain’s article](http
 | [Eastern Washington University](https://www.ewu.edu/careercenter/internship-job-search/) | [We Work Remotely](https://weworkremotely.com/), [FlexJobs](https://www.flexjobs.com/) | Compare a search using “remote” as the location with one using the student’s city. |
 | [MIT Sloan](https://cdo.mit.edu/job-boards-featured-job-and-internship-sites/) | [Remote.co](https://remote.co/remote-jobs), [We Work Remotely](https://weworkremotely.com/) | Bring two shortlisted roles and the most important unresolved question to a coaching session. |
 
+## Search and CV exercises for careers advisers
+
+The [University of Montana data and technology page](https://careerhub.umt.edu/resources/job-internship-boards-data-technology/) groups specialist data sites with startup and remote boards. A student can pick one analyst role there and try the [worked CV example](https://www.ezjobs.company/guides/cv-keywords#example) without uploading a file or creating an account. Ask which action the student took and who used the result. The student should replace every example detail with their own evidence.
+
+For the [MIT Sloan job board list](https://cdo.mit.edu/job-boards-featured-job-and-internship-sites/), test how much a second board adds. Start with the [three saved search examples](https://www.ezjobs.company/guides/job-search-alerts#try), then repeat the same title and week on another board. Count distinct employer references and compare any on-site requirements. The exercise works without subscribing.
+
+These are potential uses. The review found no endorsement from either school. Keep each page’s editor in control of whether to include a resource.
+
 ## Checking outcomes
 
 On the first check of 17 pages, five sites linked directly to EzJobs, including [ListStartup](https://liststartup.in/business/ezjobs). None linked to a guide. The weekly report counts distinct board names per page across the exact reviewed destinations. It excludes mentions, existing links and unavailable pages from the list of prospects. It measures this sample only.

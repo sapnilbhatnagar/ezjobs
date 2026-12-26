@@ -94,7 +94,13 @@ for (const [route, {title,description}] of Object.entries(productMeta)) {
   for (const path of ['/jobs','/jobs/remote','/about'])
     assert.ok(brief.includes(`href="${path}"`),route+' links to '+path);
   const copy = text(brief);
+  if (route === '/') {
+    assert.ok(brief.includes('href="/guides/job-search-alerts"'));
+    for (const area of ['canada', 'india', 'worldwide']) assert.ok(brief.includes('href="/jobs/remote/' + area + '"'));
+  }
+  if (route === '/map') assert.ok(brief.includes('href="/guides/remote-job-checklist"'));
   if (route === '/auto-apply') {
+    assert.ok(brief.includes('href="/guides/cv-keywords"'));
     assert.match(copy, /Recruitee/);
     assert.match(copy, /does not store a copy/);
     assert.equal(landingPage(route), route);
@@ -107,9 +113,9 @@ for (const [route, {title,description}] of Object.entries(productMeta)) {
 }
 report.checks.push('Homepage, Map, Auto Apply, Pricing and About have unique source titles, canonical links, matching descriptions and social tags. Job search routes explain dates and pricing without JavaScript.');
 const sitemap=await get('/sitemap.xml');assert.match(sitemap.response.headers.get('content-type')||'',/(application|text)\/xml/);assert.match(sitemap.body,/^<\?xml/);assert.equal((sitemap.body.match(/<url>/g)||[]).length,manifest.guides.length+9+answers.length);for(const route of ['/','/about','/auto-apply','/pricing','/map','/jobs','/guides',...manifest.guides.map(g=>g.route)])assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+route}</loc>`));assert.equal((sitemap.body.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)||[]).length,manifest.guides.length+7+answers.length);
-assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin}/</loc><lastmod>2026-12-25</lastmod>`));
+assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin}/</loc><lastmod>2026-12-26</lastmod>`));
 assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin}/about</loc><lastmod>2026-12-25</lastmod>`));
-assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin}/map</loc><lastmod>2026-12-21</lastmod>`));
+assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin}/map</loc><lastmod>2026-12-26</lastmod>`));
 report.checks.push(`Sitemap is XML with all ${manifest.guides.length+9+answers.length} URLs and guide lastmod dates.`);
 const {body: study} = await get(studyPath);
 assert.ok(index.body.includes(`href="${studyPath}"`));
@@ -166,6 +172,12 @@ for (const a of answers) {
   for (const [, href] of body.matchAll(/href="(\/[^"#?]*)/g)) if (href.startsWith('/guides/')) links.add(href);
 }
 report.checks.push(`${answers.length} answer pages match their visible questions, schema, sitemap dates and tracking.`);
+const examples = [...documents.get('/guides/job-search-alerts').matchAll(/href="(\/\?q=[^"]+)" rel="nofollow"/g)]
+  .map(([, href]) => Object.fromEntries(new URL(href.replaceAll('&amp;', '&'), canonicalOrigin).searchParams));
+const firstSearch = {q: 'data analyst', work: 'Remote', posted: '7'};
+assert.deepEqual(examples, [firstSearch, {...firstSearch, industry: 'all'}, {...firstSearch, industry: 'all', q: '"data analyst" -senior'}]);
+assert.ok(documents.get('/guides/cv-keywords').includes('href="/auto-apply"'));
+report.checks.push('Three public searches keep a seven-day window and do not subscribe visitors. The CV guide links to Auto Apply.');
 const checklistPath = '/guides/remote-job-checklist', checklist = documents.get(checklistPath);
 const worksheet = '/guide-assets/remote-job-worksheet.pdf';
 assert.ok(study.includes(`href="${checklistPath}"`) && home.includes(`href="${checklistPath}"`));

@@ -1,3 +1,5 @@
+import { isIndexRole } from "../../shared/rolePath";
+export { isIndexRole, rolePath } from "../../shared/rolePath";
 import { companies } from "../data/companies";
 
 export type Priority = "top" | "interested" | "later";
@@ -21,10 +23,6 @@ const validIds = new Set(
 );
 // Guest storage, handoff links and the tracker accept the same catalogue IDs.
 // This is a format check. The API still decides job visibility and access.
-/** A role from the job index: the employer, then a short fingerprint of the advert. */
-export const isIndexRole = (id: string) => /^[a-z0-9][a-z0-9-]*-x[0-9a-f]{12}$/.test(id);
-/** Index roles have their own address, so robots.txt can keep crawlers to the pages meant for search. */
-export const rolePath = (id: string) => (isIndexRole(id) ? "/role/" : "/job/") + encodeURIComponent(id);
 export const isJobId = (id: unknown): id is string =>
   typeof id === "string" &&
   (validIds.has(id) || isIndexRole(id) ||

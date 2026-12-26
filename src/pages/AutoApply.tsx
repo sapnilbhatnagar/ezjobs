@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Lock, Search } from "lucide-react";
 import BrandMark from "../components/BrandMark";
 import { ThemeProvider } from "@mui/material";
@@ -12,6 +12,7 @@ import { useCatalogue, useRoleDetail, useSavedCatalogue } from "../lib/useCatalo
 import { exampleJobIds } from "../data/companies";
 import { priorityFor, priorityLabel, priorityRank } from "../lib/shortlist";
 import { AppLink } from "../lib/navigation";
+import { interpretQuery } from "../lib/queryIntent";
 import "../joblist.css";
 import "../auto-apply.css";
 
@@ -31,7 +32,10 @@ export default function AutoApply() {
   const search = !!query.trim();
   const savedOnly = !search && (showSaved ?? !!ids.length);
   const savedRoles = useSavedCatalogue(ids, ready && savedOnly, tier);
-  const results = useCatalogue({ city: "world", query: query.trim(), tech_only: search ? undefined : true, sort: "recent", facets: search ? undefined : true, limit: 40, access: tier },
+  const intent = useMemo(() => interpretQuery(query), [query]);
+  const results = useCatalogue({ city: intent.city ?? "world", query: intent.keywords, roles: intent.roles.length ? intent.roles : undefined,
+    workplace: intent.workplace, senior_only: intent.senior, sector: intent.sector, min_salary: intent.minSalary,
+    tech_only: search ? undefined : true, sort: "recent", facets: search ? undefined : true, limit: 40, access: tier },
     ready && !savedOnly, 300, undefined, "both");
   const list = savedOnly ? savedRoles : results;
   const order = new Map(ids.map((id, i) => [id, i]));

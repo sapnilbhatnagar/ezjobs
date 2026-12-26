@@ -82,6 +82,19 @@ const young = (spec: Spec) => (spec.kind === "startup" ? spec.path.slice(spec.pa
 /** What stays the same when a list of one role, of technology jobs or of startups is followed to another place. */
 const ending = (spec: Spec, role: { slug: string } | null) => (role ? "/role/" + role.slug : spec.kind === "tech" && !spec.filter.level ? "/tech" : "") + (spec.filter.level ? "" : young(spec));
 
+// Add the relevant next step inside the existing first-page summary.
+function reading(spec: Spec) {
+  const role = spec.family === undefined ? "" : families[spec.family].slug;
+  if (spec.filter.work === 1) return link("/guides/remote-job-checklist", "Check where you can work and when you need to travel");
+  if (["data-analyst", "data-scientist", "data-engineer"].includes(role)) return link("/guides/data-analyst-engineer-scientist", "Compare analyst, engineer and scientist roles");
+  if (["product-manager", "project-manager"].includes(role)) return link("/guides/product-manager-vs-project-manager", "Compare product and project managers");
+  if (["frontend-engineer", "backend-engineer", "full-stack-engineer"].includes(role)) return link("/guides/frontend-backend-full-stack", "Compare frontend, backend and full stack roles");
+  if (["account-executive", "account-manager", "sales-development-representative"].includes(role)) return link("/guides/tech-sales-job-titles", "Compare sales job titles");
+  if (spec.filter.level === 1) return link("/guides/cv-keywords", "Show how your project experience fits a posting");
+  if (["/jobs", "/jobs/tech", "/jobs/startups"].includes(spec.path)) return link("/guides/job-search-alerts", "Set up a weekly job alert");
+  return "";
+}
+
 function answers(ix: JobIndex, spec: Spec, rows: number[], f: ReturnType<typeof facts>) {
   const total = rows.length;
   const out: string[] = [], inside = within(ix, spec), role = roleOf(ix, spec), place = spec.home ? "" : spec.where, firm = spec.kind === "company" ? clean(spec.what.slice(8)) : "";
@@ -345,6 +358,7 @@ export function render(ix: JobIndex, path: string): string | null {
   // The site opens on technology, so a list of every industry offers its technology jobs first.
   const tech = paged ? "" : ["/tech", "/startups"].map((own) => (ix.pages.has(base + own) ? chip(ix, base + own, upper(parsePage(base + own, ix)!.title)) : "")).join(" ").trim();
   const access = f.free ? `${some(f.free, "role")} ${f.free === 1 ? "includes" : "include"} a free application link. A pass opens the rest.` : "Application links need a pass.";
+  const guide = reading(spec);
   const counted = `<details><summary>How EzJobs counts these jobs · <time datetime="${new Date(now * 1000).toISOString()}">${short(now)} UTC</time></summary><p>Each vacancy counts once, even when it names several places. Listings come from employers’ own career pages and were posted in the last 21 days. ${f.spotted ? `${num(f.spotted)} had no posting date and ${f.spotted === 1 ? "is" : "are"} marked Spotted with the day we first saw them. ` : ""}Recruitment agencies and frontline roles are left out. <a href="/about">How we check listings</a></p></details>`;
   const faq = questions.flatMap((q) => { const [, ask, body] = /^<h2>(.*?)<\/h2>([\s\S]*)$/.exec(q)!, text = plain(body); return text.length > 20 ? [{ "@type": "Question", name: plain(ask), acceptedAnswer: { "@type": "Answer", text } }] : []; });
   const schema = [{
@@ -360,7 +374,7 @@ export function render(ix: JobIndex, path: string): string | null {
  <a class="action" href="${esc(spec.filter.tech || spec.filter.startup ? spec.search : everyIndustry(spec.search))}" rel="nofollow">${spec.filter.startup ? "Search tech and startup jobs" : spec.search === "/" ? "Search all roles" : "Filter these jobs"}</a> ${tech} ${map}
  ${groups.length > 1 ? `<nav class="directory-jumps" aria-label="Browse job groups">${groups.map(([id, name]) => link("#" + id, name)).join("")}</nav>` : ""}</section>
  <h2>${paged ? "More roles" : "Latest roles"}</h2><ul class="cards">${cards}</ul>${pagination}
- ${paged ? "" : `<section class="hiring-summary">${questions.join("")}<p>${esc(access)}</p>${counted}</section>`}
+ ${paged ? "" : `<section class="hiring-summary">${questions.join("")}<p>${esc(access)}${guide ? " " + guide + "." : ""}</p>${counted}</section>`}
  ${groups.map(([id, name, items]) => `<section id="${id}" tabindex="-1"><h2>${esc(name)}</h2><div class="links">${items.map(([p, label]) => chip(ix, p, label)).join(" ")}</div></section>`).join("")}
  ${paged || firm ? "" : `<section><h2>Browse by employer</h2><div class="links">${link("/jobs/companies", "All employers with open roles")}</div></section>`}
  ${paged || base !== "/jobs" || !ix.salaries.size ? "" : `<section><h2>Salaries</h2><div class="links">${salaryLinks(ix)}</div></section>`}

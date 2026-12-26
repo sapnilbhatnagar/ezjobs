@@ -86,26 +86,36 @@ let lastBrowse: { key: string; until: number; page: FirstPage } | undefined;
 export async function firstPage(options: SearchOptions, sources: Sources, country: string | undefined, signal: AbortSignal, refresh = false) {
   signal.throwIfAborted();
   const limit = options.limit ?? 40, ask = { ...options, limit }, query = catalogueQuery(ask);
-  const read = () => catalogue<CataloguePage>(ask, signal, query);
+  const slow = new AbortController();
+  const read = () => catalogue<CataloguePage>(ask, AbortSignal.any([signal, slow.signal]), query);
   const key = sources === "both" && isPublicBrowse(query) ? JSON.stringify([query, country]) : "";
   const now = Date.now();
   if (refresh || options.v !== undefined) lastBrowse = undefined;
   if (lastBrowse && key === lastBrowse.key && now < lastBrowse.until) return lastBrowse.page;
   const wide = sources === "live" ? null : indexPage({ ...ask, country }, signal, accessToken).catch(() => null);
   let live: CataloguePage | null = null, partial = false;
-  if (sources !== "index") try {
-    // One slow moment should not end in an error. Try once more before saying so.
-    live = await read().catch(async (failure: Error) => {
-      if (signal.aborted || failure.message === "locked") throw failure;
-      await new Promise((done) => setTimeout(done, 1500));
-      signal.throwIfAborted();
-      return read();
-    });
-  } catch (failure) {
-    if (signal.aborted || !(await wide)?.items.length) throw failure;
-    partial = true;
+  if (sources !== "index") {
+    // On the first attempt, show usable index results after four seconds.
+    // Try again still gives the live search its full time. Never substitute an empty page.
+    const limitLive = !refresh && wide ? setTimeout(async () => {
+      if ((await wide)?.items.length) slow.abort();
+    }, 4000) : undefined;
+    try {
+      live = await read();
+    } catch (failure) {
+      if (signal.aborted || (failure as Error).message === "locked") throw failure;
+      if ((await wide)?.items.length) partial = true;
+      else {
+        await new Promise((done) => setTimeout(done, 1500));
+        signal.throwIfAborted();
+        live = await read();
+      }
+    } finally {
+      clearTimeout(limitLive);
+    }
   }
-  const other = !wide ? null : live ? await Promise.race([wide, new Promise<null>((done) => setTimeout(done, 1200, null))]) : await wide;
+  signal.throwIfAborted();
+  const other = !wide ? null : live?.items.length ? await Promise.race([wide, new Promise<null>((done) => setTimeout(done, 1200, null))]) : await wide;
   if (sources === "index" && !other) throw Error("unavailable");
   const joined = interleave({ rows: live?.items ?? [], next: live?.next_cursor ?? null }, { rows: other?.items ?? [], next: other?.next_cursor ?? null }, limit, ranking(options.sort, options.query));
   const page = { joined, partial, summary: live?.company_summary ?? null, ...sumPages(live, other) };
@@ -190,7 +200,7 @@ export function useCatalogue(options: SearchOptions, enabled = true, debounceMs 
           if (version.current === generation && !controller.signal.aborted)
             setLoading(false);
         });
-    }, options.query ? debounceMs : 0);
+    }, options.query || options.roles?.length ? debounceMs : 0);
     return () => {
       clearTimeout(timer);
       controller.abort();

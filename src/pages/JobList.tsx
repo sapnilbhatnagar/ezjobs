@@ -288,11 +288,11 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
   };
 
   // A search is understood as on the map: a role type, a sector, work mode and leftover words.
-  const intent = useMemo(() => interpretQuery(state.q), [state.q]);
+  const intent = useMemo(() => interpretQuery(state.q, state.scope), [state.q, state.scope]);
   useTrackSearch(state.q, state.scope, intent, true);
   const roleType = ROLE_TYPES.find((r) => r.label === state.role);
   const options: SearchOptions = {
-    city: state.scope,
+    city: intent.city ?? state.scope,
     query: intent.keywords,
     team: state.department || undefined,
     roles: roleType
@@ -384,7 +384,7 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
   // What a weekly email would look for. The index cannot answer a sector or a mapped office, so those have no email.
   const alertAsk = options.sector || options.located_only ? "" : indexQuery({ ...options, country: city?.country_code, sort: undefined, access: undefined, posted_days: undefined });
   const unknownPlace = loaded && !city && !country && state.scope !== "world";
-  const inPlace = city
+  const inPlace = intent.city ? "in " + intent.understood[0] : city
     ? `in ${city.label}`
     : country
       ? `in ${["US", "GB", "NL", "AE"].includes(country.code) ? "the " : ""}${country.name}`

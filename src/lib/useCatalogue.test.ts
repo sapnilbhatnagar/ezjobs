@@ -57,3 +57,49 @@ it("does not reuse a partial result if the index failed", async () => {
   expect((await read()).total).toBe(7);
   expect(request).toHaveBeenCalledTimes(4);
 });
+
+const found = (id = "acme-x0123456789ab") => Response.json({ items: [{ id, title: "Analyst", published_at: "2026-12-20" }], total: 1, next_cursor: null });
+
+it("shows matching index roles when live search stalls, without a second slow read", async () => {
+  const pending = vi.fn((url: string, init: RequestInit) => url.includes("/roles?") ? Promise.resolve(found())
+    : new Promise<Response>((_, reject) => init.signal!.addEventListener("abort", () => reject(init.signal!.reason))));
+  vi.stubGlobal("fetch", pending);
+  const page = read({ city: "world", query: "analyst" });
+  await vi.advanceTimersByTimeAsync(4001);
+  expect(await page).toMatchObject({ partial: true, total: 1, joined: { items: [{ id: "acme-x0123456789ab" }] } });
+  expect(pending).toHaveBeenCalledTimes(2);
+});
+
+it("waits for the wider index before declaring an empty search", async () => {
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (!url.includes("/roles?")) return Response.json({ items: [], total: 0, next_cursor: null });
+    await new Promise(done => setTimeout(done, 1600));
+    return found();
+  });
+  const page = read({ city: "world", query: "analyst" });
+  await vi.advanceTimersByTimeAsync(1700);
+  expect(await page).toMatchObject({ partial: false, total: 1 });
+});
+
+it("retries live-only failures, honours cancellation and waits longer on manual retry", async () => {
+  let live = 0;
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+    if (url.includes("/roles?")) return url.includes("sector") ? Response.json({ items: [], total: 0 }) : found();
+    if (++live === 1) return new Response(null, { status: 503 });
+    await new Promise(done => setTimeout(done, 5000));
+    init.signal!.throwIfAborted();
+    return found("lever-acme-123");
+  });
+  const sector = read({ city: "world", sector: "finance" });
+  await vi.advanceTimersByTimeAsync(6600);
+  expect(await sector).toMatchObject({ partial: false, total: 1 });
+  const manual = read({ city: "world", query: "analyst" }, true);
+  await vi.advanceTimersByTimeAsync(5001);
+  expect(await manual).toMatchObject({ partial: false, total: 2 });
+  const source = new AbortController();
+  const cancelled = firstPage(opening, "both", undefined, source.signal, true);
+  const rejected = expect(cancelled).rejects.toMatchObject({ name: "AbortError" });
+  source.abort();
+  await vi.advanceTimersByTimeAsync(5001);
+  await rejected;
+});

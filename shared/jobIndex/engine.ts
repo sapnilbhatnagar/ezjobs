@@ -18,7 +18,7 @@ export interface Filter {
   /** Also the open roles posted more than 45 days ago. */
   older?: boolean;
   /** Seconds. "dated" also leaves out roles without a posting date. */
-  since?: number; dated?: boolean; words?: string[]; prefixes?: string[]; minPay?: number;
+  since?: number; dated?: boolean; words?: string[]; excluded?: string[]; prefixes?: string[]; minPay?: number;
   /** Words the title itself has to hold. */
   titled?: string[];
   /** A subject of internships and first jobs (subjects.ts). */
@@ -169,12 +169,13 @@ export class JobIndex {
   #placeNames?: string[];
   select(f: Filter): number[] {
     const { posted, flags, company, family, family2, family3, placeAt, place, payMin, payMax, currency, catalogue, titleOf } = this.c, n = f.older ? posted.length : this.head.roles, out: number[] = [];
-    if (f.words?.length) {
+    if (f.words?.length || f.excluded?.length) {
       this.#companyNames ??= this.head.companies.map(([, name]) => fold(name));
       this.#placeNames ??= this.head.places.map((_, i) => fold(this.placeName(i)));
     }
-    const asked = (f.words ?? []).slice(0, 8), hits = this.#titleHits([...asked, ...(f.prefixes ?? []), ...(f.titled ?? [])]);
-    const words = asked.map((w, n) => ({ title: hits[n], company: this.#nameHits(this.#companyNames!, w), place: this.#nameHits(this.#placeNames!, w) }));
+    const included = (f.words ?? []).slice(0, 8);
+    const asked = included.concat((f.excluded ?? []).slice(0, 8)), hits = this.#titleHits([...asked, ...(f.prefixes ?? []), ...(f.titled ?? [])]);
+    const words = asked.map((w, n) => ({ include: n < included.length, title: hits[n], company: this.#nameHits(this.#companyNames!, w), place: this.#nameHits(this.#placeNames!, w) }));
     const prefixes = hits.slice(asked.length, asked.length + (f.prefixes?.length ?? 0)), titled = f.titled?.length ? this.titled(f.titled) : undefined;
     const wanted = f.places ?? (f.country !== undefined || f.region || f.lands ? new Set(this.head.places.flatMap(([country, , , region], i) => ((f.country === undefined || country === f.country) && (!f.lands || f.lands.has(country)) && (!f.region || region === f.region) ? [i] : []))) : undefined);
     const young = f.startup === undefined ? undefined : Uint8Array.from(this.head.companies, ([, , , , stage]) => Number(f.startup === true ? !!stage : stage === f.startup));
@@ -195,7 +196,11 @@ export class JobIndex {
       if (f.open && !(reachBits(g) & f.open.reach)) { let found = false; if (f.open.country !== undefined) for (let p = from; p < to && !found; p++) found = this.head.places[place[p]][0] === f.open.country; if (!found) continue; }
       if (wanted) { let found = false; for (let p = from; p < to && !found; p++) found = wanted.has(place[p]); if (!found) continue; }
       if (prefixes.length && !prefixes.some((p) => has(p, titleOf[i]))) continue;
-      if (words.length && !words.every((w) => { if (has(w.title, titleOf[i]) || w.company[company[i]]) return true; for (let p = from; p < to; p++) if (w.place[place[p]]) return true; return false; })) continue;
+      if (words.length && !words.every((w) => {
+        if (has(w.title, titleOf[i]) || w.company[company[i]]) return w.include;
+        for (let p = from; p < to; p++) if (w.place[place[p]]) return w.include;
+        return !w.include;
+      })) continue;
       out.push(i);
     }
     return out;

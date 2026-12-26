@@ -4,7 +4,7 @@ import { CITY_ALIASES, CITY_HOME } from "../../server/cityAliases.ts";
 import { levelOf, PRECISION, precisionOf, SENIOR, SPONSOR, teamOf, TEAMS, TECH, WORK, workOf, FREE, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { isLand } from "../../shared/jobIndex/reach.ts";
 import type { Filter, JobIndex } from "../../shared/jobIndex/engine.ts";
-import { fold, searchWords } from "../../shared/jobIndex/words.ts";
+import { fold, searchTerms } from "../../shared/jobIndex/words.ts";
 import { DEFAULT_POSTED, OLDEST_POSTED } from "../../shared/postingWindows.ts";
 
 const HOUR = 3600, DAY = 86400;
@@ -35,9 +35,16 @@ export function searchFilter(ix: JobIndex, p: URLSearchParams): Filter | typeof 
     if (!Array.isArray(roles) || roles.length > 16 || roles.some((r) => typeof r !== "string" || !/^[a-z0-9][a-z0-9 &-]{0,40}$/.test(r))) return null;
     f.prefixes = roles;
   }
-  const words = searchWords(query);
-  if (words.length) f.words = words;
-  else if (query.trim() && !f.prefixes) return EMPTY;
+  const { words, excluded } = searchTerms(query);
+  if (excluded.length) f.excluded = excluded;
+  const internship = /(?:^|\s)internships?(?:$|\s)/i.test(query.replace(/"[^"]*"/g, ""));
+  const internRole = f.prefixes?.length === 1 && f.prefixes[0] === "intern";
+  if (internship || internRole) {
+    f.level = 1;
+    if (internRole) delete f.prefixes;
+    f.words = internship ? words.filter(w => w !== "internship") : words;
+  } else if (words.length) f.words = words;
+  else if (query.trim() && !f.prefixes && !excluded.length) return EMPTY;
   const team = p.get("team");
   if (team) { const at = TEAMS.indexOf(team as "Design"); if (at < 1) return EMPTY; f.team = at; }
   const company = p.get("company");

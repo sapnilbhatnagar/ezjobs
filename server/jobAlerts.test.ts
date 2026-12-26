@@ -21,8 +21,15 @@ describe("weekly job emails", () => {
     const mail = jobEmail(alert, 12, [role]);
     expect(mail.subject).toBe("12 new jobs this week: Tech jobs in <London>");
     expect(mail.html).toContain("Engineer &#38; more"); expect(mail.html).not.toContain("<London>");
-    expect(mail.text).toContain("https://www.ezjobs.company/job/acme-x0123456789ab"); expect(mail.text).toContain("Acme · London · Remote");
+    expect(mail.text).toContain("https://www.ezjobs.company/role/acme-x0123456789ab"); expect(mail.text).toContain("Acme · London · Remote");
     expect(mail.headers).toEqual({ "List-Unsubscribe": `<https://www.ezjobs.company/api/account?stop=${id}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" });
+  });
+  it("reopens only public filters for the week and routes catalogue jobs to the correct page", () => {
+    const search = "?job=other&posted=hour&city=london&q=SQL+-lead&industry=all&access=full&utm_source=old";
+    const mail = jobEmail({ ...alert, search }, 1, [{ ...role, id: "lever-acme-1" }]);
+    expect(mail.text).toContain("https://www.ezjobs.company/job/lever-acme-1?utm_source=job-email");
+    expect(mail.text).toContain("https://www.ezjobs.company/?posted=7&utm_source=job-email&city=london&q=SQL+-lead&industry=all");
+    expect(mail.html).not.toMatch(/other|hour|access=full|utm_source=old/);
   });
   it("sends one batch, skips a week without new jobs and marks both", async () => {
     const quiet = { ...alert, id: id.replace(/1$/, "2"), ask: "city=paris" };

@@ -17,7 +17,7 @@ vi.mock("./session", () => ({
 }));
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.clearAllMocks(); });
 
-it.each(["growth", "landings", "visitors", "search", "plan"])("blocks %s queries before any external read for non-admins", async (view) => {
+it.each(["growth", "landings", "visitors", "search", "plan", "templates"])("blocks %s queries before any external read for non-admins", async (view) => {
   const get = vi.fn();
   vi.stubGlobal("fetch", get);
   vi.mocked(userRpc).mockResolvedValue(false);
@@ -26,6 +26,17 @@ it.each(["growth", "landings", "visitors", "search", "plan"])("blocks %s queries
   expect(res.statusCode).toBe(403);
   expect(res.setHeader).toHaveBeenCalledWith("Cache-Control","no-store");
   expect(get).not.toHaveBeenCalled();
+});
+
+it("serves the original browser draft templates only after admin confirmation", async () => {
+  vi.mocked(userRpc).mockResolvedValue(true);
+  const res = { statusCode: 0, end: vi.fn(), setHeader: vi.fn() };
+  await handler({ method: "GET", url: "/api/admin?view=templates" } as IncomingMessage, res as unknown as ServerResponse);
+  expect(res.statusCode).toBe(200);
+  const templates = JSON.parse(res.end.mock.calls[0][0]);
+  expect(Object.keys(templates)).toHaveLength(3);
+  expect(templates.directory.body).toContain("£3.99");
+  expect(templates.reddit.link).toContain("/guides/uk-job-work-patterns");
 });
 
 it("only returns approved public landing pages from a single bounded query for confirmed admins", async () => {

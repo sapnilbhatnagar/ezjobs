@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 26 December 2026 · Search, alerts and application guides
+
+Keep the existing screens. Carry a job seeker’s location, role, work pattern and exclusions into the search. Give weekly email readers the same rolling seven days. Use real job searches and an explicitly illustrative CV rewrite to connect public lists to the next step. Track index coverage and visits that open a job separately. The next check is the first Bing submission after its daily allowance resets.
+
 ## 26 December 2026 · Remote job checklist
 
 Review the five pending university proposals individually. Check the weekly report for direct references to the guide, then compare Search Console clicks and job previews after a full reporting week. Bing has read all 36 static addresses. Check the guide’s individual index status after the next direct submission round.

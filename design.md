@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 26 December 2026 · Search and application guidance
+
+Keep Job List, Map and Auto Apply on their existing layouts and controls. Use the existing search explanation, partial results notice and retry action. Show up to ten literal overlaps in the existing CV text, with shared technical terms and phrases first. Guide examples use ordinary links in the reading column. Add one relevant link to the first directory page’s existing summary. Keep the job count and action visible and omit the extra link from pagination.
+
 ## 26 December 2026 · Remote job checklist
 
 Keep location, training, travel and hours in the same order online and on paper. The online guide offers one keyboard radio group per question. Put conflicts ahead of unknowns in suggested questions and return focus to the first group on reset. With scripts off, keep the questions, worked example and printable comparison available. The one-page PDF has separate columns for two jobs, space for the employer’s wording and a decision for each.

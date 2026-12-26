@@ -38,6 +38,15 @@ const page = (path: string) => { const html = render(ix, path); expect(html, pat
 const heading = (path: string) => /<h1>(.*?)<\/h1>/.exec(page(path))![1];
 const data = (html: string) => JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1]) as Record<string, any>[];
 
+it("connects first-page summaries to relevant guides without repeating them on paginated results", () => {
+  for (const [path, guide] of [
+    ["/jobs", "job-search-alerts"], ["/jobs/remote", "remote-job-checklist"], ["/jobs/united-states/remote", "remote-job-checklist"],
+    ["/jobs/internships", "cv-keywords"], ["/jobs/role/data-analyst", "data-analyst-engineer-scientist"],
+    ["/jobs/role/product-manager", "product-manager-vs-project-manager"],
+  ]) expect(page(path), path).toContain('href="/guides/' + guide + '"');
+  expect(page("/jobs/page/2")).not.toContain('href="/guides/job-search-alerts"');
+});
+
 describe("the homepage's links", () => {
   const all = front(ix), links = all.flatMap(([, list]) => list);
   it("are lists that exist, each once and under one group, largest first", () => {

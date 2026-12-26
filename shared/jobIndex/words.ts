@@ -4,14 +4,21 @@ export const fold = (text: string) => text.toLowerCase().replace(/[ßøłđæ]/g
 const stop = new Set(["a", "an", "and", "at", "for", "in", "of", "on", "or", "the", "to", "with", "job", "jobs"]);
 /** "engineers", "engineering" and "management" also find "engineer" and "manager". */
 const stem = (word: string) => (/^[a-z]{8,}ing$/.test(word) ? word.slice(0, -3) : word === "management" || /^[a-z]{7,}ment$/.test(word) ? word.slice(0, -4) : /^[a-z]{4,}s$/.test(word) && !word.endsWith("ss") ? word.slice(0, -1) : word);
-/** The words a title, employer or town has to start with. Quotes match as typed, -word is left out. */
-export function searchWords(query: string) {
-  return [...fold(query).matchAll(/(-?)"([^"]+)"|(\S+)/g)].flatMap((m) => {
-    const raw = m[2] ?? m[3];
-    if (m[1] || raw.startsWith("-")) return [];
+/** Split once so a quoted exclusion stays together. Only positives affect ranking. */
+export function searchTerms(query: string) {
+  const words: string[] = [], excluded: string[] = [];
+  for (const match of fold(query).matchAll(/(-?)"([^"]+)"|(\S+)/g)) {
+    const raw = match[2] ?? match[3];
     const word = raw.replace(/^[^a-z0-9]+|[^a-z0-9+#]+$/g, "");
-    return word && (m[2] || !stop.has(word)) ? [m[2] ? word : stem(word)] : [];
-  }).slice(0, 8);
+    if (!word || (!match[2] && stop.has(word))) continue;
+    const terms = match[1] || raw.startsWith("-") ? excluded : words;
+    if (terms.length < 8) terms.push(match[2] ? word : stem(word));
+  }
+  return { words, excluded };
+}
+
+export function searchWords(query: string) {
+  return searchTerms(query).words;
 }
 /** Whether every word starts a word of the title. */
 export function titleHas(title: string, words: string[]) {

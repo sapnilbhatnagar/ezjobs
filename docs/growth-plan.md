@@ -1,5 +1,17 @@
 # EzJobs growth plan | 17 December 2026
 
+## 26 December 2026 · From a job search to an application
+
+[RemJobs tools](https://www.remjobs.works/tools) connects remote lists, daily alerts, salary information and a CV checker. Its [assistant guide](https://www.remjobs.works/llms.txt) also describes when these tools are useful. The two sites publish counts for different windows. On EzJobs the most useful comparison is a specific search over the same week. Keep weekly email and the existing reviewed application flow.
+
+For 16 to 24 December, the final Search Console totals were 42 clicks from 6,168 impressions, a click rate of 0.68% and an average position of 11.15. Bing reported 97 indexed pages, 63 crawls and 22 errors for 25 December. The 17-page link check still found five sites linking to EzJobs and none linking directly to a guide. Search Console and this small sample cover different sources.
+
+The [weekly alert guide](https://www.ezjobs.company/guides/job-search-alerts) changes one filter at a time. The [CV guide](https://www.ezjobs.company/guides/cv-keywords) works through a requirement using the [National Careers Service’s CV advice](https://nationalcareers.service.gov.uk/careers-advice/cv-sections). Relevant public lists link to the checklist, job comparisons and application guidance. The homepage distinguishes location from remote eligibility. The three example searches are interactive destinations. Only canonical pages belong in the sitemap.
+
+Follow Google’s guidance on [descriptive links](https://developers.google.com/search/docs/crawling-indexing/links-crawlable), [useful content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) and [meaningful modification dates](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap). Keep [single vacancy markup](https://developers.google.com/search/docs/appearance/structured-data/job-posting) off guides and lists. Bing can now revisit dated public product pages as well as guides. Respect the reported day and month allowances, and [IndexNow](https://www.indexnow.org/documentation) retry instructions.
+
+Compare the first 14 complete days after release with the previous 14 for changed pages. For new guides report raw impressions, clicks, referring pages and consented sessions with a job open. Check the three worked searches and their seven-day links on production. Record whether any editor cites a guide directly. Keep these counts separate from crawler requests and submissions.
+
 ## 26 December 2026 · Editorial links to useful tools
 
 The [Search Console links report](https://search.google.com/search-console/links?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F) listed four external links, all to the homepage. The remote tech list received two clicks from 44 impressions in the 16 to 24 December report. Test whether a [remote job checklist](https://www.ezjobs.company/guides/remote-job-checklist) and fillable comparison sheet are useful enough for careers advisers to cite directly.

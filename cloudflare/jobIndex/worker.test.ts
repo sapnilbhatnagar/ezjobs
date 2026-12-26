@@ -46,8 +46,8 @@ it("streams only one IndexNow change per alarm and retains a throttled URL", asy
 });
 
 describe("Bing delivery alarms", () => {
-  const paths = ["/auto-apply", "/guides", ...guidePaths], today = new Date().toISOString().slice(0, 10);
-  const sitemap = (updated: string[]) => new Response("<urlset>" + paths.map(path =>
+  const paths = ["/auto-apply", "/guides", ...guidePaths, "/map", "/about", "/pricing"], today = new Date().toISOString().slice(0, 10);
+  const sitemap = (updated: string[]) => new Response("<urlset>" + ["/", ...paths].map(path =>
     `<url><loc>https://www.ezjobs.company${path}</loc><lastmod>${updated.includes(path) ? today : "2026-10-24"}</lastmod></url>`).join("") + "</urlset>");
   async function setup(todayCount: number) {
     const { Store } = await worker(() => new Response());
