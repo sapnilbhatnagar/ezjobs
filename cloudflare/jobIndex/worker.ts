@@ -239,7 +239,8 @@ export default {
 const PART = /^\/(private\/[a-z0-9-]{1,60}|build\/index)\/([a-z0-9]{4,40})\/(\d{1,3})$/;
 /** How far the current queue has been delivered, how much went out, and the day the large lists were last queued (for Google, the index it was made from). */
 type Told = Counted & { sent: number; queued: number; listed: string; last?: string; failed?: string; /** Not before this time. */ due?: number; /** The queue holds changes only. */ changes?: true;
-  /** Daily IndexNow reminders at the front of this queue. */ daily?: number;
+  /** Changed lists at the front of this IndexNow queue. */ daily?: number; dailyStats?: Record<string, string>;
+  /** Index version and recovery window survive a rebuild during backoff. */ planned?: string; slowUntil?: number;
   /** Published page dates already acknowledged by Bing. */ accepted?: Record<string, string> };
 const gzip = async (lines: string[]) => new Response(new Blob([lines.join("\n")]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
 export class Store extends DurableObject<Env> {
@@ -319,10 +320,11 @@ export class Store extends DurableObject<Env> {
     // The first time, everything already in the sitemaps counts as known.
     const previous = (await this.#lines("announce/queue")) ?? [];
     const known = state && !state.changes ? new Set(now) : learned((await this.#lines("announce/told")) ?? before, previous, state?.sent ?? 0);
-    const daily = dailyLists(ix, known, today, previous, state), queue = news(known, now, daily);
+    const daily = dailyLists(ix, known, today, previous, state), queue = news(known, now, daily.paths);
     await this.#keepLines("announce/told", [...known]);
     await this.#keepLines("announce/queue", queue);
-    this.#tell({ day: "", today: 0, yesterday: 0, ...state, sent: 0, queued: queue.length, listed: today, daily: daily.length, changes: true });
+    this.#tell({ day: "", today: 0, yesterday: 0, ...state, sent: 0, queued: queue.length, listed: today,
+      planned: ix.head.version, daily: daily.paths.length, dailyStats: daily.stats, changes: true });
     const google = this.env.GOOGLE_INDEXING ? await this.#planGoogle(ix) : 0;
     // A timer left from before can be hours away. Each queue keeps its own waiting time, so waking early sends nothing too soon.
     const soon = Date.now() + EVERY;
@@ -354,8 +356,15 @@ export class Store extends DurableObject<Env> {
     if (!batch.length) return null;
     const answer = google ? await tellGoogle(batch, key!) : await announce(batch[0]).then((said) => ({ ...said, done: said.failed ? 0 : 1 }));
     // A new index may have arrived while this was on its way. Its own plan starts again from the start, but what went out still counts for the day.
-    const now = this.#head<Told>(name)!, same = now.queued === state.queued && now.sent === state.sent && now.listed === state.listed, due = Date.now() + answer.wait;
-    this.#tell({ ...now, ...count(now, day, answer.done), ...(same ? { sent: now.sent + answer.done } : {}), ...(answer.done ? { last: new Date().toISOString() } : {}), failed: answer.failed, due }, name);
+    const now = this.#head<Told>(name)!, same = now.planned === state.planned && now.queued === state.queued && now.sent === state.sent && now.listed === state.listed;
+    // Honour the full pause, then halve the IndexNow rate for a day. A
+    // provider's Retry-After and Google's independent queue keep their timing.
+    const at = Date.now(), limited = !google && (state.failed === "HTTP 429" || answer.failed === "HTTP 429");
+    const slowUntil = limited ? at + DAY * 1000 : now.slowUntil;
+    const recovering = !google && !answer.failed && (slowUntil ?? 0) > at;
+    const due = at + answer.wait * (recovering ? 2 : 1);
+    this.#tell({ ...now, ...count(now, day, answer.done), ...(same ? { sent: now.sent + answer.done } : {}),
+      ...(answer.done ? { last: new Date(at).toISOString() } : {}), failed: answer.failed, due, slowUntil }, name);
     return same && !answer.failed && now.sent + answer.done >= now.queued ? null : due;
   }
   /** Give Bing a few new answers and job lists, remembering only accepted URLs. */

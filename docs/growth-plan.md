@@ -10,6 +10,8 @@ Search readers opened the German and European English-language lists, including 
 
 Compare the first 14 complete UTC dates after release with the next 14. Check search requests and failures by reader, visits from ChatGPT that open a job, Search Console impressions and clicks, Bing’s dated index counts and actual incoming links to the research. Reports can lag. The earlier partial interval is useful for diagnosing access only. Preserve query privacy and compare like reporting windows. Submission receipts and successful route tests cannot establish search placement.
 
+On 26 December IndexNow accepted 202 automatic notices before a 429. The [IndexNow FAQ](https://www.indexnow.org/faq) recommends reducing frequency after a refusal and reporting changed pages only. Keep the provider’s full pause. Double the normal four-minute interval during the first day of recovery and stop repeating daily notices when the leading list figures have stayed the same. These timings are EzJobs settings. Individual engines do not publish a common threshold.
+
 ## 26 December 2026 · From a job search to an application
 
 [RemJobs tools](https://www.remjobs.works/tools) connects remote lists, daily alerts, salary information and a CV checker. Its [assistant guide](https://www.remjobs.works/llms.txt) also describes when these tools are useful. The two sites publish counts for different windows. On EzJobs the most useful comparison is a specific search over the same week. Keep weekly email and the existing reviewed application flow.

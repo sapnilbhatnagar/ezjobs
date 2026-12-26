@@ -22,8 +22,8 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 it("streams only one IndexNow change per alarm and retains a throttled URL", async () => {
   const { Store } = await worker(() => new Response());
-  let state = { day: new Date().toISOString().slice(0, 10), today: 0, yesterday: 0, changes: true, sent: 0, queued: 2, due: 0 };
-  const data = await new Response(new Blob(["/jobs/japan/tokyo\n-/job/closed"]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+  let state = { day: new Date().toISOString().slice(0, 10), today: 0, yesterday: 0, changes: true, sent: 0, queued: 3, due: 0, planned: "first" };
+  const data = await new Response(new Blob(["/jobs/japan/tokyo\n-/job/closed\n/jobs/germany"]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
   const sql = { exec(query: string, name: string, value: string) {
     if (query.startsWith("INSERT") && name === "announce") state = JSON.parse(value);
     return { toArray: () => name === "announce" ? [{ value: JSON.stringify(state) }] : name === "announce/queue" ? [{ data }] : [] };
@@ -43,6 +43,23 @@ it("streams only one IndexNow change per alarm and retains a throttled URL", asy
   expect(site.mock.calls.map(([url]) => new URL(String(url)).searchParams.get("url"))).toEqual([
     "https://www.ezjobs.company/jobs/japan/tokyo", "https://www.ezjobs.company/job/closed",
   ]);
+  const retry = state.due, time = vi.spyOn(Date, "now").mockReturnValue(retry - 1);
+  await store.alarm();
+  expect(site).toHaveBeenCalledTimes(2);
+  time.mockReturnValue(retry);
+  site.mockResolvedValueOnce(new Response(null, { status: 202 }));
+  await store.alarm();
+  expect(site.mock.calls[2][0]).toBe(site.mock.calls[1][0]);
+  expect(state).toMatchObject({ sent: 2, today: 2, due: retry + 8 * 60_000, slowUntil: retry + 86400_000 });
+  const later = retry + 86400_000;
+  time.mockReturnValue(later);
+  site.mockImplementationOnce(async () => {
+    // A different queue with the same day, size and position appeared in flight.
+    state.planned = "second";
+    return new Response(null, { status: 200 });
+  });
+  await store.alarm();
+  expect(state).toMatchObject({ sent: 2, today: 3, due: later + 4 * 60_000 });
 });
 
 describe("Bing delivery alarms", () => {

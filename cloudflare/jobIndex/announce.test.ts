@@ -21,9 +21,22 @@ describe("telling search engines about changes", () => {
     const ix = { pages: new Map(live.map((path) => [path, [30, 5, 1]])) } as never;
     const previous = [live[0], closed, live[1], live[2]], state = { listed: "2026-12-20", sent: 1, daily: 3 };
     const daily = dailyLists(ix, known, state.listed, previous, state);
-    expect(news(known, live, daily)).toEqual([live[1], live[2], "-" + closed]);
-    expect(dailyLists(ix, known, state.listed, previous, { ...state, sent: 3 })).toEqual([]);
-    expect(dailyLists(ix, known, "2026-12-21", previous, state)).toEqual(live.slice(0, 2));
+    expect(news(known, live, daily.paths)).toEqual([live[1], live[2], "-" + closed]);
+    expect(dailyLists(ix, known, state.listed, previous, { ...state, sent: 3 }).paths).toEqual([]);
+    expect(dailyLists(ix, known, "2026-12-21", previous, state).paths).toEqual([live[1], live[0]]);
+  });
+  it("skips unchanged lists across days and only drops a pending notice once delivered", () => {
+    const paths = ["/jobs/tech", "/jobs/remote", "/jobs/germany", "/jobs/france", "/jobs/spain"];
+    const pages = new Map(paths.map(path => [path, [30, 5, 1]])), ix = { pages } as never, known = new Set(paths);
+    const first = dailyLists(ix, known, "2026-12-24", [], null);
+    const sent = { listed: "2026-12-24", sent: 5, daily: 5, dailyStats: first.stats };
+    expect(first.paths).toEqual(paths);
+    expect(dailyLists(ix, known, "2026-12-25", paths, sent).paths).toEqual([]);
+    expect(dailyLists(ix, known, "2026-12-25", paths, { ...sent, sent: 4 }).paths).toEqual([paths[4]]);
+    pages.set(paths[0], [31, 5, 1]);
+    pages.set(paths[1], [30, 6, 1]);
+    pages.set(paths[2], [30, 5, 2]);
+    expect(dailyLists(ix, known, "2026-12-25", paths, sent).paths).toEqual(paths.slice(0, 3));
   });
   it("counts each day on its own and keeps yesterday's total for the daily report", () => {
     const first = count({ day: "", today: 0, yesterday: 0 }, "2026-12-22", 60);

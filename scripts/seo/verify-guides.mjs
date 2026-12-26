@@ -216,6 +216,17 @@ assert.deepEqual(collection.hasPart.map(item => item.url), indexPaths.map(path =
 assert.deepEqual(collection.mainEntity.itemListElement.map(item => [item.position, item.url]),
   indexPaths.map((path, i) => [i + 1, canonicalOrigin + path]));
 const roleGuides = answers.filter(a => a.eyebrow === 'Job titles');
+// Compare every JSON-LD block, including anything added by the host. This
+// avoids submitting an identical release to the external validator twice.
+if (process.argv.includes('--compare-build')) {
+  const markup = body => Array.from(body.matchAll(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi), m => m[1]);
+  for (const [route, html] of documents) {
+    const source = markup(await fs.readFile('dist' + route + '.html', 'utf8'));
+    assert.ok(source.length, 'Missing build JSON-LD for ' + route);
+    assert.deepEqual(markup(html), source, 'Published JSON-LD differs from build for ' + route);
+  }
+  report.checks.push(`All ${documents.size} guides match the build's JSON-LD byte for byte.`);
+}
 for (const [route, html] of documents) {
   const graph = graphOf(html), url = canonicalOrigin + route;
   const article = graph.find(item => item['@type'] === 'Article');

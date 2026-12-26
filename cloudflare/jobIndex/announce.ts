@@ -18,7 +18,7 @@ import { addresses } from "./render.ts";
 // without slowing Google's independent queue or shortening any Retry-After.
 export const INDEX_INTERVAL = 4 * 60_000, NOTICES = 360;
 export const EVERY = 5 * 60_000;
-/** Lists that gain jobs every day are announced again once a day, the largest first. */
+/** Check the largest lists for changes at most once a day. */
 const DAILY = 50;
 /** The public half of the key. IndexNow reads the same value from the site's own address. */
 const key = "481407189f7e4325845d303a1b2652a0";
@@ -71,11 +71,19 @@ export function largestLists(ix: JobIndex, tech = techList) {
   const all = [...ix.pages].filter(([path]) => !path.startsWith("/jobs/company/")).sort((a, b) => b[1][0] - a[1][0]).map(([path]) => path), lead = new Set(all.filter(tech).slice(0, DAILY / 2));
   return [...lead, ...all.filter((path) => !lead.has(path)).slice(0, DAILY - lead.size)];
 }
-/** A rebuild during backoff keeps pending daily notices. Closed pages and
- *  new ones are handled separately by news(), so neither goes here. */
-export function dailyLists(ix: JobIndex, known: Set<string>, today: string, previous: string[], state: { listed: string; sent: number; daily?: number } | null) {
-  const refresh = state?.listed === today ? previous.slice(state.sent, state.daily ?? 0) : largestLists(ix);
-  return refresh.filter((path) => known.has(path) && ix.pages.has(path));
+/** Compare job count, employer count and latest listing on the leading lists.
+ *  An unchanged queue entry can still be waiting after a rate limit. Never
+ *  confuse the last comparison with a receipt. news() handles new and closed URLs. */
+export function dailyLists(ix: JobIndex, known: Set<string>, today: string, previous: string[],
+                           state: { listed: string; sent: number; daily?: number; dailyStats?: Record<string, string> } | null) {
+  const pending = previous.slice(state?.sent ?? 0, state?.daily ?? 0).filter(p => known.has(p) && ix.pages.has(p));
+  if (state?.listed === today) return { paths: pending, stats: state.dailyStats };
+  const stats: Record<string, string> = {}, paths: string[] = [];
+  for (const path of [...new Set([...pending, ...largestLists(ix)])].slice(0, DAILY)) {
+    stats[path] = ix.pages.get(path)!.join("/");
+    if (known.has(path) && (pending.includes(path) || stats[path] !== state?.dailyStats?.[path])) paths.push(path);
+  }
+  return { paths, stats };
 }
 /** Any one of them passes a notice on to all the others (indexnow.org/faq). Bing's address answers 429 to Cloudflare's
  *  shared senders while it takes the same notice from elsewhere, so Yandex is asked first. */

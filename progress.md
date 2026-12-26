@@ -6,6 +6,12 @@ Matched 23 English-language country lists to the country table at 15:41 UTC. Che
 
 Tested reader-specific failures, sitemap revision dates, preview directives, the robots groups and the next Bing quota window. The local build passed all 1,311 tests, both TypeScript projects, the performance limits and Schema.org validation for 31 guides with zero errors or warnings. Browser checks covered day and night themes and disabled scripts. The local Worker checked 721 pages. The 38 static and 55,343 directory addresses kept their routes. All 209 current sitemap URLs with earlier rate limits or server errors in the search sample returned canonical HTML on an ordinary recheck.
 
+Verified c318a2f on www. All 31 public guides matched the validated JSON-LD byte for byte. All eight reader checks and the tagged ChatGPT paths passed. The guide and its CSV returned 200. The Worker’s parser read 37 dates from the live sitemap in a local release check. A separate rendering of 4,723 public lists had 1,053 valid guide links, including 117 to the language comparison.
+
+The 20:51 UTC index replaced the 15:41 version while the site was rolling out. It added four vacancies and dropped 22 job URLs and one short company list. All 23 had already left the current sitemap before the Worker deployment. A check on that same index preserved all 55,324 addresses, with 1,234 revision dates advanced on language lists only. The live renderer showed 225,433 jobs and 24,322 employers over the same 21 days.
+
+After the IndexNow 429, added a slower recovery period, skipped unchanged daily comparisons and kept a receipt from advancing a different queue of the same size. Checked the two quota scenarios, the isolated Worker and all 1,312 tests. Reuse the local Schema.org check when the published guide markup matches. A repeated request to the external validator reached a challenge.
+
 ## 26 December 2026 · Search and guide release
 
 Reproduced dropped places, career stages and exclusions. Shared search interpretation across the three search screens and added a four-second fallback when matching index rows are available. Corrected weekly email URLs, prioritised shared phrases in the browser CV comparison and moved earlier marketing templates behind the confirmed admin check.
