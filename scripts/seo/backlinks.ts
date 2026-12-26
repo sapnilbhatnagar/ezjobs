@@ -4,21 +4,36 @@ import { DomUtils, parseDocument } from "htmlparser2";
 
 // Only the first column is fetched. No redirects, user inputs, linked destinations
 // or URLs from a restored report are network targets. Review new sources in code.
-const pages: readonly [source: string, rival?: string, reference?: string][] = [
+type Reference = readonly [brand: string, href: string];
+const wellfound = ["Wellfound", "https://wellfound.com/"] as const;
+const remoteOk = ["Remote OK", "https://remoteok.com/"] as const;
+const remoteCo = ["Remote.co", "https://remote.co/remote-jobs/"] as const;
+const weWork = ["We Work Remotely", "https://weworkremotely.com/"] as const;
+const flexJobs = ["FlexJobs", "https://www.flexjobs.com/"] as const;
+const pages: readonly [source: string, ...references: Reference[]][] = [
   ["https://inite.ai/en/atlas/ezjobs.company"],
   ["https://glama.ai/mcp/connectors/company.ezjobs/ezjobs"],
   ["https://boternity.com/mcp-index/server?name=company.ezjobs%2Fezjobs"],
   ["https://www.scrolllaunch.com/products/ezjobs"],
   ["https://trustmrr.com/startup/ezjobs"],
+  ["https://liststartup.in/business/ezjobs"],
   ["https://info.lse.ac.uk/current-students/careers/information-and-resources/employment-sectors/tech",
-    "Wellfound", "https://wellfound.com/"],
-  ["https://elevate.iit.edu/channels/remote-work-resources/", "Remote OK", "https://remoteok.com/"],
+    wellfound],
+  ["https://elevate.iit.edu/channels/remote-work-resources/", remoteOk],
   ["https://www.careers.cam.ac.uk/finding-jobs-work-experience/external-vacancy-sources",
-    "Student Circus", "https://studentcircus.com/"],
-  ["https://careerhub.umt.edu/resources/job-internship-boards-data-technology/", "Remote OK", "https://remoteok.com/"],
-  ["https://careerhub.students.duke.edu/global-job-search-websites/", "Wellfound", "https://wellfound.com/jobs"],
+    ["Student Circus", "https://studentcircus.com/"]],
+  ["https://careerhub.umt.edu/resources/job-internship-boards-data-technology/", remoteOk],
+  ["https://careerhub.students.duke.edu/global-job-search-websites/", ["Wellfound", "https://wellfound.com/jobs"], remoteOk],
   ["https://careers.ed.ac.uk/jobs-and-internships/finding-graduate-jobs",
-    "Gradcracker", "https://www.gradcracker.com/search/all-disciplines/engineering-graduate-jobs"],
+    ["Gradcracker", "https://www.gradcracker.com/search/all-disciplines/engineering-graduate-jobs"]],
+  ["https://www.humboldt.edu/career-development/students/remote-employment", remoteCo, weWork, flexJobs, wellfound, remoteOk],
+  ["https://www.wcsu.edu/careersuccess/flex-jobs-and-gigs/", remoteOk, flexJobs, weWork, remoteCo],
+  ["https://www.unh.edu/career/virtual", remoteCo,
+    ["We Work Remotely", "https://weworkremotely.com/#job-listings"],
+    ["We Work Remotely", "https://weworkremotely.com/top-remote-companies"],
+    ["FlexJobs", "https://www.flexjobs.com/blog/post/100-top-companies-with-remote-jobs-2020/"]],
+  ["https://www.ewu.edu/careercenter/internship-job-search/", weWork, flexJobs],
+  ["https://cdo.mit.edu/job-boards-featured-job-and-internship-sites/", wellfound, weWork, ["Remote.co", "https://remote.co/remote-jobs"]],
 ];
 
 type Link = { brand: string; href: string; anchor: string; kind: "brand" | "bare" | "other"; rel: string };
@@ -43,7 +58,7 @@ function anchorKind(text: string, brand: string, url: URL): Link["kind"] {
   return plain === domain || (plain.startsWith(domain + "/") && !/\s/.test(plain)) ? "bare" : "other";
 }
 
-function inspect(html: string, rival?: string, reference?: string) {
+function inspect(html: string, references: Map<string, string>) {
   const { children } = parseDocument(html);
   const title = DomUtils.getElementsByTagName("title", children)[0];
   const heading = title ? DomUtils.textContent(title) : "";
@@ -60,7 +75,7 @@ function inspect(html: string, rival?: string, reference?: string) {
     const url = new URL(href);
     if (url.protocol !== "https:" || url.username || url.password || url.port) continue;
     const brand = ["ezjobs.company", "www.ezjobs.company"].includes(url.hostname) ? "EzJobs" :
-      url.href === reference ? rival : undefined;
+      references.get(url.href);
     if (!brand) continue;
     const alt = DomUtils.getElementsByTagName("img", node.children)[0]?.attribs.alt;
     const anchor = (DomUtils.innerText(node).trim() || node.attribs["aria-label"] || alt || "")
@@ -69,7 +84,11 @@ function inspect(html: string, rival?: string, reference?: string) {
     unique.set(JSON.stringify([href, anchor, rel]), { brand, href, anchor, kind: anchorKind(anchor, brand, url), rel });
   }
   const links = [...unique.values()];
-  const mentionOnly = !links.some(link => link.brand === "EzJobs") && /\bezjobs\b/i.test(heading + " " + DomUtils.innerText(body));
+  // Adjacent blocks can otherwise collapse to one word, e.g. "FlexJobsEzJobs".
+  const mentions = (nodes: typeof children): boolean => nodes.some(node =>
+    node.type === "text" ? /\bezjobs\b/i.test(node.data) : node.type === "tag" && mentions(node.children));
+  const mentionOnly = !links.some(link => link.brand === "EzJobs")
+    && (/\bezjobs\b/i.test(heading + " " + DomUtils.innerText(body)) || mentions(body.children));
   return { links, mentionOnly };
 }
 
@@ -95,10 +114,11 @@ async function readHtml(response: Response) {
 // lost destination only after a subsequent successful read of the same page.
 export async function checkBacklinks(previous?: Snapshot, request = fetch): Promise<Snapshot> {
   const report: Snapshot = { version: 1, at: new Date().toISOString(), pages: [] };
-  for (const [source, rival, reference] of pages) {
+  for (const [source, ...targets] of pages) {
+    const references = new Map(targets.map(([brand, href]) => [href, brand]));
     const prior = previous?.pages.find(item => item.source === source);
     const baseline = prior?.state === "checked" ? { at: previous!.at, links: prior.links } : prior?.lastVerified;
-    const row: Page = { source, reference, state: "unverified", http: null, links: [], lost: [] };
+    const row: Page = { source, reference: targets[0]?.[1], state: "unverified", http: null, links: [], lost: [] };
     report.pages.push(row);
     try {
       const response = await request(source, {
@@ -107,13 +127,16 @@ export async function checkBacklinks(previous?: Snapshot, request = fetch): Prom
       });
       row.http = response.status;
       if (response.status === 200) {
-        const result = inspect(await readHtml(response), rival, reference);
+        const result = inspect(await readHtml(response), references);
         row.state = "checked";
         row.links = result.links;
         row.mentionOnly = result.mentionOnly;
-        const current = new Set(row.links.map(link => link.href));
-        row.lost = (baseline?.links ?? []).filter(link =>
-          (link.brand === "EzJobs" || prior?.reference === reference) && !current.has(link.href));
+        const current = new Set(row.links.map(link => new URL(link.href).href));
+        row.lost = (baseline?.links ?? []).filter(link => {
+          if (!URL.canParse(link.href)) return false;
+          const key = new URL(link.href).href;
+          return (link.brand === "EzJobs" || references.get(key) === link.brand) && !current.has(key);
+        });
         continue;
       }
       if (response.status === 404 || response.status === 410) row.state = "gone";
@@ -135,12 +158,17 @@ export function backlinkSummary(report: Snapshot) {
   const sites = new Set(pages.filter(p => p.links.some(earned)).map(p => new URL(p.source).hostname)).size;
   const lost = pages.flatMap(p => p.lost.filter(earned));
   const references = pages.filter(p => p.reference);
+  const prospects = references.filter(p => p.state === "checked" && !p.mentionOnly && !p.links.some(earned)
+    && new Set(p.links.map(link => link.brand)).size >= 2);
+  const guideLinks = live.filter(link => new URL(link.href).pathname.startsWith("/guides/"));
   const lines = [
     "## EzJobs public link review",
     "",
-    `Checked ${pages.length} pages on ${at.slice(0, 10)} UTC. ${sites} sites link directly to EzJobs. ${lost.length} previously observed EzJobs link entries disappeared.`,
+    `Checked ${pages.length} pages on ${at.slice(0, 10)} UTC. Found ${sites} sites linking directly to EzJobs and ${lost.length} lost EzJobs link entries.`,
     `${pages.filter(p => p.state === "gone").length} pages returned 404 or 410. ${pages.filter(p => p.state === "unverified").length} could not be verified.`,
-    `${references.filter(p => p.links.some(l => !earned(l))).length} of ${references.length} competitor references verified. These do not count as EzJobs links.`,
+    `Found ${guideLinks.length} direct link${guideLinks.length === 1 ? "" : "s"} to EzJobs guides. ${references.filter(p => p.links.some(l => !earned(l))).length} of ${references.length} careers pages cite a tracked competitor.`,
+    `Found ${prospects.length} page${prospects.length === 1 ? "" : "s"} citing at least two distinct boards with no direct EzJobs link or mention.`,
+    ...prospects.map(p => `- [${new URL(p.source).hostname}](${p.source}) lists ${[...new Set(p.links.map(l => l.brand))].join(", ")}`),
     "",
     `EzJobs anchors include ${live.filter(l => l.kind === "brand").length} branded, ${live.filter(l => l.kind === "bare").length} bare addresses and ${live.filter(l => l.kind === "other").length} other labels.`,
     "One row per distinct destination, anchor and rel on each page. This check reads public HTML only. It does not establish search indexing or ranking value.",

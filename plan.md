@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 26 December 2026 · Remote job checklist
+
+Review the five new university proposals individually. Check the weekly report for direct references to the guide, then compare Search Console clicks and job previews after a full reporting week. Recheck the main sitemap count in Bing after its next crawl.
+
 ## 26 December 2026 · Auto Apply and Bing delivery
 
 Check the next Bing round for the 26 December Auto Apply revision. Compare verified Bingbot failures over full UTC days and monitor indexed pages separately. Keep application submission explicit and check both role-first and CV-first flows on release.

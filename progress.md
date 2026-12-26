@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 26 December 2026 · Remote job checklist and editorial links
+
+Added guide 28, a fillable worksheet and a link from the UK study. All 35 existing static addresses and the routes for 55,373 job and directory addresses were retained. Local checks passed for 1,282 tests, the production build, performance budgets, all guide sources, keyboard navigation, both themes and 721 offline Worker pages. Verified 14 blank and filled PDF fields. The weekly review now checks 17 pages and counts distinct boards per university. Five new offices are prospects. No outreach was sent.
+
 ## 26 December 2026 · Auto Apply and Bing delivery
 
 Auto Apply now offers a CV drop area, recent and saved roles, search and a separate review step. Switching jobs preserves the CV and removing the file preserves the job. The static page explains what is filled in and where submission happens. The Bing reader now uses manual redirect handling compatible with the deployed Worker date. Local checks passed for 1,281 unit tests, build and performance, 27 guide and answer pages, JavaScript fallbacks, CV parsing, extension handoff and offline applications. All 35 static and 55,373 directory URLs remained covered. A Designer search with filter counts returned HTTP 503. Without them it returned HTTP 200 in 2.3 seconds. Auto Apply now skips counts on typed searches and keeps the cached recent feed. Keyboard navigation reached the matching roles and automated contrast checks passed on the main panel in both themes.

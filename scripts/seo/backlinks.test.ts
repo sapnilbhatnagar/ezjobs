@@ -34,7 +34,33 @@ it("counts direct links only, preserves exact anchors and rel, and separates men
   expect(report.pages.find(page => page.source.includes("glama.ai"))).toMatchObject({ mentionOnly: true, links: [] });
   expect(report.pages.filter(page => page.links.length)).toHaveLength(2);
   expect(report.pages.find(page => page.source.includes("duke.edu"))?.links[0].brand).toBe("Wellfound");
-  expect(backlinkSummary(report)).toContain("1 of 6 competitor references verified");
+  expect(backlinkSummary(report)).toContain("1 of 11 careers pages cite a tracked competitor");
+});
+
+it("counts distinct boards on each reviewed page and excludes mentions, blocked pages and existing placements", async () => {
+  const one = '<a href="https://weworkremotely.com/">WWR</a>';
+  const two = one + '<a href="https://www.flexjobs.com/">FlexJobs</a>';
+  const guide = '<a href="https://www.ezjobs.company/guides/remote-job-checklist">Compare jobs</a>';
+  const before = await checkBacklinks(undefined, async input => {
+    const host = new URL(String(input)).hostname;
+    if (host === "www.humboldt.edu") return html(two + one);
+    if (host === "www.wcsu.edu") return html(two + guide);
+    if (host === "www.ewu.edu") return html(two + "EzJobs");
+    if (host === "www.unh.edu") return html(
+      '<a href="https://weworkremotely.com/#job-listings">Jobs</a>' +
+      '<a href="https://weworkremotely.com/top-remote-companies">Employers</a>' +
+      '<a href="https://remote.co/remote-jobs/unreviewed">Other</a>');
+    return html("");
+  });
+  const summary = backlinkSummary(before);
+  expect(summary).toContain("1 page citing at least two distinct boards");
+  expect(summary).toContain("- [www.humboldt.edu]");
+  expect(summary).toContain("1 direct link to EzJobs guides");
+  const blocked = await checkBacklinks(before, async () => new Response(null, { status: 403 }));
+  expect(backlinkSummary(blocked)).toContain("0 pages citing at least two distinct boards");
+  const after = await checkBacklinks(blocked, async () => html(one));
+  expect(after.pages.find(p => p.source.includes("humboldt.edu"))?.lost.map(l => l.brand)).toEqual(["FlexJobs"]);
+  expect(after.pages.find(p => p.source.includes("wcsu.edu"))?.lost.map(l => l.brand)).toEqual(["FlexJobs", "EzJobs"]);
 });
 
 it("keeps evidence through blocked, missing and failed pages, then detects a lost link only on a readable page", async () => {

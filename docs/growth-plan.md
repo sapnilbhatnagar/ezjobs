@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 26 December 2026 · Editorial links to useful tools
+
+The [Search Console links report](https://search.google.com/search-console/links?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F) listed four external links, all to the homepage. The remote tech list received two clicks from 44 impressions in the 16 to 24 December report. Test whether a [remote job checklist](https://www.ezjobs.company/guides/remote-job-checklist) and fillable comparison sheet are useful enough for careers advisers to cite directly.
+
+The [review of university resources](seo/earned-links.md) adds five pages that cite multiple boards. Review each proposal separately. Record a link only after seeing it on the public page. Track the landing page, search clicks and job previews separately from direct links. Keep the weekly sample separate from Search Console’s reported links.
+
 ## 26 December 2026 · Auto Apply and Bing delivery
 
 The local Worker reproduced the missing Bing answer dates. With compatibility date 2026-12-01, the runtime rejected redirect mode error before sending a request. Manual mode returns the response for validation and the reader still rejects redirects. The isolated Worker read all 29 dates from www. The expanded Auto Apply explanation has a 26 December revision. Monitor the next eligible Bing round, then dated coverage. Keep direct Bing quota and IndexNow independent.

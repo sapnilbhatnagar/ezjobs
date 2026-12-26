@@ -502,5 +502,49 @@
       ]
     ],
     "modified": "2026-12-25"
+  },
+  {
+    "route": "/guides/remote-job-checklist",
+    "eyebrow": "Remote work",
+    "title": "Remote job checklist",
+    "indexTitle": "Remote job checklist",
+    "titleTag": "Remote job checklist and free comparison worksheet | EzJobs",
+    "description": "Check where you can work, training days, office visits and core hours. Get questions to ask the employer or compare two remote jobs in a fillable PDF.",
+    "standfirst": "A remote job can still require a week of training in another city. Before you apply, check where you can work, when you need to travel and which hours you have to keep.",
+    "date": "2026-12-26",
+    "bodyFile": "remote-job-checklist.html",
+    "values": {},
+    "cta": [
+      "Browse remote tech jobs",
+      "/jobs/remote/tech"
+    ],
+    "links": [
+      [
+        "All remote jobs",
+        "/jobs/remote"
+      ],
+      [
+        "What a remote filter misses",
+        "/guides/uk-job-work-patterns"
+      ],
+      [
+        "Find the employer’s vacancy",
+        "/guides/find-jobs-on-company-career-pages"
+      ]
+    ],
+    "faq": [
+      [
+        "Does fully remote mean I can work from anywhere?",
+        "No. A team can work entirely online and still hire only in certain countries or states. Look for an explicit list of places where you can do the job."
+      ],
+      [
+        "What if the listing says remote but names a city?",
+        "Check whether the city is an office address, a hiring boundary or a place you must visit. Ask the hiring team whether you can work from your own town and how often you would need to travel."
+      ],
+      [
+        "How do I compare two remote internships?",
+        "Write down where you will live during each placement and any fixed class times. Compare the first week separately from the regular schedule. Ask about any missing dates before committing."
+      ]
+    ]
   }
 ]

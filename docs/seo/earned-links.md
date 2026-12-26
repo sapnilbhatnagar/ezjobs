@@ -1,6 +1,6 @@
 # Editorial opportunities for EzJobs
 
-Checked 25 December 2026. Six independent university careers pages linked to other job boards. **Zero of the six linked to EzJobs. No outreach has been sent.**
+Checked 26 December 2026. Eleven university careers pages linked to other job boards. **Six cited at least two tracked boards. None linked to EzJobs.** The first six pages were reviewed on 25 December. The five additions below were reviewed on 26 December. No outreach has been sent to these offices.
 
 Following the prospecting method in [Thibault Besson-Magdelain’s article](https://x.com/thibaultbessonm/status/2135096768232886504), we searched for independent editors already citing similar job boards and matched each reference with a resource their students could use. Direct GET requests returned HTTP 200 for each source and each proposed EzJobs guide. The board links below reproduce the destinations in the source HTML. Each editor decides whether to cite a resource. No payments, exchanges or endorsements are proposed.
 
@@ -28,6 +28,20 @@ Following the prospecting method in [Thibault Besson-Magdelain’s article](http
 
 [Finding graduate jobs](https://careers.ed.ac.uk/jobs-and-internships/finding-graduate-jobs) links to [Gradcracker’s STEM listings](https://www.gradcracker.com/search/all-disciplines/engineering-graduate-jobs) before its graduate scheme directories. A student weighing a London rotation against a direct hire can use the [offer and commute comparison](https://www.ezjobs.company/guides/graduate-jobs-london#section-3) before accepting.
 
+## Remote job resources added on 26 December
+
+[FlexJobs explains location limits](https://www.flexjobs.com/blog/post/why-do-some-remote-jobs-require-a-location) and [We Work Remotely covers how to narrow a search](https://weworkremotely.com/blog/remote-job-search-strategy-that-gets-interviews). Once a student has two listings, the [EzJobs checklist](https://www.ezjobs.company/guides/remote-job-checklist) gives them specific questions to ask and a one-page worksheet to take to a careers appointment. It works without an account.
+
+| University careers page | Examples of direct links checked | How a student could use the worksheet |
+| --- | --- | --- |
+| [Cal Poly Humboldt](https://www.humboldt.edu/career-development/students/remote-employment) | [Remote.co](https://remote.co/remote-jobs/), [We Work Remotely](https://weworkremotely.com/) | Check where an internship starts and whether training requires a trip. |
+| [Western Connecticut State](https://www.wcsu.edu/careersuccess/flex-jobs-and-gigs/) | [FlexJobs](https://www.flexjobs.com/), [Remote OK](https://remoteok.com/) | Compare fixed meeting times with classes before choosing a gig. |
+| [University of New Hampshire](https://www.unh.edu/career/virtual) | [Remote.co](https://remote.co/remote-jobs/), [We Work Remotely](https://weworkremotely.com/#job-listings) | After searching by industry, find the sentence that identifies where the employer can hire. |
+| [Eastern Washington University](https://www.ewu.edu/careercenter/internship-job-search/) | [We Work Remotely](https://weworkremotely.com/), [FlexJobs](https://www.flexjobs.com/) | Compare a search using “remote” as the location with one using the student’s city. |
+| [MIT Sloan](https://cdo.mit.edu/job-boards-featured-job-and-internship-sites/) | [Remote.co](https://remote.co/remote-jobs), [We Work Remotely](https://weworkremotely.com/) | Bring two shortlisted roles and the most important unresolved question to a coaching session. |
+
 ## Checking outcomes
+
+On the first check of 17 pages, five sites linked directly to EzJobs, including [ListStartup](https://liststartup.in/business/ezjobs). None linked to a guide. The weekly report counts distinct board names per page across the exact reviewed destinations. It excludes mentions, existing links and unavailable pages from the list of prospects. It measures this sample only.
 
 Run `npm run check:backlinks` with Node 24 and the project dependencies installed. The read-only check uses an explicit list in `scripts/seo/backlinks.ts` and writes reports under `test-results/seo/`. If an editor publishes a reference, check the actual destination, anchor, surrounding text and link attributes that day. Recheck after the next editorial update. Count a placement only after verifying a link to EzJobs. If a page becomes inaccessible, mark the result as unverified.

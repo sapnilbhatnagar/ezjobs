@@ -31,7 +31,36 @@ try {
       assert.ok(result.links.includes("/jobs"));
       if (path === "/") assert.deepEqual(guidePaths.filter(p => !result.links.includes(p)), []);
     }
+    await page.goto(origin + "/guides/remote-job-checklist", { waitUntil: "load" });
+    assert.equal(await page.$$eval(".remote-row", rows => rows.length), 4);
+    assert.equal(await page.$$eval(".remote-check input", inputs => inputs.length), 0);
+    assert.ok(await page.$("a[download][type='application/pdf']"));
     await page.close();
     console.log(mode, "passed for home, pricing, map and Auto Apply");
   }
+  // Load just the local enhancement. Test the decision and the keyboard path
+  // without contacting the app or handing any choices to another service.
+  const page = await browser.newPage();
+  const url = origin + "/guides/remote-job-checklist";
+  await page.setRequestInterception(true);
+  page.on("request", r => {
+    if ([url, origin + "/guide-assets/remote-checklist.js"].includes(r.url())) void r.continue();
+    else void r.abort();
+  });
+  await page.goto(url, { waitUntil: "load" });
+  await page.focus(".remote-row input");
+  for (const key of ["Space", "Tab", "ArrowRight", "Tab", "Space", "Tab", "ArrowRight", "ArrowRight"])
+    await page.keyboard.press(key);
+  const result = () => page.$eval(".remote-result", node => node.innerText);
+  assert.match(await result(), /4 of 4 reviewed/);
+  assert.match(await result(), /conflict/);
+  assert.match(await page.$eval(".remote-result li", li => li.textContent), /^Which hours/);
+  await page.click('[name="hours"][value="Fits"]');
+  assert.match(await result(), /missing details/);
+  await page.click('[name="training"][value="Fits"]');
+  assert.match(await result(), /All four fit/);
+  await page.click(".remote-result button");
+  assert.match(await result(), /0 of 4 reviewed/);
+  assert.equal(await page.evaluate(() => document.activeElement.name), "base");
+  console.log("Remote job checklist passed fallback, keyboard, question priority and reset checks");
 } finally { await browser.close(); }

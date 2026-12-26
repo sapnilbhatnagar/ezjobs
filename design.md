@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 26 December 2026 · Remote job checklist
+
+Keep location, training, travel and hours in the same order online and on paper. The online guide offers one keyboard radio group per question. Put conflicts ahead of unknowns in suggested questions and return focus to the first group on reset. With scripts off, keep the questions, worked example and printable comparison available. The one-page PDF has separate columns for two jobs, space for the employer’s wording and a decision for each.
+
 ## 26 December 2026 · Auto Apply and Bing delivery
 
 On /auto-apply the CV and job sit side by side above the review form. Either can come first. Keep the native file input keyboard accessible over the drop area. Show a chosen role in place of the results with Change role. Keep separate controls for removing or replacing the CV. Show one employer’s questions and identify the submission destination. Preserve shared navigation, parchment, white surfaces and night colours.

@@ -166,6 +166,16 @@ for (const a of answers) {
   for (const [, href] of body.matchAll(/href="(\/[^"#?]*)/g)) if (href.startsWith('/guides/')) links.add(href);
 }
 report.checks.push(`${answers.length} answer pages match their visible questions, schema, sitemap dates and tracking.`);
+const checklistPath = '/guides/remote-job-checklist', checklist = documents.get(checklistPath);
+const worksheet = '/guide-assets/remote-job-worksheet.pdf';
+assert.ok(study.includes(`href="${checklistPath}"`) && home.includes(`href="${checklistPath}"`));
+assert.ok(checklist.includes(`href="${worksheet}" type="application/pdf" download`));
+assert.equal((checklist.match(/class="remote-row" data-question=/g) ?? []).length, 4);
+const pdf = await fetch(origin + worksheet, {signal: AbortSignal.timeout(20000)});
+assert.equal(pdf.status, 200);
+assert.match(pdf.headers.get('content-type') ?? '', /^application\/pdf/);
+assert.deepEqual(Buffer.from(await pdf.arrayBuffer()), await fs.readFile('public' + worksheet));
+report.checks.push('The remote job checklist links to the published fillable worksheet and includes all four checks without JavaScript.');
 for (const guide of manifest.guides) {
   const date = guide.modified ?? manifest.modified;
   assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+guide.route}</loc><lastmod>${date}</lastmod>`), 'Last modification for '+guide.route);
