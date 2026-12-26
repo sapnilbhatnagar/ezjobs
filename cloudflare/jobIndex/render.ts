@@ -1,7 +1,7 @@
 // Public Directory pages, written from the job index in memory. Each page answers one question in
 // its first sentence, then shows the figures behind it. Every number is counted from the listings.
 import { breadcrumbs, clean, esc, frame, origin } from "../../server/discovery.ts";
-import { ENGLISH, familiesOf, FREE, levelOf, LISTED, precisionOf, reachBits, RELOCATION, SENIOR, SPONSOR, teamOf, TEAMS, TECH, VISA, workOf, WORK, type RecordRow } from "../../shared/jobIndex/codec.ts";
+import { ENGLISH, familiesOf, FREE, levelOf, LISTED, precisionOf, READ, reachBits, RELOCATION, SENIOR, SPONSOR, teamOf, TEAMS, TECH, VISA, workOf, WORK, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import type { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { AREAS, ENGLISH_PAGES, inCountry, parsePage, slugOf, stateSlug, type Spec } from "../../shared/jobIndex/pages.ts";
 import { HOMES, isLand, WORLD } from "../../shared/jobIndex/reach.ts";
@@ -45,14 +45,14 @@ const bump = (counts: Map<number, number>, key: number) => counts.set(key, (coun
 export function facts(ix: JobIndex, rows: number[]) {
   const c = ix.c, now = ix.head.at, firms = new Map<number, number>(), towns = new Map<number, number>(), lands = new Map<number, number>(), kinds = new Map<number, number>();
   const work = [0, 0, 0, 0], pay = new Map<number, number[]>();
-  let week = 0, today = 0, spotted = 0, free = 0, english = 0, visa = 0, move = 0;
+  let week = 0, today = 0, spotted = 0, free = 0, english = 0, englishFull = 0, visa = 0, move = 0;
   for (const i of rows) {
     const g = c.flags[i];
     work[workOf(g)]++;
     if (precisionOf(g) === 2) spotted++;
     else { if (c.posted[i] >= now - 7 * DAY) week++; if (c.posted[i] >= now - DAY) today++; }
     if (g & FREE) free++;
-    if (g & ENGLISH) english++;
+    if (g & ENGLISH) { english++; if (g & READ) englishFull++; }
     if (g & VISA) visa++;
     if (g & RELOCATION) move++;
     bump(firms, c.company[i]);
@@ -61,7 +61,7 @@ export function facts(ix: JobIndex, rows: number[]) {
     for (const p of ix.placesOf(i)) { const [land, slug] = ix.head.places[p]; if (slug) bump(towns, p); if (!seen.has(land)) { seen.add(land); bump(lands, land); } }
     if (c.payMin[i]) { const at = c.currency[i], all = pay.get(at); if (all) all.push(c.payMin[i] * 100); else pay.set(at, [c.payMin[i] * 100]); }
   }
-  return { firms: rank(firms), towns: rank(towns), lands: rank(lands), kinds: rank(kinds), work, pay, week, today, spotted, free, english, visa, move };
+  return { firms: rank(firms), towns: rank(towns), lands: rank(lands), kinds: rank(kinds), work, pay, week, today, spotted, free, english, englishFull, visa, move };
 }
 
 /** The address of the place a list covers: a city, a state, a country, a region or the whole world. */
@@ -85,6 +85,7 @@ const ending = (spec: Spec, role: { slug: string } | null) => (role ? "/role/" +
 // Add the relevant next step inside the existing first-page summary.
 function reading(spec: Spec) {
   const role = spec.family === undefined ? "" : families[spec.family].slug;
+  if (spec.filter.english) return link("/guides/english-speaking-jobs-europe", "Compare two adverts with different language requirements");
   if (spec.filter.work === 1) return link("/guides/remote-job-checklist", "Check where you can work and when you need to travel");
   if (["data-analyst", "data-scientist", "data-engineer"].includes(role)) return link("/guides/data-analyst-engineer-scientist", "Compare analyst, engineer and scientist roles");
   if (["product-manager", "project-manager"].includes(role)) return link("/guides/product-manager-vs-project-manager", "Compare product and project managers");
@@ -165,10 +166,20 @@ function answers(ix: JobIndex, spec: Spec, rows: number[], f: ReturnType<typeof 
     ask(firm ? `Does ${firm} offer remote or hybrid roles?` : "How many are remote or hybrid?", `<div class="work-patterns" role="group" aria-label="Jobs by work arrangement">${parts}${f.work[0] ? `<span><b>${num(f.work[0])}</b> Not stated</span>` : ""}</div>${remote ? `<p>${link(remote, "See the remote roles")}. Remote jobs can still have residency or time zone rules.</p>` : ""}${compare("remote-and-hybrid-jobs", "Compare remote work by country")}`);
   }
   const code = spec.country === undefined ? "" : ix.head.countries[spec.country][0];
-  if (ENGLISH_PAGES.has(code) && !spec.filter.english && f.english >= 5) {
+  if (spec.filter.english) {
+    const partial = f.english - f.englishFull;
+    const evidence = partial
+      ? `EzJobs read ${some(f.englishFull, "full description")} and identified English from the opening lines of ${some(partial, "other advert")}.`
+      : `EzJobs read ${some(f.englishFull, "full description")} for this list.`;
+    ask("Do these jobs require only English?", `<p>The language of the advert alone cannot tell you. ${evidence} Check which languages the employer requires for meetings, customer calls and written work.</p>`);
+    if (spec.kind === "english" && spec.place === undefined) {
+      const study = statisticsLink(ix, "english-speaking-jobs", "Compare adverts in English by country and city");
+      if (study) ask("How does this list compare with the country figures?", `<p>The study uses only descriptions EzJobs read in full. The Directory also includes adverts where only the opening lines were available. ${study}.</p>`);
+    }
+  } else if (ENGLISH_PAGES.has(code) && f.english >= 5) {
     const path = near("/english-speaking");
     ask(`Can I work ${place} with only English?`, `<p>At least ${num(f.english)} of these ${num(total)} adverts are written in English${path ? `. ${link(path, "See the adverts in English")}` : ""}. An advert in English can still ask for the local language, so check its requirements.</p>${compare("english-speaking-jobs", "Compare English-speaking jobs across Europe")}`);
-  } else if (spec.area && !spec.filter.english) {
+  } else if (spec.area) {
     const path = near("/english-speaking"), n = path ? ix.pages.get(path)![0] : 0;
     if (path) ask(`Can I work ${place} with only English?`, `<p>At least ${num(n)} ${role && path.includes("/role/") ? esc(role.name) + " " : ""}adverts are written in English in countries where another language is usual. ${link(path, "See the adverts in English")}. An advert in English can still ask for the local language, so check its requirements.</p>`);
   }
@@ -177,7 +188,7 @@ function answers(ix: JobIndex, spec: Spec, rows: number[], f: ReturnType<typeof 
     const path = firm ? null : near("/visa-sponsorship");
     ask(firm ? `Does ${firm} sponsor work visas?` : "Do any of these offer visa sponsorship?", `<p>At least ${num(f.visa)} adverts offer visa sponsorship or support in their own words${path ? `. ${link(path, "See those roles")}` : ""}. Most adverts say nothing either way. Confirm with the employer before you rely on it.</p>${compare("visa-sponsorship", "Compare visa sponsorship by country")}`);
   }
-  if (spec.kind === "visa" || spec.kind === "sponsors") ask("Where are the official lists of employers that sponsor visas?", `<p>Several governments publish the employers that can sponsor workers or have received permits for them. <a href="/guides/companies-that-sponsor-work-visas">See the official list for each country</a>.</p>`);
+  if (spec.filter.visa || spec.filter.sponsor) ask("Where are the official lists of employers that sponsor visas?", `<p>Several governments publish the employers that can sponsor workers or have received permits for them. <a href="/guides/companies-that-sponsor-work-visas">See the official list for each country</a>.</p>`);
   if (!firm && !spec.filter.relocation && f.move >= 5) {
     const path = near("/relocation-support");
     ask("Do any of these help with moving?", `<p>At least ${num(f.move)} adverts offer relocation support, such as a package or help with moving${path ? `. ${link(path, "See those roles")}` : ""}.</p>`);
@@ -279,7 +290,7 @@ const cautions: Partial<Record<Spec["kind"], string>> = {
   open: "Each role names this place, its region or the whole world in the employer’s own words. Check working hours and contract terms before applying.",
   remoteTeam: "Remote jobs can have residency or time zone requirements. Check the employer’s description before applying.",
   hybrid: "Hybrid schedules vary. Check the office address and number of days on site before applying.",
-  english: "These adverts are written in English. Some still ask for the local language, so check the requirements.",
+  english: "EzJobs detected English in the advert. The employer may require another language for the work.",
   visa: "These adverts offer visa sponsorship or support in their own words. Terms differ by role, so confirm with the employer.",
   relocation: "These adverts offer help with moving in their own words. What is covered differs by role, so confirm with the employer.",
   sponsors: "These employers appear on the UK register of licensed sponsors. A licence does not mean a particular role is sponsored.",
@@ -290,6 +301,14 @@ const cautions: Partial<Record<Spec["kind"], string>> = {
   tech: "Tech jobs here are roles of every kind at technology companies and startups, and technology roles such as software engineer at any other employer.",
   startup: "Startups here are employers whose own adverts call them a startup or name a funding round they raised. The round is the latest one those adverts name.",
 };
+
+// A role or technology subpage inherits the scope of its parent list.
+function qualification(spec: Spec) {
+  const f = spec.filter;
+  const scope = f.english ? "english" : f.sponsor ? "sponsors" : f.visa ? "visa" : f.relocation ? "relocation"
+    : spec.home ? "open" : f.work === 1 ? "remote" : undefined;
+  return [...new Set([scope && cautions[scope], cautions[spec.kind]])].filter(Boolean).join(" ");
+}
 
 const marks: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
 /** An answer as plain text, with its links and figures separated the way a reader sees them. */
@@ -335,13 +354,17 @@ export function render(ix: JobIndex, path: string): string | null {
   const f = facts(ix, rows), now = ix.head.at, shown = rows.slice((page - 1) * PAGE, page * PAGE);
   const firm = spec.kind === "company" ? clean(spec.what.slice(8)) : "", heading = `${num(total)} ${spec.title}`, called = firm ? `${firm} jobs: ${some(total, "open role")}` : heading, title = called + (paged ? " | Page " + page : called.length > 50 ? "" : " | " + month(now));
   const firms = f.firms.length, top = f.firms.slice(0, 3).map(([i]) => clean(ix.head.companies[i][1])).filter((n) => n.length <= 30 && !n.endsWith("."));
+  const context = qualification(spec);
+  const described = spec.filter.english ? heading.replace(/English-speaking (.*?)jobs\b/, "$1jobs advertised in English") : heading;
+  const dated = f.spotted ? "posted or first spotted" : "posted";
   const answer = spec.kind === "company"
-    ? `${firm} has ${some(total, "open professional role")} posted in the last 21 days, as of ${long(now)}.`
-    : spec.kind === "firm" ? `There are ${heading}, posted in the last 21 days, as of ${long(now)}.`
-    : `There are ${heading} at ${some(firms, "company", "companies")} as of ${long(now)}.`;
+    ? `${firm} has ${some(total, "open professional role")} ${dated} in the last 21 days, as of ${long(now)}.`
+    : spec.kind === "firm" ? `There are ${heading}, ${dated} in the last 21 days, as of ${long(now)}.`
+    : `There are ${described} at ${some(firms, "company", "companies")} as of ${long(now)}.`;
   const recent = [spec.kind !== "today" && f.week && `${num(f.week)} ${f.week === 1 ? "was" : "were"} posted in the last 7 days`, !spec.filter.work && f.work[1] && `${num(f.work[1])} ${f.work[1] === 1 ? "is" : "are"} remote`].filter((x): x is string => !!x);
   const home = f.towns[0] && ix.head.places[f.towns[0][0]][2];
   const summary = firm ? snippet([`${firm} is hiring for ${some(total, "open role")}${home ? (f.towns.length > 1 ? ", most in " : " in ") + home : ""}.`], "See teams, locations and posting dates, read from its own career page.", `Updated ${long(now)}.`)
+    : spec.filter.english ? snippet([`${described} at ${some(firms, "company", "companies")}.`, `${described}.`], "Other languages may be required.", `Updated ${long(now)}.`)
     : snippet([3, 2, 1, 0].map((n) => `${heading}${spec.kind === "firm" ? "" : ` at ${some(firms, "company", "companies")}${n && top.length ? ", including " + list(top.slice(0, n)) : ""}`}.`),
       f.week > 0 && spec.kind !== "today" && `${num(f.week)} new in the last 7 days.`, `Updated ${long(now)}.`, spec.home ? "Work from home and online roles." : "Direct from employers.");
   const trail: [string, string][] = [["/jobs", "Job directory"]], ancestors: Spec[] = [];
@@ -359,7 +382,7 @@ export function render(ix: JobIndex, path: string): string | null {
   const tech = paged ? "" : ["/tech", "/startups"].map((own) => (ix.pages.has(base + own) ? chip(ix, base + own, upper(parsePage(base + own, ix)!.title)) : "")).join(" ").trim();
   const access = f.free ? `${some(f.free, "role")} ${f.free === 1 ? "includes" : "include"} a free application link. A pass opens the rest.` : "Application links need a pass.";
   const guide = reading(spec);
-  const counted = `<details><summary>How EzJobs counts these jobs · <time datetime="${new Date(now * 1000).toISOString()}">${short(now)} UTC</time></summary><p>Each vacancy counts once, even when it names several places. Listings come from employers’ own career pages and were posted in the last 21 days. ${f.spotted ? `${num(f.spotted)} had no posting date and ${f.spotted === 1 ? "is" : "are"} marked Spotted with the day we first saw them. ` : ""}Recruitment agencies and frontline roles are left out. <a href="/about">How we check listings</a></p></details>`;
+  const counted = `<details><summary>How EzJobs counts these jobs · <time datetime="${new Date(now * 1000).toISOString()}">${short(now)} UTC</time></summary><p>Each vacancy counts once, even when it names several places. Listings come from employers’ own career pages and were ${dated} in the last 21 days. ${f.spotted ? `${num(f.spotted)} had no posting date and ${f.spotted === 1 ? "is" : "are"} marked Spotted with the day we first saw them. ` : ""}Recruitment agencies and frontline roles are left out. <a href="/about">How we check listings</a></p></details>`;
   const faq = questions.flatMap((q) => { const [, ask, body] = /^<h2>(.*?)<\/h2>([\s\S]*)$/.exec(q)!, text = plain(body); return text.length > 20 ? [{ "@type": "Question", name: plain(ask), acceptedAnswer: { "@type": "Answer", text } }] : []; });
   const schema = [{
     "@context": "https://schema.org", "@type": "CollectionPage", name: heading, url: origin + path, description: summary, dateModified: new Date(now * 1000).toISOString(),
@@ -370,7 +393,7 @@ export function render(ix: JobIndex, path: string): string | null {
   return frame(path, title, summary, `<section>${base === "/jobs" ? '<span class="directory-label">Job directory</span>' : crumbs}
  <h1>${esc(heading)}</h1>
  <p>${esc(answer)}${recent.length ? " " + esc(upper(recent.join(" and "))) + "." : ""}</p>
- ${cautions[spec.kind] ? `<p>${cautions[spec.kind]}</p>` : ""}${base === "/jobs/united-kingdom" || base === "/jobs/united-kingdom/london/hybrid" ? `<p>${link(studyPath, "How to check UK jobs with no work pattern listed")}</p>` : ""}
+ ${context ? `<p>${esc(context)}</p>` : ""}${base === "/jobs/united-kingdom" || base === "/jobs/united-kingdom/london/hybrid" ? `<p>${link(studyPath, "How to check UK jobs with no work pattern listed")}</p>` : ""}
  <a class="action" href="${esc(spec.filter.tech || spec.filter.startup ? spec.search : everyIndustry(spec.search))}" rel="nofollow">${spec.filter.startup ? "Search tech and startup jobs" : spec.search === "/" ? "Search all roles" : "Filter these jobs"}</a> ${tech} ${map}
  ${groups.length > 1 ? `<nav class="directory-jumps" aria-label="Browse job groups">${groups.map(([id, name]) => link("#" + id, name)).join("")}</nav>` : ""}</section>
  <h2>${paged ? "More roles" : "Latest roles"}</h2><ul class="cards">${cards}</ul>${pagination}
@@ -484,9 +507,17 @@ const initial = (name: string) => /^[a-z]/.exec(slugOf(name))?.[0] ?? "0-9";
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n', ns = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"', FILE = 5000;
 /** Every job page gained its employer and market sections on this day, so search engines should read them again. */
 const REWRITTEN = Date.UTC(2026, 11, 22) / 1000;
+// The language lists gained a breakdown of full descriptions and previews.
+// A later listing wins. Ordinary builds must not advance this date.
+const LANGUAGE_REVISION = Date.UTC(2026, 11, 26) / 1000;
 /** Every public address with the day it last changed, in the four kinds the sitemap keeps apart. */
 export function addresses(ix: JobIndex, more: [string, number][] = []) {
-  const lists = [...[...ix.pages].map(([path, [, , newest]]) => [path, newest] as [string, number]), ...more];
+  const lists: [string, number][] = [];
+  for (const [path, [, , newest]] of ix.pages) {
+    const language = path.includes("/english-speaking") && parsePage(path, ix)?.filter.english;
+    lists.push([path, language ? Math.max(newest, LANGUAGE_REVISION) : newest]);
+  }
+  lists.push(...more);
   if (!ix.pages.has("/jobs")) lists.unshift(["/jobs", ix.head.at]);
   lists.push(...statisticsPaths(ix).map((p) => [p, ix.head.at] as [string, number]), ["/jobs/companies", ix.head.at], ...letters(ix).map((l) => ["/jobs/companies/" + l, ix.head.at] as [string, number]));
   const whole: [string, number][] = [], previews: [string, number][] = [];

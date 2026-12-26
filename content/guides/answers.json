@@ -634,5 +634,63 @@
         "No. Check the file, contact details and employer questions before you submit. Most roles require you to finish on the employer’s website."
       ]
     ]
+  },
+  {
+    "route": "/guides/english-speaking-jobs-europe",
+    "eyebrow": "Working in Europe",
+    "title": "Can I work in Europe with only English?",
+    "indexTitle": "When is English enough for a job in Europe?",
+    "titleTag": "English-speaking jobs in Europe | When is English enough?",
+    "description": "Compare two German job adverts from one employer, check which languages you need and see figures for Germany, Spain and the Netherlands.",
+    "standfirst": "Yes, when English covers the work the employer needs you to do. An advert written in English can still require another language. Check the qualifications and the work you would do with customers or colleagues before applying.",
+    "date": "2026-12-26",
+    "bodyFile": "english-speaking-jobs-europe.html",
+    "values": {},
+    "dataset": {
+      "name": "Job adverts in English across 23 European countries on 26 December 2026",
+      "description": "Counts and percentages of job adverts in English across 23 countries in the 21-day EzJobs Directory. The share uses full descriptions. Each row also gives a separate count for English detected in partial descriptions.",
+      "csv": "/guide-assets/english-job-adverts-2026-12-26.csv",
+      "spatialCoverage": "Europe",
+      "temporalCoverage": "2026-12-05T15:41:22Z/2026-12-26T15:41:22Z",
+      "variableMeasured": [
+        "Full descriptions",
+        "Full descriptions in English",
+        "Share in English (%)",
+        "Partial descriptions in English",
+        "Job adverts in English including previews"
+      ]
+    },
+    "cta": [
+      "Browse jobs advertised in English in Europe",
+      "/jobs/europe/english-speaking"
+    ],
+    "links": [
+      [
+        "IT support jobs advertised in English in Europe",
+        "/jobs/europe/english-speaking/role/it-support"
+      ],
+      [
+        "Check where a remote job can be done",
+        "/guides/remote-job-checklist"
+      ],
+      [
+        "Match your CV to the requirements",
+        "/guides/cv-keywords"
+      ]
+    ],
+    "faq": [
+      [
+        "Can I apply in Germany if I speak English but no German?",
+        "Check the individual role. If the employer lists German as an advantage, explain what you can do in English and state your current German level. If the job requires German, ask which tasks use it before investing time in the application."
+      ],
+      [
+        "Does an advert in English mean the interview will be in English?",
+        "The employer may use different languages at different stages. Ask which language the team uses for the interview, the practical exercise and day-to-day meetings."
+      ],
+      [
+        "Do these job counts show where I can work using English alone?",
+        "No. EzJobs measures the language of the advert. The employer sets the requirements for each job, and location and work permission are separate questions."
+      ]
+    ]
   }
 ]

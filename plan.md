@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 26 December 2026 · Search access and eligibility
+
+Keep the same public URLs and interface. Answer common eligibility questions on country and role lists, back the language guidance with a dated comparison and let readers check the employer’s words. Require worldwide evidence for a request to work from anywhere. Keep Directory totals on one 21-day window. Track search access, requests on behalf of people and visits separately. Compare two complete 14-day windows after release.
+
 ## 26 December 2026 · Search, alerts and application guides
 
 Keep the existing screens. Carry a job seeker’s location, role, work pattern and exclusions into the search. Give weekly email readers the same rolling seven days. Use real job searches and an explicitly illustrative CV rewrite to connect public lists to the next step. Track index coverage and visits that open a job separately. The next check is the first Bing submission after its daily allowance resets.

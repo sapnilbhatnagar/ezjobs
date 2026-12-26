@@ -16,7 +16,13 @@ const agents: [agent: string, reader: Reader["source"], kind: Kind][] = [
   ["bingbot", "bing", "search"],
   ["ExaUser", "exa", "asked"], ["ExaSearchBot", "exa", "search"],
 ];
-export type Reader = { source: "chatgpt" | "perplexity" | "claude" | "google" | "bing" | "exa"; asked: number; search: number; training: number; refused: number; daily: { date: string; asked: number; search: number }[]; pages: { path: string; asked: number; search: number }[] };
+export type Reader = {
+  source: "chatgpt" | "perplexity" | "claude" | "google" | "bing" | "exa";
+  asked: number; search: number; training: number;
+  refused: number; refusedByKind: Record<Kind, number>;
+  daily: { date: string; asked: number; search: number }[];
+  pages: { path: string; asked: number; search: number }[];
+};
 type Row = { count: number; dimensions: { userAgent: string; date?: string; edgeResponseStatus?: number; clientRequestPath?: string } };
 // Verification runs advertise the target token to check routing. Exclude them from reader counts.
 const who = (userAgent: string) => userAgent.includes("EzJobs-SEO-Check/") ? undefined : agents.find(([name]) => userAgent.toLowerCase().includes(name.toLowerCase()));
@@ -72,12 +78,18 @@ export async function siteReaders(at = Date.now(), send: typeof fetch = fetch) {
   const found = body.data?.viewer?.zones?.[0] as Record<string, Row[]> | undefined;
   if (body.errors?.length || !found?.all) throw Error("cloudflare_missing_results");
   const readers = sources.map((source): Reader => {
-    const reader: Reader = { source, asked: 0, search: 0, training: 0, refused: 0, daily: dates.map((date) => ({ date, asked: 0, search: 0 })), pages: [] };
+    const reader: Reader = { source, asked: 0, search: 0, training: 0, refused: 0, refusedByKind: { asked: 0, search: 0, training: 0 }, daily: dates.map((date) => ({ date, asked: 0, search: 0 })), pages: [] };
     for (const { count, dimensions: d } of found.all) {
       const agent = who(d.userAgent);
       if (agent?.[1] !== source) continue;
       // A page that closed is an answer. 403, 429 and 5xx are visits EzJobs turned away.
-      if (d.edgeResponseStatus! >= 400) { if (d.edgeResponseStatus !== 404 && d.edgeResponseStatus !== 410) reader.refused += count; continue; }
+      if (d.edgeResponseStatus! >= 400) {
+        if (d.edgeResponseStatus !== 404 && d.edgeResponseStatus !== 410) {
+          reader.refused += count;
+          reader.refusedByKind[agent[2]] += count;
+        }
+        continue;
+      }
       reader[agent[2]] += count;
       const day = reader.daily.find((one) => one.date === d.date);
       if (day && agent[2] !== "training") day[agent[2]] += count;

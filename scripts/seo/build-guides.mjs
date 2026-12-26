@@ -198,8 +198,20 @@ for (const a of answers) {
   const questions = faq.map(({ question, answer }, i) => `<h3 id="${questionId(i)}">${escape(question)}</h3><p>${escape(answer)}</p>`).join('');
   const content = guideContent(body + `<section id="faq"><h2 id="questions">Common questions</h2>${questions}</section>`);
   const schema = guideSchema({ ...a, faq, published: a.date, modified: a.modified ?? a.date, image: absolute(image.src) }, content);
+  let download = "";
+  if (a.dataset) {
+    const { csv, name, description, spatialCoverage, temporalCoverage, variableMeasured } = a.dataset;
+    if (!body.includes(`href="${csv}" type="text/csv" download`)) throw Error("Missing visible data link " + a.route);
+    download = `<link rel="alternate" type="text/csv" href="${escape(csv)}" title="${escape(name)}">`;
+    schema["@graph"].push({
+      "@type": "Dataset", "@id": absolute(a.route) + "#dataset", url: absolute(a.route),
+      name, description, spatialCoverage, temporalCoverage, variableMeasured, datePublished: a.date,
+      creator: { "@id": organization["@id"] }, isPartOf: { "@id": absolute(a.route) + "#article" },
+      isAccessibleForFree: true, distribution: { "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: absolute(csv) },
+    });
+  }
   await fs.writeFile(path.join(output, a.route + '.html'), `<!doctype html><html lang="en-GB"><head>
-${head({ title: a.titleTag, description: a.description, route: a.route, image })}
+${head({ title: a.titleTag, description: a.description, route: a.route, image })}${download}
 <meta property="article:published_time" content="${a.date}"><meta property="article:modified_time" content="${a.modified ?? a.date}">
 <script type="application/ld+json">${jsonLd(schema)}</script></head><body>${navigation()}
 <main class="guide-page" id="main">${breadcrumbs([['Home', '/'], ['Guides', '/guides'], [a.indexTitle, null]])}

@@ -1,3 +1,4 @@
+import { checkSearchRules } from "./searchAccess.ts";
 import guideJobs from "../../cloudflare/jobIndex/guideJobs.json" with { type: "json" };
 import { searchGroups } from "../../shared/siteLinks.ts";
 import { featuredMarkets } from "../../shared/searchPilot.ts";
@@ -158,6 +159,17 @@ for (const a of answers) {
   assert.equal(meta(body, 'article:published_time', 'property'), article.datePublished);
   assert.equal(meta(body, 'article:modified_time', 'property'), article.dateModified);
   assert.equal(meta(body, 'og:image', 'property'), article.image);
+  if (a.dataset) {
+    const dataset = graph.find(node => node["@type"] === "Dataset");
+    assert.equal(dataset.isPartOf["@id"], article["@id"]);
+    assert.equal(dataset.creator["@id"], article.publisher["@id"]);
+    assert.equal(dataset.distribution.contentUrl, canonicalOrigin + a.dataset.csv);
+    assert.ok(body.includes(`href="${a.dataset.csv}" type="text/csv" download`));
+    const file = await get(a.dataset.csv);
+    assert.match(file.response.headers.get("content-type") ?? "", /^text\/csv/);
+    assert.equal(file.body, await fs.readFile("public" + a.dataset.csv, "utf8"));
+    report.checks.push(`Verified the public CSV and Dataset for ${a.route}.`);
+  }
   for (const dimension of ['width','height']) assert.match(meta(body, 'og:image:' + dimension, 'property'), /^[1-9]\d*$/, a.route);
   if (a.eyebrow === 'Job titles') {
     assert.ok(home.includes(`href="${a.route}"`) && assistantGuide.includes(canonicalOrigin + a.route), a.route);
@@ -250,7 +262,8 @@ for (const [route, html] of documents) {
   }
 }
 report.checks.push(`All ${documents.size} guides match the index order, accessible sections, dates, FAQ links and cited documents.`);
-const robots=await get('/robots.txt');assert.match(robots.response.headers.get('content-type')||'',/text\/plain/);assert.ok(robots.body.includes('User-agent: *'));assert.ok(robots.body.includes('Allow: /'));assert.ok(robots.body.includes('Sitemap: https://www.ezjobs.company/sitemap.xml'));assert.ok(!robots.body.includes('<html'));report.checks.push('Robots is plain text, permits crawling and references the sitemap.');
+const robots=await get('/robots.txt');assert.match(robots.response.headers.get('content-type')||'',/text\/plain/);checkSearchRules(robots.body);
+report.checks.push('Both sitemaps, public search access, private routes and separate training rules checked.');
 for(const resource of resources){const r=await fetch(origin+resource,{signal:AbortSignal.timeout(20000)});assert.equal(r.status,200,resource);assert.match(r.headers.get('content-type')||'',/^image\//);report.images.push({path:resource,status:r.status});await r.arrayBuffer()}
 for (const body of [index.body, ...documents.values()]) {
   for (const [, href] of body.matchAll(/href="(\/jobs[^"?#]*)"/g))

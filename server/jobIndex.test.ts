@@ -85,6 +85,19 @@ describe("building", () => {
     expect(older.recent({}).map((i) => older.title(i).slice(-1))).toEqual(["1", "7", "2", "3"]);
     expect(render(older, "/jobs")).toContain("There are 4 ");
   });
+  it("counts fresh roles and employers over exactly the same Directory window", async () => {
+    const role = (id: string, days: number) => light(id, "Tax Manager " + id, "Leeds, UK", { posted: now / 1000 - days * day });
+    const index = new JobIndex(await decode(build({ catalogue: [], cities, registered: new Set(), now, feeds: new Map<string, Feed>([
+      ["lever:own", { names: ["Own"], at: now, lights: [role("1", 21), role("2", 1)] }],
+      ["lever:corvid", { names: ["Corvid"], at: now, lights: [role("3", 30)] }],
+      ["lever:acme", { names: ["Acme"], at: now, lights: [role("4", 70)] }],
+    ]) }).file));
+    expect(index.head.roles).toBe(3);
+    expect(index.employers).toBe(2);
+    expect(index.directoryTotals).toEqual({ fresh: 2, freshEmployers: 1 });
+    expect(index.directoryTotals.fresh).toBe(index.recent({}).length);
+    expect(index.directoryTotals).toBe(index.directoryTotals);
+  });
   it("keeps older open adverts behind the others, where only a search that asks for them finds one", async () => {
     const hour = 3600000, aged = (id: string, title: string, days: number, more: Partial<Light> = {}) => light(id, title, "Leeds, UK", { posted: now / 1000 - days * day, ...more });
     const make = async (old: boolean) => {

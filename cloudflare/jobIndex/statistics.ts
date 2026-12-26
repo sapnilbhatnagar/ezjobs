@@ -3,7 +3,7 @@
 // can quote it and link to it. A page appears only when enough adverts stand behind it.
 import { breadcrumbs, clean, esc, frame, origin } from "../../server/discovery.ts";
 import { STAGES } from "../../server/startups.ts";
-import { familiesOf, ENGLISH, levelOf, PAID, PRICED, READ, RELOCATION, SPONSOR, TECH, VISA, workOf } from "../../shared/jobIndex/codec.ts";
+import { familiesOf, ENGLISH, levelOf, PAID, precisionOf, PRICED, READ, RELOCATION, SPONSOR, TECH, VISA, workOf } from "../../shared/jobIndex/codec.ts";
 import type { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { ENGLISH_PAGES, inCountry, ROUNDS } from "../../shared/jobIndex/pages.ts";
 import { isLand } from "../../shared/jobIndex/reach.ts";
@@ -30,7 +30,7 @@ export function tally(ix: JobIndex): Tally {
   const all = none(), lands = ix.head.countries.map(none), towns = new Map<number, Count>(), roles = families.map(none), visa = new Set<number>(), sponsors = new Set<number>(), stages: Tally["stages"] = STAGES.map(() => [new Set(), 0]);
   let sponsored = 0;
   for (let i = 0; i < ix.head.roles && ix.c.posted[i] >= ix.fresh; i++) {
-    const g = ix.c.flags[i], work = workOf(g), read = !!(g & READ), seen = new Set<Count>([all]), stage = ix.companyOf(i)[4], week = ix.c.posted[i] >= ix.head.at - 7 * 86400;
+    const g = ix.c.flags[i], work = workOf(g), read = !!(g & READ), seen = new Set<Count>([all]), stage = ix.companyOf(i)[4], week = precisionOf(g) !== 2 && ix.c.posted[i] >= ix.head.at - 7 * 86400;
     if (stage) { stages[stage][0].add(ix.c.company[i]); stages[stage][1]++; }
     for (const p of ix.placesOf(i)) {
       const [land, slug] = ix.head.places[p];
@@ -108,9 +108,9 @@ const studies: Record<string, (ix: JobIndex, t: Tally) => Study | null> = {
     const [first] = rows, high = rows.filter((r) => r.c.read >= 200).sort((a, b) => b.c.english / b.c.read - a.c.english / a.c.read), low = high.at(-1)!;
     const towns = [...t.towns].filter(([p, c]) => c.read >= 50 && ENGLISH_PAGES.has(ix.head.countries[ix.head.places[p][0]][0])).sort((a, b) => b[1].english - a[1].english).slice(0, 25);
     return {
-      slug: "english-speaking-jobs", title: "English-speaking jobs in Europe: figures by country", name: "Job adverts written in English in Europe", where: "Europe", question: "Which European countries have the most English-speaking jobs?",
-      answer: `${first.name} has the most, with ${num(first.c.english)} open job adverts written in English. That is ${percent(first.c.english, first.c.read)} of the adverts EzJobs read for ${first.name} as of ${date(ix.head.at)}.${high.length > 3 ? ` By share, ${list(high.slice(0, 3).map((r) => `${r.name} (${percent(r.c.english, r.c.read)})`))} lead, and ${low.name} (${percent(low.c.english, low.c.read)}) is lowest.` : ""}`,
-      notes: ["An advert counts as English when its own text is plainly written in English. It can still ask for the local language.", "The UK and Ireland are left out because English is the usual language there.", bias],
+      slug: "english-speaking-jobs", title: "English-speaking jobs in Europe: figures by country", name: "Job adverts written in English in Europe", where: "Europe", question: "Which European countries have the most job adverts in English?",
+      answer: `Among the countries compared, ${first.name} leads with ${num(first.c.english)} adverts in English. That is ${percent(first.c.english, first.c.read)} of the ${num(first.c.read)} job descriptions EzJobs read in full for ${first.name} as of ${date(ix.head.at)}.${high.length > 3 ? ` By share, ${list(high.slice(0, 3).map((r) => `${r.name} (${percent(r.c.english, r.c.read)})`))} lead, and ${low.name} (${percent(low.c.english, low.c.read)}) is lowest.` : ""}`,
+      notes: ["EzJobs estimates the language from words near the start of the advert. The job may still require another language.", "Only full descriptions count here. The linked job lists also include adverts where only the opening lines were available.", "Countries need at least 100 full descriptions and one advert in English. The share comparison needs 200 full descriptions and the city table requires 50. The UK and Ireland are excluded because English is the usual language there.", bias],
       tables: [
         { caption: "Adverts written in English, by country", head: ["Country", "Adverts read", "In English", "Share"], rows: rows.map(({ c, name, path }) => ({ name, path, values: [c.read, c.english, percent(c.english, c.read)] })) },
         { caption: "Cities with the most adverts in English", head: ["City", "Adverts read", "In English", "Share"], rows: towns.map(([p, c]) => { const [land, slug, name] = ix.head.places[p], base = `/jobs/${ix.head.countries[land][1]}/${slug}`; return { name: `${name}, ${ix.head.countries[land][2]}`, path: [base + "/english-speaking", base].find((x) => ix.pages.has(x)), values: [c.read, c.english, percent(c.english, c.read)] }; }) },
@@ -197,8 +197,9 @@ export function statistics(ix: JobIndex, path: string): string | null {
   if (path === HOME) {
     const all = Object.values(studies).flatMap((s) => s(ix, t) ?? []);
     if (!all.length) return null;
-    const title = `Job market statistics from ${num(ix.employers)} employers’ career pages`, summary = `${num(t.all.n)} open jobs at ${num(ix.employers)} employers: how many are in tech, remote, in English, open to graduates or offer visa sponsorship. Updated ${date(now)}.`;
-    return frame(path, `${title} | ${date(now, { month: "long", year: "numeric" })}`, summary, `<section>${link("/jobs", "Job directory")}<h1>${esc(title)}</h1><p>${esc(`EzJobs counts ${num(t.all.n)} open professional roles at ${num(ix.employers)} employers in ${num(t.lands.filter((c, i) => c.n && isLand(ix.head.countries[i][0])).length)} countries, as of ${date(now)}. The figures below come from those adverts and change with every update.`)}</p></section>
+    const employers = num(ix.directoryTotals.freshEmployers);
+    const title = `Job market statistics from ${employers} employers’ career pages`, summary = `Compare ${num(t.all.n)} jobs at ${employers} employers by country, work pattern and pay disclosure. Updated ${date(now)}.`;
+    return frame(path, `${title} | ${date(now, { month: "long", year: "numeric" })}`, summary, `<section>${link("/jobs", "Job directory")}<h1>${esc(title)}</h1><p>${esc(`EzJobs counts ${num(t.all.n)} open professional roles at ${employers} employers in ${num(t.lands.filter((c, i) => c.n && isLand(ix.head.countries[i][0])).length)} countries as of ${date(now)}. The figures cover roles posted or first spotted in the last 21 days.`)}</p></section>
  ${all.map((s) => `<section class="hiring-summary-block"><h2>${esc(s.question)}</h2><p>${esc(s.answer)}</p><p>${link(`${HOME}/${s.slug}`, "See the full table")}</p></section>`).join("")}`,
       [{ "@context": "https://schema.org", "@type": "CollectionPage", name: title, url: origin + path, description: summary, dateModified: day, publisher, hasPart: all.map((s) => ({ "@type": "WebPage", name: s.question, url: `${origin}${HOME}/${s.slug}` })) }, { "@context": "https://schema.org", ...breadcrumbs([["/jobs", "Job directory"], [path, "Statistics"]]) }]);
   }
@@ -209,7 +210,7 @@ export function statistics(ix: JobIndex, path: string): string | null {
   return frame(path, `${s.title} | ${date(now, { month: "long", year: "numeric" })}`, s.answer.length > 300 ? s.answer.slice(0, s.answer.lastIndexOf(". ", 300) + 1) || s.answer : s.answer, `<section>${link("/jobs", "Job directory")} ${link(HOME, "Statistics")}<h1>${esc(s.question)}</h1><p>${esc(s.answer)}</p>
  <div class="links"><a class="action" href="${path}/csv" target="_blank" rel="noopener" download="ezjobs-${s.slug}.csv">Download the table</a></div></section>
  ${s.tables.map(table).join("")}
- <section><h2>How this is counted</h2>${s.notes.map((n) => `<p>${esc(n)}</p>`).join("")}<p>Each vacancy counts once, even when it names several places. Listings were posted in the last 21 days. <a href="/about">How EzJobs checks listings</a></p>
+ <section><h2>How this is counted</h2>${s.notes.map((n) => `<p>${esc(n)}</p>`).join("")}${s.slug === "english-speaking-jobs" ? '<p><a href="/guides/english-speaking-jobs-europe">When is English enough? Compare two employer adverts and check the calculation.</a></p>' : ""}<p>Each vacancy counts once, even when it names several places. The Directory covers jobs posted or first spotted in the last 21 days. <a href="/about">How EzJobs checks listings</a></p>
  <h2>Use these figures</h2><p>${esc(`You are welcome to quote them. Please link to this page as the source: EzJobs, “${s.question}”, ${date(now)}.`)}</p></section>
  <section><h2>More figures</h2><div class="links">${others.join(" ")}</div></section>`,
     [{ "@context": "https://schema.org", "@type": "Dataset", name: clean(s.name), description: s.answer + " " + s.notes[0], url: origin + path, creator: publisher, publisher, dateModified: day, temporalCoverage: `${new Date((now - 21 * 86400) * 1000).toISOString().slice(0, 10)}/${day.slice(0, 10)}`, spatialCoverage: s.where, variableMeasured: s.measures, isAccessibleForFree: true, distribution: [{ "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: `${origin}${path}/csv` }] },

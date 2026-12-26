@@ -1,11 +1,12 @@
 // The runner sees public URLs only. The production endpoint authenticates
 // its short-lived GitHub identity before returning or replacing a checkpoint.
+import { checkSearchRules } from "./searchAccess.ts";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { request, workflow } from "../backend/worldRequest.ts";
 import { site } from "../../shared/marketing.ts";
 import { pilotPaths } from "../../shared/searchPilot.ts";
 import { guidePaths } from "../../shared/analytics.ts";
-import { blockedForSearch, directoryChanges, verifyKey } from "../../server/indexNow.ts";
+import { blocksSearchPreview, blockedForSearch, directoryChanges, verifyKey } from "../../server/indexNow.ts";
 import { INDEX } from "../../server/keepRole.ts";
 import { checkGuideArticle, checkGuideLinks, guideDates } from "./guideDiscovery.ts";
 import { readDailyDirectory } from "./directory-urls.mjs";
@@ -15,7 +16,7 @@ const report = {total:null, added:0, removed:0, received:0, checked:[], problems
 const checkedResponse = async path => {
   const r = await fetch(site+path,{redirect:"error",signal:AbortSignal.timeout(11000)});
   if (r.status !== 200 || r.headers.get("x-vercel-mitigated")==="challenge") throw Error(path+" returned HTTP "+r.status);
-  if (/\b(noindex|nosnippet|none)\b/i.test(r.headers.get("x-robots-tag")??"")) throw Error(path+" blocks indexing");
+  if (blocksSearchPreview(r.headers.get("x-robots-tag"))) throw Error(path+" blocks indexing");
   return r;
 };
 const read = async path => (await checkedResponse(path)).text();
@@ -35,12 +36,7 @@ async function check(path, dates) {
   report.checked.push(path);
 }
 try {
-  const rules=await read("/robots.txt");
-  // Search and answer crawlers follow the first group. The others may close job pages.
-  const open=rules.split(/\n\s*\n/)[0];
-  if(!rules.includes("Sitemap: "+site+"/sitemap.xml") || !rules.includes("Sitemap: "+site+"/jobs-sitemap.xml") ||
-      !/^User-agent: \*\s*$/m.test(open) || !/^Allow: \/\s*$/m.test(open) || /^Disallow:\s*\/(?:\s*$|jobs?|guides)/m.test(open))
-    throw Error("Review public robots rules");
+  checkSearchRules(await read("/robots.txt"));
   const main=await read("/sitemap.xml");
   const published = ["/", "/about", "/pricing", "/map", "/auto-apply", "/guides", ...guidePaths];
   const dates = guideDates(main);

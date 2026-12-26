@@ -1,16 +1,30 @@
 import fs from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { guidePaths } from '../../shared/analytics.ts';
+import { site } from '../../shared/marketing.ts';
+import { studyPath } from '../../shared/workPatterns.ts';
 const run=promisify(execFile);
-const {guides}=JSON.parse(await fs.readFile('content/guides/manifest.json','utf8'));
+const answers=JSON.parse(await fs.readFile('content/guides/answers.json','utf8'));
+const datasets=new Set([studyPath,...answers.filter(a=>a.dataset).map(a=>a.route)]);
 const results=[];
-for(let at=0;at<guides.length;at+=3){
- const batch=await Promise.all(guides.slice(at,at+3).map(async g=>{
-  const input=process.env.SEO_ORIGIN?`url=${process.env.SEO_ORIGIN.replace(/\/$/,'')+g.route}`:`html@dist${g.route}.html`;
+for(let at=0;at<guidePaths.length;at+=3){
+ const batch=await Promise.all(guidePaths.slice(at,at+3).map(async route=>{
+  const input=process.env.SEO_ORIGIN?`url=${process.env.SEO_ORIGIN.replace(/\/$/,'')+route}`:`html@dist${route}.html`;
   const {stdout}=await run('curl',['-fsS','--max-time','45','--data-urlencode',input,'https://validator.schema.org/validate'],{maxBuffer:4*1024*1024});
   const response=JSON.parse(stdout.replace(/^\)\]\}'\s*/,''));
-  const result={route:g.route,errors:response.totalNumErrors,warnings:response.totalNumWarnings,types:response.tripleGroups?.map(g=>g.type),fetchError:response.fetchError||null};
-  if(result.fetchError||result.errors!==0||!['Article','FAQPage','BreadcrumbList'].every(t=>result.types?.includes(t)))throw Error(JSON.stringify(result));
+  const groups=response.tripleGroups??[], types=groups.map(g=>g.type);
+  const expected=['Article','BreadcrumbList'];
+  if(route!==studyPath)expected.push('FAQPage');
+  if(datasets.has(route)){
+    expected.push('Dataset');
+    // Schema.org groups the referenced Article under its Dataset.
+    const data=groups.find(g=>g.type==='Dataset');
+    const parent=data?.nodes?.flatMap(n=>n.nodeProperties??[]).find(p=>p.pred==='isPartOf')?.target;
+    if(parent?.typeGroup==='Article'&&parent.idProperty?.value===site+route+'#article'&&!types.includes('Article'))types.push('Article');
+  }
+  const result={route,errors:response.totalNumErrors,warnings:response.totalNumWarnings,types,fetchError:response.fetchError||null};
+  if(result.fetchError||result.errors!==0||!expected.every(t=>types.includes(t)))throw Error(JSON.stringify(result));
   return result;
  }));results.push(...batch);
 }

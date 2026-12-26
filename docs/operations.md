@@ -1,5 +1,11 @@
 # EzJobs operated-beta runbook
 
+## Verify search access after a release
+
+Run `SEO_ORIGIN=https://www.ezjobs.company npm run verify:seo` and `SEO_ORIGIN=https://www.ezjobs.company npm run verify:schemas`. Run `node scripts/seo/verify-search.mjs --all-guides` for the eight marked routing checks. These cover the clean canonical, preview permissions, challenge responses, article markup and tagged ChatGPT links. A test that names a crawler cannot establish access from its network.
+
+With the local Cloudflare analytics credential, `node --env-file=.env.local scripts/seo/verify-search.mjs --edge --all-guides` also reports sampled HTML counts. Compare OAI-SearchBot, ChatGPT-User and GPTBot separately in the ChatGPT section of Admin. Inspect response codes across content types before inferring a block. A denial can be plain text. Check the [published crawler addresses and purpose](https://developers.openai.com/api/docs/bots) before changing a CDN rule. Keep account routes and private data protected.
+
 ## Job pages answer 429 or 503
 
 - 429 with "error code: 1027" comes from Cloudflare: the free requests of the day are used up. They return at 00:00 UTC. Nothing can be done for free before that. The Job List and the map go on with the live catalogue.

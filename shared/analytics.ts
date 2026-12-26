@@ -59,6 +59,7 @@ export const guidePaths = [
   "/guides/remote-job-checklist",
   "/guides/job-search-alerts",
   "/guides/cv-keywords",
+  "/guides/english-speaking-jobs-europe",
 ];
 export function landingPage(path: string) {
   return trackedCollections.includes(path) || guidePaths.includes(path) ? path : analyticsPage(path);

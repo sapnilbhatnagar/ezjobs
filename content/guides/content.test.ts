@@ -91,3 +91,31 @@ it("keeps pass amounts and the end of the lifetime offer consistent with checkou
   expect(body).toContain("first " + LIFETIME.seats);
   expect(body).toContain(new Date(Date.parse(LIFETIME.closes) - 1).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" }));
 });
+
+it("uses full descriptions as the denominator and reconciles the language study to each public list", () => {
+  const guide = answers.find(g => g.route === "/guides/english-speaking-jobs-europe")!;
+  const body = read(guide.bodyFile), study = guide.dataset!;
+  const rows = read("../../public" + study.csv).trim().split(/\r?\n/).slice(1).map(line => line.split(","));
+  expect(rows).toHaveLength(23);
+  expect(new Set(rows.map(row => row[0])).size).toBe(rows.length);
+  const shown = DomUtils.getElementById("dataset", parseDocument(body).children)!;
+  const examples = DomUtils.getElementsByTagName("tr", shown.children).slice(1);
+  expect(examples).toHaveLength(3);
+  for (const [name, days, at, read, full, pct, partial, total, list, url] of rows) {
+    expect(days).toBe("21");
+    expect(new Date(at).toISOString()).toBe("2026-12-26T15:41:22.000Z");
+    expect(Number(read)).toBeGreaterThanOrEqual(100);
+    expect(Number(pct)).toBe(Math.round(100 * Number(full) / Number(read)));
+    expect(Number(total)).toBe(Number(full) + Number(partial));
+    expect(Number(partial)).toBeGreaterThanOrEqual(0);
+    expect(list).toBe("https://www.ezjobs.company/jobs/" + name.toLowerCase() + "/english-speaking");
+    expect(url).toBe("https://www.ezjobs.company" + guide.route + "#counts");
+  }
+  for (const row of examples) {
+    const anchor = DomUtils.getElementsByTagName("a", row.children)[0];
+    const source = rows.find(([name]) => name === DomUtils.textContent(anchor))!;
+    expect(source[8]).toBe("https://www.ezjobs.company" + anchor.attribs.href);
+    expect(DomUtils.getElementsByTagName("td", row.children).map(c => DomUtils.textContent(c).replace(/[,%]/g, "")))
+      .toEqual([source[3], source[4], source[5], source[7]]);
+  }
+});

@@ -641,7 +641,9 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
           </div>
         )}
         <p>
-          {own && own.refused > 0 && `Turned away: ${n(own.refused)}. `}
+          {own && own.refused > 0 && (own.refusedByKind
+            ? `Turned away ${n(own.refusedByKind.search)} search requests, ${n(own.refusedByKind.asked)} for people and ${n(own.refusedByKind.training)} for training. `
+            : `Turned away ${n(own.refused)} requests. `)}
           {sent && `EzJobs told ${name} about ${n(sent.today)} pages today and ${n(sent.yesterday)} yesterday. ${n(sent.waiting)} are waiting. `}
           {sent?.failed && "The last submission failed. "}
           {!reading && "Cloudflare could not return its counts. "}

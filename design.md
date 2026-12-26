@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 26 December 2026 · Employer evidence and search readers
+
+Use the existing reading column, table regions, contents links and download link for the English-language study. Give each table row and column headers. Name and date the download and show the calculation beside the table. Use the existing list summary and first-page questions to distinguish advert language, work requirements and hiring location. Break down search, user and training failures in the existing service report sentence. Preserve the navigation, layout, colours and controls.
+
 ## 26 December 2026 · Search and application guidance
 
 Keep Job List, Map and Auto Apply on their existing layouts and controls. Use the existing search explanation, partial results notice and retry action. Show up to ten literal overlaps in the existing CV text, with shared technical terms and phrases first. Guide examples use ordinary links in the reading column. Add one relevant link to the first directory page’s existing summary. Keep the job count and action visible and omit the extra link from pagination.

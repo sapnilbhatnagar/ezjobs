@@ -105,6 +105,19 @@ export class JobIndex {
   isWide(i: number) { return !this.c.catalogue[i]; }
   /** Employers with a role posted in the last 45 days. */
   get employers() { return this.head.hiring ?? this.head.companies.length; }
+  // Count both Directory figures over the same newest-first rows. Keep only
+  // the two numbers once per immutable index, even on repeated status reads.
+  #directoryTotals?: { fresh: number; freshEmployers: number };
+  get directoryTotals() {
+    if (this.#directoryTotals) return this.#directoryTotals;
+    const seen = new Uint8Array(this.head.companies.length);
+    let fresh = 0, freshEmployers = 0;
+    while (fresh < this.head.roles && this.c.posted[fresh] >= this.fresh) {
+      const firm = this.c.company[fresh++];
+      if (!seen[firm]) { seen[firm] = 1; freshEmployers++; }
+    }
+    return this.#directoryTotals = { fresh, freshEmployers };
+  }
   id(i: number) { return this.c.catalogue[i] ? this.head.catalogue[this.c.catalogue[i] - 1] : `${this.companyOf(i)[0]}-x${hexId(this.c.idHigh[i], this.c.idLow[i])}`; }
   placesOf(i: number) { return this.c.place.subarray(this.c.placeAt[i], this.c.placeAt[i + 1]); }
   placeName(p: number, withCountry = true) {

@@ -24,16 +24,19 @@ const links = {
   "/about": "About EzJobs",
 };
 
-const listed = /As of \d{1,2} \w+ \d{4}, it lists [\d,]+ open professional roles at [\d,]+ employers, all posted in the last 21 days\./;
+const listed = /At \d\d:\d\d UTC on \d{1,2} \w+ \d{4}, the Directory listed [\d,]+ professional roles(?: at [\d,]+ employers)? posted or first spotted in the previous 21 days\./;
 /** How much the index holds today. When it does not answer, the sentence already on the site stays, because it carries its own
  *  date. A build never waits for either or guesses. */
 async function size() {
   const read = async (at) => (await fetch(at, { signal: AbortSignal.timeout(8000) })).text();
   try {
-    const { fresh, employers, at } = JSON.parse(await read(INDEX + "/status"));
-    if (fresh > 1000 && employers > 100) {
+    const { fresh, freshEmployers, at } = JSON.parse(await read(INDEX + "/status"));
+    if (Number.isSafeInteger(fresh) && fresh > 1000 && Number.isFinite(Date.parse(at))) {
       const day = new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-      return ` As of ${day}, it lists ${fresh.toLocaleString("en-GB")} open professional roles at ${employers.toLocaleString("en-GB")} employers, all posted in the last 21 days.`;
+      // Older Workers only have the 45-day employer total.
+      const firms = Number.isSafeInteger(freshEmployers) && freshEmployers > 0 && freshEmployers <= fresh
+        ? ` at ${freshEmployers.toLocaleString("en-GB")} employers` : "";
+      return ` At ${new Date(at).toISOString().slice(11, 16)} UTC on ${day}, the Directory listed ${fresh.toLocaleString("en-GB")} professional roles${firms} posted or first spotted in the previous 21 days.`;
     }
   } catch { /* The site's own sentence follows. */ }
   try { const said = listed.exec(await read("https://www.ezjobs.company/")); return said ? " " + said[0] : ""; } catch { return ""; }
@@ -93,7 +96,9 @@ export async function buildProduct(output, index, escape) {
       <h2>Does EzJobs only list tech jobs?</h2>
       <p>No. Job List opens on technology roles at any employer, plus sales, marketing, operations and other roles at technology companies and startups. Choose All industries to see every professional role.</p>
       <h2>Which remote jobs can I do from my country?</h2>
-      <p>Start with <a href="/jobs/remote">remote jobs</a>. A listing’s location and the places you can work from can differ. Compare jobs listed in <a href="/jobs/united-kingdom/remote">the UK</a> or <a href="/jobs/united-states/remote">the US</a> with roles open to people in <a href="/jobs/remote/canada">Canada</a>, <a href="/jobs/remote/india">India</a> or <a href="/jobs/remote/worldwide">any country</a>. Check <a href="/guides/remote-job-checklist">location, office visits and working hours</a> before applying.</p>`,
+      <p>Start with <a href="/jobs/remote">remote jobs</a>. A listing’s location and the places you can work from can differ. Compare jobs listed in <a href="/jobs/united-kingdom/remote">the UK</a> or <a href="/jobs/united-states/remote">the US</a> with roles open to people in <a href="/jobs/remote/canada">Canada</a>, <a href="/jobs/remote/india">India</a> or <a href="/jobs/remote/worldwide">any country</a>. Check <a href="/guides/remote-job-checklist">location, office visits and working hours</a> before applying.</p>
+      <h2>Where can I find jobs advertised in English in Europe?</h2>
+      <p>Browse <a href="/jobs/europe/english-speaking">European job adverts in English</a> by country and role. An employer may require a second language. <a href="/guides/english-speaking-jobs-europe">Compare two adverts from the same employer</a> or check the <a href="/jobs/statistics/english-speaking-jobs">country and city figures</a>.</p>`,
     "/map": `<h1>Explore hiring with Job Maps</h1>
       <p>Choose a city, zoom in with the numbered pins and select an employer to see its jobs. Use Find jobs to search by job title or keyword. You can read job previews without leaving the map. The interactive map requires JavaScript.</p>
       <h2>What do the numbers mean?</h2>

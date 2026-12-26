@@ -34,10 +34,10 @@ export const tools = [
     inputSchema: object({
       query: text("Job title, skill or employer. It may also name a place, remote work, tech or startups, visa sponsorship, internships or how recent the job is."),
       country: text("Country name or two-letter code, for example DE. With remote, finds jobs people there can do from home."), city: text("City name, for example Berlin."),
-      remote: { type: "boolean", description: "Only remote jobs." }, visa_sponsorship: { type: "boolean", description: "Only jobs whose advert offers visa sponsorship." },
+      remote: { type: "boolean", description: "Remote work may be limited to a country. Include 'work from anywhere' in query to require a worldwide advert." }, visa_sponsorship: { type: "boolean", description: "Only jobs whose advert offers visa sponsorship." },
       tech_only: { type: "boolean", description: "Only technology roles at any employer and every role at technology companies and startups, including sales, marketing and operations." },
       startups_only: { type: "boolean", description: "Only employers that call themselves a startup, or name a funding round, in their own adverts." },
-      english_speaking: { type: "boolean", description: "Only adverts written in English. Useful in countries where another language is usual." },
+      english_speaking: { type: "boolean", description: "Find adverts written in English. Employers may still require another language." },
       level: { type: "string", enum: ["internship", "working student", "graduate", "senior"], description: "Career level stated in the title." },
       posted_within_days: { type: "integer", minimum: 1, maximum: OLDEST_POSTED, description: `${DEFAULT_POSTED} days if left out. Up to ${OLDEST_POSTED} also finds older jobs that are still open.` },
       minimum_salary: { type: "number", minimum: 0, description: "Yearly pay in the job's own currency. Leaves out adverts that do not state pay." },
@@ -168,12 +168,16 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
   /** The same thing said twice counts once: "remote, work from home". */
   const says = (re: RegExp) => { let hit = false; while (take(re)) hit = true; return hit; };
   const visa = says(/\b(?:visa (?:sponsor\w*|support)|sponsor\w* (?:a |my |for )?visas?|(?:visa )?sponsorship|h-?1-?b(?: visas?)?|work permits?)\b/) || a.visa_sponsorship === true;
-  const english = says(/\b(?:for )?english[- ]speak(?:ing|ers?)\b|\bin english\b/) || a.english_speaking === true, part = says(/\bpart[- ]time\b/);
+  const english = says(/\b(?:for )?english[- ](?:speak(?:ing|ers?)|only)\b|\b(?:in|only) english\b/) || a.english_speaking === true, part = says(/\bpart[- ]time\b/);
   // "Startup jobs" and "at a startup" mean employers that say so themselves.
   let startup = ix.head.companies.some((row) => row[4]) && (says(/\b(?:(?:in|at|for|with) (?:an? |the )?)?(?:tech(?:nology)? )?(?:startups?|start[- ]ups?)\b/) || a.startups_only === true);
   // "Tech jobs", "sales in tech" and "at a startup" mean the view Job List opens on. "Tech lead" and "information technology" keep their words.
   const tech = says(/^ *tech(?:nology)? *$|\b(?:(?:in|at|for|with) (?:an? |the )?)?(?:tech(?:nology)? )?(?:startups?|start[- ]ups?)\b|\b(?:in|at) (?:a |the )?tech(?:nology)?(?= *$| (?:in|near|around|within|from|with|that|for|posted)\b)|(?:\b(?:in|at|for|with) (?:an? |the )?)?(?<!\b(?:information|financial|health|medical|education|legal|climate|clean|food|property|marketing|hr|ad) )\btech(?:nology)?(?: (?:compan(?:y|ies)|firms?|industry|sector|employers?)\b|(?= (?:jobs?|roles?|positions?|openings?|vacancies|careers?|internships?|sales|marketing|recruit\w*)\b))/) || startup || a.tech_only === true || a.startups_only === true;
-  const remote = says(/\b(?:fully )?(?:remote(?:ly)?|work(?:ing)? from (?:home|anywhere)|wfh|from home)\b/) || a.remote === true, hybrid = !remote && says(/\bhybrid\b/), office = !remote && !hybrid && says(/\bon[- ]?site\b|\bin[- ]office\b/);
+  // "From anywhere in Germany" still has a geographic limit.
+  const anywhere = says(/\b(?:from any country(?! (?:in|within)\b)|(?:from )?anywhere in (?:the )?world|from anywhere(?! (?:in|within)\b))\b/);
+  const remote = says(/\b(?:fully )?(?:remote(?:ly)?|work(?:ing)? from home|from anywhere|wfh|from home)\b/) || anywhere || a.remote === true;
+  const worldwide = (remote && says(/\bworldwide\b/)) || anywhere;
+  const hybrid = !remote && says(/\bhybrid\b/), office = !remote && !hybrid && says(/\bon[- ]?site\b|\bin[- ]office\b/);
   const level = says(/\bintern(?:ship)?s?\b/) || a.level === "internship" ? 1 : says(/\bworking students?\b|\bwerkstudent\w*/) || a.level === "working student" ? 2 : says(/\b(?:graduates?|new grads?|entry[- ]level|early careers?|juniors?)\b/) || a.level === "graduate" ? 3 : 0;
   const senior = !level && (says(/\b(?:senior|sr)\b/) || a.level === "senior");
   // "Summer 2027" is worth putting first, not a reason to leave the rest out: many titles do not name the intake.
@@ -199,6 +203,7 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
   if (remote || hybrid || office) f.work = remote ? 1 : hybrid ? 2 : 3;
   if (days) { f.since = ix.head.at - days * 86400; f.dated = days < 21; f.older = days > DEFAULT_POSTED; }
   const placeFilter = (w: Where): Filter => {
+    if (worldwide) return { open: { reach: WORLD } };
     if (w.town !== undefined) { const [land, slug] = ix.head.places[w.town]; return { places: cityPlaces(ix, slug, ix.head.countries[land][0]) }; }
     if (w.state) return { country: ix.byCode.get("US"), region: w.state };
     if (w.europe) return { lands: new Set([...AREAS.europe.lands].flatMap((code) => ix.byCode.get(code) ?? [])) };
@@ -227,7 +232,7 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
   if (none() && !days && ix.head.older) { ({ direct, alike } = look({ ...f, older: true, ...placeFilter(where) })); if (!none()) { note = `Nothing was posted in the last ${DEFAULT_POSTED} days. These are older and still open on the employer's own site.`; reach = OLDEST_POSTED; } }
   if (none() && wider) { ({ direct, alike } = look({ ...f, ...placeFilter(wider) })); if (!none()) { note = `Nothing in ${placed(ix, where)} fits. These are in all of ${placed(ix, wider)}.`; area = wider; } }
   if (none() && startup) { delete f.startup; f.tech = true; ({ direct, alike } = look({ ...f, ...placeFilter(where) })); if (!none()) { note = "No employer there that calls itself a startup fits. These are technology jobs."; startup = false; } }
-  if (none() && company !== undefined) { ({ direct, alike } = look({ company, words: undefined })); if (!none()) { note = `Nothing at ${clean(ix.head.companies[company][1])} fits all of this. These are its newest jobs.`; area = {}; } }
+  if (none() && company !== undefined && !worldwide && !english) { ({ direct, alike } = look({ company, words: undefined })); if (!none()) { note = `Nothing at ${clean(ix.head.companies[company][1])} fits all of this. These are its newest jobs.`; area = {}; } }
   if (none() && level) {
     ({ direct, alike } = look({ ...f, level: undefined, ...placeFilter(where) }));
     const unstated = (i: number) => !(ix.c.flags[i] & SENIOR) && !levelOf(ix.c.flags[i]);
@@ -263,10 +268,15 @@ export function search(ix: JobIndex, a: Record<string, unknown>) {
         // The site's own search cannot ask for these two, so the whole list is closer than a search without them.
         ?? (visa || english ? listFor(ix, area, { remote: false, english, visa: visa && !english, part: false, level: 0, intake: "", tech: tech && !startup, startup }) : undefined);
   const read = [rest || (company === undefined ? "all jobs" : ""), company !== undefined && "at " + clean(ix.head.companies[company][1]), startup ? "at startups" : tech && "tech and startups", part && "part-time", remote && "remote", hybrid && "hybrid", office && "on-site", levelled && levels[levelled], levelled && intake.length > 0 && `${intake.join(" ")} first`, senior && "senior",
-    visa && "visa sponsorship offered", english && "advert in English", least > 0 && !/states pay/.test(note) && `pay from ${num(least)}`, placed(ix, area), `last ${reach || DEFAULT_POSTED} days`].filter(Boolean).join(" · ");
+    visa && "visa sponsorship offered", english && "advert in English", least > 0 && !/states pay/.test(note) && `pay from ${num(least)}`, worldwide ? "worldwide" : placed(ix, area), `last ${reach || DEFAULT_POSTED} days`].filter(Boolean).join(" · ");
+  if (english && rows.length) note += (note ? " " : "") + "The adverts are in English. The work may require another language.";
+  if (worldwide && rows.length) note += (note ? " " : "") + "The adverts indicate a worldwide location. Check working hours and hiring conditions with the employer.";
+  const worldwidePage = "/jobs/remote/worldwide";
+  const more = worldwide ? (ix.pages.has(worldwidePage) ? origin + worldwidePage : undefined)
+    : page ?? `${origin}/${params.size ? "?" + params : ""}`;
   return {
     results: [...shown].sort((x, y) => x - y).map((n) => described(ix, rows[n])), total: field ? rows.length : direct.length || alike.length, ...(!field && direct.length && alike.length ? { similar: alike.length } : {}), read_as: read,
-    ...(note ? { note } : {}), see_all_url: page ?? `${origin}/${params.size ? "?" + params : ""}`, updated: new Date(ix.head.at * 1000).toISOString(),
+    ...(note ? { note } : {}), ...(more ? { see_all_url: more } : {}), updated: new Date(ix.head.at * 1000).toISOString(),
   };
 }
 

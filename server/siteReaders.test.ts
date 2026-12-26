@@ -15,7 +15,9 @@ it("adds up what each service read, keeps refusals apart and never counts a trai
     return Response.json({ errors: null, data: { viewer: { zones: [{
       perplexity: [row(400, "EzJobs-SEO-Check/1.0 (route test for PerplexityBot)", { clientRequestPath: "/guides" })],
       all: [row(400, "EzJobs-SEO-Check/1.0 (route test for PerplexityBot)", { date: "2026-12-15", edgeResponseStatus: 200 }), row(2, "ChatGPT-User", { date: "2026-12-23", edgeResponseStatus: 200 }), row(9, "ChatGPT-User", { date: "2026-12-24", edgeResponseStatus: 200 }), row(3, "ChatGPT-User", { date: "2026-12-23", edgeResponseStatus: 429 }),
-        row(1, "ChatGPT-User", { date: "2026-12-24", edgeResponseStatus: 404 }), row(4, "OAI-SearchBot", { date: "2026-12-24", edgeResponseStatus: 200 }), row(900, "GPTBot", { date: "2026-12-24", edgeResponseStatus: 200 }), row(6, "bingbot", { date: "2026-12-24", edgeResponseStatus: 200 })],
+        row(1, "ChatGPT-User", { date: "2026-12-24", edgeResponseStatus: 404 }), row(4, "OAI-SearchBot", { date: "2026-12-24", edgeResponseStatus: 200 }),
+        row(1, "OAI-SearchBot", { date: "2026-12-24", edgeResponseStatus: 503 }), row(1, "OAI-SearchBot", { date: "2026-12-24", edgeResponseStatus: 410 }),
+        row(22, "GPTBot", { date: "2026-12-24", edgeResponseStatus: 429 }), row(900, "GPTBot", { date: "2026-12-24", edgeResponseStatus: 200 }), row(6, "bingbot", { date: "2026-12-24", edgeResponseStatus: 200 })],
       chatgpt: [row(5, "OAI-SearchBot", { clientRequestPath: "/jobs/remote" }), row(1, "ChatGPT-User", { clientRequestPath: "/pricing" }), row(2, "ChatGPT-User", { clientRequestPath: "/jobs/remote" })],
     }] } } });
   });
@@ -24,8 +26,9 @@ it("adds up what each service read, keeps refusals apart and never counts a trai
   expect(report.since).toBe("2026-12-23");
   expect(report.readers.find(r => r.source === "perplexity")).toMatchObject({ asked: 0, search: 0, pages: [] });
   const [chatgpt] = report.readers;
-  expect(chatgpt).toMatchObject({ source: "chatgpt", asked: 11, search: 4, training: 900, refused: 3, pages: [{ path: "/jobs/remote", asked: 2, search: 5 }, { path: "/pricing", asked: 1, search: 0 }] });
+  expect(chatgpt).toMatchObject({ source: "chatgpt", asked: 11, search: 4, training: 900, refused: 26, pages: [{ path: "/jobs/remote", asked: 2, search: 5 }, { path: "/pricing", asked: 1, search: 0 }] });
   expect(chatgpt.daily).toHaveLength(14);
+  expect(chatgpt.refusedByKind).toEqual({ asked: 3, search: 1, training: 22 });
   expect(chatgpt.daily.slice(-2)).toEqual([{ date: "2026-12-23", asked: 2, search: 0 }, { date: "2026-12-24", asked: 9, search: 4 }]);
   expect(report.readers.find((r) => r.source === "bing")).toMatchObject({ asked: 0, search: 6, pages: [] });
   // A visitor that only calls itself ChatGPT must not count, and no detail about a visitor is asked for.

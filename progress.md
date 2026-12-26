@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 26 December 2026 · ChatGPT and indexing checks
+
+Matched 23 English-language country lists to the country table at 15:41 UTC. Checked the wording of three Isar Aerospace adverts. Added a guide and CSV, linked the source and live figures, clarified nested list requirements and separated worldwide hiring from ordinary remote work in the assistant. Corrected the 21-day employer figure and excluded first sightings from claims about the past week’s posting dates.
+
+Tested reader-specific failures, sitemap revision dates, preview directives, the robots groups and the next Bing quota window. The local build passed all 1,311 tests, both TypeScript projects, the performance limits and Schema.org validation for 31 guides with zero errors or warnings. Browser checks covered day and night themes and disabled scripts. The local Worker checked 721 pages. The 38 static and 55,343 directory addresses kept their routes. All 209 current sitemap URLs with earlier rate limits or server errors in the search sample returned canonical HTML on an ordinary recheck.
+
 ## 26 December 2026 · Search and guide release
 
 Reproduced dropped places, career stages and exclusions. Shared search interpretation across the three search screens and added a four-second fallback when matching index rows are available. Corrected weekly email URLs, prioritised shared phrases in the browser CV comparison and moved earlier marketing templates behind the confirmed admin check.

@@ -120,6 +120,15 @@ it("shows an empty but connected visitor report without inventing a last event",
   expect(html).not.toContain("Last visitor event");
 });
 
+it("separates search access from training failures in each service report", () => {
+  const reading = { status: "connected" as const, since: "2026-12-23", availability: undefined, readers: [{
+    source: "chatgpt" as const, asked: 118, search: 55, training: 3245, refused: 25,
+    refusedByKind: { asked: 3, search: 0, training: 22 }, daily: [], pages: [],
+  }] };
+  const html = renderToStaticMarkup(<Readers reading={reading} source="chatgpt" />);
+  expect(html).toContain("Turned away 0 search requests, 3 for people and 22 for training.");
+});
+
 it("shows downtime separately from search referrals and marks the partial day", () => {
   const reading = { status: "connected" as const, since: "2026-12-24", readers: [], availability: [
     { date: "2026-12-24", lists: { failed: 4, requests: 20 }, vacancies: { failed: 0, requests: 0 }, bingbot: { failed: 1, requests: 9 } },

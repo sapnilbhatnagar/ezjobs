@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 26 December 2026 · ChatGPT and indexing
+
+Expect 39 static URLs, 31 guides and 37 dated pages for Bing after this release. The guide compares a fixed extract from 26 December at 15:41 UTC. Keep the CSV unchanged. Live lists can have different totals as employers change openings. Check the latest version on public list responses before comparing with the statistics table. Use the release checks in docs/operations.md. Keep training, search access, requests on behalf of a user and referral visits separate.
+
 ## 26 December 2026 · Job alerts and CV keywords
 
 Expect 38 static sitemap URLs, 30 guides and 36 dated entries in the Worker’s Bing reader. The only undated entries are /mcp and /jobs. IndexNow has acknowledged the eight changed dates. Do not repeat those notifications. Bing’s latest successful fetch still saw 36 static URLs. Check the next fetch for 38 and review the earlier sitemap warning after the quota resets. Check the indexed count and errors separately. Public directory summaries change with the next published list version and cache expiry. A refresh of an already current version skips publication. [Cloudflare can defer active object updates for five minutes](https://developers.cloudflare.com/durable-objects/deployments/durable-objects-code-updates/). Check a fresh search separately from cached directory HTML.

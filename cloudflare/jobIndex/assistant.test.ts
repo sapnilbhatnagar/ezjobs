@@ -3,6 +3,7 @@ import { build, type Feed } from "../../scripts/index/build.ts";
 import { ENGLISH, VISA, type Light } from "../../server/jobLight.ts";
 import { decode, FREE } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
+import { EUROPE, WORLD } from "../../shared/jobIndex/reach.ts";
 import { assistant, connectPage, MODERN, OLDER, search, tools } from "./assistant.ts";
 
 const now = Date.parse("2026-12-22T09:00:00Z"), feeds = new Map<string, Feed>();
@@ -39,6 +40,38 @@ describe("older adverts", () => {
 });
 
 describe("reading a question", () => {
+  it("keeps worldwide eligibility distinct from a remote workplace, including when an employer has no matches", async () => {
+    const made = build({ catalogue: [], cities: [], registered: new Set(), now,
+      feeds: new Map<string, Feed>([
+        ["lever:sky", { names: ["Sky"], lights: [
+          light("Account Manager Worldwide", "Remote, Global", "", { work: 1, open: WORLD }),
+          light("Account Manager Europe", "Remote, EU", "DE", { work: 1, open: EUROPE }),
+          light("Account Manager London", "London, UK", "GB", { work: 1 }),
+        ] }],
+        ["lever:local", { names: ["Localworks"], lights: [light("Account Manager UK", "London, UK", "GB", { work: 1 })] }],
+      ]) });
+    const own = new JobIndex(await decode(made.file));
+    for (const query of ["jobs I can do from anywhere", "work from anywhere", "worldwide remote jobs", "remote work from any country"]) {
+      const found = search(own, { query });
+      expect(found.results.map(r => r.title), query).toEqual([expect.stringContaining("Worldwide")]);
+      expect(found.read_as).toContain("worldwide");
+      expect(found.see_all_url).toBeUndefined();
+    }
+    own.pages.set("/jobs/remote/worldwide", [1, 1, own.head.at]);
+    expect(search(own, { query: "work from anywhere in the world" }).see_all_url).toBe("https://www.ezjobs.company/jobs/remote/worldwide");
+    expect(search(own, { query: "work from anywhere at Localworks" }).results).toHaveLength(0);
+    expect(search(own, { query: "work from anywhere in the UK" }).total).toBe(3);
+    expect(search(own, { query: "remote jobs" }).total).toBe(4);
+  });
+  it("explains the limit of language evidence when someone needs an English-only role", () => {
+    for (const args of [{ query: "English-only software engineer jobs" }, { query: "software engineer jobs in English" }, { query: "software engineer", english_speaking: true }]) {
+      const result = search(ix, args);
+      expect(result.total).toBe(5);
+      expect(result.note).toContain("another language");
+      expect(result.read_as).toContain("advert in English");
+    }
+    expect(ask("English teacher").read_as).toContain("english teacher");
+  });
   it("keeps EU-only remote adverts out of searches from the UK", async () => {
     const made = build({ catalogue: [], cities: [], registered: new Set(), now,
       feeds: new Map<string, Feed>([["lever:places", { names: ["Places"], lights: [

@@ -1,5 +1,15 @@
 # EzJobs growth plan | 17 December 2026
 
+## 26 December 2026 · ChatGPT search and job eligibility
+
+[OpenAI’s search ranking guide](https://help.openai.com/en/articles/20001763-chatgpt-search-recommendation-ranking-and-personalization) describes how a question, its context and the reader’s location affect the search. Relevance, recency and intent matter. Keep [OAI-SearchBot access](https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt) open on public pages. Keep the [three OpenAI readers](https://developers.openai.com/api/docs/bots) separate in reports. GPTBot activity does not measure search exposure. An assistant opening a page does not establish a mention, a referral or an application.
+
+The first Cloudflare observations from 23 December through 20:41 UTC on 26 December included 55 successful HTML reads for OpenAI search and 118 on behalf of people. Of the 25 failed HTML requests counted in the report, 22 were for training and three were user requests on 23 December. None were for search. These are sampled requests. Exclude our own checks and keep closed vacancies out of refusal counts.
+
+Search readers opened the German and European English-language lists, including a list for IT support. Answer the question behind that visit on the list itself. Identify full and partial descriptions, explain the limit of the language detection and link to the [two employer examples and 23-country comparison](https://www.ezjobs.company/guides/english-speaking-jobs-europe). Preserve the dated CSV and the calculation even as the [live figures](https://www.ezjobs.company/jobs/statistics/english-speaking-jobs) change. Use [Google’s dataset guidance](https://developers.google.com/search/docs/appearance/structured-data/dataset) for the visible table, time window and data download. Follow [Google’s guidance for AI search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) by keeping the evidence and links in the page any visitor receives.
+
+Compare the first 14 complete UTC dates after release with the next 14. Check search requests and failures by reader, visits from ChatGPT that open a job, Search Console impressions and clicks, Bing’s dated index counts and actual incoming links to the research. Reports can lag. The earlier partial interval is useful for diagnosing access only. Preserve query privacy and compare like reporting windows. Submission receipts and successful route tests cannot establish search placement.
+
 ## 26 December 2026 · From a job search to an application
 
 [RemJobs tools](https://www.remjobs.works/tools) connects remote lists, daily alerts, salary information and a CV checker. Its [assistant guide](https://www.remjobs.works/llms.txt) also describes when these tools are useful. The two sites publish counts for different windows. On EzJobs the most useful comparison is a specific search over the same week. Keep weekly email and the existing reviewed application flow.

@@ -24,7 +24,7 @@ export async function notifyIndexNow(urlList: string[]) {
 
 async function readPublic(path: string) {
   const response = await fetch(origin + path, { redirect: "error", signal: AbortSignal.timeout(5000) });
-  if (response.status !== 200 || /\b(noindex|nosnippet|none)\b/i.test(response.headers.get("x-robots-tag") ?? ""))
+  if (response.status !== 200 || blocksSearchPreview(response.headers.get("x-robots-tag")))
     throw Error("Public resource unavailable");
   return response.text();
 }
@@ -33,12 +33,17 @@ export async function verifyKey() {
   if ((await readPublic("/" + key + ".txt")).trim() !== key) throw Error("Ownership file unavailable");
 }
 
+// max-snippet:0 also removes the text preview from Google Search.
+export function blocksSearchPreview(value: string | null) {
+  return /\b(?:none|noindex|nosnippet|max-snippet\s*:\s*0)\b/i.test(value ?? "");
+}
+
 // Only directives for crawlers affect discovery. Descriptions can use words like "none".
 export function blockedForSearch(html: string) {
   for (const [tag] of html.matchAll(/<meta\s[^>]*>/gi)) {
-    if (!/\sname\s*=\s*["']?(?:robots|googlebot|bingbot|oai-searchbot|claude-searchbot|perplexitybot)(?=["'\s/>])/i.test(tag)) continue;
+    if (!/\sname\s*=\s*["']?(?:robots|googlebot|bingbot|oai-searchbot|chatgpt-user|claude-searchbot|perplexitybot)(?=["'\s/>])/i.test(tag)) continue;
     const content = /\scontent\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(tag);
-    if (content && /\b(?:none|noindex|nosnippet)\b/i.test(content[1] ?? content[2] ?? content[3])) return true;
+    if (content && blocksSearchPreview(content[1] ?? content[2] ?? content[3])) return true;
   }
   return false;
 }

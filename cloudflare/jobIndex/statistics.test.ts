@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { build, type Feed } from "../../scripts/index/build.ts";
 import { ENGLISH, PAYS, SOUGHT, VISA, type Light } from "../../server/jobLight.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
-import { decode, TECH } from "../../shared/jobIndex/codec.ts";
-import { render, sitemap } from "./render.ts";
+import { decode, READ, TECH } from "../../shared/jobIndex/codec.ts";
+import { addresses, render, sitemap } from "./render.ts";
 import { statistics, statisticsPaths, tally } from "./statistics.ts";
 
 const now = Date.parse("2026-12-22T09:00:00Z");
@@ -60,6 +60,52 @@ describe("figures about the market", () => {
     const berlin = ix.recent({ tech: true, places: new Set([ix.byPlace.get("germany/berlin")!]) }).length;
     expect(html.replaceAll("</a>", "")).toContain(`Berlin, Germany</th><td>${berlin.toLocaleString("en-GB")}</td>`);
     expect(html).toContain(">Data analyst<");
+  });
+  it("distinguishes language detected in a preview from a full read, down to a role list", async () => {
+    const sample = new JobIndex(await decode(result.file));
+    const germany = sample.byCountry.get("germany")!;
+    const [partial] = sample.recent({ country: germany, english: true });
+    sample.c.flags[partial] &= ~READ;
+    const html = render(sample, "/jobs/germany/english-speaking")!;
+    expect(html).toContain("119 full descriptions and identified English from the opening lines of 1 other advert");
+    expect(html).toContain('href="/jobs/statistics/english-speaking-jobs"');
+    const chart = statistics(sample, "/jobs/statistics/english-speaking-jobs")!;
+    expect(chart).toContain("Only full descriptions count here");
+    expect(chart).toContain('href="/guides/english-speaking-jobs-europe"');
+    expect(tally(sample).lands[germany]).toMatchObject({ n: 360, read: 359, english: 119 });
+    for (const path of ["/jobs/germany/english-speaking", "/jobs/europe/english-speaking/role/data-analyst", "/jobs/germany/english-speaking/tech"]) {
+      const page = render(sample, path)!;
+      expect(page, path).toContain("jobs advertised in English");
+      expect(page).toMatch(/<meta name="description" content="[^"]*Other languages may be required\./);
+      expect(page).toContain("The employer may require another language");
+      expect(page).toContain('href="/guides/english-speaking-jobs-europe"');
+      expect(page).toContain("Do these jobs require only English?");
+      expect(page).not.toContain("Can I work in Germany with only English?");
+    }
+    expect(render(sample, "/jobs/germany/english-speaking/tech")).toContain("Tech jobs here");
+    expect(render(sample, "/jobs/germany/english-speaking/page/2")).not.toContain("Do these jobs require only English?");
+    expect(render(sample, "/jobs/germany/visa-sponsorship/role/data-analyst")).toContain("Terms differ by role");
+    expect(render(sample, "/jobs/remote/tech")).toContain("residency or time zone requirements");
+  });
+  it("advances only revised language pages and preserves later listing dates", async () => {
+    const sample = new JobIndex(await decode(result.file));
+    const old = Date.UTC(2026, 11, 24) / 1000, revision = Date.UTC(2026, 11, 26) / 1000, newer = revision + 86400;
+    const changed = ["/jobs/germany/english-speaking", "/jobs/europe/english-speaking/role/data-analyst", "/jobs/germany/berlin/english-speaking/tech"];
+    const untouched = ["/jobs/germany", "/jobs/company/english-speaking", "/jobs/germany/role/english-speaking"];
+    for (const path of [...changed, ...untouched]) sample.pages.set(path, [100, 20, old]);
+    sample.pages.set("/jobs/spain/english-speaking", [100, 20, newer]);
+    const dates = new Map(addresses(sample).lists);
+    for (const path of changed) expect(dates.get(path), path).toBe(revision);
+    for (const path of untouched) expect(dates.get(path), path).toBe(old);
+    expect(dates.get("/jobs/spain/english-speaking")).toBe(newer);
+  });
+  it("keeps a first sighting out of the seven-day posting count", async () => {
+    const sample = new JobIndex(await decode(result.file));
+    const [role] = sample.recent({ tech: true });
+    sample.c.flags[role] = (sample.c.flags[role] & ~3) | 2;
+    const tech = tally(sample).all.tech;
+    expect(tech[3]).toBe(tech[0] - 1);
+    expect(render(sample, "/jobs/tech")).toContain("posted or first spotted in the last 21 days");
   });
   it("counts startups, their jobs and the round each names", async () => {
     const said = ["We raised a $12M Series A led by a well known fund.", "Orbit is a fast-growing AI startup."], some = new Map<string, Feed>(), kinds = ["Software Engineer", "Account Executive", "Product Designer"];

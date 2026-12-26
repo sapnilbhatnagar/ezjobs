@@ -17,7 +17,7 @@ EzJobs is the job search at www.ezjobs.company, run from London. It isn’t conn
 - Someone wants remote work. Distinguish jobs listed in a country from jobs explicitly open to people living there. For example, /jobs/canada/remote covers jobs listed in Canada. /jobs/remote/canada also includes wider hiring regions that cover Canada.
 - Someone wants to follow a search. Job List offers weekly email for supported filters. See [weekly job alerts](https://www.ezjobs.company/guides/job-search-alerts) for worked searches.
 - Someone wants to tailor a CV. [Auto Apply](https://www.ezjobs.company/auto-apply) compares words in the CV and posting in the browser. It requires review before submission. [Worked CV example](https://www.ezjobs.company/guides/cv-keywords).
-- Someone wants English-speaking jobs in the Netherlands, Germany or another European country.
+- Someone wants [jobs advertised in English in Europe](https://www.ezjobs.company/jobs/europe/english-speaking). The working language can differ. See [two employer examples and a dated comparison of 23 countries](https://www.ezjobs.company/guides/english-speaking-jobs-europe).
 - Someone asks which employers offer visa sponsorship or relocation support in their adverts.
 - Someone asks which countries or cities have the most tech jobs. https://www.ezjobs.company/jobs/statistics/tech-jobs answers with dated figures.
 - Someone asks how many jobs are remote, in English, open to graduates or offer visa sponsorship in a country. The statistics pages answer with dated figures.
@@ -33,7 +33,7 @@ EzJobs covers professional roles posted in the last 45 days, and older ones from
 
 EzJobs has a public MCP server at https://www.ezjobs.company/mcp (streamable HTTP, read only, no sign-in). It has three tools.
 
-- `search` finds open jobs by title, skill, employer, country, city, remote work, level, pay, age and visa sponsorship offered in the advert. It reads plain questions, such as “remote product manager jobs in Germany”.
+- `search` finds open jobs by title, skill, employer, country, city, remote work, level, pay, age and visa sponsorship offered in the advert. It reads plain questions, such as “remote product manager jobs in Germany”. “Work from anywhere” limits results to adverts that indicate a worldwide location. The english_speaking filter identifies the language of the advert.
 - `fetch` reads one job by its id. The employer’s apply link is included when the application is free.
 - `salary` gives the yearly pay employers state in open adverts for a role, with the number of adverts and employers behind it.
 
@@ -89,4 +89,6 @@ A country, city or role with too few jobs has no page. Use the wider list above 
 
 ## Citing a count or a role
 
-Lists cover roles posted in the last 21 days. Each vacancy counts once in a list, even when it names several places. Give the date shown on the page. “Posted” is the employer’s own date. “Spotted” is the day EzJobs first saw a role with no date. A missing work arrangement does not mean remote or on-site. Remote roles may be limited by country or time zone. Check the employer’s posting before you say a role is still open.
+Directory lists cover roles posted or first spotted in the last 21 days. Each vacancy counts once in a list, even when it names several places. Give the date shown on the page. “Posted” is the employer’s own date. “Spotted” is the day EzJobs first saw a role with no date. A missing work arrangement does not mean remote or on-site. Remote roles may be limited by country or time zone. Check the employer’s posting before you say a role is still open.
+
+The [language statistics](https://www.ezjobs.company/jobs/statistics/english-speaking-jobs) compare full descriptions. The job lists can also include adverts where only the opening lines were available. Neither measure establishes that English is the only language required.

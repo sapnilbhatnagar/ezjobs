@@ -63,9 +63,14 @@ it("validates the full delta before splitting and retains the mass removal guard
 it("checks named crawler rules irrespective of attribute order and ignores ordinary copy", () => {
   expect(blockedForSearch('<meta name="description" content="None of these jobs require a CV">')).toBe(false);
   expect(blockedForSearch('<meta name="robots" content="index,follow">')).toBe(false);
+  expect(blockedForSearch('<meta name="robots" content="max-snippet:-1, max-image-preview:large">')).toBe(false);
+  expect(blockedForSearch('<meta name="GPTBot" content="noindex">')).toBe(false);
   for (const tag of [
     '<meta name="robots" content="none">',
     "<META CONTENT='nofollow, NOINDEX' NAME='bingbot'>",
     "<meta name=googlebot content=nosnippet>",
+    '<meta name="googlebot" content="index, max-snippet: 0">',
+    '<meta name="OAI-SearchBot" content="noindex">',
+    '<meta content="nosnippet" name="ChatGPT-User">',
   ]) expect(blockedForSearch(tag)).toBe(true);
 });
