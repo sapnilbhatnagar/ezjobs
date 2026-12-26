@@ -2,7 +2,9 @@
 
 ## 26 December 2026 · Remote job checklist and editorial links
 
-Added guide 28, a fillable worksheet and a link from the UK study. All 35 existing static addresses and the routes for 55,373 job and directory addresses were retained. Local checks passed for 1,282 tests, the production build, performance budgets, all guide sources, keyboard navigation, both themes and 721 offline Worker pages. Verified 14 blank and filled PDF fields. The weekly review now checks 17 pages and counts distinct boards per university. Five new offices are prospects. No outreach was sent.
+Added guide 28, a fillable worksheet and a link from the UK study. Local checks passed for 1,282 tests, the production build, performance budgets, all guide sources, keyboard navigation, both themes and 721 offline Worker pages. Verified 14 blank and filled PDF fields. The weekly review now checks 17 pages and counts distinct boards per university. Five proposals were read back as pending in Marketing. No outreach was sent.
+
+Verified 0917a86 on www and Worker 27ac642e. All 35 previous static addresses remained, with one addition. Both changed guides passed Schema.org validation without errors or warnings. Eight simulated crawler checks passed for all 28 articles. Bing fetched the updated sitemap and reported all 36 entries. The [scheduled job index](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/51969530596) was built from the preceding commit. When the sitemap cache refreshed, 43 addresses left and 13 joined, taking the total from 55,373 to 55,343. The bundled job sitemap generator was identical across commits. All 13 additions returned 200. Of the 43 departures, 30 returned noindex pages and 13 returned 404 on the current inventory.
 
 ## 26 December 2026 · Auto Apply and Bing delivery
 

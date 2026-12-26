@@ -2,7 +2,7 @@
 
 ## 26 December 2026 · Remote job checklist
 
-Review the five new university proposals individually. Check the weekly report for direct references to the guide, then compare Search Console clicks and job previews after a full reporting week. Recheck the main sitemap count in Bing after its next crawl.
+Review the five pending university proposals individually. Check the weekly report for direct references to the guide, then compare Search Console clicks and job previews after a full reporting week. Bing has read all 36 static addresses. Check the guide’s individual index status after the next direct submission round.
 
 ## 26 December 2026 · Auto Apply and Bing delivery
 

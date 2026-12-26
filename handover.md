@@ -6,6 +6,8 @@ Use [Marketing](https://www.ezjobs.company/admin#marketing) to review proposals 
 
 Run `python3 scripts/seo/remote-worksheet.py` with ReportLab, fonttools and brotli to regenerate the static PDF after a content change. Check the single printed page and all 14 fields. The browser check in `scripts/seo/verify-fallback.mjs` covers the checklist with and without the enhancement. Expect 36 static sitemap URLs and 30 Bing answer dates including Auto Apply and the guides index.
 
+The 26 December Bing refresh succeeded with 36 entries. IndexNow accepted the three changed guide URLs. The deployed Worker’s earlier “Static sitemap unavailable” status came from its 01:43 UTC direct submission round. The same runtime read all 30 dates from production after release. Check the next round after quota resets. Avoid repeating the sitemap submission.
+
 ## 26 December 2026 · Auto Apply and Bing delivery
 
 The sitemap read failed before any network request under the Worker’s 2026-12-01 compatibility date. Use manual redirect handling and reject non-success responses. All 29 dates parsed under local workerd. The 26 December quota was already spent. Check bing.last and bing.failed after the next scheduled round. A previous failure persists across deploys until that round. Run scripts/verify-apply.mjs on port 4176 for isolated file drops, selection changes, confirmed sends, rejection, ambiguous receipts and employer fallback. No real application is needed.

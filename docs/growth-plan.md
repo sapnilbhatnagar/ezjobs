@@ -6,6 +6,8 @@ The [Search Console links report](https://search.google.com/search-console/links
 
 The [review of university resources](seo/earned-links.md) adds five pages that cite multiple boards. Review each proposal separately. Record a link only after seeing it on the public page. Track the landing page, search clicks and job previews separately from direct links. Keep the weekly sample separate from Search Console’s reported links.
 
+The [first expanded report](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/51971340074) verified 17 pages. Five sites linked directly to EzJobs and none linked to a guide. Six university pages cited multiple tracked boards. Duke was in the previous review. The five new proposals remain pending and unsent. IndexNow returned HTTP 200 for the checklist, the revised UK study and the guides index. Bing reported a successful fetch of all 36 static URLs on 26 December. The most recent indexed page total is 97 for 25 December, before the checklist was published.
+
 ## 26 December 2026 · Auto Apply and Bing delivery
 
 The local Worker reproduced the missing Bing answer dates. With compatibility date 2026-12-01, the runtime rejected redirect mode error before sending a request. Manual mode returns the response for validation and the reader still rejects redirects. The isolated Worker read all 29 dates from www. The expanded Auto Apply explanation has a 26 December revision. Monitor the next eligible Bing round, then dated coverage. Keep direct Bing quota and IndexNow independent.
