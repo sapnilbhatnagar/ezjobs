@@ -6,6 +6,10 @@ Reproduced dropped places, career stages and exclusions. Shared search interpret
 
 Added two guides, updated four, checked the 17-page backlink sample and expanded Bing revision tracking. Before release, 1,298 tests passed along with both TypeScript projects, the production build, performance limits and the 30-guide source check. The Worker rehearsal validated 721 of 721 local pages. All 36 prior static and 55,343 job sitemap addresses retained their routes. No changes to robots or paid access.
 
+Verified production commit 16dc58b and the connected www alias. Both live sitemaps kept every previous URL. All 30 guides passed the eight search-reader route checks, and Schema.org reported no errors or warnings on the six new or revised guides. Each worked search returned jobs in Chromium. The offline tests exercised PDF, DOCX, TXT, nine invalid files and six application scenarios with no employer contact.
+
+Cloudflare reported Worker 701c02d0 at full rollout. The [public list rehearsal](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/51978290606) uses the current inventory without publishing another index. IndexNow returned HTTP 200 separately for all eight pages with a new or advanced sitemap date. Bing had already fetched the earlier 36 entries that day. The observed daily direct submission allowance was exhausted.
+
 ## 26 December 2026 · Remote job checklist and editorial links
 
 Added guide 28, a fillable worksheet and a link from the UK study. Local checks passed for 1,282 tests, the production build, performance budgets, all guide sources, keyboard navigation, both themes and 721 offline Worker pages. Verified 14 blank and filled PDF fields. The weekly review now checks 17 pages and counts distinct boards per university. Five proposals were read back as pending in Marketing. No outreach was sent.

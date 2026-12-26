@@ -2,7 +2,7 @@
 
 ## 26 December 2026 · Job alerts and CV keywords
 
-Expect 38 static sitemap URLs, 30 guides and 36 dated entries in the Worker’s Bing reader. The only undated entries are /mcp and /jobs. Submit changes after the static release is public. Verify the first direct Bing run after the UTC reset. Check the indexed count and errors separately. Public directory summaries change with the next published list version and cache expiry. A refresh of an already current version skips publication.
+Expect 38 static sitemap URLs, 30 guides and 36 dated entries in the Worker’s Bing reader. The only undated entries are /mcp and /jobs. IndexNow has acknowledged the eight changed dates. Do not repeat those notifications. Bing’s latest successful fetch still saw 36 static URLs. Check the next fetch for 38 and review the earlier sitemap warning after the quota resets. Check the indexed count and errors separately. Public directory summaries change with the next published list version and cache expiry. A refresh of an already current version skips publication. [Cloudflare can defer active object updates for five minutes](https://developers.cloudflare.com/durable-objects/deployments/durable-objects-code-updates/). Check a fresh search separately from cached directory HTML.
 
 For search failures, compare /api/catalogue with the job index and check the Vercel catalogue timeout counts. If matching index rows survive, Job List can show a partial result after four seconds. Manual retry waits for the live catalogue. The wider index searches titles, companies and places. The live catalogue can also search posting text. Keep the weekly email’s seven-day window and the /role/ and /job/ distinction when changing links.
 
