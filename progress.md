@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 26 December 2026 · Bing and sitemap checks
+
+The [daily check](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/51951042710) reported duplicate URLs without recording versions. Live reads showed ae83c7c7186805d2 followed by e2cb0fb5aca3b7a6 during cache refresh. A mixed read is plausible but unconfirmed. The daily check now restarts once on version mismatch and still rejects duplicates. Local production checks passed for 55,373 directory URLs and 40 pages. No public routes or sitemap output changed.
+
 ## 25 December 2026 · Automatic release verified
 
 At 23:38:14 UTC the [publisher](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/51864354572) activated 30,825 lists in 384 files totalling 144,634,735 bytes. The first attempt lost its connection before activation. Four render threads now keep the main event loop free and the publisher retries interrupted status reads. A [second run](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/51865428666) recognised the same source, skipped the upload and rechecked the three public pages. The index stayed at ae83c7c7186805d2. All sitemap entries matched the pre-release set.

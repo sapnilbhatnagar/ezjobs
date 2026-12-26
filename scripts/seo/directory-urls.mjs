@@ -27,3 +27,28 @@ export async function readDirectoryUrls(read) {
   if (new Set(urls).size !== urls.length) throw Error("Duplicate sitemap URLs");
   return urls;
 }
+
+// Independently cached partitions can straddle a publication. Never compare
+// that mixture with yesterday's inventory, even if it has no duplicate URLs.
+export async function readDailyDirectory(read) {
+  for (const suffix of ["", "?audit=" + Date.now()]) {
+    let version;
+    let mixed = false;
+    try {
+      return await readDirectoryUrls(async path => {
+        const response = await read(path + suffix);
+        const current = response.headers.get("x-ezjobs-version");
+        if (version === undefined) version = current;
+        if (current !== version) {
+          mixed = true;
+          await response.body?.cancel();
+          throw Error("Mixed sitemap versions");
+        }
+        return response.text();
+      });
+    } catch (error) {
+      if (!mixed || suffix) throw error;
+      console.warn("Mixed sitemap versions, retrying the full directory once");
+    }
+  }
+}

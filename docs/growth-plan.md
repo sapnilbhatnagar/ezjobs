@@ -1,5 +1,9 @@
 # EzJobs growth plan | 17 December 2026
 
+## 26 December 2026 · Bing and sitemap checks
+
+Bing reported 97 indexed pages on 25 December, up from 62 on 24 December. It reported 63 crawls, 22 crawl errors, 17 robots exclusions, three HTTP 4xx and ten HTTP 5xx. Both registered feeds succeeded with 35 static entries and 14 job partitions. Cloudflare sampled nine verified Bingbot 503s for Tokyo and one for the Oscar Health internship on 25 December. Both returned canonical HTTP 200 on 26 December. No further verified Bingbot 429 or 5xx appeared in the sample through 14:33 UTC. This is a partial day.
+
 ## 25 December 2026 · Availability measurement
 
 Admin reports HTTP 429 and 5xx GET responses for /jobs and its subpages, vacancy URLs, and sitewide verified Bingbot traffic. The last group can overlap both others. EzJobs search checks are excluded. Compare full UTC dates, separate bulk reads from verified search traffic and examine any repeat failures at URL level. Use Bing’s own dated reports for indexed pages. A successful publication, cache hit or accepted ping alone does not establish indexing or referrals.

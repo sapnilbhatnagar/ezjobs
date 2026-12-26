@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 26 December 2026 · Bing and sitemap checks
+
+Compare the next full UTC day of verified Bingbot failures with 25 December. Check the next direct submission round for successful static date reads and the daily workflow for mixed sitemap versions. Leave quotas unchanged.
+
 ## 25 December 2026 · Serving job pages throughout the day
 
 1. Record live sitemap coverage, traffic by path, Worker requests, store reads and failed requests. Recheck at the end of a full UTC day after release. Count bulk reads separately from browser requests and verified search crawls.

@@ -8,16 +8,17 @@ import { guidePaths } from "../../shared/analytics.ts";
 import { blockedForSearch, directoryChanges, verifyKey } from "../../server/indexNow.ts";
 import { INDEX } from "../../server/keepRole.ts";
 import { checkGuideArticle, checkGuideLinks, guideDates } from "./guideDiscovery.ts";
-import { readDirectoryUrls } from "./directory-urls.mjs";
+import { readDailyDirectory } from "./directory-urls.mjs";
 
 const remote = body => request("?marketing=1", body);
 const report = {total:null, added:0, removed:0, received:0, checked:[], problems:[], topics:[]};
-const read = async path => {
+const checkedResponse = async path => {
   const r = await fetch(site+path,{redirect:"error",signal:AbortSignal.timeout(11000)});
   if (r.status !== 200 || r.headers.get("x-vercel-mitigated")==="challenge") throw Error(path+" returned HTTP "+r.status);
   if (/\b(noindex|nosnippet|none)\b/i.test(r.headers.get("x-robots-tag")??"")) throw Error(path+" blocks indexing");
-  return r.text();
+  return r;
 };
+const read = async path => (await checkedResponse(path)).text();
 async function check(path, dates) {
   const html=await read(path);
   if (!html.includes(`rel="canonical" href="${site+path}"`) || !/<h1[ >]/.test(html) ||
@@ -54,7 +55,7 @@ try {
       if(!report.checked.length || report.problems.length>=2) break;
     }
   }
-  const urls=await readDirectoryUrls(read);
+  const urls=await readDailyDirectory(checkedResponse);
   report.total=urls.length;
   if(!urls.includes(site+"/jobs") || !report.checked.includes("/")) throw Error("Incomplete public pages");
   if(workflow) {

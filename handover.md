@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 26 December 2026 · Bing and sitemap checks
+
+Check bing.failed after the next UTC quota reset. The Worker recorded Static sitemap unavailable on its last round despite 100 direct submissions. A local read parsed all 29 answer dates. IndexNow recorded 106 receipts by 14:33 UTC without a pending retry. If the Worker warning repeats, diagnose the Worker fetch separately from Bing’s successful sitemap report. The daily check now retries mixed sitemap versions once before saving a checkpoint.
+
 ## 25 December 2026 · Automatic refresh
 
 Use the [automatic list runbook](docs/operations.md) for scheduled publishing, repair and verification. The older manual pilot below remains an optional fallback. Worker f110aba3 serves the automatic release. Its optional 4,708-list fallback expires independently. Commit e2604f2 published 30,825 lists on the first successful full run. The next normal Worker deployment can omit the optional binding. GitHub Actions handles refresh and recovery through the approved workflow on main. Agent37 stays stopped. Check the live source version, public response and previous complete UTC day in Admin before judging results.
