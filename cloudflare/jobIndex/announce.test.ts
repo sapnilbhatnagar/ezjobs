@@ -120,10 +120,23 @@ describe("giving Bing lists directly", () => {
     }
     expect(next(told)).toEqual([]);
   });
-  it("takes each kind of question in turn, technology first, and leaves out what Bing has", () => {
+  it("takes each kind of question in turn, linked lists then technology, and leaves out what Bing has", () => {
     const pages = new Map(Object.entries({ "/jobs/spain": 900, "/jobs/tech": 500, "/jobs/visa-sponsorship": 40, "/jobs/visa-sponsorship/tech": 20, "/jobs/remote": 300, "/jobs/germany/english-speaking": 30, "/jobs/internships": 10, "/jobs/company/acme": 999, "/jobs/france": 800 }).map(([path, size]) => [path, [size, 1, 1]]));
     expect(listsForBing({ pages } as never, new Set(["/jobs/france"]), dates, {})[0]).toBe("/");
-    expect(listsForBing({ pages } as never, new Set(["/", "/jobs/france", ...answers]), dates, dates)).toEqual(["/jobs/visa-sponsorship/tech", "/jobs/germany/english-speaking", "/jobs/remote", "/jobs/internships", "/jobs/tech", "/jobs/visa-sponsorship", "/jobs/spain"]);
+    expect(listsForBing({ pages } as never, new Set(["/", "/jobs/france", ...answers]), dates, dates)).toEqual(["/jobs/visa-sponsorship", "/jobs/germany/english-speaking", "/jobs/remote", "/jobs/internships", "/jobs/tech", "/jobs/visa-sponsorship/tech", "/jobs/spain"]);
+  });
+  it("shares the same Bing allowance with eligible research and skips downloads and accepted pages", async () => {
+    const guide = "/jobs/remote/worldwide", study = "/jobs/statistics/english-speaking-jobs", week = "/jobs/hiring-report/2026-12-14";
+    const ix = { pages: new Map([["/jobs/remote/france", [800, 50, 1]], [guide, [34, 8, 1]]]) } as never;
+    const told = new Set(["/", ...answers, "/jobs/statistics"]);
+    const next = () => listsForBing(ix, told, dates, dates, ["/jobs/statistics", study, study + "/csv", study, week, guide, "/admin"]);
+    expect(next()).toEqual([guide, study, "/jobs/remote/france", week]);
+    const quota = bing(2, 50);
+    const { done } = await tellBing(next(), "secret", quota.send);
+    expect(done).toBe(2);
+    expect(quota.sent).toEqual([[guide, study].map(path => "https://www.ezjobs.company" + path)]);
+    for (const path of next().slice(0, done)) told.add(path);
+    expect(next()).toEqual(["/jobs/remote/france", week]);
   });
   it("reads only allowlisted published dates, refusing broken or incomplete sitemaps", async () => {
     const url = "https://www.ezjobs.company", rows = ["/", ...answers].map(path => `<url><loc>${url + path}</loc><lastmod>2026-10-24</lastmod></url>`);

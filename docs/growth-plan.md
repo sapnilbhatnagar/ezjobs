@@ -12,6 +12,8 @@ Compare the first 14 complete UTC dates after release with the next 14. Check se
 
 On 26 December IndexNow accepted 202 automatic notices before a 429. The [IndexNow FAQ](https://www.indexnow.org/faq) recommends reducing frequency after a refusal and reporting changed pages only. Keep the provider’s full pause. Double the normal four-minute interval during the first day of recovery and stop repeating daily notices when the leading list figures have stayed the same. These timings are EzJobs settings. Individual engines do not publish a common threshold.
 
+[Bing’s URL information](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi.geturlinfo?view=bing-webmaster-dotnet) returned no recorded crawl date for the new guide, its country table, worldwide remote jobs or the European IT support list at 21:25 UTC. Date coverage is incomplete. Give eligible statistics and hiring reports a place in the same rotation as lists. Recheck for recorded crawls and the search engine’s own index report after publication.
+
 ## 26 December 2026 · From a job search to an application
 
 [RemJobs tools](https://www.remjobs.works/tools) connects remote lists, daily alerts, salary information and a CV checker. Its [assistant guide](https://www.remjobs.works/llms.txt) also describes when these tools are useful. The two sites publish counts for different windows. On EzJobs the most useful comparison is a specific search over the same week. Keep weekly email and the existing reviewed application flow.

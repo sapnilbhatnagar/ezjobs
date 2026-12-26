@@ -11,6 +11,7 @@ import { families, TECH_GROUPS } from "../../shared/jobIndex/titles.ts";
 import { jobPosting } from "../../shared/jobPosting.ts";
 import { origin } from "../../server/discovery.ts";
 import { addresses } from "./render.ts";
+import { hubs } from "./listSnapshot.ts";
 
 // IndexNow is for pages that appeared, changed or closed. The sitemaps carry the whole site. Every address sent uses up
 // some of what Bing will read here, and 28,000 in two days ended in a refusal of every notice (indexnow.org/faq).
@@ -163,14 +164,23 @@ export async function bingAnswerDates(send: typeof fetch = fetch): Promise<Recor
   } catch { return null; }
 }
 const QUESTIONS = [/\/(?:visa-sponsorship|licensed-sponsors|relocation-support)(?:\/|$)/, /\/english-speaking(?:\/|$)/, /\/remote(?:\/|$)/, /\/(?:internships|graduate-jobs)(?:\/|$)/];
-/** Lists Bing has not been given yet. Each kind of question takes its turn, technology and the largest lists first. */
-export function listsForBing(ix: JobIndex, told: Set<string>, dates: Record<string, string> | null, accepted: Record<string, string>) {
-  // These are lists only. Their paths tell us the topic without scanning every job or employer.
-  const kinds: string[][] = [...QUESTIONS.map(() => []), []], other: string[] = [];
+/** Keep each topic in rotation. Within a topic start with lists linked from
+ *  guides and tracked searches, then technology and other large collections. */
+export function listsForBing(ix: JobIndex, told: Set<string>, dates: Record<string, string> | null, accepted: Record<string, string>, research: string[] = []) {
+  const kinds: string[][] = [...QUESTIONS.map(() => []), []], tech: string[] = [], other: string[] = [];
   const add = (path: string) => kinds.at(QUESTIONS.findIndex((ask) => ask.test(path)))!.push(path);
   const rows = [...ix.pages].filter(([path]) => !path.startsWith("/jobs/company/") && !told.has(path)).sort((a, b) => b[1][0] - a[1][0]);
-  for (const [path] of rows) if (techList(path)) add(path); else other.push(path);
+  for (const [path] of rows) {
+    if (hubs.has(path)) add(path);
+    else (techList(path) ? tech : other).push(path);
+  }
+  for (const path of tech) add(path);
   for (const path of other) add(path);
+  // Statistics and weekly reports have their own sitemap eligibility rules.
+  // They are outside ix.pages. Give them one place per round, within quota.
+  const studies = [...new Set(research)].filter(path => !told.has(path) && !ix.pages.has(path) &&
+    /^\/jobs\/(?:statistics(?:\/[a-z-]+)?|hiring-report(?:\/\d{4}-\d{2}-\d{2})?)$/.test(path) && !path.endsWith("/csv"));
+  if (studies.length) kinds.push(studies);
   // Older workers submitted home once without tracking its revision. Record
   // that revision only after a successful submission with a complete sitemap.
   const changed = (path: string) => !told.has(path) || (dates && dates[path] > (accepted[path] ?? ""));

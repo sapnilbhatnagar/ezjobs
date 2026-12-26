@@ -44,6 +44,7 @@ People can add the same address to ChatGPT, Claude, Cursor and other apps. The s
 Every page below states how many jobs it lists, at how many companies, on what date.
 
 - [All jobs](https://www.ezjobs.company/jobs)
+- [Remote jobs advertised worldwide](https://www.ezjobs.company/jobs/remote/worldwide) are a starting point for working across borders. Confirm the employer can hire in each country and check working hours.
 - [Tech jobs](https://www.ezjobs.company/jobs/tech): roles of every kind at technology companies and startups, and technology roles at any other employer. Add /tech to the address of a place, a remote list, a visa list or an internship list: https://www.ezjobs.company/jobs/united-kingdom/london/tech, https://www.ezjobs.company/jobs/united-states/remote/tech and https://www.ezjobs.company/jobs/internships/summer-2027/tech
 - By country: https://www.ezjobs.company/jobs/germany
 - By city: https://www.ezjobs.company/jobs/netherlands/amsterdam

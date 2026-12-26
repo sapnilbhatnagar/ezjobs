@@ -6,6 +6,8 @@ Expect 39 static URLs, 31 guides and 37 dated pages for Bing after this release.
 
 The direct Bing allowance renews at midnight UTC. Check the Worker’s next receipt and the registered static URL count. IndexNow reported a separate HTTP 429 after 202 notices. The earliest retry is 03:01 UTC on 27 December. Keep the new guide’s manual notice on hold until automatic delivery has recovered. The four-minute interval becomes eight minutes for a day after a throttle. Check the latest list release and allow cached lists to expire naturally.
 
+The Bing queue now rotates statistics and hiring reports with lists. The eligibility functions are shared with the sitemap. Check the aggregate receipt at midnight and look for the published pages in later crawl reports. A missing date in GetUrlInfo cannot establish index status.
+
 ## 26 December 2026 · Job alerts and CV keywords
 
 Expect 38 static sitemap URLs, 30 guides and 36 dated entries in the Worker’s Bing reader. The only undated entries are /mcp and /jobs. IndexNow has acknowledged the eight changed dates. Do not repeat those notifications. Bing’s latest successful fetch still saw 36 static URLs. Check the next fetch for 38 and review the earlier sitemap warning after the quota resets. Check the indexed count and errors separately. Public directory summaries change with the next published list version and cache expiry. A refresh of an already current version skips publication. [Cloudflare can defer active object updates for five minutes](https://developers.cloudflare.com/durable-objects/deployments/durable-objects-code-updates/). Check a fresh search separately from cached directory HTML.

@@ -17,6 +17,7 @@ import { cachedList, collection, directory, maxBytes, parts as listParts, type R
 import { hubs, secondsLeft, snapshot, snapshotPath, type ListFiles } from "./listSnapshot.ts";
 import { nearest, render, rolePage, sitemap } from "./render.ts";
 import { lastWeek, REPORT, reportPaths, reports, type Week, weekOf } from "./reports.ts";
+import { statisticsPaths } from "./statistics.ts";
 
 /** Both Supabase values are the public ones every browser already uses. */
 interface Env { STORE: DurableObjectNamespace<Store>; LISTS?: ListFiles; LIST_BUILT_AT?: string; SUPABASE_URL?: string; SUPABASE_PUBLISHABLE_KEY?: string; /** The service account that may tell Google about job pages: JSON with client_email and private_key. */ GOOGLE_INDEXING?: string; /** The key of the site's own Bing Webmaster account. */ BING_WEBMASTER?: string }
@@ -383,7 +384,8 @@ export class Store extends DurableObject<Env> {
     // date once, so an upgrade alone never resubmits unchanged answers.
     if (!state?.accepted) for (const path of told) if (["/", "/auto-apply", "/map", "/about", "/pricing", "/guides"].includes(path) || path.startsWith("/guides/"))
       accepted[path] = state?.last?.slice(0, 10) ?? day;
-    const lists = listsForBing(ix, told, dates, accepted);
+    const research = [...statisticsPaths(ix), ...reportPaths(this.#weeks(ix)).map(([path]) => path)];
+    const lists = listsForBing(ix, told, dates, accepted, research);
     const answer = await tellBing(lists.slice(0, remaining), key), due = Date.now() + answer.wait;
     if (answer.done) {
       const previous = told.size;

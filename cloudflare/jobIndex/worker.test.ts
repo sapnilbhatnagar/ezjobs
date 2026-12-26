@@ -66,17 +66,21 @@ describe("Bing delivery alarms", () => {
   const paths = ["/auto-apply", "/guides", ...guidePaths, "/map", "/about", "/pricing"], today = new Date().toISOString().slice(0, 10);
   const sitemap = (updated: string[]) => new Response("<urlset>" + ["/", ...paths].map(path =>
     `<url><loc>https://www.ezjobs.company${path}</loc><lastmod>${updated.includes(path) ? today : "2026-10-24"}</lastmod></url>`).join("") + "</urlset>");
-  async function setup(todayCount: number) {
+  async function setup(todayCount: number, publishedWeek = false) {
     const { Store } = await worker(() => new Response());
     let state = { day: today, today: todayCount, yesterday: 0, last: "2026-10-24T13:00:00Z", due: 0, accepted: undefined as Record<string,string> | undefined };
     let data = await new Response(new Blob([["/", ...paths].join("\n")]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
-    const sql = { exec(query: string, name: string, value: string, bytes: ArrayBuffer) {
-      if (query.startsWith("INSERT") && name === "bing") state = JSON.parse(value);
-      if (query.startsWith("INSERT") && name === "bing/told") data = bytes;
+    const sql = { exec(query: string, name: string, value: string | ArrayBuffer) {
+      if (query.startsWith("INSERT") && name === "bing" && typeof value === "string") state = JSON.parse(value);
+      if (query.startsWith("INSERT") && name === "bing/told" && value instanceof ArrayBuffer) data = value;
+      if (publishedWeek && query.includes("name>='report/'"))
+        return { toArray: () => [{ value: JSON.stringify({ from: "2026-12-14", at: 1797901200 }) }] };
       return { toArray: () => name === "bing" ? [{ value: JSON.stringify(state) }] : name === "bing/told" ? [{ data }] : [] };
     } };
     const setAlarm = vi.fn(), store = new Store({ storage: { sql, setAlarm } } as never, { BING_WEBMASTER: "secret" } as never);
-    const load = vi.spyOn(store, "index").mockResolvedValue({ head: { version: "v" }, pages: new Map() } as never);
+    const load = vi.spyOn(store, "index").mockResolvedValue({
+      head: { version: "v", at: Date.now() / 1000, roles: 0, countries: [], companies: [] }, pages: new Map(), byCode: new Map(),
+    } as never);
     return { setAlarm, load, read: () => state, run: () => store.alarm() };
   }
   it("does no network or index work after spending the UTC day's limit", async () => {
@@ -85,6 +89,21 @@ describe("Bing delivery alarms", () => {
     expect(load).not.toHaveBeenCalled();
     expect(site).not.toHaveBeenCalled();
     expect(setAlarm).toHaveBeenCalledWith(Date.parse(today) + 86400_000);
+  });
+  it("starts a new UTC allowance with revised guides and published research, counting only receipts", async () => {
+    const { run, read } = await setup(100, true);
+    read().day = new Date(Date.parse(today) - 86400_000).toISOString().slice(0, 10);
+    const guide = "/guides/english-speaking-jobs-europe";
+    for (const quota of [2, 1]) {
+      site.mockResolvedValueOnce(sitemap([guide])).mockResolvedValueOnce(Response.json({ d: { DailyQuota: quota, MonthlyQuota: 500 } }))
+        .mockResolvedValueOnce(Response.json({ d: null }));
+      read().due = 0;
+      await run();
+    }
+    const batch = (i: number) => JSON.parse(String(site.mock.calls[i][1]?.body)).urlList;
+    expect(batch(2)).toEqual(["https://www.ezjobs.company" + guide, "https://www.ezjobs.company/jobs/hiring-report"]);
+    expect(batch(5)).toEqual(["https://www.ezjobs.company/jobs/hiring-report/2026-12-14"]);
+    expect(read()).toMatchObject({ yesterday: 100, today: 3, day: today, accepted: { [guide]: today } });
   });
   it("keeps prior submissions across failed sitemap reads and acknowledges only the remaining quota", async () => {
     const { run, read } = await setup(99);

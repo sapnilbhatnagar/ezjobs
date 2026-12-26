@@ -12,6 +12,8 @@ The 20:51 UTC index replaced the 15:41 version while the site was rolling out. I
 
 After the IndexNow 429, added a slower recovery period, skipped unchanged daily comparisons and kept a receipt from advancing a different queue of the same size. Checked the two quota scenarios, the isolated Worker and all 1,312 tests. Reuse the local Schema.org check when the published guide markup matches. A repeated request to the external validator reached a challenge.
 
+Verified bf65020 on www with 39 static addresses and the same 55,324 directory addresses. The homepage, Directory and statistics now agree on the 21-day counts. Bing’s direct queue had overlooked all seven statistics pages and both hiring report pages because those are generated outside the ordinary list index. Included eligible research in the topic rotation, prioritised guide destinations and linked the remote checklist to worldwide openings. The revised checklist’s JSON-LD is unchanged. Moved the two temporary quota rehearsals out of test discovery and added a repository test for midnight and partial receipts. All 1,310 repository tests and the 721-page rehearsal passed.
+
 ## 26 December 2026 · Search and guide release
 
 Reproduced dropped places, career stages and exclusions. Shared search interpretation across the three search screens and added a four-second fallback when matching index rows are available. Corrected weekly email URLs, prioritised shared phrases in the browser CV comparison and moved earlier marketing templates behind the confirmed admin check.
