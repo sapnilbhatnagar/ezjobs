@@ -31,7 +31,7 @@ export default function AutoApply() {
   const search = !!query.trim();
   const savedOnly = !search && (showSaved ?? !!ids.length);
   const savedRoles = useSavedCatalogue(ids, ready && savedOnly, tier);
-  const results = useCatalogue({ city: "world", query: query.trim(), tech_only: search ? undefined : true, sort: "recent", facets: true, limit: 40, access: tier },
+  const results = useCatalogue({ city: "world", query: query.trim(), tech_only: search ? undefined : true, sort: "recent", facets: search ? undefined : true, limit: 40, access: tier },
     ready && !savedOnly, 300, undefined, "both");
   const list = savedOnly ? savedRoles : results;
   const order = new Map(ids.map((id, i) => [id, i]));

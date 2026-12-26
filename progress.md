@@ -2,7 +2,7 @@
 
 ## 26 December 2026 · Auto Apply and Bing delivery
 
-Auto Apply now offers a CV drop area, recent and saved roles, search and a separate review step. Switching jobs preserves the CV and removing the file preserves the job. The static page explains what is filled in and where submission happens. The Bing reader now uses manual redirect handling compatible with the deployed Worker date. Local checks passed for 1,281 unit tests, build and performance, 27 guide and answer pages, JavaScript fallbacks, CV parsing, extension handoff and offline applications. All 35 static and 55,373 directory URLs remained covered.
+Auto Apply now offers a CV drop area, recent and saved roles, search and a separate review step. Switching jobs preserves the CV and removing the file preserves the job. The static page explains what is filled in and where submission happens. The Bing reader now uses manual redirect handling compatible with the deployed Worker date. Local checks passed for 1,281 unit tests, build and performance, 27 guide and answer pages, JavaScript fallbacks, CV parsing, extension handoff and offline applications. All 35 static and 55,373 directory URLs remained covered. A Designer search with filter counts returned HTTP 503. Without them it returned HTTP 200 in 2.3 seconds. Auto Apply now skips counts on typed searches and keeps the cached recent feed. Keyboard navigation reached the matching roles and automated contrast checks passed on the main panel in both themes.
 
 ## 26 December 2026 · Bing and sitemap checks
 

@@ -37,6 +37,7 @@ try {
         return r.respond({status:200, contentType:"application/json", body:JSON.stringify(u.searchParams.has("application") ? (from === "external" ? null : form) : role)});
       }
       if (u.origin === origin && u.pathname === "/api/catalogue") {
+        if (u.searchParams.get("query") && u.searchParams.has("facets")) errors.push("Unneeded search facets");
         const data = u.searchParams.has("ids") ? [role] : { items: [role], total: 1, next_cursor: null };
         return r.respond({status: 200, contentType: "application/json", body: JSON.stringify(data)});
       }
