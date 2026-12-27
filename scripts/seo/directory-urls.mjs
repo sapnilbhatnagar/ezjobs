@@ -1,4 +1,14 @@
 const origin = "https://www.ezjobs.company";
+
+// Live jobs can come from the index even when the catalogue lookup is broken.
+export async function checkUnavailableJob(host = origin, send = fetch) {
+  const path = "/job/unpublished-test-id";
+  const res = await send(host + path, { redirect: "manual", signal: AbortSignal.timeout(11000) });
+  await res.body?.cancel();
+  if (res.status !== 404) throw Error(path + " expected 404, received HTTP " + res.status);
+  if (!/\bnoindex\b/i.test(res.headers.get("x-robots-tag") ?? "")) throw Error(path + " needs noindex");
+}
+
 function locations(xml) {
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
   if (!urls.length || urls.some(url=>!url.startsWith(origin+"/"))) throw Error("Invalid sitemap URLs");

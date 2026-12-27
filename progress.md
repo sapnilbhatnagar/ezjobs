@@ -6,6 +6,10 @@ Reproduced HTTP 402 on a closed listing and an unpublished job while the public 
 
 All 1,319 tests passed. Two local Workers served all 721 rehearsal pages, read 37 published dates and returned the expected live, closed and temporary failure responses. The pre-release check found 39 static URLs and 55,357 Directory addresses on index f2af16a339ba5d2b.
 
+Deployed 2c77fb2 as ezjobs-index version 489ad6b8. Confirmed that the Directory address set was identical after release. Rechecked 100 distinct job paths that had returned 402 to search crawlers. All 46 live listings returned 200 with their own canonical URL and the other 54 returned 404 with noindex. All 73 current and 34 retained assets loaded. None of 502 checked imports needed the 22 retired asset paths that returned 404. Cloudflare sampled 26 successful OAI-SearchBot requests and two successful ChatGPT-User requests between 18:45:20 and 18:49 UTC. The Vercel check still reports a blocked account.
+
+Added the catalogue fallback to the existing daily SEO check. Its failure is reported independently of the sitemap comparison. The public run checked 44 pages and 55,357 Directory addresses without problems. All 1,320 tests passed after adding the regression check.
+
 ## 27 December 2026 · Fabric billing
 
 Rotated the disclosed restricted key and stored the replacement, the existing destination's signing secret and the EzJobs portal configuration as encrypted production bindings. Removed the former merchant dependency. A read through the Worker matched the active customer, subscription, four GBP prices, three portal prices and the December invoice. The portal retains end-of-period cancellation. The direct endpoint listens for the eight checkout, subscription and invoice events.

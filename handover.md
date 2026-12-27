@@ -2,7 +2,7 @@
 
 ## 27 December 2026 · Search and job lookups
 
-Keep the index Worker’s SITE binding pointed at ezjobs-site. A direct same-zone request reached the paused origin on jobs missing from the index. Check public 404 and noindex behavior alongside live roles and the 37 dated pages in the static sitemap.
+Keep the index Worker’s SITE binding pointed at ezjobs-site. A direct same-zone request reached the paused origin on jobs missing from the index. Version 489ad6b8 passed all 100 affected public job paths. The daily SEO report checks for 404 and noindex on a missing job. Check live roles and the 37 dated pages in the static sitemap separately. Vercel remains blocked and the public routes run on Cloudflare.
 
 Bing accepted 100 URLs at 00:00:03 UTC, clearing the prior warning. Google accepted 200 by 11:06 UTC. IndexNow resumed and accepted 50 before another HTTP 429. The next eligible attempt is 21:41:43 UTC on 27 December. Let the existing queue respect the pause. Bing still shows an older static feed and a pending refresh. Check the next fetch for 39 URLs.
 

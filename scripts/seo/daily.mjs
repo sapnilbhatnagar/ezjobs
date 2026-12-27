@@ -9,7 +9,7 @@ import { guidePaths } from "../../shared/analytics.ts";
 import { blocksSearchPreview, blockedForSearch, directoryChanges, verifyKey } from "../../server/indexNow.ts";
 import { INDEX } from "../../server/keepRole.ts";
 import { checkGuideArticle, checkGuideLinks, guideDates } from "./guideDiscovery.ts";
-import { readDailyDirectory } from "./directory-urls.mjs";
+import { checkUnavailableJob, readDailyDirectory } from "./directory-urls.mjs";
 
 const remote = body => request("?marketing=1", body);
 const report = {total:null, added:0, removed:0, received:0, checked:[], problems:[], topics:[]};
@@ -53,6 +53,8 @@ try {
   }
   const urls=await readDailyDirectory(checkedResponse);
   report.total=urls.length;
+  try { await checkUnavailableJob(site); }
+  catch(e) { report.problems.push("Unavailable job lookup failed. " + e.message); }
   if(!urls.includes(site+"/jobs") || !report.checked.includes("/")) throw Error("Incomplete public pages");
   if(workflow) {
     const {snapshot}=await remote();

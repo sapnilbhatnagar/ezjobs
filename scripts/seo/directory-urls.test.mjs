@@ -1,5 +1,16 @@
 import { expect, it } from "vitest";
-import { readDailyDirectory } from "./directory-urls.mjs";
+import { checkUnavailableJob, readDailyDirectory } from "./directory-urls.mjs";
+
+it("requires an unavailable public job to return 404 and noindex even when the sitemap works", async () => {
+  const check = (status, robots = "noindex") => checkUnavailableJob("https://example.test", async (url, init) => {
+    expect(url).toBe("https://example.test/job/unpublished-test-id");
+    expect(init.redirect).toBe("manual");
+    return new Response("Unavailable", { status, headers: { "X-Robots-Tag": robots } });
+  });
+  await check(404, "NOINDEX, follow");
+  await expect(check(404, "")).rejects.toThrow("needs noindex");
+  for (const status of [200, 302, 402, 503]) await expect(check(status)).rejects.toThrow("received HTTP " + status);
+});
 
 const loc = path => "<loc>https://www.ezjobs.company/" + path + "</loc>";
 const root = '<sitemapindex xmlns="test">' + loc("jobs-sitemap-0.xml") + loc("jobs-sitemap-1.xml") + "</sitemapindex>";

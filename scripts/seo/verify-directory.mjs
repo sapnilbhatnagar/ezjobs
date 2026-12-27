@@ -1,4 +1,4 @@
-import { readDirectoryUrls } from "./directory-urls.mjs";
+import { checkUnavailableJob, readDirectoryUrls } from "./directory-urls.mjs";
 import assert from "node:assert/strict";
 const host = process.env.SEO_ORIGIN || "https://www.ezjobs.company";
 const origin = "https://www.ezjobs.company";
@@ -47,7 +47,7 @@ const paths = [
   jobs.at(-1),
 ];
 for (const path of paths.filter(Boolean)) await read(path);
-assert.equal((await fetch(host + "/job/unpublished-test-id")).status, 404);
+await checkUnavailableJob(host);
 console.log({
   collections: pages.length - jobs.length,
   indexableJobs: jobs.length,
