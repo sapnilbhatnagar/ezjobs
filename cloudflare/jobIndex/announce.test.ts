@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { generateKeyPairSync } from "node:crypto";
 import { guidePaths } from "../../shared/analytics.ts";
+import { resultPages, resultRevision } from "../../shared/searchPilot.ts";
 import { announce, bingAnswerDates, bingDays, BING_WAIT, count, dailyLists, EVERY, INDEX_INTERVAL, googleDay, learned, listsForBing, news, newsForGoogle, NOTICE_TO, tellBing, tellGoogle } from "./announce.ts";
 
 describe("telling search engines about changes", () => {
@@ -124,6 +125,20 @@ describe("giving Bing lists directly", () => {
     const pages = new Map(Object.entries({ "/jobs/spain": 900, "/jobs/tech": 500, "/jobs/visa-sponsorship": 40, "/jobs/visa-sponsorship/tech": 20, "/jobs/remote": 300, "/jobs/germany/english-speaking": 30, "/jobs/internships": 10, "/jobs/company/acme": 999, "/jobs/france": 800 }).map(([path, size]) => [path, [size, 1, 1]]));
     expect(listsForBing({ pages } as never, new Set(["/jobs/france"]), dates, {})[0]).toBe("/");
     expect(listsForBing({ pages } as never, new Set(["/", "/jobs/france", ...answers]), dates, dates)).toEqual(["/jobs/visa-sponsorship", "/jobs/germany/english-speaking", "/jobs/remote", "/jobs/internships", "/jobs/tech", "/jobs/visa-sponsorship/tech", "/jobs/spain"]);
+  });
+  it("sends each published revision once, including employers, without displacing changed guides", () => {
+    const [employer, missing, role] = resultPages, guide = answers[0];
+    expect(new Set(resultPages).size).toBe(resultPages.length);
+    expect(resultPages.every(path => /^\/jobs\/[a-z0-9/-]+$/.test(path) && !path.includes("/page/"))).toBe(true);
+    const ix = { pages: new Map([role, "/jobs/tech", "/jobs/company/other", employer].map(path => [path, [100, 10, 1]])) } as never;
+    const told = new Set(["/", ...answers, role]), old = { ...dates, [guide]: "2026-09-01" };
+    const queue = listsForBing(ix, told, dates, old);
+    expect(queue).toEqual([guide, employer, role, "/jobs/tech"]);
+    expect(queue).not.toContain(missing);
+    told.add(employer);
+    const partial = { ...dates, [employer]: resultRevision };
+    expect(listsForBing(ix, told, null, partial)).toEqual([role, "/jobs/tech"]);
+    expect(listsForBing(ix, told, dates, { ...partial, [role]: resultRevision })).toEqual(["/jobs/tech"]);
   });
   it("shares the same Bing allowance with eligible research and skips downloads and accepted pages", async () => {
     const guide = "/jobs/remote/worldwide", study = "/jobs/statistics/english-speaking-jobs", week = "/jobs/hiring-report/2026-12-14";

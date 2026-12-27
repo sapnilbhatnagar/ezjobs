@@ -1,5 +1,13 @@
 # EzJobs growth plan | 17 December 2026
 
+## 27 December 2026 · Measuring search clicks
+
+The verified www property reported 171 Google Web clicks and 21,267 impressions for 16 to 25 December, a click rate of 0.80% and an average position of 11.3. The indexing report for 25 December counted 32,639 indexed and 18,201 unindexed pages. These figures belong to Google.
+
+The provisional Google window from 20:00 UTC on 26 December through the 19:00 hour on 27 December had 163 clicks and 22,300 impressions. Fourteen of the 16 selected lists appeared in the top 1,000 exported pages, with 2,302 impressions and zero clicks in total. Mayo Clinic accounted for 582 impressions and Crédit Agricole internships for 349. The other two lists were missing from the export. Bing supplied topics without landing pages, so keep those matches exploratory.
+
+Compare the first seven full dates after publication with the previous seven complete dates in each provider, omitting the release date. Use exact canonical URLs in `resultPages` and repeat at 14 complete dates. Break out company and location pages, impressions, clicks, position and the share of impressions that led to clicks. Check similar unchanged lists to distinguish a sitewide discovery jump from a change in click rate. Missing rows have no measured value. A submitted page still needs a crawl, and a search engine can rewrite the result. Read the [Google title guidance](https://developers.google.com/search/docs/appearance/title-link) and [Bing submission guidance](https://www.bing.com/webmasters/help/url-submission-62f2860b) before extending the trial.
+
 ## 27 December 2026 · Search traffic baseline
 
 At 21:22 UTC, Bing had reported 244 indexed pages for 26 December and five impressions with zero clicks over the nine reported days from 17 to 25 December. Traffic data did not yet cover the increase from 97 indexed pages on 25 December. Assess the new pages after Bing reports impressions for 26 December and later. Compare search clicks with the consented Bing visitor count separately.

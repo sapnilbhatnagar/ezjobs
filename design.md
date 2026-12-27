@@ -1,5 +1,11 @@
 # EzJobs design system
 
+## 27 December 2026 · Collection search results
+
+On the trial pages, lead with the employer, or the number of jobs and their location or discipline. Use the second part of the title for an opening, employer or remote count. The introduction and description share the same dated postings, work arrangements and named employers or locations. Exclude Spotted roles from the seven-day posting count.
+
+Keep the original heading, canonical link, list order and controls. A remote link on a worldwide role list opens that role alone. The London HR link explicitly covers sponsorship across all roles. Keep small subsets out of the sitemap under the usual thresholds.
+
 ## 27 December 2026 · Admin traffic
 
 Keep each Bing count beside its reporting dates. Distinguish a measured zero from a missing report. Put the index change alongside the current count and show the earlier date. The Cloudflare table counts requests, including HTTP 402 failures. Keep referred requests separate from consented visitor IDs.

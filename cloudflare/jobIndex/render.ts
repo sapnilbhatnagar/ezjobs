@@ -10,6 +10,7 @@ import { payName, SALARIES } from "../../shared/jobIndex/salaries.ts";
 import { subjects } from "../../shared/jobIndex/subjects.ts";
 import { families, familyBySlug, roleName, TECH_GROUPS } from "../../shared/jobIndex/titles.ts";
 import { everyIndustry } from "../../shared/browseMarkets.ts";
+import { resultPages } from "../../shared/searchPilot.ts";
 import { sharedHost } from "../../shared/hiringHosts.ts";
 import { jobPosting } from "../../shared/jobPosting.ts";
 import { studyPath } from "../../shared/workPatterns.ts";
@@ -339,6 +340,36 @@ export function nearest(ix: JobIndex, path: string): string | null {
     at = up.parent;
   }
 }
+// The search result and the introduction use the same vacancies. On employer
+// pages a multi-location advert can name towns outside the selected country.
+function searchResult(ix: JobIndex, spec: Spec, heading: string, total: number, f: ReturnType<typeof facts>, top: string[]) {
+  const firm = spec.filter.company === undefined ? "" : clean(ix.head.companies[spec.filter.company][1]);
+  const remote = f.work[1];
+  const globalRole = spec.kind === "role" && spec.path.startsWith("/jobs/role/");
+  const topic = spec.filter.level === 1 ? "internships" : "jobs";
+  const subject = spec.kind === "local" ? heading.replace(spec.what, spec.what.toLowerCase()) : heading;
+  const title = firm && spec.where ? `${firm} · ${some(total, "job")} ${spec.where}`
+    : firm ? `${firm} ${topic} · ${some(total, "opening")}`
+    : globalRole && remote ? `${subject} · ${num(remote)} remote`
+    : `${subject} · ${some(f.firms.length, "employer")}`;
+  const places = firm ? f.towns.filter(([p]) => spec.country === undefined || ix.head.places[p][0] === spec.country)
+    .slice(0, 3).map(([p, n]) => `${clean(ix.head.places[p][2])} (${num(n)})`) : [];
+  const examples = firm ? places : top;
+  const detail = (names: string[]) => !names.length ? "" : firm ? `Locations include ${list(names)}.` : `Employers include ${list(names)}.`;
+  const week = f.week ? `${num(f.week)} ${f.week === 1 ? "was" : "were"} posted in the last 7 days.` : "";
+  const patterns = [1, 2].filter(w => f.work[w]).map(w => `${num(f.work[w])} ${f.work[w] === 1 ? "is" : "are"} ${WORK[w].toLowerCase()}`);
+  const work = patterns.length ? list(patterns) + "." : "";
+  const intro = (n: number) => [week, work, detail(examples.slice(0, n))].filter(Boolean).join(" ");
+  const preview = snippet([3, 2, 1, 0].map(n => `Preview ${subject}. ${intro(n)}`.trim()));
+  const summary = snippet([preview], `Updated ${short(ix.head.at)}.`);
+  // A small remote subset is still useful to a visitor. Leave its noindex
+  // rule intact and never offer it to a crawler as a new landing page.
+  const subset = globalRole && remote ? spec.path.replace("/jobs/role/", "/jobs/remote/role/") : "";
+  const london = spec.path === "/jobs/united-kingdom/london/role/hr-manager" && within(ix, spec)("/visa-sponsorship");
+  const action = subset ? `<a href="${esc(subset)}"${ix.pages.has(subset) ? "" : ' rel="nofollow"'}>${some(remote, "remote job")}</a>`
+    : london ? link(london, "Visa sponsorship in London across all roles") : "";
+  return { title, summary, intro: intro(3), action };
+}
 /** One Directory page, or null when there is nothing to show at the address. */
 export function render(ix: JobIndex, path: string): string | null {
   const paged = /^(.*)\/page\/([1-9]\d{0,3})$/.exec(path), base = paged?.[1] ?? path, page = paged ? Number(paged[2]) : 1;
@@ -363,7 +394,8 @@ export function render(ix: JobIndex, path: string): string | null {
     : `There are ${described} at ${some(firms, "company", "companies")} as of ${long(now)}.`;
   const recent = [spec.kind !== "today" && f.week && `${num(f.week)} ${f.week === 1 ? "was" : "were"} posted in the last 7 days`, !spec.filter.work && f.work[1] && `${num(f.work[1])} ${f.work[1] === 1 ? "is" : "are"} remote`].filter((x): x is string => !!x);
   const home = f.towns[0] && ix.head.places[f.towns[0][0]][2];
-  const summary = firm ? snippet([`${firm} is hiring for ${some(total, "open role")}${home ? (f.towns.length > 1 ? ", most in " : " in ") + home : ""}.`], "See teams, locations and posting dates, read from its own career page.", `Updated ${long(now)}.`)
+  const result = !paged && listed && resultPages.includes(base) ? searchResult(ix, spec, heading, total, f, top) : null;
+  const summary = result ? result.summary : firm ? snippet([`${firm} is hiring for ${some(total, "open role")}${home ? (f.towns.length > 1 ? ", most in " : " in ") + home : ""}.`], "See teams, locations and posting dates, read from its own career page.", `Updated ${long(now)}.`)
     : spec.filter.english ? snippet([`${described} at ${some(firms, "company", "companies")}.`, `${described}.`], "Other languages may be required.", `Updated ${long(now)}.`)
     : snippet([3, 2, 1, 0].map((n) => `${heading}${spec.kind === "firm" ? "" : ` at ${some(firms, "company", "companies")}${n && top.length ? ", including " + list(top.slice(0, n)) : ""}`}.`),
       f.week > 0 && spec.kind !== "today" && `${num(f.week)} new in the last 7 days.`, `Updated ${long(now)}.`, spec.home ? "Work from home and online roles." : "Direct from employers.");
@@ -390,11 +422,11 @@ export function render(ix: JobIndex, path: string): string | null {
     mainEntity: { "@type": "ItemList", numberOfItems: total, itemListElement: shown.map((i, n) => ({ "@type": "ListItem", position: (page - 1) * PAGE + n + 1, ...(ix.isWide(i) ? {} : { url: `${origin}/job/${ix.id(i)}` }), name: `${clean(ix.title(i))} at ${clean(ix.companyOf(i)[1])}` })) },
   }, ...(trail.length > 1 ? [{ "@context": "https://schema.org", ...breadcrumbs(trail) }] : []), ...(faq.length ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq }] : [])];
   const crumbs = trail.slice(0, -1).map(([p, name]) => link(p, upper(name))).join(" ");
-  return frame(path, title, summary, `<section>${base === "/jobs" ? '<span class="directory-label">Job directory</span>' : crumbs}
+  return frame(path, result?.title ?? title, summary, `<section>${base === "/jobs" ? '<span class="directory-label">Job directory</span>' : crumbs}
  <h1>${esc(heading)}</h1>
- <p>${esc(answer)}${recent.length ? " " + esc(upper(recent.join(" and "))) + "." : ""}</p>
+ <p>${esc(answer)}${result ? " " + esc(result.intro) : recent.length ? " " + esc(upper(recent.join(" and "))) + "." : ""}</p>
  ${context ? `<p>${esc(context)}</p>` : ""}${base === "/jobs/united-kingdom" || base === "/jobs/united-kingdom/london/hybrid" ? `<p>${link(studyPath, "How to check UK jobs with no work pattern listed")}</p>` : ""}
- <a class="action" href="${esc(spec.filter.tech || spec.filter.startup ? spec.search : everyIndustry(spec.search))}" rel="nofollow">${spec.filter.startup ? "Search tech and startup jobs" : spec.search === "/" ? "Search all roles" : "Filter these jobs"}</a> ${tech} ${map}
+ <a class="action" href="${esc(spec.filter.tech || spec.filter.startup ? spec.search : everyIndustry(spec.search))}" rel="nofollow">${spec.filter.startup ? "Search tech and startup jobs" : spec.search === "/" ? "Search all roles" : "Filter these jobs"}</a> ${tech} ${map}${result?.action ?? ""}
  ${groups.length > 1 ? `<nav class="directory-jumps" aria-label="Browse job groups">${groups.map(([id, name]) => link("#" + id, name)).join("")}</nav>` : ""}</section>
  <h2>${paged ? "More roles" : "Latest roles"}</h2><ul class="cards">${cards}</ul>${pagination}
  ${paged ? "" : `<section class="hiring-summary">${questions.join("")}<p>${esc(access)}${guide ? " " + guide + "." : ""}</p>${counted}</section>`}

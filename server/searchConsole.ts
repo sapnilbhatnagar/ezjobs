@@ -79,8 +79,11 @@ export async function searchReport() {
   const last = performance.status === "connected" ? performance.report :
     await readGoogleResults().then(savedSync).catch(() => null);
   const fallback = snapshot?.performance;
-  const totals = last ? last.totals : fallback ? { ...fallback, ctr: 100 * fallback.clicks / fallback.impressions } : null;
+  // A verified export may cover more complete days than the last saved API sync.
+  // A live response, including a successful empty result, is always authoritative.
+  const useExport = performance.status !== "connected" && fallback && (!last?.totals || fallback.end > last.totals.end);
+  const totals = useExport ? { ...fallback, ctr: 100 * fallback.clicks / fallback.impressions } : last?.totals ?? null;
   const coverage = snapshot ? { date: snapshot.date, indexed: snapshot.indexed, excluded: snapshot.excluded } : null;
-  return { status: performance.status, totals, coverage, lastSync: last?.at ?? null, canConnect: !!process.env.GSC_OAUTH };
+  return { status: performance.status, totals, coverage, lastSync: useExport ? null : last?.at ?? null, canConnect: !!process.env.GSC_OAUTH };
 }
 export type SearchReport = Awaited<ReturnType<typeof searchReport>>;

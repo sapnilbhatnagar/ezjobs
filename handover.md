@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 27 December 2026 · Measuring clicks
+
+The 16 search result pages are in `shared/searchPilot.ts`. Use the baseline and comparison dates in docs/growth-plan.md. The Bing receipt count for this revision is `bing.revisedListsAccepted` on the index Worker’s /status. Its scope spans days. Check the ordinary public URLs with no query string and compare title, description, the main heading and CollectionPage data.
+
 ## 27 December 2026 · Bing and visitors
 
 Open Admin’s Bing page for indexed pages, impressions, clicks, referred job requests and verified crawler failures. The index and traffic dates can differ. The operator check is `node --env-file=.env.local scripts/seo/bing.mjs --edge`. Do not resubmit a pending sitemap or bypass IndexNow’s retry time.
@@ -10,7 +14,7 @@ The collection check accepts /job/ and /role/ links. A collection can be indexab
 
 The Admin overview reads catalogue health separately from PostHog. Migration 202612272158 uses the maintained Job List data when ready and the worldwide matcher during a rebuild. Verify both paths with the local database tests. Keep the fresh count at 21 days across all industries. If the health request times out, check the scheduled deliveries and overdue feed count before diagnosing an outage.
 
-At 22:02 UTC, Supabase held 451.0 MB. Respect the 440 MB expansion guard and 450 MB import ceiling. Leave existing feed confirmations running. The saved Google Search report covers 16 to 24 December. Automatic Search Console updates still need a separate credential.
+At 22:02 UTC, Supabase held 451.0 MB. Respect the 440 MB expansion guard and 450 MB import ceiling. Leave existing feed confirmations running. The saved Google Search report covers 16 to 25 December. Automatic Search Console updates still need a separate credential.
 
 ## 27 December 2026 · Search and job lookups
 

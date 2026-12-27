@@ -1,5 +1,11 @@
 # EzJobs implementation plan
 
+## 27 December 2026 · Search result trial
+
+Test clearer titles and descriptions on 16 published collections. Use the same 21-day list for the page, the search result and structured data. Check the public pages and the next direct Bing receipt before comparing clicks. Keep the existing daily monitoring sample unchanged.
+
+Compare complete dates by address, separately for Google and Bing, as set out in docs/growth-plan.md. Check that visits still lead to previews and employer links. Hold wider changes until the trial has enough impressions to assess.
+
 ## 27 December 2026 · Search and visitor reporting
 
 Compare Bing’s latest index count with its previous dated count. Show clicks and impressions only for the days on which Bing supplied those figures. Track Cloudflare delivery failures separately from search performance and consented visits. Check a current listing, a closed listing and both sitemaps after a hosting change.

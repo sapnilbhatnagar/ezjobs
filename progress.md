@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 27 December 2026 · Search result trial
+
+Selected 16 published lists using Search Console landing pages and Bing search topics. Replaced the month in their first-page titles with figures from the list, and matched the description, page introduction and structured data. Three of the 40 PHP listings used PHP for a clinical programme or a market abbreviation. The corrected matcher retained all 40 in their proper inventory and 37 on the developer list in the pre-release sample.
+
+The Bing queue checks the current publication threshold and saves each editorial revision only when Bing acknowledges it. The existing daily and monthly caps apply. Updated the verified Google coverage and performance snapshot through 25 December. A newer export now takes precedence over a stale saved sync when live reporting is unavailable.
+
 ## 27 December 2026 · Bing and traffic reporting
 
 Admin and the operator command now date Bing’s index changes, impressions and clicks independently. The last crawl report showed 244 indexed pages on 26 December, up 147. The nine traffic dates through 25 December showed five impressions and zero clicks. Cloudflare recorded seven HTTP 402 responses to verified Bingbot before the routing repair. The next eight reads were HTTP 200.

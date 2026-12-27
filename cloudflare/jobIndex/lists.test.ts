@@ -317,6 +317,52 @@ describe("a list too short to publish", () => {
   });
 });
 
+describe("revised search results", async () => {
+  const sample = new Map<string, Feed>();
+  for (const [k, name] of ["Mayo Clinic", "Crédit Agricole", "LinkedIn", "Firm D", "Firm E"].entries()) {
+    sample.set("lever:sample" + k, { names: [name], lights: [
+      ...Array.from({ length: 10 }, (_, i) => light("Engineering Intern " + i, k === 2 ? "Dublin, Ireland" : "Paris, France", k === 2 ? "IE" : "FR",
+        { posted: now / 1000 - (i < 6 ? 2 : 8) * 86400, work: i < 4 ? 2 : undefined })),
+      ...Array.from({ length: 4 }, (_, i) => light("PHP Developer " + i, "Berlin, Germany", "DE", { work: i === 1 ? 1 : undefined })),
+      ...Array.from({ length: k ? 3 : 56 }, (_, i) => light("HR Manager " + i, "London, UK", "GB")),
+    ] });
+  }
+  const index = new JobIndex(await decode(build({ feeds: sample, catalogue: [], cities: [], registered: new Set(), now }).file));
+  const result = (path: string) => {
+    const html = render(index, path)!;
+    const text = /<meta name="description" content="([^"]*)"/.exec(html)![1];
+    expect(text.length).toBeLessThanOrEqual(160);
+    expect(data(html)[0].description).toEqual(text);
+    expect(html).toContain(`<link rel="canonical" href="https://www.ezjobs.company${path}">`);
+    return { html, text };
+  };
+  it("leads with the employer and only counts the selected vacancies, dates and towns", () => {
+    const main = result("/jobs/company/mayo-clinic");
+    expect(main.html).toContain("<title>Mayo Clinic jobs · 70 openings | EzJobs</title>");
+    expect(main.text).toContain("London (56)");
+    expect(main.text).not.toContain("most in");
+    expect(result("/jobs/company/mayo-clinic/page/2").html).toContain(" | Page 2 | EzJobs");
+    const internships = result("/jobs/company/credit-agricole/internships");
+    expect(internships.html).toContain("<title>Crédit Agricole internships · 10 openings | EzJobs</title>");
+    expect(internships.text).toContain("6 were posted in the last 7 days. 4 are hybrid.");
+    const country = result("/jobs/company/linkedin/ireland");
+    expect(country.html).toContain("<title>LinkedIn · 10 jobs in Ireland | EzJobs</title>");
+    expect(country.text).toContain("Dublin (10)");
+    expect(country.text).not.toMatch(/Berlin|London/);
+  });
+  it("links to the exact remote subset, even when too short to index, and omits first sightings from the week", () => {
+    const path = "/jobs/role/php-developer", subset = "/jobs/remote/role/php-developer";
+    const rows = index.recent(parsePage(path, index)!.filter);
+    index.c.flags[rows[0]] |= 2;
+    const { html, text } = result(path);
+    expect(html).toContain("<title>20 PHP developer jobs · 5 remote | EzJobs</title>");
+    expect(text).toContain("19 were posted in the last 7 days. 5 are remote.");
+    expect(html).toContain(`<a href="${subset}" rel="nofollow">5 remote jobs</a>`);
+    expect(result(subset).html).toContain('name="robots" content="noindex"');
+    expect(index.pages.has(subset)).toBe(false);
+  });
+});
+
 describe("the text under a search result", () => {
   const read = (html: string) => html.match(/<meta name="description" content="([^"]*)"/)![1].replace(/&#?\w+;/g, "x");
   it("fits what Google and Bing show on every published list, and keeps the count, the week and the date", () => {

@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { searchReport, searchTotals } from "./searchConsole";
-import { readSearchSnapshot } from "./worldStorage";
+import { readGoogleResults, readSearchSnapshot } from "./worldStorage";
 import { generateKeyPairSync } from "node:crypto";
 
 vi.mock("./worldStorage", () => ({ readSearchSnapshot: vi.fn(), readGoogleResults: vi.fn(async () => null), saveGoogleResults: vi.fn(async () => null) }));
@@ -23,6 +23,22 @@ it("keeps the dated report separate from an empty or disconnected result", async
   vi.stubGlobal("fetch", request);
   expect(await searchReport()).toMatchObject({status: "disconnected", totals: null, coverage: null});
   expect(request).not.toHaveBeenCalled();
+});
+it("selects the latest complete saved period without labelling an export as an API sync", async () => {
+  vi.stubEnv("GSC_SERVICE_ACCOUNT", "");
+  vi.stubEnv("GSC_OAUTH", "");
+  const at = "2026-12-26T22:00:00Z", totals = searchTotals(rows)!;
+  const coverage = { date: "2026-12-25", indexed: 20, excluded: 7 };
+  const exported = { start: "2026-12-19", end: "2026-12-25", clicks: 9, impressions: 300, position: 6 };
+  vi.mocked(readSearchSnapshot).mockResolvedValue({ ...coverage, performance: exported });
+  for (const saved of [totals, null]) {
+    vi.mocked(readGoogleResults).mockResolvedValue({ at, totals: saved });
+    expect(await searchReport()).toMatchObject({ status: "disconnected", coverage, totals: { ...exported, ctr: 3 }, lastSync: null });
+  }
+  for (const end of [exported.end, "2026-12-26"]) {
+    vi.mocked(readGoogleResults).mockResolvedValue({ at, totals: { ...totals, end } });
+    expect(await searchReport()).toMatchObject({ coverage, totals: { ...totals, end }, lastSync: at });
+  }
 });
 it("uses read-only access and falls back only on failure", async () => {
   const key = generateKeyPairSync("rsa", {modulusLength: 2048}).privateKey.export({format:"pem", type:"pkcs8"});

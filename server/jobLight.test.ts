@@ -20,6 +20,14 @@ describe("job titles", () => {
     for (const title of ["Land Development Manager", "Real Estate Development Manager", "Business Development Manager"]) expect(kinds(title), title).not.toContain("engineering-manager");
     expect([kinds("Cyber Security Engineer"), kinds("Software Development Manager")]).toEqual([["security-engineer"], ["engineering-manager"]]);
   });
+  it("keeps clinical programmes and market abbreviations out of PHP developer results", () => {
+    for (const title of ["Clinical Program Director PHP/IOP", "Program Supervisor (IOP / PHP)", "Specialist Accounting - APAC - PHP, IN, ID"]) {
+      expect(kinds(title), title).not.toContain("php-developer");
+      expect(kinds(title), title).not.toContain("left out");
+    }
+    for (const title of ["PHP/JS Developer", "Senior PHP Developer (Patient Engagement)", "PHP / Laravel", "Symfony Engineer", "Laravel Developer"])
+      expect(kinds(title), title).toContain("php-developer");
+  });
   it("reads level and seniority from the title only", () => {
     expect(["Marketing Intern", "Werkstudent Finance", "Graduate Engineer", "Engineer"].map(level)).toEqual([1, 2, 3, 0]);
     expect([senior("Senior Engineer"), senior("Engineer")]).toEqual([true, false]);

@@ -28,7 +28,8 @@ const table: Row[] = [
   ["java-developer", "Java developer", "Software and IT", /\bjava\b/i],
   ["python-developer", "Python developer", "Software and IT", /\bpython\b/i],
   ["dotnet-developer", ".NET developer", "Software and IT", /(?:^|[^a-z])\.net\b|\bc#/i],
-  ["php-developer", "PHP developer", "Software and IT", /\bphp\b|\blaravel\b|\bsymfony\b/i],
+  // PHP/IOP and IOP/PHP are clinical programmes. PHP, IN, ID is a market list.
+  ["php-developer", "PHP developer", "Software and IT", /\b(?:laravel|symfony)\b|(?<!\biop\s*\/\s*)\bphp\b(?!\s*(?:\/\s*iop\b|,\s*in\s*,\s*id\b))/i],
   ["web-developer", "web developer", "Software and IT", /\bweb ?(?:developer|engineer|entwickler|designer)|\bwordpress\b/i],
   ["sap-consultant", "SAP", "Software and IT", /\bsap\b|\babap\b|\bs\/?4 ?hana\b/i],
   ["salesforce", "Salesforce", "Software and IT", /\bsalesforce\b/i],

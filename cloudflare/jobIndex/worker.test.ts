@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { guidePaths } from "../../shared/analytics.ts";
+import { resultPages, resultRevision } from "../../shared/searchPilot.ts";
 
 vi.mock("cloudflare:workers", () => ({ DurableObject: class { constructor(public ctx: unknown, public env: unknown) {} } }));
 vi.mock("jose", () => ({ createRemoteJWKSet: () => ({}), jwtVerify: async (token: string) => {
@@ -66,7 +67,7 @@ describe("Bing delivery alarms", () => {
   const paths = ["/auto-apply", "/guides", ...guidePaths, "/map", "/about", "/pricing"], today = new Date().toISOString().slice(0, 10);
   const sitemap = (updated: string[]) => new Response("<urlset>" + ["/", ...paths].map(path =>
     `<url><loc>https://www.ezjobs.company${path}</loc><lastmod>${updated.includes(path) ? today : "2026-10-24"}</lastmod></url>`).join("") + "</urlset>");
-  async function setup(todayCount: number, publishedWeek = false) {
+  async function setup(todayCount: number, publishedWeek = false, published: string[] = []) {
     const { Store } = await worker(() => new Response());
     let state = { day: today, today: todayCount, yesterday: 0, last: "2026-10-24T13:00:00Z", due: 0, accepted: undefined as Record<string,string> | undefined };
     let data = await new Response(new Blob([["/", ...paths].join("\n")]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
@@ -79,7 +80,7 @@ describe("Bing delivery alarms", () => {
     } };
     const setAlarm = vi.fn(), store = new Store({ storage: { sql, setAlarm } } as never, { BING_WEBMASTER: "secret", SITE: { fetch: siteWorker } } as never);
     const load = vi.spyOn(store, "index").mockResolvedValue({
-      head: { version: "v", at: Date.now() / 1000, roles: 0, countries: [], companies: [] }, pages: new Map(), byCode: new Map(),
+      head: { version: "v", at: Date.now() / 1000, roles: 0, countries: [], companies: [] }, pages: new Map(published.map(path => [path, [100, 10, 1]])), byCode: new Map(),
     } as never);
     return { setAlarm, load, read: () => state, run: () => store.alarm() };
   }
@@ -107,6 +108,24 @@ describe("Bing delivery alarms", () => {
     expect(batch(1)).toEqual(["https://www.ezjobs.company" + guide, "https://www.ezjobs.company/jobs/hiring-report"]);
     expect(batch(3)).toEqual(["https://www.ezjobs.company/jobs/hiring-report/2026-12-14"]);
     expect(read()).toMatchObject({ yesterday: 100, today: 3, day: today, accepted: { [guide]: today } });
+  });
+  it("retries refused list revisions and remembers only the acknowledged part of the midnight batch", async () => {
+    const [one, two] = resultPages, { run, read } = await setup(100, false, [one, two]);
+    read().day = new Date(Date.parse(today) - 86400_000).toISOString().slice(0, 10);
+    for (const [attempt, response] of [new Response("", { status: 429 }), Response.json({ d: null }), Response.json({ d: null })].entries()) {
+      siteWorker.mockResolvedValueOnce(sitemap([]));
+      network.mockResolvedValueOnce(Response.json({ d: { DailyQuota: 100, MonthlyQuota: 1 } })).mockResolvedValueOnce(response);
+      read().due = 0;
+      await run();
+      expect(JSON.parse(String(network.mock.calls[attempt * 2 + 1][1]?.body)).urlList).toEqual(["https://www.ezjobs.company" + (attempt === 2 ? two : one)]);
+      expect(read().today).toBe(attempt);
+      expect(read().accepted?.[one]).toBe(attempt > 0 ? resultRevision : undefined);
+      expect(read().accepted?.[two]).toBe(attempt === 2 ? resultRevision : undefined);
+    }
+    read().due = 0;
+    siteWorker.mockResolvedValueOnce(sitemap([]));
+    await run();
+    expect(network).toHaveBeenCalledTimes(6);
   });
   it("keeps prior submissions across failed sitemap reads and acknowledges only the remaining quota", async () => {
     const { run, read } = await setup(99);

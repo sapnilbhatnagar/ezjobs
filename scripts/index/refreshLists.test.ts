@@ -2,6 +2,7 @@ import { gzipSync } from "node:zlib";
 import { expect, it, vi } from "vitest";
 import { bucket, cachedList, directory, parts } from "../../cloudflare/jobIndex/listPacks.ts";
 import { lifetime } from "../../cloudflare/jobIndex/listSnapshot.ts";
+import { resultPages, resultRevision } from "../../shared/searchPilot.ts";
 import { render } from "../../cloudflare/jobIndex/render.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { decode } from "../../shared/jobIndex/codec.ts";
@@ -37,6 +38,17 @@ it("packs every public list from the same index, including employer pages", asyn
     expect(body).toBe(render(ix, p));
     expect(body).not.toContain("example.test/private");
   }
+});
+
+it("uses fresh cache keys for the revised files and keeps the other cached files", async () => {
+  const keys: string[] = [];
+  const cache = { match: async (url: RequestInfo | URL) => { keys.push(String(url)); return undefined; }, put: async () => {} };
+  const revised = new Set(resultPages.map(bucket));
+  for (const p of [...resultPages, path, "/jobs", "/jobs/germany"]) {
+    await cachedList(p, cache, async () => new Response(null, { status: 404 }), () => {});
+    expect(keys.at(-1)).toBe(`https://www.ezjobs.company/.ezjobs-list-cache/${revised.has(bucket(p)) ? resultRevision : "v1"}/${bucket(p)}`);
+  }
+  expect(keys.some(key => key.includes("/v1/"))).toBe(true);
 });
 
 it("shares one file between lists, rejects stale or broken copies and never asks for private pages", async () => {
