@@ -6,6 +6,10 @@ Selected 16 published lists using Search Console landing pages and Bing search t
 
 The Bing queue checks the current publication threshold and saves each editorial revision only when Bing acknowledges it. The existing daily and monthly caps apply. Updated the verified Google coverage and performance snapshot through 25 December. A newer export now takes precedence over a stale saved sync when live reporting is unavailable.
 
+Verified 171 clicks from 21,267 impressions and 32,639 indexed pages in signed-in Admin on ezjobs-site 8c84f647. The previous API sync remains intact. All seven sampled Bingbot HTTP 402 responses on 27 December preceded the routing fix. Cloudflare counted 14 successful verified Bingbot requests and no failures between 18:46 and 22:59 UTC.
+
+Before publication, 12 of the 16 selected lists had a latest posting date earlier than the revision. The sitemap now uses the later of those two dates. Tests cover an unchanged employer page, a revised page and a newer listing. All 1,333 tests passed.
+
 ## 27 December 2026 · Bing and traffic reporting
 
 Admin and the operator command now date Bing’s index changes, impressions and clicks independently. The last crawl report showed 244 indexed pages on 26 December, up 147. The nine traffic dates through 25 December showed five impressions and zero clicks. Cloudflare recorded seven HTTP 402 responses to verified Bingbot before the routing repair. The next eight reads were HTTP 200.

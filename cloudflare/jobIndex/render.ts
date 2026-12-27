@@ -10,7 +10,7 @@ import { payName, SALARIES } from "../../shared/jobIndex/salaries.ts";
 import { subjects } from "../../shared/jobIndex/subjects.ts";
 import { families, familyBySlug, roleName, TECH_GROUPS } from "../../shared/jobIndex/titles.ts";
 import { everyIndustry } from "../../shared/browseMarkets.ts";
-import { resultPages } from "../../shared/searchPilot.ts";
+import { resultPages, resultRevision } from "../../shared/searchPilot.ts";
 import { sharedHost } from "../../shared/hiringHosts.ts";
 import { jobPosting } from "../../shared/jobPosting.ts";
 import { studyPath } from "../../shared/workPatterns.ts";
@@ -20,6 +20,7 @@ import { REPORT } from "./reports.ts";
 import { statistics, statisticsLink, statisticsLinks, statisticsPaths } from "./statistics.ts";
 
 const PAGE = 60, DAY = 86400;
+const revisedResults = new Set(resultPages), resultDate = Date.parse(resultRevision) / 1000;
 const num = (n: number) => n.toLocaleString("en-GB");
 const some = (n: number, one: string, many = one + "s") => `${num(n)} ${n === 1 ? one : many}`;
 const long = (s: number) => new Date(s * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -394,7 +395,7 @@ export function render(ix: JobIndex, path: string): string | null {
     : `There are ${described} at ${some(firms, "company", "companies")} as of ${long(now)}.`;
   const recent = [spec.kind !== "today" && f.week && `${num(f.week)} ${f.week === 1 ? "was" : "were"} posted in the last 7 days`, !spec.filter.work && f.work[1] && `${num(f.work[1])} ${f.work[1] === 1 ? "is" : "are"} remote`].filter((x): x is string => !!x);
   const home = f.towns[0] && ix.head.places[f.towns[0][0]][2];
-  const result = !paged && listed && resultPages.includes(base) ? searchResult(ix, spec, heading, total, f, top) : null;
+  const result = !paged && listed && revisedResults.has(base) ? searchResult(ix, spec, heading, total, f, top) : null;
   const summary = result ? result.summary : firm ? snippet([`${firm} is hiring for ${some(total, "open role")}${home ? (f.towns.length > 1 ? ", most in " : " in ") + home : ""}.`], "See teams, locations and posting dates, read from its own career page.", `Updated ${long(now)}.`)
     : spec.filter.english ? snippet([`${described} at ${some(firms, "company", "companies")}.`, `${described}.`], "Other languages may be required.", `Updated ${long(now)}.`)
     : snippet([3, 2, 1, 0].map((n) => `${heading}${spec.kind === "firm" ? "" : ` at ${some(firms, "company", "companies")}${n && top.length ? ", including " + list(top.slice(0, n)) : ""}`}.`),
@@ -547,7 +548,7 @@ export function addresses(ix: JobIndex, more: [string, number][] = []) {
   const lists: [string, number][] = [];
   for (const [path, [, , newest]] of ix.pages) {
     const language = path.includes("/english-speaking") && parsePage(path, ix)?.filter.english;
-    lists.push([path, language ? Math.max(newest, LANGUAGE_REVISION) : newest]);
+    lists.push([path, Math.max(newest, language ? LANGUAGE_REVISION : 0, revisedResults.has(path) ? resultDate : 0)]);
   }
   lists.push(...more);
   if (!ix.pages.has("/jobs")) lists.unshift(["/jobs", ix.head.at]);

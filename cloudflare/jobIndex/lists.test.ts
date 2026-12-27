@@ -8,6 +8,7 @@ import { parsePage } from "../../shared/jobIndex/pages.ts";
 import { subjectsOf } from "../../shared/jobIndex/subjects.ts";
 import { classify, families, roleName } from "../../shared/jobIndex/titles.ts";
 import { fold } from "../../shared/jobIndex/words.ts";
+import { resultRevision } from "../../shared/searchPilot.ts";
 import { figures } from "./salaries.ts";
 import { search } from "./assistant.ts";
 import { front } from "./front.ts";
@@ -328,6 +329,18 @@ describe("revised search results", async () => {
     ] });
   }
   const index = new JobIndex(await decode(build({ feeds: sample, catalogue: [], cities: [], registered: new Set(), now }).file));
+  it("dates just the revised lists in the sitemap and preserves newer postings", () => {
+    const revised = "/jobs/company/mayo-clinic", control = "/jobs/company/credit-agricole";
+    const dateOf = (path: string) => sitemap(index, 0)!.split(`${path}</loc><lastmod>`)[1]?.slice(0, 10);
+    expect(dateOf(revised)).toBe(resultRevision);
+    expect(dateOf(control)).toBe(new Date(index.pages.get(control)![2] * 1000).toISOString().slice(0, 10));
+    const saved = index.pages.get(revised)!;
+    try {
+      const later = Date.parse(resultRevision) + 86400_000;
+      index.pages.set(revised, [saved[0], saved[1], later / 1000]);
+      expect(dateOf(revised)).toBe(new Date(later).toISOString().slice(0, 10));
+    } finally { index.pages.set(revised, saved); }
+  });
   const result = (path: string) => {
     const html = render(index, path)!;
     const text = /<meta name="description" content="([^"]*)"/.exec(html)![1];
