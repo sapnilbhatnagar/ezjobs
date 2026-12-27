@@ -6,7 +6,13 @@ Run npm test and npm run deploy:site from a clean, reviewed checkout with Node 2
 
 Cloudflare owns the HTTPS www catch-all for ezjobs-site. The more specific /job/*, /role/*, /jobs* and /mcp* remain on ezjobs-index. The proxied root has a 308 redirect rule to www. Keep the free limits and fail-closed routing. Do not enable Workers Cache on the static site. Keep fetch_redirect_error enabled so source requests can reject redirects. The 05:00 UTC reserve and 07:20 UTC email schedule belong only to ezjobs-site. The Supabase schedule remains primary. Check actual completed sources as well as HTTP status using the protected health check and the scheduled responses. Do not trigger the email task for a smoke test.
 
-Set server credentials only through Worker secrets. Never bulk upload .env.local, which contains Stripe test keys. VERCEL_ENV on the server is the existing production guard for signed reports and workflow identity. Keep preview URLs disabled. For billing, provision both merchants together with STRIPE_SECRET_KEY, STRIPE_FABRIC_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_DIRECT_WEBHOOK_SECRET, STRIPE_LEGACY_CUSTOMER and STRIPE_EZJOBS_PORTAL_CONFIGURATION. Preserve the existing OAuth wrapping key in GSC_OAUTH, the GSC_SERVICE_ACCOUNT fallback and the read-only POSTHOG_PERSONAL_API_KEY for admin reports. Verify billing with an authenticated, non-payment webhook delivery before replaying missed events.
+Set server credentials only through Worker secrets. Never bulk upload .env.local, which contains Stripe test keys. VERCEL_ENV on the server is the existing production guard for signed reports and workflow identity. Keep preview URLs disabled. Preserve the existing OAuth wrapping key in GSC_OAUTH, the GSC_SERVICE_ACCOUNT fallback and the read-only POSTHOG_PERSONAL_API_KEY for admin reports.
+
+### Fabric Stripe billing
+
+Production uses one restricted live API key from FABRIC AI SYSTEMS. Keep STRIPE_MERCHANT set to fabric in the Worker config. Store STRIPE_FABRIC_SECRET_KEY, the EzJobs billing destination's signing secret in STRIPE_DIRECT_WEBHOOK_SECRET and the EzJobs portal ID in STRIPE_EZJOBS_PORTAL_CONFIGURATION as production-only encrypted bindings. The latter two verify events and select a portal. Neither authorizes Stripe API calls. Leave STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET for local sandbox tests only.
+
+Use the existing destination at https://www.ezjobs.company/api/stripe-webhook. Check all four EzJobs price lookups, the three recurring prices in the EzJobs portal and cancellation at period end. Confirm an unsigned POST returns 400 and Stripe reports a new signed delivery with HTTP 200 and received true. For recovery, compare any missed invoices against the recorded invoice IDs before retrying. The same invoice ID cannot create a second payment. Admin payment checks use only Fabric. Earlier merchant receipts stay in the ledger and can show as unavailable.
 
 ## Verify search access after a release
 
@@ -64,10 +70,9 @@ Runtime `90368f6` adds account data controls and protected health to the London 
 
 ## Domain and Cloudflare
 
-ezjobs.company is registered through Vercel and uses Cloudflare's name servers. It has two records: `ezjobs.company` A 76.76.21.21, DNS only, and `www` CNAME cname.vercel-dns.com, proxied. There are no mail records.
+ezjobs.company is registered through Vercel and uses Cloudflare's name servers. Keep both the apex and www proxied. Disabling the proxy bypasses the Worker, including the Stripe webhook. Restore a known good Cloudflare deployment if a release fails. The Vercel project is paused.
 
-- To take Cloudflare out of the way, set `www` to DNS only. It works within minutes and Vercel's rewrites serve the job pages again, at Vercel's cost.
-- To leave Cloudflare, first delete the two `www` A records in Vercel's DNS (`vercel dns ls ezjobs.company`), then press "Restore Original Nameservers" on the domain's page at Vercel. That can take a day.
+- Keep the two www A records on Vercel’s old name servers while those servers can still be used by clients.
 - Those two records point the old name servers at Cloudflare as well. Without them, a network that still remembered the old name servers mixed Vercel's address with Cloudflare's connection record, and Chrome could not open www at all (ERR_QUIC_PROTOCOL_ERROR or ERR_CONNECTION_CLOSED) while curl could. After any DNS change, test with a real browser on the network's own DNS, not only with curl.
 - Vercel's own certificate for www runs to 17 February 2027 and renews over http. `/.well-known/acme-challenge/` must stay without redirect or cache. Check in the last week of January that it renewed.
 - Cloudflare's certificate renews by itself.
@@ -83,7 +88,7 @@ This calls the protected `/api/health` endpoint with the existing operator secre
 
 Health returns503 when no fresh catalogue exists, successful source evidence is older than24hours, sources are overdue by24hours, scheduler runs are missing/failed/stale, or the latest scheduled HTTP failed. Expected source evidence can be several hours old between successful8-hour refreshes. A healthy collector can claim zero boards. Four unavailable feeds currently retry with backoff; that differs from a broken whole collector.
 
-Supabase Cron calls the protected collector every15minutes and bounded maintenance every5minutes. The token is read from Vault, rather than written into the cron SQL. Successful collection was observed through both manual protected requests and scheduled HTTP200. Inspect operator health before changing infrastructure. No external monitor or notification recipient is configured; this endpoint and structured logs are the current operator tools.
+Supabase Cron dispatches feed collection 20 times per hour and runs bounded maintenance every five minutes. The token comes from Vault. An unsuccessful Edge dispatch selects the protected www collector on the next run. Inspect the latest HTTP status and completed source count before changing infrastructure.
 
 Public catalogue cache:60seconds shared caching with120seconds stale-while-revalidate and15seconds browser caching. `STALE` indicates a cached response served while it refreshes. Public reads receive only a publishable key, never an account session. Private data and account responses are not cached.
 
@@ -137,7 +142,7 @@ Use https://www.ezjobs.company. The user removed ezjobs-woad.vercel.app; never r
 
 ## Weekly job emails
 
-Vercel calls /api/ingest?task=alerts once a day at 07:20 UTC. It takes at most 80 due searches, asks the index Worker for each one's new jobs (`/roles?all=true&since=…`) and sends one batch through Resend's free plan, which allows 100 emails a day including sign-in emails. A search is marked only after Resend accepts the batch, so a failed run is tried again the next day. A week without new jobs sends nothing. See the searches with `select count(*), max(sent_at) from ezjobs.job_alerts`. If more than about 500 people follow a search, the free plan is full: slow the emails down, do not upgrade.
+The ezjobs-site Worker runs the alert task once a day at 07:20 UTC. It takes up to 40 due searches, oldest first, with one index request for each and a single Resend batch. Excess searches stay due. A week without new jobs sends nothing. Check the live schedule and the aggregate with `select count(*), max(sent_at) from ezjobs.job_alerts`. Preserve the free limit, including sign-in emails. Do not trigger a live batch as a release check.
 
 ## Refund a lifetime pass
 

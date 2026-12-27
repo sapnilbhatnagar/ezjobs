@@ -11,12 +11,11 @@ import {
 } from "../server/session.ts";
 import {
   integrationIdentifier,
-  isLiveKey,
   isPlan,
   lifetimeRecord,
   lookupKey,
   stripe,
-  stripeKey,
+  stripeConfig,
   subscriptionRecord,
   StripeError,
   type PlanId,
@@ -24,8 +23,7 @@ import {
 import { LIFETIME, lifetimeOpen } from "../src/lib/accessRules.ts";
 
 async function billingPortal(customer: string, origin: string) {
-  const fabric = process.env.STRIPE_MERCHANT === "fabric";
-  const configuration = fabric ? process.env.STRIPE_EZJOBS_PORTAL_CONFIGURATION : undefined;
+  const { fabric, portal: configuration } = stripeConfig();
   if (fabric && !configuration) throw Error("missing_portal");
   return stripe("POST", "billing_portal/sessions", {
     customer, return_url: `${origin}/account`, configuration,
@@ -33,9 +31,7 @@ async function billingPortal(customer: string, origin: string) {
 }
 
 // Scheduled subscriptions can precede their first entitlement webhook.
-async function hasMigration(customer: string) {
-  if (process.env.STRIPE_MERCHANT !== "fabric" ||
-      customer !== process.env.STRIPE_LEGACY_CUSTOMER) return false;
+async function hasSchedule(customer: string) {
   const schedules = await stripe("GET", "subscription_schedules", { customer, limit: 100 });
   return schedules.has_more || schedules.data.some(
     (schedule: { status: string }) => ["not_started", "active"].includes(schedule.status),
@@ -57,13 +53,12 @@ async function priceFor(plan: PlanId | "lifetime") {
   return prices.get(key)!;
 }
 
-async function customerFor(user: { id: string; email: string }) {
-  const live = isLiveKey(stripeKey());
+async function customerFor(user: { id: string; email: string }, live: boolean) {
   const existing = await serviceRpc<string | null>("ezjobs_billing_customer", {
     p_user: user.id,
     p_livemode: live,
   });
-  if (existing) return existing;
+  if (existing) return { customer: existing, existing: true };
   const customer = await stripe("POST", "customers", {
     email: user.email,
     metadata: { user_id: user.id },
@@ -73,7 +68,7 @@ async function customerFor(user: { id: string; email: string }) {
     p_customer: customer.id,
     p_livemode: live,
   });
-  return customer.id as string;
+  return { customer: customer.id as string, existing: false };
 }
 
 export default async function handler(
@@ -84,7 +79,8 @@ export default async function handler(
     json(res, 405, { error: "Use POST." });
     return;
   }
-  if (!process.env.STRIPE_SECRET_KEY || !process.env.SUPABASE_SECRET_KEY) {
+  const { fabric, key, webhookSecret, portal: configuration } = stripeConfig();
+  if (!key || !process.env.SUPABASE_SECRET_KEY) {
     json(res, 503, { error: "Payments are being configured." });
     return;
   }
@@ -101,6 +97,10 @@ export default async function handler(
     }
     const origin = siteOrigin(req);
     if (body.action === "checkout") {
+      if (fabric && (!webhookSecret || !configuration)) {
+        json(res, 503, { error: "Payments are being configured." });
+        return;
+      }
       const once = body.plan === LIFETIME.id;
       if (!isPlan(body.plan) && !once) {
         json(res, 400, { error: "Choose a plan." });
@@ -126,8 +126,14 @@ export default async function handler(
         json(res, 409, { error: current.plan === LIFETIME.id ? "You already have the lifetime pass." : "Cancel your current pass in your account first, so it does not renew. Then choose lifetime." });
         return;
       }
-      const customer = await customerFor(user);
-      if (once && !await hasMigration(customer)) {
+      const { customer, existing } = await customerFor(user, fabric);
+      if ((!once && current.active && current.plan) || (fabric && existing && await hasSchedule(customer))) {
+        // Already paying or scheduled. Avoid starting a second pass.
+        const portal = await billingPortal(customer, origin);
+        json(res, 200, { url: portal.url, portal: true });
+        return;
+      }
+      if (once) {
         const metadata = { user_id: user.id, plan: LIFETIME.id, app: "ezjobs" };
         const session = await stripe("POST", "checkout/sessions", {
           mode: "payment",
@@ -146,12 +152,6 @@ export default async function handler(
           integration_identifier: integrationIdentifier(),
         });
         json(res, 200, { url: session.url, return_key: analyticsReceipt("return", session.id) });
-        return;
-      }
-      if ((current.active && current.plan) || await hasMigration(customer)) {
-        // Already paying: plan changes and cancellations happen in the billing portal.
-        const portal = await billingPortal(customer, origin);
-        json(res, 200, { url: portal.url, portal: true });
         return;
       }
       const session = await stripe("POST", "checkout/sessions", {
@@ -174,7 +174,7 @@ export default async function handler(
     if (body.action === "portal") {
       const customer = await serviceRpc<string | null>(
         "ezjobs_billing_customer",
-        { p_user: user.id, p_livemode: isLiveKey(stripeKey()) },
+        { p_user: user.id, p_livemode: fabric },
       );
       if (!customer) {
         json(res, 404, { error: "You have no billing history yet." });

@@ -1,5 +1,5 @@
 import { serviceRpc } from "./serviceRpc.ts";
-import { stripe, stripeKey, isLiveKey, lifetimeRecord, paymentRecord, StripeError } from "./stripe.ts";
+import { stripe, stripeConfig, lifetimeRecord, paymentRecord } from "./stripe.ts";
 
 interface Invoice {
   invoice_id: string;
@@ -9,7 +9,6 @@ interface Invoice {
   stripe_customer_id: string | null;
 }
 
-// The pre-migration customer still has invoices on the original merchant.
 // Never search the merchant's other customers or expose invoice identifiers.
 async function compare(row: Invoice) {
   const customer = row.stripe_customer_id;
@@ -19,10 +18,9 @@ async function compare(row: Invoice) {
   if (!once && (!/^in_[A-Za-z0-9]+$/.test(row.invoice_id) || !/^sub_[A-Za-z0-9]+$/.test(row.subscription_id)))
     return "different";
   try {
-    const legacy = !once && process.env.STRIPE_MERCHANT === "fabric" && customer === process.env.STRIPE_LEGACY_CUSTOMER;
-    const key = legacy ? process.env.STRIPE_SECRET_KEY : stripeKey();
-    if (!key || !isLiveKey(key)) return "unavailable";
-    const record = await stripe("GET", (once ? "checkout/sessions/" : "invoices/") + row.invoice_id, {}, key);
+    const { fabric, key } = stripeConfig();
+    if (!fabric || !key) return "unavailable";
+    const record = await stripe("GET", (once ? "checkout/sessions/" : "invoices/") + row.invoice_id);
     const payment = once ? lifetimeRecord(record)?.payment : record.status === "paid" ? paymentRecord(record) : null;
     return payment?.livemode &&
       payment.id === row.invoice_id &&
@@ -32,8 +30,9 @@ async function compare(row: Invoice) {
       payment.currency === row.currency
       ? "matched"
       : "different";
-  } catch (error) {
-    return error instanceof StripeError && error.status === 404 ? "different" : "unavailable";
+  } catch {
+    // Pre-migration invoices belong to the original merchant and return 404 on Fabric.
+    return "unavailable";
   }
 }
 

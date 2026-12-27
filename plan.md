@@ -2,7 +2,7 @@
 
 ## 27 December 2026 · Production recovery
 
-Cloudflare serves www and the apex redirect. Keep GitHub Actions publishing and Supabase collecting. Monitor both free Cloudflare request allowances over a full day and compare actual successful feed reads with HTTP receipts. Restore the live billing and reporting credentials before declaring full recovery. Check for missed Stripe deliveries and verify the first scheduled alert run.
+Cloudflare serves www and the apex redirect. Keep GitHub Actions publishing and Supabase collecting. Monitor both free Cloudflare request allowances over a full day and compare actual successful feed reads with HTTP receipts. Fabric handles all new billing with one restricted key. Compare the next genuine purchase or renewal against its signed event and the admin ledger. Restore the remaining reporting credentials and verify the first scheduled alert run.
 
 ## 26 December 2026 · Search access and eligibility
 

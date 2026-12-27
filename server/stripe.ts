@@ -20,20 +20,22 @@ export const planFromLookupKey = (key: unknown): PlanId | null => {
   return isPlan(plan) ? plan : null;
 };
 
-export function stripeKey() {
-  if (process.env.STRIPE_MERCHANT === "fabric") {
-    const raw = process.env.STRIPE_FABRIC_SECRET_KEY?.trim() ?? "";
-    // The staged secret was pasted twice. Accept only identical full copies.
-    const key = raw.slice(0, raw.length / 2);
-    if (/^rk_live_[a-zA-Z0-9]+$/.test(raw)) return raw;
-    if (raw === key + key && /^rk_live_[a-zA-Z0-9]+$/.test(key)) return key;
-    throw Error("stripe_not_configured");
-  }
-  const key = process.env.STRIPE_SECRET_KEY;
-  if (!key) throw Error("stripe_not_configured");
-  return key;
+// One account owns all live operations. The local sandbox cannot be a fallback.
+export function stripeConfig() {
+  const fabric = process.env.STRIPE_MERCHANT === "fabric";
+  const sandbox = !process.env.STRIPE_MERCHANT &&
+    process.env.NODE_ENV !== "production" && process.env.VERCEL_ENV !== "production";
+  const key = (fabric ? process.env.STRIPE_FABRIC_SECRET_KEY : process.env.STRIPE_SECRET_KEY)?.trim() ?? "";
+  const secret = (fabric ? process.env.STRIPE_DIRECT_WEBHOOK_SECRET : process.env.STRIPE_WEBHOOK_SECRET)?.trim() ?? "";
+  const portal = process.env.STRIPE_EZJOBS_PORTAL_CONFIGURATION?.trim() ?? "";
+  const valid = fabric ? /^rk_live_[a-zA-Z0-9]+$/.test(key) : sandbox && /^(sk|rk)_test_[a-zA-Z0-9]+$/.test(key);
+  return {
+    fabric,
+    key: valid ? key : undefined,
+    webhookSecret: valid && /^whsec_[a-zA-Z0-9]+$/.test(secret) ? secret : undefined,
+    portal: fabric && /^bpc_[a-zA-Z0-9]+$/.test(portal) ? portal : undefined,
+  };
 }
-export const isLiveKey = (key: string) => /^(sk|rk)_live_/.test(key);
 
 export function form(
   input: Record<string, unknown>,
@@ -70,13 +72,15 @@ export async function stripe<T = Record<string, any>>(
   method: "GET" | "POST" | "DELETE",
   path: string,
   params: Record<string, unknown> = {},
-  key = stripeKey(),
 ): Promise<T> {
+  const { key } = stripeConfig();
+  if (!key) throw Error("stripe_not_configured");
   const body = form(params).toString();
   const response = await fetch(
     `https://api.stripe.com/v1/${path}${method === "GET" && body ? `?${body}` : ""}`,
     {
       method,
+      redirect: "error",
       headers: {
         Authorization: `Bearer ${key}`,
         "Stripe-Version": STRIPE_VERSION,

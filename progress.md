@@ -1,5 +1,13 @@
 # EzJobs progress
 
+## 27 December 2026 · Fabric billing
+
+Rotated the disclosed restricted key and stored the replacement, the existing destination's signing secret and the EzJobs portal configuration as encrypted production bindings. Removed the former merchant dependency. A read through the Worker matched the active customer, subscription, four GBP prices, three portal prices and the December invoice. The portal retains end-of-period cancellation. The direct endpoint listens for the eight checkout, subscription and invoice events.
+
+Stripe received HTTP 200 and received true for the signed 21 December invoice.paid replay at 17:14:55 UTC. The ledger retained one December receipt and three overall. No payment or subscription was created or modified. On Worker e615fd93 the signed-in admin check reported one match, zero discrepancies and two earlier receipts unavailable through Fabric. Unsigned webhook, signed-out checkout and private admin requests returned 400, 401 and 403 respectively. The 36 focused tests, 1,317 full tests, server type check and coverage of 39 main and 55,357 job URLs passed. All 31 live guides matched the build with zero broken links.
+
+The feed request at 17:16 UTC returned 546. The next scheduled request completed 11 of 11 claimed sources and the protected health check returned ok with no sources overdue by 24 hours.
+
 ## 27 December 2026 · Hosting recovery
 
 Moved the public site, Node APIs and two daily tasks to ezjobs-site. Kept the existing job routes, Supabase and GitHub workflows. Restored the apex redirect. The production build, performance check and 1,311 tests passed. The final preflight covered 39 main and 55,357 job sitemap locations. The live guide check covered 31 guides with zero broken links. The external schema validator refused the request. Discovery run 52137651361 and job index run 52134772656 succeeded.

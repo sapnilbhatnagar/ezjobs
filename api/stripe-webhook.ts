@@ -8,7 +8,8 @@ import {
   paymentRecord,
   rawBody,
   stripe,
-  stripeKey,
+  stripeConfig,
+  StripeError,
   subscriptionRecord,
   verifySignature,
 } from "../server/stripe.ts";
@@ -23,11 +24,8 @@ export default async function handler(
     json(res, 405, { error: "Use POST." });
     return;
   }
-  const secrets = (process.env.STRIPE_WEBHOOK_SECRET ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (!secrets.length || !process.env.SUPABASE_SECRET_KEY) {
+  const { fabric, webhookSecret } = stripeConfig();
+  if (!webhookSecret || !process.env.SUPABASE_SECRET_KEY) {
     json(res, 503, { error: "Webhook is being configured." });
     return;
   }
@@ -40,26 +38,16 @@ export default async function handler(
   }
   const signature = req.headers["stripe-signature"];
   const header = Array.isArray(signature) ? signature[0] : signature;
-  const direct = process.env.STRIPE_DIRECT_WEBHOOK_SECRET;
-  const fabric = process.env.STRIPE_MERCHANT === "fabric" && !!direct &&
-    verifySignature(payload, header, [direct]);
-  if (!fabric && !verifySignature(payload, header, secrets)) {
+  if (!verifySignature(payload, header, [webhookSecret])) {
     json(res, 400, { error: "Invalid signature." });
     return;
   }
   try {
-    const key = fabric ? stripeKey() : process.env.STRIPE_SECRET_KEY;
-    if (!key) throw Error("missing_merchant");
     const event = JSON.parse(payload);
     const object = event.data?.object ?? {};
     // The shared account also sends events for other products.
     if (fabric && (event.livemode !== true || event.account)) {
       json(res, 400, { error: "Unexpected event source." });
-      return;
-    }
-    if (!fabric && process.env.STRIPE_MERCHANT === "fabric" &&
-        (!object.customer || object.customer !== process.env.STRIPE_LEGACY_CUSTOMER)) {
-      json(res, 200, { received: true });
       return;
     }
     switch (event.type) {
@@ -77,10 +65,7 @@ export default async function handler(
         if (object.mode !== "subscription" || !object.subscription) break;
         if (object.payment_status !== "paid" && object.payment_status !== "no_payment_required")
           break;
-        const sub = await stripe(
-          "GET",
-          `subscriptions/${object.subscription}`, {}, key,
-        );
+        const sub = await stripe("GET", `subscriptions/${object.subscription}`);
         const record = subscriptionRecord(sub);
         if (record)
           await serviceRpc("ezjobs_billing_sync_subscription", {
@@ -99,7 +84,7 @@ export default async function handler(
         if (fabric && (object.items?.has_more || object.items?.data?.length !== 1 ||
             !subscriptionRecord(object))) break;
         // Events can arrive out of order, so mirror the current state rather than the payload.
-        const subscription = await stripe("GET", `subscriptions/${object.id}`, {}, key);
+        const subscription = await stripe("GET", `subscriptions/${object.id}`);
         const record = subscriptionRecord(subscription);
         if (!record) break;
         await serviceRpc("ezjobs_billing_sync_subscription", { p: record });
@@ -112,7 +97,7 @@ export default async function handler(
         if (fabric && (!metadata?.user_id || metadata.workspace_id || !isPlan(metadata.plan))) break;
         const payment = paymentRecord(object);
         if (!payment.subscription) break;
-        const subscription = await stripe("GET", `subscriptions/${payment.subscription}`, {}, key);
+        const subscription = await stripe("GET", `subscriptions/${payment.subscription}`);
         const record = subscriptionRecord(subscription);
         if (record && record.customer === payment.customer)
           await serviceRpc("ezjobs_billing_record_payment", {
@@ -126,7 +111,7 @@ export default async function handler(
     console.warn(
       JSON.stringify({
         event: "stripe_webhook_failure",
-        kind: (error as Error).message.slice(0, 80),
+        kind: error instanceof StripeError ? `stripe_${error.status}` : (error as Error).name,
       }),
     );
     // A non-2xx response asks Stripe to retry with backoff.

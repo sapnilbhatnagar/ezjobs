@@ -52,32 +52,69 @@ describe("billing analytics trust boundaries", () => {
   });
 });
 
-it.each([
-  ["whsec_synthetic", "sk_test_synthetic"],
-  ["direct", "rk_live_synthetic"],
-])("chooses the merchant from the authenticated signature %s", async (secret, expected) => {
+function fabricOnly() {
   vi.stubEnv("STRIPE_MERCHANT", "fabric");
   vi.stubEnv("STRIPE_FABRIC_SECRET_KEY", "rk_live_synthetic");
-  vi.stubEnv("STRIPE_DIRECT_WEBHOOK_SECRET", "direct");
-  vi.stubEnv("STRIPE_LEGACY_CUSTOMER", sub.customer);
-  vi.mocked(stripe).mockResolvedValue(sub);
-  const payload = JSON.stringify({ livemode: true, type: "customer.subscription.created", data: { object: sub } });
-  const now = Math.floor(Date.now() / 1000);
-  const signature = createHmac("sha256", secret).update(`${now}.${payload}`).digest("hex");
-  const res = response();
-  await webhook({
-    method: "POST", headers: { "stripe-signature": `t=${now},v1=${signature}` },
-    async *[Symbol.asyncIterator]() { yield Buffer.from(payload); }
-  } as unknown as IncomingMessage, res as unknown as ServerResponse);
-  expect(res.statusCode).toBe(200);
-  expect(stripe).toHaveBeenCalledWith("GET", "subscriptions/sub_synthetic", {}, expected);
+  vi.stubEnv("STRIPE_DIRECT_WEBHOOK_SECRET", "whsec_direct");
+  vi.stubEnv("STRIPE_EZJOBS_PORTAL_CONFIGURATION", "bpc_fabric");
+  vi.stubEnv("STRIPE_WEBHOOK_SECRET", undefined);
+  vi.stubEnv("STRIPE_SECRET_KEY", undefined);
+}
+
+describe("Fabric checkout", () => {
+  beforeEach(() => {
+    fabricOnly();
+    vi.mocked(userRpc).mockResolvedValue({ admin: false, active: false, plan: null });
+  });
+
+  async function checkout(plan = "weekly") {
+    const res = response();
+    await billing({
+      method: "POST", headers: { "content-type": "application/json" },
+      body: { action: "checkout", plan },
+    } as unknown as IncomingMessage, res as unknown as ServerResponse);
+    return { status: res.statusCode, ...JSON.parse(res.body) };
+  }
+
+  it.each(["STRIPE_FABRIC_SECRET_KEY", "STRIPE_DIRECT_WEBHOOK_SECRET", "STRIPE_EZJOBS_PORTAL_CONFIGURATION"])(
+    "stops before creating a customer or session without %s", async (missing) => {
+      vi.stubEnv(missing, undefined);
+      vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_old");
+      vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_old");
+      expect((await checkout()).status).toBe(503);
+      expect(stripe).not.toHaveBeenCalled();
+      expect(serviceRpc).not.toHaveBeenCalled();
+    },
+  );
+
+  it("uses the live customer mapping and the EzJobs price with only the Fabric key", async () => {
+    vi.mocked(serviceRpc).mockResolvedValue(null);
+    vi.mocked(stripe)
+      .mockResolvedValueOnce({ id: sub.customer })
+      .mockResolvedValueOnce({ data: [{ id: "price_weekly" }] })
+      .mockResolvedValueOnce({ id: "cs_live_fixture", url: "https://checkout.stripe.com/test" });
+    expect(await checkout()).toMatchObject({ status: 200, url: "https://checkout.stripe.com/test" });
+    expect(serviceRpc).toHaveBeenCalledWith("ezjobs_billing_link_customer",
+      { p_user: owner, p_customer: sub.customer, p_livemode: true });
+    expect(stripe).toHaveBeenCalledWith("GET", "prices", { lookup_keys: ["ezjobs_weekly"], active: true, limit: 1 });
+    expect(stripe).toHaveBeenCalledWith("POST", "checkout/sessions", expect.objectContaining({
+      mode: "subscription", customer: sub.customer, client_reference_id: owner,
+      line_items: [{ price: "price_weekly", quantity: 1 }],
+    }));
+  });
+
+  it.each(["not_started", "active"])("protects a %s subscription schedule against duplicate checkout", async (status) => {
+    vi.mocked(serviceRpc).mockResolvedValue(sub.customer);
+    vi.mocked(stripe)
+      .mockResolvedValueOnce({ data: [{ status }] })
+      .mockResolvedValueOnce({ url: "https://billing.stripe.com/test" });
+    expect(await checkout()).toMatchObject({ status: 200, portal: true });
+    expect(vi.mocked(stripe).mock.calls.map(([, path]) => path)).toEqual(["subscription_schedules", "billing_portal/sessions"]);
+  });
 });
 
 it("opens the Fabric portal for the migrated customer", async () => {
-  vi.stubEnv("STRIPE_FABRIC_SECRET_KEY", "rk_live_synthetic");
-  vi.stubEnv("STRIPE_MERCHANT", "fabric");
-  vi.stubEnv("STRIPE_LEGACY_CUSTOMER", sub.customer);
-  vi.stubEnv("STRIPE_EZJOBS_PORTAL_CONFIGURATION", "bpc_fabric");
+  fabricOnly();
   vi.mocked(serviceRpc).mockResolvedValue(sub.customer);
   vi.mocked(stripe).mockResolvedValue({ url: "https://billing.stripe.com/test" });
   const res = response();
@@ -87,11 +124,10 @@ it("opens the Fabric portal for the migrated customer", async () => {
     expect.objectContaining({ customer: sub.customer, configuration: "bpc_fabric" }));
 });
 
-async function directDelivery(type: string, object: unknown, secret = "direct", live = true) {
-  vi.stubEnv("STRIPE_MERCHANT", "fabric");
-  vi.stubEnv("STRIPE_FABRIC_SECRET_KEY", "rk_live_synthetic");
-  vi.stubEnv("STRIPE_DIRECT_WEBHOOK_SECRET", "direct");
-  const payload = JSON.stringify({ livemode: live, type, data: { object } });
+async function directDelivery(type: string, object: unknown, secret = "whsec_direct", live = true, account?: string) {
+  fabricOnly();
+  if (secret === "whsec_synthetic") vi.stubEnv("STRIPE_WEBHOOK_SECRET", secret);
+  const payload = JSON.stringify({ livemode: live, type, account, data: { object } });
   const now = Math.floor(Date.now() / 1000);
   const signature = createHmac("sha256", secret).update(now + "." + payload).digest("hex");
   const res = response();
@@ -104,12 +140,15 @@ async function directDelivery(type: string, object: unknown, secret = "direct", 
 
 it("rejects retired router signatures and sandbox deliveries", async () => {
   expect(await directDelivery("customer.subscription.updated", sub, "retired")).toBe(400);
-  expect(await directDelivery("customer.subscription.updated", sub, "direct", false)).toBe(400);
+  expect(await directDelivery("customer.subscription.updated", sub, "whsec_synthetic")).toBe(400);
+  expect(await directDelivery("customer.subscription.updated", sub, "whsec_direct", false)).toBe(400);
+  expect(await directDelivery("customer.subscription.updated", sub, "whsec_direct", true, "acct_other")).toBe(400);
   expect(stripe).not.toHaveBeenCalled();
   expect(serviceRpc).not.toHaveBeenCalled();
 });
 
 it.each([
+  ["invoice.finalized", { customer: sub.customer }],
   ["customer.subscription.updated", { ...sub, items: { data: [{ price: { lookup_key: "ezpost_pro_monthly" } }] } }],
   ["checkout.session.completed", { mode: "subscription", payment_status: "paid", subscription: sub.id, metadata: { workspace_id: "other" } }],
   ["invoice.paid", { parent: { subscription_details: { subscription: sub.id, metadata: { workspace_id: "other" } } } }],
@@ -127,7 +166,7 @@ it.each([
 ])("processes signed direct EzJobs %s using the verified subscription", async (type, object, rpc) => {
   vi.mocked(stripe).mockResolvedValue(sub);
   expect(await directDelivery(type, object)).toBe(200);
-  expect(stripe).toHaveBeenCalledWith("GET", "subscriptions/" + sub.id, {}, "rk_live_synthetic");
+  expect(stripe).toHaveBeenCalledWith("GET", "subscriptions/" + sub.id);
   expect(serviceRpc).toHaveBeenCalledWith(rpc, { p: expect.objectContaining({ user_id: owner, customer: sub.customer }) });
 });
 

@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 27 December 2026 · Billing history
+
+Keep the Stripe check on Admin Payments. Compare receipts that Fabric can retrieve and show unavailable reads separately from discrepancies. Preserve historical receipts in payment totals. Existing subscribers and people with a scheduled pass use the EzJobs customer portal to manage it.
+
 ## 27 December 2026 · Public routing
 
 Cloudflare serves the same static documents and application shell on www.ezjobs.company. Keep the noindex headers on private routes, preserve existing image aliases, and keep the four specific job and MCP routes separate from the site Worker. Requests to the bare domain retain their path and query on the way to www. No product layout changes.

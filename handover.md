@@ -2,7 +2,9 @@
 
 ## 27 December 2026 · Cloudflare and Agent37
 
-The Vercel team was paused for edge requests. Use the Cloudflare release steps in docs/operations.md. The live Stripe and admin reporting settings were non-exportable. Do not substitute test credentials. Checkout, billing portal and webhook processing remain unavailable pending restoration. Check the delivery backlog for both merchants. Preserve paid access checks.
+The Vercel team was paused for edge requests. Use the Cloudflare release steps in docs/operations.md. The remaining Search Console and PostHog reporting credentials were non-exportable.
+
+EzJobs now uses the FABRIC AI SYSTEMS account for checkout, its own portal, offers, webhook processing and admin invoice comparisons. Keep the restricted key, endpoint signing secret and portal configuration on ezjobs-site in production only. The old monthly subscription is cancelled and the scheduled Fabric subscription is active. The October and November receipts stay in the ledger. Only the December invoice can be compared through Fabric. No new delivery was listed during the interruption. A signed replay of that confirmed invoice succeeded with no duplicate receipt. The next genuine purchase or renewal is the remaining end-to-end check.
 
 Agent37 ezjobs-uk-discovery is running again. Starting the instance alone left both logs stale. Launch scripts/seo/agent37-restart.sh on the instance if needed and verify both locked loops and fresh logs after a future restart. No production database key belongs there. The UK worker collects leads for review and the invitation scanner reports to the signed endpoint without posting. The duplicate ChatGPT tasks remain off.
 

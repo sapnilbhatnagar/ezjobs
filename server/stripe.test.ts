@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { stripeKey, form, lifetimeRecord, paymentRecord, planFromLookupKey, subscriptionRecord, verifySignature } from "./stripe";
+import { stripe, stripeConfig, form, lifetimeRecord, paymentRecord, planFromLookupKey, subscriptionRecord, verifySignature } from "./stripe";
 
 const sign = (payload: string, secret: string, t: number) =>
   `t=${t},v1=${createHmac("sha256", secret).update(`${t}.${payload}`).digest("hex")}`;
@@ -62,17 +62,33 @@ describe("The lifetime pass", () => {
   });
 });
 
-it("only uses a verified single or identically repeated key in Fabric mode", () => {
-  try {
-    vi.stubEnv("STRIPE_MERCHANT", "fabric");
-    const sample = "rk_live_synthetic";
-    for (const value of [sample, sample + sample]) {
-      vi.stubEnv("STRIPE_FABRIC_SECRET_KEY", value);
-      expect(stripeKey()).toBe(sample);
+describe("Stripe account selection", () => {
+  it("requires a single restricted Fabric key and never sends legacy or test credentials in production", async () => {
+    const request = vi.fn().mockResolvedValue(Response.json({ data: [] }));
+    try {
+      vi.stubGlobal("fetch", request);
+      vi.stubEnv("VERCEL_ENV", "production");
+      vi.stubEnv("STRIPE_MERCHANT", "fabric");
+      vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_old");
+      vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_old");
+      const sample = "rk_live_synthetic";
+      for (const value of ["", sample + sample, "sk_live_synthetic", "rk_test_synthetic"]) {
+        vi.stubEnv("STRIPE_FABRIC_SECRET_KEY", value);
+        await expect(stripe("GET", "prices")).rejects.toThrow("stripe_not_configured");
+      }
+      vi.stubEnv("STRIPE_MERCHANT", "");
+      vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_synthetic");
+      await expect(stripe("GET", "prices")).rejects.toThrow("stripe_not_configured");
+      expect(request).not.toHaveBeenCalled();
+      vi.stubEnv("STRIPE_MERCHANT", "fabric");
+      vi.stubEnv("STRIPE_FABRIC_SECRET_KEY", sample);
+      expect(stripeConfig().webhookSecret).toBeUndefined();
+      await stripe("GET", "prices");
+      expect(request).toHaveBeenCalledExactlyOnceWith("https://api.stripe.com/v1/prices",
+        expect.objectContaining({ headers: expect.objectContaining({ Authorization: "Bearer " + sample }) }));
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
     }
-    vi.stubEnv("STRIPE_FABRIC_SECRET_KEY", sample + sample + "other");
-    expect(() => stripeKey()).toThrow("stripe_not_configured");
-  } finally {
-    vi.unstubAllEnvs();
-  }
+  });
 });

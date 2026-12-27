@@ -3,7 +3,7 @@ import { notifyPage } from "../server/indexNow.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { json, readObject } from "../server/http.ts";
 import { sameOrigin, sessionUser, userRpc } from "../server/session.ts";
-import { stripe, StripeError } from "../server/stripe.ts";
+import { stripe, stripeConfig, StripeError } from "../server/stripe.ts";
 import { startGoogle, finishGoogle } from "../server/searchOAuth.ts";
 import { fetchGoogleTotals, searchReport } from "../server/searchConsole.ts";
 import { visitorSummary } from "../server/posthogRead.ts";
@@ -108,7 +108,7 @@ export default async function handler(
         return json(res, 503, { error: "Check the page, ownership file and IndexNow availability." });
       }
     }
-    if (!process.env.STRIPE_SECRET_KEY) {
+    if (!stripeConfig().key) {
       json(res, 503, { error: "Payments are being configured." });
       return;
     }
@@ -207,7 +207,7 @@ export default async function handler(
       console.warn(
         JSON.stringify({
           event: "admin_failure",
-          kind: (error as Error).message.slice(0, 80),
+          kind: error instanceof StripeError ? `stripe_${error.status}` : (error as Error).name,
         }),
       );
     json(res, invalid ? 400 : 503, {
