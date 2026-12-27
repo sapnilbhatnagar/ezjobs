@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 27 December 2026 · Search and job lookups
+
+Keep the index Worker’s SITE binding pointed at ezjobs-site. A direct same-zone request reached the paused origin on jobs missing from the index. Check public 404 and noindex behavior alongside live roles and the 37 dated pages in the static sitemap.
+
+Bing accepted 100 URLs at 00:00:03 UTC, clearing the prior warning. Google accepted 200 by 11:06 UTC. IndexNow resumed and accepted 50 before another HTTP 429. The next eligible attempt is 21:41:43 UTC on 27 December. Let the existing queue respect the pause. Bing still shows an older static feed and a pending refresh. Check the next fetch for 39 URLs.
+
 ## 27 December 2026 · Cloudflare and Agent37
 
 The Vercel team was paused for edge requests. Use the Cloudflare release steps in docs/operations.md. The remaining Search Console and PostHog reporting credentials were non-exportable.

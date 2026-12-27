@@ -13,11 +13,11 @@ type Answer = (req: Request) => Response | Promise<Response>;
 async function worker(store: Answer, lists?: Answer, at = Math.floor(Date.now() / 1000)) {
   vi.resetModules();
   const asked: Request[] = [], { default: handler, Store } = await import("./worker.ts");
-  const env = { LISTS: lists ? { fetch: lists } : undefined, LIST_BUILT_AT: String(at), STORE: { idFromName: (name: string) => name, get: () => ({ fetch: async (at: string | Request, init?: RequestInit) => { const req = new Request(at, init); asked.push(req); return store(req); } }) } } as never;
+  const env = { SITE: { fetch: siteWorker }, LISTS: lists ? { fetch: lists } : undefined, LIST_BUILT_AT: String(at), STORE: { idFromName: (name: string) => name, get: () => ({ fetch: async (at: string | Request, init?: RequestInit) => { const req = new Request(at, init); asked.push(req); return store(req); } }) } } as never;
   return { asked, Store, ask: (path: string, agent = person, headers: Record<string, string> = {}) => handler.fetch(new Request(path.startsWith("/") ? index + path : path, { headers: { "user-agent": agent, ...headers } }), env) };
 }
-const site = vi.fn<typeof fetch>();
-beforeEach(() => { site.mockReset(); vi.stubGlobal("fetch", site); vi.spyOn(console, "warn").mockImplementation(() => {}); });
+const network = vi.fn<typeof fetch>(), siteWorker = vi.fn<typeof fetch>();
+beforeEach(() => { network.mockReset(); siteWorker.mockReset(); vi.stubGlobal("fetch", network); vi.spyOn(console, "warn").mockImplementation(() => {}); });
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 it("streams only one IndexNow change per alarm and retains a throttled URL", async () => {
@@ -29,31 +29,31 @@ it("streams only one IndexNow change per alarm and retains a throttled URL", asy
     return { toArray: () => name === "announce" ? [{ value: JSON.stringify(state) }] : name === "announce/queue" ? [{ data }] : [] };
   } };
   const store = new Store({ storage: { sql, setAlarm: vi.fn() } } as never, {} as never);
-  site.mockResolvedValueOnce(new Response(null, { status: 200 })).mockResolvedValueOnce(new Response(null, { status: 429 }));
+  network.mockResolvedValueOnce(new Response(null, { status: 200 })).mockResolvedValueOnce(new Response(null, { status: 429 }));
   const now = Date.now();
   await store.alarm();
   expect(state).toMatchObject({ sent: 1, today: 1 });
   expect(state.due).toBeGreaterThanOrEqual(now + 4 * 60_000);
   await store.alarm();
-  expect(site).toHaveBeenCalledTimes(1);
+  expect(network).toHaveBeenCalledTimes(1);
   state.due = 0;
   await store.alarm();
   expect(state).toMatchObject({ sent: 1, today: 1, failed: "HTTP 429" });
   expect(state.due).toBeGreaterThanOrEqual(now + 6 * 3600_000);
-  expect(site.mock.calls.map(([url]) => new URL(String(url)).searchParams.get("url"))).toEqual([
+  expect(network.mock.calls.map(([url]) => new URL(String(url)).searchParams.get("url"))).toEqual([
     "https://www.ezjobs.company/jobs/japan/tokyo", "https://www.ezjobs.company/job/closed",
   ]);
   const retry = state.due, time = vi.spyOn(Date, "now").mockReturnValue(retry - 1);
   await store.alarm();
-  expect(site).toHaveBeenCalledTimes(2);
+  expect(network).toHaveBeenCalledTimes(2);
   time.mockReturnValue(retry);
-  site.mockResolvedValueOnce(new Response(null, { status: 202 }));
+  network.mockResolvedValueOnce(new Response(null, { status: 202 }));
   await store.alarm();
-  expect(site.mock.calls[2][0]).toBe(site.mock.calls[1][0]);
+  expect(network.mock.calls[2][0]).toBe(network.mock.calls[1][0]);
   expect(state).toMatchObject({ sent: 2, today: 2, due: retry + 8 * 60_000, slowUntil: retry + 86400_000 });
   const later = retry + 86400_000;
   time.mockReturnValue(later);
-  site.mockImplementationOnce(async () => {
+  network.mockImplementationOnce(async () => {
     // A different queue with the same day, size and position appeared in flight.
     state.planned = "second";
     return new Response(null, { status: 200 });
@@ -77,7 +77,7 @@ describe("Bing delivery alarms", () => {
         return { toArray: () => [{ value: JSON.stringify({ from: "2026-12-14", at: 1797901200 }) }] };
       return { toArray: () => name === "bing" ? [{ value: JSON.stringify(state) }] : name === "bing/told" ? [{ data }] : [] };
     } };
-    const setAlarm = vi.fn(), store = new Store({ storage: { sql, setAlarm } } as never, { BING_WEBMASTER: "secret" } as never);
+    const setAlarm = vi.fn(), store = new Store({ storage: { sql, setAlarm } } as never, { BING_WEBMASTER: "secret", SITE: { fetch: siteWorker } } as never);
     const load = vi.spyOn(store, "index").mockResolvedValue({
       head: { version: "v", at: Date.now() / 1000, roles: 0, countries: [], companies: [] }, pages: new Map(), byCode: new Map(),
     } as never);
@@ -87,7 +87,8 @@ describe("Bing delivery alarms", () => {
     const { run, setAlarm, load } = await setup(100);
     await run();
     expect(load).not.toHaveBeenCalled();
-    expect(site).not.toHaveBeenCalled();
+    expect(siteWorker).not.toHaveBeenCalled();
+    expect(network).not.toHaveBeenCalled();
     expect(setAlarm).toHaveBeenCalledWith(Date.parse(today) + 86400_000);
   });
   it("starts a new UTC allowance with revised guides and published research, counting only receipts", async () => {
@@ -95,41 +96,47 @@ describe("Bing delivery alarms", () => {
     read().day = new Date(Date.parse(today) - 86400_000).toISOString().slice(0, 10);
     const guide = "/guides/english-speaking-jobs-europe";
     for (const quota of [2, 1]) {
-      site.mockResolvedValueOnce(sitemap([guide])).mockResolvedValueOnce(Response.json({ d: { DailyQuota: quota, MonthlyQuota: 500 } }))
+      siteWorker.mockResolvedValueOnce(sitemap([guide]));
+      network.mockResolvedValueOnce(Response.json({ d: { DailyQuota: quota, MonthlyQuota: 500 } }))
         .mockResolvedValueOnce(Response.json({ d: null }));
       read().due = 0;
       await run();
     }
-    const batch = (i: number) => JSON.parse(String(site.mock.calls[i][1]?.body)).urlList;
-    expect(batch(2)).toEqual(["https://www.ezjobs.company" + guide, "https://www.ezjobs.company/jobs/hiring-report"]);
-    expect(batch(5)).toEqual(["https://www.ezjobs.company/jobs/hiring-report/2026-12-14"]);
+    const batch = (i: number) => JSON.parse(String(network.mock.calls[i][1]?.body)).urlList;
+    expect(siteWorker.mock.calls.map(([url]) => url)).toEqual(Array(2).fill("https://www.ezjobs.company/sitemap.xml"));
+    expect(batch(1)).toEqual(["https://www.ezjobs.company" + guide, "https://www.ezjobs.company/jobs/hiring-report"]);
+    expect(batch(3)).toEqual(["https://www.ezjobs.company/jobs/hiring-report/2026-12-14"]);
     expect(read()).toMatchObject({ yesterday: 100, today: 3, day: today, accepted: { [guide]: today } });
   });
   it("keeps prior submissions across failed sitemap reads and acknowledges only the remaining quota", async () => {
     const { run, read } = await setup(99);
     const updated = [paths[0], paths[1]];
-    site.mockResolvedValueOnce(new Response("offline", { status: 503 }));
+    siteWorker.mockResolvedValueOnce(new Response("offline", { status: 503 }));
     await run();
-    expect(site).toHaveBeenCalledTimes(1);
+    expect(siteWorker).toHaveBeenCalledTimes(1);
+    expect(network).not.toHaveBeenCalled();
     expect(read().accepted?.[paths[0]]).toBe("2026-10-24");
     read().due = 0;
-    site.mockResolvedValueOnce(sitemap(updated)).mockResolvedValueOnce(Response.json({ d: { DailyQuota: 500, MonthlyQuota: 1000 } }))
+    siteWorker.mockResolvedValueOnce(sitemap(updated));
+    network.mockResolvedValueOnce(Response.json({ d: { DailyQuota: 500, MonthlyQuota: 1000 } }))
       .mockResolvedValueOnce(Response.json({ d: null }));
     await run();
-    expect(JSON.parse(String(site.mock.calls[3][1]?.body)).urlList).toEqual(["https://www.ezjobs.company/auto-apply"]);
+    expect(JSON.parse(String(network.mock.calls[1][1]?.body)).urlList).toEqual(["https://www.ezjobs.company/auto-apply"]);
     expect(read().today).toBe(100);
     expect(read().accepted).toMatchObject({ "/auto-apply": today, "/guides": "2026-10-24" });
   });
   it("keeps unaccepted versions eligible after Bing requests a pause", async () => {
     const { run, read } = await setup(0);
-    site.mockResolvedValueOnce(sitemap(["/guides"])).mockResolvedValueOnce(Response.json({ d: { DailyQuota: 500, MonthlyQuota: 1000 } }))
+    siteWorker.mockResolvedValueOnce(sitemap(["/guides"]));
+    network.mockResolvedValueOnce(Response.json({ d: { DailyQuota: 500, MonthlyQuota: 1000 } }))
       .mockResolvedValueOnce(new Response("", { status: 429, headers: { "Retry-After": "86400" } }));
     const start = Date.now();
     await run();
     expect(read().due).toBeGreaterThanOrEqual(start + 86400_000);
     expect(read().accepted?.["/guides"]).toBe("2026-10-24");
     await run();
-    expect(site).toHaveBeenCalledTimes(3);
+    expect(siteWorker).toHaveBeenCalledTimes(1);
+    expect(network).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -149,13 +156,14 @@ describe("when the index cannot answer", () => {
       if (path.startsWith("/job/")) expect(html).toContain('href="/?job=greenhouse-acme-1"');
     }
     expect((await ask("/roles?limit=25")).status).toBe(503);
-    expect(site).not.toHaveBeenCalled();
+    expect(siteWorker).not.toHaveBeenCalled();
+    expect(network).not.toHaveBeenCalled();
   });
   it("caches only public HTML returned by the job fallback", async () => {
     const { ask } = await worker(() => new Response("Ask", { status: 503, headers: { "x-ask-site": "1" } }));
     const path = "/job/greenhouse-acme-1";
     const read = async (headers: Record<string, string> = {}, suffix = "") => {
-      site.mockResolvedValueOnce(new Response("Role", { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0", ...headers } }));
+      siteWorker.mockResolvedValueOnce(new Response("Role", { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0", ...headers } }));
       return (await ask(path + suffix)).headers.get("cloudflare-cdn-cache-control");
     };
     expect(await read()).toContain("max-age=3600");
@@ -167,13 +175,33 @@ describe("when the index cannot answer", () => {
   });
   it("lets the site write a role this index has not seen, and keeps a closed one closed", async () => {
     const { ask } = await worker(() => new Response("Ask the site", { status: 503, headers: { "x-ask-site": "1" } }));
-    site.mockResolvedValueOnce(new Response("A new role", { headers: { "Cache-Control": "public, s-maxage=3600" } }));
+    siteWorker.mockResolvedValueOnce(new Response("A new role", { headers: { "Cache-Control": "public, s-maxage=3600" } }));
     expect(await (await ask("/job/greenhouse-acme-1")).text()).toBe("A new role");
-    site.mockResolvedValueOnce(new Response("Closed", { status: 404 }));
+    siteWorker.mockResolvedValueOnce(new Response("Closed", { status: 404 }));
     const closed = await ask("/job/greenhouse-acme-2");
     expect(closed.status).toBe(404);
     expect(closed.headers.get("cloudflare-cdn-cache-control")).toBe("public, max-age=21600");
-    expect(site.mock.calls.map(([at]) => String(at))).toEqual(["1", "2"].map((n) => "https://www.ezjobs.company/api/discovery?page=/job/greenhouse-acme-" + n));
+    expect(siteWorker.mock.calls.map(([at]) => String(at))).toEqual(["1", "2"].map((n) => "https://www.ezjobs.company/api/discovery?page=/job/greenhouse-acme-" + n));
+  });
+  it("asks the site Worker for the public job alone and preserves a confirmed noindex", async () => {
+    const { ask } = await worker(() => new Response(null, { status: 503, headers: { "x-ask-site": "1" } }));
+    siteWorker.mockResolvedValueOnce(new Response("Closed", { status: 404, headers: { "X-Robots-Tag": "noindex" } }));
+    const reply = await ask("https://www.ezjobs.company/role/acme-1?utm_source=chatgpt.com", search, { cookie: "session=test", authorization: "Bearer private" });
+    expect([reply.status, reply.headers.get("x-robots-tag")]).toEqual([404, "noindex"]);
+    expect(siteWorker).toHaveBeenCalledWith("https://www.ezjobs.company/api/discovery?page=/job/acme-1", { redirect: "manual", signal: expect.any(AbortSignal) });
+    expect(network).not.toHaveBeenCalled();
+  });
+  it("keeps a site outage retryable without caching an error as a closed job", async () => {
+    const { ask } = await worker(() => new Response(null, { status: 503, headers: { "x-ask-site": "1" } }));
+    siteWorker.mockRejectedValueOnce(new Error("timeout")).mockResolvedValueOnce(new Response("Disabled", { status: 402 }))
+      .mockResolvedValueOnce(new Response(null, { status: 503, headers: { "Retry-After": "300" } }));
+    for (const delay of [60, 60, 300]) {
+      const reply = await ask("https://www.ezjobs.company/role/acme-1");
+      expect([reply.status, reply.headers.get("cache-control"), reply.headers.get("retry-after")]).toEqual([503, "no-store", String(delay)]);
+      expect(reply.headers.has("x-robots-tag")).toBe(false);
+      expect(await reply.text()).toContain('rel="canonical" href="https://www.ezjobs.company/role/acme-1"');
+    }
+    expect(network).not.toHaveBeenCalled();
   });
 });
 
@@ -411,7 +439,7 @@ describe("people who came from another site", () => {
   it("reads Bing's figures once an hour and keeps the last ones when Bing does not answer", async () => {
     const day = { Date: "/Date(1798012800000)/", InIndex: 59, CrawledPages: 31, InLinks: 1, Impressions: 4, Clicks: 1 };
     const { Store } = await worker(() => new Response(""));
-    site.mockImplementation(async () => Response.json({ d: [day] }));
+    network.mockImplementation(async () => Response.json({ d: [day] }));
     const heads = new Map<string, string>(), sql = { exec: (query: string, name?: string, value?: string) => {
       if (query.startsWith("INSERT")) heads.set(name!, value!);
       return { toArray: () => (query.startsWith("SELECT value") && heads.has(name!) ? [{ value: heads.get(name!) }] : []) };
@@ -420,11 +448,11 @@ describe("people who came from another site", () => {
     vi.spyOn(store, "index").mockResolvedValue(null);
     const first = [{ date: "2026-12-23", held: 59, opened: 31, links: 1, shown: 4, clicks: 1 }];
     expect([await report(), await report()]).toEqual([first, first]);
-    expect(site).toHaveBeenCalledTimes(2);
-    site.mockImplementation(async () => new Response("", { status: 500 }));
+    expect(network).toHaveBeenCalledTimes(2);
+    network.mockImplementation(async () => new Response("", { status: 500 }));
     heads.set("bing/days", JSON.stringify({ ...JSON.parse(heads.get("bing/days")!), at: 0 }));
     expect(await report()).toEqual(first);
-    expect(site).toHaveBeenCalledTimes(4);
+    expect(network).toHaveBeenCalledTimes(4);
   });
   it("shows the totals to administrators only", async () => {
     const { ask, asked } = await worker(() => Response.json({ arrivals: {} }));
@@ -443,9 +471,10 @@ describe("www through Cloudflare", () => {
       expect([answer.status, answer.headers.get("strict-transport-security")], path).toEqual([200, "max-age=63072000"]);
     }
     expect(asked.map((req) => new URL(req.url).pathname)).toEqual(["/jobs", "/jobs/spain", "/jobs-sitemap-3.xml", "/job/greenhouse-acme-1", "/job/acme-x1"]);
-    site.mockImplementation(async () => new Response("The site"));
+    siteWorker.mockImplementation(async () => new Response("The site"));
     for (const path of ["/", "/pricing", "/jobsearch", "/roles?limit=1", "/status", "/private/lane-lever", "/build/commit"]) expect(await (await ask(www + path, person, { authorization: "Bearer from-github" })).text(), path).toBe("The site");
     expect(asked).toHaveLength(5);
+    expect(network).not.toHaveBeenCalled();
   });
   it("moves historic sitemap addresses to the current index before asking the store", async () => {
     const { ask, asked } = await worker(() => new Response("Missing", { status: 404 }));

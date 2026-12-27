@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 27 December 2026 · Search routing
+
+Reproduced HTTP 402 on a closed listing and an unpublished job while the public discovery API returned 404 for each. Cloudflare recorded 11 Googlebot requests with the same error on job paths between 17:25 and 18:43 UTC. Routed missing job lookups and Bing’s sitemap read through the site service binding. Kept visitor credentials out of public job requests and temporary failures out of the closed job cache.
+
+All 1,319 tests passed. Two local Workers served all 721 rehearsal pages, read 37 published dates and returned the expected live, closed and temporary failure responses. The pre-release check found 39 static URLs and 55,357 Directory addresses on index f2af16a339ba5d2b.
+
 ## 27 December 2026 · Fabric billing
 
 Rotated the disclosed restricted key and stored the replacement, the existing destination's signing secret and the EzJobs portal configuration as encrypted production bindings. Removed the former merchant dependency. A read through the Worker matched the active customer, subscription, four GBP prices, three portal prices and the December invoice. The portal retains end-of-period cancellation. The direct endpoint listens for the eight checkout, subscription and invoice events.

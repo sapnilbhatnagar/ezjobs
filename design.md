@@ -8,6 +8,8 @@ Keep the Stripe check on Admin Payments. Compare receipts that Fabric can retrie
 
 Cloudflare serves the same static documents and application shell on www.ezjobs.company. Keep the noindex headers on private routes, preserve existing image aliases, and keep the four specific job and MCP routes separate from the site Worker. Requests to the bare domain retain their path and query on the way to www. No product layout changes.
 
+For a job missing from the index, the index Worker asks the site Worker using only the public job path. A confirmed unavailable job returns 404 with noindex. A temporary failure keeps the original address and gives crawlers a retry time. Bing reads publication dates from the same site Worker.
+
 ## 26 December 2026 · Employer evidence and search readers
 
 Use the existing reading column, table regions, contents links and download link for the English-language study. Give each table row and column headers. Name and date the download and show the calculation beside the table. Use the existing list summary and first-page questions to distinguish advert language, work requirements and hiring location. Break down search, user and training failures in the existing service report sentence. Preserve the navigation, layout, colours and controls.

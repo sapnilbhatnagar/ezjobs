@@ -20,7 +20,18 @@ import { lastWeek, REPORT, reportPaths, reports, type Week, weekOf } from "./rep
 import { statisticsPaths } from "./statistics.ts";
 
 /** Both Supabase values are the public ones every browser already uses. */
-interface Env { STORE: DurableObjectNamespace<Store>; LISTS?: ListFiles; LIST_BUILT_AT?: string; SUPABASE_URL?: string; SUPABASE_PUBLISHABLE_KEY?: string; /** The service account that may tell Google about job pages: JSON with client_email and private_key. */ GOOGLE_INDEXING?: string; /** The key of the site's own Bing Webmaster account. */ BING_WEBMASTER?: string }
+interface Env {
+  STORE: DurableObjectNamespace<Store>;
+  SITE: { fetch: typeof fetch };
+  LISTS?: ListFiles;
+  LIST_BUILT_AT?: string;
+  SUPABASE_URL?: string;
+  SUPABASE_PUBLISHABLE_KEY?: string;
+  /** The service account that may tell Google about job pages: JSON with client_email and private_key. */
+  GOOGLE_INDEXING?: string;
+  /** The key of the site's own Bing Webmaster account. */
+  BING_WEBMASTER?: string;
+}
 const site = "https://www.ezjobs.company", self = "https://ezjobs-index.sapnilbhatnagar07.workers.dev";
 const issuer = "https://token.actions.githubusercontent.com", keys = createRemoteJWKSet(new URL(issuer + "/.well-known/jwks"));
 const workflows = new Set(["job-index.yml", "world-index.yml"].map((f) => `sapnilbhatnagar/ezjobs/.github/workflows/${f}@refs/heads/main`));
@@ -57,8 +68,7 @@ const PASS = "x-ezjobs-pass";
 const open = { "Access-Control-Allow-Origin": site, "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex" };
 const json = (body: unknown, status = 200, cache = "no-store") => new Response(JSON.stringify(body), { status, headers: { ...open, "Content-Type": "application/json", "Cache-Control": cache } });
 // Pages change when a new index lands, a few times a day. Cloudflare keeps every finished answer in front of this Worker
-// ("cache" in wrangler.jsonc) and hands it out again without waking the store. Vercel keeps a second copy close to readers.
-// Both go on serving the last good copy while they ask for the next one, and while the index cannot answer.
+// ("cache" in wrangler.jsonc) and hands it out again without waking the store.
 // "Vary" keeps a compressed copy away from readers that cannot unpack it, which includes some answer engines.
 const HOUR = 3600, DAY = 86400;
 const keep = (fresh: number, stale: number, outage: number) => ({ Vary: "Accept-Encoding", "Cloudflare-CDN-Cache-Control": `public, max-age=${fresh}, stale-while-revalidate=${stale}, stale-if-error=${outage}` });
@@ -203,9 +213,17 @@ const own = {
       return answer;
     }
     if (!answer.headers.has("x-ask-site")) return resting(publicPath ?? path);
-    const told = await fetch(site + "/api/discovery?page=" + path, { redirect: "manual" });
-    // A free role may be rendered by the catalogue. Vercel can consume the
-    // shared TTL before returning max-age=0, so retain a public copy here too.
+    // A same-zone fetch can bypass the site Worker and reach the old origin.
+    // Send only the public job path, without the visitor's headers or query.
+    let told: Response;
+    try {
+      told = await env.SITE.fetch(site + "/api/discovery?page=" + path, { redirect: "manual", signal: AbortSignal.timeout(10000) });
+    } catch { return resting(publicPath ?? path, Date.now() + 60_000); }
+    if (told.status >= 400 && told.status !== 404 && told.status !== 410) {
+      const retry = Number(told.headers.get("retry-after"));
+      return resting(publicPath ?? path, Date.now() + (Number.isFinite(retry) && retry > 60 ? retry : 60) * 1000);
+    }
+    // Retain only the catalogue's explicitly public HTML.
     const policy = told.headers.get("cache-control") ?? "";
     if (told.status === 200 && path.startsWith("/job/") && !url.search &&
         /^text\/html\b/i.test(told.headers.get("content-type") ?? "") && !told.headers.has("set-cookie") &&
@@ -221,14 +239,13 @@ const own = {
     return closed;
   },
 };
-/** The addresses of www that may come straight here once ezjobs.company runs through Cloudflare. Until then, and for every
- *  other address, Vercel answers. The two rules for bulk readers and the page of a role are the same as in vercel.json. */
+/** The broad www route patterns also match a few addresses owned by the site Worker. */
 const host = new URL(site).host, OURS = /^\/(?:jobs(?:$|\/|-sitemap)|(?:job|role)\/|mcp$)/;
 export default {
   async fetch(req: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const url = new URL(req.url), path = url.pathname, agent = req.headers.get("user-agent") ?? "";
     if (url.host !== host) return own.fetch(req, env);
-    if (!OURS.test(path)) return fetch(req);
+    if (!OURS.test(path)) return env.SITE.fetch(req);
     if (path.startsWith("/jobs/") ? /AhrefsBot/.test(agent) : /^\/(?:job|role)\//.test(path) && /AhrefsBot|GPTBot|meta-externalagent/.test(agent)) return Response.redirect(site + "/robots.txt", 307);
     url.pathname = path.replace(/^\/role\//, "/job/");
     const answer = await own.fetch(new Request(url, req), env, path, ctx), out = new Response(answer.body, answer);
@@ -378,7 +395,7 @@ export class Store extends DurableObject<Env> {
     if (remaining <= 0) return Date.parse(day) + 86400_000;
     const ix = await this.index().catch(() => null);
     if (!ix) return Date.now() + 3600_000;
-    const [saved, dates] = await Promise.all([this.#lines("bing/told"), bingAnswerDates()]);
+    const [saved, dates] = await Promise.all([this.#lines("bing/told"), bingAnswerDates((url, init) => this.env.SITE.fetch(url, init))]);
     const told = new Set(saved), accepted = state?.accepted ?? {};
     // Earlier deployments kept only paths. Use their last successful submission
     // date once, so an upgrade alone never resubmits unchanged answers.

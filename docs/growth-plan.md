@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 27 December 2026 · Search access after the hosting move
+
+Bing reported 244 indexed URLs for 26 December, up from 97 the day before, with 312 crawls. The report covers the whole site and cannot isolate the effect of a guide. Its last recorded static sitemap fetch was still dated 25 December. Compare later reports with the current 39 URLs. Keep the existing pending refresh in place.
+
+By 18:38 UTC on 27 December, Cloudflare had sampled 102 successful HTML reads by OAI-SearchBot that day and 94 by ChatGPT-User. Separate these from visits and citations. Check old job links directly after any hosting change. A failure retrieving a closed listing can appear as a payment error to a crawler even when a current job opens normally.
+
 ## 26 December 2026 · ChatGPT search and job eligibility
 
 [OpenAI’s search ranking guide](https://help.openai.com/en/articles/20001763-chatgpt-search-recommendation-ranking-and-personalization) describes how a question, its context and the reader’s location affect the search. Relevance, recency and intent matter. Keep [OAI-SearchBot access](https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt) open on public pages. Keep the [three OpenAI readers](https://developers.openai.com/api/docs/bots) separate in reports. GPTBot activity does not measure search exposure. An assistant opening a page does not establish a mention, a referral or an application.
