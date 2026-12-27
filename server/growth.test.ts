@@ -89,7 +89,7 @@ it("separates referrals and fills quiet days",async () => {
       return Response.json({created:Date.now(),stats:{candidates:17,enabled:8,successful:7}});
     if (url.includes("posthog.com")) {
       const query = JSON.parse(String(init.body)).query.query;
-      return Response.json({results:query.includes("max(timestamp)") ? [[1,3,6,5,0]] : query.includes("uniqExactIf") ?
+      return Response.json({results:query.includes("max(timestamp)") ? [[1,2,2,3,3,6,3,9,5,15,0]] : query.includes("uniqExactIf") ?
         [["reddit",3,4,2,1,1,0,3,1],["bing",2,1,0,0,0,0,2,0]] : [["reddit",today,4],["bing",today,2]]});
     }
     throw Error();
@@ -106,10 +106,13 @@ it("separates referrals and fills quiet days",async () => {
   expect(analytics.channels[3].daily.at(-1)?.views).toBe(2);
   const queries=vi.mocked(fetch).mock.calls.filter(([url])=>String(url).includes("posthog.com")).map(([,init])=>JSON.parse(String(init?.body)).query.query);
   expect(queries).toHaveLength(3);
-  expect(analytics.summary).toMatchObject({visitors:3, views:6, lastEvent:null});
+  expect(analytics.summary).toMatchObject({todayVisitors:1, todayViews:2, yesterdayVisitors:2, yesterdayViews:3,
+    visitors:3, views:6, previousVisitors:3, previousViews:9, fortnight:5, fortnightViews:15, lastEvent:null});
   expect(analytics.channels[5]).toMatchObject({ source:"linkedin", visitors:0 });
   expect(analytics.channels[4]).toMatchObject({ source: "claude", visitors: 0 });
-  for (const q of queries) expect(q).toContain("distinct_id not in");
+  for (const q of queries) expect(q).toContain("select distinct_id from events where timestamp >=");
+  expect(queries[0]).toContain("interval 1 day and timestamp < toStartOfDay(now(), 'UTC')");
+  expect(queries[0]).toContain("timestamp < toStartOfDay(now(), 'UTC') - interval 6 day");
   for (const q of queries.slice(1)) expect(q).toContain("in ('reddit','chatgpt','google','bing','claude','linkedin','perplexity')");
   expect(queries[2]).toContain("limit 98");
 });
@@ -120,6 +123,25 @@ it("distinguishes missing credentials and query errors from zero visits", async 
   expect((await growthSummary()).analytics.status).toBe("disconnected");
   vi.stubEnv("POSTHOG_PERSONAL_API_KEY","synthetic");
   expect((await growthSummary()).analytics.status).toBe("unavailable");
+});
+
+it("offers an EU report without sending a visitor ID, a credential or a request to PostHog", async () => {
+  vi.stubEnv("POSTHOG_PERSONAL_API_KEY", "");
+  vi.stubGlobal("fetch", vi.fn());
+  const report = await visitorSummary();
+  if (report.configured) throw Error();
+  const url = new URL(report.link);
+  expect(url.origin).toBe("https://eu.posthog.com");
+  expect(url.pathname).toBe("/project/" + report.project + "/sql");
+  const query = new URLSearchParams(url.hash.slice(1)).get("q");
+  expect(query).toMatch(/^SELECT .*day_utc.*visitors.*page_views.*bing_visitors.*google_visitors/);
+  expect(query).toContain("interval 13 day");
+  expect(query).toContain("properties.page='/admin'");
+  expect(query).toContain("consent_verification");
+  expect(query).toContain("limit 14");
+  expect(query).not.toMatch(/00000000-|ph[xpc]_|https?:|@/);
+  expect(fetch).not.toHaveBeenCalled();
+  expect((await growthSummary()).analytics).toEqual({ status: "disconnected", link: report.link });
 });
 
 it("checks the public page without cookies and rejects incorrect canonicals", async () => {
@@ -153,8 +175,10 @@ it("filters staff, admin pages and test traffic for every visitor query", async 
     const query = JSON.parse(String(init.body)).query.query as string;
     expect(query).toContain("distinct_id not in ('00000000-0000-4000-8000-000000000001')");
     expect(query).toContain("properties.page, '') != '/admin'");
+    expect(query).toContain("and (properties.page='/admin' or properties.landing_page='/admin')");
+    expect(query).toContain("select distinct_id from events where timestamp >=");
     expect(query).toContain("consent_verification");
-    return Response.json({results:query.includes("max(timestamp)") ? [[0,2,6,4,1797811200]] : []});
+    return Response.json({results:query.includes("max(timestamp)") ? [[0,0,1,2,2,6,3,4,4,10,1797811200]] : []});
   });
   vi.stubGlobal("fetch",read);
   const report = await visitorSummary();

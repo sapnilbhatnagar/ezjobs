@@ -1,6 +1,4 @@
-import { useEffect, useState } from "react";
-import { useAdminRead } from "./AdminData";
-import { getBackend } from "../lib/backend";
+import { ReadError, readReport, useAdminRead, useReport } from "./AdminData";
 import type { Audience, visitorSummary } from "../../server/posthogRead";
 import Spinner from "./Spinner";
 
@@ -114,14 +112,7 @@ function RankedList({ title, rows, empty }: { title: string; rows: Ranked; empty
   );
 }
 
-async function visitorsFetch(signal: AbortSignal): Promise<Visitors> {
-  const { auth } = await getBackend();
-  const token = (await auth.getSession()).data.session?.access_token;
-  const response = await fetch("/api/admin?view=visitors", { signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]), headers: { Authorization: `Bearer ${token}` } });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw Error(data.error ?? "Visitor analytics could not be reached.");
-  return data;
-}
+const visitorsFetch = (signal: AbortSignal): Promise<Visitors> => readReport("visitors", signal);
 
 export function useActivity() {
   const { data: activity, error, reload: retry } = useAdminRead<Activity>("ezjobs_admin_activity", { p_days: 14 });
@@ -167,6 +158,12 @@ export function MemberActivity({ activity }: { activity: Activity }) {
 
 export function VisitorTotals({ data, details = false }: { data: Audience; details?: boolean }) {
   const last = data.lastEvent;
+  const totals = [
+    ["Today", data.todayVisitors, data.todayViews],
+    ["Yesterday", data.yesterdayVisitors, data.yesterdayViews],
+    ["7 days", data.visitors, data.views],
+    ["14 days", data.fortnight, data.fortnightViews],
+  ] as const;
   return (
     <section className="admin-card admin-activity">
       <div className="panel-title">
@@ -174,11 +171,13 @@ export function VisitorTotals({ data, details = false }: { data: Audience; detai
         {!details && <a href="#activity" className="admin-action">Visitor details</a>}
       </div>
       <div className="activity-figures">
-        <article><strong>{n(data.todayVisitors)}</strong><span>Today</span></article>
-        <article><strong>{n(data.visitors)}</strong><span>7 days</span></article>
-        <article><strong>{n(data.fortnight)}</strong><span>14 days</span></article>
-        <article><strong>{n(data.views)}</strong><span>Views in 7 days</span></article>
+        {totals.map(([label, visitors, views]) => <article key={label}>
+          <span>{label}</span>
+          <strong>{n(visitors)}</strong>
+          <small>{n(views)} {views === 1 ? "view" : "views"}</small>
+        </article>)}
       </div>
+      <p>Previous 7 days · {n(data.previousVisitors)} visitors · {n(data.previousViews)} page views</p>
       <p role="status">
         PostHog connected · {last ? <>
           {Date.now() - Date.parse(last) > 86400000 && "Quiet for over 24 hours · "}
@@ -187,60 +186,39 @@ export function VisitorTotals({ data, details = false }: { data: Audience; detai
           })} UTC</time>
         </> : "No visitor events in 14 days"}
       </p>
-      <p>Distinct visitors who accepted analytics. Periods include today in UTC.
-        {details && " Signed-in admins, admin pages and consent tests are excluded. Signed-out staff may still count."}</p>
+      <p>Distinct visitors who accepted analytics. Both rolling totals include today so far in UTC.
+        {" "}Excludes signed-in admins and visitor IDs that opened Admin in the past 14 days.
+        {details && " Consent tests are excluded. Shared devices may be missed and signed-out staff on other devices may still count."}</p>
     </section>
   );
 }
 
+export function DailyTraffic({ link }: { link: string }) {
+  return <p>
+    <a className="admin-action" href={link} target="_blank" rel="noreferrer">Open daily traffic in PostHog</a>
+    {" "}Run the query in the EU project. It excludes consent tests and recent Admin browsers. Other staff may count.
+  </p>;
+}
+
 export default function AdminVisitors() {
-  const [visitors, setVisitors] = useState<Visitors | null>(null),
-    [visitorError, setVisitorError] = useState(""),
-    [revision, retry] = useState(0);
-  useEffect(() => {
-    setVisitorError("");
-    const controller = new AbortController();
-    visitorsFetch(controller.signal)
-      .then((data) => { if (!controller.signal.aborted) setVisitors(data); })
-      .catch((e) => { if (!controller.signal.aborted) setVisitorError((e as Error).message); });
-    return () => controller.abort();
-  }, [revision]);
+  const { data: visitors, refresh, loading, failed } = useReport("Visitors", true, visitorsFetch);
   return (
     <>
     {visitors?.configured && <VisitorTotals data={visitors.summary} details />}
     <section className="admin-card admin-activity">
       <div className="panel-title">
         <h2>Visitor behaviour</h2>
-        {visitors && <button className="admin-action" onClick={() => { setVisitors(null); retry((n) => n + 1); }}>Refresh</button>}
+        {visitors && <button className="admin-action" disabled={loading} onClick={refresh}>Refresh</button>}
       </div>
+      {failed && <ReadError error="Visitor report unavailable." retry={refresh} />}
       {!visitors ? (
-        visitorError ? (
-          <p role="alert">
-            {visitorError}{" "}
-            <button className="admin-action" onClick={() => retry((n) => n + 1)}>
-              Retry
-            </button>
-          </p>
-        ) : (
-          <div className="admin-empty small">
-            <Spinner size={24} label="Loading visitors" />
-          </div>
-        )
+        !failed && <div className="admin-empty small"><Spinner size={24} label="Loading visitors" /></div>
       ) : !visitors.configured ? (
         <div className="activity-setup">
+          <DailyTraffic link={visitors.link} />
           <p>
-            Visitor analytics needs read access to PostHog. In PostHog, create a personal API key with only the{" "}
-            <strong>Query: read</strong> scope for project {visitors.project}, then add it to Vercel as{" "}
-            <code>POSTHOG_PERSONAL_API_KEY</code> (Production) and redeploy.
+            For automatic updates, set <code>POSTHOG_PERSONAL_API_KEY</code> on the ezjobs-site Worker with query read access only to EU project {visitors.project}.
           </p>
-          <a
-            className="activity-link"
-            href={`https://eu.posthog.com/project/${visitors.project}/activity/explore`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open PostHog
-          </a>
         </div>
       ) : (
         <>

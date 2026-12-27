@@ -1,4 +1,4 @@
-import type { BingDay } from "../shared/bing.ts";
+import { bingReport, type BingDay } from "../shared/bing.ts";
 export type { BingDay } from "../shared/bing.ts";
 
 // Who reads EzJobs for ChatGPT, Perplexity, Claude, Google and Bing, for administrators. Cloudflare counts every
@@ -47,12 +47,13 @@ function availability(found: Record<string, Row[]>, dates: string[]) {
   if (keys.some(k => !Array.isArray(found[k]) || found[k].length >= 1000)) return;
   return dates.map(date => {
     const count = (key: Series) => {
-      let requests = 0, failed = 0;
+      let requests = 0, failed = 0, http402 = 0;
       for (const { count, dimensions: d } of found[key]) if (d.date === date) {
         requests += count;
+        if (d.edgeResponseStatus === 402) http402 += count;
         if (d.edgeResponseStatus === 429 || d.edgeResponseStatus! >= 500) failed += count;
       }
-      return { requests, failed };
+      return { requests, failed: failed + http402, http402 };
     };
     return { date, lists: count("lists"), vacancies: count("vacancies"), bingbot: count("bingbot") };
   });
@@ -110,12 +111,43 @@ export async function siteReaders(at = Date.now(), send: typeof fetch = fetch) {
 }
 
 type Sent = { today: number; yesterday: number; waiting: number; last: string | null; failed: string | null } | null;
-/** People who came from another site, counted by our own Worker, what it told Bing and Google, and Bing's own figures. It checks the administrator itself. */
+
+function reportDate(day: string, year = true) {
+  return new Date(day).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: year ? "numeric" : undefined });
+}
+
+function period(start: string, end: string) {
+  if (start === end) return reportDate(end);
+  return reportDate(start, start.slice(0, 4) !== end.slice(0, 4)) + " to " + reportDate(end);
+}
+
+/** Keep dates beside the totals they describe, including when only one feed has results. */
+export function bingFigures(rows: BingDay[] | null) {
+  const { days, latest, change, impressions, clicks } = bingReport(rows ?? []);
+  const difference = change?.difference ?? 0;
+  const comparison = !change ? "" : (difference === 0 ? "Unchanged" :
+    Math.abs(difference).toLocaleString("en-GB") + (difference > 0 ? " more" : " fewer")) + " since " + reportDate(change.since, false);
+  const traffic = (metric: typeof clicks) => metric && ({
+    value: metric.total,
+    note: period(metric.start, metric.end) + (metric.days > 1 ? " · " + metric.days + " reported days" : ""),
+  });
+  return {
+    bingDays: rows ? days : null,
+    bingStats: {
+      indexed: latest && { value: latest.held!, date: latest.date, comparison, links: latest.links,
+        note: reportDate(latest.date) + (comparison ? " · " + comparison : "") },
+      impressions: traffic(impressions), clicks: traffic(clicks),
+    },
+  };
+}
+
+/** Referred requests counted at the Worker, submission totals and Bing's own figures. The Worker checks the administrator itself. */
 export async function siteArrivals(authorization: string, at = Date.now(), send: typeof fetch = fetch) {
   const answer = await send(index + "/report", { headers: { Authorization: authorization }, signal: AbortSignal.timeout(9000) });
   if (!answer.ok) throw Error("report_" + answer.status);
   const { arrivals, bing, google, assistants, bingDays } = (await answer.json()) as { arrivals: Record<string, Record<string, number>>; bing: Sent; google: Sent; assistants: { today: number; yesterday: number }; bingDays?: BingDay[] | null };
-  const from = new Date(at - 13 * dayMs).toISOString().slice(0, 10), people: Record<string, number> = {};
-  for (const [day, sources] of Object.entries(arrivals)) if (day >= from) for (const [source, count] of Object.entries(sources)) people[source] = (people[source] ?? 0) + count;
-  return { status: "connected" as const, people, bing, google, assistants, bingDays: bingDays ?? null };
+  const start = new Date(Math.max(at - 13 * dayMs, Date.UTC(2026, 11, 24))).toISOString().slice(0, 10);
+  const end = new Date(at).toISOString().slice(0, 10), people: Record<string, number> = {};
+  for (const [day, sources] of Object.entries(arrivals)) if (day >= start && day <= end) for (const [source, count] of Object.entries(sources)) people[source] = (people[source] ?? 0) + count;
+  return { status: "connected" as const, period: period(start, end), people, bing, google, assistants, ...bingFigures(bingDays ?? null) };
 }

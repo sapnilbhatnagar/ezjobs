@@ -1,4 +1,5 @@
 import { guidePaths } from "../../shared/analytics.ts";
+import { bingReport } from "../../shared/bing.ts";
 import { site } from "../../shared/marketing.ts";
 
 type Row = Record<string, unknown>;
@@ -54,7 +55,11 @@ function category(row: Row, status: number | null) {
   return "other";
 }
 
-export function bingDiagnostics(feeds: Row[], crawls: Row[], issues: Row[], quota: Row | null, secret = "") {
+export function bingDiagnostics(feeds: Row[], crawls: Row[], issues: Row[], quota: Row | null, secret = "", traffic: Row[] = []) {
+  const { change, impressions, clicks } = bingReport([
+    ...crawls.map(row => ({ date: bingDate(row.Date) ?? "", held: count(row.InIndex) ?? undefined })),
+    ...traffic.map(row => ({ date: bingDate(row.Date) ?? "", shown: count(row.Impressions) ?? undefined, clicks: count(row.Clicks) ?? undefined })),
+  ]);
   const history = crawls.flatMap(row => {
     const day = bingDate(row.Date);
     return day ? [{
@@ -83,6 +88,7 @@ export function bingDiagnostics(feeds: Row[], crawls: Row[], issues: Row[], quot
     })),
     quotaRemaining: { daily: count(quota?.DailyQuota), monthly: count(quota?.MonthlyQuota) },
     latest: history.at(-1) ?? null, history,
+    indexChange: change, impressions, clicks,
     note: "Bing reports crawl errors, robots exclusions and HTTP counts separately. They can overlap. The issue list may be empty even when crawl errors are reported.",
     urlIssues: issues.length,
     issueRowsByCategory: categories,

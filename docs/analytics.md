@@ -2,6 +2,8 @@
 
 ## Vercel Web Analytics
 
+Historical after the 27 December 2026 move to Cloudflare. The production build leaves VITE_VERCEL_ENV unset. Use PostHog EU for current traffic. Each system counts visitors independently, so keep the series separate.
+
 Enabled on 26 November 2026 for the `grapevine9/ezjobs` project. The shared app and guide initialiser starts Vercel after the visitor accepts optional analytics. Page views use the existing route allowlist, with guides grouped under `/guides` and unknown routes grouped under `/other`. Filters, query-only navigation and fragments are excluded. Revoking consent stops subsequent page views in the current tab and other tabs using the shared browser preference. Vercel receives page views on Production and Preview builds through `/_vercel/insights/*`. Use the environment filter to select either deployment type. [Vercel Analytics dashboard](https://vercel.com/grapevine9/ezjobs/analytics?environment=all)
 
 ## PostHog product analytics
@@ -10,7 +12,11 @@ Added 8 November 2026. PostHog EU Cloud project [339484](https://eu.posthog.com/
 
 ## Configuration and consent
 
-`VITE_POSTHOG_KEY` is the public write-only project token. `VITE_POSTHOG_HOST` is `https://eu.i.posthog.com`. Both are configured for Vercel production and read by the verified Stripe cancellation webhook too. These are public SDK settings, not PostHog personal/read API credentials. Never commit actual values.
+`VITE_POSTHOG_KEY` is the public write-only project token. `VITE_POSTHOG_HOST` is `https://eu.i.posthog.com`. Supply the production values for the Cloudflare build. The verified Stripe cancellation webhook also reads these settings. Never commit actual values.
+
+Admin uses a separate `POSTHOG_PERSONAL_API_KEY` secret on ezjobs-site, restricted to query read access for EU project 339484. Without it, Admin links to an aggregate daily query in the operator’s own PostHog session. The URL contains no credentials or staff IDs. Sign in to the EU region and run the query. Only days with measured public views appear.
+
+Visitor reports count distinct IDs within each period. They exclude consent tests, Admin pages, Admin landing sessions and any ID with an Admin page view or Admin landing in the same 14 UTC dates. The server additionally excludes the confirmed staff roster and fails closed if that lookup fails. The direct query cannot use that roster. Shared browsers may be excluded and staff on other browsers can still count. The seven and fourteen day windows include today so far. The previous week is the seven dates before the current window.
 
 `src/main.tsx` calls `initialiseAnalytics()` once outside React StrictMode. Static guides use `src/guideAnalytics.tsx`, built as a separate Vite entry and added by `scripts/seo/build-guides.mjs`. Neither document loads or initializes the SDK or makes any PostHog request before an explicit acceptance. Pre-consent actions are discarded rather than replayed on acceptance. Accepted actions occurring during the asynchronous SDK import have a bounded queue of 40.
 

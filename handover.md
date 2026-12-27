@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 27 December 2026 · Bing and visitors
+
+Open Admin’s Bing page for indexed pages, impressions, clicks, referred job requests and verified crawler failures. The index and traffic dates can differ. The operator check is `node --env-file=.env.local scripts/seo/bing.mjs --edge`. Do not resubmit a pending sitemap or bypass IndexNow’s retry time.
+
+Use the EU PostHog project 339484. Admin links to the daily query when ezjobs-site lacks its own query read secret. The link excludes IDs seen on Admin and consent tests without embedding the staff roster. An authenticated server read also excludes confirmed staff accounts. Public job requests and Cloudflare totals can include robots and repeats. Never add them to visitor totals or combine Vercel and PostHog visitor counts.
+
 ## 27 December 2026 · Search and job lookups
 
 Keep the index Worker’s SITE binding pointed at ezjobs-site. A direct same-zone request reached the paused origin on jobs missing from the index. Version 489ad6b8 passed all 100 affected public job paths. The daily SEO report checks for 404 and noindex on a missing job. Check live roles and the 37 dated pages in the static sitemap separately. Vercel remains blocked and the public routes run on Cloudflare.

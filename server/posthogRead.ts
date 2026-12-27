@@ -24,39 +24,63 @@ export async function hogql<T extends unknown[]>(query: string): Promise<T[]> {
 const text = (v: unknown) => (typeof v === "string" && v ? v.slice(0, 120) : "(none)");
 const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
-// Apply the same exclusions to every report, including public pages visited by staff.
+// An Admin page view can precede identification. Keep those visitor IDs out of
+// the same 14-day window even when they later browse the public site.
+const windowUTC = "timestamp >= toStartOfDay(now(), 'UTC') - interval 13 day and timestamp <= now()";
+const publicScope = `from events where ${windowUTC}
+    and coalesce(properties.utm_campaign, '') != 'consent_verification'
+    and coalesce(properties.page, '') != '/admin'
+    and coalesce(properties.landing_page, '') != '/admin'
+    and distinct_id not in (
+      select distinct_id from events where ${windowUTC} and event='page_view'
+        and (properties.page='/admin' or properties.landing_page='/admin')
+    )`;
+
+// Open a read-only query with the operator's PostHog session. Never encode
+// staff IDs or API credentials in a browser link.
+export function dailyReportLink() {
+  const query = `SELECT toDate(timestamp, 'UTC') as day_utc, uniqExact(distinct_id) as visitors, count() as page_views,
+    uniqExactIf(distinct_id, properties.utm_source='bing') as bing_visitors,
+    uniqExactIf(distinct_id, properties.utm_source='google') as google_visitors
+    ${publicScope} and event='page_view' group by 1 order by 1 desc limit 14`;
+  return `https://eu.posthog.com/project/${encodeURIComponent(PROJECT)}/sql#q=${encodeURIComponent(query.replace(/\s+/g, " "))}`;
+}
+
 // Fail closed if the roster is unavailable. Never return account IDs to the client.
 export async function publicEvents() {
   const staff = await serviceRpc<string[]>("ezjobs_analytics_staff", {}, 4000);
   if (!staff.every(id => /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id)))
     throw Error("invalid_staff_roster");
-  return `from events where timestamp >= toStartOfDay(now(), 'UTC') - interval 13 day
-    and timestamp <= now()
-    and event in (${analyticsEvents.map(e => `'${e}'`).join(",")})
-    and coalesce(properties.utm_campaign, '') != 'consent_verification'
-    and coalesce(properties.page, '') != '/admin'
-    and coalesce(properties.landing_page, '') != '/admin'
+  return `${publicScope} and event in (${analyticsEvents.map(e => `'${e}'`).join(",")})
     ${staff.length ? `and distinct_id not in (${staff.map(id => `'${id}'`).join(",")})` : ""}`;
 }
 
 const today = "toStartOfDay(now(), 'UTC')";
+const yesterday = `timestamp >= ${today} - interval 1 day and timestamp < ${today}`;
 const week = `timestamp >= ${today} - interval 6 day`;
 export async function audience(period: string) {
-  const [row] = await hogql<[number, number, number, number, number]>(`
+  const [row] = await hogql<number[]>(`
     select uniqExactIf(distinct_id, event='page_view' and timestamp >= ${today}),
+      countIf(event='page_view' and timestamp >= ${today}),
+      uniqExactIf(distinct_id, event='page_view' and ${yesterday}),
+      countIf(event='page_view' and ${yesterday}),
       uniqExactIf(distinct_id, event='page_view' and ${week}),
       countIf(event='page_view' and ${week}),
+      uniqExactIf(distinct_id, event='page_view' and timestamp < ${today} - interval 6 day),
+      countIf(event='page_view' and timestamp < ${today} - interval 6 day),
       uniqExactIf(distinct_id, event='page_view'),
+      countIf(event='page_view'),
       toUnixTimestamp(max(timestamp))
     ${period}`);
-  if (!row || row.length !== 5 || !row.every(value => Number.isFinite(Number(value)))) throw Error("missing_audience");
-  const [todayVisitors, visitors, views, fortnight, last] = row.map(Number);
-  return { todayVisitors, visitors, views, fortnight, lastEvent: last ? new Date(last * 1000).toISOString() : null };
+  if (!row || row.length !== 11 || !row.every(value => /^\d+$/.test(String(value)) && Number.isSafeInteger(Number(value)))) throw Error("missing_audience");
+  const [todayVisitors, todayViews, yesterdayVisitors, yesterdayViews, visitors, views, previousVisitors, previousViews, fortnight, fortnightViews, last] = row.map(Number);
+  return { todayVisitors, todayViews, yesterdayVisitors, yesterdayViews, visitors, views, previousVisitors, previousViews,
+    fortnight, fortnightViews, lastEvent: last ? new Date(last * 1000).toISOString() : null };
 }
 export type Audience = Awaited<ReturnType<typeof audience>>;
 
 export async function visitorSummary() {
-  if (!process.env.POSTHOG_PERSONAL_API_KEY) return { configured: false as const, project: PROJECT };
+  if (!process.env.POSTHOG_PERSONAL_API_KEY) return { configured: false as const, project: PROJECT, link: dailyReportLink() };
   const period = await publicEvents();
   const recent = `${period} and ${week}`;
   const [summary, days, events, pages, sources, companies] = await Promise.all([

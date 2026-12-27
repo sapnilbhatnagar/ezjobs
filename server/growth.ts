@@ -1,4 +1,4 @@
-import { audience, hogql, publicEvents } from "./posthogRead.ts";
+import { audience, dailyReportLink, hogql, publicEvents } from "./posthogRead.ts";
 import { discovery, latest } from "./worldStorage.ts";
 import { siteArrivals, siteReaders } from "./siteReaders.ts";
 import { guidePaths } from "../shared/analytics.ts";
@@ -32,7 +32,7 @@ export async function searchLandings() {
 export type SearchLandings = Awaited<ReturnType<typeof searchLandings>>;
 
 async function referrals(at: number) {
-  if (!process.env.POSTHOG_PERSONAL_API_KEY) return { status: "disconnected" as const };
+  if (!process.env.POSTHOG_PERSONAL_API_KEY) return { status: "disconnected" as const, link: dailyReportLink() };
   const period = await publicEvents();
   const scope = `${period} and properties.utm_source in (${sources.map(s => `'${s}'`).join(',')})`;
   const [summary, totals, days] = await Promise.all([

@@ -1,5 +1,11 @@
 # EzJobs design system
 
+## 27 December 2026 · Admin traffic
+
+Keep each Bing count beside its reporting dates. Distinguish a measured zero from a missing report. Put the index change alongside the current count and show the earlier date. The Cloudflare table counts requests, including HTTP 402 failures. Keep referred requests separate from consented visitor IDs.
+
+Pair visitors and page views for today, yesterday, seven days and fourteen days. Label the partial day and the Admin exclusion. Offer the daily report in PostHog EU when the Worker has no read access.
+
 ## 27 December 2026 · Billing history
 
 Keep the Stripe check on Admin Payments. Compare receipts that Fabric can retrieve and show unavailable reads separately from discrepancies. Preserve historical receipts in payment totals. Existing subscribers and people with a scheduled pass use the EzJobs customer portal to manage it.

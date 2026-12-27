@@ -1,4 +1,5 @@
-import { VisitorTotals } from "./AdminActivity";
+import { readReport, useReport } from "./AdminData";
+import { DailyTraffic, VisitorTotals } from "./AdminActivity";
 import MarketingQueue from "./MarketingQueue";
 import AdminMarketing, { SearchTools } from "./AdminMarketing";
 import { useEffect, useState } from "react";
@@ -95,17 +96,6 @@ const date = (value: string | null, time = true) =>
     : "Unavailable";
 const views = (data: Channel) => data.daily.reduce((sum, d) => sum + d.views, 0);
 
-export async function readReport(view: "templates" | "plan" | "growth" | "landings" | "reddit" | "search", signal: AbortSignal) {
-  const { auth } = await getBackend();
-  const token = (await auth.getSession()).data.session?.access_token;
-  if (!token) throw Error();
-  const res = await fetch("/api/admin?view=" + view, {
-    signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
-    headers: { Authorization: "Bearer " + token },
-  });
-  if (!res.ok) throw Error();
-  return res.json();
-}
 const referrals = (signal: AbortSignal): Promise<Growth> => readReport("growth", signal);
 const search = (signal: AbortSignal): Promise<SearchReport> => readReport("search", signal);
 const landings = (signal: AbortSignal): Promise<SearchLandings> => readReport("landings", signal);
@@ -122,49 +112,6 @@ async function pages(signal: AbortSignal) {
     if (page.status === null || page.status >= 500) break;
   }
   return results;
-}
-
-// Open the requested report once even if Safari hasn't reported visibility yet.
-// Share recent results across views and pause scheduled updates in hidden tabs.
-export function useReport<T>(label: string, enabled: boolean, read: (signal: AbortSignal) => Promise<T>) {
-  const [revision, update] = useState(0);
-  const [report, setReport] = useState<{ data?: T; at?: number; revision?: number; failed?: boolean }>({});
-  useEffect(() => {
-    if (!enabled) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    let last = report.revision === revision ? (report.at ?? 0) : 0;
-    let running = false;
-    async function refresh() {
-      if (running || (last > 0 && (document.hidden || Date.now() - last < 900000))) return;
-      running = true;
-      setReport((old) => ({ ...old, failed: false, revision: undefined }));
-      try {
-        const data = await read(signal);
-        if (!signal.aborted) setReport({ data, at: Date.now(), revision });
-      } catch {
-        if (!signal.aborted) setReport((old) => ({ ...old, failed: true, revision }));
-      } finally {
-        last = Date.now();
-        running = false;
-      }
-    }
-    void refresh();
-    const timer = setInterval(refresh, 60000);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      controller.abort();
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [enabled, read, revision]);
-  return {
-    ...report,
-    label,
-    enabled,
-    refresh: () => update((n) => n + 1),
-    loading: enabled && report.revision !== revision,
-  };
 }
 
 function Trend({
@@ -431,7 +378,10 @@ function Operations({ data: d }: { data: Monitor }) {
 
 type Reading = Extract<Growth["readers"], { status: "connected" }>;
 type Arrivals = Extract<Growth["arrivals"], { status: "connected" }>;
-const cameNote = "Job page visits cover up to 14 days from 24 December 2026. Repeat visits count and cached pages can be missed.";
+const cameNote = "Referrers and tags identify requests. Repeats, bots and failed loads can count. Cached pages can be missed.";
+function failures({ requests, failed, http402 }: NonNullable<Reading["availability"]>[number]["bingbot"]) {
+  return requests ? n(failed) + " of " + n(requests) + (http402 ? " · " + n(http402) + " HTTP 402" : "") : "No requests observed";
+}
 
 export function Indexing({ arrivals, coverage, loading, searching }: {
   arrivals?: Arrivals;
@@ -439,7 +389,7 @@ export function Indexing({ arrivals, coverage, loading, searching }: {
   loading: boolean;
   searching: boolean;
 }) {
-  const bing = arrivals?.bingDays?.filter((day) => day.held !== undefined).at(-1);
+  const bing = arrivals?.bingStats?.indexed;
   return (
     <section className="admin-card admin-indexing">
       <div className="panel-title">
@@ -456,13 +406,13 @@ export function Indexing({ arrivals, coverage, loading, searching }: {
           <tbody>
             {(["google", "bing"] as const).map((source) => {
               const sent = arrivals?.[source];
-              const count = source === "google" ? coverage?.indexed : bing?.held;
+              const count = source === "google" ? coverage?.indexed : bing?.value;
               const day = source === "google" ? coverage?.date : bing?.date;
               const pending = source === "google" ? searching : loading;
               return (
                 <tr key={source}>
                   <td><a href={"#" + source}>{channels[source].name}</a></td>
-                  <td><strong>{count == null ? pending ? "Loading" : "Unavailable" : n(count)}</strong></td>
+                  <td><strong>{count == null ? pending ? "Loading" : "Unavailable" : n(count)}</strong>{source === "bing" && bing?.comparison && <small>{bing.comparison}</small>}</td>
                   <td>{day ? searchDate(day) : "No date"}</td>
                   {sent ? <>
                     <td>{n(sent.today)}</td>
@@ -475,13 +425,14 @@ export function Indexing({ arrivals, coverage, loading, searching }: {
           </tbody>
         </table>
       </div>
-      <p>Submission alerts an engine to a page. Only its own report confirms indexing. Google resets daily counts at midnight Pacific time and Bing uses UTC.</p>
+      <p>Only the engine confirms indexing. Submission counts reset at midnight Pacific time for Google and UTC for Bing.</p>
     </section>
   );
 }
-/** What the robots of each service read, and who came from there. Counted at the server, for every visit and without cookies. */
+/** Requests from crawlers and referring sites are measured independently of visitor analytics. */
 export function Readers({ reading, arrivals, source }: { reading?: Reading; arrivals?: Arrivals; source?: Channel["source"] }) {
   const came = (id: string) => (arrivals ? n(arrivals.people[id] ?? 0) : "Unavailable");
+  const referred = (arrivals?.period ?? "Up to 14 days") + " · UTC";
   const since = reading?.since ? "Cloudflare · " + date(reading.since, false) + " to today · UTC" : "Cloudflare · UTC";
   if (!source)
     return (
@@ -500,7 +451,7 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
                 <th>Read for search</th>
                 <th>Read for training</th>
                 <th>Turned away</th>
-                <th>Job page visits</th>
+                <th>Referred requests</th>
               </tr>
             </thead>
             <tbody>
@@ -520,20 +471,20 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
           </table>
         </div>}
         <p>
-          Opened for a person counts assistant requests to answer a question. Perplexity requests are unverified. {cameNote}
+          Opened for a person counts assistant requests to answer a question. Perplexity requests are unverified.
           {arrivals && ` AI apps connected to EzJobs asked ${n(arrivals.assistants.today)} questions today and ${n(arrivals.assistants.yesterday)} yesterday.`}
         </p>
+        {arrivals && <p>Job pages · {referred}. {cameNote}</p>}
         {reading?.availability && <>
           <h3>Page availability</h3>
-          <p>Failed requests out of all GET requests. Counts include HTTP 429 and server errors. Cloudflare may sample traffic. Today is incomplete.</p>
+          <p>Failed GET requests include HTTP 402, HTTP 429 and server errors. Cloudflare may sample traffic. Today is incomplete.</p>
           <div className="admin-table-wrap">
             <table className="admin-table">
               <thead><tr><th>Day · UTC</th><th>Directory pages</th><th>Vacancies</th><th>Verified Bingbot · sitewide</th></tr></thead>
               <tbody>{reading.availability.slice().reverse().map(day => (
                 <tr key={day.date}>
                   <td>{day.date}</td>
-                  {[day.lists, day.vacancies, day.bingbot].map(({ failed, requests }, i) =>
-                    <td key={i}>{requests ? n(failed) + " of " + n(requests) : "No requests observed"}</td>)}
+                  {[day.lists, day.vacancies, day.bingbot].map((counts, i) => <td key={i}>{failures(counts)}</td>)}
                 </tr>
               ))}</tbody>
             </table>
@@ -543,18 +494,26 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
     );
   const name = channels[source].name, own = reading?.readers.find((r) => r.source === source);
   const sent = source === "bing" ? arrivals?.bing : source === "google" ? arrivals?.google : null;
-  const days = (source === "bing" && arrivals?.bingDays) || [], held = days.filter((d) => d.held !== undefined).at(-1);
-  const total = (of: "shown" | "clicks") => days.some((d) => d[of] !== undefined)
-    ? n(days.reduce((sum, d) => sum + (d[of] ?? 0), 0)) : "No figure";
+  const days = source === "bing" ? arrivals?.bingDays ?? [] : [];
+  const stats = arrivals?.bingStats;
+  const metric = (label: string, data?: Arrivals["bingStats"]["clicks"]) =>
+    [label, data ? n(data.value) : "No figure", data?.note ?? "Awaiting a report from Bing"];
+  const access = source === "bing" ? reading?.availability?.at(-1) : undefined;
   return (
     <>
       <div className="admin-kpis">
         {(
           [
-            ...(held ? [["Pages in Bing", n(held.held!), "Bing's own count, " + date(held.date, false)], ["Shown in results", total("shown"), "Bing's count, last 4 weeks"], ["Clicks in results", total("clicks"), "Bing's count, last 4 weeks"]] : []),
-            ["Job page visits", came(source), "From " + name + " · Includes repeats"],
-            ...(own && source !== "bing" ? [["Opened for a person", n(own.asked), "To answer a question in a chat"]] : []),
-            ...(own && !held ? [["Read for search", n(own.search), "So a page can be found later"]] : []),
+            ...(source === "bing" ? [
+              metric("Pages in Bing", stats?.indexed),
+              metric("Shown in results", stats?.impressions),
+              metric("Clicks in results", stats?.clicks),
+            ] : []),
+            ["Referred requests", came(source), "Job pages · " + referred],
+            ...(own && source !== "bing" ? [
+              ["Opened for a person", n(own.asked), "To answer a question in a chat"],
+              ["Read for search", n(own.search), "So a page can be found later"],
+            ] : []),
             ...(own?.training ? [["Read for training", n(own.training), "To teach the model"]] : []),
           ] as [string, string, string][]
         ).map(([label, value, note]) => (
@@ -565,11 +524,11 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
           </article>
         ))}
       </div>
-      {held && (
+      {days.length > 0 && (
         <section className="admin-card">
           <div className="panel-title">
-            <h2>What Bing says</h2>
-            <span>Bing Webmaster Tools · last 7 days</span>
+            <h2>Bing search performance</h2>
+            <span>Latest reports from Bing Webmaster Tools</span>
           </div>
           <div className="admin-table-wrap">
             <table className="admin-table channel-table">
@@ -598,8 +557,8 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
               </tbody>
             </table>
           </div>
-          <p>Robots rules protect private and filtered pages. Error counts can overlap. A 4xx response can mean a closed vacancy or a request limit. A 5xx response means the server failed to return a page.</p>
-          <p>{held.links !== undefined && <>Bing reports {n(held.links)} incoming links. </>}Figures can take two days to update.</p>
+          <p>Bing updates indexing and traffic separately. No figure means no report for that date. Error counts can overlap. A 4xx can mean a closed job or request limit. A 5xx means a server error.</p>
+          {stats?.indexed?.links !== undefined && <p>Incoming links · {n(stats.indexed.links)}</p>}
         </section>
       )}
       <section className="admin-card">
@@ -612,6 +571,8 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
           )}
         </div>
         <p>{since}</p>
+        {access && <p>Verified Bingbot failures · {date(access.date, false)} UTC so far · {failures(access.bingbot)} ·{" "}
+          <a className="admin-action" href="#growth">Page availability</a></p>}
         {own && (
           <Trend
             names={["for a person", "for search"]}
@@ -647,7 +608,7 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
           {sent && `EzJobs told ${name} about ${n(sent.today)} pages today and ${n(sent.yesterday)} yesterday. ${n(sent.waiting)} are waiting. `}
           {sent?.failed && "The last submission failed. "}
           {!reading && "Cloudflare could not return its counts. "}
-          {source === "bing" && arrivals && !held && "Bing's own figures are not available. "}
+          {source === "bing" && arrivals && !days.length && "Bing's own figures are not available. "}
           {cameNote}
           {source === "perplexity" && " Cloudflare does not confirm that these readers belong to Perplexity."}
         </p>
@@ -693,22 +654,10 @@ function Traffic({ data, source }: { data: Channel[]; source?: Channel["source"]
             <section className="admin-card">
               <h2>Attribution</h2>
               <dl className="monitor-list">
-                <div>
-                  <dt>Campaign tag only</dt>
-                  <dd>{channel.tags}</dd>
-                </div>
-                <div>
-                  <dt>Referrer only</dt>
-                  <dd>{channel.referrers}</dd>
-                </div>
-                <div>
-                  <dt>Both</dt>
-                  <dd>{channel.both}</dd>
-                </div>
-                <div>
-                  <dt>Unknown</dt>
-                  <dd>{views(channel) - channel.tags - channel.referrers - channel.both}</dd>
-                </div>
+                {Object.entries({
+                  "Campaign tag only": channel.tags, "Referrer only": channel.referrers, Both: channel.both,
+                  Unknown: views(channel) - channel.tags - channel.referrers - channel.both,
+                }).map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{n(count)}</dd></div>)}
               </dl>
             </section>
           </div>
@@ -771,8 +720,7 @@ function Traffic({ data, source }: { data: Channel[]; source?: Channel["source"]
           </div>
         )}
         <p>
-          Consented traffic only. Signed-in admins and admin pages are excluded. Visitors count distinct IDs. Other columns count events. Paid returns require
-          a verified payment and a return to EzJobs.
+          Visitors count distinct IDs with consent. Other columns count events. Excludes signed-in admins and visitor IDs that opened Admin in the past 14 days. Paid returns require a verified payment and a return to EzJobs.
         </p>
         {channel && (
           <p>
@@ -834,7 +782,7 @@ export function LandingReport({ data }: { data: SearchLandings }) {
           </div>
           <p>
             Visitors count distinct IDs per page across all sources. Search and AI counts require a matching
-            referrer. Previews and checkout starts count events across all sources and exclude signed-in admins. Signed-out visits can include staff.
+            referrer. Previews and checkout starts count events across all sources. We exclude signed-in admins and visitor IDs that opened Admin in the past 14 days. Other devices can include staff.
           </p>
         </>
       ) : <p>No consented activity recorded for these landing pages yet.</p>}
@@ -1069,7 +1017,8 @@ export default function AdminGrowth({ view }: { view: string }) {
           {analytics?.status === "connected" ? <VisitorTotals data={analytics.summary} /> :
             <section className="admin-card">
               <h2>Visitors</h2>
-              <p role="status">{traffic.loading ? "Loading visitors" : analytics?.status === "disconnected" ? "PostHog read access is disconnected." : "PostHog could not return traffic data."}</p>
+              {analytics?.status === "disconnected" ? <DailyTraffic link={analytics.link} /> :
+                <p role="status">{traffic.loading ? "Loading visitors" : "PostHog could not return traffic data."}</p>}
             </section>}
           {google.data ? <GoogleReport data={google.data} overview /> :
             <section className="admin-card">
@@ -1126,12 +1075,10 @@ export default function AdminGrowth({ view }: { view: string }) {
         (analytics.status === "connected" ? (
           <Traffic data={analytics.channels} source={channel} />
         ) : !overview && (
-          <p role="status" className="admin-card">
-            Channel metrics unavailable.{" "}
-            {analytics.status === "disconnected"
-              ? "PostHog read access is disconnected."
-              : "PostHog could not return traffic data."}
-          </p>
+          <div className="admin-card">
+            {analytics.status === "disconnected" ? <DailyTraffic link={analytics.link} /> :
+              <p role="status">PostHog could not return traffic data.</p>}
+          </div>
         ))}
     </>
   );

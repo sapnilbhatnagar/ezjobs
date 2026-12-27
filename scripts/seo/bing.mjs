@@ -51,13 +51,14 @@ async function staticSitemap() {
 }
 
 const { xml, live } = await staticSitemap();
-const [feeds, crawls, issues, quota, edge] = await Promise.all([
+const [feeds, crawls, issues, quota, traffic, edge] = await Promise.all([
   bing("GetFeeds"), bing("GetCrawlStats"), bing("GetCrawlIssues"),
   bing("GetUrlSubmissionQuota").catch(() => null),
+  bing("GetRankAndTrafficStats").catch(() => []),
   token ? bingEdge(token) : undefined,
 ]);
 const main = feeds.find(item => item.Url === feedUrl);
-console.log(JSON.stringify({ staticUrls: live.size, ...bingDiagnostics(feeds, crawls, issues, quota, key), edge }, null, 2));
+console.log(JSON.stringify({ staticUrls: live.size, ...bingDiagnostics(feeds, crawls, issues, quota, key, traffic), edge }, null, 2));
 if (process.argv.includes("--refresh-static")) {
   const today = new Date().toISOString().slice(0, 10);
   if (main?.Status !== "Success" || !Number.isInteger(main.UrlCount) || !date(main.Submitted) || !date(main.LastCrawled))

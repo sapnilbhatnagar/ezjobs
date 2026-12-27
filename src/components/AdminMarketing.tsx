@@ -3,7 +3,7 @@ import type { Growth } from "../../server/growth";
 import { useState } from "react";
 import { site } from "../../shared/marketing";
 import type { marketingTemplates } from "../../server/marketingTemplates";
-import { readReport, useReport } from "./AdminGrowth";
+import { readReport, useReport } from "./AdminData";
 import { useAuth } from "../lib/Auth";
 import { getBackend } from "../lib/backend";
 import { guidePaths } from "../../shared/analytics";

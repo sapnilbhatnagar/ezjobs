@@ -6,6 +6,21 @@ import { bingDate, bingDiagnostics, bingEdge } from "./bingDiagnostics.ts";
 
 const date = (day: number) => `/Date(${Date.UTC(2026, 11, day)})/`;
 
+it("reports Bing indexing changes and traffic over independently measured dates", () => {
+  const result = bingDiagnostics([], [
+    { Date: date(26), InIndex: 244 }, { Date: date(25), InIndex: 97 }, { Date: date(27), InIndex: null },
+  ], [], null, "secret", [
+    { Date: date(25), Impressions: 2, Clicks: 0, Url: "secret" },
+    { Date: date(23), Impressions: 3 }, { Date: date(23), Impressions: 3, Clicks: -1 },
+    { Date: date(24), Impressions: "secret" }, { Date: "bad", Impressions: 50 },
+  ]);
+  expect(result.indexChange).toEqual({ since: "2026-12-25", difference: 147 });
+  expect(result.impressions).toEqual({ start: "2026-12-23", end: "2026-12-25", days: 2, total: 5 });
+  expect(result.clicks).toEqual({ start: "2026-12-25", end: "2026-12-25", days: 1, total: 0 });
+  expect(JSON.stringify(result)).not.toContain("secret");
+  expect(bingDiagnostics([], [], [], null)).toMatchObject({ indexChange: null, impressions: null, clicks: null });
+});
+
 it("keeps Bing's aggregate metrics separate when no URL issues are returned", () => {
   const result = bingDiagnostics([], [
     { Date: date(24), CrawlErrors: 34, Code4xx: 17, Code5xx: 0, BlockedByRobotsTxt: 17 },

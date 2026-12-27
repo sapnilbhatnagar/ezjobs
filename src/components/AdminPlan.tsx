@@ -1,7 +1,7 @@
 import { Doors } from "./Dashboards";
 
 import type { trafficPlan } from "../../server/trafficPlan";
-import { readReport, useReport } from "./AdminGrowth";
+import { readReport, useReport } from "./AdminData";
 
 const loadPlan = (signal: AbortSignal): Promise<ReturnType<typeof trafficPlan>> => readReport("plan", signal);
 

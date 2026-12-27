@@ -1,5 +1,13 @@
 # EzJobs progress
 
+## 27 December 2026 · Bing and traffic reporting
+
+Admin and the operator command now date Bing’s index changes, impressions and clicks independently. The last crawl report showed 244 indexed pages on 26 December, up 147. The nine traffic dates through 25 December showed five impressions and zero clicks. Cloudflare recorded seven HTTP 402 responses to verified Bingbot before the routing repair. The next eight reads were HTTP 200.
+
+PostHog EU counted 63 consented visitor IDs with 581 public page views this week by 21:22 UTC. Two IDs that opened Admin accounted for 231 views. Excluding these IDs left 61 visitors and 350 views, including 29 visitors with Google referrers and none attributed to Bing. The visitor report now excludes recent Admin IDs and pairs visitors with views for each period. Admin can open a daily query in PostHog EU without a server read key.
+
+All 1,324 tests passed. Production checks covered the bundle limits, 39 main sitemap addresses and 55,357 directory and job addresses. Schema.org validated all 31 guides without errors or warnings.
+
 ## 27 December 2026 · Search routing
 
 Reproduced HTTP 402 on a closed listing and an unpublished job while the public discovery API returned 404 for each. Cloudflare recorded 11 Googlebot requests with the same error on job paths between 17:25 and 18:43 UTC. Routed missing job lookups and Bing’s sitemap read through the site service binding. Kept visitor credentials out of public job requests and temporary failures out of the closed job cache.

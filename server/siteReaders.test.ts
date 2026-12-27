@@ -49,9 +49,12 @@ it("keeps a missing key and a failed read apart from no visits", async () => {
 it("adds up two weeks of arrivals with the administrator's own session", async () => {
   const send = vi.fn(async (_: unknown, init?: RequestInit) => {
     expect(new Headers(init!.headers).get("authorization")).toBe("Bearer admin");
-    return Response.json({ arrivals: { "2026-12-01": { chatgpt: 50 }, "2026-12-23": { chatgpt: 2, bing: 1 }, "2026-12-24": { chatgpt: 3 } }, bing: null, google: null, assistants: { today: 1, yesterday: 0 }, bingDays: [{ date: "2026-12-23", held: 59 }] });
+    return Response.json({ arrivals: { "2026-12-23": { chatgpt: 50 }, "2026-12-24": { chatgpt: 2, bing: 1 }, "2026-12-25": { chatgpt: 3 }, "2027-01-08": { bing: 8 } }, bing: null, google: null, assistants: { today: 1, yesterday: 0 }, bingDays: [{ date: "2026-12-23", held: 59 }] });
   });
-  expect(await siteArrivals("Bearer admin", at, send as typeof fetch)).toMatchObject({ status: "connected", people: { chatgpt: 5, bing: 1 }, bingDays: [{ date: "2026-12-23", held: 59 }] });
+  expect(await siteArrivals("Bearer admin", at + 86400000, send as typeof fetch)).toMatchObject({ status: "connected", period: "24 Dec to 25 Dec 2026", people: { chatgpt: 5, bing: 1 }, bingDays: [{ date: "2026-12-23", held: 59 }] });
+  expect(await siteArrivals("Bearer admin", Date.parse("2027-01-07T11:00Z"), send as typeof fetch)).toMatchObject({
+    period: "25 Dec 2026 to 7 Jan 2027", people: { chatgpt: 3 },
+  });
   await expect(siteArrivals("", at, (async () => new Response("", { status: 403 })) as typeof fetch)).rejects.toThrow("report_403");
 });
 
@@ -67,11 +70,11 @@ it("distinguishes failed requests from closures and includes non-HTML failures f
     expect(query).toContain('userAgent_notlike:"%EzJobs-SEO-Check%"');
     return Response.json({ data: { viewer: { zones: [{
       all: [], lists: [sample(8, 200), sample(2, 503)], vacancies: [sample(1, 410), sample(4, 429), sample(2, 404)],
-      bingbot: [sample(5, 200), sample(1, 502)],
+      bingbot: [sample(5, 200), sample(1, 502), sample(7, 402)],
     }] } } });
   };
   const report = await siteReaders(at, send as typeof fetch);
   expect(report.availability).toHaveLength(7);
-  expect(report.availability?.at(-1)).toEqual({ date: day, lists: { requests: 10, failed: 2 },
-    vacancies: { requests: 7, failed: 4 }, bingbot: { requests: 6, failed: 1 } });
+  expect(report.availability?.at(-1)).toEqual({ date: day, lists: { requests: 10, failed: 2, http402: 0 },
+    vacancies: { requests: 7, failed: 4, http402: 0 }, bingbot: { requests: 13, failed: 8, http402: 7 } });
 });

@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 27 December 2026 · Search traffic baseline
+
+At 21:22 UTC, Bing had reported 244 indexed pages for 26 December and five impressions with zero clicks over the nine reported days from 17 to 25 December. Traffic data did not yet cover the increase from 97 indexed pages on 25 December. Assess the new pages after Bing reports impressions for 26 December and later. Compare search clicks with the consented Bing visitor count separately.
+
+In PostHog EU, excluding consent tests and IDs seen on Admin over 14 days left 61 visitors and 350 public views from 21 to 27 December so far. The prior seven dates had 12 and 85. Google referrers accounted for 29 visitors in the current period, Bing for zero. Of the visitors in that period, 32 opened a Directory preview and seven followed employer links. Employer clicks do not establish applications. Recheck on complete dates. The current period includes the hosting interruption and the small base makes percentages volatile.
+
 ## 27 December 2026 · Search access after the hosting move
 
 Bing reported 244 indexed URLs for 26 December, up from 97 the day before, with 312 crawls. The report covers the whole site and cannot isolate the effect of a guide. Its last recorded static sitemap fetch was still dated 25 December. Compare later reports with the current 39 URLs. Keep the existing pending refresh in place.

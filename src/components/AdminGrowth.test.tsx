@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
 import { VisitorTotals } from "./AdminActivity";
+import { bingFigures, type BingDay } from "../../server/siteReaders";
 import AdminGrowth, { Indexing, LandingReport, GoogleReport, Readers } from "./AdminGrowth";
 
 // Run mount effects after rendering, with local reports and a controllable clock.
@@ -34,25 +35,32 @@ it("separates search referrals from all-source preview and checkout events", () 
   expect(html).toContain("can include staff");
 });
 
-it("shows Bing's own figures beside the visits, and says when Bing did not answer", () => {
-  const arrivals = { status: "connected" as const, people: { bing: 2 }, bing: null, google: null, assistants: { today: 0, yesterday: 0 }, bingDays: [{ date: "2026-12-22", held: 58, opened: 21, links: 1, shown: 4, clicks: 1 }, { date: "2026-12-23", held: 59, opened: 31, links: 1, errors: 18, http4xx: 9, http5xx: 0, robots: 17 }] };
+function report(rows: BingDay[] | null) {
+  return { period: "24 Dec to 27 Dec 2026", status: "connected" as const, people: {},
+    bing: null, google: null, assistants: { today: 0, yesterday: 0 }, ...bingFigures(rows) };
+}
+it("shows Bing's own dates beside the referred requests, and says when Bing did not answer", () => {
+  const arrivals = { ...report([
+    { date: "2026-12-22", held: 58, opened: 21, links: 1, shown: 4, clicks: 1 },
+    { date: "2026-12-23", held: 59, opened: 31, links: 1, errors: 18, http4xx: 9, http5xx: 0, robots: 17 },
+  ]), people: { bing: 2 } };
   const html = renderToStaticMarkup(<Readers source="bing" arrivals={arrivals} />);
   expect(html).toContain("<th>Crawl errors</th>");
   expect(html).toContain("<td>59</td><td>31</td><td>No figure</td><td>No figure</td><td>18</td><td>9</td><td>0</td><td>17</td>");
   expect(html).toContain("<span>Pages in Bing</span><strong>59</strong>");
-  expect(html).toContain("<span>Job page visits</span><strong>2</strong>");
+  expect(html).toContain("23 Dec 2026 · 1 more since 22 Dec");
+  expect(html).toContain("<span>Referred requests</span><strong>2</strong>");
+  expect(html).toContain("Job pages · 24 Dec to 27 Dec 2026 · UTC");
+  expect(html).not.toMatch(/last 4 weeks|last 7 days|Job page visits/);
   expect(renderToStaticMarkup(<Readers source="chatgpt" arrivals={arrivals} />)).not.toContain("Pages in Bing");
-  expect(renderToStaticMarkup(<Readers source="bing" arrivals={{ ...arrivals, bingDays: null }} />)).toContain("figures are not available");
+  expect(renderToStaticMarkup(<Readers source="bing" arrivals={report(null)} />)).toContain("figures are not available");
 });
 
 it("keeps submission counts, failures and dated coverage distinct in the overview", () => {
   const arrivals = {
-    status: "connected" as const,
+    ...report([{ date: "2026-12-22", held: 0 }, { date: "2026-12-23", clicks: 1 }]),
     people: { claude: 17 },
-    assistants: { today: 0, yesterday: 0 },
     google: { today: 44, yesterday: 1, waiting: 12, failed: "private diagnostic", last: null },
-    bing: null,
-    bingDays: [{ date: "2026-12-22", held: 0 }, { date: "2026-12-23", clicks: 1 }],
   };
   const html = renderToStaticMarkup(<Indexing arrivals={arrivals} loading={false} searching={false}
     coverage={{ date: "2026-12-20", indexed: 1598, excluded: 101 }} />);
@@ -68,11 +76,19 @@ it("keeps submission counts, failures and dated coverage distinct in the overvie
 });
 
 it("does not report unmeasured Bing clicks or impressions as zero", () => {
-  const arrivals = { status: "connected" as const, people: {}, bing: null, google: null,
-    assistants: { today: 0, yesterday: 0 }, bingDays: [{ date: "2026-12-22", held: 58 }] };
+  const arrivals = report([{ date: "2026-12-22", held: 58 }]);
   const html = renderToStaticMarkup(<Readers source="bing" arrivals={arrivals} />);
   expect(html).toContain("<span>Clicks in results</span><strong>No figure</strong>");
   expect(html).toContain("<span>Shown in results</span><strong>No figure</strong>");
+});
+
+it("shows partial traffic reports across years without requiring an index snapshot", () => {
+  const arrivals = report([{ date: "2027-01-02", shown: 5 }, { date: "2026-12-30", shown: 0, clicks: 0 }]);
+  const html = renderToStaticMarkup(<Readers source="bing" arrivals={arrivals} />);
+  expect(html).toContain("<span>Pages in Bing</span><strong>No figure</strong>");
+  expect(html).toContain("<strong>5</strong><small>30 Dec 2026 to 2 Jan 2027 · 2 reported days</small>");
+  expect(html).toContain("<strong>0</strong><small>30 Dec 2026</small>");
+  expect(html).not.toContain("figures are not available");
 });
 
 it("offers webmaster links on quiet days and distinguishes missing access", () => {
@@ -114,10 +130,22 @@ it("labels Google snapshots, dates and denied access separately from visitor tot
   expect(html).not.toContain("Final Google data");
 });
 it("shows an empty but connected visitor report without inventing a last event", () => {
-  const html = renderToStaticMarkup(<VisitorTotals data={{todayVisitors:0,visitors:0,views:0,fortnight:0,lastEvent:null}} />);
+  const html = renderToStaticMarkup(<VisitorTotals data={{ todayVisitors: 0, todayViews: 0, yesterdayVisitors: 0,
+    yesterdayViews: 0, visitors: 0, views: 0, previousVisitors: 0, previousViews: 0, fortnight: 0, fortnightViews: 0, lastEvent: null }} />);
   expect(html).toContain("No visitor events in 14 days");
   expect(html).toContain("PostHog connected");
   expect(html).not.toContain("Last visitor event");
+});
+
+it("pairs public visitors and views for each UTC period and explains the exclusions", () => {
+  const html = renderToStaticMarkup(<VisitorTotals data={{ todayVisitors: 1, todayViews: 1, yesterdayVisitors: 4,
+    yesterdayViews: 9, visitors: 5, views: 12, previousVisitors: 2, previousViews: 6, fortnight: 6, fortnightViews: 18, lastEvent: null }} />);
+  expect(html).toContain("<span>Today</span><strong>1</strong><small>1 view</small>");
+  expect(html).toContain("<span>Yesterday</span><strong>4</strong><small>9 views</small>");
+  expect(html).toContain("<span>7 days</span><strong>5</strong><small>12 views</small>");
+  expect(html).toContain("<span>14 days</span><strong>6</strong><small>18 views</small>");
+  expect(html).toContain("Previous 7 days · 2 visitors · 6 page views");
+  expect(html).toContain("visitor IDs that opened Admin");
 });
 
 it("separates search access from training failures in each service report", () => {
@@ -131,8 +159,11 @@ it("separates search access from training failures in each service report", () =
 
 it("shows downtime separately from search referrals and marks the partial day", () => {
   const reading = { status: "connected" as const, since: "2026-12-24", readers: [], availability: [
-    { date: "2026-12-24", lists: { failed: 4, requests: 20 }, vacancies: { failed: 0, requests: 0 }, bingbot: { failed: 1, requests: 9 } },
+    { date: "2026-12-24", lists: { failed: 4, requests: 20, http402: 0 }, vacancies: { failed: 0, requests: 0, http402: 0 }, bingbot: { failed: 1, requests: 9, http402: 1 } },
   ] };
   const html = renderToStaticMarkup(<Readers reading={reading} />);
-  for (const text of ["Verified Bingbot", "Today is incomplete", "4 of 20", "No requests observed", "1 of 9"]) expect(html).toContain(text);
+  for (const text of ["Verified Bingbot", "Today is incomplete", "4 of 20", "No requests observed", "1 of 9", "1 HTTP 402"]) expect(html).toContain(text);
+  const bing = renderToStaticMarkup(<Readers source="bing" reading={reading} />);
+  expect(bing).toContain("Verified Bingbot failures · 24 Dec UTC so far · 1 of 9 · 1 HTTP 402");
+  expect(renderToStaticMarkup(<Readers source="google" reading={reading} />)).not.toContain("Verified Bingbot");
 });

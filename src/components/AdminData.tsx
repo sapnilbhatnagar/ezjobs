@@ -1,6 +1,61 @@
 import { useEffect, useRef, useState } from "react";
 import { getBackend, rpc } from "../lib/backend";
 
+export async function readReport(view: "visitors" | "templates" | "plan" | "growth" | "landings" | "reddit" | "search", signal: AbortSignal) {
+  const { auth } = await getBackend();
+  const token = (await auth.getSession()).data.session?.access_token;
+  if (!token) throw Error();
+  const res = await fetch("/api/admin?view=" + view, {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
+    headers: { Authorization: "Bearer " + token },
+  });
+  if (!res.ok) throw Error();
+  return res.json();
+}
+
+// Open the requested report once even if Safari hasn't reported visibility yet.
+// Share recent results across views and pause scheduled updates in hidden tabs.
+export function useReport<T>(label: string, enabled: boolean, read: (signal: AbortSignal) => Promise<T>) {
+  const [revision, update] = useState(0);
+  const [report, setReport] = useState<{ data?: T; at?: number; revision?: number; failed?: boolean }>({});
+  useEffect(() => {
+    if (!enabled) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let last = report.revision === revision ? (report.at ?? 0) : 0;
+    let running = false;
+    async function refresh() {
+      if (running || (last > 0 && (document.hidden || Date.now() - last < 900000))) return;
+      running = true;
+      setReport((old) => ({ ...old, failed: false, revision: undefined }));
+      try {
+        const data = await read(signal);
+        if (!signal.aborted) setReport({ data, at: Date.now(), revision });
+      } catch {
+        if (!signal.aborted) setReport((old) => ({ ...old, failed: true, revision }));
+      } finally {
+        last = Date.now();
+        running = false;
+      }
+    }
+    void refresh();
+    const timer = setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      controller.abort();
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [enabled, read, revision]);
+  return {
+    ...report,
+    label,
+    enabled,
+    refresh: () => update((n) => n + 1),
+    loading: enabled && report.revision !== revision,
+  };
+}
+
 // Keep protected reads local to the mounted view. Key the result by its exact
 // filters so an older response can never re-enable actions on the wrong row.
 export function useAdminRead<T>(name: string | null, args: Record<string, unknown> = {}, search = "") {

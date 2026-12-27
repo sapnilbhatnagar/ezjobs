@@ -1,5 +1,11 @@
 # EzJobs implementation plan
 
+## 27 December 2026 · Search and visitor reporting
+
+Compare Bing’s latest index count with its previous dated count. Show clicks and impressions only for the days on which Bing supplied those figures. Track Cloudflare delivery failures separately from search performance and consented visits. Check a current listing, a closed listing and both sitemaps after a hosting change.
+
+Use the EzJobs EU project for audience comparisons. Verify the UTC day boundaries, the Admin exclusion and the direct report link whenever the analytics integration changes.
+
 ## 27 December 2026 · Production recovery
 
 Check the job index and site together after a routing change. Verify a current vacancy, a closed job and the publication dates used by Bing. Compare the live sitemap addresses before and after deployment and recheck job links that returned a hosting error.
