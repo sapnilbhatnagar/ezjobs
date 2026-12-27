@@ -6,7 +6,7 @@ Compare Bing’s latest index count with its previous dated count. Show clicks a
 
 Use the EzJobs EU project for audience comparisons. Verify the UTC day boundaries, the Admin exclusion and the direct report link whenever the analytics integration changes. Test collection pages with either form of preview link and check indexing permission on the collection itself.
 
-When checking the Admin overview, verify catalogue health separately from the analytics providers. Compare job IDs, employer counts and all fourteen dates in a single snapshot before changing how the health report finds eligible jobs.
+When checking the Admin overview, verify catalogue health separately from the analytics providers. Compare job IDs, employer counts and all fourteen dates in a single snapshot before changing how the health report finds eligible jobs. Exercise the maintained Job List data and the fallback used during a rebuild.
 
 ## 27 December 2026 · Production recovery
 

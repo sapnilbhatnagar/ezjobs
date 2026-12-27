@@ -16,6 +16,10 @@ Verified the signed-in reports on ezjobs-site version e2789e7a. All seven search
 
 Reproduced an intermittent health timeout from Supabase with code 57014. A read-only comparison returned identical sets of 21,888 jobs, 2,567 employers and the same 14 daily counts. The revised eligibility query used 5,727 shared buffer hits in the measured plan, down from 25,263. Elapsed time varied with load. Applied migration 202612272151 after the local database suite passed. Verified the function’s service-only grants, its unchanged timeout, two healthy operator responses, both scheduled runs and zero feeds overdue by 24 hours.
 
+A later signed-in refresh still needed a retry. Migration 202612272158 reads just the employer, date and date precision from the maintained browse data, falling back to the worldwide matcher when cold. The live comparison matched all 21,887 job IDs, 2,567 employers and 14 daily counts in one snapshot. The measured query used 1,446 shared buffer hits and no temporary writes. Local database checks covered both paths, regional roles, multiple offices and disabled cities and boards. The service-only grants and time limit stayed unchanged.
+
+At 22:02 UTC the production health endpoint and signed-in overview agreed without a retry. The overview showed 61 visitors and 350 views for the seven UTC dates through 27 December so far. Both scheduled jobs had succeeded. Database use was 451.0 MB and the import safeguard remained in effect. A third IndexNow notification was accepted at 21:57:44 UTC.
+
 ## 27 December 2026 · Search routing
 
 Reproduced HTTP 402 on a closed listing and an unpublished job while the public discovery API returned 404 for each. Cloudflare recorded 11 Googlebot requests with the same error on job paths between 17:25 and 18:43 UTC. Routed missing job lookups and Bing’s sitemap read through the site service binding. Kept visitor credentials out of public job requests and temporary failures out of the closed job cache.

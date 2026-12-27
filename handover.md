@@ -8,7 +8,9 @@ PostHog EU project 339484 is connected. Preserve the encrypted POSTHOG_PERSONAL_
 
 The collection check accepts /job/ and /role/ links. A collection can be indexable while individual previews carry noindex. Keep those policies separate. IndexNow accepted notices at 21:41:44 and 21:49:44 UTC. Direct Bing submissions have their own limits.
 
-The Admin overview also reads catalogue health. A timeout there can occur independently of PostHog. Migration 202612272151 changes only the office lookup inside the service-only health function. If timeouts return, check the plan for a scan of recent jobs and a hashed set of job IDs with offices in enabled cities and countries. Check the scheduled deliveries and overdue feed count before diagnosing an outage.
+The Admin overview reads catalogue health separately from PostHog. Migration 202612272158 uses the maintained Job List data when ready and the worldwide matcher during a rebuild. Verify both paths with the local database tests. Keep the fresh count at 21 days across all industries. If the health request times out, check the scheduled deliveries and overdue feed count before diagnosing an outage.
+
+At 22:02 UTC, Supabase held 451.0 MB. Respect the 440 MB expansion guard and 450 MB import ceiling. Leave existing feed confirmations running. The saved Google Search report covers 16 to 24 December. Automatic Search Console updates still need a separate credential.
 
 ## 27 December 2026 · Search and job lookups
 

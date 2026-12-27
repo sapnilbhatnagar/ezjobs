@@ -2,10 +2,16 @@
 -- complete JSON in the same transaction, including hours, facets and cursors.
 begin;
 create function pg_temp.assert_browse() returns void language plpgsql as $$
-declare scope text; opts jsonb; page jsonb; generic jsonb; filters jsonb; places jsonb;
+declare scope text; opts jsonb; page jsonb; generic jsonb; filters jsonb; places jsonb; health jsonb;
 begin
  places:=public.ezjobs_geographies();
+ health:=public.ezjobs_health();
  update ezjobs.browse_progress set ready=false where singleton;
+ perform test_assert((select h->'catalogue'=health->'catalogue' and h->'days'=health->'days' from public.ezjobs_health() h),
+   'Health and its daily counts match with and without the browse facts');
+ perform test_assert((health#>>'{catalogue,fresh_roles}')::int=(
+   select count(*) from ezjobs._matches('{"city":"world","tech_only":false,"posted_days":21,"located_only":false}')),
+   'Health covers all industries worldwide for exactly 21 days');
  -- Only the fast list knows how many of a city's roles are technology.
  perform test_assert((select coalesce(jsonb_agg(e-'tech' order by n),'[]') from jsonb_array_elements(places) with ordinality x(e,n))=public.ezjobs_geographies(),'Compact city and regional counts match live');
  update ezjobs.browse_progress set ready=true where singleton;
@@ -38,6 +44,8 @@ from (values (1,interval '30 min','exact'),(2,interval '1 day','day'),(3,interva
  (4,interval '25 days','exact'),(5,interval '45 days','exact'),(6,interval '46 days','exact'),
  (7,interval '22 days','unknown')) t(n,age,precision_key);
 insert into ezjobs.job_offices(job_id,office_id) select id,'london-monzo' from ezjobs.jobs where source_board='facts';
+-- A second city can be disabled while London still qualifies.
+insert into ezjobs.job_offices(job_id,office_id) values('facts-1','berlin-monzo');
 -- Simulate cold unlogged tables in the disposable test database.
 truncate ezjobs.browse_facts,ezjobs.browse_progress;
 do $$
