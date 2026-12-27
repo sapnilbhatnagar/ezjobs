@@ -6,7 +6,11 @@ Admin and the operator command now date Bing’s index changes, impressions and 
 
 PostHog EU counted 63 consented visitor IDs with 581 public page views this week by 21:22 UTC. Two IDs that opened Admin accounted for 231 views. Excluding these IDs left 61 visitors and 350 views, including 29 visitors with Google referrers and none attributed to Bing. The visitor report now excludes recent Admin IDs and pairs visitors with views for each period. Admin can open a daily query in PostHog EU without a server read key.
 
-All 1,324 tests passed. Production checks covered the bundle limits, 39 main sitemap addresses and 55,357 directory and job addresses. Schema.org validated all 31 guides without errors or warnings.
+Reconnected PostHog EU on ezjobs-site with production-only query read access. Verified the authenticated overview, visitor detail, channel and landing reports. Today, yesterday and both seven-day totals matched direct aggregates. At 21:39 UTC the prior fourteen dates including today had 70 distinct visitors and 435 views. Ten verified Bingbot reads after the routing fix had all returned HTTP 200. IndexNow accepted a new notification at 21:41:44 UTC.
+
+The New York engineering collection contained 60 valid /role/ previews and no /job/ link on the first page. The Admin check now recognises either format, checks the collection’s robots header and reports Cloudflare cache delivery. All seven live checks passed. The Visitors screen includes Directory previews and employer clicks.
+
+All 1,325 tests passed. Production checks covered the bundle limits, 39 main sitemap addresses and 55,357 directory and job addresses. Schema.org validated all 31 guides without errors or warnings.
 
 ## 27 December 2026 · Search routing
 

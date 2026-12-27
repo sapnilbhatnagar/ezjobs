@@ -4,7 +4,7 @@
 
 Compare Bing’s latest index count with its previous dated count. Show clicks and impressions only for the days on which Bing supplied those figures. Track Cloudflare delivery failures separately from search performance and consented visits. Check a current listing, a closed listing and both sitemaps after a hosting change.
 
-Use the EzJobs EU project for audience comparisons. Verify the UTC day boundaries, the Admin exclusion and the direct report link whenever the analytics integration changes.
+Use the EzJobs EU project for audience comparisons. Verify the UTC day boundaries, the Admin exclusion and the direct report link whenever the analytics integration changes. Test collection pages with either form of preview link and check indexing permission on the collection itself.
 
 ## 27 December 2026 · Production recovery
 

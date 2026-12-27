@@ -23,20 +23,14 @@ const n = (v: number) => v.toLocaleString("en-GB");
 const shortDay = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const EVENT: Record<string, string> = {
-  page_view: "Page views",
   directory_preview: "Directory previews",
   employer_visit: "Employer link clicks",
-  hub_viewed: "City opened",
   company_opened: "Company opened",
-  role_opened: "Role opened",
   role_saved: "Role saved",
-  locked_role_clicked: "Locked role clicked",
   search_performed: "Searches",
-  pass_viewed: "Pass seen",
   pass_clicked: "Pass clicked",
   checkout_started: "Checkout started",
   checkout_completed: "Checkout completed",
-  subscription_cancelled: "Cancelled",
 };
 
 /** One series of daily bars with a hover label on each, and the numbers as a table for screen readers. */
@@ -227,26 +221,18 @@ export default function AdminVisitors() {
           </p>
           <div className="activity-figures">
             {visitors.events
-              .filter((e) =>
-                [
-                  "search_performed",
-                  "company_opened",
-                  "role_saved",
-                  "pass_clicked",
-                  "checkout_completed",
-                ].includes(e.event),
-              )
+              .filter((e) => Object.hasOwn(EVENT, e.event))
               .map((e) => (
                 <article key={e.event}>
                   <strong>{n(e.count)}</strong>
-                  <span>{EVENT[e.event] ?? e.event}</span>
+                  <span>{EVENT[e.event]}</span>
                   <small>{n(e.people)} distinct IDs</small>
                 </article>
               ))}
           </div>
           <div className="activity-split">
             <DailyBars
-              label="Visitors per day, last 14 days"
+              label="Visitors per day"
               data={visitors.days.map((d) => ({
                 day: d.day,
                 value: d.visitors,

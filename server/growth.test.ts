@@ -169,6 +169,22 @@ it.each([
   expect((await checkPage("/jobs",new AbortController().signal)).delivery).toBe(label);
 });
 
+it("accepts collections of role previews and reads the current Cloudflare delivery headers", async () => {
+  const path = "/jobs/united-states/new-york/engineering";
+  const html = `<title>1,340 Engineering jobs</title><link rel="canonical" href="https://www.ezjobs.company${path}"><a href="/role/employer-x0123">`;
+  const headers = { "cf-cache-status": "HIT", "x-vercel-cache": "MISS", "x-ezjobs-delivery": "static" };
+  vi.stubGlobal("fetch", vi.fn()
+    .mockResolvedValueOnce(new Response(html, { headers }))
+    .mockResolvedValueOnce(new Response(html, { headers: { ...headers, "cf-cache-status": "MISS" } }))
+    .mockResolvedValueOnce(new Response(html, { headers: { "x-robots-tag": "noindex, follow" } }))
+    .mockResolvedValueOnce(new Response(html + '<meta name="robots" content="follow, noindex">'))
+    .mockResolvedValueOnce(new Response(html.replace("/role/", "/jobs/role/"))));
+  const check = () => checkPage(path, new AbortController().signal);
+  expect(await check()).toMatchObject({ roles: 1340, delivery: "Edge cache" });
+  expect(await check()).toMatchObject({ roles: 1340, delivery: "Static" });
+  for (let i = 0; i < 3; i++) expect((await check()).roles).toBeNull();
+});
+
 it("filters staff, admin pages and test traffic for every visitor query", async () => {
   vi.stubEnv("POSTHOG_PERSONAL_API_KEY", "synthetic");
   const read = vi.fn(async (_url: string, init: RequestInit) => {

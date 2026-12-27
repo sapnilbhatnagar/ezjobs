@@ -4,7 +4,7 @@
 
 Keep each Bing count beside its reporting dates. Distinguish a measured zero from a missing report. Put the index change alongside the current count and show the earlier date. The Cloudflare table counts requests, including HTTP 402 failures. Keep referred requests separate from consented visitor IDs.
 
-Pair visitors and page views for today, yesterday, seven days and fourteen days. Label the partial day and the Admin exclusion. Offer the daily report in PostHog EU when the Worker has no read access.
+Pair visitors and page views for today, yesterday, seven days and fourteen days. Label the partial day and the Admin exclusion. Show preview and employer link activity with both event totals and distinct visitor IDs. Offer the daily report in PostHog EU when the Worker has no read access.
 
 ## 27 December 2026 · Billing history
 

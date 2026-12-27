@@ -4,13 +4,15 @@
 
 Open Admin’s Bing page for indexed pages, impressions, clicks, referred job requests and verified crawler failures. The index and traffic dates can differ. The operator check is `node --env-file=.env.local scripts/seo/bing.mjs --edge`. Do not resubmit a pending sitemap or bypass IndexNow’s retry time.
 
-Use the EU PostHog project 339484. Admin links to the daily query when ezjobs-site lacks its own query read secret. The link excludes IDs seen on Admin and consent tests without embedding the staff roster. An authenticated server read also excludes confirmed staff accounts. Public job requests and Cloudflare totals can include robots and repeats. Never add them to visitor totals or combine Vercel and PostHog visitor counts.
+PostHog EU project 339484 is connected. Preserve the encrypted POSTHOG_PERSONAL_API_KEY on ezjobs-site production. Its sole permission is query read for this project. Admin links to the daily query if that secret is absent. The link excludes IDs seen on Admin and consent tests without embedding the staff roster. An authenticated server read also excludes confirmed staff accounts. Public job requests and Cloudflare totals can include robots and repeats. Never add them to visitor totals or combine Vercel and PostHog visitor counts.
+
+The collection check accepts /job/ and /role/ links. A collection can be indexable while individual previews carry noindex. Keep those policies separate. The previous IndexNow pause lifted at 21:41:44 UTC. Direct Bing submissions have their own limits.
 
 ## 27 December 2026 · Search and job lookups
 
 Keep the index Worker’s SITE binding pointed at ezjobs-site. A direct same-zone request reached the paused origin on jobs missing from the index. Version 489ad6b8 passed all 100 affected public job paths. The daily SEO report checks for 404 and noindex on a missing job. Check live roles and the 37 dated pages in the static sitemap separately. Vercel remains blocked and the public routes run on Cloudflare.
 
-Bing accepted 100 URLs at 00:00:03 UTC, clearing the prior warning. Google accepted 200 by 11:06 UTC. IndexNow resumed and accepted 50 before another HTTP 429. The next eligible attempt is 21:41:43 UTC on 27 December. Let the existing queue respect the pause. Bing still shows an older static feed and a pending refresh. Check the next fetch for 39 URLs.
+Bing accepted 100 URLs at 00:00:03 UTC, clearing the prior warning. Google accepted 200 by 11:06 UTC. IndexNow resumed and accepted 50 before another HTTP 429. Let the existing queue respect each retry time. Bing still shows an older static feed and a pending refresh. Check the next fetch for 39 URLs.
 
 ## 27 December 2026 · Cloudflare and Agent37
 
