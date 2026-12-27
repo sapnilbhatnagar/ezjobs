@@ -6,6 +6,8 @@ On the trial pages, lead with the employer, or the number of jobs and their loca
 
 Keep the original heading, canonical link, list order and controls. A remote link on a worldwide role list opens that role alone. The London HR link explicitly covers sponsorship across all roles. Keep small subsets out of the sitemap under the usual thresholds.
 
+On an employer list, “Filter these jobs” keeps the specific employer, all industries and the Directory’s 21 days. Carry the selected country, remote setting or internship filter into the Job List. A visit to the Job List without filters still opens on 45 days of tech roles.
+
 ## 27 December 2026 · Admin traffic
 
 Keep each Bing count beside its reporting dates. Distinguish a measured zero from a missing report. Put the index change alongside the current count and show the earlier date. The Cloudflare table counts requests, including HTTP 402 failures. Keep referred requests separate from consented visitor IDs.

@@ -10,6 +10,7 @@ import { payName, SALARIES } from "../../shared/jobIndex/salaries.ts";
 import { subjects } from "../../shared/jobIndex/subjects.ts";
 import { families, familyBySlug, roleName, TECH_GROUPS } from "../../shared/jobIndex/titles.ts";
 import { everyIndustry } from "../../shared/browseMarkets.ts";
+import { FRESH_DAYS } from "../../shared/postingWindows.ts";
 import { resultPages, resultRevision } from "../../shared/searchPilot.ts";
 import { sharedHost } from "../../shared/hiringHosts.ts";
 import { jobPosting } from "../../shared/jobPosting.ts";
@@ -371,6 +372,18 @@ function searchResult(ix: JobIndex, spec: Spec, heading: string, total: number, 
     : london ? link(london, "Visa sponsorship in London across all roles") : "";
   return { title, summary, intro: intro(3), action };
 }
+
+// An employer name in free text also matches other companies and job titles.
+// Keep the broader name search in nearest() when a list has no vacancies.
+function filterLink(ix: JobIndex, spec: Spec) {
+  const { company, country, work, level, tech, startup } = spec.filter;
+  if (company === undefined) return tech || startup ? spec.search : everyIndustry(spec.search);
+  const search = new URLSearchParams({ employer: ix.head.companies[company][0], posted: String(FRESH_DAYS) });
+  if (country !== undefined) search.set("country", ix.head.countries[country][0]);
+  if (work === 1) search.set("work", "Remote");
+  if (level === 1) search.set("q", "internship");
+  return everyIndustry("/?" + search);
+}
 /** One Directory page, or null when there is nothing to show at the address. */
 export function render(ix: JobIndex, path: string): string | null {
   const paged = /^(.*)\/page\/([1-9]\d{0,3})$/.exec(path), base = paged?.[1] ?? path, page = paged ? Number(paged[2]) : 1;
@@ -427,7 +440,7 @@ export function render(ix: JobIndex, path: string): string | null {
  <h1>${esc(heading)}</h1>
  <p>${esc(answer)}${result ? " " + esc(result.intro) : recent.length ? " " + esc(upper(recent.join(" and "))) + "." : ""}</p>
  ${context ? `<p>${esc(context)}</p>` : ""}${base === "/jobs/united-kingdom" || base === "/jobs/united-kingdom/london/hybrid" ? `<p>${link(studyPath, "How to check UK jobs with no work pattern listed")}</p>` : ""}
- <a class="action" href="${esc(spec.filter.tech || spec.filter.startup ? spec.search : everyIndustry(spec.search))}" rel="nofollow">${spec.filter.startup ? "Search tech and startup jobs" : spec.search === "/" ? "Search all roles" : "Filter these jobs"}</a> ${tech} ${map}${result?.action ?? ""}
+ <a class="action" href="${esc(filterLink(ix, spec))}" rel="nofollow">${spec.filter.startup ? "Search tech and startup jobs" : spec.search === "/" ? "Search all roles" : "Filter these jobs"}</a> ${tech} ${map}${result?.action ?? ""}
  ${groups.length > 1 ? `<nav class="directory-jumps" aria-label="Browse job groups">${groups.map(([id, name]) => link("#" + id, name)).join("")}</nav>` : ""}</section>
  <h2>${paged ? "More roles" : "Latest roles"}</h2><ul class="cards">${cards}</ul>${pagination}
  ${paged ? "" : `<section class="hiring-summary">${questions.join("")}<p>${esc(access)}${guide ? " " + guide + "." : ""}</p>${counted}</section>`}

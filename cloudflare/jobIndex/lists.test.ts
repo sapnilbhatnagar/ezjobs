@@ -349,6 +349,18 @@ describe("revised search results", async () => {
     expect(html).toContain(`<link rel="canonical" href="https://www.ezjobs.company${path}">`);
     return { html, text };
   };
+  it("keeps the exact employer, 21 days and chosen subset when visitors filter a list", () => {
+    const filters = (path: string) => {
+      const href = /<a class="action" href="([^"]+)" rel="nofollow">Filter these jobs<\/a>/.exec(render(index, path)!)![1];
+      return Object.fromEntries(new URL(href.replaceAll("&amp;", "&"), "https://www.ezjobs.company").searchParams);
+    };
+    const basic = { employer: "mayo-clinic", posted: "21", industry: "all" };
+    expect(filters("/jobs/company/mayo-clinic")).toEqual(basic);
+    expect(filters("/jobs/company/mayo-clinic/page/2")).toEqual(basic);
+    expect(filters("/jobs/company/mayo-clinic/remote")).toEqual({ ...basic, work: "Remote" });
+    expect(filters("/jobs/company/credit-agricole/internships")).toEqual({ ...basic, employer: "credit-agricole", q: "internship" });
+    expect(filters("/jobs/company/linkedin/ireland")).toEqual({ ...basic, employer: "linkedin", country: "IE" });
+  });
   it("leads with the employer and only counts the selected vacancies, dates and towns", () => {
     const main = result("/jobs/company/mayo-clinic");
     expect(main.html).toContain("<title>Mayo Clinic jobs · 70 openings | EzJobs</title>");

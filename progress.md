@@ -2,6 +2,8 @@
 
 ## 27 December 2026 · Search result trial
 
+“Filter these jobs” on the Crédit Agricole internships page opened a free text search with 35 roles across four employers. The employer links now keep the exact employer and Directory window, plus the country, remote setting or internships where relevant. The new destinations opened 10 Crédit Agricole internships and 13 LinkedIn roles in Ireland in a signed-out browser.
+
 Selected 16 published lists using Search Console landing pages and Bing search topics. Replaced the month in their first-page titles with figures from the list, and matched the description, page introduction and structured data. Three of the 40 PHP listings used PHP for a clinical programme or a market abbreviation. The corrected matcher retained all 40 in their proper inventory and 37 on the developer list in the pre-release sample.
 
 The Bing queue checks the current publication threshold and saves each editorial revision only when Bing acknowledges it. The existing daily and monthly caps apply. Updated the verified Google coverage and performance snapshot through 25 December. A newer export now takes precedence over a stale saved sync when live reporting is unavailable.
