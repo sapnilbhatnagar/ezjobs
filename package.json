@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "npm run build:guides -- --dev && vite --host 0.0.0.0",
     "build": "tsc --noEmit && tsc -p tsconfig.server.json && vite build && node scripts/build-extension.mjs && npm run build:guides && node scripts/keep-assets.mjs",
+    "build:site": "npm run build && npm run check:performance && VERCEL_ENV=production node scripts/keep-assets.mjs && node cloudflare/site/check.mjs",
+    "deploy:site": "npm run build:site && npx --yes wrangler@4.177.0 deploy --keep-vars --config cloudflare/site/wrangler.jsonc",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
     "test:analytics": "node --env-file=.env.local scripts/verify-analytics.mjs",

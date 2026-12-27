@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 27 December 2026 · Production recovery
+
+Cloudflare serves www and the apex redirect. Keep GitHub Actions publishing and Supabase collecting. Monitor both free Cloudflare request allowances over a full day and compare actual successful feed reads with HTTP receipts. Restore the live billing and reporting credentials before declaring full recovery. Check for missed Stripe deliveries and verify the first scheduled alert run.
+
 ## 26 December 2026 · Search access and eligibility
 
 Keep the same public URLs and interface. Answer common eligibility questions on country and role lists, back the language guidance with a dated comparison and let readers check the employer’s words. Require worldwide evidence for a request to work from anywhere. Keep Directory totals on one 21-day window. Track search access, requests on behalf of people and visits separately. Compare two complete 14-day windows after release.
@@ -27,7 +31,7 @@ Compare the next full UTC day of verified Bingbot failures with 25 December. Che
 1. Record live sitemap coverage, traffic by path, Worker requests, store reads and failed requests. Recheck at the end of a full UTC day after release. Count bulk reads separately from browser requests and verified search crawls.
 2. Protect public navigation and search within the existing 86,512 page ceiling. Keep the guide and sitemap reserves, preserve expiry responses and check staggered upgrades. Deploy after an isolated Worker run and comparison against every live sitemap URL.
 3. Pre-render public lists with the existing index renderer. Test asset-first routing with a real publish, including clean addresses, headers, unlisted routes, closed jobs and freshness. Expand only if replayed coverage warrants it and a failed refresh can safely fall back to live rendering.
-4. Keep GitHub Actions for publishing and Agent37 off. Revisit background compute if measured feed failures or runner limits call for it. Keep both Cloudflare request budgets, Supabase and Vercel within free limits.
+4. Keep GitHub Actions for publishing. The 27 December restart supersedes the Agent37 pause. Revisit background compute if measured feed failures or runner limits call for it. Keep both Cloudflare request budgets, Supabase and Vercel within free limits.
 
 The 4,708-list pilot now covers all 30,825 current public lists. Keep the request guard because direct serving bypassed the Ahrefs redirect. Refresh after index publication and retry every four hours, including a public check on unchanged versions. Compare directory, vacancy and verified Bingbot failures in Admin across complete UTC dates. Target zero unexpected 429 and 503 responses on monitored pages and no expired copies. Track Worker requests separately from live page builds.
 

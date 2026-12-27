@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 27 December 2026 · Hosting recovery
+
+Moved the public site, Node APIs and two daily tasks to ezjobs-site. Kept the existing job routes, Supabase and GitHub workflows. Restored the apex redirect. The production build, performance check and 1,311 tests passed. The final preflight covered 39 main and 55,357 job sitemap locations. The live guide check covered 31 guides with zero broken links. The external schema validator refused the request. Discovery run 52137651361 and job index run 52134772656 succeeded.
+
+The first backup read reported 24 incomplete feeds. Reproduced the redirect error locally, enabled fetch_redirect_error and reduced the reserve to 12 boards to leave room for database calls. Supabase resumed successful scheduled reads. On Worker 3226504b the live reserve completed all 12 boards in 18 seconds with no errors. The protected health check intermittently timed out and returned ok on retry. A Worker invocation now handles up to 40 due searches. Excess searches remain due. No test email was sent. Restored the two Agent37 loops from existing credit and verified a signed report with HTTP 200.
+
 ## 26 December 2026 · ChatGPT and indexing checks
 
 Matched 23 English-language country lists to the country table at 15:41 UTC. Checked the wording of three Isar Aerospace adverts. Added a guide and CSV, linked the source and live figures, clarified nested list requirements and separated worldwide hiring from ordinary remote work in the assistant. Corrected the 21-day employer figure and excluded first sightings from claims about the past week’s posting dates.

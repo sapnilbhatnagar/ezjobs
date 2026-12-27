@@ -25,15 +25,7 @@ export default async function handler(
   try {
     // The same scheduler also loads the sponsor register weekly and looks for sponsors' boards.
     const task = new URL(req.url ?? "/", "https://www.ezjobs.company").searchParams.get("task");
-    const report =
-      task === "sponsors"
-        ? await withBulkSlot("expand", () => refreshRegister()) ?? { deferred: true }
-        : task === "probe"
-          ? await withBulkSlot("expand", () => probeSponsors()) ?? { deferred: true }
-          : task === "alerts"
-          ? await sendJobAlerts()
-          : // A missed Edge tick takes one five-minute slot. A full rollback uses ten minutes.
-            await collectSources({ limit: task === "reserve" ? 24 : 48, concurrency: 1 });
+    const report = await runTask(task);
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify(report));
   } catch (error) {
@@ -41,4 +33,15 @@ export default async function handler(
     res.statusCode = 503;
     res.end(JSON.stringify({ error: "Collection could not start." }));
   }
+}
+
+// The HTTP reserve and the daily schedule share the same feed budget.
+// Workers Free allows 50 subrequests, including leases, feed reads and writes.
+export async function runTask(task: string | null) {
+  if (task === "sponsors")
+    return await withBulkSlot("expand", () => refreshRegister()) ?? { deferred: true };
+  if (task === "probe")
+    return await withBulkSlot("expand", () => probeSponsors({ limit: 1 })) ?? { deferred: true };
+  if (task === "alerts") return sendJobAlerts();
+  return collectSources({ limit: 12, concurrency: 1 });
 }

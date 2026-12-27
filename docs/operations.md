@@ -1,5 +1,13 @@
 # EzJobs operated-beta runbook
 
+## 27 December 2026 · Cloudflare site releases
+
+Run npm test and npm run deploy:site from a clean, reviewed checkout with Node 24, Wrangler access and the production public Supabase and PostHog build settings in .env.local. Leave VERCEL_ENV unset during the Vite build. The script checks bundle sizes before retaining older assets, checks both live sitemaps and deploys cloudflare/site/wrangler.jsonc. Verify after propagation by comparing the live homepage entry script with dist/index.html. A push alone does not release this Worker. If needed, use Wrangler rollback with the same config and a known good version. Keep the dashboard routes when rolling back.
+
+Cloudflare owns the HTTPS www catch-all for ezjobs-site. The more specific /job/*, /role/*, /jobs* and /mcp* remain on ezjobs-index. The proxied root has a 308 redirect rule to www. Keep the free limits and fail-closed routing. Do not enable Workers Cache on the static site. Keep fetch_redirect_error enabled so source requests can reject redirects. The 05:00 UTC reserve and 07:20 UTC email schedule belong only to ezjobs-site. The Supabase schedule remains primary. Check actual completed sources as well as HTTP status using the protected health check and the scheduled responses. Do not trigger the email task for a smoke test.
+
+Set server credentials only through Worker secrets. Never bulk upload .env.local, which contains Stripe test keys. VERCEL_ENV on the server is the existing production guard for signed reports and workflow identity. Keep preview URLs disabled. For billing, provision both merchants together with STRIPE_SECRET_KEY, STRIPE_FABRIC_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_DIRECT_WEBHOOK_SECRET, STRIPE_LEGACY_CUSTOMER and STRIPE_EZJOBS_PORTAL_CONFIGURATION. Preserve the existing OAuth wrapping key in GSC_OAUTH, the GSC_SERVICE_ACCOUNT fallback and the read-only POSTHOG_PERSONAL_API_KEY for admin reports. Verify billing with an authenticated, non-payment webhook delivery before replaying missed events.
+
 ## Verify search access after a release
 
 Run `npm run verify:schemas` on the final build. After deployment run `SEO_ORIGIN=https://www.ezjobs.company npm run verify:seo -- --compare-build` to compare every guide’s JSON-LD with that same build. Avoid sending identical markup to Schema.org twice. If the validator pauses requests, wait before retrying. Run `node scripts/seo/verify-search.mjs --all-guides` for the eight marked routing checks. These cover the clean canonical, preview permissions, challenge responses, article markup and tagged ChatGPT links. A test that names a crawler cannot establish access from its network.

@@ -96,7 +96,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       if (ids?.some((id) => !BOARD_ID.test(id))) throw Error("invalid_board");
       if (body.queue !== false)
         await userRpc<number>(user.authorization, "ezjobs_admin_queue_sources", { p_ids: ids ?? null });
-      json(res, 200, await collectSources({ ids, limit: ids?.length ?? 30, budgetMs: 40000, concurrency: 6 }));
+      json(res, 200, await collectSources({ ids, limit: Math.min(ids?.length ?? 12, 12), budgetMs: 40000, concurrency: 6 }));
       return;
     }
     if (body.action === "detect") {
@@ -189,7 +189,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     }
     if (body.action === "probe") {
       // Look for more sponsors' job boards while an administrator waits.
-      json(res, 200, await probeSponsors({ limit: 16, budgetMs: 40000, concurrency: 10 }));
+      json(res, 200, await probeSponsors({ limit: 1 }));
       return;
     }
     if (body.action === "new_city") {
@@ -214,7 +214,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       // Read every listed board that already hires in a city for that city too.
       const city = await cityById(user.authorization, body.city);
       const found = await userRpc<{ source: string; company_id: string }[]>(user.authorization, "ezjobs_admin_city_candidates", { p_city: city.id });
-      const chosen = found.slice(0, 20);
+      const chosen = found.slice(0, 8);
       for (const b of chosen) {
         const spot = placeInCity(`${city.id}-${b.company_id}`, city);
         await userRpc(user.authorization, "ezjobs_admin_add_board_city", { p_source: b.source, p_city: city.id, p_lat: spot.lat, p_lng: spot.lng });

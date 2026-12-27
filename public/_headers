@@ -1,0 +1,19 @@
+/login
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
+/account
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
+/account/reset
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
+/tracker
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
+/admin
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+/robots.txt
+  Content-Type: text/plain; charset=utf-8

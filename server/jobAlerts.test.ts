@@ -37,6 +37,7 @@ describe("weekly job emails", () => {
     const fetch = vi.fn(async (url: string) => (url.includes("resend") ? Response.json({ data: [] }) : Response.json(url.includes("paris") ? { total: 0, items: [] } : { total: 1, items: [role] }))); vi.stubGlobal("fetch", fetch);
     expect(await sendJobAlerts()).toEqual({ due: 2, sent: 1, failed: 0 });
     expect(fetch.mock.calls.filter(([url]) => url.includes("resend"))).toHaveLength(1);
+    expect(serviceRpc).toHaveBeenCalledWith("ezjobs_due_job_alerts", { p_limit: 40 });
     expect(serviceRpc).toHaveBeenLastCalledWith("ezjobs_sent_job_alerts", { p_ids: expect.arrayContaining([alert.id, quiet.id]) });
   });
   it("marks nothing when the emails were refused, so they go out the next day", async () => {

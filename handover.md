@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 27 December 2026 · Cloudflare and Agent37
+
+The Vercel team was paused for edge requests. Use the Cloudflare release steps in docs/operations.md. The live Stripe and admin reporting settings were non-exportable. Do not substitute test credentials. Checkout, billing portal and webhook processing remain unavailable pending restoration. Check the delivery backlog for both merchants. Preserve paid access checks.
+
+Agent37 ezjobs-uk-discovery is running again. Starting the instance alone left both logs stale. Launch scripts/seo/agent37-restart.sh on the instance if needed and verify both locked loops and fresh logs after a future restart. No production database key belongs there. The UK worker collects leads for review and the invitation scanner reports to the signed endpoint without posting. The duplicate ChatGPT tasks remain off.
+
 ## 26 December 2026 · ChatGPT and indexing
 
 Expect 39 static URLs, 31 guides and 37 dated pages for Bing after this release. The guide compares a fixed extract from 26 December at 15:41 UTC. Keep the CSV unchanged. Live lists can have different totals as employers change openings. Check the latest version on public list responses before comparing with the statistics table. Use the release checks in docs/operations.md. Keep training, search access, requests on behalf of a user and referral visits separate.

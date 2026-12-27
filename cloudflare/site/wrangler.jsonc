@@ -1,0 +1,17 @@
+{
+  "name": "ezjobs-site",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "assets": { "directory": "../../dist", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
+  "vars": {
+    "NODE_ENV": "production",
+    "VERCEL_ENV": "production",
+    "SITE_URL": "https://www.ezjobs.company",
+    "STRIPE_MERCHANT": "fabric"
+  },
+  "triggers": { "crons": ["0 5 * * *", "20 7 * * *"] }
+}

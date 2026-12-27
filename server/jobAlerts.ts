@@ -3,8 +3,9 @@ import { rolePath } from "../shared/rolePath.ts";
 import { serviceRpc } from "./serviceRpc.ts";
 
 const site = "https://www.ezjobs.company", index = "https://ezjobs-index.sapnilbhatnagar07.workers.dev";
-/** The free email plan sends 100 messages a day, and sign-in emails need some of them. */
-const EACH_RUN = 80, SHOWN = 10, WEEK = 7 * 86400_000;
+// One index request per search plus the database and email batch calls must fit
+// in 50 Worker subrequests. Remaining searches stay due, oldest first.
+const EACH_RUN = 40, SHOWN = 10, WEEK = 7 * 86400_000;
 /** What a followed search may ask the index. The browser wrote it, so nothing else is passed on. */
 const KEYS = ["city", "country", "query", "roles", "team", "workplace", "company", "min_salary", "senior_only", "sponsor_only", "tech_only"];
 interface Due { id: string; email: string; label: string; ask: string; search: string }
