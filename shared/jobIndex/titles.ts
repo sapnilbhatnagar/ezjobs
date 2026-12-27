@@ -339,7 +339,8 @@ export function titleTeam(title: string, found: number[] | null) {
 export const levels = ["", "internship", "working student", "graduate"] as const;
 export function level(title: string) {
   if (/\b(?:werkstudent\w*|working student|studentische\w*|werkstudium|bijbaan)\b/i.test(title)) return 2;
-  if (/\b(?:intern(?:ship)?s?|praktik\w*|stagiair\w*|afstudeer\w*|co-?op|summer (?:analyst|associate)|industrial placement|placement (?:student|year)|year in industry|stage)\b/i.test(title) &&
+  // A JavaScript word boundary also matches inside “Coopérative”.
+  if (/\b(?:intern(?:ship)?s?|praktik\w*|stagiair\w*|afstudeer\w*|co-?op(?![\p{L}\p{M}])|summer (?:analyst|associate)|industrial placement|placement (?:student|year)|year in industry|stage)\b/iu.test(title) &&
       !/\bintern(?:al|ational|e)\b/i.test(title.replace(/\binterns?\b|\binternships?\b/gi, ""))) return 1;
   if (/\b(?:graduate (?:scheme|programme|program|trainee|analyst|engineer|consultant|developer|role|opportunit\w*|designer|scientist|accountant|surveyor)|trainee|traineeship|new grad(?:uate)?s?|early careers?|campus|berufseinsteiger\w*|absolvent\w*|entry[ -]level|starter|junior)\b/i.test(title) ||
       /^graduate\b/i.test(title)) return 3;

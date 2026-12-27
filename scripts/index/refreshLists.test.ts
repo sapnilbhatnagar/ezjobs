@@ -46,7 +46,7 @@ it("uses fresh cache keys for the revised files and keeps the other cached files
   const revised = new Set(resultPages.map(bucket));
   for (const p of [...resultPages, path, "/jobs", "/jobs/germany"]) {
     await cachedList(p, cache, async () => new Response(null, { status: 404 }), () => {});
-    expect(keys.at(-1)).toBe(`https://www.ezjobs.company/.ezjobs-list-cache/${revised.has(bucket(p)) ? resultRevision : "v1"}/${bucket(p)}`);
+    expect(keys.at(-1)).toBe(`https://www.ezjobs.company/.ezjobs-list-cache/${revised.has(bucket(p)) ? resultRevision + "-2" : "v1"}/${bucket(p)}`);
   }
   expect(keys.some(key => key.includes("/v1/"))).toBe(true);
 });

@@ -32,6 +32,11 @@ describe("job titles", () => {
     expect(["Marketing Intern", "Werkstudent Finance", "Graduate Engineer", "Engineer"].map(level)).toEqual([1, 2, 3, 0]);
     expect([senior("Senior Engineer"), senior("Engineer")]).toEqual([true, false]);
   });
+  it("distinguishes a student co-op from French words about cooperation", () => {
+    const title = "Développeur.se expert(e) - Tribu RH & Vie Coopérative H/F";
+    expect([title, title.normalize("NFD"), "Chargé de coopération"].map(level)).toEqual([0, 0, 0]);
+    expect(["Engineering Co-op", "Coop (Summer)", "Stage coopératif", "Stagiaire en coopération"].map(level)).toEqual([1, 1, 1, 1]);
+  });
   it("gives every family one of the Directory's five teams", () => {
     for (let i = 0; i < families.length; i++) expect(["Engineering", "Design", "Product", "Marketing", "Operations"]).toContain(titleTeam("", [i]));
     expect(titleTeam("Product Manager", [familyBySlug.get("product-manager")!])).toBe("Product");

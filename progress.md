@@ -2,7 +2,9 @@
 
 ## 27 December 2026 · Search result trial
 
-“Filter these jobs” on the Crédit Agricole internships page opened a free text search with 35 roles across four employers. The employer links now keep the exact employer and Directory window, plus the country, remote setting or internships where relevant. The new destinations opened 10 Crédit Agricole internships and 13 LinkedIn roles in Ireland in a signed-out browser.
+“Filter these jobs” on the Crédit Agricole internships page opened a free text search with 35 roles across four employers. The employer links now keep the exact employer and Directory window, plus the country, remote setting or internships where relevant. The new destinations initially opened 10 Crédit Agricole roles and 13 LinkedIn roles in Ireland in a signed-out browser.
+
+One of those 10 titles contained “Coopérative”, which matched a student co-op at the accented letter. The [employer’s advert](https://carrieres.creditagricoletechnologiesservices.com/jobs/8932675-developpeur-se-expert-e-tribu-rh-vie-cooperative-h-f) specifies a permanent contract. The corrected rule keeps that role in general results and leaves nine internships, each titled Stage. Refreshed the trial’s cached files without changing its Bing revision.
 
 Selected 16 published lists using Search Console landing pages and Bing search topics. Replaced the month in their first-page titles with figures from the list, and matched the description, page introduction and structured data. Three of the 40 PHP listings used PHP for a clinical programme or a market abbreviation. The corrected matcher retained all 40 in their proper inventory and 37 on the developer list in the pre-release sample.
 
