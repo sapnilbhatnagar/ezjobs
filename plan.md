@@ -6,6 +6,8 @@ Compare Bing’s latest index count with its previous dated count. Show clicks a
 
 Use the EzJobs EU project for audience comparisons. Verify the UTC day boundaries, the Admin exclusion and the direct report link whenever the analytics integration changes. Test collection pages with either form of preview link and check indexing permission on the collection itself.
 
+When checking the Admin overview, verify catalogue health separately from the analytics providers. Compare job IDs, employer counts and all fourteen dates in a single snapshot before changing how the health report finds eligible jobs.
+
 ## 27 December 2026 · Production recovery
 
 Check the job index and site together after a routing change. Verify a current vacancy, a closed job and the publication dates used by Bing. Compare the live sitemap addresses before and after deployment and recheck job links that returned a hosting error.
@@ -16,7 +18,7 @@ Cloudflare serves www and the apex redirect. Keep GitHub Actions publishing and 
 
 Keep the same public URLs and interface. Answer common eligibility questions on country and role lists, back the language guidance with a dated comparison and let readers check the employer’s words. Require worldwide evidence for a request to work from anywhere. Keep Directory totals on one 21-day window. Track search access, requests on behalf of people and visits separately. Compare two complete 14-day windows after release.
 
-After the IndexNow pause, check the first two accepted notices and the spacing between them. Verify the direct Bing reset independently. Monitor the list refresh for the revised language guidance.
+IndexNow accepted its first two notices eight minutes apart after the pause. Continue checking Bing’s independent allowance and the list refresh for the revised language guidance.
 
 ## 26 December 2026 · Search, alerts and application guides
 

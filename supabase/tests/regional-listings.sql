@@ -6,6 +6,8 @@ declare
  s text:='greenhouse:scope'; l uuid; claim jsonb; page jsonb;
  j jsonb:='{"id":"scope-test","source_job_id":"42","source_url":"https://job-boards.greenhouse.io/scope/jobs/42","title":"Data Pipeline Engineer","team":"Engineering","department":"","workplace":"Hybrid","seniority":"Senior","location_label":"Belfast, Northern Ireland","search_text":"belfast engineer","posted_precision":"exact","office_ids":[],"location_scope":"regional","listing_country":"GB"}';
  opts jsonb;
+ baseline jsonb:=public.ezjobs_health();
+ report jsonb;
 begin
  claim:=public.ezjobs_claim_sources(1,array[s])->0;
  l:=(claim->>'lease')::uuid;
@@ -29,7 +31,13 @@ begin
  perform test_assert(page->'role'->>'location_label'='Belfast, Northern Ireland' and page->'rows' @> '[{"id":"scope-test","cities":[],"listing_country":"GB"}]','Public page');
  perform test_assert(exists(select from json_array_elements(public.ezjobs_directory_rows(now(),null,null)) d where d->>0='scope-test' and d->>14='GB' and d->>15='Belfast, Northern Ireland'),'Directory tuple');
  perform test_assert((public.ezjobs_atlas()::jsonb->'groups') @> '[["monzo","Engineering","Hybrid",true,["country:GB"],1]]','Atlas group');
- perform public.ezjobs_health();
+ report:=public.ezjobs_health();
+ perform test_assert((report#>>'{catalogue,fresh_roles}')::int=(baseline#>>'{catalogue,fresh_roles}')::int+1,
+   'A regional job without an office counts once in health');
+ insert into ezjobs.offices(id,company_id,city_id,lat,lng) values('second-london','monzo','london',51.52,-.08);
+ insert into ezjobs.job_offices(job_id,office_id) values('job-a','second-london');
+ perform test_assert((select h->'catalogue'=report->'catalogue' and h->'days'=report->'days' from public.ezjobs_health() h),
+   'A second enabled office cannot duplicate a job in health or the daily chart');
  -- Simulate a country without a mapped city and check all public read paths.
  update ezjobs.jobs set listing_country='NZ',location_label='Wellington, New Zealand' where id='scope-test';
  perform test_assert(exists(select from ezjobs._eligible('{"city":"country:NZ"}') where id='scope-test'),'No city required');
@@ -46,6 +54,8 @@ begin
  l:=(public.ezjobs_claim_sources(1,array[s])->0->>'lease')::uuid;
  perform public.ezjobs_reconcile_source(s,l,'[]',0,now(),gen_random_uuid());
  perform test_assert(public.ezjobs_job('scope-test')->>'status'='closed' and public.ezjobs_job_page('scope-test') is null,'Closed only in history');
+ perform test_assert((select h->'catalogue'=baseline->'catalogue' and h->'days'=baseline->'days' from public.ezjobs_health() h),
+   'Closing the regional role restores the original health totals');
 end $$;
 rollback;
 

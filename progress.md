@@ -12,6 +12,10 @@ The New York engineering collection contained 60 valid /role/ previews and no /j
 
 All 1,325 tests passed. Production checks covered the bundle limits, 39 main sitemap addresses and 55,357 directory and job addresses. Schema.org validated all 31 guides without errors or warnings.
 
+Verified the signed-in reports on ezjobs-site version e2789e7a. All seven search collections passed. The seven-day report showed 112 previews by 32 visitor IDs and eight employer link clicks by seven IDs. IndexNow accepted the second notice at 21:49:44 UTC, eight minutes after the first.
+
+Reproduced an intermittent health timeout from Supabase with code 57014. A read-only comparison returned identical sets of 21,888 jobs, 2,567 employers and the same 14 daily counts. The revised eligibility query used 5,727 shared buffer hits in the measured plan, down from 25,263. Elapsed time varied with load. Applied migration 202612272151 after the local database suite passed. Verified the function’s service-only grants, its unchanged timeout, two healthy operator responses, both scheduled runs and zero feeds overdue by 24 hours.
+
 ## 27 December 2026 · Search routing
 
 Reproduced HTTP 402 on a closed listing and an unpublished job while the public discovery API returned 404 for each. Cloudflare recorded 11 Googlebot requests with the same error on job paths between 17:25 and 18:43 UTC. Routed missing job lookups and Bing’s sitemap read through the site service binding. Kept visitor credentials out of public job requests and temporary failures out of the closed job cache.

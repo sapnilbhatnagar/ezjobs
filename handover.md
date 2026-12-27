@@ -6,7 +6,9 @@ Open Admin’s Bing page for indexed pages, impressions, clicks, referred job re
 
 PostHog EU project 339484 is connected. Preserve the encrypted POSTHOG_PERSONAL_API_KEY on ezjobs-site production. Its sole permission is query read for this project. Admin links to the daily query if that secret is absent. The link excludes IDs seen on Admin and consent tests without embedding the staff roster. An authenticated server read also excludes confirmed staff accounts. Public job requests and Cloudflare totals can include robots and repeats. Never add them to visitor totals or combine Vercel and PostHog visitor counts.
 
-The collection check accepts /job/ and /role/ links. A collection can be indexable while individual previews carry noindex. Keep those policies separate. The previous IndexNow pause lifted at 21:41:44 UTC. Direct Bing submissions have their own limits.
+The collection check accepts /job/ and /role/ links. A collection can be indexable while individual previews carry noindex. Keep those policies separate. IndexNow accepted notices at 21:41:44 and 21:49:44 UTC. Direct Bing submissions have their own limits.
+
+The Admin overview also reads catalogue health. A timeout there can occur independently of PostHog. Migration 202612272151 changes only the office lookup inside the service-only health function. If timeouts return, check the plan for a scan of recent jobs and a hashed set of job IDs with offices in enabled cities and countries. Check the scheduled deliveries and overdue feed count before diagnosing an outage.
 
 ## 27 December 2026 · Search and job lookups
 
