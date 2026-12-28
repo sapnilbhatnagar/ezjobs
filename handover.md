@@ -6,6 +6,8 @@ The 27 December revision reached Bing in the 00:00 UTC batch on 28 December. The
 
 The local report and CSV in `test-results/seo/search-trial-2026-12-27.*` contain the before figures and the two groups of URLs. The report includes exact Search Console filters. The 16 comparison pages kept their title and description formats. Their traffic mix differs, so treat the comparison as directional.
 
+When comparing Directory counts with a Job List filter, use the Directory’s dated snapshot and the time of the live query. A job can pass the 21-day cutoff between the two. Check the differing job IDs against the wider window before investigating a filter mismatch.
+
 ## 27 December 2026 · Measuring clicks
 
 The 16 search result pages are in `shared/searchPilot.ts`. Use the baseline and comparison dates in docs/growth-plan.md. The Bing receipt count for this revision is `bing.revisedListsAccepted` on the index Worker’s /status. Its scope spans days. Check the ordinary public URLs with no query string and compare title, description, the main heading and CollectionPage data.

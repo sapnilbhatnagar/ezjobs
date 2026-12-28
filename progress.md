@@ -2,7 +2,9 @@
 
 ## 28 December 2026 · Bing and production verification
 
-Bing fetched the jobs sitemap index successfully after the 23:18 UTC submission on 27 December. Its 14 files held 55,139 URLs at submission. Two vacancies closed and two passed the 21-day limit during later data refreshes. The final Worker deployment preserved all 39 main URLs and all 55,135 current directory URLs, including 33,406 collections. The 16 revised pages matched the live renderer byte for byte. All 156 job IDs on the four selected employer pages matched their filtered searches.
+Bing fetched the jobs sitemap index successfully after the 23:18 UTC submission on 27 December. Its 14 files held 55,139 URLs at submission. Two vacancies became unavailable and two passed the 21-day limit during later data refreshes. The final Worker deployment preserved all 39 main URLs and all 55,135 current directory URLs, including 33,406 collections. The 16 revised pages matched the live renderer byte for byte.
+
+At 23:48 UTC all 156 job IDs on the four selected employer pages matched their filtered searches. At 00:01 the rolling 21-day filter contained 119 Mayo Clinic openings while the 27 December snapshot still listed 123. All four differences were posted on 7 December and remained open in the 45-day all-industries view. The other three lists still matched exactly.
 
 Job index run 52189200719 published 30,975 public lists from `dc8c5e69613aabd5`. Cloudflare served ezjobs-index `f04001c0` and ezjobs-site `8c84f647`. All 1,335 tests, TypeScript, the site build, sitemap and crawler checks passed, with no broken guide links. Vercel remained paused for edge request usage.
 
