@@ -1,5 +1,15 @@
 # EzJobs progress
 
+## 28 December 2026 · Bing and production verification
+
+Bing fetched the jobs sitemap index successfully after the 23:18 UTC submission on 27 December. Its 14 files held 55,139 URLs at submission. Two vacancies closed and two passed the 21-day limit during later data refreshes. The final Worker deployment preserved all 39 main URLs and all 55,135 current directory URLs, including 33,406 collections. The 16 revised pages matched the live renderer byte for byte. All 156 job IDs on the four selected employer pages matched their filtered searches.
+
+Job index run 52189200719 published 30,975 public lists from `dc8c5e69613aabd5`. Cloudflare served ezjobs-index `f04001c0` and ezjobs-site `8c84f647`. All 1,335 tests, TypeScript, the site build, sitemap and crawler checks passed, with no broken guide links. Vercel remained paused for edge request usage.
+
+Bing acknowledged 100 direct submissions at 00:00:02 UTC on 28 December, including all 16 revised pages. The monthly allowance moved from 400 to 300. IndexNow acknowledged 68 separate notices on 27 December. Cloudflare recorded 17 successful verified Bingbot GET requests and no failures between 18:46 UTC and midnight. These are sampled requests.
+
+Google started validation of 255 reported server errors on 27 December. The production recheck found 224 HTTP 200 responses, two redirects to working pages and 29 closed vacancies returning 404 with noindex. All 203 addresses still in the sitemap had HTTP 200, a matching canonical and permission to index.
+
 ## 27 December 2026 · Search result trial
 
 “Filter these jobs” on the Crédit Agricole internships page opened a free text search with 35 roles across four employers. The employer links now keep the exact employer and Directory window, plus the country, remote setting or internships where relevant. The new destinations initially opened 10 Crédit Agricole roles and 13 LinkedIn roles in Ireland in a signed-out browser.

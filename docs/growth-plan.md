@@ -1,12 +1,18 @@
 # EzJobs growth plan | 17 December 2026
 
+## 28 December 2026 · Bing submission
+
+Bing’s latest indexed count was 244 on 26 December, up from 97 the previous day. The updated report for 17 to 26 December showed six impressions and no clicks. It predates both the successful jobs sitemap refresh on 27 December and the 16 direct acknowledgements on 28 December. Check the dates on the next report before attributing any change to the trial.
+
 ## 27 December 2026 · Measuring search clicks
 
 The verified www property reported 171 Google Web clicks and 21,267 impressions for 16 to 25 December, a click rate of 0.80% and an average position of 11.3. The indexing report for 25 December counted 32,639 indexed and 18,201 unindexed pages. These figures belong to Google.
 
 The provisional Google window from 20:00 UTC on 26 December through the 19:00 hour on 27 December had 163 clicks and 22,300 impressions. Filtering Search Console to the 16 exact addresses gave 2,312 impressions, zero clicks and an average position of 4.8 across 14 reported pages. Mayo Clinic accounted for 582 impressions and Crédit Agricole internships for 349. For the complete dates 16 to 25 December, 12 of the 16 pages had rows, totalling 1,210 impressions and zero clicks. Bing supplied topics without landing pages, so keep those matches exploratory.
 
-Compare the first seven full dates after publication with the previous seven complete dates in each provider, omitting the release date. Use exact canonical URLs in `resultPages` and repeat at 14 complete dates. Break out company and location pages, impressions, clicks, position and the share of impressions that led to clicks. Check similar unchanged lists to distinguish a sitewide discovery jump from a change in click rate. Missing rows have no measured value. A submitted page still needs a crawl, and a search engine can rewrite the result. Read the [Google title guidance](https://developers.google.com/search/docs/appearance/title-link) and [Bing submission guidance](https://www.bing.com/webmasters/help/url-submission-62f2860b) before extending the trial.
+Compare 28 December to 3 January with 20 to 26 December, omitting the release date. Use exact canonical URLs in `resultPages` and repeat at 14 complete dates where available. Break out company and location pages, impressions, clicks, position and the share of impressions that led to clicks. Review searches naming other job boards separately. Check similar lists with unchanged title formats for a sitewide shift in discovery. The comparison is observational and missing rows have no measured value.
+
+Keep submission receipts, crawls, dated index counts, search clicks and consented visits separate. A search engine can rewrite the result. Read the [Google title guidance](https://developers.google.com/search/docs/appearance/title-link) and [Bing submission guidance](https://www.bing.com/webmasters/help/url-submission-62f2860b) before extending the trial.
 
 ## 27 December 2026 · Search traffic baseline
 
