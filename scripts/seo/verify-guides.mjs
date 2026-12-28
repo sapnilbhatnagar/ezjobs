@@ -35,6 +35,7 @@ for(const g of manifest.guides){const {response,body}=await get(g.route);assert.
  assert.equal(decode(cta[1]), visa ? '/?city=london&visa=1&industry=all' : graduate ? '/?city=london&q=graduate&industry=all' : '/map?focus=london', g.route);
  if(visa) {
    assert.match(g.cta, /licensed employers/i);
+   assert.ok(article.includes('href="/jobs/united-kingdom/london/visa-sponsorship"'));
    assert.ok(article.includes('A sponsor licence does not guarantee sponsorship for a role.'));
    assert.ok(article.includes('href="https://www.gov.uk/skilled-worker-visa/your-job"'));
  }

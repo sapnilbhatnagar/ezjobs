@@ -18,7 +18,7 @@ import { hubs } from "./listSnapshot.ts";
 // some of what Bing will read here, and 28,000 in two days ended in a refusal of every notice (indexnow.org/faq).
 // IndexNow returned 429 after 410 notices. Spread fewer changes over the day
 // without slowing Google's independent queue or shortening any Retry-After.
-export const INDEX_INTERVAL = 4 * 60_000, NOTICES = 360;
+export const NOTICES = 400, INDEX_INTERVAL = 86400_000 / NOTICES;
 export const EVERY = 5 * 60_000;
 /** Check the largest lists for changes at most once a day. */
 const DAILY = 50;
@@ -97,17 +97,21 @@ function retryDelay(answer: Response, minimum: number) {
   const delay = /^\d+$/.test(value) ? Number(value) * 1000 : Date.parse(value) - Date.now();
   return Number.isSafeInteger(delay) && Number.isFinite(new Date(Date.now() + delay).getTime()) ? Math.max(minimum, delay) : minimum;
 }
-/** The single-URL protocol streams each change separately. The same URL
- *  represents a removal once the public page has closed. */
-export async function announce(line: string, send: typeof fetch = fetch): Promise<{ wait: number; failed?: string }> {
-  const query = new URLSearchParams({ url: origin + line.replace(/^-/, ""), key, keyLocation: origin + "/" + key + ".txt" });
+/** Use a pair in normal operation and the single URL protocol during recovery. */
+export async function announce(line: string | [string, string], send: typeof fetch = fetch): Promise<{ wait: number; failed?: string }> {
+  const urls = (typeof line === "string" ? [line] : line).map(path => origin + path.replace(/^-/, ""));
+  const auth = { key, keyLocation: origin + "/" + key + ".txt" };
+  const pair = urls.length === 2;
+  const query = pair ? "" : "?" + new URLSearchParams({ url: urls[0], ...auth });
+  const request = pair ? { method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" },
+    body: JSON.stringify({ host: new URL(origin).host, ...auth, urlList: urls }) } : { method: "GET" };
   let wait = 0, failed = "";
   for (const to of NOTICE_TO) {
     try {
       // Cloudflare knows no "error" here, and a redirect is a failure below.
-      const answer = await send(to + "?" + query, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(10_000) });
+      const answer = await send(to + query, { ...request, redirect: "manual", signal: AbortSignal.timeout(10_000) });
       await answer.body?.cancel();
-      if (answer.status === 200 || answer.status === 202) return { wait: INDEX_INTERVAL };
+      if (answer.status === 200 || answer.status === 202) return { wait: INDEX_INTERVAL * urls.length };
       // 429 means slower, and asking every hour did not end it. Only a fault on their side is worth a quick retry.
       wait = Math.max(wait, retryDelay(answer, answer.status >= 500 ? 3600_000 : 6 * 3600_000));
       failed = "HTTP " + answer.status;

@@ -91,7 +91,7 @@ describe("one engine refusing a notice", () => {
     asked.length = 0;
     expect(await announce("/jobs", reply(429, 200))).toEqual({ wait: 6 * 3600_000, failed: "HTTP 429" });
     expect(asked).toEqual(NOTICE_TO.slice(0, 1));
-    expect(INDEX_INTERVAL).toBe(4 * 60_000);
+    expect(INDEX_INTERVAL).toBe(216_000);
   });
 });
 

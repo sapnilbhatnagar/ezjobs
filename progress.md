@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 28 December 2026 · Evening Bing delivery
+
+Deployed the index Worker with paired IndexNow submissions, a daily URL cap and single-URL recovery. The existing slowdown ends at 21:41:44 UTC unless another throttle extends it. The site Worker now links the London guide directly to the sponsorship collection. Bing accepted a refresh of the revised main sitemap. All 1,336 tests passed. Production guide checks found no broken links and the final pre-release route check covered 39 main and 53,925 jobs sitemap URLs.
+
 ## 28 December 2026 · Afternoon job index and Bing
 
 [Publication](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52315259446) switched the index from 2cae355fec750b79 to cdc4357d11dcfda5. Total roles rose from 280,868 to 303,667 while 21-day inventory fell from 220,599 to 219,090. The [worldwide read](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52315123423) ran separately. At 15:00 UTC it published a private snapshot with 23,636 candidates from 2,446 employers. There were 15 failed reads. These candidates are separate from the earlier publication.

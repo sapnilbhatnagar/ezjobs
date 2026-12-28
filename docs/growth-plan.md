@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 28 December 2026 · Bing delivery and London sponsorship
+
+The verified property returned zero daily and 300 monthly direct submissions remaining after 100 receipts. [IndexNow](https://www.indexnow.org/documentation) supports batches but gives no guaranteed safe site volume. An earlier run received a 429 after 410 notices. Test up to 400 changes in 200 requests a day after recovery. Compare receipts, throttling, crawler errors and dated indexed counts separately. Direct Bing and IndexNow can overlap and IndexNow includes removals.
+
+Bing reported one impression at position seven for the London sponsorship guide on 25 December. The guide now links to the London sponsorship list alongside the separate licensed employer search. Compare both landing pages after recrawl and keep the existing 16-page trial unchanged.
+
 ## 28 December 2026 · Organic visits and paid conversions
 
 Keep Agent37 paused while measuring the existing search pages. Compare 28 December to 3 January with 20 to 26 December once both weeks are complete. Use the 16 revised pages and 16 unchanged comparisons in the local trial CSV listed in the [handover](../handover.md). Until then, use the latest complete dates to establish the conversion baseline.

@@ -142,7 +142,7 @@ for (const g of guides) {
   body = body.replaceAll('href="/map"', `href="${londonMap}"`);
   const destination = g.ctaHref ?? londonMap;
   const note = g.route === '/guides/visa-sponsorship-jobs-london'
-    ? '<p class="guide-standfirst" id="sponsor-note"><strong>A sponsor licence does not guarantee sponsorship for a role.</strong> Check the employer’s posting and the <a href="https://www.gov.uk/skilled-worker-visa/your-job">current Skilled Worker requirements on GOV.UK</a>.</p>'
+    ? '<p class="guide-standfirst" id="sponsor-note"><strong>A sponsor licence does not guarantee sponsorship for a role.</strong> Browse <a href="/jobs/united-kingdom/london/visa-sponsorship">London jobs mentioning visa sponsorship</a>. Check the wording in each advert and the <a href="https://www.gov.uk/skilled-worker-visa/your-job">current Skilled Worker requirements on GOV.UK</a>.</p>'
     : destination === londonMap
       ? '<p>The map opens across London. Some pins are approximate, so check the employer’s posting for the exact location.</p>'
       : '';

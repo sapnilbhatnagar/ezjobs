@@ -278,6 +278,7 @@ export class Store extends DurableObject<Env> {
     const s = this.#head<Told>(name);
     return s ? { ...count(s, name === "google" ? googleDay() : new Date().toISOString().slice(0, 10), 0), waiting: s.queued - s.sent, last: s.last ?? null, failed: s.failed ?? null,
       ...(name === "bing" ? { revisedListsAccepted: resultPages.filter(path => s.accepted?.[path] === resultRevision).length } : {}),
+      ...(name === "announce" ? { dailyLimit: NOTICES, slowUntil: s.slowUntil && s.slowUntil > Date.now() ? new Date(s.slowUntil).toJSON() : null } : {}),
       retryAt: s.failed && s.due && s.due > Date.now() ? new Date(s.due).toJSON() : null } : null;
   }
   #count(name: "assistants" | "pages" | `pages/${string}`, more = 0) {
@@ -372,17 +373,18 @@ export class Store extends DurableObject<Env> {
     if ((state.due ?? 0) > Date.now()) return state.due!;
     const day = google ? googleDay() : new Date().toISOString().slice(0, 10), left = (google ? GOOGLE_DAY : NOTICES) - count(state, day, 0).today;
     if (left <= 0) return Date.now() + 3600_000;
-    const batch = (await this.#lines(name + "/queue"))?.slice(state.sent, state.sent + Math.min(left, google ? GOOGLE_BATCH : 1)) ?? [];
+    const single = state.failed || (state.slowUntil ?? 0) > Date.now();
+    const batch = (await this.#lines(name + "/queue"))?.slice(state.sent, state.sent + Math.min(left, google ? GOOGLE_BATCH : single ? 1 : 2)) ?? [];
     if (!batch.length) return null;
-    const answer = google ? await tellGoogle(batch, key!) : await announce(batch[0]).then((said) => ({ ...said, done: said.failed ? 0 : 1 }));
+    const answer = google ? await tellGoogle(batch, key!) : await announce(batch.length === 2 ? [batch[0], batch[1]] : batch[0]).then((said) => ({ ...said, done: said.failed ? 0 : batch.length }));
     // A new index may have arrived while this was on its way. Its own plan starts again from the start, but what went out still counts for the day.
     const now = this.#head<Told>(name)!, same = now.planned === state.planned && now.queued === state.queued && now.sent === state.sent && now.listed === state.listed;
-    // Honour the full pause, then halve the IndexNow rate for a day. A
+    // Honour the full pause, then use single IndexNow notices for a day. A
     // provider's Retry-After and Google's independent queue keep their timing.
     const at = Date.now(), limited = !google && (state.failed === "HTTP 429" || answer.failed === "HTTP 429");
     const slowUntil = limited ? at + DAY * 1000 : now.slowUntil;
     const recovering = !google && !answer.failed && (slowUntil ?? 0) > at;
-    const due = at + answer.wait * (recovering ? 2 : 1);
+    const due = at + (recovering ? 8 * 60_000 : answer.wait);
     this.#tell({ ...now, ...count(now, day, answer.done), ...(same ? { sent: now.sent + answer.done } : {}),
       ...(answer.done ? { last: new Date(at).toISOString() } : {}), failed: answer.failed, due, slowUntil }, name);
     return same && !answer.failed && now.sent + answer.done >= now.queued ? null : due;
