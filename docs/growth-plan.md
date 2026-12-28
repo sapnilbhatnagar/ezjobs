@@ -6,6 +6,16 @@ Keep Agent37 paused while measuring the existing search pages. Compare 28 Decemb
 
 In PostHog EU, count distinct consenting visitors who land from organic search, excluding Admin and test traffic. Separate Google and Bing. For Directory landings, measure `directory_preview`, `pass_viewed`, `pass_clicked`, `checkout_started` and `checkout_completed` in order. Report counts alongside rates. Count `employer_visit` separately because visitors can use free links. Reconcile new paid purchases with the Fabric billing ledger, separating renewals and leaving unattributed sales unassigned.
 
+## 28 December 2026 · Search visibility baseline
+
+A Treg SearchApi Bing check in en-GB returned the sponsorship collection third for `site:www.ezjobs.company/jobs`. EzJobs was absent from the ten organic results for `UK visa sponsorship jobs`. Repeat the unrestricted query in the same market after the next crawl. A site search confirms visibility for the returned pages only.
+
+DataForSEO’s US English ChatGPT mentions sample for www.ezjobs.company returned no rows. This leaves actual citation volume unknown. These three manual checks used $0.108 in Treg promotional credit. No recurring calls are configured.
+
+## 28 December 2026 · Bing crawl check
+
+Bing counted 307 indexed pages on 27 December, up 63 from 26 December. It reported 319 crawls, seven crawl errors and three HTTP 5xx responses. The traffic report still ended on 26 December. All 16 revised pages appeared in the jobs sitemap and returned 200 with matching canonical links on 28 December. Bing’s GetUrlInfo returned a crawl date only for the business analyst list, on 23 December. None showed a crawl after the revision. Keep titles stable and check again before attributing any traffic change to the trial.
+
 ## 28 December 2026 · Bing submission
 
 Bing’s latest indexed count was 244 on 26 December, up from 97 the previous day. The updated report for 17 to 26 December showed six impressions and no clicks. It predates both the successful jobs sitemap refresh on 27 December and the 16 direct acknowledgements on 28 December. Check the dates on the next report before attributing any change to the trial.

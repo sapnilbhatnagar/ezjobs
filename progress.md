@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 28 December 2026 · Afternoon job index and Bing
+
+[Publication](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52315259446) switched the index from 2cae355fec750b79 to cdc4357d11dcfda5. Total roles rose from 280,868 to 303,667 while 21-day inventory fell from 220,599 to 219,090. The [worldwide read](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52315123423) ran separately. At 15:00 UTC it published a private snapshot with 23,636 candidates from 2,446 employers. There were 15 failed reads. These candidates are separate from the earlier publication.
+
+Across 14 sitemap files the new version listed 54,484 distinct URLs. Compared with the morning version, 307 collection or statistics URLs and eight job URLs entered, while 166 and 800 respectively left. All eight new jobs and three sampled new collections returned 200 with matching canonicals. The refresh saved 30,985 list pages and verified three public lists. Bing fetched the registered sitemap index successfully and reported 14 child files. Some edge caches still served the morning version at submission. See the [growth plan](docs/growth-plan.md) for search checks.
+
 ## 28 December 2026 · Agent37 paused
 
 At 00:30 UTC the Agent37 process check found two workers. UK employer discovery last wrote at 00:25 UTC. The 00:29 UTC Reddit scan read one feed and queued no drafts. The owner subsequently confirmed stopping the instance. Regular job publishing and Bing submissions run separately. The [handover](handover.md) records when to resume discovery and what to measure next.
