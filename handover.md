@@ -2,7 +2,7 @@
 
 ## 28 December 2026 · Resume here
 
-Check the first paired receipts after 21:41:44 UTC and the next full day for throttling. Verify the revised main sitemap fetch before requesting another. Bing fetched the jobs sitemap index successfully on 28 December and initially counted 14 child files. Check GetFeeds for the expanded count and the next dated crawl report. The worldwide snapshot finished at 15:00 UTC after the public build. Check the next scheduled catalogue and index refresh. Direct submissions used the full daily quota. The local Treg CLI is connected to sapnil-s-team. Use the [search visibility baseline](docs/growth-plan.md) for the next comparison.
+Check the first paired receipts after 21:41:44 UTC and the next full day for throttling. Bing confirmed the revised main sitemap fetch with all 39 URLs. Use the read-only `--trial` option in scripts/seo/bing.mjs for the next page comparison. Bing fetched the jobs sitemap index successfully on 28 December and initially counted 14 child files. Check GetFeeds for the expanded count and the next dated crawl report. The worldwide snapshot finished at 15:00 UTC after the public build. Check the next scheduled catalogue and index refresh. Direct submissions used the full daily quota. The local Treg CLI is connected to sapnil-s-team. Use the [search visibility baseline](docs/growth-plan.md) for the next comparison.
 
 The owner confirmed that Agent37 `ezjobs-uk-discovery` is stopped. Leave it stopped until someone is ready to review UK employer leads or Reddit invitations. An ageing Reddit scan in Admin is expected. Cloudflare serves the site, sitemaps and search submissions. GitHub Actions and Supabase handle the regular job updates independently.
 

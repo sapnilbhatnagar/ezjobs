@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { expect, it } from "vitest";
 import { guidePaths } from "../../shared/analytics.ts";
 import { site } from "../../shared/marketing.ts";
-import { bingDate, bingDiagnostics, bingEdge } from "./bingDiagnostics.ts";
+import { bingDate, bingDiagnostics, bingEdge, trialPage } from "./bingDiagnostics.ts";
 
 const date = (day: number) => `/Date(${Date.UTC(2026, 11, day)})/`;
 
@@ -142,4 +142,22 @@ it("does not log raw Cloudflare responses or mistake partial analytics for zero 
     () => Response.json({ result: [{ id: "a".repeat(32) }] }),
   ]) await expect(bingEdge("private-token", Date.now(), async () => read()))
     .rejects.toThrow(/^Could not verify Cloudflare Bingbot analytics$/);
+});
+
+it("separates dated Bing trial crawls from exact page traffic and missing data", () => {
+  const path = "/jobs/role/php-developer", revision = "2026-12-27";
+  const stats = [
+    { Query: site + path + "?key=secret", Date: date(28), Impressions: 9 },
+    { Query: site + path, Date: date(26), Impressions: 1, Clicks: 0 },
+    { Query: site + path, Date: "invalid", Impressions: 7 },
+  ];
+  expect(trialPage(path, revision, { LastCrawledDate: date(28) }, stats)).toEqual({
+    path, revision, lastCrawl: "2026-12-28", afterRevisionDay: true,
+    traffic: [{ day: "2026-12-26", impressions: 1, clicks: 0 }],
+  });
+  expect(trialPage(path, revision, { LastCrawledDate: date(27) }, [])).toMatchObject({ afterRevisionDay: false, traffic: null });
+  expect(trialPage(path, revision, { LastCrawledDate: "/Date(-62135596800000)/" }, [])).toMatchObject({
+    lastCrawl: null, afterRevisionDay: null, traffic: null,
+  });
+  expect(trialPage(path, null, { LastCrawledDate: date(28) }, [])).toMatchObject({ afterRevisionDay: null });
 });

@@ -12,6 +12,18 @@ export function bingDate(value: unknown) {
   return Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : null;
 }
 
+/** Only exact canonical matches count. A missing page row is not a measured zero. */
+export function trialPage(path: string, revision: string | null, info: Row, stats: Row[]) {
+  const lastCrawl = bingDate(info.LastCrawledDate);
+  const afterRevisionDay = lastCrawl && revision ? lastCrawl > revision : null;
+  const traffic = stats.flatMap(row => {
+    const day = bingDate(row.Date);
+    if (row.Query !== site + path || !day) return [];
+    return [{ day, impressions: count(row.Impressions), clicks: count(row.Clicks) }];
+  });
+  return { path, revision, lastCrawl, afterRevisionDay, traffic: traffic.length ? traffic : null };
+}
+
 const publicPages = new Set([
   "/", "/about", "/auto-apply", "/map", "/mcp", "/pricing", "/privacy", "/guides", ...guidePaths,
   "/robots.txt", "/llms.txt", "/sitemap.xml", "/jobs-sitemap.xml",

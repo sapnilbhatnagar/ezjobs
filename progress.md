@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 28 December 2026 · Bing page measurements
+
+Bing fetched both sitemaps successfully. At 20:39 UTC all 18 spaced URL lookups succeeded. None of the 16 trial collections showed a post-revision crawl. The London guide was last crawled on 27 December, before the new link. The linked collection had no reported crawl date. The read-only trial report preserves unavailable traffic as null. The full suite passed 1,337 tests.
+
 ## 28 December 2026 · Evening Bing delivery
 
 Deployed the index Worker with paired IndexNow submissions, a daily URL cap and single-URL recovery. The existing slowdown ends at 21:41:44 UTC unless another throttle extends it. The site Worker now links the London guide directly to the sponsorship collection. Bing accepted a refresh of the revised main sitemap. All 1,336 tests passed. Production guide checks found no broken links and the final pre-release route check covered 39 main and 53,925 jobs sitemap URLs.

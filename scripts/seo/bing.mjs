@@ -1,13 +1,15 @@
 // Local operator check. The only optional write is one refresh of the already
 // registered, validated main sitemap when Bing still lists fewer addresses.
+import { setTimeout as delay } from "node:timers/promises";
+import { resultPages, resultRevision } from "../../shared/searchPilot.ts";
 import { readFile } from "node:fs/promises";
 import { site } from "../../shared/marketing.ts";
 import { guideDates } from "./guideDiscovery.ts";
-import { bingDate as date, bingDiagnostics, bingEdge } from "./bingDiagnostics.ts";
+import { bingDate as date, bingDiagnostics, bingEdge, trialPage } from "./bingDiagnostics.ts";
 
 const args = process.argv.slice(2);
-if (args.length > 1 || (args.length && !["--edge", "--refresh-static"].includes(args[0])))
-  throw Error("Usage: node scripts/seo/bing.mjs [--edge | --refresh-static]");
+if (args.length > 1 || (args.length && !["--edge", "--trial", "--refresh-static"].includes(args[0])))
+  throw Error("Usage: node scripts/seo/bing.mjs [--edge | --trial | --refresh-static]");
 const token = args[0] === "--edge" ? process.env.CLOUDFLARE_ANALYTICS_TOKEN : undefined;
 if (args[0] === "--edge" && !token) throw Error("Set CLOUDFLARE_ANALYTICS_TOKEN locally for --edge");
 
@@ -16,9 +18,10 @@ if (!key) throw Error("Set BING_WEBMASTER_KEY locally");
 const feedUrl = site + "/sitemap.xml", siteUrl = site + "/";
 const options = () => ({ redirect: "error", signal: AbortSignal.timeout(12000) });
 
-async function bing(method) {
+async function bing(method, page) {
   const url = new URL("https://ssl.bing.com/webmaster/api.svc/json/" + method);
   url.searchParams.set("apikey", key);
+  if (method === "GetUrlInfo") url.searchParams.set("url", page);
   const init = options();
   if (method === "SubmitFeed") {
     init.method = "POST";
@@ -32,6 +35,7 @@ async function bing(method) {
     const body = await response.json();
     if (body && "d" in body && !("ErrorCode" in body)) {
       if (method === "SubmitFeed" || method === "GetUrlSubmissionQuota") return body.d;
+      if (method === "GetUrlInfo" && body.d?.Url === page) return body.d;
       if (Array.isArray(body.d) && body.d.every(row => row && typeof row === "object" && !Array.isArray(row)))
         return body.d;
     }
@@ -58,7 +62,21 @@ const [feeds, crawls, issues, quota, traffic, edge] = await Promise.all([
   token ? bingEdge(token) : undefined,
 ]);
 const main = feeds.find(item => item.Url === feedUrl);
-console.log(JSON.stringify({ staticUrls: live.size, ...bingDiagnostics(feeds, crawls, issues, quota, key, traffic), edge }, null, 2));
+async function trial() {
+  const stats = await bing("GetPageStats");
+  const guide = "/guides/visa-sponsorship-jobs-london";
+  const pages = [];
+  for (const path of [...resultPages, guide, "/jobs/united-kingdom/london/visa-sponsorship"]) {
+    // A burst of ten URL lookups previously caused Bing to refuse further reads.
+    if (pages.length) await delay(7000);
+    const info = await bing("GetUrlInfo", site + path);
+    const revision = path === guide ? live.get(guide) : resultPages.includes(path) ? resultRevision : null;
+    pages.push(trialPage(path, revision, info, stats));
+  }
+  return pages;
+}
+const trialPages = args[0] === "--trial" ? await trial() : undefined;
+console.log(JSON.stringify({ staticUrls: live.size, trialPages, ...bingDiagnostics(feeds, crawls, issues, quota, key, traffic), edge }, null, 2));
 if (process.argv.includes("--refresh-static")) {
   const today = new Date().toISOString().slice(0, 10);
   if (main?.Status !== "Success" || !Number.isInteger(main.UrlCount) || !date(main.Submitted) || !date(main.LastCrawled))
