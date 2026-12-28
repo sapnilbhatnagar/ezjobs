@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 28 December 2026 · Organic visits and paid conversions
+
+Keep Agent37 paused while measuring the existing search pages. Compare 28 December to 3 January with 20 to 26 December once both weeks are complete. Use the 16 revised pages and 16 unchanged comparisons in the local trial CSV listed in the [handover](../handover.md). Until then, use the latest complete dates to establish the conversion baseline.
+
+In PostHog EU, count distinct consenting visitors who land from organic search, excluding Admin and test traffic. Separate Google and Bing. For Directory landings, measure `directory_preview`, `pass_viewed`, `pass_clicked`, `checkout_started` and `checkout_completed` in order. Report counts alongside rates. Count `employer_visit` separately because visitors can use free links. Reconcile new paid purchases with the Fabric billing ledger, separating renewals and leaving unattributed sales unassigned.
+
 ## 28 December 2026 · Bing submission
 
 Bing’s latest indexed count was 244 on 26 December, up from 97 the previous day. The updated report for 17 to 26 December showed six impressions and no clicks. It predates both the successful jobs sitemap refresh on 27 December and the 16 direct acknowledgements on 28 December. Check the dates on the next report before attributing any change to the trial.

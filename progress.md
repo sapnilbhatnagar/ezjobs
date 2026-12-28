@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 28 December 2026 · Agent37 paused
+
+At 00:30 UTC the Agent37 process check found two workers. UK employer discovery last wrote at 00:25 UTC. The 00:29 UTC Reddit scan read one feed and queued no drafts. The owner subsequently confirmed stopping the instance. Regular job publishing and Bing submissions run separately. The [handover](handover.md) records when to resume discovery and what to measure next.
+
 ## 28 December 2026 · Bing and production verification
 
 Bing fetched the jobs sitemap index successfully after the 23:18 UTC submission on 27 December. Its 14 files held 55,139 URLs at submission. Two vacancies became unavailable and two passed the 21-day limit during later data refreshes. The final Worker deployment preserved all 39 main URLs and all 55,135 current directory URLs, including 33,406 collections. The 16 revised pages matched the live renderer byte for byte.

@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 28 December 2026 · Growth priorities
+
+Prioritise search rankings, organic traffic and paid conversions. Keep Agent37 stopped until the team is ready to use its discoveries. Start with the [next session checklist](handover.md#28-december-2026--resume-here) and preserve the 16-page search trial while collecting a conversion baseline.
+
 ## 27 December 2026 · Search result trial
 
 The 16 revised collections are live. The public pages, 21-day lists and structured data matched. Bing acknowledged all 16 on 28 December. Keep the existing daily monitoring sample unchanged.
@@ -47,7 +51,7 @@ Compare the next full UTC day of verified Bingbot failures with 25 December. Che
 1. Record live sitemap coverage, traffic by path, Worker requests, store reads and failed requests. Recheck at the end of a full UTC day after release. Count bulk reads separately from browser requests and verified search crawls.
 2. Protect public navigation and search within the existing 86,512 page ceiling. Keep the guide and sitemap reserves, preserve expiry responses and check staggered upgrades. Deploy after an isolated Worker run and comparison against every live sitemap URL.
 3. Pre-render public lists with the existing index renderer. Test asset-first routing with a real publish, including clean addresses, headers, unlisted routes, closed jobs and freshness. Expand only if replayed coverage warrants it and a failed refresh can safely fall back to live rendering.
-4. Keep GitHub Actions for publishing. The 27 December restart supersedes the Agent37 pause. Revisit background compute if measured feed failures or runner limits call for it. Keep both Cloudflare request budgets, Supabase and Vercel within free limits.
+4. Keep GitHub Actions for publishing. Keep both Cloudflare request budgets, Supabase and Vercel within free limits.
 
 The 4,708-list pilot now covers all 30,825 current public lists. Keep the request guard because direct serving bypassed the Ahrefs redirect. Refresh after index publication and retry every four hours, including a public check on unchanged versions. Compare directory, vacancy and verified Bingbot failures in Admin across complete UTC dates. Target zero unexpected 429 and 503 responses on monitored pages and no expired copies. Track Worker requests separately from live page builds.
 
@@ -127,7 +131,7 @@ Continue UK descriptions and reviewed Germany and Amsterdam boards only between 
 
 ## Reddit invitations · 21 December 2026
 
-Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. The Agent37 scan is live and the duplicate local invitation schedule is paused. Monitor the first week for invitation quality and overdue scans. The separate daily editorial task handles longer articles and outreach. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.
+Admin Marketing links to /admin#reddit for private thread replies, rules review, editable copy and comment permalinks. The Agent37 scan and duplicate local invitation schedule are paused. When scanning resumes, monitor invitation quality and overdue scans. The separate daily editorial task handles longer articles and outreach. Queue one suggestion per invitation via scripts/seo/editorial.ts with id thread-POSTID. Open the thread before approving and check community rules. Commercial API access is pending, with zero budget. No automated Reddit reads or publishing.
 
 ## 21 December 2026 · List failures and a small database server
 

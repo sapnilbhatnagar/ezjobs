@@ -1,5 +1,15 @@
 # EzJobs handover
 
+## 28 December 2026 · Resume here
+
+The owner confirmed that Agent37 `ezjobs-uk-discovery` is stopped. Leave it stopped until someone is ready to review UK employer leads or Reddit invitations. An ageing Reddit scan in Admin is expected. Cloudflare serves the site, sitemaps and search submissions. GitHub Actions and Supabase handle the regular job updates independently.
+
+1. Check the latest dated Google Search Console and [Bing](https://www.ezjobs.company/admin#bing) reports, including Google's validation of 255 server errors. Bing acknowledged all 16 revised URLs. Check their actual search visibility before changing more titles.
+2. Follow the [growth plan](docs/growth-plan.md) to compare rankings, organic clicks and consented visits. If the first full week is still incomplete, start with the paid conversion baseline.
+3. Trace organic visitors from a job preview through the pass offer and checkout. Identify the largest measured drop and choose one improvement to test. Confirm new sales in the billing ledger.
+
+If discovery resumes, check both processes and fresh logs after starting the instance. If the startup hook did not run, use `bash scripts/seo/agent37-restart.sh` from the EzJobs checkout on Agent37. It starts both workers.
+
 ## 28 December 2026 · Search receipts
 
 The 27 December revision reached Bing in the 00:00 UTC batch on 28 December. The receipt count is 16 of 16 and the jobs sitemap fetch succeeded. Allow Bing to crawl the URLs. Check the dated index count, page impressions and referral visits separately. Google started validating the 255 previously reported server errors on 27 December. Check validation progress in the verified www property.
@@ -36,7 +46,7 @@ The Vercel team was paused for edge requests. Use the Cloudflare release steps i
 
 EzJobs now uses the FABRIC AI SYSTEMS account for checkout, its own portal, offers, webhook processing and admin invoice comparisons. Keep the restricted key, endpoint signing secret and portal configuration on ezjobs-site in production only. The old monthly subscription is cancelled and the scheduled Fabric subscription is active. The October and November receipts stay in the ledger. Only the December invoice can be compared through Fabric. No new delivery was listed during the interruption. A signed replay of that confirmed invoice succeeded with no duplicate receipt. The next genuine purchase or renewal is the remaining end-to-end check.
 
-Agent37 ezjobs-uk-discovery is running again. Starting the instance alone left both logs stale. Launch scripts/seo/agent37-restart.sh on the instance if needed and verify both locked loops and fresh logs after a future restart. No production database key belongs there. The UK worker collects leads for review and the invitation scanner reports to the signed endpoint without posting. The duplicate ChatGPT tasks remain off.
+On 27 December, starting Agent37 alone left both logs stale. Both workers resumed after a manual launch. No production database key belongs there. The UK worker collects leads for review and the invitation scanner reports to the signed endpoint without posting. The duplicate ChatGPT tasks remain off.
 
 ## 26 December 2026 · ChatGPT and indexing
 
