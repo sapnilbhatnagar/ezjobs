@@ -40,17 +40,33 @@ describe("protected operational health", () => {
       vi
         .fn()
         .mockResolvedValue(
-          Response.json({ status: "ok", sources: { due: 0 } }),
+          Response.json({ status: "ok", database_bytes: 439_999_999, sources: { due: 0 } }),
         ),
     );
     const result = await call("Bearer operator-test-key");
     expect(result.statusCode).toBe(200);
+    expect(JSON.parse(result.body)).toMatchObject({ status: "ok", intake: "open" });
+    expect(result.headers.get("Cache-Control")).toBe("no-store");
+  });
+  it.each([
+    [440_000_000, "paused"],
+    [457_266_867, "paused"],
+    [undefined, "unknown"],
+    [null, "unknown"],
+    [-1, "unknown"],
+  ])("reports degraded intake at %s bytes even when polls succeed", async (database_bytes, intake) => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
+      Response.json({ status: "ok", database_bytes, sources: { due: 0 } }),
+    ));
+    const result = await call("Bearer operator-test-key");
+    expect(result.statusCode).toBe(503);
+    expect(JSON.parse(result.body)).toMatchObject({ status: "degraded", intake, sources: { due: 0 } });
     expect(result.headers.get("Cache-Control")).toBe("no-store");
   });
   it("signals degraded dependencies and timeouts with 503", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue(Response.json({ status: "degraded" })),
+      vi.fn().mockResolvedValue(Response.json({ status: "degraded", database_bytes: 410_000_000 })),
     );
     expect((await call("Bearer operator-test-key")).statusCode).toBe(503);
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(Error("unavailable")));

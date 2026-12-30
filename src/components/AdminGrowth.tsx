@@ -9,10 +9,10 @@ import {
   BriefcaseBusiness,
   Building2,
   CalendarDays,
-  CircleDollarSign,
+  Coins,
   Database,
   Globe,
-  MapPinned,
+  MapPin,
   MessageCircleMore,
   RefreshCw,
   Search,
@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { getBackend, rpc } from "../lib/backend";
 import { guidePaths } from "../../shared/analytics";
+import { catalogueIntake, INTAKE_LIMIT_BYTES } from "../../shared/catalogueIntake";
 import { internationalPairs, pilotPaths, trackedCollections } from "../../shared/searchPilot";
 import { checkPage } from "../lib/checkPilot";
 import { ago } from "../lib/freshness";
@@ -145,14 +146,17 @@ function Trend({
   );
 }
 
-// Use decimal MB consistently with the internal 90% import gate.
 function capacity(bytes: number) {
-  const used = bytes / 1_000_000;
+  const intake = catalogueIntake(bytes);
+  if (intake === "unknown")
+    return { used: "Unavailable", paused: true, detail: "Check catalogue capacity" };
+  const remaining = Math.floor((INTAKE_LIMIT_BYTES - bytes) / 100_000) / 10;
   return {
-    used: used.toFixed(1) + " MB",
-    paused: used >= 450,
-    detail: used >= 450 ? "Pause expansion · 450 MB threshold" :
-      (Math.floor((450 - used) * 10) / 10).toFixed(1) + " MB before import pause",
+    used: (bytes / 1_000_000).toFixed(1) + " MB",
+    paused: intake === "paused",
+    detail: intake === "paused"
+      ? "New catalogue jobs paused at " + INTAKE_LIMIT_BYTES / 1_000_000 + " MB"
+      : (remaining || "Under 0.1") + " MB before new jobs pause",
   };
 }
 
@@ -180,7 +184,7 @@ function Overview({ data: d }: { data: Monitor }) {
             ],
             [Users, "Members", d.registered, n(d.joined) + " joined in 7 days", "#members"],
             [
-              CircleDollarSign,
+              Coins,
               "Paid accounts",
               d.paid,
               n(d.renewing) + " renewing · excludes staff",
@@ -255,7 +259,7 @@ function Operations({ data: d }: { data: Monitor }) {
             [Activity, "Collection", ago(d.sources.last_success) ?? "Unknown", n(d.sources.due) + " due now"],
             [Building2, "Enabled boards", n(d.boards), n(d.stale) + " without success in 12h"],
             [Database, "Database · 500 MB plan", storage.used, storage.detail],
-            [MapPinned, "Mapbox loads", n(d.map_loads), "This month · 45,000 cap"],
+            [MapPin, "Mapbox loads", n(d.map_loads), "This month · 45,000 cap"],
           ] as const
         ).map(([Icon, label, value, detail]) => (
           <article key={label} className="admin-card">

@@ -1,5 +1,11 @@
 # EzJobs design system
 
+## 30 December 2026 · Map search feedback
+
+The map list follows its selected data source. Loading pins and loading jobs can finish at different times. Keep existing results visible during refresh. Show search guidance while a first read is pending and a Directory link if it fails. Offer a reset only after a completed empty search. Show the end of the list only after displaying results.
+
+Admin uses the same pin and payments icons in navigation and the operational cards. The database card reports the space available for new catalogue jobs separately from the plan size.
+
 ## 30 December 2026 · Public vacancy previews
 
 Selected free vacancies from the wider index use one canonical `/job/` address across Directory cards, structured links and sitemaps. Keep original `/role/` links working for bookmarks and the app. Show the employer excerpt under Job preview, link to the employer for the full description and application, and keep relevant collections alongside it. These pages use WebPage markup. Reserve JobPosting for qualifying full catalogue adverts.

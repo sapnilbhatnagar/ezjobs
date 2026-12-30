@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 30 December 2026 · Google exclusions and new catalogue jobs
+
+The [full retest](docs/growth-plan.md) found zero remaining HTTP 402 responses across all 406 Google examples. The single soft 404 appeared on a working map filter that briefly reported an empty and completed list. The map now waits for the selected results and keeps the Directory available after a failed read. The saved Google report now covers 28 December and retains the verified Web totals.
+
+At 22:01 UTC health reported OK with 457,266,867 bytes and no new job ID since 22 December at 23:16 UTC. The application correctly withheld new listings above 440 MB. Ten concurrent B-tree rebuilds, one at a time during idle windows, recovered 24,469,504 bytes. At 22:23 the database occupied 431,118,003 bytes. The 22:24 collection added 13 fresh roles from one employer. No retention, eligibility or polling rules changed. Admin, the board publisher and protected health now use the same intake threshold.
+
 ## 30 December 2026 · Individual job coverage
 
 Published the wider vacancy trial through Cloudflare. Before the data change, the new Worker retained all 50,451 job sitemap addresses and 39 main addresses on snapshot `8b11a57026175e42`. The [first publication](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52809476548) listed 3,391 free wider previews. The [next publication](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52812050406) checked all 3,393 selected previews before switching to `291e62706fa07ae9`. Individual job URLs increased 19.5% from 16,962 to 20,266. Between data snapshots 3,439 addresses joined the job sitemap and 128 left, including 106 catalogue jobs and 22 other pages. All 39 main addresses remained. The sitemaps share `/jobs`, leaving 53,800 distinct addresses.

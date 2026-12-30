@@ -18,7 +18,7 @@ try {
     });
     if (mode === "no-js") await page.setJavaScriptEnabled(false);
     if (mode === "night") await page.evaluateOnNewDocument(() => localStorage.setItem("ezjobs.theme", "night"));
-    for (const path of ["/", "/pricing", "/map", "/auto-apply"]) {
+    for (const path of ["/", "/pricing", "/map", "/map?view=jobs", "/auto-apply"]) {
       await page.goto(origin + path, { waitUntil: "load" });
       await page.waitForSelector(".product-brief h1", { visible: true, timeout: 6500 });
       const result = await page.evaluate(() => ({
@@ -29,6 +29,9 @@ try {
       assert.equal(result.night, mode === "night");
       assert.equal(result.boot, 0);
       assert.ok(result.links.includes("/jobs"));
+      if (path === "/map?view=jobs") {
+        assert.equal(await page.$eval('link[rel="canonical"]', el => el.href), "https://www.ezjobs.company/map");
+      }
       if (path === "/") assert.deepEqual(guidePaths.filter(p => !result.links.includes(p)), []);
     }
     await page.goto(origin + "/guides/remote-job-checklist", { waitUntil: "load" });
@@ -38,6 +41,37 @@ try {
     await page.close();
     console.log(mode, "passed for home, pricing, map and Auto Apply");
   }
+  // The map must not announce zero results while the catalogue is pending
+  // or unavailable. Hold the reads locally, then fail them without using the API.
+  const map = await browser.newPage();
+  const pending = Promise.withResolvers();
+  await map.setRequestInterception(true);
+  map.on("request", async request => {
+    if (["xhr", "fetch"].includes(request.resourceType())) {
+      await pending.promise;
+      if (!map.isClosed()) await request.abort();
+    } else if (request.url().startsWith(origin + "/")) await request.continue();
+    else await request.abort();
+  });
+  await map.goto(origin + "/map?view=jobs", { waitUntil: "domcontentloaded" });
+  await map.waitForSelector(".company-list");
+  const assertPendingOrFailed = async () => {
+    assert.equal(await map.$(".results-end"), null);
+    assert.doesNotMatch(await map.$eval(".company-list", el => el.innerText), /Nothing here|Reset search/i);
+  };
+  if (await map.$(".catalogue-status")) {
+    await map.waitForSelector('.company-list[aria-busy="true"]');
+    await assertPendingOrFailed();
+    pending.resolve();
+    await map.waitForFunction(() => document.querySelector(".catalogue-status")?.textContent.includes("Retry jobs"));
+    await assertPendingOrFailed();
+    assert.ok(await map.$('.company-list a[href="/jobs"]'));
+    console.log("Map job list passed delayed and failed catalogue reads");
+  } else {
+    pending.resolve();
+    console.log("Local sample build has no live catalogue requests");
+  }
+  await map.close();
   // Load just the local enhancement. Test the decision and the keyboard path
   // without contacting the app or handing any choices to another service.
   const page = await browser.newPage();

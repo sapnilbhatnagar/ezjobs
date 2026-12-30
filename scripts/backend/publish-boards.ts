@@ -1,4 +1,5 @@
 import { visitorsFirst } from "./visitors-first.ts";
+import { catalogueIntake } from "../../shared/catalogueIntake.ts";
 // Turn sweep evidence into registered boards.
 //   node scripts/backend/publish-boards.ts plan  <state dir>                 review everything, write plan.json and held.json
 //   node scripts/backend/publish-boards.ts apply <state dir> --roles 3000    show the next batch
@@ -229,7 +230,7 @@ async function apply(dir: string, budget: number, technologyOnly: boolean, commi
   // Measured on production, 21 December 2026: about 9 KB a role with its text, index entries and links.
   const projected = Number(bytes) + roles * 9000 + batch.length * 3000;
   console.log({ boards: batch.length, roles, left: entries.filter(e => !done.has(e.board) && (!chosen || chosen.has(e.board))).length - batch.length, bytes: Number(bytes), projected });
-  if (projected >= 440_000_000) throw Error("Batch would pass the 440 MB intake limit. Lower --roles.");
+  if (catalogueIntake(projected) !== "open") throw Error("Batch needs verified capacity below the 440 MB intake limit. Check storage and --roles.");
   // Every new board shows at least one working application page first. The rest wait for a later run.
   const links = await checkLinks(dir, batch), tally: Record<string, number> = {};
   for (const e of batch) { const k = links[e.board]?.result ?? "unsure"; tally[k] = (tally[k] ?? 0) + 1; }

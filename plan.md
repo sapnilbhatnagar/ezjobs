@@ -1,5 +1,11 @@
 # EzJobs implementation plan
 
+## 30 December 2026 · Indexing alert and catalogue intake
+
+Check the 406 reported requests against both public sitemap versions. Keep unavailable jobs out of the index, preserve old filters and let the map finish its search before announcing results. Verify the release in Search Console and track each issue separately from search performance.
+
+Keep the existing 440 MB reserve for new catalogue jobs. Verify actual first sightings from normal polls after maintenance. Monitor the remaining space and 21-day inventory alongside the wider vacancy trial.
+
 ## 30 December 2026 · Wider vacancy search coverage
 
 The trial sitemap holds up to 5,000 free, recently confirmed employer previews. Compare the new `/job/` addresses ending in `-x` and twelve hexadecimal digits with catalogue vacancies at the January growth reviews. Check useful visits, coverage, crawl errors and Cloudflare capacity before expanding. Count search-engine indexing separately from published URLs.

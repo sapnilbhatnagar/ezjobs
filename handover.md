@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 30 December 2026 · Indexing and storage checks
+
+Check the [Google reports and exact URL outcomes](docs/growth-plan.md) before interpreting any new alert. Run `SEO_ORIGIN=https://www.ezjobs.company node scripts/seo/verify-fallback.mjs` for the map query with missing scripts, delayed data and unavailable feeds. Keep the saved filters, canonical map and robots rules intact.
+
+Use the [operator health check](docs/operations.md) to distinguish a storage pause from a polling outage. Watch database bytes and new job IDs after ordinary feed reads. The space recovered by index maintenance can be reused quickly.
+
 ## 30 December 2026 · Search coverage and crawl health
 
 The active Cloudflare versions are site `c22e54f9` and index `5ac0e324`. Snapshot `291e62706fa07ae9` at 18:25 UTC passed the [publication](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52812050406) and [link audit](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52817493963). A manual Job index refresh repeats this audit on the current snapshot. Check the version on each child sitemap before comparing counts. Vercel remains blocked.

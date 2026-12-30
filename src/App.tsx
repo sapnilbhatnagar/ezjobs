@@ -605,6 +605,12 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
         )
       : jobs;
   }, [results, sort, savedOnly, priorities, home, maxKm, nearest]);
+  // Wait for the selected list. Map pins and job results arrive independently.
+  const listSource = savedOnly ? savedCatalogue : showJobs ? remote : mapCatalogue;
+  const listBusy = listSource.loading || (savedOnly && workspaceLoading);
+  const jobsError = remote.error || (showJobs && remote.partial && !listBusy && "Some roles could not be loaded.");
+  const listReady = !listBusy && !listSource.error && (savedOnly || !showJobs || !remote.partial);
+  const hasResults = (showJobs ? jobResults : companyResults).length > 0;
   // The person's tracked roles, grouped by company, for the map beneath the tracker.
   const tracked = (() => {
     if (!overlaid || !applications.length) return [];
@@ -1563,7 +1569,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 ))}
               </div>
             )}
-            <div className="company-list" ref={listRef}>
+            <div className="company-list" ref={listRef} aria-busy={listBusy}>
               {showJobs
                 ? jobResults.map(({ company, job }) => (
                     <JobResult
@@ -1694,7 +1700,14 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                     </article>
                     );
                   })}
-              {!(showJobs ? results.length : companyResults.length) && (
+              {!hasResults && !savedOnly && !listReady && (
+                <div className="empty-state">
+                  <h2>{showJobs ? "Jobs" : "Employers"} in {city.label}</h2>
+                  <p>Search by job title or choose an employer on the map.</p>
+                  {!listBusy && <Button component="a" href="/jobs" variant="outlined">Browse the directory</Button>}
+                </div>
+              )}
+              {!hasResults && listReady && (
                 <div className="empty-state">
                   <span>
                     <Search size={24} />
@@ -1744,7 +1757,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                   </Button>
                 </div>
               )}
-              {(!backendConfigured ||
+              {hasResults && listReady && (!backendConfigured ||
                 savedOnly ||
                 (showJobs
                   ? !remote.hasMore
@@ -1763,14 +1776,14 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                     ? "Loading your workspace..."
                     : savedCatalogue.error || "Your saved roles"
                   : showJobs
-                    ? remote.error || (remote.loading
+                    ? jobsError || (remote.loading
                       ? "Loading roles…"
                       : `Showing ${roleCount} of ${remote.total.toLocaleString()} roles`)
                     : !mapCatalogue.error && (mapCatalogue.loading
                       ? "Loading employers…"
                       : `Showing ${companyResults.length} of ${companyCount} mapped employers`)}
                 {savedOnly && savedCatalogue.error && <Button onClick={savedCatalogue.retry}>Retry</Button>}
-                {!savedOnly && remote.error && <Button onClick={remote.retry}>Retry jobs</Button>}
+                {!savedOnly && jobsError && <Button onClick={remote.retry}>Retry jobs</Button>}
                 {!savedOnly && showJobs && mapCatalogue.loading && (
                   <p>Updating the map...</p>
                 )}

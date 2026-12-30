@@ -6,14 +6,24 @@
 |---|---:|---:|
 | Distinct public sitemap addresses | 53,800 | 1,544,525 |
 | Individual job addresses | 20,266 | 1,474,348 |
-| Google indexed pages, 25 December | 32,639 | Unknown |
+| Google indexed pages, 28 December | 31,464 | Unknown |
 | Bing indexed pages, 29 December | 317 | Unknown |
 
 The [EzJobs job sitemap](https://www.ezjobs.company/jobs-sitemap.xml) had 53,762 addresses across 13 files at 18:25 UTC. The [main sitemap](https://www.ezjobs.company/sitemap.xml) had 39, with `/jobs` in both. We counted unique addresses across the [RemJobs sitemap](https://www.remjobs.works/sitemap.xml) and [sitemap index](https://www.remjobs.works/sitemap-index.xml) earlier the same day. All 389 XML files were readable. RemJobs listed 72.7 times as many individual job addresses. Sitemaps alone cannot tell us how many pages a search engine has indexed, how much traffic they receive or how many vacancies remain open.
 
 At 19:16 UTC the ordinary public cache served the first preview release (`a96f6e2cc5b76e5a`) with 53,805 distinct URLs, including 20,285 jobs and 3,391 wider previews. A fresh read served the later release (`291e62706fa07ae9`) shown in the table. All 13 children matched their respective root version in both checks. The differences reflect jobs and collections entering and leaving the index during the 15 minutes between builds.
 
-### Google coverage before the change
+### Google indexing alert, 28 December report
+
+[Search Console](https://search.google.com/search-console/index?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F) counted 31,464 indexed and 30,962 excluded across www, or 50.4% indexed. The indexed count fell by 1,175 from 25 December while the known total rose by 11,586 to 62,426. The jobs sitemap filter showed 30,607 indexed and 26,586 excluded, or 53.5% indexed. Of those exclusions, 21,683 awaited a crawl and 4,114 had been crawled. The report includes historical URLs. It predates the wider preview trial.
+
+The [other 4xx report](https://search.google.com/search-console/index/drilldown?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F&item_key=CAMYNCAC) listed 406 distinct URLs, all last crawled on 27 December. Verified Googlebot traffic on www included HTTP 402 on all 67 unique job paths in the report that day. There were also 402 responses at the root, on assets and on the map. The route totals do not identify individual query strings.
+
+On 30 December a public GET of every example found no remaining 402. The 185 job query links, 152 other root filters and one map filter returned 200. Of 67 job pages, 48 correctly returned 404 with noindex, 18 remained readable with noindex and one returned 200 with an indexable self-canonical. One employer collection redirected to its search. The [jobs sitemap filter](https://search.google.com/search-console/index/drilldown?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F&item_key=CAESK2h0dHBzOi8vd3d3LmV6am9icy5jb21wYW55L2pvYnMtc2l0ZW1hcC54bWwYNCAC) contained 59 of these examples. Both public sitemap versions still listed only the [My Jewellery vacancy](https://www.ezjobs.company/job/recruitee-my-jewellery-7acc7d49cf2389050e8faff1).
+
+The only [soft 404](https://search.google.com/search-console/index/drilldown?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F&item_key=CAMYDiAC) was [the London roles view](https://www.ezjobs.company/map?view=jobs). It returned 200 with canonical `/map`. A clean browser saw an empty list and end message for about two seconds before 40 of 4,107 roles appeared. This is a plausible explanation for Google's classification. It does not establish why traffic fell. Follow the [Google validation states](https://support.google.com/webmasters/answer/7440203?hl=en) independently of indexing and clicks.
+
+### Google coverage on 25 December
 
 [Search Console](https://search.google.com/search-console/index?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F) reported 32,639 indexed of 50,840 known URLs across www (64.2%). Filtering the same report by `/jobs-sitemap.xml` gave 21,618 of 37,193 (58.1%), including both vacancies and collections. Keep these denominators with the dated report. Of 15,575 excluded addresses in that filter, 14,708 were discovered and awaiting a crawl (94.4%), 520 were crawled, 130 had server errors, 120 had noindex, 86 were missing, six redirected and five had a different Google canonical.
 
