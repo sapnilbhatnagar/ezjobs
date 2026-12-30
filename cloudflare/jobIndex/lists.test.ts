@@ -405,3 +405,11 @@ describe("the text under a search result", () => {
     expect(snippet(["word ".repeat(40)])).toMatch(/word…$/);
   });
 });
+
+it("adds guidance only to the international trial and links national roles to global roles", () => {
+  const html = page("/jobs/europe/role/software-engineer");
+  expect(html).toContain("data-international");
+  expect(html).toContain("Preview every role for free");
+  expect(page("/jobs/germany/role/software-engineer")).toContain('href="/jobs/role/software-engineer"');
+  expect(page("/jobs/germany/role/software-engineer")).not.toContain("data-international");
+});

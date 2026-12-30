@@ -49,7 +49,7 @@ it("only returns approved public landing pages from a single bounded query for c
     expect(query).toContain("properties.source_evidence in ('referrer','both')");
     expect(query).toContain("interval 13 day");
     return Response.json({ results: [
-      [pilotPaths[1], 5, 4, 0, 7, 1],
+      [pilotPaths[1], 5, 4, 0, 7, 1, 2, 3, 1, 1, 1, 1, 1, 0, ...Array(16).fill(0)],
       [guidePaths[0], 2, 0, 1, 1, 0],
       [guidePaths[0] + "?private", 1, 1, 0, 0, 0],
       ["/guides", 8, 5, 0, 0, 0],
@@ -62,8 +62,9 @@ it("only returns approved public landing pages from a single bounded query for c
   expect(res.statusCode).toBe(200);
   expect(res.setHeader).toHaveBeenCalledWith("Cache-Control", "no-store");
   expect(read).toHaveBeenCalledTimes(1);
-  expect(JSON.parse(res.end.mock.calls[0][0])).toEqual({ status: "connected", pages: [
-    { path: pilotPaths[1], visitors: 5, search: 4, ai: 0, previews: 7, checkouts: 1 },
+  expect(JSON.parse(res.end.mock.calls[0][0])).toMatchObject({ status: "connected", pages: [
+    { path: pilotPaths[1], visitors: 5, search: 4, ai: 0, previews: 7, checkouts: 1,
+      channels: [{source:"chatgpt", visitors:2, saves:1, purchases:1, lifetime:0}, {source:"bing", visitors:0}, {source:"google", visitors:0}] },
     { path: guidePaths[0], visitors: 2, search: 0, ai: 1, previews: 1, checkouts: 0 },
   ] });
 });

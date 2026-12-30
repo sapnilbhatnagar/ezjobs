@@ -28,6 +28,7 @@ const EVENT: Record<string, string> = {
   company_opened: "Company opened",
   role_saved: "Role saved",
   search_performed: "Searches",
+  signup_requested: "Signup requested",
   pass_clicked: "Pass clicked",
   checkout_started: "Checkout started",
   checkout_completed: "Checkout completed",

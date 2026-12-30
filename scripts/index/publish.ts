@@ -71,8 +71,18 @@ if (import.meta.main) {
   const feeds = new Map<string, Feed>(), read: Record<string, number> = {};
   for (const lane of [...WIDE, ...sweepLanes]) {
     const saved = await loadState("lane-" + lane);
-    if (!saved) continue;
-    for (const [slug, b] of unpack(saved)) if (b.lights.length) feeds.set(lane + ":" + slug, { lights: b.lights, names: boardNames(lane, b), at: b.ok ? b.at : undefined, site: b.site });
+    if (!saved) { console.log("Missing feed state", lane); continue; }
+    const boards = unpack(saved);
+    let failed = 0, stale = 0, missingText = 0;
+    const cutoff = Date.now() - 36 * 3600000;
+    for (const [slug, b] of boards) {
+      if (!b.ok) failed++;
+      else if (b.lights.length && b.at < cutoff) stale++;
+      if (!b.lights.length) continue;
+      if (b.lights.some(role => !role.text)) missingText++;
+      feeds.set(lane + ":" + slug, { lights: b.lights, names: boardNames(lane, b), at: b.ok ? b.at : undefined, site: b.site });
+    }
+    console.log("Feed audit", lane, { boards: boards.size, failed, stale, missingText });
     read[lane] = [...feeds.keys()].filter((k) => k.startsWith(lane + ":")).length;
   }
   const live = await catalogue(), found = await loadState("sites"), reviewed = reviewedSites(readFileSync(new URL("./sites.txt", import.meta.url), "utf8"));

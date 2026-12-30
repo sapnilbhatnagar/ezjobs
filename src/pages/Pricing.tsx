@@ -38,7 +38,7 @@ export default function Pricing() {
               <p>
                 Preview every job and apply to thousands of roles for free.
                 A pass opens every employer link. Read each full description here or on the employer’s page.
-                Weekly, monthly and quarterly passes renew until you cancel.
+                Use the application link to submit on the employer’s site. Weekly, monthly and quarterly passes renew until you cancel through Manage billing in your account.
               </p>
             </div>
             {cancelled && (

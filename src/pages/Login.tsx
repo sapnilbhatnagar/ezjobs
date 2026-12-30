@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { track } from "../lib/analytics";
 import { useAuth } from "../lib/Auth";
 import { pendingPlan, useAccess } from "../lib/Access";
 import { PASSES, type PlanId } from "../lib/accessRules";
@@ -274,6 +275,7 @@ export default function Login() {
           },
         });
         if (result.error) throw result.error;
+        track("signup_requested");
         if (result.data.session) submitted.current = true;
         else {
           rememberSent(email);

@@ -2,12 +2,12 @@ import { gzipSync } from "node:zlib";
 import { expect, it, vi } from "vitest";
 import { bucket, cachedList, directory, parts } from "../../cloudflare/jobIndex/listPacks.ts";
 import { lifetime } from "../../cloudflare/jobIndex/listSnapshot.ts";
-import { resultPages, resultRevision } from "../../shared/searchPilot.ts";
+import { internationalPages, internationalRevision, resultPages, resultRevision } from "../../shared/searchPilot.ts";
 import { render } from "../../cloudflare/jobIndex/render.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { decode } from "../../shared/jobIndex/codec.ts";
 import { build, type Feed } from "./build.ts";
-import { checkPublicLists, packLists, publishLists, renderSource, status } from "./refreshLists.ts";
+import { auditLinks, checkPublicLists, packLists, publishLists, renderSource, status } from "./refreshLists.ts";
 
 const version = "aabbccddeeff1234", now = Math.floor(Date.now() / 1000);
 const path = "/jobs/company/fixture";
@@ -24,7 +24,8 @@ it("packs every public list from the same index, including employer pages", asyn
   });
   const built = build({ feeds, catalogue: [], cities: [], registered: new Set(), now: now * 1000 });
   const ix = new JobIndex(await decode(built.file));
-  const { release, data } = packLists(ix);
+  const { release, data, graph } = packLists(ix, 0, 1, true);
+  expect(auditLinks(graph).broken).toBe(0);
   const parallel = await renderSource(built.file, ix.head.version, 2);
   expect(parallel.release).toEqual(release);
   expect(parallel.data.every((value, i) => data[i].equals(value))).toBe(true);
@@ -44,9 +45,10 @@ it("uses fresh cache keys for the revised files and keeps the other cached files
   const keys: string[] = [];
   const cache = { match: async (url: RequestInfo | URL) => { keys.push(String(url)); return undefined; }, put: async () => {} };
   const revised = new Set(resultPages.map(bucket));
-  for (const p of [...resultPages, path, "/jobs", "/jobs/germany"]) {
+  const international = new Set([...internationalPages, "/jobs/united-kingdom", "/jobs/germany", "/jobs/india"].map(bucket));
+  for (const p of [...internationalPages, ...resultPages, path, "/jobs", "/jobs/germany"]) {
     await cachedList(p, cache, async () => new Response(null, { status: 404 }), () => {});
-    expect(keys.at(-1)).toBe(`https://www.ezjobs.company/.ezjobs-list-cache/${revised.has(bucket(p)) ? resultRevision + "-2" : "v1"}/${bucket(p)}`);
+    expect(keys.at(-1)).toBe(`https://www.ezjobs.company/.ezjobs-list-cache/${international.has(bucket(p)) ? internationalRevision : revised.has(bucket(p)) ? resultRevision + "-2" : "v1"}/${bucket(p)}`);
   }
   expect(keys.some(key => key.includes("/v1/"))).toBe(true);
 });

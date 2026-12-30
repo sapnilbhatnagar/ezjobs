@@ -2423,3 +2423,6 @@ zopa-bank  # Zopa Bank
 zscaler  # Zscaler
 zuora  # Zuora
 zuto  # Zuto
+
+meesho  # Meesho
+tala  # Tala

@@ -62,7 +62,7 @@ export const aboutAnswers = [
   ],
   [
     "What does Spotted mean?",
-    "We use the employer’s original posting date when it’s available. If the employer doesn’t give a date, Spotted tells you when we first saw the role. Spotted roles stay for up to 21 days. Jobs with an exact posting date appear for up to 45 days while the employer’s feed still lists them. Choose Last 6 months to see older ones that are still open.",
+    "The Directory covers 21 days. In Job List and Job Maps, we use the employer’s original posting date when it’s available. If the employer doesn’t give a date, Spotted tells you when we first saw the role. Spotted roles stay for up to 21 days. Jobs with an exact posting date appear for up to 45 days while the employer’s feed still lists them. Choose Last 6 months to see older ones that are still open.",
   ],
   [
     "Why do some jobs have no map pin?",
@@ -70,7 +70,7 @@ export const aboutAnswers = [
   ],
   [
     "What can I do for free?",
-    `You can preview every role and explore the map for free. Selected roles also let you save, track and apply for free. The £${PRICING[0].price.toFixed(2)} weekly pass opens every employer link and tracking option. You read the full description on EzJobs or on the employer’s page. It renews every week until you cancel.`,
+    `You can preview every role and explore the map for free. Selected roles also let you save, track and apply for free. The £${PRICING[0].price.toFixed(2)} weekly pass opens every employer link and tracking option. You read the full description on EzJobs or on the employer’s page. It renews every week until you cancel through Manage billing in your account.`,
   ],
   [
     "Does opening a job mark it as applied?",

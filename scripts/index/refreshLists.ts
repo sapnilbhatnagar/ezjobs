@@ -13,7 +13,37 @@ import { origin } from "../../server/discovery.ts";
 import { INDEX, store } from "./store.ts";
 import type { Send } from "./upload.ts";
 
-export function packLists(ix: JobIndex, lane = 0, lanes = 1) {
+type Graph = Map<string, string[]>;
+function inspectLinks(graph: Graph, path: string, html: string) {
+  if (html.match(/rel="canonical"/g)?.length !== 1) throw Error("Ambiguous canonical " + path);
+  graph.set(path, [...new Set([...html.matchAll(/<a [^>]*href="(\/jobs[\w/-]*)"[^>]*>/g)]
+    .filter(([tag]) => !tag.includes("nofollow"))
+    .map(([, url]) => url.replace(/\/page\/\d+$/, ""))
+    .filter(url => collection(url) || url.startsWith("/jobs/companies")))]);
+}
+
+export function auditLinks(graph: Graph) {
+  const depths = new Map([["/jobs", 0]]), broken = new Set<string>();
+  for (const [path, links] of graph) for (const link of links)
+    if (!graph.has(link)) broken.add(path + " to " + link);
+  for (const [path, depth] of depths) for (const link of graph.get(path) ?? [])
+    if (graph.has(link) && !depths.has(link)) depths.set(link, depth + 1);
+  const missing = [...graph.keys()].filter(path => !depths.has(path));
+  const countryRoles = [...graph.keys()].filter(path => /^\/jobs\/[^/]+\/role\/[^/]+$/.test(path) &&
+    !graph.get(path.split("/role/")[0])?.includes(path));
+  return { pages: graph.size, maxDepth: Math.max(...depths.values()), unreachable: missing.length,
+    broken: broken.size, missingParentLinks: countryRoles.length, examples: [missing.slice(0, 5), [...broken].slice(0, 5), countryRoles.slice(0, 5)] };
+}
+
+export function packLists(ix: JobIndex, lane = 0, lanes = 1, audit = false) {
+  const graph: Graph = new Map();
+  if (audit && !lane) {
+    const root = "/jobs/companies", html = render(ix, root);
+    if (html) {
+      inspectLinks(graph, root, html);
+      for (const path of graph.get(root)!) if (path.startsWith(root + "/")) inspectLinks(graph, path, render(ix, path)!);
+    }
+  }
   const { at, version } = ix.head;
   if (!secondsLeft(at)) throw Error("Expired index");
   const files = Array.from({ length: parts }, () => new Map<string, Buffer>());
@@ -24,6 +54,7 @@ export function packLists(ix: JobIndex, lane = 0, lanes = 1) {
     if (bucket(path) % lanes !== lane) continue;
     const html = render(ix, path);
     validate(path, html, at);
+    if (audit) inspectLinks(graph, path, html);
     files[bucket(path)].set(path, gzipSync(html, { level: 4 }));
     if (++pages % 5000 === 0) console.log("Validated", pages, "public lists");
   }
@@ -36,14 +67,14 @@ export function packLists(ix: JobIndex, lane = 0, lanes = 1) {
     return file;
   });
   if (bytes > maxBytes) throw Error("List storage budget exceeded");
-  return { release: { version, at, bytes, pages }, data };
+  return { release: { version, at, bytes, pages }, data, graph };
 }
 
 // Leave the main event loop free for network timeouts and socket cleanup.
 // Each renderer owns whole files. No concurrent writes to the release store.
 export async function renderSource(source: Uint8Array, version: string, lanes = 4) {
   const jobs = Array.from({ length: lanes }, (_, lane) => new Worker(new URL(import.meta.url), {
-    workerData: { source, version, lane, lanes }, env: {},
+    workerData: { source, version, lane, lanes, audit: process.env.GITHUB_EVENT_NAME === "workflow_dispatch" }, env: {},
   }));
   try {
     const result = await Promise.all(jobs.map(job => new Promise<ReturnType<typeof packLists>>((resolve, reject) => {
@@ -51,6 +82,7 @@ export async function renderSource(source: Uint8Array, version: string, lanes = 
       job.once("exit", code => reject(Error("Renderer stopped before completion " + code)));
       job.once("message", resolve);
     })));
+    if (result[0].graph.size) console.log("Collection audit", JSON.stringify(auditLinks(new Map(result.flatMap(r => [...r.graph])))));
     const data = Array.from({ length: parts }, (_, i) => result[i % lanes].data[i]);
     const bytes = data.reduce((sum, file) => sum + file.length, 0);
     const pages = result.reduce((sum, lane) => sum + lane.release.pages, 0);
@@ -108,7 +140,7 @@ if (!isMainThread && workerData?.source) {
   const { source, version, lane, lanes } = workerData;
   const ix = new JobIndex(await decode(source));
   if (ix.head.version !== version) throw Error("Index changed during read");
-  const result = packLists(ix, lane, lanes);
+  const result = packLists(ix, lane, lanes, workerData.audit);
   console.log("Validated", result.release.pages, "lists in lane", lane);
   parentPort!.postMessage(result);
 } else if (import.meta.main) {

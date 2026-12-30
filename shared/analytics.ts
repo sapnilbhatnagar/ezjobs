@@ -3,7 +3,7 @@ import { trackedCollections } from "./searchPilot.ts";
 /** The complete product analytics contract. Never pass arbitrary application objects. */
 export const analyticsEvents = [
   "directory_preview", "employer_visit", "page_view", "hub_viewed", "company_opened", "role_opened", "role_saved",
-  "locked_role_clicked", "pass_viewed", "pass_clicked", "checkout_started",
+  "locked_role_clicked", "pass_viewed", "pass_clicked", "signup_requested", "checkout_started",
   "checkout_completed", "subscription_cancelled", "search_performed",
 ] as const;
 export type AnalyticsEvent = (typeof analyticsEvents)[number];

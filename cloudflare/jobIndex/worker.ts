@@ -7,7 +7,7 @@ import { DurableObject } from "cloudflare:workers";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { directoryNotice } from "../../server/discovery.ts";
 import { knownSources, referral } from "../../shared/analytics.ts";
-import { resultPages, resultRevision } from "../../shared/searchPilot.ts";
+import { internationalPages, internationalRevision, resultPages, resultRevision } from "../../shared/searchPilot.ts";
 import { bucketOf, hexId, indexId, open as openIndex, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { announce, BING_DAY, bingAnswerDates, bingDays, type BingDay, count, type Counted, dailyLists, EVERY, GOOGLE_BATCH, GOOGLE_DAY, googleDay, hasJobData, jobsForGoogle, learned, listsForBing, news, newsForGoogle, NOTICES, publicAddresses, techPages, tellBing, tellGoogle } from "./announce.ts";
@@ -413,6 +413,7 @@ export class Store extends DurableObject<Env> {
       for (const path of lists.slice(0, answer.done)) {
         told.add(path);
         if (resultPages.includes(path)) accepted[path] = resultRevision;
+        else if (internationalPages.includes(path)) accepted[path] = internationalRevision;
         else if (dates?.[path]) accepted[path] = dates[path];
       }
       if (previous !== told.size) await this.#keepLines("bing/told", [...told]);

@@ -5,7 +5,7 @@ import { googleToken } from "../../server/googleToken.ts";
 import type { BingDay } from "../../shared/bing.ts";
 export type { BingDay } from "../../shared/bing.ts";
 import { guidePaths } from "../../shared/analytics.ts";
-import { resultPages, resultRevision } from "../../shared/searchPilot.ts";
+import { internationalPages, internationalRevision, resultPages, resultRevision } from "../../shared/searchPilot.ts";
 import { FREE, LISTED, precisionOf, type RecordRow, TECH } from "../../shared/jobIndex/codec.ts";
 import type { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { families, TECH_GROUPS } from "../../shared/jobIndex/titles.ts";
@@ -174,7 +174,7 @@ const QUESTIONS = [/\/(?:visa-sponsorship|licensed-sponsors|relocation-support)(
 export function listsForBing(ix: JobIndex, told: Set<string>, dates: Record<string, string> | null, accepted: Record<string, string>, research: string[] = []) {
   const kinds: string[][] = [...QUESTIONS.map(() => []), []], tech: string[] = [], other: string[] = [];
   const add = (path: string) => kinds.at(QUESTIONS.findIndex((ask) => ask.test(path)))!.push(path);
-  const rows = [...ix.pages].filter(([path]) => !path.startsWith("/jobs/company/") && !told.has(path) && !resultPages.includes(path)).sort((a, b) => b[1][0] - a[1][0]);
+  const rows = [...ix.pages].filter(([path]) => !path.startsWith("/jobs/company/") && !told.has(path) && !resultPages.includes(path) && !internationalPages.includes(path)).sort((a, b) => b[1][0] - a[1][0]);
   for (const [path] of rows) {
     if (hubs.has(path)) add(path);
     else (techList(path) ? tech : other).push(path);
@@ -195,6 +195,7 @@ export function listsForBing(ix: JobIndex, told: Set<string>, dates: Record<stri
   // One delivery of each revised first page, including selected employers.
   // Never promote a list that has fallen below its publication threshold.
   for (const path of resultPages) if (ix.pages.has(path) && (!told.has(path) || resultRevision > (accepted[path] ?? ""))) queue.push(path);
+  for (const path of internationalPages) if (ix.pages.has(path) && (!told.has(path) || internationalRevision > (accepted[path] ?? ""))) queue.push(path);
   const longest = Math.max(...kinds.map((k) => k.length));
   for (let n = 0; n < longest; n++) for (const k of kinds) if (k[n]) queue.push(k[n]);
   return queue;

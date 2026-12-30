@@ -24,8 +24,8 @@ afterEach(() => {
 
 it("separates search referrals from all-source preview and checkout events", () => {
   const data = { status: "connected" as const, pages: [
-    { path: "/guides/graduate-jobs-london", visitors: 2, search: 1, ai: 0, previews: 5, checkouts: 1 },
-    { path: "/jobs/remote/engineering", visitors: 1, search: 0, ai: 1, previews: 3, checkouts: 0 },
+    { path: "/guides/graduate-jobs-london", visitors: 2, search: 1, ai: 0, previews: 5, checkouts: 1, channels: [] },
+    { path: "/jobs/remote/engineering", visitors: 1, search: 0, ai: 1, previews: 3, checkouts: 0, channels: [] },
   ] };
   const html = renderToStaticMarkup(<LandingReport data={data} />);
   expect(html).toContain("Guides · Graduate Jobs London");

@@ -11,7 +11,17 @@ export async function searchLandings() {
   if (!process.env.POSTHOG_PERSONAL_API_KEY) return { status: "disconnected" as const };
   const period = await publicEvents();
   const paths = ["/", "/map", "/jobs", "/job", "/auto-apply", ...guidePaths, ...trackedCollections];
-  const rows = await hogql<[string, number, number, number, number, number]>(`
+  const channels = ["chatgpt", "bing", "google"];
+  const metrics = channels.map(source => {
+    const match = `properties.utm_source='${source}' and properties.source_evidence in ('referrer','both','tag')`;
+    return [
+      `uniqExactIf(distinct_id, event='page_view' and ${match})`,
+      ...["event in ('directory_preview','role_opened')", "event='role_saved'", "event='pass_clicked'",
+        "event='signup_requested'", "event='checkout_started'", "event='checkout_completed'",
+        "event='checkout_completed' and properties.plan='lifetime'"].map(condition => `countIf(${condition} and ${match})`),
+    ].join(",");
+  });
+  const rows = await hogql<[string, number, number, number, number, number, ...number[]]>(`
     select properties.landing_page,
       uniqExactIf(distinct_id, event='page_view'),
       uniqExactIf(distinct_id, event='page_view' and properties.source_evidence in ('referrer','both')
@@ -19,12 +29,19 @@ export async function searchLandings() {
       uniqExactIf(distinct_id, event='page_view' and properties.source_evidence in ('referrer','both')
         and properties.utm_source in ('chatgpt','perplexity','gemini','claude','copilot')),
       countIf(event in ('directory_preview','role_opened')),
-      countIf(event='checkout_started')
-    ${period} and event in ('page_view','directory_preview','role_opened','checkout_started')
+      countIf(event='checkout_started'), ${metrics.join(",")}
+    ${period} and event in ('page_view','directory_preview','role_opened','role_saved','pass_clicked',
+      'signup_requested','checkout_started','checkout_completed')
       and properties.landing_page in (${paths.map(p => `'${p}'`).join(",")})
     group by 1 order by 2 desc, 1 limit ${paths.length}`);
   const pages = rows.filter(([path]) => paths.includes(path)).map(
-    ([path, visitors, search, ai, previews, checkouts]) => ({ path, visitors, search, ai, previews, checkouts }),
+    ([path, visitors, search, ai, previews, checkouts, ...counts]) => ({
+      path, visitors, search, ai, previews, checkouts,
+      channels: channels.map((source, i) => {
+        const [visitors, previews, saves, selections, signups, starts, purchases, lifetime] = counts.slice(i * 8, i * 8 + 8);
+        return { source, visitors, previews, saves, selections, signups, starts, purchases, lifetime };
+      }),
+    }),
   );
   return { status: "connected" as const, pages };
 }

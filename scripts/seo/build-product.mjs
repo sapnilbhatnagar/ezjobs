@@ -116,7 +116,7 @@ export async function buildProduct(output, index, escape) {
     "/pricing": `<h1>Choose your job search pass</h1>
       <p>Preview every job for free. Selected roles also include free saving, tracking and direct applications. A pass opens every employer application link. Read each full description here or on the employer’s page.</p>
       <ul>${prices}</ul>
-      <p>Weekly, monthly and quarterly passes renew until you cancel. The £${LIFETIME.price} lifetime pass is one payment, limited to the first ${LIFETIME.seats} buyers through ${new Date(Date.parse(LIFETIME.closes) - 1).toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"})}. Enable JavaScript to choose a pass and continue to Stripe checkout.</p>`,
+      <p>Use the application link to submit on the employer’s site. Weekly, monthly and quarterly passes renew until you cancel through Manage billing in your account. The £${LIFETIME.price} lifetime pass is one payment, limited to the first ${LIFETIME.seats} buyers through ${new Date(Date.parse(LIFETIME.closes) - 1).toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"})}. Enable JavaScript to choose a pass and continue to Stripe checkout.</p>`,
   };
   for (const [route, body] of Object.entries(intro)) {
     const page = productMeta[route];

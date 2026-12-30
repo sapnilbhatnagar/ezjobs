@@ -739,7 +739,7 @@ function pageName(path: string) {
   if (path === "/map") return "Job Maps";
   if (path === "/jobs") return "Directory and other collections";
   if (path === "/job") return "Individual job pages";
-  return path.split("/").slice(-2).join(" · ").replaceAll("-", " ").replace(/\b\w/g, (x) => x.toUpperCase());
+  return path.split("/").slice(path.startsWith("/jobs/") ? 2 : -2).join(" · ").replaceAll("-", " ").replace(/\b\w/g, (x) => x.toUpperCase());
 }
 
 export function LandingReport({ data }: { data: SearchLandings }) {
@@ -758,6 +758,23 @@ export function LandingReport({ data }: { data: SearchLandings }) {
       </p>
       {data.pages.length ? (
         <>
+          <p>Each source includes tagged visits and referrals. Visitors are distinct per page. Other columns count events. Signup requests exclude sign-in and do not establish email confirmation. Purchases require a confirmed checkout and a return to EzJobs. Lifetime purchases are included in purchases. Verified crawler requests appear separately in the reader report.</p>
+          {["ChatGPT", "Bing", "Google"].map(name => (
+            <details key={name}>
+              <summary>{name} landing pages</summary>
+              <div className="admin-table-wrap">
+                <table className="admin-table">
+                  <thead><tr>{["Landing page", "Visitors", "Previews", "Saves", "Pass selections", "Signup requests", "Checkout starts", "Purchases", "Lifetime"].map(label => <th key={label}>{label}</th>)}</tr></thead>
+                  <tbody>{data.pages.map(({path, channels}) => {
+                    const row = channels.find(channel => channel.source === name.toLowerCase());
+                    return <tr key={path}><td>{pageName(path)}</td>
+                      {[row?.visitors, row?.previews, row?.saves, row?.selections, row?.signups, row?.starts, row?.purchases, row?.lifetime].map((value, i) =>
+                        <td key={i}>{value == null ? "Unavailable" : n(value)}</td>)}</tr>;
+                  })}</tbody>
+                </table>
+              </div>
+            </details>
+          ))}
           <div className="admin-table-wrap">
             <table className="admin-table channel-table">
               <thead>

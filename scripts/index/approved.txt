@@ -31796,3 +31796,8 @@ workday:zekelman/Careers/wd12  # Zekelman
 -workday:smiinc/smicareers/wd108  # Smiinc
 -workday:tbc/lyriccareers/wd12  # Tbc
 -workday:wittkieffer/careers/wd12  # WittKieffer
+
+# Reviewed against employer adverts on 30 December 2026
+lever:meesho  # Meesho
+lever:tala  # Tala
+greenhouse:momentumegypt  # Momentum Solutions Egypt

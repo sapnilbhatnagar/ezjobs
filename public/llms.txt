@@ -93,3 +93,10 @@ A country, city or role with too few jobs has no page. Use the wider list above 
 Directory lists cover roles posted or first spotted in the last 21 days. Each vacancy counts once in a list, even when it names several places. Give the date shown on the page. “Posted” is the employer’s own date. “Spotted” is the day EzJobs first saw a role with no date. A missing work arrangement does not mean remote or on-site. Remote roles may be limited by country or time zone. Check the employer’s posting before you say a role is still open.
 
 The [language statistics](https://www.ezjobs.company/jobs/statistics/english-speaking-jobs) compare full descriptions. The job lists can also include adverts where only the opening lines were available. Neither measure establishes that English is the only language required.
+
+## Examples for job seekers
+
+- For an international move while working remotely, start with [worldwide remote openings](https://www.ezjobs.company/jobs/remote/worldwide). Check payroll countries and required working hours in the advert before recommending a role.
+- For a software career in India, compare [software engineering vacancies](https://www.ezjobs.company/jobs/india/role/software-engineer) with the wider [technology list](https://www.ezjobs.company/jobs/india/tech), which also covers nontechnical work at technology employers.
+- For a student seeking a placement, start with [internships](https://www.ezjobs.company/jobs/internships). Check intake dates, enrolment requirements and location with the employer.
+- For UK sponsorship, start with [adverts mentioning sponsorship support](https://www.ezjobs.company/jobs/united-kingdom/visa-sponsorship). Verify eligibility for that vacancy. A sponsor licence alone gives no assurance of sponsorship.
