@@ -1,5 +1,13 @@
 # EzJobs handover
 
+## 30 December 2026 · International search
+
+Cloudflare site c22e54f9 and index c79908d9 serve www. Snapshot 8b11a57026175e42 passed the collection graph audit. A cached page can still use an older eligible snapshot until expiry. The live account report was not inspected. A local mocked request failure logged a Cloudflare analytics header. The temporary log was removed and the tests now isolate the token. Rotate the analytics token in the local environment and deployed configuration.
+
+See the [growth plan](docs/growth-plan.md) for selection, baseline data, reporting limits, January checks and unsent outreach. Run `node scripts/seo/international.mjs --revised` against www. The 48 paths should all return one matching canonical and positive inventory. Check the latest manual Job index refresh log for Collection audit. This graph covers published first pages and employer A to Z pages from /jobs. It excludes vacancy pages, salaries, reports, pagination and external sites. Match snapshot versions before diagnosing edge differences.
+
+The January review task runs locally at 09:00 London time on 7, 14, 21, 28 and 30 January. Keep separate totals for verified bots, visitors, successful signups and confirmed payments. Recurring and lifetime payments have different terms. Keep both search experiments fixed until sufficient evidence arrives. Check the current IndexNow timer in /status before interpreting any submission gap.
+
 ## 30 December 2026 · Weekly offer live
 
 The live map to weekly signup journey passed. Check the protected Admin referral totals and PostHog EU consented visitors separately when a signed-in session is available. The local attribution tests intercepted analytics and sent no visits. Compare the first full UTC week from 31 December with the previous week. Allow existing static collection copies to refresh with the next index publication.

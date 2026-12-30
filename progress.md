@@ -1,5 +1,17 @@
 # EzJobs progress
 
+## 30 December 2026 · International search and attribution
+
+Added 24 revised collections, 24 comparisons and five homepage links to the analytics allowlist. Admin separates verified requests from consented events by service. The About, pricing and assistant pages explain freshness, eligibility, billing and application steps. Reviewed and enabled Meesho, Tala and Momentum Solutions Egypt through the index allowlist. Meesho showed ten openings on the first public check. The other two employer addresses led to search.
+
+The first full index graph had 79 unreachable collections and 69 missing direct role links. The country, regional and remote lists now cover all published role families. The next audit found smaller US cities and worldwide remote work outside the lists. Link from each state to its cities and keep every eligible remote destination. All four releases used the publish task with employer sweeps skipped.
+
+The [final snapshot](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52800483875) reached all 30,894 nodes within four clicks of /jobs. No broken collection links, missing parent-role links or canonical failures. The live check found all 2,996 direct role links across 69 parents. All 48 trial and comparison pages returned 200, had inventory, matching canonicals and the correct treatment. The slowest revised page took 433 ms in this sample. The public remote list linked both Bangladesh and worldwide.
+
+The main sitemap retained all 39 addresses. Job sitemap membership moved from 51,656 to 50,451 between index versions. The difference included 1,210 vacancies, 124 employer paths and 67 other collections leaving and 196 addresses joining. No route or eligibility rule was removed. The comparison spans feed turnover and the 21-day cutoff, so it cannot attribute individual departures. Every trial address remained listed.
+
+All 1,343 tests passed. The site build passed the existing performance and live sitemap checks. The Cloudflare site entry matched the build. All 31 guides matched with no broken links. Navigation and tagged and referred ChatGPT attribution passed after two browser timeouts on a concurrent run. Map preview to weekly signup passed. Checked free application links and locked previews without submitting an application or buying a pass. Vercel reported Account is blocked.
+
 ## 30 December 2026 · Search and weekly offer
 
 Released the weekly offer on map, Directory and job detail previews. Added five homepage links to existing job collections. The site and index Workers passed the sitemap checks before deployment. All 1,341 tests, production navigation, Directory and SEO checks passed. A preview returned 503 during rollout. The same job recovered and eight further samples passed. Verified that selecting weekly from the live map opens signup with the plan retained. No test purchase.

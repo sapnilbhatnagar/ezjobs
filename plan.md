@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 30 December 2026 · International search
+
+Review the 24 [matched searches](docs/growth-plan.md) after 7, 14 and 30 full UTC days. Keep the earlier 16-page trial separate. Keep the weekly offer stable until enough visitors reach paid previews.
+
 ## 30 December 2026 · Weekly offer and search referrals
 
 Compare consented locked previews, pass selections and completed checkouts by entry source after the 16:06 UTC release. Compare full weeks and report raw counts. Recheck the five newly linked collections in Bing alongside the original 16-page trial. Monitor old sitemap requests after the refreshed index was fetched.

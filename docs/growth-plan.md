@@ -1,5 +1,45 @@
 # EzJobs growth plan | 17 December 2026
 
+## 30 December 2026 · International search trial
+
+The [baseline](international-baseline.tsv) records both sides of each pair in [selection order](../shared/searchPilot.ts), revised first. All 48 pages returned 200 with one matching canonical, a parent link and live inventory before release. The slowest single HTML read took 415 ms locally. These warm and cold responses do not establish a latency percentile. Run `node scripts/seo/international.mjs --revised` to repeat the checks after publication.
+
+The sample takes six UK pages, three German and three European, six Indian, one each from Nigeria, Kenya and Egypt and three global remote searches. Within each geography we ranked preferred role searches by advertised inventory and matched remaining role pages in descending treatment order by closest available count. For the smaller African markets the tech page is paired with the nearest broad subject, engineering. These pages can overlap. Remote sales has over twice as many openings as its comparison. Report raw counts, within-pair changes and results excluding highly unequal pairs. All pages share navigation improvements. Only the revised group gets new titles, summaries and application guidance. Keep the December 27 trial and its comparisons separate.
+
+The 21-day parent counts at selection were UK 12,694, Germany 14,859, Europe 62,318, India 10,987, Nigeria 114, Kenya 123, Egypt 522 and remote 15,193. Compare each separately with a 20% growth target. Geography and remote searches overlap. Count only eligible, genuine vacancies. The review queue held 21 Meesho, six Tala and four Momentum Solutions Egypt records. These figures precede deduplication, closure and expiry. We read the employer postings before approval. Paytm Payments Services needs a comparison against the current Paytm feed. Moniepoint and M-KOPA already have registered sources.
+
+At the 17:18 UTC snapshot, the UK had 12,373, Germany 14,329, Europe 60,869, India 10,932, Nigeria 111, Kenya 123, Egypt 513 and remote 15,264. Sitewide fresh roles moved from 203,647 to 202,306. No market reached 20% growth at release. Check after another complete employer reading cycle.
+
+Use 31 December as the first complete UTC date. The scheduled reviews run at 09:00 London time on 7, 14 and 30 January, with intermediate Bing checks on 21 and 28 January. For each window compare impressions, clicks, consented visitors opening a preview, saves, pass selections, signup requests, checkout starts and verified paid returns. Admin reports cover a rolling 14 days including today. Retain dated aggregates at each review and use the exact UTC range in PostHog for longer windows. A request to sign up can come from a previously registered address. Use confirmed non-admin accounts excluding .invalid for acquisition totals and Stripe receipts for actual customers. Separate lifetime and recurring purchases. Do not add distinct visitor counts across pages. Source-specific tables include tags and referrals. The existing combined search and AI columns require referrer evidence.
+
+The [verified crawler baseline](international-crawlers.tsv) covers www HTML GETs returning 200 from 17 December 00:00 through approximately 16:34 UTC on 30 December. The revised group had one ChatGPT-User request, no OAI-SearchBot requests, two Bingbot requests and four Googlebot requests. The comparisons had zero, zero, two and six respectively. Some pages may have been published partway through that period. These small samples cannot establish a difference between groups.
+
+Pre-release analytics grouped most trial pages under /jobs. Historical per-page funnel data is unavailable. The production Worker has PostHog read access configured. No authenticated report was available locally. Intercepted production events attributed the India software engineer page to ChatGPT by both tag and referrer in separate sessions, only after consent. Cloudflare requests count separately from people. The 28 and 29 December ChatGPT-User counts were 100 and 94. Treat adaptive figures as estimates.
+
+Bing reported 317 pages indexed on 29 December and 25 impressions with no clicks for 17 to 28 December. Both sitemap feeds succeeded. Cloudflare still saw two verified requests for the obsolete thirteenth child on 30 December. The direct daily allowance was exhausted, with 100 remaining for the month. Leave recovery and throttling in place. A repeat Treg Bing en-GB search for UK visa sponsorship jobs showed no EzJobs page among ten organic results. The US English ChatGPT mentions query for www.ezjobs.company succeeded with no rows. Citation volume remains unknown. Only promotional credit was used.
+
+At 17:21 UTC the Worker reported 100 Bing direct receipts today and all 16 earlier revisions acknowledged. IndexNow recorded HTTP 429 at 16:43 UTC after 132 receipts. Its next automatic attempt is due at 22:43 UTC. The reduced limit extends through 31 December at 16:43 UTC unless another response changes it. Do not replay these notices.
+
+The [first publication](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52791976256) inspected 68,435 saved board records across 24 providers. Last reads failed on 1,928. Another 246 successful nonempty feeds were older than 36 hours. Of the saved records, 3,512 had at least one listing without stored text, including 1,420 on SmartRecruiters. These categories can overlap. Check BambooHR, Pinpoint and Rippling for failed reads and Workable and Lever for old confirmations before adding new source load. Only the published 21-day count is an inventory outcome.
+
+The 30-day targets are 1,000 indexed pages, 500 Bing impressions, 300 successful ChatGPT-User HTML requests a day, 100 attributed ChatGPT visitors, 500 weekly measured visitors, 30 confirmed signups and three new paying customers. Hold pricing and signup access steady. Wait for enough qualified visits before testing the count of additional application links available with a pass, then vacancy continuity after signup and payment, then saved searches and alerts. Test one change at a time.
+
+### Editorial pitches ready for review
+
+No messages sent. Disclose the commercial model and let editors decide whether the resource belongs.
+
+**[Oxford Careers Service](https://www.careers.ox.ac.uk/find-apply-internships/) · A way to check internship dates**
+
+Hello Careers team, would a short exercise on checking internship intake dates help students using your summer internship guide? I run EzJobs. Students can use our [internship list](https://www.ezjobs.company/jobs/internships) to compare the date an advert appeared with the actual start date and check eligibility on the employer’s website. Previews are free. Some application links require a pass. I’d be happy to send an example you can use independently.
+
+**[Startup India Hub](https://www.startupindia.gov.in/content/sih/en/startup-hub.html) · Finding hiring teams in India**
+
+Hello Startup India team, do you maintain resources for people looking for roles at technology companies? I run EzJobs and would welcome an editorial review of our [India tech directory](https://www.ezjobs.company/jobs/india/tech). It covers startup teams, established technology employers and technical jobs elsewhere. Readers can compare employers and dates for free. We charge for access to some application links.
+
+**[forloop Africa](https://forloop.africa/) · Checking remote hiring eligibility**
+
+Hello forloop team, I run EzJobs. Would a checklist for developers comparing remote offers be useful for your community? Our [remote work guide](https://www.ezjobs.company/guides/remote-job-checklist) covers permitted countries and working hours. The guide is free. Some job application links elsewhere on the site require a pass. I’d welcome feedback on any hiring restrictions your members find difficult to check.
+
 ## 30 December 2026 · Conversion baseline
 
 From the map release, consented homepage map landings use the existing /map analytics label. Job List keeps /. Compare the two together across the change. Count confirmed non-admin signups in Supabase. PostHog does not have a dedicated signup event. The previous Vercel series does not capture the Cloudflare production site.

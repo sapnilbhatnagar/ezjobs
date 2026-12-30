@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 30 December 2026 · International search
+
+The revised Directory pages put geographic eligibility, free previews, pass access and one relevant guide above the job cards. National role lists keep their relevance order and include every published role. Admin separates tagged and referred traffic by service from verified crawler counts.
+
 ## 30 December 2026 · Locked previews
 
 Show the employer application link and full description as the benefits. Explain that the full text can be on the employer’s site. Keep the weekly price and auto-renewal terms together above the action. On the map these stay visible while the preview scrolls. Selecting the action opens the choice of passes. Free applications keep their direct employer link.
