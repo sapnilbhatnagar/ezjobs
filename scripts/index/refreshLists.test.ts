@@ -22,10 +22,17 @@ it("packs every public list from the same index, including employer pages", asyn
       url: "https://example.test/private/" + n + "/" + i, text: "Test vacancy " + i, body: "body-" + n + "-" + i, flags: 0,
     })),
   });
-  const built = build({ feeds, catalogue: [], cities: [], registered: new Set(), now: now * 1000 });
+  const built = build({ feeds, registered: new Set(), now: now * 1000,
+    cities: [{ id: "london", label: "London", country: "United Kingdom", country_code: "GB" }],
+    catalogue: [["greenhouse-fixture-1", "Software Engineer", "fixture", "Fixture", "Engineering", "Hybrid",
+      new Date(now * 1000).toISOString(), "exact", "city", null, null, null, true, ["london"]]] });
   const ix = new JobIndex(await decode(built.file));
-  const { release, data, graph } = packLists(ix, 0, 1, true);
-  expect(auditLinks(graph).broken).toBe(0);
+  const { release, data, graph, jobs } = packLists(ix, 0, 1, true);
+  const audit = auditLinks(graph, jobs);
+  expect(audit.broken).toBe(0);
+  expect(graph.get("/jobs")).toContain("/job/greenhouse-fixture-1");
+  expect(audit.firstPageJobs!.freeCatalogue.linked + audit.firstPageJobs!.cataloguePreviews.linked).toBe(1);
+  expect(audit.firstPageJobs!.widerPreviews.listed).toBe(0);
   const parallel = await renderSource(built.file, ix.head.version, 2);
   expect(parallel.release).toEqual(release);
   expect(parallel.data.every((value, i) => data[i].equals(value))).toBe(true);
@@ -39,6 +46,27 @@ it("packs every public list from the same index, including employer pages", asyn
     expect(body).toBe(render(ix, p));
     expect(body).not.toContain("example.test/private");
   }
+});
+
+it("counts distinct sitemap jobs at their shortest reachable depth, separately from collection links", () => {
+  const graph = new Map([
+    ["/jobs", ["/jobs/a", "/job/first"]],
+    ["/jobs/a", ["/jobs/b", "/job/first", "/job/other"]],
+    ["/jobs/b", ["/jobs/c", "/job/dead"]],
+    ["/jobs/c", ["/jobs/d", "/job/four"]],
+    ["/jobs/d", ["/job/five"]],
+    ["/jobs/island", ["/job/isolated"]],
+  ]);
+  expect(auditLinks(graph, { catalogue: ["first", "other", "isolated"], whole: [["/job/first", now]], previews: [["/job/isolated", now]],
+    widePreviews: [["/job/four", now], ["/job/five", now], ["/job/absent", now]] })).toMatchObject({
+    pages: 6, maxDepth: 4, unreachable: 1, broken: 1,
+    examples: [["/jobs/island"], ["/jobs/b to /job/dead"], []],
+    firstPageJobs: {
+      freeCatalogue: { listed: 1, linked: 1, withinFourClicks: 1 },
+      cataloguePreviews: { listed: 1, linked: 0, withinFourClicks: 0 },
+      widerPreviews: { listed: 3, linked: 2, withinFourClicks: 1 },
+    },
+  });
 });
 
 it("uses fresh cache keys for the revised files and keeps the other cached files", async () => {

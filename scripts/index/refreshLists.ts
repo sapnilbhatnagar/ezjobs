@@ -4,7 +4,7 @@ import { gzipSync } from "node:zlib";
 import { appendFileSync } from "node:fs";
 import { bucket, collection, directory, maxBytes, parts, type Release } from "../../cloudflare/jobIndex/listPacks.ts";
 import { secondsLeft } from "../../cloudflare/jobIndex/listSnapshot.ts";
-import { render } from "../../cloudflare/jobIndex/render.ts";
+import { addresses, render } from "../../cloudflare/jobIndex/render.ts";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { decode } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
@@ -14,30 +14,47 @@ import { INDEX, store } from "./store.ts";
 import type { Send } from "./upload.ts";
 
 type Graph = Map<string, string[]>;
+type Jobs = Pick<ReturnType<typeof addresses>, "whole" | "previews" | "widePreviews"> & { catalogue: string[] };
 function inspectLinks(graph: Graph, path: string, html: string) {
   if (html.match(/rel="canonical"/g)?.length !== 1) throw Error("Ambiguous canonical " + path);
-  graph.set(path, [...new Set([...html.matchAll(/<a [^>]*href="(\/jobs[\w/-]*)"[^>]*>/g)]
+  graph.set(path, [...new Set([...html.matchAll(/<a [^>]*href="(\/jobs?[\w/-]*)"[^>]*>/g)]
     .filter(([tag]) => !tag.includes("nofollow"))
     .map(([, url]) => url.replace(/\/page\/\d+$/, ""))
-    .filter(url => collection(url) || url.startsWith("/jobs/companies")))]);
+    .filter(url => collection(url) || url.startsWith("/jobs/companies") || url.startsWith("/job/")))]);
 }
 
-export function auditLinks(graph: Graph) {
+export function auditLinks(graph: Graph, jobs?: Jobs) {
   const depths = new Map([["/jobs", 0]]), broken = new Set<string>();
+  const jobDepths = new Map<string, number>();
+  // A short catalogue advert can have a valid visitor page without qualifying for the sitemap.
+  const available = jobs && new Set([...jobs.catalogue.map(id => "/job/" + id), ...jobs.widePreviews.map(([path]) => path)]);
   for (const [path, links] of graph) for (const link of links)
-    if (!graph.has(link)) broken.add(path + " to " + link);
-  for (const [path, depth] of depths) for (const link of graph.get(path) ?? [])
-    if (graph.has(link) && !depths.has(link)) depths.set(link, depth + 1);
+    if (link.startsWith("/job/") ? available && !available.has(link) : !graph.has(link)) broken.add(path + " to " + link);
+  for (const [path, depth] of depths) for (const link of graph.get(path) ?? []) {
+    if (link.startsWith("/job/")) {
+      if (!jobDepths.has(link)) jobDepths.set(link, depth + 1);
+    } else if (graph.has(link) && !depths.has(link)) depths.set(link, depth + 1);
+  }
+  // A job missing from these first pages may still be linked by pagination, salary or other job pages.
+  const coverage = (rows: Jobs["whole"]) => ({
+    listed: rows.length,
+    linked: rows.filter(([path]) => jobDepths.has(path)).length,
+    withinFourClicks: rows.filter(([path]) => (jobDepths.get(path) ?? Infinity) <= 4).length,
+  });
   const missing = [...graph.keys()].filter(path => !depths.has(path));
   const missingRoles = [...graph.keys()].filter(path => /^\/jobs\/[^/]+\/role\/[^/]+$/.test(path) &&
     !graph.get(path.split("/role/")[0])?.includes(path));
   return { pages: graph.size, maxDepth: Math.max(...depths.values()), unreachable: missing.length,
-    broken: broken.size, missingParentLinks: missingRoles.length, examples: [missing.slice(0, 100), [...broken].slice(0, 5), missingRoles.slice(0, 5)] };
+    broken: broken.size, missingParentLinks: missingRoles.length, examples: [missing.slice(0, 100), [...broken].slice(0, 5), missingRoles.slice(0, 5)],
+    firstPageJobs: jobs && { freeCatalogue: coverage(jobs.whole), cataloguePreviews: coverage(jobs.previews), widerPreviews: coverage(jobs.widePreviews) } };
 }
 
 export function packLists(ix: JobIndex, lane = 0, lanes = 1, audit = false) {
   const graph: Graph = new Map();
+  let jobs: Jobs | undefined;
   if (audit && !lane) {
+    const { whole, previews, widePreviews } = addresses(ix);
+    jobs = { whole, previews, widePreviews, catalogue: ix.head.catalogue };
     const root = "/jobs/companies", html = render(ix, root);
     if (html) {
       inspectLinks(graph, root, html);
@@ -67,7 +84,7 @@ export function packLists(ix: JobIndex, lane = 0, lanes = 1, audit = false) {
     return file;
   });
   if (bytes > maxBytes) throw Error("List storage budget exceeded");
-  return { release: { version, at, bytes, pages }, data, graph };
+  return { release: { version, at, bytes, pages }, data, graph, jobs };
 }
 
 // Leave the main event loop free for network timeouts and socket cleanup.
@@ -82,7 +99,7 @@ export async function renderSource(source: Uint8Array, version: string, lanes = 
       job.once("exit", code => reject(Error("Renderer stopped before completion " + code)));
       job.once("message", resolve);
     })));
-    if (result[0].graph.size) console.log("Collection audit", JSON.stringify(auditLinks(new Map(result.flatMap(r => [...r.graph])))));
+    if (result[0].graph.size) console.log("Collection audit", JSON.stringify(auditLinks(new Map(result.flatMap(r => [...r.graph])), result[0].jobs)));
     const data = Array.from({ length: parts }, (_, i) => result[i % lanes].data[i]);
     const bytes = data.reduce((sum, file) => sum + file.length, 0);
     const pages = result.reduce((sum, lane) => sum + lane.release.pages, 0);
@@ -149,6 +166,8 @@ if (!isMainThread && workerData?.source) {
   const last = JSON.parse(new TextDecoder().decode(active!)) as Release | null;
   if (last?.version === version && secondsLeft(last.at)) {
     console.log("Already current", last);
+    // A manual check can repeat the audit on the identical snapshot without uploading a new release.
+    if (process.env.GITHUB_EVENT_NAME === "workflow_dispatch") await renderSource(await readSource(version, store), version);
   } else {
     const next = await renderSource(await readSource(version, store), version);
     console.log("Ready to upload", next.release);

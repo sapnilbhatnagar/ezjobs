@@ -33,6 +33,8 @@ With the local Cloudflare analytics credential, `node --env-file=.env.local scri
 
 ## Automatic public lists
 
+For a manual refresh the runner audits the graph from `/jobs`, even when that version is already live. Read `firstPageJobs` in the Collection audit for each job sitemap group. It counts distinct links on reachable collection first pages and the subset within four clicks. Deeper results, salary pages and other job pages can also link to a vacancy. The scheduled check skips rendering when the current lists are already available.
+
 The Job index workflow runs refresh after a successful publish. A separate check at 02:41, 06:41, 10:41, 14:41, 18:41 and 22:41 UTC retries missed versions. A current version skips publication. Both paths check remote, Tokyo and compliance pages on www. Dispatch a repair with `gh workflow run job-index.yml --ref main -f task=refresh`. This does not read employer feeds, submit URLs, publish the underlying index or deploy a Worker. The existing GitHub identity expires automatically. No agent, laptop, deployment token or persistent session is required.
 
 The publisher validates every list against the public renderer, including its canonical URL, job links and structured data. It sends 384 files of independently compressed pages to the separate lists object. A single release may use up to 340 MiB. The previous release remains active during upload. Only a complete matching byte, part and page count can activate a new version. A fall in coverage above 25 percent requires investigation. Check the index timestamp before retrying a failure. Refreshing an old version cannot renew its 12-hour lifetime. If the source is stale, fix the index publisher first.
