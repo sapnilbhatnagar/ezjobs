@@ -21,7 +21,7 @@ export function bucket(path: string) {
 // A list file can predate a renderer deployment by four hours. Refresh only
 // the files with revised results and keep one shared cache key per file.
 const revised = new Set(resultPages.map(bucket));
-const international = new Set([...internationalPages, "/jobs/united-kingdom", "/jobs/germany", "/jobs/india", "/jobs/united-states", "/jobs/canada", "/jobs", "/jobs/europe", "/jobs/remote"].map(bucket));
+const international = new Set([...internationalPages, "/jobs/united-kingdom", "/jobs/germany", "/jobs/india", "/jobs/united-states", "/jobs/canada", "/jobs/greece", "/jobs/israel", "/jobs/romania", "/jobs/singapore", "/jobs", "/jobs/europe", "/jobs/remote"].map(bucket));
 // The employer links and internship correction followed the first render
 // on the same day. Refresh those files without another submission to Bing.
 const revisedKey = resultRevision + "-2";

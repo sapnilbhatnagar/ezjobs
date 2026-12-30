@@ -265,7 +265,17 @@ function related(ix: JobIndex, spec: Spec, kinds: [number, number][]) {
       const at = [`/jobs/remote/${slug}${tail}`, ...(slug === "worldwide" ? [] : [`/jobs/${slug}/remote${tail}`])].find((p) => ix.pages.has(p) && p !== spec.path);
       return at ? [[at, slug === "worldwide" ? "Anywhere in the world" : HOMES[slug].name, ix.pages.get(at)![0]]] : [];
     });
-    add("from", `Remote ${role ? role.name + " " : spec.kind === "tech" ? "tech " : spec.kind === "startup" ? "startup " : ""}jobs by where you live`, homes);
+    add("from", `Remote ${role ? role.name + " " : spec.kind === "tech" ? "tech " : spec.kind === "startup" ? "startup " : ""}jobs by where you live`, homes, 60, path => Number(path.startsWith("/jobs/remote/worldwide")));
+  }
+  // City URLs sit under the country, even when a state is a better parent
+  // for a smaller city outside the national list of 400.
+  if (spec.kind === "state") {
+    const country = ix.head.countries[spec.country!][1];
+    for (const [land, slug, name, region] of ix.head.places) {
+      if (!slug || land !== spec.country || region !== spec.filter.region) continue;
+      const path = "/jobs/" + country + "/" + slug, page = ix.pages.get(path);
+      if (page) cities.push([path, name, page[0]]);
+    }
   }
   add("role-places", role ? `${upper(role.name)} jobs by place` : "", role ? cities : []);
   add("by-country", "By country", countries, spec.path === "/jobs" ? ix.byCountry.size : 60);
