@@ -504,6 +504,45 @@ describe("people who came from another site", () => {
 
 describe("www through Cloudflare", () => {
   const www = "https://www.ezjobs.company";
+  it("opens just the selected /job/ canonical, keeps /role/ available and protects paid links on either path", async () => {
+    const { build } = await import("../../scripts/index/build.ts");
+    const { decode, FREE } = await import("../../shared/jobIndex/codec.ts");
+    const { JobIndex } = await import("../../shared/jobIndex/engine.ts");
+    const now = Date.now(), text = "Your responsibilities include commissioning new equipment in our test facility, writing specifications for each instrument, documenting calibration procedures and setting up the monitoring software. You will work with a small engineering team to test batteries at different temperatures and review measurements before release.";
+    const lights = ["1", "2", "3", "4", "5"].map(id => ({
+      id, title: "Software Engineer " + id, label: "Berlin, Germany", posted: Math.floor(now / 1000) - 3600,
+      url: "https://careers.example.com/apply/" + id, body: "body" + id, text: id === "2" ? text : "Brief preview", flags: 0,
+    }));
+    const feeds = new Map([["lever:acme", { at: now, names: ["Acme"], lights }], ["lever:corvid", { at: now, names: ["Corvid"], lights: [lights[0]] }]]);
+    const result = build({ feeds, catalogue: [], cities: [], registered: new Set(), now });
+    const ix = new JobIndex(await decode(result.file));
+    const { Store, ask } = await worker(req => store.fetch(req));
+    const sql = { exec: (query: string, bucket: number) => ({ toArray: () => query.includes("FROM packs") ? [{ data: result.packs.get(bucket) }] : [] }) };
+    const store = new Store({ storage: { sql } } as never, {} as never);
+    vi.spyOn(store, "index").mockResolvedValue(ix);
+    const eligible = ix.recent({}).find(i => ix.title(i) === "Software Engineer 2")!, id = ix.id(eligible);
+    for (const agent of [person, search]) {
+      const job = await ask(www + "/job/" + id, agent), alias = await ask(www + "/role/" + id, agent);
+      expect([job.status, job.headers.get("x-robots-tag"), alias.status, alias.headers.get("x-robots-tag")]).toEqual([200, null, 200, "noindex"]);
+      const html = await job.text();
+      expect(await alias.text()).toBe(html);
+      expect(html).toContain('rel="canonical" href="' + www + '/job/' + id + '"');
+      expect(html).toContain(lights[1].url);
+      expect(html).not.toMatch(/noindex|JobPosting/);
+    }
+    const locked = ix.recent({}).find(i => !(ix.c.flags[i] & FREE))!;
+    for (const prefix of ["/job/", "/role/"]) {
+      const reply = await ask(www + prefix + ix.id(locked) + "?access=full", person, { "x-ezjobs-pass": "1" });
+      expect([reply.status, reply.headers.get("x-robots-tag")]).toEqual([200, "noindex"]);
+      const html = await reply.text();
+      expect(html).toContain('content="noindex"');
+      expect(html).not.toMatch(/careers\.example|Apply on employer site|JobPosting/);
+    }
+    const expired = await ask(www + "/job/acme-x000000000000");
+    expect([expired.status, expired.headers.get("x-robots-tag")]).toEqual([404, "noindex"]);
+    expect(siteWorker).not.toHaveBeenCalled();
+    expect(network).not.toHaveBeenCalled();
+  });
   it("answers its own addresses and leaves the others to the site", async () => {
     const { ask, asked } = await worker(() => new Response("A page"));
     for (const path of ["/jobs", "/jobs/spain?page=2", "/jobs-sitemap-3.xml", "/job/greenhouse-acme-1", "/role/acme-x1"]) {

@@ -34,6 +34,8 @@ export interface Head {
 }
 export const FORMAT = 2;
 export const BUCKETS = 4096;
+/** Keep the wider index search trial within one separate sitemap. */
+export const SITEMAP_SIZE = 5000;
 export const bucketOf = (idLow: number) => idLow % BUCKETS;
 
 /** Flag bits: precision 0-1, work 2-3, team 4-6, level 7-8, then single bits. */

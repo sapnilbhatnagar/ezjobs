@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 30 December 2026 · Public vacancy previews
+
+Selected free vacancies from the wider index use one canonical `/job/` address across Directory cards, structured links and sitemaps. Keep original `/role/` links working for bookmarks and the app. Show the employer excerpt under Job preview, link to the employer for the full description and application, and keep relevant collections alongside it. These pages use WebPage markup. Reserve JobPosting for qualifying full catalogue adverts.
+
 ## 30 December 2026 · International search
 
 The revised Directory pages put geographic eligibility, free previews, pass access and one relevant guide above the job cards. National role lists keep their relevance order and include every published role. Admin separates tagged and referred traffic by service from verified crawler counts.

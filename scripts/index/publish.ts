@@ -4,6 +4,11 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { setTimeout as delay } from "node:timers/promises";
+import { addresses, rolePage, sitemap } from "../../cloudflare/jobIndex/render.ts";
+import { origin } from "../../server/discovery.ts";
+import { bucketOf, decode, hexId, LISTED, type RecordRow } from "../../shared/jobIndex/codec.ts";
+import { JobIndex } from "../../shared/jobIndex/engine.ts";
+import { isOpenRole } from "../../src/lib/accessRules.ts";
 import { STAGES } from "../../server/startups.ts";
 import { reviewedTech } from "../../server/techEmployer.ts";
 import { currentFile, matchCompany, registerRows, sponsorNorm, type Candidate } from "../../server/sponsorRegister.ts";
@@ -66,6 +71,33 @@ export const leftOut = (text: string) => new Set(boardLines(text).filter((l) => 
 /** One board on each line, "lane:address", with "= Name" where the site does not state its employer clearly. */
 export const approvedBoards = (text: string) => new Map(boardLines(text).filter((l) => !l.startsWith("-")).map((l): [string, string | undefined] => { const [board, name] = l.split(/\s+=\s+/); return [board.toLowerCase(), name]; }));
 
+/** On a manual publication, check all selected HTML against the packed data before switching the live index.
+ *  This stays on the build runner. No public requests, employer links or description text in the log. */
+export async function auditSearchPreviews(result: ReturnType<typeof build>) {
+  const ix = new JobIndex(await decode(result.file)), { widePreviews } = addresses(ix);
+  const expected = result.report.searchPreviews.listed;
+  if (widePreviews.length !== expected) throw Error("Preview eligibility changed during encoding");
+  if (!expected) return { checked: 0 };
+  const last = sitemap(ix)!.match(/<sitemap>/g)!.length - 1, xml = sitemap(ix, last)!;
+  const paths = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]));
+  if (paths.size !== expected) throw Error("Unexpected preview sitemap size");
+  for (let i = 0; i < ix.head.roles; i++) {
+    if (!ix.isWide(i) || !(ix.c.flags[i] & LISTED)) continue;
+    const id = ix.id(i), url = origin + "/job/" + id;
+    if (!paths.delete(url) || !isOpenRole(id, ix.companyOf(i)[0])) throw Error("Invalid public preview selection");
+    const pack = result.packs.get(bucketOf(ix.c.idLow[i]));
+    const record = pack && (JSON.parse(gunzipSync(pack).toString()) as Record<string, RecordRow>)[hexId(ix.c.idHigh[i], ix.c.idLow[i])];
+    if (!record) throw Error("Missing preview record");
+    const html = rolePage(ix, i, record);
+    if (html.match(/rel="canonical"/g)?.length !== 1 || !html.includes('rel="canonical" href="' + url + '"') ||
+        !html.includes('"@type":"WebPage"') || !html.includes("data-role-preview") || !html.includes("Apply on employer site") ||
+        /content="noindex|"@type":"JobPosting"/.test(html) || !/href="\/jobs\//.test(html))
+      throw Error("Invalid public preview HTML");
+  }
+  if (paths.size) throw Error("Extra preview URLs");
+  return { checked: expected };
+}
+
 if (import.meta.main) {
   const list = new URL("./approved.txt", import.meta.url), listed = existsSync(list) ? readFileSync(list, "utf8") : "", approved = approvedBoards(listed), out = leftOut(listed);
   const feeds = new Map<string, Feed>(), read: Record<string, number> = {};
@@ -108,6 +140,7 @@ if (import.meta.main) {
   const status = (await (await fetch(INDEX + "/status")).json()) as { roles: number }, { held, queue: unread, siteless, startups, ...numbers } = result.report;
   const queue = unread.filter((q) => !out.has(q.board.toLowerCase()));
   if (status.roles && numbers.roles < status.roles * 0.6) throw Error(`This build has ${numbers.roles} roles and the live index has ${status.roles}. The live index stays.`);
+  if (process.env.GITHUB_EVENT_NAME === "workflow_dispatch") console.log("Search preview audit", await auditSearchPreviews(result));
   const saved = await loadState("packs"), { hashes, ...sent } = await upload(result, saved ? json<Hashes>(saved) : {}, store);
   await keep("packs", hashes);
   await keep("lists", [...result.head.pages, ...(result.head.salaries ?? [])].map(([path]) => path));

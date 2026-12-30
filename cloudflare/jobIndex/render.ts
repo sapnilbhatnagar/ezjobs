@@ -1,7 +1,7 @@
 // Public Directory pages, written from the job index in memory. Each page answers one question in
 // its first sentence, then shows the figures behind it. Every number is counted from the listings.
-import { breadcrumbs, clean, esc, frame, lockedOffer, origin } from "../../server/discovery.ts";
-import { ENGLISH, familiesOf, FREE, levelOf, LISTED, precisionOf, READ, reachBits, RELOCATION, SENIOR, SPONSOR, teamOf, TEAMS, TECH, VISA, workOf, WORK, type RecordRow } from "../../shared/jobIndex/codec.ts";
+import { breadcrumbs, clean, esc, frame, lockedOffer, origin, searchPreview } from "../../server/discovery.ts";
+import { ENGLISH, familiesOf, FREE, levelOf, LISTED, precisionOf, READ, reachBits, RELOCATION, SENIOR, SITEMAP_SIZE, SPONSOR, teamOf, TEAMS, TECH, VISA, workOf, WORK, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import type { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { AREAS, ENGLISH_PAGES, inCountry, parsePage, slugOf, stateSlug, type Spec } from "../../shared/jobIndex/pages.ts";
 import { HOMES, isLand, WORLD } from "../../shared/jobIndex/reach.ts";
@@ -455,7 +455,7 @@ export function render(ix: JobIndex, path: string): string | null {
   const schema = [{
     "@context": "https://schema.org", "@type": "CollectionPage", name: heading, url: origin + path, description: summary, dateModified: new Date(now * 1000).toISOString(),
     publisher: { "@type": "Organization", name: "EzJobs", url: origin + "/" },
-    mainEntity: { "@type": "ItemList", numberOfItems: total, itemListElement: shown.map((i, n) => ({ "@type": "ListItem", position: (page - 1) * PAGE + n + 1, ...(ix.isWide(i) ? {} : { url: `${origin}/job/${ix.id(i)}` }), name: `${clean(ix.title(i))} at ${clean(ix.companyOf(i)[1])}` })) },
+    mainEntity: { "@type": "ItemList", numberOfItems: total, itemListElement: shown.map((i, n) => ({ "@type": "ListItem", position: (page - 1) * PAGE + n + 1, ...(usesJobAddress(ix, i) ? { url: `${origin}/job/${ix.id(i)}` } : {}), name: `${clean(ix.title(i))} at ${clean(ix.companyOf(i)[1])}` })) },
   }, ...(trail.length > 1 ? [{ "@context": "https://schema.org", ...breadcrumbs(trail) }] : []), ...(faq.length ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq }] : [])];
   const crumbs = trail.slice(0, -1).map(([p, name]) => link(p, upper(name))).join(" ");
   return frame(path, result?.title ?? title, summary, `<section>${base === "/jobs" ? '<span class="directory-label">Job directory</span>' : crumbs}
@@ -478,10 +478,19 @@ const salaryLinks = (ix: JobIndex) => [link(SALARIES, "All salaries"), ...[...ix
 
 type Pay = { min: number; max: number; currency: string };
 const payText = (pay: Pay | null) => (pay ? `${symbols[pay.currency]}${num(pay.min)}${pay.max > pay.min ? ` to ${symbols[pay.currency]}${num(pay.max)}` : ""} a year` : "");
+/** Catalogue addresses stay stable. Only explicitly selected free previews have a crawlable wide address. */
+function usesJobAddress(ix: JobIndex, i: number) {
+  const required = LISTED | FREE | READ;
+  return !ix.isWide(i) || ((ix.c.flags[i] & required) === required && ix.c.posted[i] >= ix.fresh && ix.c.posted[i] <= ix.head.at && precisionOf(ix.c.flags[i]) < 2);
+}
+
+export function indexableRole(ix: JobIndex, i: number, [url, text]: RecordRow) {
+  return !!(ix.c.flags[i] & LISTED) && !!text && (!ix.isWide(i) || (usesJobAddress(ix, i) && searchPreview(url, text)));
+}
+
 function card(ix: JobIndex, i: number) {
-  const r = ix.listed(i), pay = payText(r.pay);
-  // Search engines are pointed at lists. The page of a role from the wider index is for people.
-  return `<li><a${ix.isWide(i) ? ' rel="nofollow"' : ""} href="${ix.isWide(i) ? "/role/" : "/job/"}${r.id}"><strong>${esc(clean(r.title))}</strong>\n <span>${esc(clean(r.name))}</span><small>${r.free ? "Free to apply" : "Preview"} · ${esc(clean(r.place))}${r.work !== "Not stated" ? " · " + r.work : ""}${pay ? " · " + esc(pay) : ""} · ${r.precision === "unknown" ? "Spotted" : "Posted"} ${short(r.posted)}</small></a></li>`;
+  const r = ix.listed(i), pay = payText(r.pay), job = usesJobAddress(ix, i);
+  return `<li><a${job ? "" : ' rel="nofollow"'} href="${job ? "/job/" : "/role/"}${r.id}"><strong>${esc(clean(r.title))}</strong>\n <span>${esc(clean(r.name))}</span><small>${r.free ? "Free to apply" : "Preview"} · ${esc(clean(r.place))}${r.work !== "Not stated" ? " · " + r.work : ""}${pay ? " · " + esc(pay) : ""} · ${r.precision === "unknown" ? "Spotted" : "Posted"} ${short(r.posted)}</small></a></li>`;
 }
 
 /** What the index knows around one role: the employer's other openings, and the same work in the same country. */
@@ -501,10 +510,10 @@ function around(ix: JobIndex, i: number) {
   return out;
 }
 
-/** The page of one role. A live catalogue role stays in search engines, and a free one shows its whole advert with
- *  Google's job data. A role from the wider index is for people only. */
-export function rolePage(ix: JobIndex, i: number, [url, text, , stated]: RecordRow) {
-  const wide = ix.isWide(i), r = ix.listed(i), g = ix.c.flags[i], path = (wide ? "/role/" : "/job/") + r.id, firm = clean(r.name), role = clean(r.title), place = clean(r.place), when = `${r.precision === "unknown" ? "Spotted" : "Posted"} ${long(r.posted)}`;
+/** Only full catalogue adverts can carry JobPosting data. Wider free previews are ordinary web pages. */
+export function rolePage(ix: JobIndex, i: number, record: RecordRow) {
+  const [url, text, , stated] = record, index = indexableRole(ix, i, record);
+  const wide = ix.isWide(i), r = ix.listed(i), g = ix.c.flags[i], path = (wide && !index ? "/role/" : "/job/") + r.id, firm = clean(r.name), role = clean(r.title), place = clean(r.place), when = `${r.precision === "unknown" ? "Spotted" : "Posted"} ${long(r.posted)}`;
   const places = [...ix.placesOf(i)], town = places.length === 1 && !r.place.includes(";") ? ix.head.places[places[0]][2] : "", name = `${role} at ${firm}`;
   // The index rounds pay for its lists. A free role carries the employer's exact figures.
   const pay: Pay | null = stated?.pay ? { min: stated.pay[0], max: stated.pay[1], currency: stated.pay[2] } : r.pay, site = ix.companyOf(i)[3];
@@ -533,13 +542,13 @@ export function rolePage(ix: JobIndex, i: number, [url, text, , stated]: RecordR
     if (similar.length >= 6) break;
     if (!seen.has(ix.c.company[n])) { seen.add(ix.c.company[n]); similar.push(n); }
   }
-  const description = text.split(/\n+/).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join(""), index = !wide && !!(g & LISTED) && !!text;
-  const summary = snippet([`${name}${place ? ", " + place : ""}.`], r.work !== "Not stated" && r.work + ".", when + ".", r.free ? "Read the full description and apply on the employer’s own site." : "Read a free preview and see similar roles.");
+  const description = text.split(/\n+/).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join("");
+  const summary = snippet([`${name}${place ? ", " + place : ""}.`], r.work !== "Not stated" && r.work + ".", when + ".", r.free ? (wide ? "Preview the role and apply free on the employer’s site." : "Read the full description and apply on the employer’s own site.") : "Read a free preview and see similar roles.");
   // Lists above this role, as a search result can show them.
   const [land, slug] = ix.head.places[places[0]], up = "/jobs/" + ix.head.countries[land][1], trail: [string, string][] = [["/jobs", "Job directory"]];
   if (ix.pages.has(up)) { trail.push([up, ix.head.countries[land][2]]); if (slug && places.length === 1 && ix.pages.has(`${up}/${slug}`)) trail.push([`${up}/${slug}`, ix.head.places[places[0]][2]]); }
   const crumbs = { "@context": "https://schema.org", ...breadcrumbs([...trail, [path, role]]) };
-  const posting = index && r.free && stated && r.precision !== "unknown" ? jobPosting({
+  const posting = !wide && index && r.free && stated && r.precision !== "unknown" ? jobPosting({
     title: role, employer: firm, site: site && !sharedHost.test(new URL(site).hostname) ? site : undefined, url: origin + path, description, length: text.length, places: stated.places, remote: stated.remote, reference: stated.reference, pay, intern: levelOf(g) === 1,
     posted: r.precision === "exact" ? new Date(r.posted * 1000).toISOString() : new Date(r.posted * 1000).toISOString().slice(0, 10),
   }) : null;
@@ -577,13 +586,13 @@ const letters = (ix: JobIndex) => [...new Set([...ix.pages.keys()].flatMap((p) =
 /** The employer whose own page this is, or nothing for its remote jobs, internships and countries. */
 const employerAt = (ix: JobIndex, path: string) => { const at = path.startsWith("/jobs/company/") ? ix.byCompany.get(path.slice(14)) : undefined; return at === undefined ? "" : clean(ix.head.companies[at][1]); };
 const initial = (name: string) => /^[a-z]/.exec(slugOf(name))?.[0] ?? "0-9";
-const xml = '<?xml version="1.0" encoding="UTF-8"?>\n', ns = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"', FILE = 5000;
+const xml = '<?xml version="1.0" encoding="UTF-8"?>\n', ns = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
 /** Every job page gained its employer and market sections on this day, so search engines should read them again. */
 const REWRITTEN = Date.UTC(2026, 11, 22) / 1000;
 // The language lists gained a breakdown of full descriptions and previews.
 // A later listing wins. Ordinary builds must not advance this date.
 const LANGUAGE_REVISION = Date.UTC(2026, 11, 26) / 1000;
-/** Every public address with the day it last changed, in the four kinds the sitemap keeps apart. */
+/** Every public address with the day it last changed, grouped for separate coverage reports. */
 export function addresses(ix: JobIndex, more: [string, number][] = []) {
   const lists: [string, number][] = [];
   for (const [path, [, , newest]] of ix.pages) {
@@ -593,31 +602,33 @@ export function addresses(ix: JobIndex, more: [string, number][] = []) {
   lists.push(...more);
   if (!ix.pages.has("/jobs")) lists.unshift(["/jobs", ix.head.at]);
   lists.push(...statisticsPaths(ix).map((p) => [p, ix.head.at] as [string, number]), ["/jobs/companies", ix.head.at], ...letters(ix).map((l) => ["/jobs/companies/" + l, ix.head.at] as [string, number]));
-  const whole: [string, number][] = [], previews: [string, number][] = [];
-  for (let i = 0; i < ix.head.roles; i++) if (!ix.isWide(i) && ix.c.flags[i] & LISTED) (ix.c.flags[i] & FREE ? whole : previews).push(["/job/" + ix.id(i), Math.max(ix.c.posted[i], REWRITTEN)]);
+  const whole: [string, number][] = [], previews: [string, number][] = [], widePreviews: [string, number][] = [];
+  for (let i = 0; i < ix.head.roles; i++) if (ix.c.flags[i] & LISTED && usesJobAddress(ix, i)) {
+    const group = ix.isWide(i) ? widePreviews : ix.c.flags[i] & FREE ? whole : previews;
+    group.push(["/job/" + ix.id(i), Math.max(ix.c.posted[i], REWRITTEN)]);
+  }
   const wages = [...ix.salaries].map(([path, [, , newest]]) => [path, newest] as [string, number]);
   if (wages.length) wages.push([SALARIES, ix.head.at]);
-  return { lists, whole, previews, wages };
+  return { lists, whole, previews, wages, widePreviews };
 }
-/** The sitemap index, or one file of it: lists, then jobs anyone can read in full, then previews, then salaries. Each kind keeps to its
- *  own files, so Search Console reports on them separately and job files hold nothing but jobs. */
+/** Append the free preview trial after all existing partitions so their contents stay unchanged. */
 export function sitemap(ix: JobIndex, file?: number, more: [string, number][] = []): string | null {
-  const { lists, whole, previews, wages } = addresses(ix, more);
+  const { lists, whole, previews, wages, widePreviews } = addresses(ix, more);
   // The index needs only the partition sizes. Sort the requested family
   // once, without copying every other file for each crawler request.
-  const groups = [lists, whole, previews, wages];
+  const groups = [lists, whole, previews, wages, widePreviews];
   if (file === undefined) {
-    const count = groups.reduce((n, group) => n + Math.ceil(group.length / FILE), 0);
+    const count = groups.reduce((n, group) => n + Math.ceil(group.length / SITEMAP_SIZE), 0);
     const at = new Date(ix.head.at * 1000).toISOString();
     return xml + `<sitemapindex ${ns}>` + Array.from({ length: count }, (_, n) =>
       `<sitemap><loc>${origin}/jobs-sitemap-${n}.xml</loc><lastmod>${at}</lastmod></sitemap>`).join("\n") + "</sitemapindex>";
   }
   if (!Number.isSafeInteger(file) || file < 0) return null;
   for (const group of groups) {
-    const parts = Math.ceil(group.length / FILE);
+    const parts = Math.ceil(group.length / SITEMAP_SIZE);
     if (file >= parts) { file -= parts; continue; }
     group.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
-    return xml + `<urlset ${ns}>` + group.slice(file * FILE, (file + 1) * FILE).map(([path, at]) =>
+    return xml + `<urlset ${ns}>` + group.slice(file * SITEMAP_SIZE, (file + 1) * SITEMAP_SIZE).map(([path, at]) =>
       `<url><loc>${origin + path}</loc><lastmod>${new Date(at * 1000).toISOString().slice(0, 10)}</lastmod></url>`).join("\n") + "</urlset>";
   }
   return null;

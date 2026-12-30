@@ -37,10 +37,11 @@ export function techPages(ix: JobIndex) {
   }
   return (path: string) => { const [, first, second, third] = path.split("/"); return first === "job" ? jobs.has(path) : second === "company" ? (balance.get(third) ?? 0) > 0 : techList(path); };
 }
-/** Every public address of an index, technology first because the site opens on it, and in each half the most useful first:
+/** Every address eligible for IndexNow, technology first because the site opens on it, and in each half the most useful first:
  *  lists, jobs anyone can read in full, salaries, previews. Lists and salary pages with the most adverts behind them lead.
  *  Bing takes few notices a day from a new site, and people search for lists. Google hears about single jobs from its own API. */
 export function publicAddresses(ix: JobIndex, more: [string, number][] = [], tech = techPages(ix)) {
+  // Discover the wider free previews through collections and their sitemap only. Preserve the limited submission queue.
   const { lists, whole, previews, wages } = addresses(ix, more), size = ([path]: [string, number]) => (ix.pages.get(path) ?? ix.salaries.get(path))?.[0] ?? Infinity;
   const bySize = (rows: [string, number][]) => rows.map((row) => [row[0], size(row)] as const).sort((a, b) => (a[1] === b[1] ? 0 : b[1] - a[1]));
   const all = [...bySize(lists), ...whole, ...bySize(wages), ...previews].map(([path]) => path);

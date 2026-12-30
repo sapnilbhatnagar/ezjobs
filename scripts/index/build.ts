@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { COUNTRIES } from "../../server/countries.ts";
+import { searchPreview } from "../../server/discovery.ts";
 import { branchJob, reviewBoard } from "../../server/indexReview.ts";
 import { companyId, employerName, shortName } from "../../server/intake.ts";
 import { ENGLISH as EN, PAYS, PART, RELOCATION as MOVE, saidOf, SOUGHT, toldOf, VISA as V, LIGHT_DAYS, type Light } from "../../server/jobLight.ts";
@@ -10,7 +11,7 @@ import { boardPlaces, cities, placesOf, states, type Spot } from "../../server/j
 import { reachOf, roams } from "../../server/remoteReach.ts";
 import { startupSays, startupStage, type Said } from "../../server/startups.ts";
 import { techEmployer, techWords } from "../../server/techEmployer.ts";
-import { bucketOf, CURRENCIES, encode, ENGLISH, flagsOf, FREE, LISTED, PAID, PRICED, READ, RELOCATION, SENIOR, SPONSOR, TEAMS, TECH, VISA, workOf, type Columns, type Head, type PageRow, type RecordRow } from "../../shared/jobIndex/codec.ts";
+import { bucketOf, CURRENCIES, encode, ENGLISH, flagsOf, FREE, indexId, LISTED, PAID, PRICED, READ, RELOCATION, SENIOR, SITEMAP_SIZE, SPONSOR, TEAMS, TECH, VISA, workOf, type Columns, type Head, type PageRow, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { sharedHost } from "../../shared/hiringHosts.ts";
 import { AREAS, listsOf, MINIMUM, parsePage, slugOf, STAYS } from "../../shared/jobIndex/pages.ts";
 import { ACROSS_EUROPE, ANYWHERE, EUROPE, isLand, REACH_SHIFT, STAND_INS } from "../../shared/jobIndex/reach.ts";
@@ -55,7 +56,7 @@ export interface Input {
   most?: number;
   now: number;
 }
-type Draft = { posted: number; key: string; /** Where it was read. */ board?: string; catalogue: number; company: number; label: string; title: string; families: number[]; flags: number; pay?: Light["pay"]; places: number[]; record?: RecordRow };
+type Draft = { posted: number; key: string; /** Where it was read. */ board?: string; catalogue: number; company: number; label: string; title: string; families: number[]; flags: number; pay?: Light["pay"]; places: number[]; record?: RecordRow; preview?: string };
 
 const world = new Intl.DisplayNames(["en"], { type: "region" });
 const landName = (code: string) => STAND_INS[code]?.[1] ?? COUNTRIES[code]?.name ?? world.of(code) ?? code;
@@ -80,6 +81,49 @@ export function employerSite(board: string, link: string, name: string, stated?:
 
 /** Jobs the index can hold: Cloudflare gives it 128 MB, and this many take about 95 with room for searches. */
 const MOST = 700_000;
+
+/** Select only reviewed, free vacancies after merging and the inventory cap. Check both ends of the short
+ *  excerpt against all wider roles, including locked ones. A template may start with a different team name. */
+function listPreviews(drafts: Draft[], head: Head, c: Columns, fresh: number) {
+  const pages = new Set(head.pages.map(([path]) => path)), phrases = new Map<string, number>();
+  const excerpts = (text: string) => {
+    const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+    return words.length < 40 ? [words.join(" ")] : [words.slice(0, 24).join(" "), words.slice(-24).join(" ")];
+  };
+  const candidates: number[] = [];
+  let total = 0, free = 0, confirmedWithText = 0, useful = 0;
+  for (let i = 0; i < head.roles && c.posted[i] >= fresh; i++) {
+    const d = drafts[i];
+    if (d.catalogue || !d.record) continue;
+    total++;
+    if (d.record[1]) for (const key of excerpts(d.record[1])) phrases.set(key, (phrases.get(key) ?? 0) + 1);
+    if (!(d.flags & FREE)) continue;
+    free++;
+    if (!d.preview) continue;
+    confirmedWithText++;
+    if (!searchPreview(d.record[0], d.preview)) continue;
+    useful++;
+    const company = head.companies[d.company][0], family = families[d.families[0]];
+    if (!indexId.test(company + "-x" + d.key) || !family) continue;
+    if (!pages.has("/jobs/company/" + company) && !pages.has("/jobs/role/" + family.slug) &&
+        !d.places.slice(0, 3).some(p => pages.has("/jobs/" + head.countries[head.places[p][0]][1]))) continue;
+    candidates.push(i);
+  }
+  // The existing advert fingerprint keeps the sample stable across builds and feed ordering changes.
+  const unique = candidates.filter(i => excerpts(drafts[i].record![1]).every(key => phrases.get(key) === 1));
+  unique.sort((a, b) => drafts[a].key < drafts[b].key ? -1 : drafts[a].key > drafts[b].key ? 1 : 0);
+  const links = new Set<string>(), employers = new Set<number>();
+  for (const i of unique) {
+    const d = drafts[i], record = d.record!;
+    if (links.has(record[0])) continue;
+    links.add(record[0]);
+    employers.add(d.company);
+    c.flags[i] |= LISTED;
+    record[1] = d.preview!;
+    if (links.size === SITEMAP_SIZE) break;
+  }
+  return { total, free, confirmedWithText, useful, unique: unique.length, listed: links.size, employers: employers.size };
+}
 
 export function build(input: Input) {
   const { now } = input, since = (days: number) => Math.floor(now / 1000) - days * 86400, oldest = since(LIGHT_DAYS), usual = since(DEFAULT_POSTED), fresh = since(FRESH_DAYS);
@@ -175,7 +219,8 @@ export function build(input: Input) {
       }
     }
     for (const { board, feed } of feeds) {
-      const source = own_.get(board.toLowerCase()), own = source !== undefined, confirmed = feed.at !== undefined && now - feed.at <= 36 * 3600000;
+      const source = own_.get(board.toLowerCase()), own = source !== undefined, confirmedAt = feed.at;
+      const confirmed = confirmedAt !== undefined && now - confirmedAt <= 36 * 3600000;
       // Older than three weeks, a role needs the employer's list to have named it in the last day and a half, and a
       // description. The catalogue shows its own boards' roles itself for as long as the Job List goes back.
       const lights = feed.lights.filter((l) => (late ? l.posted < usual && l.posted >= oldest && confirmed && !!l.text : l.posted >= fresh || (l.posted >= usual && confirmed && !own && !!l.text)));
@@ -228,10 +273,14 @@ export function build(input: Input) {
         const free = at.filter((p) => { const key = once(firm, title, p); return !taken.has(key) || taken.get(key)?.board === board; });
         if (!free.length) continue;
         const hash = createHash("sha256").update(board + ":" + l.id).digest("hex").slice(0, 12), id = `${verdict.company}-x${hash}`;
+        const apply = isOpenRole(id, verdict.company);
         merged.set(one, {
           posted: l.posted, key: hash, board, catalogue: 0, company: firm, label: !acrossEurope && spots.length && spots.every((s) => s.city >= 0) ? "" : spots.length ? readableLabel(l.label, spots[0].country) : l.label.trim() ? readableLabel(l.label, ANYWHERE) : "Remote", title, families: kinds, places: free, pay: l.pay,
-          flags: flagsOf(l.day ? 1 : 0, l.work ?? 0, Math.max(0, TEAMS.indexOf(titleTeam(title, kinds) as "Design")), level(title)) | (senior(title) ? SENIOR : 0) | offers(said(board, l.flags), l.text) | (open << REACH_SHIFT) | (isOpenRole(id, verdict.company) ? FREE : 0),
+          flags: flagsOf(l.day ? 1 : 0, l.work ?? 0, Math.max(0, TEAMS.indexOf(titleTeam(title, kinds) as "Design")), level(title)) | (senior(title) ? SENIOR : 0) | offers(said(board, l.flags), l.text) | (open << REACH_SHIFT) | (apply ? FREE : 0),
           record: [l.url, l.text, l.label],
+          // A confirmed employer feed and an original posting date are required even within the first 21 days.
+          preview: apply && confirmed && confirmedAt <= now && l.posted >= fresh && l.posted * 1000 <= confirmedAt &&
+            l.body && l.text && !(l.flags & PART) && (spots.length || open) ? l.long || l.text : undefined,
         });
       }
       if (!merged.size) continue;
@@ -295,9 +344,10 @@ export function build(input: Input) {
   const head: Head = { version: "", at: Math.floor(now / 1000), roles, older: n - roles, hiring: firms, families: families.length, companies, places, countries, regions: states, labels, catalogue: catalogueIds, pages: [] };
   head.pages = publicPages(head, c, input.published);
   head.salaries = salaryPages(head, c, input.published);
+  const searchPreviews = listPreviews(drafts, head, c, fresh);
   const zipped = new Map([...packs].map(([bucket, rows]) => [bucket, gzipSync(JSON.stringify(Object.fromEntries(Object.entries(rows).sort(([a], [b]) => (a < b ? -1 : 1)))), { level: 9 })]));
-  head.version = createHash("sha256").update(c.posted).update(c.idLow).update(c.title).update(String(head.at)).digest("hex").slice(0, 16);
-  return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles, older: n - roles, ...(cut ? { cut } : {}), catalogue: fromCatalogue, wide: roles - fromCatalogue, technology: { employers: [...techFirms].filter((firm) => firm < firms).length, roles: c.flags.subarray(0, roles).reduce((sum, g) => sum + (g & TECH ? 1 : 0), 0) }, startups: startups.sort((x, y) => y.roles - x.roles), boards: boards.size, companies: firms, places: places.length, pages: head.pages.length, salaries: head.salaries.length, held, queue, siteless: [...siteless].filter(([firm]) => !companies[firm][3]).map(([, e]) => e) } };
+  head.version = createHash("sha256").update(c.posted).update(c.idLow).update(c.title).update(c.flags).update(String(head.at)).digest("hex").slice(0, 16);
+  return { head, columns: c, file: encode(head, c), packs: zipped, report: { roles, older: n - roles, searchPreviews, ...(cut ? { cut } : {}), catalogue: fromCatalogue, wide: roles - fromCatalogue, technology: { employers: [...techFirms].filter((firm) => firm < firms).length, roles: c.flags.subarray(0, roles).reduce((sum, g) => sum + (g & TECH ? 1 : 0), 0) }, startups: startups.sort((x, y) => y.roles - x.roles), boards: boards.size, companies: firms, places: places.length, pages: head.pages.length, salaries: head.salaries.length, held, queue, siteless: [...siteless].filter(([firm]) => !companies[firm][3]).map(([, e]) => e) } };
 }
 
 /** Countries that send EzJobs and sites like it the most visitors looking for remote work. */

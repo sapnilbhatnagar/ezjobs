@@ -1,8 +1,10 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { atlasCounts, EMPTY, placeList, roleList, searchFilter } from "../cloudflare/jobIndex/api.ts";
-import { render, rolePage, sitemap } from "../cloudflare/jobIndex/render.ts";
+import { addresses, render, rolePage, sitemap } from "../cloudflare/jobIndex/render.ts";
+import { jobsForGoogle, publicAddresses } from "../cloudflare/jobIndex/announce.ts";
 import { REPORT } from "../cloudflare/jobIndex/reports.ts";
 import { boardNames, build, type CatalogueRow, type Feed } from "../scripts/index/build.ts";
+import { auditSearchPreviews } from "../scripts/index/publish.ts";
 import { decode, FREE, hexId, LISTED, open, PRICED, READ, TECH, type RecordRow } from "../shared/jobIndex/codec.ts";
 import { JobIndex } from "../shared/jobIndex/engine.ts";
 import { listsOf, parsePage } from "../shared/jobIndex/pages.ts";
@@ -234,12 +236,12 @@ describe("pages", () => {
     }
   });
   it.each(["/jobs/atlantis", "/jobs/germany/page/1", "/jobs/germany/page/99", "/jobs/germany/role/astronaut", "/jobs/company/nobody", "/jobs//germany", "/jobs/companies/zz"])("has no page at %s", (path) => expect(render(ix, path)).toBeNull());
-  it("links a role from the wider index at its own closed address and a live one at its public address", () => {
+  it("keeps unselected wider roles at their original addresses alongside catalogue jobs", () => {
     const html = render(ix, "/jobs")!, links = [...html.matchAll(/<a([^>]*) href="\/(job|role)\/([^"]+)"/g)].map(([, more, kind, id]) => ({ nofollow: more.includes("nofollow"), kind, wide: /-x[0-9a-f]{12}$/.test(id) }));
     expect(new Set(links.map((l) => l.kind)).size).toBe(2);
     for (const l of links) { expect(l.kind).toBe(l.wide ? "role" : "job"); expect(l.nofollow).toBe(l.wide); }
   });
-  it("lists only published pages and the catalogue's own role pages in the sitemap", () => {
+  it("keeps unconfirmed wider roles out of the sitemap", () => {
     expect(sitemap(ix)).toContain("jobs-sitemap-0.xml");
     const all = [0, 1, 2].map((n) => sitemap(ix, n) ?? "").join("");
     expect(all).toContain("/job/greenhouse-livery-1<");
@@ -354,6 +356,74 @@ describe("words in titles", () => {
       expect(own.select({ prefixes: ["office", "tax"] })).toHaveLength(2);
       expect(own.select({ titled: ["manager"] })).toHaveLength(2);
     }
+  });
+});
+
+describe("free search previews from reviewed feeds", () => {
+  const board = "lever:acme", employer = feeds.get(board)!;
+  const text = "What you will do. Build reporting tools for finance teams. You will design the data model, verify the daily inputs with our accounting team, and work with product designers to show customers where their costs changed. Review pull requests and support colleagues when new customers connect their first account.";
+  const advert = (more: Partial<Light> = {}) => light("2", "Data Engineer", "London, UK", { text, flags: ENGLISH | SOUGHT, ...more });
+  const sample = (roles: Light[], at: number | undefined, approved = true) => {
+    const copy = new Map(feeds);
+    copy.set(board, { ...employer, at, lights: [...employer.lights, ...roles] });
+    return build({ feeds: copy, catalogue, cities, registered: new Set(), now, approved: new Map([...copy.keys()].filter(k => approved || k !== board).map(k => [k, undefined])) });
+  };
+  it("adds a separate child sitemap, retains existing addresses and serves a single ordinary canonical", async () => {
+    const long = text + " Experience in data modelling and analytics is essential.";
+    const built = sample([advert({ long })], now), own = new JobIndex(await decode(built.file));
+    const baseline = new JobIndex(await decode(sample([advert({ long })], undefined).file));
+    const { widePreviews } = addresses(own);
+    expect(built.report.searchPreviews.listed).toBe(1);
+    expect(widePreviews).toHaveLength(1);
+    expect(addresses(own)).toEqual({ ...addresses(baseline), widePreviews });
+    expect(await auditSearchPreviews(built)).toEqual({ checked: 1 });
+    await expect(auditSearchPreviews({ ...built, packs: new Map() })).rejects.toThrow("Missing preview record");
+    const files = sitemap(baseline)!.match(/<sitemap>/g)!.length;
+    for (let n = 0; n < files; n++) expect(sitemap(own, n)).toEqual(sitemap(baseline, n));
+    const path = widePreviews[0][0], id = path.slice(5), i = own.find(id)!;
+    expect(own.title(i)).toBe("Data Engineer");
+    expect(isOpenRole(id, "acme")).toBe(true);
+    expect(sitemap(own, files)).toContain("https://www.ezjobs.company" + path + "</loc>");
+    expect(sitemap(own, files + 1)).toBeNull();
+    expect(publicAddresses(own)).toEqual(publicAddresses(baseline));
+    expect(jobsForGoogle(own)).toEqual(jobsForGoogle(baseline));
+    const list = render(own, "/jobs/company/acme")!;
+    expect(list).toContain('<a href="' + path + '">');
+    expect(list).toContain('"url":"https://www.ezjobs.company' + path + '"');
+    expect(list).not.toContain("/role/" + id);
+    const record = [...built.packs.values()].flatMap(z => Object.entries(JSON.parse(gunzipSync(z).toString()) as Record<string, RecordRow>)).find(([key]) => key === id.slice(-12))![1];
+    const html = rolePage(own, i, record);
+    expect(html).toContain('rel="canonical" href="https://www.ezjobs.company' + path + '"');
+    expect(html).toContain('"@type":"WebPage"');
+    expect(html).toContain(long);
+    expect(html).toContain('href="/jobs/company/acme"');
+    expect(html).toContain('href="' + advert().url + '"');
+    expect(html).not.toMatch(/noindex|JobPosting/);
+    for (const row of [["", text, ""], [record[0], "No details", ""]] as RecordRow[])
+      expect(rolePage(own, i, row)).toContain('content="noindex"');
+    own.c.flags[i] &= ~FREE;
+    expect(addresses(own).widePreviews).toEqual([]);
+    expect(rolePage(own, i, record)).not.toContain(record[0]);
+    expect(rolePage(own, i, record)).toContain('content="noindex"');
+  });
+  it("requires a confirmed board, an employer date, a free application and useful distinct duties", () => {
+    const listed = (roles: Light[], at = now) => sample(roles, at).report.searchPreviews.listed;
+    const boundary = now / 1000 - 21 * day;
+    expect(listed([advert({ day: 1, posted: boundary })], now - 36 * 3600000)).toBe(1);
+    expect(listed([advert({ posted: boundary })], now - 36 * 3600000 - 1)).toBe(0);
+    expect(listed([advert()], now + 1)).toBe(0);
+    expect(sample([advert()], undefined).report.searchPreviews.listed).toBe(0);
+    expect(sample([advert()], now, false).report.searchPreviews.listed).toBe(0);
+    for (const change of [
+      { posted: boundary - 1 }, { posted: now / 1000 + 1 }, { id: "1" }, { flags: PART }, { body: "" },
+      { label: "Remote", work: 1 as const }, { url: "http://careers.example.com/2" }, { url: "https://example.com/" },
+      { text: "" }, { text: "About the role. " + "Analyst ".repeat(48) }, { text: text.slice(0, 150) },
+      { text: "About our company. " + text.replace(/What you will do|You will design/g, "Our company") },
+    ]) expect(listed([advert(change)]), JSON.stringify(change)).toBe(0);
+    // The second opening is on a locked role, with case and punctuation differences.
+    expect(listed([advert(), advert({ id: "1", title: "Product Designer", body: "another", text: text.toUpperCase().replaceAll(".", "!") })])).toBe(0);
+    expect(listed([advert(), advert({ id: "4", title: "Product Manager", body: "another", text: "Your mission. " + text })])).toBe(0);
+    expect(listed([advert(), advert({ id: "4", title: "Product Manager", body: "another", text: "Your mission. " + text + " Support this team." })])).toBe(1);
   });
 });
 

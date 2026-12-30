@@ -16,8 +16,9 @@ Crawlers caused the first four. The job routes now run directly on Cloudflare. A
 ## Pages and who sees them
 
 - Lists stay published until they fall below 60% of what a new one needs. A shorter list still answers with noindex, and an empty one leads to the nearest list with 302. Unknown addresses answer 404.
-- Catalogue jobs have public pages at /job/. Jobs from the wider index open at /role/, which robots.txt and noindex keep out of search.
-- IndexNow receives changes only: one address every four minutes, at most 360 a day, technology pages first. The sitemaps carry the whole site. Bing also gets up to 100 lists a day through its own API, within its limits.
+- Catalogue jobs have public pages at `/job/`. Wider jobs keep their original `/role/` links, which robots.txt and noindex exclude from search. Directory links and one additional sitemap use a canonical `/job/` address for selected free previews.
+- The trial takes up to 5,000 free roles from the 21-day Directory window with a successful feed confirmation within 36 hours of the snapshot. Require an employer date, place or stated remote coverage, a classified role with a published collection, an HTTPS employer link and a complete source read. Look for duties in 300 to 850 characters with at least 30 distinct words. Exclude repeated opening or closing phrases across wider roles, then keep one preview per application address in stable fingerprint order. The preview remains a WebPage and gets no Google job notification.
+- IndexNow receives changes under the adaptive limits in [operations](operations.md), with a ceiling of 400 URLs per day. The wider preview trial uses sitemap and link discovery only. Bing also gets up to 100 addresses a day through its own API, within its limits.
 - Google's Indexing API receives up to 200 job pages a day, only pages that carry its job data. A notice asks Google to visit. It does not promise a place in the results.
 
 ## Compare like dates

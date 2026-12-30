@@ -16,7 +16,7 @@ import { assistant, connectPage } from "./assistant.ts";
 import { front } from "./front.ts";
 import { cachedList, collection, directory, maxBytes, parts as listParts, type Release } from "./listPacks.ts";
 import { hubs, secondsLeft, snapshot, snapshotPath, type ListFiles } from "./listSnapshot.ts";
-import { nearest, render, rolePage, sitemap } from "./render.ts";
+import { indexableRole, nearest, render, rolePage, sitemap } from "./render.ts";
 import { lastWeek, REPORT, reportPaths, reports, type Week, weekOf } from "./reports.ts";
 import { statisticsPaths } from "./statistics.ts";
 
@@ -250,6 +250,7 @@ export default {
     if (path.startsWith("/jobs/") ? /AhrefsBot/.test(agent) : /^\/(?:job|role)\//.test(path) && /AhrefsBot|GPTBot|meta-externalagent/.test(agent)) return Response.redirect(site + "/robots.txt", 307);
     url.pathname = path.replace(/^\/role\//, "/job/");
     const answer = await own.fetch(new Request(url, req), env, path, ctx), out = new Response(answer.body, answer);
+    if (answer.status === 200 && path.startsWith("/role/")) out.headers.set("X-Robots-Tag", "noindex");
     out.headers.set("Strict-Transport-Security", "max-age=63072000");
     return out;
   },
@@ -494,7 +495,7 @@ export class Store extends DurableObject<Env> {
       }
       if (path.startsWith("/job/")) {
         const id = path.slice(5), wide = indexId.test(id), row = wide ? ix.find(id) : ix.findLive(id), record = row === null ? null : await this.#stored(ix, row);
-        if (row !== null && record) return new Response(rolePage(ix, row, record), { headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", ...(wide ? { "X-Robots-Tag": "noindex" } : {}), ...roleCache } });
+        if (row !== null && record) return new Response(rolePage(ix, row, record), { headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", ...(wide && !indexableRole(ix, row, record) ? { "X-Robots-Tag": "noindex" } : {}), ...roleCache } });
         // The site writes the page of a free role, of one this index has not seen yet and of one without a preview here.
         if (!wide) return new Response("Ask the site", { status: 503, headers: { ...open, "x-ask-site": "1", "Cache-Control": "no-store" } });
       }

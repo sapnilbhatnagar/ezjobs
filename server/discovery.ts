@@ -515,15 +515,27 @@ export function collection(d: Directory, path: string) {
     schema,
   );
 }
+// Employer feeds often decorate section headings with icons or bullets.
+const roleHeading = /^([^\p{L}\p{N}\r\n]{0,32})(?:about (?:the|this) (?:role|position|job)|the (?:role|opportunity)|in this role|what you(?:[’']ll| will) (?:do|be doing)|how you(?:[’']ll| will) contribute|your (?:role|mission|responsibilities)|responsibilities|job description|(?:deine|ihre) aufgaben|was dich erwartet|wat ga je doen|jouw rol)\b/imu;
+
+/** A free excerpt needs to describe the work. A company introduction or a short fragment alone is insufficient. */
+export function searchPreview(link: string, text: string) {
+  if (text.length < 300 || text.length > 850 || !URL.canParse(link)) return false;
+  const url = new URL(link);
+  if (url.protocol !== "https:" || url.username || url.password || url.port || !url.hostname.includes(".") ||
+      (url.pathname === "/" && !url.search)) return false;
+  if (!roleHeading.test(text) && !/\b(?:you(?:[’']ll| will) (?:be|work|lead|build|manage|develop|design|support|help)|responsible for|key responsibilities|in this (?:position|role)|deine aufgaben|ihre aufgaben|tes missions|vos missions|tus responsabilidades)\b/i.test(text)) return false;
+  return new Set(text.toLowerCase().match(/\p{L}+/gu)).size >= 30;
+}
+
 // Keep the rest of the description, embedded links and contact details out of previews.
 // Never include a short description in its entirety.
 export function previewText(full: string) {
   const plain = full
     .replace(/(?:https?:\/\/|www\.)\S+|\S+@\S+|\b[\w.-]+\.[a-z]{2,}\/\S+/gi, "")
     .trim();
-  // Employer feeds often decorate section headings with icons or bullets.
   // Match at a line boundary and leave the decoration out of the excerpt.
-  const heading = /^([^\p{L}\p{N}\r\n]{0,32})(?:about (?:the|this) (?:role|position|job)|the (?:role|opportunity)|in this role|what you(?:[’']ll| will) (?:do|be doing)|how you(?:[’']ll| will) contribute|your (?:role|mission|responsibilities)|responsibilities|job description|(?:deine|ihre) aufgaben|was dich erwartet|wat ga je doen|jouw rol)\b/imu.exec(plain);
+  const heading = roleHeading.exec(plain);
   const offset = heading ? heading.index + heading[1].length : 0;
   const start = plain.length - offset >= 450 ? offset : 0;
   const cut = plain
