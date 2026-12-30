@@ -1,8 +1,20 @@
 # EzJobs progress
 
+## 30 December 2026 · New catalogue jobs and sitemap freshness
+
+The [publication and refresh](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52859001430) used the 23:07 UTC catalogue snapshot without an extra employer sweep. Snapshot `1f1594fb3a2e056e` included 294 of 298 new jobs. The [coverage report](docs/growth-plan.md) records the four exclusions, the live application checks and the 30,821-page link audit. After publication, all 406 Google 4xx examples and the single map example returned the same expected responses.
+
+The London cache still advertised 32 job URLs that now returned 404 and omitted all 294 arrivals. Reproduced the 12-hour lifetime in a Worker test. Commit `8df997f` sets a shared hourly expiry for the sitemap index, its numbered files and missing partitions. The normal page and vacancy lifetimes are unchanged. All 1,358 tests, the site build, performance checks, sitemap coverage and the index Worker dry run passed. Deployed Cloudflare index version `f91c6be3` at 100 percent. Fresh copies of all 15 XML files matched their pre-release hashes.
+
+The regular London cache and a second read matched all 15 files at 23:28 UTC. All 14 job XML files were cache hits on the second read. The public Directory check, all 48 trial and comparison pages and all ten deployment checks passed. The map filter displayed 40 of 4,120 roles in the live browser, including when the data was delayed.
+
+Approved Bajaj Auto, Nawy Real Estate, Dubizzle MENA and invygo for the index. The isolated build retained 99 fresh jobs in India and 14 in Egypt, with 113 distinct destinations. All 14 Egyptian adverts matched their live title, employer and ID. All 180 focused and 1,358 total tests passed. Keep this separate from live inventory until the next eligible feed reads and publication. The former Methanex Egypt advert was closed.
+
 ## 30 December 2026 · Late map locations
 
 The worldwide and UK maps dropped an open vacancy when the list of additional towns arrived. The same response cleared a search for London. The map now reacts to the resolved location. The browser regression reproduced the reset on www and passed on the rebuilt site. With live job data the same worldwide, UK and London previews stayed open and the city search survived. All 70 focused and 1,357 full tests passed. Bundle and sitemap checks passed.
+
+Released `5a90f9f` to Cloudflare site `d0755108` at 100 percent. The live delayed-response checks passed for both maps. All eight navigation paths, the weekly signup selection and 31 guides passed. The two complete sitemap sets retained 53,805 cached and 53,453 fresh addresses respectively. The first parallel run received 503 for the London map API. Both isolated runs passed all ten release checks, taking 1.9 and 4.1 seconds on that endpoint. The protected health check reported open intake and zero overdue sources.
 
 ## 30 December 2026 · Verified Googlebot availability
 

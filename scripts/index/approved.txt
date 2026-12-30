@@ -31810,3 +31810,7 @@ workable:secheron-s-dot-a  # Sécheron Hasler Group
 workable:tatucity  # Tatu City
 teamtailor:paystack  # Paystack
 workable:kuda  # Kuda Technologies
+successfactors:careers.bajajauto.com = Bajaj Auto
+workable:nawy-real-estate  # Nawy Real Estate
+workable:dubizzlemena  # Dubizzle MENA
+workable:invygo  # invygo

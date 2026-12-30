@@ -4,14 +4,14 @@
 
 | Measure | EzJobs | RemJobs |
 |---|---:|---:|
-| Distinct public sitemap addresses | 53,800 | 1,544,525 |
-| Individual job addresses | 20,266 | 1,474,348 |
+| Distinct public sitemap addresses | 53,713 | 1,544,525 |
+| Individual job addresses | 20,264 | 1,474,348 |
 | Google indexed pages, 28 December | 31,464 | Unknown |
 | Bing indexed pages, 29 December | 317 | Unknown |
 
-The [EzJobs job sitemap](https://www.ezjobs.company/jobs-sitemap.xml) had 53,762 addresses across 13 files at 18:25 UTC. The [main sitemap](https://www.ezjobs.company/sitemap.xml) had 39, with `/jobs` in both. We counted unique addresses across the [RemJobs sitemap](https://www.remjobs.works/sitemap.xml) and [sitemap index](https://www.remjobs.works/sitemap-index.xml) earlier the same day. All 389 XML files were readable. RemJobs listed 72.7 times as many individual job addresses. Sitemaps alone cannot tell us how many pages a search engine has indexed, how much traffic they receive or how many vacancies remain open.
+The [EzJobs job sitemap](https://www.ezjobs.company/jobs-sitemap.xml) had 53,675 addresses across 13 files in the [23:09 UTC publication](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52859001430). The [main sitemap](https://www.ezjobs.company/sitemap.xml) had 39, with `/jobs` in both. We counted unique addresses across the [RemJobs sitemap](https://www.remjobs.works/sitemap.xml) and [sitemap index](https://www.remjobs.works/sitemap-index.xml) earlier the same day. All 389 XML files were readable. RemJobs listed 72.8 times as many individual job addresses. Sitemaps alone cannot tell us how many pages a search engine has indexed, how much traffic they receive or how many vacancies remain open.
 
-At 19:16 UTC the ordinary public cache served the first preview release (`a96f6e2cc5b76e5a`) with 53,805 distinct URLs, including 20,285 jobs and 3,391 wider previews. A fresh read served the later release (`291e62706fa07ae9`) shown in the table. All 13 children matched their respective root version in both checks. The differences reflect jobs and collections entering and leaving the index during the 15 minutes between builds.
+At 23:22 UTC the London cache still served the first preview release (`a96f6e2cc5b76e5a`) with 53,805 distinct URLs. It missed all 294 new listings below. Among the 41 addresses removed between the two latest publications, 32 job pages already returned 404, eight pages returned 200 with noindex and one redirected. All 41 were still in the cache. The job sitemap files now expire together on the hour. Compare each child with the root version before counting.
 
 ### Google indexing alert, 28 December report
 
@@ -27,9 +27,11 @@ After the Cloudflare release on 30 December, the map showed 40 of 4,108 jobs wit
 
 Intake resumed at 22:24 UTC after index maintenance brought the database below 440 MB. By 22:40, ordinary feed reads had added 80 open roles from 13 employers with recent dates and stored text. Four appeared on the first public page sorted by recency. Five sampled job pages returned 200, with the two free destinations available and the three restricted destinations withheld. Count admissions, sitemap inclusion and Google indexing separately.
 
+The 23:07 UTC snapshot contained 298 new jobs from 52 employers. Of these, 294 from 51 employers reached the sitemap, including 169 free and 125 restricted previews. Eight of each returned 200 with a matching canonical and the correct application access. Two Motorway vacancies were in Brighton, which had 12 qualifying jobs at one employer and remains disabled. Two KPN previews had no stored description and remained readable with noindex. A subsequent check confirmed both descriptions with the employer. Recheck after the next publication.
+
 ### Cloudflare crawler checks on 30 December
 
-The Admin availability query found 649 HTTP 402 responses among 4,789 verified Googlebot GETs on www on 27 December. From 28 December to 30 December at 22:46 UTC, 6,632 Googlebot GETs included zero HTTP 402 and two HTTP 503 responses. These are sampled requests. A single URL can account for several requests. The two 503 paths were outside the 18:25 sitemap. One returned 200 with noindex and one returned 404 with noindex on retest.
+The Admin availability query found 649 HTTP 402 responses among 4,789 verified Googlebot GETs on www on 27 December. From 28 December to 30 December at 23:15 UTC, 6,643 Googlebot GETs included zero HTTP 402 and two HTTP 503 responses. These are sampled requests. A single URL can account for several requests. The two 503 paths were outside the 18:25 sitemap. One returned 200 with noindex and one returned 404 with noindex on retest.
 
 Through 22:49 UTC on 30 December, the Directory and vacancy routes recorded 4,934 HTTP 503 responses. Of these, 4,855 involved verified crawlers sharing the 500-build allowance. The Worker reported that allowance exhausted. Two involved other verified crawlers and 77 had no verified classification. Across the latter groups and the AI Search group, all 36 distinct paths still in the sitemap returned 200 with an indexable, matching canonical. Of 13 paths outside it, nine returned 200 and four returned 404 with noindex. Keep the existing limits.
 
@@ -69,6 +71,8 @@ The [link audit](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52817493
 | Restricted catalogue previews | 8,827 | 8,508 | 8,504 |
 | Free wider previews | 3,393 | 3,269 | 3,269 |
 
+The [23:09 publication and audit](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52859001430) checked 3,342 free wider previews from 1,491 employers. All 30,821 collection and employer pages were within four clicks of `/jobs`, with zero broken or missing parent links. Of 20,264 job pages, 19,562 had a link on a reachable first page and 19,554 were within four clicks. All 48 international search pages remained listed and passed the live inventory, parent and canonical checks.
+
 From 18:15 to 19:15 UTC Cloudflare showed 26 successful Googlebot requests for catalogue jobs and four 404s outside the current sitemap. No requests for the new preview addresses appeared for verified Googlebot, Bingbot, ChatGPT-User or OAI-SearchBot in this sample. The index Worker reported 11,357 page builds toward its 86,512 daily allowance at 19:18 UTC. Separately, it recorded 200 Google receipts, 100 Bing receipts and 132 IndexNow receipts for the day. Receipts do not establish a crawl or indexing.
 
 At the January reviews, use the page filter `/job/[^/]+-x[0-9a-f]{12}$` in Search Console Performance for trial clicks and impressions. Measure coverage separately using the current child sitemap and the Page indexing report. Identify the child by its contents because file numbers move as inventory changes. Compare with catalogue pages of similar age and track expiry, verified crawls, qualified visits, errors and Worker capacity before increasing coverage.
@@ -77,22 +81,32 @@ On 30 December, `node --env-file=.env.local scripts/seo/bing.mjs --international
 
 ### Inventory after employer review
 
-| Market | Initial 21 days | 18:25 UTC | Change | Minimum for 20% growth |
-|---|---:|---:|---:|---:|
-| UK | 12,694 | 12,373 | -2.5% | 15,233 |
-| Germany | 14,859 | 14,324 | -3.6% | 17,831 |
-| Europe | 62,318 | 60,958 | -2.2% | 74,782 |
-| India | 10,987 | 10,961 | -0.2% | 13,185 |
-| Nigeria | 114 | 110 | -3.5% | 137 |
-| Kenya | 123 | 130 | +5.7% | 148 |
-| Egypt | 522 | 513 | -1.7% | 627 |
-| Remote | 15,193 | 15,167 | -0.2% | 18,232 |
+| Market | Initial 21 days | 18:25 UTC | 23:09 UTC | Change from initial | Minimum for 20% growth |
+|---|---:|---:|---:|---:|---:|
+| UK | 12,694 | 12,373 | 12,362 | -2.6% | 15,233 |
+| Germany | 14,859 | 14,324 | 14,318 | -3.6% | 17,831 |
+| Europe | 62,318 | 60,958 | 60,916 | -2.2% | 74,782 |
+| India | 10,987 | 10,961 | 10,947 | -0.4% | 13,185 |
+| Nigeria | 114 | 110 | 110 | -3.5% | 137 |
+| Kenya | 123 | 130 | 130 | +5.7% | 148 |
+| Egypt | 522 | 513 | 513 | -1.7% | 627 |
+| Remote | 15,193 | 15,167 | 14,950 | -1.6% | 18,232 |
 
-No market reached the 20% target. The markets overlap. The 21-day total was 202,171, up 243 from the previous publication and down 1,476 from selection. The 45-day total was 299,078. Seven reviewed boards contributed 341 fresh roles after filtering, including 232 at Uber, 63 at Bridgestone, 21 at Paytm Payments Services, nine at Tatu City, seven at Sécheron Hasler Group, five at Jeeves Inc. and four at Skeleton Technologies. All 39 free roles had distinct HTTPS application links. All 302 restricted roles withheld the destination.
+No market reached the 20% target. The markets overlap. The 21-day total fell from 202,171 at 18:25 to 200,889 at 23:09, down 2,758 from selection. The 45-day total moved from 299,078 to 298,542.
+
+At 18:25 seven reviewed boards contributed 341 fresh roles after filtering, including 232 at Uber, 63 at Bridgestone, 21 at Paytm Payments Services, nine at Tatu City, seven at Sécheron Hasler Group, five at Jeeves Inc. and four at Skeleton Technologies. All 39 free roles had distinct HTTPS application links. All 302 restricted roles withheld the destination. At 23:09 Jeeves had four fresh roles and Meesho had ten.
 
 Of 68,435 stored boards across 24 providers, 1,928 last reads failed, 254 nonempty successful feeds were older than 36 hours and 3,512 included incomplete descriptions. These groups can overlap. The [last Workable sweep](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52726126379) completed 633 reads and hit 33 limits. A local replay of the same 12,020 due boards in the old and new orders put 548 approved or registered employers in the first 633 slots, up from 442. That is a scheduling estimate. The rates, cutoffs and retry limits stay fixed.
 
 [Paystack](https://careers.paystack.com/jobs) and [Kuda](https://www.kuda.com/careers/) passed review. An isolated feed check found three eligible roles in Nigeria, two also open in Kenya. Count only what survives the next scheduled read and publication. Hold Alaro City for review of near-identical superintendent adverts.
+
+The 23:09 publication reused the saved feeds. The count older than 36 hours rose to 287, including 128 from Workable. The failure and missing text counts were unchanged. Paystack and Kuda still had zero fresh roles in the publication.
+
+The [Bajaj Auto board](https://careers.bajajauto.com/) names Bajaj Auto Limited on all 438 feed entries, including vacancies at its [finance subsidiary](https://www.bajajauto.com/about-us/bajaj-auto-subsidiaries). We checked [the Linux application role](https://careers.bajajauto.com/job/Linux-Application-Developer/1442668033/) and [the IT security role](https://careers.bajajauto.com/BajajAutoCreditLimited/job/Akurdi-%28BACL%29-L3-Tech-&-Digital-IT-Infra-Security-Lead-BACL/1410799333/). The isolated build retained 99 of 102 fresh Indian roles. Count these only after publication. The [Methanex Egypt board](https://jobs.jobvite.com/methanexegypt/) no longer listed the advertised vacancy, so it remains outside the approved set.
+
+We approved three Egyptian feeds after checking the dates, employer names and 14 distinct live adverts. [Nawy Real Estate](https://www.nawy.com/about-us) had six, [invygo](https://www.invygo.com/default/aboutus) five and [Dubizzle MENA](https://www.dubizzlegroup.com/our-brands/) three. All 14 Workable links resolved to the expected tenant, job ID and title. The comparable live company listings had no matching title. The existing 02:53 UTC sweep will read boards as they become due and as provider limits allow.
+
+In the combined test, all 113 fresh roles had distinct destinations. The public HTML and API exposed the destination for the 48 free roles and withheld it for the 65 restricted ones. The technology filter included all 14 Egyptian roles and eight technical roles at Bajaj Auto. The regional office labels for Bajaj Auto Credit resolved only to India. Two Jabalpur requisitions shared a title but required different experience and had separate posting dates and employer IDs.
 
 ## 30 December 2026 · International search trial
 

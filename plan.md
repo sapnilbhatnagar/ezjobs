@@ -6,13 +6,13 @@ Track Google's validation of the 406 other 4xx examples and the single soft 404 
 
 Compare verified Googlebot and Bingbot failures in Admin with the dated indexing reports. Investigate HTTP 402 on public pages and recurring 503 responses separately from bulk crawler limits.
 
-Keep the existing 440 MB reserve for new catalogue jobs. Verify actual first sightings from normal polls after maintenance. Monitor the remaining space and 21-day inventory alongside the wider vacancy trial.
+Keep the 440 MB threshold for new catalogue jobs. Normal polls resumed adding roles. Of the first 298 in the 23:07 UTC snapshot, 294 reached the next sitemap. Monitor the remaining space and 21-day inventory alongside the wider vacancy trial. Check ordinary and fresh sitemap versions again after the next UTC hour when a publication changes inventory.
 
 ## 30 December 2026 · Wider vacancy search coverage
 
 The trial sitemap holds up to 5,000 free, recently confirmed employer previews. Compare the new `/job/` addresses ending in `-x` and twelve hexadecimal digits with catalogue vacancies at the January growth reviews. Check useful visits, coverage, crawl errors and Cloudflare capacity before expanding. Count search-engine indexing separately from published URLs.
 
-Review the next scheduled Workable and Teamtailor results against the [feed baseline](docs/growth-plan.md). Count fresh listings by market after deduplication and expiry. Keep the existing provider rates, time limits and retry rules.
+Review the next scheduled Workable and Teamtailor results against the [feed baseline](docs/growth-plan.md). Verify the reviewed employers in Egypt, India, Kenya and Nigeria after publication. Count fresh listings by market after deduplication and expiry. Keep the existing provider rates, time limits and retry rules.
 
 ## 30 December 2026 · International search
 

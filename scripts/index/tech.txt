@@ -2435,3 +2435,7 @@ skeleton-technologies  # Skeleton Technologies
 -tatu-city  # Tatu City
 paystack  # Paystack
 kuda-technologies  # Kuda Technologies
+-bajaj-auto  # Bajaj Auto
+nawy-real-estate  # Nawy Real Estate
+dubizzle-mena  # Dubizzle MENA
+invygo  # invygo
