@@ -7,7 +7,7 @@ import { jobPosting } from "../shared/jobPosting.ts";
 import { jobDepartment } from "../shared/jobTeams.ts";
 import { placeName } from "../shared/placeName.ts";
 import { pilotPaths } from "../shared/searchPilot.ts";
-import { fnv1a, isOpenRole, PRICING } from "../src/lib/accessRules.ts";
+import { fnv1a, isOpenRole, PASS_BENEFIT, WEEKLY_OFFER } from "../src/lib/accessRules.ts";
 import type { CatalogueRole } from "../src/lib/catalogueTypes.ts";
 
 export const origin = "https://www.ezjobs.company";
@@ -228,7 +228,7 @@ export function frame(
  <link rel="license" href="/lucide-license.txt"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=gold-2"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=gold-2"><link rel="icon" sizes="any" type="image/svg+xml" href="/ezjobs-mark.svg?v=gold-2"><link rel="preload" href="/fonts/admin/geist.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/directory.css"><script type="module" src="/directory-app.js"></script>
  <script type="application/ld+json">${json}</script></head><body>
  <div id="root"></div>
- <header class="directory-fallback"><nav><a href="/"><img alt="" src="/ezjobs-mark.svg?v=gold-2" width="22" height="22">EzJobs</a><a href="/">Job List</a><a href="/map">Job Maps</a><a href="/tracker">Job Tracker</a><a href="/auto-apply">Auto Apply</a><a href="/jobs"${/^\/jobs?(\/|$)/.test(path) ? ' aria-current="page"' : ""}>Directory</a><a href="/guides">Guides</a><a href="/about">About</a><a href="/pricing">Pricing</a></nav></header>
+ <header class="directory-fallback"><nav><a href="/"><img alt="" src="/ezjobs-mark.svg?v=gold-2" width="22" height="22">EzJobs</a><a href="/map">Job Maps</a><a href="/?list=1">Job List</a><a href="/tracker">Job Tracker</a><a href="/auto-apply">Auto Apply</a><a href="/jobs"${/^\/jobs?(\/|$)/.test(path) ? ' aria-current="page"' : ""}>Directory</a><a href="/guides">Guides</a><a href="/about">About</a><a href="/pricing">Pricing</a></nav></header>
  <div id="directory-content"><main>${body}</main><footer><a href="/">Search all roles</a> <a href="/guides">Guides</a> <a href="/privacy">Privacy</a></footer></div></body></html>`;
 }
 // Keep the real navigation available even when the catalogue cannot answer.
@@ -535,6 +535,12 @@ export function previewText(full: string) {
     ? cut.slice(0, end + 1)
     : cut.replace(/\s+\S*$/, "").slice(0, cut.length - 1) + "…";
 }
+export function lockedOffer(id: string) {
+  return `<p>Free preview · ${PASS_BENEFIT}</p>
+ <p><strong>${WEEKLY_OFFER}</strong></p>
+ <div class="links"><a class="action" href="/?job=${esc(id)}">Unlock with a pass</a><a href="/pricing">Compare passes</a></div>`;
+}
+
 export function detail(d: Directory, j: Entry, r: CatalogueRole) {
   if (
     !r ||
@@ -645,8 +651,7 @@ export function detail(d: Directory, j: Entry, r: CatalogueRole) {
    free
      ? `<div class="links"><a class="action" href="${esc(r.source_url)}" rel="noopener noreferrer" target="_blank">Apply on employer site</a>
  <a href="/?job=${r.id}">Save or prioritise</a></div>`
-     : `<p>Free preview · A pass includes the full description and apply link.</p>
- <div class="links"><a class="action" href="/?job=${r.id}">Unlock with a pass</a><a href="/pricing">From £${PRICING[0].price.toFixed(2)} a week</a></div>`
+     : lockedOffer(r.id)
  }</section>
  ${description ? `<article><h2>${free ? "Job description" : "Job preview"}</h2><div data-role-preview>${description}</div></article>` : ""}
  ${similar.length ? "<h2>More roles in " + esc(j.team) + "</h2>" + cards(d, similar) : ""}<section><h2>Keep searching</h2><div class="links">${[...browse].join(" ")}</div></section>`,

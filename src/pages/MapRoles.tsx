@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import BrandMark from "../components/BrandMark";
 import { salaryLabel } from "../data/companies";
+import { PASS_BENEFIT, WEEKLY_OFFER } from "../lib/accessRules";
 import { useAccess } from "../lib/Access";
 import { track } from "../lib/analytics";
 import { asCompanies, type CatalogueRole } from "../lib/catalogueTypes";
@@ -30,8 +31,8 @@ function Preview({ path }: { path: string }) {
       setLines(
         [...paragraphs].map((p) => p.textContent?.trim() || "").filter(Boolean),
       );
-      if (doc.querySelector("[data-role-preview]"))
-        track("directory_preview", { locked: true });
+      if (doc.querySelector('a.action[href^="/?job="]'))
+        track("directory_preview", { locked: true, surface: "map" });
     }
     // Skip transient selections (including the development mount replay).
     const pending = window.setTimeout(() => {
@@ -349,13 +350,14 @@ export default function MapRoles({
               <Preview key={id} path={preview.path} />
             </div>
             <footer>
+              <p>{PASS_BENEFIT} <strong>{WEEKLY_OFFER}</strong></p>
               <a href={preview.path} target="_blank" rel="noopener">
                 Job page
               </a>
               <button
                 onClick={() => {
                   track("locked_role_clicked", { surface: "map" });
-                  access.openPaywall("This role", id);
+                  access.openPaywall(preview.role.title, id);
                 }}
               >
                 Unlock full role

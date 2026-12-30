@@ -1,6 +1,6 @@
 // Public Directory pages, written from the job index in memory. Each page answers one question in
 // its first sentence, then shows the figures behind it. Every number is counted from the listings.
-import { breadcrumbs, clean, esc, frame, origin } from "../../server/discovery.ts";
+import { breadcrumbs, clean, esc, frame, lockedOffer, origin } from "../../server/discovery.ts";
 import { ENGLISH, familiesOf, FREE, levelOf, LISTED, precisionOf, READ, reachBits, RELOCATION, SENIOR, SPONSOR, teamOf, TEAMS, TECH, VISA, workOf, WORK, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import type { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { AREAS, ENGLISH_PAGES, inCountry, parsePage, slugOf, stateSlug, type Spec } from "../../shared/jobIndex/pages.ts";
@@ -15,7 +15,6 @@ import { resultPages, resultRevision } from "../../shared/searchPilot.ts";
 import { sharedHost } from "../../shared/hiringHosts.ts";
 import { jobPosting } from "../../shared/jobPosting.ts";
 import { studyPath } from "../../shared/workPatterns.ts";
-import { PRICING } from "../../src/lib/accessRules.ts";
 import { salaries, salaryLink } from "./salaries.ts";
 import { REPORT } from "./reports.ts";
 import { statistics, statisticsLink, statisticsLinks, statisticsPaths } from "./statistics.ts";
@@ -519,8 +518,7 @@ export function rolePage(ix: JobIndex, i: number, [url, text, , stated]: RecordR
  <strong>${esc(firm)}</strong><p>${esc(place)} · ${when}</p>
  <p>${esc(facts.join(" · "))}</p>
  ${r.free ? `<div class="links"><a class="action" href="${esc(url)}" rel="noopener noreferrer" target="_blank">Apply on employer site</a>
- <a href="/?job=${r.id}">Save or prioritise</a></div>` : `<p>Free preview · A pass includes the ${wide ? "" : "full description and "}apply link${wide ? " and every other role" : ""}.</p>
- <div class="links"><a class="action" href="/?job=${r.id}">Unlock with a pass</a><a href="/pricing">From £${PRICING[0].price.toFixed(2)} a week</a></div>`}</section>
+ <a href="/?job=${r.id}">Save or prioritise</a></div>` : lockedOffer(r.id)}</section>
  ${text ? `<article><h2>${stated ? "Job description" : "Job preview"}</h2><div data-role-preview>${description}</div>${wide ? "<p>The full description is on the employer’s own page.</p>" : ""}</article>` : ""}
  ${around(ix, i).join("\n")}
  ${similar.length ? `<h2>${esc(upper(family!.name))} jobs at other companies</h2><ul class="cards">${similar.map((n) => card(ix, n)).join("")}</ul>` : ""}<section><h2>Keep searching</h2><div class="links">${[...browse].map(([at, label]) => link(at, label)).join(" ")} ${link("/", "Search all roles")}</div></section>`,

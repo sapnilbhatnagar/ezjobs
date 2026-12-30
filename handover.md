@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 30 December 2026 · Weekly offer live
+
+The live map to weekly signup journey passed. Check the protected Admin referral totals and PostHog EU consented visitors separately when a signed-in session is available. The local attribution tests intercepted analytics and sent no visits. Compare the first full UTC week from 31 December with the previous week. Allow existing static collection copies to refresh with the next index publication.
+
+Both Bing feeds reported success on 30 December. Leave the daily quota and IndexNow recovery timer intact. Check the next dated report for old jobs-sitemap-13.xml requests, and follow the five linked collections listed in [the growth plan](docs/growth-plan.md).
+
 ## 30 December 2026 · Map and traffic
 
 Job Maps opens at / and /map. Use /?list=1 for an unfiltered list. Bing fetched the resubmitted main sitemap successfully with 39 entries on 30 December. Check the next dated Google and Bing reports. The London guide now shows a 30 December crawl. The 16 trial lists still have no reported crawl after revision. IndexNow accepted 398 changes on 29 December and is back in recovery. Keep its timer intact. Use authenticated Admin or PostHog EU for consented traffic and Supabase for signups.

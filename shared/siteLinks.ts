@@ -21,20 +21,24 @@ export const searchGroups: [title: string, links: [path: string, label: string][
     ["/jobs/canada/remote", "Remote jobs in Canada"], ["/jobs/india/remote", "Remote jobs in India"], ["/jobs/remote/posted-today", "Remote jobs posted today"], ["/jobs/remote/role/software-engineer", "Remote software engineer jobs"],
     ["/jobs/remote/role/sales-representative", "Remote sales jobs"], ["/jobs/remote/role/customer-service", "Remote customer service jobs"], ["/jobs/remote/role/product-manager", "Remote product manager jobs"],
     ["/jobs/remote/role/project-manager", "Remote project manager jobs"], ["/jobs/remote/role/marketing-manager", "Remote marketing manager jobs"], ["/jobs/remote/role/recruiter", "Remote recruiter jobs"],
+    ["/jobs/united-states/remote/role/software-engineer", "Remote software engineer jobs in the US"],
   ]],
   ["Jobs by role", [
     ["/jobs/role/software-engineer", "Software engineer jobs"], ["/jobs/role/project-manager", "Project manager jobs"], ["/jobs/role/product-manager", "Product manager jobs"], ["/jobs/role/data-analyst", "Data analyst jobs"], ["/jobs/role/data-engineer", "Data engineer jobs"],
     ["/jobs/role/ai-engineer", "AI engineer jobs"], ["/jobs/role/security-engineer", "Cyber security jobs"], ["/jobs/role/business-analyst", "Business analyst jobs"], ["/jobs/role/accountant", "Accountant jobs"], ["/jobs/role/financial-analyst", "Financial analyst jobs"],
     ["/jobs/role/marketing-manager", "Marketing manager jobs"], ["/jobs/role/hr-manager", "Human resources jobs"], ["/jobs/role/customer-service", "Customer service jobs"], ["/jobs/role/mechanical-engineer", "Mechanical engineer jobs"], ["/jobs/role/lawyer", "Lawyer jobs"],
+    ["/jobs/role/communications", "Communications and PR jobs"],
   ]],
   ["Jobs by city", [
     [us + "/new-york", "Jobs in New York"], [uk + "/london", "Jobs in London"], [us + "/san-francisco", "Jobs in San Francisco"], ["/jobs/france/paris", "Jobs in Paris"], [us + "/chicago", "Jobs in Chicago"], [us + "/austin", "Jobs in Austin"], ["/jobs/germany/berlin", "Jobs in Berlin"],
     [us + "/boston", "Jobs in Boston"], ["/jobs/germany/munich", "Jobs in Munich"], ["/jobs/netherlands/amsterdam", "Jobs in Amsterdam"], ["/jobs/ireland/dublin", "Jobs in Dublin"], ["/jobs/spain/madrid", "Jobs in Madrid"], ["/jobs/portugal/lisbon", "Jobs in Lisbon"],
     [uk + "/manchester", "Jobs in Manchester"], ["/jobs/spain/barcelona/engineering", "Engineering jobs in Barcelona"],
+    ["/jobs/saudi-arabia/riyadh", "Jobs in Riyadh"],
   ]],
   ["Jobs by country", [
     [us, "Jobs in the US"], [uk, "Jobs in the UK"], ["/jobs/germany", "Jobs in Germany"], ["/jobs/netherlands", "Jobs in the Netherlands"], ["/jobs/ireland", "Jobs in Ireland"], ["/jobs/france", "Jobs in France"], ["/jobs/spain", "Jobs in Spain"], ["/jobs/poland", "Jobs in Poland"],
-    ["/jobs/sweden", "Jobs in Sweden"], ["/jobs/italy", "Jobs in Italy"], ["/jobs/switzerland", "Jobs in Switzerland"], ["/jobs/canada", "Jobs in Canada"], ["/jobs/india", "Jobs in India"], ["/jobs/europe", "Jobs in Europe"],
+    ["/jobs/sweden", "Jobs in Sweden"], ["/jobs/italy", "Jobs in Italy"], ["/jobs/switzerland", "Jobs in Switzerland"], ["/jobs/canada", "Jobs in Canada"], ["/jobs/india", "Jobs in India"],
+    ["/jobs/saudi-arabia", "Jobs in Saudi Arabia"], ["/jobs/europe", "Jobs in Europe"],
   ]],
   ["Internships and first jobs", [
     ["/jobs/internships", "Internships"], ["/jobs/internships/2027", "2027 internships"], ["/jobs/internships/summer-2027", "Summer 2027 internships"], [us + "/internships", "Internships in the US"], [uk + "/internships", "Internships in the UK"], ["/jobs/germany/internships", "Internships in Germany"],
@@ -45,6 +49,7 @@ export const searchGroups: [title: string, links: [path: string, label: string][
     ["/jobs/visa-sponsorship", "Jobs with visa sponsorship"], [us + "/visa-sponsorship", "Visa sponsorship jobs in the US"], ["/jobs/relocation-support", "Jobs with relocation support"], ["/jobs/europe/english-speaking", "English-speaking jobs in Europe"],
     ["/jobs/germany/english-speaking", "English-speaking jobs in Germany"], ["/jobs/germany/berlin/english-speaking", "English-speaking jobs in Berlin"], ["/jobs/netherlands/english-speaking", "English-speaking jobs in the Netherlands"],
     ["/jobs/france/paris/english-speaking", "English-speaking jobs in Paris"], ["/jobs/spain/english-speaking", "English-speaking jobs in Spain"],
+    ["/jobs/europe/english-speaking/role/it-support", "IT support jobs advertised in English in Europe"],
   ]],
   ["Salaries from live adverts", [
     ["/jobs/salaries", "Salaries by job"], ["/jobs/salaries/united-states", "Salaries in the US"], ["/jobs/salaries/united-kingdom", "Salaries in the UK"], ["/jobs/salaries/united-states/software-engineer", "Software engineer salary"],

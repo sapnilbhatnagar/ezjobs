@@ -28,7 +28,7 @@ export default function DirectoryContent({ path }: { path: string }) {
         const preview = () => {
           if (recorded || controller.signal.aborted || getAnalyticsConsent() !== "accepted") return;
           recorded = true;
-          track("directory_preview", { locked: !!content.querySelector('a.action[href^="/?job="]') });
+          track("directory_preview", { surface: "directory", locked: !!content.querySelector('a.action[href^="/?job="]') });
         };
         unsubscribe = subscribeAnalyticsConsent(preview);
         queueMicrotask(preview);

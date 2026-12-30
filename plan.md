@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 30 December 2026 · Weekly offer and search referrals
+
+Compare consented locked previews, pass selections and completed checkouts by entry source after the 16:06 UTC release. Compare full weeks and report raw counts. Recheck the five newly linked collections in Bing alongside the original 16-page trial. Monitor old sitemap requests after the refreshed index was fetched.
+
 ## 30 December 2026 · Map entry and conversion
 
 Compare the first full days after the map launch with earlier landing traffic. Measure how often a visitor opens a preview, sees a pass, chooses one and reaches checkout. Keep confirmed signups and billing separate from consented browser events.

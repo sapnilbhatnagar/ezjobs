@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 30 December 2026 · Search and weekly offer
+
+Released the weekly offer on map, Directory and job detail previews. Added five homepage links to existing job collections. The site and index Workers passed the sitemap checks before deployment. All 1,341 tests, production navigation, Directory and SEO checks passed. A preview returned 503 during rollout. The same job recovered and eight further samples passed. Verified that selecting weekly from the live map opens signup with the plan retained. No test purchase.
+
+Bing fetched the refreshed jobs index with 12 children on 30 December. The live files covered 33,493 collections and 18,163 job pages. See [the growth plan](docs/growth-plan.md) for dates, sources and measurement limits.
+
 ## 30 December 2026 · Homepage and search
 
 Switched the default to Job Maps, preserved list deep links, removed the initial chooser and changed both navigation orders. The build checks the larger of the mutually exclusive preload paths. All 1,341 tests passed. The live homepage rendered the map and the weekly pass opened signup with the plan preserved. Bing fetched the main sitemap successfully after one retry. The route check covered 39 static addresses and 51,656 jobs sitemap URLs. Bing reported 317 indexed pages on 29 December and 25 impressions with zero clicks through 28 December.

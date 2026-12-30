@@ -108,6 +108,9 @@ it("writes a free live role in full with Google's job data, and a locked one wit
   expect(data[0].description).toContain("THE LAST LINE");
   expect(data[1]["@type"]).toBe("BreadcrumbList");
   expect(whole).toContain("Apply on employer site");
+  expect(whole).not.toContain("Renews until you cancel");
+  expect(part).toContain("£3.99 a week for all roles. Renews until you cancel.");
+  expect(part).toContain("employer application link and read the full description");
   expect(whole).toMatch(/<title>Data Analyst \d+ at Acme, Leeds \| EzJobs<\/title>/);
   expect(whole).toContain("Is Acme hiring for other roles?");
   expect(part).not.toMatch(/JobPosting|careers\.acme|THE LAST LINE|R-\d/);

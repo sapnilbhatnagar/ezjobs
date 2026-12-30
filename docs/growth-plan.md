@@ -4,7 +4,23 @@
 
 From the map release, consented homepage map landings use the existing /map analytics label. Job List keeps /. Compare the two together across the change. Count confirmed non-admin signups in Supabase. PostHog does not have a dedicated signup event. The previous Vercel series does not capture the Cloudflare production site.
 
-Test showing the full job description and employer application link as the benefits next to the weekly price on locked previews. State renewal and cancellation terms before selection. Compare completed purchases per distinct locked preview visitor and preserve every free application. This remains a proposal.
+The weekly offer went live at about 16:06 UTC on locked previews. The full job description, employer application link, weekly price and renewal terms appear before selection. Compare completed purchases per distinct visitor who saw a locked preview. Map previews now include successful locked pages without description text. Split map and Directory by surface. The change in coverage and the new map landing make this a before-and-after comparison, with no random assignment.
+
+By 16:09 UTC, Supabase showed five confirmed non-admin signups created since 24 December, including two on 30 December, excluding .invalid accounts. Acquisition source was unavailable.
+
+## 30 December 2026 · ChatGPT and Bing
+
+Cloudflare adaptive counts for verified HTTP 200 HTML requests to www from 28 December 00:00 to 30 December 15:59 UTC showed 82 for OAI-SearchBot and 259 for ChatGPT-User. These can be sampled. [OpenAI describes the agents separately](https://developers.openai.com/api/docs/bots). Neither is a count of citations or people clicking links. In local browser checks with analytics intercepted, the chatgpt.com source tag and referrer each produced chatgpt after consent.
+
+[Punyakrit’s post](https://x.com/punyakrit_22/status/2137911361325961679) reports fetches and revenue. His [country link suggestion](https://x.com/punyakrit_22/status/2133656284587258306) informed the homepage changes. Each of the following lists had a canonical address in the sitemap and at least 192 jobs at release.
+
+- /jobs/role/communications
+- /jobs/saudi-arabia
+- /jobs/saudi-arabia/riyadh
+- /jobs/united-states/remote/role/software-engineer
+- /jobs/europe/english-speaking/role/it-support
+
+Bing reported 317 indexed pages on 29 December, with 25 impressions and no clicks from 17 to 28 December. A stale child sitemap received 404s. After validating 51,656 distinct addresses, we refreshed the registered jobs index once and Bing fetched its 12 child references successfully. The 100 direct submissions consumed the daily quota. IndexNow remains in recovery until 31 December at 11:39 UTC unless extended.
 
 ## 28 December 2026 · Bing delivery and London sponsorship
 

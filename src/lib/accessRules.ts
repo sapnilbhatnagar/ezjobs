@@ -78,6 +78,9 @@ export const PRICING = [
 ] as const;
 /** One payment, no renewal. A launch offer: the server stops selling it at the date or the number, whichever comes first. */
 export const LIFETIME = { id: "lifetime", label: "Lifetime", price: 39, seats: 100, closes: "2027-02-01T00:00:00Z" } as const;
+export const WEEKLY_OFFER = `£${PRICING[0].price.toFixed(2)} a week for all roles. Renews until you cancel.`;
+export const PASS_BENEFIT = "Unlock the employer application link and read the full description here or on the employer’s site.";
+
 export const PASSES = [...PRICING, LIFETIME] as const;
 export const lifetimeOpen = (now = Date.now()) => now < Date.parse(LIFETIME.closes);
 export type PlanId = (typeof PRICING)[number]["id"] | typeof LIFETIME.id;

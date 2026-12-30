@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 30 December 2026 · Locked previews
+
+Show the employer application link and full description as the benefits. Explain that the full text can be on the employer’s site. Keep the weekly price and auto-renewal terms together above the action. On the map these stay visible while the preview scrolls. Selecting the action opens the choice of passes. Free applications keep their direct employer link.
+
 ## 30 December 2026 · Map landing
 
 Open the worldwide map immediately on the homepage. Put Job Maps before Job List in the shared header, compact menu and guide navigation. Preserve direct list searches and use `/?list=1` when no filters are selected. Do not interrupt visitors with a view chooser.

@@ -23,6 +23,7 @@ import { priorityFor, priorityOptions, rolePath } from "../lib/shortlist";
 import BrandMark from "./BrandMark";
 import { useRoleDetail } from "../lib/useCatalogue";
 import ApplicationPlan from "./ApplicationPlan";
+import { PASS_BENEFIT, WEEKLY_OFFER } from "../lib/accessRules";
 import { useAccess } from "../lib/Access";
 import { backendConfigured } from "../lib/backend";
 import { postedLabel } from "../lib/freshness";
@@ -195,7 +196,8 @@ export default function JobDetail({
                     <p>The employer has closed this posting. Your application plan stays available.</p>
                   ) : (
                     <>
-                      <p>Your application plan stays available. A pass opens the full description and employer link.</p>
+                      <p>Your application plan stays available. {PASS_BENEFIT}</p>
+                      <p><strong>{WEEKLY_OFFER}</strong></p>
                       <a href={link} target="_blank" rel="noopener noreferrer">Read the free preview</a>
                     </>
                   )}
@@ -344,7 +346,10 @@ export default function JobDetail({
             </Button>
           ))}
         {locked && !closed ? (
-          <Button variant="contained" onClick={() => access.openPaywall(job.title, job.id)}>
+          <Button variant="contained" onClick={() => {
+            track("locked_role_clicked", { surface: "detail" });
+            access.openPaywall(job.title, job.id);
+          }}>
             View passes
           </Button>
         ) : !locked && posting?.url && (

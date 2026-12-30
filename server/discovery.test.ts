@@ -101,6 +101,9 @@ describe("Public discovery", () => {
     expect(detail(d, j, {...r, description:""})).not.toContain("data-role-preview");
     expect(html).not.toMatch(/PRIVATE END|example.org|JobPosting/);
     expect(html).toContain("Unlock with a pass");
+    expect(html).toContain("£3.99 a week for all roles. Renews until you cancel.");
+    expect(html).toContain("employer application link and read the full description");
+    expect(html).toContain('<a href="/map">Job Maps</a><a href="/?list=1">Job List</a>');
     expect(detail(d, j, { ...r, fetched_at: "2001-01-01" })).toBeNull();
     expect(
       sitemap(directory([{ ...j, substantive: false }], cities)),

@@ -525,7 +525,8 @@ body .jl.atlas {background:var(--folio-bg);height:100dvh}
 .atlas-tags {display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .atlas-reading p,.atlas-detail p[role=status] {position:static;margin:12px 0 0;padding:0;font:430 14px/1.6 AdminSans,sans-serif}
 .atlas-role-list p[role=status] {margin:12px}
-.atlas-read footer {display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid var(--folio-line)}
+.atlas-read footer {display:flex;flex-wrap:wrap;row-gap:10px;flex:none;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid var(--folio-line)}
+.atlas-read footer p {flex-basis:100%;margin:0;font:430 13px/1.5 AdminSans,sans-serif}
 .atlas-read footer a {text-decoration:underline;text-underline-offset:3px}
 .atlas-read footer button {margin:0;background:var(--folio-ink);color:var(--folio-paper);padding:10px 14px}
 
