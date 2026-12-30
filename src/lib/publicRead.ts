@@ -17,8 +17,14 @@ const routes = new Map([
   ["atlas=1", "map"],
 ]);
 for (const [path, city] of browseMarkets) routes.set(`pulse=1&city=${encodeURIComponent(city)}`, path === "recent" ? "pulse" : "pulse/" + path);
-for (const [path, { city, tech_only }] of browseViews)
-  routes.set(`city=${encodeURIComponent(city)}${tech_only ? "&tech_only=true" : ""}&sort=recent&facets=true&limit=40`, path);
+for (const [path, { city, tech_only }] of browseViews) {
+  const tech = tech_only ? "&tech_only=true" : "";
+  routes.set(`city=${encodeURIComponent(city)}${tech}&sort=recent&facets=true&limit=40`, path);
+  // The London map asks for the same first page with an explicit window
+  // and no facets. Keep the separate pin request and every filter private.
+  if (city === "london")
+    routes.set(`city=london&sort=recent${tech}&posted_days=45&limit=40`, path);
+}
 
 export function isPublicBrowse(query: string) {
   return browseViews.has(routes.get(query) ?? "");
@@ -64,9 +70,8 @@ export async function publicRead(
   if (early) first?.delete(path);
 
   const controller = new AbortController();
-  const cancel = () => controller.abort();
-  signal?.addEventListener("abort", cancel, { once: true });
-  const budget = setTimeout(cancel, deadline);
+  const active = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal;
+  const budget = setTimeout(() => controller.abort(), deadline);
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const edge = early
@@ -74,7 +79,7 @@ export async function publicRead(
           if (!response) throw Error("Public cache miss");
           return response;
         })
-      : publicJSON(publicEdge + "/" + path, controller.signal);
+      : publicJSON(publicEdge + "/" + path, active);
     // Count time spent downloading the app against the inline fetch's lead.
     const elapsed =
       early && window.ezJobsStarted !== undefined
@@ -84,23 +89,18 @@ export async function publicRead(
       timer = setTimeout(start, Math.max(0, headStart - elapsed));
       edge.catch(start);
     }).then(() => {
-      controller.signal.throwIfAborted();
-      return publicJSON(origin, controller.signal);
+      active.throwIfAborted();
+      return publicJSON(origin, active);
     });
     // A prefetched body has its own signal, so the caller must be able to
     // stop waiting for it independently of either fetch.
     const cancelled = new Promise<never>((_, reject) => {
-      controller.signal.addEventListener(
-        "abort",
-        () => reject(controller.signal.reason),
-        { once: true },
-      );
+      active.onabort = () => reject(active.reason);
     });
     return await Promise.race([Promise.any([edge, backup]), cancelled]);
   } finally {
     clearTimeout(timer);
     clearTimeout(budget);
-    signal?.removeEventListener("abort", cancel);
-    cancel();
+    controller.abort();
   }
 }

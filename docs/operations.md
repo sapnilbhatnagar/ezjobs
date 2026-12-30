@@ -121,6 +121,8 @@ Supabase Cron dispatches feed collection 20 times per hour and runs bounded main
 
 Public catalogue reads on www advertise 60 seconds of shared caching, 120 seconds of stale-while-revalidate and 15 seconds of browser caching. The first anonymous browse pages have a separate Cloudflare Worker, `ezjobs-public`. Its `X-EzJobs-Cache` header identifies a hit, a new read or a saved fallback. Private data and account responses stay out of that cache.
 
+On the London map, the default 45-day role list uses the same public first page as Job List. Only the exact anonymous tech and all-industry requests qualify. Map pins, paid reads, filters, later pages and versioned refreshes stay separate. Run `scripts/seo/verify-fallback.mjs` to check the list when only the public cache answers. Keep robots restrictions on the separate index host and the site API.
+
 Look for `catalogue_upstream_failure` or `catalogue_connection_failure` on `ezjobs-site` when investigating a catalogue error. Use only the sanitised category and upstream status or code. Keep search strings, headers, credentials and notes out of logs.
 
 ## Account data

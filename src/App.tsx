@@ -372,57 +372,37 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
   const analyticsConsent = useAnalyticsConsent();
   useEffect(() => { if (!overlaid) trackHub(city.id); }, [city.id, overlaid, analyticsConsent]);
   useTrackSearch(query, city.id, intent, !overlaid && !savedOnly);
+  // Pins and the list use the same search. Pins always group the newest roles,
+  // even when the reader sorts the list by salary.
+  const mapSearch = {
+    city: intent.city ?? city.id,
+    query: intent.keywords,
+    roles: intent.roles.length ? intent.roles : undefined,
+    sector: intent.sector,
+    team: filters.team,
+    workplace: filters.workplace || intent.workplace,
+    stage: filters.stage,
+    min_salary: filters.salary
+      ? salaryFloor(city.id, filters.salary)
+      : intent.minSalary,
+    sort: "recent",
+    senior_only: filters.seniorOnly || intent.senior,
+    sponsor_only: filters.sponsorOnly || undefined,
+    tech_only: !filters.allIndustries || undefined,
+    posted_days: filters.posted,
+    access: accessParam,
+    v: feed.refreshKey,
+    ...(searchBounds ? { ...searchBounds, located_only: true } : {}),
+  };
   const remote = useCatalogue(
-    {
-      city: intent.city ?? city.id,
-      query: intent.keywords,
-      roles: intent.roles.length ? intent.roles : undefined,
-      sector: intent.sector,
-      team: filters.team,
-      workplace: filters.workplace || intent.workplace,
-      stage: filters.stage,
-      min_salary: filters.salary
-        ? salaryFloor(city.id, filters.salary)
-        : intent.minSalary,
-      sort: sort === "salary" ? "salary" : "recent",
-      senior_only: filters.seniorOnly || intent.senior,
-      sponsor_only: filters.sponsorOnly || undefined,
-      tech_only: !filters.allIndustries || undefined,
-      posted_days: filters.posted,
-      access: accessParam,
-      v: feed.refreshKey,
-      ...(searchBounds ? { ...searchBounds, located_only: true } : {}),
-    },
+    sort === "salary" ? { ...mapSearch, sort } : mapSearch,
     exploring,
     150,
     undefined,
     "both",
     country,
   );
-  const mapCatalogue = useMapCatalogue(
-    {
-      city: intent.city ?? city.id,
-      query: intent.keywords,
-      roles: intent.roles.length ? intent.roles : undefined,
-      sector: intent.sector,
-      team: filters.team,
-      workplace: filters.workplace || intent.workplace,
-      stage: filters.stage,
-      min_salary: filters.salary
-        ? salaryFloor(city.id, filters.salary)
-        : intent.minSalary,
-      sort: "recent",
-      senior_only: filters.seniorOnly || intent.senior,
-      sponsor_only: filters.sponsorOnly || undefined,
-      tech_only: !filters.allIndustries || undefined,
-      posted_days: filters.posted,
-      access: accessParam,
-      v: feed.refreshKey,
-      ...(searchBounds ? { ...searchBounds, located_only: true } : {}),
-    },
-    exploring,
-    bounds ?? undefined,
-  );
+  const mapCatalogue = useMapCatalogue(mapSearch, exploring, bounds ?? undefined);
   const savedCatalogue = useSavedCatalogue(
     [...saved, ...applications.map((a) => a.jobId)],
     !cloud,

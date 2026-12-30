@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import puppeteer from "puppeteer";
 import { guidePaths } from "../../shared/analytics.ts";
+import { publicEdge } from "../../src/lib/publicRead.ts";
 
 const origin = process.env.SEO_ORIGIN || "http://127.0.0.1:4176";
 const browser = await puppeteer.launch();
@@ -45,11 +46,26 @@ try {
   // or unavailable. Hold the reads locally, then fail them without using the API.
   const map = await browser.newPage();
   const pending = Promise.withResolvers();
+  let browseAvailable = false;
   await map.setRequestInterception(true);
   map.on("request", async request => {
     if (["xhr", "fetch"].includes(request.resourceType())) {
       await pending.promise;
-      if (!map.isClosed()) await request.abort();
+      if (map.isClosed()) return;
+      // The shared browse list can be reachable even when /api and the wider
+      // index are blocked. Only the exact anonymous request gets a response.
+      if (browseAvailable && request.url() === publicEdge + "/tech-london" &&
+          !request.headers().authorization && !request.headers().cookie) {
+        const now = new Date().toISOString();
+        return request.respond({ contentType: "application/json", headers: { "Access-Control-Allow-Origin": origin },
+          body: JSON.stringify({ total: 1, companies: 1, next_cursor: null, items: [{
+            id: "fixture-london", title: "Test engineer", locked: true, team: "Engineering",
+            workplace: "Hybrid", published_at: now, fetched_at: now, source_url: "", excerpt: "",
+            company: { id: "fixture", name: "Test employer", mark: "T", website: "", industry: "Software" },
+            offices: [{ id: "test-office", city_id: "london", area: "London", lat: 51.5, lng: -0.1, location_precision: "city" }],
+          }] }) });
+      }
+      await request.abort();
     } else if (request.url().startsWith(origin + "/")) await request.continue();
     else await request.abort();
   });
@@ -66,7 +82,11 @@ try {
     await map.waitForFunction(() => document.querySelector(".catalogue-status")?.textContent.includes("Retry jobs"));
     await assertPendingOrFailed();
     assert.ok(await map.$('.company-list a[href="/jobs"]'));
-    console.log("Map job list passed delayed and failed catalogue reads");
+    browseAvailable = true;
+    await map.evaluate(() => [...document.querySelectorAll(".catalogue-status button")].find(b => b.textContent === "Retry jobs").click());
+    await map.waitForFunction(() => document.querySelector(".company-list")?.innerText.includes("Test engineer"));
+    assert.match(await map.$eval(".catalogue-status", el => el.innerText), /Showing 1 of 1/);
+    console.log("Map job list passed delayed, failed and public-only catalogue reads");
   } else {
     pending.resolve();
     console.log("Local sample build has no live catalogue requests");

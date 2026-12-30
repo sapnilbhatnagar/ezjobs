@@ -1,5 +1,11 @@
 # EzJobs progress
 
+## 30 December 2026 · Live URL inspections
+
+Google's smartphone tests at 23:45 UTC passed for the map query and the remaining vacancy. The [rendering check](docs/growth-plan.md) showed that the map could still load without roles when the catalogue and index were inaccessible. The map now recognises the two exact anonymous London requests for which the existing public browse cache has the same first page. Pin searches and paid, filtered and refreshed reads keep their own routes.
+
+With the site API and wider index blocked, the local build showed 40 tech jobs and 40 all-industry jobs from the redacted public cache in separate checks. The seven-day, keyword and salary searches stayed off the cache. A browser regression also checked recovery after all feeds initially failed. All 53 focused checks and 1,362 tests passed. The app stayed under its existing JavaScript budget.
+
 ## 30 December 2026 · New catalogue jobs and sitemap freshness
 
 The [publication and refresh](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52859001430) used the 23:07 UTC catalogue snapshot without an extra employer sweep. Snapshot `1f1594fb3a2e056e` included 294 of 298 new jobs. The [coverage report](docs/growth-plan.md) records the four exclusions, the live application checks and the 30,821-page link audit. After publication, all 406 Google 4xx examples and the single map example returned the same expected responses.

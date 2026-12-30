@@ -4,6 +4,8 @@
 
 The map list follows its selected data source. Loading pins and loading jobs can finish at different times. Keep existing results visible during refresh. Show search guidance while a first read is pending and a Directory link if it fails. Offer a reset only after a completed empty search. Show the end of the list only after displaying results.
 
+The default London list can show job previews from the public browse cache even when the map pins and wider index are unavailable. Show only the count that the responding sources support. Keep the map retry available.
+
 On the worldwide map, preserve the typed search and open selection when additional towns load. Reset the search when the visitor changes location. Let both sources report their countries before dropping an unknown country filter.
 
 Admin uses the same pin and payments icons in navigation and the operational cards. The database card reports the space available for new catalogue jobs separately from the plan size.

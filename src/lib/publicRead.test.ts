@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { publicRead } from "./publicRead";
+import { DEFAULT_POSTED } from "../../shared/postingWindows";
+import { isPublicBrowse, publicEdge, publicRead } from "./publicRead";
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -36,6 +37,27 @@ it("never sends credentials, user searches or paid reads to the shared cache", a
   expect(
     fetch.mock.calls.every(([url]) => url.startsWith("/api/catalogue?")),
   ).toBe(true);
+});
+it("serves only the two default London map lists from the matching public browse view", async () => {
+  const fetch = vi.fn(async (_url: string, _options: RequestInit) => Response.json({}));
+  vi.stubGlobal("fetch", fetch);
+  for (const tech of [true, false]) {
+    const query = `city=london&sort=recent${tech ? "&tech_only=true" : ""}&posted_days=${DEFAULT_POSTED}&limit=40`;
+    expect(isPublicBrowse(query)).toBe(true);
+    await publicRead(query);
+    expect(fetch).toHaveBeenLastCalledWith(publicEdge + (tech ? "/tech-london" : "/london"),
+      expect.objectContaining({ credentials: "omit", referrerPolicy: "no-referrer" }));
+    await publicRead(query, undefined, { Authorization: "Bearer fixture" });
+    expect(fetch.mock.calls.at(-1)?.[0]).toBe("/api/catalogue?" + query);
+    for (const other of [
+      ...["map=1", "access=full", "query=developer", "west=0", "v=10", "cursor=a"].map(x => query + "&" + x),
+      query.replace("london", "berlin"), query.replace("45", "21"), query.replace("recent", "salary"),
+    ]) {
+      expect(isPublicBrowse(other)).toBe(false);
+      await publicRead(other);
+      expect(fetch.mock.calls.at(-1)?.[0]).toBe("/api/catalogue?" + other);
+    }
+  }
 });
 it("falls back on edge errors but respects a cancelled search", async () => {
   const fetch = vi
