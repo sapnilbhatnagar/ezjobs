@@ -398,6 +398,27 @@ describe("the day's share", () => {
       expect(await (await ask("/jobs/japan/tokyo", agent)).text()).toBe("same public document");
     expect(asked.map(req => req.headers.get("x-ezjobs-crawler"))).toEqual(["exa", "epochal", "perplexity", null, null, null, null, null]);
   });
+  it("expires the sitemap index, its children and missing partitions at the next UTC hour", async () => {
+    const { Store, ask } = await worker(req => store.fetch(req));
+    const sql = { exec: () => ({ toArray: () => [] }) };
+    const store = new Store({ storage: { sql, getAlarm: async () => null } } as never, {} as never);
+    vi.spyOn(store, "index").mockResolvedValue({ head: { version: "v", at: 1798000000, roles: 0, catalogue: [], places: [], companies: [], countries: [] }, byCountry: new Map(), byPlace: new Map(), byCompany: new Map(), pages: new Map(), salaries: new Map(), recent: () => [] } as never);
+    const time = vi.spyOn(Date, "now"), hour = Date.UTC(2026, 11, 30, 23);
+    for (const [path, elapsed, status, ttl] of [
+      ["/jobs-sitemap.xml", 300, 200, 3300], ["/jobs-sitemap-0.xml", 3599, 200, 1],
+      ["/jobs-sitemap-99.xml", 3599, 404, 1], ["/jobs-sitemap.xml", 3600, 200, 3600],
+    ] as const) {
+      time.mockReturnValue(hour + elapsed * 1000);
+      const response = await ask(path);
+      expect(response.status).toBe(status);
+      expect(response.headers.get("x-ezjobs-version")).toBe("v");
+      expect(response.headers.get("cloudflare-cdn-cache-control")).toBe(
+        `public, max-age=${ttl}, stale-while-revalidate=0, stale-if-error=${status === 200 ? 259200 : 0}`);
+      if (status === 404) expect(response.headers.get("x-robots-tag")).toBe("noindex");
+      else expect(await response.text()).toContain("/jobs");
+    }
+    expect((await ask("/jobs/nowhere")).headers.get("cloudflare-cdn-cache-control")).toContain("stale-while-revalidate=3600");
+  });
   it("keeps sitemap reads available when the public page allowance is spent, within the same daily limit", async () => {
     const { Store, ask, asked } = await worker(req => store.fetch(req));
     const day = new Date().toISOString().slice(0, 10);

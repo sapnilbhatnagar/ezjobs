@@ -504,8 +504,11 @@ export class Store extends DurableObject<Env> {
       const headers = { "Content-Type": file ? "application/xml; charset=utf-8" : sheet ? "text/csv; charset=utf-8" : "text/html; charset=utf-8", ...(sheet ? { "X-Robots-Tag": "noindex" } : {}), "X-Content-Type-Options": "nosniff", "X-EzJobs-Version": ix.head.version };
       const instead = body || file || sheet ? null : nearest(ix, path);
       if (instead) return new Response(null, { status: 302, headers: { Location: site + instead, "X-EzJobs-Version": ix.head.version, ...keep(HOUR, HOUR, DAY), "Cache-Control": "public, max-age=0", "Vercel-CDN-Cache-Control": "public, s-maxage=600" } });
-      if (!body) return new Response(directoryNotice("/jobs", false), { status: 404, headers: { ...headers, "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex", ...keep(HOUR, HOUR, DAY), "Cache-Control": "public, max-age=0", "Vercel-CDN-Cache-Control": "public, s-maxage=600" } });
-      return new Response(body, { headers: { ...headers, ...pageCache } });
+      // Partitions can move or reappear at publication. Expire them with the root,
+      // even when they were first requested at different times within the hour.
+      const sitemapCache = file && keep(HOUR - Math.floor(Date.now() / 1000) % HOUR, 0, body ? 3 * DAY : 0);
+      if (!body) return new Response(directoryNotice("/jobs", false), { status: 404, headers: { ...headers, "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex", ...(sitemapCache ?? keep(HOUR, HOUR, DAY)), "Cache-Control": "public, max-age=0", "Vercel-CDN-Cache-Control": "public, s-maxage=600" } });
+      return new Response(body, { headers: { ...headers, ...pageCache, ...sitemapCache } });
     } catch (error) {
       console.warn(JSON.stringify({ event: "index_failure", path: path.slice(0, 80), message: (error as Error).message.slice(0, 120) }));
       return new Response("Unavailable", { status: 503, headers: { ...open, "Retry-After": "60", "Cache-Control": "no-store" } });

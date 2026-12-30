@@ -16,7 +16,7 @@ Use the existing destination at https://www.ezjobs.company/api/stripe-webhook. C
 
 ## Verify search access after a release
 
-The job sitemap uses the index Worker's Cloudflare page cache for up to 12 hours before revalidation. Read `X-EzJobs-Version` on the root and every child. Compare ordinary addresses separately from an uncached read with a unique query string. Count only a complete set from one snapshot at a time.
+The job sitemap index and all numbered files expire together at the next UTC hour, including cached responses for missing partitions. Successful XML can still be reused during an outage. HTML has its own cache policy. Read `X-EzJobs-Version` on the root and every child. Compare ordinary addresses separately from an uncached read with a unique query string. If a publication landed between reads, repeat the comparison after the hour. Count only a complete set from one snapshot at a time.
 
 For wider free previews, use the `searchPreviews` counts in the Job index publish log. A manual publication checks every selected page against its compressed record and sitemap before switching versions. Run `node scripts/seo/verify-directory.mjs` on www to check a live sample, including the original noindex address. Track the cohort by the `/job/…-x` suffix with twelve hexadecimal digits. Its last child sitemap number can change as earlier groups grow or shrink.
 
@@ -38,6 +38,8 @@ With the local Cloudflare analytics credential, `node --env-file=.env.local scri
 For a manual refresh the runner audits the graph from `/jobs`, even when that version is already live. Read `firstPageJobs` in the Collection audit for each job sitemap group. It counts distinct links on reachable collection first pages and the subset within four clicks. Deeper results, salary pages and other job pages can also link to a vacancy. The scheduled check skips rendering when the current lists are already available.
 
 The Job index workflow runs refresh after a successful publish. A separate check at 02:41, 06:41, 10:41, 14:41, 18:41 and 22:41 UTC retries missed versions. A current version skips publication. Both paths check remote, Tokyo and compliance pages on www. Dispatch a repair with `gh workflow run job-index.yml --ref main -f task=refresh`. This does not read employer feeds, submit URLs, publish the underlying index or deploy a Worker. The existing GitHub identity expires automatically. No agent, laptop, deployment token or persistent session is required.
+
+The catalogue row snapshot normally runs seven minutes past each UTC hour. Check `ezjobs.directory_version.built` and compare it with the new jobs' first sightings before a manual publication. A refresh alone cannot add new jobs. When a publication is needed, check for an existing run, [Worker request usage](https://developers.cloudflare.com/workers/platform/pricing/) and [Durable Object usage](https://developers.cloudflare.com/durable-objects/platform/pricing/), including SQLite rows written. Use `gh workflow run job-index.yml --ref main -f task=publish` to build from the available snapshot without starting another employer sweep. Verify both publication and refresh.
 
 The publisher validates every list against the public renderer, including its canonical URL, job links and structured data. It sends 384 files of independently compressed pages to the separate lists object. A single release may use up to 340 MiB. The previous release remains active during upload. Only a complete matching byte, part and page count can activate a new version. A fall in coverage above 25 percent requires investigation. Check the index timestamp before retrying a failure. Refreshing an old version cannot renew its 12-hour lifetime. If the source is stale, fix the index publisher first.
 
@@ -92,9 +94,8 @@ ezjobs.company is registered through Vercel and uses Cloudflare's name servers. 
 
 - Keep the two www A records on Vercel’s old name servers while those servers can still be used by clients.
 - Those two records point the old name servers at Cloudflare as well. Without them, a network that still remembered the old name servers mixed Vercel's address with Cloudflare's connection record, and Chrome could not open www at all (ERR_QUIC_PROTOCOL_ERROR or ERR_CONNECTION_CLOSED) while curl could. After any DNS change, test with a real browser on the network's own DNS, not only with curl.
-- Vercel's own certificate for www runs to 17 February 2027 and renews over http. `/.well-known/acme-challenge/` must stay without redirect or cache. Check in the last week of January that it renewed.
-- Cloudflare's certificate renews by itself.
-- An answer with `server: cloudflare` and no `x-vercel-id` came from the Worker.
+- Cloudflare serves the public certificate and renews it automatically. Preserve the existing redirect and cache exceptions for `/.well-known/acme-challenge/`.
+- For releases, use the Cloudflare deployment version, the live asset comparison and the Worker response checks above. The registrar and legacy DNS records are separate from site hosting.
 
 ## Health and collection
 
