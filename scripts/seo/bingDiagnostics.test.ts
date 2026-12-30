@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { expect, it } from "vitest";
 import { guidePaths } from "../../shared/analytics.ts";
 import { site } from "../../shared/marketing.ts";
+import { internationalPairs, internationalRevision, resultPages, resultRevision } from "../../shared/searchPilot.ts";
 import { bingDate, bingDiagnostics, bingEdge, trialPage } from "./bingDiagnostics.ts";
 
 const date = (day: number) => `/Date(${Date.UTC(2026, 11, day)})/`;
@@ -83,8 +84,14 @@ it("bounds the listing while reporting all distinct paths", () => {
   expect(result.omittedExamples).toBe(15);
 });
 
-it("the CLI makes only read requests by default and never logs API failures or credentials", () => {
+it.each(["", "--trial", "--international"])("keeps Bing reports read-only, separate and free of credentials (%s)", (mode) => {
   const mock = `
+    import timers from "node:timers/promises";
+    import { syncBuiltinESMExports } from "node:module";
+    let waits = 0, lookups = 0;
+    timers.setTimeout = async ms => { if (ms < 7000) process.exit(98); waits++; };
+    syncBuiltinESMExports();
+    process.argv = [process.execPath, "bing.mjs", ...${JSON.stringify(mode ? [mode] : [])}];
     process.env.BING_WEBMASTER_KEY = 'hidden-key';
     const routes = ${JSON.stringify(["/guides", ...guidePaths])};
     globalThis.fetch = async (url, options) => {
@@ -92,6 +99,10 @@ it("the CLI makes only read requests by default and never logs API failures or c
       if (String(url) === '${site}/sitemap.xml') return new Response('<urlset>' + routes.map(route =>
         '<url><loc>${site}' + route + '</loc><lastmod>2025-01-01</lastmod></url>').join('') + '</urlset>');
       if (String(url).includes('GetUrlSubmissionQuota')) throw Error('hidden-key');
+      if (String(url).includes('GetUrlInfo')) {
+        if (waits !== lookups++) process.exit(97);
+        return Response.json({ d: { Url: url.searchParams.get('url'), LastCrawledDate: '${date(31)}' } });
+      }
       if (String(url).includes('GetFeeds')) return Response.json({ d: [{
         Status:'Success', Submitted:'/Date(1000)/', LastCrawled:'/Date(1000)/', Url:'${site}/sitemap.xml', UrlCount:1 }] });
       return Response.json({ d: [] });
@@ -99,8 +110,19 @@ it("the CLI makes only read requests by default and never logs API failures or c
     await import('./scripts/seo/bing.mjs');
   `;
   const output = execFileSync(process.execPath, ["--input-type=module", "-e", mock], { encoding: "utf8" });
-  expect(JSON.parse(output)).toMatchObject({ staticUrls: guidePaths.length + 1, quotaRemaining: { daily: null, monthly: null } });
+  const report = JSON.parse(output);
+  expect(report).toMatchObject({ staticUrls: guidePaths.length + 1, quotaRemaining: { daily: null, monthly: null } });
   expect(output).not.toContain("hidden-key");
+  if (mode === "--international") {
+    expect(report.trialPages).toEqual(internationalPairs.flatMap(([revised, comparison], i) => [
+      { pair: i + 1, group: "revised", path: revised, revision: internationalRevision, lastCrawl: "2026-12-31", afterRevisionDay: true, traffic: null },
+      { pair: i + 1, group: "comparison", path: comparison, revision: null, lastCrawl: "2026-12-31", afterRevisionDay: null, traffic: null },
+    ]));
+  } else if (mode === "--trial") {
+    expect(report.trialPages).toHaveLength(resultPages.length + 2);
+    expect(report.trialPages.slice(0, -2)).toMatchObject(resultPages.map(path => ({ path, revision: resultRevision })));
+    expect(report.trialPages.at(-1).revision).toBeNull();
+  } else expect(report.trialPages).toBeUndefined();
 });
 
 it("limits the optional edge check to verified Bingbot errors for six UTC dates on www", async () => {

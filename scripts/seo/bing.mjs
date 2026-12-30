@@ -1,15 +1,15 @@
 // Local operator check. The only optional write is one refresh of the already
 // registered, validated main sitemap when Bing still lists fewer addresses.
 import { setTimeout as delay } from "node:timers/promises";
-import { resultPages, resultRevision } from "../../shared/searchPilot.ts";
+import { internationalPairs, internationalRevision, resultPages, resultRevision } from "../../shared/searchPilot.ts";
 import { readFile } from "node:fs/promises";
 import { site } from "../../shared/marketing.ts";
 import { guideDates } from "./guideDiscovery.ts";
 import { bingDate as date, bingDiagnostics, bingEdge, trialPage } from "./bingDiagnostics.ts";
 
 const args = process.argv.slice(2);
-if (args.length > 1 || (args.length && !["--edge", "--trial", "--refresh-static"].includes(args[0])))
-  throw Error("Usage: node scripts/seo/bing.mjs [--edge | --trial | --refresh-static]");
+if (args.length > 1 || (args.length && !["--edge", "--trial", "--international", "--refresh-static"].includes(args[0])))
+  throw Error("Usage: node scripts/seo/bing.mjs [--edge | --trial | --international | --refresh-static]");
 const token = args[0] === "--edge" ? process.env.CLOUDFLARE_ANALYTICS_TOKEN : undefined;
 if (args[0] === "--edge" && !token) throw Error("Set CLOUDFLARE_ANALYTICS_TOKEN locally for --edge");
 
@@ -62,20 +62,27 @@ const [feeds, crawls, issues, quota, traffic, edge] = await Promise.all([
   token ? bingEdge(token) : undefined,
 ]);
 const main = feeds.find(item => item.Url === feedUrl);
-async function trial() {
+async function trial(international) {
   const stats = await bing("GetPageStats");
   const guide = "/guides/visa-sponsorship-jobs-london";
+  const targets = international
+    ? internationalPairs.flatMap(([revised, comparison], i) => [
+      { path: revised, revision: internationalRevision, pair: i + 1, group: "revised" },
+      { path: comparison, revision: null, pair: i + 1, group: "comparison" },
+    ])
+    : [...resultPages, guide, "/jobs/united-kingdom/london/visa-sponsorship"].map(path => ({
+      path, revision: path === guide ? live.get(guide) : resultPages.includes(path) ? resultRevision : null,
+    }));
   const pages = [];
-  for (const path of [...resultPages, guide, "/jobs/united-kingdom/london/visa-sponsorship"]) {
+  for (const { path, revision, ...group } of targets) {
     // A burst of ten URL lookups previously caused Bing to refuse further reads.
     if (pages.length) await delay(7000);
     const info = await bing("GetUrlInfo", site + path);
-    const revision = path === guide ? live.get(guide) : resultPages.includes(path) ? resultRevision : null;
-    pages.push(trialPage(path, revision, info, stats));
+    pages.push({ ...group, ...trialPage(path, revision, info, stats) });
   }
   return pages;
 }
-const trialPages = args[0] === "--trial" ? await trial() : undefined;
+const trialPages = ["--trial", "--international"].includes(args[0]) ? await trial(args[0] === "--international") : undefined;
 console.log(JSON.stringify({ staticUrls: live.size, trialPages, ...bingDiagnostics(feeds, crawls, issues, quota, key, traffic), edge }, null, 2));
 if (process.argv.includes("--refresh-static")) {
   const today = new Date().toISOString().slice(0, 10);
