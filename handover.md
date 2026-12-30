@@ -1,10 +1,18 @@
 # EzJobs handover
 
+## 30 December 2026 · Search coverage and crawl health
+
+The active Cloudflare versions are site `c22e54f9` and index `5ac0e324`. Snapshot `291e62706fa07ae9` at 18:25 UTC passed the [publication](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52812050406) and [link audit](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52817493963). A manual Job index refresh repeats this audit on the current snapshot. Check the version on each child sitemap before comparing counts. Vercel remains blocked.
+
+Read the [dated search and inventory results](docs/growth-plan.md) before the January reviews. Google listed 12 sitemap children when www served 13. Check when Google reads the free preview child. Compare the latest complete Web days and Google AI feature days separately with the decline on 28 December. Check the crawl report, clicked pages and host status before attributing it. Google's server connectivity warning includes earlier failures. The last two dates in the crawl report, 28 and 29 December, showed zero and one server errors respectively. Preserve the search groups, pass terms and submission limits.
+
+Check Paystack and Kuda after their next normal feed reads. Inspect the completed Workable count, provider limits and old confirmations. Compare fresh roles by market after deduplication and expiry. Leave Alaro City pending. Keep analytics secrets out of test runs with `CLOUDFLARE_ANALYTICS_TOKEN='' npm test`. The earlier token rotation is still outstanding.
+
 ## 30 December 2026 · International search
 
 Cloudflare site c22e54f9 and index c79908d9 serve www. Snapshot 8b11a57026175e42 passed the collection graph audit. A cached page can still use an older eligible snapshot until expiry. The live account report was not inspected. A local mocked request failure logged a Cloudflare analytics header. The temporary log was removed and the tests now isolate the token. Rotate the analytics token in the local environment and deployed configuration.
 
-See the [growth plan](docs/growth-plan.md) for selection, baseline data, reporting limits, January checks and unsent outreach. Run `node scripts/seo/international.mjs --revised` against www. The 48 paths should all return one matching canonical and positive inventory. Check the latest manual Job index refresh log for Collection audit. This graph covers published first pages and employer A to Z pages from /jobs. It excludes vacancy pages, salaries, reports, pagination and external sites. Match snapshot versions before diagnosing edge differences.
+See the [growth plan](docs/growth-plan.md) for selection, baseline data, reporting limits, January checks and unsent outreach. Run `node scripts/seo/international.mjs --revised` against www. The 48 paths should all return one matching canonical and positive inventory. Check the latest manual Job index refresh log for Collection audit. This graph covers published first pages and employer A to Z pages from /jobs. It now counts direct vacancy links from these pages. It excludes links from other vacancies, salaries, reports, pagination and external sites. Match snapshot versions before diagnosing edge differences.
 
 The January review task runs locally at 09:00 London time on 7, 14, 21, 28 and 30 January. Keep separate totals for verified bots, visitors, successful signups and confirmed payments. Recurring and lifetime payments have different terms. Keep both search experiments fixed until sufficient evidence arrives. Check the current IndexNow timer in /status before interpreting any submission gap.
 

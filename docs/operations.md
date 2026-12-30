@@ -16,6 +16,8 @@ Use the existing destination at https://www.ezjobs.company/api/stripe-webhook. C
 
 ## Verify search access after a release
 
+The job sitemap uses the index Worker's Cloudflare page cache for up to 12 hours before revalidation. The one-hour value in the Vercel header applies only to Vercel. Read `X-EzJobs-Version` on the root and every child. Compare ordinary addresses separately from an uncached read with a unique query string. Count only a complete set from one snapshot at a time.
+
 For wider free previews, use the `searchPreviews` counts in the Job index publish log. A manual publication checks every selected page against its compressed record and sitemap before switching versions. Run `node scripts/seo/verify-directory.mjs` on www to check a live sample, including the original noindex address. Track the cohort by the `/job/…-x` suffix with twelve hexadecimal digits. Its last child sitemap number can change as earlier groups grow or shrink.
 
 Keep the `SITE` service binding from `ezjobs-index` to `ezjobs-site`. A direct fetch to www from a Worker in this zone can reach the paused origin. The binding handles both /api/discovery lookups for jobs missing from the index and /sitemap.xml reads for Bing. Test the real job route as well as the API. Run `node scripts/seo/verify-directory.mjs` and verify that /job/unpublished-test-id returns 404 with noindex. A temporary lookup failure should return 503 with Retry-After. Deploy the index separately with `npx wrangler deploy --keep-vars --config cloudflare/jobIndex/wrangler.jsonc` after tests and sitemap coverage pass. Keep submissions to search providers on their existing external endpoints.

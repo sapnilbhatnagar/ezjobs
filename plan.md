@@ -2,7 +2,7 @@
 
 ## 30 December 2026 · Wider vacancy search coverage
 
-Try one sitemap of up to 5,000 free, recently confirmed employer previews. Compare the new `/job/` addresses ending in `-x` and twelve hexadecimal digits with catalogue vacancies at the January growth reviews. Check useful visits, coverage, crawl errors and Cloudflare capacity before expanding. Count search-engine indexing separately from published URLs.
+The trial sitemap holds up to 5,000 free, recently confirmed employer previews. Compare the new `/job/` addresses ending in `-x` and twelve hexadecimal digits with catalogue vacancies at the January growth reviews. Check useful visits, coverage, crawl errors and Cloudflare capacity before expanding. Count search-engine indexing separately from published URLs.
 
 Review the next scheduled Workable and Teamtailor results against the [feed baseline](docs/growth-plan.md). Count fresh listings by market after deduplication and expiry. Keep the existing provider rates, time limits and retry rules.
 

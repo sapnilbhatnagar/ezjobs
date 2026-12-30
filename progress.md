@@ -1,5 +1,19 @@
 # EzJobs progress
 
+## 30 December 2026 · Individual job coverage
+
+Published the wider vacancy trial through Cloudflare. Before the data change, the new Worker retained all 50,451 job sitemap addresses and 39 main addresses on snapshot `8b11a57026175e42`. The [first publication](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52809476548) listed 3,391 free wider previews. The [next publication](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52812050406) checked all 3,393 selected previews before switching to `291e62706fa07ae9`. Individual job URLs increased 19.5% from 16,962 to 20,266. Between data snapshots 3,439 addresses joined the job sitemap and 128 left, including 106 catalogue jobs and 22 other pages. All 39 main addresses remained. The sitemaps share `/jobs`, leaving 53,800 distinct addresses.
+
+The [repeat audit](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52817493963) rendered the same snapshot without collecting feeds, uploading lists or submitting URLs. All 30,902 collection and employer pages were reachable within four clicks, with zero broken or missing parent links. Reachable first pages linked to 19,557 of 20,266 sitemap jobs. The path to 19,549 was at most four clicks. See the [growth plan](docs/growth-plan.md) for coverage and the [Google and Bing baseline](docs/international-search.tsv) for each matched search.
+
+Seven reviewed boards added 341 eligible fresh roles. Verified 39 different free destinations and 302 restricted records without a public destination. Expiry and other feed changes reduced the net gain since the previous snapshot to 243. None of the eight markets reached the 20% target. Approved Kuda and Paystack for the next normal sweep and prioritised approved and registered Workable sources within existing limits. The three Nigerian jobs seen in an isolated feed check are excluded from the published counts.
+
+All 1,351 tests passed, including the new first-page audit. Build, performance checks, schemas, public routes, all 48 matched pages and all 31 guides passed. Sampled 16 wider previews and five bookmark aliases on the latest snapshot. Across the two releases 24 sampled employer pages responded successfully. Checked the locked map journey up to signup at £3.99 weekly. No applications, charges or outreach. Vercel reported Account is blocked.
+
+Google reported 32,639 pages indexed on 25 December. Bing reported 317 on 29 December. Updated the saved Admin Web performance figures through 28 December using the dated export. The traffic decline started before this release. Neither search engine has confirmed a change in indexed page counts from the preview trial.
+
+At 19:16 UTC the ordinary cache still served the first release, which passed the build coverage check with 53,767 job sitemap addresses. A fresh read matched all 53,762 later addresses. The combined live crawl error, indexing and clicked-page samples contained 862 distinct addresses in the latest sitemap. All returned 200 with one matching canonical and no indexing block. Schema.org validated the 31 guides with zero warnings or errors at 18:31 UTC. A later check of the same guides received HTTP 405 from the validator. The final live check matched the built JSON-LD byte for byte across all 31 with zero broken links.
+
 ## 30 December 2026 · International search and attribution
 
 Added 24 revised collections, 24 comparisons and five homepage links to the analytics allowlist. Admin separates verified requests from consented events by service. The About, pricing and assistant pages explain freshness, eligibility, billing and application steps. Reviewed and enabled Meesho, Tala and Momentum Solutions Egypt through the index allowlist. Meesho showed ten openings on the first public check. The other two employer addresses led to search.

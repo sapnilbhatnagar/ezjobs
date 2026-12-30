@@ -1,12 +1,86 @@
 # EzJobs growth plan | 17 December 2026
 
+## 30 December 2026 · Search coverage
+
+| Measure | EzJobs | RemJobs |
+|---|---:|---:|
+| Distinct public sitemap addresses | 53,800 | 1,544,525 |
+| Individual job addresses | 20,266 | 1,474,348 |
+| Google indexed pages, 25 December | 32,639 | Unknown |
+| Bing indexed pages, 29 December | 317 | Unknown |
+
+The [EzJobs job sitemap](https://www.ezjobs.company/jobs-sitemap.xml) had 53,762 addresses across 13 files at 18:25 UTC. The [main sitemap](https://www.ezjobs.company/sitemap.xml) had 39, with `/jobs` in both. We counted unique addresses across the [RemJobs sitemap](https://www.remjobs.works/sitemap.xml) and [sitemap index](https://www.remjobs.works/sitemap-index.xml) earlier the same day. All 389 XML files were readable. RemJobs listed 72.7 times as many individual job addresses. Sitemaps alone cannot tell us how many pages a search engine has indexed, how much traffic they receive or how many vacancies remain open.
+
+At 19:16 UTC the ordinary public cache served the first preview release (`a96f6e2cc5b76e5a`) with 53,805 distinct URLs, including 20,285 jobs and 3,391 wider previews. A fresh read served the later release (`291e62706fa07ae9`) shown in the table. All 13 children matched their respective root version in both checks. The differences reflect jobs and collections entering and leaving the index during the 15 minutes between builds.
+
+### Google coverage before the change
+
+[Search Console](https://search.google.com/search-console/index?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F) reported 32,639 indexed of 50,840 known URLs across www (64.2%). Filtering the same report by `/jobs-sitemap.xml` gave 21,618 of 37,193 (58.1%), including both vacancies and collections. Keep these denominators with the dated report. Of 15,575 excluded addresses in that filter, 14,708 were discovered and awaiting a crawl (94.4%), 520 were crawled, 130 had server errors, 120 had noindex, 86 were missing, six redirected and five had a different Google canonical.
+
+Of the 336 examples with server errors, noindex or missing pages, 139 were still in the current sitemap. All 139, plus 16 examples each from the discovered and crawled groups, returned 200 with a matching canonical and no indexing block in a live check from one location. Across these 171 requests the median was 118 ms and the 95th percentile 328 ms.
+
+We matched current examples from the dated report against verified Googlebot HTML requests on www from 26 December at 08:00 to 30 December at 18:30 UTC. Of the 1,000 discovered examples Google supplied, 866 were still listed. Successful requests appeared for 118 of 543 collections (21.7%) and 14 of 323 jobs (4.3%). We also saw successes for 419 of 469 previously crawled exclusions and 71 of 110 server errors. These are selected examples from Cloudflare adaptive data. A successful fetch leaves indexing unconfirmed. Missing rows are inconclusive.
+
+On 30 December [Google's sitemap report](https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F) showed 50,685 discovered URLs across 12 children, with a successful read that day. It had yet to reflect the thirteenth file. The [Job Postings report](https://search.google.com/search-console/r/jobs?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F) counted 11 valid items and zero invalid on 29 December. That count covers structured data only.
+
+### Traffic and server health before release
+
+The [Google Web report](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F) showed 566 clicks and 74,137 impressions from 16 to 28 December. The impression-weighted position was 13.7 and the click rate was 0.76%. The saved Admin report now uses that period if newer live data is unavailable. The 22 to 28 December totals were 556 clicks and 73,698 impressions. Google's separate [generative AI features report](https://search.google.com/search-console/performance/search-analytics/ai?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F) showed 195 clicks and 5,783 impressions for the same seven dates. Keep these measures separate from each other, ChatGPT referrals and visits recorded on the site.
+
+The [page baseline](international-search.tsv) uses exact canonical matches from eight Web exports for 22 to 28 December. We filtered by `/jobs/{market}/role/` for the five larger markets and `/jobs/{country}/` for Nigeria, Kenya and Egypt. Each export had fewer than 1,000 rows. Their 173 page rows reconciled with their daily totals. Google reported three revised pages with 51 impressions and five comparisons with 44. All eight recorded zero clicks. Only Nigeria had data for both sides of a pair. Leave the other 40 pages unknown. One German sales page had 42 of the 51 impressions in the revised group.
+
+Web search fell from 222 clicks on 27,988 impressions on 27 December to zero on 2,355 impressions on 28 December. Average position moved from 14.1 to 36.7. The provisional 24 hours spanning 29 and 30 December showed one click on about 1,680 impressions with an average position of 42.1. The AI report showed zero clicks on three impressions in that window. Neither provisional figure is part of the saved totals. This change predates the 30 December release. Google's manual actions and security reports both showed no issues.
+
+[Crawl stats](https://search.google.com/search-console/settings/crawl-stats?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F) recorded 58,882 requests including 1,000 server errors across 17 to 29 December. Google's [host status report](https://search.google.com/search-console/settings/crawl-stats/host-status?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F) flagged server connectivity. It reported 368 failures on 23 December (40.31%) and 521 on 25 December (8.17%). It recorded none on 27 or 28 December and one on 29 December. The latter URL had left the sitemap. DNS and robots were acceptable. The 487 example requests covered 461 different addresses. All 293 still listed passed the same live HTML, canonical and indexing checks, including 47 already tested above. These results do not establish a cause for the fall in clicks.
+
+The Web page export for 16 to 28 December included 472 URLs with at least one click. All 449 in the latest sitemap passed live checks. That includes the 168 listed URLs with clicks in the AI export. Of the 23 outside the current sitemap, 18 returned 200, three unavailable jobs returned 404 with noindex and two salary pages redirected to working employer pages. The 23 include pagination and a bookmark outside normal sitemap coverage. Both exports have a 1,000-row limit. Use the property chart for click totals.
+
+Compare the next complete dates by landing page, query, market and device using [Google's traffic drop guidance](https://developers.google.com/search/docs/monitor-debug/debugging-search-traffic-drops). Check host availability and whether the new child has been read. Keep the experiment groups fixed.
+
+### Individual job trial
+
+The [18:25 snapshot](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52812050406) included 16,873 catalogue jobs and 3,393 free previews from 1,504 employers. The net change from 16,962 job addresses at 17:18 was +3,304 (+19.5%). Of 185,193 fresh wider vacancies, 24,031 were free, 14,001 also passed the date, confirmation, place and text checks, and 6,361 had useful job wording. The final group passed the uniqueness and collection checks. Keep the cap at 5,000. These excerpts use WebPage markup. The complete description and application are on the employer's site.
+
+The [link audit](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52817493963) followed collection first pages from `/jobs`. It reached all 30,902 collection and employer pages within four clicks with no broken links or missing parent links. Of the 20,266 listed jobs, 19,557 had a link from a reachable first page and 19,549 (96.5%) were within four clicks. A further 709 could still be reached through pagination, salary pages or other vacancies. Those routes were outside this audit.
+
+| Job group | Listed | Linked on first pages | Within four clicks |
+|---|---:|---:|---:|
+| Free catalogue | 8,046 | 7,780 | 7,776 |
+| Restricted catalogue previews | 8,827 | 8,508 | 8,504 |
+| Free wider previews | 3,393 | 3,269 | 3,269 |
+
+From 18:15 to 19:15 UTC Cloudflare showed 26 successful Googlebot requests for catalogue jobs and four 404s outside the current sitemap. No requests for the new preview addresses appeared for verified Googlebot, Bingbot, ChatGPT-User or OAI-SearchBot in this sample. The index Worker reported 11,357 page builds toward its 86,512 daily allowance at 19:18 UTC. Separately, it recorded 200 Google receipts, 100 Bing receipts and 132 IndexNow receipts for the day. Receipts do not establish a crawl or indexing.
+
+At the January reviews, use the page filter `/job/[^/]+-x[0-9a-f]{12}$` in Search Console Performance for trial clicks and impressions. Measure coverage separately using the current child sitemap and the Page indexing report. Identify the child by its contents because file numbers move as inventory changes. Compare with catalogue pages of similar age and track expiry, verified crawls, qualified visits, errors and Worker capacity before increasing coverage.
+
+On 30 December, `node --env-file=.env.local scripts/seo/bing.mjs --international` found crawl dates on two of the 24 revised pages (India data engineer and AI engineer) and two of the 24 comparisons (India QA engineer and remote account manager). All four dates preceded the edits. The other 44 had no crawl date. None of the 48 had an exact traffic row. Leave those metrics unknown.
+
+### Inventory after employer review
+
+| Market | Initial 21 days | 18:25 UTC | Change | Minimum for 20% growth |
+|---|---:|---:|---:|---:|
+| UK | 12,694 | 12,373 | -2.5% | 15,233 |
+| Germany | 14,859 | 14,324 | -3.6% | 17,831 |
+| Europe | 62,318 | 60,958 | -2.2% | 74,782 |
+| India | 10,987 | 10,961 | -0.2% | 13,185 |
+| Nigeria | 114 | 110 | -3.5% | 137 |
+| Kenya | 123 | 130 | +5.7% | 148 |
+| Egypt | 522 | 513 | -1.7% | 627 |
+| Remote | 15,193 | 15,167 | -0.2% | 18,232 |
+
+No market reached the 20% target. The markets overlap. The 21-day total was 202,171, up 243 from the previous publication and down 1,476 from selection. The 45-day total was 299,078. Seven reviewed boards contributed 341 fresh roles after filtering, including 232 at Uber, 63 at Bridgestone, 21 at Paytm Payments Services, nine at Tatu City, seven at Sécheron Hasler Group, five at Jeeves Inc. and four at Skeleton Technologies. All 39 free roles had distinct HTTPS application links. All 302 restricted roles withheld the destination.
+
+Of 68,435 stored boards across 24 providers, 1,928 last reads failed, 254 nonempty successful feeds were older than 36 hours and 3,512 included incomplete descriptions. These groups can overlap. The [last Workable sweep](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52726126379) completed 633 reads and hit 33 limits. A local replay of the same 12,020 due boards in the old and new orders put 548 approved or registered employers in the first 633 slots, up from 442. That is a scheduling estimate. The rates, cutoffs and retry limits stay fixed.
+
+[Paystack](https://careers.paystack.com/jobs) and [Kuda](https://www.kuda.com/careers/) passed review. An isolated feed check found three eligible roles in Nigeria, two also open in Kenya. Count only what survives the next scheduled read and publication. Hold Alaro City for review of near-identical superintendent adverts.
+
 ## 30 December 2026 · International search trial
 
 The [baseline](international-baseline.tsv) records both sides of each pair in [selection order](../shared/searchPilot.ts), revised first. All 48 pages returned 200 with one matching canonical, a parent link and live inventory before release. The slowest single HTML read took 415 ms locally. These warm and cold responses do not establish a latency percentile. Run `node scripts/seo/international.mjs --revised` to repeat the checks after publication.
 
 The sample takes six UK pages, three German and three European, six Indian, one each from Nigeria, Kenya and Egypt and three global remote searches. Within each geography we ranked preferred role searches by advertised inventory and matched remaining role pages in descending treatment order by closest available count. For the smaller African markets the tech page is paired with the nearest broad subject, engineering. These pages can overlap. Remote sales has over twice as many openings as its comparison. Report raw counts, within-pair changes and results excluding highly unequal pairs. All pages share navigation improvements. Only the revised group gets new titles, summaries and application guidance. Keep the December 27 trial and its comparisons separate.
 
-The 21-day parent counts at selection were UK 12,694, Germany 14,859, Europe 62,318, India 10,987, Nigeria 114, Kenya 123, Egypt 522 and remote 15,193. Compare each separately with a 20% growth target. Geography and remote searches overlap. Count only eligible, genuine vacancies. The review queue held 21 Meesho, six Tala and four Momentum Solutions Egypt records. These figures precede deduplication, closure and expiry. We read the employer postings before approval. Paytm Payments Services needs a comparison against the current Paytm feed. Moniepoint and M-KOPA already have registered sources.
+The review queue held 21 Meesho, six Tala and four Momentum Solutions Egypt records. These figures precede deduplication, closure and expiry. We read the employer postings before approval. No recent Paytm Payments Services advert matched the Paytm feed on ID or on title and location together. Moniepoint and M-KOPA already have registered sources.
 
 At the 17:18 UTC snapshot, the UK had 12,373, Germany 14,329, Europe 60,869, India 10,932, Nigeria 111, Kenya 123, Egypt 513 and remote 15,264. Sitewide fresh roles moved from 203,647 to 202,306. No market reached 20% growth at release. Check after another complete employer reading cycle.
 
@@ -16,7 +90,7 @@ The [verified crawler baseline](international-crawlers.tsv) covers www HTML GETs
 
 Pre-release analytics grouped most trial pages under /jobs. Historical per-page funnel data is unavailable. The production Worker has PostHog read access configured. No authenticated report was available locally. Intercepted production events attributed the India software engineer page to ChatGPT by both tag and referrer in separate sessions, only after consent. Cloudflare requests count separately from people. The 28 and 29 December ChatGPT-User counts were 100 and 94. Treat adaptive figures as estimates.
 
-Bing reported 317 pages indexed on 29 December and 25 impressions with no clicks for 17 to 28 December. Both sitemap feeds succeeded. Cloudflare still saw two verified requests for the obsolete thirteenth child on 30 December. The direct daily allowance was exhausted, with 100 remaining for the month. Leave recovery and throttling in place. A repeat Treg Bing en-GB search for UK visa sponsorship jobs showed no EzJobs page among ten organic results. The US English ChatGPT mentions query for www.ezjobs.company succeeded with no rows. Citation volume remains unknown. Only promotional credit was used.
+Bing reported 317 pages indexed on 29 December and 25 impressions with no clicks for 17 to 28 December. Both sitemap feeds succeeded. Cloudflare saw two verified requests while the thirteenth child was absent. The new preview release restored `/jobs-sitemap-12.xml` and it returned 200. The direct daily allowance was exhausted, with 100 remaining for the month. Leave recovery and throttling in place. A repeat Treg Bing en-GB search for UK visa sponsorship jobs showed no EzJobs page among ten organic results. The US English ChatGPT mentions query for www.ezjobs.company succeeded with no rows. Citation volume remains unknown. Only promotional credit was used.
 
 At 17:21 UTC the Worker reported 100 Bing direct receipts today and all 16 earlier revisions acknowledged. IndexNow recorded HTTP 429 at 16:43 UTC after 132 receipts. Its next automatic attempt is due at 22:43 UTC. The reduced limit extends through 31 December at 16:43 UTC unless another response changes it. Do not replay these notices.
 
