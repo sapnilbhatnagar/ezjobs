@@ -1,8 +1,14 @@
 # EzJobs progress
 
+## 30 December 2026 · Late map locations
+
+The worldwide and UK maps dropped an open vacancy when the list of additional towns arrived. The same response cleared a search for London. The map now reacts to the resolved location. The browser regression reproduced the reset on www and passed on the rebuilt site. With live job data the same worldwide, UK and London previews stayed open and the city search survived. All 70 focused and 1,357 full tests passed. Bundle and sitemap checks passed.
+
 ## 30 December 2026 · Verified Googlebot availability
 
 Added Googlebot to the existing Cloudflare request in Admin. The availability table distinguishes failed requests and the HTTP 402 subset for each crawler. A missing or truncated series leaves the other columns usable. The [live query and URL checks](docs/growth-plan.md) found 649 Googlebot 402 responses on 27 December and none in the next 6,632 requests. All 36 checked paths still in the sitemap returned 200. Checked the report locally against the live aggregates in both colour modes at laptop widths from 1,024 to 1,440 pixels. All 1,357 tests, both type checks and the unchanged bundle limits passed.
+
+Cloudflare served version `251b4d38` at 100 percent after commit `42a60ae`. All ten deployment checks, 31 guides, eight navigation paths and the weekly plan selection passed. The [scheduled index publication](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52855714796) had already moved the fresh sitemap to `ba0d8f41b9e3898b`. Both the cached and fresh URL sets stayed intact across the site release.
 
 ## 30 December 2026 · Google exclusions and new catalogue jobs
 

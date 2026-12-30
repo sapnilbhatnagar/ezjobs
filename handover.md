@@ -6,6 +6,8 @@ Google started validation for both [the other 4xx and soft 404 reports](docs/gro
 
 Check Page availability in Admin for seven days of verified Googlebot and Bingbot failures. The sitewide crawler totals include responses for assets and repeat requests. Use Search Console for unique URL examples. On 30 December most 503s on Directory and vacancy routes belonged to bulk crawlers sharing a separate allowance.
 
+The fallback check also delays the wider location list on the worldwide map. A search for London and the open jobs panel must each survive that response. Switching to a new location should still reset the search.
+
 Use the [operator health check](docs/operations.md) to distinguish a storage pause from a polling outage. Watch database bytes and new job IDs after ordinary feed reads. The space recovered by index maintenance can be reused quickly.
 
 ## 30 December 2026 · Search coverage and crawl health

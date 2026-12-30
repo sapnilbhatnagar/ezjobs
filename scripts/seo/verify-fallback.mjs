@@ -72,6 +72,46 @@ try {
     console.log("Local sample build has no live catalogue requests");
   }
   await map.close();
+  // The extra towns can arrive after the first atlas is interactive.
+  // Keep the current search or jobs panel when the location has not changed.
+  for (const action of ["search", "jobs"]) {
+    const atlas = await browser.newPage();
+    const places = Promise.withResolvers();
+    await atlas.setViewport({ width: 1360, height: 850 });
+    await atlas.setRequestInterception(true);
+    atlas.on("request", async request => {
+      const url = new URL(request.url());
+      if (!["xhr", "fetch"].includes(request.resourceType())) {
+        if (url.origin === origin) await request.continue();
+        else await request.abort();
+        return;
+      }
+      const json = body => request.respond({ contentType: "application/json",
+        headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify(body) });
+      if (url.pathname === "/places") {
+        await places.promise;
+        await json({ countries: [], cities: [] });
+      } else if (url.pathname === "/map" || url.searchParams.has("atlas")) {
+        await json({ cities: [], firms: [], groups: [], points: [] });
+      } else await request.abort();
+    });
+    await atlas.goto(origin + "/", { waitUntil: "domcontentloaded" });
+    await atlas.waitForSelector(".atlas-open-jobs", { visible: true });
+    await atlas.evaluate(() => [...document.querySelectorAll("button")].find(b => b.textContent.includes("Reject optional"))?.click());
+    if (action === "search") await atlas.type(".atlas-tools input", "London");
+    else {
+      await atlas.click(".atlas-open-jobs");
+      await atlas.waitForSelector(".atlas-detail");
+    }
+    const loaded = atlas.waitForResponse(r => new URL(r.url()).pathname === "/places");
+    places.resolve();
+    await (await loaded).text();
+    await atlas.waitForNetworkIdle({ idleTime: 250 });
+    if (action === "search") assert.equal(await atlas.$eval(".atlas-tools input", e => e.value), "London");
+    else assert.ok(await atlas.$('.atlas-open-jobs[aria-pressed="true"]') && await atlas.$(".atlas-detail"));
+    await atlas.close();
+  }
+  console.log("Map search and jobs panel survived delayed places");
   // Load just the local enhancement. Test the decision and the keyboard path
   // without contacting the app or handing any choices to another service.
   const page = await browser.newPage();

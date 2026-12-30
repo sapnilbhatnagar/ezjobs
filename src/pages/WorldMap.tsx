@@ -76,15 +76,16 @@ export default function WorldMap() {
     [extra, setExtra] = useState<{ key: string; data: IndexAtlas | null }>();
   const params = new URLSearchParams(location.search), every = params.get("industry") === "all";
   const market = params.get("market") || "";
+  const requested = /^[A-Z]{2}$/.test(market) ? market : "";
   const posted = parsePosted(params.get("posted"));
   const dateLabel = POSTED_WINDOWS.find((option) => option.days === posted)!.label;
   const [filters, setFilters] = useState({
       ...emptyFilters,
-      country: /^[A-Z]{2}$/.test(market) ? market : "",
+      country: requested,
       industry: every ? "all" : "",
     }),
     [panel, setPanel] = useState(false),
-    [hiring, setHiring] = useState(!params.get("focus") && /^[A-Z]{2}$/.test(market)),
+    [hiring, setHiring] = useState(!params.get("focus") && !!requested),
     [collapsed, setCollapsed] = useState(false);
   const [query, setQuery] = useState(""),
     [selected, setSelected] = useState(""),
@@ -203,14 +204,16 @@ export default function WorldMap() {
       }
     return labels;
   }, [data, places]);
+  // Keep a requested country until both sources can rule it out. Adding towns
+  // to the same market must not clear a search or dismiss an open job.
+  const country = data === blank || places === undefined || countries.has(requested) ? requested : "";
   useEffect(() => {
-    if (data === blank || city || (market && !countries.has(market) && places === undefined)) return;
-    const country = countries.has(market) ? market : "";
+    if (city) return;
     setFilters((f) => (f.country === country ? f : { ...f, country }));
     setHiring(!!country);
     setQuery("");
     setSelected("");
-  }, [market, data, countries, city, places]);
+  }, [country, city]);
   const searchPlaces = showFirms ? "" : query;
   const term = placeKey(searchPlaces);
   const countryResults = !term
