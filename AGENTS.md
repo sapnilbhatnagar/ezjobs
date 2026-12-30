@@ -7,7 +7,7 @@
 - Search by symbol or heading first. Read relevant sections, limit log output and reuse verified results. For simple questions, answer directly. For longer work, report meaningful findings briefly.
 - Run focused checks first, and run checks that do not depend on each other in parallel. Expand coverage for shared behavior or production risk. Report what changed, what passed and any gaps.
 - Keep plan.md, design.md, progress.md and handover.md current when their content changes. Put history there. Keep this file limited to durable rules. For growth work consult docs/growth-plan.md.
-- Push completed work to sapnilbhatnagar/ezjobs and verify the connected Vercel deployment. Use https://www.ezjobs.company for production. Never restore the retired Vercel domain.
+- Push completed work to sapnilbhatnagar/ezjobs. Deploy changed Workers to Cloudflare and verify the release at https://www.ezjobs.company using docs/operations.md. A Git push alone does not deploy the site. Never restore the retired Vercel domain.
 
 ## Product
 
@@ -22,5 +22,5 @@
 
 ## Operations
 
-- Stay within free Vercel and Supabase budgets. Keep Mapbox at 45,000 loads per month with MapLibre fallback. Never add a payment method. Bound queries and rendering, preserve conditional feed reads and check CPU usage after cadence changes.
+- Stay within free Cloudflare and Supabase budgets. Keep Mapbox at 45,000 loads per month with MapLibre fallback. Never add a payment method. Bound queries and rendering, preserve conditional feed reads and check CPU usage after cadence changes.
 - Keep secrets out of Git and logs. Preserve server-side authorization, confirmed admin checks and production data integrity. Never fabricate jobs, testimonials, revenue or capacity claims.

@@ -1,4 +1,4 @@
-import { browseMarkets, browseViews } from "../../shared/browseMarkets";
+import { browseMarkets, browseViews } from "../../shared/browseMarkets.ts";
 export const publicEdge = "https://ezjobs-public.sapnilbhatnagar07.workers.dev";
 
 type CatalogueResponse = Pick<Response, "ok" | "status" | "json">;
@@ -25,7 +25,7 @@ export function isPublicBrowse(query: string) {
 }
 
 // A slow public edge must not hold up the whole screen. Give it a head start,
-// then use the first complete JSON body. A normal hit never wakes Vercel.
+// then use the first complete JSON body. A normal hit avoids the site API.
 const headStart = 1000;
 const deadline = 5500;
 

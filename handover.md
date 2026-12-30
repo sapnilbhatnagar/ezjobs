@@ -2,13 +2,13 @@
 
 ## 30 December 2026 · Indexing and storage checks
 
-Check the [Google reports and exact URL outcomes](docs/growth-plan.md) before interpreting any new alert. Run `SEO_ORIGIN=https://www.ezjobs.company node scripts/seo/verify-fallback.mjs` for the map query with missing scripts, delayed data and unavailable feeds. Keep the saved filters, canonical map and robots rules intact.
+Google started validation for both [the other 4xx and soft 404 reports](docs/growth-plan.md) on 30 December at 22:32 UTC. Follow each result in Search Console. Check any remaining examples individually before requesting another review. Run `SEO_ORIGIN=https://www.ezjobs.company node scripts/seo/verify-fallback.mjs` for the map query with missing scripts, delayed data and unavailable feeds. Keep the saved filters, canonical map and robots rules intact.
 
 Use the [operator health check](docs/operations.md) to distinguish a storage pause from a polling outage. Watch database bytes and new job IDs after ordinary feed reads. The space recovered by index maintenance can be reused quickly.
 
 ## 30 December 2026 · Search coverage and crawl health
 
-The active Cloudflare versions are site `c22e54f9` and index `5ac0e324`. Snapshot `291e62706fa07ae9` at 18:25 UTC passed the [publication](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52812050406) and [link audit](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52817493963). A manual Job index refresh repeats this audit on the current snapshot. Check the version on each child sitemap before comparing counts. Vercel remains blocked.
+The active Cloudflare versions are site `70846b92` and index `5ac0e324`. Follow the [Cloudflare release procedure](docs/operations.md) and run `node scripts/backend/verify-deployment.mjs` against www after each site release. Snapshot `291e62706fa07ae9` at 18:25 UTC passed the [publication](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52812050406) and [link audit](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52817493963). A manual Job index refresh repeats this audit on the current snapshot. Check the version on each child sitemap before comparing counts.
 
 Read the [dated search and inventory results](docs/growth-plan.md) before the January reviews. Google listed 12 sitemap children when www served 13. Check when Google reads the free preview child. Compare the latest complete Web days and Google AI feature days separately with the decline on 28 December. Check the crawl report, clicked pages and host status before attributing it. Google's server connectivity warning includes earlier failures. The last two dates in the crawl report, 28 and 29 December, showed zero and one server errors respectively. Preserve the search groups, pass terms and submission limits.
 

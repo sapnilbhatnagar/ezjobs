@@ -8,11 +8,11 @@ EzJobs lists professional jobs read straight from employers' own career sites, w
 - [Job Maps](https://www.ezjobs.company/map): which employers are hiring in a city
 - [How listings are checked](https://www.ezjobs.company/about) and [guides](https://www.ezjobs.company/guides)
 
-The site is React, TypeScript and Vite on Vercel, with Supabase for accounts and the live catalogue. Scheduled GitHub Actions read thousands of employer career sites and build one compact index, which a Cloudflare Worker searches and turns into public pages.
+Cloudflare Workers serve the React and TypeScript app built with Vite, its API and the public job pages. Supabase supplies accounts and the live catalogue. Scheduled GitHub Actions read employer career sites and build the wider job index. See the [Cloudflare release checks](docs/operations.md) for deployment and verification.
 
 | Route            | Capability                                                                                                |
 | ---------------- | --------------------------------------------------------------------------------------------------------- |
-| `/`              | Job List: search, filters, saved roles and priorities across every employer                               |
+| `/`              | Worldwide Job Maps, with Job List available at `/?list=1`                                                 |
 | `/jobs`          | Directory: public lists by country, city, role, team and company, and a preview of each role              |
 | `/about`         | How listings are checked, with short walkthroughs                                                         |
 | `/login`         | Email/password accounts, recovery, browser-shortlist import and account data controls                     |

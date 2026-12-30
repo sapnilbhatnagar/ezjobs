@@ -1,8 +1,8 @@
 # EzJobs operated-beta runbook
 
-## 27 December 2026 · Cloudflare site releases
+## Cloudflare site releases
 
-Run npm test and npm run deploy:site from a clean, reviewed checkout with Node 24, Wrangler access and the production public Supabase and PostHog build settings in .env.local. Leave VERCEL_ENV unset during the Vite build. The script checks bundle sizes before retaining older assets, checks both live sitemaps and deploys cloudflare/site/wrangler.jsonc. Verify after propagation by comparing the live homepage entry script with dist/index.html. A push alone does not release this Worker. If needed, use Wrangler rollback with the same config and a known good version. Keep the dashboard routes when rolling back.
+Use Node 24, Wrangler access and the production public Supabase and PostHog build settings in `.env.local`. Leave `VERCEL_ENV` unset during the Vite build. Run the [release checks](#tests-and-release) from a reviewed checkout. A Git push alone does not publish the site. Verify Cloudflare and the live build on www. If needed, use Wrangler rollback with the same config and a known good version. Keep the dashboard routes when rolling back.
 
 Cloudflare owns the HTTPS www catch-all for ezjobs-site. The more specific /job/*, /role/*, /jobs* and /mcp* remain on ezjobs-index. The proxied root has a 308 redirect rule to www. Keep the free limits and fail-closed routing. Do not enable Workers Cache on the static site. Keep fetch_redirect_error enabled so source requests can reject redirects. The 05:00 UTC reserve and 07:20 UTC email schedule belong only to ezjobs-site. The Supabase schedule remains primary. Check actual completed sources as well as HTTP status using the protected health check and the scheduled responses. Do not trigger the email task for a smoke test.
 
@@ -16,7 +16,7 @@ Use the existing destination at https://www.ezjobs.company/api/stripe-webhook. C
 
 ## Verify search access after a release
 
-The job sitemap uses the index Worker's Cloudflare page cache for up to 12 hours before revalidation. The one-hour value in the Vercel header applies only to Vercel. Read `X-EzJobs-Version` on the root and every child. Compare ordinary addresses separately from an uncached read with a unique query string. Count only a complete set from one snapshot at a time.
+The job sitemap uses the index Worker's Cloudflare page cache for up to 12 hours before revalidation. Read `X-EzJobs-Version` on the root and every child. Compare ordinary addresses separately from an uncached read with a unique query string. Count only a complete set from one snapshot at a time.
 
 For wider free previews, use the `searchPreviews` counts in the Job index publish log. A manual publication checks every selected page against its compressed record and sitemap before switching versions. Run `node scripts/seo/verify-directory.mjs` on www to check a live sample, including the original noindex address. Track the cohort by the `/job/…-x` suffix with twelve hexadecimal digits. Its last child sitemap number can change as earlier groups grow or shrink.
 
@@ -114,9 +114,9 @@ Keep `shared/catalogueIntake.ts` aligned with `ezjobs_reconcile_source` and the 
 
 Supabase Cron dispatches feed collection 20 times per hour and runs bounded maintenance every five minutes. The token comes from Vault. An unsuccessful Edge dispatch selects the protected www collector on the next run. Inspect the latest HTTP status and completed source count before changing infrastructure.
 
-Public catalogue cache:60seconds shared caching with120seconds stale-while-revalidate and15seconds browser caching. `STALE` indicates a cached response served while it refreshes. Public reads receive only a publishable key, never an account session. Private data and account responses are not cached.
+Public catalogue reads on www advertise 60 seconds of shared caching, 120 seconds of stale-while-revalidate and 15 seconds of browser caching. The first anonymous browse pages have a separate Cloudflare Worker, `ezjobs-public`. Its `X-EzJobs-Cache` header identifies a hit, a new read or a saved fallback. Private data and account responses stay out of that cache.
 
-Catalogue failures log a sanitized event/category and upstream status/code. Search strings, headers, credentials and notes are not logged. Use Vercel logs for `catalogue_upstream_failure` or `catalogue_connection_failure` when investigating an error.
+Look for `catalogue_upstream_failure` or `catalogue_connection_failure` on `ezjobs-site` when investigating a catalogue error. Use only the sanitised category and upstream status or code. Keep search strings, headers, credentials and notes out of logs.
 
 ## Account data
 
@@ -134,17 +134,23 @@ Backup/restore rehearsal, operational alert ownership, source/map-provider capac
 
 ## Tests and release
 
+For site changes, run the tests and build from the same checkout that will be deployed. The site build checks the bundle budgets before retaining older assets. It checks both live sitemaps and the static routes.
+
 ```sh
-npm test
-npm run test:db
-npm run build
-npm run check:performance
-npx tsc --noEmit --noUnusedLocals
-vercel build --prod --yes --scope grapevine9
-node scripts/check-server-package.mjs
+CLOUDFLARE_ANALYTICS_TOKEN='' npm test
+npm run build:site
 ```
 
-Keep tests outside `api/`; each file there becomes a serverless route. Explicit TypeScript module paths and relative-import rewriting make emitted ESM load correctly. The package check executes all four emitted handlers with native Node. The optional pg-delta/Docker cache warning after a successful remote migration is not a migration failure; local SQL tests use the separate Unix-only PostgreSQL cluster.
+Use `npm run test:db` for database changes. For a reviewed site release, run `npm run deploy:site` and record the Cloudflare version. It rebuilds before deploying `cloudflare/site/wrangler.jsonc`. Verify the published build after propagation.
+
+```sh
+node scripts/backend/verify-deployment.mjs
+node --env-file=.env.local scripts/backend/health.mjs
+SEO_ORIGIN=https://www.ezjobs.company npm run verify:seo -- --compare-build
+SEO_ORIGIN=https://www.ezjobs.company node scripts/seo/verify-fallback.mjs
+```
+
+The deployment check is read-only by default. It compares the live app to `dist`, exercises the public browse cache and checks that a restricted preview is visible while its protected detail API denies anonymous access. Only an explicit `--collect` with operator credentials requests an extra feed collection. The site and job index have separate deployments. Check [search access](#verify-search-access-after-a-release) for changes to either Worker.
 
 `verify-cloud.mjs` creates disposable admin-confirmed `ezjobs-test-…@example.invalid` accounts without emails. Run existing account journeys before deletion checks. Account-control API checks refresh fixture sessions because the sign-out journey deliberately revokes old sessions. `verify-account-controls.mjs --delete-second-fixture` deletes only its second fixture, and the browser account-control check exports/deletes the first. `cleanup-test-accounts.mjs` removes only the dedicated test prefix in this project, then deletes its credential fixture. Never use real customer accounts for these tests.
 

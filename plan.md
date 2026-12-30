@@ -2,7 +2,7 @@
 
 ## 30 December 2026 · Indexing alert and catalogue intake
 
-Check the 406 reported requests against both public sitemap versions. Keep unavailable jobs out of the index, preserve old filters and let the map finish its search before announcing results. Verify the release in Search Console and track each issue separately from search performance.
+Track Google's validation of the 406 other 4xx examples and the single soft 404 separately from search performance. Keep unavailable jobs out of the index, preserve old filters and let the map finish its search before announcing results. Use the [Cloudflare release checks](docs/operations.md) to verify the public preview and protected API on www.
 
 Keep the existing 440 MB reserve for new catalogue jobs. Verify actual first sightings from normal polls after maintenance. Monitor the remaining space and 21-day inventory alongside the wider vacancy trial.
 
