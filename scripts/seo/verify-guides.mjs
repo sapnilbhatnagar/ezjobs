@@ -116,7 +116,7 @@ for (const [route, {title,description}] of Object.entries(productMeta)) {
 report.checks.push('Homepage, Map, Auto Apply, Pricing and About have unique source titles, canonical links, matching descriptions and social tags. Job search routes explain dates and pricing without JavaScript.');
 const sitemap=await get('/sitemap.xml');assert.match(sitemap.response.headers.get('content-type')||'',/(application|text)\/xml/);assert.match(sitemap.body,/^<\?xml/);assert.equal((sitemap.body.match(/<url>/g)||[]).length,manifest.guides.length+9+answers.length);for(const route of ['/','/about','/auto-apply','/pricing','/map','/jobs','/guides',...manifest.guides.map(g=>g.route)])assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin+route}</loc>`));assert.equal((sitemap.body.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)||[]).length,manifest.guides.length+7+answers.length);
 assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin}/</loc><lastmod>2026-12-26</lastmod>`));
-assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin}/about</loc><lastmod>2026-12-25</lastmod>`));
+assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin}/about</loc><lastmod>2026-12-30</lastmod>`));
 assert.ok(sitemap.body.includes(`<loc>${canonicalOrigin}/map</loc><lastmod>2026-12-26</lastmod>`));
 report.checks.push(`Sitemap is XML with all ${manifest.guides.length+9+answers.length} URLs and guide lastmod dates.`);
 const {body: study} = await get(studyPath);

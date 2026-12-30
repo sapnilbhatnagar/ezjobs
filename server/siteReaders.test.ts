@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { siteArrivals, siteReaders } from "./siteReaders";
+import { collectionReaders, siteArrivals, siteReaders } from "./siteReaders";
 
 const at = Date.parse("2026-12-24T15:00:00Z"), zone = "a".repeat(32);
 const row = (count: number, userAgent: string, more: object) => ({ count, dimensions: { userAgent: `Mozilla/5.0 (compatible; ${userAgent}/1.0)`, ...more } });
@@ -77,4 +77,20 @@ it("distinguishes failed requests from closures and includes non-HTML failures f
   expect(report.availability).toHaveLength(7);
   expect(report.availability?.at(-1)).toEqual({ date: day, lists: { requests: 10, failed: 2, http402: 0 },
     vacancies: { requests: 7, failed: 4, http402: 0 }, bingbot: { requests: 13, failed: 8, http402: 7 } });
+});
+
+it("counts verified successful collection reads even when a page is outside the top twelve", async () => {
+  vi.stubEnv("CLOUDFLARE_ANALYTICS_TOKEN", "synthetic");
+  const path = "/jobs/india/role/software-engineer";
+  const send = async (url: unknown, init?: RequestInit) => {
+    if (String(url).includes("/zones?")) return Response.json({ result: [{ id: zone }] });
+    const query = JSON.parse(String(init!.body)).query;
+    for (const part of [path, 'verifiedBotCategory_neq:""', 'edgeResponseStatus:200', 'clientRequestPath_in:', 'EzJobs-SEO-Check'])
+      expect(query).toContain(part);
+    return Response.json({ data: {viewer: {zones: [{
+      bot0: [row(2, "ChatGPT-User", {clientRequestPath:path})], bot1: [], bot2: [], bot3: [],
+    }]}}});
+  };
+  const report = await collectionReaders(at, send as typeof fetch);
+  expect(report?.find(page => page.path === path)?.counts).toEqual([2, 0, 0, 0]);
 });

@@ -1,13 +1,13 @@
 import { audience, dailyReportLink, hogql, publicEvents } from "./posthogRead.ts";
 import { discovery, latest } from "./worldStorage.ts";
-import { siteArrivals, siteReaders } from "./siteReaders.ts";
+import { collectionReaders, siteArrivals, siteReaders } from "./siteReaders.ts";
 import { guidePaths } from "../shared/analytics.ts";
 import { trackedCollections } from "../shared/searchPilot.ts";
 
 const sources = ["reddit", "chatgpt", "google", "bing", "claude", "linkedin", "perplexity"] as const;
 const dayMs = 86400000;
 // Search pages only. Never group arbitrary URLs or send visitor IDs to the admin UI.
-export async function searchLandings() {
+async function consentedLandings() {
   if (!process.env.POSTHOG_PERSONAL_API_KEY) return { status: "disconnected" as const };
   const period = await publicEvents();
   const paths = ["/", "/map", "/jobs", "/job", "/auto-apply", ...guidePaths, ...trackedCollections];
@@ -44,6 +44,14 @@ export async function searchLandings() {
     }),
   );
   return { status: "connected" as const, pages };
+}
+
+export async function searchLandings() {
+  const [activity, crawlers] = await Promise.all([
+    consentedLandings().catch(() => ({ status: "unavailable" as const })),
+    collectionReaders().catch(() => undefined),
+  ]);
+  return { ...activity, crawlers };
 }
 
 export type SearchLandings = Awaited<ReturnType<typeof searchLandings>>;

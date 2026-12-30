@@ -40,6 +40,7 @@ it("serves the original browser draft templates only after admin confirmation", 
 });
 
 it("only returns approved public landing pages from a single bounded query for confirmed admins", async () => {
+  vi.stubEnv("CLOUDFLARE_ANALYTICS_TOKEN", "");
   vi.stubEnv("POSTHOG_PERSONAL_API_KEY","synthetic");
   const read = vi.fn(async (_url: string, init: RequestInit) => {
     const query = JSON.parse(String(init.body)).query.query as string;
@@ -70,13 +71,14 @@ it("only returns approved public landing pages from a single bounded query for c
 });
 
 it("keeps a disconnected or failed landing report separate from an empty result", async () => {
+  vi.stubEnv("CLOUDFLARE_ANALYTICS_TOKEN", "");
   const read = vi.fn().mockRejectedValueOnce(Error()).mockResolvedValueOnce(Response.json({ results: [] }));
   vi.stubGlobal("fetch", read);
   vi.stubEnv("POSTHOG_PERSONAL_API_KEY", "");
   expect(await searchLandings()).toEqual({status: "disconnected"});
   expect(read).not.toHaveBeenCalled();
   vi.stubEnv("POSTHOG_PERSONAL_API_KEY", "synthetic");
-  await expect(searchLandings()).rejects.toThrow();
+  expect(await searchLandings()).toMatchObject({status: "unavailable"});
   expect(await searchLandings()).toEqual({ status: "connected", pages: [] });
 });
 

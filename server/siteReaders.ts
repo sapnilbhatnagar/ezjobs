@@ -1,3 +1,4 @@
+import { trackedCollections } from "../shared/searchPilot.ts";
 import { bingReport, type BingDay } from "../shared/bing.ts";
 export type { BingDay } from "../shared/bing.ts";
 
@@ -59,9 +60,7 @@ function availability(found: Record<string, Row[]>, dates: string[]) {
   });
 }
 
-export async function siteReaders(at = Date.now(), send: typeof fetch = fetch) {
-  const token = process.env.CLOUDFLARE_ANALYTICS_TOKEN;
-  if (!token) return { status: "disconnected" as const };
+async function readerClient(token: string, send: typeof fetch) {
   const ask = async (path: string, init: RequestInit = {}) => {
     const answer = await send(api + path, { ...init, signal: AbortSignal.timeout(9000), headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" } });
     if (!answer.ok) throw Error("cloudflare_" + answer.status);
@@ -69,6 +68,40 @@ export async function siteReaders(at = Date.now(), send: typeof fetch = fetch) {
   };
   const zone = (await ask("/zones?name=ezjobs.company")).result?.[0]?.id;
   if (!/^[a-f0-9]{32}$/.test(zone)) throw Error("cloudflare_missing_site");
+  return { ask, zone };
+}
+
+// One exact path allowlist, independent of the sitewide top pages. A truncated
+// aggregate cannot tell us which pages had zero verified requests.
+export async function collectionReaders(at = Date.now(), send: typeof fetch = fetch) {
+  const token = process.env.CLOUDFLARE_ANALYTICS_TOKEN;
+  if (!token) return;
+  const { ask, zone } = await readerClient(token, send);
+  const from = new Date(at - 13 * dayMs).toISOString().slice(0, 10);
+  const fields = ["ChatGPT-User", "OAI-SearchBot", "bingbot", "Googlebot"];
+  const filters = `datetime_geq:"${from}T00:00:00Z",datetime_leq:"${new Date(at).toISOString()}",
+    clientRequestHTTPHost:"www.ezjobs.company",clientRequestHTTPMethodName:"GET",edgeResponseStatus:200,
+    edgeResponseContentTypeName:"html",verifiedBotCategory_neq:"",userAgent_notlike:"%EzJobs-SEO-Check%",
+    clientRequestPath_in:${JSON.stringify(trackedCollections)}`;
+  const groups = fields.map((agent, i) =>
+    `bot${i}:httpRequestsAdaptiveGroups(limit:${trackedCollections.length + 1},filter:{${filters},userAgent_like:"%${agent}%"}){count dimensions{clientRequestPath}}`);
+  const body = await ask("/graphql", { method: "POST", body: JSON.stringify({
+    query: `{viewer{zones(filter:{zoneTag:"${zone}"}){${groups.join(" ")}}}}`,
+  }) });
+  const data = body.data?.viewer?.zones?.[0];
+  if (body.errors?.length || !data) throw Error("cloudflare_missing_results");
+  const series = fields.map((_, i) => {
+    const rows: Row[] = data["bot" + i];
+    if (!Array.isArray(rows) || rows.length > trackedCollections.length) throw Error("incomplete_collection_counts");
+    return new Map(rows.map(row => [row.dimensions.clientRequestPath, row.count]));
+  });
+  return trackedCollections.map(path => ({ path, counts: series.map(values => values.get(path) ?? 0) }));
+}
+
+export async function siteReaders(at = Date.now(), send: typeof fetch = fetch) {
+  const token = process.env.CLOUDFLARE_ANALYTICS_TOKEN;
+  if (!token) return { status: "disconnected" as const };
+  const { ask, zone } = await readerClient(token, send);
   const dates = Array.from({ length: 14 }, (_, i) => new Date(at - (13 - i) * dayMs).toISOString().slice(0, 10));
   // Anyone can call themselves ChatGPT, so only readers Cloudflare has confirmed count. It does not confirm Perplexity's.
   const scope = `datetime_geq:"${dates[0]}T00:00:00Z",datetime_leq:"${new Date(at).toISOString()}",edgeResponseContentTypeName:"html"`;

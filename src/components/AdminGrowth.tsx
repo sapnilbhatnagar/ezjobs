@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { getBackend, rpc } from "../lib/backend";
 import { guidePaths } from "../../shared/analytics";
-import { pilotPaths, trackedCollections } from "../../shared/searchPilot";
+import { internationalPairs, pilotPaths, trackedCollections } from "../../shared/searchPilot";
 import { checkPage } from "../lib/checkPilot";
 import { ago } from "../lib/freshness";
 import type { SearchReport } from "../../server/searchConsole";
@@ -742,7 +742,32 @@ function pageName(path: string) {
   return path.split("/").slice(path.startsWith("/jobs/") ? 2 : -2).join(" · ").replaceAll("-", " ").replace(/\b\w/g, (x) => x.toUpperCase());
 }
 
+const pairLabels = new Map<string, string>(internationalPairs.flatMap(([page, control], i) =>
+  [[page, `Revised ${i + 1}`], [control, `Comparison ${i + 1}`]] as const));
+
 export function LandingReport({ data }: { data: SearchLandings }) {
+  return <>
+    <section className="admin-card">
+      <div className="panel-title"><h2>Verified crawler requests</h2><span>Cloudflare · 14 days · UTC</span></div>
+      {data.crawlers ? <details>
+        <summary>Named collections</summary>
+        <p>Sampled HTML requests with status 200.</p>
+        <div className="admin-table-wrap"><table className="admin-table">
+          <thead><tr><th>Collection</th><th>Trial</th><th>ChatGPT-User</th><th>OAI-SearchBot</th><th>Bingbot</th><th>Googlebot</th></tr></thead>
+          <tbody>{data.crawlers.map(({path, counts}) => <tr key={path}>
+            <td>{pageName(path)}</td>
+            <td>{pairLabels.get(path) ?? "Outside trial"}</td>
+            {counts.map((count, i) => <td key={i}>{n(count)}</td>)}
+          </tr>)}</tbody>
+        </table></div>
+      </details> : <p role="status">Verified collection counts unavailable.</p>}
+    </section>
+    <ConsentedLandings data={data} />
+  </>;
+}
+
+function ConsentedLandings({ data }: { data: SearchLandings }) {
+  if (data.status === "unavailable") return <p role="status" className="admin-card">PostHog landing page activity unavailable.</p>;
   if (data.status === "disconnected") {
     return <p role="status" className="admin-card">Connect PostHog read access to see landing page activity.</p>;
   }
@@ -758,16 +783,16 @@ export function LandingReport({ data }: { data: SearchLandings }) {
       </p>
       {data.pages.length ? (
         <>
-          <p>Each source includes tagged visits and referrals. Visitors are distinct per page. Other columns count events. Signup requests exclude sign-in and do not establish email confirmation. Purchases require a confirmed checkout and a return to EzJobs. Lifetime purchases are included in purchases. Verified crawler requests appear separately in the reader report.</p>
+          <p>Tags and referrals count. Signup requests can precede confirmation. Purchases include lifetime and require a verified return from checkout.</p>
           {["ChatGPT", "Bing", "Google"].map(name => (
             <details key={name}>
               <summary>{name} landing pages</summary>
               <div className="admin-table-wrap">
                 <table className="admin-table">
-                  <thead><tr>{["Landing page", "Visitors", "Previews", "Saves", "Pass selections", "Signup requests", "Checkout starts", "Purchases", "Lifetime"].map(label => <th key={label}>{label}</th>)}</tr></thead>
+                  <thead><tr>{["Landing page", "Trial", "Visitors", "Previews", "Saves", "Pass selections", "Signup requests", "Checkout starts", "Purchases", "Lifetime"].map(label => <th key={label}>{label}</th>)}</tr></thead>
                   <tbody>{data.pages.map(({path, channels}) => {
                     const row = channels.find(channel => channel.source === name.toLowerCase());
-                    return <tr key={path}><td>{pageName(path)}</td>
+                    return <tr key={path}><td>{pageName(path)}</td><td>{pairLabels.get(path) ?? "Outside trial"}</td>
                       {[row?.visitors, row?.previews, row?.saves, row?.selections, row?.signups, row?.starts, row?.purchases, row?.lifetime].map((value, i) =>
                         <td key={i}>{value == null ? "Unavailable" : n(value)}</td>)}</tr>;
                   })}</tbody>
@@ -798,8 +823,8 @@ export function LandingReport({ data }: { data: SearchLandings }) {
             </table>
           </div>
           <p>
-            Visitors count distinct IDs per page across all sources. Search and AI counts require a matching
-            referrer. Previews and checkout starts count events across all sources. We exclude signed-in admins and visitor IDs that opened Admin in the past 14 days. Other devices can include staff.
+            Visitors count distinct IDs per page. Search and AI require a matching
+            referrer. Other columns count events. Admin IDs and visits to Admin are excluded. Other devices can include staff.
           </p>
         </>
       ) : <p>No consented activity recorded for these landing pages yet.</p>}

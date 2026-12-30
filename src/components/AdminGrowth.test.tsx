@@ -23,12 +23,14 @@ afterEach(() => {
 });
 
 it("separates search referrals from all-source preview and checkout events", () => {
-  const data = { status: "connected" as const, pages: [
+  const data = { status: "connected" as const, crawlers: [{path:"/jobs/india/role/software-engineer", counts:[1,0,2,3]}], pages: [
     { path: "/guides/graduate-jobs-london", visitors: 2, search: 1, ai: 0, previews: 5, checkouts: 1, channels: [] },
     { path: "/jobs/remote/engineering", visitors: 1, search: 0, ai: 1, previews: 3, checkouts: 0, channels: [] },
   ] };
   const html = renderToStaticMarkup(<LandingReport data={data} />);
   expect(html).toContain("Guides · Graduate Jobs London");
+  expect(html).toContain("ChatGPT-User");
+  expect(html).toContain("Revised 13");
   expect(html).toContain('href="/jobs/remote/engineering"');
   expect(html).toContain("<td>2</td><td>1</td><td>0</td><td>5</td><td>1</td>");
   expect(html).toContain("matching referrer");
@@ -92,10 +94,10 @@ it("shows partial traffic reports across years without requiring an index snapsh
 });
 
 it("offers webmaster links on quiet days and distinguishes missing access", () => {
-  const empty = renderToStaticMarkup(<LandingReport data={{status:"connected", pages:[]}} />);
+  const empty = renderToStaticMarkup(<LandingReport data={{status:"connected", pages:[], crawlers:undefined}} />);
   expect(empty).toContain("No consented activity");
   expect(empty).toContain("Bing Webmaster Tools");
-  const disconnected = renderToStaticMarkup(<LandingReport data={{status:"disconnected"}} />);
+  const disconnected = renderToStaticMarkup(<LandingReport data={{status:"disconnected", crawlers:undefined}} />);
   expect(disconnected).toContain("Connect PostHog");
   expect(disconnected).not.toContain("No consented activity");
 });
