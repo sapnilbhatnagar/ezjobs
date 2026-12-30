@@ -21,7 +21,7 @@ export function bucket(path: string) {
 // A list file can predate a renderer deployment by four hours. Refresh only
 // the files with revised results and keep one shared cache key per file.
 const revised = new Set(resultPages.map(bucket));
-const international = new Set([...internationalPages, "/jobs/united-kingdom", "/jobs/germany", "/jobs/india"].map(bucket));
+const international = new Set([...internationalPages, "/jobs/united-kingdom", "/jobs/germany", "/jobs/india", "/jobs/united-states", "/jobs/canada", "/jobs", "/jobs/europe", "/jobs/remote"].map(bucket));
 // The employer links and internship correction followed the first render
 // on the same day. Refresh those files without another submission to Bing.
 const revisedKey = resultRevision + "-2";
@@ -50,7 +50,7 @@ export async function cachedList(path: string, cache: CacheStore, load: (part: n
   if (!collection(path)) return null;
   const part = bucket(path);
   // Separate cache keys from every routable document. No visitor headers or query parameters.
-  const key = `https://www.ezjobs.company/.ezjobs-list-cache/${international.has(part) ? internationalRevision : revised.has(part) ? revisedKey : "v1"}/${part}`;
+  const key = `https://www.ezjobs.company/.ezjobs-list-cache/${international.has(part) ? internationalRevision + "-2" : revised.has(part) ? revisedKey : "v1"}/${part}`;
   try {
     const cached = await cache.match(key).catch(() => undefined);
     const res = cached ?? await load(part);

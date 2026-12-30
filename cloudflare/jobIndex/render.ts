@@ -268,7 +268,7 @@ function related(ix: JobIndex, spec: Spec, kinds: [number, number][]) {
     add("from", `Remote ${role ? role.name + " " : spec.kind === "tech" ? "tech " : spec.kind === "startup" ? "startup " : ""}jobs by where you live`, homes);
   }
   add("role-places", role ? `${upper(role.name)} jobs by place` : "", role ? cities : []);
-  add("by-country", "By country", countries);
+  add("by-country", "By country", countries, spec.path === "/jobs" ? ix.byCountry.size : 60);
   add("by-city", spec.country === undefined ? "Largest cities" : "By city", role ? [] : cities, spec.country === undefined ? 80 : 400);
   add("by-state", "By state", places);
   // "Remote jobs in Germany" leads to each remote role in Germany, and so does "Remote tech jobs in Germany".
@@ -283,7 +283,11 @@ function related(ix: JobIndex, spec: Spec, kinds: [number, number][]) {
       if (ix.pages.has(path) && !more.some(([p]) => p === path))
         more.push([path, upper(parsePage(path, ix)!.title), ix.pages.get(path)![0]]);
   }
-  add("by-role", role ? `Other roles ${spec.where || "worldwide"}` : "By role", roles, spec.kind === "country" ? families.length : 140, (path) => { const { group } = families[familyBySlug.get(path.split("/role/")[1].split("/")[0])!]; return group === role?.group ? 2 : TECH_GROUPS.has(group) ? 1 : 0; });
+  // Include all direct children on the global, national, regional and remote
+  // hubs. Neighbour lists retain their existing size and relevance order.
+  const roleLimit = spec.kind === "country" || spec.kind === "area" || spec.path === "/jobs" || spec.path === "/jobs/remote"
+    ? families.length : 140;
+  add("by-role", role ? `Other roles ${spec.where || "worldwide"}` : "By role", roles, roleLimit, (path) => { const { group } = families[familyBySlug.get(path.split("/role/")[1].split("/")[0])!]; return group === role?.group ? 2 : TECH_GROUPS.has(group) ? 1 : 0; });
   add("more", "More ways to browse", [...here, ...more], 160);
   add("elsewhere", role ? `${upper(role.name)} jobs elsewhere` : "", elsewhere, 40);
   // Someone who asked where they can work from needs their own list, its roles and the lists beside it.

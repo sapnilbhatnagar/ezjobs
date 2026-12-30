@@ -29,10 +29,10 @@ export function auditLinks(graph: Graph) {
   for (const [path, depth] of depths) for (const link of graph.get(path) ?? [])
     if (graph.has(link) && !depths.has(link)) depths.set(link, depth + 1);
   const missing = [...graph.keys()].filter(path => !depths.has(path));
-  const countryRoles = [...graph.keys()].filter(path => /^\/jobs\/[^/]+\/role\/[^/]+$/.test(path) &&
+  const missingRoles = [...graph.keys()].filter(path => /^\/jobs\/[^/]+\/role\/[^/]+$/.test(path) &&
     !graph.get(path.split("/role/")[0])?.includes(path));
   return { pages: graph.size, maxDepth: Math.max(...depths.values()), unreachable: missing.length,
-    broken: broken.size, missingParentLinks: countryRoles.length, examples: [missing.slice(0, 5), [...broken].slice(0, 5), countryRoles.slice(0, 5)] };
+    broken: broken.size, missingParentLinks: missingRoles.length, examples: [missing.slice(0, 100), [...broken].slice(0, 5), missingRoles.slice(0, 5)] };
 }
 
 export function packLists(ix: JobIndex, lane = 0, lanes = 1, audit = false) {
