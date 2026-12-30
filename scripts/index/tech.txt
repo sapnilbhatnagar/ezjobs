@@ -2426,3 +2426,10 @@ zuto  # Zuto
 
 meesho  # Meesho
 tala  # Tala
+paytm-payments-services  # Paytm Payments Services
+jeeves-inc  # Jeeves Inc.
+uber  # Uber
+-bridgestone  # Bridgestone
+skeleton-technologies  # Skeleton Technologies
+-secheron-hasler-group  # Sécheron Hasler Group
+-tatu-city  # Tatu City

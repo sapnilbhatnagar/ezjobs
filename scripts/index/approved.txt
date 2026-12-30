@@ -31801,3 +31801,10 @@ workday:zekelman/Careers/wd12  # Zekelman
 lever:meesho  # Meesho
 lever:tala  # Tala
 greenhouse:momentumegypt  # Momentum Solutions Egypt
+lever:paytmpayments  # Paytm Payments Services
+lever:tryjeeves = Jeeves Inc.
+oracle:iaziqy.fa.ocs.oraclecloud.com/CX_1  # Uber
+successfactors:careers.bridgestone-emea.com  # Bridgestone
+workable:skeletontech  # Skeleton Technologies
+workable:secheron-s-dot-a  # Sécheron Hasler Group
+workable:tatucity  # Tatu City
