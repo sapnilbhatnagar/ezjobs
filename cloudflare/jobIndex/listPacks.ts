@@ -50,7 +50,7 @@ export async function cachedList(path: string, cache: CacheStore, load: (part: n
   if (!collection(path)) return null;
   const part = bucket(path);
   // Separate cache keys from every routable document. No visitor headers or query parameters.
-  const key = `https://www.ezjobs.company/.ezjobs-list-cache/${international.has(part) ? internationalRevision + "-2" : revised.has(part) ? revisedKey : "v1"}/${part}`;
+  const key = `https://www.ezjobs.company/.ezjobs-list-cache/${international.has(part) ? internationalRevision + "-3" : revised.has(part) ? revisedKey : "v1"}/${part}`;
   try {
     const cached = await cache.match(key).catch(() => undefined);
     const res = cached ?? await load(part);

@@ -265,7 +265,7 @@ function related(ix: JobIndex, spec: Spec, kinds: [number, number][]) {
       const at = [`/jobs/remote/${slug}${tail}`, ...(slug === "worldwide" ? [] : [`/jobs/${slug}/remote${tail}`])].find((p) => ix.pages.has(p) && p !== spec.path);
       return at ? [[at, slug === "worldwide" ? "Anywhere in the world" : HOMES[slug].name, ix.pages.get(at)![0]]] : [];
     });
-    add("from", `Remote ${role ? role.name + " " : spec.kind === "tech" ? "tech " : spec.kind === "startup" ? "startup " : ""}jobs by where you live`, homes, 60, path => Number(path.startsWith("/jobs/remote/worldwide")));
+    add("from", `Remote ${role ? role.name + " " : spec.kind === "tech" ? "tech " : spec.kind === "startup" ? "startup " : ""}jobs by where you live`, homes, homes.length, path => Number(path.startsWith("/jobs/remote/worldwide")));
   }
   // City URLs sit under the country, even when a state is a better parent
   // for a smaller city outside the national list of 400.
