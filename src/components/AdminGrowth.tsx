@@ -383,7 +383,9 @@ function Operations({ data: d }: { data: Monitor }) {
 type Reading = Extract<Growth["readers"], { status: "connected" }>;
 type Arrivals = Extract<Growth["arrivals"], { status: "connected" }>;
 const cameNote = "Referrers and tags identify requests. Repeats, bots and failed loads can count. Cached pages can be missed.";
-function failures({ requests, failed, http402 }: NonNullable<Reading["availability"]>[number]["bingbot"]) {
+function failures(counts: NonNullable<Reading["availability"]>[number]["bingbot"]) {
+  if (!counts) return "Unavailable";
+  const { requests, failed, http402 } = counts;
   return requests ? n(failed) + " of " + n(requests) + (http402 ? " · " + n(http402) + " HTTP 402" : "") : "No requests observed";
 }
 
@@ -481,14 +483,14 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
         {arrivals && <p>Job pages · {referred}. {cameNote}</p>}
         {reading?.availability && <>
           <h3>Page availability</h3>
-          <p>Failed GET requests include HTTP 402, HTTP 429 and server errors. Cloudflare may sample traffic. Today is incomplete.</p>
+          <p>Failures include HTTP 402, 429 and server errors. Bot totals cover all of www. Cloudflare may sample requests. Today is incomplete.</p>
           <div className="admin-table-wrap">
             <table className="admin-table">
-              <thead><tr><th>Day · UTC</th><th>Directory pages</th><th>Vacancies</th><th>Verified Bingbot · sitewide</th></tr></thead>
+              <thead><tr><th>Day · UTC</th><th>Directory pages</th><th>Vacancies</th><th>Verified Bingbot</th><th>Verified Googlebot</th></tr></thead>
               <tbody>{reading.availability.slice().reverse().map(day => (
                 <tr key={day.date}>
                   <td>{day.date}</td>
-                  {[day.lists, day.vacancies, day.bingbot].map((counts, i) => <td key={i}>{failures(counts)}</td>)}
+                  {[day.lists, day.vacancies, day.bingbot, day.googlebot].map((counts, i) => <td key={i}>{failures(counts)}</td>)}
                 </tr>
               ))}</tbody>
             </table>
@@ -502,7 +504,7 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
   const stats = arrivals?.bingStats;
   const metric = (label: string, data?: Arrivals["bingStats"]["clicks"]) =>
     [label, data ? n(data.value) : "No figure", data?.note ?? "Awaiting a report from Bing"];
-  const access = source === "bing" ? reading?.availability?.at(-1) : undefined;
+  const access = source === "bing" || source === "google" ? reading?.availability?.at(-1) : undefined;
   return (
     <>
       <div className="admin-kpis">
@@ -575,7 +577,7 @@ export function Readers({ reading, arrivals, source }: { reading?: Reading; arri
           )}
         </div>
         <p>{since}</p>
-        {access && <p>Verified Bingbot failures · {date(access.date, false)} UTC so far · {failures(access.bingbot)} ·{" "}
+        {access && <p>Verified {name}bot failures · {date(access.date, false)} UTC so far · {failures(source === "bing" ? access.bingbot : access.googlebot)} ·{" "}
           <a className="admin-action" href="#growth">Page availability</a></p>}
         {own && (
           <Trend

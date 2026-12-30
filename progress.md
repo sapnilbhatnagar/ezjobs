@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 30 December 2026 · Verified Googlebot availability
+
+Added Googlebot to the existing Cloudflare request in Admin. The availability table distinguishes failed requests and the HTTP 402 subset for each crawler. A missing or truncated series leaves the other columns usable. The [live query and URL checks](docs/growth-plan.md) found 649 Googlebot 402 responses on 27 December and none in the next 6,632 requests. All 36 checked paths still in the sitemap returned 200. Checked the report locally against the live aggregates in both colour modes at laptop widths from 1,024 to 1,440 pixels. All 1,357 tests, both type checks and the unchanged bundle limits passed.
+
 ## 30 December 2026 · Google exclusions and new catalogue jobs
 
 The [full retest](docs/growth-plan.md) found zero remaining HTTP 402 responses across all 406 Google examples. The single soft 404 appeared on a working map filter that briefly reported an empty and completed list. The map now waits for the selected results and keeps the Directory available after a failed read. The saved Google report now covers 28 December and retains the verified Web totals.

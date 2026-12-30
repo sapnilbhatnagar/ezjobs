@@ -6,6 +6,8 @@ The map list follows its selected data source. Loading pins and loading jobs can
 
 Admin uses the same pin and payments icons in navigation and the operational cards. The database card reports the space available for new catalogue jobs separately from the plan size.
 
+Page availability shows seven UTC dates for the Directory and vacancy pages alongside verified Bingbot and Googlebot requests across www. Each search channel shows its own current-day failures. Distinguish missing counts from days with no observed requests.
+
 ## 30 December 2026 · Public vacancy previews
 
 Selected free vacancies from the wider index use one canonical `/job/` address across Directory cards, structured links and sitemaps. Keep original `/role/` links working for bookmarks and the app. Show the employer excerpt under Job preview, link to the employer for the full description and application, and keep relevant collections alongside it. These pages use WebPage markup. Reserve JobPosting for qualifying full catalogue adverts.

@@ -27,6 +27,12 @@ After the Cloudflare release on 30 December, the map showed 40 of 4,108 jobs wit
 
 Intake resumed at 22:24 UTC after index maintenance brought the database below 440 MB. By 22:40, ordinary feed reads had added 80 open roles from 13 employers with recent dates and stored text. Four appeared on the first public page sorted by recency. Five sampled job pages returned 200, with the two free destinations available and the three restricted destinations withheld. Count admissions, sitemap inclusion and Google indexing separately.
 
+### Cloudflare crawler checks on 30 December
+
+The Admin availability query found 649 HTTP 402 responses among 4,789 verified Googlebot GETs on www on 27 December. From 28 December to 30 December at 22:46 UTC, 6,632 Googlebot GETs included zero HTTP 402 and two HTTP 503 responses. These are sampled requests. A single URL can account for several requests. The two 503 paths were outside the 18:25 sitemap. One returned 200 with noindex and one returned 404 with noindex on retest.
+
+Through 22:49 UTC on 30 December, the Directory and vacancy routes recorded 4,934 HTTP 503 responses. Of these, 4,855 involved verified crawlers sharing the 500-build allowance. The Worker reported that allowance exhausted. Two involved other verified crawlers and 77 had no verified classification. Across the latter groups and the AI Search group, all 36 distinct paths still in the sitemap returned 200 with an indexable, matching canonical. Of 13 paths outside it, nine returned 200 and four returned 404 with noindex. Keep the existing limits.
+
 ### Google coverage on 25 December
 
 [Search Console](https://search.google.com/search-console/index?resource_id=https%3A%2F%2Fwww.ezjobs.company%2F) reported 32,639 indexed of 50,840 known URLs across www (64.2%). Filtering the same report by `/jobs-sitemap.xml` gave 21,618 of 37,193 (58.1%), including both vacancies and collections. Keep these denominators with the dated report. Of 15,575 excluded addresses in that filter, 14,708 were discovered and awaiting a crawl (94.4%), 520 were crawled, 130 had server errors, 120 had noindex, 86 were missing, six redirected and five had a different Google canonical.

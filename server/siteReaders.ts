@@ -35,6 +35,7 @@ const delivery = {
   lists: 'OR:[{clientRequestPath:"/jobs"},{clientRequestPath_like:"/jobs/%"}]',
   vacancies: 'OR:[{clientRequestPath_like:"/job/%"},{clientRequestPath_like:"/role/%"}]',
   bingbot: 'verifiedBotCategory_neq:"",OR:[{userAgent_like:"%bingbot%"},{userAgent_like:"%Bingbot%"}]',
+  googlebot: 'verifiedBotCategory_neq:"",userAgent_like:"%Googlebot%"',
 };
 type Series = keyof typeof delivery;
 function availabilityQuery(from: string, to: string) {
@@ -44,10 +45,11 @@ function availabilityQuery(from: string, to: string) {
 }
 
 function availability(found: Record<string, Row[]>, dates: string[]) {
-  const keys = Object.keys(delivery) as Series[];
-  if (keys.some(k => !Array.isArray(found[k]) || found[k].length >= 1000)) return;
+  const complete = (key: Series) => Array.isArray(found[key]) && found[key].length < 1000;
+  if (!(Object.keys(delivery) as Series[]).some(complete)) return;
   return dates.map(date => {
     const count = (key: Series) => {
+      if (!complete(key)) return;
       let requests = 0, failed = 0, http402 = 0;
       for (const { count, dimensions: d } of found[key]) if (d.date === date) {
         requests += count;
@@ -56,7 +58,7 @@ function availability(found: Record<string, Row[]>, dates: string[]) {
       }
       return { requests, failed: failed + http402, http402 };
     };
-    return { date, lists: count("lists"), vacancies: count("vacancies"), bingbot: count("bingbot") };
+    return { date, lists: count("lists"), vacancies: count("vacancies"), bingbot: count("bingbot"), googlebot: count("googlebot") };
   });
 }
 

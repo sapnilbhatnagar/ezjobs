@@ -161,11 +161,18 @@ it("separates search access from training failures in each service report", () =
 
 it("shows downtime separately from search referrals and marks the partial day", () => {
   const reading = { status: "connected" as const, since: "2026-12-24", readers: [], availability: [
-    { date: "2026-12-24", lists: { failed: 4, requests: 20, http402: 0 }, vacancies: { failed: 0, requests: 0, http402: 0 }, bingbot: { failed: 1, requests: 9, http402: 1 } },
+    { date: "2026-12-24", lists: { failed: 4, requests: 20, http402: 0 }, vacancies: { failed: 0, requests: 0, http402: 0 },
+      bingbot: { failed: 1, requests: 9, http402: 1 }, googlebot: { failed: 4, requests: 15, http402: 3 } },
   ] };
   const html = renderToStaticMarkup(<Readers reading={reading} />);
-  for (const text of ["Verified Bingbot", "Today is incomplete", "4 of 20", "No requests observed", "1 of 9", "1 HTTP 402"]) expect(html).toContain(text);
+  for (const text of ["Verified Bingbot", "Verified Googlebot", "Today is incomplete", "4 of 20", "No requests observed", "1 of 9", "1 HTTP 402", "4 of 15", "3 HTTP 402"]) expect(html).toContain(text);
   const bing = renderToStaticMarkup(<Readers source="bing" reading={reading} />);
   expect(bing).toContain("Verified Bingbot failures · 24 Dec UTC so far · 1 of 9 · 1 HTTP 402");
-  expect(renderToStaticMarkup(<Readers source="google" reading={reading} />)).not.toContain("Verified Bingbot");
+  const google = renderToStaticMarkup(<Readers source="google" reading={reading} />);
+  expect(google).toContain("Verified Googlebot failures · 24 Dec UTC so far · 4 of 15 · 3 HTTP 402");
+  expect(google).not.toContain("Verified Bingbot");
+  expect(bing).not.toContain("Verified Googlebot");
+  expect(renderToStaticMarkup(<Readers source="chatgpt" reading={reading} />)).not.toContain("UTC so far");
+  const partial = { ...reading, availability: [{ ...reading.availability[0], googlebot: undefined }] };
+  expect(renderToStaticMarkup(<Readers source="google" reading={partial} />)).toContain("UTC so far · Unavailable");
 });

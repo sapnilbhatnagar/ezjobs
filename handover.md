@@ -4,6 +4,8 @@
 
 Google started validation for both [the other 4xx and soft 404 reports](docs/growth-plan.md) on 30 December at 22:32 UTC. Follow each result in Search Console. Check any remaining examples individually before requesting another review. Run `SEO_ORIGIN=https://www.ezjobs.company node scripts/seo/verify-fallback.mjs` for the map query with missing scripts, delayed data and unavailable feeds. Keep the saved filters, canonical map and robots rules intact.
 
+Check Page availability in Admin for seven days of verified Googlebot and Bingbot failures. The sitewide crawler totals include responses for assets and repeat requests. Use Search Console for unique URL examples. On 30 December most 503s on Directory and vacancy routes belonged to bulk crawlers sharing a separate allowance.
+
 Use the [operator health check](docs/operations.md) to distinguish a storage pause from a polling outage. Watch database bytes and new job IDs after ordinary feed reads. The space recovered by index maintenance can be reused quickly.
 
 ## 30 December 2026 · Search coverage and crawl health

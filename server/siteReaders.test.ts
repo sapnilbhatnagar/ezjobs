@@ -58,25 +58,46 @@ it("adds up two weeks of arrivals with the administrator's own session", async (
   await expect(siteArrivals("", at, (async () => new Response("", { status: 403 })) as typeof fetch)).rejects.toThrow("report_403");
 });
 
-it("distinguishes failed requests from closures and includes non-HTML failures for verified Bingbot", async () => {
+it("separates closures from non-HTML and HTML failures for each verified search crawler", async () => {
   vi.stubEnv("CLOUDFLARE_ANALYTICS_TOKEN", "synthetic");
   const day = "2026-12-24";
   const sample = (count: number, edgeResponseStatus: number) => ({ count, dimensions: { date: day, edgeResponseStatus } });
   const send = async (url: unknown, init?: RequestInit) => {
     if (String(url).includes("/zones?")) return Response.json({ result: [{ id: zone }] });
     const query = JSON.parse(String(init!.body)).query.split("lists:httpRequestsAdaptiveGroups")[1];
-    expect(query).toContain('verifiedBotCategory_neq:""');
+    for (const bot of ["Bingbot", "Googlebot"]) {
+      const series = query.split(bot.toLowerCase() + ":httpRequestsAdaptiveGroups")[1].split("){count")[0];
+      expect(series).toContain('verifiedBotCategory_neq:""');
+      expect(series).toContain('userAgent_like:"%' + bot + '%"');
+      expect(series).toContain('clientRequestHTTPHost:"www.ezjobs.company"');
+      expect(series).toContain('clientRequestHTTPMethodName:"GET"');
+      expect(series).toContain('userAgent_notlike:"%EzJobs-SEO-Check%"');
+    }
     expect(query).not.toContain("edgeResponseContentTypeName");
-    expect(query).toContain('userAgent_notlike:"%EzJobs-SEO-Check%"');
     return Response.json({ data: { viewer: { zones: [{
       all: [], lists: [sample(8, 200), sample(2, 503)], vacancies: [sample(1, 410), sample(4, 429), sample(2, 404)],
       bingbot: [sample(5, 200), sample(1, 502), sample(7, 402)],
+      googlebot: [sample(8, 200), sample(3, 402), sample(1, 503), sample(2, 404), sample(1, 410)],
     }] } } });
   };
   const report = await siteReaders(at, send as typeof fetch);
   expect(report.availability).toHaveLength(7);
   expect(report.availability?.at(-1)).toEqual({ date: day, lists: { requests: 10, failed: 2, http402: 0 },
-    vacancies: { requests: 7, failed: 4, http402: 0 }, bingbot: { requests: 13, failed: 8, http402: 7 } });
+    vacancies: { requests: 7, failed: 4, http402: 0 }, bingbot: { requests: 13, failed: 8, http402: 7 },
+    googlebot: { requests: 15, failed: 4, http402: 3 } });
+});
+
+it("keeps other counts when a crawler series is missing or truncated", async () => {
+  vi.stubEnv("CLOUDFLARE_ANALYTICS_TOKEN", "synthetic");
+  const send = async (url: unknown) => String(url).includes("/zones?")
+    ? Response.json({ result: [{ id: zone }] })
+    : Response.json({ data: { viewer: { zones: [{
+        all: [], lists: [], bingbot: [], googlebot: Array(1000).fill(row(1, "Googlebot", {})),
+      }] } } });
+  const today = (await siteReaders(at, send as typeof fetch)).availability?.at(-1);
+  expect(today?.googlebot).toBeUndefined();
+  expect(today?.vacancies).toBeUndefined();
+  expect(today?.bingbot).toEqual({ requests: 0, failed: 0, http402: 0 });
 });
 
 it("counts verified successful collection reads even when a page is outside the top twelve", async () => {
