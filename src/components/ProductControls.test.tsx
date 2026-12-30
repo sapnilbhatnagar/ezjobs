@@ -9,8 +9,8 @@ vi.mock("../lib/Access", () => ({ useAccess: () => ({ active: false, loading: fa
 vi.mock("../lib/useInteractionSound", () => ({ useInteractionSound: () => ({ enabled: true }) }));
 
 const links = [
-  ["list", "/", "Job List"],
   ["map", "/map", "Job Maps"],
+  ["list", "/?list=1", "Job List"],
   ["tracker", "/tracker", "Job Tracker"],
   ["auto-apply", "/auto-apply", "Auto Apply"],
   ["directory", "/jobs", "Directory"],

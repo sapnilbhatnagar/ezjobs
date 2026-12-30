@@ -11,6 +11,14 @@ import type { Geography } from "./useCatalogue";
 import { DEFAULT_POSTED, LAST_HOUR } from "../../shared/postingWindows";
 
 describe("Worldwide job map", () => {
+  it("opens the worldwide map on plain or campaign landings and preserves list links", () => {
+    for (const search of ["", "?utm_source=bing", "?ref=google&gclid=abc", "?theme=sunset"])
+      expect(isWorldMap("/", search, "")).toBe(true);
+    for (const search of ["?list=1", "?city=london", "?job=abc", "?posted=7", "?q=design", "?industry=all"])
+      expect(isWorldMap("/", search, "")).toBe(false);
+    expect(isWorldMap("/", "", "#shortlist")).toBe(false);
+  });
+
   it("preserves the date on location changes without switching map modes", () => {
     const city = mapHref("focus=berlin", LAST_HOUR);
     expect(city).toBe("/map?focus=berlin&posted=hour");

@@ -15,6 +15,7 @@ import {
 import { useNight } from "./lib/night";
 import { themed } from "./lib/nightColours";
 import SiteApp, { opening } from "./SiteApp";
+import { workspacePath } from "./lib/cityAtlas";
 import { initialiseAnalytics } from "./lib/analytics";
 import "./styles.css";
 import "./journey.css";
@@ -24,7 +25,7 @@ import "./materials.css";
 import "./billing.css";
 import "./folio.css";
 import "./experience.css";
-initialiseAnalytics();
+initialiseAnalytics(workspacePath);
 // A release replaces the app's files, so a page opened before it can ask for one that has gone, which
 // would leave a blank screen. Load the new version once, and never while the connection is down.
 window.addEventListener("vite:preloadError", () => {

@@ -11,7 +11,8 @@ function go(path: string, replace: boolean) {
   // append duplicate entries to browser history.
   if (
     !replace &&
-    ((["/", "/map", "/tracker"].includes(path) && path === location.pathname) ||
+    (((path === "/map" || path === "/tracker") && path === location.pathname) ||
+      (path === "/?list=1" && location.pathname === "/" && !isWorldMap("/", location.search, location.hash)) ||
       path === location.pathname + location.search + location.hash)
   ) {
     window.scrollTo({ top: 0, behavior: "instant" });

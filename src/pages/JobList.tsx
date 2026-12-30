@@ -1,5 +1,5 @@
 import { DEFAULT_POSTED, OLDEST_POSTED, POSTED_WINDOWS as POSTED, parsePosted, postedParam, type PostedWindow } from "../../shared/postingWindows";
-import { countryMatch, mapHref as atlasHref, placeKey } from "../lib/cityAtlas";
+import { isWorldMap, countryMatch, mapHref as atlasHref, placeKey } from "../lib/cityAtlas";
 import { rolePath } from "../lib/shortlist";
 import { jobDepartment, jobTeams } from "../../shared/jobTeams";
 import { placeName } from "../../shared/placeName";
@@ -27,7 +27,6 @@ import Spinner from "../components/Spinner";
 import DirectoryContent from "./DirectoryContent";
 import Brand from "../components/Brand";
 import BrandMark from "../components/BrandMark";
-import ViewWelcome from "../components/ViewWelcome";
 import ListedOn from "../components/ListedOn";
 import ProductControls from "../components/ProductControls";
 import { useAccess } from "../lib/Access";
@@ -139,7 +138,7 @@ function readState(): State {
 }
 function writeState(s: State, job?: string) {
   // An in-flight search can finish while the next workspace is mounting.
-  if (location.pathname !== "/") return;
+  if (location.pathname !== "/" || isWorldMap("/", location.search, location.hash)) return;
   const p = new URLSearchParams();
   if (new URLSearchParams(location.search).get("theme") === "sunset")
     p.set("theme", "sunset");
@@ -157,7 +156,8 @@ function writeState(s: State, job?: string) {
   if (s.senior) p.set("senior", "1");
   if (s.sort === "salary") p.set("sort", "pay");
   if (s.all) p.set("industry", "all");
-  const next = `/${p.size ? `?${p}` : ""}`;
+  if (!p.size || (p.size === 1 && p.has("theme"))) p.set("list", "1");
+  const next = "/?" + p;
   if (next !== location.pathname + location.search)
     history.replaceState(history.state, "", next);
 }
@@ -957,12 +957,6 @@ function Board({ setMapHref }: { setMapHref: (href: string) => void }) {
           </main>
         </div>
 
-
-        <ViewWelcome
-          total={pending || unavailable ? null : results.total}
-          mapHref={mapHref}
-          focusList={() => search.current?.focus({ preventScroll: true })}
-        />
         <PlacePicker
           loading={!loaded}
           open={placeOpen}

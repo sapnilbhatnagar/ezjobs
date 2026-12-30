@@ -15,11 +15,12 @@ import { productMeta } from "../../src/lib/productMeta.ts";
 
 const period = { weekly: "week", monthly: "month", quarterly: "3 months" };
 const links = {
-  "/": "Job List",
+  "/map": "Job Maps",
+  "/?list=1": "Job List",
   "/auto-apply": "Auto Apply",
   "/jobs": "Job directory",
   "/jobs/remote": "Remote jobs",
-  "/map": "Job Maps",
+  "/": "EzJobs home",
   "/pricing": "Pricing",
   "/about": "About EzJobs",
 };
@@ -92,7 +93,7 @@ export async function buildProduct(output, index, escape) {
   const intro = {
     "/": `<h1>Tech and startup jobs from employer career pages</h1>
       <p>${escape(product)}${await size()}</p>
-      <p>Start with the <a href="/jobs">job directory</a> to browse by location, employer or team. With JavaScript enabled, search Job List by title, employer or skill, filter by workplace and date, then open a role to review its requirements. <a href="/guides/job-search-alerts">Try a search and set up a weekly job email</a>.</p>
+      <p>Start with the <a href="/jobs">job directory</a> to browse by location, employer or team. EzJobs opens on the worldwide job map. Switch to Job List to search by title, employer or skill, filter by workplace and date, then open a role to review its requirements. <a href="/guides/job-search-alerts">Try a search and set up a weekly job email</a>.</p>
       <h2>Does EzJobs only list tech jobs?</h2>
       <p>No. Job List opens on technology roles at any employer, plus sales, marketing, operations and other roles at technology companies and startups. Choose All industries to see every professional role.</p>
       <h2>Which remote jobs can I do from my country?</h2>

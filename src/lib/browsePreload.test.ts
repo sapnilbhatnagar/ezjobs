@@ -17,7 +17,7 @@ function reads(path: string) {
 it("starts only the fixed public market, even on referral links", () => {
   for (const [view, { city, tech_only }] of browseViews) {
     const route = (city === "world" ? "" : city.startsWith("country:") ? "country=" + city.slice(8) + "&" : "city=" + city + "&") + (tech_only ? "" : "industry=all&");
-    expect(reads("/?" + route + "utm_source=private")).toEqual([
+    expect(reads("/?list=1&" + route + "utm_source=private")).toEqual([
       "https://ezjobs-public.sapnilbhatnagar07.workers.dev/" + view,
       `https://ezjobs-index.sapnilbhatnagar07.workers.dev/roles?city=${encodeURIComponent(city)}${tech_only ? "&tech_only=true" : ""}&sort=recent&facets=true&limit=40`,
       "https://ezjobs-public.sapnilbhatnagar07.workers.dev/cities",

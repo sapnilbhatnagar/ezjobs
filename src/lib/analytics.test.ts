@@ -191,3 +191,18 @@ it("preserves only approved markets and strips individual role identifiers", () 
   expect(landing("/job/private")).toBe("/job");
   expect(landing("/role/private-x0123456789ab")).toBe("/job");
 });
+
+it("records a map landing and a switch to the list without sending filters", async () => {
+  location.hash = "";
+  location.search = "?utm_source=bing";
+  const a = await import("./analytics");
+  a.initialiseAnalytics((await import("./cityAtlas")).workspacePath);
+  a.setAnalyticsConsent("accepted");
+  await settle();
+  for (const search of ["?list=1", "?q=private"]) {
+    location.search = search;
+    window.dispatchEvent(new Event("popstate"));
+  }
+  const views = client.capture.mock.calls.filter(([event]) => event === "page_view").map(([, props]) => [props.page, props.landing_page]);
+  expect(views).toEqual([["/map", "/map"], ["/", "/map"]]);
+});

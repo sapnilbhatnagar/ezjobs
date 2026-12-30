@@ -73,7 +73,7 @@ try {
   const acceptedContext = await browser.createBrowserContext();
   const page = await acceptedContext.newPage(); await setup(page, "accepted");
   await page.goto(origin + "/?utm_source=analytics_test&utm_medium=test&utm_campaign=consent_verification", { waitUntil: "networkidle2" });
-  await page.click(".welcome-views button");
+  await page.waitForSelector(".atlas");
   await page.waitForSelector(".cookie-banner"); await pause(1500);
   await page.screenshot({ path: out + "/cookie-desktop.png" });
   assert.equal(requests.length, 0); check("No PostHog requests before consent");
@@ -82,9 +82,8 @@ try {
   await until(() => events.some((e) => e.event === "page_view"), "accepted homepage page_view");
   const first = events.find((e) => e.event === "page_view");
   assert.equal(first.properties.utm_source, "analytics_test"); assert.equal(first.properties.utm_medium, "test"); assert.equal(first.properties.utm_campaign, "consent_verification");
-  assert.equal(first.properties.page, "/"); check("Accepted homepage page_view includes UTM source, medium and campaign");
+  assert.equal(first.properties.page, "/map"); check("Accepted homepage page_view includes UTM source, medium and campaign");
   const anonymous = first.properties.distinct_id;
-  await page.click('a[href="/map"]');
   await page.waitForSelector('.atlas-list a[href="/map?focus=london"]');
   await page.click('.atlas-list a[href="/map?focus=london"]');
   await page.waitForSelector('.atlas-local[href="/map?city=london"]');

@@ -12,6 +12,9 @@ export function mapHref(search: string, posted: PostedWindow, everyIndustry?: bo
 }
 
 export function isWorldMap(path: string, search: string, hash: string) {
+  if (path === "/" && !hash) return [...new URLSearchParams(search).keys()].every(
+    key => /^(utm_.*|ref|theme|gclid|fbclid|msclkid)$/i.test(key),
+  );
   if (path !== "/map" || hash) return false;
   const params = new URLSearchParams(search);
   return [...params.keys()].every(
@@ -19,6 +22,11 @@ export function isWorldMap(path: string, search: string, hash: string) {
       ["world", "focus", "market", "industry", "posted", "theme", "ref"].includes(k) ||
       k.startsWith("utm_"),
   );
+}
+
+// The map and list share the homepage URL. Keep filters out of analytics.
+export function workspacePath() {
+  return location.pathname === "/" && isWorldMap("/", location.search, location.hash) ? "/map" : location.pathname;
 }
 
 export function placeKey(name: string) {

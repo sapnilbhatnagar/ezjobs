@@ -6,7 +6,7 @@ import { useWorkspace } from "../lib/Workspace";
 export default function WorkspaceNav({
   current,
   mapHref = "/map",
-  listHref = "/",
+  listHref = "/?list=1",
 }: {
   current: "list" | "directory" | "map" | "tracker" | "auto-apply" | "pricing" | "about" | "admin";
   mapHref?: string;
@@ -21,15 +21,6 @@ export default function WorkspaceNav({
   return (
     <nav className="workspace-nav glass" aria-label="Product navigation">
       <AppLink
-        href={listHref}
-        onPointerEnter={() => void import("../pages/JobList")}
-        onFocus={() => void import("../pages/JobList")}
-        aria-current={current === "list" ? "page" : undefined}
-      >
-        <BriefcaseBusiness size={14} />
-        Job List
-      </AppLink>
-      <AppLink
         href={mapHref}
         onPointerEnter={warmMap}
         onFocus={warmMap}
@@ -37,6 +28,15 @@ export default function WorkspaceNav({
       >
         <Map size={14} />
         Job Maps
+      </AppLink>
+      <AppLink
+        href={listHref}
+        onPointerEnter={() => void import("../pages/JobList")}
+        onFocus={() => void import("../pages/JobList")}
+        aria-current={current === "list" ? "page" : undefined}
+      >
+        <BriefcaseBusiness size={14} />
+        Job List
       </AppLink>
       <AppLink
         href="/tracker"

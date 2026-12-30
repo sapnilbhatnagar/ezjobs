@@ -33,6 +33,7 @@ try {
           () => document.documentElement.scrollWidth === innerWidth,
         ),
       );
+      await page.waitForFunction(() => document.querySelector('link[rel="canonical"]')?.href === location.origin + location.pathname);
       assert.equal(
         await page.$eval(
           "link[rel=canonical]",
@@ -54,14 +55,14 @@ try {
       document.querySelector('link[rel="canonical"]').href.endsWith(location.pathname)
     );
     await verify('#directory-content main a[href^="/job/"]');
-    await go("/");
+    await go("/?list=1");
     await verify("#jl-main");
     assert.equal(await page.$("#directory-content"), null);
     console.log("Persistent header", width, "passed");
   }
   await page.goto(base + "/jobs", { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".directory-view #directory-content");
-  await page.click('.workspace-nav a[href="/"]');
+  await page.click('.workspace-nav a[href="/?list=1"]');
   await page.waitForSelector("#jl-main");
   assert.equal(await page.$("#directory-content"), null);
   assert.deepEqual(errors, []);

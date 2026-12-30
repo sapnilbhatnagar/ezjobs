@@ -18,11 +18,8 @@ try {
     sessionStorage.setItem("ezjobs.last-visit", String(Date.now() - 48 * 3600000));
   });
   await page.goto(origin);
-  await page.waitForSelector(".view-welcome[open] .welcome-count strong");
-  assert.equal(await page.$eval(".welcome-count strong", el => el.textContent),
-    await page.$eval(".jl-count strong", el => el.textContent));
-  await page.click(".welcome-views button");
-  await page.waitForFunction(() => document.activeElement.id === "jl-q");
+  await page.waitForSelector('.atlas .workspace-nav a[href="/map"][aria-current="page"]');
+  await page.click('.workspace-nav a[href="/?list=1"]');
   await page.evaluate(() => [...document.querySelectorAll("button")]
     .find(b => b.textContent.includes("Reject optional"))?.click());
   const card = ".jl-card-title h3 button";
@@ -53,7 +50,7 @@ try {
   const count = reads.length;
   await new Promise(resolve => setTimeout(resolve, 800));
   assert.equal(reads.length, count, "Tracker started hidden discovery requests");
-  await page.click('.workspace-nav a[href="/"]');
+  await page.click('.workspace-nav a[href="/?list=1"]');
   await page.waitForSelector(".jl-search");
   assert.equal(await page.$(".view-welcome"), null);
   // Pins can come from a prefetched Cloudflare response or the catalogue fallback.
@@ -119,10 +116,9 @@ try {
   await guest.waitForSelector(".jl-count strong");
   assert.equal(await guest.$(".view-welcome"), null);
   await guest.goto(origin + "/?utm_source=welcome_test");
-  await guest.waitForSelector(".view-welcome[open]");
-  await guest.click(".welcome-views a");
+  assert.equal(await guest.$(".view-welcome"), null);
   await guest.waitForSelector(".atlas-numbers:not([hidden])");
-  assert.equal(new URL(guest.url()).pathname, "/map");
+  assert.equal(new URL(guest.url()).pathname, "/");
   await guest.goBack();
   await guest.waitForSelector(".jl-search");
   assert.equal(await guest.$(".view-welcome"), null);

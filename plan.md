@@ -1,5 +1,9 @@
 # EzJobs implementation plan
 
+## 30 December 2026 · Map entry and conversion
+
+Compare the first full days after the map launch with earlier landing traffic. Measure how often a visitor opens a preview, sees a pass, chooses one and reaches checkout. Keep confirmed signups and billing separate from consented browser events.
+
 ## 28 December 2026 · Growth priorities
 
 Prioritise search rankings, organic traffic and paid conversions. Keep Agent37 stopped until the team is ready to use its discoveries. Start with the [next session checklist](handover.md#28-december-2026--resume-here) and preserve the 16-page search trial while collecting a conversion baseline.

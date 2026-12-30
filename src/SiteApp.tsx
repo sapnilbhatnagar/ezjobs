@@ -25,7 +25,7 @@ const world = isWorldMap(path, location.search, location.hash);
 const WorldMap = page(world, () => import("./pages/WorldMap"));
 const Landing = page(path === "/about", () => import("./pages/Landing"));
 // Pages the server writes: job lists, one role, and how assistants connect.
-const JobList = page(path === "/" || /^\/(?:jobs?|role|mcp)(?:\/|$)/.test(path), () => import("./pages/JobList"));
+const JobList = page((path === "/" && !world) || /^\/(?:jobs?|role|mcp)(?:\/|$)/.test(path), () => import("./pages/JobList"));
 const ResetPassword = page(path === "/account/reset", () => import("./pages/ResetPassword"));
 const Login = page(path === "/login" || path === "/account", () => import("./pages/Login"));
 const Discovery = page(path === "/map" && !world, () => import("./App"));
@@ -34,7 +34,7 @@ const AutoApply = page(path === "/auto-apply", () => import("./pages/AutoApply")
 const Pricing = page(path === "/pricing", () => import("./pages/Pricing"));
 const Admin = page(path === "/admin", () => import("./pages/Admin"));
 const Privacy = page(path === "/privacy", () => import("./pages/Privacy"));
-// Only mount the map when the user explicitly asks to see one.
+// The city explorer also backs the overlaid tracker.
 function Workspace() {
   const { trackerOpen, trackerView } = useWorkspaceStage();
   if (!trackerOpen) return <Discovery />;
@@ -51,7 +51,7 @@ function Routes() {
   const legacy =
     route === "/" &&
     (new URLSearchParams(location.hash.slice(1)).has("shortlist") ||
-      // "/" is the job list (7 December 2026): search, city and workplace are understood there;
+      // Filtered list links stay on the home route and
       // old links with map-only settings still open the map.
       ["view", "saved", "team", "stage", "salary", "company"].some(
         (key) => new URLSearchParams(location.search).has(key),

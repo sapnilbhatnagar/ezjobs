@@ -27,10 +27,19 @@ const sizes = await Promise.all(
   })),
 );
 const html = await fs.readFile("dist/index.html", "utf8");
-const initialNames = [
-  ...html.matchAll(/(?:src|href)="\/assets\/([^"]+)"/g),
-].map((m) => m[1]);
-const initial = sizes.filter((file) => initialNames.includes(file.name));
+// The homepage inserts either map hints or list hints. Budget the larger
+// download for each asset type, keeping the shared shell in both totals.
+const hints = html.match(/<script>if\(homeMap\).*?<\/script>/);
+assert.ok(hints, "Missing homepage preload switch");
+const branches = hints[0].split("else if");
+assert.equal(branches.length, 2);
+const initial = branches.map(branch => {
+  const source = html.replace(hints[0], branch);
+  const names = new Set([...source.matchAll(/(?:src|href)="\/assets\/([^"]+)"/g)].map(m => m[1]));
+  return sizes.filter(file => names.has(file.name));
+});
+const initialBytes = ext => Math.max(...initial.map(files =>
+  files.filter(file => file.name.endsWith(ext)).reduce((sum, file) => sum + file.gzip, 0)));
 const manifest = JSON.parse(await fs.readFile("dist/.vite/manifest.json", "utf8"));
 function dependencies(entry) {
   const files = new Set();
@@ -45,7 +54,7 @@ function dependencies(entry) {
 }
 const listEntry = manifest["src/pages/JobList.tsx"].file;
 assert.ok(html.includes('if(location.pathname==="/")') && html.includes(`href="/${listEntry}"`),
-  "Start the list assets on the home route");
+  "Start the list assets on list routes");
 for (const route of ["map", "pricing", "about", "auto-apply"]) {
   const other = await fs.readFile(`dist/${route}.html`, "utf8");
   assert.ok(!other.includes(listEntry), "Keep list downloads off " + route);
@@ -64,6 +73,7 @@ for (const clip of ["map", "list", "tracker"]) {
 // Rollup can merge the WebP URL with the lazy page, giving it a hashed key.
 const world = Object.keys(manifest).find(key => manifest[key].name === "WorldMap" && manifest[key].isDynamicEntry);
 assert.ok(world, "Expected a lazy world map");
+assert.ok(html.includes("if(homeMap)") && html.includes(manifest[world].file), "Preload the map on the homepage");
 const atlas = dependencies(world);
 assert.ok(!atlas.some(file => file.name.startsWith("maplibre-gl")), "City search must work before the map engine loads");
 assert.ok(!dependencies("src/pages/JobList.tsx").some(file => /^(formControls|dialogControls)-/.test(file.name)), "Role editing and dialog controls must load on demand");
@@ -78,12 +88,8 @@ for (const entry of ["src/pages/JobList.tsx", "src/pages/AutoApply.tsx", "src/co
 const report = {
   cvReadersGzip: sizes.filter(f => readers.has(f.name)).reduce((sum, f) => sum + f.gzip, 0),
   publicMediaBytes,
-  initialJsGzip: initial
-    .filter((f) => f.name.endsWith(".js"))
-    .reduce((sum, f) => sum + f.gzip, 0),
-  initialCssGzip: initial
-    .filter((f) => f.name.endsWith(".css"))
-    .reduce((sum, f) => sum + f.gzip, 0),
+  initialJsGzip: initialBytes(".js"),
+  initialCssGzip: initialBytes(".css"),
   // The vector globe engine (MapLibre, 19 October 2026) loads lazily after first paint and is
   // budgeted on its own, so growth in the product's own code stays visible.
   // 20 October 2026: Mapbox GL is the engine while the free monthly budget lasts, MapLibre the
@@ -149,7 +155,7 @@ const report = {
   clustering: [],
 };
 assert.ok(
-  !initial.some((f) => /^(maplibre-gl|mapbox-gl|analytics-)/.test(f.name)),
+  !initial.flat().some((f) => /^(maplibre-gl|mapbox-gl|analytics-)/.test(f.name)),
   "Map and analytics engines must not block first paint",
 );
 for (const [metric, limit] of Object.entries(report.budgets))

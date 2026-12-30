@@ -41,6 +41,7 @@ if (!process.argv.includes('--dev')) {
   const app = build['index.html'];
   visit(app);
   const initialStyles = new Set(styles);
+  const world = Object.values(build).find(chunk => chunk.name === 'WorldMap' && chunk.isDynamicEntry);
   const list = build['src/pages/JobList.tsx'];
   visit(list);
   // The app shell also serves Admin and Tracker. Start the largest list
@@ -55,7 +56,7 @@ if (!process.argv.includes('--dev')) {
   const home = path.join(output, 'index.html');
   const document = await fs.readFile(home, 'utf8');
   await fs.writeFile(home, document.replace('<!-- job-list-hints -->',
-    `<script>if(location.pathname==="/")document.head.insertAdjacentHTML("beforeend",'${hints}')</script>`));
+    `<script>if(homeMap)document.head.insertAdjacentHTML("beforeend",'<link rel="modulepreload" crossorigin href="/${world.file}">');else if(location.pathname==="/")document.head.insertAdjacentHTML("beforeend",'${hints}')</script>`));
   await fs.appendFile(path.join(output,'directory.css'),`\n:root{--workspace-fill:${brand.fill};--workspace-on:${brand.on};--workspace-ink:${brand.ink}}\n`);
   const links = (files,rel) => [...files].map(file =>
     `document.head.append(Object.assign(document.createElement('link'),{rel:'${rel}',href:'/${file}'}));`
@@ -83,7 +84,7 @@ function head({title, description, route, image}) {
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=gold-2"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=gold-2"><link rel="icon" sizes="any" href="/ezjobs-mark.svg?v=gold-2" type="image/svg+xml"><link rel="preload" href="/fonts/admin/geist.woff2" as="font" type="font/woff2" crossorigin>${brandStyle}<link rel="stylesheet" href="/guide-assets/guides.css?v=gold-2">${analyticsAssets}`;
 }
 const navigation = () => `<a class="guide-skip" href="#main">Skip to content</a>${guideHeader}`;
-function footer() { return `<footer class="guide-footer"><a class="guide-brand" href="/" aria-label="EzJobs home"><img src="/ezjobs-mark.svg?v=gold-2" width="30" height="30" alt="" style="display:inline-block;vertical-align:-8px;margin-right:9px;border-radius:8px">EzJobs</a><nav aria-label="Footer navigation"><a href="/guides">All guides</a><a href="/">Job List</a><a href="/map">Job Maps</a><a href="/tracker">Job Tracker</a><a href="/auto-apply">Auto Apply</a><a href="/jobs">Directory</a><a href="/pricing">Pricing</a><a href="/login">Your account</a><a href="/privacy">Privacy and cookies</a></nav></footer>`; }
+function footer() { return `<footer class="guide-footer"><a class="guide-brand" href="/" aria-label="EzJobs home"><img src="/ezjobs-mark.svg?v=gold-2" width="30" height="30" alt="" style="display:inline-block;vertical-align:-8px;margin-right:9px;border-radius:8px">EzJobs</a><nav aria-label="Footer navigation"><a href="/guides">All guides</a><a href="/map">Job Maps</a><a href="/?list=1">Job List</a><a href="/tracker">Job Tracker</a><a href="/auto-apply">Auto Apply</a><a href="/jobs">Directory</a><a href="/pricing">Pricing</a><a href="/login">Your account</a><a href="/privacy">Privacy and cookies</a></nav></footer>`; }
 function breadcrumbs(items) { return `<nav class="guide-breadcrumbs" aria-label="Breadcrumb"><ol>${items.map(([name,url],i)=>`<li>${i?'<span aria-hidden="true">/</span>':''}${url?`<a href="${escape(url)}">${escape(name)}</a>`:`<span aria-current="page">${escape(name)}</span>`}</li>`).join('')}</ol></nav>`; }
 function breadcrumbSchema(items) { return { '@type':'BreadcrumbList', itemListElement: items.map(([name,url],i)=>({ '@type':'ListItem', position:i+1, name, item:absolute(url) })) }; }
 function imageTag(image, {hero=false, index=false}={}) { return `<img src="${image.src}" srcset="${image.thumbnail} 640w, ${image.src} ${image.width}w" sizes="${index?'(max-width:700px) calc(100vw - 40px), (max-width:1000px) 45vw, 370px':'(max-width:700px) calc(100vw - 40px), 1120px'}" width="${image.width}" height="${image.height}" alt="${escape(image.alt)}" decoding="async" ${hero?'fetchpriority="high"':'loading="lazy"'}>`; }

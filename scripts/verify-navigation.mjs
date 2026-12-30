@@ -9,6 +9,7 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   for (const [path, root] of [
+    ["/", ".atlas .jl-top"],
     ["/?posted=7", ".jl-top"],
     ["/auto-apply", ".jl-top"],
     ["/jobs", ".jl-top"],
@@ -27,7 +28,19 @@ try {
     );
     assert.deepEqual(await page.$$eval(root + " .workspace-nav > a", links =>
       links.map(link => link.textContent.trim().replace(/\d+\+?$/, "").trim())),
-      ["Job List", "Job Maps", "Job Tracker", "Auto Apply", "Directory"]);
+      ["Job Maps", "Job List", "Job Tracker", "Auto Apply", "Directory"]);
+    if (path === "/") {
+      const active = '.workspace-nav [aria-current="page"]';
+      assert.equal(await page.$eval(active, el => el.textContent.trim()), "Job Maps");
+      await page.click('.workspace-nav a[href="/?list=1"]');
+      await page.waitForSelector('.workspace-nav a[href="/?list=1"][aria-current="page"]');
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.waitForSelector('.workspace-nav a[href="/?list=1"][aria-current="page"]');
+      assert.equal(await page.$("dialog[open].view-welcome"), null);
+      await page.goBack();
+      await page.waitForSelector(root + " .account-pill", { visible: true });
+      assert.equal(await page.$eval(active, el => el.textContent.trim()), "Job Maps");
+    }
     if (path.startsWith("/?")) {
       await page.click(root + ' .workspace-nav [aria-current="page"]');
       assert.equal(new URL(page.url()).searchParams.get("posted"), "7");

@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 30 December 2026 · Homepage and search
+
+Switched the default to Job Maps, preserved list deep links, removed the initial chooser and changed both navigation orders. The build checks the larger of the mutually exclusive preload paths. All 1,341 tests passed. The live homepage rendered the map and the weekly pass opened signup with the plan preserved. Bing fetched the main sitemap successfully after one retry. The route check covered 39 static addresses and 51,656 jobs sitemap URLs. Bing reported 317 indexed pages on 29 December and 25 impressions with zero clicks through 28 December.
+
 ## 28 December 2026 · Bing page measurements
 
 Bing fetched both sitemaps successfully. At 20:39 UTC all 18 spaced URL lookups succeeded. None of the 16 trial collections showed a post-revision crawl. The London guide was last crawled on 27 December, before the new link. The linked collection had no reported crawl date. The read-only trial report preserves unavailable traffic as null. The full suite passed 1,337 tests.

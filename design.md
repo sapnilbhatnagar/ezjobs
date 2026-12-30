@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 30 December 2026 · Map landing
+
+Open the worldwide map immediately on the homepage. Put Job Maps before Job List in the shared header, compact menu and guide navigation. Preserve direct list searches and use `/?list=1` when no filters are selected. Do not interrupt visitors with a view chooser.
+
 ## 27 December 2026 · Collection search results
 
 On the trial pages, lead with the employer, or the number of jobs and their location or discipline. Use the second part of the title for an opening, employer or remote count. The introduction and description share the same dated postings, work arrangements and named employers or locations. Exclude Spotted roles from the seven-day posting count.

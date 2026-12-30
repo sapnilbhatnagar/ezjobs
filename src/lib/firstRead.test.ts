@@ -11,6 +11,8 @@ const script = readFileSync("index.html", "utf8").match(
 
 it.each([
   "/",
+  "/?utm_source=bing",
+  "/?list=1",
   "/?industry=all",
   "/?country=de",
   "/?q=personal",
@@ -45,7 +47,7 @@ it.each([
     setTimeout: vi.fn(),
   });
   expect(add).toHaveBeenCalledWith("js");
-  const list = { "/": ["tech-recent", "world"], "/?industry=all": ["recent", "world"], "/?country=de": ["tech-germany", "country:DE"] }[path];
+  const list = { "/?list=1": ["tech-recent", "world"], "/?industry=all": ["recent", "world"], "/?country=de": ["tech-germany", "country:DE"] }[path];
   const urls = isWorldMap(location.pathname, location.search, location.hash)
     ? [publicEdge + "/map"]
     : list

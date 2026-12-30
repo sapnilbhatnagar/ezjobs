@@ -37,7 +37,7 @@ export const aboutTours = [
     label: "Job List",
     title: "Read a role and apply",
     text: "Open a role in Job List and read the requirements. When an application link is available, select Apply on employer portal to finish on the employer’s site.",
-    href: "/",
+    href: "/?list=1",
     action: "Open Job List",
   },
   {

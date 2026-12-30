@@ -1,5 +1,9 @@
 # EzJobs handover
 
+## 30 December 2026 · Map and traffic
+
+Job Maps opens at / and /map. Use /?list=1 for an unfiltered list. Bing fetched the resubmitted main sitemap successfully with 39 entries on 30 December. Check the next dated Google and Bing reports. The London guide now shows a 30 December crawl. The 16 trial lists still have no reported crawl after revision. IndexNow accepted 398 changes on 29 December and is back in recovery. Keep its timer intact. Use authenticated Admin or PostHog EU for consented traffic and Supabase for signups.
+
 ## 28 December 2026 · Resume here
 
 Check the first paired receipts after 21:41:44 UTC and the next full day for throttling. Bing confirmed the revised main sitemap fetch with all 39 URLs. Use the read-only `--trial` option in scripts/seo/bing.mjs for the next page comparison. Bing fetched the jobs sitemap index successfully on 28 December and initially counted 14 child files. Check GetFeeds for the expanded count and the next dated crawl report. The worldwide snapshot finished at 15:00 UTC after the public build. Check the next scheduled catalogue and index refresh. Direct submissions used the full daily quota. The local Treg CLI is connected to sapnil-s-team. Use the [search visibility baseline](docs/growth-plan.md) for the next comparison.

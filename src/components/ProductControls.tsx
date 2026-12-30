@@ -20,7 +20,7 @@ export default function ProductControls({
   current,
   appearance,
   mapHref,
-  listHref = "/",
+  listHref = "/?list=1",
   palette,
   onPalette,
   clusterStyle,
@@ -136,8 +136,8 @@ export default function ProductControls({
           aria-label="More pages"
           onClick={() => setAnchor(null)}
         >
-          <AppLink href={listHref}>Job List</AppLink>
           <AppLink href={mapHref ?? "/map"}>Job Maps</AppLink>
+          <AppLink href={listHref}>Job List</AppLink>
           <AppLink href="/tracker">Job Tracker</AppLink>
           <AppLink href="/auto-apply" aria-current={current === "auto-apply" ? "page" : undefined}>Auto Apply</AppLink>
           <AppLink

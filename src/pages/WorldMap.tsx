@@ -250,7 +250,7 @@ export default function WorldMap() {
   if (filters.workplace) list.set("work", filters.workplace);
   if (posted !== DEFAULT_POSTED) list.set("posted", postedParam(posted));
   if (!tech) list.set("industry", "all");
-  const listHref = list.size ? "/?" + list : "/";
+  const listHref = list.size ? "/?" + list : "/?list=1";
   function change(patch: Partial<Filters>, date = posted) {
     const next = { ...filters, ...patch }, wide = next.industry === "all";
     setSelected("");

@@ -14,12 +14,14 @@
       document.documentElement.classList.add("js");
       try { if (localStorage.getItem("ezjobs.theme") === "night") document.documentElement.dataset.theme = "night"; } catch { /* Day theme. */ }
       const route = location.pathname;
-      const atlas = route === "/map" && !location.hash &&
+      const homeMap = route === "/" && !location.hash && [...new URLSearchParams(location.search).keys()]
+        .every(key => /^(utm_.*|ref|theme|gclid|fbclid|msclkid)$/i.test(key));
+      const atlas = homeMap || route === "/map" && !location.hash &&
         [...new URLSearchParams(location.search).keys()].every(key =>
           ["focus", "market", "world", "industry", "posted", "theme", "ref"].includes(key) || key.startsWith("utm_"));
       const params = new URLSearchParams(location.search);
       const list = route === "/" && !location.hash && [...params.keys()].every(key =>
-        ["country", "city", "industry", "theme", "ref"].includes(key) || key.startsWith("utm_"));
+        ["list", "country", "city", "industry", "theme", "ref"].includes(key) || key.startsWith("utm_"));
       const market = params.has("city")
         ? (params.get("city") === "london" ? "london" : null)
         : params.has("country")

@@ -75,7 +75,7 @@ function updateCampaign() {
       ? entryCampaign.utm_source === source.utm_source ? "both" : "tag"
       : source.utm_source ? "referrer" : "unknown";
     campaign = { utm_source: "unknown", ...tags, ...entryCampaign, source_evidence: evidence,
-      landing_page: entryPage || landingPage(location.pathname) };
+      landing_page: entryPage || landingPage(surface()) };
   }
   try { sessionStorage.setItem(CAMPAIGN_KEY, JSON.stringify(campaign)); } catch {}
 }
@@ -148,10 +148,11 @@ function send(event: AnalyticsEvent, properties: AnalyticsProperties, options?: 
   else if (options) sdk?.capture(event, properties, options);
   else sdk?.capture(event, properties);
 }
+let surface = () => location.pathname;
 export function track(event: AnalyticsEvent, properties: AnalyticsProperties = {}, options?: EventOptions) {
   if (consent !== "accepted") return;
   updateCampaign();
-  const safe = analyticsProperties({ ...campaign, page: analyticsPage(location.pathname), ...properties });
+  const safe = analyticsProperties({ ...campaign, page: analyticsPage(surface()), ...properties });
   if (sdk) send(event, safe, options);
   else if (import.meta.env.VITE_POSTHOG_KEY && pending.length < 40) {
     pending.push({ event, properties: safe, options });
@@ -171,11 +172,11 @@ export function trackRole(event: "role_opened" | "role_saved" | "locked_role_cli
 }
 function recordPage() {
   if (consent !== "accepted") return;
-  const path = analyticsPage(location.pathname);
+  const path = analyticsPage(surface());
   // Compare the actual route locally, including navigation between two
   // previews. Never send arbitrary path segments, query strings or hashes.
-  if (location.pathname !== page) {
-    page = location.pathname;
+  if (surface() !== page) {
+    page = surface();
     void recordVercelPage(path);
     track("page_view", { page: path });
   }
@@ -209,13 +210,14 @@ export function trackHub(id: string) {
 }
 
 /** Called once by each document's entry point, outside React StrictMode. */
-export function initialiseAnalytics() {
+export function initialiseAnalytics(readPath = surface) {
   if (started) return;
+  surface = readPath;
   started = true;
-  entryPage = landingPage(location.pathname);
+  entryPage = landingPage(surface());
   entryCampaign = referral(location.search, "");
   // Listen only to navigation. Map pan, filters and history.replaceState remain untouched.
-  window.addEventListener("popstate", () => { recordPage(); if (location.pathname !== "/map") hub = undefined; });
+  window.addEventListener("popstate", () => { recordPage(); if (surface() !== "/map") hub = undefined; });
   window.addEventListener("storage", (event) => {
     if (event.key !== CONSENT_KEY) return;
     const next = readConsent();

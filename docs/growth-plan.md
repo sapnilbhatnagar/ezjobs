@@ -1,5 +1,11 @@
 # EzJobs growth plan | 17 December 2026
 
+## 30 December 2026 · Conversion baseline
+
+From the map release, consented homepage map landings use the existing /map analytics label. Job List keeps /. Compare the two together across the change. Count confirmed non-admin signups in Supabase. PostHog does not have a dedicated signup event. The previous Vercel series does not capture the Cloudflare production site.
+
+Test showing the full job description and employer application link as the benefits next to the weekly price on locked previews. State renewal and cancellation terms before selection. Compare completed purchases per distinct locked preview visitor and preserve every free application. This remains a proposal.
+
 ## 28 December 2026 · Bing delivery and London sponsorship
 
 The verified property returned zero daily and 300 monthly direct submissions remaining after 100 receipts. [IndexNow](https://www.indexnow.org/documentation) supports batches but gives no guaranteed safe site volume. An earlier run received a 429 after 410 notices. Test up to 400 changes in 200 requests a day after recovery. Compare receipts, throttling, crawler errors and dated indexed counts separately. Direct Bing and IndexNow can overlap and IndexNow includes removals.
