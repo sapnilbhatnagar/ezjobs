@@ -10,6 +10,8 @@ The regular London cache and a second read matched all 15 files at 23:28 UTC. Al
 
 Approved Bajaj Auto, Nawy Real Estate, Dubizzle MENA and invygo for the index. The isolated build retained 99 fresh jobs in India and 14 in Egypt, with 113 distinct destinations. All 14 Egyptian adverts matched their live title, employer and ID. All 180 focused and 1,358 total tests passed. Keep this separate from live inventory until the next eligible feed reads and publication. The former Methanex Egypt advert was closed.
 
+The site release check now compares the ordinary and fresh job sitemap versions. Replaying the two London snapshots checked all 54,103 distinct job and collection URLs across the two releases, including 336 only in the newer snapshot. A mixed set was discarded and retried once. The live Directory check, site build, performance checks and 1,361 tests passed.
+
 ## 30 December 2026 · Late map locations
 
 The worldwide and UK maps dropped an open vacancy when the list of additional towns arrived. The same response cleared a search for London. The map now reacts to the resolved location. The browser regression reproduced the reset on www and passed on the rebuilt site. With live job data the same worldwide, UK and London previews stayed open and the city search survived. All 70 focused and 1,357 full tests passed. Bundle and sitemap checks passed.

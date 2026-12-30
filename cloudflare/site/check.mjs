@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { readDirectorySnapshots } from "../../scripts/seo/directory-urls.mjs";
 
 const site = "https://www.ezjobs.company";
 const indexRoute = /^\/(?:jobs|job\/|role\/|mcp)/;
@@ -18,10 +19,11 @@ function paths(xml) {
 async function live(path) {
   const response = await fetch(site + path, { redirect: "error", signal: AbortSignal.timeout(20000) });
   assert.equal(response.status, 200, path);
-  return paths(await response.text());
+  return response;
 }
 const built = new Set(paths(read("sitemap.xml")));
-for (const path of await live("/sitemap.xml")) assert(built.has(path), "Missing " + path);
+const main = await live("/sitemap.xml");
+for (const path of paths(await main.text())) assert(built.has(path), "Missing " + path);
 for (const path of built) {
   if (indexRoute.test(path)) continue;
   const html = read((path === "/" ? "index" : path.slice(1)) + ".html");
@@ -29,11 +31,9 @@ for (const path of built) {
   for (const [, json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))
     JSON.parse(json);
 }
-let jobs = 0;
-for (const part of await live("/jobs-sitemap.xml")) {
-  assert(/^\/jobs-sitemap-\d+\.xml$/.test(part), part);
-  const urls = await live(part);
-  assert(urls.every(path => indexRoute.test(path)), "Unrouted address in " + part);
-  jobs += urls.length;
+for (const { version, urls } of await readDirectorySnapshots(live, { compareFresh: true })) {
+  assert(version, "Missing job sitemap version");
+  assert(urls.includes(site + "/jobs") && urls.some(url => url.startsWith(site + "/job/")), "Incomplete job sitemap");
+  for (const url of urls) assert(indexRoute.test(new URL(url).pathname), "Unrouted address " + url);
+  console.log("Verified sitemap coverage", { main: built.size, jobs: urls.length, version });
 }
-console.log("Verified sitemap coverage", { main: built.size, jobs });

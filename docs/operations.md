@@ -16,7 +16,9 @@ Use the existing destination at https://www.ezjobs.company/api/stripe-webhook. C
 
 ## Verify search access after a release
 
-The job sitemap index and all numbered files expire together at the next UTC hour, including cached responses for missing partitions. Successful XML can still be reused during an outage. HTML has its own cache policy. Read `X-EzJobs-Version` on the root and every child. Compare ordinary addresses separately from an uncached read with a unique query string. If a publication landed between reads, repeat the comparison after the hour. Count only a complete set from one snapshot at a time.
+The job sitemap index and all numbered files expire together at the next UTC hour, including cached responses for missing partitions. Successful XML can still be reused during an outage. HTML has its own cache policy.
+
+`npm run build:site` checks `X-EzJobs-Version` on the index and every numbered file. It also requests a fresh copy of the index. If the two index versions differ, it checks the routes in both sets separately. A mixed read gets one fresh attempt from the index. If a publication landed between reads, repeat the comparison after the hour. Count only a complete set from one snapshot at a time.
 
 For wider free previews, use the `searchPreviews` counts in the Job index publish log. A manual publication checks every selected page against its compressed record and sitemap before switching versions. Run `node scripts/seo/verify-directory.mjs` on www to check a live sample, including the original noindex address. Track the cohort by the `/job/…-x` suffix with twelve hexadecimal digits. Its last child sitemap number can change as earlier groups grow or shrink.
 

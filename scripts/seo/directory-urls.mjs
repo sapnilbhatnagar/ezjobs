@@ -40,25 +40,40 @@ export async function readDirectoryUrls(read) {
 
 // Independently cached partitions can straddle a publication. Never compare
 // that mixture with yesterday's inventory, even if it has no duplicate URLs.
-export async function readDailyDirectory(read) {
+export async function readDirectorySnapshots(read, { compareFresh = false } = {}) {
+  const snapshots = [];
   for (const suffix of ["", "?audit=" + Date.now()]) {
-    let version;
+    const root = await read("/jobs-sitemap.xml" + suffix);
+    const version = root.headers.get("x-ezjobs-version");
+    // A release checks both the ordinary and current routes. Reuse the
+    // validated children when the two roots point to the same publication.
+    if (version && snapshots[0]?.version === version) {
+      await root.body?.cancel();
+      break;
+    }
     let mixed = false;
     try {
-      return await readDirectoryUrls(async path => {
+      const urls = await readDirectoryUrls(async path => {
+        if (path === "/jobs-sitemap.xml") return root.text();
         const response = await read(path + suffix);
-        const current = response.headers.get("x-ezjobs-version");
-        if (version === undefined) version = current;
-        if (current !== version) {
+        if (response.headers.get("x-ezjobs-version") !== version) {
           mixed = true;
           await response.body?.cancel();
           throw Error("Mixed sitemap versions");
         }
         return response.text();
       });
+      snapshots.push({ version, urls });
+      if (!compareFresh) break;
     } catch (error) {
       if (!mixed || suffix) throw error;
       console.warn("Mixed sitemap versions, retrying the full directory once");
     }
   }
+  return snapshots;
+}
+
+export async function readDailyDirectory(read) {
+  const [snapshot] = await readDirectorySnapshots(read);
+  return snapshot.urls;
 }

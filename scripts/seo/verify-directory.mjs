@@ -1,12 +1,16 @@
-import { checkUnavailableJob, readDirectoryUrls } from "./directory-urls.mjs";
+import { checkUnavailableJob, readDirectorySnapshots } from "./directory-urls.mjs";
 import assert from "node:assert/strict";
 import { blockedForSearch, blocksSearchPreview } from "../../server/indexNow.ts";
 import { isIndexRole } from "../../shared/rolePath.ts";
 const host = process.env.SEO_ORIGIN || "https://www.ezjobs.company";
 const origin = "https://www.ezjobs.company";
-async function read(path) {
+async function request(path) {
   const r = await fetch(host + path, { signal: AbortSignal.timeout(25000) });
   assert.equal(r.status, 200, path);
+  return r;
+}
+async function read(path) {
+  const r = await request(path);
   const text = await r.text();
   if (
     path.startsWith("/job/") ||
@@ -39,7 +43,8 @@ async function read(path) {
   }
   return text;
 }
-const pages = (await readDirectoryUrls(read)).map(url=>new URL(url).pathname);
+const [{ version, urls }] = await readDirectorySnapshots(request);
+const pages = urls.map(url=>new URL(url).pathname);
 assert.equal(pages.length, new Set(pages).size);
 const jobs = pages.filter((p) => p.startsWith("/job/"));
 const previews = jobs.filter(path => isIndexRole(path.slice(5)));
@@ -67,6 +72,7 @@ if (previews.length) {
 }
 await checkUnavailableJob(host);
 console.log({
+  version,
   collections: pages.length - jobs.length,
   indexableJobs: jobs.length,
   widerFreePreviews: previews.length,

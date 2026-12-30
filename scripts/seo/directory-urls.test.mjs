@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { checkUnavailableJob, readDailyDirectory } from "./directory-urls.mjs";
+import { checkUnavailableJob, readDailyDirectory, readDirectorySnapshots } from "./directory-urls.mjs";
 
 it("requires an unavailable public job to return 404 and noindex even when the sitemap works", async () => {
   const check = (status, robots = "noindex") => checkUnavailableJob("https://example.test", async (url, init) => {
@@ -43,4 +43,32 @@ it("still rejects duplicates within a single version", async () => {
   const { calls, read } = reader(() => "same", true);
   await expect(readDailyDirectory(read)).rejects.toThrow("Duplicate sitemap URLs");
   expect(calls).toHaveLength(3);
+});
+
+it("checks the fresh root once when the cached sitemap is current", async () => {
+  const { calls, read } = reader(() => "current");
+  const sets = await readDirectorySnapshots(read, { compareFresh: true });
+  expect(sets.map(s => [s.version, s.urls.length])).toEqual([["current", 2]]);
+  expect(calls).toHaveLength(4);
+  expect(calls[3]).toMatch(/^\/jobs-sitemap.xml\?audit=/);
+});
+
+it("checks a second complete sitemap when the cached one predates publication", async () => {
+  const { calls, read } = reader(path => path.includes("?") ? "new" : "old");
+  const snapshots = await readDirectorySnapshots(async path => {
+    const response = await read(path);
+    if (path.startsWith("/jobs-sitemap-1.xml?"))
+      return new Response((await response.text()).replace("jobs/japan", "jobs/egypt"), response);
+    return response;
+  }, { compareFresh: true });
+  expect(snapshots.map(s => [s.version, new URL(s.urls[1]).pathname])).toEqual([
+    ["old", "/jobs/japan"], ["new", "/jobs/egypt"],
+  ]);
+  expect(calls).toHaveLength(6);
+});
+
+it("rejects a mixed fresh sitemap even when the cached one was consistent", async () => {
+  const { calls, read } = reader(path => path.startsWith("/jobs-sitemap-1.xml?") ? "split" : path.includes("?") ? "new" : "old");
+  await expect(readDirectorySnapshots(read, { compareFresh: true })).rejects.toThrow("Mixed sitemap versions");
+  expect(calls).toHaveLength(6);
 });
