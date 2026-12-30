@@ -2433,3 +2433,5 @@ uber  # Uber
 skeleton-technologies  # Skeleton Technologies
 -secheron-hasler-group  # Sécheron Hasler Group
 -tatu-city  # Tatu City
+paystack  # Paystack
+kuda-technologies  # Kuda Technologies

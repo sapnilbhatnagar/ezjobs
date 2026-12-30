@@ -4,6 +4,8 @@
 
 Try one sitemap of up to 5,000 free, recently confirmed employer previews. Compare the new `/job/` addresses ending in `-x` and twelve hexadecimal digits with catalogue vacancies at the January growth reviews. Check useful visits, coverage, crawl errors and Cloudflare capacity before expanding. Count search-engine indexing separately from published URLs.
 
+Review the next scheduled Workable and Teamtailor results against the [feed baseline](docs/growth-plan.md). Count fresh listings by market after deduplication and expiry. Keep the existing provider rates, time limits and retry rules.
+
 ## 30 December 2026 · International search
 
 Review the 24 [matched searches](docs/growth-plan.md) after 7, 14 and 30 full UTC days. Keep the earlier 16-page trial separate. Keep the weekly offer stable until enough visitors reach paid previews.

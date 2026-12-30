@@ -18,8 +18,9 @@ import { boardEvidence } from "../../server/placeCountry.ts";
 import { hydrateRoleDetail } from "../../server/roleDetail.ts";
 import { sweepLanes } from "../../server/worldStorage.ts";
 import { loadState, saveState } from "../index/store.ts";
+import { approvedBoards } from "../index/publish.ts";
 import { pack, unpack, type State } from "../index/sweep.ts";
-import { heldBoard } from "./bulkFeeds.ts";
+import { heldBoard, regionalBoard } from "./bulkFeeds.ts";
 import { employerPage } from "./employerPage.ts";
 import { request } from "./worldRequest.ts";
 
@@ -48,16 +49,27 @@ export function dueAt(s: Seen) {
   return s.at + (s.leads || s.lights ? 20 : 168) * HOUR;
 }
 const hiring = (s?: Seen) => (s ? s.leads + (s.lights ?? 0.25) : 0.5);
-export function queue(provider: Provider, slugs: string[], seen: Map<string, Seen>, now: number) {
+type Review = { approved: ReadonlySet<string>; registered?: string[] };
+export function queue(provider: Provider, slugs: string[], seen: Map<string, Seen>, now: number, review?: Review) {
   const unique = new Map<string, string>();
   for (const slug of slugs)
     if (typeof slug === "string" && validBoardSlug(provider, slug) && !heldBoard(provider, slug) && !unique.has(slug.toLowerCase())) unique.set(slug.toLowerCase(), slug);
+  // A reviewed Teamtailor tenant may be newer than the pinned directories. Only provider-owned hosts qualify.
+  if (review && provider === "teamtailor") for (const board of review.approved) {
+    if (!board.startsWith("teamtailor:")) continue;
+    const slug = board.slice("teamtailor:".length);
+    if (!unique.has(slug) && regionalBoard(provider, slug)) unique.set(slug, slug);
+  }
+  // Workable's rate limits can exhaust the time window before published employers are checked.
+  // Only change their order with both lists present, so the catalogue retains equal priority.
+  const published = provider === "workable" && review?.registered?.some(board => board.startsWith("workable:"))
+    ? new Set([...review.approved, ...review.registered.map(board => board.toLowerCase())]) : undefined;
   const local = /uk$|^uk|london|gmbh|berlin|paris|madrid|amsterdam|europe|dublin/i;
   return [...unique.values()]
-    .map((slug) => ({ slug, old: seen.get(provider + ":" + slug) }))
+    .map((slug) => ({ slug, old: seen.get(provider + ":" + slug), priority: published?.has(provider + ":" + slug.toLowerCase()) ? 1 : 0 }))
     .filter((b) => !b.old || dueAt(b.old) <= now)
-    // Boards with roles last time first, then unread ones, then the quiet ones.
-    .sort((a, b) => hiring(b.old) - hiring(a.old) || Number(local.test(b.slug)) - Number(local.test(a.slug)))
+    // Within a group, boards with roles last time first, then unread ones, then quiet ones.
+    .sort((a, b) => b.priority - a.priority || hiring(b.old) - hiring(a.old) || Number(local.test(b.slug)) - Number(local.test(a.slug)))
     .map((b) => b.slug);
 }
 
@@ -109,7 +121,7 @@ export async function readSample(slug: string, jobs: BoardJobs, limited: () => v
 }
 
 const lightFile = (dir: string, provider: string) => `${dir}/lights-${provider}.gz`;
-async function sweep(rootsPath: string, dir: string, minutes: number, only?: string[]) {
+async function sweep(rootsPath: string, dir: string, minutes: number, only?: string[], review?: Review) {
   mkdirSync(dir, { recursive: true });
   const lights = new Map<string, State>(Object.keys(LANES).map((p) => [p, existsSync(lightFile(dir, p)) ? unpack(readFileSync(lightFile(dir, p))) : new Map()]));
   const roots = JSON.parse(readFileSync(rootsPath, "utf8")) as Record<string, string[]>;
@@ -129,7 +141,7 @@ async function sweep(rootsPath: string, dir: string, minutes: number, only?: str
   await Promise.all(Object.entries(LANES).map(async ([name, lane]) => {
     if (only && !only.includes(name)) return;
     const provider = name as Provider, kept = lights.get(provider)!;
-    const todo = queue(provider, roots[provider] ?? [], seen, Date.now());
+    const todo = queue(provider, roots[provider] ?? [], seen, Date.now(), review);
     const s = (stats[provider] = { read: 0, failed: 0, same: 0, hiring: 0, roles: 0, index: 0, limits: 0, left: todo.length });
     let next = 0, gap = 1000 / lane.rate, slot = Date.now(), pausedUntil = 0, strikes = 0;
     async function worker() {
@@ -213,7 +225,16 @@ async function cloud(roots: string, lane: string, minutes: number) {
   const lights = await loadState("lane-" + lane);
   mkdirSync(dir, { recursive: true });
   if (lights) writeFileSync(lightFile(dir, lane), lights);
-  await sweep(roots, dir, minutes, [lane]);
+  let review: Review | undefined;
+  if (lane === "workable" || lane === "teamtailor") {
+    review = { approved: new Set(approvedBoards(readFileSync(new URL("../index/approved.txt", import.meta.url), "utf8")).keys()) };
+    if (lane === "workable") try {
+      const saved = await loadState("catalogue");
+      const boards = saved && JSON.parse(gunzipSync(saved, { maxOutputLength: 64000000 }).toString("utf8")).boards;
+      if (Array.isArray(boards) && boards.every(b => typeof b === "string")) review.registered = boards;
+    } catch { /* A missing snapshot keeps the normal queue order. */ }
+  }
+  await sweep(roots, dir, minutes, [lane], review);
   // The index first: a count without its roles only costs one extra read of that board tomorrow.
   if (existsSync(lightFile(dir, lane))) await saveState("lane-" + lane, readFileSync(lightFile(dir, lane)));
   await request("?sweep=" + lane, { data: (await packState(dir)).toString("base64") });

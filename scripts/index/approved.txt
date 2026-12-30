@@ -31808,3 +31808,5 @@ successfactors:careers.bridgestone-emea.com  # Bridgestone
 workable:skeletontech  # Skeleton Technologies
 workable:secheron-s-dot-a  # Sécheron Hasler Group
 workable:tatucity  # Tatu City
+teamtailor:paystack  # Paystack
+workable:kuda  # Kuda Technologies

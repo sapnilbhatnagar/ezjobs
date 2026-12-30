@@ -26,6 +26,33 @@ it("orders due boards by likely yield and drops invalid addresses", () => {
   expect(queue("ashby", ["quiet", "new", "acme-london", "busy", "fresh", "BUSY", "../x"], state, now).map((s) => s.toLowerCase()))
     .toEqual(["busy", "acme-london", "new", "quiet"]);
 });
+it("prioritises due Workable catalogue and approved employers without adding reads or resetting backoff", () => {
+  const state = new Map([
+    ["workable:busy", seen({ at: now - 40 * HOUR, lights: 50 })],
+    ["workable:Live", seen({ at: now - 24 * HOUR, lights: 2 })],
+    ["workable:quiet", seen({ at: now - 200 * HOUR })],
+    ["workable:current", seen({ lights: 6 })],
+    ["workable:failed", seen({ ok: false, fails: 2, at: now - 72 * HOUR })],
+  ]);
+  const roots = ["busy", "new", "Live", "quiet", "current", "failed", "live", "demo"];
+  const approved = new Set(["workable:quiet", "workable:current", "workable:failed", "workable:absent", "workable:demo"]);
+  const normal = queue("workable", roots, state, now);
+  expect(normal).toEqual(["busy", "Live", "new", "quiet"]);
+  expect(queue("workable", roots, state, now, { approved })).toEqual(normal);
+  expect(queue("workable", roots, state, now, { approved, registered: ["lever:other"] })).toEqual(normal);
+  expect(queue("workable", roots, state, now, { approved, registered: ["workable:live"] }))
+    .toEqual(["Live", "quiet", "busy", "new"]);
+});
+
+it("accepts only reviewed Teamtailor tenants missing from the directory and respects recent reads", () => {
+  const approved = new Set(["teamtailor:paystack", "teamtailor:current", "teamtailor:demo", "teamtailor:nhs",
+    "teamtailor:jobs.example.com", "teamtailor:../escape", "workable:elsewhere"]);
+  const state = new Map([["teamtailor:current", seen({ lights: 1 })]]);
+  expect(queue("teamtailor", ["original"], state, now, { approved })).toEqual(["original", "paystack"]);
+  expect(queue("teamtailor", ["paystack"], state, now, { approved })).toEqual(["paystack"]);
+  expect(queue("lever", [], state, now, { approved })).toEqual([]);
+});
+
 it("pins a role to an open city and files the rest under the exact label and country", () => {
   const city = { office_id: "", city_id: "london", name: "London", country: "United Kingdom", country_code: "GB", enabled: true, lat: 51.5072, lng: -0.1276 } as never;
   const lead = (label: string, country: string) => ({ id: label, title: "Engineer", url: "https://example.org/" + label, label, country, posted: now, body: label, tech: true });

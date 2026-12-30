@@ -92,6 +92,10 @@ ezjobs.company is registered through Vercel and uses Cloudflare's name servers. 
 
 ## Health and collection
 
+The scheduled Worldwide job index sweep keeps its provider rates, read windows and retry delays. Workable checks due employers from `scripts/index/approved.txt` and the cached catalogue registry before other due boards. If the saved registry cannot be read, the usual order applies. The Teamtailor sweep also reads reviewed tenant IDs missing from the pinned directories. Only provider subdomains qualify for that addition. Confirm each employer and actual adverts before approving a board.
+
+Check the sweep totals for completed reads, rate limits and the number still waiting. Check the subsequent Job index publication for stale confirmations and the actual 21-day totals. An approval alone cannot put a vacancy on the site.
+
 ```sh
 node --env-file=.env.local scripts/backend/health.mjs
 ```
