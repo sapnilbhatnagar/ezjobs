@@ -2,7 +2,7 @@
 
 ## 30 December 2026 · Indexing alert and catalogue intake
 
-Track Google's validation of the 406 other 4xx examples and the single soft 404 separately from search performance. Keep unavailable jobs out of the index, preserve old filters and let the map finish its search before announcing results. Use the [Cloudflare release checks](docs/operations.md) to verify the public preview and protected API on www.
+Track Google's validation of the 406 other 4xx examples and the single soft 404 separately from search performance. Keep unavailable jobs out of the index, preserve old filters and let the map finish its search before announcing results. Verify that the London list remains usable when only the anonymous browse cache answers. Use the [Cloudflare release checks](docs/operations.md) to verify the public preview and protected API on www.
 
 Compare verified Googlebot and Bingbot failures in Admin with the dated indexing reports. Investigate HTTP 402 on public pages and recurring 503 responses separately from bulk crawler limits.
 

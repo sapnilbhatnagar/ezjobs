@@ -6,15 +6,17 @@ Google started validation for both [the other 4xx and soft 404 reports](docs/gro
 
 Check Page availability in Admin for seven days of verified Googlebot and Bingbot failures. The sitewide crawler totals include responses for assets and repeat requests. Use Search Console for unique URL examples. On 30 December most 503s on Directory and vacancy routes belonged to bulk crawlers sharing a separate allowance.
 
-The fallback check also delays the wider location list on the worldwide map. A search for London and the open jobs panel must each survive that response. Switching to a new location should still reset the search.
+The fallback check exercises the London list with only the anonymous cache available. During the next Search Console review, compare the rendered job list with the 23:45 UTC screenshot taken before the cache change. Keep URL availability and the stored index result separate.
 
-Use the [operator health check](docs/operations.md) to distinguish a storage pause from a polling outage. Watch database bytes and new job IDs after ordinary feed reads. The space recovered by index maintenance can be reused quickly.
+The check also delays the wider location list on the worldwide map. A search for London and the open jobs panel must each survive that response. Switching to a new location should still reset the search.
+
+Use the [operator health check](docs/operations.md) to distinguish a storage pause from a polling outage. Watch database bytes and new job IDs after ordinary feed reads. At 23:58 UTC intake was open with 6.15 MB available before the pause threshold. The space recovered by index maintenance can be reused quickly.
 
 ## 30 December 2026 · Search coverage and crawl health
 
-The active Cloudflare versions are site `d0755108` and index `f91c6be3`. Follow the [Cloudflare release procedure](docs/operations.md) and run `node scripts/backend/verify-deployment.mjs` against www after each site release. The [23:09 UTC snapshot](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52859001430) is `1f1594fb3a2e056e`. The sitemap index and its children now expire together on the hour. Check every version header before comparing counts. A manual Job index refresh repeats the link audit on the current snapshot.
+The active Cloudflare versions are site `8309e2c0` and index `f91c6be3`. Follow the [Cloudflare release procedure](docs/operations.md) and run `node scripts/backend/verify-deployment.mjs` against www after each site release. The [23:09 UTC snapshot](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52859001430) is `1f1594fb3a2e056e`. The sitemap index and its children now expire together on the hour. Check every version header before comparing counts. A manual Job index refresh repeats the link audit on the current snapshot.
 
-One parallel check on 30 December at 23:00 UTC received HTTP 503 on `/api/catalogue?city=london&map=1`. Three isolated checks returned 200 with 500 locations in 1.9 to 4.3 seconds. Review catalogue response times and upstream status if this recurs. The map API incident was separate from Google's 27 December examples.
+One parallel check on 30 December at 23:00 UTC received HTTP 503 on `/api/catalogue?city=london&map=1`. Four isolated checks returned 200 with 500 locations in 1.9 to 4.8 seconds. Review catalogue response times and upstream status if this recurs. The map API incident was separate from Google's 27 December examples.
 
 Read the [dated search and inventory results](docs/growth-plan.md) before the January reviews. Google listed 12 sitemap children when www served 13. Check when Google reads the free preview child. Compare the latest complete Web days and Google AI feature days separately with the decline on 28 December. Check the crawl report, clicked pages and host status before attributing it. Google's server connectivity warning includes earlier failures. The last two dates in the crawl report, 28 and 29 December, showed zero and one server errors respectively. Preserve the search groups, pass terms and submission limits.
 

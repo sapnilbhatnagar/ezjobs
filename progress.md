@@ -1,10 +1,18 @@
 # EzJobs progress
 
+## 31 December 2026 · London sitemap expiry
+
+All 14 job sitemap files were cache hits at 23:59:20 UTC. Between 00:00:05 and 00:00:10 every file returned `EXPIRED` from Cloudflare and refreshed successfully. The repeat read returned 14 hits. All 15 XML files including the main sitemap matched the original hashes and retained 53,713 distinct URLs. This verifies the hourly refresh at the London edge for snapshot `1f1594fb3a2e056e`.
+
 ## 30 December 2026 · Live URL inspections
 
 Google's smartphone tests at 23:45 UTC passed for the map query and the remaining vacancy. The [rendering check](docs/growth-plan.md) showed that the map could still load without roles when the catalogue and index were inaccessible. The map now recognises the two exact anonymous London requests for which the existing public browse cache has the same first page. Pin searches and paid, filtered and refreshed reads keep their own routes.
 
 With the site API and wider index blocked, the local build showed 40 tech jobs and 40 all-industry jobs from the redacted public cache in separate checks. The seven-day, keyword and salary searches stayed off the cache. A browser regression also checked recovery after all feeds initially failed. All 53 focused checks and 1,362 tests passed. The app stayed under its existing JavaScript budget.
+
+Released `56d179e` on Cloudflare site version `8309e2c0` at 100 percent. All ten deployment checks, eight navigation routes, the weekly signup path and 31 guides passed on www. The London map showed 40 of 4,124 roles with both sources available. With the API and the wider index deliberately blocked in a clean browser, it showed 40 of 2,775 tech roles and 40 of 3,773 all-industry roles. Google's earlier screenshot predates this release.
+
+At 23:58 UTC the protected health report showed intake open, zero sources overdue by 24 hours and 433,854,131 database bytes. Cloudflare reported 97,777 requests so far that day across the account. The latest submission counters were 200 for Google, 100 for Bing and 141 for IndexNow. These counts describe submissions only.
 
 ## 30 December 2026 · New catalogue jobs and sitemap freshness
 
