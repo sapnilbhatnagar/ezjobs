@@ -105,6 +105,8 @@ The scheduled Worldwide job index sweep keeps its provider rates, read windows a
 
 Check the sweep totals for completed reads, rate limits and the number still waiting. Check the subsequent Job index publication for stale confirmations and the actual 21-day totals. An approval alone cannot put a vacancy on the site.
 
+Each sweep saves its role data in Cloudflare before writing the private review file in Supabase. A failure on the final `POST /api/world?sweep=…` can leave the review date behind the job data. The runner checks the file against the same size and board rules as the site, then retries only that upload after three and six seconds on network failures or HTTP 5xx. Each attempt uses the same bytes and a fresh workflow identity. Check the file date and the next publication's provider totals before considering another feed run. A manual sweep would contact all eight providers.
+
 ```sh
 node --env-file=.env.local scripts/backend/health.mjs
 ```

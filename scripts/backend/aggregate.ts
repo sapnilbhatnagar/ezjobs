@@ -16,7 +16,7 @@ import { inScope, LIGHT_DAYS, LIGHT_READING, lightRole, toldOf } from "../../ser
 import { boardPlaces } from "../../server/jobPlaces.ts";
 import { boardEvidence } from "../../server/placeCountry.ts";
 import { hydrateRoleDetail } from "../../server/roleDetail.ts";
-import { sweepLanes } from "../../server/worldStorage.ts";
+import { sweepLanes, validateSweepState } from "../../server/worldStorage.ts";
 import { loadState, saveState } from "../index/store.ts";
 import { approvedBoards } from "../index/publish.ts";
 import { pack, unpack, type State } from "../index/sweep.ts";
@@ -218,6 +218,24 @@ export function unpackState(dir: string, data: Buffer) {
   writeFileSync(dir + "/seen.json", JSON.stringify(seen));
   writeFileSync(dir + "/reads.jsonl", reads.map((r) => JSON.stringify(r) + "\n").join(""));
 }
+// Each lane has one writer. Replacing the same private file is safe even if the first reply was lost.
+export async function saveSweepCheckpoint(lane: string, data: Buffer) {
+  validateSweepState(lane, data);
+  const body = { data: data.toString("base64") };
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await request("?sweep=" + lane, body);
+      return;
+    } catch (error) {
+      const status = (error as { status?: number })?.status;
+      const transient = (status !== undefined && status >= 500 && status < 600) ||
+        error instanceof TypeError || (error instanceof Error && error.name === "TimeoutError");
+      if (!transient || attempt >= 2) throw error;
+      console.warn("Retrying private sweep save", lane, status ?? "network", attempt + 1);
+      await delay(3000 * 2 ** attempt);
+    }
+  }
+}
 async function cloud(roots: string, lane: string, minutes: number) {
   const dir = "test-results/aggregate/" + lane;
   const { data } = (await request("?sweep=" + lane)) as { data: string | null };
@@ -237,7 +255,7 @@ async function cloud(roots: string, lane: string, minutes: number) {
   await sweep(roots, dir, minutes, [lane], review);
   // The index first: a count without its roles only costs one extra read of that board tomorrow.
   if (existsSync(lightFile(dir, lane))) await saveState("lane-" + lane, readFileSync(lightFile(dir, lane)));
-  await request("?sweep=" + lane, { data: (await packState(dir)).toString("base64") });
+  await saveSweepCheckpoint(lane, await packState(dir));
 }
 function pull(dir: string) {
   mkdirSync(dir, { recursive: true });

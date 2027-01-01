@@ -23,6 +23,6 @@ export async function request(suffix: string, body?: object) {
     signal: AbortSignal.timeout(45000),
   });
   if (!result.ok)
-    throw Error("Index service error " + suffix + " " + result.status);
+    throw Object.assign(Error("Index service error " + suffix + " " + result.status), { status: result.status });
   return result.json();
 }

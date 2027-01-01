@@ -207,7 +207,7 @@ const sweepKey = (lane: string) => {
   return "sweep/" + lane + ".gz";
 };
 export const sweepState = async (lane: string) => storage("GET", sweepKey(lane));
-export async function saveSweepState(lane: string, data: Buffer) {
+export function validateSweepState(lane: string, data: Buffer) {
   const key = sweepKey(lane);
   if (!data.length || data.length > 3000000) throw Error("Invalid sweep size");
   const state = JSON.parse(gunzipSync(data, { maxOutputLength: 32000000 }).toString()) as { reads?: { board?: unknown }[]; seen?: object };
@@ -215,7 +215,10 @@ export async function saveSweepState(lane: string, data: Buffer) {
       state.reads.some((r) => typeof r?.board !== "string" || !r.board.startsWith(lane + ":")) ||
       Object.keys(state.seen).some((board) => !board.startsWith(lane + ":")))
     throw Error("Invalid sweep state");
-  await storage("POST", key, data, true);
+  return key;
+}
+export async function saveSweepState(lane: string, data: Buffer) {
+  await storage("POST", validateSweepState(lane, data), data, true);
 }
 export async function readPart(m: Manifest, i: number) {
   const b = await storage("GET", path(m.version, i));
