@@ -8,7 +8,7 @@ export function mountCookieBanner() {
   banner.setAttribute("aria-label", "Cookie choices");
   banner.innerHTML = `
     <div><strong>Optional analytics</strong>
-      <p>Help us improve EzJobs with PostHog and Vercel. Analytics stays off until you accept.
+      <p>Help us understand how people use EzJobs. PostHog analytics stays off until you accept.
         <a href="/privacy">Privacy notice</a></p></div>
     <div class="cookie-actions">
       <button type="button" class="cookie-button">Reject optional cookies</button>

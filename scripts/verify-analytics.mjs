@@ -14,6 +14,8 @@ const out = process.env.ANALYTICS_REPORT_DIR ?? "test-results/analytics";
 await fs.mkdir(out, { recursive: true });
 const events = [], requests = [], ingestion = [], checks = [], errors = [];
 const check = (message) => { checks.push(message); console.log(message); };
+// Company cards show a lock beside a restricted preview. Pick a usable guest role whatever the feed order.
+const freeCompany = ".company-card-main:has(.company-card-role):not(:has(.company-card-role svg))";
 let account;
 const browser = await puppeteer.launch({ headless: true });
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -88,9 +90,9 @@ try {
   await page.click('.atlas-list a[href="/map?focus=london"]');
   await page.waitForSelector('.atlas-local[href="/map?city=london"]');
   await page.click('.atlas-local');
-  await page.waitForSelector(".company-card:not(.locked-company) .company-card-main", { timeout: 30000 });
+  await page.waitForSelector(freeCompany, { timeout: 30000 });
   await until(() => events.some((e) => e.event === "hub_viewed" && e.properties.hub === "london"), "hub_viewed");
-  await page.click(".company-card:not(.locked-company) .company-card-main");
+  await page.click(freeCompany);
   await page.waitForSelector(".cp-role:not(.is-locked) .cp-save", { timeout: 30000 });
   const companyName = await page.$eval(".cp-name", (el) => el.textContent.trim()).catch(() => "");
   await page.click(".cp-role:not(.is-locked) .cp-save");
@@ -148,7 +150,7 @@ try {
   await rejected.keyboard.press("Escape");
   await rejected.click('.cookie-banner .cookie-button:not(.cookie-accept)');
   await rejected.goto(origin + "/map?city=london", { waitUntil: "networkidle2" });
-  await rejected.waitForSelector(".company-card:not(.locked-company) .company-card-main", { timeout: 30000 }); await rejected.click(".company-card:not(.locked-company) .company-card-main");
+  await rejected.waitForSelector(freeCompany, { timeout: 30000 }); await rejected.click(freeCompany);
   await rejected.waitForSelector(".cp-role:not(.is-locked) .cp-save", { timeout: 30000 }); await rejected.click(".cp-role:not(.is-locked) .cp-save"); await pause(3500);
   assert.equal(requests.filter((r) => r.group === "declined").length, 0); check("Declining consent sends zero analytics requests through map, company and save interactions");
   await rejected.setViewport({ width: 390, height: 844 }); await rejected.goto(origin + "/privacy", { waitUntil: "networkidle2" });

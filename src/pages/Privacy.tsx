@@ -9,8 +9,8 @@ export default function Privacy() {
     <header><Brand /><AppLink href="/map">Explore jobs</AppLink></header>
     <main>
       <h1>Privacy and cookies</h1>
-      <p>Updated 25 December 2026</p>
-      <p>EzJobs uses optional analytics from PostHog and Vercel to understand which pages and job discovery tools people use, where visits come from, and whether our passes are useful. Analytics starts only after you accept. Rejecting it does not affect your access to EzJobs.</p>
+      <p>Updated 1 January 2027</p>
+      <p>EzJobs uses optional analytics from PostHog to understand which pages and job discovery tools people use, where visits come from, and whether our passes are useful. Analytics starts only after you accept. Rejecting it does not affect your access to EzJobs.</p>
       <section className="privacy-choice" aria-labelledby="privacy-choice-title">
         <h2 id="privacy-choice-title">Your analytics choice</h2>
         <p role="status">{consent === "accepted" ? "Optional analytics is on in this browser." : consent === "declined" ? "Optional analytics is off in this browser." : "You have not chosen yet. Optional analytics is off."}</p>
@@ -35,7 +35,6 @@ export default function Privacy() {
       <p>Your login, saves, application work, map preferences and billing still use the storage needed to provide the service. Your choice applies to this browser; make it again on another browser or after clearing site storage. You can return here from the footer or the account menu at any time.</p>
       <h2>Providers and your data</h2>
       <p>PostHog processes product analytics in its European Union cloud region. See <a href="https://posthog.com/privacy" target="_blank" rel="noopener noreferrer">PostHog’s privacy policy</a> for details.</p>
-      <p>Vercel Web Analytics records page views for aggregate traffic reports, including referrer, device and approximate location. It uses no analytics cookies. We send Vercel standardised page URLs without query strings or fragments. See <a href="https://vercel.com/docs/analytics/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel’s Web Analytics privacy documentation</a>.</p>
       <p>You can export or delete your EzJobs account data from Your data in the account menu. Account exports contain the information held by EzJobs; they do not include historical events held separately by PostHog.</p>
     </main>
     <footer><AppLink href="/">Home</AppLink><AppLink href="/map">Explore jobs</AppLink></footer>

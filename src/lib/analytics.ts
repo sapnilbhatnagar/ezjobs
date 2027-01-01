@@ -11,9 +11,6 @@ let loading: Promise<void> | undefined, userId: string | null = null, identified
 let identityReady = false;
 let campaign: AnalyticsProperties = {}, entryCampaign: AnalyticsProperties = {};
 let entryPage = "", page = "", hub: string | undefined;
-let vercelStarted = false;
-let vercelClient: Promise<typeof import("@vercel/analytics")> | undefined;
-let consentRevision = 0;
 type EventOptions = { uuid?: string; timestamp?: Date };
 let pending: { event: AnalyticsEvent; properties: AnalyticsProperties; options?: EventOptions }[] = [];
 
@@ -123,7 +120,6 @@ async function start() {
 export function setAnalyticsConsent(choice: Exclude<Consent, "pending">) {
   if (choice === consent) return;
   consent = choice;
-  consentRevision += 1;
   try { localStorage.setItem(CONSENT_KEY, JSON.stringify({ version: consentVersion, choice, at: new Date().toISOString() })); } catch {}
   if (choice === "declined") {
     pending = [];
@@ -177,30 +173,8 @@ function recordPage() {
   // previews. Never send arbitrary path segments, query strings or hashes.
   if (surface() !== page) {
     page = surface();
-    void recordVercelPage(path);
     track("page_view", { page: path });
   }
-}
-async function recordVercelPage(path: string) {
-  const environment = import.meta.env.VITE_VERCEL_ENV;
-  if (environment !== "production" && environment !== "preview") return;
-  const revision = consentRevision;
-  vercelClient ??= import("@vercel/analytics");
-  const client = await vercelClient.catch(() => undefined);
-  if (!client || revision !== consentRevision) return;
-  if (!vercelStarted) {
-    client.inject({
-      mode: "production",
-      disableAutoTrack: true,
-      beforeSend(event) {
-        if (consent !== "accepted" || event.type !== "pageview") return null;
-        const url = new URL(event.url, location.origin);
-        return { type: "pageview", url: location.origin + analyticsPage(url.pathname) };
-      },
-    });
-    vercelStarted = true;
-  }
-  client.pageview({ path });
 }
 /** Hub means the selected city catalogue, not the visitor's location or map coordinates. */
 export function trackHub(id: string) {

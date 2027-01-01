@@ -131,23 +131,37 @@ it("labels Google snapshots, dates and denied access separately from visitor tot
   expect(html).toContain("3.0%");
   expect(html).not.toContain("Final Google data");
 });
-it("shows an empty but connected visitor report without inventing a last event", () => {
-  const html = renderToStaticMarkup(<VisitorTotals data={{ todayVisitors: 0, todayViews: 0, yesterdayVisitors: 0,
+it("shows an empty dated visitor report without inventing a last event", () => {
+  const html = renderToStaticMarkup(<VisitorTotals data={{ asOf: "2027-01-01T00:04:00Z", todayVisitors: 0, todayViews: 0, yesterdayVisitors: 0,
     yesterdayViews: 0, visitors: 0, views: 0, previousVisitors: 0, previousViews: 0, fortnight: 0, fortnightViews: 0, lastEvent: null }} />);
   expect(html).toContain("No visitor events in 14 days");
-  expect(html).toContain("PostHog connected");
+  expect(html).toContain("PostHog report");
+  expect(html).toContain("1 Jan 2027, 00:04 UTC");
   expect(html).not.toContain("Last visitor event");
 });
 
 it("pairs public visitors and views for each UTC period and explains the exclusions", () => {
-  const html = renderToStaticMarkup(<VisitorTotals data={{ todayVisitors: 1, todayViews: 1, yesterdayVisitors: 4,
+  const html = renderToStaticMarkup(<VisitorTotals data={{ asOf: "2027-01-01T00:04:00Z", todayVisitors: 1, todayViews: 1, yesterdayVisitors: 4,
     yesterdayViews: 9, visitors: 5, views: 12, previousVisitors: 2, previousViews: 6, fortnight: 6, fortnightViews: 18, lastEvent: null }} />);
-  expect(html).toContain("<span>Today</span><strong>1</strong><small>1 view</small>");
-  expect(html).toContain("<span>Yesterday</span><strong>4</strong><small>9 views</small>");
+  expect(html).toContain("<span>1 Jan</span><strong>1</strong><small>1 view</small>");
+  expect(html).toContain("<span>31 Dec</span><strong>4</strong><small>9 views</small>");
   expect(html).toContain("<span>7 days</span><strong>5</strong><small>12 views</small>");
   expect(html).toContain("<span>14 days</span><strong>6</strong><small>18 views</small>");
   expect(html).toContain("Previous 7 days · 2 visitors · 6 page views");
   expect(html).toContain("visitor IDs that opened Admin");
+});
+
+it("dates retained visitor counts after a failed refresh across UTC midnight", () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2027-01-01T00:03:00Z"));
+  const html = renderToStaticMarkup(<VisitorTotals failed data={{ asOf: "2026-12-31T23:57:00Z",
+    todayVisitors: 1, todayViews: 1, yesterdayVisitors: 0, yesterdayViews: 0, visitors: 1, views: 1,
+    previousVisitors: 0, previousViews: 0, fortnight: 1, fortnightViews: 1, lastEvent: "2026-12-31T23:50:00Z" }} />);
+  expect(html).toContain("Refresh failed. Last PostHog report");
+  expect(html).toContain("31 Dec 2026, 23:57 UTC");
+  expect(html).toContain("<span>31 Dec</span><strong>1</strong>");
+  expect(html).toContain("<span>30 Dec</span><strong>0</strong>");
+  expect(html).not.toMatch(/Today|Yesterday|PostHog connected|Quiet for over/);
 });
 
 it("separates search access from training failures in each service report", () => {

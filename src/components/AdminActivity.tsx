@@ -151,11 +151,17 @@ export function MemberActivity({ activity }: { activity: Activity }) {
   );
 }
 
-export function VisitorTotals({ data, details = false }: { data: Audience; details?: boolean }) {
+const utcDay = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: "short" });
+const utcTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+});
+
+export function VisitorTotals({ data, details = false, failed }: { data: Audience; details?: boolean; failed?: boolean }) {
+  const asOf = Date.parse(data.asOf);
   const last = data.lastEvent;
   const totals = [
-    ["Today", data.todayVisitors, data.todayViews],
-    ["Yesterday", data.yesterdayVisitors, data.yesterdayViews],
+    [utcDay.format(asOf), data.todayVisitors, data.todayViews],
+    [utcDay.format(asOf - 86400000), data.yesterdayVisitors, data.yesterdayViews],
     ["7 days", data.visitors, data.views],
     ["14 days", data.fortnight, data.fortnightViews],
   ] as const;
@@ -174,14 +180,13 @@ export function VisitorTotals({ data, details = false }: { data: Audience; detai
       </div>
       <p>Previous 7 days · {n(data.previousVisitors)} visitors · {n(data.previousViews)} page views</p>
       <p role="status">
-        PostHog connected · {last ? <>
-          {Date.now() - Date.parse(last) > 86400000 && "Quiet for over 24 hours · "}
-          Last visitor event <time dateTime={last}>{new Date(last).toLocaleString("en-GB", {
-            timeZone: "UTC", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
-          })} UTC</time>
+        {failed ? "Refresh failed. Last PostHog report" : "PostHog report"} · <time dateTime={data.asOf}>{utcTime.format(asOf)} UTC</time>
+        {" · "}{last ? <>
+          {asOf - Date.parse(last) > 86400000 && "Quiet for over 24 hours · "}
+          Last visitor event <time dateTime={last}>{utcTime.format(Date.parse(last))} UTC</time>
         </> : "No visitor events in 14 days"}
       </p>
-      <p>Distinct visitors who accepted analytics. Both rolling totals include today so far in UTC.
+      <p>Distinct visitors who accepted analytics. Both rolling totals include the partial day up to the report time.
         {" "}Excludes signed-in admins and visitor IDs that opened Admin in the past 14 days.
         {details && " Consent tests are excluded. Shared devices may be missed and signed-out staff on other devices may still count."}</p>
     </section>
@@ -199,7 +204,7 @@ export default function AdminVisitors() {
   const { data: visitors, refresh, loading, failed } = useReport("Visitors", true, visitorsFetch);
   return (
     <>
-    {visitors?.configured && <VisitorTotals data={visitors.summary} details />}
+    {visitors?.configured && <VisitorTotals data={visitors.summary} failed={failed} details />}
     <section className="admin-card admin-activity">
       <div className="panel-title">
         <h2>Visitor behaviour</h2>

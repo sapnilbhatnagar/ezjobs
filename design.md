@@ -1,5 +1,11 @@
 # EzJobs design system
 
+## 1 January 2027 · Visitor dates and consent
+
+Show the two daily visitor counts with their UTC dates and the exact time PostHog measured them. Keep the last result visible if a refresh fails and mark it as the last report. The latest visitor event has its own timestamp. A completed report with no activity can show zero. Missing data stays unavailable.
+
+The consent prompt and privacy notice name PostHog. Accept and reject remain equally accessible in the app and static guides.
+
 ## 30 December 2026 · Map search feedback
 
 The map list follows its selected data source. Loading pins and loading jobs can finish at different times. Keep existing results visible during refresh. Show search guidance while a first read is pending and a Directory link if it fails. Offer a reset only after a completed empty search. Show the end of the list only after displaying results.

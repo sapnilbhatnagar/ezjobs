@@ -70,12 +70,14 @@ export async function audience(period: string) {
       countIf(event='page_view' and timestamp < ${today} - interval 6 day),
       uniqExactIf(distinct_id, event='page_view'),
       countIf(event='page_view'),
-      toUnixTimestamp(max(timestamp))
+      toUnixTimestamp(max(timestamp)), toUnixTimestamp(now())
     ${period}`);
-  if (!row || row.length !== 11 || !row.every(value => /^\d+$/.test(String(value)) && Number.isSafeInteger(Number(value)))) throw Error("missing_audience");
-  const [todayVisitors, todayViews, yesterdayVisitors, yesterdayViews, visitors, views, previousVisitors, previousViews, fortnight, fortnightViews, last] = row.map(Number);
+  if (!row || row.length !== 12 || !row.every(value => /^\d+$/.test(String(value)) && Number.isSafeInteger(Number(value)))) throw Error("missing_audience");
+  // The same PostHog clock defines the UTC day and dates the report, even for a cached result.
+  const [todayVisitors, todayViews, yesterdayVisitors, yesterdayViews, visitors, views, previousVisitors, previousViews, fortnight, fortnightViews, last, checked] = row.map(Number);
+  if (!checked || checked < last) throw Error("missing_audience");
   return { todayVisitors, todayViews, yesterdayVisitors, yesterdayViews, visitors, views, previousVisitors, previousViews,
-    fortnight, fortnightViews, lastEvent: last ? new Date(last * 1000).toISOString() : null };
+    fortnight, fortnightViews, asOf: new Date(checked * 1000).toISOString(), lastEvent: last ? new Date(last * 1000).toISOString() : null };
 }
 export type Audience = Awaited<ReturnType<typeof audience>>;
 

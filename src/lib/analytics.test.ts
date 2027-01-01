@@ -1,10 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { analyticsPage, analyticsProperties, campaignProperties } from "../../shared/analytics";
-import { inject, pageview } from "@vercel/analytics";
 
 const client = vi.hoisted(() => ({ init: vi.fn(), capture: vi.fn(), identify: vi.fn(), reset: vi.fn(), opt_in_capturing: vi.fn(), opt_out_capturing: vi.fn(), get_property: vi.fn() }));
 vi.mock("posthog-js/dist/module.slim", () => ({ default: client }));
-vi.mock("@vercel/analytics", () => ({ inject: vi.fn(), pageview: vi.fn() }));
 const storage = () => {
   const data = new Map<string, string>();
   return { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => data.set(key, value), removeItem: (key: string) => data.delete(key) };
@@ -37,33 +35,25 @@ describe("consent-gated analytics", () => {
     for (const path of [guide + "?token=private", guide + "#notes", "/guides/private@example.com"])
       expect(analyticsProperties({ landing_page: path }).landing_page).toBe("/guides");
   });
-  it("sends one Vercel page view per route after acceptance and stops on revocation", async () => {
-    vi.stubEnv("VITE_VERCEL_ENV", "production");
+  it("records one page view per route after acceptance and stops on revocation", async () => {
     const a = await import("./analytics");
     a.initialiseAnalytics();
     window.dispatchEvent(new Event("popstate"));
-    expect(inject).not.toHaveBeenCalled();
-    expect(pageview).not.toHaveBeenCalled();
+    expect(client.capture).not.toHaveBeenCalled();
 
     a.setAnalyticsConsent("accepted");
     await settle();
-    const options = vi.mocked(inject).mock.calls[0]?.[0];
-    expect(options).toMatchObject({ disableAutoTrack: true });
-    const event = { type: "pageview", url: `${location.origin}/map?q=private#secret` } as const;
-    expect(options?.beforeSend?.(event)).toEqual({ type: "pageview", url: `${location.origin}/map` });
-
     location.pathname = "/map";
     window.dispatchEvent(new Event("popstate"));
     window.dispatchEvent(new Event("popstate"));
-    await settle();
-    expect(vi.mocked(pageview).mock.calls).toEqual([[{ path: "/" }], [{ path: "/map" }]]);
+    const views = () => client.capture.mock.calls.filter(([name]) => name === "page_view").map(([, props]) => props.page);
+    expect(views()).toEqual(["/", "/map"]);
 
     a.setAnalyticsConsent("declined");
     location.pathname = "/tracker";
     window.dispatchEvent(new Event("popstate"));
-    expect(pageview).toHaveBeenCalledTimes(2);
-    expect(options?.beforeSend?.(event)).toBeNull();
     await settle();
+    expect(views()).toEqual(["/", "/map"]);
   });
   it("never initialises or sends when pending or declined, including navigation and login", async () => {
     const a = await import("./analytics");

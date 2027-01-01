@@ -18,10 +18,6 @@ function guideDocuments(req: IncomingMessage, res: ServerResponse, next: () => v
   }).catch(() => { res.statusCode = 404; res.end("Guide not found"); });
 }
 export default defineConfig(({ mode }) => ({
-  define: {
-    // The linked project has the Other preset in its dashboard settings.
-    "import.meta.env.VITE_VERCEL_ENV": JSON.stringify(process.env.VERCEL_ENV ?? process.env.VITE_VERCEL_ENV ?? ""),
-  },
   css: { postcss: { plugins: [nightTheme] } },
   plugins: [
     react(),
@@ -82,7 +78,6 @@ export default defineConfig(({ mode }) => ({
           // The Job List downloads its own icons only. check-performance.mjs fails when it needs one from the other group.
           if (id.includes("node_modules/lucide-react/")) return !id.includes("/icons/") || firstIcons.test(id) ? "icons" : "toolIcons";
           if (id.includes("node_modules/posthog-js/")) return "analytics";
-          if (id.includes("node_modules/@vercel/analytics/")) return "analytics-vercel";
           // The list uses IconButton and a plain Dialog. Keep the styled
           // buttons and dialog sections with the pages that render them.
           if (/node_modules\/(?:@mui|@emotion|@popperjs)\//.test(id)) {

@@ -1,4 +1,4 @@
-import { visitorSummary } from "./posthogRead";
+import { audience, visitorSummary } from "./posthogRead";
 import { serviceRpc } from "./serviceRpc";
 import { afterEach, expect, it, vi } from "vitest";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -92,7 +92,7 @@ it("separates referrals and fills quiet days",async () => {
       return Response.json({created:Date.now(),stats:{candidates:17,enabled:8,successful:7}});
     if (url.includes("posthog.com")) {
       const query = JSON.parse(String(init.body)).query.query;
-      return Response.json({results:query.includes("max(timestamp)") ? [[1,2,2,3,3,6,3,9,5,15,0]] : query.includes("uniqExactIf") ?
+      return Response.json({results:query.includes("max(timestamp)") ? [[1,2,2,3,3,6,3,9,5,15,0,1798761600]] : query.includes("uniqExactIf") ?
         [["reddit",3,4,2,1,1,0,3,1],["bing",2,1,0,0,0,0,2,0]] : [["reddit",today,4],["bing",today,2]]});
     }
     throw Error();
@@ -110,10 +110,11 @@ it("separates referrals and fills quiet days",async () => {
   const queries=vi.mocked(fetch).mock.calls.filter(([url])=>String(url).includes("posthog.com")).map(([,init])=>JSON.parse(String(init?.body)).query.query);
   expect(queries).toHaveLength(3);
   expect(analytics.summary).toMatchObject({todayVisitors:1, todayViews:2, yesterdayVisitors:2, yesterdayViews:3,
-    visitors:3, views:6, previousVisitors:3, previousViews:9, fortnight:5, fortnightViews:15, lastEvent:null});
+    visitors:3, views:6, previousVisitors:3, previousViews:9, fortnight:5, fortnightViews:15, asOf:"2027-01-01T00:00:00.000Z", lastEvent:null});
   expect(analytics.channels[5]).toMatchObject({ source:"linkedin", visitors:0 });
   expect(analytics.channels[4]).toMatchObject({ source: "claude", visitors: 0 });
   for (const q of queries) expect(q).toContain("select distinct_id from events where timestamp >=");
+  expect(queries[0]).toContain("toUnixTimestamp(now())");
   expect(queries[0]).toContain("interval 1 day and timestamp < toStartOfDay(now(), 'UTC')");
   expect(queries[0]).toContain("timestamp < toStartOfDay(now(), 'UTC') - interval 6 day");
   for (const q of queries.slice(1)) expect(q).toContain("in ('reddit','chatgpt','google','bing','claude','linkedin','perplexity')");
@@ -126,6 +127,19 @@ it("distinguishes missing credentials and query errors from zero visits", async 
   expect((await growthSummary()).analytics.status).toBe("disconnected");
   vi.stubEnv("POSTHOG_PERSONAL_API_KEY","synthetic");
   expect((await growthSummary()).analytics.status).toBe("unavailable");
+});
+
+it("requires a valid report time even when all visitor counts are zero", async () => {
+  const zero = Array(11).fill(0);
+  vi.stubGlobal("fetch", vi.fn()
+    .mockResolvedValueOnce(Response.json({ results: [zero] }))
+    .mockResolvedValueOnce(Response.json({ results: [[...zero, 0]] }))
+    .mockResolvedValueOnce(Response.json({ results: [[...zero, 1798761600]] })));
+  await expect(audience("from events")).rejects.toThrow("missing_audience");
+  await expect(audience("from events")).rejects.toThrow("missing_audience");
+  await expect(audience("from events")).resolves.toMatchObject({
+    todayVisitors: 0, asOf: "2027-01-01T00:00:00.000Z", lastEvent: null,
+  });
 });
 
 it("offers an EU report without sending a visitor ID, a credential or a request to PostHog", async () => {
@@ -197,11 +211,11 @@ it("filters staff, admin pages and test traffic for every visitor query", async 
     expect(query).toContain("and (properties.page='/admin' or properties.landing_page='/admin')");
     expect(query).toContain("select distinct_id from events where timestamp >=");
     expect(query).toContain("consent_verification");
-    return Response.json({results:query.includes("max(timestamp)") ? [[0,0,1,2,2,6,3,4,4,10,1797811200]] : []});
+    return Response.json({results:query.includes("max(timestamp)") ? [[0,0,1,2,2,6,3,4,4,10,1797811200,1797897600]] : []});
   });
   vi.stubGlobal("fetch",read);
   const report = await visitorSummary();
-  expect(report).toMatchObject({configured:true,summary:{todayVisitors:0,visitors:2,views:6,fortnight:4,lastEvent:"2026-12-21T00:00:00.000Z"}});
+  expect(report).toMatchObject({configured:true,summary:{todayVisitors:0,visitors:2,views:6,fortnight:4,asOf:"2026-12-22T00:00:00.000Z",lastEvent:"2026-12-21T00:00:00.000Z"}});
   expect(JSON.stringify(report)).not.toContain("00000000-0000-4000-8000-000000000001");
 });
 it("does not show unfiltered visitor data when staff filtering fails", async () => {

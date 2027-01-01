@@ -1062,7 +1062,7 @@ export default function AdminGrowth({ view }: { view: string }) {
       {google.enabled && <GoogleReturn />}
       {overview && <>
         <div className="admin-summary">
-          {analytics?.status === "connected" ? <VisitorTotals data={analytics.summary} /> :
+          {analytics?.status === "connected" ? <VisitorTotals data={analytics.summary} failed={traffic.failed} /> :
             <section className="admin-card">
               <h2>Visitors</h2>
               {analytics?.status === "disconnected" ? <DailyTraffic link={analytics.link} /> :
