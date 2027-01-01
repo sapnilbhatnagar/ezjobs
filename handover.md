@@ -4,6 +4,8 @@
 
 The [one-off cleanup](progress.md) left about 4.4 MB before the 440 MB intake pause. Check operator health and actual admissions together. The usual retention, feed cadence and membership rules remain unchanged. The cleanup protected all server-side saved and tracked records. Guest-only saves live in individual browsers.
 
+The [fallback check](scripts/seo/verify-fallback.mjs) covers both the London jobs view and the direct city link. It holds all test data in an isolated browser and checks recovery on Retry map.
+
 Check the [search coverage notes](docs/growth-plan.md) with the next published job sitemap. A dated PostHog report gives consented counts. Check the UTC time on a retained report after a failed refresh. Keep crawler requests, website requests and people separate.
 
 ## 30 December 2026 · Indexing and storage checks

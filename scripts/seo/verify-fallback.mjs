@@ -46,7 +46,14 @@ try {
   // or unavailable. Hold the reads locally, then fail them without using the API.
   const map = await browser.newPage();
   const pending = Promise.withResolvers();
-  let browseAvailable = false;
+  let browseAvailable = false, pinsAvailable = false;
+  const now = new Date().toISOString();
+  const job = {
+    id: "fixture-london", title: "Test engineer", locked: true, team: "Engineering",
+    workplace: "Hybrid", published_at: now, fetched_at: now, source_url: "", excerpt: "",
+    company: { id: "fixture", name: "Test employer", mark: "T", website: "", industry: "Software" },
+    offices: [{ id: "test-office", city_id: "london", area: "London", lat: 51.5, lng: -0.1, location_precision: "city" }],
+  };
   await map.setRequestInterception(true);
   map.on("request", async request => {
     if (["xhr", "fetch"].includes(request.resourceType())) {
@@ -56,14 +63,16 @@ try {
       // index are blocked. Only the exact anonymous request gets a response.
       if (browseAvailable && request.url() === publicEdge + "/tech-london" &&
           !request.headers().authorization && !request.headers().cookie) {
-        const now = new Date().toISOString();
         return request.respond({ contentType: "application/json", headers: { "Access-Control-Allow-Origin": origin },
-          body: JSON.stringify({ total: 1, companies: 1, next_cursor: null, items: [{
-            id: "fixture-london", title: "Test engineer", locked: true, team: "Engineering",
-            workplace: "Hybrid", published_at: now, fetched_at: now, source_url: "", excerpt: "",
-            company: { id: "fixture", name: "Test employer", mark: "T", website: "", industry: "Software" },
-            offices: [{ id: "test-office", city_id: "london", area: "London", lat: 51.5, lng: -0.1, location_precision: "city" }],
-          }] }) });
+          body: JSON.stringify({ total: 1, companies: 1, next_cursor: null, items: [job] }) });
+      }
+      const url = new URL(request.url());
+      if (pinsAvailable && url.origin === origin && url.pathname === "/api/catalogue" &&
+          url.searchParams.get("city") === "london" && url.searchParams.get("map") === "1") {
+        const mapped = { ...job, company: { ...job.company, name: "Mapped employer" } };
+        return request.respond({ contentType: "application/json", body: JSON.stringify({
+          companies: 1, truncated: false, items: [{ job: mapped, office_id: job.offices[0].id, role_count: 2 }],
+        }) });
       }
       await request.abort();
     } else if (request.url().startsWith(origin + "/")) await request.continue();
@@ -87,6 +96,17 @@ try {
     await map.waitForFunction(() => document.querySelector(".company-list")?.innerText.includes("Test engineer"));
     assert.match(await map.$eval(".catalogue-status", el => el.innerText), /Showing 1 of 1/);
     console.log("Map job list passed delayed, failed and public-only catalogue reads");
+    // A direct city link opens Companies. The public job read can succeed when the pin request fails.
+    await map.goto(origin + "/map?city=london", { waitUntil: "domcontentloaded" });
+    await map.waitForFunction(() => document.querySelector(".catalogue-status")?.textContent.includes("Retry map"));
+    await map.waitForFunction(() => document.querySelector(".company-card-main")?.innerText.includes("Test employer"), { timeout: 5000 });
+    assert.match(await map.$eval(".catalogue-status", el => el.innerText), /matching jobs/);
+    await assertPendingOrFailed();
+    pinsAvailable = true;
+    await map.evaluate(() => [...document.querySelectorAll(".catalogue-status button")].find(b => b.textContent === "Retry map").click());
+    await map.waitForFunction(() => document.querySelector(".company-card-main")?.innerText.includes("Mapped employer"), { timeout: 5000 });
+    assert.doesNotMatch(await map.$eval(".catalogue-status", el => el.innerText), /matching jobs|Retry map/);
+    console.log("London companies fell back to matching jobs and returned to map results on retry");
   } else {
     pending.resolve();
     console.log("Local sample build has no live catalogue requests");

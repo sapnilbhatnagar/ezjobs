@@ -4,6 +4,8 @@
 
 Check admissions after scheduled polls and compare new job IDs with the following sitemap. Keep the 440 MB intake limit and the regular 30-day cleanup. The one-off removal of old closed listings is complete. Check the available space before expanding feeds.
 
+Keep the London company fallback test alongside the jobs view when changing map or public catalogue reads.
+
 At each growth review, use the UTC report time when comparing consented visitors. Follow exact employer matches from the index build to their public previews and check that restricted applications stay private. Continue tracking both Google validations separately.
 
 ## 30 December 2026 · Indexing alert and catalogue intake

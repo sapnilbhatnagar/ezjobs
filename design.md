@@ -1,5 +1,9 @@
 # EzJobs design system
 
+## 1 January 2027 · Company list when pins fail
+
+If the map request fails with no pins available, show employers from matching jobs with an office in the requested city. Keep the same distance filters and group offices by employer. Explain the source alongside Retry map. Leave the pins unchanged and restore the map results once the request succeeds.
+
 ## 1 January 2027 · Visitor dates and consent
 
 Show the two daily visitor counts with their UTC dates and the exact time PostHog measured them. Keep the last result visible if a refresh fails and mark it as the last report. The latest visitor event has its own timestamp. A completed report with no activity can show zero. Missing data stays unavailable.

@@ -1,5 +1,9 @@
 # EzJobs progress
 
+## 1 January 2027 · London company results
+
+The live guest journey intermittently had jobs without company cards. An isolated test reproduced it by serving only the anonymous London jobs and failing the map request. The Companies view now shows matching local employers during that failure. The test verifies that a successful retry replaces those cards with the map results.
+
 ## 1 January 2027 · Closed listings and search eligibility
 
 At 00:37 UTC the database used 441.64 MB. New admissions had stopped, though feeds still refreshed. After a private recovery copy and a 25-row pilot, the one-off cleanup removed 3,245 closed, unreferenced jobs and 3,666 office links. Each job was published before 17 November and last updated, fetched and first seen before 18 December UTC. None appeared in the live sitemap or browse data. All three older jobs with saved preferences remained.

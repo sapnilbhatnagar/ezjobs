@@ -490,16 +490,19 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
     [filtered, sort, savedOnly, priorityFilter, priorities],
   );
   const roleCount = results.reduce((n, c) => n + c.jobs.length, 0);
-  // Map summaries cover employers with pins, independently of the role page.
+  // If pins fail, the job page can still supply employers for this city. Keep the map itself unchanged.
+  const fromJobs = mapCatalogue.error && !mapCatalogue.companies.length;
+  const employerRows = fromJobs ? remote.companies : mapCatalogue.companies;
   const directory = useMemo(() => {
     const employers = new Map<string, Company>();
     // The aggregate is ordered by role count. Keep the leading location per employer.
-    for (const company of mapCatalogue.companies) {
+    for (const company of employerRows) {
+      if (fromJobs && (company.city !== mapSearch.city || !company.jobs.some(job => canMapJob(company, job)))) continue;
       const id = company.canonicalId ?? company.id;
       if (!employers.has(id)) employers.set(id, company);
     }
     return [...employers.values()];
-  }, [mapCatalogue.companies]);
+  }, [employerRows, fromJobs, mapSearch.city]);
   const [companySort, setCompanySort] = useState<"newest" | "roles">("newest");
   // Companies that posted most recently lead; their newest role is the one each pin carries.
   const byNewest = <T extends Company>(list: T[]) =>
@@ -511,7 +514,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
         )
       : list;
   const [companyLimit, setCompanyLimit] = useState(40);
-  useEffect(() => setCompanyLimit(40), [mapCatalogue.companies]);
+  useEffect(() => setCompanyLimit(40), [directory]);
   const completeDirectory = backendConfigured && !savedOnly;
   // Distance from home can narrow and order the list; the server search is unchanged.
   const nearFirst = (list: Company[]) =>
@@ -1769,6 +1772,7 @@ export default function App({ overlaid = false }: { overlaid?: boolean }) {
                 )}
                 {!savedOnly && mapCatalogue.error && (
                   <p>
+                    {!showJobs && fromJobs && hasResults && "Showing employers from matching jobs. "}
                     {mapCatalogue.error}{" "}
                     <Button onClick={mapCatalogue.retry}>Retry map</Button>
                   </p>
