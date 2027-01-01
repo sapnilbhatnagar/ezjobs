@@ -1,5 +1,11 @@
 # EzJobs handover
 
+## 1 January 2027 · Intake and search follow-up
+
+The [one-off cleanup](progress.md) left about 4.4 MB before the 440 MB intake pause. Check operator health and actual admissions together. The usual retention, feed cadence and membership rules remain unchanged. The cleanup protected all server-side saved and tracked records. Guest-only saves live in individual browsers.
+
+Check the [search coverage notes](docs/growth-plan.md) with the next published job sitemap. A dated PostHog report gives consented counts. Check the UTC time on a retained report after a failed refresh. Keep crawler requests, website requests and people separate.
+
 ## 30 December 2026 · Indexing and storage checks
 
 Google started validation for both [the other 4xx and soft 404 reports](docs/growth-plan.md) on 30 December at 22:32 UTC. Follow each result in Search Console. Check any remaining examples individually before requesting another review. Run `SEO_ORIGIN=https://www.ezjobs.company node scripts/seo/verify-fallback.mjs` for the map query with missing scripts, delayed data and unavailable feeds. Keep the saved filters, canonical map and robots rules intact.

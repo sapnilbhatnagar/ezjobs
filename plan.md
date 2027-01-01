@@ -1,5 +1,11 @@
 # EzJobs implementation plan
 
+## 1 January 2027 · Catalogue space and visitor reporting
+
+Check admissions after scheduled polls and compare new job IDs with the following sitemap. Keep the 440 MB intake limit and the regular 30-day cleanup. The one-off removal of old closed listings is complete. Check the available space before expanding feeds.
+
+At each growth review, use the UTC report time when comparing consented visitors. Follow exact employer matches from the index build to their public previews and check that restricted applications stay private. Continue tracking both Google validations separately.
+
 ## 30 December 2026 · Indexing alert and catalogue intake
 
 Track Google's validation of the 406 other 4xx examples and the single soft 404 separately from search performance. Keep unavailable jobs out of the index, preserve old filters and let the map finish its search before announcing results. Verify that the London list remains usable when only the anonymous browse cache answers. Use the [Cloudflare release checks](docs/operations.md) to verify the public preview and protected API on www.

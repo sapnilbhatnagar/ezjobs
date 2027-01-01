@@ -1,5 +1,15 @@
 # EzJobs growth plan | 17 December 2026
 
+## 1 January 2027 · Search and traffic checks
+
+The 00:40 UTC check found 54,577 distinct public sitemap addresses, including 21,398 individual jobs. All 13 job sitemap partitions matched version `d30730c9dc2cbf0d`. All 48 international trial and comparison routes were present. The 24 revised pages and 12 comparison pages checked returned 200 with matching canonicals.
+
+Bing reported 343 indexed pages on 31 December, up from 331 on 30 December. It reported 60 impressions and zero clicks from 17 to 30 December. The last available Google coverage figures below are dated 28 December. On 31 December Cloudflare recorded 1,561 verified Googlebot GETs without a 402, 429 or server error. Crawls and submitted URLs cannot establish index coverage.
+
+Between midnight and 00:37 UTC, Cloudflare recorded 446 successful HTML requests and 16 main script downloads after filtering named crawlers. The optional analytics script had no downloads in that window on 1 January or on the previous six dates. Script caching, automation and consent choices prevent translating those counts into people.
+
+Two SmartRecruiters previews had verified employer text and an empty catalogue description. Search now accepts the longer preview only for an exact board and posting ID, matching title and exact date, recent confirmation, a complete feed read and substantive text. An approximate match alone cannot qualify a page. Restricted previews retain the paywall and stay outside the Google job submission queue.
+
 ## 30 December 2026 · Search coverage
 
 | Measure | EzJobs | RemJobs |

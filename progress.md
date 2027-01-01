@@ -1,5 +1,13 @@
 # EzJobs progress
 
+## 1 January 2027 · Closed listings and search eligibility
+
+At 00:37 UTC the database used 441.64 MB. New admissions had stopped, though feeds still refreshed. After a private recovery copy and a 25-row pilot, the one-off cleanup removed 3,245 closed, unreferenced jobs and 3,666 office links. Each job was published before 17 November and last updated, fetched and first seen before 18 December UTC. None appeared in the live sitemap or browse data. All three older jobs with saved preferences remained.
+
+An ordinary vacuum made the deleted space reusable. Rebuilding seven measured B-tree indexes online reduced allocated space by 6,152,192 bytes to 435,607,219. All indexes remained valid. The 00:58 poll added three open jobs. All three pages returned 200 with their own canonicals, job data and application links.
+
+The index builder now recognises a substantive preview supplied by an exact, recent employer feed when the catalogue lacks text. Free roles still require the full advert on the existing path. Admin dates visitor counts using the query time and labels a retained report after a failed refresh. Removed the retired analytics client and corrected the consent copy.
+
 ## 31 December 2026 · London sitemap expiry
 
 All 14 job sitemap files were cache hits at 23:59:20 UTC. Between 00:00:05 and 00:00:10 every file returned `EXPIRED` from Cloudflare and refreshed successfully. The repeat read returned 14 hits. All 15 XML files including the main sitemap matched the original hashes and retained 53,713 distinct URLs. This verifies the hourly refresh at the London edge for snapshot `1f1594fb3a2e056e`.
