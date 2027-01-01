@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { hasJobData, jobsForGoogle } from "../../cloudflare/jobIndex/announce.ts";
-import { rolePage } from "../../cloudflare/jobIndex/render.ts";
+import { addresses, rolePage } from "../../cloudflare/jobIndex/render.ts";
+import { PART, SOUGHT, type Light } from "../../server/jobLight.ts";
 import { LISTED, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { JobIndex } from "../../shared/jobIndex/engine.ts";
 import { decode } from "../../shared/jobIndex/codec.ts";
@@ -93,6 +94,47 @@ describe("reading", () => {
     for (const r of bare) expect(!!(ix.c.flags[ix.findLive(r[0])!] & LISTED)).toBe(!!out.texts[r[0]]);
   });
   it("stops after a slow answer", async () => expect(await readTexts({}, rows, new Set(), async () => { await new Promise((r) => setTimeout(r, 30)); return []; }, { size: 10, pause: 0, slow: 10, now })).toMatchObject({ read: 0, stopped: "slow answer" }));
+});
+
+it("lists a locked preview supplied by a confirmed exact feed match without exposing the application", async () => {
+  const role = row(2, { 2: shut, 3: "Acme", 12: false });
+  const long = "About the role. You will build data tools for our team in Leeds, design reports with managers and explain the results to customers. " +
+    "You will pair with engineers to improve the quality of incoming records and coach colleagues on how to check their own figures. " +
+    "We work together in the office twice a week and share responsibility for training new analysts.";
+  const light: Light = { id: "2", title: role[1], label: "Leeds, UK", country: "GB", url: "https://careers.acme.example/apply/2",
+    posted: Date.parse(role[6]) / 1000, text: long.slice(0, 120), long, flags: SOUGHT, body: "0123456789ab" };
+  async function publish(change: Partial<Light> = {}, at: number | null = now, item = role, lights = [{ ...light, ...change }]) {
+    const feed: Feed = { names: ["Acme"], lights, at: at ?? undefined };
+    const built = build({ feeds: new Map([[board.toLowerCase(), feed]]), catalogue: [item],
+      cities: [{ id: "leeds", label: "Leeds", country: "United Kingdom", country_code: "GB" }], registered: new Set([board]), now });
+    return { built, ix: new JobIndex(await decode(built.file)) };
+  }
+  const { built, ix } = await publish();
+  const records = [...built.packs.values()].flatMap(pack => Object.values(JSON.parse(gunzipSync(pack).toString()))) as RecordRow[];
+  expect(records).toEqual([["", long, ""]]);
+  expect(addresses(ix).previews.map(([path]) => path)).toEqual(["/job/" + role[0]]);
+  const page = rolePage(ix, ix.findLive(role[0])!, records[0]);
+  expect(page).toContain("Job preview");
+  expect(page).not.toMatch(/noindex|careers\.acme|JobPosting/);
+  expect(jobsForGoogle(ix)).toEqual([]);
+
+  for (const change of [{ id: "other" }, { title: "Data Analyst" }, { posted: light.posted + 1 }, { day: 1 as const },
+    { flags: PART }, { long: "About us" }, { long: undefined }, { url: "https://careers.acme.example/" }]) {
+    expect(addresses((await publish(change)).ix).previews, JSON.stringify(change)).toEqual([]);
+  }
+  for (const at of [null, now - 37 * 3600000, now + 1, light.posted * 1000 - 1]) {
+    expect(addresses((await publish({}, at)).ix).previews, String(at)).toEqual([]);
+  }
+  expect(addresses((await publish({}, now, row(2, { 2: shut, 7: "day", 12: false }))).ix).previews).toEqual([]);
+  const other = { ...light, id: "different", long: "Another advert in the same town" };
+  for (const lights of [[other, light], [light, other]]) {
+    const result = await publish({}, now, role, lights);
+    expect(addresses(result.ix).previews).toEqual(addresses(ix).previews);
+    expect([...result.built.packs.values()].map(pack => gunzipSync(pack).toString()).join("")).not.toContain(other.long);
+  }
+  const open = row(2, { 12: false });
+  expect(isOpenRole(open[0], open[2])).toBe(true);
+  expect(addresses((await publish({}, now, open)).ix).whole).toEqual([]);
 });
 
 it("writes a free live role in full with Google's job data, and a locked one without its address", async () => {

@@ -11,7 +11,7 @@ import { boardPlaces, cities, placesOf, states, type Spot } from "../../server/j
 import { reachOf, roams } from "../../server/remoteReach.ts";
 import { startupSays, startupStage, type Said } from "../../server/startups.ts";
 import { techEmployer, techWords } from "../../server/techEmployer.ts";
-import { bucketOf, CURRENCIES, encode, ENGLISH, flagsOf, FREE, indexId, LISTED, PAID, PRICED, READ, RELOCATION, SENIOR, SITEMAP_SIZE, SPONSOR, TEAMS, TECH, VISA, workOf, type Columns, type Head, type PageRow, type RecordRow } from "../../shared/jobIndex/codec.ts";
+import { bucketOf, CURRENCIES, encode, ENGLISH, flagsOf, FREE, indexId, LISTED, PAID, precisionOf, PRICED, READ, RELOCATION, SENIOR, SITEMAP_SIZE, SPONSOR, TEAMS, TECH, VISA, workOf, type Columns, type Head, type PageRow, type RecordRow } from "../../shared/jobIndex/codec.ts";
 import { sharedHost } from "../../shared/hiringHosts.ts";
 import { AREAS, listsOf, MINIMUM, parsePage, slugOf, STAYS } from "../../shared/jobIndex/pages.ts";
 import { ACROSS_EUROPE, ANYWHERE, EUROPE, isLand, REACH_SHIFT, STAND_INS } from "../../shared/jobIndex/reach.ts";
@@ -260,7 +260,16 @@ export function build(input: Input) {
         const live = twin ?? at.map((p) => (own ? abroad.get(once(firm, title, "c" + places[p][0])) : undefined) ?? taken.get(once(firm, title, p))).find((d) => d?.catalogue);
         if (live) {
           live.flags |= offers(said(board, l.flags), l.text) | (workOf(live.flags) === 1 ? open << REACH_SHIFT : 0); live.pay ??= l.pay;
-          // The preview lets Cloudflare write the role's page. A free role shows its whole advert, which comes with its text.
+          // coveredBy skips a second text read for locked adverts. Only the original board and posting
+          // can supply the missing preview for search. A title and location match alone is insufficient.
+          if (twin && !(twin.flags & (LISTED | FREE)) && precisionOf(twin.flags) === 0 && !l.day &&
+              twin.posted === l.posted && twin.title === l.title && confirmed && confirmedAt <= now &&
+              l.posted * 1000 <= confirmedAt && l.body && l.text && l.long && !(l.flags & PART) &&
+              searchPreview(l.url, l.long)) {
+            twin.record = ["", l.long, ""];
+            twin.flags |= LISTED;
+          }
+          // Other previews remain available to readers. Free roles need the full advert.
           if (l.text) for (const d of twin ? [twin] : [live, ...at.map((p) => taken.get(once(firm, title, p)))]) if (d?.catalogue && !(d.flags & FREE)) d.record ??= ["", l.long || l.text, ""];
           continue;
         }
