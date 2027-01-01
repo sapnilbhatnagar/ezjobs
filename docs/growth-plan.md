@@ -10,6 +10,36 @@ Between midnight and 00:37 UTC, Cloudflare recorded 446 successful HTML requests
 
 Two SmartRecruiters previews had verified employer text and an empty catalogue description. Search now accepts the longer preview only for an exact board and posting ID, matching title and exact date, recent confirmation, a complete feed read and substantive text. An approximate match alone cannot qualify a page. Restricted previews retain the paywall and stay outside the Google job submission queue.
 
+### 1 January publication
+
+The [01:12 UTC job index](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/53067196737) published version `ff2bf1858f729b06`. Its 54,138 distinct sitemap URLs included 21,271 individual jobs and all 68 tracked collections. The publisher checked all 3,045 wider free previews. All 30,230 collections in the link audit were within four clicks of the Directory. The audit found no broken links or missing parent links on location and role collections. The sitemap count also includes salary pages and other public addresses outside that audit.
+
+The six new catalogue jobs available at the 01:07 snapshot and both corrected previews appeared in the new sitemap. Fresh responses for all eight returned 200 with matching canonical URLs and allowed indexing. The four restricted pages withheld the application destination and job markup. Both KPN previews also had visible text and retained restricted access.
+
+At 01:30 UTC all six new jobs allowed indexing at their ordinary URLs. The cached PA Consulting and Telefónica Tech pages still carried the previous `noindex` instruction. The regular sitemap still served `d30730c9dc2cbf0d`. Check its hourly refresh separately from the three-hour job page cache.
+
+The change from 22:41 UTC on 31 December added 99 addresses and removed 538, including 317 collections. Of the 104 catalogue job pages removed, 18 jobs had closed and 86 crossed the 21-day cutoff. Of 117 wider previews removed, 115 crossed the same cutoff. One other job was still open with `noindex` and the other returned 404. None came from the database cleanup.
+
+Cloudflare recorded successful Googlebot and Bingbot reads of `jobs-sitemap-12.xml` on 31 December. Between 00:00 and 01:26 UTC on 1 January those two verified crawlers made 64 GETs. Of these, 55 returned 200 and nine returned 404 on jobs absent from both sitemap versions. Google’s validation of the other 4xx and soft 404 examples remains unconfirmed.
+
+### 21-day inventory at 01:12 UTC
+
+| Market | Initial | 1 January | Change |
+|---|---:|---:|---:|
+| UK | 12,694 | 11,376 | -10.4% |
+| Germany | 14,859 | 13,688 | -7.9% |
+| Europe | 62,318 | 57,915 | -7.1% |
+| India | 10,987 | 10,022 | -8.8% |
+| Nigeria | 114 | 117 | +2.6% |
+| Kenya | 123 | 114 | -7.3% |
+| Egypt | 522 | 489 | -6.3% |
+| Remote | 15,193 | 13,779 | -9.3% |
+| Worldwide | 203,647 | 188,280 | -7.5% |
+
+No market reached 20% growth. The 45-day index held 290,538 roles. Its hourly counts included 5,309 roles dated 11 December at 00:00 UTC, just outside the 21-day window. The six reviewed employers contributed 104 fresh roles, including 24 in tech. Bajaj Auto had 88, Nawy Real Estate six, invygo five, Dubizzle MENA three and Paystack two. Both Paystack roles were available in Nigeria and Kenya and counted once. Kuda had no fresh roles.
+
+Across 24 providers and 68,466 stored boards, 1,934 last reads had failed, 218 successful nonempty feeds had confirmations older than 36 hours, and 3,537 boards had roles missing text. The groups overlap. The [31 December Workable sweep](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/52943370071) completed 763 reads with 14 rate limits. The role snapshot succeeded before the separate review upload returned 503. The publication included 812 Workable boards, of which 56 had old confirmations.
+
 ## 30 December 2026 · Search coverage
 
 | Measure | EzJobs | RemJobs |

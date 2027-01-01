@@ -2,11 +2,13 @@
 
 ## 1 January 2027 · Intake and search follow-up
 
-The [one-off cleanup](progress.md) left about 4.4 MB before the 440 MB intake pause. Check operator health and actual admissions together. The usual retention, feed cadence and membership rules remain unchanged. The cleanup protected all server-side saved and tracked records. Guest-only saves live in individual browsers.
+The [one-off cleanup](progress.md) left about 4.4 MB before the 440 MB intake pause. By 01:25 UTC, scheduled feeds had admitted 12 jobs. Check operator health and actual admissions together. The usual retention, feed cadence and membership rules remain unchanged. The cleanup protected all server-side saved and tracked records. Guest-only saves live in individual browsers.
+
+Cloudflare site `cdf3e2e5` and index `f91c6be3` serve www. The [01:12 publication](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/53067196737) and its link audit passed. The reviewed employer counts and both KPN previews are covered in the [1 January results](docs/growth-plan.md). After the next scheduled sweep, check the date of `sweep/workable.gz`, the number of stale Workable confirmations and Kuda’s listings. Follow the [private review file procedure](docs/operations.md) if an upload fails.
 
 The [fallback check](scripts/seo/verify-fallback.mjs) covers both the London jobs view and the direct city link. It holds all test data in an isolated browser and checks recovery on Retry map.
 
-Check the [search coverage notes](docs/growth-plan.md) with the next published job sitemap. A dated PostHog report gives consented counts. Check the UTC time on a retained report after a failed refresh. Keep crawler requests, website requests and people separate.
+Recheck the ordinary sitemap and the PA Consulting and Telefónica Tech URLs after their separate cache windows. See the [search coverage notes](docs/growth-plan.md). A dated PostHog report gives consented counts. Check the UTC time on a retained report after a failed refresh. Keep crawler requests, website requests and people separate.
 
 ## 30 December 2026 · Indexing and storage checks
 

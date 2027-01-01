@@ -2,7 +2,9 @@
 
 ## 1 January 2027 · Catalogue space and visitor reporting
 
-Check admissions after scheduled polls and compare new job IDs with the following sitemap. Keep the 440 MB intake limit and the regular 30-day cleanup. The one-off removal of old closed listings is complete. Check the available space before expanding feeds.
+The 01:12 UTC publication included all six new jobs from the 01:07 snapshot. Keep the 440 MB intake limit and the regular 30-day cleanup. The one-off removal of old closed listings is complete. Check the available space before expanding feeds.
+
+After the next ordinary Workable sweep, check that its private review file has advanced and compare the number of confirmations older than 36 hours against 56. Check Kuda again after an employer read. Keep the provider rates and read windows unchanged.
 
 Keep the London company fallback test alongside the jobs view when changing map or public catalogue reads.
 

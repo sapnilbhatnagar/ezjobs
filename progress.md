@@ -1,5 +1,13 @@
 # EzJobs progress
 
+## 1 January 2027 · Publication and feed recovery
+
+The [publication and list refresh](https://github.com/sapnilbhatnagar/ezjobs/actions/runs/53067196737) passed. All six admissions in the 01:07 snapshot and both corrected SmartRecruiters previews appeared in the new sitemap. By 01:25 UTC, scheduled feeds had added 12 new jobs and none were overdue by a day. The [growth notes](docs/growth-plan.md) record the results by market and the URLs that left the sitemap.
+
+The 31 December Workable run saved its role data before a 503 on the private review file. That file was still dated 30 December. The runner now checks the file locally and retries only that upload on network failures and 5xx responses. Simulated failures covered byte-for-byte retries with fresh authentication, the final error, malformed data, rate limits and denied access. No extra sweep was started.
+
+All 1,374 tests passed across 131 files. The build checked addresses in both sitemap versions. Cloudflare site `cdf3e2e5` served all traffic after release. All ten deployment checks, the public fallback checks, 31 guide pages, 92 images and seven intercepted visitor checks passed. No analytics events were sent to measure traffic.
+
 ## 1 January 2027 · London company results
 
 The live guest journey intermittently had jobs without company cards. An isolated test reproduced it by serving only the anonymous London jobs and failing the map request. The Companies view now shows matching local employers during that failure. The test verifies that a successful retry replaces those cards with the map results.
